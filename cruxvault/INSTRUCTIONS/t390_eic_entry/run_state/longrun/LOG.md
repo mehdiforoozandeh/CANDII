@@ -107,3 +107,15 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-28T14:14Z 14:10 UTC: Nibi retest ended: 44 COMPLETED, 7 FAILED (testbed check only). 61 experiments rebuilt (468 dirs, 102 GB); 54 are not in tables eic_v1_2, which hold no EIC blind target. D20: predict on Nibi via a superset tables build.
 - 2026-11-28T14:15Z glossary: blocked reply with checksum, d20, superset
 - 2026-11-28T15:03Z kit RCP9 and run seed0 copied to Nibi, hashes equal Fir (kit 6ad8e9ff, run 4afdffa8, ckpt b3bb7b6c). Blind build list 557 rows (62 blind base rows). Build job 28952322 submitted on Nibi. Inputs question (training only vs training plus validation, ruling 21) goes to the PI.
+- 2026-11-28T15:03Z glossary: blocked reply with eic_v1_2_blind
+- 2026-11-28T15:52Z Blind tables attempt 1 (build 28952322, post 28954202, evtv 28954498, fraglen 28954499): superset proof passed (0 old lines changed, vocab identical, +546 rows), but 6 blind targets of cell C40 had no input in both eval sets: C40's only training track, DNase ENCSR620WAR (build-list row 384), was written at 15:29 UTC by the other session's rerun 28830758_384 (which then failed its own verify on a missing se tagAlign) after my build read the folder. Attempt-1 dirs renamed *_attempt1. Rebuild 28954793, then post 28954799, fraglen 28954800, evtv 28954801.
+- 2026-11-28T15:52Z glossary: blocked reply with c40
+- 2026-11-28T15:52Z glossary: admitted 'C40' (English word, Zipf 1.6)
+- 2026-11-28T15:52Z glossary: blocked reply with sjsa1
+- 2026-11-28T15:52Z glossary: blocked reply with osteosarcoma
+- 2026-11-28T16:35Z glossary: blocked reply with leftover
+- 2026-11-28T16:46Z Blind tables rebuilt (28954793; post 28956926, evtv 28956948): 3294 rows, +554 vs eic_v1_2, SUPERSET_BAD 0, covariates.json identical, tables sha a0fad66a. Both blind eval sets 0 problems: 51 leave-one-assay-out targets = 51 blind tracks in 12 cells (plus 38 accessibility-only), all 83 ChIP targets have frag_len. FREEZE.md in eval/eic_v1_2_blind{,_tv}. chr21 probe 28957535 (training+validation inputs) out /scratch/mforooz/eicx_blind/tv_seed0.
+- 2026-11-28T16:52Z chr21 probe 28957535 FAILED in 61 s: RoleError, eic_v1_average.h5 sums single-end DNase views that are no longer base views in eic_v1_2_blind. D22: rebuild average over the blind tables + run copy seed0_blindavg (config average_h5 only). Job 28958011.
+- 2026-11-28T17:13Z Average rebuild 28958356 (14 min): only DNase-seq changed, 9 of 34 cells single-end->paired-end base views, chr21 mean-rate L1 rel diff 0.078, pearson 0.982; all 35 other tracks identical. Run copy seed0_blindavg: tensor-equal weights, config diff average_h5 only, ckpt sha 4cf2a57e. FREEZE.md amended in both blind eval sets; aborted ledger row of seed0 kept. Probe 28959417 (chr21, training+validation inputs) out /scratch/mforooz/eicx_blind/tv_blindavg.
+- 2026-11-28T17:14Z glossary: blocked reply with l1
+- 2026-11-28T18:23Z chr21 blind probe 28959417 COMPLETED: 51 of 51 targets, 1:06:43 wall, 5.0 GB; priced genome array ~66.5 h summed, ~800 core-eq h; submit line sent to foreman (D23)

@@ -212,3 +212,4 @@ Every term and metric in use. A new entry lands before its first use in anything
 | C25M26 | EIC validation experiment: cell type 25, assay 26 | coinage: 0 titles in Europe PMC and OpenAlex | rejected | 2026-11-25 |
 | C34M02 | EIC validation experiment: cell type 34, DNase-seq | coinage: 0 titles in Europe PMC and OpenAlex | rejected | 2026-11-25 |
 | C50M02 | EIC validation experiment: cell type 50, DNase-seq | coinage: 0 titles in Europe PMC and OpenAlex | rejected | 2026-11-25 |
+| C40 | EIC cell type 40: the SJSA1 bone cancer cell line | English word, Zipf 1.6 | admitted | 2026-11-28 |
