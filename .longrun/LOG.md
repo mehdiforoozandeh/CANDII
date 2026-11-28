@@ -40,3 +40,5 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-28T14:47Z B5 merged: controlled pairs, start cap explains dedup (0.94-0.98) and run type (0.93-0.94) at plausible ratios, beats count law at all ratios; h58 h60 supports moderate
 - 2026-11-28T14:47Z glossary: blocked reply with duplication
 - 2026-11-28T15:04Z B6 merged: existing models do not follow dedup or run type on controlled pairs; cap does; D27
+- 2026-11-28T20:14Z Parity gate (e) PASS: staged job 6936020, 4 arms, rel_diff<=8.05e-05, identical seed hashes. 6932478 TIMEOUT (superseded). Slice probes 6934775 (34 min), 6934777 (14 min) done; full probes 6934774/6 PENDING on priority. A5 resumed.
+- 2026-11-28T20:15Z A5 accepted and merged (78c9aa7c): parity 4/4 pass; slice probes kernel head 1422 s, count 453 s per 2000 windows; slice projection ~31.6 h per run > 12 h, so gate (g) needs the full-GPU probes 6934774/6 (pending). A5 cost 47.5 CPU-h, 0.82 slice-h.
