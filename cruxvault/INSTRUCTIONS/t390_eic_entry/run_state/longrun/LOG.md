@@ -121,3 +121,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-28T18:23Z chr21 blind probe 28959417 COMPLETED: 51 of 51 targets, 1:06:43 wall, 5.0 GB; priced genome array ~66.5 h summed, ~800 core-eq h; submit line sent to foreman (D23)
 - 2026-11-28T18:23Z glossary: blocked reply with bbfabec, c38, d23, sacct
 - 2026-11-28T21:19Z PI ruling (via foreman): blind inputs option A, training plus validation (D24)
+- 2026-11-28T21:20Z SUBMITTED blind prediction array 28973115 on Nibi (12 tasks, 14 h, 8 CPU, 48000M, out /scratch/mforooz/eicx_blind/tv_blindavg); PI yes via foreman; never resubmit
