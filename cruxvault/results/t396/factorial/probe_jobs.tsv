@@ -1,5 +1,5 @@
-job_id	arm	form	submit_time	out
-6934774	start_in_count_out	full	2026-11-28T13:57:43Z	/scratch/mforooz/sc396/it2/probe/start_in_count_out__full
-6934775	start_in_count_out	slice	2026-11-28T13:57:43Z	/scratch/mforooz/sc396/it2/probe/start_in_count_out__slice
-6934776	count_in_count_out	full	2026-11-28T13:57:43Z	/scratch/mforooz/sc396/it2/probe/count_in_count_out__full
-6934777	count_in_count_out	slice	2026-11-28T13:57:43Z	/scratch/mforooz/sc396/it2/probe/count_in_count_out__slice
+job_id	arm	form	submit_time	out	state	elapsed	maxrss_kb	total_cpu	windows_seen	train_wall_seconds	last_loss
+6934774	start_in_count_out	full	2026-11-28T13:57:43Z	/scratch/mforooz/sc396/it2/probe/start_in_count_out__full	PENDING	-	-	-	-	-	-
+6934775	start_in_count_out	slice	2026-11-28T13:57:43Z	/scratch/mforooz/sc396/it2/probe/start_in_count_out__slice	COMPLETED	00:34:33	10194824	06:56.937	2000	1422.41	1.0521949529647827
+6934776	count_in_count_out	full	2026-11-28T13:57:43Z	/scratch/mforooz/sc396/it2/probe/count_in_count_out__full	PENDING	-	-	-	-	-	-
+6934777	count_in_count_out	slice	2026-11-28T13:57:43Z	/scratch/mforooz/sc396/it2/probe/count_in_count_out__slice	COMPLETED	00:14:24	10194832	04:32.715	2000	452.96	0.9307847619056702
