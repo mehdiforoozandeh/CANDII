@@ -144,6 +144,74 @@ def test_digest_covers_mask_ids_and_halves(one_batch):
     assert AP.batch_digest(b) != d0
 
 
+# ------------------------------------------------------------------ --stage-dir (chunk A5)
+
+RS_FILES = ("starts.h5", "starts_pr1.h5", "starts_pr2.h5")
+
+
+@pytest.fixture(scope="module")
+def rs_env(tables, tmp_path_factory):
+    """A read-start store and a count average beside the synthetic tables (as in
+    tests/test_t396_count_in.py)."""
+    import h5py
+    import numpy as np
+    from minicandi.dataset import build_average_h5, read_tsv
+    root = tmp_path_factory.mktemp("parity_rs")
+    store = root / "rs_store"
+    rng = np.random.default_rng(0)
+    for r in read_tsv(tables / "measurements.tsv"):
+        with h5py.File(Path(r["counts_path"].split(":", 1)[1]), "r") as f:
+            n_bins = {c: f[c].shape[0] for c in f.keys()}
+        for fn in RS_FILES:
+            k = rng.uniform(0.0, 1.0, (2, 17))
+            k[0, :8] = 0.0
+            k[1, 9:] = 0.0
+            p = store / r["measurement_id"] / fn
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with h5py.File(p, "w") as f:
+                for c, n in n_bins.items():
+                    f.create_dataset(c, data=rng.poisson(1.0, (n, 2)).astype(np.uint16))
+                f.attrs["kernel"] = k
+                f.attrs["n_reads_strand"] = rng.integers(100, 1000, 2).astype(np.float64)
+    avg = build_average_h5(tables, root / "count_average.h5")
+    return {"store": store, "avg": avg}
+
+
+def _count_in_cfg(rs_env):
+    return dict(BASE_CFG, read_start=True, average_input=True, average_h5=str(rs_env["avg"]),
+                read_start_store=str(rs_env["store"]), input_space="count")
+
+
+def test_staged_count_arm_gives_the_unstaged_hash(tables, base_hash, tmp_path, capsys):
+    stage_dir = tmp_path / "stage"
+    assert AP.stream_hash(BASE_CFG, tables, 0, stage_dir=stage_dir) == base_hash
+    assert any(stage_dir.glob("*/counts.h5"))              # the copies exist
+    assert "staged" in capsys.readouterr().out
+
+
+def test_staged_read_start_arm_gives_the_unstaged_hash(tables, rs_env, tmp_path, capsys):
+    cfg = _count_in_cfg(rs_env)
+    plain = AP.stream_hash(cfg, tables, 0, n_batches=20)
+    stage_dir = tmp_path / "stage"
+    assert AP.stream_hash(cfg, tables, 0, n_batches=20, stage_dir=stage_dir) == plain
+    out = capsys.readouterr().out
+    assert "staging skipped" not in out and "counts files" in out
+    assert any((stage_dir / "read_starts").glob("*/starts.h5"))
+    assert any(stage_dir.glob("*/counts.h5"))
+    assert (stage_dir / "aux" / rs_env["avg"].name).is_file()
+
+
+def test_main_prints_one_progress_line_per_stream(tables, tmp_path, capsys):
+    a = _write(tmp_path / "count_in_count_out.json", BASE_CFG)
+    rc = AP.main(["--configs", str(a), "--tables", str(tables), "--seeds", "0", "1",
+                  "--stage-dir", str(tmp_path / "stage"), "--out", str(tmp_path / "p.tsv")])
+    assert rc == 0
+    lines = [x for x in capsys.readouterr().out.splitlines() if x.startswith("stream ")]
+    assert len(lines) == 2
+    assert lines[0].startswith("stream count_in_count_out seed=0 hash=")
+    assert "elapsed=" in lines[1]
+
+
 # ------------------------------------------------------------------ slurm/t396/train_arm.sh
 
 SCRIPT = REPO / "slurm" / "t396" / "train_arm.sh"

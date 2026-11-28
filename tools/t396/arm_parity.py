@@ -1,7 +1,7 @@
 """t396 iteration 2, gate (e): parity of the factorial arms (parameter count and batch stream).
 
     python tools/t396/arm_parity.py --configs <arm json>... --tables <tables dir> --seeds 0 1 2 \\
-        [--reference-run <run dir>] --out parity.tsv
+        [--reference-run <run dir>] [--stage-dir <local dir>] --out parity.tsv
 
 One row per arm config (the arm name is the file stem). Columns:
 
@@ -27,6 +27,16 @@ One row per arm config (the arm name is the file stem). Columns:
                              base arm's hash of that seed, else `fail` (last column)
 
 Exit 1 when any row fails.
+
+`--stage-dir` (default off) copies the files each config's dataset reads to that dir before its
+streams are hashed, as `train.py --stage-dir` does (`stage_read_starts`, then `stage_counts` and,
+with `input_space` = `count`, `stage_average`, for a read-start config that reads the count store;
+`stage_counts` and `stage_average` for a count config). The bytes are the same, so the hashes equal
+an unstaged run's. Files already staged with the right size are not copied again, so the arms
+share one stage. When the free space is under 1.05 x the bytes to copy, nothing is staged and the
+log says `staging skipped`. Reason (chunk A5, Fir 2026-11-28): unstaged, one stream of 200
+batches read the Lustre stores at about 27 MB/s with 40x read amplification and took over 18 min.
+After each stream one line goes to stdout: `stream <arm> seed=<k> hash=<sha256> elapsed=<s>`.
 """
 from __future__ import annotations
 
@@ -34,7 +44,9 @@ import argparse
 import csv
 import hashlib
 import json
+import shutil
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -70,9 +82,49 @@ def batch_digest(batch: dict) -> bytes:
     return b"\0".join(parts)
 
 
-def stream_hash(config: dict, tables, seed: int, n_batches: int = N_BATCHES) -> str:
+def stage(ds, cfg: dict, stage_dir) -> str:
+    """Point `ds` at local copies of the files it reads, as `train.py --stage-dir` does (module
+    docstring). Returns one log line."""
+    from minicandi import train as T
+    if not cfg.get("read_start"):
+        st = T.stage_counts(ds, stage_dir)
+        sa = T.stage_average(ds, stage_dir)
+        return (f"staged {st['files']} counts files, {st['bytes'] / 1e9:.2f} GB, in "
+                f"{st['seconds']} s" + (f"; average_h5 in {sa['seconds']} s" if sa else ""))
+    from minicandi.rs_dataset import STORE_FILES
+    reads_counts = bool(cfg.get("kernel_head") or cfg.get("input_space") == "count")
+    if reads_counts:                     # one free-space check over both stores, as train.py
+        src_store, avg = Path(ds.rs_store), ds.rs_average_h5
+        need = sum((src_store / m / STORE_FILES["counts"]).stat().st_size
+                   for m in sorted(ds.allowed)
+                   if (src_store / m / STORE_FILES["counts"]).is_file())
+        need += Path(avg).stat().st_size if avg is not None else 0
+        need += sum(Path(ds.rows[m]["counts_path"][3:]).stat().st_size
+                    for m in sorted(ds.allowed) if ds.rows[m]["counts_path"].startswith("h5:"))
+        if cfg.get("input_space") == "count" and ds.config.get("average_h5"):
+            need += Path(ds.config["average_h5"]).stat().st_size
+        Path(stage_dir).mkdir(parents=True, exist_ok=True)
+        free = shutil.disk_usage(stage_dir).free
+        if free < need * 1.05:
+            return f"staging skipped (needs {need} bytes, {stage_dir} has {free} free)"
+    st = T.stage_read_starts(ds, stage_dir)
+    if st["skipped"]:
+        return f"staging skipped ({st['skipped']})"
+    msg = f"staged {st['files']} read-start files, {st['bytes'] / 1e9:.2f} GB, in {st['seconds']} s"
+    if reads_counts:
+        sc = T.stage_counts(ds, stage_dir)
+        msg += f"; {sc['files']} counts files, {sc['bytes'] / 1e9:.2f} GB, in {sc['seconds']} s"
+    if cfg.get("input_space") == "count":
+        sa = T.stage_average(ds, stage_dir)
+        if sa is not None:
+            msg += f"; average_h5 in {sa['seconds']} s"
+    return msg
+
+
+def stream_hash(config: dict, tables, seed: int, n_batches: int = N_BATCHES,
+                stage_dir=None) -> str:
     """sha256 of the first `n_batches` training batches of `seed`, as train.py draws them with
-    `--workers 1` (module docstring)."""
+    `--workers 1` (module docstring). With `stage_dir`, the dataset reads local copies."""
     from minicandi import train as T
     from minicandi.res_dataset import make_dataset
     cfg = T.full_config(config)
@@ -81,6 +133,8 @@ def stream_hash(config: dict, tables, seed: int, n_batches: int = N_BATCHES) -> 
     T.OnionDataset = factory            # heldout_batches builds its dataset through this name
     try:
         ds = factory(tables, "train", cfg, int(seed))
+        if stage_dir:
+            print(stage(ds, cfg, stage_dir), flush=True)
         if cfg.get("heldout_loss"):
             held = T.heldout_batches(tables, cfg)
             ds.exclude_windows([ds.window_span(m) for b in held for m in b["meta"]])
@@ -99,7 +153,7 @@ def differing_keys(a: dict, b: dict) -> list:
 
 
 def parity_rows(configs: list, tables, seeds: list, reference_run=None,
-                n_batches: int = N_BATCHES) -> list[dict]:
+                n_batches: int = N_BATCHES, stage_dir=None) -> list[dict]:
     paths = [Path(p) for p in configs]
     cfgs = {p: json.loads(p.read_text(encoding="utf-8")) for p in paths}
     base = next((p for p in paths if p.stem == BASE_ARM), paths[0])
@@ -108,7 +162,13 @@ def parity_rows(configs: list, tables, seeds: list, reference_run=None,
         from minicandi.train import full_config
         run_cfg = json.loads((Path(reference_run) / "run.json").read_text(encoding="utf-8"))
         ref_diff = ";".join(differing_keys(full_config(cfgs[base]), run_cfg["config"])) or "-"
-    hashes = {p: {s: stream_hash(cfgs[p], tables, s, n_batches) for s in seeds} for p in paths}
+    hashes = {p: {} for p in paths}
+    for p in paths:
+        for s in seeds:
+            t0 = time.time()
+            hashes[p][s] = stream_hash(cfgs[p], tables, s, n_batches, stage_dir)
+            print(f"stream {p.stem} seed={s} hash={hashes[p][s]} "
+                  f"elapsed={time.time() - t0:.1f}", flush=True)
     rows = []
     for p in paths:
         n = param_count(cfgs[p])
@@ -130,9 +190,10 @@ def main(argv=None) -> int:
     ap.add_argument("--tables", required=True)
     ap.add_argument("--seeds", nargs="+", type=int, required=True)
     ap.add_argument("--reference-run", default=None)
+    ap.add_argument("--stage-dir", default=None)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    rows = parity_rows(a.configs, a.tables, a.seeds, a.reference_run)
+    rows = parity_rows(a.configs, a.tables, a.seeds, a.reference_run, stage_dir=a.stage_dir)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="") as f:
