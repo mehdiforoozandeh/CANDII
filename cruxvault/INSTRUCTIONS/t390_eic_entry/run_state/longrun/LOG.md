@@ -119,3 +119,5 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-28T17:13Z Average rebuild 28958356 (14 min): only DNase-seq changed, 9 of 34 cells single-end->paired-end base views, chr21 mean-rate L1 rel diff 0.078, pearson 0.982; all 35 other tracks identical. Run copy seed0_blindavg: tensor-equal weights, config diff average_h5 only, ckpt sha 4cf2a57e. FREEZE.md amended in both blind eval sets; aborted ledger row of seed0 kept. Probe 28959417 (chr21, training+validation inputs) out /scratch/mforooz/eicx_blind/tv_blindavg.
 - 2026-11-28T17:14Z glossary: blocked reply with l1
 - 2026-11-28T18:23Z chr21 blind probe 28959417 COMPLETED: 51 of 51 targets, 1:06:43 wall, 5.0 GB; priced genome array ~66.5 h summed, ~800 core-eq h; submit line sent to foreman (D23)
+- 2026-11-28T18:23Z glossary: blocked reply with bbfabec, c38, d23, sacct
+- 2026-11-28T21:19Z PI ruling (via foreman): blind inputs option A, training plus validation (D24)
