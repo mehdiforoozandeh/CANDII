@@ -42,3 +42,5 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-28T15:04Z B6 merged: existing models do not follow dedup or run type on controlled pairs; cap does; D27
 - 2026-11-28T20:14Z Parity gate (e) PASS: staged job 6936020, 4 arms, rel_diff<=8.05e-05, identical seed hashes. 6932478 TIMEOUT (superseded). Slice probes 6934775 (34 min), 6934777 (14 min) done; full probes 6934774/6 PENDING on priority. A5 resumed.
 - 2026-11-28T20:15Z A5 accepted and merged (78c9aa7c): parity 4/4 pass; slice probes kernel head 1422 s, count 453 s per 2000 windows; slice projection ~31.6 h per run > 12 h, so gate (g) needs the full-GPU probes 6934774/6 (pending). A5 cost 47.5 CPU-h, 0.82 slice-h.
+- 2026-11-28T21:14Z glossary: blocked reply with slowest, swapped
+- 2026-11-29T00:29Z D28: A6 submits 36 full-GPU runs now; full probes still pending. A6 worktree cut from 99b191e8.

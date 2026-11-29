@@ -13,10 +13,10 @@ No deadline, no cap (D13). Iteration 1 DONE 2026-11-28; iterations 2-4 take 3-4 
 - SE/PE: inconclusive (f160); EIC holds 20 SE pairs from 2 experiments. PE depth premise false (f158). 1 bp dedup exact per replicate (f159).
 
 ## In flight
-- Iteration 2, wave 2: A5 (parity + probes record) resumed to finish; B3, B4 per plan_it2.md.
-- Parity gate (e) PASSED: Fir job 6936020, /project/def-maxwl/mforooz/t396/factorial/parity_staged/parity.tsv. 6932478 timed out (superseded).
-- GPU probes: slice forms done (6934775, 6934777); full forms 6934774, 6934776 pending on priority. Never resubmit.
-- Next: merge A5, cut A6 (lr sweep, 36 runs; gate (g) picks slice vs full).
+- Iteration 2 track B done (cap tests, follow test). Track A: parity passed, A5 merged (99b191e8).
+- A6 builder: submits 36 full-GPU training runs on Fir (D28), worktree .orchestrate-wt/CANDII/t396-it2-A6.
+- Full-GPU timing jobs 6934774, 6934776 pending on priority; watch running. Never resubmit.
+- After A6: A7a/A7 pick learning rates, A8/A9 dumps + scoring, A10 report, A11 follow test, A12 close.
 
 ## Next
 1. Iteration 2 plan: the 2x2 factorial (C13 to-do list in ITERATION1.md), dump memory > 20000M, H3K36me3 as its own row.
