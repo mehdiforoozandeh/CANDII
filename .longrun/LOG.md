@@ -47,3 +47,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-29T00:34Z A6 merged (8e89888f): arrays 7000631-34 (36 runs, full H100, 12 h, 48000M) PENDING on priority. D29 bar rule.
 - 2026-11-29T19:14Z glossary: blocked reply with slowest
 - 2026-11-29T19:23Z D30 (PI): cut-down factorial for the meeting; builder A6q cut.
+- 2026-11-29T19:33Z A6q merged (7a31298e): 110 jobs; 4 slice training runs RUNNING (7134195/223/260/290), CPU copies pending; LR schedule cut at 0.87 of peak (all arms equal). Progress check at 35 min.
