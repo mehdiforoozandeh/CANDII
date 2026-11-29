@@ -14,7 +14,7 @@ No deadline, no cap (D13). Iteration 1 DONE 2026-11-28; iterations 2-4 take 3-4 
 
 ## In flight
 - Iteration 2 track B done (cap tests, follow test). Track A: parity passed, A5 merged (99b191e8).
-- A6 builder: submits 36 full-GPU training runs on Fir (D28), worktree .orchestrate-wt/CANDII/t396-it2-A6.
+- Training arrays 7000631-7000634 (36 runs, full H100, 12 h) pending on Fir priority. Never resubmit while live; D29 before any resubmission.
 - Full-GPU timing jobs 6934774, 6934776 pending on priority; watch running. Never resubmit.
 - After A6: A7a/A7 pick learning rates, A8/A9 dumps + scoring, A10 report, A11 follow test, A12 close.
 

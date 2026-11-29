@@ -44,3 +44,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-28T20:15Z A5 accepted and merged (78c9aa7c): parity 4/4 pass; slice probes kernel head 1422 s, count 453 s per 2000 windows; slice projection ~31.6 h per run > 12 h, so gate (g) needs the full-GPU probes 6934774/6 (pending). A5 cost 47.5 CPU-h, 0.82 slice-h.
 - 2026-11-28T21:14Z glossary: blocked reply with slowest, swapped
 - 2026-11-29T00:29Z D28: A6 submits 36 full-GPU runs now; full probes still pending. A6 worktree cut from 99b191e8.
+- 2026-11-29T00:34Z A6 merged (8e89888f): arrays 7000631-34 (36 runs, full H100, 12 h, 48000M) PENDING on priority. D29 bar rule.
