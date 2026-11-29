@@ -45,3 +45,5 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-28T21:14Z glossary: blocked reply with slowest, swapped
 - 2026-11-29T00:29Z D28: A6 submits 36 full-GPU runs now; full probes still pending. A6 worktree cut from 99b191e8.
 - 2026-11-29T00:34Z A6 merged (8e89888f): arrays 7000631-34 (36 runs, full H100, 12 h, 48000M) PENDING on priority. D29 bar rule.
+- 2026-11-29T19:14Z glossary: blocked reply with slowest
+- 2026-11-29T19:23Z D30 (PI): cut-down factorial for the meeting; builder A6q cut.
