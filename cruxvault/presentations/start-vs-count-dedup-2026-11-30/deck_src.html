@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="prezit-arc" content="paper">
+<title>Read Starts and Dedup</title>
+
+<!--
+  prezit PAPER ARC · lab meeting 2026-11-30 · questions q94 (read start vs read count) and
+  q95 (dedup and SE/PE correction).
+
+  arc      motivation -> method -> results -> next steps (references/paper-arc.md)
+  build    python build_deck.py  ->  index.html beside this file
+  numbers  every measured number comes from DATA, which build_deck.py reads from
+           results/t396/{legB_spaces,legA_covariance,dedup_1bp,dedup_cap,sepe_cap,pe_depth,
+           cf_caps,cf_follow,factorial,factorial_quick} and one design constant from
+           INSTRUCTIONS/start vs count + dedup/BACKGROUND_AND_PLAN.md. None is typed here.
+           Typed design constants (data-src="literal" or chart labels): bin widths (25 bp,
+           1 kb), the top-1% scope, the gate of the gap-closed measure (0.8), "2x2",
+           "1 seed", assay names.
+  interim  slide 13 fills itself when results/t396/factorial_quick/table.tsv exists and the
+           build is rerun; cells are td#int-<arm>-<space>.
+  notes    every slide carries speaker notes (press n). All slide prose is drafted by the
+           agent for the PI's review (footer line "drafted by the agent").
+-->
+<script type="application/json" id="deck-sources">__SOURCES__</script>
+
+<style>
+  :root{
+    --paper:#faf9f7;--ink:#1a1a1a;--muted:#77736c;--faint:#a6a29a;--hair:#e6e3dd;--accent:#b5462e;
+    /* one colour per thing, reused in every chart, legend and bullet */
+    --rc:#3f7d7a;      /* read-count model / count-space law */
+    --rs:#c0632b;      /* read-start model / start-space law */
+    --void:#bdb8ae;    /* void or not interpreted */
+    --gate:#6a4c93;    /* the 0.8 gate */
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow:hidden}
+  #progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;transition:width .5s ease;z-index:50}
+  #deck{position:fixed;inset:0}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+    padding:4vh 5vw 9vh;opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s ease}
+  .slide.active{opacity:1;visibility:visible;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+  .wrap{width:100%;max-width:1280px;margin:0 auto}
+
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:14px}
+  .kicker .sec{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;border-radius:4px;margin-right:12px;letter-spacing:.14em}
+  h1{font-family:var(--serif);font-weight:400;line-height:1.12;font-size:clamp(30px,4.4vw,56px);letter-spacing:-.01em}
+  h2{font-weight:600;line-height:1.16;font-size:clamp(20px,2.5vw,33px);letter-spacing:-.015em;margin-bottom:12px}
+  .sub{color:var(--muted);font-size:clamp(15px,1.5vw,19px);line-height:1.5;margin-top:22px;max-width:62ch}
+  .note{color:var(--muted);font-size:14px;line-height:1.5;margin-top:10px}
+  ul.pts{list-style:none;margin-top:6px;max-width:none}
+  ul.pts li{position:relative;padding-left:22px;margin:6px 0;font-size:clamp(13.5px,1.3vw,17px);line-height:1.42;color:#333}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  [data-src],[data-derived]{font-variant-numeric:tabular-nums}
+  .num{font-variant-numeric:tabular-nums;font-weight:600}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+  @media (max-width:900px){.cards{grid-template-columns:1fr}}
+  .card{border:1px solid var(--hair);border-top:3px solid var(--c,var(--accent));background:#fff;border-radius:8px;padding:16px 18px}
+  .card .rl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--accent));font-weight:700;margin-bottom:8px}
+  .card p{font-size:clamp(14px,1.35vw,17px);line-height:1.45;color:#333}
+
+  table.dtable{border-collapse:collapse;width:100%;font-size:16px;background:#fff}
+  table.dtable th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--hair)}
+  table.dtable td{padding:12px 14px;border-bottom:1px solid var(--hair);color:#333;line-height:1.35;vertical-align:top}
+  table.dtable td:first-child{font-weight:600;color:var(--ink)}
+  table.dtable td .role{display:block;color:var(--muted);font-size:13.5px;font-weight:400;margin-top:3px}
+  table.dtable td.pending{color:var(--accent);font-weight:700;letter-spacing:.08em}
+  table.dtable td.na{color:var(--faint)}
+  .pendbox{border:2px dashed var(--accent);border-radius:10px;padding:14px 16px;background:#fff}
+  .pendtag{display:inline-block;background:var(--accent);color:#fff;font-weight:700;letter-spacing:.14em;font-size:12px;padding:4px 10px;border-radius:4px;margin-bottom:10px}
+
+  .chartbox{margin:2px 0}
+  .fig{display:flex;justify-content:center}
+  .fig svg{width:100%;height:auto;max-height:48vh;display:block}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panels.three{grid-template-columns:1fr 1fr 1fr}
+  .panels>div{padding:0 10px}
+  .panels>div+div{border-left:1px solid var(--hair)}
+  .panels .fig svg{max-height:44vh}
+  @media (max-width:900px){.panels,.panels.three{grid-template-columns:1fr}.panels>div+div{border-left:0;border-top:1px solid var(--hair)}}
+  .legend{display:flex;gap:26px;flex-wrap:wrap;margin-top:4px;justify-content:center;font-size:15px;color:#444}
+  .legend .item{display:flex;align-items:center;gap:8px}
+  .legend .sw{width:16px;height:16px;border-radius:3px;flex:none}
+
+  /* SVG text is sized for a projector */
+  .axlbl{font:500 17px var(--sans);fill:#333}
+  .ptitle{font:600 21px var(--sans);fill:#1a1a1a}
+  .psub{font:400 15px var(--sans);fill:#777}
+  .tick{font:400 15px var(--sans);fill:#888}
+  .val{font:600 16px var(--sans)}
+  .cap{font:400 15px var(--sans);fill:#777}
+  .grid{stroke:#ececea;stroke-width:1}
+  .axis{stroke:#cfccc6;stroke-width:1.2}
+  .zero{stroke:#999;stroke-width:1.6;stroke-dasharray:5 4}
+  .gateln{stroke:var(--gate);stroke-width:2;stroke-dasharray:7 4}
+  .gatetx{font:600 15px var(--sans);fill:var(--gate)}
+  .xlab{font:600 19px var(--sans);fill:#1a1a1a}
+  .xsub{font:400 15px var(--sans);fill:#777}
+  .box{fill:#fff;stroke:#cfccc6;stroke-width:1.4}
+
+  .foot{position:fixed;bottom:20px;left:5vw;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .drafted{position:fixed;bottom:38px;left:5vw;font-size:11.5px;color:var(--faint)}
+  .count{position:fixed;bottom:20px;right:5vw;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .nav{position:fixed;bottom:16px;right:calc(5vw + 64px);display:flex;gap:6px}
+  .nav button{border:1px solid var(--hair);background:#fff;color:var(--muted);width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px}
+  .nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .hint{margin-top:36px;font-size:12px;color:var(--faint)}
+  kbd{font-family:var(--sans);border:1px solid var(--hair);border-bottom-width:2px;border-radius:4px;padding:1px 6px;font-size:11px;color:var(--muted);background:#fff}
+  aside.notes{display:none}
+  body.shownotes .slide.active aside.notes{display:block;position:fixed;left:7vw;right:7vw;bottom:58px;max-height:52vh;overflow:auto;background:#fff;border:1px solid var(--hair);border-left:4px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:16.5px;line-height:1.55;color:#333;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  aside.notes::before{content:"Speaker notes · n to close";display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  aside.notes p{margin:0 0 6px}
+  @media print{
+    body{overflow:visible}
+    #progress,.nav,.count,.hint{display:none}
+    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;height:100vh;transition:none}
+    aside.notes{display:block;margin-top:18px;border-top:1px solid #bbb;padding-top:10px;font-size:12.5px;line-height:1.5;color:#333}
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+  <!-- 1 · TITLE
+       job      the two questions as a headline; the scope in one line
+       source   q94, q95; results/t396 (iterations 1 and 2)
+       numbers  none
+       cut      the nav hint -->
+  <section class="slide active">
+    <div class="wrap">
+      <div class="kicker">miniCANDI · lab meeting</div>
+      <h1>Read starts or read counts? And can the model correct deduplication and run type?</h1>
+      <p class="sub">Iteration one (no training: existing models and data) and iteration two so far (a fair comparison design, controlled pairs, a follow test). One result lands tonight.</p>
+      <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> · <kbd>n</kbd> shows the speaker notes</p>
+      <aside class="notes"><p>Two linked questions. First, which signal representation should the model use. Second, why the model does not correct the deduplication and run-type covariates, and whether a closed form can. They are linked because the closed form we found lives in read-start space.</p></aside>
+    </div>
+  </section>
+
+  <!-- 2 · MOTIVATION · the two questions
+       job      why: Max's two-way test, and the covariates that depth handles but dedup and SE/PE do not
+       source   BACKGROUND_AND_PLAN.md sections 1.5-1.7 (read only), q94, q95
+       numbers  none
+       cut      the panel subtitles -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Motivation</span>the two questions</div>
+      <h2>Two open questions: which representation wins, and why deduplication and run type are not corrected</h2>
+      <div class="chartbox panels"><div class="fig" id="figTwoWay"></div><div class="fig" id="figCovs"></div></div>
+      <aside class="notes"><p>Panel a is Max's two-way test. Each model is converted into the other model's space and scored there. If the read-count model still wins in start space, read starts carry no usable advantage.</p><p>Panel b: depth is corrected exactly, because binomial thinning of a negative binomial is again negative binomial, so the model only needs a depth offset. Deduplication and run type, i.e. single-end against paired-end sequencing, enter only as covariate prompts, and the model barely responds to them.</p></aside>
+    </div>
+  </section>
+
+  <!-- 3 · METHOD · two representations, three score spaces
+       job      what a read start and a read count are, and the three spaces we score in
+       source   LEG_B.md "What ran" (space definitions)
+       numbers  bin widths only (chart labels)
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>representations and score spaces</div>
+      <h2>A read start marks one base; a read count spreads each read over its fragment</h2>
+      <div class="chartbox fig" id="figRep"></div>
+      <p class="note">Deviance skill is the share of a reference model's deviance (a likelihood-based error) that the model removes; higher is better. Compare models within one space only: a skill value in one space is not comparable with one in another.</p>
+      <aside class="notes"><p>The overlap count is the read starts convolved with a box as wide as the fragment, summed over strands. So starts hold strictly more information, but they are much sparser and noisier per bin.</p><p>Going from starts to counts is a known convolution. Going back from counts to starts needs a deconvolution, which we did with Richardson-Lucy, the standard iterative method for Poisson deblurring.</p></aside>
+    </div>
+  </section>
+
+  <!-- 4 · RESULTS · (a) leg B
+       job      one claim, one figure: the read-count model leads in both count spaces; the start-space test is void
+       claim    read-count leads in overlap-count and 1 kb spaces beyond the seed range; start space void (deconvolution failed its check)
+       source   results/t396/legB_spaces/table.tsv, per_assay.tsv
+       numbers  DATA.legB
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(a) iteration one · both models in three spaces</div>
+      <h2>The read-count model leads in both count spaces; the start-space test is void</h2>
+      <div class="chartbox panels three"><div class="fig" id="figB1"></div><div class="fig" id="figB2"></div><div class="fig" id="figB3"></div></div>
+      <div class="legend" id="legB"></div>
+      <ul class="pts">
+        <li>Overlap count: lead <span class="num" id="tB1"></span>. One-kilobase sums: lead <span class="num" id="tB2"></span>. <span id="tBsep"></span></li>
+        <li><span data-src="literal">H3K36me3</span> alone carried <span class="num" id="tK36"></span>; without it the lead is about one seed range.</li>
+        <li>Start space is void: converting counts back to starts failed its round-trip check on two assays, and the deconvolution amplified the count noise.</li>
+      </ul>
+      <aside class="notes"><p>These are the iteration-one models: the same U-Net and recipe, the same training windows, three seeds each. Bars are the mean, open dots are the seeds, and the black line is the seed range, which is our noise criterion here.</p><p>The start-space bars are grey because the conversion check failed before we read the result. We do not tune the deconvolution further. The fair start-space test is the count-input, start-target arm of the new design.</p></aside>
+    </div>
+  </section>
+
+  <!-- 5 · RESULTS · (b) leg A
+       job      one claim, one figure: the covariance term fixes the calibration of the converted read-start model
+       claim    calibration ratio moves to near 1 with the covariance term; after equal recalibration the two models are close
+       source   results/t396/legA_covariance/table.tsv
+       numbers  DATA.legA
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(b) iteration one · calibration after conversion</div>
+      <h2>Adding the covariance term to the conversion repairs the read-start model's calibration</h2>
+      <div class="chartbox fig" id="figA"></div>
+      <ul class="pts">
+        <li>Calibration ratio (one means the predicted spread matches the observed spread): <span class="num" id="tA1"></span> with the independent conversion, <span class="num" id="tA2"></span> with the covariance term.</li>
+        <li>Against the read-count model under the same recalibration, the difference is <span class="num" id="tA3"></span>: <span id="tA3lab"></span>. Calibration no longer separates the two formulations.</li>
+      </ul>
+      <aside class="notes"><p>The earlier conversion from starts to counts treated neighbouring bins as independent, which understates the variance of their sum. So the converted model looked overconfident. The covariance term was fitted on the odd regions and scored on the even regions.</p><p>This is an evaluation artifact, not a model defect.</p></aside>
+    </div>
+  </section>
+
+  <!-- 6 · RESULTS · (c) dedup at base-pair resolution
+       job      one claim, one figure: dedup keeps exactly the distinct 5' positions, per replicate
+       claim    on every replicate unit, dedup-on reads = distinct dedup-off positions, none differing
+       source   results/t396/dedup_1bp/mechanism.tsv
+       numbers  DATA.dedup1bp
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(c) iteration one · deduplication at base-pair resolution</div>
+      <h2>Deduplication keeps exactly one read per start position and strand, within each replicate</h2>
+      <div class="chartbox fig" id="figD"></div>
+      <ul class="pts">
+        <li>On <span class="num" id="tDn"></span> replicate units from <span class="num" id="tDe"></span> single-end experiments, the reads removed are exactly the reads at repeated positions; positions that differ: <span class="num" id="tDabs"></span>. Exact counts, so no noise floor applies.</li>
+        <li>Pooled two-replicate views still repeat a position on <span class="num" id="tDpool"></span> of reads, so deduplication runs per replicate, not per experiment.</li>
+      </ul>
+      <aside class="notes"><p>This confirms the mechanism exactly: deduplication is a cap of one read per position and strand. That cap is closed form in start space, because a bin has a known number of positions. In count space the cap is smeared over the whole fragment span.</p></aside>
+    </div>
+  </section>
+
+  <!-- 7 · RESULTS · (d) SE/PE on EIC pairs
+       job      one claim, one figure: on EIC PE parents no law explains the SE view; the depth convention is fine
+       claim    start law and count law both below the 0.8 gate on the PE parents; depth counts both mates
+       source   results/t396/sepe_cap/table.tsv, results/t396/pe_depth/summary.tsv
+       numbers  DATA.eic.sepe_*, DATA.pe_depth
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(d) iteration one · single-end vs paired-end</div>
+      <h2>On challenge data, neither law explains the single-end view of a paired-end library</h2>
+      <div class="chartbox fig" id="figSE"></div>
+      <ul class="pts">
+        <li>Gap closed: start-space law <span class="num" id="tSE1"></span>, count-space law <span class="num" id="tSE2"></span>; both <span data-src="literal">95%</span> bootstrap intervals (over experiments) stay below the gate. Inconclusive.</li>
+        <li>The depth covariate counts both mates of a paired-end fragment on <span class="num" id="tPE"></span> rows, as the stores do, so the depth input needs no change.</li>
+      </ul>
+      <aside class="notes"><p>Gap closed is defined on the iteration-two method slide: zero means no better than rescaling by depth, one means as good as the law's own noise allows. The gate for "explains" was set before the run.</p><p>Here depth scaling already sits close to the floor, so there is little gap to close. The fitted shape parameter was also unstable across leave-one-out folds.</p></aside>
+    </div>
+  </section>
+
+  <!-- 8 · METHOD · the fair 2 x 2 (the deck's grid table)
+       job      the design of iteration two: input {start, count} x target {start, count}, equal terms
+       source   results/t396/factorial/parity.tsv, train_jobs.tsv, PROBE.md
+       numbers  design constants from DATA (parameter counts, windows, seeds)
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>iteration two · the fair comparison</div>
+      <h2>A <span data-src="literal">2x2</span> design separates the information in the input from the smoothing in the target</h2>
+      <table class="dtable">
+        <thead><tr><th></th><th>count target (overlap counts)</th><th>start target (read starts)</th></tr></thead>
+        <tbody>
+          <tr><td>count input</td><td>count in, count out<span class="role">the current recipe</span></td><td>count in, start out<span class="role">the fair start-space test of a count-input model</span></td></tr>
+          <tr><td>start input</td><td>start in, count out<span class="role">a fixed fragment-span layer turns predicted starts into counts</span></td><td>start in, start out<span class="role">the pure read-start model</span></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Equal terms, checked before training: parameter counts <span class="num" id="tP1"></span> and <span class="num" id="tP2"></span> (<span class="num" id="tPrel"></span> apart); the same training windows in the same order for <span class="num" id="tPseed"></span> seeds; <span class="num" id="tPwin"></span> windows per run; the same learning-rate sweep for every arm. <span id="tPpass"></span></p>
+      <aside class="notes"><p>Reading the grid: if start in, count out matches the current recipe, the gap was the target's smoothing, not the information. If an arm wins in start space but loses in count space, the scoring space decides it.</p><p>Same windows means one batch stream: the hash of the batch sequence is identical across arms for each seed.</p></aside>
+    </div>
+  </section>
+
+  <!-- 9 · METHOD · controlled pairs and the gap-closed measure
+       job      define a controlled pair and the gap-closed measure (with its gate) as a schematic
+       source   results/t396/cf_caps/CF_CAPS.md "Terms"
+       numbers  the gate value and scope only (literal)
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>iteration two · controlled pairs</div>
+      <h2>A controlled pair is one library processed two ways; we ask how much of the difference a law explains</h2>
+      <div class="chartbox fig" id="figGap"></div>
+      <p class="note">Gap closed = (D<sub>depth</sub> − D<sub>law</sub>) / (D<sub>depth</sub> − D<sub>floor</sub>), with D the Poisson deviance of the target track. A law explains the pairs when it closes at least <span data-src="literal">0.8</span> in the top <span data-src="literal">1%</span> of bins (the peaks, where the cap bites). Intervals are <span data-src="literal">95%</span> bootstrap intervals over tracks or experiments.</p>
+      <aside class="notes"><p>On challenge data each pair crosses libraries and labs. On a controlled pair the library is fixed, so only the processing setting differs: deduplication on or off, or paired-end against single-end. The attainable floor is the deviance we would expect if the law's own noise model generated the target.</p><p>On the controlled pairs both laws use the two subsampling rates of the pair, because each arm of the testbed is its own subsample.</p></aside>
+    </div>
+  </section>
+
+  <!-- 10 · RESULTS · (e) caps: controlled pairs vs EIC libraries
+       job      one claim, two panels: the start-space cap explains most of the effect within a library and beats the count law; it fails across libraries
+       claim    controlled: start law above the gate and above the count law; EIC: every law below the gate
+       source   results/t396/cf_caps/table.tsv, per_track.tsv; results/t396/dedup_cap/table.tsv, sepe_cap/table.tsv
+       numbers  DATA.cf, DATA.cf_tracks, DATA.eic
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(e) iteration two · the closed-form cap</div>
+      <h2>Within one library the start-space cap explains most of the effect and beats the count law; across libraries it fails</h2>
+      <div class="chartbox panels"><div class="fig" id="figC1"></div><div class="fig" id="figC2"></div></div>
+      <div class="legend" id="legC"></div>
+      <ul class="pts">
+        <li>Controlled pairs, per track: the start-space cap reached the gate on <span class="num" id="tCtr"></span> (<span data-src="literal">H3K4me3</span> failed); the count law on <span class="num" id="tCtrC"></span>. <span id="tCbeat"></span></li>
+        <li>The subsampling rates are fitted on the table that is scored, which favours the start law; the next slide varies them.</li>
+      </ul>
+      <aside class="notes"><p>Panel a: seven controlled tracks, six histone marks and one DNase-seq track. Panel b: the iteration-one challenge pairs, which cross libraries. The same law that works within a library does not transfer across libraries with one shape per assay.</p><p>Depth scaling is a weaker baseline on the controlled pairs, because two independent subsamples disagree more than a view and its parent. That makes a high gap easier to reach.</p></aside>
+    </div>
+  </section>
+
+  <!-- 11 · RESULTS · (f) sensitivity to the unknown subsampling ratio
+       job      one claim, two panels: the start-law result holds across the plausible band; the count law passes there too, with wide intervals
+       claim    start law above the gate in the plausible band and above the count law at every ratio
+       source   results/t396/cf_caps/q_sensitivity.tsv; plausible bands from CF_CAPS.md
+       numbers  DATA.qs, DATA.bands
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(f) iteration two · robustness of the cap</div>
+      <h2>The start-space cap holds at every plausible subsampling ratio; the count law passes there too, but less surely</h2>
+      <div class="chartbox panels"><div class="fig" id="figQ1"></div><div class="fig" id="figQ2"></div></div>
+      <div class="legend" id="legQ"></div>
+      <ul class="pts">
+        <li>In the shaded band the start law closes <span class="num" id="tQs"></span>; the count law closes <span class="num" id="tQc"></span>, with lower interval bounds down to <span class="num" id="tQclo"></span>.</li>
+        <li>So "the start law explains the pairs" and "it beats the count law" are robust; "the count law fails" is not.</li>
+      </ul>
+      <aside class="notes"><p>The read totals of the variant arms before subsampling are unknown, so the ratio of the two arms' totals is unknown. We swept it. The shaded band is the most plausible range from the iteration-one totals. Reading the portal read counts would replace this sweep with a measurement.</p></aside>
+    </div>
+  </section>
+
+  <!-- 12 · RESULTS · (g) follow test
+       job      one claim, one figure: neither existing model follows the dedup or run-type covariate
+       claim    swapping the covariate changes top-1% deviance by small amounts, mostly inside the seed range
+       source   results/t396/cf_follow/per_track.tsv (relative deviance change computed in the build), CF_FOLLOW.md (model windows)
+       numbers  DATA.follow
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(g) iteration two · do the models follow the covariate?</div>
+      <h2>The existing models barely respond when the deduplication or run-type covariate is swapped</h2>
+      <div class="chartbox fig" id="figF"></div>
+      <div class="legend" id="legF"></div>
+      <ul class="pts">
+        <li>Read-count model: <span id="tFrc"></span>. Read-start model, deduplication only: every seed moves the right way, by <span class="num" id="tFrs"></span>.</li>
+        <li>The closed-form cap corrects these same pairs; neither model does. The two models had unequal training windows; the fair test runs on the new design.</li>
+      </ul>
+      <aside class="notes"><p>For each pair, the model predicts the target once with the source's covariates and once with the target's covariates. A positive change means the target covariates lowered the deviance, i.e. the model followed the swap. Each open dot is one seed, pooled over the tracks, top one percent of bins.</p><p>The follow score against the half-versus-half floor was undefined on most tracks, because the model already beats that floor. So this relative change is the reading that carries the result.</p></aside>
+    </div>
+  </section>
+
+  <!-- 13 · RESULTS · (h) PLACEHOLDER: interim fair 2 x 2
+       job      the interim score table of the four arms; empty and marked PENDING until scores land
+       claim    none yet
+       source   results/t396/factorial_quick/table.tsv (pulled from Fir by the foreman; absent at build time); windows from QUICK.md and PROBE.md
+       numbers  DATA.interim (empty at build), DATA.design.quick_windows
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(h) iteration two · interim</div>
+      <h2 id="intTitle">Fair <span data-src="literal">2x2</span> comparison, interim (<span class="num" id="tQw"></span> windows, <span data-src="literal">1 seed</span>)</h2>
+      <div class="pendbox">
+        <div class="pendtag" id="intTag">PENDING · scores land tonight</div>
+        <table class="dtable" id="intTable">
+          <thead><tr><th>arm</th><th>overlap count (deviance skill)</th><th>read starts, strands summed (deviance skill)</th><th>one-kilobase sums (deviance skill)</th></tr></thead>
+          <tbody>
+            <tr><td>count in, count out<span class="role">current recipe</span></td><td id="int-count_in_count_out-overlap_count" class="pending">PENDING</td><td id="int-count_in_count_out-start_sum" class="na">not scored (count output)</td><td id="int-count_in_count_out-sum_1kb_count" class="pending">PENDING</td></tr>
+            <tr><td>start in, count out<span class="role">fixed fragment-span layer</span></td><td id="int-start_in_count_out-overlap_count" class="pending">PENDING</td><td id="int-start_in_count_out-start_sum" class="pending">PENDING</td><td id="int-start_in_count_out-sum_1kb_count" class="pending">PENDING</td></tr>
+            <tr><td>count in, start out</td><td id="int-count_in_start_out-overlap_count" class="pending">PENDING</td><td id="int-count_in_start_out-start_sum" class="pending">PENDING</td><td id="int-count_in_start_out-sum_1kb_count" class="pending">PENDING</td></tr>
+            <tr><td>start in, start out</td><td id="int-start_in_start_out-overlap_count" class="pending">PENDING</td><td id="int-start_in_start_out-start_sum" class="pending">PENDING</td><td id="int-start_in_start_out-sum_1kb_count" class="pending">PENDING</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">One seed gives no seed range, so no difference here can be called beyond noise. Each cell will show the skill and the pseudoreplicate noise floor of its space. These runs stop at <span class="num" id="tQfrac"></span> of the full training windows, before the learning-rate decay.</p>
+      <aside class="notes"><p>This is a cut-down version of the fair design, run for this meeting: every arm, one seed, a fraction of the training windows. It is an early look only. The full design with three seeds and the learning-rate sweep follows.</p></aside>
+    </div>
+  </section>
+
+  <!-- 14 · NEXT STEPS (deviation from the paper-arc options slide: the foreman asked for next steps, which are already decided and running)
+       job      where we stand in one headline, then the three next steps
+       source   results/t396/factorial/train_jobs.tsv (run counts); BACKGROUND_AND_PLAN.md iterations 3 and 4
+       numbers  run counts from DATA
+       cut      the third card's second sentence -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Next steps</span>iterations two to four</div>
+      <h2>The cap is real and closed form within a library; the models do not learn it from a covariate prompt</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--rc)"><div class="rl">Iteration two · queued</div><p>The full fair design: <span class="num" id="tN1"></span> runs (<span class="num" id="tN2"></span> arms × <span class="num" id="tN3"></span> learning rates × <span class="num" id="tN4"></span> seeds, <span class="num" id="tN5"></span> windows each), scored in all three spaces.</p></div>
+        <div class="card" style="--c:var(--rs)"><div class="rl">Iteration three · cap output layer</div><p>Build the start-space cap into the model's output, as the depth offset was built, with the subsampling rates and a per-library shape. Test it on deduplication and run-type pairs.</p></div>
+        <div class="card" style="--c:var(--gate)"><div class="rl">Iteration four · more views</div><p>Retrain with a fraction of the dedup-off and single-end views to test whether more views help. Single-end views can be made from any paired-end library.</p></div>
+      </div>
+      <aside class="notes"><p>Iteration three needs a read-start representation inside the model, even if the output is scored as counts. So the representation question and the correction question are linked: the fair design informs which representation hosts the cap layer.</p></aside>
+    </div>
+  </section>
+
+</div>
+
+<div class="drafted">All text on these slides was drafted by the agent (Claude) for the PI's review.</div>
+<div class="foot">miniCANDI · read starts vs read counts · deduplication and run type</div>
+<div class="nav"><button id="prev" aria-label="previous">&larr;</button><button id="next" aria-label="next">&rarr;</button></div>
+<div class="count"><span id="cur"></span> / <span id="tot"></span></div>
+
+<script>
+/* Every measured number below comes from DATA, embedded by build_deck.py from the result
+   files. Differences, counts and "beyond noise" labels are computed here, never typed. */
+const DATA = __DATA__;
+const put=(id,html)=>{const e=document.getElementById(id); if(e) e.innerHTML=html;};
+const f2=v=>(v<0?'−':'')+Math.abs(v).toFixed(2);
+const f3=v=>(v<0?'−':'')+Math.abs(v).toFixed(3);
+const sg3=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3);
+const pct=(v,d=1)=>(100*v).toFixed(d)+'%';
+const kw=n=>n.toLocaleString('en-US');
+const RC='var(--rc)', RS='var(--rs)', VOID='var(--void)', GATE=0.8;
+const svg=(W,H,inner)=>`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+const mk=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#aaa"/></marker></defs>`;
+function legend(id, items){put(id, items.map(([c,l])=>`<span class="item"><span class="sw" style="background:${c}"></span>${l}</span>`).join(''));}
+const B=DATA.legB, it1=kw(DATA.design.it1_windows), nSeedB=B.count.reference.seeds.length;
+
+/* ---- leg B: one panel per space; bar = mean, dots = seeds, line = seed range ---- */
+function legBpanel(title, sub, d, voided){
+  const W=460,H=430,top=92,bottom=64,left=64,yMax=0.8;
+  const yy=v=>top+(H-top-bottom)*(1-Math.max(0,v)/yMax), pB=H-bottom;
+  let s=`<text x="12" y="30" class="ptitle">${title}</text><text x="12" y="56" class="psub">${sub}</text>`;
+  for(let t=0;t<=yMax+1e-9;t+=0.2){s+=`<line x1="${left}" y1="${yy(t)}" x2="${W-16}" y2="${yy(t)}" class="grid"/><text x="${left-10}" y="${yy(t)+5}" text-anchor="end" class="tick">${t.toFixed(1)}</text>`;}
+  [['read-count',d.reference,RC,150],['read-start',d.read_start,RS,330]].forEach(([l,r,c,x])=>{
+    const col=voided?VOID:c;
+    s+=`<rect x="${x-50}" y="${yy(r.v)}" width="100" height="${pB-yy(r.v)}" fill="${col}" opacity="${voided?0.6:0.85}" rx="2"/>`;
+    const mn=Math.min(...r.seeds), mx=Math.max(...r.seeds);
+    s+=`<line x1="${x}" y1="${yy(mn)}" x2="${x}" y2="${yy(mx)}" stroke="#222" stroke-width="2"/>`;
+    r.seeds.forEach((v,i)=>{s+=`<circle cx="${x-14+14*i}" cy="${yy(v)}" r="5" fill="#fff" stroke="#222" stroke-width="1.6"/>`;});
+    s+=`<text x="${x}" y="${yy(mx)-12}" text-anchor="middle" class="val" fill="${voided?'#888':c}">${r.v.toFixed(3)}</text>`;
+    s+=`<text x="${x}" y="${pB+26}" text-anchor="middle" class="axlbl">${l} model</text>`;
+    s+=`<text x="${x}" y="${pB+48}" text-anchor="middle" class="cap">seed range ${r.range.toFixed(3)}</text>`;
+  });
+  if(voided) s+=`<text x="${W/2+30}" y="${top-6}" text-anchor="middle" class="val" fill="#666">void: conversion check failed</text>`;
+  s+=`<text transform="translate(18,${(top+pB)/2}) rotate(-90)" text-anchor="middle" class="cap">deviance skill (higher is better)</text>`;
+  return svg(W,H+8,s);
+}
+const subB=`iteration-one models, ${it1} windows, ${nSeedB} seeds`;
+put('figB1', legBpanel('(a) Overlap count, 25 bp bins', subB, B.count, false));
+put('figB2', legBpanel('(b) Overlap counts summed per 1 kb', subB, B.kb, false));
+put('figB3', legBpanel('(c) Read starts, strands summed', 'read-count model deconvolved to starts', B.start, true));
+legend('legB', [[RC,'read-count model'],[RS,'read-start model'],[VOID,'void (not interpreted)']]);
+const leadB=k=>B[k].reference.v-B[k].read_start.v;
+put('tB1', `${sg3(leadB('count'))} (seed ranges ${B.count.reference.range.toFixed(3)}, ${B.count.read_start.range.toFixed(3)})`);
+put('tB2', `${sg3(leadB('kb'))} (seed ranges ${B.kb.reference.range.toFixed(3)}, ${B.kb.read_start.range.toFixed(3)})`);
+(function(){
+  const sep=k=>Math.min(...B[k].reference.seeds)>Math.max(...B[k].read_start.seeds) && leadB(k)>Math.max(B[k].reference.range,B[k].read_start.range);
+  put('tBsep', sep('count')&&sep('kb') ? 'In both spaces the lead exceeds both seed ranges, and every read-count seed beats every read-start seed.' : 'At least one lead does not clear the seed ranges.');
+})();
+put('tK36', `${f3(B.k36_share)} of the ${f3(leadB('count'))} overlap-count lead`);
+
+/* ---- generic horizontal dot/interval plot ---------------------------------------- */
+function hplot(o){
+  const W=o.W||1100, Lg=o.Lg||380, R=o.R||40, top=o.sub?100:72, step=o.step||62, bottom=62;
+  const H=top+o.rows.length*step+bottom, pW=W-Lg-R, pB=H-bottom;
+  const xx=v=>Lg+(Math.min(o.xmax,Math.max(o.xmin,v))-o.xmin)/(o.xmax-o.xmin)*pW;
+  const y=i=>top+step*(i+0.5);
+  let s=mk+`<text x="12" y="32" class="ptitle">${o.title}</text>`;
+  if(o.sub) s+=`<text x="12" y="60" class="psub">${o.sub}</text>`;
+  (o.ticks||[]).forEach(t=>{s+=`<line x1="${xx(t)}" y1="${top-6}" x2="${xx(t)}" y2="${pB}" class="grid"/><text x="${xx(t)}" y="${pB+24}" text-anchor="middle" class="tick">${o.tickfmt?o.tickfmt(t):t}</text>`;});
+  if(o.ref){s+=`<line x1="${xx(o.ref.x)}" y1="${top-10}" x2="${xx(o.ref.x)}" y2="${pB}" class="zero"/><text x="${xx(o.ref.x)}" y="${top-14}" text-anchor="middle" class="cap">${o.ref.label}</text>`;}
+  if(o.gate!==undefined){s+=`<line x1="${xx(o.gate)}" y1="${top-10}" x2="${xx(o.gate)}" y2="${pB}" class="gateln"/><text x="${xx(o.gate)+6}" y="${top-14}" class="gatetx">gate ${o.gate}</text>`;}
+  o.rows.forEach((r,i)=>{
+    s+=`<text x="${Lg-16}" y="${y(i)+6}" text-anchor="end" class="axlbl">${r.lab}</text>`;
+    if(r.lo!==undefined){
+      s+=`<line x1="${xx(r.lo)}" y1="${y(i)}" x2="${xx(r.hi)}" y2="${y(i)}" stroke="${r.col}" stroke-width="3.4" stroke-linecap="round"/>`;
+      if(r.lo<o.xmin) s+=`<line x1="${xx(o.xmin)+16}" y1="${y(i)}" x2="${xx(o.xmin)+1}" y2="${y(i)}" stroke="${r.col}" stroke-width="3" marker-end="url(#ar)"/>`;
+    }
+    if(r.seeds) r.seeds.forEach(v=>{s+=`<circle cx="${xx(v)}" cy="${y(i)}" r="5.5" fill="#fff" stroke="${r.col}" stroke-width="2"/>`;});
+    s+=`<circle cx="${xx(r.v)}" cy="${y(i)}" r="${r.seeds?4:6.5}" fill="${r.col}"/>`;
+    const lbl=r.vlab!==undefined?r.vlab:(o.fmt||f2)(r.v);
+    s+=o.labelRight?`<text x="${Lg+pW+16}" y="${y(i)+6}" class="val" fill="${r.col}">${lbl}</text>`:`<text x="${xx(r.v)}" y="${y(i)-13}" text-anchor="middle" class="val" fill="${r.col}">${lbl}</text>`;
+  });
+  s+=`<text x="${Lg+pW}" y="${H-10}" text-anchor="end" class="cap">${o.axis}</text>`;
+  return svg(W,H,s);
+}
+
+/* ---- leg A ---------------------------------------------------------------------- */
+const A=DATA.legA;
+put('figA', hplot({title:'Calibration ratio of the iteration-one models, scored as overlap counts',
+  sub:`mean over ${B.n_assays_all} assays and ${A.rs_independent.seeds.length} seeds (open dots); ${it1} training windows each`,
+  rows:[
+    {lab:'read-start, independent conversion', ...A.rs_independent, col:RS},
+    {lab:'read-start, with covariance term', ...A.rs_cov_loo, col:RS},
+    {lab:'read-count, as stored', ...A.ref_stored, col:RC},
+    {lab:'read-count, same recalibration', ...A.ref_scaled_loo, col:RC}],
+  xmin:0.95, xmax:1.32, ticks:[1.0,1.1,1.2,1.3], tickfmt:t=>t.toFixed(1), fmt:f3,
+  ref:{x:1, label:'calibrated'}, axis:'calibration ratio (above one: predicted spread too narrow)'}));
+put('tA1', `${f3(A.rs_independent.v)} (seed range ${f3(A.rs_independent.range)})`);
+put('tA2', `${f3(A.rs_cov_loo.v)} (seed range ${f3(A.rs_cov_loo.range)})`);
+(function(){
+  const d=A.rs_cov_loo.v-A.ref_scaled_loo.v, r1=A.rs_cov_loo.range, r2=A.ref_scaled_loo.range, ad=Math.abs(d);
+  put('tA3', `${sg3(d)} (seed ranges ${f3(r1)}, ${f3(r2)})`);
+  put('tA3lab', ad<Math.min(r1,r2)?'inside both seed ranges':ad<Math.max(r1,r2)?'inside the larger seed range, though not the smaller':'beyond both seed ranges');
+})();
+
+/* ---- dedup at 1 bp --------------------------------------------------------------- */
+(function(){
+  const U=DATA.dedup1bp.units, W=1100, Lg=380, R=60, top=80, step=34, bottom=60;
+  const H=top+U.length*step+bottom, pW=W-Lg-R, pB=H-bottom, xmax=0.5, xx=v=>Lg+v/xmax*pW;
+  let s=`<text x="12" y="32" class="ptitle">Share of reads removed by deduplication, per replicate (bar)</text><text x="12" y="58" class="psub">and share of reads at an already-seen start position and strand (black tick) · exact counts, no model</text>`;
+  [0,0.1,0.2,0.3,0.4,0.5].forEach(t=>{s+=`<line x1="${xx(t)}" y1="${top-4}" x2="${xx(t)}" y2="${pB}" class="grid"/><text x="${xx(t)}" y="${pB+22}" text-anchor="middle" class="tick">${(t*100).toFixed(0)}%</text>`;});
+  U.forEach((u,i)=>{const yc=top+step*(i+0.5);
+    s+=`<text x="${Lg-14}" y="${yc+6}" text-anchor="end" class="axlbl">${u.lab}</text>`;
+    s+=`<rect x="${Lg}" y="${yc-11}" width="${xx(u.removed)-Lg}" height="22" fill="${RS}" opacity="0.8" rx="2"/>`;
+    s+=`<line x1="${xx(u.repeated)}" y1="${yc-15}" x2="${xx(u.repeated)}" y2="${yc+15}" stroke="#111" stroke-width="3"/>`;
+    s+=`<text x="${xx(u.removed)+12}" y="${yc+6}" class="cap">${pct(u.removed)} · ${u.equal&&u.absent===0?'identical':'differs'}</text>`;});
+  s+=`<text x="${Lg+pW}" y="${H-10}" text-anchor="end" class="cap">share of the dedup-off reads of the replicate</text>`;
+  put('figD', svg(W,H,s));
+  put('tDn', U.length); put('tDe', DATA.dedup1bp.n_exp);
+  put('tDabs', U.reduce((a,u)=>a+u.absent,0));
+  const P=DATA.dedup1bp.pooled_rep; put('tDpool', `${pct(Math.min(...P))} to ${pct(Math.max(...P))}`);
+})();
+
+/* ---- SE/PE on EIC ---------------------------------------------------------------- */
+const E=DATA.eic;
+const gfmt=r=>`${f2(r.v)} [${f2(r.lo)}, ${f2(r.hi)}]`;
+put('figSE', hplot({title:'Single-end view predicted from its paired-end parent · challenge data · top 1% of bins',
+  sub:`${E.sepe_start.n} paired-end parents · closed-form laws, no model · line = 95% bootstrap interval over experiments`,
+  rows:[{lab:'start-space cap, one mate kept', ...E.sepe_start, col:RS, vlab:gfmt(E.sepe_start)},
+        {lab:'count-space saturation law', ...E.sepe_count, col:RC, vlab:gfmt(E.sepe_count)}],
+  xmin:-0.6, xmax:1.05, ticks:[-0.5,0,0.5,1], gate:GATE, step:80,
+  ref:{x:0,label:'depth scaling'}, axis:'gap closed versus depth scaling (one = attainable floor)'}));
+put('tSE1', gfmt(E.sepe_start)); put('tSE2', gfmt(E.sepe_count));
+put('tPE', `${DATA.pe_depth.pe_lines_eq} of ${DATA.pe_depth.pe_rows} paired-end`);
+
+/* ---- gap-closed schematic -------------------------------------------------------- */
+put('figGap', svg(1100,330,mk+`
+  <text x="12" y="32" class="ptitle">(a) Controlled pair</text>
+  <rect x="20" y="62" width="300" height="70" rx="10" class="box"/><text x="170" y="94" text-anchor="middle" class="xlab">one library</text><text x="170" y="118" text-anchor="middle" class="xsub">same cells, same lab</text>
+  <line x1="320" y1="84" x2="400" y2="70" class="axis" marker-end="url(#ar)"/><line x1="320" y1="110" x2="400" y2="126" class="axis" marker-end="url(#ar)"/>
+  <text x="410" y="74" class="axlbl">source: deduplication off, or paired-end</text><text x="410" y="132" class="axlbl">target: deduplication on, or single-end</text>
+  <line x1="20" y1="170" x2="1080" y2="170" class="grid"/>
+  <text x="12" y="204" class="ptitle">(b) Gap closed, on the target's Poisson deviance</text>
+  <line x1="120" y1="270" x2="1000" y2="270" class="axis"/>
+  <circle cx="160" cy="270" r="8" fill="#555"/><text x="160" y="304" text-anchor="middle" class="axlbl">attainable floor</text><text x="160" y="250" text-anchor="middle" class="cap">law's own noise</text>
+  <circle cx="300" cy="270" r="8" fill="var(--rs)"/><text x="300" y="304" text-anchor="middle" class="axlbl" fill="var(--rs)">the law</text>
+  <circle cx="960" cy="270" r="8" fill="#999"/><text x="960" y="304" text-anchor="middle" class="axlbl">depth scaling</text><text x="960" y="250" text-anchor="middle" class="cap">source × ratio of read totals</text>
+  <line x1="955" y1="232" x2="305" y2="232" stroke="var(--rs)" stroke-width="3" marker-end="url(#ar)"/>
+  <text x="630" y="222" text-anchor="middle" class="val" fill="var(--rs)">gap closed by the law</text>
+  <text x="630" y="304" text-anchor="middle" class="cap">← lower deviance is better</text>`));
+
+/* ---- caps: controlled pairs vs EIC ---------------------------------------------- */
+const C=DATA.cf;
+const capRows=(a,b,c,d)=>[
+  {lab:'dedup, start space', ...a, col:RS},{lab:'dedup, count space', ...b, col:RC},
+  {lab:'run type, start space', ...c, col:RS},{lab:'run type, count space', ...d, col:RC}];
+put('figC1', hplot({title:'(a) Controlled pairs, within one library', sub:`${C.dedup_start.n} tracks · rates fitted · top 1% of bins`,
+  rows:capRows(C.dedup_start,C.dedup_count,C.run_type_start,C.run_type_count),
+  xmin:-0.2, xmax:1.05, ticks:[0,0.5,1], gate:GATE, W:640, Lg:230, step:66,
+  ref:{x:0,label:'depth scaling'}, axis:'gap closed, 95% bootstrap interval (note the scale)'}));
+put('figC2', hplot({title:'(b) Challenge pairs, across libraries', sub:`dedup ${E.dedup_start.n} held-out pairs · run type ${E.sepe_start.n} parents · top 1%`,
+  rows:capRows(E.dedup_start,E.dedup_count,E.sepe_start,E.sepe_count),
+  xmin:-3, xmax:1.1, ticks:[-3,-2,-1,0,1], gate:GATE, W:640, Lg:230, step:66,
+  ref:{x:0,label:'depth scaling'}, axis:'gap closed, 95% interval (arrow: continues below −3)'}));
+legend('legC', [[RS,'start-space cap (one read per position and strand)'],[RC,'count-space saturation law'],['var(--gate)','gate for "explains"']]);
+(function(){
+  const T=DATA.cf_tracks, n=T.length;
+  const cnt=k=>T.filter(t=>t[k]>=GATE).length;
+  const sd=cnt('dedup_start'), sr=cnt('run_type_start'), cd=cnt('dedup_count'), cr=cnt('run_type_count');
+  put('tCtr', sd===sr?`${sd} of ${n} tracks for each covariate`:`${sd} (dedup) and ${sr} (run type) of ${n} tracks`);
+  put('tCtrC', cd===cr?`${cd} of ${n}`:`${cd} (dedup) and ${cr} (run type) of ${n}`);
+  put('tCbeat', (C.dedup_start.beats&&C.run_type_start.beats)?'Pooled, the start law beats the count law for both covariates (the 95% interval of their difference excludes zero).':'Pooled, the start law does not beat the count law for both covariates.');
+})();
+
+/* ---- q sensitivity --------------------------------------------------------------- */
+const inBand=(p,b)=>p.rho>=b[0]-1e-9&&p.rho<=b[1]+1e-9;
+function qpanel(title, Q, band){
+  const pts=Q.start, W=620,H=430,top=80,bottom=70,left=70,R=24,ymin=-1,ymax=1.1;
+  const n=pts.length, xs=i=>left+(W-left-R)*(i+0.5)/n, yy=v=>top+(H-top-bottom)*(ymax-Math.max(ymin,Math.min(ymax,v)))/(ymax-ymin), pB=H-bottom;
+  let s=`<text x="12" y="32" class="ptitle">${title}</text><text x="12" y="58" class="psub">${pts[0].n} controlled tracks · top 1% of bins · 95% bootstrap interval</text>`;
+  const bi=pts.map((p,i)=>inBand(p,band)?i:-1).filter(i=>i>=0);
+  if(bi.length){const w=(W-left-R)/n; s+=`<rect x="${xs(bi[0])-w/2}" y="${top}" width="${w*bi.length}" height="${pB-top}" fill="#efe9dd"/><text x="${xs(bi[0])-w/2+6}" y="${pB-8}" class="cap">most plausible</text>`;}
+  [-1,-0.5,0,0.5,1].forEach(t=>{s+=`<line x1="${left}" y1="${yy(t)}" x2="${W-R}" y2="${yy(t)}" class="grid"/><text x="${left-8}" y="${yy(t)+5}" text-anchor="end" class="tick">${t}</text>`;});
+  s+=`<line x1="${left}" y1="${yy(GATE)}" x2="${W-R}" y2="${yy(GATE)}" class="gateln"/>`;
+  [['count',RC,6],['start',RS,-6]].forEach(([k,c,dx])=>{
+    const P=Q[k]; let d='';
+    P.forEach((p,i)=>{d+=(i?'L':'M')+(xs(i)+dx)+','+yy(p.v);
+      s+=`<line x1="${xs(i)+dx}" y1="${yy(p.lo)}" x2="${xs(i)+dx}" y2="${yy(p.hi)}" stroke="${c}" stroke-width="2.4"/>`;});
+    s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.6"/>`;
+    P.forEach((p,i)=>{s+=`<circle cx="${xs(i)+dx}" cy="${yy(p.v)}" r="5.5" fill="${c}"/>`;});
+  });
+  pts.forEach((p,i)=>{s+=`<text x="${xs(i)}" y="${pB+24}" text-anchor="middle" class="tick">${p.rho}</text>`;});
+  s+=`<text x="${(left+W-R)/2}" y="${H-12}" text-anchor="middle" class="cap">ratio of the two arms' read totals before subsampling</text>`;
+  s+=`<text transform="translate(18,${(top+pB)/2}) rotate(-90)" text-anchor="middle" class="cap">gap closed</text>`;
+  return svg(W,H,s);
+}
+put('figQ1', qpanel('(a) Deduplication', DATA.qs.dedup, DATA.bands.dedup));
+put('figQ2', qpanel('(b) Run type (histone band shaded)', DATA.qs.run_type, DATA.bands.run_type));
+legend('legQ', [[RS,'start-space cap'],[RC,'count-space saturation law'],['var(--gate)','gate for "explains" (dashed)']]);
+(function(){
+  const S=[],Cv=[],Clo=[];
+  [['dedup',DATA.bands.dedup],['run_type',DATA.bands.run_type]].forEach(([k,b])=>{
+    DATA.qs[k].start.forEach(p=>{if(inBand(p,b)) S.push(p.v);});
+    DATA.qs[k].count.forEach(p=>{if(inBand(p,b)){Cv.push(p.v);Clo.push(p.lo);}});});
+  put('tQs', `${f2(Math.min(...S))} to ${f2(Math.max(...S))}`);
+  put('tQc', `${f2(Math.min(...Cv))} to ${f2(Math.max(...Cv))}`);
+  put('tQclo', f2(Math.min(...Clo)));
+})();
+
+/* ---- follow test ----------------------------------------------------------------- */
+(function(){
+  const F=DATA.follow, cov={dedup:'dedup',run_type:'run type'}, dir={base_to_variant:'base → variant',variant_to_base:'variant → base'};
+  const rng=a=>Math.max(...a)-Math.min(...a), mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const rows=F.map(r=>({lab:`${r.model==='rc'?'read-count':'read-start'} · ${cov[r.cov]} · ${dir[r.dir]}`, v:mean(r.seeds), seeds:r.seeds, col:r.model==='rc'?RC:RS,
+            vlab:`${sg3(mean(r.seeds))} (seed range ${rng(r.seeds).toFixed(3)})`}));
+  put('figF', hplot({title:'Relative deviance change when the covariate is swapped to the target · top 1% of bins',
+    sub:`read-count model: final recipe, ${kw(DATA.design.rc_follow_windows)} windows · read-start model: ${it1} windows · overlap-count space · ${DATA.follow_n_tracks} tracks pooled`,
+    rows, xmin:-0.2, xmax:0.35, ticks:[-0.2,-0.1,0,0.1,0.2,0.3], step:42, W:1200, Lg:400, R:290, labelRight:true,
+    ref:{x:0,label:'no response'}, axis:'(deviance with source covariates − with target covariates) / with source covariates'}));
+  legend('legF', [[RC,'read-count model (final recipe)'],[RS,'read-start model (fewer windows)'],['#fff;border:2px solid #777;border-radius:50%','open dots: seeds; filled dot: mean']]);
+  const rc=F.filter(r=>r.model==='rc'), pos=rc.filter(r=>Math.min(...r.seeds)>0);
+  put('tFrc', `${rc.length-pos.length} of ${rc.length} rows cross zero or move the wrong way; ${pos.length} moves the right way on every seed, by at most ${sg3(Math.max(...pos.flatMap(r=>r.seeds)))}`);
+  const rs=F.filter(r=>r.model==='rs'&&r.cov==='dedup').flatMap(r=>r.seeds);
+  put('tFrs', `${sg3(Math.min(...rs))} to ${sg3(Math.max(...rs))}`);
+})();
+
+/* ---- the 2 x 2 parity ----------------------------------------------------------- */
+(function(){
+  const P=DATA.parity, v=Object.values(P.params);
+  put('tP1', kw(Math.min(...v))); put('tP2', kw(Math.max(...v)));
+  put('tPrel', ((Math.max(...v)-Math.min(...v))/Math.min(...v)*100).toFixed(3)+'%');
+  put('tPseed', `${P.seeds_same_batches} of ${DATA.full.seeds}`); put('tPwin', kw(DATA.design.full_windows));
+  put('tPpass', P.all_pass?`All ${v.length} arms passed the check.`:'Not every arm passed the check.');
+  put('tN1', DATA.full.runs); put('tN2', DATA.full.arms); put('tN3', DATA.full.lrs); put('tN4', DATA.full.seeds); put('tN5', kw(DATA.design.full_windows));
+})();
+
+/* ---- interim 2 x 2: fills only when the build found the table -------------------- */
+(function(){
+  put('tQw', kw(DATA.design.quick_windows));
+  put('tQfrac', pct(DATA.design.quick_windows/DATA.design.full_windows,0));
+  const I=DATA.interim, keys=Object.keys(I);
+  keys.forEach(k=>{const [arm,space]=k.split('|'); const e=document.getElementById(`int-${arm}-${space}`);
+    if(e){e.className=''; e.innerHTML=`${I[k].v.toFixed(3)} <span class="role">noise floor ${I[k].floor.toFixed(3)}</span>`;}});
+  if(keys.length){put('intTag','INTERIM · one seed, no seed range');}
+})();
+
+/* ---- schematics ------------------------------------------------------------------ */
+put('figTwoWay', svg(600,400,mk+`
+  <text x="12" y="30" class="ptitle">(a) Max's two-way test</text>
+  <rect x="20" y="70" width="200" height="64" rx="10" fill="#fff" stroke="var(--rs)" stroke-width="2.4"/><text x="120" y="108" text-anchor="middle" class="xlab" fill="var(--rs)">read-start model</text>
+  <line x1="220" y1="102" x2="370" y2="102" class="axis" marker-end="url(#ar)"/><text x="295" y="90" text-anchor="middle" class="cap">extend by span</text>
+  <rect x="375" y="70" width="205" height="64" rx="10" class="box"/><text x="477" y="100" text-anchor="middle" class="axlbl">scored as counts</text><text x="477" y="122" text-anchor="middle" class="cap">first leg</text>
+  <rect x="20" y="220" width="200" height="64" rx="10" fill="#fff" stroke="var(--rc)" stroke-width="2.4"/><text x="120" y="258" text-anchor="middle" class="xlab" fill="var(--rc)">read-count model</text>
+  <line x1="220" y1="252" x2="370" y2="252" class="axis" marker-end="url(#ar)"/><text x="295" y="240" text-anchor="middle" class="cap">deconvolve</text>
+  <rect x="375" y="220" width="205" height="64" rx="10" class="box"/><text x="477" y="250" text-anchor="middle" class="axlbl">scored as starts</text><text x="477" y="272" text-anchor="middle" class="cap">second leg</text>
+  <text x="300" y="340" text-anchor="middle" class="axlbl">Does the read-count model still win</text><text x="300" y="366" text-anchor="middle" class="axlbl">on the read-start model's own ground?</text>`));
+put('figCovs', svg(600,400,`
+  <text x="12" y="30" class="ptitle">(b) Which covariates the model corrects</text>
+  <text x="20" y="78" class="cap">covariate</text><text x="250" y="78" class="cap">how it enters the model</text>
+  <line x1="20" y1="90" x2="580" y2="90" class="grid"/>
+  <text x="20" y="134" class="xlab">read depth</text><text x="250" y="124" class="axlbl" fill="var(--rc)">exact closed-form offset</text><text x="250" y="148" class="cap">thinning keeps the distribution family</text>
+  <line x1="20" y1="174" x2="580" y2="174" class="grid"/>
+  <text x="20" y="218" class="xlab">deduplication</text><text x="250" y="208" class="axlbl" fill="var(--accent)">covariate prompt only</text><text x="250" y="232" class="cap">no mechanism; model barely responds</text>
+  <line x1="20" y1="258" x2="580" y2="258" class="grid"/>
+  <text x="20" y="302" class="xlab">run type</text><text x="250" y="292" class="axlbl" fill="var(--accent)">covariate prompt only</text><text x="250" y="316" class="cap">single-end vs paired-end; same problem</text>
+  <text x="300" y="370" text-anchor="middle" class="axlbl">Is there a closed form for these two, too?</text>`));
+put('figRep', svg(1150,320,mk+`
+  <text x="12" y="30" class="ptitle">(a) One read, two representations</text>
+  ${Array.from({length:10},(_,i)=>`<rect x="${60+i*52}" y="70" width="52" height="40" fill="none" stroke="#ddd"/>`).join('')}
+  <text x="345" y="62" text-anchor="middle" class="cap">25 bp bins</text>
+  <line x1="190" y1="140" x2="420" y2="140" stroke="#444" stroke-width="5"/><circle cx="190" cy="140" r="8" fill="var(--rs)"/>
+  <text x="305" y="132" text-anchor="middle" class="cap">read, extended to the fragment</text>
+  <text x="190" y="176" text-anchor="middle" class="axlbl" fill="var(--rs)">start: one bin, one strand</text>
+  <rect x="164" y="190" width="208" height="22" fill="var(--rc)" opacity="0.75"/><text x="268" y="236" text-anchor="middle" class="axlbl" fill="var(--rc)">count: every bin the fragment overlaps</text>
+  <line x1="640" y1="20" x2="640" y2="310" class="grid"/>
+  <text x="662" y="30" class="ptitle">(b) Three score spaces</text>
+  <rect x="662" y="58" width="470" height="66" rx="10" class="box"/><text x="680" y="86" class="xlab">overlap count</text><text x="680" y="110" class="cap">25 bp bins; the read-count model's own space</text>
+  <rect x="662" y="136" width="470" height="66" rx="10" class="box"/><text x="680" y="164" class="xlab">read starts, both strands summed</text><text x="680" y="188" class="cap">25 bp bins; the read-start model's own space</text>
+  <rect x="662" y="214" width="470" height="66" rx="10" class="box"/><text x="680" y="242" class="xlab">overlap counts summed per 1 kb</text><text x="680" y="266" class="cap">neutral: the span shape barely matters at this width</text>`));
+
+/* ---- navigation and speaker notes ----------------------------------------------- */
+const slides=[...document.querySelectorAll('.slide')];
+const tot=slides.length; let cur=0;
+document.getElementById('tot').textContent=tot;
+function show(i){cur=Math.max(0,Math.min(tot-1,i));slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('cur').textContent=cur+1;document.getElementById('progress').style.width=((cur+1)/tot*100)+'%';}
+const next=()=>show(cur+1), prev=()=>show(cur-1);
+document.getElementById('next').onclick=next; document.getElementById('prev').onclick=prev;
+window.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0);} else if(e.key==='End'){show(tot-1);}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();document.body.classList.toggle('shownotes');}
+  else if(e.key==='Escape'){document.body.classList.remove('shownotes');}
+});
+const h0=parseInt((location.hash||'').slice(1)); show(isNaN(h0)?0:h0-1);
+</script>
+</body>
+</html>
