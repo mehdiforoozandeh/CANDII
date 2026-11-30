@@ -1,0 +1,5 @@
+model	seed	scores_json	n_targets	expected_n_targets	expected	computed	diff	status
+count_in_count_out	0	/project/def-maxwl/mforooz/t396/factorial_quick/runs/count_in_count_out__cpu/seed0/p256_dev/scores.json	43	43	0.429029	0.429029	-5.55112e-17	pass
+count_in_start_out	0	/project/def-maxwl/mforooz/t396/factorial_quick/runs/count_in_start_out__cpu/seed0/p256_dev/scores.json	43	43	0.214535	0.214535	2.77556e-17	pass
+start_in_count_out	0	/project/def-maxwl/mforooz/t396/factorial_quick/runs/start_in_count_out__cpu/seed0/p256_dev/scores.json	43	43	0.25129	0.25129	5.55112e-17	pass
+start_in_start_out	0	/project/def-maxwl/mforooz/t396/factorial_quick/runs/start_in_start_out__cpu/seed0/p256_dev/scores.json	43	43	0.159615	0.159615	8.32667e-17	pass

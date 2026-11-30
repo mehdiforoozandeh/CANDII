@@ -1,0 +1,153 @@
+space	model	calibration	regions	n_iter	macro	skill	r2	calibration_ratio	ratio_to_halves	floor	seed_range	per_seed	n_seeds	n_assays	every_seed_above	flag
+overlap_count	count_in_count_out	native	all	NA	scorable	0.429029	0.30772	1.02846	0.314814	0.519412	0	0:0.429029	1	9	count_in_start_out,start_in_count_out,start_in_start_out	
+overlap_count	count_in_count_out	native	all	NA	all_assays	0.523764	0.347763	1.04234	0.320783	0.478685	0	0:0.523764	1	22	count_in_start_out,start_in_count_out,start_in_start_out	
+overlap_count	count_in_count_out	native	all	NA	scorable_without_H3K36me3	0.454783	0.29857	1.0363	0.31685	0.525205	0	0:0.454783	1	8	count_in_start_out,start_in_count_out,start_in_start_out	
+overlap_count	count_in_count_out	native	all	NA	H3K36me3	0.222994	0.380917	0.965733	0.298526	0.473065	0	0:0.222994	1	1	count_in_start_out,start_in_count_out,start_in_start_out	
+overlap_count	count_in_count_out	native	pair	NA	scorable	0.43836	0.291139	1.00239	0.312221	0.52976	0	0:0.43836	1	9	count_in_start_out,start_in_count_out,start_in_start_out	
+overlap_count	count_in_count_out	native	pair	NA	all_assays	0.523011	0.339123	0.999378	0.317259	0.476771	0	0:0.523011	1	22	count_in_start_out,start_in_count_out,start_in_start_out	
+overlap_count	count_in_count_out	native	pair	NA	scorable_without_H3K36me3	0.462374	0.29126	1.01334	0.31586	0.524857	0	0:0.462374	1	8	count_in_start_out,start_in_count_out,start_in_start_out	
+overlap_count	count_in_count_out	native	pair	NA	H3K36me3	0.246249	0.290169	0.914749	0.283109	0.568986	0	0:0.246249	1	1	count_in_start_out,start_in_count_out,start_in_start_out	
+overlap_count	count_in_count_out	calibrated	all	NA	scorable	0.429029	0.30772	0.958121	0.314814	0.519412	0	0:0.429029	1	9	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+overlap_count	count_in_count_out	calibrated	all	NA	all_assays	0.523764	0.347763	1.04496	0.320783	0.478685	0	0:0.523764	1	22	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+overlap_count	count_in_count_out	calibrated	all	NA	scorable_without_H3K36me3	0.454783	0.29857	0.951749	0.31685	0.525205	0	0:0.454783	1	8	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+overlap_count	count_in_count_out	calibrated	all	NA	H3K36me3	0.222994	0.380917	1.00909	0.298526	0.473065	0	0:0.222994	1	1	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+overlap_count	count_in_count_out	calibrated	pair	NA	scorable	0.43836	0.291139	0.93687	0.312221	0.52976	0	0:0.43836	1	9	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+overlap_count	count_in_count_out	calibrated	pair	NA	all_assays	0.523011	0.339123	1.02345	0.317259	0.476771	0	0:0.523011	1	22	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+overlap_count	count_in_count_out	calibrated	pair	NA	scorable_without_H3K36me3	0.462374	0.29126	0.935303	0.31586	0.524857	0	0:0.462374	1	8	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+overlap_count	count_in_count_out	calibrated	pair	NA	H3K36me3	0.246249	0.290169	0.949404	0.283109	0.568986	0	0:0.246249	1	1	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+overlap_count	count_in_start_out	native	all	NA	scorable	0.214535	0.25147	1.40103	0.33115	0.529027	0	0:0.214535	1	9	start_in_start_out	
+overlap_count	count_in_start_out	native	all	NA	all_assays	0.401238	0.294256	1.4398	0.335844	0.486663	0	0:0.401238	1	22	start_in_start_out	
+overlap_count	count_in_start_out	native	all	NA	scorable_without_H3K36me3	0.275882	0.246748	1.39606	0.331597	0.53505	0	0:0.275882	1	8		
+overlap_count	count_in_start_out	native	all	NA	H3K36me3	-0.276235	0.289248	1.44081	0.327577	0.48084	0	0:-0.276235	1	1	start_in_count_out,start_in_start_out	
+overlap_count	count_in_start_out	native	pair	NA	scorable	0.263086	0.242128	1.38771	0.326009	0.536653	0	0:0.263086	1	9	start_in_start_out	
+overlap_count	count_in_start_out	native	pair	NA	all_assays	0.417227	0.2925	1.42195	0.329415	0.482078	0	0:0.417227	1	22		
+overlap_count	count_in_start_out	native	pair	NA	scorable_without_H3K36me3	0.283987	0.239691	1.40588	0.330451	0.532033	0	0:0.283987	1	8		
+overlap_count	count_in_start_out	native	pair	NA	H3K36me3	0.0958757	0.261626	1.24236	0.29048	0.573614	0	0:0.0958757	1	1	start_in_count_out,start_in_start_out	
+overlap_count	count_in_start_out	calibrated	all	NA	scorable	0.214535	0.25147	1.12309	0.33115	0.529027	0	0:0.214535	1	9	start_in_start_out	fallback_assays=11
+overlap_count	count_in_start_out	calibrated	all	NA	all_assays	0.401238	0.294256	1.15648	0.335844	0.486663	0	0:0.401238	1	22	start_in_start_out	fallback_assays=11
+overlap_count	count_in_start_out	calibrated	all	NA	scorable_without_H3K36me3	0.275882	0.246748	1.12043	0.331597	0.53505	0	0:0.275882	1	8		fallback_assays=11
+overlap_count	count_in_start_out	calibrated	all	NA	H3K36me3	-0.276235	0.289248	1.14443	0.327577	0.48084	0	0:-0.276235	1	1	start_in_count_out,start_in_start_out	fallback_assays=11
+overlap_count	count_in_start_out	calibrated	pair	NA	scorable	0.263086	0.242128	1.09837	0.326009	0.536653	0	0:0.263086	1	9	start_in_start_out	fallback_assays=11
+overlap_count	count_in_start_out	calibrated	pair	NA	all_assays	0.417227	0.2925	1.11704	0.329415	0.482078	0	0:0.417227	1	22		fallback_assays=11
+overlap_count	count_in_start_out	calibrated	pair	NA	scorable_without_H3K36me3	0.283987	0.239691	1.11424	0.330451	0.532033	0	0:0.283987	1	8		fallback_assays=11
+overlap_count	count_in_start_out	calibrated	pair	NA	H3K36me3	0.0958757	0.261626	0.971409	0.29048	0.573614	0	0:0.0958757	1	1	start_in_count_out,start_in_start_out	fallback_assays=11
+overlap_count	start_in_count_out	native	all	NA	scorable	0.25129	0.262799	1.11255	0.329327	0.529208	0	0:0.25129	1	9	count_in_start_out,start_in_start_out	
+overlap_count	start_in_count_out	native	all	NA	all_assays	0.467427	0.345264	1.01409	0.322895	0.486424	0	0:0.467427	1	22	count_in_start_out,start_in_start_out	
+overlap_count	start_in_count_out	native	all	NA	scorable_without_H3K36me3	0.396554	0.27284	1.09375	0.325326	0.534219	0	0:0.396554	1	8	count_in_start_out,start_in_start_out	
+overlap_count	start_in_count_out	native	all	NA	H3K36me3	-0.910821	0.182465	1.26293	0.361337	0.489115	0	0:-0.910821	1	1		
+overlap_count	start_in_count_out	native	pair	NA	scorable	0.305734	0.254048	1.09841	0.32407	0.537097	0	0:0.305734	1	9	count_in_start_out,start_in_start_out	
+overlap_count	start_in_count_out	native	pair	NA	all_assays	0.493146	0.345532	0.992429	0.317082	0.482777	0	0:0.493146	1	22	count_in_start_out,start_in_start_out	
+overlap_count	start_in_count_out	native	pair	NA	scorable_without_H3K36me3	0.391817	0.263683	1.10553	0.325557	0.531685	0	0:0.391817	1	8	count_in_start_out,start_in_start_out	
+overlap_count	start_in_count_out	native	pair	NA	H3K36me3	-0.382927	0.176971	1.04151	0.312177	0.580398	0	0:-0.382927	1	1		
+overlap_count	start_in_count_out	calibrated	all	NA	scorable	0.25129	0.262799	0.810844	0.329327	0.529208	0	0:0.25129	1	9	count_in_start_out,start_in_start_out	fallback_assays=11
+overlap_count	start_in_count_out	calibrated	all	NA	all_assays	0.467427	0.345264	0.803013	0.322895	0.486424	0	0:0.467427	1	22	count_in_start_out,start_in_start_out	fallback_assays=11
+overlap_count	start_in_count_out	calibrated	all	NA	scorable_without_H3K36me3	0.396554	0.27284	0.800783	0.325326	0.534219	0	0:0.396554	1	8	count_in_start_out,start_in_start_out	fallback_assays=11
+overlap_count	start_in_count_out	calibrated	all	NA	H3K36me3	-0.910821	0.182465	0.891332	0.361337	0.489115	0	0:-0.910821	1	1		fallback_assays=11
+overlap_count	start_in_count_out	calibrated	pair	NA	scorable	0.305734	0.254048	0.797748	0.32407	0.537097	0	0:0.305734	1	9	count_in_start_out,start_in_start_out	fallback_assays=11
+overlap_count	start_in_count_out	calibrated	pair	NA	all_assays	0.493146	0.345532	0.781207	0.317082	0.482777	0	0:0.493146	1	22	count_in_start_out,start_in_start_out	fallback_assays=11
+overlap_count	start_in_count_out	calibrated	pair	NA	scorable_without_H3K36me3	0.391817	0.263683	0.809833	0.325557	0.531685	0	0:0.391817	1	8	count_in_start_out,start_in_start_out	fallback_assays=11
+overlap_count	start_in_count_out	calibrated	pair	NA	H3K36me3	-0.382927	0.176971	0.701073	0.312177	0.580398	0	0:-0.382927	1	1		fallback_assays=11
+overlap_count	start_in_start_out	native	all	NA	scorable	0.159615	0.232417	1.42658	0.337456	0.531677	0	0:0.159615	1	9		
+overlap_count	start_in_start_out	native	all	NA	all_assays	0.391042	0.316434	1.32612	0.328688	0.487373	0	0:0.391042	1	22		
+overlap_count	start_in_start_out	native	all	NA	scorable_without_H3K36me3	0.292869	0.238352	1.40386	0.334568	0.536761	0	0:0.292869	1	8	count_in_start_out	
+overlap_count	start_in_start_out	native	all	NA	H3K36me3	-0.906421	0.18494	1.60831	0.360556	0.49101	0	0:-0.906421	1	1	start_in_count_out	
+overlap_count	start_in_start_out	native	pair	NA	scorable	0.232446	0.227178	1.40581	0.330647	0.538331	0	0:0.232446	1	9		
+overlap_count	start_in_start_out	native	pair	NA	all_assays	0.418371	0.314349	1.32289	0.322513	0.482648	0	0:0.418371	1	22	count_in_start_out	
+overlap_count	start_in_start_out	native	pair	NA	scorable_without_H3K36me3	0.308986	0.233395	1.41287	0.333006	0.533093	0	0:0.308986	1	8	count_in_start_out	
+overlap_count	start_in_start_out	native	pair	NA	H3K36me3	-0.379871	0.177445	1.34931	0.311775	0.580235	0	0:-0.379871	1	1	start_in_count_out	
+overlap_count	start_in_start_out	calibrated	all	NA	scorable	0.159615	0.232417	1.09358	0.337456	0.531677	0	0:0.159615	1	9		fallback_assays=11
+overlap_count	start_in_start_out	calibrated	all	NA	all_assays	0.391042	0.316434	1.04135	0.328688	0.487373	0	0:0.391042	1	22		fallback_assays=11
+overlap_count	start_in_start_out	calibrated	all	NA	scorable_without_H3K36me3	0.292869	0.238352	1.0798	0.334568	0.536761	0	0:0.292869	1	8	count_in_start_out	fallback_assays=11
+overlap_count	start_in_start_out	calibrated	all	NA	H3K36me3	-0.906421	0.18494	1.20386	0.360556	0.49101	0	0:-0.906421	1	1	start_in_count_out	fallback_assays=11
+overlap_count	start_in_start_out	calibrated	pair	NA	scorable	0.232446	0.227178	1.05745	0.330647	0.538331	0	0:0.232446	1	9		fallback_assays=11
+overlap_count	start_in_start_out	calibrated	pair	NA	all_assays	0.418371	0.314349	1.01674	0.322513	0.482648	0	0:0.418371	1	22	count_in_start_out	fallback_assays=11
+overlap_count	start_in_start_out	calibrated	pair	NA	scorable_without_H3K36me3	0.308986	0.233395	1.06618	0.333006	0.533093	0	0:0.308986	1	8	count_in_start_out	fallback_assays=11
+overlap_count	start_in_start_out	calibrated	pair	NA	H3K36me3	-0.379871	0.177445	0.987636	0.311775	0.580235	0	0:-0.379871	1	1	start_in_count_out	fallback_assays=11
+start_sum	count_in_start_out	native	all	NA	scorable	0.407242	0.167644	1.20839	0.366249	0.7159	0	0:0.407242	1	9	start_in_count_out,start_in_start_out	
+start_sum	count_in_start_out	native	all	NA	all_assays	0.587554	0.215126	1.23715	0.361644	0.659449	0	0:0.587554	1	22	start_in_count_out,start_in_start_out	
+start_sum	count_in_start_out	native	all	NA	scorable_without_H3K36me3	0.454826	0.165589	1.21188	0.366633	0.716885	0	0:0.454826	1	8		
+start_sum	count_in_start_out	native	all	NA	H3K36me3	0.02657	0.184079	1.18045	0.363182	0.70802	0	0:0.02657	1	1	start_in_count_out,start_in_start_out	
+start_sum	count_in_start_out	native	pair	NA	scorable	0.469362	0.161589	1.19446	0.361098	0.717381	0	0:0.469362	1	9		
+start_sum	count_in_start_out	native	pair	NA	all_assays	0.609785	0.215398	1.20705	0.351192	0.654197	0	0:0.609785	1	22		
+start_sum	count_in_start_out	native	pair	NA	scorable_without_H3K36me3	0.470198	0.161844	1.20956	0.362688	0.710172	0	0:0.470198	1	8		
+start_sum	count_in_start_out	native	pair	NA	H3K36me3	0.462674	0.159552	1.07367	0.348377	0.775052	0	0:0.462674	1	1	start_in_count_out,start_in_start_out	
+start_sum	start_in_count_out	native	all	NA	scorable	0.397171	0.165242	1.00184	0.367211	0.725672	0	0:0.397171	1	9	start_in_start_out	
+start_sum	start_in_count_out	native	all	NA	all_assays	0.582696	0.227766	0.942821	0.358934	0.669764	0	0:0.582696	1	22	start_in_start_out	
+start_sum	start_in_count_out	native	all	NA	scorable_without_H3K36me3	0.565106	0.171929	1.0013	0.364805	0.723188	0	0:0.565106	1	8	count_in_start_out,start_in_start_out	
+start_sum	start_in_count_out	native	all	NA	H3K36me3	-0.946304	0.111749	1.00613	0.386465	0.745545	0	0:-0.946304	1	1		
+start_sum	start_in_count_out	native	pair	NA	scorable	0.494557	0.158382	0.994753	0.36221	0.725277	0	0:0.494557	1	9	count_in_start_out,start_in_start_out	
+start_sum	start_in_count_out	native	pair	NA	all_assays	0.629259	0.22751	0.921061	0.34894	0.663795	0	0:0.629259	1	22	count_in_start_out,start_in_start_out	
+start_sum	start_in_count_out	native	pair	NA	scorable_without_H3K36me3	0.555902	0.165228	1.00874	0.361883	0.716015	0	0:0.555902	1	8	count_in_start_out,start_in_start_out	
+start_sum	start_in_count_out	native	pair	NA	H3K36me3	0.00379697	0.103611	0.882896	0.364825	0.79937	0	0:0.00379697	1	1		
+start_sum	start_in_start_out	native	all	NA	scorable	0.386834	0.162111	1.19047	0.367439	0.721401	0	0:0.386834	1	9		
+start_sum	start_in_start_out	native	all	NA	all_assays	0.566577	0.234304	1.12127	0.355289	0.660914	0	0:0.566577	1	22		
+start_sum	start_in_start_out	native	all	NA	scorable_without_H3K36me3	0.522715	0.166843	1.18926	0.365551	0.719371	0	0:0.522715	1	8	count_in_start_out	
+start_sum	start_in_start_out	native	all	NA	H3K36me3	-0.700215	0.124253	1.20011	0.382545	0.737633	0	0:-0.700215	1	1	start_in_count_out	
+start_sum	start_in_start_out	native	pair	NA	scorable	0.489912	0.158614	1.17419	0.3613	0.720615	0	0:0.489912	1	9	count_in_start_out	
+start_sum	start_in_start_out	native	pair	NA	all_assays	0.61131	0.234234	1.10797	0.34517	0.655123	0	0:0.61131	1	22	count_in_start_out	
+start_sum	start_in_start_out	native	pair	NA	scorable_without_H3K36me3	0.536957	0.164052	1.18746	0.361296	0.711664	0	0:0.536957	1	8	count_in_start_out	
+start_sum	start_in_start_out	native	pair	NA	H3K36me3	0.113552	0.115111	1.06804	0.361327	0.792228	0	0:0.113552	1	1	start_in_count_out	
+sum_1kb_count	count_in_count_out	native	all	NA	scorable	0.281499	0.50337	8.79887	0.775642	0.0383718	0	0:0.281499	1	9	count_in_start_out,start_in_count_out,start_in_start_out	
+sum_1kb_count	count_in_count_out	native	all	NA	all_assays	0.205576	0.529167	8.32135	1.0087	0.0370188	0	0:0.205576	1	22	count_in_start_out,start_in_start_out	
+sum_1kb_count	count_in_count_out	native	all	NA	scorable_without_H3K36me3	0.318187	0.485071	8.7313	0.79201	0.0399435	0	0:0.318187	1	8	count_in_start_out,start_in_count_out,start_in_start_out	
+sum_1kb_count	count_in_count_out	native	all	NA	H3K36me3	-0.0120077	0.649765	9.33945	0.644699	0.0257984	0	0:-0.0120077	1	1	count_in_start_out,start_in_count_out,start_in_start_out	
+sum_1kb_count	count_in_count_out	native	pair	NA	scorable	0.281737	0.464379	8.61796	0.816782	0.0420701	0	0:0.281737	1	9	count_in_start_out,start_in_count_out,start_in_start_out	
+sum_1kb_count	count_in_count_out	native	pair	NA	all_assays	0.236887	0.491955	8.30929	1.08924	0.0376785	0	0:0.236887	1	22	count_in_start_out,start_in_start_out	
+sum_1kb_count	count_in_count_out	native	pair	NA	scorable_without_H3K36me3	0.326377	0.452806	8.68017	0.846857	0.0426093	0	0:0.326377	1	8	count_in_start_out,start_in_count_out,start_in_start_out	
+sum_1kb_count	count_in_count_out	native	pair	NA	H3K36me3	-0.0753795	0.556962	8.12027	0.576182	0.0377565	0	0:-0.0753795	1	1	count_in_start_out,start_in_count_out,start_in_start_out	
+sum_1kb_count	count_in_count_out	calibrated	all	NA	scorable	0.281499	0.50337	7.97781	0.775642	0.0383718	0	0:0.281499	1	9	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_count_out	calibrated	all	NA	all_assays	0.205576	0.529167	8.22196	1.0087	0.0370188	0	0:0.205576	1	22	count_in_start_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_count_out	calibrated	all	NA	scorable_without_H3K36me3	0.318187	0.485071	7.74941	0.79201	0.0399435	0	0:0.318187	1	8	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_count_out	calibrated	all	NA	H3K36me3	-0.0120077	0.649765	9.80503	0.644699	0.0257984	0	0:-0.0120077	1	1	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_count_out	calibrated	pair	NA	scorable	0.281737	0.464379	7.79101	0.816782	0.0420701	0	0:0.281737	1	9	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_count_out	calibrated	pair	NA	all_assays	0.236887	0.491955	8.43075	1.08924	0.0376785	0	0:0.236887	1	22	count_in_start_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_count_out	calibrated	pair	NA	scorable_without_H3K36me3	0.326377	0.452806	7.71239	0.846857	0.0426093	0	0:0.326377	1	8	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_count_out	calibrated	pair	NA	H3K36me3	-0.0753795	0.556962	8.41993	0.576182	0.0377565	0	0:-0.0753795	1	1	count_in_start_out,start_in_count_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_start_out	native	all	NA	scorable	0.0777397	0.370182	14.5479	0.916043	0.0383606	0	0:0.0777397	1	9	start_in_start_out	
+sum_1kb_count	count_in_start_out	native	all	NA	all_assays	0.0367086	0.411665	13.9596	1.15011	0.0369664	0	0:0.0367086	1	22		
+sum_1kb_count	count_in_start_out	native	all	NA	scorable_without_H3K36me3	0.157554	0.357224	14.0182	0.918164	0.0399298	0	0:0.157554	1	8		
+sum_1kb_count	count_in_start_out	native	all	NA	H3K36me3	-0.560777	0.473841	18.7854	0.899071	0.0258066	0	0:-0.560777	1	1	start_in_count_out,start_in_start_out	
+sum_1kb_count	count_in_start_out	native	pair	NA	scorable	0.117433	0.32557	13.9433	0.935462	0.0420402	0	0:0.117433	1	9	start_in_start_out	
+sum_1kb_count	count_in_start_out	native	pair	NA	all_assays	0.116509	0.375517	13.9567	1.20924	0.0376406	0	0:0.116509	1	22		
+sum_1kb_count	count_in_start_out	native	pair	NA	scorable_without_H3K36me3	0.162931	0.30471	14.131	0.972111	0.0425787	0	0:0.162931	1	8	start_in_start_out	
+sum_1kb_count	count_in_start_out	native	pair	NA	H3K36me3	-0.24655	0.492446	12.4422	0.642269	0.0377323	0	0:-0.24655	1	1	start_in_count_out,start_in_start_out	
+sum_1kb_count	count_in_start_out	calibrated	all	NA	scorable	0.0777397	0.370182	10.9597	0.916043	0.0383606	0	0:0.0777397	1	9	start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_start_out	calibrated	all	NA	all_assays	0.0367086	0.411665	10.3218	1.15011	0.0369664	0	0:0.0367086	1	22		fallback_assays=11
+sum_1kb_count	count_in_start_out	calibrated	all	NA	scorable_without_H3K36me3	0.157554	0.357224	10.6345	0.918164	0.0399298	0	0:0.157554	1	8		fallback_assays=11
+sum_1kb_count	count_in_start_out	calibrated	all	NA	H3K36me3	-0.560777	0.473841	13.5618	0.899071	0.0258066	0	0:-0.560777	1	1	start_in_count_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_start_out	calibrated	pair	NA	scorable	0.117433	0.32557	10.3773	0.935462	0.0420402	0	0:0.117433	1	9	start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_start_out	calibrated	pair	NA	all_assays	0.116509	0.375517	10.099	1.20924	0.0376406	0	0:0.116509	1	22		fallback_assays=11
+sum_1kb_count	count_in_start_out	calibrated	pair	NA	scorable_without_H3K36me3	0.162931	0.30471	10.5522	0.972111	0.0425787	0	0:0.162931	1	8	start_in_start_out	fallback_assays=11
+sum_1kb_count	count_in_start_out	calibrated	pair	NA	H3K36me3	-0.24655	0.492446	8.97784	0.642269	0.0377323	0	0:-0.24655	1	1	start_in_count_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	start_in_count_out	native	all	NA	scorable	0.0966609	0.424524	10.9313	0.899098	0.038367	0	0:0.0966609	1	9	count_in_start_out,start_in_start_out	
+sum_1kb_count	start_in_count_out	native	all	NA	all_assays	0.217566	0.550347	8.55499	0.954184	0.0369874	0	0:0.217566	1	22	count_in_count_out,count_in_start_out,start_in_start_out	
+sum_1kb_count	start_in_count_out	native	all	NA	scorable_without_H3K36me3	0.253268	0.44222	9.89667	0.864553	0.0399378	0	0:0.253268	1	8	count_in_start_out,start_in_start_out	
+sum_1kb_count	start_in_count_out	native	all	NA	H3K36me3	-1.15619	0.282957	19.2086	1.17545	0.0258005	0	0:-1.15619	1	1		
+sum_1kb_count	start_in_count_out	native	pair	NA	scorable	0.144963	0.400765	10.3975	0.925559	0.0420463	0	0:0.144963	1	9	count_in_start_out,start_in_start_out	
+sum_1kb_count	start_in_count_out	native	pair	NA	all_assays	0.269205	0.534867	8.41043	1.00578	0.037658	0	0:0.269205	1	22	count_in_count_out,count_in_start_out,start_in_start_out	
+sum_1kb_count	start_in_count_out	native	pair	NA	scorable_without_H3K36me3	0.254743	0.412237	10.1148	0.937972	0.0425872	0	0:0.254743	1	8	count_in_start_out,start_in_start_out	
+sum_1kb_count	start_in_count_out	native	pair	NA	H3K36me3	-0.733278	0.30899	12.6596	0.82625	0.0377198	0	0:-0.733278	1	1		
+sum_1kb_count	start_in_count_out	calibrated	all	NA	scorable	0.0966609	0.424524	6.76085	0.899098	0.038367	0	0:0.0966609	1	9	count_in_start_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	start_in_count_out	calibrated	all	NA	all_assays	0.217566	0.550347	5.86331	0.954184	0.0369874	0	0:0.217566	1	22	count_in_count_out,count_in_start_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	start_in_count_out	calibrated	all	NA	scorable_without_H3K36me3	0.253268	0.44222	6.24112	0.864553	0.0399378	0	0:0.253268	1	8	count_in_start_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	start_in_count_out	calibrated	all	NA	H3K36me3	-1.15619	0.282957	10.9187	1.17545	0.0258005	0	0:-1.15619	1	1		fallback_assays=11
+sum_1kb_count	start_in_count_out	calibrated	pair	NA	scorable	0.144963	0.400765	6.52081	0.925559	0.0420463	0	0:0.144963	1	9	count_in_start_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	start_in_count_out	calibrated	pair	NA	all_assays	0.269205	0.534867	5.81038	1.00578	0.037658	0	0:0.269205	1	22	count_in_count_out,count_in_start_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	start_in_count_out	calibrated	pair	NA	scorable_without_H3K36me3	0.254743	0.412237	6.46998	0.937972	0.0425872	0	0:0.254743	1	8	count_in_start_out,start_in_start_out	fallback_assays=11
+sum_1kb_count	start_in_count_out	calibrated	pair	NA	H3K36me3	-0.733278	0.30899	6.92748	0.82625	0.0377198	0	0:-0.733278	1	1		fallback_assays=11
+sum_1kb_count	start_in_start_out	native	all	NA	scorable	0.013301	0.348732	15.558	0.987138	0.0383498	0	0:0.013301	1	9		
+sum_1kb_count	start_in_start_out	native	all	NA	all_assays	0.104706	0.470194	13.045	1.06262	0.0370059	0	0:0.104706	1	22	count_in_start_out	
+sum_1kb_count	start_in_start_out	native	all	NA	scorable_without_H3K36me3	0.157735	0.356395	14.3609	0.964776	0.0399216	0	0:0.157735	1	8	count_in_start_out	
+sum_1kb_count	start_in_start_out	native	all	NA	H3K36me3	-1.14217	0.287423	25.1349	1.16603	0.0257751	0	0:-1.14217	1	1	start_in_count_out	
+sum_1kb_count	start_in_start_out	native	pair	NA	scorable	0.0598094	0.299436	14.9437	1.01425	0.0420386	0	0:0.0598094	1	9		
+sum_1kb_count	start_in_start_out	native	pair	NA	all_assays	0.15672	0.428935	13.2512	1.13267	0.037659	0	0:0.15672	1	22	count_in_start_out	
+sum_1kb_count	start_in_start_out	native	pair	NA	scorable_without_H3K36me3	0.157942	0.297864	14.7323	1.03863	0.0425789	0	0:0.157942	1	8		
+sum_1kb_count	start_in_start_out	native	pair	NA	H3K36me3	-0.725248	0.312014	16.6347	0.819204	0.0377161	0	0:-0.725248	1	1	start_in_count_out	
+sum_1kb_count	start_in_start_out	calibrated	all	NA	scorable	0.013301	0.348732	11.0171	0.987138	0.0383498	0	0:0.013301	1	9		fallback_assays=11
+sum_1kb_count	start_in_start_out	calibrated	all	NA	all_assays	0.104706	0.470194	9.28016	1.06262	0.0370059	0	0:0.104706	1	22	count_in_start_out	fallback_assays=11
+sum_1kb_count	start_in_start_out	calibrated	all	NA	scorable_without_H3K36me3	0.157735	0.356395	10.2735	0.964776	0.0399216	0	0:0.157735	1	8	count_in_start_out	fallback_assays=11
+sum_1kb_count	start_in_start_out	calibrated	all	NA	H3K36me3	-1.14217	0.287423	16.9661	1.16603	0.0257751	0	0:-1.14217	1	1	start_in_count_out	fallback_assays=11
+sum_1kb_count	start_in_start_out	calibrated	pair	NA	scorable	0.0598094	0.299436	10.4346	1.01425	0.0420386	0	0:0.0598094	1	9		fallback_assays=11
+sum_1kb_count	start_in_start_out	calibrated	pair	NA	all_assays	0.15672	0.428935	9.27103	1.13267	0.037659	0	0:0.15672	1	22	count_in_start_out	fallback_assays=11
+sum_1kb_count	start_in_start_out	calibrated	pair	NA	scorable_without_H3K36me3	0.157942	0.297864	10.3434	1.03863	0.0425789	0	0:0.157942	1	8		fallback_assays=11
+sum_1kb_count	start_in_start_out	calibrated	pair	NA	H3K36me3	-0.725248	0.312014	11.1645	0.819204	0.0377161	0	0:-0.725248	1	1	start_in_count_out	fallback_assays=11

@@ -52,3 +52,5 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-29T22:05Z glossary: blocked reply with verifier
 - 2026-11-30T03:50Z Interim 2x2 scored (factorial_quick/table.tsv); deck rebuilt, number check passed, published https://claude.ai/artifact/FTmFjpmctQWsmAJ93urnP2
 - 2026-11-30T10:29Z Deck v2: stale subtitle fixed, slide 13 takeaway title; verify+lint pass. D31 keep CPU copies. Full arrays 7000631-4 still PENDING Priority.
+- 2026-11-30T10:30Z glossary: blocked reply with cancelling, takeaway
+- 2026-11-30T13:51Z CPU copies scored (cpu_copy/table.tsv, check 4/4 pass). start_in_count_out start_sum 0.447 slice vs 0.397 cpu; cisout-sisout gap +0.020 cpu vs +0.022 slice. f168 on h57.

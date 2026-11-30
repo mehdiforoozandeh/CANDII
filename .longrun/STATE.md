@@ -15,7 +15,7 @@ No deadline, no cap (D13). Iteration 1 DONE 2026-11-28; iterations 2-4 take 3-4 
 ## In flight
 - Iteration 2 track B done (cap tests, follow test). Track A: parity passed, A5 merged (99b191e8).
 - Training arrays 7000631-7000634 (36 runs, full H100, 12 h) pending on Fir priority. Never resubmit while live; D29 before any resubmission.
-- Meeting proxy (D30) DONE: slice copies scored, deck published (FTmFjpmctQWsmAJ93urnP2, v2), f167. CPU copies of the same runs are predicting (D31); compare to the slice table when scored.
+- Meeting proxy (D30) DONE: slice copies scored, deck published (FTmFjpmctQWsmAJ93urnP2, v2), f167. CPU copies scored (factorial_quick/cpu_copy, f168): same seed, other hardware moves start-space skill up to 0.050; count-space order holds.
 - Full-GPU timing jobs 6934774, 6934776 pending on priority; watch running. Never resubmit.
 - After A6: A7a/A7 pick learning rates, A8/A9 dumps + scoring, A10 report, A11 follow test, A12 close.
 
