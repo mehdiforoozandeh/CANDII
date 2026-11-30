@@ -1,0 +1,5 @@
+arm	form	job_id	queue_wait_s	staging_s	staging_gb	windows_per_s	maxrss_kb	cpu_efficiency	gpu_peak_mem_mb	first_train_loss	last_train_loss	proj_wall_h_160k	proj_gpu_h_9runs	status
+start_in_count_out	slice	6934775	146	138.8	129.28	1.4061	10194824	0.101	836	0.7734	1.0522	31.61	284.5	measured
+start_in_count_out	full	6934774	pending	pending	pending	pending	pending	pending	pending	pending	pending	pending	pending	pending
+count_in_count_out	slice	6934777	146	68.8	63.55	4.4154	10194832	0.158	502	0.6813	0.9308	10.07	90.6	measured
+count_in_count_out	full	6934776	pending	pending	pending	pending	pending	pending	pending	pending	pending	pending	pending	pending

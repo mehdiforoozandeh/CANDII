@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="prezit-arc" content="paper">
+<title>Read Start vs Count</title>
+
+<!--
+  prezit PAPER ARC · lab meeting 2026-11-30 · v3: one slide per PI question (q94 read start vs
+  read count; q95 dedup and SE/PE correction).
+
+  order    title with the six questions -> how to read the scores -> one slide per question
+           (fairness, leg A, leg B, the interim grid, which formulation, the dedup law, the
+           follow test, other causes, read start for correction and next steps)
+  build    python build_deck.py  ->  index.html beside this file
+  numbers  every measured number comes from DATA, which build_deck.py reads from
+           results/t396/{legB_spaces,legA_covariance,dedup_1bp,dedup_cap,sepe_cap,pe_depth,
+           cf_caps,cf_follow,factorial,factorial_quick,factorial_quick/cpu_copy,pair_census}
+           and one design constant from INSTRUCTIONS/start vs count + dedup/BACKGROUND_AND_PLAN.md.
+           Typed constants carry data-src="literal" (scale anchors 0 and 1, bin widths, top 1%).
+  notes    every slide carries speaker notes (press n). All slide prose is drafted by the
+           agent for the PI's review (footer line "drafted by the agent").
+-->
+<script type="application/json" id="deck-sources">__SOURCES__</script>
+
+<style>
+  :root{
+    --paper:#faf9f7;--ink:#1a1a1a;--muted:#77736c;--faint:#a6a29a;--hair:#e6e3dd;--accent:#b5462e;
+    /* one colour per thing, reused in every chart, legend and bullet */
+    --rc:#3f7d7a;      /* read-count model / count-space law */
+    --rs:#c0632b;      /* read-start model / start-space law */
+    --void:#bdb8ae;    /* void or not interpreted */
+    --gate:#6a4c93;    /* the 0.8 gate */
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow:hidden}
+  #progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;transition:width .5s ease;z-index:50}
+  #deck{position:fixed;inset:0}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+    padding:4vh 5vw 9vh;opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s ease}
+  .slide.active{opacity:1;visibility:visible;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+  .wrap{width:100%;max-width:1280px;margin:0 auto}
+
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:14px}
+  .kicker .sec{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;border-radius:4px;margin-right:12px;letter-spacing:.14em}
+  h1{font-family:var(--serif);font-weight:400;line-height:1.12;font-size:clamp(30px,4.4vw,56px);letter-spacing:-.01em}
+  h2{font-weight:600;line-height:1.16;font-size:clamp(20px,2.5vw,33px);letter-spacing:-.015em;margin-bottom:12px}
+  .sub{color:var(--muted);font-size:clamp(15px,1.5vw,19px);line-height:1.5;margin-top:22px;max-width:62ch}
+  .note{color:var(--muted);font-size:14px;line-height:1.5;margin-top:10px}
+  ul.pts{list-style:none;margin-top:6px;max-width:none}
+  ul.pts li{position:relative;padding-left:22px;margin:6px 0;font-size:clamp(13.5px,1.3vw,17px);line-height:1.42;color:#333}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  [data-src],[data-derived]{font-variant-numeric:tabular-nums}
+  .num{font-variant-numeric:tabular-nums;font-weight:600}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+  @media (max-width:900px){.cards{grid-template-columns:1fr}}
+  .card{border:1px solid var(--hair);border-top:3px solid var(--c,var(--accent));background:#fff;border-radius:8px;padding:16px 18px}
+  .card .rl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--accent));font-weight:700;margin-bottom:8px}
+  .card p{font-size:clamp(14px,1.35vw,17px);line-height:1.45;color:#333}
+
+  table.dtable{border-collapse:collapse;width:100%;font-size:16px;background:#fff}
+  table.dtable th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--hair)}
+  table.dtable td{padding:12px 14px;border-bottom:1px solid var(--hair);color:#333;line-height:1.35;vertical-align:top}
+  table.dtable td:first-child{font-weight:600;color:var(--ink)}
+  table.dtable td .role{display:block;color:var(--muted);font-size:13.5px;font-weight:400;margin-top:3px}
+  table.dtable td.pending{color:var(--accent);font-weight:700;letter-spacing:.08em}
+  table.dtable td.na{color:var(--faint)}
+  .pendbox{border:2px dashed var(--accent);border-radius:10px;padding:14px 16px;background:#fff}
+  .pendtag{display:inline-block;background:var(--accent);color:#fff;font-weight:700;letter-spacing:.14em;font-size:12px;padding:4px 10px;border-radius:4px;margin-bottom:10px}
+
+  .chartbox{margin:2px 0}
+  .fig{display:flex;justify-content:center}
+  .fig svg{width:100%;height:auto;max-height:48vh;display:block}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panels.three{grid-template-columns:1fr 1fr 1fr}
+  .panels>div{padding:0 10px}
+  .panels>div+div{border-left:1px solid var(--hair)}
+  .panels .fig svg{max-height:44vh}
+  @media (max-width:900px){.panels,.panels.three{grid-template-columns:1fr}.panels>div+div{border-left:0;border-top:1px solid var(--hair)}}
+  .legend{display:flex;gap:26px;flex-wrap:wrap;margin-top:4px;justify-content:center;font-size:15px;color:#444}
+  .legend .item{display:flex;align-items:center;gap:8px}
+  .legend .sw{width:16px;height:16px;border-radius:3px;flex:none}
+
+  /* SVG text is sized for a projector */
+  .axlbl{font:500 17px var(--sans);fill:#333}
+  .ptitle{font:600 21px var(--sans);fill:#1a1a1a}
+  .psub{font:400 15px var(--sans);fill:#777}
+  .tick{font:400 15px var(--sans);fill:#888}
+  .val{font:600 16px var(--sans)}
+  .cap{font:400 15px var(--sans);fill:#777}
+  .grid{stroke:#ececea;stroke-width:1}
+  .axis{stroke:#cfccc6;stroke-width:1.2}
+  .zero{stroke:#999;stroke-width:1.6;stroke-dasharray:5 4}
+  .gateln{stroke:var(--gate);stroke-width:2;stroke-dasharray:7 4}
+  .gatetx{font:600 15px var(--sans);fill:var(--gate)}
+  .xlab{font:600 19px var(--sans);fill:#1a1a1a}
+  .xsub{font:400 15px var(--sans);fill:#777}
+  .box{fill:#fff;stroke:#cfccc6;stroke-width:1.4}
+
+  .foot{position:fixed;bottom:20px;left:5vw;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .drafted{position:fixed;bottom:38px;left:5vw;font-size:11.5px;color:var(--faint)}
+  .count{position:fixed;bottom:20px;right:5vw;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .nav{position:fixed;bottom:16px;right:calc(5vw + 64px);display:flex;gap:6px}
+  .nav button{border:1px solid var(--hair);background:#fff;color:var(--muted);width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px}
+  .nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .hint{margin-top:36px;font-size:12px;color:var(--faint)}
+  kbd{font-family:var(--sans);border:1px solid var(--hair);border-bottom-width:2px;border-radius:4px;padding:1px 6px;font-size:11px;color:var(--muted);background:#fff}
+  aside.notes{display:none}
+  body.shownotes .slide.active aside.notes{display:block;position:fixed;left:7vw;right:7vw;bottom:58px;max-height:52vh;overflow:auto;background:#fff;border:1px solid var(--hair);border-left:4px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:16.5px;line-height:1.55;color:#333;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  aside.notes::before{content:"Speaker notes · n to close";display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  aside.notes p{margin:0 0 6px}
+  @media print{
+    body{overflow:visible}
+    #progress,.nav,.count,.hint{display:none}
+    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;height:100vh;transition:none}
+    aside.notes{display:block;margin-top:18px;border-top:1px solid #bbb;padding-top:10px;font-size:12.5px;line-height:1.5;color:#333}
+  }
+  table.qtab td,table.qtab th{padding:7px 12px;font-size:14.5px}
+  table.qtab td:first-child{font-weight:500;width:46%}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+  <!-- 1 · TITLE · the six questions and where each stands
+       job      the PI's six questions, each with a one-line answer and a status word
+       source   results/t396 (iterations 1 and 2); factorial/train_jobs.tsv for the queued runs
+       numbers  DATA.full (seeds), DATA.design (windows)
+       cut      the hint line -->
+  <section class="slide active">
+    <div class="wrap">
+      <div class="kicker">miniCANDI · lab meeting · <span data-src="literal">2026-11-30</span></div>
+      <h1 style="font-size:clamp(26px,3.2vw,42px)">Read start vs read count, and correcting dedup and SE/PE: answers so far</h1>
+      <table class="dtable qtab" style="margin-top:18px">
+        <thead><tr><th>question</th><th>answer so far</th><th>status</th></tr></thead>
+        <tbody>
+          <tr><td>Leg A (Max): is the read-start model worse when its starts are extended to counts and scored on counts?</td><td>Yes, in every comparison so far.</td><td>answered on one fair seed; <span id="s1q1"></span> seeds queued</td></tr>
+          <tr><td>Leg B and the slam dunk (Max): does the read-count model predict read starts better than the read-start model?</td><td>Not separable from noise yet.</td><td>open</td></tr>
+          <tr><td>Was the comparison fair?</td><td>The iteration-one scores used equal windows; the iteration-one follow test did not (<span id="s1q3"></span>). The fair test (input × target, same data, windows and size) is fair.</td><td>answered</td></tr>
+          <tr><td>Which formulation, and why?</td><td>Read count leads at imputation in count space; in start space it is a tie so far; no mechanism yet.</td><td>partial</td></tr>
+          <tr><td>Why does CANDI correct depth but not dedup or SE/PE?</td><td>Dedup and SE/PE follow an exact law on read starts that needs one extra number per library; the models do not learn it from the covariate.</td><td>partial</td></tr>
+          <tr><td>Does read start help dedup and SE/PE, and how to weigh it against count-space accuracy?</td><td>The law works in start space; the trained models show little; a hybrid may avoid the trade-off.</td><td>open</td></tr>
+        </tbody>
+      </table>
+      <aside class="notes"><p>One slide per question follows. Each slide title is the answer; under it, the evidence, what we did, and what is not known yet. Navigate with the arrow keys; n shows these notes.</p></aside>
+    </div>
+  </section>
+
+  <!-- 2 · HOW TO READ THE SCORES
+       job      define deviance skill, gap closed and calibration ratio, and the three score spaces
+       source   tools/onion_eval/deviance.py lines 16-17; results/t396/ITERATION1.md (metric definitions)
+       numbers  none measured; the anchors of each scale are literal
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Scores</span>how to read them</div>
+      <h2>Deviance skill measures imputation; gap closed measures correction</h2>
+      <ul class="pts">
+        <li><b>Deviance skill</b> = (D<sub>avg</sub> − D<sub>model</sub>) / (D<sub>avg</sub> − D<sub>floor</sub>), with D the Poisson deviance on held-out reads. <span data-src="literal">0</span> = the training-average guess; <span data-src="literal">1</span> = the read-noise limit, i.e. the best any prediction can do given read sampling. It scores imputation, not correction.</li>
+        <li><b>Gap closed</b> = the same formula on a pair of views of one experiment, with depth-only scaling in place of the average guess: <span data-src="literal">0</span> = depth scaling, <span data-src="literal">1</span> = the read-noise limit. It scores correction.</li>
+        <li><b>Calibration ratio</b> = observed deviance / the deviance the model's own spread expects. <span data-src="literal">1</span> = the spread matches the error; above <span data-src="literal">1</span> = the spread is too narrow.</li>
+        <li><b>Three spaces</b>: overlap counts per <span data-src="literal">25 bp</span> bin (the current target); read starts with both strands summed; overlap counts summed per <span data-src="literal">1 kb</span>.</li>
+      </ul>
+      <p class="note">Compare numbers within one space only. Higher is better for skill and gap closed.</p>
+      <aside class="notes"><p>The skill formula is the one in the evaluation code. The floor is the deviance of half one of the reads predicting half two, so it is a measured read-noise limit, not a model. A model with high skill can still fail to correct dedup: the two scores answer different questions.</p></aside>
+    </div>
+  </section>
+
+  <!-- 3 · Q3 · was the comparison fair?
+       job      which comparisons were on equal terms and which were not
+       source   INSTRUCTIONS/start vs count + dedup/BACKGROUND_AND_PLAN.md (iteration-1 windows); cf_follow/CF_FOLLOW.md "What ran"; factorial/parity.tsv, train_jobs.tsv, PROBE.md; factorial_quick/QUICK.md
+       numbers  DATA.design, DATA.parity, DATA.full
+       cut      the parity note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Question</span>was the comparison fair?</div>
+      <h2>The input × target design is fair; the iteration-one follow test was not</h2>
+      <table class="dtable">
+        <thead><tr><th>comparison</th><th>read-count model</th><th>read-start model</th><th>equal?</th></tr></thead>
+        <tbody>
+          <tr><td>Iteration one, scores (legs A and B)</td><td id="f3a"></td><td id="f3b"></td><td>yes (same network and recipe)</td></tr>
+          <tr><td>Iteration one, follow test</td><td id="f3c"></td><td id="f3d"></td><td>no: read start saw half the windows</td></tr>
+          <tr><td>Input × target, interim</td><td colspan="2" id="f3e"></td><td>yes</td></tr>
+          <tr><td>Input × target, full</td><td colspan="2" id="f3f"></td><td>yes</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Input × target: input {read count, read start} × target {read count, read start}, four models. Parity check: <span id="f3p"></span></p>
+      <p class="note"><b>What we did:</b> checked parameter counts, training windows and batch order of the four models before training. <b>Not known yet:</b> the full runs wait for Fir GPUs.</p>
+      <aside class="notes"><p>The iteration-one scores used two existing models with the same network, recipe and windows. The follow test used the final read-count recipe, which had twice the windows of the read-start model. The input × target design trains all four combinations on the same windows in the same order.</p></aside>
+    </div>
+  </section>
+
+  <!-- 4 · Q1 · leg A
+       job      answer leg A: read-start predictions extended to counts score lower on counts
+       source   results/t396/legB_spaces/table.tsv (iteration 1), legA_covariance/table.tsv, factorial_quick/table.tsv (GPU slice copy), factorial_quick/cpu_copy/table.tsv (CPU copy)
+       numbers  DATA.legB, DATA.legA, DATA.i2
+       cut      the calibration bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Question</span>leg A (Max)</div>
+      <h2>Yes: extended to counts, the read-start model scores below the read-count model in every comparison so far</h2>
+      <table class="dtable">
+        <thead><tr><th>comparison (deviance skill)</th><th>overlap count: count / start</th><th><span data-src="literal">1 kb</span> sums: count / start</th></tr></thead>
+        <tbody>
+          <tr><td>Iteration one<span class="role" id="a4r"></span></td><td id="a4a"></td><td id="a4b"></td></tr>
+          <tr><td>Fair interim, GPU slice copy<span class="role">count in, count out vs start in, count out</span></td><td id="a4c"></td><td id="a4d"></td></tr>
+          <tr><td>Fair interim, CPU copy<span class="role">same models, scored on CPU</span></td><td id="a4e"></td><td id="a4f"></td></tr>
+        </tbody>
+      </table>
+      <ul class="pts"><li>Calibration after extension (iteration one): <span id="a4g"></span>.</li></ul>
+      <p class="note"><b>What we did:</b> extended the read-start predictions to counts with a fixed fragment kernel and scored them on held-out counts.</p>
+      <p class="note"><b>Not known yet:</b> whether the fair gap holds over three seeds.</p>
+      <aside class="notes"><p>In iteration one the read-start predictions were converted after training. In the fair design the fixed kernel sits inside the model, so start in, count out is trained directly on counts. The covariance term accounts for neighbouring bins sharing a fragment; without it the converted spread is too narrow.</p></aside>
+    </div>
+  </section>
+
+  <!-- 5 · Q2 · leg B and the slam dunk
+       job      answer leg B: no answer yet, the start-space gap is inside the hardware spread
+       source   results/t396/legB_spaces/LEG_B.md (deconvolution check); factorial_quick/table.tsv, factorial_quick/cpu_copy/table.tsv
+       numbers  DATA.deconv, DATA.i2
+       cut      the fourth bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Question</span>leg B and the slam dunk (Max)</div>
+      <h2>Not known yet: in start space the count-input model's lead is inside run-to-run spread</h2>
+      <ul class="pts">
+        <li>Deconvolving counts to starts was void: it amplified noise (median normalized MSE <span id="b5a"></span>). So we trained a count-input model to output starts.</li>
+        <li>Start space, count in, start out vs start in, start out: GPU slice <span id="b5b"></span>; CPU <span id="b5c"></span>.</li>
+        <li>The same model and seed scored on two kinds of hardware moved by up to <span id="b5d"></span>. The lead is inside this spread.</li>
+        <li id="b5e"></li>
+      </ul>
+      <p class="note"><b>What we did:</b> scored all four interim models in start space, on two hardware copies.</p>
+      <p class="note"><b>Not known yet:</b> the seed range in start space; it needs the three-seed runs.</p>
+      <aside class="notes"><p>Max's slam dunk would be the read-count model beating the read-start model on read starts. Deconvolution cannot give that test, so the trained count-in, start-out model stands in for it. One seed gives no seed range, so the hardware difference is our only noise reading so far.</p></aside>
+    </div>
+  </section>
+
+  <!-- 6 · THE INTERIM INPUT × TARGET TABLE
+       job      the full interim score grid, both copies, so every question slide can point at it
+       source   results/t396/factorial_quick/table.tsv (GPU slice copy), factorial_quick/cpu_copy/table.tsv (CPU copy), QUICK.md, PROBE.md
+       numbers  DATA.i2, DATA.design
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>interim, one seed</div>
+      <h2>Count input and count target lead in count space; in start space nothing separates yet</h2>
+      <table class="dtable">
+        <thead><tr><th>model (deviance skill, GPU slice / CPU)</th><th>overlap count</th><th>read starts</th><th><span data-src="literal">1 kb</span> sums</th></tr></thead>
+        <tbody id="g6"></tbody>
+      </table>
+      <p class="note">One seed, <span id="g6n"></span> training windows (<span id="g6f"></span> of the full run). Bold: best in its column on that copy.</p>
+      <aside class="notes"><p>Each cell shows the GPU slice copy, then the CPU copy: the same trained model scored on two kinds of hardware. Count in, count out has no start-space score because its output is counts.</p></aside>
+    </div>
+  </section>
+
+  <!-- 7 · Q4 · which formulation and why
+       job      what each formulation is better at, and what is not explained
+       source   results/t396/legB_spaces/table.tsv; factorial_quick/table.tsv; factorial_quick/cpu_copy/table.tsv
+       numbers  DATA.legB, DATA.i2 (skill and calibration ratio)
+       cut      the calibration bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Question</span>which formulation, and why?</div>
+      <h2>Read count is better at imputation in count space; in start space it is a tie; we do not know why yet</h2>
+      <ul class="pts">
+        <li id="c7a"></li>
+        <li id="c7b"></li>
+        <li id="c7c"></li>
+      </ul>
+      <p class="note"><b>What we did:</b> compared all four input × target models in all three spaces.</p>
+      <p class="note"><b>Not known yet:</b> the mechanism; it waits on the three-seed runs.</p>
+      <aside class="notes"><p>Start-target models are too confident when their output is turned into counts. One candidate cause is that start targets are sparser per bin, so the model learns a narrower spread. We have not tested this.</p></aside>
+    </div>
+  </section>
+
+  <!-- 8 · Q5 · the closed-form law
+       job      the exact dedup law, its SE/PE form, and how well it closes the gap within and across libraries
+       source   results/t396/dedup_1bp/mechanism.tsv; cf_caps/table.tsv; dedup_cap/table.tsv; sepe_cap/table.tsv
+       numbers  DATA.dedup1bp, DATA.cf, DATA.eic
+       cut      the depth bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Question</span>why depth, but not dedup or SE/PE? (the law)</div>
+      <h2>Yes, there is a closed-form law for dedup, but it lives in read-start space and needs one number per library</h2>
+      <ul class="pts">
+        <li>Exact mechanism: ENCODE dedup keeps one read per distinct start position and strand, per replicate (<span id="l8a"></span>).</li>
+        <li>So a deduplicated bin counts its distinct start positions: Σ<sub>i</sub> (<span data-src="literal">1</span> − e<sup>−λ<sub>i</sub></sup>) with Poisson reads per position; a Dirichlet-multinomial shape sets how unequal the positions are (library complexity). SE from PE: keep one mate, then the same law. Depth is pure scaling and needs no shape.</li>
+      </ul>
+      <table class="dtable">
+        <thead><tr><th>gap closed, top <span data-src="literal">1%</span> of bins</th><th>start-space law</th><th>count-space law</th></tr></thead>
+        <tbody>
+          <tr><td>Same library, dedup<span class="role" id="l8n1"></span></td><td id="l8b"></td><td id="l8c"></td></tr>
+          <tr><td>Same library, run type</td><td id="l8d"></td><td id="l8e"></td></tr>
+          <tr><td>Across libraries, dedup<span class="role" id="l8n2"></span></td><td id="l8f"></td><td id="l8g"></td></tr>
+          <tr><td>Across libraries, SE/PE<span class="role" id="l8n3"></span></td><td id="l8h"></td><td id="l8i"></td></tr>
+        </tbody>
+      </table>
+      <p class="note"><b>What we did:</b> fitted the law per assay and scored it against depth scaling. <b>Not known yet:</b> a per-library shape; no covariate gives library complexity.</p>
+      <aside class="notes"><p>Within one library the law works because the complexity is shared by both views. Across libraries one shape per assay is wrong, because complexity differs per library. That one extra number per library is what the covariate does not carry.</p></aside>
+    </div>
+  </section>
+
+  <!-- 9 · Q5 · do the models follow dedup or SE/PE?
+       job      the follow test: neither model learns the correction from the covariate
+       source   results/t396/cf_follow/per_track.tsv, table.tsv, CF_FOLLOW.md; cf_caps/table.tsv
+       numbers  DATA.follow, DATA.follow_tr, DATA.rs_dedup_rel, DATA.cf, DATA.design
+       cut      the law bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Question</span>why depth, but not dedup or SE/PE? (the models)</div>
+      <h2>No model learns the dedup or SE/PE correction from the covariate; the law does</h2>
+      <ul class="pts">
+        <li>Read-count model: <span id="m9a"></span>.</li>
+        <li>Read-start model (<span id="m9w"></span> windows, unequal): dedup moved the right way on every seed (<span id="m9b"></span>); SE/PE did not move the right way (<span id="m9c"></span>).</li>
+        <li>The law closes <span id="m9d"></span> of the gap on the same pairs.</li>
+      </ul>
+      <p class="note"><b>What we did:</b> on <span id="m9n"></span> same-library tracks (dedup and run-type pairs, both directions), predicted the target once with the source covariates and once with the target covariates (top <span data-src="literal">1%</span> of bins).</p>
+      <p class="note"><b>Not known yet:</b> the same test on the four fair models.</p>
+      <aside class="notes"><p>Relative deviance change is (deviance with source covariates − with target covariates) / with source covariates; positive means the covariate helped. Total ratio is the predicted total under the target covariates over the total under the source covariates; dedup should lower it.</p></aside>
+    </div>
+  </section>
+
+  <!-- 10 · Q5 · other causes
+       job      data scarcity, PE depth and information loss as other causes
+       source   results/t396/pair_census/by_covariate.tsv; pe_depth/summary.tsv; factorial_quick tables
+       numbers  DATA.census, DATA.pe_depth
+       cut      the third bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Question</span>why depth, but not dedup or SE/PE? (other causes)</div>
+      <h2>Few SE views may matter; PE depth does not; counts blur the information the law needs</h2>
+      <ul class="pts">
+        <li>Data: the evaluation pairs hold <span id="o10a"></span> dedup pairs from <span id="o10b"></span> experiments, but only <span id="o10c"></span> SE pairs from <span id="o10d"></span> experiments. Dedup views are plentiful, yet the read-count model ignores dedup, so view count alone does not explain dedup.</li>
+        <li>PE depth is not a cause: the depth covariate counts both mates, as the stores do (<span id="o10e"></span> PE rows).</li>
+        <li>Information loss: the exact law needs start positions, which counts blur. But as model input, read starts did not help imputation in the interim.</li>
+      </ul>
+      <p class="note"><b>What we did:</b> counted pairs per covariate and checked how depth is counted for PE rows.</p>
+      <p class="note"><b>Not known yet:</b> training with <span data-src="literal">25/50/100%</span> of the views (iteration four) has not run.</p>
+      <aside class="notes"><p>SE views are scarce because only a few libraries were processed both ways. Any PE library can give an SE view by keeping one mate, so more SE views are cheap to make.</p></aside>
+    </div>
+  </section>
+
+  <!-- 11 · Q6 and what is next
+       job      whether read start helps dedup and SE/PE, a way to avoid the trade-off, a rule to decide, and the open items
+       source   results/t396/factorial/train_jobs.tsv; BACKGROUND_AND_PLAN.md iterations 3 and 4
+       numbers  DATA.full
+       cut      the rule bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Question</span>does read start help dedup and SE/PE? what next</div>
+      <h2>For the law, read start helps within a library; for trained models it is not shown on equal terms</h2>
+      <ul class="pts">
+        <li>The trade-off may not be needed: a count-input model whose output passes through a start-space correction law, then a fixed start-to-count kernel, could keep count-space accuracy and use the exact law (iteration three).</li>
+        <li>Proposed rule to decide: per model, count-space imputation skill and gap closed on dedup and SE pairs, each against the seed range.</li>
+      </ul>
+      <p class="note"><b>What we did:</b> showed the law within a library and a weak, unequal model result.</p>
+      <p class="note"><b>Not known yet:</b> (a) the three-seed input × target runs (<span id="n11a"></span> runs waiting for Fir GPUs); (b) the follow test on the fair models; (c) a per-library shape; (d) the correction layer (iteration three); (e) more views (iteration four); (f) the blind rows (Nibi build).</p>
+      <aside class="notes"><p>The hybrid keeps the count target, where count wins, and moves only the correction into start space, where the law is exact. It still needs the per-library shape, which no covariate gives today.</p></aside>
+    </div>
+  </section>
+
+</div>
+
+<div class="drafted">All text on these slides was drafted by the agent (Claude) for the PI's review.</div>
+<div class="foot">miniCANDI · read start vs read count · dedup and SE/PE</div>
+<div class="nav"><button id="prev" aria-label="previous">&larr;</button><button id="next" aria-label="next">&rarr;</button></div>
+<div class="count"><span id="cur"></span> / <span id="tot"></span></div>
+<script>
+/* Every measured number below comes from DATA, embedded by build_deck.py from the result
+   files. Differences, ranges and "inside noise" labels are computed here, never typed. */
+const DATA = __DATA__;
+const put=(id,html)=>{const e=document.getElementById(id); if(e) e.innerHTML=html;};
+const f3=v=>(v<0?'−':'')+Math.abs(v).toFixed(3);
+const f2=v=>(v<0?'−':'')+Math.abs(v).toFixed(2);
+const sg2=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
+const sg3=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3);
+const pct=(v,d=0)=>(100*v).toFixed(d)+'%';
+const kw=n=>n.toLocaleString('en-US');
+const D=DATA, I=D.i2, B=D.legB;
+const ARM={count_in_count_out:'count in, count out',start_in_count_out:'start in, count out',count_in_start_out:'count in, start out',start_in_start_out:'start in, start out'};
+const ARMS=Object.keys(ARM), SP=['overlap_count','start_sum','sum_1kb_count'];
+const cell=(cp,a,s)=>I[cp][a+'|'+s];
+const vs=(a,b)=>`${f3(a)} vs ${f3(b)}`;
+
+/* 1 · title */
+put('s1q1', D.full.seeds);
+put('s1q3', `read count ${kw(D.design.rc_follow_windows)} windows, read start ${kw(D.design.it1_windows)}`);
+
+/* 3 · fairness */
+put('f3a', `${kw(D.design.it1_windows)} windows, ${B.count.reference.seeds.length} seeds`);
+put('f3b', `${kw(D.design.it1_windows)} windows, ${B.count.read_start.seeds.length} seeds`);
+put('f3c', `${kw(D.design.rc_follow_windows)} windows`);
+put('f3d', `${kw(D.design.it1_windows)} windows`);
+put('f3e', `${kw(D.design.quick_windows)} windows each, one seed`);
+put('f3f', `${kw(D.design.full_windows)} windows each × ${D.full.seeds} seeds × ${D.full.lrs} learning rates = ${D.full.runs} runs, queued on Fir GPUs`);
+(function(){const P=D.parity, v=Object.values(P.params);
+  put('f3p', `${P.all_pass?v.length:'not all'} of ${v.length} pass; parameter counts ${kw(Math.min(...v))} and ${kw(Math.max(...v))}; same batch order on ${P.seeds_same_batches} of ${D.full.seeds} seeds.`);})();
+
+/* 4 · leg A */
+const rng=r=>`(seed ranges ${f3(r.reference.range)}, ${f3(r.read_start.range)})`;
+put('a4r', `equal windows, ${B.count.reference.seeds.length} seeds; after-the-fact conversion`);
+put('a4a', `${vs(B.count.reference.v,B.count.read_start.v)} <span class="role">${rng(B.count)}</span>`);
+put('a4b', `${vs(B.kb.reference.v,B.kb.read_start.v)} <span class="role">${rng(B.kb)}</span>`);
+[['slice','a4c','a4d'],['cpu','a4e','a4f']].forEach(([cp,x,y])=>{
+  put(x, vs(cell(cp,'count_in_count_out','overlap_count').v, cell(cp,'start_in_count_out','overlap_count').v));
+  put(y, vs(cell(cp,'count_in_count_out','sum_1kb_count').v, cell(cp,'start_in_count_out','sum_1kb_count').v));});
+put('a4g', `read start ${f3(D.legA.rs_independent.v)} → ${f3(D.legA.rs_cov_loo.v)} with the covariance term; read count ${f3(D.legA.ref_stored.v)} (1 = calibrated)`);
+
+/* 5 · leg B */
+put('b5a', `${D.deconv.rl.toFixed(2)} at ${D.deconv.n_iter} iterations vs ${D.deconv.raw.toFixed(2)} without`);
+const st=(cp,a)=>cell(cp,a,'start_sum').v;
+put('b5b', `${vs(st('slice','count_in_start_out'),st('slice','start_in_start_out'))} (lead ${sg3(st('slice','count_in_start_out')-st('slice','start_in_start_out'))})`);
+put('b5c', `${vs(st('cpu','count_in_start_out'),st('cpu','start_in_start_out'))} (lead ${sg3(st('cpu','count_in_start_out')-st('cpu','start_in_start_out'))})`);
+(function(){let best={d:-1};
+  Object.keys(I.slice).forEach(k=>{if(I.cpu[k]){const d=Math.abs(I.slice[k].v-I.cpu[k].v); if(d>best.d) best={d,k};}});
+  const [a,s]=best.k.split('|'), nm={overlap_count:'overlap count',start_sum:'read starts',sum_1kb_count:'1 kb sums'};
+  put('b5d', `${f3(best.d)} (${ARM[a]}, ${nm[s]}: ${f3(I.slice[best.k].v)} GPU slice vs ${f3(I.cpu[best.k].v)} CPU)`);
+  const top=cp=>ARMS.filter(x=>cell(cp,x,'start_sum')).sort((x,y)=>st(cp,y)-st(cp,x))[0];
+  const ts=top('slice'), tc=top('cpu');
+  put('b5e', ts===tc?`On both copies, ${ARM[ts]} scores best in start space.`:
+    `The earlier reading "${ARM[ts]} predicts starts best" (GPU slice) did not repeat: on CPU, ${ARM[tc]} scores best.`);})();
+
+/* 6 · the interim grid */
+(function(){const best={};
+  ['slice','cpu'].forEach(cp=>SP.forEach(s=>{const v=ARMS.filter(a=>cell(cp,a,s)).map(a=>cell(cp,a,s).v); best[cp+s]=Math.max(...v);}));
+  const one=(cp,a,s)=>{const c=cell(cp,a,s); return c.v===best[cp+s]?`<b>${f3(c.v)}</b>`:f3(c.v);};
+  put('g6', ARMS.map(a=>`<tr><td>${ARM[a]}</td>`+SP.map(s=>cell('slice',a,s)?`<td>${one('slice',a,s)} / ${one('cpu',a,s)}</td>`:`<td class="na">not scored (count output)</td>`).join('')+'</tr>').join(''));
+  put('g6n', kw(D.design.quick_windows)); put('g6f', pct(D.design.quick_windows/D.design.full_windows));})();
+
+/* 7 · which formulation */
+(function(){
+  const cc=(cp,s)=>cell(cp,'count_in_count_out',s).v, oth=(cp,s)=>Math.max(...ARMS.slice(1).map(a=>cell(cp,a,s).v));
+  const lead=['slice','cpu'].every(cp=>['overlap_count','sum_1kb_count'].every(s=>cc(cp,s)>oth(cp,s)));
+  const it1=B.count.reference.v>B.count.read_start.v && B.kb.reference.v>B.kb.read_start.v;
+  put('c7a', `Count space: count in, count out leads in overlap counts and 1 kb sums ${lead&&it1?'in iteration one (equal windows) and in the fair interim on both copies':'in some but not all comparisons'}; leads over the next model: overlap count ${sg3(cc('slice','overlap_count')-oth('slice','overlap_count'))} (GPU slice), ${sg3(cc('cpu','overlap_count')-oth('cpu','overlap_count'))} (CPU).`);
+  const ss=['count_in_start_out','start_in_count_out','start_in_start_out'];
+  const spread=cp=>Math.max(...ss.map(a=>st(cp,a)))-Math.min(...ss.map(a=>st(cp,a)));
+  put('c7b', `Start space: a tie so far. The three start-scored models span ${f3(spread('slice'))} (GPU slice) and ${f3(spread('cpu'))} (CPU), with a different leader on each copy.`);
+  const cal=a=>f2(cell('slice',a,'overlap_count').cal);
+  put('c7c', `Start-target models are poorly calibrated in overlap counts: calibration ratio ${cal('count_in_start_out')} and ${cal('start_in_start_out')}, against ${cal('count_in_count_out')} and ${cal('start_in_count_out')} for the count-target models (GPU slice).`);})();
+
+/* 8 · the law */
+(function(){const U=D.dedup1bp.units, ok=U.filter(u=>u.equal&&u.absent===0).length;
+  put('l8a', `${ok} of ${U.length} replicate units, ${D.dedup1bp.n_exp} experiments; exact counts`);
+  const g=r=>`${f3(r.v)} <span class="role">[${f2(r.lo)}, ${f2(r.hi)}]</span>`;
+  put('l8n1', `${D.cf.dedup_start.n} tracks, same library`);
+  put('l8n2', `${D.eic.dedup_start.n} held-out challenge pairs, one shape per assay`);
+  put('l8n3', `${D.eic.sepe_start.n} PE parents, one shape per assay`);
+  put('l8b', g(D.cf.dedup_start)); put('l8c', g(D.cf.dedup_count));
+  put('l8d', g(D.cf.run_type_start)); put('l8e', g(D.cf.run_type_count));
+  put('l8f', g(D.eic.dedup_start)); put('l8g', g(D.eic.dedup_count));
+  put('l8h', g(D.eic.sepe_start)); put('l8i', g(D.eic.sepe_count));})();
+
+/* 9 · follow test */
+(function(){const F=D.follow, rc=F.filter(r=>r.model==='rc'), pos=rc.filter(r=>Math.min(...r.seeds)>0);
+  const trr=D.follow_tr.filter(r=>r.model==='rc').map(r=>r.tr);
+  put('m9a', `${rc.length-pos.length} of ${rc.length} rows cross zero or move the wrong way; ${pos.length} moves the right way on every seed, by at most ${sg3(Math.max(...pos.flatMap(r=>r.seeds)))}; predicted total ratio ${f3(Math.min(...trr))} to ${f3(Math.max(...trr))}`);
+  put('m9w', kw(D.design.it1_windows));
+  const R=D.rs_dedup_rel, tr=D.follow_tr.filter(r=>r.model==='rs'&&r.cov==='dedup'&&r.space==='overlap_count');
+  const t=d=>f2(tr.find(r=>r.dir===d).tr);
+  put('m9b', `relative deviance change ${sg2(Math.min(...R))} to ${sg2(Math.max(...R))} over both spaces; total ratio ${t('base_to_variant')} and ${t('variant_to_base')}`);
+  const se=F.filter(r=>r.model==='rs'&&r.cov==='run_type').flatMap(r=>r.seeds);
+  put('m9c', `${sg3(Math.min(...se))} to ${sg3(Math.max(...se))}`);
+  put('m9d', `${f2(Math.min(D.cf.dedup_start.v,D.cf.run_type_start.v))} to ${f2(Math.max(D.cf.dedup_start.v,D.cf.run_type_start.v))}`);
+  put('m9n', D.follow_n_tracks);})();
+
+/* 10 · other causes */
+put('o10a', kw(D.census.dedup.pairs)); put('o10b', D.census.dedup.exps);
+put('o10c', D.census.se.pairs); put('o10d', D.census.se.exps);
+put('o10e', `${D.pe_depth.pe_lines_eq} of ${D.pe_depth.pe_rows}`);
+
+/* 11 · next */
+put('n11a', D.full.runs);
+
+/* ---- navigation and speaker notes ----------------------------------------------- */
+const slides=[...document.querySelectorAll('.slide')];
+const tot=slides.length; let cur=0;
+document.getElementById('tot').textContent=tot;
+function show(i){cur=Math.max(0,Math.min(tot-1,i));slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('cur').textContent=cur+1;document.getElementById('progress').style.width=((cur+1)/tot*100)+'%';}
+const next=()=>show(cur+1), prev=()=>show(cur-1);
+document.getElementById('next').onclick=next; document.getElementById('prev').onclick=prev;
+window.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0);} else if(e.key==='End'){show(tot-1);}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();document.body.classList.toggle('shownotes');}
+  else if(e.key==='Escape'){document.body.classList.remove('shownotes');}
+});
+const h0=parseInt((location.hash||'').slice(1)); show(isNaN(h0)?0:h0-1);
+</script>
+</body>
+</html>

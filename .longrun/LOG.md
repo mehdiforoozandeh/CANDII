@@ -1,0 +1,59 @@
+# Log
+
+Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
+- 2026-11-27T23:23Z longrun initialized (protected=cruxvault/INSTRUCTIONS/start vs count + dedup, job_prefix=sc_)
+- 2026-11-27T23:23Z kickoff: worktree startcount, branch exp/start-vs-count-dedup off origin/exp/t370 36a306d3; D1-D10 written; ledger reader running
+- 2026-11-27T23:24Z ledger: 52 rows written (R1-R52); D11-D12; q94 q95 recorded
+- 2026-11-27T23:27Z D13: no deadline, no cap (PI). STATE written. Next: orchestrate iteration 1.
+- 2026-11-27T23:28Z D14 commit policy; iteration-1 planner spawned (fable)
+- 2026-11-27T23:29Z glossary: blocked reply with d1, d12, d13, d14, d6, d7
+- 2026-11-27T23:29Z glossary: blocked reply with prefix
+- 2026-11-27T23:44Z iteration-1 plan: 16 chunks in 4 waves; cold plan review running
+- 2026-11-27T23:53Z plan review done: 6 factual errors + unsound dedup floor; planner amending once
+- 2026-11-27T23:59Z wave 1 spawned: 7 opus builders from dadf6b59
+- 2026-11-28T00:07Z wave 1: C1 C2 C3 C4 C12a merged; Fir job 6726827 sc_untar pending
+- 2026-11-28T00:10Z wave 2 spawned: C7a C8 C9 C10a C12b C13
+- 2026-11-28T00:15Z glossary: blocked reply with stub
+- 2026-11-28T00:23Z C8 C9 C10a C13 merged; D15 shared-weight dedup law primary; C12b retry 1 (OOM)
+- 2026-11-28T00:24Z early 1 bp result: ENCSR956CTX br1 dedup-on equals distinct dedup-off positions exactly (77,217,569); probe 2 Fir 6729250
+- 2026-11-28T00:25Z glossary: blocked reply with deduplicated
+- 2026-11-28T00:35Z C7a merged; dump arrays 6731315-6731318 submitted (16.7 CPU-h projected); D16
+- 2026-11-28T00:49Z 1 bp: dedup is per replicate (ENCSR956CTX both reps exact; pooled 2.6% repeats); 5 more jobs 6733480-84
+- 2026-11-28T00:55Z wave 1 complete (C5 merged); f158 on h61 against; census: SE pairs 20 from 2 experiments
+- 2026-11-28T01:11Z C10b merged; cap arrays 6737535 6737536
+- 2026-11-28T02:30Z glossary: blocked reply with c10c, handback
+- 2026-11-28T03:34Z C10c merged: start cap beats count law (1.35, CI 0.29-3.41) but neither explains dedup on 43 val pairs (cap gap -0.56); h58 mixed
+- 2026-11-28T03:34Z glossary: blocked reply with bootstrap
+- 2026-11-28T03:34Z glossary: admitted 'bootstrap' (English word, Zipf 2.9)
+- 2026-11-28T07:08Z C15 merged: leg A calibration gap was a conversion artifact; covariance term 1.258->1.032 vs ref 1.064
+- 2026-11-28T07:09Z glossary: blocked reply with scorable
+- 2026-11-28T07:09Z C14 merged: leg B start-space test void (deconvolution gate failed); ref leads in count and 1 kb; D17
+- 2026-11-28T07:10Z glossary: blocked reply with amplified
+- 2026-11-28T07:13Z iteration 1 closed; milestone report to PI with SE/PE data ask
+- 2026-11-28T12:04Z audit: it.1 closed; ledger lagged on R11 R12 R13 R41 R44 (fixed); D8 superseded by D17; R39 102 vs 88 consistent (102 includes 14 crop pairs); D17 needs PI confirm
+- 2026-11-28T12:06Z iteration 2 planner (fable) launched: factorial + controlled SE/PE and dedup pairs (D18); plan file .orchestrate/plan_it2.md
+- 2026-11-28T12:06Z glossary: blocked reply with lagged
+- 2026-11-28T12:16Z it2 plan written (17 chunks, 8 waves); D19-D23 logged; cold review running
+- 2026-11-28T12:16Z glossary: blocked reply with d19, d23, h100
+- 2026-11-28T12:21Z it2 plan review: 4 factual errors, fairness holes (one-sided calibration, gate e hash, lr grid edge); D24 supersedes D23; planner amending
+- 2026-11-28T12:24Z it2 wave 1 launched: A1 A2 A3 A4 B1 B2
+- 2026-11-28T14:47Z B5 merged: controlled pairs, start cap explains dedup (0.94-0.98) and run type (0.93-0.94) at plausible ratios, beats count law at all ratios; h58 h60 supports moderate
+- 2026-11-28T14:47Z glossary: blocked reply with duplication
+- 2026-11-28T15:04Z B6 merged: existing models do not follow dedup or run type on controlled pairs; cap does; D27
+- 2026-11-28T20:14Z Parity gate (e) PASS: staged job 6936020, 4 arms, rel_diff<=8.05e-05, identical seed hashes. 6932478 TIMEOUT (superseded). Slice probes 6934775 (34 min), 6934777 (14 min) done; full probes 6934774/6 PENDING on priority. A5 resumed.
+- 2026-11-28T20:15Z A5 accepted and merged (78c9aa7c): parity 4/4 pass; slice probes kernel head 1422 s, count 453 s per 2000 windows; slice projection ~31.6 h per run > 12 h, so gate (g) needs the full-GPU probes 6934774/6 (pending). A5 cost 47.5 CPU-h, 0.82 slice-h.
+- 2026-11-28T21:14Z glossary: blocked reply with slowest, swapped
+- 2026-11-29T00:29Z D28: A6 submits 36 full-GPU runs now; full probes still pending. A6 worktree cut from 99b191e8.
+- 2026-11-29T00:34Z A6 merged (8e89888f): arrays 7000631-34 (36 runs, full H100, 12 h, 48000M) PENDING on priority. D29 bar rule.
+- 2026-11-29T19:14Z glossary: blocked reply with slowest
+- 2026-11-29T19:23Z D30 (PI): cut-down factorial for the meeting; builder A6q cut.
+- 2026-11-29T19:33Z A6q merged (7a31298e): 110 jobs; 4 slice training runs RUNNING (7134195/223/260/290), CPU copies pending; LR schedule cut at 0.87 of peak (all arms equal). Progress check at 35 min.
+- 2026-11-29T20:09Z Proxy 35-min check: all 4 slice runs finite loss, ~3.1 windows/s (4800 windows in ~1555 s); 40,000 windows projects ~3.6 h training per arm.
+- 2026-11-29T22:05Z glossary: blocked reply with verifier
+- 2026-11-30T03:50Z Interim 2x2 scored (factorial_quick/table.tsv); deck rebuilt, number check passed, published https://claude.ai/artifact/FTmFjpmctQWsmAJ93urnP2
+- 2026-11-30T10:29Z Deck v2: stale subtitle fixed, slide 13 takeaway title; verify+lint pass. D31 keep CPU copies. Full arrays 7000631-4 still PENDING Priority.
+- 2026-11-30T10:30Z glossary: blocked reply with cancelling, takeaway
+- 2026-11-30T13:51Z CPU copies scored (cpu_copy/table.tsv, check 4/4 pass). start_in_count_out start_sum 0.447 slice vs 0.397 cpu; cisout-sisout gap +0.020 cpu vs +0.022 slice. f168 on h57.
+- 2026-11-30T18:03Z PI: deck did not follow their questions. Opus builder rewriting deck v3 (one slide per PI question: leg A, leg B/slam dunk, fairness, which+why, dedup law, follow, causes, trade-off). Chat answers sent meanwhile.
+- 2026-11-30T18:03Z glossary: blocked reply with d_avg, d_floor, d_model, deduplicated, q1, q2, q3, q4, q5, q6
+- 2026-11-30T18:08Z Deck v3 (8372784d) verified+lint clean, published v3. Correction: iteration-1 leg A/B models had equal windows (80,000 each); only the follow test was unequal.
