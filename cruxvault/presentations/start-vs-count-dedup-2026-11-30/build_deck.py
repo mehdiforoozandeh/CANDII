@@ -222,6 +222,48 @@ if QT.exists():
         interim[key] = {"v": f(r["skill"]), "floor": f(r["floor"])}
 data["interim"] = interim
 
+# ---- v3: the interim 2x2, both copies (GPU slice and CPU) ---------------------------
+def interim_copy(rel):
+    out = {}
+    for r in tsv(rel):
+        if r["regions"] != "all" or r["macro"] != "scorable" or r["calibration"] != "native":
+            continue
+        assert r["n_iter"] in ("", "NA"), r
+        k = f"{r['model']}|{r['space']}"
+        assert k not in out, k
+        out[k] = {"v": f(r["skill"]), "cal": f(r["calibration_ratio"])}
+    return out
+
+
+data["i2"] = {"slice": interim_copy(T + "factorial_quick/table.tsv"),
+              "cpu": interim_copy(T + "factorial_quick/cpu_copy/table.tsv")}
+
+# ---- v3: deconvolution check (leg B) ------------------------------------------------
+LB = T + "legB_spaces/LEG_B.md"
+m = re.search(r"median normalized MSE of ([\d.]+) at (\d+) iterations, against ([\d.]+) for the undeconvolved", text(LB))
+assert m, LB
+data["deconv"] = {"rl": f(m.group(1)), "n_iter": int(m.group(2)), "raw": f(m.group(3))}
+
+# ---- v3: total ratios of the follow test (top 1%) -----------------------------------
+FTT = tsv(T + "cf_follow/table.tsv")
+data["follow_tr"] = [{"model": "rc" if r["model"].startswith("rcp") else "rs", "space": r["space"],
+                      "cov": r["covariate"], "dir": r["direction"], "tr": f(r["total_ratio"])}
+                     for r in FTT if r["scope"] == "top1pct"]
+# relative deviance change of the read-start model, dedup, both spaces (7 tracks pooled per seed)
+agg2 = {}
+for r in FT:
+    if r["scope"] != "top1pct" or not r["model"].startswith("read-start") or r["covariate"] != "dedup":
+        continue
+    a = agg2.setdefault((r["space"], r["direction"], r["seed"]), [0.0, 0.0])
+    a[0] += f(r["D_source_cov"]); a[1] += f(r["D_target_cov"])
+data["rs_dedup_rel"] = [(a[0] - a[1]) / a[0] for a in agg2.values()]
+
+# ---- v3: pair census (evaluation pairs, held-out split) -----------------------------
+PC = [r for r in tsv(T + "pair_census/by_covariate.tsv") if r["source_file"] == "evalset" and r["split"] == "val"]
+data["census"] = {k: {"pairs": sum(int(r["n_pairs"]) for r in PC if r["covariate"] == c),
+                      "exps": max(int(r["n_experiments"]) for r in PC if r["covariate"] == c)}
+                  for k, c in (("dedup", "nodedup"), ("se", "se"))}
+
 # ---- write ---------------------------------------------------------------------------
 read += [HERE / "build_deck.py", HERE / "deck_src.html"]
 sources = {p.relative_to(VAULT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in read}
