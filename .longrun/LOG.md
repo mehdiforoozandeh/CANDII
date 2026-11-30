@@ -51,3 +51,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-29T20:09Z Proxy 35-min check: all 4 slice runs finite loss, ~3.1 windows/s (4800 windows in ~1555 s); 40,000 windows projects ~3.6 h training per arm.
 - 2026-11-29T22:05Z glossary: blocked reply with verifier
 - 2026-11-30T03:50Z Interim 2x2 scored (factorial_quick/table.tsv); deck rebuilt, number check passed, published https://claude.ai/artifact/FTmFjpmctQWsmAJ93urnP2
+- 2026-11-30T10:29Z Deck v2: stale subtitle fixed, slide 13 takeaway title; verify+lint pass. D31 keep CPU copies. Full arrays 7000631-4 still PENDING Priority.

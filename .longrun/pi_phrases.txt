@@ -11700,3 +11700,7 @@ rows stay
 superseded rows
 bulletpoint list
 simplified bulletpoint
+full gpus
+results asap
+try using
+using cpus
