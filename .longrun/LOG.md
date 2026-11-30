@@ -54,3 +54,6 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-30T10:29Z Deck v2: stale subtitle fixed, slide 13 takeaway title; verify+lint pass. D31 keep CPU copies. Full arrays 7000631-4 still PENDING Priority.
 - 2026-11-30T10:30Z glossary: blocked reply with cancelling, takeaway
 - 2026-11-30T13:51Z CPU copies scored (cpu_copy/table.tsv, check 4/4 pass). start_in_count_out start_sum 0.447 slice vs 0.397 cpu; cisout-sisout gap +0.020 cpu vs +0.022 slice. f168 on h57.
+- 2026-11-30T18:03Z PI: deck did not follow their questions. Opus builder rewriting deck v3 (one slide per PI question: leg A, leg B/slam dunk, fairness, which+why, dedup law, follow, causes, trade-off). Chat answers sent meanwhile.
+- 2026-11-30T18:03Z glossary: blocked reply with d_avg, d_floor, d_model, deduplicated, q1, q2, q3, q4, q5, q6
+- 2026-11-30T18:08Z Deck v3 (8372784d) verified+lint clean, published v3. Correction: iteration-1 leg A/B models had equal windows (80,000 each); only the follow test was unequal.
