@@ -127,3 +127,6 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-01T19:55Z Avocado chain done (91 COMPLETED, 45 bigwigs); blind and Avocado scoring dispatched to two agents (D26)
 - 2026-12-01T19:55Z glossary: blocked reply with c485
 - 2026-12-01T20:37Z PI merged PR 63 and PR 64 (foreman); new branch implementation/t390-eic-blind-scoring from origin/main for scoring and run state
+- 2026-12-01T21:13Z Avocado (training-only) validation board DONE: 5 of 11, mean combined rank 5.54 vs miniCANDI 3.22; jointly 6 of 12 vs 1 of 12; 17.98 CPU-h; results/t390/val_avocado, commit 1479d1df
+- 2026-12-01T21:13Z glossary: blocked reply with nmse
+- 2026-12-01T23:13Z Blind boards DONE (46 of 51): MOESM2 raw 17 of 26, capped 21 of 26; MOESM4 raw 18, capped 17; commit 9532844c; PI asked about ATAC route and the cap
