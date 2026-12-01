@@ -125,3 +125,5 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-29T11:42Z blind array 28973115 ended: 11 of 12 tasks COMPLETED (2:41-11:11 h, peak 20.3 GB); task 4 (cell 19) TIMEOUT at 14 h with 4 of 6 targets done, 5th at chr14
 - 2026-12-01T19:53Z SUBMITTED cell 19 resume 29236714 on Nibi (--array=4, --exclude=c485); PI yes via foreman; never resubmit
 - 2026-12-01T19:55Z Avocado chain done (91 COMPLETED, 45 bigwigs); blind and Avocado scoring dispatched to two agents (D26)
+- 2026-12-01T19:55Z glossary: blocked reply with c485
+- 2026-12-01T20:37Z PI merged PR 63 and PR 64 (foreman); new branch implementation/t390-eic-blind-scoring from origin/main for scoring and run state
