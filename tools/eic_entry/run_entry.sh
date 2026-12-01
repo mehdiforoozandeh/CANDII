@@ -8,6 +8,10 @@
 #        track (score_entry.py COV_COLUMNS); tracks default to every row of <cov.tsv>. Use a new <out>.
 #   bash run_entry.sh test <out> [C##M## ...]            (on Nibi) observed counts in place of
 #        predictions (score_entry.py make-test), the same job, and `check` vs rungs L6 / L7.
+#   bash run_entry.sh val-bw <bw-dir> <out> [C##M## ...]   (on Fir or Nibi) score a prediction that is
+#        already a -log10 p bigWig (<bw-dir>/C##M##.bigwig, e.g. Avocado) on the validation board
+#        (score_entry.py score-bw), GROUP tracks per job (default 15), then collect. Tracks default
+#        to every bigWig in <bw-dir>.
 #   bash run_entry.sh sacct <ids>                        (on Nibi) wall time and peak memory -> <out>/sacct.tsv
 #
 # Validation set (the 45 EIC validation experiments, truth known; score_entry.py --board validation):
@@ -101,6 +105,18 @@ $SE run --board validation --pred $OUT/pred --cov $OUT/cov/$T.tsv --track $T --o
       J=$(sub "$OUT" eicx_val_avg_$T 48G 2:00:00 "${DEP:-}" "$SE average --track $T --out $OUT/avg")
       echo "average $T $J" | tee -a "$OUT/JOBS.txt"
     fi
+  done
+  echo "collect $(BOARD=validation collect "$OUT" "$IDS")" | tee -a "$OUT/JOBS.txt"
+  ;;
+val-bw)
+  BW=${2:?bw-dir}; OUT=${3:?out}; shift 3
+  TR=("$@"); [ ${#TR[@]} -gt 0 ] || TR=($(ls "$BW" | sed -n 's/^\(C[0-9][0-9]M[0-9][0-9]\)\.bigwig$/\1/p'))
+  mkdir -p "$OUT/logs"
+  IDS=""; G=${GROUP:-15}
+  for ((i = 0; i < ${#TR[@]}; i += G)); do
+    C=("${TR[@]:i:G}")
+    J=$(sub "$OUT" eicx_valbw_$i 24G $(( (${#C[@]} * 8 + 59) / 60 + 1 )):00:00 "" "$SE score-bw --bw-dir $BW --out $OUT ${C[*]}")
+    IDS=${IDS:+$IDS:}$J; echo "score-bw ${C[*]} $J" | tee -a "$OUT/JOBS.txt"
   done
   echo "collect $(BOARD=validation collect "$OUT" "$IDS")" | tee -a "$OUT/JOBS.txt"
   ;;

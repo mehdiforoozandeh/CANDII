@@ -50,6 +50,10 @@ weights are not reproduced). `collect` also writes nmse = mse(all23) / var(truth
   average    (test) the round-1 Average baseline of one validation track, from the training
              bigWigs; scored like an entry and checked against MOESM6's Average rows
   check-val  (test) the raw track vs the store's own MACS2 signal.h5 (same reads) and vs the truth
+  score-bw   a prediction already in the truth's -log10 p space, as <bw-dir>/C##M##.bigwig (e.g.
+             Avocado), scored on the validation board as is: no count conversion, no transform;
+             the bigWig is binned by the truth's own binning (eic_score.bin_bigwig). `collect
+             --board validation` then places it.
 """
 from __future__ import annotations
 
@@ -585,6 +589,16 @@ def cmd_check_val(a):
     return 0
 
 
+def cmd_score_bw(a):
+    """Score <bw-dir>/<track>.bigwig on the validation board, one track after another."""
+    for t in a.tracks:
+        bw = Path(a.bw_dir) / f"{t}.bigwig"
+        if not bw.is_file():
+            raise SystemExit(f"{bw}: no such bigWig")
+        score(Path(a.out), "validation", t, bw)
+    return 0
+
+
 # ---------------------------------------------------------------------------- test
 def cmd_make_test(a):
     """Observed 25 bp overlap counts in predict.py's layout, and the covariates row (rung L6's)."""
@@ -723,6 +737,11 @@ def main(argv=None):
     p.add_argument("--track", required=True); p.add_argument("--out", required=True)
     p.add_argument("--cov", required=True)
     p.set_defaults(fn=cmd_check_val)
+    p = sp.add_parser("score-bw", help="a -log10 p bigWig prediction on the validation board")
+    p.add_argument("--bw-dir", required=True, help="folder of C##M##.bigwig")
+    p.add_argument("--out", required=True)
+    p.add_argument("tracks", nargs="+", help="C##M##")
+    p.set_defaults(fn=cmd_score_bw)
     a = ap.parse_args(argv)
     return a.fn(a)
 
