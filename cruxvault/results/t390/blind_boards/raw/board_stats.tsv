@@ -1,0 +1,7 @@
+board	scope	position	n_teams	rank_stat	score_mean	n_scored	n_published_experiments	note_or_unscored
+moesm2	all_published	17	26	17	0.414798	46	51	C12M01 C19M22 C19M29 C31M01 C38M01
+moesm2	scored_only	17	26	17	0.405537	46	51	C12M01 C19M22 C19M29 C31M01 C38M01
+moesm2	median_nmse	1.0883223974123113				46		nmse above 1: 26
+moesm4	all_published	18	26	18	0.427124	46	51	C12M01 C19M22 C19M29 C31M01 C38M01
+moesm4	scored_only	17	26	17	0.419203	46	51	C12M01 C19M22 C19M29 C31M01 C38M01
+moesm4	median_nmse	1.4094560229670492				46		nmse above 1: 36
