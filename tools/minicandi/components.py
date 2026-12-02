@@ -471,10 +471,13 @@ class CountTransform(nn.Module):
             return _avg_rank_normal(y, visible)
         return y                                                      # raw
 
-    def add_back(self, eta: torch.Tensor, log2_depth: torch.Tensor) -> torch.Tensor:
+    def add_back(self, eta: torch.Tensor, log2_depth: torch.Tensor,
+                 anchor: torch.Tensor | None = None) -> torch.Tensor:
         s = self.size_factor(log2_depth)
         n = self.name
-        if n in OFFSET_ADD_BACK:
+        if anchor is not None:                    # t399 `avg_anchor`: log link on the Average
+            mu = s * anchor * torch.exp(eta.clamp(max=60.0))
+        elif n in OFFSET_ADD_BACK:
             mu = s * torch.exp2(eta.clamp(max=60.0))
         elif n == "log1p":
             mu = s * _pos(torch.expm1(eta.clamp(max=60.0)))
@@ -514,7 +517,8 @@ class NBHead(nn.Module):
         self.track_bias = nn.Parameter(torch.zeros(n_tracks, 2))
         self.log_n0 = math.log(n0)
 
-    def forward(self, h: torch.Tensor, c_out: torch.Tensor) -> dict:
+    def forward(self, h: torch.Tensor, c_out: torch.Tensor,
+                anchor: torch.Tensor | None = None) -> dict:
         if self.head == "nb_shared_size":
             eta = self.lin(h)[..., 0] + self.track_bias[:, 0]
             log_n = (self.log_n0 + self.track_bias[:, 1]).expand_as(eta)
@@ -522,8 +526,39 @@ class NBHead(nn.Module):
             out = self.lin(h) + self.track_bias                       # [B, L, A, 2]
             eta, log_n = out[..., 0], self.log_n0 + out[..., 1]
         n = log_n.clamp(math.log(N_MIN), math.log(N_MAX)).exp()
-        mu = self.transform.add_back(eta, c_out[..., LOG2_DEPTH_COL])
+        mu = self.transform.add_back(eta, c_out[..., LOG2_DEPTH_COL], anchor)
         return {"n": n.float(), "mu": mu.float()}
+
+
+#: t399 `avg_anchor`: the Average file holds counts x 1e6 / depth_reads; the NB size factor is
+#: s = depth_reads / 2**24, so a rate per 1e6 reads is AVG_TO_REF x a rate per 2**24 reads
+AVG_TO_REF = 2.0 ** REF_LOG2_DEPTH / 1e6
+#: t399 `avg_anchor`: every anchored bin gets this fraction of the track's flat rate l_a on top of
+#: the Average, so a bin where the Average is 0 can still rise through exp(eta)
+ANCHOR_FLOOR = 0.1
+
+
+def average_anchor(avg: torch.Tensor, lam: torch.Tensor, drop_p: float = 0.0,
+                   training: bool = False) -> tuple[torch.Tensor, torch.Tensor]:
+    """t399 `avg_anchor`: the Average as the NB mean's baseline.
+
+    avg [B, L, A] (rate per 1e6 reads, `batch["avg"]`), lam [A] (the pearson l_a, mean count per
+    bin at 2**24 reads) -> (rate [B, L, A] per 1e6 reads, the value the network reads as its
+    Average input; anchor [B, L, A] per 2**24 reads, the NB head's baseline:
+    mu = s * anchor * exp(eta)).
+
+    A (window, track) whose Average is 0 over the whole window (no other training cell holds the
+    track) falls back to the flat rate l_a, and so does each (window, track) dropped with
+    probability `drop_p` in training (`avg_dropout`); the network then reads the flat rate as its
+    Average, so the input always states the baseline it decodes around. anchor = rate x
+    AVG_TO_REF + ANCHOR_FLOOR x l_a."""
+    avg = avg.float().clamp_min(0)
+    keep = avg.sum(1, keepdim=True) > 0                                    # [B, 1, A]
+    if training and drop_p > 0:
+        keep = keep & (torch.rand(keep.shape, device=avg.device) >= drop_p)
+    flat = (lam.float() / AVG_TO_REF).expand_as(avg)
+    rate = torch.where(keep, avg, flat)
+    return rate, rate * AVG_TO_REF + ANCHOR_FLOOR * lam.float()
 
 
 # ---------------------------------------------------------------------------------------------
