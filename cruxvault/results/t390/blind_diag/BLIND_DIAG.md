@@ -49,3 +49,32 @@ Mean rank of 26 over the 46 scored experiments, raw scoring, MOESM2: gwspear 3.0
 
 - 6 of 46 targets still queued at writing; the count-space outlier check (`countcheck.py`, job 29259193) was queued.
 - No rescoring of the board with a corrected depth rule, and no re-prediction with in-distribution output covariates.
+
+## Re-prompt probe (2026-12-02)
+
+Nibi job 29271652 predicted the 4 targets of cell C05 on chr21 with the output depth prompt at 40 M reads (20 M fragments) and every input binomially thinned to 40 M reads (`predict.py --prompt-depth-reads 4e7 --input-max-reads 4e7`, kit RCP9_i72). Against the original prediction (`probecheck.py`, job 29273922):
+
+| target | depth factor f | sum(new) / sum(old) | 99.9 % quantile new / (f × old) | Pearson(new, observed) | Pearson(old, observed) |
+|---|---|---|---|---|---|
+| C05M17 | 0.184 | 0.180 | 0.98 | 0.737 | 0.738 |
+| C05M18 | 0.166 | 0.173 | 0.83 | 0.796 | 0.819 |
+| C05M20 | 0.161 | 0.162 | 1.03 | 0.725 | 0.729 |
+| C05M29 | 0.179 | 0.175 | 0.98 | 0.706 | 0.707 |
+
+The depth prompt and the input depth only rescale the predicted mean; its shape does not change. So the depth covariate shift does not explain the weak blind shape (finding 3), and the full re-prompt array was not run (D34). In both, the predicted total is 0.57-0.61 of the observed total times f.
+
+## Average ensemble probe on validation (2026-12-02)
+
+`ens_fit.py` (Fir jobs 7775327-7775348, `ens/FIT.json`): per assay, T ~ a + b1·C + b2·A on chr9 + chr21 of the 21 validation experiments of the 7 blind assays (3 per assay; no ATAC-seq in validation), where C = miniCANDI's scored track of the 20 M cap board and A = the per-bin mean of the assay's training bigWigs (the round-1 Average). Leave-one-experiment-out nMSE, median over the 3 experiments:
+
+| assay | miniCANDI (affine) | Average (affine) | miniCANDI + Average | full-fit coefficients a, b1, b2 |
+|---|---|---|---|---|
+| DNase-seq | 0.648 | 1.592 | 0.837 | -0.315, 1.711, 0.459 |
+| H3K27ac | 0.862 | 0.936 | 1.198 | 0.198, 0.399, 0.023 |
+| H3K27me3 | 1.090 | 1.619 | 1.912 | 0.141, 0.244, 0.591 |
+| H3K36me3 | 0.521 | 0.509 | 0.589 | -0.300, 0.716, 1.328 |
+| H3K4me1 | 1.010 | 1.471 | 1.222 | -0.062, 1.324, 0.155 |
+| H3K4me3 | 0.748 | 0.375 | 0.298 | 0.293, -0.963, 0.639 |
+| H3K9me3 | 0.979 | 0.926 | 0.919 | 0.122, 0.622, 0.417 |
+
+The ensemble beat miniCANDI alone on 2 of 7 assays (H3K4me3, H3K9me3) and was worse on 5. On H3K4me3 the affine Average alone (0.375) beat miniCANDI (0.748). Three experiments per assay make the fit unstable (a negative miniCANDI weight on H3K4me3), so it was not applied to blind. A fair, stable fit needs miniCANDI predictions on the training tracks (14-27 per assay, as in Max's tcfloor), which do not exist yet.
