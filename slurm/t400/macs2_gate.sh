@@ -8,7 +8,7 @@
 #       [--sif <pipeline image>]
 #
 # MACS2: `--sif` runs the pipeline image's own macs2 (chip-seq-pipeline2 v2.2.2: MACS2 2.2.4);
-# without it the Alliance wheel MACS2 2.2.8 is installed into the job venv. Both halves of the
+# without it the Alliance wheel MACS2 2.2.9.1 (the 2.2.8 wheel fails to import: undefined __log10_finite) is installed into the job venv. Both halves of the
 # read set go in as `-t` (counts.h5 = pr1 + pr2). The callpeak line is chip-seq-pipeline2's signal
 # step minus `--SPMR` and the control: `-f BED -g hs --nomodel --shift S --extsize D
 # --keep-dup all -B`, S and D from the measurement's ext row.
@@ -80,7 +80,7 @@ if [ -n "$SIF" ]; then
   apptainer exec -B /scratch -B /project -B "$SLURM_TMPDIR" "$SIF" macs2 "${ARGS[@]}" 2> "$W/macs2.log"
   r=$?
 else
-  pip install -q --no-index "MACS2==2.2.8" || { echo "MACS2 wheel install failed"; exit 3; }
+  pip install -q --no-index "MACS2==2.2.9.1" || { echo "MACS2 wheel install failed"; exit 3; }
   macs2 --version
   macs2 "${ARGS[@]}" 2> "$W/macs2.log"
   r=$?
