@@ -32,6 +32,8 @@ Root: [[candii]]
     - ◐ `q90` [Q] [[q90_can_a_count_space_model_like_minicandi_b|**Can a count-space model like miniCANDI be scored fairly on the EIC board of signal p-value entrants, through an exact count-to-p-value pipeline or a change of the model's output?**]] — *leaning* · moderate
       - ● `h90` [H] [[h90_max_s_quantile_normalization_rule_and_hi|Max's quantile-normalization rule and his 1 bp MACS2 formula together reproduce the organizers' signal p-value pipeline exactly, so a count route can be converted without a conversion error of its own]] — *settled* · strong · supports
       - ◐ `h91` [H] [[h91_peaks_kept_by_the_encode_naive_overlap_r|Peaks kept by the ENCODE naive-overlap rule across two halves of the reads (an entrant-side analogue of the pseudoreplicate-overlap set) bring the count route's normalized score close to the score it gets with the truth's own peaks]] — *leaning* · moderate · supports
+      - ● `h92` [H] [[h92_the_blind_board_gap_comes_from_convertin|The blind board gap comes from converting predictions at the paired-end blind rows' full read depth, while the 2019 truth was made at about 30 M read pairs, so the 20 M read cap undershoots on paired-end rows]] — *settled* · strong · supports
+      - ○ `h93` [H] [[h93_on_the_blind_cells_minicandi_s_predicted|On the blind cells, miniCANDI's predicted values are weak because the blind rows lie outside the training range of the depth and run-type covariates (deep paired-end versus mostly single-end near 30 M reads)]] — *open*
       - ◐ `q91` [Q] [[q91_why_does_our_chip_reprocessing_of_the_bl|**Why does our ChIP reprocessing of the blind set differ from Jacob Schreiber's SE tracks before the p-value step, when the DNase track is byte-identical?**]] — *leaning* · moderate
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
     - ● `h18` [H] [[h18_the_1_pseudocount_in_x_log_1_counts_make|The +1 pseudocount in x = log(1 + counts) makes the g → f designs miss the depth law]] — *settled* · strong · against (`never-trained depth miss, rung A0 (no +1): 0.46 (NB) / 0.38 (Poisson-mean) median |log2 err| vs trained 0.12`)
@@ -151,6 +153,6 @@ Root: [[candii]]
 ## Dashboard
 
 - **Questions** (85): open 25 · leaning 49 · settled 11 · parked 0
-- **Hypotheses** (56): open 15 · leaning 27 · settled 8 · parked 6
-- **Confidence**: weak 26 · moderate 50 · strong 19
-- **Findings**: 173
+- **Hypotheses** (58): open 16 · leaning 27 · settled 9 · parked 6
+- **Confidence**: weak 26 · moderate 50 · strong 20
+- **Findings**: 175
