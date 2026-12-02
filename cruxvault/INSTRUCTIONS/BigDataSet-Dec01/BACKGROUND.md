@@ -31,6 +31,8 @@ This file collects what was already planned for the new extended dataset, and th
 
 - 2026-12-02, PI: a 1-day Solar pilot comes first; the build runs in phases with gates; every phase reproduces published ENCODE processed files from BAMs. See PLAN.md.
 
+- 2026-12-02, agent (reversible; t400): the 25 bp extended count is MACS2's treatment pileup without `--SPMR`, sampled at the bin-centre base 25 i + 12. Options were the bin-centre sample or the mean over the bin. Reason: the sample is an integer, so the count likelihoods stay on integers and the gate against MACS2 is exact equality; the bin mean is reported beside it. Code: `tools/onion_data/extended_counts.py`.
+
 ## What was planned
 
 Sources: `peeling_the_onion/peeling the onion.md` (data section), `peeling_the_onion/long-horizon decisions.md` (D4–D7, D11, D11b), `long-horizon notepad.md` on origin/main (rulings 5, 34b; source reports of 2026-11-11), `closeout-dec01/ROADMAP.md`.
