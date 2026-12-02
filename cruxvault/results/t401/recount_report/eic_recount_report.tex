@@ -1,0 +1,158 @@
+% Build: latexmk -pdf eic_recount_report.tex
+% Numbers: cruxvault/results/t400/REPORT.md and cruxvault/results/t401/count_compare/ext_vs_overlap.json.
+% Figure: count_compare/ext_vs_overlap.png with its title row cropped (ext_vs_overlap_nohead.png).
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{pdflscape}
+\usepackage{caption}
+\usepackage[compact]{titlesec}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{EIC read counts recounted under the ENCODE counting convention}
+\author{Mehdi Foroozandeh}
+\date{2026-12-02}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries EIC read counts recounted under the ENCODE counting convention}\\[4pt]
+Mehdi Foroozandeh \quad 2026-12-02
+\end{center}
+
+\section*{1. What changed}
+
+The old counts (\code{eic\_v1\_2}) added 1 to every 25\,bp bin that a read overlapped. They used no fragment extension.
+The new counts (\code{eic\_v1\_3}) follow the ENCODE convention.
+ChIP-seq (histone marks and controls) uses MACS2 \code{-{}-nomodel -{}-shift 0 -{}-extsize fraglen}.
+Here fraglen is the chip-seq pipeline's cross-correlation estimate (fragment length from the strand cross-correlation peak).
+ATAC-seq uses the Tn5-shifted tagAlign (read ends moved to the transposase insertion site), then \code{-{}-shift -75 -{}-extsize 150}.
+DNase-seq uses the same 150\,bp window centred on the 5$'$ cut (PI ruling 19).
+The value of bin $i$ is the MACS2 treat\_pileup (fragments covering a base), without \code{-{}-SPMR}, at the bin-centre base $25i+12$.
+This value is an integer, so the Negative Binomial (NB) likelihood stays on integer counts.
+
+Fraglen sources: 1,851 rows use their own pipeline cross-correlation estimate.
+177 ATAC-seq and DNase-seq rows use 150\,bp.
+342 controls use the rounded mean fraglen of the ChIP-seq experiments that name them.
+258 rows use an assay median (no pipeline run, or a control that no treatment names).
+112 rows use a fraglen recorded in an earlier table (72 testbed rows, 40 side-table rows).
+
+\section*{2. Validation}
+
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{MACS2 gate.} A real MACS2 run ran on 14 genome-wide tracks:\\ {\small\code{macs2 callpeak -f BED -{}-nomodel -{}-shift S -{}-extsize D -{}-keep-dup all -B}}.
+Its treat\_pileup was sampled at every bin centre. On every track, 0 bins differed from the stored counts (table below).
+\item \textbf{Rebuild.} All 2,740 rows were rebuilt, with the same accessions, pseudoreplicate halves and grid.
+\item \textbf{Same reads.} The same scan also rebuilt the overlap counts. They matched \code{eic\_v1\_2} on every bin of every row (2,740 rows $\times$ 3 files).
+So the read set is unchanged; only the counting rule changed.
+\item \textbf{Integrity.} The store verify (sha256, counts $=$ pr1 $+$ pr2, recorded gate) passed on 2,740 of 2,740 rows.
+\item \textbf{Paths (Fir).} Store (174\,GB): \code{/scratch/mforooz/onion/measurements\_ext}.\\
+Tables: \code{/project/def-maxwl/mforooz/ONION/tables/eic\_v1\_3}. The store is not on Nibi yet.
+\end{itemize}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+assay class & Fir, MACS2 2.2.9.1 & Nibi, MACS2 2.2.4 & differing bins \\
+\midrule
+narrow histone (SE, PE, crop, depth; testbed) & 4 & 1 & 0 \\
+broad histone (SE, PE) & 2 & -- & 0 \\
+ChIP-seq control (SE, PE) & 2 & -- & 0 \\
+DNase-seq (base, SE view; testbed) & 2 & 1 & 0 \\
+ATAC-seq (PE, SE view) & 2 & -- & 0 \\
+\midrule
+total & 12 & 2 & 0 \\
+\bottomrule
+\end{tabular}
+\caption*{MACS2 gate. Each Fir track has 123,530,780 bins. Each Nibi track has 121,241,684 bins (the testbed grid has no chrY).
+The Nibi MACS2 is the one in the chip-seq-pipeline2 v2.2.2 image. SE: single-end. PE: paired-end.}
+\end{table}
+
+\section*{3. Old vs new counts}
+
+The comparison uses chr19 and one pooled base view per assay (9 assays).
+The figure (next page) shows the two rules side by side.
+The table gives the summary statistics.
+Lag-1 autocorrelation is the correlation of each bin with its neighbour.
+
+\begin{landscape}
+\centering\vspace*{\fill}
+\includegraphics[width=\linewidth]{ext_vs_overlap_nohead.png}
+\captionof{figure}{Read counts per 25\,bp bin on chr19, old overlap rule (orange, \code{eic\_v1\_2}) vs ENCODE fragment extension (blue, \code{eic\_v1\_3}); one pooled base view per assay.
+Column header: run type, read length and extension size (fraglen).
+Row A: CDF of $\log(1+\text{count})$.
+Row B: CDF of $\log(1+\text{count}/\text{track mean})$.
+Row C: per-bin scatter, new vs old (40,000 sampled bins where either count is non-zero; x jittered; dashed line $y=x$), with Pearson $r$ and the ratio of totals.
+Row D: counts over 10\,kb around the strongest locus.}
+\vspace*{\fill}
+\end{landscape}
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrccc}
+\toprule
+assay & read (bp) & fraglen (bp) & new/old total & zero bins, old $\to$ new & lag-1 autocorr., old $\to$ new & Pearson $r$ \\
+\midrule
+DNase-seq       & 36 SE  & 150 & 2.46 & 0.49 $\to$ 0.26 & 0.97 $\to$ 0.99 & 0.98 \\
+ATAC-seq        & 100 PE & 150 & 1.47 & 0.15 $\to$ 0.10 & 0.98 $\to$ 0.99 & 0.98 \\
+H3K4me3         & 36 SE  & 188 & 3.08 & 0.70 $\to$ 0.41 & 0.98 $\to$ 1.00 & 0.98 \\
+H3K27ac         & 36 SE  & 190 & 2.09 & 0.18 $\to$ 0.09 & 0.98 $\to$ 0.99 & 0.98 \\
+H3K36me3        & 36 SE  & 178 & 2.92 & 0.53 $\to$ 0.31 & 0.93 $\to$ 0.99 & 0.92 \\
+H3K4me1         & 36 SE  & 138 & 2.26 & 0.68 $\to$ 0.49 & 0.80 $\to$ 0.94 & 0.80 \\
+H3K27me3        & 36 SE  & 170 & 2.79 & 0.57 $\to$ 0.31 & 0.77 $\to$ 0.95 & 0.75 \\
+H3K9me3         & 36 SE  & 120 & 1.97 & 0.49 $\to$ 0.30 & 0.76 $\to$ 0.91 & 0.77 \\
+ChIP-seq control& 36 SE  & 173 & 2.84 & 0.57 $\to$ 0.26 & 0.65 $\to$ 0.90 & 0.58 \\
+\bottomrule
+\end{tabular}
+\caption*{chr19, one pooled base view per assay. ``Zero bins'' is the fraction of bins with count 0.
+Pearson $r$ is per bin, old vs new. Source: \code{count\_compare/ext\_vs\_overlap.json}.}
+\end{table}
+
+\textbf{Observations.}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \textbf{Scale.} Totals rise 2.0--3.1$\times$ for the 36\,bp single-end tracks and 1.47$\times$ for 100\,bp paired-end ATAC-seq.
+\item \textbf{Read length was a confound.} Under the old rule, a read adds to about (read length $+$ 25)/25 bins, i.e. 2.44 for a 36\,bp read.
+Under the new rule, it adds to about fraglen/25 bins.
+So the new/old ratio should be fraglen/(read length $+$ 25).
+This holds to two decimals on 7 of 9 tracks (for example DNase-seq, $150/61 = 2.46$; H3K4me3, $188/61 = 3.08$).
+The old input therefore carried read length as a scale factor. The new input scales with fraglen instead.
+Two tracks miss the formula: H3K27ac (2.09 vs $190/61 = 3.11$) and ATAC-seq (1.47 vs $150/125 = 1.20$).
+Their ratios imply aligned read lengths near 66\,bp and 77\,bp, which differ from the read-length column. I did not check why.
+\item \textbf{Shape after scaling.} Divided by the track mean (figure, row B), old and new nearly overlap for narrow, high-signal tracks
+(DNase-seq, ATAC-seq, H3K4me3, H3K27ac; per-bin $r = 0.98$).
+\item \textbf{Sparse tracks change shape.} H3K27me3, H3K9me3, H3K4me1 and the control get fewer zero bins and smoother tracks (lag-1 autocorrelation 0.65--0.80 $\to$ 0.90--0.95).
+Their per-bin $r$ with the old counts is 0.58--0.80. Neighbouring bins now share reads, so the counts are not independent per bin.
+\item \textbf{Scope.} This comparison covers one chromosome and one track per assay.
+\end{enumerate}
+
+
+
+\section*{4. What this affects, and what runs next}
+
+\textbf{Code that assumes overlap counts.} The count-to-p-value conversion must change before it reads \code{eic\_v1\_3}.
+First, \code{tools/onion\_eval/signal\_from\_counts.py} rescales counts by $d/(\text{read length}+25)$ and spreads them over a $d$ box again; with extended counts the scale must be 1 and there must be no second spread.
+Second, \code{pval\_from\_counts.py} (in \code{src/candi/store}) already assumes a fragment pileup, which is right for \code{eic\_v1\_3}; one residual remains, because MACS2 builds the control's $d$-window background from a symmetric $\pm d/2$ extension, but the new controls are 3$'$-extended.
+Third, 13 scoring and analysis modules pass counts through these routes or use the factor (read length $+$ 25)/25. A switch on the counts file's \code{counting\_rule} attribute would let one code path serve both versions.
+
+\textbf{Retraining.} The final miniCANDI recipe is being retrained on \code{eic\_v1\_3}.
+It runs 3 seeds and is scored on the 256-region confirm set, against the existing overlap-count runs of the same recipe.
+Training and scoring use the same frozen code as those runs, so only the tables and the average-signal input change.
+The chain is queued on Fir. There are no results yet.
+
+\textbf{Limits of DNase-seq.} There are 3 limits.
+First, the DNase-seq counts follow PI ruling 19, which uses the MACS2 form (\code{-{}-shift -75 -{}-extsize 150} on the 5$'$ cut).
+Second, the ENCODE DNase-seq pipeline uses hotspot2 instead, which counts cuts in a 150\,bp window every 20\,bp. The new count equals that density up to the 20\,bp step.
+Third, the gate checks the counts against MACS2, not against ENCODE's own hotspot2 output.
+
+\textbf{Other limits.} The 192 histone rows with no pipeline run use an assay-median fraglen (155--200\,bp), not ENCODE's own cross-correlation estimate.
+
+\end{document}
