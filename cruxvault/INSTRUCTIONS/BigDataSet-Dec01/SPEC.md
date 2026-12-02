@@ -1,0 +1,102 @@
+---
+title: Epi4D spec (draft)
+kind: spec draft
+created: 2026-12-01
+status: draft; PI rulings of 2026-12-01 are in force; items marked OPEN wait on a decision
+background: "[[BACKGROUND]]"
+---
+
+# Epi4D spec (draft)
+
+Epi4D is the new extended dataset. The name means 4 dimensions: cell type, assay, genomic position, and measurement. Background and sources are in `BACKGROUND.md` in this folder.
+
+## 1. Unit of data
+
+- One instance is one genome-wide count track for (cell type, assay, measurement).
+- A **measurement** is the full covariate vector of the track: experiment-level covariates (lab, platform, run type, read length, depth, antibody, donor) and processing covariates (pipeline, version, dedup, MAPQ filter, counting convention).
+- A **view** is one measurement built from one set of reads. One BAM gives many views.
+
+## 2. Inclusion rule (PI, 2026-12-01)
+
+- An experiment enters only if its aligned reads (BAM) are available to us. Processed signal alone (bigwig, p-value) does not qualify.
+- A track is worth adding if it helps separate one variation source from another (onion rule, unchanged).
+- Public data only. EpiATLAS controlled access stays refused (ruling 5).
+- Source order (PI, 2026-12-02): first, take released BAMs (ENCODE, public EpiATLAS). Second, align only the ChIP-Atlas experiments that fill an empty ladder rung, a rare mark, or a measurement stratum. A FASTQ-level run costs a median of 13.4 h per product (`onion data plan.md#raw-read-cost`). The alignment budget is set after the catalogue.
+
+## 3. Build in two phases (PI, 2026-12-01)
+
+### Phase 1: acquire BAMs
+- Catalogue every candidate experiment per source with its covariates and its BAM location.
+- Download or align, and record the source, the file accession, and the md5.
+
+### Phase 2: process each BAM into views
+- **Base view.** The ENCODE-DCC pipeline convention for the assay (chip-seq-pipeline2, atac-seq-pipeline, dnase-seq-pipeline v3.0.0), with repository, tag and image digest recorded.
+- **Variant views.** Counterfactual arms of the same reads. Each arm changes one covariate that our earlier work found consequential: the CAC testbed (counterfactual testbed for the covariate-aware head), the miniCANDI ablations, and the EIC failure analysis. Candidates: depth thinning, dedup on/off, paired-end to single-end, read-length crop, MAPQ filter, control mixing.
+- Views are training augmentations. They teach CANDI the covariate effects. A held-out slice of views is the covariate-correction test set (D7, unchanged).
+- OPEN: the final arm list and the number of views per BAM. This sets the compute budget.
+
+## 4. Data space (PI, 2026-12-01)
+
+- **CANDI's input and output are always in count space.** CANDI never reads or predicts p-value, fold-change, or normalized signal.
+- **The counting convention follows ENCODE.** Counts start from the 5' end of each read and are then extended the way the ENCODE signal step does:
+  - histone ChIP-seq and control: extend each read 3' by `fraglen`, the cross-correlation estimate (MACS2 `--shift 0 --extsize fraglen`);
+  - ATAC-seq: Tn5 shift (+4 / −5), then a 150 bp window centred on the cut (`--shift -75 --extsize 150`);
+  - DNase-seq: 5' cut, then a 150 bp window centred on the cut. This matches the MACS2 route that the EIC DNase truth used (ruling 19).
+  - Paired-end mates are extended one by one, as the ENCODE pipelines do (BED mode, not BEDPE).
+- The bin count is the extended pileup summed or sampled per 25 bp bin. OPEN (implementation, agent's call): pileup at the bin centre, or mean over the bin. Either way it matches MACS2's `treat_pileup` without `--SPMR`.
+- **Store the read starts as the primary record.** Strand-specific 5' starts, plus `fraglen` per track, determine every convention above. Extended counts are derived from them. This keeps overlap counts and read-start counts available as ablations.
+- Read overlap counts (today's `eic_v1_2` rule) become an ablation arm only.
+
+## 5. Conversion to comparison spaces (PI, 2026-12-01)
+
+- Every comparison with other methods happens in the competitor's own space. CANDI's counts are converted to that space by the ENCODE rule for that space.
+- **Signal p-value.** The MACS2 Poisson rule, with the control lambda for ChIP-seq and the local treatment lambda for ATAC-seq and DNase-seq. This is already written (`src/candi/store/pval_from_counts.py`, `tools/onion_eval/signal_from_counts.py`). With extended counts, the old rescaling from overlap counts to pileup units (count × d / (rl + 25)) is no longer needed.
+- **Fold change over control.** MACS2 `bdgcmp -m FE` on the same pileup and lambda. To be written.
+- **Other spaces.** Set by the competitor survey (section 7).
+- From a predicted distribution to one signal value: the expectation of the score under the predicted NB is the headline, and the plug-in of the NB mean is reported beside it (ruling 20, unchanged).
+
+## 6. Split (PI, 2026-12-01)
+
+- **Balanced on 3 of the 4 axes.** Train, validation and test have balanced distributions of cell types, assays and measurements. Position is not split (no chromosome split, D11).
+- **Balance every consequential covariate, one by one.** Single-end vs paired-end, read length, depth, dedup, lab, platform and pipeline each get a per-split distribution check. The EIC failed on the single-end vs paired-end imbalance between its training and blind sets.
+- **No biosample leakage.** All tracks of one biosample group go to the same split. The group joins replicates of one experiment, biosamples of one ENCODE term, biosamples of one donor, and isogenic replicates. If one replicate is in train, its partner is never in validation or test.
+- **AlphaGenome 2.** The test set holds enough tracks outside AlphaGenome 2's training set for a fair comparison (ruling 34b).
+- Split fractions and the stratification search are the agent's choice, logged.
+
+## 7. Competitor spaces (survey running 2026-12-01)
+
+Survey of 2026-12-01, read from papers and official repos. Items marked "unverified" need a check against the PDF before we cite them.
+
+| method | input | output space | transform | resolution | scored in |
+|---|---|---|---|---|---|
+| EIC (challenge and entrants) | MACS2 −log10 p | same | per team (arcsinh, quantile, log1p) | 25 bp mean | raw −log10 p; rescoring on single-end reprocessed, quantile-normalized truth |
+| ChromImpute | Roadmap −log10 p | same | none | 25 bp | −log10 p |
+| PREDICTD | Roadmap −log10 p | same | arcsinh | 25 bp | arcsinh |
+| Avocado | −log10 p | same | arcsinh | 25 bp (+250 bp, 5 kb factors) | arcsinh |
+| eDICE | −log10 p | same | arcsinh | 25 bp mean | arcsinh |
+| AlphaGenome | DNA only | ATAC/DNase: 5' cut counts from BAM, shifted, total scaled to 100 M; ChIP: ENCODE fold change over control | divide by track mean, soft clip | ATAC/DNase 1 bp and 128 bp; ChIP 128 bp | Poisson + multinomial loss; unverified details |
+| Corgi | DNA + expression vector | ENCODE processed bigwig, type not stated | scale, soft clip, mean pool | 64 bp | not read |
+| Borzoi / Flashzoi | DNA only | processed bigwig, type not stated | scale, soft clip, mean pool | 32 bp | not read |
+| Enformer / Basenji2 | DNA only | processed bigwig, type not stated | clip 32, scale 2, mean pool | 128 bp (unverified) | not read |
+
+Facts that bear on the spec:
+- The EIC tracks are MACS2 signal p-values. Histone ChIP used chip-seq-pipeline2, with reads extended against the control. DNase and ATAC used the atac-seq-pipeline: 5' starts, a 150 bp window, and a local Poisson background. Filters were MAPQ ≥ 30, `-F 1804`, Picard dedup, at most 50 M reads, and pooled replicates. This is the same convention as section 4.
+- The EIC scorer applies no arcsinh. Avocado, PREDICTD and eDICE score on arcsinh. So their MSE values are not comparable with EIC MSE values.
+- AlphaGenome needs 2 spaces we do not have yet: 5' cut counts (our read-start store holds them) and fold change over control.
+- For Corgi, Borzoi and Enformer, the ENCODE bigwig type was not found. OPEN: verify it from their data scripts before we pick a route.
+
+Conversion routes from CANDI counts (to build or verify):
+1. **−log10 p (EIC, ChromImpute):** the MACS2 rule (section 5). It exists.
+2. **arcsinh(−log10 p) (Avocado, PREDICTD, eDICE):** route 1, then arcsinh.
+3. **Fold change over control (AlphaGenome ChIP; likely Corgi and Borzoi ChIP):** MACS2 `bdgcmp -m FE` on the same pileup and lambda. To be written.
+4. **5' cut counts (AlphaGenome ATAC and DNase):** from read starts; total scaled to 100 M.
+5. **Resolution:** pool our 25 bp output to 32, 64 or 128 bp. 25 does not divide 32, 64 or 128, so pooling needs a base-pair-weighted rule. Implementation detail, agent's call.
+
+**Defensibility gate (agent proposal).** Each route is applied to the observed counts of real tracks. The result must match the file that ENCODE released for that track (the p-value or fold-change bigwig, averaged to the same bins). We report the agreement. A route that fails the gate is not used for a comparison. This is the evidence that the conversion is accurate and not tuned in CANDI's favor.
+
+## 8. EIC data must be rebuilt (PI, 2026-12-01)
+
+- `eic_v1_2` uses read overlap counts with no extension (`tools/t112/records.py` COUNT_RULE). This does not follow the ENCODE convention.
+- The EIC tracks will be recounted under section 4, as a new store version. Every EIC accession is kept the same.
+- Preferred source: the existing tagAligns (exact). Fallback: the read-start store (approximate, because starts are kept only per 25 bp bin).
+- Rerun scope (PI, 2026-12-02): retrain the settled miniCANDI recipe on the extended counts, with read overlap as one ablation arm. Rerun other ablations only if the recipe's scores move beyond the noise floor.
