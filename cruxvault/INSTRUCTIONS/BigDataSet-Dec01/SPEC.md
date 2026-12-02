@@ -28,7 +28,7 @@ Epi4D is the new extended dataset. The name means 4 dimensions: cell type, assay
   - CTCF and POLR2A ChIP-seq enter as assays, through chip-seq-pipeline2 like the histone marks. Other TF ChIP-seq is excluded, because most TFs exist in only 2 or 3 cell types.
   - WGBS (DNA methylation) is excluded. It is a per-CpG proportion and would need its own likelihood. Future work.
 
-- **Assay panel (PI, 2026-12-02).** The ideal panel is (1) accessibility, (2) all histone marks, (3) CTCF and POLR2A, (4) ChIP input controls, and (5) bulk RNA-seq as an input. The final panel is decided after an availability survey of non-redundant, usable data across the three sources (`cruxvault/results/t399/AVAILABILITY.md`).
+- **Assay panel (PI, 2026-12-02).** The ideal panel is (1) accessibility, (2) all histone marks, (3) CTCF and POLR2A, (4) ChIP input controls, and (5) bulk RNA-seq as an input. The final panel is decided after an availability survey of non-redundant, usable data across the three sources (`cruxvault/results/t399/AVAILABILITY.md`). Ruling after the survey (PI, 2026-12-02): the histone marks are the 6 core marks (H3K4me1, H3K4me3, H3K27ac, H3K27me3, H3K36me3, H3K9me3) plus the second tier (H3K4me2, H3K9ac, H3K79me2, H2AFZ, H4K20me1). The other marks are excluded, because almost all of their data is ChIP-Atlas reads in 7 to 70 cell types.
 - **Controls (PI, 2026-12-02).** The ChIP input control is a full assay, both input and target. CANDI uses it when observed and predicts it when not, so the ChIP p-value conversion always has a control lambda.
 
 ## 3. Build in two phases (PI, 2026-12-01)
@@ -117,3 +117,16 @@ Conversion routes from CANDI counts (to build or verify):
 - The EIC tracks will be recounted under section 4, as a new store version. Every EIC accession is kept the same.
 - Preferred source: the existing tagAligns (exact). Fallback: the read-start store (approximate, because starts are kept only per 25 bp bin).
 - Rerun scope (PI, 2026-12-02): retrain the settled miniCANDI recipe on the extended counts, with read overlap as one ablation arm. Rerun other ablations only if the recipe's scores move beyond the noise floor.
+
+## 9. Compute and storage estimate (2026-12-02)
+
+Measured on 2026-12-02, unless marked as an assumption.
+
+- **Input.** ENCODE releases 15,328 unfiltered BAMs for the panel assays on GRCh38, totalling 70.4 TB (median 2.8 GB). The filtered BAMs (46.5 TB) are not needed, because every ENCODE filter can be applied to the unfiltered BAM. EpiATLAS adds about 4,750 non-ENCODE BAMs, of unknown size. Source: ENCODE search API, file_size field.
+- **Output.** The EIC store holds 3,400 views in 363 GB on Nibi, i.e. about 107 MB per view with its pseudoreplicate halves. Assumption: about 13,000 experiments × 7 views gives about 9.7 TB.
+- **Solar.** The lab node `cs-venus-03` has 48 CPU threads, 256 GB of RAM and 6.5 TB free on `/localscratch`, and it was idle when checked. `/project` has 11 TB free (90% full). An ENCODE BAM downloaded at 58 MB/s in one stream. ENA FTP was slow (0.26 MB/s).
+- **Download time.** 70.4 TB at 58 MB/s is 14 days in one stream. Parallel streams were not measured.
+- **Compute time.** Assumption: one pass per BAM builds all views, at about 2 job-hours per experiment, with 2 threads per job. On the lab node alone that is 13,000 × 2 / 24 ≈ 1,080 h ≈ 45 days. The 290 cell types with 5 or more assays are a fraction of this, and their count is not computed yet.
+- **Transfer to Nibi or Fir.** Solar is not a Globus collection. The options are Globus Connect Personal installed in user space on Solar, or `rsync` over an SSH master opened with one Duo push. Assumption: 9.7 TB at 50–100 MB/s takes 1.2–2.3 days.
+- **Landing space.** Nibi `/project` is full (4,534 of 4,657 GiB). Nibi `/scratch` holds 4.4 TB, with a soft quota of 20 TB (PI). Fir `/scratch` has 19 TiB and purges after 60 days.
+- **Fair share.** The Nibi CPU fair share was 0.11 on 2026-12-02.
