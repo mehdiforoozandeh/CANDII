@@ -29,6 +29,8 @@ This file collects what was already planned for the new extended dataset, and th
 
 - 2026-12-02, PI: histone marks = 6 core + 5 second-tier marks (options were core only, or every mark in 50+ cell types). Survey: `cruxvault/results/t399/AVAILABILITY.md`.
 
+- 2026-12-02, PI: a 1-day Solar pilot comes first; the build runs in phases with gates; every phase reproduces published ENCODE processed files from BAMs. See PLAN.md.
+
 ## What was planned
 
 Sources: `peeling_the_onion/peeling the onion.md` (data section), `peeling_the_onion/long-horizon decisions.md` (D4–D7, D11, D11b), `long-horizon notepad.md` on origin/main (rulings 5, 34b; source reports of 2026-11-11), `closeout-dec01/ROADMAP.md`.
