@@ -1,0 +1,11 @@
+{
+ "counts": "/scratch/mforooz/t400/store_probe/ENCSR474VGQ.br1.uniform.base/counts.h5",
+ "bdg": "/localscratch/mforooz.7818469.0/macs2/ENCSR474VGQ.br1.uniform.base_treat_pileup.bdg",
+ "n_bins": 123530780,
+ "n_differing_centre": 0,
+ "max_abs_diff_centre": 0.0,
+ "result": "pass",
+ "nmse_vs_bin_mean": 0.004228835207697598,
+ "sum_counts": 211037785.0,
+ "sum_bin_mean": 211037876.79999995
+}

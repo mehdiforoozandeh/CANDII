@@ -1,0 +1,21 @@
+path	bytes	sha256	where
+out/ext.tsv	341705	0022d09cf108234ee87ac6531e847a8411b8ee5eda251247a1c989d305ddfc8a	git
+out/store_summary.tsv	447598	01ccf1efdc9476655a5e8f2f412e60f9554afc6b6cabcd278760e5ce06a5062f	git
+out/verify_tail.txt	5	34a175c8407134b107691e6c28bbe23a8a987e644bb10f9d54dc7b002059241c	git
+out/gate/ENCSR000DQV.pooled.uniform.base.gate.json	390	dea029886cc663cf0b5aa13bc7433f8d76496c2371155c3f0adba9e40863faa0	git
+out/gate/ENCSR806XIU.br1.uniform.base.gate.json	390	2f97bfef500764d26d29b76a61f3e2ef5e5393f66fea393bcb95a525b2c90ee4	git
+out/gate/ENCSR000AKX.pooled.uniform.base.gate.json	388	41390867e6102854fab8e4d6ef2725a65b74ad3b2912c90afec077f001bfb13c	git
+out/gate/ENCSR474VGQ.br1.uniform.base.gate.json	389	e5a2795436220798f9ea8e34a73dec843ae195113854bc8bf2c8f7d44ed69f9a	git
+out/gate/ENCSR000DTG.pooled.uniform.base.gate.json	395	3065b55e531361bbaa632871c0271df9fa1522385363018adfb46625079121af	git
+out/gate/ENCSR394DWD.br1.uniform.base.gate.json	387	be65d2db60d09c1e0e99e86d301ccb8010153aa38caa59e4cd16e6b7569cdb2b	git
+out/gate/ENCSR000EOA.br1.uniform.base.gate.json	390	318a32f51822c3897e094437d83883cc63198128b80998906bb3ca0456be6fc9	git
+out/gate/ENCSR000FJH.pooled.uniform.se.gate.json	391	a31d6c6c8a57d857168f95d1ff1fddcfe895fe0a7f76a4222970ef62f78ccb4c	git
+out/gate/ENCSR851EBF.pooled.uniform.base.gate.json	396	cad6906798623caf08bad1e0aeb2397f3f2210801a5793c6b1c6cd91583902e9	git
+out/gate/ENCSR210NKB.pooled.uniform.se.gate.json	384	3290cd98786bb3068ee6ecd7309fbffbfa67a9aa873eb1f11f023543522d49da	git
+out/gate/ENCSR738SXD.pooled.uniform.crop36.gate.json	393	2fc9843959687c96a8df6ecca30d1fb73ffca4b521cd13d94e521c57158e3157	git
+out/gate/ENCSR850QKN.pooled.uniform.depth0.50.gate.json	399	fae69ab908da06a3f54724725eee2fe729f5753a1cf290b91b6fd4e1380b4d56	git
+out/gate_nibi/ENCSR131DVD.pooled.testbed.base.gate.json	396	02d588f2766f808ff0d0260157d49d19678586783b181f072405cb5a34c44cf1	git
+out/gate_nibi/ENCSR903SKE.pooled.testbed.base.gate.json	390	187812c9f4c6cf3529362a7d39ffff6ae43ef64a030f7edfb8634178b7d5e1d0	git
+out/summary_by_class.tsv	366	be5ecf9eacc084818a744dcf913ab78a672e8022b38ad8b5bdc1cb00e5830886	git
+measurements_ext			fir:/scratch/mforooz/onion/measurements_ext
+verify.log			fir:/project/def-maxwl/mforooz/t400/verify.log
