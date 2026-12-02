@@ -1,0 +1,18 @@
+set cls run_type rl n | pred/read med | obs/read med | pred/obs med (range) | phys 1+rl/25
+('blind', 'DNase/ATAC', 'paired-ended', '100') 3 | 48.957 | 46.999 | 1.06 (0.68-1.07) | 5.00
+('blind', 'DNase/ATAC', 'paired-ended', '76') 3 | 27.928 | 39.115 | 0.72 (0.55-0.86) | 4.04
+('blind', 'histone', 'paired-ended', '100') 45 | 35.467 | 61.105 | 0.59 (0.38-0.84) | 5.00
+('val', 'DNase/ATAC', 'single-ended', '36') 1 | 21.488 | 29.512 | 0.73 (0.73-0.73) | 2.44
+('val', 'histone', 'mixed', '76') 1 | 54.790 | 31.253 | 1.75 (1.75-1.75) | 4.04
+('val', 'histone', 'paired-ended', '76') 1 | 56.290 | 53.024 | 1.06 (1.06-1.06) | 4.04
+('val', 'histone', 'single-ended', '30') 1 | 26.449 | 27.461 | 0.96 (0.96-0.96) | 2.20
+('val', 'histone', 'single-ended', '32') 1 | 27.838 | 26.551 | 1.05 (1.05-1.05) | 2.28
+('val', 'histone', 'single-ended', '36') 27 | 31.123 | 29.707 | 1.08 (0.75-1.29) | 2.44
+('val', 'histone', 'single-ended', '50') 1 | 30.388 | 37.495 | 0.81 (0.81-0.81) | 3.00
+('val', 'histone', 'single-ended', '75') 3 | 50.130 | 47.688 | 1.04 (1.01-1.18) | 4.00
+('val', 'histone', 'single-ended', '76') 6 | 50.122 | 48.289 | 1.07 (0.94-1.18) | 4.04
+('val', 'histone', 'single-ended', '83') 1 | 53.662 | 47.951 | 1.12 (1.12-1.12) | 4.32
+
+histone pred per read: blind 100bp PE / val 36bp SE = 1.14 ; observed per read ratio = 2.06 ; physical (5.00/2.44) = 2.05
+histone pred: slope of log(per read) on log(1+rl/25) = 0.22 (1 = follows overlap physics), n 87
+histone obs: slope of log(per read) on log(1+rl/25) = 0.98 (1 = follows overlap physics), n 87

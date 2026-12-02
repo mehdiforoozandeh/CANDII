@@ -35,9 +35,10 @@ The PI will not finalize miniCANDI until it is best on both the original-truth a
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-**3 children** · open 3, leaning 0, settled 0, parked 0
+**3 children** · open 0, leaning 2, settled 1, parked 0 · 1 finding(s) on this question
 
-- `h96` [[h96_the_output_side_covariates_of_the_blind_|The output-side covariates of the blind targets (paired-end 100 bp, about 214 M reads) lie outside the training targets' covariate range, and the FiLM depth and run-type conditioning does not extrapolate, so the predicted scale is wrong]] — *open*
-- `h97` [[h97_blind_cells_have_few_inputs_median_2_aga|Blind cells have few inputs (median 2, against 11 on validation), and with sparse inputs the model shrinks its output toward a low prior instead of following the Average input]] — *open*
-- `h98` [[h98_the_training_objective_and_target_handli|The training objective and target handling compress high counts: the NB mean head and the per-track scale factor s learn a saturating map, so peaks above the training count range are under-predicted on any target, not only blind]] — *open*
+- `h96` [[h96_the_output_side_covariates_of_the_blind_|The output-side covariates of the blind targets (paired-end 100 bp, about 214 M reads) lie outside the training targets' covariate range, and the FiLM depth and run-type conditioning does not extrapolate, so the predicted scale is wrong]] — *leaning · moderate*
+- `h97` [[h97_blind_cells_have_few_inputs_median_2_aga|Blind cells have few inputs (median 2, against 11 on validation), and with sparse inputs the model shrinks its output toward a low prior instead of following the Average input]] — *settled · strong*
+- `h98` [[h98_the_training_objective_and_target_handli|The training objective and target handling compress high counts: the NB mean head and the per-track scale factor s learn a saturating map, so peaks above the training count range are under-predicted on any target, not only blind]] — *leaning · moderate*
+- `f419` finding (moderate) [[f419_two_causes_both_in_the_model_1_scale_rea|Two causes, both in the model: (1) scale: read length is outside the size…]]
 <!-- crux:ledger:end -->
