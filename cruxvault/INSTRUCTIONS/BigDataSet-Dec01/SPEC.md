@@ -56,7 +56,7 @@ Epi4D is the new extended dataset. The name means 4 dimensions: cell type, assay
   - ATAC-seq: Tn5 shift (+4 / −5), then a 150 bp window centred on the cut (`--shift -75 --extsize 150`);
   - DNase-seq: 5' cut, then a 150 bp window centred on the cut. This matches the MACS2 route that the EIC DNase truth used (ruling 19).
   - Paired-end mates are extended one by one, as the ENCODE pipelines do (BED mode, not BEDPE).
-- The bin count is the extended pileup summed or sampled per 25 bp bin. OPEN (implementation, agent's call): pileup at the bin centre, or mean over the bin. Either way it matches MACS2's `treat_pileup` without `--SPMR`.
+- The bin count is MACS2's `treat_pileup` without `--SPMR`, sampled at the bin-centre base 25 i + 12. It is an integer. The builder is `tools/onion_data/extended_counts.py` and `read_starts.scan` (task t400, PR #75). On 12 EIC tracks it matched MACS2 2.2.9.1 with 0 differing bins.
 - **Store the read starts as the primary record.** Strand-specific 5' starts, plus `fraglen` per track, determine every convention above. Extended counts are derived from them. This keeps overlap counts and read-start counts available as ablations.
 - Read overlap counts (today's `eic_v1_2` rule) become an ablation arm only.
 
