@@ -1621,6 +1621,9 @@ def run_notes(armj: dict) -> dict:
         notes["truncated_reads"] = {
             a: {k: p.get(k) for k in ("reads_kept", "reads_expected", "kept_fraction")}
             for a, p in prep.items() if p.get("truncated_source")}
+    if armj.get("truncated_mate_single_end"):
+        # t403: a replicate with a truncated mate aligned single-end from the complete mates
+        notes["truncated_mate_single_end"] = armj["truncated_mate_single_end"]
     if armj.get("java_heap"):
         notes["java_heap"] = armj["java_heap"]
     if armj.get("adapter_source"):

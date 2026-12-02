@@ -347,6 +347,10 @@ def arm_settings(files_json, reps, arm) -> dict:
             raise NotApplicable("arm se: the base of this experiment is already mate 1 only "
                                 f"({MIXED_RUN_TYPE_NOTE}), so se would repeat the base")
         if not any(pe):
+            if any(r.get("truncated_mate_single_end") for r in reps):
+                raise NotApplicable("arm se: every paired-end replicate is single-end already "
+                                    "(a truncated mate; single_end_for_truncated_mates), so se "
+                                    "would repeat the base")
             raise SystemExit("arm se: the experiment is single-end already")
         pe = [False] * len(reps)
     if knob == "crop":
@@ -369,14 +373,16 @@ def fastq_path(fastq_root, experiment, acc) -> str:
 
 
 def build_input_json(row, files_json, genome_tsv, fastq_root=FASTQ_ROOT, eic=EIC,
-                     cropped=None) -> dict:
+                     cropped=None, reps=None) -> dict:
     """The Caper input JSON for one build-list row. `cropped` maps an accession to the path the
     run reads instead of the staged file: its pre-cropped FASTQ (ATAC crop arms) or its repaired
-    copy (prepare_reads); see input_paths."""
+    copy (prepare_reads); see input_paths. `reps` replaces `unit_reps` (the run passes the
+    replicates after single_end_for_truncated_mates)."""
     key, ptype = pipeline_key(row)
     spec, pfx = PIPELINES[key], key
     restrict = [a for a in (row.get("fastq_files") or "").replace(",", ";").split(";") if a]
-    reps = unit_reps(files_json, row["unit"], restrict or None)
+    if reps is None:
+        reps = unit_reps(files_json, row["unit"], restrict or None)
     arm = arm_settings(files_json, reps, row["arm"])
     exp = row["experiment"]
 
@@ -968,6 +974,42 @@ def prepare_reads(reps, pe_per_rep, files_json, fastq_root, experiment, tmp, cpu
     return paths, prov
 
 
+def single_end_for_truncated_mates(reps, fastq_root, experiment, scan=None) -> dict:
+    """t403: a paired-end replicate one of whose pairs has exactly one truncated mate (ENCODE
+    serves it truncated; gz_scan) is aligned single-end from the complete mate of each such pair
+    and from mate 1 of every other pair, keeping every read. The cut of prepare_reads keeps the
+    first reads of both mates, and the reads of a FASTQ can be in genome-coordinate order:
+    ENCSR806XIU replicate 1 (ENCFF033XNT) then lost every chromosome after chr10:84 Mb
+    (results/t400_encsr806xiu/REPORT.md). A pair with both mates truncated is left to the cut,
+    and the chromosome-balance guard of `run` judges the result.
+
+    Changes `reps` in place (r1 = the kept files, r2 = [], `mates_dropped`,
+    `truncated_mate_single_end`). Returns {"rep<i>": record} for the changed replicates."""
+    scan = scan or gz_scan_cached
+    changed = {}
+    for r in reps:
+        if not r["r2"]:
+            continue
+        pairs = list(zip(r["r1"], r["r2"]))
+        done = {x: scan(fastq_path(fastq_root, experiment, x))["complete"] for p in pairs for x in p}
+        if not any(done[a] != done[b] for a, b in pairs):
+            continue
+        keep, dropped, why = [], [], []
+        for a, b in pairs:
+            k, d = (b, a) if (done[b] and not done[a]) else (a, b)
+            keep.append(k)
+            dropped.append(d)
+            if done[a] != done[b]:
+                why.append({"truncated": d, "kept": k})
+        r["r1"], r["r2"] = keep, []
+        r["mates_dropped"] = sorted(set(r.get("mates_dropped", [])) | set(dropped))
+        r["truncated_mate_single_end"] = why
+        changed[f"rep{r['rep']}"] = {"kept": keep, "mates_dropped": dropped, "pairs": why}
+        log(f"rep{r['rep']}: truncated mate(s) {[w['truncated'] for w in why]}: aligned "
+            f"single-end from {keep}, every read kept")
+    return changed
+
+
 def input_paths(key, arm, reps, fastq_root, experiment, prepared, crop) -> tuple:
     """(accession -> FASTQ path for the input JSON, or None for the staged paths; the crop_tool
     record, or '' when no crop ran). `crop()` runs the ATAC pre-crop and is called only for an
@@ -1036,11 +1078,51 @@ def count_lines_gz(path) -> int:
     return n
 
 
-def run(rows, row, work, tmp, cpus, fastq_root=FASTQ_ROOT, refs=REFS, eic=EIC, max_tasks=2):
+def _chrom_balance_module():
+    try:
+        from onion_data import chrom_balance
+    except ImportError:          # run as a script: tools/onion_data is sys.path[0]
+        import chrom_balance
+    return chrom_balance
+
+
+#: written instead of ALIGN_DONE when the chromosome-balance guard refuses a run (t403)
+REFUSED_BALANCE = "REFUSED_CHROM_BALANCE.json"
+
+
+def chrom_balance_guard(out: Path, reps, sizes_path) -> dict:
+    """t403 build guard: after any truncated-source handling, each replicate's filtered tagAlign
+    must cover every autosome and chrX (chrom_balance.judge). Returns {"rep<i>": verdict};
+    a failing run writes REFUSED_BALANCE and raises SystemExit, so it never gets ALIGN_DONE."""
+    CB = _chrom_balance_module()
+    sizes = CB.read_sizes(sizes_path)
+    res = {}
+    for r in reps:
+        k = f"rep{r['rep']}"
+        ratios = CB.balance(CB.tagalign_depth([out / f"{k}.tagAlign.gz"]), sizes)
+        res[k] = {**CB.judge(ratios), "ratios": {c: round(v, 4) for c, v in ratios.items()}}
+    bad = {k: v for k, v in res.items() if not v["ok"]}
+    if bad:
+        write_atomic(out / REFUSED_BALANCE, json.dumps(res, indent=2) + "\n")
+        what = ", ".join(f"{k} {v['failing']}" for k, v in bad.items())
+        raise SystemExit(f"{out}: chromosome-balance guard refused the run after a truncated "
+                         f"source: {what} "
+                         f"under {CB.MIN_RATIO} of the autosomal median ({out / REFUSED_BALANCE})")
+    log("chromosome-balance guard: " + ", ".join(
+        f"{k} ok (worst {v['worst_chrom']} {v['worst_ratio']})" for k, v in res.items()))
+    return res
+
+
+def run(rows, row, work, tmp, cpus, fastq_root=FASTQ_ROOT, refs=REFS, eic=EIC, max_tasks=2,
+        chrom_sizes=None):
     t_start = time.time()
     key, _ = pipeline_key(row)
     exp = row["experiment"]
     out = arm_dir(work, row)
+    if (out / REFUSED_BALANCE).exists():
+        raise SystemExit(f"{out / REFUSED_BALANCE}: the chromosome-balance guard refused this run "
+                         f"before; read it, and remove it only with a fix to the reads")
+    chrom_sizes = chrom_sizes or _chrom_balance_module().GENOME_SIZES
     if (out / "ALIGN_DONE").exists() or (out / NOT_APPLICABLE).exists():
         log(f"{out}: ALIGN_DONE or {NOT_APPLICABLE} exists, nothing to do")
         cleanup_fastq(rows, exp, work, fastq_root)      # a rerun still frees what it can
@@ -1062,6 +1144,7 @@ def run(rows, row, work, tmp, cpus, fastq_root=FASTQ_ROOT, refs=REFS, eic=EIC, m
         fj = stage(exp, fastq_root, restrict or None)
         reps = unit_reps(fj, row["unit"], restrict or None)
     t_staged = time.time()
+    se_fallback = single_end_for_truncated_mates(reps, fastq_root, exp)
     try:
         arm = arm_settings(fj, reps, row["arm"])
     except NotApplicable as e:
@@ -1072,6 +1155,9 @@ def run(rows, row, work, tmp, cpus, fastq_root=FASTQ_ROOT, refs=REFS, eic=EIC, m
     rec = arm_record(row, fj, reps, arm, job)
     rec["fastq_md5"] = {f["accession"]: f["md5"] for f in fj["files"]
                         if f["accession"] in {a for r in reps for a in r["r1"] + r["r2"]}}
+    if se_fallback:
+        rec["truncated_mate_single_end"] = se_fallback
+        rec["truncated_source"] = True
 
     tmp = Path(tmp) / f"onion_{exp}_{row['unit']}_{row['arm']}"
     tmp.mkdir(parents=True, exist_ok=True)
@@ -1079,13 +1165,14 @@ def run(rows, row, work, tmp, cpus, fastq_root=FASTQ_ROOT, refs=REFS, eic=EIC, m
                                    cpus)
     if prep:
         rec["fastq_prep"] = prep
-        rec["truncated_source"] = any(p["truncated_source"] for p in prep.values())
+        rec["truncated_source"] = (bool(se_fallback)
+                                   or any(p["truncated_source"] for p in prep.values()))
     cropped, crop_tool = input_paths(
         key, arm, reps, fastq_root, exp, prepared,
         lambda: crop_fastqs(reps, arm, fastq_root, exp, tmp, cpus, eic, src=prepared))
     if crop_tool:
         rec["crop_tool"] = crop_tool
-    inp = build_input_json(row, fj, genome_tsv, fastq_root, eic, cropped)
+    inp = build_input_json(row, fj, genome_tsv, fastq_root, eic, cropped, reps=reps)
     write_atomic(out / "input.json", json.dumps(inp, indent=2) + "\n")
     write_atomic(tmp / "input.json", json.dumps(inp, indent=2) + "\n")
     conf = tmp / "caper.conf"
@@ -1123,6 +1210,9 @@ def run(rows, row, work, tmp, cpus, fastq_root=FASTQ_ROOT, refs=REFS, eic=EIC, m
     write_atomic(out / "arm.json", json.dumps(rec, indent=2) + "\n")
 
     n_reads = {f"rep{r['rep']}": count_lines_gz(out / f"rep{r['rep']}.tagAlign.gz") for r in reps}
+    balance = None
+    if rec.get("truncated_source"):
+        balance = chrom_balance_guard(out, reps, chrom_sizes)
     ru = resource.getrusage(resource.RUSAGE_CHILDREN)
     done = {
         "cpu_hours": round((ru.ru_utime + ru.ru_stime) / 3600, 4),
@@ -1140,6 +1230,8 @@ def run(rows, row, work, tmp, cpus, fastq_root=FASTQ_ROOT, refs=REFS, eic=EIC, m
         "truncated_source": rec.get("truncated_source", False),
         "fastq_prep": prep,
     }
+    if balance is not None:
+        done["chrom_balance"] = balance
     write_atomic(out / "ALIGN_DONE", json.dumps(done, indent=2) + "\n")
     log(f"ALIGN_DONE {out}: {json.dumps(done)}")
     shutil.rmtree(tmp, ignore_errors=True)
