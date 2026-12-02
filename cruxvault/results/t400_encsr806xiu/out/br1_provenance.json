@@ -1,0 +1,151 @@
+{
+ "schema": 1,
+ "measurement_id": "ENCSR806XIU.br1.uniform.base",
+ "experiment": "ENCSR806XIU",
+ "unit": "br1",
+ "arm": "base",
+ "layer": "uniform",
+ "lines_per_fragment": 2,
+ "halves": {
+  "pr1": {
+   "tagalign": [
+    "/scratch/mforooz/onion/work/ENCSR806XIU/br1.uniform/base/pr1.tagAlign.gz"
+   ],
+   "n_lines": 13514168
+  },
+  "pr2": {
+   "tagalign": [
+    "/scratch/mforooz/onion/work/ENCSR806XIU/br1.uniform/base/pr2.tagAlign.gz"
+   ],
+   "n_lines": 13514694
+  }
+ },
+ "chrom_sizes": {
+  "path": "/project/def-maxwl/mforooz/ONION/genome/chrom_sizes.json",
+  "sizes": {
+   "chr1": 248956422,
+   "chr2": 242193529,
+   "chr3": 198295559,
+   "chr4": 190214555,
+   "chr5": 181538259,
+   "chr6": 170805979,
+   "chr7": 159345973,
+   "chr8": 145138636,
+   "chr9": 138394717,
+   "chr10": 133797422,
+   "chr11": 135086622,
+   "chr12": 133275309,
+   "chr13": 114364328,
+   "chr14": 107043718,
+   "chr15": 101991189,
+   "chr16": 90338345,
+   "chr17": 83257441,
+   "chr18": 80373285,
+   "chr19": 58617616,
+   "chr20": 64444167,
+   "chr21": 46709983,
+   "chr22": 50818468,
+   "chrX": 156040895,
+   "chrY": 57227415
+  }
+ },
+ "pipeline": {
+  "name": "chip-seq-pipeline2",
+  "version": "v2.2.2",
+  "sif": {
+   "path": "/project/def-maxwl/mforooz/EIC_REPRO/003_pipeline/sif/chip-seq-pipeline_v2.2.2.sif",
+   "md5": "f6e408f7e77bafde4556883f33552191",
+   "sha256": "20b7f35c39374d53ecf868e20303d26c2de641751f4b0c347c6785d15915ae97"
+  }
+ },
+ "build_list_row": "46",
+ "outputs": {
+  "counts.h5": "d6930e9c1373152f45f768aa6e7c2522",
+  "meta.json": "301435fc582b72e7ed2317a14118c94e",
+  "pr1.h5": "241c255777da08a458c19c59c7262c21",
+  "pr2.h5": "64178245137d2203f2c703ed70bd19c0"
+ },
+ "slurm_job_ids": [
+  "27124280_46"
+ ],
+ "code": {
+  "git_sha": "kit=KF4 git=0d578dc dirty=0 pushed=2026-11-13T05:19:47Z from=/Users/mforooz/Desktop/research/libbrechteam@sfu/.orchestrate-wt/CANDII/onion-D6x"
+ },
+ "created_utc": "2026-11-13T12:25:19Z",
+ "readset": {
+  "arm": "base",
+  "lines": {
+   "pr1": 13514168,
+   "pr2": 13514694
+  },
+  "split": {
+   "method": "blake2b(salt + read name) low bit",
+   "salt": "0|ENCSR806XIU|",
+   "name_tokens": false,
+   "named_ta_command": "samtools sort -n -@ 16 -o /localscratch/mforooz.27124282.0/views/nmsrt.rep1.filtered.4163549.bam /scratch/mforooz/onion/work/ENCSR806XIU/base/rep1.filtered.bam && LC_COLLATE=C bedtools bamtobed -bedpe -mate1 -i /localscratch/mforooz.27124282.0/views/nmsrt.rep1.filtered.4163549.bam | awk 'BEGIN{OFS=\"\\t\"}{printf \"%s\\t%s\\t%s\\t%s\\t1000\\t%s\\n%s\\t%s\\t%s\\t%s\\t1000\\t%s\\n\",$1,$2,$3,$7,$9,$4,$5,$6,$7,$10}' | gzip -nc > /localscratch/mforooz.27124282.0/views/ENCSR806XIU.br1.base.named.tagAlign.gz && rm -f /localscratch/mforooz.27124282.0/views/nmsrt.rep1.filtered.4163549.bam"
+  },
+  "source": {
+   "kind": "bam",
+   "path": "/scratch/mforooz/onion/work/ENCSR806XIU/base/rep1.filtered.bam",
+   "md5": "ea9edaebb0736126ecf3a55c63bd8443"
+  },
+  "pipeline_tagalign": {
+   "path": "/scratch/mforooz/onion/work/ENCSR806XIU/base/rep1.tagAlign.gz",
+   "lines": 27028862
+  },
+  "pr1": "/scratch/mforooz/onion/work/ENCSR806XIU/br1.uniform/base/pr1.tagAlign.gz",
+  "pr2": "/scratch/mforooz/onion/work/ENCSR806XIU/br1.uniform/base/pr2.tagAlign.gz",
+  "md5": {
+   "pr1": "90d6a9e5a4a10b4727d68cddbbc50452",
+   "pr2": "891cfc5bbcf127226bea7373fd437f59"
+  },
+  "created_utc": "2026-11-13T11:15:15Z"
+ },
+ "references": {},
+ "notes": {
+  "mixed_run_types": "",
+  "fastq_prep": {
+   "ENCFF699YPR": {
+    "mate_of": "ENCFF033XNT",
+    "read_names_normalised": true,
+    "read_name_rule": "trailing /1 or /2 stripped from the name token (Bowtie2 keeps it when a comment follows)",
+    "truncated_source": true,
+    "records_written": 16647282,
+    "source_md5": "f910e16d902fea016543807f7819940e",
+    "truncated_files": [
+     "ENCFF033XNT"
+    ],
+    "reads_kept": 16647282,
+    "reads_expected": 27423113,
+    "kept_fraction": 0.6071
+   },
+   "ENCFF033XNT": {
+    "mate_of": "ENCFF699YPR",
+    "read_names_normalised": true,
+    "read_name_rule": "trailing /1 or /2 stripped from the name token (Bowtie2 keeps it when a comment follows)",
+    "truncated_source": true,
+    "records_written": 16647282,
+    "source_md5": "0a461c61399fc6713b1d44a549f4052c",
+    "truncated_files": [
+     "ENCFF033XNT"
+    ],
+    "reads_kept": 16647282,
+    "reads_expected": 27423113,
+    "kept_fraction": 0.6071
+   }
+  },
+  "truncated_source": true,
+  "truncated_reads": {
+   "ENCFF699YPR": {
+    "reads_kept": 16647282,
+    "reads_expected": 27423113,
+    "kept_fraction": 0.6071
+   },
+   "ENCFF033XNT": {
+    "reads_kept": 16647282,
+    "reads_expected": 27423113,
+    "kept_fraction": 0.6071
+   }
+  }
+ }
+}
