@@ -8,16 +8,18 @@ with one row per track (the target experiment's own metadata, see COV_COLUMNS). 
   1. counts   the NB -> one 25 bp count track: the mean `mu` (default, `--mode plug_in`), or the
               NB itself for the expected -log10 p (`--mode expectation`, reads `n` too).
   2. raw      the count route of rung L6: `signal_from_counts.signal_track`, pileup `box_d`,
-              ChIP-seq MACS2 with a control, DNase-seq `macs2_no_control`. The control is the
+              ChIP-seq MACS2 with a control, DNase-seq `macs2_no_control`, ATAC-seq the ENCODE
+              atac-seq-pipeline MACS2 rule (no control, d = 150; see ROUTE_CLASS). The control is the
               covariates row's `control`: a `.h5` with group `mu` (a predicted control; labelled
               `predicted_control`) or a `.npz` of 25 bp overlap counts (`<chrom>_cnt`, a
-              `ladder_probe.py starts` file; labelled `observed_control`), or `none` (DNase-seq).
+              `ladder_probe.py starts` file; labelled `observed_control`), or `none` (DNase-seq,
+              ATAC-seq).
               -> <out>/raw/<track>/<track>.npy (challenge .npy, raw ceil(bp / 25) grid)
   3. MOESM2   the raw track scored against the original 2019 truth (eic_score.ORIGINAL_TRUTH),
               the PI's headline board. -> <out>/scores/moesm2_<track>.tsv
   4. MOESM4   the raw track quantile normalized (QN) with peaks called on itself (rung L7:
               `ladder_probe.py callpeaks` thresh 2, max gap = read length, min length = d, cap
-              500K ChIP-seq / 300K DNase-seq; then `qnorm` with Max's per-assay reference), scored
+              500K ChIP-seq / 300K DNase-seq and ATAC-seq; then `qnorm` with Max's per-assay reference), scored
               against the qnorm truth (Zenodo 14736610). The pipeline's half-read overlap rule
               (rung L7o) needs reads, so a mean prediction cannot use it.
               -> <out>/peaks/<track>.bed, <out>/qn/<track>/<track>.npy, <out>/scores/moesm4_<track>.tsv
@@ -112,8 +114,16 @@ SLUG = {tid: re.sub(r"[^A-Za-z0-9_.-]", "_", name) for tid, name, _ in E.TEAMS}
 
 COV_COLUMNS = ["track", "route", "depth_reads", "read_length", "frag_len", "control",
                "control_depth_reads", "control_read_length"]
-ROUTE_CLASS = {"chip": "narrow_histone", "dnase": "DNase-seq"}   # one ChIP route for both classes
-PEAK_CAP = {"chip": 500000, "dnase": 300000}                      # the pipelines' caps
+ROUTE_CLASS = {"chip": "narrow_histone", "dnase": "DNase-seq",    # one ChIP route for both classes
+               "atac": "ATAC-seq"}
+PEAK_CAP = {"chip": 500000, "dnase": 300000, "atac": 300000}      # the pipelines' caps
+# ATAC-seq (t390, PI 2026-12-01, D28): ENCODE atac-seq-pipeline v2.2.3, the pipeline that built the
+# store's ATAC-seq rows. src/encode_task_macs2_signal_track_atac.py L58-74: `macs2 callpeak -t TA
+# -f BED -g hs -p 0.01 --shift -75 --extsize 150 --nomodel -B --SPMR --keep-dup all --call-summits`
+# (no control), L116-125: `bdgcmp -m ppois -S <TA lines / 1e6>`; atac.wdl L192-194: cap_num_peak
+# 300000, pval_thresh 0.01, smooth_win 150. signal_from_counts's `atac` route is that rule (d = 150,
+# lambda = max(lambda_bg, llocal 10 kb of the treatment)). frag_len = 150 (the route's d) is the
+# QN peak minimum length, as for DNase-seq.
 
 # ---------------------------------------------------------------------------- test fixture
 LADDER = Path("/scratch/mforooz/eicx/ladder")
@@ -444,7 +454,8 @@ def cmd_val_cov(a):
             miss.append((t, "no pooled base measurement in the tables"))
             continue
         cls = r["assay_class"]
-        route = "dnase" if "dnase" in cls else ("chip" if cls.endswith("_histone") else "")
+        route = ("dnase" if "dnase" in cls else "atac" if "atac" in cls
+                 else ("chip" if cls.endswith("_histone") else ""))
         mdir = Path(r["counts_path"][3:]).parent
         row = dict(track=t, route=route, depth_reads=r["depth_reads"], read_length=r["read_length"],
                    frag_len=r["frag_len"], control="none", control_depth_reads="", control_read_length="",
@@ -474,6 +485,9 @@ def cmd_val_cov(a):
                 row.update(frag_len=rr["frag_len"], frag_len_source=f"{src} {note}".strip(),
                            control=ctl["counts_path"][3:], control_depth_reads=ctl["depth_reads"],
                            control_read_length=ctl["read_length"])
+        elif route == "atac":   # the route's fixed d (--extsize smooth_win = 150), QN's min peak length
+            row.update(frag_len=f"{SFC.ATAC_SMOOTH_WIN}",
+                       frag_len_source=f"atac route d = {SFC.ATAC_SMOOTH_WIN} (--extsize smooth_win)")
         if why:
             miss.append((t, why))
         else:

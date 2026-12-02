@@ -46,3 +46,5 @@ reused raw score C12M02 (DNase-seq: no cap)
 reused raw score C31M02 (DNase-seq: no cap)
 reused raw score C38M02 (DNase-seq: no cap)
 collect 29252080
+atac: scores of C12M01 C31M01 C38M01 copied from /scratch/mforooz/eicx_blind/score_atac (jobs 29257896-29257898), 2026-12-01
+recollect+board_stats 29259425

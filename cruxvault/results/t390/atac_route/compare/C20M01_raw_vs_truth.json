@@ -1,0 +1,12 @@
+{
+ "pair": "raw_vs_truth",
+ "a": "/scratch/mforooz/eicx_blind/entry_atac/test/raw/C20M01/C20M01.npy",
+ "b": "/scratch/maxwl/epi_imputation/data/synapse/training_data/C20M01.bigwig",
+ "n_bins": 121240998,
+ "mse": 2.0736314010637136,
+ "var_b": 6.667592764746645,
+ "nmse": 0.31100150747471567,
+ "max_abs_diff": 2303.5502319335938,
+ "pearson": 0.831803968015494,
+ "nmse_asinh": 0.36668627382284424
+}

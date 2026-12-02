@@ -50,3 +50,5 @@ C12M02 29249706
 C31M02 29249707
 C38M02 29249708
 collect 29249709
+atac: scores of C12M01 C31M01 C38M01 copied from /scratch/mforooz/eicx_blind/score_atac (jobs 29257896-29257898), 2026-12-01
+recollect+board_stats 29259424
