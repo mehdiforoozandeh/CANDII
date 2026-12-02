@@ -35,14 +35,14 @@ an exact, tested conversion shows how much of the chain's p-value error is the m
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-**7 children** · open 2, leaning 3, settled 2, parked 0 · 16 finding(s) on this question
+**7 children** · open 1, leaning 4, settled 2, parked 0 · 17 finding(s) on this question
 
 - `h90` [[h90_max_s_quantile_normalization_rule_and_hi|Max's quantile-normalization rule and his 1 bp MACS2 formula together reproduce the organizers' signal p-value pipeline exactly, so a count route can be converted without a conversion error of its own]] — *settled · strong*
 - `h91` [[h91_peaks_kept_by_the_encode_naive_overlap_r|Peaks kept by the ENCODE naive-overlap rule across two halves of the reads (an entrant-side analogue of the pseudoreplicate-overlap set) bring the count route's normalized score close to the score it gets with the truth's own peaks]] — *leaning · moderate*
 - `h92` [[h92_the_blind_board_gap_comes_from_convertin|The blind board gap comes from converting predictions at the paired-end blind rows' full read depth, while the 2019 truth was made at about 30 M read pairs, so the 20 M read cap undershoots on paired-end rows]] — *settled · strong*
 - `h93` [[h93_on_the_blind_cells_minicandi_s_predicted|On the blind cells, miniCANDI's predicted values are weak because the blind rows lie outside the training range of the depth and run-type covariates (deep paired-end versus mostly single-end near 30 M reads)]] — *leaning · moderate*
 - `h94` [[h94_a_per_assay_affine_ensemble_of_minicandi|A per-assay affine ensemble of miniCANDI with the training Average adds little, because miniCANDI already reads the Average as an input]] — *open*
-- `h95` [[h95_a_per_assay_monotone_map_fitted_without_|A per-assay monotone map fitted without blind truth (on training or validation tracks, or onto the Average's value distribution) recovers most of miniCANDI's blind Pearson and MSE loss, because the loss is a crushed background and low peaks with correct bin order]] — *open*
+- `h95` [[h95_a_per_assay_monotone_map_fitted_without_|A per-assay monotone map fitted without blind truth (on training or validation tracks, or onto the Average's value distribution) recovers most of miniCANDI's blind Pearson and MSE loss, because the loss is a crushed background and low peaks with correct bin order]] — *leaning · moderate*
 - `q91` _(Q)_ [[q91_why_does_our_chip_reprocessing_of_the_bl|Why does our ChIP reprocessing of the blind set differ from Jacob Schreiber's SE tracks before the p-value step, when the DNase track is byte-identical?]] — *leaning · moderate*
 - `f391` finding (moderate) [[f391_3_experiments_only_one_per_assay_class_t|3 experiments only, one per assay class; the model-side test needs blind…]]
 - `f393` finding (moderate) [[f393_3_experiments_reproduction_exact_placeme|3 experiments; reproduction exact, placements are observed-read rungs, not…]]
@@ -60,4 +60,5 @@ _(optional: the pre-registered rules — endpoints, thresholds, scope — locked
 - `f407` finding (moderate) [[f407_averaging_the_final_model_s_predicted_me|Averaging the final model's predicted mean with the base model's (neither…]]
 - `f409` finding (moderate) [[f409_40_of_46_targets_chr9_chr21_one_model_se|40 of 46 targets, chr9 + chr21, one model seed; the model part is not yet…]]
 - `f413` finding (moderate) [[f413_deep_diagnosis_6_investigations_no_silen|Deep diagnosis (6 investigations): no silent error in the scorer, the…]]
+- `f415` finding (moderate) [[f415_self_consistent_conversion_each_blind_ro|Self-consistent conversion (each blind row's depth set to the predicted…]]
 <!-- crux:ledger:end -->

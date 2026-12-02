@@ -1,0 +1,3 @@
+experiment	gwcorr_numpy	mse_numpy	max_abs_sorted_mapped_minus_sorted_average
+C05M17	0.3740436849	1.061325739	0.0949612
+C38M22	0.7477042797	601.8162587	0.240845

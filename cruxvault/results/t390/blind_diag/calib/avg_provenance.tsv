@@ -1,0 +1,7 @@
+experiment	members	n_members	max_abs_diff_chr21	median_abs_diff_chr21	pearson_chr21
+C05M17	training	16	5.33736	0.0137538	0.96365233
+C05M17	training_plus_validation	19	0.0199501	3.25044e-09	1.00000000
+C38M22	training	30	15.659	0.0055992	0.99984961
+C38M22	training_plus_validation	33	0.0701819	2.82219e-09	1.00000000
+C12M02	training	34	55.8675	0.00645717	0.99821859
+C12M02	training_plus_validation	37	0.00605456	2.73104e-09	1.00000000

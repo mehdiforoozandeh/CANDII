@@ -1,0 +1,7 @@
+board	scope	position	n_teams	rank_stat	score_mean	n_scored	n_published_experiments	note_or_unscored
+moesm2	all_published	15	26	14	0.3636	51	51	
+moesm2	scored_only	15	26	14	0.3636	51	51	
+moesm2	median_nmse	1.074276509391543				51		nmse above 1: 28
+moesm4	all_published	18	26	18	0.427426	51	51	
+moesm4	scored_only	18	26	18	0.427426	51	51	
+moesm4	median_nmse	1.7991663827515187				51		nmse above 1: 40
