@@ -48,3 +48,8 @@ reused raw score C38M02 (DNase-seq: no cap)
 collect 29252080
 atac: scores of C12M01 C31M01 C38M01 copied from /scratch/mforooz/eicx_blind/score_atac (jobs 29257896-29257898), 2026-12-01
 recollect+board_stats 29259425
+C19M22 29261413
+C19M29 29261414
+collect 29261415
+boardstats_depthcap20m 29261416
+capbuild_c19 29260968 (C19M22, C19M29 capped counts built in /scratch/mforooz/eicx_blind/depthcap/c19, moved into depthcap/all)
