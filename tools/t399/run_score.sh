@@ -10,11 +10,13 @@
 #        (make-test --from-cov, then run); BOARD=validation for the validation board
 #   bash run_score.sh submit <pred> <cov_ext.tsv> <out> [tracks]   predictions, then collect
 #   bash run_score.sh collect <out> [dependency ids]
+# SCORER=overlap runs score_entry.py itself (overlap counts, the t390 boards), for the reference floor.
 # ROOT (default /scratch/mforooz/t399/entry) holds code/ and the outputs.
 set -euo pipefail
 ROOT=${ROOT:-/scratch/mforooz/t399/entry}
 CODE=$ROOT/code
 SE="python $CODE/tools/t399/score_ext.py"
+[ "${SCORER:-ext}" = overlap ] && SE="python $CODE/tools/eic_entry/score_entry.py"   # the t390 rule, unchanged
 ENV='source /etc/profile >/dev/null 2>&1; module load StdEnv/2023 python/3.11 scipy-stack; export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-1}; virtualenv -q --no-download --system-site-packages $SLURM_TMPDIR/venv; source $SLURM_TMPDIR/venv/bin/activate; pip install -q --no-index h5py'
 case $(hostname -f) in *fir*) export EIC_CLUSTER=fir ;; *) export EIC_CLUSTER=nibi ;; esac
 
