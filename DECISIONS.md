@@ -27,3 +27,14 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 | Control extension = rounded mean fraglen of the ChIP experiments that name the control | treatment-specific control tracks; fixed median; mean of users | A control is one CANDI track but serves several treatments with different `--extsize`; one track needs one extension. The read-start store keeps the strand-specific starts, so a treatment-specific control can be re-derived. |
 | ATAC: no second Tn5 shift | shift again; trust tagAlign | The onion ATAC tagAligns already carry the pipeline's Tn5 shift (`align_views.TN5_AWK`). |
 | Gate MACS2: Alliance wheel MACS2 2.2.9.1 on Fir (job venv only), plus the pipeline image's MACS2 2.2.4 on Nibi for testbed tracks | image only; wheel only | The pipeline image is only on Nibi; the wheel needs no copy. The pileup code is the same in 2.2.x; the Nibi 2.2.4 runs check that. No repo dependency added. |
+
+## 2026-12-02 -- t401, retrain the final miniCANDI recipe on eic_v1_3
+
+| choice | options | reason |
+|---|---|---|
+| Overlap arm = the t370 confirm runs (`runs_rcp/rcp_combo_w2x_unet`, 3 seeds, eic_v1_2), not a rerun | reuse; retrain on eic_v1_2 | The new arm trains and scores with the same frozen kit RCP9, so the tables and the average file are the only change. A rerun would repeat about 970 CPU-h for the same numbers. |
+| Kit RCP9 for training and scoring, not current main | RCP9; main | RCP9 produced the confirm numbers. Main has changed since; using it would mix a code change into the counting-convention comparison. The new helpers run from kit T401. |
+| Average file rebuilt with the reference's ids and arithmetic, gated by a bit-exact rebuild of the eic_v1_2 file | rebuild by reference ids; `dataset.build_average_h5` fresh | The dataset refuses an average file whose ids are not training base views; reusing the ids keeps the leave-one-cell-out set identical. The gate proves the builder reproduces the file in use. |
+| Eval set = the eic_v1_2 eval set retargeted to eic_v1_3 (same regions, targets, pairs) | retarget; rebuild with `evalset.py build` | Same bins and tracks in both arms. Columns 1-39 of measurements.tsv are byte-identical (t400), so targets and pairs cannot differ; the helper refuses otherwise, and `evalset.py check` runs after it. |
+| Scores are compared within each count space (each arm against its own truth and noise floor); no base-model bars rebuilt on eic_v1_3 | within-space; rebuild bars | The question is whether the recipe holds on the new counts. Bars on eic_v1_3 cost three more base-model trainings; they wait unless scores move beyond the seed range. |
+| No dispersion recalibration in this pass | score raw, as in the t370 confirm table; add recal | The confirm table (imputation 0.503, correction 0.818, calibration 0.717) is pre-recalibration; the same scoring keeps the comparison like for like. |
