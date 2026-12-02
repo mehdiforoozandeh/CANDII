@@ -21,6 +21,8 @@ This file collects what was already planned for the new extended dataset, and th
 - 2026-12-02, PI: sources are released BAMs first, then targeted ChIP-Atlas alignment to fill gaps.
 - 2026-12-02, PI: after the EIC recount, retrain the settled miniCANDI recipe plus a read-overlap ablation; rerun other ablations only if scores move beyond the noise floor.
 
+- 2026-12-02, PI: bulk RNA-seq is an input only; CTCF and POLR2A are added as assays; other TFs and WGBS are excluded. Options were also WGBS and all TF ChIP-seq.
+
 ## What was planned
 
 Sources: `peeling_the_onion/peeling the onion.md` (data section), `peeling_the_onion/long-horizon decisions.md` (D4–D7, D11, D11b), `long-horizon notepad.md` on origin/main (rulings 5, 34b; source reports of 2026-11-11), `closeout-dec01/ROADMAP.md`.
