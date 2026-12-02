@@ -81,6 +81,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t393` [implementation] convert predicted read-start counts to fold enrichment and signal p-values (on hold until the read-start comparison is reported; design in INSTRUCTIONS/t392_read_starts/PHASE2_DESIGN.md; PI decided 2026-11-24: expected p-value as headline with the plug-in beside it; fragment length from predicted-strand cross-correlation, with an assay-median second arm and the pipeline value as reference; predicted control for zero-shot, observed control first where control reads exist) — refs [[q75_can_one_minicandi_recipe_match_or_beat_t\|q75]], [[q63_how_well_do_the_signal_p_value_track_and\|q63]]
 - `t394` [implementation] Investigate why the read-start miniCANDI loses to the read-count version (low compute) — refs [[h49_the_full_combination_minicandi_trained_o\|h49]]
 - `t398` [implementation] fix the testbed half-split nesting check in the onion build: depth-thinned and keep-duplicates views draw their own random read halves, so their halves exceed or fall below the base halves (7 blind-retest rows fail verify, base rows pass) — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]], [[q90_can_a_count_space_model_like_minicandi_b\|q90]]
+- `t399` [implementation] retrain miniCANDI with an Average-anchored NB mean and Average dropout on extension counts; score on validation and the blind board against the plain extension retrain — refs [[h99_anchoring_minicandi_s_nb_mean_on_the_ave\|h99]]
 
 ## Blocked
 
@@ -191,6 +192,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t393` [implementation] convert predicted read-start counts to fold enrichment and signal p-values (on hold until the read-start comparison is reported; design in INSTRUCTIONS/t392_read_starts/PHASE2_DESIGN.md; PI decided 2026-11-24: expected p-value as headline with the plug-in beside it; fragment length from predicted-strand cross-correlation, with an assay-median second arm and the pipeline value as reference; predicted control for zero-shot, observed control first where control reads exist) — refs [[q75_can_one_minicandi_recipe_match_or_beat_t\|q75]], [[q63_how_well_do_the_signal_p_value_track_and\|q63]] — *open*
 - `t394` [implementation] Investigate why the read-start miniCANDI loses to the read-count version (low compute) — refs [[h49_the_full_combination_minicandi_trained_o\|h49]] — *open*
 - `t398` [implementation] fix the testbed half-split nesting check in the onion build: depth-thinned and keep-duplicates views draw their own random read halves, so their halves exceed or fall below the base halves (7 blind-retest rows fail verify, base rows pass) — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]], [[q90_can_a_count_space_model_like_minicandi_b\|q90]] — *open*
+- `t399` [implementation] retrain miniCANDI with an Average-anchored NB mean and Average dropout on extension counts; score on validation and the blind board against the plain extension retrain — refs [[h99_anchoring_minicandi_s_nb_mean_on_the_ave\|h99]] — *open*
 
 ### visualization
 
