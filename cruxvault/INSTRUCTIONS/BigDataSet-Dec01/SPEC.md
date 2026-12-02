@@ -91,7 +91,7 @@ Facts that bear on the spec:
 - AlphaGenome needs 2 spaces we do not have yet: 5' cut counts (our read-start store holds them) and fold change over control.
 - For Corgi, Borzoi and Enformer, the ENCODE bigwig type was not found. OPEN: verify it from their data scripts before we pick a route. For Corgi and Corgi+, the paper's Supplementary Data 5 lists the ENCODE download links, so the file type can be read from it.
 - Corgi+ is our closest competitor: it does cross-cell-type imputation and is conditioned on the cell's RNA-seq. Its loss is Corgi's Poisson-based loss plus an MSE term on the difference from the mean baseline. Weights are public (Zenodo 18630048, per the repo README; the paper cites Zenodo 20686797). Source: Aksu and Vingron, Nat Commun 2026 (PMC13370016), Results "Cross-cell type RNA-to-epigenomic data imputation with Corgi+" and Methods; read through Europe PMC on 2026-12-02.
-- A fair Corgi+ comparison needs the target cell's RNA-seq. Bulk RNA-seq is now an Epi4D input (section 2), so a like-for-like comparison is possible. Ruling 36 (no single-cell RNA-seq conditioning) still holds. OPEN (PI): whether the headline Corgi+ comparison uses CANDI with RNA-seq input, CANDI without it, or both.
+- A fair Corgi+ comparison needs the target cell's RNA-seq. Bulk RNA-seq is now an Epi4D input (section 2), so a like-for-like comparison is possible. Ruling 36 (no single-cell RNA-seq conditioning) still holds. Corgi+ comparison (PI, 2026-12-02): both rows are reported. CANDI with RNA-seq input is the like-for-like headline; CANDI without RNA-seq is the second row.
 
 Conversion routes from CANDI counts (to build or verify):
 1. **−log10 p (EIC, ChromImpute):** the MACS2 rule (section 5). It exists.
