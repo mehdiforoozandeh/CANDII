@@ -28,6 +28,9 @@ Epi4D is the new extended dataset. The name means 4 dimensions: cell type, assay
   - CTCF and POLR2A ChIP-seq enter as assays, through chip-seq-pipeline2 like the histone marks. Other TF ChIP-seq is excluded, because most TFs exist in only 2 or 3 cell types.
   - WGBS (DNA methylation) is excluded. It is a per-CpG proportion and would need its own likelihood. Future work.
 
+- **Assay panel (PI, 2026-12-02).** The ideal panel is (1) accessibility, (2) all histone marks, (3) CTCF and POLR2A, (4) ChIP input controls, and (5) bulk RNA-seq as an input. The final panel is decided after an availability survey of non-redundant, usable data across the three sources (`cruxvault/results/t399/AVAILABILITY.md`).
+- **Controls (PI, 2026-12-02).** The ChIP input control is a full assay, both input and target. CANDI uses it when observed and predicts it when not, so the ChIP p-value conversion always has a control lambda.
+
 ## 3. Build in two phases (PI, 2026-12-01)
 
 ### Phase 1: acquire BAMs
@@ -38,7 +41,12 @@ Epi4D is the new extended dataset. The name means 4 dimensions: cell type, assay
 - **Base view.** The ENCODE-DCC pipeline convention for the assay (chip-seq-pipeline2, atac-seq-pipeline, dnase-seq-pipeline v3.0.0), with repository, tag and image digest recorded.
 - **Variant views.** Counterfactual arms of the same reads. Each arm changes one covariate that our earlier work found consequential: the CAC testbed (counterfactual testbed for the covariate-aware head), the miniCANDI ablations, and the EIC failure analysis. Candidates: depth thinning, dedup on/off, paired-end to single-end, read-length crop, MAPQ filter, control mixing.
 - Views are training augmentations. They teach CANDI the covariate effects. A held-out slice of views is the covariate-correction test set (D7, unchanged).
-- OPEN: the final arm list and the number of views per BAM. This sets the compute budget.
+- Arm list (PI, 2026-12-02):
+  1. BAM-level arms on every BAM: a depth-thinning ladder, pseudoreplicate halves, dedup off, and MAPQ 0. They are built from the unfiltered BAM, at about 1 h per view.
+  2. Paired-end to single-end on a stratified subset of the paired-end experiments: both ends are concatenated and realigned as single-end, as the EIC did. A median of 13.4 h per view.
+  3. Control mixing: control reads are mixed into the ChIP sample to mimic weaker enrichment. BAM-level. It is synthetic, so its views are labelled as such.
+  - Read-length crops are not built, because fragment extension removes most of the read-length effect on counts.
+- OPEN (waits on the availability survey): the size of the paired-end to single-end subset, set with the budget.
 
 ## 4. Data space (PI, 2026-12-01)
 

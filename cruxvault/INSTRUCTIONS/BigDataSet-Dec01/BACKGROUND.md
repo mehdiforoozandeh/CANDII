@@ -25,6 +25,8 @@ This file collects what was already planned for the new extended dataset, and th
 
 - 2026-12-02, PI: the Corgi+ comparison reports CANDI with RNA-seq input (headline) and without it.
 
+- 2026-12-02, PI: assay panel waits on an availability survey; controls are input and target; views are BAM-level arms on all BAMs, paired-end to single-end on a subset, and control mixing (read-length crops dropped).
+
 ## What was planned
 
 Sources: `peeling_the_onion/peeling the onion.md` (data section), `peeling_the_onion/long-horizon decisions.md` (D4–D7, D11, D11b), `long-horizon notepad.md` on origin/main (rulings 5, 34b; source reports of 2026-11-11), `closeout-dec01/ROADMAP.md`.
