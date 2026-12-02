@@ -76,6 +76,7 @@ Survey of 2026-12-01, read from papers and official repos. Items marked "unverif
 | eDICE | −log10 p | same | arcsinh | 25 bp mean | arcsinh |
 | AlphaGenome | DNA only | ATAC/DNase: 5' cut counts from BAM, shifted, total scaled to 100 M; ChIP: ENCODE fold change over control | divide by track mean, soft clip | ATAC/DNase 1 bp and 128 bp; ChIP 128 bp | Poisson + multinomial loss; unverified details |
 | Corgi | DNA + expression vector | ENCODE processed bigwig, type not stated | scale, soft clip, mean pool | 64 bp | not read |
+| Corgi+ (Corgi's imputation version) | DNA + 2,891-gene expression vector (FiLM) + the target cell's RNA-seq coverage (2 strands, 64 bp) + the per-assay mean training signal + the RNA-seq difference from its mean | same bigwigs as Corgi, then quantile-normalized per assay across samples | scale, soft clip, 64 bp pool, quantile normalization | 64 bp, on 14,395 selected sequences, not genome-wide | Pearson r on log fold change over the per-assay mean baseline (headline), plus raw r and r on the difference from the baseline; 14 held-out samples, 12 assays; Avocado and EpiGePT retrained on the same data |
 | Borzoi / Flashzoi | DNA only | processed bigwig, type not stated | scale, soft clip, mean pool | 32 bp | not read |
 | Enformer / Basenji2 | DNA only | processed bigwig, type not stated | clip 32, scale 2, mean pool | 128 bp (unverified) | not read |
 
@@ -83,14 +84,17 @@ Facts that bear on the spec:
 - The EIC tracks are MACS2 signal p-values. Histone ChIP used chip-seq-pipeline2, with reads extended against the control. DNase and ATAC used the atac-seq-pipeline: 5' starts, a 150 bp window, and a local Poisson background. Filters were MAPQ ≥ 30, `-F 1804`, Picard dedup, at most 50 M reads, and pooled replicates. This is the same convention as section 4.
 - The EIC scorer applies no arcsinh. Avocado, PREDICTD and eDICE score on arcsinh. So their MSE values are not comparable with EIC MSE values.
 - AlphaGenome needs 2 spaces we do not have yet: 5' cut counts (our read-start store holds them) and fold change over control.
-- For Corgi, Borzoi and Enformer, the ENCODE bigwig type was not found. OPEN: verify it from their data scripts before we pick a route.
+- For Corgi, Borzoi and Enformer, the ENCODE bigwig type was not found. OPEN: verify it from their data scripts before we pick a route. For Corgi and Corgi+, the paper's Supplementary Data 5 lists the ENCODE download links, so the file type can be read from it.
+- Corgi+ is our closest competitor: it does cross-cell-type imputation and is conditioned on the cell's RNA-seq. Its loss is Corgi's Poisson-based loss plus an MSE term on the difference from the mean baseline. Weights are public (Zenodo 18630048, per the repo README; the paper cites Zenodo 20686797). Source: Aksu and Vingron, Nat Commun 2026 (PMC13370016), Results "Cross-cell type RNA-to-epigenomic data imputation with Corgi+" and Methods; read through Europe PMC on 2026-12-02.
+- A fair Corgi+ comparison needs the target cell's RNA-seq, and our ruling 36 excludes single-cell RNA-seq conditioning. OPEN (PI): whether CANDI also gets bulk RNA-seq input for this comparison, or Corgi+ is run with its own inputs and CANDI with its own.
 
 Conversion routes from CANDI counts (to build or verify):
 1. **−log10 p (EIC, ChromImpute):** the MACS2 rule (section 5). It exists.
 2. **arcsinh(−log10 p) (Avocado, PREDICTD, eDICE):** route 1, then arcsinh.
 3. **Fold change over control (AlphaGenome ChIP; likely Corgi and Borzoi ChIP):** MACS2 `bdgcmp -m FE` on the same pileup and lambda. To be written.
 4. **5' cut counts (AlphaGenome ATAC and DNase):** from read starts; total scaled to 100 M.
-5. **Resolution:** pool our 25 bp output to 32, 64 or 128 bp. 25 does not divide 32, 64 or 128, so pooling needs a base-pair-weighted rule. Implementation detail, agent's call.
+5. **Corgi+ space:** the Corgi bigwig-type route, then 64 bp pooling, per-assay quantile normalization against the training samples, and log fold change over the per-assay mean baseline.
+6. **Resolution:** pool our 25 bp output to 32, 64 or 128 bp. 25 does not divide 32, 64 or 128, so pooling needs a base-pair-weighted rule. Implementation detail, agent's call.
 
 **Defensibility gate (agent proposal).** Each route is applied to the observed counts of real tracks. The result must match the file that ENCODE released for that track (the p-value or fold-change bigwig, averaged to the same bins). We report the agreement. A route that fails the gate is not used for a comparison. This is the evidence that the conversion is accurate and not tuned in CANDI's favor.
 
