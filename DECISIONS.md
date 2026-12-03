@@ -48,3 +48,9 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 | Control halves of ENCSR720GSE restored from nearline tar onion-work__003 (disk-resident) | Fir copy; tape restore | Data stays on Nibi; the tar is not released, so no tape recall. |
 | Store scan on the Nibi overlap store only (3,400 rows) | also Fir stores | Nibi holds every Fir row plus 560; the extension and read-start stores are counted from the same reads and gated against it. |
 | Rebuilt rows go to sibling store roots; new tables eic_v1_2_1 and eic_v1_3_1; old stores and tables frozen; interim drop stays for the old tables | (a) sibling roots + new tables; (b) overwrite in place | Main session answered "a" 2026-12-02: no running job's data changes and no run loses its scores. An overwrite would be the PI's call. |
+
+## 2026-12-03 -- t403: recover from the chrom_sizes.json bug
+- Choice: fix `read_sizes` to read the store's nested `chrom_sizes` key, and let `fastq_uniform.run` resume after a verified Caper harvest (HARVEST.tsv sizes match) instead of rerunning Caper. Options: rerun from scratch (about 2 h of Caper per row, 3 rows); resume. Reason: the three builds (Nibi 29344852) died in the guard after the harvest, so the outputs were complete.
+- Cancelled my own signal pass 29344853: it was rerunning Caper for row 46 and would have hit the same bug.
+- Restore of the ENCSR720GSE control files moved from a batch job to the Nibi login node: `/nearline` is not mounted on compute nodes (job 29344843 failed on it). gzip -t passed on all four tagAligns.
+- Resubmitted with kit T403c (874b9655): scan 29376163, rows 95-96 29376164, row 46 29376215.
