@@ -1104,7 +1104,8 @@ def chrom_balance_guard(out: Path, reps, sizes_path) -> dict:
     bad = {k: v for k, v in res.items() if not v["ok"]}
     if bad:
         write_atomic(out / REFUSED_BALANCE, json.dumps(res, indent=2) + "\n")
-        what = ", ".join(f"{k} {v['failing']}" for k, v in bad.items())
+        what = ", ".join(f"{k} {v['failing']} cut {v['cut_score']} at {v['cut_at']}"
+                         for k, v in bad.items())
         raise SystemExit(f"{out}: chromosome-balance guard refused the run after a truncated "
                          f"source: {what} "
                          f"under {CB.MIN_RATIO} of the autosomal median ({out / REFUSED_BALANCE})")

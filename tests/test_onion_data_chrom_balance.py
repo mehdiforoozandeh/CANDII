@@ -141,3 +141,14 @@ def test_harvested_accepts_complete_outputs_and_rejects_a_short_file(tmp_path):
     assert F.harvested(tmp_path) and F.harvest_names(tmp_path) == ["rep1.tagAlign.gz"]
     (tmp_path / "rep1.tagAlign.gz").write_bytes(b"x")
     assert not F.harvested(tmp_path)
+
+
+def test_cut_score_fails_a_pooled_mix_of_a_cut_and_a_complete_replicate():
+    depth = {c: 100 for c in SIZES}
+    assert CB.judge(CB.balance(depth, SIZES))["cut_score"] == 1.0
+    mixed = {c: (280 if int(c[3:] if c[3:].isdigit() else 99) <= 10 else 100) for c in SIZES}
+    j = CB.judge(CB.balance(mixed, SIZES))
+    assert j["failing"] == [] and not j["ok"]                      # passes the floor, fails the cut
+    assert j["cut_score"] >= CB.MAX_CUT and j["cut_at"]          # a flat step ties: the first split
+    noisy = {c: 100 * (1.4 if i % 2 else 0.7) for i, c in enumerate(SIZES)}
+    assert CB.judge(CB.balance(noisy, SIZES))["ok"]                # uneven but not a cut
