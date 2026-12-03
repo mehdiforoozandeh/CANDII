@@ -66,18 +66,22 @@ def _write_tables(d, rows):
 
 # ---- the list and its loader -----------------------------------------------------------------
 
-def test_committed_list_holds_the_nine_encsr806xiu_rows():
+def test_committed_list_holds_the_two_cut_experiments():
     assert DF.PATH == REPO / "tools" / "onion_eval" / "defective_rows.tsv"
     rows = DF.load()
-    assert len(rows) == 18 and sorted({r["measurement_id"] for r in rows}) == sorted(DEFECTIVE)
+    xiu = [r for r in rows if r["measurement_id"].startswith("ENCSR806XIU")]
+    tky = [r for r in rows if r["measurement_id"].startswith("ENCSR539TKY")]
+    assert len(rows) == 36 and len(xiu) == 18 and len(tky) == 18
+    assert sorted({r["measurement_id"] for r in xiu}) == sorted(DEFECTIVE)
     h = DF.listed_hashes(rows)
-    assert all(len(v) == 2 for v in h.values())          # one hash per old store, nine ids
-    assert len({x for v in h.values() for x in v}) == 18
+    assert all(len(v) == 2 for v in h.values())          # one hash per old store, 18 ids
+    assert len({x for v in h.values() for x in v}) == 36
     assert h["ENCSR806XIU.pooled.uniform.base"] == OLD_POOLED_BASE
-    assert {r["eic_track"] for r in rows} == {"C25M21"}
-    assert {r["since"] for r in rows} == {"2026-12-02"}
-    assert all("ENCFF033XNT" in r["reason"] and "t403" in r["reason"] for r in rows)
-    assert DF.dropped_tracks(rows) == {"C25M21"}
+    assert {r["eic_track"] for r in xiu} == {"C25M21"} and {r["eic_track"] for r in tky} == {"C25M22"}
+    assert {r["since"] for r in xiu} == {"2026-12-02"} and {r["since"] for r in tky} == {"2026-12-03"}
+    assert all("ENCFF033XNT" in r["reason"] and "t403" in r["reason"] for r in xiu)
+    assert all("ENCFF867DKI" in r["reason"] and "t403" in r["reason"] for r in tky)
+    assert DF.dropped_tracks(rows) == {"C25M21", "C25M22"}
     # the two clean rows stay
     assert not {"ENCSR806XIU.br2.uniform.base", "ENCSR806XIU.pooled.uniform.se"} & set(h)
 
@@ -336,3 +340,29 @@ def test_eic_score_exclude_skips_the_track(tmp_path, monkeypatch):
                     str(tmp_path / "c"), "--out", str(tmp_path / "s.tsv"),
                     "--exclude", "C25M21"]) == 0
     assert sorted(seen["e"]) == ["C01M02"]
+
+
+def test_training_never_reads_a_listed_file_and_reads_a_rebuilt_one(tmp_path, monkeypatch):
+    from minicandi import dataset as MD
+    from minicandi import synth
+    td = synth.make_synthetic_tables(tmp_path / "onion")
+    with open(td / "measurements.tsv", newline="", encoding="utf-8") as fh:
+        rd = csv.DictReader(fh, delimiter="\t")
+        cols, table = rd.fieldnames, list(rd)
+    mid = next(r["measurement_id"] for r in table if r["in_eic"] == "train")
+    for r in table:                                  # synthetic tables carry no counts sha256
+        if r["measurement_id"] == mid:
+            r["sha256"] = "a" * 64
+    with open(td / "measurements.tsv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, cols, delimiter="\t", lineterminator="\n")
+        w.writeheader()
+        w.writerows(table)
+    rows = {r["measurement_id"]: r for r in table}
+    cfg = {"context_bins": 64}
+    monkeypatch.setattr(DF, "PATH", _write_list(tmp_path / "l.tsv", [(mid, "x", rows[mid]["sha256"])]))
+    ds = MD.OnionDataset(td, "train", cfg, seed=0)
+    assert ds.dropped_defective == [mid] and mid not in ds.rows and mid not in ds.allowed
+    assert all(mid not in v for v in ds.train_tracks.values())
+    monkeypatch.setattr(DF, "PATH", _write_list(tmp_path / "l2.tsv", [(mid, "x", "0" * 64)]))
+    ds = MD.OnionDataset(td, "train", cfg, seed=0)
+    assert ds.dropped_defective == [] and mid in ds.rows
