@@ -10,6 +10,7 @@
 #        (make-test --from-cov, then run); BOARD=validation for the validation board
 #   bash run_score.sh submit <pred> <cov_ext.tsv> <out> [tracks]   predictions, then collect
 #   bash run_score.sh collect <out> [dependency ids]
+# TIME=<h:mm:ss> sets the per-track wall time (default 2:00:00; a blind track can need more).
 # SCORER=overlap runs score_entry.py itself (overlap counts, the t390 boards), for the reference floor.
 # ROOT (default /scratch/mforooz/t399/entry) holds code/ and the outputs.
 set -euo pipefail
@@ -53,7 +54,7 @@ floor)
   MEM=48G; [ "${BOARD:-}" = validation ] && MEM=24G
   IDS=""
   for T in "${TR[@]}"; do
-    J=$(sub "$OUT" t399_floor_$T $MEM 2:00:00 "" "$SE make-test --track $T --from-cov $COV --pred $OUT/pred --cov $OUT/cov/$T.tsv && \
+    J=$(sub "$OUT" t399_floor_$T $MEM "${TIME:-2:00:00}" "" "$SE make-test --track $T --from-cov $COV --pred $OUT/pred --cov $OUT/cov/$T.tsv && \
 $SE run --pred $OUT/pred --cov $OUT/cov/$T.tsv --track $T --out $OUT ${BOARD:+--board $BOARD}")
     IDS=${IDS:+$IDS:}$J; echo "$T $J" | tee -a "$OUT/JOBS.txt"
   done
@@ -66,7 +67,7 @@ submit)
   MEM=48G; [ "${BOARD:-}" = validation ] && MEM=24G
   IDS=""
   for T in "${TR[@]}"; do
-    J=$(sub "$OUT" t399_score_$T $MEM 2:00:00 "" "$SE run --pred $PRED --cov $OUT/covariates.tsv --track $T --out $OUT ${MODE:+--mode $MODE} ${BOARD:+--board $BOARD}")
+    J=$(sub "$OUT" t399_score_$T $MEM "${TIME:-2:00:00}" "" "$SE run --pred $PRED --cov $OUT/covariates.tsv --track $T --out $OUT ${MODE:+--mode $MODE} ${BOARD:+--board $BOARD}")
     IDS=${IDS:+$IDS:}$J; echo "$T $J" | tee -a "$OUT/JOBS.txt"
   done
   echo "collect $(collect "$OUT" "$IDS")" | tee -a "$OUT/JOBS.txt"
