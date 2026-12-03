@@ -62,7 +62,9 @@ def tagalign_depth(paths) -> dict:
 
 
 def read_sizes(path=GENOME_SIZES) -> dict:
-    return {k: int(v) for k, v in json.loads(Path(path).read_text()).items()}
+    """{chrom: length}: the store's chrom_sizes.json keeps them under "chrom_sizes"; a flat map works too."""
+    d = json.loads(Path(path).read_text())
+    return {k: int(v) for k, v in d.get("chrom_sizes", d).items()}
 
 
 def h5_depth(path) -> dict:

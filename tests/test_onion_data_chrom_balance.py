@@ -121,3 +121,23 @@ def test_scan_writes_one_line_per_row(tmp_path):
     rows = {ln.split("\t")[0]: ln.split("\t") for ln in out.read_text().splitlines()[1:]}
     assert rows["ok.pooled.uniform.base"][1] == "1"
     assert rows["cut.br1.uniform.base"][1] == "0" and rows["cut.br1.uniform.base"][4] == "chr15,chr16"
+
+
+def test_read_sizes_takes_the_store_layout_and_a_flat_map(tmp_path):
+    store = tmp_path / "store.json"
+    store.write_text(json.dumps({"schema": 1, "build": "GRCh38", "chrom_sizes": SIZES}))
+    flat = tmp_path / "flat.json"
+    flat.write_text(json.dumps(SIZES))
+    assert CB.read_sizes(store) == SIZES == CB.read_sizes(flat)
+
+
+def test_harvested_accepts_complete_outputs_and_rejects_a_short_file(tmp_path):
+    _ta(tmp_path / "rep1.tagAlign.gz", {"chr1": 3})
+    n = (tmp_path / "rep1.tagAlign.gz").stat().st_size
+    (tmp_path / "HARVEST.tsv").write_text(f"name\tsrc\tbytes\tmd5\nrep1.tagAlign.gz\t/x\t{n}\tm\n")
+    assert not F.harvested(tmp_path)                              # no metadata.json, arm.json yet
+    (tmp_path / "metadata.json").write_text("{}")
+    (tmp_path / "arm.json").write_text("{}")
+    assert F.harvested(tmp_path) and F.harvest_names(tmp_path) == ["rep1.tagAlign.gz"]
+    (tmp_path / "rep1.tagAlign.gz").write_bytes(b"x")
+    assert not F.harvested(tmp_path)

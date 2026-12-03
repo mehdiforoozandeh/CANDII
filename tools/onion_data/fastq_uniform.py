@@ -1113,6 +1113,56 @@ def chrom_balance_guard(out: Path, reps, sizes_path) -> dict:
     return res
 
 
+def harvest_names(out) -> list:
+    """The file names HARVEST.tsv lists."""
+    return [ln.split("\t")[0] for ln in (Path(out) / "HARVEST.tsv").read_text().splitlines()[1:]
+            if ln.strip()]
+
+
+def harvested(out) -> bool:
+    """True when a past run harvested its Caper outputs here and every file has its listed size."""
+    out = Path(out)
+    if not all((out / n).is_file() for n in ("HARVEST.tsv", "metadata.json", "arm.json")):
+        return False
+    for ln in (out / "HARVEST.tsv").read_text().splitlines()[1:]:
+        if not ln.strip():
+            continue
+        name, _src, size, _md5 = ln.split("\t")
+        if not (out / name).is_file() or (out / name).stat().st_size != int(size):
+            return False
+    return True
+
+
+def finish(out, rec, reps, meta, prep, chrom_sizes, job, cpus, t_start, t_staged, t_align,
+           t_aligned):
+    """After the harvest: read counts, the chromosome-balance guard, ALIGN_DONE."""
+    n_reads = {f"rep{r['rep']}": count_lines_gz(out / f"rep{r['rep']}.tagAlign.gz") for r in reps}
+    balance = None
+    if rec.get("truncated_source"):
+        balance = chrom_balance_guard(out, reps, chrom_sizes)
+    ru = resource.getrusage(resource.RUSAGE_CHILDREN)
+    done = {
+        "cpu_hours": round((ru.ru_utime + ru.ru_stime) / 3600, 4),
+        "cpu_hours_source": "getrusage(RUSAGE_CHILDREN) of this process; sacct of the job is the "
+                            "authority",
+        "wall_hours": round((t_aligned - t_staged) / 3600, 4),
+        "align_wall_hours": round((t_aligned - t_align) / 3600, 4),
+        "stage_wall_hours": round((t_staged - t_start) / 3600, 4),
+        "total_wall_hours": round((time.time() - t_start) / 3600, 4),
+        "max_rss_gb": round(ru.ru_maxrss / 2**20, 3),
+        "n_reads": sum(n_reads.values()), "n_reads_per_rep": n_reads,
+        "n_reads_definition": "lines of the filtered tagAlign (one per read; 2 per pair)",
+        "slurm_job_id": job, "workflow_id": meta.get("id"), "cpus": cpus,
+        "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "truncated_source": rec.get("truncated_source", False),
+        "fastq_prep": prep,
+    }
+    if balance is not None:
+        done["chrom_balance"] = balance
+    write_atomic(out / "ALIGN_DONE", json.dumps(done, indent=2) + "\n")
+    log(f"ALIGN_DONE {out}: {json.dumps(done)}")
+
+
 def run(rows, row, work, tmp, cpus, fastq_root=FASTQ_ROOT, refs=REFS, eic=EIC, max_tasks=2,
         chrom_sizes=None):
     t_start = time.time()
@@ -1128,6 +1178,19 @@ def run(rows, row, work, tmp, cpus, fastq_root=FASTQ_ROOT, refs=REFS, eic=EIC, m
         cleanup_fastq(rows, exp, work, fastq_root)      # a rerun still frees what it can
         return 0
     out.mkdir(parents=True, exist_ok=True)
+    job = os.environ.get("SLURM_JOB_ID")
+    if harvested(out):
+        # a run that died after the harvest (e.g. in the guard) needs no second Caper run
+        log(f"{out}: Caper outputs harvested and verified; resuming after the harvest")
+        rec = json.loads((out / "arm.json").read_text())
+        reps = [{"rep": int(n[3:].split(".")[0])} for n in harvest_names(out)
+                if n.startswith("rep") and n.endswith(".tagAlign.gz")]
+        meta = json.loads((out / "metadata.json").read_text())
+        now = time.time()
+        finish(out, rec, reps, meta, rec.get("fastq_prep") or {}, chrom_sizes, job, cpus,
+               t_start, now, now, now)
+        cleanup_fastq(rows, exp, work, fastq_root)
+        return 0
     genome_tsv = Path(refs) / "hg38.local.tsv"
     if not genome_tsv.exists():
         raise SystemExit(f"{genome_tsv} missing: run `fastq_uniform.py prepare-refs` first")
@@ -1151,7 +1214,6 @@ def run(rows, row, work, tmp, cpus, fastq_root=FASTQ_ROOT, refs=REFS, eic=EIC, m
         write_not_applicable(out, row, str(e))
         cleanup_fastq(rows, exp, work, fastq_root)
         return 0
-    job = os.environ.get("SLURM_JOB_ID")
     rec = arm_record(row, fj, reps, arm, job)
     rec["fastq_md5"] = {f["accession"]: f["md5"] for f in fj["files"]
                         if f["accession"] in {a for r in reps for a in r["r1"] + r["r2"]}}
@@ -1208,32 +1270,8 @@ def run(rows, row, work, tmp, cpus, fastq_root=FASTQ_ROOT, refs=REFS, eic=EIC, m
     shutil.copyfile(meta_path, out / "metadata.json")
     write_atomic(out / "HARVEST.tsv", "\n".join(lines) + "\n")
     write_atomic(out / "arm.json", json.dumps(rec, indent=2) + "\n")
-
-    n_reads = {f"rep{r['rep']}": count_lines_gz(out / f"rep{r['rep']}.tagAlign.gz") for r in reps}
-    balance = None
-    if rec.get("truncated_source"):
-        balance = chrom_balance_guard(out, reps, chrom_sizes)
-    ru = resource.getrusage(resource.RUSAGE_CHILDREN)
-    done = {
-        "cpu_hours": round((ru.ru_utime + ru.ru_stime) / 3600, 4),
-        "cpu_hours_source": "getrusage(RUSAGE_CHILDREN) of this process; sacct of the job is the "
-                            "authority",
-        "wall_hours": round((t_aligned - t_staged) / 3600, 4),
-        "align_wall_hours": round((t_aligned - t_align) / 3600, 4),
-        "stage_wall_hours": round((t_staged - t_start) / 3600, 4),
-        "total_wall_hours": round((time.time() - t_start) / 3600, 4),
-        "max_rss_gb": round(ru.ru_maxrss / 2**20, 3),
-        "n_reads": sum(n_reads.values()), "n_reads_per_rep": n_reads,
-        "n_reads_definition": "lines of the filtered tagAlign (one per read; 2 per pair)",
-        "slurm_job_id": job, "workflow_id": meta.get("id"), "cpus": cpus,
-        "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "truncated_source": rec.get("truncated_source", False),
-        "fastq_prep": prep,
-    }
-    if balance is not None:
-        done["chrom_balance"] = balance
-    write_atomic(out / "ALIGN_DONE", json.dumps(done, indent=2) + "\n")
-    log(f"ALIGN_DONE {out}: {json.dumps(done)}")
+    finish(out, rec, reps, meta, prep, chrom_sizes, job, cpus, t_start, t_staged, t_align,
+           t_aligned)
     shutil.rmtree(tmp, ignore_errors=True)
     cleanup_fastq(rows, exp, work, fastq_root)
     return 0
