@@ -54,3 +54,9 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Cancelled my own signal pass 29344853: it was rerunning Caper for row 46 and would have hit the same bug.
 - Restore of the ENCSR720GSE control files moved from a batch job to the Nibi login node: `/nearline` is not mounted on compute nodes (job 29344843 failed on it). gzip -t passed on all four tagAligns.
 - Resubmitted with kit T403c (874b9655): scan 29376163, rows 95-96 29376164, row 46 29376215.
+
+## 2026-12-03 -- t403: scan result and the cut score
+- Scan of 3,400 Nibi overlap rows (jobs 29376163): 7 failed the 0.25 floor (ENCSR806XIU br1; six ENCSR539TKY pooled arms, chr14 0.17-0.21). The floor passed the eight defective pooled ENCSR806XIU rows (worst 0.46) and three ENCSR539TKY arms.
+- ENCSR539TKY (H3K4me3, cell C25, track C25M22, in_eic = train) is a second coordinate-ordered cut: counts are full on chr1-chr3, stop near chr4:90 Mb, and are near zero after (chr5 sum 1,627; chr1 21.8 M). Its provenance says truncated_source = false: both ENCODE mates are complete gzip files of 9,633,957 records. No fix was made; a fix of a training row is the PI's call.
+- Choice: add a genome-order cut score (median ratio before a split over the median after, at least 3 autosomes per side), fail at 2.0. Options: lower the floor (cannot separate: lowest clean 0.26-0.29 on chrX); compare to the control (needs a control; 1,317 rows have none); the cut score. Reason: clean rows at most 1.58, all 18 cut rows at least 2.59, no control needed.
+- Rescan with the committed rule: 29411173 (store), 29411175 (the 11 rebuilt rows), kit T403d (b3e72526).
