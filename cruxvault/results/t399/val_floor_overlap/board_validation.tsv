@@ -1,0 +1,497 @@
+board	experiment	track	measure	value	rank_among_entrants	n_entrants	best_entrant	median_entrant	worst_entrant	note
+validation	C02M22	raw	nmse	0.1606720764						mse(all23) / var(truth), blacklist bins deleted
+validation	C02M22	raw	mse	0.1386231854	1	10	0.6241527016	13.08135954	52.30664721	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	gwcorr	0.9202775117	1	10	0.765636794	0.6023793963	0.2310388649	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	gwspear	0.5729295142	1	10	0.1894674888	0.04085120969	-0.1025570649	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	mseprom	0.8879018372	1	10	5.994568593	152.2460453	559.0474334	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	msegene	0.1967784016	1	10	1.036015149	23.33730827	92.85566844	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	mseenh	0.3779270046	1	10	2.05527552	53.20220682	263.5026216	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	msevar	16.8074509		10		3884.215056		not ranked: MOESM6's msevar weights are not reproduced
+validation	C02M22	raw	mse1obs	7.270480125	1	10	52.08668234	1133.773016	4175.507588	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	mse1imp	7.99019828	1	10	51.0422707	1254.691244	5209.30315	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C03M02	raw	nmse	0.3480930028						mse(all23) / var(truth), blacklist bins deleted
+validation	C03M02	raw	mse	9.391906441	1	10	13.41218202	33.29989667	173.4590988	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C03M02	raw	gwcorr	0.9251831271	1	10	0.8566964702	0.6219699662	0.09934707168	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C03M02	raw	gwspear	0.8973420777	1	10	0.4652738075	0.3279118785	0.03779529046	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C03M02	raw	mseprom	165.9134643	2	10	135.6143657	749.2453002	3975.786851	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C03M02	raw	msegene	11.39681	1	10	16.73343514	59.85168901	275.688093	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C03M02	raw	mseenh	46.98833478	1	10	94.42820517	269.3966838	2756.4592	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C03M02	raw	msevar	23499.68674		10		45541527.25		not ranked: MOESM6's msevar weights are not reproduced
+validation	C03M02	raw	mse1obs	935.6123365	1	10	1096.058068	2840.979473	12491.58319	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C03M02	raw	mse1imp	917.7436107	1	10	1032.158445	2733.354427	17100.10083	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C03M02	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C04M16	raw	nmse	0.2659669786						mse(all23) / var(truth), blacklist bins deleted
+validation	C04M16	raw	mse	0.09228725483	1	10	0.3205623654	4.530411389	33.00278931	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C04M16	raw	gwcorr	0.8644980914	1	10	0.4125789203	0.3474239334	0.1443031393	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C04M16	raw	gwspear	0.7751255342	1	10	0.349094965	0.2798234542	0.09334452213	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C04M16	raw	mseprom	0.2172687951	1	10	1.036796949	39.34971248	137.6167508	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C04M16	raw	msegene	0.1148948695	1	10	0.4060076227	7.124683713	44.06343577	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C04M16	raw	mseenh	0.3435340009	1	10	1.553748486	40.6789845	267.3835642	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C04M16	raw	msevar	0.8242546313		10		550.1606866		not ranked: MOESM6's msevar weights are not reproduced
+validation	C04M16	raw	mse1obs	1.919626168	1	10	13.33693867	177.0723288	529.4808598	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C04M16	raw	mse1imp	1.88759982	1	10	3.067777938	398.212509	3258.566665	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C04M16	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C09M20	raw	nmse	0.1668847073						mse(all23) / var(truth), blacklist bins deleted
+validation	C09M20	raw	mse	1.112596434	1	10	5.220474843	5.359682341	12.79013828	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C09M20	raw	gwcorr	0.9475301743	1	10	0.5598471083	0.4862832418	0.07946061822	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C09M20	raw	gwspear	0.6599348862	1	10	0.3365824594	0.2346197629	0.1365275392	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C09M20	raw	mseprom	3.25853034	1	10	13.45010734	14.66508789	44.32280906	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C09M20	raw	msegene	1.636386349	1	10	7.629649741	7.819484794	18.71400511	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C09M20	raw	mseenh	9.256126531	1	10	40.05717547	42.80917089	104.2465383	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C09M20	raw	msevar	85.14442602		10		265.7602762		not ranked: MOESM6's msevar weights are not reproduced
+validation	C09M20	raw	mse1obs	63.70978832	1	10	424.4469121	451.6703887	565.0768304	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C09M20	raw	mse1imp	76.64218205	4	10	13.88498314	163.3448203	775.8964103	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C09M20	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C10M17	raw	nmse	0.3325339762						mse(all23) / var(truth), blacklist bins deleted
+validation	C10M17	raw	mse	0.08013833782	1	10	0.2316151809	0.3832140764	4.406496436	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C10M17	raw	gwcorr	0.8257255099	1	10	0.3788679723	0.2430043127	0.1332281342	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C10M17	raw	gwspear	0.757511325	1	10	0.3514792546	0.1790802563	0.1003951608	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C10M17	raw	mseprom	0.09841295156	1	10	0.3308757223	1.104609365	22.66057045	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C10M17	raw	msegene	0.07826290879	1	10	0.225394122	0.4177368239	5.629819985	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C10M17	raw	mseenh	0.1096897738	1	10	0.3550773484	1.158014629	30.27258674	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C10M17	raw	msevar	1.698755376		10		27.30801121		not ranked: MOESM6's msevar weights are not reproduced
+validation	C10M17	raw	mse1obs	1.404887318	1	10	5.722766389	9.112605088	103.7777863	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C10M17	raw	mse1imp	1.189584897	2	10	1.016971344	16.20194881	406.113413	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C10M17	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C12M16	raw	nmse	0.945917879						mse(all23) / var(truth), blacklist bins deleted
+validation	C12M16	raw	mse	18.41457734	4	10	12.79914554	19.32912073	60.95553754	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M16	raw	gwcorr	0.9716366068	1	10	0.6078562832	0.3834397114	0.08889456971	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M16	raw	gwspear	0.5019954537	1	10	0.19936395	0.1120876992	0.07348588312	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M16	raw	mseprom	120.5847911	6	10	73.92901428	104.9767417	442.4922339	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M16	raw	msegene	25.25580426	4	10	17.85998958	27.1323011	85.24481163	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M16	raw	mseenh	165.1517158	4	10	106.6601543	175.8500731	657.5815103	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M16	raw	msevar	8418.085678		10		1435.532726		not ranked: MOESM6's msevar weights are not reproduced
+validation	C12M16	raw	mse1obs	1770.746559	7	10	1229.177664	1391.603933	3807.487646	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M16	raw	mse1imp	1811.622174	9	10	265.9499406	972.71107	5094.031446	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M16	raw	combined_rank	4		11				min 4 max 4 over bootstraps 0-9
+validation	C12M32	raw	nmse	0.4612967989						mse(all23) / var(truth), blacklist bins deleted
+validation	C12M32	raw	mse	0.4219712503	1	10	0.6771378181	0.7682908986	0.9109958893	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M32	raw	gwcorr	0.880031722	1	10	0.5735312709	0.4712906961	0.1324938138	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M32	raw	gwspear	0.6878856806	1	10	0.3244281139	0.2639625447	0.1095628637	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M32	raw	mseprom	0.8468052843	1	10	1.433702185	1.833238452	2.104772412	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M32	raw	msegene	0.7023236117	1	10	1.115232659	1.2506139	1.533669553	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M32	raw	mseenh	1.140581859	1	10	2.487191414	2.68103918	3.356390298	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M32	raw	msevar	20.46515652		10		67.59590673		not ranked: MOESM6's msevar weights are not reproduced
+validation	C12M32	raw	mse1obs	18.79680521	1	10	38.74388824	45.33571108	68.84437553	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M32	raw	mse1imp	25.70138373	10	10	4.136269153	21.23989362	32.16685188	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C12M32	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C13M20	raw	nmse	0.3859809272						mse(all23) / var(truth), blacklist bins deleted
+validation	C13M20	raw	mse	0.1048545941	1	10	0.3025255215	0.5315927912	5.046080394	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C13M20	raw	gwcorr	0.8205729411	1	10	0.3279035413	0.1998168717	0.07366767531	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C13M20	raw	gwspear	0.7025883843	1	10	0.2372553751	0.09461155601	0.04962540207	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C13M20	raw	mseprom	0.1488087146	1	10	0.4956396154	1.175573369	12.9705887	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C13M20	raw	msegene	0.130760074	1	10	0.3994833308	0.6909603442	6.971140637	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C13M20	raw	mseenh	0.193682792	1	10	0.6938899519	2.193218878	35.49007556	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C13M20	raw	msevar	0.2993826478		10		8.435349936		not ranked: MOESM6's msevar weights are not reproduced
+validation	C13M20	raw	mse1obs	1.624902259	1	10	5.969007001	9.281601419	36.68022561	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C13M20	raw	mse1imp	0.8993114791	2	10	0.5901751219	14.0638446	442.1355507	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C13M20	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C16M17	raw	nmse	0.4181191639						mse(all23) / var(truth), blacklist bins deleted
+validation	C16M17	raw	mse	0.1152614793	1	10	0.2621574589	0.3338322713	2.38547142	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C16M17	raw	gwcorr	0.7861711061	1	10	0.419584827	0.2374169812	0.1185129937	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C16M17	raw	gwspear	0.7217028135	1	10	0.235713368	0.09216906699	0.04359430799	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C16M17	raw	mseprom	0.1561908146	1	10	0.4268545762	0.7318635457	11.17409181	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C16M17	raw	msegene	0.1211369373	1	10	0.2853102875	0.3715695815	2.782742779	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C16M17	raw	mseenh	0.1920370469	1	10	0.5482329468	0.9010525129	15.20287111	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C16M17	raw	msevar	0.595459559		10		14.03632269		not ranked: MOESM6's msevar weights are not reproduced
+validation	C16M17	raw	mse1obs	2.325404762	1	10	7.337718279	11.72902453	42.288318	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C16M17	raw	mse1imp	2.408503997	4	10	0.8697469146	9.366457129	202.2808395	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C16M17	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C17M04	raw	nmse	0.7768596787						mse(all23) / var(truth), blacklist bins deleted
+validation	C17M04	raw	mse	0.2274621237	2	10	0.2204152842	0.3376398532	0.5790377594	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M04	raw	gwcorr	0.7486344633	1	10	0.5204846247	0.3017081812	0.1317619667	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M04	raw	gwspear	0.5583349524	1	10	0.4026504617	0.2744853419	0.09094453635	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M04	raw	mseprom	0.4704656879	2	10	0.4478317844	0.7077782772	1.254821093	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M04	raw	msegene	0.2672485057	2	10	0.2623164891	0.4100647623	0.7040743052	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M04	raw	mseenh	0.7496150246	2	10	0.7218207934	1.319132265	2.114114151	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M04	raw	msevar	nan		10		19.58039378		not ranked: MOESM6's msevar weights are not reproduced
+validation	C17M04	raw	mse1obs	4.226090534	1	10	10.78357166	11.81477809	15.24244299	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M04	raw	mse1imp	8.298292045	6	10	0.8291747086	8.613167721	22.14747555	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M04	raw	combined_rank	2		11				min 2 max 2 over bootstraps 0-9
+validation	C17M19	raw	nmse	0.6128108462						mse(all23) / var(truth), blacklist bins deleted
+validation	C17M19	raw	mse	0.2189130831	1	10	0.2598568178	0.4190754618	1.669431804	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M19	raw	gwcorr	0.7153695256	1	10	0.537316609	0.3516018093	0.1793816465	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M19	raw	gwspear	0.6201822461	1	10	0.4357112896	0.3298645024	0.1148361618	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M19	raw	mseprom	0.4663630467	1	10	0.5928882362	1.063046441	5.719511508	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M19	raw	msegene	0.2508440821	1	10	0.3046086292	0.5145994635	2.235182629	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M19	raw	mseenh	0.601418821	1	10	0.7795284209	1.515224129	11.47640559	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M19	raw	msevar	nan		10		24.02212609		not ranked: MOESM6's msevar weights are not reproduced
+validation	C17M19	raw	mse1obs	4.040155341	1	10	10.11144083	12.33382079	32.82700067	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M19	raw	mse1imp	5.143540172	5	10	1.752658321	10.26581581	127.3302307	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M19	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C17M29	raw	nmse	1.516506305						mse(all23) / var(truth), blacklist bins deleted
+validation	C17M29	raw	mse	0.8125344037	10	10	0.4296050039	0.5218109021	0.8751946208	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M29	raw	gwcorr	0.6310331445	1	10	0.4624036185	0.239875404	0.06660165557	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M29	raw	gwspear	0.4107440098	1	10	0.2589654646	0.1555459273	0.06554531976	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M29	raw	mseprom	0.7185255938	10	10	0.4293727452	0.5246961015	1.195807853	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M29	raw	msegene	0.6936449895	10	10	0.4122314768	0.4975523075	0.8702923951	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M29	raw	mseenh	0.7403987219	10	10	0.4235355389	0.5145946959	0.8431388337	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M29	raw	msevar	36.70332994		10		26.5183755		not ranked: MOESM6's msevar weights are not reproduced
+validation	C17M29	raw	mse1obs	24.31310829	1	10	28.6318918	33.16100541	38.57534876	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M29	raw	mse1imp	52.92030593	11	10	0.3898305369	9.488313986	30.78962832	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M29	raw	combined_rank	4		11				min 4 max 4 over bootstraps 0-9
+validation	C17M32	raw	nmse	0.8619249741						mse(all23) / var(truth), blacklist bins deleted
+validation	C17M32	raw	mse	0.4270150225	2	10	0.4193269138	0.4555124027	0.7029640338	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M32	raw	gwcorr	0.7919320962	1	10	0.4179315614	0.357393049	0.1531137743	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M32	raw	gwspear	0.584573879	1	10	0.2830397379	0.1408724327	0.08571605517	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M32	raw	mseprom	0.9841371657	9	10	0.8190992674	0.8661665448	1.169395845	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M32	raw	msegene	0.680840725	6	10	0.6312649439	0.685415007	1.074246141	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M32	raw	mseenh	1.378372368	6	10	1.274099653	1.346825968	1.952895184	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M32	raw	msevar	16.03694701		10		15.58680745		not ranked: MOESM6's msevar weights are not reproduced
+validation	C17M32	raw	mse1obs	14.20697267	1	10	18.9870267	21.05459862	26.74718507	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M32	raw	mse1imp	23.45913061	10	10	1.257731591	7.855649389	24.29562684	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C17M32	raw	combined_rank	2.9		11				min 2 max 3 over bootstraps 0-9
+validation	C18M21	raw	nmse	2.218620714						mse(all23) / var(truth), blacklist bins deleted
+validation	C18M21	raw	mse	4.145406914	7	10	0.744537021	3.973792381	14.80614862	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M21	raw	gwcorr	0.919314537	1	10	0.7959229379	0.6903794483	0.1008217999	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M21	raw	gwspear	0.4666391138	1	10	0.4080912034	0.07746095847	-0.1687164777	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M21	raw	mseprom	45.81071354	7	10	7.213262559	40.37800379	143.2139286	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M21	raw	msegene	6.664474205	7	10	1.112283218	6.081060134	22.95659657	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M21	raw	mseenh	32.74862986	6	10	5.445075352	32.38308421	117.3022798	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M21	raw	msevar	602.9112532		10		476.6553701		not ranked: MOESM6's msevar weights are not reproduced
+validation	C18M21	raw	mse1obs	376.2840823	10	10	64.57992038	286.0325316	887.0721157	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M21	raw	mse1imp	399.6873534	7	10	34.36406403	360.4909072	1406.156291	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M21	raw	combined_rank	5		11				min 5 max 5 over bootstraps 0-9
+validation	C18M25	raw	nmse	0.3468262142						mse(all23) / var(truth), blacklist bins deleted
+validation	C18M25	raw	mse	0.215019727	1	10	0.4901087353	0.7632957084	2.256899275	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M25	raw	gwcorr	0.8554669202	1	10	0.5549246701	0.4700981453	0.1077447978	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M25	raw	gwspear	0.6321591823	1	10	0.2004481632	0.1591125202	0.04533857544	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M25	raw	mseprom	0.4510412937	1	10	1.199214405	2.571942417	6.821927469	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M25	raw	msegene	0.3140281557	1	10	0.7673181997	1.264298635	3.912099683	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M25	raw	mseenh	0.5033290304	1	10	1.355271003	2.603573284	9.760885391	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M25	raw	msevar	13.33032544		10		82.33685195		not ranked: MOESM6's msevar weights are not reproduced
+validation	C18M25	raw	mse1obs	8.140046869	1	10	24.06272372	40.71899007	82.10156215	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M25	raw	mse1imp	9.235539355	3	10	1.890724132	37.70302374	180.4333326	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C18M25	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C20M22	raw	nmse	4.357369918						mse(all23) / var(truth), blacklist bins deleted
+validation	C20M22	raw	mse	78.01640129	11	10	7.823034523	13.07526194	29.46080357	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C20M22	raw	gwcorr	0.9804393432	1	10	0.9340663939	0.7996262981	0.2111645514	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C20M22	raw	gwspear	0.4537823937	1	10	0.1889579695	0.09647478684	0.03491883021	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C20M22	raw	mseprom	891.1928052	11	10	89.28075175	149.9668201	297.2191007	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C20M22	raw	msegene	138.0113068	11	10	13.93093599	23.15900498	51.85667778	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C20M22	raw	mseenh	340.9251186	11	10	34.71845276	57.86219582	151.4331155	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C20M22	raw	msevar	23732.41575		10		3914.861525		not ranked: MOESM6's msevar weights are not reproduced
+validation	C20M22	raw	mse1obs	7761.83611	11	10	729.1219366	1246.070927	2528.92661	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C20M22	raw	mse1imp	7782.746426	11	10	752.1028812	1219.305915	2834.783705	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C20M22	raw	combined_rank	6		11				min 6 max 6 over bootstraps 0-9
+validation	C23M03	raw	nmse	0.144053169						mse(all23) / var(truth), blacklist bins deleted
+validation	C23M03	raw	mse	0.8523054926	1	10	3.70126943	4.485317252	5.893042194	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M03	raw	gwcorr	0.9418613187	1	10	0.7209221688	0.660848105	0.169599404	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M03	raw	gwspear	0.7063908838	1	10	0.2658180618	0.05783113631	0.02781398948	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M03	raw	mseprom	8.491656975	1	10	38.28557977	46.56014889	67.39419801	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M03	raw	msegene	1.208319789	1	10	5.430100165	6.429517704	8.782848986	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M03	raw	mseenh	4.726001792	1	10	22.26190283	25.12165647	32.80515746	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M03	raw	msevar	153.000857		10		1255.301701		not ranked: MOESM6's msevar weights are not reproduced
+validation	C23M03	raw	mse1obs	61.23614524	1	10	332.8663012	374.5180526	558.5450736	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M03	raw	mse1imp	67.30528756	1	10	218.7086799	281.0578217	396.3310924	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M03	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C23M07	raw	nmse	0.7262914007						mse(all23) / var(truth), blacklist bins deleted
+validation	C23M07	raw	mse	1.52902708	2	10	0.9445198747	1.881783871	2.103118173	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M07	raw	gwcorr	0.8831186937	1	10	0.7819815857	0.3613460174	0.05900191647	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M07	raw	gwspear	0.4397620163	1	10	0.3114028281	0.1796663227	0.04019983268	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M07	raw	mseprom	3.329320501	7	10	1.55102281	3.050621308	3.486132364	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M07	raw	msegene	1.87831529	2	10	1.138908329	2.271326293	2.530107901	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M07	raw	mseenh	15.1645957	11	10	6.158169759	11.94566324	14.83412901	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M07	raw	msevar	nan		10		397.0458918		not ranked: MOESM6's msevar weights are not reproduced
+validation	C23M07	raw	mse1obs	95.52468412	2	10	77.44020807	150.2239438	186.3113887	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M07	raw	mse1imp	122.9742335	11	10	2.737204807	55.57281258	70.71029875	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M07	raw	combined_rank	2		11				min 2 max 2 over bootstraps 0-9
+validation	C23M26	raw	nmse	0.07201707284						mse(all23) / var(truth), blacklist bins deleted
+validation	C23M26	raw	mse	0.5098929003	1	10	3.388464987	5.492747601	18.07786083	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M26	raw	gwcorr	0.963358372	1	10	0.7882154803	0.6422627685	0.08400253941	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M26	raw	gwspear	0.7500590507	1	10	0.03065113758	-0.1708935752	-0.3206883912	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M26	raw	mseprom	5.572134989	1	10	35.79666206	55.04825302	188.2292831	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M26	raw	msegene	0.8718949923	1	10	5.926335783	9.336327854	30.99912595	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M26	raw	mseenh	2.987772853	1	10	23.79315305	39.56997678	115.4466914	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M26	raw	msevar	214.5825926		10		1319.55443		not ranked: MOESM6's msevar weights are not reproduced
+validation	C23M26	raw	mse1obs	45.54049894	1	10	332.6705822	407.7486828	1361.215799	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M26	raw	mse1imp	47.30156244	1	10	191.1941517	400.709721	1607.742032	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M26	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C23M34	raw	nmse	0.1178003811						mse(all23) / var(truth), blacklist bins deleted
+validation	C23M34	raw	mse	0.9520500462	1	10	4.961736042	6.852929009	8.10262533	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M34	raw	gwcorr	0.955546228	1	10	0.8097947695	0.4896248396	0.08497994575	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M34	raw	gwspear	0.7331022164	1	10	0.4377041436	0.1796069173	0.07654837374	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M34	raw	mseprom	7.183182529	1	10	38.68450673	51.35665193	65.86294193	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M34	raw	msegene	1.289357868	1	10	6.626620156	9.145546541	11.00633001	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M34	raw	mseenh	7.209067088	1	10	43.1058672	60.68422506	69.89560881	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M34	raw	msevar	nan		10		3937.53348		not ranked: MOESM6's msevar weights are not reproduced
+validation	C23M34	raw	mse1obs	65.01413501	1	10	461.7011896	635.9284834	759.5157687	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M34	raw	mse1imp	76.01533809	1	10	88.65371483	352.1854072	418.7153058	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C23M34	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C24M17	raw	nmse	0.2301839229						mse(all23) / var(truth), blacklist bins deleted
+validation	C24M17	raw	mse	1.178747458	1	10	4.389609326	5.051914625	6.650140506	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M17	raw	gwcorr	0.8935679968	1	10	0.4569959245	0.3127149938	0.1509998127	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M17	raw	gwspear	0.7531926641	1	10	0.4113523323	0.3308349381	0.1027211545	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M17	raw	mseprom	2.047213777	1	10	7.432623545	9.065470788	18.53254626	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M17	raw	msegene	1.312063022	1	10	5.3081734	6.061241251	8.034340309	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M17	raw	mseenh	2.440930785	1	10	12.66393118	14.73774901	26.37771555	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M17	raw	msevar	57.2989022		10		223.2132636		not ranked: MOESM6's msevar weights are not reproduced
+validation	C24M17	raw	mse1obs	36.2484292	1	10	308.024295	351.2901884	361.4300196	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M17	raw	mse1imp	50.23210539	4	10	27.53894298	74.22691291	220.0469232	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M17	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C24M25	raw	nmse	0.3755169938						mse(all23) / var(truth), blacklist bins deleted
+validation	C24M25	raw	mse	8.857884197	1	10	16.53189728	19.7935678	23.63089085	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M25	raw	gwcorr	0.9674041025	1	10	0.6973058191	0.5385061299	0.05338636026	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M25	raw	gwspear	0.5033441108	1	10	0.2097897674	0.06416282951	-0.01158825113	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M25	raw	mseprom	52.14657881	1	10	126.3965353	148.7874254	180.6530996	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M25	raw	msegene	16.21639181	1	10	30.13609221	35.94995277	43.22108542	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M25	raw	mseenh	32.37987743	1	10	79.13347454	91.56202407	108.8222054	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M25	raw	msevar	2907.103274		10		7833.375605		not ranked: MOESM6's msevar weights are not reproduced
+validation	C24M25	raw	mse1obs	781.8885153	1	10	1593.01938	1827.917878	2303.620378	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M25	raw	mse1imp	829.4924037	3	10	212.5388631	1221.532689	1625.627398	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C24M25	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C25M21	raw	nmse	13.78580764						mse(all23) / var(truth), blacklist bins deleted
+validation	C25M21	raw	mse	10.01717771	9	10	0.7166129532	7.241067498	23.64439579	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M21	raw	gwcorr	0.6952804493	1	10	0.6008195572	0.4694929028	0.08624269765	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M21	raw	gwspear	0.5437617717	1	10	0.2236632892	0.1008204715	-0.1013023727	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M21	raw	mseprom	54.31610446	5	10	3.465922459	72.25551118	227.9768869	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M21	raw	msegene	14.24338441	8	10	0.9814404985	11.68303872	37.31809682	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M21	raw	mseenh	72.15267619	10	10	3.900598445	53.53025161	187.0654356	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M21	raw	msevar	378.1143826		10		858.8262317		not ranked: MOESM6's msevar weights are not reproduced
+validation	C25M21	raw	mse1obs	730.395794	10	10	45.66533295	325.29781	1063.606415	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M21	raw	mse1imp	935.7484877	9	10	4.695748605	650.6303837	2241.778267	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M21	raw	combined_rank	4.6		11				min 4 max 5 over bootstraps 0-9
+validation	C25M26	raw	nmse	0.4843635589						mse(all23) / var(truth), blacklist bins deleted
+validation	C25M26	raw	mse	4.493027565	1	10	4.992535629	7.421783822	39.72387491	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M26	raw	gwcorr	0.9738762044	1	10	0.7208778258	0.6327587253	0.1071615201	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M26	raw	gwspear	0.6146150378	1	10	0.2640403789	0.1219352598	-0.02360163693	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M26	raw	mseprom	53.80729534	1	10	54.48760062	71.91812184	490.8185187	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M26	raw	msegene	7.522022025	1	10	8.281084023	12.18963841	67.99160657	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M26	raw	mseenh	31.66218834	1	10	35.34732004	50.57546393	230.5433694	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M26	raw	msevar	4395.261082		10		1986.626438		not ranked: MOESM6's msevar weights are not reproduced
+validation	C25M26	raw	mse1obs	435.8812726	1	10	450.6733904	564.936301	3359.585303	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M26	raw	mse1imp	439.6921776	2	10	322.7581374	498.9514144	3750.128916	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C25M26	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C27M03	raw	nmse	0.3489598494						mse(all23) / var(truth), blacklist bins deleted
+validation	C27M03	raw	mse	0.1234547485	1	10	0.2744536221	0.4910707427	2.299358587	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M03	raw	gwcorr	0.8169617426	1	10	0.5444024577	0.4817685515	0.1777019716	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M03	raw	gwspear	0.6437751043	1	10	0.2711982172	0.09974777705	0.04362591139	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M03	raw	mseprom	0.4715644118	1	10	1.329280876	3.534720169	21.55044685	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M03	raw	msegene	0.1443683344	1	10	0.336034727	0.6053268892	2.798221324	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M03	raw	mseenh	0.3689440989	1	10	0.9900673316	2.198175336	14.8870666	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M03	raw	msevar	9.433926215		10		73.84359392		not ranked: MOESM6's msevar weights are not reproduced
+validation	C27M03	raw	mse1obs	4.172308658	1	10	15.36962975	22.89301069	99.725348	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M03	raw	mse1imp	3.971704734	1	10	8.633327485	27.29455786	196.6603724	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M03	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C27M13	raw	nmse	0.1750815105						mse(all23) / var(truth), blacklist bins deleted
+validation	C27M13	raw	mse	0.1795911112	1	10	0.5886322694	0.7621430367	2.373455748	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M13	raw	gwcorr	0.9097773057	1	10	0.7390543796	0.5584243632	0.1604745984	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M13	raw	gwspear	0.674914917	1	10	0.3638703185	0.2384619225	0.05234529806	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M13	raw	mseprom	0.7169551429	1	10	2.463242179	3.686486324	10.25691379	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M13	raw	msegene	0.2414175687	1	10	0.8345712703	1.07926438	3.195915495	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M13	raw	mseenh	0.95325669	1	10	3.937790868	5.311026546	18.04672581	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M13	raw	msevar	nan		10		92.27216768		not ranked: MOESM6's msevar weights are not reproduced
+validation	C27M13	raw	mse1obs	8.561209358	1	10	39.3915433	57.71406031	113.218753	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M13	raw	mse1imp	8.579061394	1	10	27.45270322	30.610326	181.5640843	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M13	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C27M24	raw	nmse	1.43423236						mse(all23) / var(truth), blacklist bins deleted
+validation	C27M24	raw	mse	0.9638303267	11	10	0.5774867218	0.6174271726	0.9486775429	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M24	raw	gwcorr	0.6845155744	1	10	0.396709825	0.3632030497	0.1189459163	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M24	raw	gwspear	0.4247949527	1	10	0.3110392012	0.2338254282	0.06553031605	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M24	raw	mseprom	1.350096251	10	10	0.8501732721	1.000534245	2.976251888	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M24	raw	msegene	1.694829343	11	10	0.9680235283	1.040030697	1.492606125	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M24	raw	mseenh	1.541684851	10	10	1.045222623	1.179621269	2.895108172	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M24	raw	msevar	nan		10		14.24789394		not ranked: MOESM6's msevar weights are not reproduced
+validation	C27M24	raw	mse1obs	18.13902429	1	10	24.66059111	28.56122185	36.06973533	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M24	raw	mse1imp	48.81057163	11	10	1.580118992	7.591077196	35.18108096	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M24	raw	combined_rank	3.1		11				min 3 max 4 over bootstraps 0-9
+validation	C27M26	raw	nmse	0.1185943605						mse(all23) / var(truth), blacklist bins deleted
+validation	C27M26	raw	mse	0.1958634067	1	10	1.008791561	2.366147579	6.659167144	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M26	raw	gwcorr	0.9424961193	1	10	0.7288603876	0.629053857	0.1677095454	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M26	raw	gwspear	0.6608773893	1	10	0.2304787973	0.023739188	-0.03954781035	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M26	raw	mseprom	1.492323619	1	10	10.13138475	26.70253548	66.13680909	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M26	raw	msegene	0.2991879172	1	10	1.754553312	3.925818093	10.57028844	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M26	raw	mseenh	0.6107546145	1	10	3.588749159	14.94146229	43.99560436	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M26	raw	msevar	28.81867539		10		784.5773734		not ranked: MOESM6's msevar weights are not reproduced
+validation	C27M26	raw	mse1obs	12.5100359	1	10	84.44916135	173.0931404	341.1593843	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M26	raw	mse1imp	12.4591861	1	10	81.46175965	208.6048058	611.43865	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C27M26	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C29M29	raw	nmse	0.2363825798						mse(all23) / var(truth), blacklist bins deleted
+validation	C29M29	raw	mse	0.08501681183	1	10	0.2913412748	0.3668235287	0.8082713009	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C29M29	raw	gwcorr	0.8839485114	1	10	0.5269363623	0.3381294633	0.02392616989	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C29M29	raw	gwspear	0.7055856966	1	10	0.2524570013	0.09053268032	-0.1129414262	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C29M29	raw	mseprom	0.07039839741	1	10	0.2451429818	0.3285102807	1.182462487	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C29M29	raw	msegene	0.08466992672	1	10	0.3027622057	0.3960872515	0.8493092924	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C29M29	raw	mseenh	0.06088953469	1	10	0.174823133	0.2252716873	0.6592910582	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C29M29	raw	msevar	0.7881447235		10		7.657567082		not ranked: MOESM6's msevar weights are not reproduced
+validation	C29M29	raw	mse1obs	1.45378634	1	10	13.18970552	17.28579006	21.79080953	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C29M29	raw	mse1imp	1.125132721	2	10	0.1277240152	5.196496902	36.47188959	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C29M29	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C31M25	raw	nmse	8.505172683						mse(all23) / var(truth), blacklist bins deleted
+validation	C31M25	raw	mse	6.959448208	11	10	0.570674888	1.028640146	5.103606337	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C31M25	raw	gwcorr	0.8420768812	1	10	0.5984363078	0.5851033906	0.07096765167	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C31M25	raw	gwspear	0.4781938586	1	10	0.2892471528	0.2087265488	0.007391822966	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C31M25	raw	mseprom	25.55384929	11	10	1.647540418	3.292365007	21.57404786	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C31M25	raw	msegene	12.24581802	11	10	0.9452861268	1.741744673	9.09687477	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C31M25	raw	mseenh	22.53371627	11	10	1.720115648	3.717964795	19.99771406	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C31M25	raw	msevar	823.6342877		10		105.5294339		not ranked: MOESM6's msevar weights are not reproduced
+validation	C31M25	raw	mse1obs	539.4422595	11	10	27.12215935	47.4869903	244.2675317	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C31M25	raw	mse1imp	620.2274465	11	10	1.520534638	61.37027215	450.2759336	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C31M25	raw	combined_rank	7.8		11				min 6 max 8 over bootstraps 0-9
+validation	C32M08	raw	nmse	1.297307689						mse(all23) / var(truth), blacklist bins deleted
+validation	C32M08	raw	mse	0.4321168344	6	10	0.216397845	0.4238629911	0.7803595494	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M08	raw	gwcorr	0.7665209175	1	10	0.5957289288	0.2940473067	0.2038278463	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M08	raw	gwspear	0.5249948659	1	10	0.4468066626	0.2323693313	0.07198524025	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M08	raw	mseprom	1.250325193	10	10	0.4753223401	0.8979016103	1.818639707	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M08	raw	msegene	0.4914329079	6	10	0.2446178975	0.4855545626	0.9293337416	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M08	raw	mseenh	1.646404307	6	10	0.6523002032	1.470850726	3.862042446	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M08	raw	msevar	nan		10		13.47876889		not ranked: MOESM6's msevar weights are not reproduced
+validation	C32M08	raw	mse1obs	9.449383419	2	10	9.05019901	10.68939224	14.42292247	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M08	raw	mse1imp	20.16567565	10	10	2.380131912	9.281535852	36.63445914	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M08	raw	combined_rank	3.5		11				min 3 max 4 over bootstraps 0-9
+validation	C32M12	raw	nmse	0.3372319755						mse(all23) / var(truth), blacklist bins deleted
+validation	C32M12	raw	mse	0.1438644014	1	10	0.2531814681	0.4438394455	1.221090568	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M12	raw	gwcorr	0.8188155481	1	10	0.6423447139	0.4209484896	0.2217771488	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M12	raw	gwspear	0.7077349904	1	10	0.557588725	0.3218720558	0.08839427731	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M12	raw	mseprom	0.2719538957	1	10	0.567873918	1.554197905	6.310746245	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M12	raw	msegene	0.1691187861	1	10	0.3078230764	0.5743188002	1.676499524	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M12	raw	mseenh	0.3281238829	1	10	0.6782845192	1.574184516	5.698230345	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M12	raw	msevar	nan		10		39.54919968		not ranked: MOESM6's msevar weights are not reproduced
+validation	C32M12	raw	mse1obs	3.260315027	1	10	9.804448447	15.42430496	36.07786768	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M12	raw	mse1imp	2.632758742	1	10	3.260918329	13.48504755	80.7804616	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M12	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C32M20	raw	nmse	2.983154047						mse(all23) / var(truth), blacklist bins deleted
+validation	C32M20	raw	mse	1.144349984	10	10	0.3133862291	0.5434673128	6.903810663	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M20	raw	gwcorr	0.6158731908	1	10	0.4561069534	0.3203751725	0.1442591971	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M20	raw	gwspear	0.3573627476	2	10	0.3611660363	0.1880451006	0.06935000896	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M20	raw	mseprom	2.474933397	10	10	0.6211943441	1.254734099	26.59290426	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M20	raw	msegene	1.495365097	10	10	0.390658968	0.7046120889	9.434963253	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M20	raw	mseenh	6.077114885	10	10	1.215655907	2.608167225	56.50657795	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M20	raw	msevar	8.665422595		10		8.743907716		not ranked: MOESM6's msevar weights are not reproduced
+validation	C32M20	raw	mse1obs	37.73578385	10	10	8.601702714	13.67616876	83.63968575	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M20	raw	mse1imp	76.30675514	10	10	1.216085046	19.09708675	631.637153	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C32M20	raw	combined_rank	7.9		11				min 7 max 8 over bootstraps 0-9
+validation	C34M02	raw	nmse	0.5452837503						mse(all23) / var(truth), blacklist bins deleted
+validation	C34M02	raw	mse	349.6092881	1	10	385.7402795	528.3126502	641.6625123	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M02	raw	gwcorr	0.8627692081	1	10	0.7668104313	0.5222736212	0.08254912756	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M02	raw	gwspear	0.703808555	1	10	0.5266841601	0.3617849885	0.02448256104	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M02	raw	mseprom	6125.405596	2	10	5610.422205	8619.363936	10353.27032	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M02	raw	msegene	436.7552881	1	10	490.7789755	725.0699252	967.5422799	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M02	raw	mseenh	2640.255066	1	10	3920.419481	4409.274942	4956.879337	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M02	raw	msevar	1207484.729		10		5289631.008		not ranked: MOESM6's msevar weights are not reproduced
+validation	C34M02	raw	mse1obs	34921.69117	1	10	37989.55803	48643.25982	64144.19793	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M02	raw	mse1imp	34926.11497	2	10	25816.53255	41025.51882	51866.79024	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M02	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C34M32	raw	nmse	2.483110899						mse(all23) / var(truth), blacklist bins deleted
+validation	C34M32	raw	mse	0.631216657	11	10	0.2531106869	0.3076059332	0.4676884456	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M32	raw	gwcorr	0.6413895119	1	10	0.3198826702	0.2901868648	0.09372635582	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M32	raw	gwspear	0.5591243885	1	10	0.2737073091	0.1888488354	0.0008739367628	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M32	raw	mseprom	1.64193949	11	10	0.4557155258	0.4817401655	1.121568593	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M32	raw	msegene	0.9460311843	11	10	0.3493105834	0.4323382536	0.6684392686	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M32	raw	mseenh	1.252095886	11	10	0.4259972821	0.6364667225	1.05567923	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M32	raw	msevar	11.94613151		10		11.48378117		not ranked: MOESM6's msevar weights are not reproduced
+validation	C34M32	raw	mse1obs	14.69390823	11	10	5.298171144	7.712479307	12.01347798	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M32	raw	mse1imp	29.7851526	11	10	0.3991598975	7.265034466	19.34707713	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C34M32	raw	combined_rank	9.1		11				min 9 max 10 over bootstraps 0-9
+validation	C36M18	raw	nmse	0.1457264282						mse(all23) / var(truth), blacklist bins deleted
+validation	C36M18	raw	mse	0.1688184916	1	10	0.6249444025	0.9050619522	1.81975706	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C36M18	raw	gwcorr	0.9242745431	1	10	0.6944290253	0.5611230371	0.1227561066	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C36M18	raw	gwspear	0.7504376484	1	10	0.358911529	0.254477342	0.1306053108	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C36M18	raw	mseprom	0.2072632938	1	10	0.8276613553	1.210375813	3.022971831	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C36M18	raw	msegene	0.2866297041	1	10	1.106377859	1.616018864	3.285052579	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C36M18	raw	mseenh	0.1502706417	1	10	0.5107714642	0.6445162714	1.784382263	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C36M18	raw	msevar	3.592997923		10		27.58216943		not ranked: MOESM6's msevar weights are not reproduced
+validation	C36M18	raw	mse1obs	6.77085015	1	10	40.06398613	55.50887445	82.12923634	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C36M18	raw	mse1imp	5.868617867	1	10	9.416122449	21.17063659	105.7348963	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C36M18	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C37M29	raw	nmse	1.07880096						mse(all23) / var(truth), blacklist bins deleted
+validation	C37M29	raw	mse	0.1727571638	3	10	0.1596743494	0.2206841651	0.9147219134	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C37M29	raw	gwcorr	0.4239140353	1	10	0.1875586892	0.08655541817	0.03500174049	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C37M29	raw	gwspear	0.3100862194	1	10	0.1481352626	0.02434492993	-0.04673704272	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C37M29	raw	mseprom	0.1565609836	3	10	0.1504279057	0.2227548004	0.9005616374	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C37M29	raw	msegene	0.1761014773	3	10	0.1662390844	0.2363217118	1.132962414	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C37M29	raw	mseenh	0.1599221767	3	10	0.155306027	0.2086071116	0.6945240371	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C37M29	raw	msevar	0.4369795688		10		7.302013688		not ranked: MOESM6's msevar weights are not reproduced
+validation	C37M29	raw	mse1obs	2.038684617	1	10	2.726182017	3.549630756	5.47453978	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C37M29	raw	mse1imp	1.714089635	4	10	0.1540257323	4.135280367	53.29934063	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C37M29	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C45M22	raw	nmse	0.4118372909						mse(all23) / var(truth), blacklist bins deleted
+validation	C45M22	raw	mse	6.042900895	2	10	4.053585154	13.60434852	69.72028372	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C45M22	raw	gwcorr	0.9687122887	1	10	0.9065338355	0.8217779438	0.2124122933	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C45M22	raw	gwspear	0.6600226684	1	10	0.2626889036	0.1998880123	0.07887312964	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C45M22	raw	mseprom	73.42788257	2	10	41.1888717	158.1844565	772.610193	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C45M22	raw	msegene	10.42425722	2	10	6.795513798	24.0352935	125.3572616	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C45M22	raw	mseenh	26.91758889	2	10	19.34098955	51.88957327	341.747846	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C45M22	raw	msevar	1459.860386		10		3802.335811		not ranked: MOESM6's msevar weights are not reproduced
+validation	C45M22	raw	mse1obs	581.19501	2	10	337.7629049	1346.329242	6297.967641	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C45M22	raw	mse1imp	591.2945356	2	10	366.6538659	1080.480602	6867.854348	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C45M22	raw	combined_rank	2		11				min 2 max 2 over bootstraps 0-9
+validation	C46M10	raw	nmse	0.1483517757						mse(all23) / var(truth), blacklist bins deleted
+validation	C46M10	raw	mse	0.2363065136	1	10	0.7467661541	1.443430006	3.159040934	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M10	raw	gwcorr	0.9251193132	1	10	0.7691525822	0.381563381	0.1023679957	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M10	raw	gwspear	0.6383657553	1	10	0.3294344748	0.07729155353	-0.1173371532	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M10	raw	mseprom	1.061289812	1	10	3.152280354	5.326495425	11.74766002	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M10	raw	msegene	0.2980291691	1	10	0.9312454282	1.819640873	4.19876327	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M10	raw	mseenh	1.156464158	1	10	5.227643853	10.56501186	29.55382968	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M10	raw	msevar	nan		10		372.7132222		not ranked: MOESM6's msevar weights are not reproduced
+validation	C46M10	raw	mse1obs	14.53650486	1	10	67.09870547	106.1001007	165.0784717	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M10	raw	mse1imp	16.49435274	1	10	36.27436608	61.3371426	209.5209139	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M10	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C46M18	raw	nmse	0.2619776979						mse(all23) / var(truth), blacklist bins deleted
+validation	C46M18	raw	mse	0.6024017646	1	10	1.295621774	1.952955885	2.288464021	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M18	raw	gwcorr	0.9208289019	1	10	0.7419316116	0.5688752578	0.1022189641	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M18	raw	gwspear	0.5944874445	1	10	0.2834818564	0.1897514156	0.0658962551	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M18	raw	mseprom	0.9396962753	1	10	1.956649058	3.038743938	3.654405201	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M18	raw	msegene	1.066991809	1	10	2.321810367	3.49734668	4.158749902	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M18	raw	mseenh	0.4959977274	1	10	1.134030242	1.546237226	2.442238185	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M18	raw	msevar	33.78378046		10		99.24347714		not ranked: MOESM6's msevar weights are not reproduced
+validation	C46M18	raw	mse1obs	31.47883302	1	10	84.94357371	129.5522271	193.7715858	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M18	raw	mse1imp	40.03980351	3	10	10.93600818	78.028965	109.72537	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M18	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C46M21	raw	nmse	2.329455307						mse(all23) / var(truth), blacklist bins deleted
+validation	C46M21	raw	mse	6.29154698	10	10	1.260524812	3.052120669	6.61843749	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M21	raw	gwcorr	0.9413564283	1	10	0.794674159	0.7044033138	0.1905122616	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M21	raw	gwspear	0.4603945895	1	10	0.2516467965	0.1276350192	0.04724365695	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M21	raw	mseprom	69.04112489	11	10	10.23692194	32.89699725	49.80987985	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M21	raw	msegene	10.17621832	11	10	1.914189253	4.855859464	9.951719872	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M21	raw	mseenh	46.44213852	10	10	8.897132529	22.90209898	51.75107435	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M21	raw	msevar	1003.493586		10		375.2964419		not ranked: MOESM6's msevar weights are not reproduced
+validation	C46M21	raw	mse1obs	600.5381537	11	10	89.06989885	235.0238711	337.8130785	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M21	raw	mse1imp	615.3031131	11	10	86.52100786	213.1068418	604.1237807	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M21	raw	combined_rank	7		11				min 7 max 7 over bootstraps 0-9
+validation	C46M35	raw	nmse	0.1090924241						mse(all23) / var(truth), blacklist bins deleted
+validation	C46M35	raw	mse	0.3210634977	1	10	1.405317146	2.453847438	3.296808731	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M35	raw	gwcorr	0.9443037919	1	10	0.8299611467	0.4219781211	0.1101086642	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M35	raw	gwspear	0.7307194332	1	10	0.1785479791	-0.02967789392	-0.2490247118	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M35	raw	mseprom	1.440606393	1	10	6.343060027	9.8468175	15.01806373	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M35	raw	msegene	0.3976102566	1	10	1.788328978	3.0766967	4.180789724	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M35	raw	mseenh	1.64570018	1	10	9.466676383	15.61819181	23.3174686	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M35	raw	msevar	nan		10		736.8780181		not ranked: MOESM6's msevar weights are not reproduced
+validation	C46M35	raw	mse1obs	21.79014027	1	10	130.1709396	200.5351595	277.0264018	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M35	raw	mse1imp	23.4042893	1	10	70.72915667	111.1426292	167.4130255	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C46M35	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C47M18	raw	nmse	0.5897125958						mse(all23) / var(truth), blacklist bins deleted
+validation	C47M18	raw	mse	1.41709119	5	10	1.284101528	1.456240966	2.423310139	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C47M18	raw	gwcorr	0.9104672103	1	10	0.8085169585	0.7043115655	0.1025561018	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C47M18	raw	gwspear	0.6611593404	1	10	0.4346059708	0.3221794216	0.1140705481	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C47M18	raw	mseprom	1.813464414	7	10	1.516094685	1.751029506	3.059793989	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C47M18	raw	msegene	2.599915005	5	10	2.333414373	2.620650063	4.434664217	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C47M18	raw	mseenh	0.7196398743	5	10	0.6745889428	0.8114158667	1.200587808	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C47M18	raw	msevar	40.12486413		10		38.04913723		not ranked: MOESM6's msevar weights are not reproduced
+validation	C47M18	raw	mse1obs	55.56854569	1	10	80.79243245	87.3833538	152.3569291	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C47M18	raw	mse1imp	85.45394211	11	10	6.860621655	41.49303741	47.24721533	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C47M18	raw	combined_rank	3		11				min 3 max 3 over bootstraps 0-9
+validation	C48M16	raw	nmse	0.1424204405						mse(all23) / var(truth), blacklist bins deleted
+validation	C48M16	raw	mse	0.1236653035	1	10	0.5956746997	5.964196349	35.58114193	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C48M16	raw	gwcorr	0.9269204951	1	10	0.7794246287	0.5871923393	0.1347414388	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C48M16	raw	gwspear	0.6362807712	1	10	0.04498675716	-0.05507441661	-0.2649877656	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C48M16	raw	mseprom	0.6063609529	1	10	5.002352983	52.75512964	156.1869408	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C48M16	raw	msegene	0.1665847103	1	10	0.9354976838	9.688662483	51.85799513	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C48M16	raw	mseenh	0.4828968339	1	10	3.994679812	50.47527502	370.2239278	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C48M16	raw	msevar	4.808661014		10		866.4944784		not ranked: MOESM6's msevar weights are not reproduced
+validation	C48M16	raw	mse1obs	4.627968802	1	10	42.13943504	368.9264785	1203.234028	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C48M16	raw	mse1imp	5.37737236	1	10	39.44078952	546.3531447	3513.568125	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C48M16	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	C50M02	raw	nmse	0.4304800847						mse(all23) / var(truth), blacklist bins deleted
+validation	C50M02	raw	mse	1.812962989	1	10	4.194457737	59.87088548	1928.748817	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C50M02	raw	gwcorr	0.7847767168	1	10	0.7185043316	0.6643849258	0.1564854651	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C50M02	raw	gwspear	0.8505600561	1	10	0.7635971408	0.589543528	0.09788048736	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C50M02	raw	mseprom	46.72829195	1	10	76.76468532	2229.909624	67122.17275	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C50M02	raw	msegene	3.429352346	1	10	6.432104758	144.5456965	4890.862269	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C50M02	raw	mseenh	7.472023084	1	10	26.67696163	356.4561201	7379.611164	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C50M02	raw	msevar	3812.673899		10		198547094		not ranked: MOESM6's msevar weights are not reproduced
+validation	C50M02	raw	mse1obs	148.1788878	1	10	315.8553052	5668.203692	133727.3765	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C50M02	raw	mse1imp	125.0966539	2	10	88.82026663	5897.324434	192741.3193	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C50M02	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	all	raw	leaderboard_position	1		11				rank_stat 1 score_mean 0.176111; 45 of 45 scored, unscored count as worst: 
