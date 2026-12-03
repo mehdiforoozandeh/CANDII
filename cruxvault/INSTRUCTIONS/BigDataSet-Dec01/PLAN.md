@@ -2,11 +2,13 @@
 title: Epi4D build plan (phased)
 kind: plan
 created: 2026-12-02
-status: draft; PI ruling 2026-12-02: pilot first, then phases, each behind a gate
+status: draft, to be rewritten after the pilot; PI ruling 2026-12-03: at most 2 weeks for all data preparation
 spec: "[[SPEC]]"
 ---
 
 # Epi4D build plan
+
+PI ruling (2026-12-03): the whole Epi4D data preparation gets at most 2 weeks of wall time. The phase plan below does not meet that limit: the pilot measured about 20 CPU-h per experiment, i.e. about 7 months for about 13,400 experiments on `cs-venus-03` alone. After the pilot ends, this plan is rewritten. The first lever (PI) is to exclude redundant experiments and cell types that add nothing for imputation or correction, and to keep the data high quality, big and diverse. Other levers are to run Solar, Fir and Nibi at the same time for maximum throughput, and options still to be listed.
 
 PI ruling (2026-12-02): the build runs in phases, never all at once. Each phase must pass its gate before the next one starts. A 1-day pilot comes first, and its measurements set the budget for later phases.
 
