@@ -1075,6 +1075,8 @@ def cmd_score(a):
     cache = a.cache or _default_cache(a.truth)
     workers = _workers(a.workers)
     exps = prepare_truth(a.truth, cache, workers)
+    skip = {e for e in getattr(a, "exclude", "").split(",") if e}
+    exps = [e for e in exps if e not in skip]
     name = a.entry or Path(os.path.realpath(a.pred)).name
     key = "pred_" + hashlib.sha256(os.path.realpath(a.pred).encode()).hexdigest()[:12]
     by_exp = _entries_from_dir(a.pred, exps, key, name)
@@ -1253,6 +1255,7 @@ def main(argv=None):
     p.add_argument("--pred", required=True, help="folder of C##M##.bigwig or challenge .npy")
     p.add_argument("--entry", default="")
     p.add_argument("--out", required=True)
+    p.add_argument("--exclude", default="", help="comma-separated C##M##: not scored")
     p.set_defaults(fn=cmd_score)
 
     p = sp.add_parser("verify-published", parents=[common],

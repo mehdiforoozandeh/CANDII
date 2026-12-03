@@ -35,3 +35,16 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 | Evidence folder `cruxvault/results/t400_encsr806xiu/` | reuse `results/t400/`; new folder | The id t400 was issued twice (ENCODE counts, and this check). `results/t400/` is frozen evidence of the other task. |
 | Task file copied from implementation/t390-eic-blind-scoring | new crux task; copy | The task already existed on that branch; a second task would add a third t400. |
 | No store row rebuilt or deleted | rebuild now; report only | The brief needs the PI's yes for any rebuild or delete. |
+
+## 2026-12-02 -- ENCSR806XIU fix (data-acquisition/t403-encsr806xiu-fix, crux t403)
+
+| choice | options | reason |
+|---|---|---|
+| Task id t403 | t399 (engine's next id on main); t403 | t399-t402 are already used on other branches. |
+| A truncated mate turns its replicate single-end from the complete mate (code rule in fastq_uniform) | hand-assemble rows from the old se run; code rule and rerun | The se run kept no BAMs, so mapq0 and nodedup cannot be rebuilt from it, and arms from mixed sources break the shared read-level split. A code rule also fixes any future case. |
+| Rerun build-list rows 46 (base), 95 (crop36), 96 (crop50) on Nibi into /scratch/mforooz/t403/rebuild | Fir; Nibi | Fir /scratch is at 997K/1000K files. Caper and the images live on Nibi. |
+| Row 94 (se) not rerun; the existing pooled.uniform.se row stays | rerun; keep | It reads only the complete read 1, and the PI said to keep it. Under the new rule se would be NOT_APPLICABLE for this experiment, because base and se now hold the same rep1 reads. |
+| Guard threshold 0.25 of the autosomal median density, judged on chr1-22 and chrX, chrY never judged | other thresholds | One X in a male sample gives about 0.5; a cut chromosome gives about 0. Calibrated against the store scan. |
+| Control halves of ENCSR720GSE restored from nearline tar onion-work__003 (disk-resident) | Fir copy; tape restore | Data stays on Nibi; the tar is not released, so no tape recall. |
+| Store scan on the Nibi overlap store only (3,400 rows) | also Fir stores | Nibi holds every Fir row plus 560; the extension and read-start stores are counted from the same reads and gated against it. |
+| Rebuilt rows go to sibling store roots; new tables eic_v1_2_1 and eic_v1_3_1; old stores and tables frozen; interim drop stays for the old tables | (a) sibling roots + new tables; (b) overwrite in place | Main session answered "a" 2026-12-02: no running job's data changes and no run loses its scores. An overwrite would be the PI's call. |
