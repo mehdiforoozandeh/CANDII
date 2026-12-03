@@ -2,7 +2,7 @@
 
     python patch_tables.py --base <tables> --measurements <store root> --work <work dir> \\
         --ids <ids file> [--drop <ids file>] [--ext-store <store root> --ext-rows <ext rows tsv>] \\
-        --out <new tables dir> --note <text>
+        [--ext-only <ids file>] --out <new tables dir> --note <text>
 
 The base stays frozen; `--out` is written once (it must not exist).
 
@@ -25,6 +25,12 @@ reads). They leave measurements.tsv, and every line of another table file that n
 
 `--ext-rows` (extension versions): rows of `ext.tsv` that replace the base's rows with the same
 `measurement_id`; dropped ids leave ext.tsv.
+
+EXTENSION-ONLY ROWS (`--ext-only`, extension versions only): rows whose overlap counts did not
+change, but whose extension counts were recounted because their `ext.tsv` extsize changed (e.g. a
+control whose extsize is the mean over its treatments' fragment lengths, one of which was
+rebuilt). The new row is the base row with only `counts_path` and `sha256` taken from
+`--ext-store` (same gate and sha256 checks); `--ext-rows` must hold their new ext rows.
 
 Every other file is copied byte for byte. `build_info.json` records the base, its files' sha256,
 the replaced and dropped ids and the new files' sha256; `CHANGES.md` says what changed and why
@@ -96,6 +102,13 @@ def replaced_row(base_row: dict, columns: list, mdir: Path, work, store: Path,
         for c in QC_COLUMNS:
             if not row[c] and c in qc:
                 row[c] = qc[c]
+    return point_at_store(row, store, ext)
+
+
+def point_at_store(row: dict, store: Path, ext: bool) -> dict:
+    """`row` with `counts_path` and `sha256` of `<store>/<id>/counts.h5`; in an extension store
+    the file must be the one its provenance records, with a passed overlap gate."""
+    mid = row["measurement_id"]
     counts = store / mid / "counts.h5"
     row["counts_path"] = f"h5:{counts}"
     row["sha256"] = sha256_file(counts)
@@ -116,7 +129,8 @@ def check_vocab(rows, covariates: dict) -> list:
             for r in rows for f in BT.VOCAB_FIELDS if r.get(f) and r[f] not in vocab.get(f, [])]
 
 
-def build(base, measurements, work, ids, drop, out, note, ext_store=None, ext_rows=None) -> int:
+def build(base, measurements, work, ids, drop, out, note, ext_store=None, ext_rows=None,
+          ext_only=()) -> int:
     base, out = Path(base), Path(out)
     if out.exists():
         raise SystemExit(f"{out} exists; a tables version is written once")
@@ -124,12 +138,17 @@ def build(base, measurements, work, ids, drop, out, note, ext_store=None, ext_ro
     store = Path(ext_store if ext else measurements)
     cols, rows = read_tsv_text((base / BT.MEASUREMENTS).read_text())
     by_id = {r["measurement_id"]: r for r in rows}
-    unknown = [m for m in ids + drop if m not in by_id]
+    ext_only = list(ext_only)
+    if ext_only and not ext:
+        raise SystemExit("--ext-only needs --ext-store")
+    unknown = [m for m in ids + drop + ext_only if m not in by_id]
     if unknown:
         raise SystemExit(f"not rows of {base}: {unknown}")
-    if set(ids) & set(drop):
-        raise SystemExit(f"both replaced and dropped: {sorted(set(ids) & set(drop))}")
+    both = (set(ids) & set(drop)) | (set(ext_only) & (set(ids) | set(drop)))
+    if both:
+        raise SystemExit(f"listed twice among replaced, dropped and ext-only: {sorted(both)}")
     new = {m: replaced_row(by_id[m], cols, Path(measurements) / m, work, store, ext) for m in ids}
+    new.update({m: point_at_store(dict(by_id[m]), store, ext) for m in ext_only})
     cov = json.loads((base / BT.COVARIATES).read_text())
     probs = check_vocab(new.values(), cov)
     if probs:
@@ -150,7 +169,7 @@ def build(base, measurements, work, ids, drop, out, note, ext_store=None, ext_ro
     if ext:
         c, er = read_tsv_text((base / "ext.tsv").read_text())
         rep = {r["measurement_id"]: r for r in read_tsv_text(Path(ext_rows).read_text())[1]}
-        miss = [m for m in ids if m not in rep]
+        miss = [m for m in ids + ext_only if m not in rep]
         if miss:
             raise SystemExit(f"--ext-rows lacks {miss}")
         texts["ext.tsv"] = tsv_text(c, [{k: rep.get(r["measurement_id"], r)[k] for k in c}
@@ -168,14 +187,19 @@ def build(base, measurements, work, ids, drop, out, note, ext_store=None, ext_ro
         {"schema": 1, "tool": "tools/onion_data/patch_tables.py", "task": "t403",
          "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
          "base_tables": str(base), "base_files_sha256": base_files, "store": str(store),
-         "replaced": sorted(ids), "dropped": sorted(drop), "lines_removed": removed,
+         "replaced": sorted(ids), "dropped": sorted(drop), "ext_only": sorted(ext_only),
+         "lines_removed": removed,
          "note": note, "files_sha256": files}, indent=1) + "\n")
-    changed = {m: [c for c in cols if new[m][c] != by_id[m][c]] for m in ids}
+    changed = {m: [c for c in cols if new[m][c] != by_id[m][c]] for m in new}
     lines = [f"# Tables {out.name}: {base.name} with {len(ids)} rebuilt rows (t403)", "",
              note, "",
              f"Base: `{base}` (frozen, left untouched). Every file not named below is a byte copy.",
              "", f"Replaced rows ({len(ids)}), counts under `{store}`; columns that changed:"]
     lines += [f"- `{m}`: {', '.join(changed[m])}" for m in sorted(ids)]
+    if ext_only:
+        lines += ["", f"Extension-only rows ({len(ext_only)}): overlap unchanged, extension "
+                  "counts recounted with a new extsize; columns that changed:"]
+        lines += [f"- `{m}`: {', '.join(changed[m])}" for m in sorted(ext_only)]
     if drop:
         lines += ["", f"Dropped rows ({len(drop)}), no rebuilt counterpart:"]
         lines += [f"- `{m}`" for m in sorted(drop)]
@@ -196,13 +220,14 @@ def main(argv=None) -> int:
     ap.add_argument("--drop")
     ap.add_argument("--ext-store")
     ap.add_argument("--ext-rows")
+    ap.add_argument("--ext-only")
     ap.add_argument("--out", required=True)
     ap.add_argument("--note", required=True)
     a = ap.parse_args(argv)
     if (a.ext_store is None) != (a.ext_rows is None):
         ap.error("--ext-store and --ext-rows go together")
     return build(a.base, a.measurements, a.work, read_ids(a.ids), read_ids(a.drop), a.out, a.note,
-                 a.ext_store, a.ext_rows)
+                 a.ext_store, a.ext_rows, read_ids(a.ext_only))
 
 
 if __name__ == "__main__":
