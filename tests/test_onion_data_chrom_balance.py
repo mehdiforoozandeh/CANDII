@@ -152,3 +152,16 @@ def test_cut_score_fails_a_pooled_mix_of_a_cut_and_a_complete_replicate():
     assert j["cut_score"] >= CB.MAX_CUT and j["cut_at"]          # a flat step ties: the first split
     noisy = {c: 100 * (1.4 if i % 2 else 0.7) for i, c in enumerate(SIZES)}
     assert CB.judge(CB.balance(noisy, SIZES))["ok"]                # uneven but not a cut
+
+
+def test_an_archived_mate_makes_its_replicate_single_end_from_read_1():
+    fj = {"experiment": "ENCSRARC", "note": "", "files": [
+        _f("ENCFFC1", 2, "1", "ENCFFC9"), _f("ENCFFD1", 2, "1", "ENCFFD9")]}   # mates archived
+    reps = F.unit_reps(fj, "pooled", ["ENCFFC1", "ENCFFD1"])
+    assert reps == [{"rep": 1, "bio_rep": 2, "tech_reps": [1], "r1": ["ENCFFC1", "ENCFFD1"],
+                     "r2": [], "mates_not_released": ["ENCFFC9", "ENCFFD9"]}]
+    arm = F.arm_settings(fj, reps, "base")
+    assert arm["run_type"] == "single-ended" and arm["mixed_run_types"] == ""
+    with pytest.raises(F.NotApplicable):
+        F.arm_settings(fj, reps, "se")
+    assert F.arm_settings(fj, reps, "crop36")["crop_length"] == 36

@@ -309,15 +309,25 @@ def unit_reps(files_json: dict, unit: str, restrict=None) -> list[dict]:
     reps = []
     for i, b in enumerate(sorted({f["bio_rep"] for f in r1s}), start=1):
         mine = sorted((f for f in r1s if f["bio_rep"] == b), key=lambda f: f["accession"])
-        r2 = []
+        r2, unreleased = [], []
         for f in mine:
             if f["paired_end"] == "1":
                 mate = files.get(f["paired_with"])
                 if mate is None:
-                    raise SystemExit(f"{f['accession']}: mate {f['paired_with']!r} not in the table")
+                    # the table holds released files only: an archived mate (ENCSR539TKY rep 2).
+                    # ENCODE4 aligned such a replicate single-end from mate 1 (ENCFF790PIQ), so
+                    # the replicate is single-end here too (t403)
+                    unreleased.append(f["paired_with"])
+                    continue
                 r2.append(mate["accession"])
         rep = {"rep": i, "bio_rep": b, "tech_reps": sorted({f["tech_rep"] for f in mine}),
                "r1": [f["accession"] for f in mine], "r2": r2}
+        if unreleased:
+            rep["r2"], rep["mates_not_released"] = [], unreleased
+            if r2:
+                rep["mates_dropped"] = r2
+            reps.append(rep)
+            continue
         if r2 and len(r2) != len(mine):
             # ENCODE4 aligned such a replicate as single-end from mate 1 (MIXED_RUN_TYPE_NOTE);
             # `arm_settings` turns every replicate of the unit single-end.
@@ -347,6 +357,10 @@ def arm_settings(files_json, reps, arm) -> dict:
             raise NotApplicable("arm se: the base of this experiment is already mate 1 only "
                                 f"({MIXED_RUN_TYPE_NOTE}), so se would repeat the base")
         if not any(pe):
+            if any(r.get("mates_not_released") for r in reps):
+                raise NotApplicable("arm se: every paired-end replicate is single-end already "
+                                    "(its mates are not released on the portal), so se would "
+                                    "repeat the base")
             if any(r.get("truncated_mate_single_end") for r in reps):
                 raise NotApplicable("arm se: every paired-end replicate is single-end already "
                                     "(a truncated mate; single_end_for_truncated_mates), so se "
