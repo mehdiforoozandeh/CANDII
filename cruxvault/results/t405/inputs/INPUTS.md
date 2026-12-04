@@ -17,7 +17,7 @@ Outputs:
 
 | file | sha256 |
 |---|---|
-| `configs/epi4d_v1/inputs.tsv` (8,990 rows) | `01b97aa9a2fca0e9f2fc432e77fdff8b6957280b62d97dc9c1780615d6ed0a3b` |
+| `configs/epi4d_v1/inputs.tsv` (8,990 rows) | `6262063020eff5b3c2f1900eb8383f4d86a67d3b7aedafd90f9fe0c1df9fe83f` |
 | `configs/epi4d_v1/build_spec.tsv` (5,392 rows) | `d97aacc792f73674ffdf94147e0787d4b8215bb262b803e3b13d3ea6733e1d4a` |
 | `bytes_summary.tsv`, `unresolved.tsv` | this folder |
 
@@ -76,6 +76,17 @@ both counts.
   `our_filter` on its redacted unfiltered BAM. 561 measurements use redacted BAMs (605 files).
 - Control missing (28, kept without ctlmix views): 16 have no control experiment that resolves, and 12 name
   an in-scope control that is itself excluded.
+
+## ENCODE filtered read count for our_filter replicates (decision A38)
+
+`inputs.tsv` has one column beyond the pinned set: `encode_filtered_reads`. It is filled on each unfiltered
+row of an ENCODE `our_filter` measurement with ENCODE's filtered read count of the same replicate's released
+filtered BAM: the filtered-stage ChIP or ATAC alignment metric `total_reads`, else the samtools flagstat
+`total` (the metric types that `results/t399/pilot/encode_filtered_counts.py` reads). It is empty elsewhere.
+The gate compares our filtered count with it, with no download of the filtered BAM.
+
+Of 1,326 such rows, 709 have the count. The other 617 are the ENCODE3 GRCh38 fallback replicates; their
+redacted filtered BAMs have no flagstat metric in the API answers, so the gate has no ENCODE count for them.
 
 ## API cache
 

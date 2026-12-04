@@ -74,6 +74,9 @@ BAM_FIELDS = ("accession", "md5sum", "file_size", "dataset", "output_type", "bio
               "analyses.@id", "analyses.title", "analyses.status", "analyses.pipeline_version",
               "mapped_run_type", "mapped_read_length", "href", "date_created")
 STOP_RULE_BYTES = 60 * 10**12  # 1.5 x the 40 TB bound of PLAN.md section 1 (decimal TB)
+# inputs.tsv: the pinned columns plus ENCODE's filtered read count of the replicate's released
+# filtered BAM, on the unfiltered rows of `our_filter` measurements (decision A38; else empty).
+INPUT_COLUMNS = TABLES["inputs"] + ("encode_filtered_reads",)
 UNRESOLVED_COLUMNS = ("measurement_id", "source", "assay", "in_build_spec", "reason")
 SUMMARY_COLUMNS = ("source", "role", "in_scope", "n_files", "bytes", "tb")
 
@@ -746,7 +749,14 @@ def _encode_measurement(m, a, enc, s10, partial):
             views = [v for v in views if v not in drop]
             partial.append(f"no unfiltered BAM for replicates {missing}; views {drop} dropped")
         else:
-            rows += [_input_row(mid, "1", unf[k], "unfiltered", pv) for k in sorted(unf) if k in filt]
+            for k in sorted(unf):
+                if k not in filt:
+                    continue
+                r = _input_row(mid, "1", unf[k], "unfiltered", pv)
+                if base == "our_filter":  # decision A38: ENCODE's count for the filtered-count gate
+                    n = enc.qc.get(filt[k]["accession"])
+                    r["encode_filtered_reads"] = "" if n is None else str(n)
+                rows.append(r)
     depth = [enc.qc.get(f["accession"]) for f in filt.values()]
     plat = sorted(enc.platforms.get(m["accession"], ()))
     row = {"measurement_id": mid, "pipeline": pipeline, "pipeline_version": pv, "base_source": base,
@@ -853,7 +863,7 @@ def main(argv=None) -> int:
     enc = EncodeIndex.fetch(cache) if any(m["source"] == "ENCODE" for m in ms) else None
     epi = EpiIndex.fetch(cache, ms) if any(m["source"] == "EpiATLAS" for m in ms) else None
     inputs, spec, unresolved, notes = build(ms, assays, enc, epi, _component_map(a.units))
-    write_tsv(cat / "inputs.tsv", TABLES["inputs"], inputs)
+    write_tsv(cat / "inputs.tsv", INPUT_COLUMNS, inputs)
     write_tsv(cat / "build_spec.tsv", TABLES["build_spec"], spec)
     res = Path(a.results)
     write_tsv(res / "unresolved.tsv", UNRESOLVED_COLUMNS, unresolved)

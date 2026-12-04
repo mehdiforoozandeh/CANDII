@@ -357,3 +357,22 @@ def test_rule5_in_scope_control_unresolved():
     row = {r["measurement_id"]: r for r in spec}[mid(CHS)]
     assert row["control_unit"] == "" and "ctlmix50" not in row["views"]
     assert {u["measurement_id"]: u["in_build_spec"] for u in unres} == {mid(CTL): "0", mid(CHS): "1"}
+
+
+def test_a38_encode_filtered_reads():
+    _, inp, _ = run(sample={mid(CHS)})
+    by = {r["file"]: r for r in inp}
+    assert by["ENCFF900D02.bam"]["encode_filtered_reads"] == "70"  # our_filter: DNase replicate 1
+    assert by["ENCFF900C03.bam"].get("encode_filtered_reads", "") == ""  # released_filtered
+    assert by["ENCFF900C01.bam"].get("encode_filtered_reads", "") == ""
+
+
+def test_a38_tracked_column(tracked):
+    _, spec, inp, _ = tracked
+    our = {r["measurement_id"] for r in spec if r["base_source"] == "our_filter"
+           and r["measurement_id"].startswith("ENCODE.")}
+    for r in inp:
+        v = r["encode_filtered_reads"]
+        assert v == "" or v.isdigit()
+        if v:
+            assert r["unit_id"] in our and r["role"] == "unfiltered"
