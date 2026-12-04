@@ -144,7 +144,7 @@ def test_tracked_tables():
     assert list(gr[0]) == ["group_id", "group_name", "n_cell_types", "members"]
     keys = [r["cell_key"] for r in ct]
     assert len(keys) == 330 and len(set(keys)) == 330
-    assert sum(int(r["n_measurements"]) for r in ct) == 5420
+    assert sum(int(r["n_measurements"]) for r in ct) == 5421
     gid = {r["group_id"]: r for r in gr}
     assert len(gid) == len(gr)
     assert all(r["group_id"] in gid for r in ct)
@@ -164,3 +164,4 @@ def test_ontology_pin():
     assert [r["file"] for r in pin] == list(G.ONTOLOGY_FILES)
     for r in pin:
         assert len(r["sha256"]) == 64 and int(r["bytes"]) > 0 and r["version"]
+        assert r["authority"] == G.AUTHORITY + r["file"]

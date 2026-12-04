@@ -158,7 +158,7 @@ imr90	IMR-90	CL:0000057	encode_slim:EFO:0001196	CL:0000057	15	19
 inducedpluripotentstemcell	induced pluripotent stem cell	CL:0000034	encode_slim:EFO:0004905	CL:0000034	6	9
 inflammatorymacrophage	inflammatory macrophage	CL:0000863	direct:ENCODE+EpiATLAS	CL:0000763	7	24
 ips15b	iPS-15b	CL:0000034	encode_slim:EFO:0007102	CL:0000034	6	7
-ips18a	iPS-18a	CL:0000034	encode_slim:EFO:0007105	CL:0000034	5	5
+ips18a	iPS-18a	CL:0000034	encode_slim:EFO:0007105	CL:0000034	6	6
 ips20b	iPS-20b	CL:0000034	encode_slim:EFO:0007108	CL:0000034	7	9
 ipsdf1911	iPS DF 19.11	CL:0000034	encode_slim:EFO:0007096	CL:0000034	7	8
 ipsdf69	iPS DF 6.9	CL:0000034	encode_slim:EFO:0007098	CL:0000034	7	8

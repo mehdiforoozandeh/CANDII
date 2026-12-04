@@ -18,6 +18,9 @@ The rules are in the docstring of `tools/epi4d/groups.py`.
 | uberon-basic.obo | 2026-11-05 | 12161460 | `1f119822dc2dfd7acf973fa1534e692d971064caecae6b7701d3221f1810a397` |
 | encode_biosample_types.json | retrieved 2026-12-04 (unversioned search result) | 346849 | `5654a21a52586bc6aa2a8207d8a26da2f6f50300d12551df9520350836a961eb` |
 
+The authority copy of each file is `nibi:/project/def-maxwl/mforooz/epi4d/survey_inputs/ontology/<file>` (column `authority`).
+Input scope: `configs/epi4d_v1/measurements.tsv`, sha256 `547d48bdb9bb63d410dce904b1c857b56a3d2061423f7be8dabd640f4fa1c066` (decision A22), checked at run time.
+
 ## Mapping
 
 - Cell types: 330. Groups: 106.

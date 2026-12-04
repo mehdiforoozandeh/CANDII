@@ -1,10 +1,12 @@
 """Epi4D similarity groups: map the in-scope cell types to CL / Uberon and group them.
 
 usage: PYTHONPATH=tools python -m epi4d.groups --survey-root <SURVEY> --ontology-dir <dir> \
-           --out configs/epi4d_v1 [--report-dir cruxvault/results/t405/groups]
+           --out configs/epi4d_v1 [--measurements configs/epi4d_v1/measurements.tsv] \
+           [--report-dir cruxvault/results/t405/groups]
 
 Inputs (all public metadata):
-  <SURVEY>/scope_capped.tsv                     the 5,420 in-scope measurements (sha256 pinned below)
+  configs/epi4d_v1/measurements.tsv             the 5,421 in-scope measurements (decision A22;
+                                                sha256 pinned below)
   <SURVEY>/work/encode_experiments.tsv          ENCODE biosample_ontology.term_id / term_name
   <SURVEY>/dl/epiatlas/IHEC_sample_metadata_harmonization.v2.0_extended.csv
   <ontology-dir>/cl-basic.obo, uberon-basic.obo, encode_biosample_types.json (see ONTOLOGY_FILES)
@@ -44,7 +46,8 @@ import sys
 from pathlib import Path
 
 MAX_GROUP = 20  # see GROUPS.md: larger groups are split after the canary, merges need the PI
-SCOPE_SHA256 = "bb10b2b232dcd48b4fa2ccf02d5276c59bc5816fb5c99a2f80db77d066a00adf"
+MEASUREMENTS_SHA256 = "547d48bdb9bb63d410dce904b1c857b56a3d2061423f7be8dabd640f4fa1c066"
+AUTHORITY = "nibi:/project/def-maxwl/mforooz/epi4d/survey_inputs/ontology/"  # copies of the pinned files
 ONTOLOGY_FILES = {
     "cl-basic.obo": "http://purl.obolibrary.org/obo/cl/releases/{v}/cl-basic.obo",
     "uberon-basic.obo": "http://purl.obolibrary.org/obo/uberon/releases/{v}/uberon-basic.obo",
@@ -257,33 +260,38 @@ def read_tsv(path, delim="\t"):
         return list(csv.DictReader(fh, delimiter=delim))
 
 
-def cell_table(survey):
-    """Per cell key: names, row ids, assays, measurement count, ENCODE term names."""
-    scope = Path(survey) / "scope_capped.tsv"
+def cell_table(survey, measurements):
+    """Per cell key: names, row ids, assays, measurement count, ENCODE term names.
+
+    The name is the most frequent ENCODE term_name, else the EpiATLAS ontology term name."""
+    scope = Path(measurements)
     got = sha256(scope)
-    if got != SCOPE_SHA256:
-        sys.exit(f"scope_capped.tsv sha256 {got} != pinned {SCOPE_SHA256}")
+    if got != MEASUREMENTS_SHA256:
+        sys.exit(f"{scope} sha256 {got} != pinned {MEASUREMENTS_SHA256}")
     enc = {r["accession"]: r for r in read_tsv(Path(survey) / "work/encode_experiments.tsv")}
     ihec = {}
     for r in read_tsv(Path(survey) / "dl/epiatlas/IHEC_sample_metadata_harmonization.v2.0_extended.csv", ","):
-        ihec[r["EpiRR"].split(".")[0]] = r["harmonized_sample_ontology_curie"].strip()
+        ihec[r["EpiRR"].split(".")[0]] = (r["harmonized_sample_ontology_curie"].strip(),
+                                          r["automated_harmonized_sample_ontology_term"].strip())
     cells = collections.OrderedDict()
     for r in read_tsv(scope):
         c = cells.setdefault(r["cell_key"], {"names": collections.Counter(), "ids": collections.Counter(),
                                              "enc_names": collections.Counter(), "assays": set(),
                                              "n": 0, "sources": set()})
         c["n"] += 1
-        c["names"][r["cell_type"]] += 1
         c["sources"].add(r["source"])
-        if r["a"] != "control":
-            c["assays"].add(r["a"])
+        if r["assay"] != "control":
+            c["assays"].add(r["assay"])
         tid = ""
-        if r["source"] == "ENCODE" and r["exp_id"] in enc:
-            e = enc[r["exp_id"]]
+        if r["source"] == "ENCODE" and r["accession"] in enc:
+            e = enc[r["accession"]]
             tid = e["biosample_ontology.term_id"].strip()
             c["enc_names"][(tid, e["biosample_ontology.term_name"].strip())] += 1
+            c["names"][(0, e["biosample_ontology.term_name"].strip())] += 1
         elif r["source"] == "EpiATLAS":
-            tid = ihec.get(r["exp_id"].split(":")[0].split(".")[0], "")
+            tid, name = ihec.get(r["accession"].split(":")[0].split(".")[0], ("", ""))
+            if name:
+                c["names"][(1, name)] += 1
         if tid:
             c["ids"][tid] += 1
     return cells
@@ -330,7 +338,7 @@ def write_tsv(path, header, rows):
         w.writerows(rows)
 
 
-def run(survey, ontology_dir, out, report_dir):
+def run(survey, ontology_dir, out, report_dir, measurements):
     od = Path(ontology_dir)
     cl_v, cl = parse_obo(od / "cl-basic.obo")
     ub_v, ub = parse_obo(od / "uberon-basic.obo")
@@ -342,9 +350,13 @@ def run(survey, ontology_dir, out, report_dir):
     pin = []
     for f, url in ONTOLOGY_FILES.items():
         p = od / f
-        pin.append([f, url.format(v=versions[f]), versions[f], p.stat().st_size, sha256(p)])
+        pin.append([f, url.format(v=versions[f]), versions[f], p.stat().st_size, sha256(p),
+                    AUTHORITY + f])
 
-    cells = cell_table(survey)
+    cells = cell_table(survey, measurements)
+    for c in cells.values():  # ENCODE names first, then by count, then alphabetically
+        ranked = sorted(c["names"].items(), key=lambda kv: (kv[0][0], -kv[1], kv[0][1]))
+        c["name"] = ranked[0][0][1] if ranked else ""
     placed, unmapped = {}, []
     for k, c in cells.items():
         native = pick_id(c["ids"])
@@ -352,7 +364,7 @@ def run(survey, ontology_dir, out, report_dir):
         term, method, reason = place(onto, native, enc_name, slims)
         placed[k] = (native, term, method)
         if method == "unmapped":
-            unmapped.append([k, c["names"].most_common(1)[0][0], native, reason])
+            unmapped.append([k, c["name"], native, reason])
 
     onto_cells = {k: t for k, (_, t, m) in placed.items() if m in ("direct", "name_match", "encode_slim")}
     assign = form_groups(onto, onto_cells, slim_terms(onto, slims))
@@ -373,7 +385,7 @@ def run(survey, ontology_dir, out, report_dir):
         native, term, m = placed[k]
         src = f"{m}:" + ("+".join(sorted(c["sources"])) if m == "direct" else native or "none")
         oid = term if m in ("direct", "name_match", "encode_slim", "cancer_line") else native
-        ct_rows.append([k, c["names"].most_common(1)[0][0], oid, src, assign[k],
+        ct_rows.append([k, c["name"], oid, src, assign[k],
                         len(c["assays"]), c["n"]])
     ct_rows.sort(key=lambda r: r[0])
     members = collections.defaultdict(list)
@@ -386,7 +398,7 @@ def run(survey, ontology_dir, out, report_dir):
     write_tsv(out / "cell_types.tsv", ["cell_key", "name", "ontology_id", "ontology_source",
                                        "group_id", "n_assays", "n_measurements"], ct_rows)
     write_tsv(out / "groups.tsv", ["group_id", "group_name", "n_cell_types", "members"], g_rows)
-    write_tsv(out / "ontology_pin.tsv", ["file", "url", "version", "bytes", "sha256"], pin)
+    write_tsv(out / "ontology_pin.tsv", ["file", "url", "version", "bytes", "sha256", "authority"], pin)
     if report_dir:
         rd = Path(report_dir)
         write_tsv(rd / "unmapped.tsv", ["cell_key", "name", "native_id", "reason"], sorted(unmapped))
@@ -422,7 +434,10 @@ def write_report(path, ct_rows, g_rows, pin, placed):
         f"- Groups still above {MAX_GROUP} (no deeper split exists): {len(over)}.", "",
         "## Ontology pin", "", "| file | version | bytes | sha256 |", "|---|---|---|---|",
     ]
-    lines += [f"| {f} | {v} | {b} | `{s}` |" for f, _, v, b, s in pin]
+    lines += [f"| {f} | {v} | {b} | `{s}` |" for f, _, v, b, s, _ in pin]
+    lines += ["", f"The authority copy of each file is `{AUTHORITY}<file>` (column `authority`).",
+              f"Input scope: `configs/epi4d_v1/measurements.tsv`, sha256 `{MEASUREMENTS_SHA256}` "
+              "(decision A22), checked at run time."]
     lines += ["", "## Mapping", "",
               f"- Cell types: {n}. Groups: {len(g_rows)}.",
               "- Placement method (cell types): " + ", ".join(
@@ -449,8 +464,9 @@ def main(argv=None):
     ap.add_argument("--ontology-dir", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--report-dir", default="cruxvault/results/t405/groups")
+    ap.add_argument("--measurements", default="configs/epi4d_v1/measurements.tsv")
     a = ap.parse_args(argv)
-    run(a.survey_root, a.ontology_dir, a.out, a.report_dir)
+    run(a.survey_root, a.ontology_dir, a.out, a.report_dir, a.measurements)
 
 
 if __name__ == "__main__":
