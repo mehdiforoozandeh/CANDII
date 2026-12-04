@@ -1,0 +1,23 @@
+-------------------------------------------------------------------------------
+There are messages associated with the following module(s):
+-------------------------------------------------------------------------------
+
+nodejs/24.15.0:
+   This module is deprecated and contains known security vulnerabilities. We
+   recommend not using it and instead use a more recent version of it. Use
+   at your own risk.
+
+-------------------------------------------------------------------------------
+
+created virtual environment CPython3.10.13.final.0-64 in 6858ms
+  creator CPython3Posix(dest=/localscratch/mforooz.7973889.0/venv, clear=False, no_vcs_ignore=False, global=False)
+  seeder FromAppData(download=False, pip=bundle, setuptools=bundle, wheel=bundle, via=copy, app_data_dir=/home/mforooz/.local/share/virtualenv)
+    added seed packages: pip==26.2.2+computecanada, setuptools==84.2.1+computecanada, wheel==0.48.0+computecanada
+  activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator
+WARNING: Error parsing dependencies of pip: [Errno 2] No such file or directory: '/localscratch/mforooz.7973889.0/venv/lib/python3.10/site-packages/pip-26.2.2+computecanada.dist-info/METADATA'
+WARNING: Error parsing dependencies of pip: [Errno 2] No such file or directory: '/localscratch/mforooz.7973889.0/venv/lib/python3.10/site-packages/pip-26.2.2+computecanada.dist-info/METADATA'
+[kit-pin] candi from /project/6014832/mforooz/onion_kit/RCP9/src/candi
+ENCSR987PNT.pooled.uniform.base H3K27ac base_sameview k 1.19 A [0.91, 0.859, 0.584, 0.381] ceil [0.914, 0.987, 0.986, 1.002] B [1.042, 1.137, 1.477, 0.992]
+ENCSR668LDD.pooled.uniform.base H3K4me3 base_sameview k 0.861 A [0.799, 1.062, 0.996, 0.864] ceil [0.672, 0.947, 0.972, 0.927] B [0.821, 0.847, 0.949, 1.012]
+ENCSR987PNT.pooled.uniform.base H3K27ac noclip_sameview k 1.212 A [0.917, 0.888, 0.75, 0.677] ceil [0.914, 0.987, 0.986, 1.002] B [1.035, 1.1, 1.265, 1.436]
+ENCSR668LDD.pooled.uniform.base H3K4me3 noclip_sameview k 0.865 A [0.804, 1.075, 1.042, 1.001] ceil [0.672, 0.947, 0.972, 0.927] B [0.817, 0.838, 0.91, 0.922]

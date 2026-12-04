@@ -32,7 +32,16 @@ Root: [[candii]]
     - ◐ `q90` [Q] [[q90_can_a_count_space_model_like_minicandi_b|**Can a count-space model like miniCANDI be scored fairly on the EIC board of signal p-value entrants, through an exact count-to-p-value pipeline or a change of the model's output?**]] — *leaning* · moderate
       - ● `h90` [H] [[h90_max_s_quantile_normalization_rule_and_hi|Max's quantile-normalization rule and his 1 bp MACS2 formula together reproduce the organizers' signal p-value pipeline exactly, so a count route can be converted without a conversion error of its own]] — *settled* · strong · supports
       - ◐ `h91` [H] [[h91_peaks_kept_by_the_encode_naive_overlap_r|Peaks kept by the ENCODE naive-overlap rule across two halves of the reads (an entrant-side analogue of the pseudoreplicate-overlap set) bring the count route's normalized score close to the score it gets with the truth's own peaks]] — *leaning* · moderate · supports
+      - ● `h92` [H] [[h92_the_blind_board_gap_comes_from_convertin|The blind board gap comes from converting predictions at the paired-end blind rows' full read depth, while the 2019 truth was made at about 30 M read pairs, so the 20 M read cap undershoots on paired-end rows]] — *settled* · strong · supports
+      - ◐ `h93` [H] [[h93_on_the_blind_cells_minicandi_s_predicted|On the blind cells, miniCANDI's predicted values are weak because the blind rows lie outside the training range of the depth and run-type covariates (deep paired-end versus mostly single-end near 30 M reads)]] — *leaning* · moderate · against
+      - ○ `h94` [H] [[h94_a_per_assay_affine_ensemble_of_minicandi|A per-assay affine ensemble of miniCANDI with the training Average adds little, because miniCANDI already reads the Average as an input]] — *open*
+      - ◐ `h95` [H] [[h95_a_per_assay_monotone_map_fitted_without_|A per-assay monotone map fitted without blind truth (on training or validation tracks, or onto the Average's value distribution) recovers most of miniCANDI's blind Pearson and MSE loss, because the loss is a crushed background and low peaks with correct bin order]] — *leaning* · moderate · supports
       - ◐ `q91` [Q] [[q91_why_does_our_chip_reprocessing_of_the_bl|**Why does our ChIP reprocessing of the blind set differ from Jacob Schreiber's SE tracks before the p-value step, when the DNase track is byte-identical?**]] — *leaning* · moderate
+      - ◐ `q94` [Q] [[q94_which_part_of_minicandi_s_training_or_ar|**Which part of miniCANDI's training or architecture keeps its blind predictions below the observed value scale (background at 0.58 of the observed total, peaks 3-10 times low), when the Average it takes as input already carries values that place 1st on the original-truth board?**]] — *leaning* · moderate
+        - ◐ `h96` [H] [[h96_the_output_side_covariates_of_the_blind_|The output-side covariates of the blind targets (paired-end 100 bp, about 214 M reads) lie outside the training targets' covariate range, and the FiLM depth and run-type conditioning does not extrapolate, so the predicted scale is wrong]] — *leaning* · moderate · mixed
+        - ● `h97` [H] [[h97_blind_cells_have_few_inputs_median_2_aga|Blind cells have few inputs (median 2, against 11 on validation), and with sparse inputs the model shrinks its output toward a low prior instead of following the Average input]] — *settled* · strong · against
+        - ◐ `h98` [H] [[h98_the_training_objective_and_target_handli|The training objective and target handling compress high counts: the NB mean head and the per-track scale factor s learn a saturating map, so peaks above the training count range are under-predicted on any target, not only blind]] — *leaning* · moderate · against
+        - ◐ `h99` [H] [[h99_anchoring_minicandi_s_nb_mean_on_the_ave|Anchoring miniCANDI's NB mean on the Average track (the network predicts a per-bin log factor on top of the Average, with Average dropout in training), trained on extension-based counts, removes both blind failures: the count scale for 100 bp targets and the flattened peaks]] — *leaning* · moderate · against
       - ◐ `q96` [Q] [[q96_why_do_our_observed_blind_reads_scored_a|**Why do our observed blind reads, scored as an entry, place only 17 of 26 on the original-truth board while validation reads place 1 of 11?**]] — *leaning* · moderate
         - ● `h100` [H] [[h100_the_2019_processing_capped_each_merged_d|The 2019 processing capped each merged dataset at 50 million reads; our blind store keeps every read (118-357 M), so our peaks run 2-6 times high, and capping at 50 M closes most of the gap]] — *settled* · strong · supports
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
@@ -152,7 +161,7 @@ Root: [[candii]]
 
 ## Dashboard
 
-- **Questions** (86): open 25 · leaning 50 · settled 11 · parked 0
-- **Hypotheses** (57): open 15 · leaning 27 · settled 9 · parked 6
-- **Confidence**: weak 26 · moderate 51 · strong 20
-- **Findings**: 174
+- **Questions** (87): open 25 · leaning 51 · settled 11 · parked 0
+- **Hypotheses** (65): open 16 · leaning 32 · settled 11 · parked 6
+- **Confidence**: weak 26 · moderate 57 · strong 22
+- **Findings**: 188

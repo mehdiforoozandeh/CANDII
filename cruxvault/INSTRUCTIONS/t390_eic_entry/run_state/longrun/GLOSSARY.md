@@ -213,3 +213,11 @@ Every term and metric in use. A new entry lands before its first use in anything
 | C34M02 | EIC validation experiment: cell type 34, DNase-seq | coinage: 0 titles in Europe PMC and OpenAlex | rejected | 2026-11-25 |
 | C50M02 | EIC validation experiment: cell type 50, DNase-seq | coinage: 0 titles in Europe PMC and OpenAlex | rejected | 2026-11-25 |
 | C40 | EIC cell type 40: the SJSA1 bone cancer cell line | English word, Zipf 1.6 | admitted | 2026-11-28 |
+| AdamW | Adam training rule with decoupled weight decay | field: Papers with Code | admitted | 2026-12-02 |
+| C12M01 | EIC blind experiment: cell type 12, ATAC-seq | coinage: 0 titles in Europe PMC and OpenAlex | rejected | 2026-12-02 |
+| C31M01 | EIC blind experiment: cell type 31, ATAC-seq | coinage: 0 titles in Europe PMC and OpenAlex | rejected | 2026-12-02 |
+| C38M01 | EIC blind experiment: cell type 38, ATAC-seq | coinage: 0 titles in Europe PMC and OpenAlex | rejected | 2026-12-02 |
+| C19M29 | EIC blind experiment: cell type 19, assay 29 | coinage: 0 titles in Europe PMC and OpenAlex | rejected | 2026-12-02 |
+| C40M16 | EIC blind experiment: cell type 40, H3K36me3 | coinage: 0 titles in Europe PMC and OpenAlex | rejected | 2026-12-02 |
+| C40M18 | EIC blind experiment: cell type 40, H3K4me1 | coinage: 0 titles in Europe PMC and OpenAlex | rejected | 2026-12-02 |
+| centromere | chromosome region joining sister chromatids; repetitive DNA | field: MeSH | admitted | 2026-12-02 |

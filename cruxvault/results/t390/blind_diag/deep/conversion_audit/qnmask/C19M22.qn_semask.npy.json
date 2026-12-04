@@ -1,0 +1,8 @@
+{
+ "x": "/scratch/mforooz/eicx_blind/score_raw/raw/C19M22/C19M22.npy",
+ "mask": "/scratch/mforooz/eicx_blind/diag2/conversion_audit/qnmask/C19M22.se_peaks.bed",
+ "ref": "/scratch/maxwl/epi_imputation/s04/qnorm/ref/ref_M22.npz",
+ "N_peak": 32784400,
+ "N_bg": 2998258017,
+ "seconds": 344.9536998271942
+}

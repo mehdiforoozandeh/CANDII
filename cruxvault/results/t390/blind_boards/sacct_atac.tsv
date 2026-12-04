@@ -1,0 +1,9 @@
+JobID|JobName|State|Elapsed|AllocCPUS|CPUTimeRAW
+29257037|eicx_entry_atac_test|COMPLETED|00:06:11|2|742
+29257038|eicx_entry_atac_identity|COMPLETED|00:01:24|2|168
+29257896|eicx_entry_C12M01|COMPLETED|00:10:32|2|1264
+29257897|eicx_entry_C31M01|COMPLETED|00:16:50|2|2020
+29257898|eicx_entry_C38M01|COMPLETED|00:17:38|2|2116
+29257899|eicx_entry_collect|COMPLETED|00:00:13|2|26
+29259424|eicx_entry_recollect_raw|COMPLETED|00:04:33|2|546
+29259425|eicx_entry_recollect_depthcap20m|COMPLETED|00:04:33|2|546

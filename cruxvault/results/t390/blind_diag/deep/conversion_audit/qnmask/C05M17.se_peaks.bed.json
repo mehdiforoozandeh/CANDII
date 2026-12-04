@@ -1,0 +1,9 @@
+{
+ "x": "/scratch/mforooz/onion/eic/truth/se_unnormalized/C05M17.bigwig",
+ "thresh": 2.0,
+ "max_gap": 100.0,
+ "min_len": 218.0,
+ "cap": 500000,
+ "n_peaks": 49534,
+ "bases": 23595200
+}

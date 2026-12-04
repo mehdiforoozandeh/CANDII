@@ -1,0 +1,62 @@
+WARNING: Error parsing dependencies of pip: [Errno 2] No such file or directory: '/local/scratch/mforooz.29325836.0/venv/lib/python3.10/site-packages/pip-26.2.2+computecanada.dist-info/METADATA'
+WARNING: Error parsing dependencies of pip: [Errno 2] No such file or directory: '/local/scratch/mforooz.29325836.0/venv/lib/python3.10/site-packages/pip-26.2.2+computecanada.dist-info/METADATA'
+[kit-pin] candi from /scratch/mforooz/eicx_blind/kit/onion_kit/RCP9_i72/src/candi
+transform pearson
+  ATAC-seq: lam 0.6903 r 0.1164
+  DNase-seq: lam 0.3531 r 0.1089
+  H2AFZ: lam 0.454 r 0.1818
+  H2AK5ac: lam 0.4635 r 0.9207
+  H2AK9ac: lam 0.4574 r 0.1898
+  H2BK120ac: lam 0.3944 r 0.1
+  H2BK12ac: lam 0.4938 r 0.2109
+  H2BK15ac: lam 0.473 r 0.102
+  H2BK20ac: lam 0.2966 r 0.141
+  H2BK5ac: lam 0.3461 r 0.1371
+  H3F3A: lam 0.7166 r 6.073
+  H3K14ac: lam 0.432 r 0.1506
+  H3K18ac: lam 0.4012 r 0.2527
+  H3K23ac: lam 0.5637 r 0.1062
+  H3K23me2: lam 0.4219 r 0.2623
+  H3K27ac: lam 0.448 r 0.1466
+  H3K27me3: lam 0.4594 r 0.124
+  H3K36me3: lam 0.4179 r 0.1717
+  H3K4ac: lam 0.383 r 0.2077
+  H3K4me1: lam 0.4266 r 0.2019
+  H3K4me2: lam 0.3469 r 0.1
+  H3K4me3: lam 0.3819 r 0.1
+  H3K56ac: lam 0.3087 r 0.1
+  H3K79me1: lam 0.3036 r 0.1
+  H3K79me2: lam 0.3477 r 0.1571
+  H3K9ac: lam 0.3476 r 0.1
+  H3K9me1: lam 0.4472 r 0.1
+  H3K9me2: lam 0.4166 r 1.869
+  H3K9me3: lam 0.4744 r 0.1852
+  H3T11ph: lam 0.2795 r 0.1301
+  H4K12ac: lam 0.5079 r 0.287
+  H4K20me1: lam 0.3771 r 0.1
+  H4K5ac: lam 0.3857 r 0.1601
+  H4K8ac: lam 0.428 r 0.1
+  H4K91ac: lam 0.4947 r 0.106
+  chipseq-control: lam 0.4783 r 0.2072
+C38M22: 6 arms in 164 s
+   own            D   163.6M pe 1.0 rl 100.0 total 6.427e+06 pred/obs 0.725 q99 18.7 q999 97.6 max 153.6 eta999 7.87 r 0.824 r_vs_own 1.0000 top0.1%ratio 0.192
+   se36_owndepth  D   163.6M pe 0.0 rl 36.0 total 4.976e+06 pred/obs 0.561 q99 21.8 q999 115 max 208.7 eta999 9.35 r 0.829 r_vs_own 0.9822 top0.1%ratio 0.288
+   d30M_only      D    30.0M pe 1.0 rl 100.0 total 1.191e+06 pred/obs 0.134 q99 3.19 q999 18.1 max 28.49 eta999 7.54 r 0.831 r_vs_own 0.9992 top0.1%ratio 0.192
+   train_typical  D    30.0M pe 0.0 rl 36.0 total 8.854e+05 pred/obs 0.100 q99 3.32 q999 18.4 max 30.26 eta999 7.64 r 0.829 r_vs_own 0.9859 top0.1%ratio 0.260
+   depth_x2       D   327.2M pe 1.0 rl 100.0 total 1.29e+07 pred/obs 1.455 q99 42 q999 204 max 320.5 eta999 8.29 r 0.819 r_vs_own 0.9991 top0.1%ratio 0.199
+   depth_x0.5     D    81.8M pe 1.0 rl 100.0 total 3.217e+06 pred/obs 0.363 q99 8.57 q999 47.6 max 74.9 eta999 7.57 r 0.827 r_vs_own 0.9995 top0.1%ratio 0.187
+C06M16: 6 arms in 152 s
+   own            D   216.5M pe 1.0 rl 100.0 total 8.24e+06 pred/obs 0.587 q99 37.7 q999 93.4 max 218.5 eta999 5.73 r 0.704 r_vs_own 1.0000 top0.1%ratio 0.221
+   se36_owndepth  D   216.5M pe 0.0 rl 36.0 total 5.35e+06 pred/obs 0.381 q99 43.2 q999 138 max 356.3 eta999 8.64 r 0.705 r_vs_own 0.9637 top0.1%ratio 0.470
+   d30M_only      D    30.0M pe 1.0 rl 100.0 total 1.172e+06 pred/obs 0.083 q99 4.4 q999 11.6 max 27.28 eta999 4.73 r 0.688 r_vs_own 0.9942 top0.1%ratio 0.187
+   train_typical  D    30.0M pe 0.0 rl 36.0 total 7.552e+05 pred/obs 0.054 q99 5.87 q999 18 max 47.17 eta999 7.58 r 0.703 r_vs_own 0.9672 top0.1%ratio 0.437
+   depth_x2       D   433.1M pe 1.0 rl 100.0 total 1.63e+07 pred/obs 1.161 q99 78.4 q999 195 max 460.2 eta999 6.04 r 0.707 r_vs_own 0.9996 top0.1%ratio 0.234
+   depth_x0.5     D   108.3M pe 1.0 rl 100.0 total 4.16e+06 pred/obs 0.296 q99 18.1 q999 44.7 max 103.9 eta999 5.4 r 0.701 r_vs_own 0.9995 top0.1%ratio 0.209
+C05M18: 6 arms in 163 s
+   own            D   241.6M pe 1.0 rl 100.0 total 8.929e+06 pred/obs 0.584 q99 19.9 q999 32.4 max 177.1 eta999 1.79 r 0.819 r_vs_own 1.0000 top0.1%ratio 0.646
+   se36_owndepth  D   241.6M pe 0.0 rl 36.0 total 6.021e+06 pred/obs 0.394 q99 24.9 q999 39.2 max 236.5 eta999 2.25 r 0.760 r_vs_own 0.8754 top0.1%ratio 1.238
+   d30M_only      D    30.0M pe 1.0 rl 100.0 total 1.14e+06 pred/obs 0.075 q99 2.08 q999 3.29 max 17.56 eta999 1.27 r 0.791 r_vs_own 0.9759 top0.1%ratio 0.510
+   train_typical  D    30.0M pe 0.0 rl 36.0 total 7.038e+05 pred/obs 0.046 q99 2.7 q999 4.23 max 26.04 eta999 1.74 r 0.759 r_vs_own 0.8667 top0.1%ratio 1.141
+   depth_x2       D   483.2M pe 1.0 rl 100.0 total 1.766e+07 pred/obs 1.155 q99 42.1 q999 68.1 max 377.2 eta999 1.91 r 0.821 r_vs_own 0.9979 top0.1%ratio 0.694
+   depth_x0.5     D   120.8M pe 1.0 rl 100.0 total 4.545e+06 pred/obs 0.297 q99 9.4 q999 15.3 max 82.34 eta999 1.65 r 0.812 r_vs_own 0.9970 top0.1%ratio 0.593
+done

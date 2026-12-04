@@ -1,0 +1,7 @@
+track	route	depth_reads	read_length	frag_len	control	control_depth_reads	control_read_length	measurement_id	layer	assay_class	frag_len_source	observed_counts	observed_signal
+C02M01	atac	133722514	100	150	none			ENCSR113MBR.pooled.uniform.base	uniform	accessibility_atac	atac route d = 150 (--extsize smooth_win)	/scratch/mforooz/onion/measurements/ENCSR113MBR.pooled.uniform.base/counts.h5	
+C02M02	dnase	168011082	36		none			ENCSR191FOV.pooled.uniform.se	uniform	accessibility_dnase		/scratch/mforooz/onion/measurements/ENCSR191FOV.pooled.uniform.se/counts.h5	
+C05M02	dnase	66283144	36		none			ENCSR000EMD.pooled.uniform.base	uniform	accessibility_dnase		/scratch/mforooz/onion/measurements/ENCSR000EMD.pooled.uniform.base/counts.h5	
+C20M01	atac	37024952	100	150	none			ENCSR851EBF.pooled.uniform.base	uniform	accessibility_atac	atac route d = 150 (--extsize smooth_win)	/scratch/mforooz/onion/measurements/ENCSR851EBF.pooled.uniform.base/counts.h5	
+C35M01	atac	106294044	100	150	none			ENCSR788TRR.pooled.uniform.base	uniform	accessibility_atac	atac route d = 150 (--extsize smooth_win)	/scratch/mforooz/onion/measurements/ENCSR788TRR.pooled.uniform.base/counts.h5	
+C45M01	atac	71899930	100	150	none			ENCSR210NKB.pooled.uniform.base	uniform	accessibility_atac	atac route d = 150 (--extsize smooth_win)	/scratch/mforooz/onion/measurements/ENCSR210NKB.pooled.uniform.base/counts.h5	
