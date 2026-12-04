@@ -67,7 +67,9 @@ EpiATLAS misses: section 0 classes these as an expected pipeline difference, and
 
 ### Second method for gate (a)
 
-`verify_gate.py` recomputes r from per-base values for all 38 track pairs. It runs as Solar job 497150 (cs-venus-03); its output will be `/localscratch/mfa76/epi4d_pilot/closeout/verify_gate.sorted.tsv`. Result: pending.
+`verify_gate.py` recomputes r from per-base values for all 38 track pairs. It runs as Solar job 497150 (cs-venus-03); its output is `pilot/closeout/verify_gate.sorted.tsv` (copied from `/localscratch/mfa76/epi4d_pilot/closeout/`). Result: the second method reproduces all 38 values of the first method to 5 decimals, so every pass and miss above stands. The chr1-only r agrees with the genome-wide r within 0.006 on every ChIP-seq and ATAC-seq pair (largest gap: IHECRE00000004.H3K27ac fold change, 0.9444 genome-wide, 0.9501 on chr1).
+
+Later finding (2026-12-04, build task): the EpiATLAS noseq BAMs store every read as CIGAR `1M`, so the pilot's EpiATLAS tagAligns hold 1 bp reads with minus-strand 5' ends at the left end of the read. This is a defect on our side and a likely cause of the 2 EpiATLAS misses. The build repairs it (Epi4D decision A43) and reruns the EpiATLAS gate.
 
 ## 3. Filtered read count against ENCODE (PLAN.md section 2 step 4)
 

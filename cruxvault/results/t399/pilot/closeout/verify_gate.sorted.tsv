@@ -1,0 +1,38 @@
+ENCSR000AMH	fold change over control	pearson=0.993159 chr1_pearson=0.992900 n_bins=123530780
+ENCSR000AMH	signal p-value	pearson=0.992316 chr1_pearson=0.992241 n_bins=123530780
+ENCSR000AOK	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR000AOK	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR000AOM	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR000AOM	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR000DLQ	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR000DLQ	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR000EXC	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR000EXC	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR003SSR	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR003SSR	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR006XED	pval vs read-depth normalized signal	pearson=0.946059 chr1_pearson=0.947468 n_bins=123530780
+ENCSR011CSR	fold change over control	pearson=0.999926 chr1_pearson=0.999934 n_bins=123530780
+ENCSR011CSR	signal p-value	pearson=0.999905 chr1_pearson=0.999929 n_bins=123530780
+ENCSR021FSY	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR021FSY	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR175OHT	pval vs read-depth normalized signal	pearson=0.852038 chr1_pearson=0.747244 n_bins=123530780
+ENCSR250EHC	fold change over control	pearson=0.999980 chr1_pearson=0.999980 n_bins=123530780
+ENCSR250EHC	signal p-value	pearson=0.999990 chr1_pearson=0.999989 n_bins=123530780
+ENCSR558HTE	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR558HTE	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR616VTK	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR616VTK	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR632VDU	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR632VDU	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR687FDK	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR687FDK	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR834LCU	fold change over control	pearson=0.999177 chr1_pearson=0.999200 n_bins=123530780
+ENCSR834LCU	signal p-value	pearson=0.999562 chr1_pearson=0.999518 n_bins=123530780
+ENCSR946MAI	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR946MAI	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR975GZA	fold change over control	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+ENCSR975GZA	signal p-value	pearson=1.000000 chr1_pearson=1.000000 n_bins=123530780
+IHECRE00000004.H3K27ac	fold change over control	pearson=0.944440 chr1_pearson=0.950119 n_bins=123530780
+IHECRE00000004.H3K27ac	signal p-value	pearson=0.957401 chr1_pearson=0.963268 n_bins=123530780
+IHECRE00001002.H3K4me3	fold change over control	pearson=0.960787 chr1_pearson=0.964203 n_bins=123530780
+IHECRE00001002.H3K4me3	signal p-value	pearson=0.977534 chr1_pearson=0.976790 n_bins=123530780
