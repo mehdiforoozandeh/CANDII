@@ -7,16 +7,30 @@
               [--done done.txt] [--catalogue configs/epi4d_v1] [--dry-run]
     submit.py job listdone|digest|collect --config <json> --sha <kit sha> --out <cluster path>
               [--ids <cluster path>] [--dry-run]
+    submit.py prep-control <unit_id> --config <json> --catalogue <dir>     (on the node, job.sh)
 
 Build jobs. One prep job and one count job per measurement of `--ids` (one id per line, or a TSV
 whose first column is `measurement_id`). Every job runs `<code>/<sha>/slurm/epi4d/job.sh`, the kit
-that `push_kit.sh` sent. Each count job gets `--dependency=afterok` on the live prep jobs it needs:
-its own, its control's (a ChIP-seq measurement), and its users' (a control). A measurement listed in
-`--done` (its `work/<measurement_id>/meta.json` exists; written by `job listdone`) gets no prep job
-and no edge (foreman ruling 14; Fir refuses afterok on a finished job).
-A ChIP-seq measurement whose in-scope control is neither in `--ids` nor in `--done` is an error. A
-control whose users are missing from both gets a printed note only: its count stage uses the users
-that exist. A control unit outside measurements.tsv (in_scope 0) has no job of its own.
+that `push_kit.sh` sent. The `--dependency=afterok` edges (foreman decision A42):
+    prep of a ChIP-seq measurement   its control's prep (reads.prepare builds ctlmix25/ctlmix50 from
+                                     the control's base tagAlign and meta.json)
+    count of a ChIP-seq measurement  its own prep and its control's prep
+    count of a control               its own prep and the prep of every ChIP-seq user
+                                     (`store.ext_for` reads every user's meta.json)
+Only live jobs of this submission make edges. A unit listed in `--done` (its
+`work/<unit>/meta.json` exists; written by `job listdone`) gets no prep job and no edge (foreman
+ruling 14; Fir refuses afterok on a finished job). Prep jobs of controls come first, so every edge
+points to an earlier sbatch line.
+Errors: a ChIP-seq measurement whose in-scope control is neither in `--ids` nor in `--done`; a
+control with a user that is neither in `--ids` nor in `--done` (the message lists the missing ids).
+A control unit outside measurements.tsv (in_scope 0) gets one prep-only job (`ctlprep`, base view
+only; `job.sh ctlprep` runs `submit.py prep-control` on the node), shared by all its users in the
+batch, and no count job.
+
+Solar (config `submit_wrap: true`, or `cluster` == `solar`): sbatch reads a script path on the
+submit host, which cannot read the node-local kit, so the job is sent as
+`--wrap 'bash <kit>/slurm/epi4d/job.sh ...'`; the config's `sbatch_flags` must pin the node
+(`-w`), as `configs/epi4d/solar.json` does (`-A compbio-lab -w cs-venus-03`).
 
 Job sizes (PILOT.md section 4, foreman ruling 4):
     prep             4 CPUs, 16G, 12 h; retry-oom resubmits it once at 32G
@@ -30,8 +44,10 @@ failure is left to the cluster's own JobRequeue setting and shows in sacct as NO
 
 retry-oom. Reads the ledger and a recorded `sacct -X -P --format=JobID,State,ExitCode` text. Each
 latest prep job of a measurement that ended OUT_OF_MEMORY (or FAILED with exit code 137) and ran
-below its higher size is resubmitted once at the higher size, with the count jobs that need it.
-The replaced count jobs, which can never start, are cancelled.
+below its higher size is resubmitted once at the higher size, with the jobs that wait on it: the
+ChIP-seq preps of a retried control that have not run (PENDING ones are cancelled first), and the
+count jobs that need any resubmitted prep. The replaced count jobs, which can never start, are
+cancelled. A `ctlprep` job is retried as a prep.
 
 Ledger columns (rule 8): jobid, cluster, purpose, submitted_utc, cpus, mem, time; `purpose` is
 `<stage> <measurement_id>`. An existing ledger keeps its own header.
@@ -73,6 +89,7 @@ LIVE_STATES = ("PENDING", "RUNNING", "REQUEUED", "REQUEUE_HOLD", "REQUEUE_FED", 
                "COMPLETING", "SUSPENDED", "RESIZING")
 JOB = "slurm/epi4d/job.sh"
 PLACEHOLDER = "<jobid-{}>"
+PREP_STAGES = ("prep", "ctlprep")  # ctlprep: the prep of a control unit outside measurements.tsv
 
 
 def mem_mb(mem: str) -> int:
@@ -139,17 +156,60 @@ class Plan:
         deps = [resolve(d) for d in j["deps"]]
         if deps:
             cmd.append("--dependency=afterok:" + ":".join(deps))
+        if wraps(cfg):
+            return cmd + ["--wrap", shlex.join(["bash", *j["args"]])]
         return cmd + j["args"]
 
 
+def wraps(cfg) -> bool:
+    """True when sbatch must get `--wrap 'bash job.sh ...'` (module doc, Solar). The kit is on the
+    node's local disk, so the node must be pinned."""
+    if not cfg.get("submit_wrap", cfg["cluster"] == "solar"):
+        return False
+    flags = cfg["sbatch_flags"]
+    if not any(x in ("-w", "--nodelist") or x.startswith("--nodelist=") for x in flags):
+        raise SystemExit(f"{cfg['cluster']}: --wrap submission needs a pinned node (-w) in "
+                         "sbatch_flags; the kit is on that node's local disk")
+    return True
+
+
 def needs(cat, mid) -> tuple[list[str], list[str]]:
-    """(hard, soft) prep units the count stage of `mid` needs, besides its own prep.
-    hard: the in-scope control of a ChIP-seq measurement. soft: the users of a control."""
+    """(control, users): the prep units the count stage of `mid` needs, besides its own prep.
+    control: the control unit of a ChIP-seq measurement (in scope or not). users: the ChIP-seq
+    users of a control, every one of which `store.ext_for` reads."""
     m = cat.measurements[mid]
     if m["assay"] == "control":
         return [], [u for u in cat.users(mid) if u != mid]
     cu = cat.build_spec.get(mid, {}).get("control_unit", "")
-    return ([cu] if cu and cu in cat.measurements else []), []
+    return ([cu] if cu else []), []
+
+
+def control_measurement(cat, unit: str) -> dict:
+    """The `reads.prepare` input of a control unit outside measurements.tsv (in_scope 0): its
+    inputs.tsv rows, the `control` assay row, and the base view only. base_source follows the
+    files the unit has: a released filtered BAM (released_filtered), else an EpiATLAS noseq BAM
+    (noseq_filter), else an unfiltered BAM (our_filter)."""
+    if unit in cat.measurements:
+        raise SystemExit(f"{unit} is in measurements.tsv; use the prep stage of `epi4d build`")
+    rows = cat.inputs_by_unit.get(unit, [])
+    if not rows:
+        raise SystemExit(f"{unit}: no inputs.tsv rows")
+    users = cat.users(unit)
+    if not users:
+        raise SystemExit(f"{unit}: no build_spec row names it as control_unit")
+    roles = {r["role"] for r in rows}
+    for role, bs in (("filtered", "released_filtered"), ("noseq", "noseq_filter"),
+                     ("unfiltered", "our_filter")):
+        if role in roles:
+            break
+    else:
+        raise SystemExit(f"{unit}: no filtered, noseq or unfiltered BAM in inputs.tsv")
+    a = cat.assays.get("control")
+    return {"measurement_id": unit, "assay": "control", "assay_class": "control",
+            "assay_row": dict(a) if a is not None else None, "base_source": bs,
+            "inputs": [dict(r) for r in rows], "control_unit": "", "control_inputs": [],
+            "views": ["base"], "pe2se_source": "", "users": users,
+            "view_versions": {v: int(r["version"]) for v, r in cat.registry().items()}}
 
 
 def prep_size(cat, mid) -> str:
@@ -162,29 +222,35 @@ def plan_build(cat, cfg, kit, cfg_remote, cat_remote, ids, done, gates) -> Plan:
     if unknown:
         raise SystemExit(f"{len(unknown)} ids not in measurements.tsv, e.g. {unknown[0]}")
     batch = set(ids)
-    prep = {}
-    for mid in ids:
-        if mid in done:
-            continue
-        prep[mid] = plan.add("prep", mid, prep_size(cat, mid), [])
     for mid in ids:
         hard, soft = needs(cat, mid)
-        missing_hard = [u for u in hard if u not in batch and u not in done]
+        missing_hard = [u for u in hard if u in cat.measurements and u not in batch
+                        and u not in done]
         if missing_hard:
             raise SystemExit(f"{mid}: its control {missing_hard[0]} is neither in --ids nor in "
                              "--done; add it to --ids")
         missing_soft = [u for u in soft if u not in batch and u not in done]
         if missing_soft:
-            plan.notes.append(f"note: control {mid}: {len(missing_soft)} of {len(soft)} users are "
-                              "neither in --ids nor in --done; its count uses the others")
+            raise SystemExit(f"control {mid}: {len(missing_soft)} of {len(soft)} ChIP-seq users "
+                             "are neither in --ids nor in --done (its count reads every user's "
+                             f"prep meta.json); add them to --ids: {' '.join(missing_soft)}")
+    prep = {}
+    # control preps first: every edge then points to an earlier line
+    for mid in ids:
+        cu = needs(cat, mid)[0]
+        cu = cu[0] if cu else ""
+        if cu and cu not in cat.measurements and cu not in done and cu not in prep:
+            prep[cu] = plan.add("ctlprep", cu, "prep", [])
+    for mid in sorted(ids, key=lambda x: cat.measurements[x]["assay"] != "control"):
+        if mid in done:
+            continue
+        hard, _ = needs(cat, mid)
+        prep[mid] = plan.add("prep", mid, prep_size(cat, mid), [prep[u] for u in hard if u in prep])
+    for mid in ids:
+        hard, soft = needs(cat, mid)
         deps = [prep[u] for u in [mid] + hard + soft if u in prep]
         size = "count_gates" if gates else "count"
         plan.add("count", mid, size, deps, ["--gates"] if gates else [])
-    for mid in ids:
-        cu = cat.build_spec.get(mid, {}).get("control_unit", "")
-        if cu and cu not in cat.measurements:
-            plan.notes.append(f"note: {mid}: control unit {cu} is outside measurements.tsv; "
-                              "no job of its own")
     return plan
 
 
@@ -291,29 +357,31 @@ def oom_ended(s: dict | None) -> bool:
 
 def plan_retry(cat, cfg, kit, cfg_remote, cat_remote, ledger, sacct, done) -> Plan:
     plan = Plan(cfg, kit, cfg_remote, cat_remote)
-    latest = {}
+    latest = {}  # ("prep" | "count", unit) -> latest ledger row; a ctlprep row counts as a prep
     for r in ledger:
-        if r["stage"] in ("prep", "count"):
-            latest[(r["stage"], r["mid"])] = r
+        if r["stage"] in PREP_STAGES:
+            latest[("prep", r["mid"])] = r
+        elif r["stage"] == "count":
+            latest[("count", r["mid"])] = r
     retried = {}
-    for (stage, mid), r in sorted(latest.items()):
-        if stage != "prep" or not oom_ended(sacct.get(r["jobid"])):
+    for (kind, mid), r in sorted(latest.items()):
+        if kind != "prep" or not oom_ended(sacct.get(r["jobid"])):
             continue
-        size = prep_size(cat, mid)
+        size = "prep" if r["stage"] == "ctlprep" else prep_size(cat, mid)
         higher = SIZES[size][3]
         if mem_mb(r["mem"]) >= mem_mb(higher):
             plan.notes.append(f"note: prep {mid} job {r['jobid']} ran out of memory at "
                               f"{r['mem']}, already the higher size; not retried")
             continue
-        j = plan.add("prep", mid, size, [])
+        j = plan.add(r["stage"], mid, size, [])
         j["mem"] = higher
         retried[mid] = j
     if not retried:
         return plan
 
     def prep_edge(u):
-        """The edge a resubmitted count job needs to unit u's prep: a job dict, a live job id,
-        or None (finished or listed in done)."""
+        """The edge a resubmitted job needs to unit u's prep: a job dict, a live job id, or None
+        (finished or listed in done)."""
         if u in retried:
             return retried[u]
         if u in done:
@@ -330,8 +398,28 @@ def plan_retry(cat, cfg, kit, cfg_remote, cat_remote, ledger, sacct, done) -> Pl
         plan.notes.append(f"note: prep {u} job {r['jobid']} is {st or 'unknown'}; no edge")
         return None
 
-    for (stage, mid), r in sorted(latest.items()):
-        if stage != "count":
+    # ChIP-seq preps that wait on a retried control prep and have not run: resubmit them
+    for (kind, mid), r in sorted(latest.items()):
+        if kind != "prep" or r["stage"] != "prep" or mid in retried:
+            continue
+        hard, _ = needs(cat, mid)
+        if not any(u in retried for u in hard):
+            continue
+        st = sacct.get(r["jobid"], {}).get("State", "")
+        if st in LIVE_STATES and st != "PENDING":
+            plan.notes.append(f"note: prep {mid} job {r['jobid']} is {st}; not resubmitted")
+            continue
+        if st == "PENDING":
+            plan.cancel.append(r["jobid"])
+        elif st != "CANCELLED":
+            plan.notes.append(f"note: prep {mid} job {r['jobid']} is {st or 'unknown'}; "
+                              "not resubmitted")
+            continue
+        j = plan.add("prep", mid, prep_size(cat, mid), [e for e in map(prep_edge, hard) if e])
+        retried[mid] = j
+
+    for (kind, mid), r in sorted(latest.items()):
+        if kind != "count":
             continue
         hard, soft = needs(cat, mid)
         units = [mid] + hard + soft
@@ -380,8 +468,26 @@ def common(ap):
     ap.add_argument("--dry-run", action="store_true")
 
 
+def prep_control_main(argv) -> int:
+    """On the node (job.sh ctlprep): the base-view prep of a control unit outside
+    measurements.tsv, i.e. `work/<unit>/meta.json` and `reads/<unit>/base.tagAlign.gz`, which the
+    ctlmix views of its users read. No count stage and no h5."""
+    ap = argparse.ArgumentParser(prog="submit.py prep-control")
+    ap.add_argument("unit_id")
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--catalogue", required=True)
+    a = ap.parse_args(argv)
+    cfg = _config.load(a.config)
+    m = control_measurement(_catalogue.load(a.catalogue), a.unit_id)
+    from epi4d import reads  # the node's env; the laptop never runs this
+    reads.prepare(m, cfg, ["base"])
+    return 0
+
+
 def main(argv=None, runner=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "prep-control":
+        return prep_control_main(argv[1:])
     mode = argv[0] if argv and argv[0] in ("retry-oom", "job") else "build"
     if mode != "build":
         argv = argv[1:]
