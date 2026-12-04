@@ -18,7 +18,12 @@
   "conda_sh": "/localscratch/mfa76/epi4d_pilot/env/miniforge/etc/profile.d/conda.sh",
   "env_counts": "/localscratch/mfa76/epi4d_pilot/env/miniforge/envs/epi4d_py",
   "env_macs": "/localscratch/mfa76/epi4d_pilot/env/miniforge/envs/epi4d",
-  "sbatch_flags": ["-A", "compbio-lab", "-w", "cs-venus-03"],
+  "sbatch_flags": [
+    "-A",
+    "compbio-lab",
+    "-w",
+    "cs-venus-03"
+  ],
   "threads": 4,
   "download_streams": 4
 }

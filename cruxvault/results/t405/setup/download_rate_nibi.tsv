@@ -1,0 +1,10 @@
+cluster	file	host	streams	bytes	seconds	MBps	http_codes
+nibi	ENCFF027HTR	www.encodeproject.org	1	775995920	25.1	30.98	206
+nibi	ENCFF027HTR	www.encodeproject.org	4	2530854301	25.0	101.12	206,206,206,206
+nibi	ENCFF027HTR	www.encodeproject.org	8	4733624630	25.0	188.98	206,206,206,206,206,206,206,206
+nibi	ENCFF457VRT	www.encodeproject.org	1	294944944	25.0	11.78	206
+nibi	ENCFF457VRT	www.encodeproject.org	4	2769806500	25.0	110.59	206,206,206,206
+nibi	ENCFF457VRT	www.encodeproject.org	8	3725852666	25.1	148.71	206,206,206,206,206,206,206,206
+nibi	IHECRE00001002.H3K4me3.noseq	ihec-epigenomes.org	1	895991444	25.0	35.80	206
+nibi	IHECRE00001002.H3K4me3.noseq	ihec-epigenomes.org	4	1063305732	25.0	42.47	206,206,206,206
+nibi	IHECRE00001002.H3K4me3.noseq	ihec-epigenomes.org	8	1297631754	25.0	51.81	206,206,206,206,206,416,416,416

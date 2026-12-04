@@ -18,7 +18,10 @@
   "conda_sh": "/scratch/mforooz/epi4d/env/miniforge/etc/profile.d/conda.sh",
   "env_counts": "/scratch/mforooz/epi4d/env/miniforge/envs/epi4d_py",
   "env_macs": "/scratch/mforooz/epi4d/env/miniforge/envs/epi4d",
-  "sbatch_flags": ["--account", "def-maxwl"],
+  "sbatch_flags": [
+    "--account",
+    "def-maxwl"
+  ],
   "threads": 4,
   "download_streams": 4
 }
