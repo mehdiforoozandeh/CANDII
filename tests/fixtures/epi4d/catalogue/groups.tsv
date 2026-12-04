@@ -1,0 +1,4 @@
+group_id	group_name	n_cell_types	members
+CL:0000860	classical monocyte	1	cd14positivecd16negativeclassicalmonocyte
+EFO:0002067	K562	1	k562
+EFO:0002784	GM12878	1	gm12878

@@ -11,8 +11,8 @@ Day 1 of PLAN.md (catalogue, groups + split, Nibi/Solar setup, code, EpiATLAS di
 - PI go (row 18); EpiATLAS keep + diagnose (row 19); transfer via Duo master on node (row 20).
 
 ## In flight
-- Planner (fable) writing .orchestrate/plan.md in the worktree.
-- Laptop -> Nibi rsync of survey metadata to /project/def-maxwl/mforooz/epi4d/survey_inputs/ (A11), background shell.
+- Wave 1 builders C1-C5 running (plan: .orchestrate/plan.md in the worktree; Log section is the retry counter).
+- Survey metadata on Nibi (done).
 - Solar job 497150: second-method gate (a) check; result -> results/t399/pilot/closeout/ and PILOT.md section 2 (spec branch).
 
 ## Cluster

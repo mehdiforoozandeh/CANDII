@@ -4,3 +4,13 @@ jobid	cluster	purpose	submitted_utc	status	note
 497151	solar	close-out collect.py	2026-12-04	COMPLETED	
 497155	solar	close-out dump of TSVs	2026-12-04	COMPLETED	
 497156	solar	Solar-to-Nibi reachability test	2026-12-04	COMPLETED	MFA refuses BatchMode ssh
+497276	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
+497277	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
+497278	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
+497279	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
+497280	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
+497281	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
+29469156	nibi	setup: internet, runtime, download rate (C4)	2026-12-04	PENDING	/scratch/mforooz/epi4d/setup/probe_net.txt
+29469158	nibi	setup: env_setup.sh (C4)	2026-12-04	PENDING	
+29469160	nibi	setup: probe env, afterok 29469158 (C4)	2026-12-04	PENDING	
+497273	solar	setup: probe net + env (C4)	2026-12-04	RUNNING	cs-venus-03

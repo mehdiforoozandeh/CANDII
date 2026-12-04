@@ -12,3 +12,7 @@
 - 2026-12-04T11:43Z planner done: 16 chunks, waves 0-4 (.orchestrate/plan.md). Plan review spawned. ENCODE download already 44.09 TB (> PLAN 40 TB bound, < 60 TB stop).
 - 2026-12-04T11:46Z plan review returned 20+ findings; planner amending once with foreman rulings (A19-A21).
 - 2026-12-04T11:49Z plan amended (waves 0-5, 16 chunks); halves on every view add ~0.3-0.4 job-h/measurement (canary checkpoint item). Wave 0 (merge origin/main) starts.
+- 2026-12-04T11:51Z wave 0 merged (origin/main into build branch, a3acc1b3). Wave 1 (scope, groups, core library, cluster setup, EpiATLAS diagnosis) spawned.
+- 2026-12-04T11:54Z C1 scope tables: unstable component dedup found; send-back for deterministic tie-break (A22).
+- 2026-12-04T11:57Z EpiATLAS diagnosis submitted on Solar (497276-497281, ~8.2 job-h); leading suspect fragment length (IHEC 185/190 vs pilot 140/110). macs2 v1.1.4 arm follows cluster setup (A24).
+- 2026-12-04T11:58Z cluster setup submitted: Nibi 29469156/58/60, Solar 497273. One check scheduled in 45 min.
