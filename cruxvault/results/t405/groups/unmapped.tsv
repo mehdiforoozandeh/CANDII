@@ -1,0 +1,4 @@
+cell_key	name	native_id	reason
+184htert	184-hTERT	EFO:0009375	EFO:0009375 not in ENCODE biosample types
+heparg	HepaRG	EFO:0001186	EFO:0001186 not in ENCODE biosample types
+stimulatedactivatedmemorybcell	stimulated activated memory B cell	NTR:0000662	NTR:0000662 not in ENCODE biosample types
