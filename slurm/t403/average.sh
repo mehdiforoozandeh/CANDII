@@ -1,6 +1,6 @@
 #!/bin/bash
 # t403: run tools/onion_data/patch_average.py in the kit environment (h5py, torch).
-#   sbatch <kit>/slurm/t403/patch.sh <kit> --base ... --out ... --note ...
+#   sbatch <kit>/slurm/t403/average.sh <kit> --reference ... --tables ... --tracks ... (--out ... | --check)
 #SBATCH --account=def-maxwl
 #SBATCH --job-name=t403_avg
 #SBATCH --output=/project/def-maxwl/mforooz/ONION/logs/t403_avg_%j.out
