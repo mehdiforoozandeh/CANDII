@@ -16,7 +16,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(_ROOT / "tools"))
 
-from epi4d import catalogue, download, ids, reads  # noqa: E402
+from epi4d import catalogue, download, ids, reads, registry  # noqa: E402
 
 FIX = _ROOT / "tests" / "fixtures" / "epi4d" / "catalogue"
 PILOT = _ROOT / "cruxvault" / "results" / "t399" / "pilot" / "pilot_run.py"
@@ -79,12 +79,17 @@ def cfg(tmp_path):
             "sbatch_flags": [], "threads": 4, "download_streams": 1}
 
 
+REPAIR_COUNTS = {"read_length": 151, "tolerance_bp": 5, "unmapped_kept": 0, "rule_read_length": 3,
+                 "rule_tlen": 1, "rule_tlen_changed_length": 0, "proper_minus_outside_tolerance": 0}
+
+
 class Stub:
     """Records every step instead of running it. Captured line counts and fraglens read 100; the
     paired-end probe reads `probe`."""
 
-    def __init__(self, probe="1"):
+    def __init__(self, probe="1", read_len="100\n"):
         self.rec, self.fetched, self.removed, self.captured, self.probe = [], [], [], [], probe
+        self.read_len = read_len
 
     def run(self, step):
         self.rec.append(("run", step.name, step.view, step.cmd, step.image))
@@ -94,6 +99,10 @@ class Stub:
 
     def capture(self, cmd, image=False):
         self.captured.append(cmd)
+        if "noseq_repair.json" in cmd:
+            return json.dumps(REPAIR_COUNTS)
+        if "gzip -dc" in cmd and "head -n" in cmd:   # the A44 read-length probe
+            return self.read_len
         return self.probe if "samtools view -f 1" in cmd else "100\n"
 
     def fetch(self, row, dl_dir):
@@ -119,8 +128,16 @@ def _ready_control(cfg, unit, paired_end=False, n=1000):
     (rd / "base.tagAlign.gz").write_bytes(b"")
 
 
-def _prep(cat, cfg, mid, views=None, stub=None, ctl=True, **kw):
+def _long(cat, mid):
+    """A fixture measurement with 100 bp reads and both crops requested (decision A44)."""
     m = cat.measurement(mid)
+    m["read_length"] = "100"
+    m["views"] = [v for v in registry.VIEW_ORDER if v in set(m["views"]) | {"crop36", "crop50"}]
+    return m
+
+
+def _prep(cat, cfg, mid, views=None, stub=None, ctl=True, m=None, **kw):
+    m = m or cat.measurement(mid)
     if ctl and m["control_unit"] and not (Path(cfg["work"]) / m["control_unit"]).exists():
         _ready_control(cfg, m["control_unit"])
     stub = stub or Stub()
@@ -157,8 +174,8 @@ def test_released_filtered_runs_no_filter_pass(cat, cfg):
 
 
 def test_chip_se_plan(cat, cfg):
-    s, meta = _prep(cat, cfg, CHS)
-    m = cat.measurement(CHS)
+    m = _long(cat, CHS)
+    s, meta = _prep(cat, cfg, CHS, m=m)
     assert sorted(s.fetched) == ["ENCFF900CC1.bam", "ENCFF900CC2.bam"]
     assert s.names().count("bam2ta_base") == 2          # 2 replicates
     assert s.names().count("xcor") == 2 + 2             # 2 replicates + crop36, crop50
@@ -241,6 +258,136 @@ def test_epiatlas_noseq_plan(cat, cfg):
     assert FILTER[("chip", False, "base")] in s.cmds("filter_pe2se")[0]
     assert meta["pe2se_source"] == "filtered"
     assert any(EPI_CTL in c for c in s.cmds("ctlmix"))
+
+
+def test_epiatlas_noseq_repair_plan(cat, cfg):
+    """A43: one repair per noseq file, before every filter that reads it; the repaired BAM goes
+    with the inputs; the counts reach meta.json."""
+    s, meta = _prep(cat, cfg, EPI)
+    rep = Path(cfg["work"]) / EPI / "rep1" / "noseq_repair" / "repaired.bam"
+    n = s.names()
+    assert n.count("noseq_repair") == 1 and n.index("noseq_repair") < n.index("filter_base")
+    c = s.cmds("noseq_repair")[0]
+    assert c.startswith("samtools view -h ") and "-v L=151 -v T=5" in c and "samtools view -@ 4 -b" in c
+    for name in ("filter_base", "filter_nodedup", "pe2se_se_bam"):
+        assert str(rep) in s.cmds(name)[0], name
+        assert str(Path(cfg["dl"])) not in s.cmds(name)[0], name
+    assert meta["noseq_repair"] == {"read_length": 151, "tolerance_bp": reads.REPAIR_TLEN_TOL_BP,
+                                    "files": {m["file"]: REPAIR_COUNTS for m in
+                                              cat.measurement(EPI)["inputs"]}}
+    assert str(rep) in s.removed
+
+
+def test_noseq_repair_needs_a_read_length(cat, cfg):
+    for bad in ("unknown", "", "0", "75.5"):
+        m = cat.measurement(EPI)
+        m["read_length"] = bad
+        with pytest.raises(ValueError, match="noseq_repair needs"):
+            _prep(cat, cfg, EPI, m=m)
+
+
+def test_noseq_repair_skipped_once_readers_done(cat, cfg):
+    """With the counts kept and every reader done, the repair is not rerun (BAM deleted)."""
+    m = cat.measurement(EPI)
+    _ready_control(cfg, m["control_unit"])
+    plan = reads.Plan(m, cfg, m["views"], {r["file"]: True for r in m["inputs"]}, None)
+    step = next(x for x in plan.steps if x.name == "noseq_repair")
+    readers = [x for x in plan.steps if x is not step and str(plan.repair[m["inputs"][0]["file"]]["bam"]) in x.cmd]
+    assert {x.name for x in readers} == {"filter_base", "filter_nodedup", "pe2se_se_bam"}
+    assert not step.done()
+    cnt = plan.repair[m["inputs"][0]["file"]]["counts"]
+    cnt.parent.mkdir(parents=True)
+    cnt.write_text("{}")
+    assert not step.done()                       # readers not done, BAM missing
+    for x in readers:
+        x.done_if = lambda: True
+    assert step.done()
+
+
+# --------------------------------------------------------------------------- A43 repair awk
+
+def _repair(sam, L=50, T=5, tmp_path=None):
+    import shutil
+    import subprocess
+    if shutil.which("awk") is None:
+        pytest.skip("no awk")
+    cnt = tmp_path / "counts.json"
+    r = subprocess.run(["awk", "-v", f"L={L}", "-v", f"T={T}", "-v", f"C={cnt}", reads.REPAIR_AWK],
+                       input=sam, text=True, capture_output=True)
+    return r, (json.loads(cnt.read_text()) if cnt.exists() else None)
+
+
+def test_repair_awk_se_and_pe(tmp_path):
+    sam = ("@HD\tVN:1.6\n"
+           # single-end plus and minus: CIGAR becomes 50M either way
+           "s1\t0\tchr1\t100\t37\t1M\t*\t0\t0\tN\t#\n"
+           "s2\t16\tchr1\t200\t37\t1M\t*\t0\t0\tN\t#\n"
+           # proper pair, fragment 100..249 (TLEN 150); minus mate at 200 -> 200..249 = 50 bp
+           "p1\t99\tchr1\t100\t60\t1M\t=\t200\t150\tN\t#\n"
+           "p1\t147\tchr1\t200\t60\t1M\t=\t100\t-150\tN\t#\n"
+           # proper pair whose TLEN implies a 47 bp minus mate (within 5 bp of L): 47M
+           "p2\t99\tchr1\t300\t60\t1M\t=\t400\t147\tN\t#\n"
+           "p2\t147\tchr1\t400\t60\t1M\t=\t300\t-147\tN\t#\n"
+           # proper pair whose TLEN implies 90 bp (outside tolerance): keeps 50M
+           "p3\t99\tchr1\t500\t60\t1M\t=\t600\t190\tN\t#\n"
+           "p3\t147\tchr1\t600\t60\t1M\t=\t500\t-190\tN\t#\n"
+           # unmapped: untouched
+           "u1\t4\t*\t0\t0\t*\t*\t0\t0\tN\t#\n")
+    r, cnt = _repair(sam, tmp_path=tmp_path)
+    assert r.returncode == 0, r.stderr
+    out = r.stdout.splitlines()
+    assert out[0] == "@HD\tVN:1.6"
+    f = {(x.split("\t")[0], x.split("\t")[1]): x.split("\t") for x in out[1:]}
+    cig = {k: v[5] for k, v in f.items()}
+    assert cig == {("s1", "0"): "50M", ("s2", "16"): "50M", ("p1", "99"): "50M",
+                   ("p1", "147"): "50M", ("p2", "99"): "50M", ("p2", "147"): "47M",
+                   ("p3", "99"): "50M", ("p3", "147"): "50M", ("u1", "4"): "*"}
+    assert f[("p2", "147")][9] == "N" * 47 and f[("p2", "147")][10] == "#" * 47
+    assert f[("s2", "16")][9] == "N" * 50 and f[("s2", "16")][3] == "200"
+    assert f[("p1", "147")][8] == "-150" and f[("u1", "4")][9] == "N"   # TLEN and unmapped kept
+    # minus 5' end: POS + len - 1 equals the TLEN fragment end for p1 and p2
+    assert 200 + 50 - 1 == 100 + 150 - 1 and 400 + 47 - 1 == 300 + 147 - 1
+    assert cnt == {"read_length": 50, "tolerance_bp": 5, "unmapped_kept": 1, "rule_read_length": 6,
+                   "rule_tlen": 2, "rule_tlen_changed_length": 1,
+                   "proper_minus_outside_tolerance": 1}
+
+
+def test_repair_awk_rejects_a_non_noseq_record(tmp_path):
+    sam = "r1\t0\tchr1\t100\t37\t1M\t*\t0\t0\tN\t#\nr2\t0\tchr1\t200\t37\t36M\t*\t0\t0\tA\tI\n"
+    r, cnt = _repair(sam, tmp_path=tmp_path)
+    assert r.returncode == 3 and "CIGAR 36M" in r.stderr and cnt is None
+
+
+# --------------------------------------------------------------------------- A44 crops
+
+def test_crop_not_built_when_reads_not_longer_than_k(cat, cfg):
+    m = cat.measurement(TFS)                         # 50 bp: crop36 applies, crop50 does not
+    assert m["read_length"] == "50" and "crop50" not in m["views"]
+    s, meta = _prep(cat, cfg, TFS, views=m["views"] + ["crop50"], m=m)
+    assert [r[3][2] for r in s.rec if r[1] == "crop"] == [36]
+    assert set(meta["skipped_views"]) == {"crop50"} and "50 bp" in meta["skipped_views"]["crop50"]
+    assert "crop50" not in meta["views"] and "crop36" in meta["views"]
+    assert meta["read_length"] == 50 and meta["read_length_source"] == "catalogue"
+    again = reads.prepare(m, cfg, m["views"] + ["crop50"], runner=Stub())  # complete: no rerun
+    assert again == meta
+
+
+@pytest.mark.parametrize("probe,built", [("100\n", ["crop36", "crop50"]), ("36\n", [])])
+def test_crop_waits_for_base_read_length_when_unknown(cat, cfg, probe, built):
+    m = cat.measurement(BRD)                         # read length unknown everywhere
+    assert m["read_length"] == "unknown" and reads.catalogue_read_length(m) == (None, "unknown")
+    s, meta = _prep(cat, cfg, BRD, stub=Stub(probe="0\n", read_len=probe))
+    assert sum("head -n 100000" in c for c in s.captured) == 1
+    assert sorted({r[2] for r in s.rec if r[1] == "crop"}) == built
+    assert meta["read_length"] == int(probe) and meta["read_length_source"] == "base_reads"
+    assert sorted(meta["skipped_views"]) == sorted({"crop36", "crop50"} - set(built))
+    assert len([r for r in s.rec if r[1] == "crop"]) == len(built)  # crops only in the second pass
+
+
+def test_catalogue_read_length_falls_back_to_inputs():
+    m = {"read_length": "unknown", "inputs": [{"read_length": "76"}, {"read_length": "50"}]}
+    assert reads.catalogue_read_length(m) == (50, "inputs")
+    assert reads.catalogue_read_length({"read_length": "36", "inputs": []}) == (36, "catalogue")
 
 
 def test_control_plan(cat, cfg):
@@ -442,7 +589,7 @@ def test_awk_seed_is_below_mawk_clamp():
 
 def _mixed(cat):
     """CHS with replicate 2 paired-end: one SE and one PE replicate."""
-    m = cat.measurement(CHS)
+    m = _long(cat, CHS)
     m["inputs"] = [dict(r) for r in m["inputs"]]
     m["inputs"][1]["run_type"] = "PE"
     return m
@@ -587,7 +734,7 @@ def _ready_control_reads(cfg):
 @pytest.mark.parametrize("which", ["CHS", "CHP", "mixed"])
 def test_shell_runs_full_chip_prepare(cat, fake_shell, which):
     cfg = fake_shell
-    m = _mixed(cat) if which == "mixed" else cat.measurement({"CHS": CHS, "CHP": CHP}[which])
+    m = _mixed(cat) if which == "mixed" else _long(cat, {"CHS": CHS, "CHP": CHP}[which])
     _stage_inputs(cfg, m)
     _ready_control_reads(cfg)
     meta = reads.prepare(m, cfg, m["views"])

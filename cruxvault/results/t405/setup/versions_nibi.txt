@@ -1,1 +1,39 @@
-status	PENDING
+host	c667.nibi.sharcnet
+date	2026-12-04T14:21:03Z
+runtime	apptainer
+runtime_version	apptainer version 1.4.5
+runtime_module	apptainer/1.4.5
+apptainer_version	absent
+singularity_version	absent
+image_ref	docker://encodedcc/chip-seq-pipeline@sha256:acc1cdbeba69a87da2158862c8ca4696ecf24099dfdcbf89d9a3e9d1a0b42982
+sif	/scratch/mforooz/epi4d/images/chip-seq-pipeline_v2.2.2.sif
+sif_sha256	a8747c098c98e4c2445eef64447dc864b833ff5a4d597ea540ed4274e6647a8c
+n_task_scripts	35
+image_macs2	macs2 2.2.4
+image_samtools	samtools 1.9
+image_bedtools	bedtools v2.29.0
+env_macs.python	3.7.12
+env_macs.macs2	2.2.4
+env_macs.samtools	1.6
+env_macs.bedtools	2.31.1
+env_macs.phantompeakqualtools	1.2.2
+env_macs.r-base	4.2.3
+env_macs.pybigwig	0.3.22
+env_macs.numpy	1.21.6
+env_macs.pandas	1.3.5
+env_macs.h5py	3.7.0
+env_macs.scipy	1.7.3
+env_macs.ucsc-bedgraphtobigwig	472
+env_macs.ucsc-bedclip	469
+env_macs.pigz	2.8
+env_counts.python	3.11.18
+env_counts.numpy	2.4.6
+env_counts.pandas	3.1.2
+env_counts.h5py	3.16.0
+env_counts.pybigwig	0.3.30
+env_counts.scipy	1.17.1
+chrsz_md5	c95303fb77cc3e11d50e3c3a4b93b3fb
+umap_k36_sha256	70493447bf50d445b35824805b91a8e71477bb70d99e07d53bd2e542008541f3
+umap_k36_bytes	18933698
+umap_k50_sha256	f9f292039e36ff5088317e289b3d8193d29035a86d1f0e8941eea06ea393700c
+umap_k50_bytes	7969055

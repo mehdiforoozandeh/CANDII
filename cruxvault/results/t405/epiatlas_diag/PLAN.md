@@ -57,6 +57,7 @@ chr1-22, X, Y). Every arm also reports r and the ratio against the pilot's own t
 | fraglen_ihec | `--extsize` = IHEC `est_frag_len` (185, 190) | documented IHEC difference | fraglen_ihec |
 | no_filter | treatment = the pilot's no-dedup pooled tagAlign, i.e. the IHEC BAM without our filter pass; sval from its lines | our procedure | no_filter |
 | macs2_v114 | MACS2 2.1.1.20160309 and the v1.1.4 signal commands, from the ENCODE v1.1.4 image | documented IHEC difference | macs2_v114 |
+| noseq_repair | ChIP and control base tagAligns rebuilt from the noseq BAMs repaired as in `tools/epi4d/reads.py` (decision A43); fraglen re-estimated by the v2.2.2 xcor rule; p-value and fold-change tracks by `encode_task_macs2_signal_track_chip.py` | our procedure (added 2026-12-04, chunk C18) | noseq_repair |
 
 Two plan arms need no compute. The control subsampling rule gives the same control under both pipelines
 (fact 5). The control file is the one IHEC used (fact 6). Each is recorded as "resolved without compute".
@@ -69,11 +70,33 @@ exists. The arm job exits with code 3 and spends no compute when the image is mi
 The `replay` arm validates `diag.py`: it must reach r >= 0.9999 and a ratio of means within 0.999 to
 1.001 against the pilot track on both experiments. If it does not, no other arm of that experiment counts.
 
+## Arm noseq_repair (decision A43, added 2026-12-04 after the 6 default jobs ran)
+
+The EpiATLAS noseq BAMs store every mapped record as CIGAR `1M`, SEQ `N`, QUAL `#` (checked on
+cs-venus-03 on 200,000 records of each of the 4 pilot BAMs). The pilot's bam2ta therefore wrote 1 bp
+reads, and each minus-strand 5' end sat at the read's left end. The pilot fraglens (140, 110) are
+close to IHEC's (185, 190) minus (read length - 1): 144 and 116 for 42 bp and 75 bp reads.
+
+The arm repairs each noseq BAM (CIGAR `<L>M`, L = 42 for IHECRE00000004 and 75 for IHECRE00001002 from
+`configs/epi4d_v1/measurements.tsv`; a properly paired minus mate takes its length from TLEN when it
+is within 5 bp of L), then runs the pilot's base filter and bam2ta on ChIP and control, the no-dedup
+filter and xcor on the ChIP (read 1 for paired-end), and the v2.2.2 signal-track script with no
+control subsampling. `arm.json` holds the p-value comparison (`pearson_r`, `ratio_of_means`), the
+fold-change comparison (`fold_change`), the new `fraglen` beside `fraglen_ihec`, the line counts
+beside the pilot's, and the repair counts per BAM (`units.*.noseq_repair`).
+
+The arm "reaches" under the same rule as the others: r >= 0.99 on the p-value track of both
+experiments. It needs no replay check, because it changes the inputs and not `diag.py`'s signal
+chain (it runs the pipeline's own script, as the pilot did). Expected if A43 is the cause: fraglen
+near 185 and 190, and a p-value ratio of means near 1 on both experiments.
+
 ## Budget
 
 20 job-h at most (decision row 19). The planning unit is the pilot's mean signal-track time,
 4,927.81 s = 1.37 job-h per job. Default submission: 3 jobs x 2 experiments = 6 jobs = 8.2 job-h.
-With `macs2_v114`: 8 jobs = 11.0 job-h. `submit.sh` refuses a submission that would take the planned total
+With `macs2_v114`: 8 jobs = 11.0 job-h. The arm `noseq_repair` is
+planned at 3.0 job-h per job (repair, 2 or 3 filter passes, bam2ta, xcor and one signal track, from the
+pilot's step times), 2 jobs = 6.0 job-h, with a 12 h wall limit. `submit.sh` refuses a submission that would take the planned total
 in `jobs.tsv` past 20 job-h. Each job: cs-venus-03, 4 CPUs, 64 GB, 8 h wall limit.
 
 ## Verdict

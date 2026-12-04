@@ -6,7 +6,8 @@
 Columns of views.tsv: view, version, applies_to, needs, parameters, established_operation, gate.
 
 - `applies_to`: `all`, `chip` (ChIP-seq, not control), `accessibility`, `sample10` (the stratified 10%
-  sample) or `PE` (paired-end run type); a comma means "any of".
+  sample), `PE` (paired-end run type) or `read_length>k` (the catalogue read length exceeds k bp;
+  decision A44); a comma means "any of".
 - `needs`: the inputs a view reads, from the vocabulary `base` (the measurement's base reads, made from
   its `base_source`), `unfiltered` (the unfiltered BAM), `noseq` (the EpiATLAS noseq.bam), `control`
   (the control unit's base reads) and `umap` (the Umap single-read track for k). A `|` means "one of"
@@ -65,7 +66,7 @@ def _ctlmix(frac, pct):
 
 def _crop(k):
     return dict(
-        view=f"crop{k}", version=1, applies_to="all", needs=f"base,umap",
+        view=f"crop{k}", version=1, applies_to=f"read_length>{k}", needs=f"base,umap",
         parameters=f"k={k}; umap_track=umap_k{k}; keep a read when its 5' k-mer is uniquely mappable "
                    f"(plus strand [start,start+k), minus strand [end-k,end)); PE: keep a fragment "
                    f"when both mates are kept; fraglen=xcor on the kept reads; {HALVES}",
@@ -130,10 +131,32 @@ def write(path) -> Path:
     return path
 
 
-def views_for(m_row: dict, sample10: bool) -> list[str]:
-    """Views a measurement gets (decision rows 3, 4, 5), in VIEW_ORDER.
+CROP_K = {"crop36": 36, "crop50": 50}
 
-    Every measurement: base, depth50, depth25, depth10, crop36, crop50. ChIP-seq (assay_class
+
+def read_length_int(v) -> int | None:
+    """A catalogue read length as a positive int, or None when it is unknown (empty, `unknown`,
+    not an integer, or not positive)."""
+    try:
+        n = int(str(v).strip())
+    except (TypeError, ValueError):
+        return None
+    return n if n > 0 else None
+
+
+def crop_applies(read_length, k: int) -> bool:
+    """Decision A44: crop k only when the read length exceeds k. An unknown read length keeps the
+    crop; `reads.prepare` then skips it, with a recorded reason, when the base reads are not
+    longer than k."""
+    n = read_length_int(read_length)
+    return n is None or n > k
+
+
+def views_for(m_row: dict, sample10: bool) -> list[str]:
+    """Views a measurement gets (decision rows 3, 4, 5; A44), in VIEW_ORDER.
+
+    Every measurement: base, depth50, depth25, depth10; crop36 and crop50 when `read_length`
+    exceeds 36 or 50 bp, or is unknown (decision A44). ChIP-seq (assay_class
     narrow_histone, broad_histone or TF): ctlmix25, ctlmix50. accessibility: nodedup. run_type PE:
     pe2se (`mixed` and `unknown` get none until the run type is resolved per file). sample10:
     nodedup and mapq0, on any assay class. An assay_class outside ASSAY_CLASSES raises ValueError.
@@ -141,7 +164,8 @@ def views_for(m_row: dict, sample10: bool) -> list[str]:
     cls = m_row.get("assay_class")
     if cls not in ASSAY_CLASSES:
         raise ValueError(f"unknown assay_class {cls!r} for {m_row.get('measurement_id', m_row)}")
-    v = {"base", "depth50", "depth25", "depth10", "crop36", "crop50"}
+    v = {"base", "depth50", "depth25", "depth10"}
+    v |= {c for c, k in CROP_K.items() if crop_applies(m_row.get("read_length", ""), k)}
     if cls in CHIP_CLASSES:
         v |= {"ctlmix25", "ctlmix50"}
     if cls == "accessibility":

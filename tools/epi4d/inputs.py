@@ -23,7 +23,8 @@ Rules (plan chunk C6):
 3. the 10% sample: strata assay x source x run_type; per stratum the round-half-up(0.1 n) rows with
    the smallest ids.seed(measurement_id); then add (smallest seed first) or remove (largest seed
    first) over all strata until the total is round-half-up(0.1 N).
-4. views = registry.views_for(row, sample10) with run_type resolved from the files;
+4. views = registry.views_for(row, sample10) with run_type resolved from the files, and (ENCODE)
+   an unknown read length resolved from the files' mapped_read_length (decision A44);
    pe2se_source `unfiltered` for ENCODE paired-end, `filtered` for EpiATLAS paired-end.
 5. control: each ChIP-seq measurement gets a control_unit; a control outside the scope enters
    inputs.tsv with in_scope 0 and its filtered BAM (EpiATLAS: its ctl_noseq.bam) only.
@@ -412,6 +413,16 @@ def resolved_run_type(run_types, fallback: str) -> str:
 
 # ------------------------------------------------------------------------------- EpiATLAS index
 
+def resolved_read_length(catalogue_value, file_values) -> str:
+    """The read length the crop rule (decision A44) reads: the catalogue's value when it is a
+    positive integer, else the shortest `mapped_read_length` of the measurement's files when every
+    file has one, else `unknown`."""
+    if _registry.read_length_int(catalogue_value) is not None:
+        return str(catalogue_value)
+    n = [_registry.read_length_int(v) for v in file_values]
+    return str(min(n)) if n and None not in n else "unknown"
+
+
 def parse_epiatlas_accession(acc: str):
     """`IHECRE00000001.4:<uuid>` -> (epirr, version, uuid)."""
     m = re.match(r"^(IHECRE\d+)\.(\d+):([0-9a-f-]+)$", acc)
@@ -737,7 +748,8 @@ def _encode_measurement(m, a, enc, s10, partial):
     if base == "released_filtered":
         rows += [_input_row(mid, "1", f, "filtered", pv) for f in filt.values()]
     need_unf = base == "our_filter" or rt == "PE" or accessibility or s10
-    views_row = dict(m, run_type=rt)
+    views_row = dict(m, run_type=rt, read_length=resolved_read_length(
+        m["read_length"], [f.get("mapped_read_length") for f in filt.values()]))
     views = _registry.views_for(views_row, s10)
     if need_unf:
         missing = sorted(k for k in filt if k not in unf)

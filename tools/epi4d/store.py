@@ -169,6 +169,35 @@ def _read_json(path):
         return json.load(f)
 
 
+def control_user_fraglens(m: dict, cfg: dict) -> dict[str, int]:
+    """{user: pooled fraglen} from `<work>/<user>/meta.json` of every ChIP-seq user of a control
+    (`m["users"]`, set by `build.measurement`; submit.py makes the control's count wait on every
+    user's prep, decision A42). Raises, naming every user at fault, when `m` has no `users` list,
+    or a user has no prep meta.json or no fraglen in it. {} when the control has no user (the
+    caller then uses CONTROL_FALLBACK_FRAGLEN)."""
+    mid = m["measurement_id"]
+    if "users" not in m:
+        raise KeyError(f"{mid}: the control has no users list; build.measurement sets it from "
+                       "Catalogue.users")
+    work = Path(cfg["work"])
+    users = list(m["users"])
+    missing = [u for u in users if not (work / u / "meta.json").exists()]
+    if missing:
+        raise FileNotFoundError(f"{mid}: {len(missing)} of {len(users)} control users have no prep "
+                                f"meta.json under {work}: {', '.join(missing)}")
+    out, nofl = {}, []
+    for u in users:
+        fl = _read_json(work / u / "meta.json").get("fraglen")
+        if fl is None:
+            nofl.append(u)
+        else:
+            out[u] = int(fl)
+    if nofl:
+        raise ValueError(f"{mid}: control users with no fraglen in their prep meta.json: "
+                         f"{', '.join(nofl)}")
+    return out
+
+
 def ext_for(m: dict, cfg: dict, meta: dict, view: str = "base") -> tuple[int, int, str]:
     """(shift, extsize, fraglen_source) of a view (module doc, extension rule)."""
     cls = m.get("assay_class")
@@ -189,15 +218,10 @@ def ext_for(m: dict, cfg: dict, meta: dict, view: str = "base") -> tuple[int, in
             raise ValueError(f"{m['measurement_id']}: no fraglen in meta.json")
         return 0, int(meta["fraglen"]), "xcor"
     if cls == "control":
-        work = Path(cfg["work"])
-        users = list(m.get("users") or [])
-        if users:
-            missing = [u for u in users if not (work / u / "meta.json").exists()]
-            if missing:
-                raise FileNotFoundError(f"{m['measurement_id']}: control users without prep "
-                                        f"meta.json: {', '.join(missing)}")
-            fl = [int(_read_json(work / u / "meta.json")["fraglen"]) for u in users]
-            return 0, chip_mean(fl), "control_mean:" + ",".join(f"{u}={f}" for u, f in zip(users, fl))
+        fl = control_user_fraglens(m, cfg)
+        if fl:
+            return 0, chip_mean(list(fl.values())), "control_mean:" + ",".join(
+                f"{u}={f}" for u, f in fl.items())
         return 0, CONTROL_FALLBACK_FRAGLEN, "fallback_constant"
     raise ValueError(f"{m.get('measurement_id')}: unknown assay_class {cls!r}")
 

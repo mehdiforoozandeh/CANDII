@@ -60,3 +60,5 @@ Fir refused SSH sessions on 2026-12-04 and has no setup here.
 `https://bismap.hoffmanlab.org/raw/hg38/k36.umap.bed.gz` (18,933,698 bytes) and `.../k50.umap.bed.gz`
 (7,969,055 bytes), sizes from the server headers on 2026-12-04. The sha256 of each copy is in
 `versions_*.txt`.
+
+runtime difference: nibi apptainer apptainer version 1.4.5, solar singularity singularity-ce version 4.1.2-focal; reason: no runtime version is offered on both compute nodes (nibi offers apptainer = /scratch/mforooz/epi4d/code/setup/probe.sh: line 30: apptainer: command not found, singularity = /scratch/mforooz/epi4d/code/setup/probe.sh: line 31: singularity: command not found, modules apptainer/1(@apptainer/1.2.4) apptainer/1-1.2.4(@apptainer/1.2.4) apptainer/1.2.4 apptainer/1.3.4 apptainer/1.3.5 apptainer/1.4.5 ; solar offers apptainer = /localscratch/mfa76/epi4d/code/setup/probe.sh: line 30: apptainer: command not found, singularity = singularity-ce version 4.1.2-focal). The smoke check nibi_equals_solar decides whether the difference matters.
