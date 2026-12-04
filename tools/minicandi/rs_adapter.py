@@ -75,7 +75,8 @@ class ReadStartAdapter(C.MiniCandi):
             raise ValueError(f"ReadStartAdapter: input_depth {self.config['input_depth']!r} at "
                              f"scoring; only native is served")
         self.tables = tables_of(self.config, run_dir, tables)
-        self.store = Path(self.config["read_start_store"])
+        from minicandi.rs_dataset import store_roots
+        self.store = store_roots(self.config["read_start_store"])[0]   # the first root
         self.n_windows = 0
         self.n_open_edges = 0
         self._ds = None
@@ -124,7 +125,7 @@ class ReadStartAdapter(C.MiniCandi):
         key = (mid, which)
         if key not in self._kernels:
             from minicandi.rs_dataset import STORE_FILES
-            with h5py.File(self.store / mid / STORE_FILES[which], "r") as f:
+            with h5py.File(self.ds.rs_dir(mid) / STORE_FILES[which], "r") as f:
                 k = np.asarray(f.attrs["kernel"], np.float64)
                 nr = np.asarray(f.attrs["n_reads_strand"], np.float64)
             if k.shape != (RS.STRANDS, RS.KERNEL_WIDTH) or nr.shape != (RS.STRANDS,):
@@ -210,14 +211,26 @@ class ReadStartAdapter(C.MiniCandi):
         from minicandi.rs_dataset import STORE_FILES
         t0 = time.time()
         ds = self.ds
-        src_store, avg = Path(ds.rs_store), ds.rs_average_h5
+        avg = ds.rs_average_h5
         need = {m for m in mids if m in ds.rows}
         if avg is not None and self.config.get("average_input"):
             cells = {ds.rows[m]["cell"] for m in need}
             need |= {m for (c, _), m in ds.train_base.items() if c in cells}
-        files = [(m, f) for m in sorted(need) for f in STORE_FILES.values()
-                 if (src_store / m / f).is_file()]
-        nbytes = sum((src_store / m / f).stat().st_size for m, f in files)
+        multi = len(ds.rs_resolver.roots) > 1
+        # the source directory of each measurement: one root as before; several roots resolved
+        # per row (rs_dataset 'Several stores'), rows no root holds left out
+        if multi:
+            srcdir = {}
+            for m in ds.rows:
+                try:
+                    srcdir[m] = ds.rs_dir(m)
+                except ValueError:
+                    pass
+        else:
+            srcdir = {d.name: d for d in Path(ds.rs_store).iterdir()}
+        files = [(m, f) for m in sorted(need) if m in srcdir for f in STORE_FILES.values()
+                 if (srcdir[m] / f).is_file()]
+        nbytes = sum((srcdir[m] / f).stat().st_size for m, f in files)
         nbytes += Path(avg).stat().st_size if avg is not None else 0
         root = Path(root)
         root.mkdir(parents=True, exist_ok=True)
@@ -238,9 +251,9 @@ class ReadStartAdapter(C.MiniCandi):
 
         dst_store = root / "read_starts"
         dst_store.mkdir(exist_ok=True)
-        for d in src_store.iterdir():
-            dst = dst_store / d.name
-            if d.name in need:
+        for name, d in srcdir.items():
+            dst = dst_store / name
+            if name in need:
                 dst.mkdir(exist_ok=True)
                 for f in d.iterdir():
                     if f.name not in STORE_FILES.values() and not (dst / f.name).exists():
@@ -248,10 +261,10 @@ class ReadStartAdapter(C.MiniCandi):
             elif not (dst.exists() or dst.is_symlink()):
                 dst.symlink_to(d)
         with ThreadPoolExecutor(max_workers=max(1, int(threads))) as pool:
-            copied = sum(pool.map(lambda mf: copy_file(src_store / mf[0] / mf[1],
+            copied = sum(pool.map(lambda mf: copy_file(srcdir[mf[0]] / mf[1],
                                                        dst_store / mf[0] / mf[1]), files))
         ds._close_all()
-        ds.rs_store = dst_store
+        ds.set_store(dst_store)
         ds.config["read_start_store"] = str(dst_store)
         self.store = dst_store
         if avg is not None:

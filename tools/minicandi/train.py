@@ -296,10 +296,17 @@ def stage_read_starts(ds, stage_dir, threads: int = 8) -> dict:
     from minicandi.rs_dataset import STORE_FILES
     t0 = time.time()
     root = Path(stage_dir)
-    src_store = Path(ds.rs_store)
-    mids = [m for m in sorted(ds.allowed) if (src_store / m / STORE_FILES["counts"]).is_file()]
+    src = {}
+    for m in sorted(ds.allowed):
+        try:
+            d = ds.rs_dir(m)
+        except ValueError:
+            continue                    # no root holds it: its read fails as it would unstaged
+        if (d / STORE_FILES["counts"]).is_file():
+            src[m] = d
+    mids = list(src)
     avg = ds.rs_average_h5
-    need = sum((src_store / m / STORE_FILES["counts"]).stat().st_size for m in mids) \
+    need = sum((src[m] / STORE_FILES["counts"]).stat().st_size for m in mids) \
         + (Path(avg).stat().st_size if avg is not None else 0)
     root.mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(root).free
@@ -321,10 +328,10 @@ def stage_read_starts(ds, stage_dir, threads: int = 8) -> dict:
     dst_store = root / "read_starts"
 
     def copy(mid):
-        size = copy_file(src_store / mid / STORE_FILES["counts"],
+        size = copy_file(src[mid] / STORE_FILES["counts"],
                          dst_store / mid / STORE_FILES["counts"])
         for which in ("pr1", "pr2"):
-            s_, d_ = src_store / mid / STORE_FILES[which], dst_store / mid / STORE_FILES[which]
+            s_, d_ = src[mid] / STORE_FILES[which], dst_store / mid / STORE_FILES[which]
             if s_.exists() and not d_.exists():
                 d_.symlink_to(s_)
         return size
@@ -332,7 +339,7 @@ def stage_read_starts(ds, stage_dir, threads: int = 8) -> dict:
     with ThreadPoolExecutor(max_workers=max(1, int(threads))) as pool:
         nbytes = sum(pool.map(copy, mids))
     ds._close_all()
-    ds.rs_store = dst_store
+    ds.set_store(dst_store)
     ds.config["read_start_store"] = str(dst_store)
     if avg is not None:
         dst = root / "aux" / Path(avg).name
