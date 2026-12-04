@@ -1,0 +1,7 @@
+measurement_id	uid	source	accession	cell_key	assay	assay_class	lab	project	donor	run_type	read_length	rl_bin	component
+ENCODE.ENCSR900ATC.pooled	ENCODE|ENCSR900ATC	ENCODE	ENCSR900ATC	gm12878	ATAC-seq	accessibility	Lab Alpha, Stanford	ENCODE	ENCDO900AAA	PE	50.0	37-50	comp_atc
+ENCODE.ENCSR900CHP.pooled	ENCODE|ENCSR900CHP	ENCODE	ENCSR900CHP	k562	H3K27ac	histone	Lab Beta, Broad	ENCODE	ENCDO900BBB	PE	100.0	76-100	comp_chp
+ENCODE.ENCSR900CHS.pooled	ENCODE|ENCSR900CHS	ENCODE	ENCSR900CHS	k562	H3K4me3	histone	Lab Beta, Broad	ENCODE	ENCDO900BBB	SE	36.0	<=36	comp_chs
+ENCODE.ENCSR900CTL.pooled	ENCODE|ENCSR900CTL	ENCODE	ENCSR900CTL	k562	control	control	Lab Beta, Broad	ENCODE	ENCDO900BBB	SE	36.0	<=36	comp_ctl
+ENCODE.ENCSR900DNS.pooled	ENCODE|ENCSR900DNS	ENCODE	ENCSR900DNS	gm12878	DNase-seq	accessibility	Lab Gamma, UW	Roadmap	ENCDO900AAA	SE	36.0	<=36	comp_dns
+EpiATLAS.IHECRE00009001.1_0a1b2c3d-0000-4000-8000-000000000001.pooled	EpiATLAS|IHECRE00009001.1:0a1b2c3d-0000-4000-8000-000000000001	EpiATLAS	IHECRE00009001.1	cd14positivecd16negativeclassicalmonocyte	H3K27ac	histone	Centre Delta	Blueprint	donor_d1	PE	151.0	>150	comp_epi

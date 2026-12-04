@@ -1,0 +1,7 @@
+measurement_id	pipeline	pipeline_version	base_source	control_unit	aligner	centre	platform	depth_reads	sample10	pe2se_source	views
+ENCODE.ENCSR900ATC.pooled	atac-seq-pipeline	v1.9.1	released_filtered		bowtie2	ENCODE4	Illumina NovaSeq 6000	41000000	0	unfiltered	base,depth50,depth25,depth10,nodedup,crop36,crop50,pe2se
+ENCODE.ENCSR900CHP.pooled	chip-seq-pipeline2	v1.9.1	released_filtered	ENCODE.ENCSR900CTL.pooled	bowtie2	ENCODE4	Illumina NovaSeq 6000	38000000	1	unfiltered	base,depth50,depth25,depth10,ctlmix25,ctlmix50,nodedup,mapq0,crop36,crop50,pe2se
+ENCODE.ENCSR900CHS.pooled	chip-seq-pipeline2	v1.6.1	released_filtered	ENCODE.ENCSR900CTL.pooled	bwa	ENCODE3	Illumina HiSeq 2000	22000000	0		base,depth50,depth25,depth10,ctlmix25,ctlmix50,crop36,crop50
+ENCODE.ENCSR900CTL.pooled	chip-seq-pipeline2	v1.6.1	released_filtered		bwa	ENCODE3	Illumina HiSeq 2000	30000000	0		base,depth50,depth25,depth10,crop36,crop50
+ENCODE.ENCSR900DNS.pooled	dnase-seq-pipeline	v3.0.0-alpha.2	our_filter		bwa	ENCODE4	Illumina HiSeq 2500	unknown	0		base,depth50,depth25,depth10,nodedup,crop36,crop50
+EpiATLAS.IHECRE00009001.1_0a1b2c3d-0000-4000-8000-000000000001.pooled	ihec	unknown	noseq_filter	EpiATLAS.IHECRE00009001.1_0a1b2c3d-0000-4000-8000-0000000000c0.pooled	bwa	Centre Delta	Illumina HiSeq 2000	45000000	0	filtered	base,depth50,depth25,depth10,ctlmix25,ctlmix50,crop36,crop50,pe2se

@@ -1,0 +1,7 @@
+measurement_id	split	group_id	rule
+ENCODE.ENCSR900ATC.pooled	val_groups	EFO:0002784	group_hash
+ENCODE.ENCSR900CHP.pooled	test_b	EFO:0002067	track_hash
+ENCODE.ENCSR900CHS.pooled	train	EFO:0002067	group_hash
+ENCODE.ENCSR900CTL.pooled	train	EFO:0002067	group_hash
+ENCODE.ENCSR900DNS.pooled	val_groups	EFO:0002784	group_hash
+EpiATLAS.IHECRE00009001.1_0a1b2c3d-0000-4000-8000-000000000001.pooled	test_a	CL:0000860	group_hash
