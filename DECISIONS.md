@@ -81,3 +81,7 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Jobs: ENCSR806XIU ext 29417892 and read-start 29417893; ENCSR539TKY ext 29419179 and read-start 29419180; control ext 29419181. All gates passed. ENCSR539TKY balance scan 29418311: cut scores 1.03-1.14.
 - Choice: run patch_tables.py as a batch job (slurm/t403/patch.sh). Reason: build_tables imports torch, which the login node lacks.
 - Not done: the read-start reader takes one root (`read_start_store`), so training on store_t403 needs a reader change; the per-cell average files must be rebuilt for the new tables; the three sibling roots and both table folders need a Globus copy to Fir (230 files, 4.6 GB).
+
+## 2026-12-04 -- t403: stray extraction deleted; Globus copy listed
+- PI (via the peer): "yes delete after restore". After EXTRACT_DONE, deleted the 16 stray folders in Nibi /scratch/mforooz/t403/ctl/onion/work/ (ENCSR490JVQ, ENCSR491CCY, ENCSR491VZZ, ENCSR495GRN, ENCSR496DCY, ENCSR499CAZ, ENCSR499IIR, ENCSR499RMZ, ENCSR500ZGF, ENCSR501JET, ENCSR502IWF, ENCSR503UNI, ENCSR503YOF, ENCSR509MHV, ENCSR517CFV, ENCSR521AIV; 558 files, 31.5 GB). ENCSR720GSE stays. The originals stay in nearline tar onion-work__003.
+- PI: "yes run the globus copy". The peer runs it. Folder list with file counts and bytes: shared notes t403_globus_copy.md (5 folders, 251 files, 4,852,535,586 bytes).
