@@ -1,6 +1,6 @@
 """Tests for the Epi4D job scripts and cost collection (t405, chunk C12): submit.py dry runs on the
 fixture catalogue, retry-oom, collect on recorded steps and sacct text, the digest, job.sh's
-out-of-memory requeue with stub scheduler commands, and push_kit.sh's dirty-tree refusal."""
+out-of-memory exit with stub scheduler commands (decision A34), and push_kit.sh's dirty-tree refusal."""
 from __future__ import annotations
 
 import csv
@@ -97,11 +97,10 @@ def test_dry_run_lines_sizes_and_edges(capsys, tmp_path):
         pe2se = m in (ATC, CHP, EPI)
         assert a[a.index("-c") + 1] == ("8" if pe2se else "4")
         assert opt(a, "--mem=") == (["48G"] if pe2se else ["16G"])
-        assert "--requeue" in a
+        assert "--requeue" not in a
         tail = a[a.index(f"{KIT}/slurm/epi4d/job.sh"):]
         assert tail == [f"{KIT}/slurm/epi4d/job.sh", KIT, f"{KIT}/tests/fixtures/epi4d/cluster.json",
-                        "prep", m, f"{KIT}/tests/fixtures/epi4d/catalogue",
-                        "--oom-mem", "65536" if pe2se else "32768"]
+                        "prep", m, f"{KIT}/tests/fixtures/epi4d/catalogue"]
         c, _ = jobs[f"e4b_count_{m}"]
         assert c[c.index("-c") + 1] == "4" and opt(c, "--mem=") == ["16G"]
         assert opt(c, "--time=") == ["12:00:00"] and "--requeue" not in c
@@ -245,7 +244,7 @@ def test_retry_oom_one_retry_per_job(capsys, tmp_path):
                                     f"e4b_count_{CHP}", f"e4b_count_{CHS}", f"e4b_count_{BRD}"])
     j = by_name(sb)
     assert opt(j[f"e4b_prep_{CTL}"][0], "--mem=") == ["32G"]
-    assert j[f"e4b_prep_{CTL}"][0][-2:] == ["--oom-mem", "32768"]
+    assert j[f"e4b_prep_{CTL}"][0][-2:] == [CTL, f"{KIT}/tests/fixtures/epi4d/catalogue"]
     assert opt(j[f"e4b_prep_{CHP}"][0], "--mem=") == ["64G"]
     # count CTL: new CTL and CHP preps, live TFS prep 15; BRD (completed) and CHS (failed) no edge
     d = opt(j[f"e4b_count_{CTL}"][0], "--dependency=afterok:")[0].split(":")
@@ -407,13 +406,15 @@ def stub(d: Path, name: str, body: str):
     p.chmod(0o755)
 
 
-def run_job(tmp_path, build_rc, mem_mb, restart, extra=()):
+def run_job(tmp_path, build_rc, mode="prep", extra=()):
+    """job.sh with a stub `python` that exits build_rc, and stub scheduler commands that record
+    any call."""
     bin_ = tmp_path / "bin"
     bin_.mkdir(exist_ok=True)
     calls = tmp_path / "calls.txt"
     calls.write_text("")
-    for n in ("sbatch", "scontrol", "scancel", "squeue", "sleep"):
-        stub(bin_, n, f'echo "{n} $*" >> {calls}\n[ {n} = sbatch ] && echo 777\nexit 0\n')
+    for n in ("sbatch", "scontrol", "scancel", "squeue", "sacct", "srun"):
+        stub(bin_, n, f'echo "{n} $*" >> {calls}\nexit 0\n')
     stub(bin_, "python", f'echo "python $*" >> {calls}\nexit {build_rc}\n')
     (tmp_path / "conda.sh").write_text("conda() { return 0; }\n")
     cfg = json.loads(CFG.read_text())
@@ -424,30 +425,27 @@ def run_job(tmp_path, build_rc, mem_mb, restart, extra=()):
     cp = tmp_path / "cluster.json"
     cp.write_text(json.dumps(cfg))
     env = dict(os.environ, PATH=f"{bin_}:{os.environ['PATH']}", SLURM_JOB_ID="4242",
-               SLURM_MEM_PER_NODE=str(mem_mb), SLURM_RESTART_COUNT=str(restart))
-    r = subprocess.run(["bash", str(_ROOT / "slurm/epi4d/job.sh"), "/kit", str(cp), "prep", CHS,
+               SLURM_MEM_PER_NODE="16384", SLURM_RESTART_COUNT="0")
+    r = subprocess.run(["bash", str(_ROOT / "slurm/epi4d/job.sh"), "/kit", str(cp), mode, CHS,
                         "/kit/configs/epi4d_v1", *extra], capture_output=True, text=True, env=env)
     return r, calls.read_text(), root
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="no bash")
-def test_job_sh_requeues_once_on_oom(tmp_path):
-    r, calls, root = run_job(tmp_path, 137, 16384, 0, ["--oom-mem", "32768"])
-    assert "python -m epi4d build " + CHS in calls
-    assert "--stage prep" in calls
-    assert "sbatch --parsable -A fixture-account -n 1 -c 1 --mem=1G --time=00:15:00" in calls
-    assert "scontrol requeuehold 4242" in calls
-    helper = (root / "logs" / "oomfix_4242.sh").read_text()
-    assert "MinMemoryNode=32768" in helper and "scontrol release 4242" in helper
-    # second run (restart 1), or already at the higher size: no requeue
-    for mem, restart in ((32768, 1), (32768, 0)):
-        r, calls, _ = run_job(tmp_path, 137, mem, restart, ["--oom-mem", "32768"])
-        assert r.returncode == 137 and "requeuehold" not in calls
-    # success and a non-memory failure: no requeue
-    r, calls, _ = run_job(tmp_path, 0, 16384, 0, ["--oom-mem", "32768"])
-    assert r.returncode == 0 and "requeuehold" not in calls
-    r, calls, _ = run_job(tmp_path, 1, 16384, 0, ["--oom-mem", "32768"])
-    assert r.returncode == 1 and "requeuehold" not in calls
+def test_job_sh_exits_on_oom_without_scheduler_calls(tmp_path):
+    """Decision A34: an out-of-memory prep ends with its exit code; job.sh calls no scheduler
+    command in any case."""
+    for rc in (137, 1, 0):
+        r, calls, root = run_job(tmp_path, rc)
+        assert r.returncode == rc
+        assert f"python -m epi4d build {CHS}" in calls and "--stage prep" in calls
+        for cmd in ("sbatch", "scontrol", "scancel", "squeue", "sacct", "srun"):
+            assert not any(line.startswith(cmd + " ") for line in calls.splitlines())
+        assert f"end prep job=4242 rc={rc}" in (root / "work" / CHS / "progress_prep.txt").read_text()
+    r, calls, _ = run_job(tmp_path, 0, "count", ["--gates"])
+    assert r.returncode == 0 and "--stage count --gates" in calls
+    r, _, _ = run_job(tmp_path, 0, "prep", ["--oom-mem", "32768"])
+    assert r.returncode == 2, "the removed --oom-mem option is refused"
 
 
 # ------------------------------------------------------------------------------- push_kit.sh

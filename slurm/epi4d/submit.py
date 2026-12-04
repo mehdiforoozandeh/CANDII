@@ -19,12 +19,14 @@ control whose users are missing from both gets a printed note only: its count st
 that exist. A control unit outside measurements.tsv (in_scope 0) has no job of its own.
 
 Job sizes (PILOT.md section 4, foreman ruling 4):
-    prep             4 CPUs, 16G, 12 h; on out-of-memory job.sh requeues itself once at 32G
-    prep with pe2se  8 CPUs, 48G, 24 h; requeue at 64G
+    prep             4 CPUs, 16G, 12 h; retry-oom resubmits it once at 32G
+    prep with pe2se  8 CPUs, 48G, 24 h; retry-oom resubmits it once at 64G
     count            4 CPUs, 16G, 12 h (the scan peaked at 3.91 GB)
     count --gates    4 CPUs, 64G, 36 h (gate MACS2 on deep units peaked at 55.67 GB)
 Every job sets --time (Nibi's default is 15 minutes) and never --partition (the Alliance plugin
-picks it). No value goes through --export: job.sh takes positional arguments.
+picks it). No value goes through --export: job.sh takes positional arguments. No job passes
+--requeue (foreman decision A34): an out-of-memory prep simply ends, and a job lost to a node
+failure is left to the cluster's own JobRequeue setting and shows in sacct as NODE_FAIL.
 
 retry-oom. Reads the ledger and a recorded `sacct -X -P --format=JobID,State,ExitCode` text. Each
 latest prep job of a measurement that ended OUT_OF_MEMORY (or FAILED with exit code 137) and ran
@@ -121,13 +123,11 @@ class Plan:
         self.cancel: list[str] = []
 
     def add(self, stage, mid, size, deps, extra=()):
-        cpus, mem, time, oom = SIZES[size]
+        cpus, mem, time, _ = SIZES[size]
         args = [f"{self.kit}/{JOB}", self.kit, self.cfg_remote, stage, mid, self.cat_remote]
-        if oom:
-            args += ["--oom-mem", str(mem_mb(oom))]
         args += list(extra)
         j = {"stage": stage, "mid": mid, "cpus": cpus, "mem": mem, "time": time, "deps": list(deps),
-             "args": args, "requeue": stage == "prep", "jobid": None}
+             "args": args, "jobid": None}
         self.jobs.append(j)
         return j
 
@@ -136,8 +136,6 @@ class Plan:
         cmd = ["sbatch", "--parsable", *cfg["sbatch_flags"], "-n", "1",
                "-J", f"e4b_{j['stage']}_{j['mid']}", "-c", str(j["cpus"]), f"--mem={j['mem']}",
                f"--time={j['time']}", f"--output={cfg['logs'].rstrip('/')}/%x-%j.out"]
-        if j["requeue"]:
-            cmd.append("--requeue")
         deps = [resolve(d) for d in j["deps"]]
         if deps:
             cmd.append("--dependency=afterok:" + ":".join(deps))
@@ -309,7 +307,6 @@ def plan_retry(cat, cfg, kit, cfg_remote, cat_remote, ledger, sacct, done) -> Pl
             continue
         j = plan.add("prep", mid, size, [])
         j["mem"] = higher
-        j["args"][j["args"].index("--oom-mem") + 1] = str(mem_mb(higher))
         retried[mid] = j
     if not retried:
         return plan
@@ -366,7 +363,7 @@ def plan_aux(cfg, kit, cfg_remote, mode, out, ids) -> Plan:
     cpus, mem, time = AUX[mode]
     args = [f"{kit}/{JOB}", kit, cfg_remote, mode, out] + ([ids] if ids else [])
     plan.jobs.append({"stage": mode, "mid": Path(out).name, "cpus": cpus, "mem": mem,
-                      "time": time, "deps": [], "args": args, "requeue": False, "jobid": None})
+                      "time": time, "deps": [], "args": args, "jobid": None})
     return plan
 
 
