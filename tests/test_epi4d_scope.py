@@ -76,6 +76,26 @@ def test_select_needs_three_noncontrol_assays_and_one_row_per_component():
     assert S.set_index("uid").a["e4"] == "control"
 
 
+def test_select_and_cap_ignore_row_order():
+    # Same-source rows share a component, and one component spans two cell types: the kept row
+    # must not depend on input order (decision A22).
+    rows = []
+    for c in ["c1", "c2"]:
+        for i, m in enumerate(["H3K4me1", "H3K4me3", "H3K27ac", "H3K36me3"]):
+            for j in range(4):
+                rows.append(_row(f"{c}-{m}-{j}", c, m, lab=f"L{j % 2}", donor=f"D{i}{j}"))
+    rows += [_row("z-dup-a", "c1", "control"), _row("z-dup-b", "c2", "control"),
+             _row("z-dup-c", "c1", "control", source="EpiATLAS")]
+    U = _units(rows)
+    U.loc[U.uid.str.startswith("z-dup"), "component"] = "comp-z"
+    U.loc[U.uid.isin(["c1-H3K4me1-0", "c1-H3K4me1-1", "c2-H3K4me1-0"]), "component"] = "comp-m"
+    ref = set(scope.greedy_cap(scope.select(U)).uid)
+    assert "z-dup-a" in ref and "c1-H3K4me1-0" in ref
+    for seed in range(20):
+        sh = U.sample(frac=1, random_state=seed).reset_index(drop=True)
+        assert set(scope.greedy_cap(scope.select(sh)).uid) == ref
+
+
 def test_measurement_id_rule():
     assert scope.measurement_id("ENCODE|ENCSR141UTI") == "ENCODE.ENCSR141UTI.pooled"
     assert scope.measurement_id("EpiATLAS|IHECRE1.1:ab-c") == "EpiATLAS.IHECRE1.1_ab-c.pooled"
@@ -93,11 +113,11 @@ def test_pin_mismatch_refuses(tmp_path):
 def test_tracked_measurements_table():
     M = pd.read_csv(CFG / "measurements.tsv", sep="\t", dtype=str, keep_default_na=False)
     assert list(M.columns) == scope.MEAS_COLS
-    assert len(M) == 5420 and M.measurement_id.is_unique
+    assert len(M) == 5421 and M.measurement_id.is_unique
     assert M.cell_key.nunique() == 330
     assert M.assay.nunique() == 16
     assert M.groupby(["cell_key", "assay"]).size().max() <= 3
-    assert M.groupby(["cell_key", "assay"]).ngroups == 2828
+    assert M.groupby(["cell_key", "assay"]).ngroups == 2829
     assert (M.measurement_id == M.uid.map(scope.measurement_id)).all()
     assert list(M.measurement_id) == sorted(M.measurement_id)
     assert set(M.run_type) <= {"SE", "PE", "mixed", "unknown"}

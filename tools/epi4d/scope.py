@@ -1,15 +1,17 @@
 """Epi4D scope tables: the unit-table selection, the 3+ panel-assay filter and the greedy cap of 3.
 
-The selection and the cap are the logic of cruxvault/results/t399/recount/recount.py, unchanged
-(decision rows 1, 2, A6, A12): panel assays with a BAM, one row per read-set component (sorted by
-source, so ENCODE is kept before EpiATLAS), cell types with 3 or more non-control panel assays, then at
+The selection and the cap are the logic of cruxvault/results/t399/recount/recount.py (decision rows 1,
+2, A6, A12), with one change (decision A22): panel assays with a BAM, one row per read-set component
+(stable sort by source, so ENCODE is kept before EpiATLAS, then by uid; the recount's unstable sort made
+the kept row depend on row order), cell types with 3 or more non-control panel assays, then at
 most 3 measurements per cell type x assay, picked greedily for covariate spread (lab, run type, read
 length bin, donor, source; ties by uid).
 
     PYTHONPATH=tools python -m epi4d.scope --survey-root <SURVEY> --out configs/epi4d_v1
 
 The command refuses to run when an input's sha256 differs from <out>/inputs_pin.tsv. It asserts the
-stage counts, the cell-type and pair counts, and that the kept uid set equals <SURVEY>/scope_capped.tsv.
+stage counts and the cell-type and pair counts, and reports the uid difference against the t399
+<SURVEY>/scope_capped.tsv.
 It writes <out>/measurements.tsv and <out>/assays.tsv, and, with --results, stage_counts.tsv.
 """
 from __future__ import annotations
@@ -30,8 +32,10 @@ MARKS = {"H3K4me1", "H3K4me3", "H3K27ac", "H3K27me3", "H3K36me3", "H3K9me3", "H3
 NARROW = {"H3K4me2", "H3K4me3", "H3K9ac", "H3K27ac", "H2AFZ"}
 CAP_KEYS = ["lab", "layout", "rl_bin", "donor", "source"]
 
-EXPECT = {"candidate": 13355, "panel": 13214, "three_plus": 12140, "capped": 5420,
-          "cell_types": 330, "pairs": 2828, "assays": 16}
+# Counts under the deterministic component dedup (decision A22). The t399 recount gave 12,140 / 5,420 /
+# 2,828 with an unstable sort; see cruxvault/results/t405/scope/SCOPE.md.
+EXPECT = {"candidate": 13355, "panel": 13214, "three_plus": 12141, "capped": 5421,
+          "cell_types": 330, "pairs": 2829, "assays": 16}
 
 MEAS_COLS = ["measurement_id", "uid", "source", "accession", "cell_key", "assay", "assay_class",
              "lab", "project", "donor", "run_type", "read_length", "rl_bin", "component"]
@@ -100,11 +104,11 @@ def _stages(units: pd.DataFrame):
     if U.candidate.dtype != bool:
         U["candidate"] = U.candidate == "True"
     A = U[(U.status == "bam") & (U.candidate | (U.assay_group == "control")) & (U.assay_group != "RNA-seq")]
-    A = A.sort_values("source").drop_duplicates("component")
+    A = A.sort_values(["source", "uid"], kind="stable").drop_duplicates("component")
     B = U[U.status == "bam"].copy()
     B = B[(B.assay.isin(MARKS)) | (B.assay_group.isin(["accessibility", "CTCF", "POLR2A", "control"]))]
     B["a"] = B.assay.where(B.assay_group != "control", "control")
-    B = B.sort_values("source").drop_duplicates("component")
+    B = B.sort_values(["source", "uid"], kind="stable").drop_duplicates("component")
     na = B[B.a != "control"].groupby("cell_key").a.nunique()
     S = B[B.cell_key.isin(na[na >= 3].index)].copy()
     return A, B, S
@@ -219,15 +223,18 @@ def main(argv=None) -> int:
            "assays": K.a.nunique()}
     assert got == EXPECT, f"counts {got} != {EXPECT}"
     ref = pd.read_csv(a.survey_root / "scope_capped.tsv", sep="\t", dtype=str, usecols=["uid"])
-    assert set(K.uid) == set(ref.uid), "kept uid set differs from scope_capped.tsv"
+    n_in, n_out = len(set(K.uid) - set(ref.uid)), len(set(ref.uid) - set(K.uid))
     M = measurements_table(K)
     assert M.groupby(["cell_key", "assay"]).size().max() <= 3
     _write(M, a.out / "measurements.tsv")
     _write(assays_table(sorted(K.a.unique())), a.out / "assays.tsv")
     if a.results is not None:
         a.results.mkdir(parents=True, exist_ok=True)
-        _write(stage_counts(A, B, S, K), a.results / "stage_counts.tsv")
-    print(" ".join(f"{k} {v}" for k, v in got.items()))
+        sc = stage_counts(A, B, S, K)
+        sc.loc[len(sc)] = ("vs_t399_scope_capped", "in_new_not_t399", n_in)
+        sc.loc[len(sc)] = ("vs_t399_scope_capped", "in_t399_not_new", n_out)
+        _write(sc, a.results / "stage_counts.tsv")
+    print(" ".join(f"{k} {v}" for k, v in got.items()), f"vs_t399 in {n_in} out {n_out}")
     return 0
 
 
