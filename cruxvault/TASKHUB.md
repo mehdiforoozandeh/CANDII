@@ -81,6 +81,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t398` [implementation] fix the testbed half-split nesting check in the onion build: depth-thinned and keep-duplicates views draw their own random read halves, so their halves exceed or fall below the base halves (7 blind-retest rows fail verify, base rows pass) — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]], [[q90_can_a_count_space_model_like_minicandi_b\|q90]]
 - `t399` [data-acquisition] Epi4D: build the extended dataset (BAM catalogue, ENCODE-convention base view plus counterfactual views, balanced leakage-free split); spec in INSTRUCTIONS/BigDataSet-Dec01/SPEC.md
 - `t400` [implementation] rebuild the EIC counts under the ENCODE counting convention (5' start, then fraglen extension for ChIP-seq, 150 bp window for ATAC-seq and DNase-seq), same accessions, new store version
+- `t405` [data-acquisition] Epi4D build: catalogue, similarity groups and split, canary, wave, consolidation on Nibi (330 cell types, 15 assays + control, 5,420 measurements)
 
 ## Blocked
 
@@ -120,6 +121,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t184` [data-acquisition] Onion: blind build, batch 1 (51 blind rows, 11 controls, 10 outage reruns; the PI runs the submit command) — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]] — *open*
 - `t285` [data-acquisition] Onion: data set version with DNase-seq in the correction term: 4 row rebuilds, version build, baselines — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]] — *open*
 - `t399` [data-acquisition] Epi4D: build the extended dataset (BAM catalogue, ENCODE-convention base view plus counterfactual views, balanced leakage-free split); spec in INSTRUCTIONS/BigDataSet-Dec01/SPEC.md — *open*
+- `t405` [data-acquisition] Epi4D build: catalogue, similarity groups and split, canary, wave, consolidation on Nibi (330 cell types, 15 assays + control, 5,420 measurements) — *open*
 
 ### hpc-setup
 
