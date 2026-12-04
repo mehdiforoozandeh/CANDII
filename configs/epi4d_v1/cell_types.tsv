@@ -1,0 +1,331 @@
+cell_key	name	ontology_id	ontology_source	group_id	n_assays	n_measurements
+184htert	184-hTERT	EFO:0009375	unmapped:EFO:0009375	EFO:0009375	6	14
+a549	A549	EFO:0001086	cancer_line:EFO:0001086	EFO:0001086	15	40
+a673	A673	EFO:0002106	cancer_line:EFO:0002106	EFO:0002106	8	10
+acc112	ACC112	EFO:0007070	cancer_line:EFO:0007070	EFO:0007070	7	8
+activatedbcell	activated B cell	CL:0000236	encode_slim:NTR:0000506	CL:0000236	9	11
+activatedcd4positivealphabetamemorytcell	activated CD4-positive, alpha-beta memory T cell	CL:0000624	encode_slim:NTR:0000499	CL:0000624	7	16
+activatedcd4positivealphabetatcell	activated CD4-positive, alpha-beta T cell	CL:0000896	direct:ENCODE	CL:0000624	9	26
+activatedcd8positivealphabetamemorytcell	activated CD8-positive, alpha-beta memory T cell	CL:0000625	encode_slim:NTR:0000504	CL:0000625	8	11
+activatedcd8positivealphabetatcell	activated CD8-positive, alpha-beta T cell	CL:0000906	direct:ENCODE	CL:0000625	9	20
+activatednaivecd4positivealphabetatcell	activated naive CD4-positive, alpha-beta T cell	CL:0000624	encode_slim:NTR:0000497	CL:0000624	8	26
+activatednaivecd8positivealphabetatcell	activated naive CD8-positive, alpha-beta T cell	CL:0000625	encode_slim:NTR:0000502	CL:0000625	8	26
+activatedtcell	activated T-cell	CL:0000084	encode_slim:NTR:0000537	CL:0000084	8	27
+activatedthelper17cell	activated T-helper 17 cell	CL:0000624	encode_slim:NTR:0000635	CL:0000624	7	8
+activatedthelper1cell	activated T-helper 1 cell	CL:0000624	encode_slim:NTR:0000633	CL:0000624	7	10
+activatedthelper2cell	activated T-helper 2 cell	CL:0000624	encode_slim:NTR:0000634	CL:0000624	7	8
+adipocyte	adipocyte	CL:0000136	direct:ENCODE+EpiATLAS	CL:0002320	7	14
+adrenalgland	adrenal gland	UBERON:0002369	direct:ENCODE	UBERON:0002369	10	32
+adultendothelialprogenitorcell	adult endothelial progenitor cell	CL:0002619	direct:EpiATLAS	CL:0011026	6	14
+ag04449	AG04449	CL:0000057	encode_slim:CLO:0034837	CL:0000057	3	4
+ag04450	AG04450	CL:0000057	encode_slim:EFO:0006270	CL:0000057	6	7
+ag09309	AG09309	CL:0000057	encode_slim:CLO:0021752	CL:0000057	3	4
+ag09319	AG09319	CL:0000057	encode_slim:CLO:0021754	CL:0000057	3	4
+ag10803	AG10803	CL:0000057	encode_slim:CLO:0021511	CL:0000057	3	4
+alternativelyactivatedmacrophage	alternatively activated macrophage	CL:0000890	direct:EpiATLAS	CL:0000763	6	21
+amnion	amnion	UBERON:0000305	direct:ENCODE+EpiATLAS	UBERON:0016887	6	13
+amygdala	amygdala	UBERON:0001876	direct:EpiATLAS	UBERON:0000955	6	21
+angulargyrus	angular gyrus	UBERON:0002686	direct:ENCODE+EpiATLAS	UBERON:0000955	7	20
+aorta	aorta	UBERON:0000947	direct:ENCODE	UBERON:0003509	8	16
+ascendingaorta	ascending aorta	UBERON:0001496	direct:ENCODE	UBERON:0003509	8	19
+ascendingcolon	ascending colon	UBERON:0001156	direct:EpiATLAS	UBERON:0001155	6	21
+astrocyte	astrocyte	CL:0000127	direct:ENCODE	CL:0002319	13	24
+astrocyteofthecerebellum	astrocyte of the cerebellum	CL:0002603	direct:ENCODE	CL:0002319	3	4
+astrocyteofthespinalcord	astrocyte of the spinal cord	CL:0002606	direct:ENCODE	CL:0002319	3	4
+bandformneutrophil	band form neutrophil	CL:0000560	direct:EpiATLAS	CL:0000763	6	21
+basalmyoepithelialcellofmammarygland	basal-myoepithelial cell of mammary gland	CL:0002324	direct:EpiATLAS	CL:0000066	6	21
+bcell	B cell	CL:0000236	direct:ENCODE+EpiATLAS	CL:0000236	14	32
+be2c	BE2C	EFO:0005725	cancer_line:EFO:0005725	EFO:0005725	7	10
+bipolarneuron	bipolar neuron	CL:0000103	direct:ENCODE	CL:0002319	14	18
+bj	BJ	CL:0000057	encode_slim:EFO:0002779	CL:0000057	5	6
+blaer1	BLaER1	UBERON:0002371	encode_slim:EFO:0030018	UBERON:0002371	9	30
+bodyofpancreas	body of pancreas	UBERON:0001150	direct:ENCODE	UBERON:0001264	10	32
+brain	brain	UBERON:0000955	direct:ENCODE+EpiATLAS	UBERON:0000955	8	27
+brainmicrovascularendothelialcell	brain microvascular endothelial cell	CL:2000044	direct:ENCODE	CL:0000115	6	9
+breastepithelium	breast epithelium	UBERON:0008367	direct:ENCODE	UBERON:0000310	10	27
+brodmann1909area46	Brodmann (1909) area 46	UBERON:0006483	direct:EpiATLAS	UBERON:0000955	6	7
+bronchialepithelialcell	bronchial epithelial cell	CL:0002328	direct:ENCODE	CL:0000066	5	7
+caco2	Caco-2	EFO:0001099	cancer_line:EFO:0001099	EFO:0001099	8	19
+calu3	Calu3	EFO:0002819	cancer_line:EFO:0002819	EFO:0002819	8	10
+capillaryblood	capillary blood	UBERON:0013757	direct:EpiATLAS	UBERON:0000178	6	21
+cardiacfibroblast	cardiac fibroblast	CL:0002548	direct:ENCODE	CL:0002494	3	8
+cardiacmusclecell	cardiac muscle cell	CL:0000746	direct:ENCODE	CL:0002494	8	18
+cardiacmyoblast	cardiac myoblast	CL:0010021	direct:ENCODE	CL:0000056	4	5
+cardiovascularprogenitorcell	cardiovascular progenitor cell	CL:0002664	direct:ENCODE	CL:0000048	4	5
+caudatenucleus	caudate nucleus	UBERON:0001873	direct:ENCODE+EpiATLAS	UBERON:0000955	8	23
+cd14positivecd16negativeclassicalmonocyte	CD14-positive, CD16-negative classical monocyte	CL:0002057	direct:EpiATLAS	CL:0000576	6	21
+cd14positivemonocyte	CD14-positive monocyte	CL:0001054	direct:ENCODE	CL:0000576	13	31
+cd16positivecd56dimnaturalkillercellhuman	CD16-positive, CD56-dim natural killer cell, human	CL:0000939	direct:EpiATLAS	CL:0000623	6	21
+cd34negativecd41positivecd42positivemegakaryocytecell	CD34-negative, CD41-positive, CD42-positive megakaryocyte cell	CL:0002026	direct:EpiATLAS	CL:0000763	6	16
+cd34positivecd38negativehematopoieticstemcell	CD34-positive, CD38-negative hematopoietic stem cell	CL:0001024	direct:EpiATLAS	CL:0011026	6	7
+cd34positivecd38positivecommonmyeloidprogenitororcd34positivecd38positivecommonlymphoidprogenitor	CD34-positive, CD38-positive common myeloid progenitor OR CD34-positive, CD38-positive common lymphoid progenitor	CL:0000995	direct:EpiATLAS	CL:0011026	6	7
+cd38negativenaivebcell	CD38-negative naive B cell	CL:0002102	direct:EpiATLAS	CL:0000236	6	21
+cd4positivealphabetamemorytcell	CD4-positive, alpha-beta memory T cell	CL:0000897	direct:ENCODE+EpiATLAS	CL:0000624	7	24
+cd4positivealphabetatcell	CD4-positive, alpha-beta T cell	CL:0000624	direct:ENCODE+EpiATLAS	CL:0000624	9	26
+cd4positivecd25positivealphabetaregulatorytcell	CD4-positive, CD25-positive, alpha-beta regulatory T cell	CL:0000792	direct:ENCODE	CL:0000624	8	26
+cd4positivehelpertcell	CD4-positive helper T cell	CL:0000492	direct:EpiATLAS	CL:0000624	6	21
+cd8positivealphabetamemorytcell	CD8-positive, alpha-beta memory T cell	CL:0000909	direct:ENCODE+EpiATLAS	CL:0000625	7	24
+cd8positivealphabetatcell	CD8-positive, alpha-beta T cell	CL:0000625	direct:ENCODE+EpiATLAS	CL:0000625	10	27
+centralmemorycd4positivealphabetatcell	central memory CD4-positive, alpha-beta T cell	CL:0000904	direct:ENCODE+EpiATLAS	CL:0000624	7	24
+centralmemorycd8positivealphabetatcell	central memory CD8-positive, alpha-beta T cell	CL:0000907	direct:ENCODE+EpiATLAS	CL:0000625	8	13
+cerebellum	cerebellum	UBERON:0002037	direct:ENCODE+EpiATLAS	UBERON:0000955	8	15
+chondrocyte	chondrocyte	CL:0000138	direct:ENCODE	CL:0002320	8	10
+chorion	chorion	UBERON:0003124	direct:ENCODE	UBERON:0016887	6	13
+chorionicvillus	chorionic villus	UBERON:0007106	direct:ENCODE	UBERON:0000922	6	21
+chorionmembrane	chorion membrane	UBERON:0003124	direct:EpiATLAS	UBERON:0016887	5	6
+choroidplexusepithelialcell	choroid plexus epithelial cell	CL:0000706	direct:ENCODE	CL:0002319	3	4
+cingulategyrus	cingulate gyrus	UBERON:0002967	direct:ENCODE+EpiATLAS	UBERON:0000955	7	21
+classswitchedmemorybcell	class switched memory B cell	CL:0000972	direct:EpiATLAS	CL:0000236	6	21
+colon	colon	UBERON:0001155	direct:EpiATLAS	UBERON:0001155	6	21
+colonepithelialcell	colon epithelial cell	CL:0011108	direct:EpiATLAS	CL:0000066	3	10
+colonicmucosa	colonic mucosa	UBERON:0000317	direct:ENCODE+EpiATLAS	UBERON:0001155	10	27
+commonmyeloidprogenitorcd34positive	common myeloid progenitor, CD34-positive	CL:0001059	direct:ENCODE+EpiATLAS	CL:0011026	7	23
+conventionaldendriticcell	conventional dendritic cell	CL:0000990	direct:EpiATLAS	CL:0000451	3	4
+coronaryartery	coronary artery	UBERON:0001621	direct:ENCODE	UBERON:0003509	5	11
+dendriticcell	dendritic cell	CL:0000451	direct:ENCODE	CL:0000451	7	10
+dnd41	DND-41	CL:0000084	encode_slim:EFO:0007074	CL:0000084	14	16
+dohh2	DOHH2	CL:0000236	encode_slim:EFO:0002167	CL:0000236	11	12
+dorsolateralprefrontalcortex	dorsolateral prefrontal cortex	UBERON:0009834	direct:ENCODE	UBERON:0000955	9	25
+doublepositivealphabetathymocyte	double-positive, alpha-beta thymocyte	CL:0000809	direct:EpiATLAS	CL:0000084	5	13
+duodenalmucosa	duodenal mucosa	UBERON:0000320	direct:ENCODE+EpiATLAS	UBERON:0002108	7	21
+ectodermalcell	ectodermal cell	CL:0000221	direct:ENCODE	CL:0000221	6	8
+effectormemorycd4positivealphabetatcell	effector memory CD4-positive, alpha-beta T cell	CL:0000905	direct:ENCODE+EpiATLAS	CL:0000624	7	24
+effectormemorycd4positivealphabetatcellterminallydifferentiated	effector memory CD4-positive, alpha-beta T cell, terminally differentiated	CL:0001087	direct:EpiATLAS	CL:0000624	6	14
+effectormemorycd8positivealphabetatcell	effector memory CD8-positive, alpha-beta T cell	CL:0000913	direct:ENCODE+EpiATLAS	CL:0000625	8	26
+effectormemorycd8positivealphabetatcellterminallydifferentiated	effector memory CD8-positive, alpha-beta T cell, terminally differentiated	CL:0001062	direct:EpiATLAS	CL:0000625	4	5
+endocrinepancreas	endocrine pancreas	UBERON:0000016	direct:ENCODE+EpiATLAS	UBERON:0001264	7	18
+endodermalcell	endodermal cell	CL:0000223	direct:ENCODE	CL:0000223	9	25
+endothelialcell	endothelial cell	CL:0000115	direct:ENCODE	CL:0000115	8	10
+endothelialcellofumbilicalvein	endothelial cell of umbilical vein	CL:0002618	direct:ENCODE+EpiATLAS	CL:0000115	14	34
+epithelialcellofendometrialgland	epithelial cell of endometrial gland	CL:0009084	direct:EpiATLAS	CL:0000066	6	21
+epithelialcellofesophagus	epithelial cell of esophagus	CL:0002252	direct:ENCODE	CL:0000066	3	4
+epithelialcellofprostate	epithelial cell of prostate	CL:0002231	direct:ENCODE	CL:0000066	3	4
+epithelialcellofproximaltubule	epithelial cell of proximal tubule	CL:0002306	direct:ENCODE	CL:0000066	3	4
+erythroblast	erythroblast	CL:0000765	direct:ENCODE+EpiATLAS	CL:0011026	7	16
+erythroidprogenitorcell	erythroid progenitor cell	CL:0000038	direct:EpiATLAS	CL:0011026	6	7
+esi3	ES-I3	CL:0000034	encode_slim:EFO:0007076	CL:0000034	4	5
+esophagus	esophagus	UBERON:0001043	direct:ENCODE	UBERON:0001043	6	14
+esophagusmuscularismucosa	esophagus muscularis mucosa	UBERON:0004648	direct:ENCODE	UBERON:0001043	10	29
+esophagussquamousepithelium	esophagus squamous epithelium	UBERON:0006920	direct:ENCODE	UBERON:0001043	10	29
+extravilloustrophoblast	extravillous trophoblast	CL:0008036	direct:EpiATLAS	CL:0008036	6	21
+fibroblastofbreast	fibroblast of breast	CL:4006000	direct:ENCODE+EpiATLAS	CL:0000057	6	20
+fibroblastofdermis	fibroblast of dermis	CL:0002551	direct:ENCODE	CL:0000057	13	14
+fibroblastoflung	fibroblast of lung	CL:0002553	direct:ENCODE	CL:0000057	13	21
+fibroblastofmammarygland	fibroblast of mammary gland	CL:0002555	direct:ENCODE+EpiATLAS	CL:0000057	8	23
+fibroblastofpulmonaryartery	fibroblast of pulmonary artery	CL:0002557	direct:ENCODE	CL:0000057	3	4
+fibroblastoftheaorticadventitia	fibroblast of the aortic adventitia	CL:0002547	direct:ENCODE	CL:0000057	3	4
+fibroblastofvillousmesenchyme	fibroblast of villous mesenchyme	CL:0002558	direct:ENCODE	CL:0000057	3	4
+foreskinfibroblast	foreskin fibroblast	CL:1001608	direct:ENCODE+EpiATLAS	CL:0000057	8	26
+foreskinkeratinocyte	foreskin keratinocyte	CL:1001606	direct:ENCODE+EpiATLAS	CL:0000312	10	30
+foreskinmelanocyte	foreskin melanocyte	CL:2000045	direct:ENCODE+EpiATLAS	CL:0000148	8	24
+gastrocnemiusmedialis	gastrocnemius medialis	UBERON:0011907	direct:ENCODE	UBERON:0002101	10	32
+gastroesophagealsphincter	gastroesophageal sphincter	UBERON:0004550	direct:ENCODE	UBERON:0000945	9	26
+germinalmatrix	germinal matrix	UBERON:0000955	encode_slim:NTR:0001407	UBERON:0000955	5	12
+germinalneuroepithelium	germinal neuroepithelium	UBERON:0004022	direct:EpiATLAS	UBERON:0000483	5	12
+glutamatergicneuron	glutamatergic neuron	CL:0000679	direct:ENCODE	CL:0002319	9	12
+gm06990	GM06990	CL:0000236	encode_slim:EFO:0002783	CL:0000236	5	6
+gm12864	GM12864	CL:0000236	encode_slim:EFO:0005337	CL:0000236	3	4
+gm12865	GM12865	CL:0000236	encode_slim:EFO:0005338	CL:0000236	3	4
+gm12878	GM12878	CL:0000236	encode_slim:EFO:0002784	CL:0000236	15	27
+gm23248	GM23248	CL:0000057	encode_slim:EFO:0005723	CL:0000057	12	13
+gm23338	GM23338	CL:0000034	encode_slim:EFO:0007950	CL:0000034	14	25
+granulocytemonocyteprogenitorcell	granulocyte monocyte progenitor cell	CL:0000557	direct:EpiATLAS	CL:0011026	6	7
+h1	H1	CL:0000034	encode_slim:EFO:0003042	CL:0000034	14	36
+h54	H54	EFO:0002782	cancer_line:EFO:0002782	EFO:0002782	3	4
+h7	H7	CL:0000034	encode_slim:EFO:0005904	CL:0000034	4	6
+h9	H9	CL:0000034	encode_slim:EFO:0003045	CL:0000034	13	30
+hap1	HAP-1	EFO:0007598	cancer_line:EFO:0007598	EFO:0007598	7	9
+hct116	HCT116	EFO:0002824	cancer_line:EFO:0002824	EFO:0002824	15	37
+heart	heart	UBERON:0000948	direct:ENCODE	UBERON:0000948	7	10
+heartleftventricle	heart left ventricle	UBERON:0002084	direct:ENCODE	UBERON:0000948	10	32
+heartrightventricle	heart right ventricle	UBERON:0002080	direct:ENCODE	UBERON:0000948	9	30
+hek293	HEK293	CL:0000066	encode_slim:EFO:0001182	CL:0000066	6	11
+helas3	HeLa-S3	EFO:0002791	cancer_line:EFO:0002791	EFO:0002791	14	27
+hematopoieticcell	hematopoietic cell	CL:0000988	direct:EpiATLAS	CL:0000988	6	7
+heparg	HepaRG	EFO:0001186	unmapped:EFO:0001186	EFO:0001186	5	12
+hepatocyte	hepatocyte	CL:0000182	direct:ENCODE+EpiATLAS	CL:0000066	13	29
+hepg2	HepG2	EFO:0001187	cancer_line:EFO:0001187	EFO:0001187	15	33
+hffc6	HFFc6	CL:0000057	encode_slim:EFO:0009318	CL:0000057	8	10
+hffmyc	HFF-Myc	CL:0000057	encode_slim:EFO:0005710	CL:0000057	3	4
+hl60	HL-60	EFO:0002793	cancer_line:EFO:0002793	EFO:0002793	6	10
+hues48	HUES48	CL:0000034	encode_slim:EFO:0007083	CL:0000034	7	8
+hues6	HUES6	CL:0000034	encode_slim:EFO:0007086	CL:0000034	7	8
+hues64	HUES64	CL:0000034	encode_slim:EFO:0007089	CL:0000034	7	8
+igdnegativememorybcell	IgD-negative memory B cell	CL:0001053	direct:ENCODE	CL:0000236	6	21
+immatureconventionaldendriticcell	immature conventional dendritic cell	CL:0000840	direct:EpiATLAS	CL:0000451	6	19
+immaturenaturalkillercell	immature natural killer cell	CL:0000823	direct:ENCODE	CL:0000623	7	24
+imr90	IMR-90	CL:0000057	encode_slim:EFO:0001196	CL:0000057	15	19
+inducedpluripotentstemcell	induced pluripotent stem cell	CL:0000034	encode_slim:EFO:0004905	CL:0000034	6	9
+inflammatorymacrophage	inflammatory macrophage	CL:0000863	direct:ENCODE+EpiATLAS	CL:0000763	7	24
+ips15b	iPS-15b	CL:0000034	encode_slim:EFO:0007102	CL:0000034	6	7
+ips18a	iPS-18a	CL:0000034	encode_slim:EFO:0007105	CL:0000034	6	6
+ips20b	iPS-20b	CL:0000034	encode_slim:EFO:0007108	CL:0000034	7	9
+ipsdf1911	iPS DF 19.11	CL:0000034	encode_slim:EFO:0007096	CL:0000034	7	8
+ipsdf69	iPS DF 6.9	CL:0000034	encode_slim:EFO:0007098	CL:0000034	7	8
+ishikawa	Ishikawa	EFO:0005718	cancer_line:EFO:0005718	EFO:0005718	3	7
+k562	K562	EFO:0002067	cancer_line:EFO:0002067	EFO:0002067	15	32
+karpas422	Karpas-422	CL:0000236	encode_slim:EFO:0005719	CL:0000236	12	13
+keratinocyte	keratinocyte	CL:0000312	direct:ENCODE	CL:0000312	13	23
+kidney	kidney	UBERON:0002113	direct:ENCODE+EpiATLAS	UBERON:0002113	10	29
+kidneyepithelialcell	kidney epithelial cell	CL:0002518	direct:ENCODE	CL:0000066	5	6
+kms11	KMS-11	CL:0000988	encode_slim:EFO:0005694	CL:0000988	11	12
+koptk1	KOPT-K1	CL:0000084	encode_slim:EFO:0006283	CL:0000084	4	5
+largeintestine	large intestine	UBERON:0000059	direct:ENCODE	UBERON:0000059	7	10
+layerofhippocampus	layer of hippocampus	UBERON:0002305	direct:ENCODE+EpiATLAS	UBERON:0000955	7	22
+leftfrontallobe	left frontal lobe	UBERON:0002811	direct:EpiATLAS	UBERON:0000955	6	21
+leftlung	left lung	UBERON:0002168	direct:ENCODE	UBERON:0002048	9	20
+lefttemporallobe	left temporal lobe	UBERON:0002808	direct:EpiATLAS	UBERON:0000955	6	7
+leftventriclemyocardiuminferior	left ventricle myocardium inferior	UBERON:0000948	encode_slim:NTR:0000493	UBERON:0000948	9	10
+liver	liver	UBERON:0002107	direct:ENCODE+EpiATLAS	UBERON:0002107	10	27
+lncapclonefgc	LNCaP clone FGC	EFO:0005726	cancer_line:EFO:0005726	EFO:0005726	3	8
+loucy	Loucy	CL:0000084	encode_slim:EFO:0007112	CL:0000084	11	12
+lowerlegskin	lower leg skin	UBERON:0004264	direct:ENCODE	UBERON:0002097	4	12
+lowerlobeofleftlung	lower lobe of left lung	UBERON:0008953	direct:ENCODE	UBERON:0002048	9	20
+lowerlobeofrightlung	lower lobe of right lung	UBERON:0002171	direct:ENCODE	UBERON:0002048	9	11
+luminalepithelialcellofmammarygland	luminal epithelial cell of mammary gland	CL:0002326	direct:ENCODE+EpiATLAS	CL:0000066	6	21
+lung	lung	UBERON:0002048	direct:ENCODE	UBERON:0002048	10	26
+lymphnode	lymph node	UBERON:0000029	direct:EpiATLAS	UBERON:0000029	4	13
+lymphocyteofblineage	lymphocyte of B lineage	CL:0000945	direct:EpiATLAS	CL:0000842	6	11
+macrophage	macrophage	CL:0000235	direct:EpiATLAS	CL:0000763	6	21
+mammaryepithelialcell	mammary epithelial cell	CL:0002327	direct:ENCODE	CL:0000066	13	25
+mammaryglandepithelialcell	mammary gland epithelial cell	CL:0002327	direct:EpiATLAS	CL:0000066	5	6
+matureconventionaldendriticcell	mature conventional dendritic cell	CL:0000841	direct:EpiATLAS	CL:0000451	6	18
+matureeosinophil	mature eosinophil	CL:0000041	direct:EpiATLAS	CL:0000763	6	14
+matureneutrophil	mature neutrophil	CL:0000096	direct:EpiATLAS	CL:0000763	6	21
+mcf10a	MCF 10A	CL:0000066	encode_slim:EFO:0001200	CL:0000066	9	21
+mcf7	MCF-7	EFO:0001203	cancer_line:EFO:0001203	EFO:0001203	15	29
+megakaryocyteerythroidprogenitorcell	megakaryocyte-erythroid progenitor cell	CL:0000050	direct:EpiATLAS	CL:0011026	6	7
+melanocyte	melanocyte	CL:0000148	direct:EpiATLAS	CL:0000148	6	7
+memorybcell	memory B cell	CL:0000787	direct:ENCODE	CL:0000236	8	10
+mesenchymalstemcell	mesenchymal stem cell	CL:0000134	direct:ENCODE+EpiATLAS	CL:0000048	10	24
+mesenchymalstemcellofthebonemarrow	mesenchymal stem cell of the bone marrow	CL:0002540	direct:EpiATLAS	CL:0000048	6	14
+mesendoderm	mesendoderm	UBERON:0000922	encode_slim:NTR:0000856	UBERON:0000922	9	10
+mesodermalcell	mesodermal cell	CL:0000222	direct:ENCODE	CL:0000222	7	11
+mesothelialcellofepicardium	mesothelial cell of epicardium	CL:0011019	direct:ENCODE	CL:0002494	8	11
+mg63	MG63	EFO:0002234	cancer_line:EFO:0002234	EFO:0002234	5	7
+midneurogenesisradialglialcells	mid-neurogenesis radial glial cells	CL:0002319	encode_slim:NTR:0003830	CL:0002319	4	5
+mm1s	MM.1S	EFO:0005724	cancer_line:EFO:0005724	EFO:0005724	13	14
+monocyte	monocyte	CL:0000576	direct:EpiATLAS	CL:0000576	6	21
+mononuclearcell	mononuclear cell	CL:0000842	direct:ENCODE	CL:0000842	4	5
+mononuclearcellofbonemarrow	mononuclear cell of bone marrow	CL:0010004	direct:EpiATLAS	CL:0000842	6	7
+mononuclearcytotrophoblastcell	mononuclear cytotrophoblast cell	CL:0000523	direct:EpiATLAS	CL:0000523	6	21
+motorneuron	motor neuron	CL:0000100	direct:ENCODE	CL:0002319	4	15
+mucosaofdescendingcolon	mucosa of descending colon	UBERON:0004992	direct:ENCODE	UBERON:0001155	7	11
+mucosaoflargeintestine	mucosa of large intestine	UBERON:0001207	direct:EpiATLAS	UBERON:0000059	6	21
+mucosaofrectum	mucosa of rectum	UBERON:0003346	direct:ENCODE+EpiATLAS	UBERON:0000059	7	23
+mucosaofstomach	mucosa of stomach	UBERON:0001199	direct:ENCODE+EpiATLAS	UBERON:0000945	6	13
+musclelayerofcolon	muscle layer of colon	UBERON:0012489	direct:ENCODE+EpiATLAS	UBERON:0001155	7	20
+musclelayerofduodenum	muscle layer of duodenum	UBERON:0012488	direct:ENCODE+EpiATLAS	UBERON:0002108	6	19
+muscleofleg	muscle of leg	UBERON:0001383	direct:ENCODE	UBERON:0002101	7	10
+muscleoftrunk	muscle of trunk	UBERON:0001774	direct:ENCODE	UBERON:0000383	7	10
+myeloidcell	myeloid cell	CL:0000763	direct:EpiATLAS	CL:0000763	6	21
+myoepithelialcellofmammarygland	myoepithelial cell of mammary gland	CL:0002324	direct:ENCODE	CL:0000066	6	14
+myotube	myotube	CL:0002372	direct:ENCODE	CL:0002372	13	14
+naivebcell	naive B cell	CL:0000788	direct:ENCODE+EpiATLAS	CL:0000236	8	26
+naivetcell	naive T cell	CL:0000898	direct:EpiATLAS	CL:0000084	6	21
+naivethymusderivedcd4positivealphabetatcell	naive thymus-derived CD4-positive, alpha-beta T cell	CL:0000895	direct:ENCODE+EpiATLAS	CL:0000624	8	26
+naivethymusderivedcd8positivealphabetatcell	naive thymus-derived CD8-positive, alpha-beta T cell	CL:0000900	direct:ENCODE	CL:0000625	8	27
+naturalkillercell	natural killer cell	CL:0000623	direct:ENCODE	CL:0000623	9	28
+nb4	NB4	EFO:0002798	cancer_line:EFO:0002798	EFO:0002798	4	6
+ncih929	NCI-H929	EFO:0001221	cancer_line:EFO:0001221	EFO:0001221	13	15
+nephron	nephron	UBERON:0001285	direct:ENCODE	UBERON:0002113	7	24
+nephronprogenitorcell	nephron progenitor cell	CL:0011026	encode_slim:NTR:0000512	CL:0011026	8	10
+neuralcell	neural cell	CL:0002319	direct:ENCODE	CL:0002319	12	15
+neuralcrestcell	neural crest cell	CL:0011012	direct:ENCODE	CL:0000048	8	10
+neuralprogenitorcell	neural progenitor cell	CL:0011020	direct:ENCODE+EpiATLAS	CL:0011026	13	29
+neuralstemcell	neural stem cell	CL:0000047	direct:EpiATLAS	CL:0002319	5	12
+neuroepithelialstemcell	neuroepithelial stem cell	CL:0002259	direct:ENCODE	CL:0000723	4	5
+neuron	neuron	CL:0000540	direct:ENCODE	CL:0002319	6	7
+neuronalstemcell	neuronal stem cell	CL:0000047	direct:ENCODE	CL:0002319	10	17
+neurosphere	neurosphere	CL:0000034	encode_slim:NTR:0000427	CL:0000034	6	19
+neutrophil	neutrophil	CL:0000775	direct:ENCODE	CL:0000763	7	14
+neutrophilicmetamyelocyte	neutrophilic metamyelocyte	CL:0000582	direct:EpiATLAS	CL:0011026	6	21
+neutrophilicmyelocyte	neutrophilic myelocyte	CL:0000580	direct:EpiATLAS	CL:0011026	6	20
+nt2d1	NT2/D1	EFO:0005236	cancer_line:EFO:0005236	EFO:0005236	7	8
+ocily1	OCI-LY1	EFO:0005907	cancer_line:EFO:0005907	EFO:0005907	12	13
+ocily3	OCI-LY3	EFO:0006710	cancer_line:EFO:0006710	EFO:0006710	12	13
+ocily7	OCI-LY7	EFO:0006711	cancer_line:EFO:0006711	EFO:0006711	11	12
+omentalfatpad	omental fat pad	UBERON:0010414	direct:ENCODE	UBERON:0001013	3	9
+osteoblast	osteoblast	CL:0000062	direct:ENCODE	CL:0002320	12	13
+osteoclast	osteoclast	CL:0000092	direct:EpiATLAS	CL:0000763	6	14
+osteocyte	osteocyte	CL:0000137	direct:ENCODE	CL:0002320	8	10
+ovary	ovary	UBERON:0000992	direct:ENCODE	UBERON:0000992	10	26
+panc1	Panc1	EFO:0002713	cancer_line:EFO:0002713	EFO:0002713	10	14
+pancreas	pancreas	UBERON:0001264	direct:ENCODE	UBERON:0001264	9	30
+parathyroidadenoma	parathyroid adenoma	UBERON:0001132	encode_slim:NTR:0001226	UBERON:0001132	11	19
+pc3	PC-3	EFO:0002074	cancer_line:EFO:0002074	EFO:0002074	14	15
+pc9	PC-9	EFO:0002847	cancer_line:EFO:0002847	EFO:0002847	13	15
+peripheralbloodmononuclearcell	peripheral blood mononuclear cell	CL:2000001	direct:ENCODE+EpiATLAS	CL:0000842	7	23
+peyerspatch	Peyer's patch	UBERON:0001211	direct:ENCODE	UBERON:0001744	10	30
+placenta	placenta	UBERON:0001987	direct:ENCODE+EpiATLAS	UBERON:0001987	8	26
+placentalbasalplate	placental basal plate	UBERON:8600019	name_match:NTR:0003013	UBERON:0001987	6	11
+plasmacell	plasma cell	CL:0000786	direct:EpiATLAS	CL:0000842	6	21
+precursorbcell	precursor B cell	CL:0000817	direct:EpiATLAS	CL:0000236	6	21
+progenitorcellofendocrinepancreas	progenitor cell of endocrine pancreas	CL:0002351	direct:ENCODE	CL:0011026	8	10
+prostategland	prostate gland	UBERON:0002367	direct:ENCODE	UBERON:0002367	10	21
+psoasmuscle	psoas muscle	UBERON:0008450	direct:ENCODE	UBERON:0000383	9	24
+radialglialcell	radial glial cell	CL:0000681	direct:ENCODE	CL:0002319	4	5
+rectalsmoothmuscletissue	rectal smooth muscle tissue	UBERON:0018112	direct:ENCODE	UBERON:0000383	6	7
+rectumsmoothmuscletissue	rectum smooth muscle tissue	UBERON:0018112	direct:EpiATLAS	UBERON:0000383	5	6
+retinalpigmentepithelialcell	retinal pigment epithelial cell	CL:0002586	direct:ENCODE	CL:0009004	3	4
+rightatriumauricularregion	right atrium auricular region	UBERON:0006631	direct:ENCODE	UBERON:0000948	9	21
+rightcardiacatrium	right cardiac atrium	UBERON:0002078	direct:ENCODE	UBERON:0000948	7	12
+rightfrontallobe	right frontal lobe	UBERON:0002810	direct:EpiATLAS	UBERON:0000955	6	21
+rightlobeofliver	right lobe of liver	UBERON:0001114	direct:ENCODE	UBERON:0002107	10	31
+rightoccipitallobe	right occipital lobe	UBERON:0002807	direct:EpiATLAS	UBERON:0000955	6	7
+righttemporallobe	right temporal lobe	UBERON:0002809	direct:EpiATLAS	UBERON:0000955	6	7
+rwpe1	RWPE1	CL:0000066	encode_slim:EFO:0002323	CL:0000066	3	4
+rwpe2	RWPE2	CL:0000066	encode_slim:EFO:0007610	CL:0000066	9	11
+segmentedneutrophilofbonemarrow	segmented neutrophil of bone marrow	CL:0011114	direct:EpiATLAS	CL:0000763	6	21
+sigmoidcolon	sigmoid colon	UBERON:0001159	direct:ENCODE+EpiATLAS	UBERON:0001155	10	33
+sjcrh30	SJCRH30	EFO:0005722	cancer_line:EFO:0005722	EFO:0005722	7	9
+sjsa1	SJSA1	EFO:0002330	cancer_line:EFO:0002330	EFO:0002330	7	9
+skeletalmusclemyoblast	skeletal muscle myoblast	CL:0000515	direct:ENCODE	CL:0000056	13	15
+skeletalmusclesatellitecell	skeletal muscle satellite cell	CL:0000594	direct:ENCODE+EpiATLAS	CL:0011026	7	14
+skeletalmuscletissue	skeletal muscle tissue	UBERON:0001134	direct:ENCODE+EpiATLAS	UBERON:0000383	7	24
+sknmc	SK-N-MC	EFO:0002860	cancer_line:EFO:0002860	EFO:0002860	8	12
+sknsh	SK-N-SH	EFO:0003072	cancer_line:EFO:0003072	EFO:0003072	15	29
+smallintestine	small intestine	UBERON:0002108	direct:ENCODE	UBERON:0002108	7	24
+smoothmusclecell	smooth muscle cell	CL:0000192	direct:ENCODE	CL:0000192	12	13
+spinalcord	spinal cord	UBERON:0002240	direct:ENCODE	UBERON:0002240	7	10
+spleen	spleen	UBERON:0002106	direct:ENCODE	UBERON:0002106	10	33
+stimulatedactivatedeffectormemorycd8positivealphabetatcell	stimulated activated effector memory CD8-positive, alpha-beta T cell	CL:0000625	encode_slim:NTR:0000668	CL:0000625	7	10
+stimulatedactivatedmemorybcell	stimulated activated memory B cell	NTR:0000662	unmapped:NTR:0000662	NTR:0000662	7	8
+stimulatedactivatednaivebcell	stimulated activated naive B cell	CL:0000236	encode_slim:NTR:0000661	CL:0000236	8	17
+stimulatedactivatednaivecd8positivealphabetatcell	stimulated activated naive CD8-positive, alpha-beta T cell	CL:0000625	encode_slim:NTR:0000667	CL:0000625	8	27
+stomach	stomach	UBERON:0000945	direct:ENCODE	UBERON:0000945	10	32
+stomachsmoothmuscle	stomach smooth muscle	UBERON:0004222	direct:ENCODE+EpiATLAS	UBERON:0000945	7	21
+stromalcell	stromal cell	CL:0000499	direct:EpiATLAS	CL:0002320	6	21
+stromalcellofendometrium	stromal cell of endometrium	CL:0002255	direct:EpiATLAS	CL:0002320	6	14
+subcutaneousabdominaladiposetissue	subcutaneous abdominal adipose tissue	UBERON:0014455	direct:ENCODE+EpiATLAS	UBERON:0001013	7	23
+substantianigra	substantia nigra	UBERON:0002038	direct:ENCODE+EpiATLAS	UBERON:0000955	7	20
+sudhl6	SU-DHL-6	CL:0000236	encode_slim:EFO:0002357	CL:0000236	11	12
+suprapubicskin	suprapubic skin	UBERON:0036149	direct:ENCODE	UBERON:0002097	9	17
+syncytiotrophoblastcell	syncytiotrophoblast cell	CL:0000525	direct:EpiATLAS	CL:0000525	6	20
+tcell	T-cell	CL:0000084	direct:ENCODE+EpiATLAS	CL:0000084	8	27
+temporallobe	temporal lobe	UBERON:0001871	direct:ENCODE+EpiATLAS	UBERON:0000955	7	22
+testis	testis	UBERON:0000473	direct:ENCODE	UBERON:0000473	10	20
+thelper17cell	T-helper 17 cell	CL:0000899	direct:ENCODE	CL:0000624	8	21
+thelper1cell	T-helper 1 cell	CL:0000545	direct:ENCODE	CL:0000624	7	10
+thelper2cell	T-helper 2 cell	CL:0000546	direct:ENCODE	CL:0000624	7	10
+thoracicaorta	thoracic aorta	UBERON:0001515	direct:ENCODE	UBERON:0003509	9	18
+thymus	thymus	UBERON:0002370	direct:ENCODE	UBERON:0002370	7	17
+thyroidgland	thyroid gland	UBERON:0002046	direct:ENCODE+EpiATLAS	UBERON:0002046	10	32
+tibialartery	tibial artery	UBERON:0007610	direct:ENCODE	UBERON:0003509	9	25
+tibialnerve	tibial nerve	UBERON:0001323	direct:ENCODE	UBERON:0001021	10	30
+tonsilgerminalcenterbcell	tonsil germinal center B cell	CL:2000006	direct:EpiATLAS	CL:0000236	6	21
+transversecolon	transverse colon	UBERON:0001157	direct:ENCODE	UBERON:0001155	10	32
+trophoblast	trophoblast	UBERON:0000088	direct:ENCODE+EpiATLAS	UBERON:0000922	5	18
+trophoblastcell	trophoblast cell	CL:0000351	direct:ENCODE	CL:0000351	11	14
+typebpancreaticcell	type B pancreatic cell	CL:0000169	direct:ENCODE	CL:0000066	8	10
+ucsf4	UCSF-4	CL:0000034	encode_slim:EFO:0007116	CL:0000034	6	13
+unswitchedmemorybcell	unswitched memory B cell	CL:0000970	direct:EpiATLAS	CL:0000236	6	7
+upperlobeofleftlung	upper lobe of left lung	UBERON:0008952	direct:ENCODE	UBERON:0002048	10	32
+upperlobeofrightlung	upper lobe of right lung	UBERON:0002170	direct:ENCODE	UBERON:0002048	9	10
+urinarybladder	urinary bladder	UBERON:0001255	direct:ENCODE	UBERON:0001255	5	6
+uterus	uterus	UBERON:0000995	direct:ENCODE	UBERON:0000995	10	24
+vagina	vagina	UBERON:0000996	direct:ENCODE	UBERON:0000996	9	20
+venousblood	venous blood	UBERON:0013756	direct:EpiATLAS	UBERON:0000178	6	21
+werirb1	WERI-Rb-1	EFO:0005715	cancer_line:EFO:0005715	EFO:0005715	8	11
+wi38	WI38	CL:0000057	encode_slim:EFO:0001260	CL:0000057	3	6
+wtc11	WTC11	CL:0000057	encode_slim:EFO:0009747	CL:0000057	9	13

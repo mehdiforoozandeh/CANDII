@@ -1,0 +1,7 @@
+job_id	cluster	node	experiment	job	arms	planned_job_h	submitted_utc
+497276	solar	cs-venus-03	IHECRE00000004.H3K27ac	sval	replay,sval_ihec,sval_min	1.37	2026-12-04T11:57:01Z
+497277	solar	cs-venus-03	IHECRE00000004.H3K27ac	fraglen_ihec	fraglen_ihec	1.37	2026-12-04T11:57:01Z
+497278	solar	cs-venus-03	IHECRE00000004.H3K27ac	no_filter	no_filter	1.37	2026-12-04T11:57:01Z
+497279	solar	cs-venus-03	IHECRE00001002.H3K4me3	sval	replay,sval_ihec,sval_min	1.37	2026-12-04T11:57:01Z
+497280	solar	cs-venus-03	IHECRE00001002.H3K4me3	fraglen_ihec	fraglen_ihec	1.37	2026-12-04T11:57:01Z
+497281	solar	cs-venus-03	IHECRE00001002.H3K4me3	no_filter	no_filter	1.37	2026-12-04T11:57:01Z

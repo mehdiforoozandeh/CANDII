@@ -1,0 +1,8 @@
+assay	assay_class	pipeline	mapq	multimapping	filter_chrs	tn5_shift	ext_shift	ext_extsize
+ATAC-seq	accessibility	atac-seq-pipeline	30	4	chrM	1	-75	150
+CTCF	TF	chip-seq-pipeline2	30	0	none	0	0	fraglen
+DNase-seq	accessibility	dnase-seq-pipeline	10	0	chrM,chrEBV	0	-75	150
+H3K27ac	narrow_histone	chip-seq-pipeline2	30	0	none	0	0	fraglen
+H3K27me3	broad_histone	chip-seq-pipeline2	30	0	none	0	0	fraglen
+H3K4me3	narrow_histone	chip-seq-pipeline2	30	0	none	0	0	fraglen
+control	control	chip-seq-pipeline2	30	0	none	0	0	fraglen

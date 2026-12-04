@@ -1,0 +1,7 @@
+{
+ "chip_noseq_sampled": 200,
+ "chip_noseq_200": 200,
+ "failed": [],
+ "input_dirs_sampled": 50,
+ "input_dirs_with_ctl_noseq_bam": 20
+}

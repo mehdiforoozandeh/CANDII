@@ -79,6 +79,10 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t393` [implementation] convert predicted read-start counts to fold enrichment and signal p-values (on hold until the read-start comparison is reported; design in INSTRUCTIONS/t392_read_starts/PHASE2_DESIGN.md; PI decided 2026-11-24: expected p-value as headline with the plug-in beside it; fragment length from predicted-strand cross-correlation, with an assay-median second arm and the pipeline value as reference; predicted control for zero-shot, observed control first where control reads exist) — refs [[q75_can_one_minicandi_recipe_match_or_beat_t\|q75]], [[q63_how_well_do_the_signal_p_value_track_and\|q63]]
 - `t394` [implementation] Investigate why the read-start miniCANDI loses to the read-count version (low compute) — refs [[h49_the_full_combination_minicandi_trained_o\|h49]]
 - `t398` [implementation] fix the testbed half-split nesting check in the onion build: depth-thinned and keep-duplicates views draw their own random read halves, so their halves exceed or fall below the base halves (7 blind-retest rows fail verify, base rows pass) — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]], [[q90_can_a_count_space_model_like_minicandi_b\|q90]]
+- `t399` [data-acquisition] Epi4D: build the extended dataset (BAM catalogue, ENCODE-convention base view plus counterfactual views, balanced leakage-free split); spec in INSTRUCTIONS/BigDataSet-Dec01/SPEC.md
+- `t400` [data-acquisition] check the store row of ENCSR806XIU: about 3x read density on chr1-chr10 against chr11-22 (extension mean count chr1 6.3 vs chr15 1.73), control even; find the cause and list the training and evaluation rows that use it — refs [[q94]]
+- `t400` [implementation] rebuild the EIC counts under the ENCODE counting convention (5' start, then fraglen extension for ChIP-seq, 150 bp window for ATAC-seq and DNase-seq), same accessions, new store version
+- `t405` [data-acquisition] Epi4D build: catalogue, similarity groups and split, canary, wave, consolidation on Nibi (330 cell types, 15 assays + control, 5,420 measurements)
 
 ## Blocked
 
@@ -94,6 +98,8 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t304` [implementation] Onion: The answers to the PI's region questions — refs [[h32_a_smaller_budget_of_windows_ranks_the_ar\|h32]], [[h33_at_80_000_windows_training_on_r_blocks_o\|h33]], [[h34_at_a_limited_budget_20_000_windows_a_wei\|h34]], [[h35_256_evaluation_regions_are_enough\|h35]], [[h36_seeing_the_evaluation_loci_in_training_d\|h36]] — blocked by `t295`, `t296`, `t297`
 - `t362` [implementation] Onion: minimum useful covariate set on the model that mix-and-match selects: leave-one-field-out, groups, removal curve — refs [[q48_which_minicandi_design_choices_move_impu\|q48]] — blocked by `t220`, `t357`
 - `t369` [implementation] Scale miniCANDI from the settled design: choose the architecture and the data version, then scale data, context and model size — refs [[q48_which_minicandi_design_choices_move_impu\|q48]], [[q13_how_many_training_windows_and_how_much_d\|q13]] — blocked by `t363`, `t364`
+- `t401` [implementation] retrain the settled miniCANDI recipe on the ENCODE-convention EIC counts, with read overlap as an ablation arm; rerun other ablations only if scores move beyond the noise floor — blocked by `t400`
+- `t402` [implementation] count-to-comparison-space converters (fold change over control, 5' cut counts, arcsinh p-value, 32/64/128 bp pooling) and a gate that reproduces ENCODE's released bigwigs from observed counts — blocked by `t400`
 
 ## By category
 
@@ -115,6 +121,9 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t119` [data-acquisition] rebuild the two DNase MAPQ arms (C12M02 mapq 0 and 10) with multimapping off, so the MAPQ cut applies; the t112 builds are byte-identical to the DNase base — refs [[h15_one_transformation_conditioned_on_the_so\|h15]] — *open*
 - `t184` [data-acquisition] Onion: blind build, batch 1 (51 blind rows, 11 controls, 10 outage reruns; the PI runs the submit command) — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]] — *open*
 - `t285` [data-acquisition] Onion: data set version with DNase-seq in the correction term: 4 row rebuilds, version build, baselines — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]] — *open*
+- `t399` [data-acquisition] Epi4D: build the extended dataset (BAM catalogue, ENCODE-convention base view plus counterfactual views, balanced leakage-free split); spec in INSTRUCTIONS/BigDataSet-Dec01/SPEC.md — *open*
+- `t400` [data-acquisition] check the store row of ENCSR806XIU: about 3x read density on chr1-chr10 against chr11-22 (extension mean count chr1 6.3 vs chr15 1.73), control even; find the cause and list the training and evaluation rows that use it — refs [[q94]] — *open*
+- `t405` [data-acquisition] Epi4D build: catalogue, similarity groups and split, canary, wave, consolidation on Nibi (330 cell types, 15 assays + control, 5,420 measurements) — *open*
 
 ### hpc-setup
 
@@ -187,6 +196,9 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t393` [implementation] convert predicted read-start counts to fold enrichment and signal p-values (on hold until the read-start comparison is reported; design in INSTRUCTIONS/t392_read_starts/PHASE2_DESIGN.md; PI decided 2026-11-24: expected p-value as headline with the plug-in beside it; fragment length from predicted-strand cross-correlation, with an assay-median second arm and the pipeline value as reference; predicted control for zero-shot, observed control first where control reads exist) — refs [[q75_can_one_minicandi_recipe_match_or_beat_t\|q75]], [[q63_how_well_do_the_signal_p_value_track_and\|q63]] — *open*
 - `t394` [implementation] Investigate why the read-start miniCANDI loses to the read-count version (low compute) — refs [[h49_the_full_combination_minicandi_trained_o\|h49]] — *open*
 - `t398` [implementation] fix the testbed half-split nesting check in the onion build: depth-thinned and keep-duplicates views draw their own random read halves, so their halves exceed or fall below the base halves (7 blind-retest rows fail verify, base rows pass) — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]], [[q90_can_a_count_space_model_like_minicandi_b\|q90]] — *open*
+- `t400` [implementation] rebuild the EIC counts under the ENCODE counting convention (5' start, then fraglen extension for ChIP-seq, 150 bp window for ATAC-seq and DNase-seq), same accessions, new store version — *open*
+- `t401` [implementation] retrain the settled miniCANDI recipe on the ENCODE-convention EIC counts, with read overlap as an ablation arm; rerun other ablations only if scores move beyond the noise floor — *blocked*
+- `t402` [implementation] count-to-comparison-space converters (fold change over control, 5' cut counts, arcsinh p-value, 32/64/128 bp pooling) and a gate that reproduces ENCODE's released bigwigs from observed counts — *blocked*
 
 ### visualization
 
@@ -486,4 +498,4 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t371` [implementation] Deviance-based eval set beside the current headline metrics: Poisson deviance skill for imputation and correction, deviance calibration ratio, tested for ranking and depth behaviour — *done* → `[Merged`
 - `t392` [implementation] miniCANDI on read-start counts: full combination trained on stranded/unstranded read starts, side by side with the read-count version; then transforms from predicted read starts to every signal format — refs [[q75_can_one_minicandi_recipe_match_or_beat_t\|q75]] — *done* → `results/t392/SIDE_BY_SIDE.md`
 - `t395` [implementation] smooth the read-start model's start-space means before conversion (seed 0) and measure its error-correlation length — refs [[h54_the_fixed_training_budget_80_000_windows\|h54]], [[h50_the_nb_moment_match_which_treats_neighbo\|h50]] — *done* → `results/t395/SMOOTHING.md`
-- `t400` [data-acquisition] check the store row of ENCSR806XIU: about 3x read density on chr1-chr10 against chr11-22 (extension mean count chr1 6.3 vs chr15 1.73), control even; find the cause and list the training and evaluation rows that use it — refs [[q94]] — *done* → `results/t400_encsr806xiu/REPORT.md`
+- `t403` [data-acquisition] rewrite the Epi4D build plan to fit 2 weeks of wall time — *done* → `INSTRUCTIONS/BigDataSet-Dec01/PLAN.md`

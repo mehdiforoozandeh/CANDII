@@ -1,0 +1,1062 @@
+experiment	stage	step	view	wall_s	rss_kb
+ENCSR000AMH	build	signal_chip	base	10158.6	
+ENCSR000AMH	build	ctlmix	ctlmix25.tagAlign.gz	130.9	
+ENCSR000AMH	build	ctlmix	ctlmix50.tagAlign.gz	115.4	
+ENCSR000AMH	build	scan	base	41.2	3578224
+ENCSR000AMH	build	scan	pr1	31.7	3726668
+ENCSR000AMH	build	scan	pr2	31.5	3726668
+ENCSR000AMH	build	scan	nodedup	42.8	3726668
+ENCSR000AMH	build	scan	mapq0	46.5	3726668
+ENCSR000AMH	build	scan	depth50	26.1	3726668
+ENCSR000AMH	build	scan	depth25	17.8	3726668
+ENCSR000AMH	build	scan	depth10	12.2	3726668
+ENCSR000AMH	build	scan	ctlmix25	44.9	3726668
+ENCSR000AMH	build	scan	ctlmix50	46.6	3753116
+ENCSR000AMH	build	macs2_pileup	base	1278.2	
+ENCSR000AMH	build	gate_b	base	57.3	
+ENCSR000AMH	build	gate_a	base	1058.4	
+ENCSR000AMH	prep	flagstat	ENCFF179LZK.bam	56.5	
+ENCSR000AMH	prep	filter_base	ENCFF179LZK.bam	519.6	
+ENCSR000AMH	prep	bam2ta_base	ENCFF179LZK.bam	31.1	
+ENCSR000AMH	prep	filter_nodedup	ENCFF179LZK.bam	503.4	
+ENCSR000AMH	prep	bam2ta_nodedup	ENCFF179LZK.bam	33.9	
+ENCSR000AMH	prep	filter_mapq0	ENCFF179LZK.bam	637.7	
+ENCSR000AMH	prep	bam2ta_mapq0	ENCFF179LZK.bam	38.2	
+ENCSR000AMH	prep	xcor_bam2ta	ENCFF179LZK.bam	32.3	
+ENCSR000AMH	prep	xcor	ENCFF179LZK.bam	335.1	
+ENCSR000AMH	prep	flagstat	ENCFF976ACY.bam	16.5	
+ENCSR000AMH	prep	filter_base	ENCFF976ACY.bam	619.7	
+ENCSR000AMH	prep	bam2ta_base	ENCFF976ACY.bam	36.7	
+ENCSR000AMH	prep	filter_nodedup	ENCFF976ACY.bam	568.9	
+ENCSR000AMH	prep	bam2ta_nodedup	ENCFF976ACY.bam	39.7	
+ENCSR000AMH	prep	filter_mapq0	ENCFF976ACY.bam	742.5	
+ENCSR000AMH	prep	bam2ta_mapq0	ENCFF976ACY.bam	42.7	
+ENCSR000AMH	prep	xcor_bam2ta	ENCFF976ACY.bam	39.9	
+ENCSR000AMH	prep	xcor	ENCFF976ACY.bam	368.7	
+ENCSR000AMH	prep	pool	base	0.1	
+ENCSR000AMH	prep	pool	nodedup	0.1	
+ENCSR000AMH	prep	pool	mapq0	0.2	
+ENCSR000AMH	prep	spr	pr1+pr2	91.3	
+ENCSR000AMH	prep	thin	depth	51.0	
+ENCSR000AMI	build	scan	base	232.2	4006360
+ENCSR000AMI	build	scan	pr1	204.3	4006360
+ENCSR000AMI	build	scan	pr2	203.6	4006360
+ENCSR000AMI	build	scan	nodedup	239.7	4053504
+ENCSR000AMI	build	scan	mapq0	269.7	4099740
+ENCSR000AMI	build	scan	depth50	128.2	4099740
+ENCSR000AMI	build	scan	depth25	76.2	4099740
+ENCSR000AMI	build	scan	depth10	42.3	4099740
+ENCSR000AMI	build	gate_b	base	279.5	
+ENCSR000AMI	prep	flagstat	ENCFF027HTR.bam	303.5	
+ENCSR000AMI	prep	filter_base	ENCFF027HTR.bam	1202.0	
+ENCSR000AMI	prep	bam2ta_base	ENCFF027HTR.bam	71.9	
+ENCSR000AMI	prep	filter_nodedup	ENCFF027HTR.bam	1063.9	
+ENCSR000AMI	prep	bam2ta_nodedup	ENCFF027HTR.bam	69.3	
+ENCSR000AMI	prep	filter_mapq0	ENCFF027HTR.bam	1519.5	
+ENCSR000AMI	prep	bam2ta_mapq0	ENCFF027HTR.bam	88.7	
+ENCSR000AMI	prep	flagstat	ENCFF097ZGG.bam	298.8	
+ENCSR000AMI	prep	filter_base	ENCFF097ZGG.bam	2224.1	
+ENCSR000AMI	prep	bam2ta_base	ENCFF097ZGG.bam	121.2	
+ENCSR000AMI	prep	filter_nodedup	ENCFF097ZGG.bam	2026.0	
+ENCSR000AMI	prep	bam2ta_nodedup	ENCFF097ZGG.bam	124.5	
+ENCSR000AMI	prep	filter_mapq0	ENCFF097ZGG.bam	2964.0	
+ENCSR000AMI	prep	bam2ta_mapq0	ENCFF097ZGG.bam	241.2	
+ENCSR000AMI	prep	flagstat	ENCFF510CSJ.bam	151.3	
+ENCSR000AMI	prep	filter_base	ENCFF510CSJ.bam	7050.6	
+ENCSR000AMI	prep	bam2ta_base	ENCFF510CSJ.bam	400.9	
+ENCSR000AMI	prep	filter_nodedup	ENCFF510CSJ.bam	5793.3	
+ENCSR000AMI	prep	bam2ta_nodedup	ENCFF510CSJ.bam	343.4	
+ENCSR000AMI	prep	filter_mapq0	ENCFF510CSJ.bam	7129.4	
+ENCSR000AMI	prep	bam2ta_mapq0	ENCFF510CSJ.bam	407.8	
+ENCSR000AMI	prep	flagstat	ENCFF868PXO.bam	9.9	
+ENCSR000AMI	prep	filter_base	ENCFF868PXO.bam	1067.0	
+ENCSR000AMI	prep	bam2ta_base	ENCFF868PXO.bam	66.2	
+ENCSR000AMI	prep	filter_nodedup	ENCFF868PXO.bam	990.7	
+ENCSR000AMI	prep	bam2ta_nodedup	ENCFF868PXO.bam	66.8	
+ENCSR000AMI	prep	filter_mapq0	ENCFF868PXO.bam	1319.8	
+ENCSR000AMI	prep	bam2ta_mapq0	ENCFF868PXO.bam	79.1	
+ENCSR000AMI	prep	pool	base	8.7	
+ENCSR000AMI	prep	pool	nodedup	16.1	
+ENCSR000AMI	prep	pool	mapq0	26.7	
+ENCSR000AMI	prep	spr	pr1+pr2	785.2	
+ENCSR000AMI	prep	thin	depth	491.7	
+ENCSR000AOK	build	signal_chip	base	6272.0	
+ENCSR000AOK	build	ctlmix	ctlmix25.tagAlign.gz	72.4	
+ENCSR000AOK	build	ctlmix	ctlmix50.tagAlign.gz	61.1	
+ENCSR000AOK	build	scan	base	31.9	3268704
+ENCSR000AOK	build	scan	pr1	27.8	3727748
+ENCSR000AOK	build	scan	pr2	27.4	3728072
+ENCSR000AOK	build	scan	nodedup	33.3	3728072
+ENCSR000AOK	build	scan	mapq0	37.1	3728072
+ENCSR000AOK	build	scan	depth50	20.8	3728072
+ENCSR000AOK	build	scan	depth25	15.1	3728072
+ENCSR000AOK	build	scan	depth10	12.7	3728072
+ENCSR000AOK	build	scan	ctlmix25	35.9	3728072
+ENCSR000AOK	build	scan	ctlmix50	37.4	3766488
+ENCSR000AOK	build	macs2_pileup	base	1311.4	
+ENCSR000AOK	build	gate_b	base	92.9	
+ENCSR000AOK	build	gate_a	base	705.2	
+ENCSR000AOK	prep	flagstat	ENCFF250WCZ.bam	181.6	
+ENCSR000AOK	prep	filter_base	ENCFF250WCZ.bam	859.8	
+ENCSR000AOK	prep	bam2ta_base	ENCFF250WCZ.bam	56.1	
+ENCSR000AOK	prep	filter_nodedup	ENCFF250WCZ.bam	798.6	
+ENCSR000AOK	prep	bam2ta_nodedup	ENCFF250WCZ.bam	57.8	
+ENCSR000AOK	prep	filter_mapq0	ENCFF250WCZ.bam	1095.1	
+ENCSR000AOK	prep	bam2ta_mapq0	ENCFF250WCZ.bam	71.3	
+ENCSR000AOK	prep	xcor_bam2ta	ENCFF250WCZ.bam	57.8	
+ENCSR000AOK	prep	xcor	ENCFF250WCZ.bam	413.3	
+ENCSR000AOK	prep	pool	base	0.1	
+ENCSR000AOK	prep	pool	nodedup	0.1	
+ENCSR000AOK	prep	pool	mapq0	0.2	
+ENCSR000AOK	prep	spr	pr1+pr2	95.2	
+ENCSR000AOK	prep	thin	depth	45.9	
+ENCSR000AOM	build	signal_chip	base	6442.1	
+ENCSR000AOM	build	ctlmix	ctlmix25.tagAlign.gz	68.3	
+ENCSR000AOM	build	ctlmix	ctlmix50.tagAlign.gz	69.8	
+ENCSR000AOM	build	scan	base	33.4	3334672
+ENCSR000AOM	build	scan	pr1	31.9	3729164
+ENCSR000AOM	build	scan	pr2	28.7	3729284
+ENCSR000AOM	build	scan	nodedup	34.8	3729284
+ENCSR000AOM	build	scan	mapq0	39.8	3729284
+ENCSR000AOM	build	scan	depth50	22.7	3729284
+ENCSR000AOM	build	scan	depth25	16.4	3729284
+ENCSR000AOM	build	scan	depth10	12.0	3729284
+ENCSR000AOM	build	scan	ctlmix25	38.2	3760352
+ENCSR000AOM	build	scan	ctlmix50	40.5	3760352
+ENCSR000AOM	build	macs2_pileup	base	8579.7	
+ENCSR000AOM	build	gate_b	base	58.0	
+ENCSR000AOM	build	gate_a	base	643.2	
+ENCSR000AOM	prep	flagstat	ENCFF057VKP.bam	185.9	
+ENCSR000AOM	prep	filter_base	ENCFF057VKP.bam	982.6	
+ENCSR000AOM	prep	bam2ta_base	ENCFF057VKP.bam	63.7	
+ENCSR000AOM	prep	filter_nodedup	ENCFF057VKP.bam	905.1	
+ENCSR000AOM	prep	bam2ta_nodedup	ENCFF057VKP.bam	64.9	
+ENCSR000AOM	prep	filter_mapq0	ENCFF057VKP.bam	1190.3	
+ENCSR000AOM	prep	bam2ta_mapq0	ENCFF057VKP.bam	76.6	
+ENCSR000AOM	prep	xcor_bam2ta	ENCFF057VKP.bam	63.2	
+ENCSR000AOM	prep	xcor	ENCFF057VKP.bam	379.2	
+ENCSR000AOM	prep	pool	base	0.1	
+ENCSR000AOM	prep	pool	nodedup	0.1	
+ENCSR000AOM	prep	pool	mapq0	0.2	
+ENCSR000AOM	prep	spr	pr1+pr2	88.7	
+ENCSR000AOM	prep	thin	depth	48.7	
+ENCSR000DLQ	build	signal_chip	base	1244.7	
+ENCSR000DLQ	build	ctlmix	ctlmix25.tagAlign.gz	31.2	
+ENCSR000DLQ	build	ctlmix	ctlmix50.tagAlign.gz	28.5	
+ENCSR000DLQ	build	scan	base	32.8	3478748
+ENCSR000DLQ	build	scan	pr1	24.6	3651036
+ENCSR000DLQ	build	scan	pr2	26.2	3651036
+ENCSR000DLQ	build	scan	nodedup	38.5	3651036
+ENCSR000DLQ	build	scan	mapq0	49.6	3651036
+ENCSR000DLQ	build	scan	depth50	24.2	3651036
+ENCSR000DLQ	build	scan	depth25	14.8	3651036
+ENCSR000DLQ	build	scan	depth10	12.8	3651036
+ENCSR000DLQ	build	scan	ctlmix25	37.2	3775424
+ENCSR000DLQ	build	scan	ctlmix50	31.9	3775424
+ENCSR000DLQ	build	macs2_pileup	base	7838.6	
+ENCSR000DLQ	build	gate_b	base	53.2	
+ENCSR000DLQ	build	gate_a	base	243.5	
+ENCSR000DLQ	prep	flagstat	ENCFF056WQA.bam	16.9	
+ENCSR000DLQ	prep	filter_base	ENCFF056WQA.bam	215.8	
+ENCSR000DLQ	prep	bam2ta_base	ENCFF056WQA.bam	14.2	
+ENCSR000DLQ	prep	filter_nodedup	ENCFF056WQA.bam	206.5	
+ENCSR000DLQ	prep	bam2ta_nodedup	ENCFF056WQA.bam	14.0	
+ENCSR000DLQ	prep	filter_mapq0	ENCFF056WQA.bam	271.4	
+ENCSR000DLQ	prep	bam2ta_mapq0	ENCFF056WQA.bam	16.9	
+ENCSR000DLQ	prep	xcor_bam2ta	ENCFF056WQA.bam	13.2	
+ENCSR000DLQ	prep	xcor	ENCFF056WQA.bam	136.1	
+ENCSR000DLQ	prep	flagstat	ENCFF349SAC.bam	11.1	
+ENCSR000DLQ	prep	filter_base	ENCFF349SAC.bam	243.2	
+ENCSR000DLQ	prep	bam2ta_base	ENCFF349SAC.bam	14.1	
+ENCSR000DLQ	prep	filter_nodedup	ENCFF349SAC.bam	235.8	
+ENCSR000DLQ	prep	bam2ta_nodedup	ENCFF349SAC.bam	16.1	
+ENCSR000DLQ	prep	filter_mapq0	ENCFF349SAC.bam	326.7	
+ENCSR000DLQ	prep	bam2ta_mapq0	ENCFF349SAC.bam	19.5	
+ENCSR000DLQ	prep	xcor_bam2ta	ENCFF349SAC.bam	16.5	
+ENCSR000DLQ	prep	xcor	ENCFF349SAC.bam	146.1	
+ENCSR000DLQ	prep	flagstat	ENCFF705OMW.bam	6.4	
+ENCSR000DLQ	prep	filter_base	ENCFF705OMW.bam	260.7	
+ENCSR000DLQ	prep	bam2ta_base	ENCFF705OMW.bam	17.1	
+ENCSR000DLQ	prep	filter_nodedup	ENCFF705OMW.bam	252.7	
+ENCSR000DLQ	prep	bam2ta_nodedup	ENCFF705OMW.bam	19.0	
+ENCSR000DLQ	prep	filter_mapq0	ENCFF705OMW.bam	379.3	
+ENCSR000DLQ	prep	bam2ta_mapq0	ENCFF705OMW.bam	22.3	
+ENCSR000DLQ	prep	xcor_bam2ta	ENCFF705OMW.bam	17.8	
+ENCSR000DLQ	prep	xcor	ENCFF705OMW.bam	153.7	
+ENCSR000DLQ	prep	pool	base	0.1	
+ENCSR000DLQ	prep	pool	nodedup	0.1	
+ENCSR000DLQ	prep	pool	mapq0	0.1	
+ENCSR000DLQ	prep	spr	pr1+pr2	64.0	
+ENCSR000DLQ	prep	thin	depth	34.0	
+ENCSR000DLT	build	scan	base	18.2	3236188
+ENCSR000DLT	build	scan	pr1	15.6	3487172
+ENCSR000DLT	build	scan	pr2	15.3	3487172
+ENCSR000DLT	build	scan	nodedup	24.0	3487172
+ENCSR000DLT	build	scan	mapq0	22.2	3487172
+ENCSR000DLT	build	scan	depth50	17.1	3487172
+ENCSR000DLT	build	scan	depth25	12.3	3487172
+ENCSR000DLT	build	scan	depth10	10.6	3487172
+ENCSR000DLT	build	macs2_pileup	base	157.0	
+ENCSR000DLT	build	gate_b	base	44.9	
+ENCSR000DLT	prep	flagstat	ENCFF644PRS.bam	142.0	
+ENCSR000DLT	prep	filter_base	ENCFF644PRS.bam	292.6	
+ENCSR000DLT	prep	bam2ta_base	ENCFF644PRS.bam	16.3	
+ENCSR000DLT	prep	filter_nodedup	ENCFF644PRS.bam	310.0	
+ENCSR000DLT	prep	bam2ta_nodedup	ENCFF644PRS.bam	23.3	
+ENCSR000DLT	prep	filter_mapq0	ENCFF644PRS.bam	385.0	
+ENCSR000DLT	prep	bam2ta_mapq0	ENCFF644PRS.bam	21.6	
+ENCSR000DLT	prep	pool	base	0.4	
+ENCSR000DLT	prep	pool	nodedup	0.0	
+ENCSR000DLT	prep	pool	mapq0	0.0	
+ENCSR000DLT	prep	spr	pr1+pr2	21.4	
+ENCSR000DLT	prep	thin	depth	14.1	
+ENCSR000EXC	build	signal_chip	base	3430.8	
+ENCSR000EXC	build	ctlmix	ctlmix25.tagAlign.gz	48.0	
+ENCSR000EXC	build	ctlmix	ctlmix50.tagAlign.gz	43.1	
+ENCSR000EXC	build	scan	base	35.8	3566672
+ENCSR000EXC	build	scan	pr1	31.9	3730904
+ENCSR000EXC	build	scan	pr2	28.7	3730904
+ENCSR000EXC	build	scan	nodedup	38.8	3730904
+ENCSR000EXC	build	scan	mapq0	47.3	3730904
+ENCSR000EXC	build	scan	depth50	25.0	3730904
+ENCSR000EXC	build	scan	depth25	16.3	3730904
+ENCSR000EXC	build	scan	depth10	11.6	3730904
+ENCSR000EXC	build	scan	ctlmix25	37.2	3730904
+ENCSR000EXC	build	scan	ctlmix50	37.5	3730904
+ENCSR000EXC	build	macs2_pileup	base	2294.8	
+ENCSR000EXC	build	gate_b	base	98.6	
+ENCSR000EXC	build	gate_a	base	399.5	
+ENCSR000EXC	prep	flagstat	ENCFF097TPL.bam	46.5	
+ENCSR000EXC	prep	filter_base	ENCFF097TPL.bam	437.5	
+ENCSR000EXC	prep	bam2ta_base	ENCFF097TPL.bam	30.3	
+ENCSR000EXC	prep	filter_nodedup	ENCFF097TPL.bam	385.1	
+ENCSR000EXC	prep	bam2ta_nodedup	ENCFF097TPL.bam	28.6	
+ENCSR000EXC	prep	filter_mapq0	ENCFF097TPL.bam	569.9	
+ENCSR000EXC	prep	bam2ta_mapq0	ENCFF097TPL.bam	37.2	
+ENCSR000EXC	prep	xcor_bam2ta	ENCFF097TPL.bam	27.2	
+ENCSR000EXC	prep	xcor	ENCFF097TPL.bam	306.6	
+ENCSR000EXC	prep	flagstat	ENCFF575BTQ.bam	42.7	
+ENCSR000EXC	prep	filter_base	ENCFF575BTQ.bam	479.8	
+ENCSR000EXC	prep	bam2ta_base	ENCFF575BTQ.bam	27.8	
+ENCSR000EXC	prep	filter_nodedup	ENCFF575BTQ.bam	441.6	
+ENCSR000EXC	prep	bam2ta_nodedup	ENCFF575BTQ.bam	29.6	
+ENCSR000EXC	prep	filter_mapq0	ENCFF575BTQ.bam	599.5	
+ENCSR000EXC	prep	bam2ta_mapq0	ENCFF575BTQ.bam	40.2	
+ENCSR000EXC	prep	xcor_bam2ta	ENCFF575BTQ.bam	29.1	
+ENCSR000EXC	prep	xcor	ENCFF575BTQ.bam	335.9	
+ENCSR000EXC	prep	pool	base	0.1	
+ENCSR000EXC	prep	pool	nodedup	0.1	
+ENCSR000EXC	prep	pool	mapq0	0.2	
+ENCSR000EXC	prep	spr	pr1+pr2	109.3	
+ENCSR000EXC	prep	thin	depth	46.9	
+ENCSR000EXF	build	scan	base	55.6	3292300
+ENCSR000EXF	build	scan	pr1	47.3	3736704
+ENCSR000EXF	build	scan	pr2	47.4	3740532
+ENCSR000EXF	build	scan	nodedup	57.7	3740532
+ENCSR000EXF	build	scan	mapq0	70.9	3740532
+ENCSR000EXF	build	scan	depth50	34.3	3740532
+ENCSR000EXF	build	scan	depth25	22.7	3740532
+ENCSR000EXF	build	scan	depth10	15.3	3740532
+ENCSR000EXF	build	macs2_pileup	base	2185.6	
+ENCSR000EXF	build	gate_b	base	75.2	
+ENCSR000EXF	prep	flagstat	ENCFF477EHH.bam	406.7	
+ENCSR000EXF	prep	filter_base	ENCFF477EHH.bam	1806.5	
+ENCSR000EXF	prep	bam2ta_base	ENCFF477EHH.bam	119.3	
+ENCSR000EXF	prep	filter_nodedup	ENCFF477EHH.bam	1629.0	
+ENCSR000EXF	prep	bam2ta_nodedup	ENCFF477EHH.bam	111.4	
+ENCSR000EXF	prep	filter_mapq0	ENCFF477EHH.bam	2704.8	
+ENCSR000EXF	prep	bam2ta_mapq0	ENCFF477EHH.bam	240.6	
+ENCSR000EXF	prep	pool	base	3.5	
+ENCSR000EXF	prep	pool	nodedup	1.7	
+ENCSR000EXF	prep	pool	mapq0	0.3	
+ENCSR000EXF	prep	spr	pr1+pr2	169.5	
+ENCSR000EXF	prep	thin	depth	90.4	
+ENCSR003SSR	build	signal_chip	base	2371.2	
+ENCSR003SSR	build	ctlmix	ctlmix25.tagAlign.gz	20.3	
+ENCSR003SSR	build	ctlmix	ctlmix50.tagAlign.gz	20.0	
+ENCSR003SSR	build	scan	base	21.7	3492588
+ENCSR003SSR	build	scan	pr1	24.9	3492588
+ENCSR003SSR	build	scan	pr2	17.6	3492588
+ENCSR003SSR	build	scan	nodedup	31.5	3492588
+ENCSR003SSR	build	scan	mapq0	25.0	3606972
+ENCSR003SSR	build	scan	depth50	25.9	3606972
+ENCSR003SSR	build	scan	depth25	16.6	3606972
+ENCSR003SSR	build	scan	depth10	10.0	3606972
+ENCSR003SSR	build	scan	ctlmix25	17.4	3606972
+ENCSR003SSR	build	scan	ctlmix50	17.0	3606972
+ENCSR003SSR	build	macs2_pileup	base	578.6	
+ENCSR003SSR	build	gate_b	base	77.3	
+ENCSR003SSR	build	gate_a	base	282.0	
+ENCSR003SSR	prep	flagstat	ENCFF376ILF.bam	4.7	
+ENCSR003SSR	prep	filter_base	ENCFF376ILF.bam	216.1	
+ENCSR003SSR	prep	bam2ta_base	ENCFF376ILF.bam	7.6	
+ENCSR003SSR	prep	filter_nodedup	ENCFF376ILF.bam	254.0	
+ENCSR003SSR	prep	bam2ta_nodedup	ENCFF376ILF.bam	17.7	
+ENCSR003SSR	prep	filter_mapq0	ENCFF376ILF.bam	264.2	
+ENCSR003SSR	prep	bam2ta_mapq0	ENCFF376ILF.bam	9.3	
+ENCSR003SSR	prep	xcor_bam2ta	ENCFF376ILF.bam	17.3	
+ENCSR003SSR	prep	xcor	ENCFF376ILF.bam	98.3	
+ENCSR003SSR	prep	flagstat	ENCFF734AYL.bam	13.6	
+ENCSR003SSR	prep	filter_base	ENCFF734AYL.bam	160.8	
+ENCSR003SSR	prep	bam2ta_base	ENCFF734AYL.bam	9.4	
+ENCSR003SSR	prep	filter_nodedup	ENCFF734AYL.bam	147.3	
+ENCSR003SSR	prep	bam2ta_nodedup	ENCFF734AYL.bam	9.7	
+ENCSR003SSR	prep	filter_mapq0	ENCFF734AYL.bam	198.9	
+ENCSR003SSR	prep	bam2ta_mapq0	ENCFF734AYL.bam	12.2	
+ENCSR003SSR	prep	xcor_bam2ta	ENCFF734AYL.bam	9.8	
+ENCSR003SSR	prep	xcor	ENCFF734AYL.bam	81.3	
+ENCSR003SSR	prep	pool	base	0.0	
+ENCSR003SSR	prep	pool	nodedup	0.0	
+ENCSR003SSR	prep	pool	mapq0	0.1	
+ENCSR003SSR	prep	spr	pr1+pr2	24.7	
+ENCSR003SSR	prep	thin	depth	13.1	
+ENCSR006XED	build	signal_atac	base	796.6	
+ENCSR006XED	build	scan	base	20.7	3158116
+ENCSR006XED	build	scan	pr1	22.5	3592404
+ENCSR006XED	build	scan	pr2	19.0	3592404
+ENCSR006XED	build	scan	nodedup	38.8	3592404
+ENCSR006XED	build	scan	mapq0	23.4	3592404
+ENCSR006XED	build	scan	depth50	15.3	3592404
+ENCSR006XED	build	scan	depth25	21.9	3592404
+ENCSR006XED	build	scan	depth10	11.4	3592404
+ENCSR006XED	build	macs2_pileup	base	483.8	
+ENCSR006XED	build	gate_b	base	44.8	
+ENCSR006XED	build	gate_a	base	163.4	
+ENCSR006XED	prep	flagstat	ENCFF788WSX.bam	54.8	
+ENCSR006XED	prep	filter_base	ENCFF788WSX.bam	467.1	
+ENCSR006XED	prep	bam2ta_base	ENCFF788WSX.bam	27.2	
+ENCSR006XED	prep	filter_nodedup	ENCFF788WSX.bam	429.1	
+ENCSR006XED	prep	bam2ta_nodedup	ENCFF788WSX.bam	28.0	
+ENCSR006XED	prep	filter_mapq0	ENCFF788WSX.bam	559.6	
+ENCSR006XED	prep	bam2ta_mapq0	ENCFF788WSX.bam	30.2	
+ENCSR006XED	prep	pool	base	0.1	
+ENCSR006XED	prep	pool	nodedup	0.1	
+ENCSR006XED	prep	pool	mapq0	0.1	
+ENCSR006XED	prep	spr	pr1+pr2	34.9	
+ENCSR006XED	prep	thin	depth	21.2	
+ENCSR011CSR	build	signal_chip	base	10069.4	
+ENCSR011CSR	build	ctlmix	ctlmix25.tagAlign.gz	176.9	
+ENCSR011CSR	build	ctlmix	ctlmix50.tagAlign.gz	155.3	
+ENCSR011CSR	build	scan	base	131.9	3679944
+ENCSR011CSR	build	scan	pr1	71.6	3733868
+ENCSR011CSR	build	scan	pr2	72.0	3733868
+ENCSR011CSR	build	scan	nodedup	140.7	3737504
+ENCSR011CSR	build	scan	mapq0	144.9	3745084
+ENCSR011CSR	build	scan	depth50	71.9	3745084
+ENCSR011CSR	build	scan	depth25	41.5	3745084
+ENCSR011CSR	build	scan	depth10	21.1	3745084
+ENCSR011CSR	build	scan	ctlmix25	129.5	3745084
+ENCSR011CSR	build	scan	ctlmix50	130.0	3745084
+ENCSR011CSR	build	macs2_pileup	base	24510.1	
+ENCSR011CSR	build	gate_b	base	91.8	
+ENCSR011CSR	build	gate_a	base	1040.8	
+ENCSR011CSR	pe2se	download_bwa_index		82.8	
+ENCSR011CSR	pe2se	bam2fastq	ENCFF919HIO.bam	228.0	
+ENCSR011CSR	pe2se	bwa_aln_se	ENCFF919HIO.bam	5039.5	
+ENCSR011CSR	pe2se	filter_se	ENCFF919HIO.bam	1965.6	
+ENCSR011CSR	pe2se	bam2ta_se	ENCFF919HIO.bam	127.3	
+ENCSR011CSR	pe2se	scan	pe2se	50.1	3388552
+ENCSR011CSR	prep	flagstat	ENCFF919HIO.bam	305.6	
+ENCSR011CSR	prep	bam2ta_base	ENCFF919HIO.bam	1026.8	
+ENCSR011CSR	prep	filter_nodedup	ENCFF919HIO.bam	5145.7	
+ENCSR011CSR	prep	bam2ta_nodedup	ENCFF919HIO.bam	857.7	
+ENCSR011CSR	prep	filter_mapq0	ENCFF919HIO.bam	5578.5	
+ENCSR011CSR	prep	bam2ta_mapq0	ENCFF919HIO.bam	810.7	
+ENCSR011CSR	prep	xcor_r1	ENCFF919HIO.bam	145.5	
+ENCSR011CSR	prep	xcor_bam2ta	ENCFF919HIO.bam	92.0	
+ENCSR011CSR	prep	xcor	ENCFF919HIO.bam	358.0	
+ENCSR011CSR	prep	flagstat	ENCFF984JZV.bam	17.2	
+ENCSR011CSR	prep	filter_base	ENCFF984JZV.bam	2388.5	
+ENCSR011CSR	prep	bam2ta_base	ENCFF984JZV.bam	391.8	
+ENCSR011CSR	prep	filter_nodedup	ENCFF984JZV.bam	2247.2	
+ENCSR011CSR	prep	bam2ta_nodedup	ENCFF984JZV.bam	400.4	
+ENCSR011CSR	prep	filter_mapq0	ENCFF984JZV.bam	2835.5	
+ENCSR011CSR	prep	bam2ta_mapq0	ENCFF984JZV.bam	511.6	
+ENCSR011CSR	prep	xcor_r1	ENCFF984JZV.bam	73.0	
+ENCSR011CSR	prep	xcor_bam2ta	ENCFF984JZV.bam	47.5	
+ENCSR011CSR	prep	xcor	ENCFF984JZV.bam	356.5	
+ENCSR011CSR	prep	pool	base	10.6	
+ENCSR011CSR	prep	pool	nodedup	5.3	
+ENCSR011CSR	prep	pool	mapq0	3.5	
+ENCSR011CSR	prep	spr	pr1+pr2	235.2	
+ENCSR011CSR	prep	thin	depth	147.0	
+ENCSR021FSY	build	signal_chip	base	2452.0	
+ENCSR021FSY	build	ctlmix	ctlmix25.tagAlign.gz	30.4	
+ENCSR021FSY	build	ctlmix	ctlmix50.tagAlign.gz	28.5	
+ENCSR021FSY	build	scan	base	25.8	3181588
+ENCSR021FSY	build	scan	pr1	22.2	3575236
+ENCSR021FSY	build	scan	pr2	25.9	3583368
+ENCSR021FSY	build	scan	nodedup	29.6	3583368
+ENCSR021FSY	build	scan	mapq0	40.1	3583368
+ENCSR021FSY	build	scan	depth50	27.0	3583368
+ENCSR021FSY	build	scan	depth25	15.6	3583368
+ENCSR021FSY	build	scan	depth10	12.2	3583368
+ENCSR021FSY	build	scan	ctlmix25	27.9	3583368
+ENCSR021FSY	build	scan	ctlmix50	28.1	3583368
+ENCSR021FSY	build	macs2_pileup	base	1601.3	
+ENCSR021FSY	build	gate_b	base	49.0	
+ENCSR021FSY	build	gate_a	base	269.0	
+ENCSR021FSY	prep	flagstat	ENCFF400DLH.bam	85.6	
+ENCSR021FSY	prep	filter_base	ENCFF400DLH.bam	638.8	
+ENCSR021FSY	prep	bam2ta_base	ENCFF400DLH.bam	41.8	
+ENCSR021FSY	prep	filter_nodedup	ENCFF400DLH.bam	585.8	
+ENCSR021FSY	prep	bam2ta_nodedup	ENCFF400DLH.bam	43.1	
+ENCSR021FSY	prep	filter_mapq0	ENCFF400DLH.bam	979.2	
+ENCSR021FSY	prep	bam2ta_mapq0	ENCFF400DLH.bam	62.0	
+ENCSR021FSY	prep	xcor_bam2ta	ENCFF400DLH.bam	39.2	
+ENCSR021FSY	prep	xcor	ENCFF400DLH.bam	408.1	
+ENCSR021FSY	prep	pool	base	0.1	
+ENCSR021FSY	prep	pool	nodedup	0.1	
+ENCSR021FSY	prep	pool	mapq0	0.1	
+ENCSR021FSY	prep	spr	pr1+pr2	56.8	
+ENCSR021FSY	prep	thin	depth	32.0	
+ENCSR055XHN	build	scan	base	131.6	3904628
+ENCSR055XHN	build	scan	pr1	115.7	3904628
+ENCSR055XHN	build	scan	pr2	117.1	3904628
+ENCSR055XHN	build	scan	nodedup	132.2	3953856
+ENCSR055XHN	build	scan	mapq0	153.7	3967608
+ENCSR055XHN	build	scan	depth50	75.9	3967608
+ENCSR055XHN	build	scan	depth25	46.9	3967608
+ENCSR055XHN	build	scan	depth10	28.0	3967608
+ENCSR055XHN	build	gate_b	base	164.8	
+ENCSR055XHN	prep	flagstat	ENCFF263RTA.bam	248.0	
+ENCSR055XHN	prep	filter_base	ENCFF263RTA.bam	1226.1	
+ENCSR055XHN	prep	bam2ta_base	ENCFF263RTA.bam	76.2	
+ENCSR055XHN	prep	filter_nodedup	ENCFF263RTA.bam	1099.4	
+ENCSR055XHN	prep	bam2ta_nodedup	ENCFF263RTA.bam	75.4	
+ENCSR055XHN	prep	filter_mapq0	ENCFF263RTA.bam	1497.5	
+ENCSR055XHN	prep	bam2ta_mapq0	ENCFF263RTA.bam	93.5	
+ENCSR055XHN	prep	flagstat	ENCFF310DJE.bam	319.8	
+ENCSR055XHN	prep	filter_base	ENCFF310DJE.bam	1943.3	
+ENCSR055XHN	prep	bam2ta_base	ENCFF310DJE.bam	108.4	
+ENCSR055XHN	prep	filter_nodedup	ENCFF310DJE.bam	1668.7	
+ENCSR055XHN	prep	bam2ta_nodedup	ENCFF310DJE.bam	110.5	
+ENCSR055XHN	prep	filter_mapq0	ENCFF310DJE.bam	2488.4	
+ENCSR055XHN	prep	bam2ta_mapq0	ENCFF310DJE.bam	136.7	
+ENCSR055XHN	prep	flagstat	ENCFF380CDL.bam	69.7	
+ENCSR055XHN	prep	filter_base	ENCFF380CDL.bam	2483.8	
+ENCSR055XHN	prep	bam2ta_base	ENCFF380CDL.bam	178.8	
+ENCSR055XHN	prep	filter_nodedup	ENCFF380CDL.bam	2272.4	
+ENCSR055XHN	prep	bam2ta_nodedup	ENCFF380CDL.bam	140.5	
+ENCSR055XHN	prep	filter_mapq0	ENCFF380CDL.bam	2957.6	
+ENCSR055XHN	prep	bam2ta_mapq0	ENCFF380CDL.bam	269.5	
+ENCSR055XHN	prep	pool	base	2.9	
+ENCSR055XHN	prep	pool	nodedup	7.3	
+ENCSR055XHN	prep	pool	mapq0	3.8	
+ENCSR055XHN	prep	spr	pr1+pr2	429.1	
+ENCSR055XHN	prep	thin	depth	248.3	
+ENCSR175OHT	build	signal_atac	base	579.2	
+ENCSR175OHT	build	scan	base	20.1	3512264
+ENCSR175OHT	build	scan	pr1	13.5	3512264
+ENCSR175OHT	build	scan	pr2	12.6	3512264
+ENCSR175OHT	build	scan	nodedup	18.8	3604512
+ENCSR175OHT	build	scan	mapq0	19.1	3618384
+ENCSR175OHT	build	scan	depth50	12.5	3618384
+ENCSR175OHT	build	scan	depth25	10.8	3618384
+ENCSR175OHT	build	scan	depth10	9.6	3618384
+ENCSR175OHT	build	macs2_pileup	base	283.4	
+ENCSR175OHT	build	gate_b	base	40.4	
+ENCSR175OHT	build	gate_a	base	161.7	
+ENCSR175OHT	prep	flagstat	ENCFF673XKZ.bam	7.8	
+ENCSR175OHT	prep	filter_base	ENCFF673XKZ.bam	658.3	
+ENCSR175OHT	prep	bam2ta_base	ENCFF673XKZ.bam	73.5	
+ENCSR175OHT	prep	filter_nodedup	ENCFF673XKZ.bam	455.8	
+ENCSR175OHT	prep	bam2ta_nodedup	ENCFF673XKZ.bam	76.5	
+ENCSR175OHT	prep	filter_mapq0	ENCFF673XKZ.bam	551.5	
+ENCSR175OHT	prep	bam2ta_mapq0	ENCFF673XKZ.bam	83.7	
+ENCSR175OHT	prep	pool	base	0.0	
+ENCSR175OHT	prep	pool	nodedup	0.0	
+ENCSR175OHT	prep	pool	mapq0	0.0	
+ENCSR175OHT	prep	spr	pr1+pr2	21.5	
+ENCSR175OHT	prep	thin	depth	14.1	
+ENCSR185OHN	build	scan	base	320.9	3673500
+ENCSR185OHN	build	scan	pr1	166.5	3732328
+ENCSR185OHN	build	scan	pr2	166.3	3733344
+ENCSR185OHN	build	scan	nodedup	440.2	3733376
+ENCSR185OHN	build	scan	mapq0	395.4	3761896
+ENCSR185OHN	build	scan	depth50	172.4	3761896
+ENCSR185OHN	build	scan	depth25	95.3	3761896
+ENCSR185OHN	build	scan	depth10	46.7	3761896
+ENCSR185OHN	build	macs2_pileup	base	54681.8	
+ENCSR185OHN	build	gate_b	base	200.0	
+ENCSR185OHN	prep	flagstat	ENCFF060TTT.bam	727.0	
+ENCSR185OHN	prep	bam2ta_base	ENCFF060TTT.bam	3368.4	
+ENCSR185OHN	prep	filter_nodedup	ENCFF060TTT.bam	11736.0	
+ENCSR185OHN	prep	bam2ta_nodedup	ENCFF060TTT.bam	2153.7	
+ENCSR185OHN	prep	filter_mapq0	ENCFF060TTT.bam	14057.4	
+ENCSR185OHN	prep	bam2ta_mapq0	ENCFF060TTT.bam	2424.1	
+ENCSR185OHN	prep	flagstat	ENCFF310ROZ.bam	41.4	
+ENCSR185OHN	prep	filter_base	ENCFF310ROZ.bam	7021.9	
+ENCSR185OHN	prep	bam2ta_base	ENCFF310ROZ.bam	1230.8	
+ENCSR185OHN	prep	filter_nodedup	ENCFF310ROZ.bam	6531.5	
+ENCSR185OHN	prep	bam2ta_nodedup	ENCFF310ROZ.bam	1216.7	
+ENCSR185OHN	prep	filter_mapq0	ENCFF310ROZ.bam	8093.5	
+ENCSR185OHN	prep	bam2ta_mapq0	ENCFF310ROZ.bam	1324.8	
+ENCSR185OHN	prep	pool	base	24.3	
+ENCSR185OHN	prep	pool	nodedup	11.0	
+ENCSR185OHN	prep	pool	mapq0	18.1	
+ENCSR185OHN	prep	spr	pr1+pr2	634.3	
+ENCSR185OHN	prep	thin	depth	422.4	
+ENCSR250EHC	build	signal_chip	base	5058.3	
+ENCSR250EHC	build	ctlmix	ctlmix25.tagAlign.gz	96.9	
+ENCSR250EHC	build	ctlmix	ctlmix50.tagAlign.gz	95.7	
+ENCSR250EHC	build	scan	base	61.2	3656984
+ENCSR250EHC	build	scan	pr1	76.0	3759260
+ENCSR250EHC	build	scan	pr2	61.9	3766580
+ENCSR250EHC	build	scan	nodedup	100.5	3766580
+ENCSR250EHC	build	scan	mapq0	77.5	3779040
+ENCSR250EHC	build	scan	depth50	58.0	3779040
+ENCSR250EHC	build	scan	depth25	33.4	3779040
+ENCSR250EHC	build	scan	depth10	17.4	3779040
+ENCSR250EHC	build	scan	ctlmix25	66.9	3779040
+ENCSR250EHC	build	scan	ctlmix50	68.7	3779040
+ENCSR250EHC	build	macs2_pileup	base	54064.4	
+ENCSR250EHC	build	gate_b	base	76.1	
+ENCSR250EHC	build	gate_a	base	552.3	
+ENCSR250EHC	prep	flagstat	ENCFF028NQA.bam	73.1	
+ENCSR250EHC	prep	filter_base	ENCFF028NQA.bam	1038.5	
+ENCSR250EHC	prep	bam2ta_base	ENCFF028NQA.bam	68.8	
+ENCSR250EHC	prep	filter_nodedup	ENCFF028NQA.bam	952.6	
+ENCSR250EHC	prep	bam2ta_nodedup	ENCFF028NQA.bam	71.0	
+ENCSR250EHC	prep	filter_mapq0	ENCFF028NQA.bam	1143.6	
+ENCSR250EHC	prep	bam2ta_mapq0	ENCFF028NQA.bam	77.7	
+ENCSR250EHC	prep	xcor_bam2ta	ENCFF028NQA.bam	70.8	
+ENCSR250EHC	prep	xcor	ENCFF028NQA.bam	369.2	
+ENCSR250EHC	prep	flagstat	ENCFF828QUI.bam	49.0	
+ENCSR250EHC	prep	filter_base	ENCFF828QUI.bam	1178.2	
+ENCSR250EHC	prep	bam2ta_base	ENCFF828QUI.bam	76.8	
+ENCSR250EHC	prep	filter_nodedup	ENCFF828QUI.bam	1126.7	
+ENCSR250EHC	prep	bam2ta_nodedup	ENCFF828QUI.bam	80.4	
+ENCSR250EHC	prep	filter_mapq0	ENCFF828QUI.bam	1382.6	
+ENCSR250EHC	prep	bam2ta_mapq0	ENCFF828QUI.bam	82.3	
+ENCSR250EHC	prep	xcor_bam2ta	ENCFF828QUI.bam	104.7	
+ENCSR250EHC	prep	xcor	ENCFF828QUI.bam	381.5	
+ENCSR250EHC	prep	pool	base	2.3	
+ENCSR250EHC	prep	pool	nodedup	2.7	
+ENCSR250EHC	prep	pool	mapq0	1.6	
+ENCSR250EHC	prep	spr	pr1+pr2	193.7	
+ENCSR250EHC	prep	thin	depth	106.0	
+ENCSR274VPI	build	scan	base	94.8	3589044
+ENCSR274VPI	build	scan	pr1	68.7	3739908
+ENCSR274VPI	build	scan	pr2	72.0	3739908
+ENCSR274VPI	build	scan	nodedup	98.4	3739908
+ENCSR274VPI	build	scan	mapq0	85.4	3746920
+ENCSR274VPI	build	scan	depth50	46.1	3746920
+ENCSR274VPI	build	scan	depth25	30.0	3746920
+ENCSR274VPI	build	scan	depth10	20.2	3746920
+ENCSR274VPI	build	macs2_pileup	base	5095.4	
+ENCSR274VPI	build	gate_b	base	86.1	
+ENCSR274VPI	prep	flagstat	ENCFF102TWS.bam	155.1	
+ENCSR274VPI	prep	filter_base	ENCFF102TWS.bam	883.0	
+ENCSR274VPI	prep	bam2ta_base	ENCFF102TWS.bam	60.7	
+ENCSR274VPI	prep	filter_nodedup	ENCFF102TWS.bam	824.9	
+ENCSR274VPI	prep	bam2ta_nodedup	ENCFF102TWS.bam	54.2	
+ENCSR274VPI	prep	filter_mapq0	ENCFF102TWS.bam	1010.1	
+ENCSR274VPI	prep	bam2ta_mapq0	ENCFF102TWS.bam	67.4	
+ENCSR274VPI	prep	flagstat	ENCFF185ATC.bam	9.9	
+ENCSR274VPI	prep	filter_base	ENCFF185ATC.bam	594.0	
+ENCSR274VPI	prep	bam2ta_base	ENCFF185ATC.bam	39.8	
+ENCSR274VPI	prep	filter_nodedup	ENCFF185ATC.bam	544.0	
+ENCSR274VPI	prep	bam2ta_nodedup	ENCFF185ATC.bam	39.5	
+ENCSR274VPI	prep	filter_mapq0	ENCFF185ATC.bam	673.7	
+ENCSR274VPI	prep	bam2ta_mapq0	ENCFF185ATC.bam	43.2	
+ENCSR274VPI	prep	flagstat	ENCFF465DKS.bam	25.1	
+ENCSR274VPI	prep	filter_base	ENCFF465DKS.bam	741.3	
+ENCSR274VPI	prep	bam2ta_base	ENCFF465DKS.bam	58.2	
+ENCSR274VPI	prep	filter_nodedup	ENCFF465DKS.bam	697.5	
+ENCSR274VPI	prep	bam2ta_nodedup	ENCFF465DKS.bam	46.8	
+ENCSR274VPI	prep	filter_mapq0	ENCFF465DKS.bam	861.4	
+ENCSR274VPI	prep	bam2ta_mapq0	ENCFF465DKS.bam	56.3	
+ENCSR274VPI	prep	pool	base	1.1	
+ENCSR274VPI	prep	pool	nodedup	2.1	
+ENCSR274VPI	prep	pool	mapq0	8.4	
+ENCSR274VPI	prep	spr	pr1+pr2	185.7	
+ENCSR274VPI	prep	thin	depth	108.2	
+ENCSR409FGC	build	scan	base	262.1	3673884
+ENCSR409FGC	build	scan	pr1	137.8	3734476
+ENCSR409FGC	build	scan	pr2	139.0	3734476
+ENCSR409FGC	build	scan	nodedup	303.7	3734476
+ENCSR409FGC	build	scan	mapq0	311.0	3737792
+ENCSR409FGC	build	scan	depth50	137.2	3805380
+ENCSR409FGC	build	scan	depth25	75.4	3805380
+ENCSR409FGC	build	scan	depth10	36.3	3805380
+ENCSR409FGC	build	macs2_pileup	base	49916.0	
+ENCSR409FGC	build	gate_b	base	171.1	
+ENCSR409FGC	prep	flagstat	ENCFF457VRT.bam	357.6	
+ENCSR409FGC	prep	bam2ta_base	ENCFF457VRT.bam	1569.1	
+ENCSR409FGC	prep	filter_nodedup	ENCFF457VRT.bam	8015.5	
+ENCSR409FGC	prep	bam2ta_nodedup	ENCFF457VRT.bam	1294.3	
+ENCSR409FGC	prep	filter_mapq0	ENCFF457VRT.bam	8899.1	
+ENCSR409FGC	prep	bam2ta_mapq0	ENCFF457VRT.bam	1384.0	
+ENCSR409FGC	prep	flagstat	ENCFF489JGD.bam	84.8	
+ENCSR409FGC	prep	filter_base	ENCFF489JGD.bam	9924.7	
+ENCSR409FGC	prep	bam2ta_base	ENCFF489JGD.bam	1483.9	
+ENCSR409FGC	prep	filter_nodedup	ENCFF489JGD.bam	8875.8	
+ENCSR409FGC	prep	bam2ta_nodedup	ENCFF489JGD.bam	1422.7	
+ENCSR409FGC	prep	filter_mapq0	ENCFF489JGD.bam	10975.5	
+ENCSR409FGC	prep	bam2ta_mapq0	ENCFF489JGD.bam	1590.1	
+ENCSR409FGC	prep	pool	base	10.2	
+ENCSR409FGC	prep	pool	nodedup	25.9	
+ENCSR409FGC	prep	pool	mapq0	6.7	
+ENCSR409FGC	prep	spr	pr1+pr2	519.5	
+ENCSR409FGC	prep	thin	depth	345.7	
+ENCSR457NQR	build	scan	base	52.7	3677024
+ENCSR457NQR	build	scan	pr1	37.9	3726952
+ENCSR457NQR	build	scan	pr2	36.5	3726952
+ENCSR457NQR	build	scan	nodedup	77.1	3732160
+ENCSR457NQR	build	scan	mapq0	79.7	3732160
+ENCSR457NQR	build	scan	depth50	46.9	3733168
+ENCSR457NQR	build	scan	depth25	23.9	3733168
+ENCSR457NQR	build	scan	depth10	16.7	3733168
+ENCSR457NQR	build	macs2_pileup	base	1187.2	
+ENCSR457NQR	build	gate_b	base	57.9	
+ENCSR457NQR	prep	flagstat	ENCFF827SPR.bam	286.0	
+ENCSR457NQR	prep	bam2ta_base	ENCFF827SPR.bam	618.4	
+ENCSR457NQR	prep	filter_nodedup	ENCFF827SPR.bam	2703.5	
+ENCSR457NQR	prep	bam2ta_nodedup	ENCFF827SPR.bam	467.6	
+ENCSR457NQR	prep	filter_mapq0	ENCFF827SPR.bam	3170.2	
+ENCSR457NQR	prep	bam2ta_mapq0	ENCFF827SPR.bam	497.7	
+ENCSR457NQR	prep	pool	base	1.7	
+ENCSR457NQR	prep	pool	nodedup	2.0	
+ENCSR457NQR	prep	pool	mapq0	0.2	
+ENCSR457NQR	prep	spr	pr1+pr2	84.5	
+ENCSR457NQR	prep	thin	depth	54.5	
+ENCSR543PVV	build	scan	base	50.9	3645532
+ENCSR543PVV	build	scan	pr1	39.6	3732328
+ENCSR543PVV	build	scan	pr2	39.4	3734528
+ENCSR543PVV	build	scan	nodedup	49.9	3734528
+ENCSR543PVV	build	scan	mapq0	63.2	3808792
+ENCSR543PVV	build	scan	depth50	31.8	3808792
+ENCSR543PVV	build	scan	depth25	21.6	3808792
+ENCSR543PVV	build	scan	depth10	13.5	3808792
+ENCSR543PVV	build	macs2_pileup	base	3638.0	
+ENCSR543PVV	build	gate_b	base	103.9	
+ENCSR543PVV	prep	flagstat	ENCFF419IZV.bam	248.7	
+ENCSR543PVV	prep	filter_base	ENCFF419IZV.bam	622.7	
+ENCSR543PVV	prep	bam2ta_base	ENCFF419IZV.bam	32.4	
+ENCSR543PVV	prep	filter_nodedup	ENCFF419IZV.bam	559.4	
+ENCSR543PVV	prep	bam2ta_nodedup	ENCFF419IZV.bam	37.7	
+ENCSR543PVV	prep	filter_mapq0	ENCFF419IZV.bam	901.5	
+ENCSR543PVV	prep	bam2ta_mapq0	ENCFF419IZV.bam	55.8	
+ENCSR543PVV	prep	flagstat	ENCFF722ODM.bam	75.0	
+ENCSR543PVV	prep	filter_base	ENCFF722ODM.bam	1307.0	
+ENCSR543PVV	prep	bam2ta_base	ENCFF722ODM.bam	83.5	
+ENCSR543PVV	prep	filter_nodedup	ENCFF722ODM.bam	1320.1	
+ENCSR543PVV	prep	bam2ta_nodedup	ENCFF722ODM.bam	78.1	
+ENCSR543PVV	prep	filter_mapq0	ENCFF722ODM.bam	1904.6	
+ENCSR543PVV	prep	bam2ta_mapq0	ENCFF722ODM.bam	115.3	
+ENCSR543PVV	prep	pool	base	1.6	
+ENCSR543PVV	prep	pool	nodedup	2.2	
+ENCSR543PVV	prep	pool	mapq0	3.2	
+ENCSR543PVV	prep	spr	pr1+pr2	157.0	
+ENCSR543PVV	prep	thin	depth	78.8	
+ENCSR558HTE	build	signal_chip	base	2627.2	
+ENCSR558HTE	build	ctlmix	ctlmix25.tagAlign.gz	48.8	
+ENCSR558HTE	build	ctlmix	ctlmix50.tagAlign.gz	49.6	
+ENCSR558HTE	build	scan	base	51.8	3679912
+ENCSR558HTE	build	scan	pr1	29.5	3733304
+ENCSR558HTE	build	scan	pr2	29.4	3733304
+ENCSR558HTE	build	scan	nodedup	51.0	3733304
+ENCSR558HTE	build	scan	mapq0	53.9	3733304
+ENCSR558HTE	build	scan	depth50	28.3	3733304
+ENCSR558HTE	build	scan	depth25	19.7	3733304
+ENCSR558HTE	build	scan	depth10	13.0	3733304
+ENCSR558HTE	build	scan	ctlmix25	50.2	3733304
+ENCSR558HTE	build	scan	ctlmix50	50.4	3733304
+ENCSR558HTE	build	macs2_pileup	base	1198.2	
+ENCSR558HTE	build	gate_b	base	58.5	
+ENCSR558HTE	build	gate_a	base	357.5	
+ENCSR558HTE	prep	flagstat	ENCFF139IPG.bam	126.1	
+ENCSR558HTE	prep	bam2ta_base	ENCFF139IPG.bam	743.8	
+ENCSR558HTE	prep	filter_nodedup	ENCFF139IPG.bam	2694.3	
+ENCSR558HTE	prep	bam2ta_nodedup	ENCFF139IPG.bam	439.3	
+ENCSR558HTE	prep	filter_mapq0	ENCFF139IPG.bam	2835.6	
+ENCSR558HTE	prep	bam2ta_mapq0	ENCFF139IPG.bam	461.2	
+ENCSR558HTE	prep	xcor_r1	ENCFF139IPG.bam	88.2	
+ENCSR558HTE	prep	xcor_bam2ta	ENCFF139IPG.bam	46.8	
+ENCSR558HTE	prep	xcor	ENCFF139IPG.bam	353.2	
+ENCSR558HTE	prep	pool	base	1.1	
+ENCSR558HTE	prep	pool	nodedup	1.7	
+ENCSR558HTE	prep	pool	mapq0	0.2	
+ENCSR558HTE	prep	spr	pr1+pr2	78.5	
+ENCSR558HTE	prep	thin	depth	50.7	
+ENCSR592KRF	build	scan	base	53.1	3274576
+ENCSR592KRF	build	scan	pr1	45.6	3738112
+ENCSR592KRF	build	scan	pr2	45.5	3738112
+ENCSR592KRF	build	scan	nodedup	59.4	3738112
+ENCSR592KRF	build	scan	mapq0	64.5	3738112
+ENCSR592KRF	build	scan	depth50	32.1	3738112
+ENCSR592KRF	build	scan	depth25	22.3	3738112
+ENCSR592KRF	build	scan	depth10	14.6	3738112
+ENCSR592KRF	build	macs2_pileup	base	3379.0	
+ENCSR592KRF	build	gate_b	base	121.4	
+ENCSR592KRF	prep	flagstat	ENCFF118JUO.bam	402.0	
+ENCSR592KRF	prep	filter_base	ENCFF118JUO.bam	2098.0	
+ENCSR592KRF	prep	bam2ta_base	ENCFF118JUO.bam	117.0	
+ENCSR592KRF	prep	filter_nodedup	ENCFF118JUO.bam	1887.2	
+ENCSR592KRF	prep	bam2ta_nodedup	ENCFF118JUO.bam	117.5	
+ENCSR592KRF	prep	filter_mapq0	ENCFF118JUO.bam	2904.9	
+ENCSR592KRF	prep	bam2ta_mapq0	ENCFF118JUO.bam	323.2	
+ENCSR592KRF	prep	pool	base	4.1	
+ENCSR592KRF	prep	pool	nodedup	2.6	
+ENCSR592KRF	prep	pool	mapq0	0.3	
+ENCSR592KRF	prep	spr	pr1+pr2	153.2	
+ENCSR592KRF	prep	thin	depth	91.0	
+ENCSR616VTK	build	signal_chip	base	3140.7	
+ENCSR616VTK	build	ctlmix	ctlmix25.tagAlign.gz	31.1	
+ENCSR616VTK	build	ctlmix	ctlmix50.tagAlign.gz	24.4	
+ENCSR616VTK	build	scan	base	22.3	3226016
+ENCSR616VTK	build	scan	pr1	23.9	3563884
+ENCSR616VTK	build	scan	pr2	26.4	3568220
+ENCSR616VTK	build	scan	nodedup	31.0	3568220
+ENCSR616VTK	build	scan	mapq0	29.4	3568220
+ENCSR616VTK	build	scan	depth50	19.6	3568220
+ENCSR616VTK	build	scan	depth25	12.5	3568220
+ENCSR616VTK	build	scan	depth10	10.8	3568220
+ENCSR616VTK	build	scan	ctlmix25	23.7	3568220
+ENCSR616VTK	build	scan	ctlmix50	28.8	3568220
+ENCSR616VTK	build	macs2_pileup	base	446.1	
+ENCSR616VTK	build	gate_b	base	94.7	
+ENCSR616VTK	build	gate_a	base	344.2	
+ENCSR616VTK	prep	flagstat	ENCFF640LIY.bam	99.7	
+ENCSR616VTK	prep	filter_base	ENCFF640LIY.bam	508.3	
+ENCSR616VTK	prep	bam2ta_base	ENCFF640LIY.bam	28.7	
+ENCSR616VTK	prep	filter_nodedup	ENCFF640LIY.bam	514.1	
+ENCSR616VTK	prep	bam2ta_nodedup	ENCFF640LIY.bam	41.3	
+ENCSR616VTK	prep	filter_mapq0	ENCFF640LIY.bam	658.3	
+ENCSR616VTK	prep	bam2ta_mapq0	ENCFF640LIY.bam	37.1	
+ENCSR616VTK	prep	xcor_bam2ta	ENCFF640LIY.bam	39.6	
+ENCSR616VTK	prep	xcor	ENCFF640LIY.bam	309.5	
+ENCSR616VTK	prep	pool	base	0.1	
+ENCSR616VTK	prep	pool	nodedup	0.1	
+ENCSR616VTK	prep	pool	mapq0	0.1	
+ENCSR616VTK	prep	spr	pr1+pr2	40.6	
+ENCSR616VTK	prep	thin	depth	22.0	
+ENCSR632VDU	build	signal_atac	base	585.6	
+ENCSR632VDU	build	scan	base	23.2	3595828
+ENCSR632VDU	build	scan	pr1	15.1	3595828
+ENCSR632VDU	build	scan	pr2	15.1	3595828
+ENCSR632VDU	build	scan	nodedup	26.4	3733752
+ENCSR632VDU	build	scan	mapq0	25.4	3758032
+ENCSR632VDU	build	scan	depth50	14.4	3758032
+ENCSR632VDU	build	scan	depth25	11.7	3758032
+ENCSR632VDU	build	scan	depth10	10.4	3758032
+ENCSR632VDU	build	macs2_pileup	base	709.2	
+ENCSR632VDU	build	gate_b	base	41.4	
+ENCSR632VDU	build	gate_a	base	106.3	
+ENCSR632VDU	prep	flagstat	ENCFF213HIV.bam	111.4	
+ENCSR632VDU	prep	bam2ta_base	ENCFF213HIV.bam	154.8	
+ENCSR632VDU	prep	filter_nodedup	ENCFF213HIV.bam	875.6	
+ENCSR632VDU	prep	bam2ta_nodedup	ENCFF213HIV.bam	63.7	
+ENCSR632VDU	prep	filter_mapq0	ENCFF213HIV.bam	743.8	
+ENCSR632VDU	prep	bam2ta_mapq0	ENCFF213HIV.bam	65.2	
+ENCSR632VDU	prep	flagstat	ENCFF634YMX.bam	60.4	
+ENCSR632VDU	prep	filter_base	ENCFF634YMX.bam	721.1	
+ENCSR632VDU	prep	bam2ta_base	ENCFF634YMX.bam	51.4	
+ENCSR632VDU	prep	filter_nodedup	ENCFF634YMX.bam	689.7	
+ENCSR632VDU	prep	bam2ta_nodedup	ENCFF634YMX.bam	53.3	
+ENCSR632VDU	prep	filter_mapq0	ENCFF634YMX.bam	658.2	
+ENCSR632VDU	prep	bam2ta_mapq0	ENCFF634YMX.bam	54.5	
+ENCSR632VDU	prep	pool	base	0.9	
+ENCSR632VDU	prep	pool	nodedup	0.1	
+ENCSR632VDU	prep	pool	mapq0	0.1	
+ENCSR632VDU	prep	spr	pr1+pr2	45.1	
+ENCSR632VDU	prep	thin	depth	19.1	
+ENCSR687FDK	build	signal_chip	base	2443.5	
+ENCSR687FDK	build	ctlmix	ctlmix25.tagAlign.gz	19.9	
+ENCSR687FDK	build	ctlmix	ctlmix50.tagAlign.gz	17.2	
+ENCSR687FDK	build	scan	base	14.7	3269184
+ENCSR687FDK	build	scan	pr1	15.1	3407552
+ENCSR687FDK	build	scan	pr2	13.5	3412684
+ENCSR687FDK	build	scan	nodedup	15.7	3412684
+ENCSR687FDK	build	scan	mapq0	21.4	3412684
+ENCSR687FDK	build	scan	depth50	13.0	3412684
+ENCSR687FDK	build	scan	depth25	11.6	3412684
+ENCSR687FDK	build	scan	depth10	9.7	3412684
+ENCSR687FDK	build	scan	ctlmix25	14.6	3528500
+ENCSR687FDK	build	scan	ctlmix50	14.4	3528840
+ENCSR687FDK	build	macs2_pileup	base	151.5	
+ENCSR687FDK	build	gate_b	base	40.2	
+ENCSR687FDK	build	gate_a	base	288.1	
+ENCSR687FDK	prep	flagstat	ENCFF869WSS.bam	19.1	
+ENCSR687FDK	prep	filter_base	ENCFF869WSS.bam	190.4	
+ENCSR687FDK	prep	bam2ta_base	ENCFF869WSS.bam	12.4	
+ENCSR687FDK	prep	filter_nodedup	ENCFF869WSS.bam	175.1	
+ENCSR687FDK	prep	bam2ta_nodedup	ENCFF869WSS.bam	12.3	
+ENCSR687FDK	prep	filter_mapq0	ENCFF869WSS.bam	266.5	
+ENCSR687FDK	prep	bam2ta_mapq0	ENCFF869WSS.bam	17.8	
+ENCSR687FDK	prep	xcor_bam2ta	ENCFF869WSS.bam	12.1	
+ENCSR687FDK	prep	xcor	ENCFF869WSS.bam	111.7	
+ENCSR687FDK	prep	pool	base	0.0	
+ENCSR687FDK	prep	pool	nodedup	0.0	
+ENCSR687FDK	prep	pool	mapq0	0.0	
+ENCSR687FDK	prep	spr	pr1+pr2	18.3	
+ENCSR687FDK	prep	thin	depth	8.1	
+ENCSR726FHN	build	scan	base	34.1	3363048
+ENCSR726FHN	build	scan	pr1	28.9	3725224
+ENCSR726FHN	build	scan	pr2	28.5	3725612
+ENCSR726FHN	build	scan	nodedup	49.6	3725612
+ENCSR726FHN	build	scan	mapq0	48.0	3725612
+ENCSR726FHN	build	scan	depth50	28.4	3725612
+ENCSR726FHN	build	scan	depth25	16.4	3725612
+ENCSR726FHN	build	scan	depth10	11.8	3725612
+ENCSR726FHN	build	macs2_pileup	base	1483.8	
+ENCSR726FHN	build	gate_b	base	98.4	
+ENCSR726FHN	prep	flagstat	ENCFF874ZHI.bam	260.2	
+ENCSR726FHN	prep	filter_base	ENCFF874ZHI.bam	1029.6	
+ENCSR726FHN	prep	bam2ta_base	ENCFF874ZHI.bam	63.2	
+ENCSR726FHN	prep	filter_nodedup	ENCFF874ZHI.bam	909.8	
+ENCSR726FHN	prep	bam2ta_nodedup	ENCFF874ZHI.bam	61.7	
+ENCSR726FHN	prep	filter_mapq0	ENCFF874ZHI.bam	1302.6	
+ENCSR726FHN	prep	bam2ta_mapq0	ENCFF874ZHI.bam	82.0	
+ENCSR726FHN	prep	pool	base	0.1	
+ENCSR726FHN	prep	pool	nodedup	0.1	
+ENCSR726FHN	prep	pool	mapq0	0.2	
+ENCSR726FHN	prep	spr	pr1+pr2	85.8	
+ENCSR726FHN	prep	thin	depth	48.0	
+ENCSR834LCU	build	signal_chip	base	5140.4	
+ENCSR834LCU	build	ctlmix	ctlmix25.tagAlign.gz	143.3	
+ENCSR834LCU	build	ctlmix	ctlmix50.tagAlign.gz	116.4	
+ENCSR834LCU	build	scan	base	71.9	3687792
+ENCSR834LCU	build	scan	pr1	60.6	3729756
+ENCSR834LCU	build	scan	pr2	60.6	3739604
+ENCSR834LCU	build	scan	nodedup	73.3	3824376
+ENCSR834LCU	build	scan	mapq0	77.7	3824376
+ENCSR834LCU	build	scan	depth50	42.8	3824376
+ENCSR834LCU	build	scan	depth25	28.5	3824376
+ENCSR834LCU	build	scan	depth10	18.1	3824376
+ENCSR834LCU	build	scan	ctlmix25	79.3	3824376
+ENCSR834LCU	build	scan	ctlmix50	80.4	3824376
+ENCSR834LCU	build	macs2_pileup	base	36909.0	
+ENCSR834LCU	build	gate_b	base	80.7	
+ENCSR834LCU	build	gate_a	base	621.2	
+ENCSR834LCU	prep	flagstat	ENCFF142CQF.bam	95.5	
+ENCSR834LCU	prep	filter_base	ENCFF142CQF.bam	1566.3	
+ENCSR834LCU	prep	bam2ta_base	ENCFF142CQF.bam	97.2	
+ENCSR834LCU	prep	filter_nodedup	ENCFF142CQF.bam	1423.1	
+ENCSR834LCU	prep	bam2ta_nodedup	ENCFF142CQF.bam	100.3	
+ENCSR834LCU	prep	filter_mapq0	ENCFF142CQF.bam	1736.5	
+ENCSR834LCU	prep	bam2ta_mapq0	ENCFF142CQF.bam	108.5	
+ENCSR834LCU	prep	xcor_bam2ta	ENCFF142CQF.bam	98.8	
+ENCSR834LCU	prep	xcor	ENCFF142CQF.bam	385.4	
+ENCSR834LCU	prep	flagstat	ENCFF848RJZ.bam	69.2	
+ENCSR834LCU	prep	filter_base	ENCFF848RJZ.bam	1233.0	
+ENCSR834LCU	prep	bam2ta_base	ENCFF848RJZ.bam	74.5	
+ENCSR834LCU	prep	filter_nodedup	ENCFF848RJZ.bam	1107.5	
+ENCSR834LCU	prep	bam2ta_nodedup	ENCFF848RJZ.bam	82.1	
+ENCSR834LCU	prep	filter_mapq0	ENCFF848RJZ.bam	1306.7	
+ENCSR834LCU	prep	bam2ta_mapq0	ENCFF848RJZ.bam	80.1	
+ENCSR834LCU	prep	xcor_bam2ta	ENCFF848RJZ.bam	74.4	
+ENCSR834LCU	prep	xcor	ENCFF848RJZ.bam	381.3	
+ENCSR834LCU	prep	pool	base	2.8	
+ENCSR834LCU	prep	pool	nodedup	2.1	
+ENCSR834LCU	prep	pool	mapq0	4.1	
+ENCSR834LCU	prep	spr	pr1+pr2	233.8	
+ENCSR834LCU	prep	thin	depth	130.1	
+ENCSR872BBM	build	scan	base	65.1	3654024
+ENCSR872BBM	build	scan	pr1	73.0	3733328
+ENCSR872BBM	build	scan	pr2	68.2	3735000
+ENCSR872BBM	build	scan	nodedup	78.3	3735000
+ENCSR872BBM	build	scan	mapq0	98.1	3735000
+ENCSR872BBM	build	scan	depth50	51.1	3735000
+ENCSR872BBM	build	scan	depth25	39.3	3735000
+ENCSR872BBM	build	scan	depth10	17.2	3735000
+ENCSR872BBM	build	macs2_pileup	base	5655.6	
+ENCSR872BBM	build	gate_b	base	68.4	
+ENCSR872BBM	prep	flagstat	ENCFF171TMI.bam	95.8	
+ENCSR872BBM	prep	filter_base	ENCFF171TMI.bam	611.8	
+ENCSR872BBM	prep	bam2ta_base	ENCFF171TMI.bam	41.7	
+ENCSR872BBM	prep	filter_nodedup	ENCFF171TMI.bam	567.9	
+ENCSR872BBM	prep	bam2ta_nodedup	ENCFF171TMI.bam	42.3	
+ENCSR872BBM	prep	filter_mapq0	ENCFF171TMI.bam	709.9	
+ENCSR872BBM	prep	bam2ta_mapq0	ENCFF171TMI.bam	45.0	
+ENCSR872BBM	prep	flagstat	ENCFF381IQN.bam	18.5	
+ENCSR872BBM	prep	filter_base	ENCFF381IQN.bam	735.8	
+ENCSR872BBM	prep	bam2ta_base	ENCFF381IQN.bam	47.7	
+ENCSR872BBM	prep	filter_nodedup	ENCFF381IQN.bam	666.0	
+ENCSR872BBM	prep	bam2ta_nodedup	ENCFF381IQN.bam	48.7	
+ENCSR872BBM	prep	filter_mapq0	ENCFF381IQN.bam	864.5	
+ENCSR872BBM	prep	bam2ta_mapq0	ENCFF381IQN.bam	53.0	
+ENCSR872BBM	prep	flagstat	ENCFF392SLA.bam	75.8	
+ENCSR872BBM	prep	filter_base	ENCFF392SLA.bam	710.5	
+ENCSR872BBM	prep	bam2ta_base	ENCFF392SLA.bam	50.2	
+ENCSR872BBM	prep	filter_nodedup	ENCFF392SLA.bam	664.9	
+ENCSR872BBM	prep	bam2ta_nodedup	ENCFF392SLA.bam	50.3	
+ENCSR872BBM	prep	filter_mapq0	ENCFF392SLA.bam	855.0	
+ENCSR872BBM	prep	bam2ta_mapq0	ENCFF392SLA.bam	53.3	
+ENCSR872BBM	prep	pool	base	4.8	
+ENCSR872BBM	prep	pool	nodedup	5.5	
+ENCSR872BBM	prep	pool	mapq0	2.1	
+ENCSR872BBM	prep	spr	pr1+pr2	200.2	
+ENCSR872BBM	prep	thin	depth	104.1	
+ENCSR946MAI	build	signal_atac	base	992.6	
+ENCSR946MAI	build	scan	base	35.2	3682232
+ENCSR946MAI	build	scan	pr1	20.8	3682232
+ENCSR946MAI	build	scan	pr2	21.0	3682232
+ENCSR946MAI	build	scan	nodedup	35.8	3737436
+ENCSR946MAI	build	scan	mapq0	35.3	3740048
+ENCSR946MAI	build	scan	depth50	20.3	3740048
+ENCSR946MAI	build	scan	depth25	13.9	3740048
+ENCSR946MAI	build	scan	depth10	11.4	3740048
+ENCSR946MAI	build	macs2_pileup	base	2526.3	
+ENCSR946MAI	build	gate_b	base	48.7	
+ENCSR946MAI	build	gate_a	base	157.2	
+ENCSR946MAI	prep	flagstat	ENCFF454XJV.bam	19.7	
+ENCSR946MAI	prep	bam2ta_base	ENCFF454XJV.bam	223.1	
+ENCSR946MAI	prep	filter_nodedup	ENCFF454XJV.bam	2110.0	
+ENCSR946MAI	prep	bam2ta_nodedup	ENCFF454XJV.bam	239.7	
+ENCSR946MAI	prep	filter_mapq0	ENCFF454XJV.bam	2014.3	
+ENCSR946MAI	prep	bam2ta_mapq0	ENCFF454XJV.bam	248.7	
+ENCSR946MAI	prep	pool	base	0.1	
+ENCSR946MAI	prep	pool	nodedup	0.1	
+ENCSR946MAI	prep	pool	mapq0	0.1	
+ENCSR946MAI	prep	spr	pr1+pr2	52.3	
+ENCSR946MAI	prep	thin	depth	35.0	
+ENCSR975GZA	build	signal_chip	base	10781.0	
+ENCSR975GZA	build	ctlmix	ctlmix25.tagAlign.gz	168.0	
+ENCSR975GZA	build	ctlmix	ctlmix50.tagAlign.gz	136.9	
+ENCSR975GZA	build	scan	base	111.0	3673152
+ENCSR975GZA	build	scan	pr1	62.4	3738080
+ENCSR975GZA	build	scan	pr2	60.6	3738080
+ENCSR975GZA	build	scan	nodedup	112.7	3738080
+ENCSR975GZA	build	scan	mapq0	125.0	3740996
+ENCSR975GZA	build	scan	depth50	60.8	3758080
+ENCSR975GZA	build	scan	depth25	35.5	3758080
+ENCSR975GZA	build	scan	depth10	19.0	3758080
+ENCSR975GZA	build	scan	ctlmix25	110.5	3758080
+ENCSR975GZA	build	scan	ctlmix50	110.0	3758964
+ENCSR975GZA	build	macs2_pileup	base	30213.9	
+ENCSR975GZA	build	gate_b	base	92.7	
+ENCSR975GZA	build	gate_a	base	1150.8	
+ENCSR975GZA	pe2se	bam2fastq	ENCFF117EZD.bam	123.1	
+ENCSR975GZA	pe2se	bwa_aln_se	ENCFF117EZD.bam	2760.7	
+ENCSR975GZA	pe2se	filter_se	ENCFF117EZD.bam	1055.7	
+ENCSR975GZA	pe2se	bam2ta_se	ENCFF117EZD.bam	71.7	
+ENCSR975GZA	pe2se	scan	pe2se	35.3	3249836
+ENCSR975GZA	prep	flagstat	ENCFF117EZD.bam	223.8	
+ENCSR975GZA	prep	bam2ta_base	ENCFF117EZD.bam	631.8	
+ENCSR975GZA	prep	filter_nodedup	ENCFF117EZD.bam	2514.3	
+ENCSR975GZA	prep	bam2ta_nodedup	ENCFF117EZD.bam	411.7	
+ENCSR975GZA	prep	filter_mapq0	ENCFF117EZD.bam	2788.9	
+ENCSR975GZA	prep	bam2ta_mapq0	ENCFF117EZD.bam	476.4	
+ENCSR975GZA	prep	xcor_r1	ENCFF117EZD.bam	77.1	
+ENCSR975GZA	prep	xcor_bam2ta	ENCFF117EZD.bam	51.6	
+ENCSR975GZA	prep	xcor	ENCFF117EZD.bam	371.7	
+ENCSR975GZA	prep	flagstat	ENCFF295YDF.bam	37.7	
+ENCSR975GZA	prep	filter_base	ENCFF295YDF.bam	3426.5	
+ENCSR975GZA	prep	bam2ta_base	ENCFF295YDF.bam	564.0	
+ENCSR975GZA	prep	filter_nodedup	ENCFF295YDF.bam	3015.1	
+ENCSR975GZA	prep	bam2ta_nodedup	ENCFF295YDF.bam	557.2	
+ENCSR975GZA	prep	filter_mapq0	ENCFF295YDF.bam	3735.5	
+ENCSR975GZA	prep	bam2ta_mapq0	ENCFF295YDF.bam	620.3	
+ENCSR975GZA	prep	xcor_r1	ENCFF295YDF.bam	342.2	
+ENCSR975GZA	prep	xcor_bam2ta	ENCFF295YDF.bam	63.4	
+ENCSR975GZA	prep	xcor	ENCFF295YDF.bam	368.0	
+ENCSR975GZA	prep	pool	base	3.8	
+ENCSR975GZA	prep	pool	nodedup	4.4	
+ENCSR975GZA	prep	pool	mapq0	2.0	
+ENCSR975GZA	prep	spr	pr1+pr2	210.3	
+ENCSR975GZA	prep	thin	depth	129.1	
+IHECRE00000004.H3K27ac	build	signal_chip	base	2400.3	
+IHECRE00000004.H3K27ac	build	ctlmix	ctlmix25.tagAlign.gz	42.1	
+IHECRE00000004.H3K27ac	build	ctlmix	ctlmix50.tagAlign.gz	38.7	
+IHECRE00000004.H3K27ac	build	scan	base	29.9	3352548
+IHECRE00000004.H3K27ac	build	scan	pr1	27.5	3740448
+IHECRE00000004.H3K27ac	build	scan	pr2	26.2	3740448
+IHECRE00000004.H3K27ac	build	scan	nodedup	35.0	3740448
+IHECRE00000004.H3K27ac	build	scan	mapq0	39.7	3740448
+IHECRE00000004.H3K27ac	build	scan	depth50	25.1	3740448
+IHECRE00000004.H3K27ac	build	scan	depth25	22.3	3740448
+IHECRE00000004.H3K27ac	build	scan	depth10	18.0	3740448
+IHECRE00000004.H3K27ac	build	scan	ctlmix25	47.2	3740448
+IHECRE00000004.H3K27ac	build	scan	ctlmix50	36.1	3740448
+IHECRE00000004.H3K27ac	build	macs2_pileup	base	1356.3	
+IHECRE00000004.H3K27ac	build	gate_b	base	102.7	
+IHECRE00000004.H3K27ac	build	gate_a	base	374.1	
+IHECRE00000004.H3K27ac	prep	flagstat	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	21.8	
+IHECRE00000004.H3K27ac	prep	filter_base	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	487.4	
+IHECRE00000004.H3K27ac	prep	bam2ta_base	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	38.5	
+IHECRE00000004.H3K27ac	prep	filter_nodedup	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	421.6	
+IHECRE00000004.H3K27ac	prep	bam2ta_nodedup	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	38.6	
+IHECRE00000004.H3K27ac	prep	filter_mapq0	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	453.7	
+IHECRE00000004.H3K27ac	prep	bam2ta_mapq0	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	37.0	
+IHECRE00000004.H3K27ac	prep	xcor_bam2ta	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	36.4	
+IHECRE00000004.H3K27ac	prep	xcor	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	393.8	
+IHECRE00000004.H3K27ac	prep	pool	base	0.1	
+IHECRE00000004.H3K27ac	prep	pool	nodedup	0.1	
+IHECRE00000004.H3K27ac	prep	pool	mapq0	0.1	
+IHECRE00000004.H3K27ac	prep	spr	pr1+pr2	68.5	
+IHECRE00000004.H3K27ac	prep	thin	depth	45.4	
+IHECRE00000004.Input	build	scan	base	34.5	3307304
+IHECRE00000004.Input	build	scan	pr1	33.9	3730580
+IHECRE00000004.Input	build	scan	pr2	29.3	3735340
+IHECRE00000004.Input	build	scan	nodedup	42.1	3735340
+IHECRE00000004.Input	build	scan	mapq0	35.4	3735340
+IHECRE00000004.Input	build	scan	depth50	23.4	3735340
+IHECRE00000004.Input	build	scan	depth25	15.9	3735340
+IHECRE00000004.Input	build	scan	depth10	12.2	3735340
+IHECRE00000004.Input	build	macs2_pileup	base	512.7	
+IHECRE00000004.Input	build	gate_b	base	63.6	
+IHECRE00000004.Input	prep	flagstat	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	5.3	
+IHECRE00000004.Input	prep	filter_base	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	564.5	
+IHECRE00000004.Input	prep	bam2ta_base	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	45.9	
+IHECRE00000004.Input	prep	filter_nodedup	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	522.9	
+IHECRE00000004.Input	prep	bam2ta_nodedup	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	46.2	
+IHECRE00000004.Input	prep	filter_mapq0	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	569.0	
+IHECRE00000004.Input	prep	bam2ta_mapq0	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	45.1	
+IHECRE00000004.Input	prep	pool	base	0.1	
+IHECRE00000004.Input	prep	pool	nodedup	0.1	
+IHECRE00000004.Input	prep	pool	mapq0	0.1	
+IHECRE00000004.Input	prep	spr	pr1+pr2	78.3	
+IHECRE00000004.Input	prep	thin	depth	47.9	
+IHECRE00001002.H3K4me3	build	signal_chip	base	4812.7	
+IHECRE00001002.H3K4me3	build	ctlmix	ctlmix25.tagAlign.gz	129.2	
+IHECRE00001002.H3K4me3	build	ctlmix	ctlmix50.tagAlign.gz	121.6	
+IHECRE00001002.H3K4me3	build	scan	base	93.6	3685664
+IHECRE00001002.H3K4me3	build	scan	pr1	50.6	3757320
+IHECRE00001002.H3K4me3	build	scan	pr2	49.3	3760776
+IHECRE00001002.H3K4me3	build	scan	nodedup	92.8	3760776
+IHECRE00001002.H3K4me3	build	scan	mapq0	91.5	3760776
+IHECRE00001002.H3K4me3	build	scan	depth50	50.9	3760776
+IHECRE00001002.H3K4me3	build	scan	depth25	28.8	3760776
+IHECRE00001002.H3K4me3	build	scan	depth10	18.6	3760776
+IHECRE00001002.H3K4me3	build	scan	ctlmix25	92.7	3760776
+IHECRE00001002.H3K4me3	build	scan	ctlmix50	92.8	3760776
+IHECRE00001002.H3K4me3	build	macs2_pileup	base	58314.5	
+IHECRE00001002.H3K4me3	build	gate_b	base	67.7	
+IHECRE00001002.H3K4me3	build	gate_a	base	479.1	
+IHECRE00001002.H3K4me3	prep	flagstat	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	8.0	
+IHECRE00001002.H3K4me3	prep	bam2ta_base	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	423.3	
+IHECRE00001002.H3K4me3	prep	filter_nodedup	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	1742.1	
+IHECRE00001002.H3K4me3	prep	bam2ta_nodedup	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	401.9	
+IHECRE00001002.H3K4me3	prep	filter_mapq0	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	1755.2	
+IHECRE00001002.H3K4me3	prep	bam2ta_mapq0	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	398.4	
+IHECRE00001002.H3K4me3	prep	xcor_r1	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	34.2	
+IHECRE00001002.H3K4me3	prep	xcor_bam2ta	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	50.7	
+IHECRE00001002.H3K4me3	prep	xcor	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	341.4	
+IHECRE00001002.H3K4me3	prep	pool	base	0.4	
+IHECRE00001002.H3K4me3	prep	pool	nodedup	0.3	
+IHECRE00001002.H3K4me3	prep	pool	mapq0	0.3	
+IHECRE00001002.H3K4me3	prep	spr	pr1+pr2	172.4	
+IHECRE00001002.H3K4me3	prep	thin	depth	120.9	
+IHECRE00001002.Input	build	scan	base	92.7	3694312
+IHECRE00001002.Input	build	scan	pr1	57.3	3733988
+IHECRE00001002.Input	build	scan	pr2	63.1	3760600
+IHECRE00001002.Input	build	scan	nodedup	91.3	3760600
+IHECRE00001002.Input	build	scan	mapq0	95.6	3760600
+IHECRE00001002.Input	build	scan	depth50	50.9	3760600
+IHECRE00001002.Input	build	scan	depth25	29.3	3760600
+IHECRE00001002.Input	build	scan	depth10	18.6	3760600
+IHECRE00001002.Input	build	macs2_pileup	base	19619.7	
+IHECRE00001002.Input	build	gate_b	base	89.7	
+IHECRE00001002.Input	prep	flagstat	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	124.6	
+IHECRE00001002.Input	prep	bam2ta_base	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	498.3	
+IHECRE00001002.Input	prep	filter_nodedup	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	1830.7	
+IHECRE00001002.Input	prep	bam2ta_nodedup	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	416.7	
+IHECRE00001002.Input	prep	filter_mapq0	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	1873.8	
+IHECRE00001002.Input	prep	bam2ta_mapq0	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	413.9	
+IHECRE00001002.Input	prep	pool	base	0.4	
+IHECRE00001002.Input	prep	pool	nodedup	0.3	
+IHECRE00001002.Input	prep	pool	mapq0	0.3	
+IHECRE00001002.Input	prep	spr	pr1+pr2	261.5	
+IHECRE00001002.Input	prep	thin	depth	126.1	

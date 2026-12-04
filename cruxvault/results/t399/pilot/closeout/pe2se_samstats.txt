@@ -1,0 +1,28 @@
+## /localscratch/mfa76/epi4d_pilot/work/ENCSR011CSR/pe2se/filter/R1R2.srt.nodup.samstats.qc
+26489407 + 0 total 
+0 + 0 secondary 
+0 + 0 supplementary 
+0 + 0 duplicates 
+26489407 + 0 mapped (1.0:NA)
+0 + 0 paired in sequencing 
+0 + 0 read1 
+0 + 0 read2 
+0 + 0 properly paired (0.0:NA)
+0 + 0 with itself and mate mapped 
+0 + 0 singletons (0.0:NA)
+0 + 0 with mate mapped to a different chr 
+0 + 0 with mate mapped to a different chr q5 
+## /localscratch/mfa76/epi4d_pilot/work/ENCSR975GZA/pe2se/filter/R1R2.srt.nodup.samstats.qc
+14463572 + 0 total 
+0 + 0 secondary 
+0 + 0 supplementary 
+0 + 0 duplicates 
+14463572 + 0 mapped (1.0:NA)
+0 + 0 paired in sequencing 
+0 + 0 read1 
+0 + 0 read2 
+0 + 0 properly paired (0.0:NA)
+0 + 0 with itself and mate mapped 
+0 + 0 singletons (0.0:NA)
+0 + 0 with mate mapped to a different chr 
+0 + 0 with mate mapped to a different chr q5 

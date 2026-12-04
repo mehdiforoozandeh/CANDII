@@ -1,0 +1,2185 @@
+experiment	bam	arm	samstats_line
+ENCSR000AMH	ENCFF179LZK.bam	base	12001935 + 0 total 
+ENCSR000AMH	ENCFF179LZK.bam	base	0 + 0 secondary 
+ENCSR000AMH	ENCFF179LZK.bam	base	0 + 0 supplementary 
+ENCSR000AMH	ENCFF179LZK.bam	base	0 + 0 duplicates 
+ENCSR000AMH	ENCFF179LZK.bam	base	12001935 + 0 mapped (1.0:NA)
+ENCSR000AMH	ENCFF179LZK.bam	base	0 + 0 paired in sequencing 
+ENCSR000AMH	ENCFF179LZK.bam	base	0 + 0 read1 
+ENCSR000AMH	ENCFF179LZK.bam	base	0 + 0 read2 
+ENCSR000AMH	ENCFF179LZK.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000AMH	ENCFF179LZK.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000AMH	ENCFF179LZK.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000AMH	ENCFF179LZK.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000AMH	ENCFF179LZK.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	15201683 + 0 total 
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	0 + 0 secondary 
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	0 + 0 supplementary 
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	0 + 0 duplicates 
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	15201683 + 0 mapped (1.0:NA)
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	0 + 0 read1 
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	0 + 0 read2 
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000AMH	ENCFF179LZK.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	13784542 + 0 total 
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	0 + 0 secondary 
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	0 + 0 supplementary 
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	0 + 0 duplicates 
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	13784542 + 0 mapped (1.0:NA)
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	0 + 0 read1 
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	0 + 0 read2 
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000AMH	ENCFF179LZK.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMH	ENCFF976ACY.bam	base	14428377 + 0 total 
+ENCSR000AMH	ENCFF976ACY.bam	base	0 + 0 secondary 
+ENCSR000AMH	ENCFF976ACY.bam	base	0 + 0 supplementary 
+ENCSR000AMH	ENCFF976ACY.bam	base	0 + 0 duplicates 
+ENCSR000AMH	ENCFF976ACY.bam	base	14428377 + 0 mapped (1.0:NA)
+ENCSR000AMH	ENCFF976ACY.bam	base	0 + 0 paired in sequencing 
+ENCSR000AMH	ENCFF976ACY.bam	base	0 + 0 read1 
+ENCSR000AMH	ENCFF976ACY.bam	base	0 + 0 read2 
+ENCSR000AMH	ENCFF976ACY.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000AMH	ENCFF976ACY.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000AMH	ENCFF976ACY.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000AMH	ENCFF976ACY.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000AMH	ENCFF976ACY.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	17837998 + 0 total 
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	0 + 0 secondary 
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	0 + 0 supplementary 
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	0 + 0 duplicates 
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	17837998 + 0 mapped (1.0:NA)
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	0 + 0 read1 
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	0 + 0 read2 
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000AMH	ENCFF976ACY.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	15657249 + 0 total 
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	0 + 0 secondary 
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	0 + 0 supplementary 
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	0 + 0 duplicates 
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	15657249 + 0 mapped (1.0:NA)
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	0 + 0 read1 
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	0 + 0 read2 
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000AMH	ENCFF976ACY.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF027HTR.bam	base	29206866 + 0 total 
+ENCSR000AMI	ENCFF027HTR.bam	base	0 + 0 secondary 
+ENCSR000AMI	ENCFF027HTR.bam	base	0 + 0 supplementary 
+ENCSR000AMI	ENCFF027HTR.bam	base	0 + 0 duplicates 
+ENCSR000AMI	ENCFF027HTR.bam	base	29206866 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF027HTR.bam	base	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF027HTR.bam	base	0 + 0 read1 
+ENCSR000AMI	ENCFF027HTR.bam	base	0 + 0 read2 
+ENCSR000AMI	ENCFF027HTR.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF027HTR.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF027HTR.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF027HTR.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF027HTR.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	36420388 + 0 total 
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	0 + 0 secondary 
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	0 + 0 supplementary 
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	0 + 0 duplicates 
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	36420388 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	0 + 0 read1 
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	0 + 0 read2 
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF027HTR.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	29528145 + 0 total 
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	0 + 0 secondary 
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	0 + 0 supplementary 
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	0 + 0 duplicates 
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	29528145 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	0 + 0 read1 
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	0 + 0 read2 
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF027HTR.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF097ZGG.bam	base	54584674 + 0 total 
+ENCSR000AMI	ENCFF097ZGG.bam	base	0 + 0 secondary 
+ENCSR000AMI	ENCFF097ZGG.bam	base	0 + 0 supplementary 
+ENCSR000AMI	ENCFF097ZGG.bam	base	0 + 0 duplicates 
+ENCSR000AMI	ENCFF097ZGG.bam	base	54584674 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF097ZGG.bam	base	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF097ZGG.bam	base	0 + 0 read1 
+ENCSR000AMI	ENCFF097ZGG.bam	base	0 + 0 read2 
+ENCSR000AMI	ENCFF097ZGG.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF097ZGG.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF097ZGG.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF097ZGG.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF097ZGG.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	65756326 + 0 total 
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	0 + 0 secondary 
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	0 + 0 supplementary 
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	0 + 0 duplicates 
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	65756326 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	0 + 0 read1 
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	0 + 0 read2 
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF097ZGG.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	56373806 + 0 total 
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	0 + 0 secondary 
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	0 + 0 supplementary 
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	0 + 0 duplicates 
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	56373806 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	0 + 0 read1 
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	0 + 0 read2 
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF097ZGG.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF510CSJ.bam	base	151740020 + 0 total 
+ENCSR000AMI	ENCFF510CSJ.bam	base	0 + 0 secondary 
+ENCSR000AMI	ENCFF510CSJ.bam	base	0 + 0 supplementary 
+ENCSR000AMI	ENCFF510CSJ.bam	base	0 + 0 duplicates 
+ENCSR000AMI	ENCFF510CSJ.bam	base	151740020 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF510CSJ.bam	base	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF510CSJ.bam	base	0 + 0 read1 
+ENCSR000AMI	ENCFF510CSJ.bam	base	0 + 0 read2 
+ENCSR000AMI	ENCFF510CSJ.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF510CSJ.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF510CSJ.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF510CSJ.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF510CSJ.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	182413744 + 0 total 
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	0 + 0 secondary 
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	0 + 0 supplementary 
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	0 + 0 duplicates 
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	182413744 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	0 + 0 read1 
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	0 + 0 read2 
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF510CSJ.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	161892544 + 0 total 
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	0 + 0 secondary 
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	0 + 0 supplementary 
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	0 + 0 duplicates 
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	161892544 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	0 + 0 read1 
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	0 + 0 read2 
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF510CSJ.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF868PXO.bam	base	29004061 + 0 total 
+ENCSR000AMI	ENCFF868PXO.bam	base	0 + 0 secondary 
+ENCSR000AMI	ENCFF868PXO.bam	base	0 + 0 supplementary 
+ENCSR000AMI	ENCFF868PXO.bam	base	0 + 0 duplicates 
+ENCSR000AMI	ENCFF868PXO.bam	base	29004061 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF868PXO.bam	base	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF868PXO.bam	base	0 + 0 read1 
+ENCSR000AMI	ENCFF868PXO.bam	base	0 + 0 read2 
+ENCSR000AMI	ENCFF868PXO.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF868PXO.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF868PXO.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF868PXO.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF868PXO.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	35435850 + 0 total 
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	0 + 0 secondary 
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	0 + 0 supplementary 
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	0 + 0 duplicates 
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	35435850 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	0 + 0 read1 
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	0 + 0 read2 
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF868PXO.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	31336788 + 0 total 
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	0 + 0 secondary 
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	0 + 0 supplementary 
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	0 + 0 duplicates 
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	31336788 + 0 mapped (1.0:NA)
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	0 + 0 read1 
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	0 + 0 read2 
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000AMI	ENCFF868PXO.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AOK	ENCFF250WCZ.bam	base	23030041 + 0 total 
+ENCSR000AOK	ENCFF250WCZ.bam	base	0 + 0 secondary 
+ENCSR000AOK	ENCFF250WCZ.bam	base	0 + 0 supplementary 
+ENCSR000AOK	ENCFF250WCZ.bam	base	0 + 0 duplicates 
+ENCSR000AOK	ENCFF250WCZ.bam	base	23030041 + 0 mapped (1.0:NA)
+ENCSR000AOK	ENCFF250WCZ.bam	base	0 + 0 paired in sequencing 
+ENCSR000AOK	ENCFF250WCZ.bam	base	0 + 0 read1 
+ENCSR000AOK	ENCFF250WCZ.bam	base	0 + 0 read2 
+ENCSR000AOK	ENCFF250WCZ.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000AOK	ENCFF250WCZ.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000AOK	ENCFF250WCZ.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000AOK	ENCFF250WCZ.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000AOK	ENCFF250WCZ.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	28545518 + 0 total 
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	0 + 0 secondary 
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	0 + 0 supplementary 
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	0 + 0 duplicates 
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	28545518 + 0 mapped (1.0:NA)
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	0 + 0 read1 
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	0 + 0 read2 
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000AOK	ENCFF250WCZ.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	24908081 + 0 total 
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	0 + 0 secondary 
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	0 + 0 supplementary 
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	0 + 0 duplicates 
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	24908081 + 0 mapped (1.0:NA)
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	0 + 0 read1 
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	0 + 0 read2 
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000AOK	ENCFF250WCZ.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AOM	ENCFF057VKP.bam	base	25023209 + 0 total 
+ENCSR000AOM	ENCFF057VKP.bam	base	0 + 0 secondary 
+ENCSR000AOM	ENCFF057VKP.bam	base	0 + 0 supplementary 
+ENCSR000AOM	ENCFF057VKP.bam	base	0 + 0 duplicates 
+ENCSR000AOM	ENCFF057VKP.bam	base	25023209 + 0 mapped (1.0:NA)
+ENCSR000AOM	ENCFF057VKP.bam	base	0 + 0 paired in sequencing 
+ENCSR000AOM	ENCFF057VKP.bam	base	0 + 0 read1 
+ENCSR000AOM	ENCFF057VKP.bam	base	0 + 0 read2 
+ENCSR000AOM	ENCFF057VKP.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000AOM	ENCFF057VKP.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000AOM	ENCFF057VKP.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000AOM	ENCFF057VKP.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000AOM	ENCFF057VKP.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	30249151 + 0 total 
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	0 + 0 secondary 
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	0 + 0 supplementary 
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	0 + 0 duplicates 
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	30249151 + 0 mapped (1.0:NA)
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	0 + 0 read1 
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	0 + 0 read2 
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000AOM	ENCFF057VKP.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	26432403 + 0 total 
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	0 + 0 secondary 
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	0 + 0 supplementary 
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	0 + 0 duplicates 
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	26432403 + 0 mapped (1.0:NA)
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	0 + 0 read1 
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	0 + 0 read2 
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000AOM	ENCFF057VKP.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLQ	ENCFF056WQA.bam	base	5407634 + 0 total 
+ENCSR000DLQ	ENCFF056WQA.bam	base	0 + 0 secondary 
+ENCSR000DLQ	ENCFF056WQA.bam	base	0 + 0 supplementary 
+ENCSR000DLQ	ENCFF056WQA.bam	base	0 + 0 duplicates 
+ENCSR000DLQ	ENCFF056WQA.bam	base	5407634 + 0 mapped (1.0:NA)
+ENCSR000DLQ	ENCFF056WQA.bam	base	0 + 0 paired in sequencing 
+ENCSR000DLQ	ENCFF056WQA.bam	base	0 + 0 read1 
+ENCSR000DLQ	ENCFF056WQA.bam	base	0 + 0 read2 
+ENCSR000DLQ	ENCFF056WQA.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000DLQ	ENCFF056WQA.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000DLQ	ENCFF056WQA.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000DLQ	ENCFF056WQA.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000DLQ	ENCFF056WQA.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	6646122 + 0 total 
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	0 + 0 secondary 
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	0 + 0 supplementary 
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	0 + 0 duplicates 
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	6646122 + 0 mapped (1.0:NA)
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	0 + 0 read1 
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	0 + 0 read2 
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000DLQ	ENCFF056WQA.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	5816794 + 0 total 
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	0 + 0 secondary 
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	0 + 0 supplementary 
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	0 + 0 duplicates 
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	5816794 + 0 mapped (1.0:NA)
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	0 + 0 read1 
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	0 + 0 read2 
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000DLQ	ENCFF056WQA.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLQ	ENCFF349SAC.bam	base	5866772 + 0 total 
+ENCSR000DLQ	ENCFF349SAC.bam	base	0 + 0 secondary 
+ENCSR000DLQ	ENCFF349SAC.bam	base	0 + 0 supplementary 
+ENCSR000DLQ	ENCFF349SAC.bam	base	0 + 0 duplicates 
+ENCSR000DLQ	ENCFF349SAC.bam	base	5866772 + 0 mapped (1.0:NA)
+ENCSR000DLQ	ENCFF349SAC.bam	base	0 + 0 paired in sequencing 
+ENCSR000DLQ	ENCFF349SAC.bam	base	0 + 0 read1 
+ENCSR000DLQ	ENCFF349SAC.bam	base	0 + 0 read2 
+ENCSR000DLQ	ENCFF349SAC.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000DLQ	ENCFF349SAC.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000DLQ	ENCFF349SAC.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000DLQ	ENCFF349SAC.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000DLQ	ENCFF349SAC.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	8170122 + 0 total 
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	0 + 0 secondary 
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	0 + 0 supplementary 
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	0 + 0 duplicates 
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	8170122 + 0 mapped (1.0:NA)
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	0 + 0 read1 
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	0 + 0 read2 
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000DLQ	ENCFF349SAC.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	6813049 + 0 total 
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	0 + 0 secondary 
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	0 + 0 supplementary 
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	0 + 0 duplicates 
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	6813049 + 0 mapped (1.0:NA)
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	0 + 0 read1 
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	0 + 0 read2 
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000DLQ	ENCFF349SAC.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLQ	ENCFF705OMW.bam	base	6211455 + 0 total 
+ENCSR000DLQ	ENCFF705OMW.bam	base	0 + 0 secondary 
+ENCSR000DLQ	ENCFF705OMW.bam	base	0 + 0 supplementary 
+ENCSR000DLQ	ENCFF705OMW.bam	base	0 + 0 duplicates 
+ENCSR000DLQ	ENCFF705OMW.bam	base	6211455 + 0 mapped (1.0:NA)
+ENCSR000DLQ	ENCFF705OMW.bam	base	0 + 0 paired in sequencing 
+ENCSR000DLQ	ENCFF705OMW.bam	base	0 + 0 read1 
+ENCSR000DLQ	ENCFF705OMW.bam	base	0 + 0 read2 
+ENCSR000DLQ	ENCFF705OMW.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000DLQ	ENCFF705OMW.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000DLQ	ENCFF705OMW.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000DLQ	ENCFF705OMW.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000DLQ	ENCFF705OMW.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	9592154 + 0 total 
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	0 + 0 secondary 
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	0 + 0 supplementary 
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	0 + 0 duplicates 
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	9592154 + 0 mapped (1.0:NA)
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	0 + 0 read1 
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	0 + 0 read2 
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000DLQ	ENCFF705OMW.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	7384417 + 0 total 
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	0 + 0 secondary 
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	0 + 0 supplementary 
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	0 + 0 duplicates 
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	7384417 + 0 mapped (1.0:NA)
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	0 + 0 read1 
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	0 + 0 read2 
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000DLQ	ENCFF705OMW.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLT	ENCFF644PRS.bam	base	6589818 + 0 total 
+ENCSR000DLT	ENCFF644PRS.bam	base	0 + 0 secondary 
+ENCSR000DLT	ENCFF644PRS.bam	base	0 + 0 supplementary 
+ENCSR000DLT	ENCFF644PRS.bam	base	0 + 0 duplicates 
+ENCSR000DLT	ENCFF644PRS.bam	base	6589818 + 0 mapped (1.0:NA)
+ENCSR000DLT	ENCFF644PRS.bam	base	0 + 0 paired in sequencing 
+ENCSR000DLT	ENCFF644PRS.bam	base	0 + 0 read1 
+ENCSR000DLT	ENCFF644PRS.bam	base	0 + 0 read2 
+ENCSR000DLT	ENCFF644PRS.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000DLT	ENCFF644PRS.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000DLT	ENCFF644PRS.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000DLT	ENCFF644PRS.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000DLT	ENCFF644PRS.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	8614866 + 0 total 
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	0 + 0 secondary 
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	0 + 0 supplementary 
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	0 + 0 duplicates 
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	8614866 + 0 mapped (1.0:NA)
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	0 + 0 read1 
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	0 + 0 read2 
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000DLT	ENCFF644PRS.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	9292853 + 0 total 
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	0 + 0 secondary 
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	0 + 0 supplementary 
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	0 + 0 duplicates 
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	9292853 + 0 mapped (1.0:NA)
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	0 + 0 read1 
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	0 + 0 read2 
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000DLT	ENCFF644PRS.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000EXC	ENCFF097TPL.bam	base	11833812 + 0 total 
+ENCSR000EXC	ENCFF097TPL.bam	base	0 + 0 secondary 
+ENCSR000EXC	ENCFF097TPL.bam	base	0 + 0 supplementary 
+ENCSR000EXC	ENCFF097TPL.bam	base	0 + 0 duplicates 
+ENCSR000EXC	ENCFF097TPL.bam	base	11833812 + 0 mapped (1.0:NA)
+ENCSR000EXC	ENCFF097TPL.bam	base	0 + 0 paired in sequencing 
+ENCSR000EXC	ENCFF097TPL.bam	base	0 + 0 read1 
+ENCSR000EXC	ENCFF097TPL.bam	base	0 + 0 read2 
+ENCSR000EXC	ENCFF097TPL.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000EXC	ENCFF097TPL.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000EXC	ENCFF097TPL.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000EXC	ENCFF097TPL.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000EXC	ENCFF097TPL.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	15028199 + 0 total 
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	0 + 0 secondary 
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	0 + 0 supplementary 
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	0 + 0 duplicates 
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	15028199 + 0 mapped (1.0:NA)
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	0 + 0 read1 
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	0 + 0 read2 
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000EXC	ENCFF097TPL.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	12003574 + 0 total 
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	0 + 0 secondary 
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	0 + 0 supplementary 
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	0 + 0 duplicates 
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	12003574 + 0 mapped (1.0:NA)
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	0 + 0 read1 
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	0 + 0 read2 
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000EXC	ENCFF097TPL.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000EXC	ENCFF575BTQ.bam	base	12458843 + 0 total 
+ENCSR000EXC	ENCFF575BTQ.bam	base	0 + 0 secondary 
+ENCSR000EXC	ENCFF575BTQ.bam	base	0 + 0 supplementary 
+ENCSR000EXC	ENCFF575BTQ.bam	base	0 + 0 duplicates 
+ENCSR000EXC	ENCFF575BTQ.bam	base	12458843 + 0 mapped (1.0:NA)
+ENCSR000EXC	ENCFF575BTQ.bam	base	0 + 0 paired in sequencing 
+ENCSR000EXC	ENCFF575BTQ.bam	base	0 + 0 read1 
+ENCSR000EXC	ENCFF575BTQ.bam	base	0 + 0 read2 
+ENCSR000EXC	ENCFF575BTQ.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000EXC	ENCFF575BTQ.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000EXC	ENCFF575BTQ.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000EXC	ENCFF575BTQ.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000EXC	ENCFF575BTQ.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	15659138 + 0 total 
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	0 + 0 secondary 
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	0 + 0 supplementary 
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	0 + 0 duplicates 
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	15659138 + 0 mapped (1.0:NA)
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	0 + 0 read1 
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	0 + 0 read2 
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000EXC	ENCFF575BTQ.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	12824889 + 0 total 
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	0 + 0 secondary 
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	0 + 0 supplementary 
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	0 + 0 duplicates 
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	12824889 + 0 mapped (1.0:NA)
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	0 + 0 read1 
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	0 + 0 read2 
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000EXC	ENCFF575BTQ.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR000EXF	ENCFF477EHH.bam	base	46967046 + 0 total 
+ENCSR000EXF	ENCFF477EHH.bam	base	0 + 0 secondary 
+ENCSR000EXF	ENCFF477EHH.bam	base	0 + 0 supplementary 
+ENCSR000EXF	ENCFF477EHH.bam	base	0 + 0 duplicates 
+ENCSR000EXF	ENCFF477EHH.bam	base	46967046 + 0 mapped (1.0:NA)
+ENCSR000EXF	ENCFF477EHH.bam	base	0 + 0 paired in sequencing 
+ENCSR000EXF	ENCFF477EHH.bam	base	0 + 0 read1 
+ENCSR000EXF	ENCFF477EHH.bam	base	0 + 0 read2 
+ENCSR000EXF	ENCFF477EHH.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR000EXF	ENCFF477EHH.bam	base	0 + 0 with itself and mate mapped 
+ENCSR000EXF	ENCFF477EHH.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR000EXF	ENCFF477EHH.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR000EXF	ENCFF477EHH.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	62315194 + 0 total 
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	0 + 0 secondary 
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	0 + 0 supplementary 
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	0 + 0 duplicates 
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	62315194 + 0 mapped (1.0:NA)
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	0 + 0 read1 
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	0 + 0 read2 
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR000EXF	ENCFF477EHH.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	47676900 + 0 total 
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	0 + 0 secondary 
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	0 + 0 supplementary 
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	0 + 0 duplicates 
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	47676900 + 0 mapped (1.0:NA)
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	0 + 0 read1 
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	0 + 0 read2 
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR000EXF	ENCFF477EHH.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR003SSR	ENCFF376ILF.bam	base	2717582 + 0 total 
+ENCSR003SSR	ENCFF376ILF.bam	base	0 + 0 secondary 
+ENCSR003SSR	ENCFF376ILF.bam	base	0 + 0 supplementary 
+ENCSR003SSR	ENCFF376ILF.bam	base	0 + 0 duplicates 
+ENCSR003SSR	ENCFF376ILF.bam	base	2717582 + 0 mapped (1.0:NA)
+ENCSR003SSR	ENCFF376ILF.bam	base	0 + 0 paired in sequencing 
+ENCSR003SSR	ENCFF376ILF.bam	base	0 + 0 read1 
+ENCSR003SSR	ENCFF376ILF.bam	base	0 + 0 read2 
+ENCSR003SSR	ENCFF376ILF.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR003SSR	ENCFF376ILF.bam	base	0 + 0 with itself and mate mapped 
+ENCSR003SSR	ENCFF376ILF.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR003SSR	ENCFF376ILF.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR003SSR	ENCFF376ILF.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	3661478 + 0 total 
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	0 + 0 secondary 
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	0 + 0 supplementary 
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	0 + 0 duplicates 
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	3661478 + 0 mapped (1.0:NA)
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	0 + 0 read1 
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	0 + 0 read2 
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR003SSR	ENCFF376ILF.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	7314538 + 0 total 
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	0 + 0 secondary 
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	0 + 0 supplementary 
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	0 + 0 duplicates 
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	7314538 + 0 mapped (1.0:NA)
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	0 + 0 read1 
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	0 + 0 read2 
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR003SSR	ENCFF376ILF.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR003SSR	ENCFF734AYL.bam	base	3718242 + 0 total 
+ENCSR003SSR	ENCFF734AYL.bam	base	0 + 0 secondary 
+ENCSR003SSR	ENCFF734AYL.bam	base	0 + 0 supplementary 
+ENCSR003SSR	ENCFF734AYL.bam	base	0 + 0 duplicates 
+ENCSR003SSR	ENCFF734AYL.bam	base	3718242 + 0 mapped (1.0:NA)
+ENCSR003SSR	ENCFF734AYL.bam	base	0 + 0 paired in sequencing 
+ENCSR003SSR	ENCFF734AYL.bam	base	0 + 0 read1 
+ENCSR003SSR	ENCFF734AYL.bam	base	0 + 0 read2 
+ENCSR003SSR	ENCFF734AYL.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR003SSR	ENCFF734AYL.bam	base	0 + 0 with itself and mate mapped 
+ENCSR003SSR	ENCFF734AYL.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR003SSR	ENCFF734AYL.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR003SSR	ENCFF734AYL.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	4713738 + 0 total 
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	0 + 0 secondary 
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	0 + 0 supplementary 
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	0 + 0 duplicates 
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	4713738 + 0 mapped (1.0:NA)
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	0 + 0 read1 
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	0 + 0 read2 
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR003SSR	ENCFF734AYL.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	3989309 + 0 total 
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	0 + 0 secondary 
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	0 + 0 supplementary 
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	0 + 0 duplicates 
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	3989309 + 0 mapped (1.0:NA)
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	0 + 0 read1 
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	0 + 0 read2 
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR003SSR	ENCFF734AYL.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR006XED	ENCFF788WSX.bam	base	10423282 + 0 total 
+ENCSR006XED	ENCFF788WSX.bam	base	0 + 0 secondary 
+ENCSR006XED	ENCFF788WSX.bam	base	0 + 0 supplementary 
+ENCSR006XED	ENCFF788WSX.bam	base	0 + 0 duplicates 
+ENCSR006XED	ENCFF788WSX.bam	base	10423282 + 0 mapped (1.0:NA)
+ENCSR006XED	ENCFF788WSX.bam	base	0 + 0 paired in sequencing 
+ENCSR006XED	ENCFF788WSX.bam	base	0 + 0 read1 
+ENCSR006XED	ENCFF788WSX.bam	base	0 + 0 read2 
+ENCSR006XED	ENCFF788WSX.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR006XED	ENCFF788WSX.bam	base	0 + 0 with itself and mate mapped 
+ENCSR006XED	ENCFF788WSX.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR006XED	ENCFF788WSX.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR006XED	ENCFF788WSX.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR006XED	ENCFF788WSX.bam	mapq0	11729862 + 0 total 
+ENCSR006XED	ENCFF788WSX.bam	mapq0	0 + 0 secondary 
+ENCSR006XED	ENCFF788WSX.bam	mapq0	0 + 0 supplementary 
+ENCSR006XED	ENCFF788WSX.bam	mapq0	0 + 0 duplicates 
+ENCSR006XED	ENCFF788WSX.bam	mapq0	11729862 + 0 mapped (1.0:NA)
+ENCSR006XED	ENCFF788WSX.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR006XED	ENCFF788WSX.bam	mapq0	0 + 0 read1 
+ENCSR006XED	ENCFF788WSX.bam	mapq0	0 + 0 read2 
+ENCSR006XED	ENCFF788WSX.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR006XED	ENCFF788WSX.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR006XED	ENCFF788WSX.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR006XED	ENCFF788WSX.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR006XED	ENCFF788WSX.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR006XED	ENCFF788WSX.bam	nodedup	11588709 + 0 total 
+ENCSR006XED	ENCFF788WSX.bam	nodedup	0 + 0 secondary 
+ENCSR006XED	ENCFF788WSX.bam	nodedup	0 + 0 supplementary 
+ENCSR006XED	ENCFF788WSX.bam	nodedup	0 + 0 duplicates 
+ENCSR006XED	ENCFF788WSX.bam	nodedup	11588709 + 0 mapped (1.0:NA)
+ENCSR006XED	ENCFF788WSX.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR006XED	ENCFF788WSX.bam	nodedup	0 + 0 read1 
+ENCSR006XED	ENCFF788WSX.bam	nodedup	0 + 0 read2 
+ENCSR006XED	ENCFF788WSX.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR006XED	ENCFF788WSX.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR006XED	ENCFF788WSX.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR006XED	ENCFF788WSX.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR006XED	ENCFF788WSX.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR011CSR	ENCFF919HIO.bam	base	50422850 + 0 total 
+ENCSR011CSR	ENCFF919HIO.bam	base	0 + 0 secondary 
+ENCSR011CSR	ENCFF919HIO.bam	base	0 + 0 supplementary 
+ENCSR011CSR	ENCFF919HIO.bam	base	0 + 0 duplicates 
+ENCSR011CSR	ENCFF919HIO.bam	base	50422850 + 0 mapped (1.0:NA)
+ENCSR011CSR	ENCFF919HIO.bam	base	50422850 + 0 paired in sequencing 
+ENCSR011CSR	ENCFF919HIO.bam	base	25211425 + 0 read1 
+ENCSR011CSR	ENCFF919HIO.bam	base	25211425 + 0 read2 
+ENCSR011CSR	ENCFF919HIO.bam	base	50422850 + 0 properly paired (1.0:NA)
+ENCSR011CSR	ENCFF919HIO.bam	base	50422850 + 0 with itself and mate mapped 
+ENCSR011CSR	ENCFF919HIO.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR011CSR	ENCFF919HIO.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR011CSR	ENCFF919HIO.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	56417668 + 0 total 
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	0 + 0 secondary 
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	0 + 0 supplementary 
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	0 + 0 duplicates 
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	56417668 + 0 mapped (1.0:NA)
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	56417668 + 0 paired in sequencing 
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	28208834 + 0 read1 
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	28208834 + 0 read2 
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	56417668 + 0 properly paired (1.0:NA)
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	56417668 + 0 with itself and mate mapped 
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR011CSR	ENCFF919HIO.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	58937248 + 0 total 
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	0 + 0 secondary 
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	0 + 0 supplementary 
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	0 + 0 duplicates 
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	58937248 + 0 mapped (1.0:NA)
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	58937248 + 0 paired in sequencing 
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	29468624 + 0 read1 
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	29468624 + 0 read2 
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	58937248 + 0 properly paired (1.0:NA)
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	58937248 + 0 with itself and mate mapped 
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR011CSR	ENCFF919HIO.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR011CSR	ENCFF984JZV.bam	base	29675146 + 0 total 
+ENCSR011CSR	ENCFF984JZV.bam	base	0 + 0 secondary 
+ENCSR011CSR	ENCFF984JZV.bam	base	0 + 0 supplementary 
+ENCSR011CSR	ENCFF984JZV.bam	base	0 + 0 duplicates 
+ENCSR011CSR	ENCFF984JZV.bam	base	29675146 + 0 mapped (1.0:NA)
+ENCSR011CSR	ENCFF984JZV.bam	base	29675146 + 0 paired in sequencing 
+ENCSR011CSR	ENCFF984JZV.bam	base	14837573 + 0 read1 
+ENCSR011CSR	ENCFF984JZV.bam	base	14837573 + 0 read2 
+ENCSR011CSR	ENCFF984JZV.bam	base	29675146 + 0 properly paired (1.0:NA)
+ENCSR011CSR	ENCFF984JZV.bam	base	29675146 + 0 with itself and mate mapped 
+ENCSR011CSR	ENCFF984JZV.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR011CSR	ENCFF984JZV.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR011CSR	ENCFF984JZV.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	34058284 + 0 total 
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	0 + 0 secondary 
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	0 + 0 supplementary 
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	0 + 0 duplicates 
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	34058284 + 0 mapped (1.0:NA)
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	34058284 + 0 paired in sequencing 
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	17029142 + 0 read1 
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	17029142 + 0 read2 
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	34058284 + 0 properly paired (1.0:NA)
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	34058284 + 0 with itself and mate mapped 
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR011CSR	ENCFF984JZV.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	30399476 + 0 total 
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	0 + 0 secondary 
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	0 + 0 supplementary 
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	0 + 0 duplicates 
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	30399476 + 0 mapped (1.0:NA)
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	30399476 + 0 paired in sequencing 
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	15199738 + 0 read1 
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	15199738 + 0 read2 
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	30399476 + 0 properly paired (1.0:NA)
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	30399476 + 0 with itself and mate mapped 
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR011CSR	ENCFF984JZV.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR021FSY	ENCFF400DLH.bam	base	15765182 + 0 total 
+ENCSR021FSY	ENCFF400DLH.bam	base	0 + 0 secondary 
+ENCSR021FSY	ENCFF400DLH.bam	base	0 + 0 supplementary 
+ENCSR021FSY	ENCFF400DLH.bam	base	0 + 0 duplicates 
+ENCSR021FSY	ENCFF400DLH.bam	base	15765182 + 0 mapped (1.0:NA)
+ENCSR021FSY	ENCFF400DLH.bam	base	0 + 0 paired in sequencing 
+ENCSR021FSY	ENCFF400DLH.bam	base	0 + 0 read1 
+ENCSR021FSY	ENCFF400DLH.bam	base	0 + 0 read2 
+ENCSR021FSY	ENCFF400DLH.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR021FSY	ENCFF400DLH.bam	base	0 + 0 with itself and mate mapped 
+ENCSR021FSY	ENCFF400DLH.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR021FSY	ENCFF400DLH.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR021FSY	ENCFF400DLH.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	23467232 + 0 total 
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	0 + 0 secondary 
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	0 + 0 supplementary 
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	0 + 0 duplicates 
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	23467232 + 0 mapped (1.0:NA)
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	0 + 0 read1 
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	0 + 0 read2 
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR021FSY	ENCFF400DLH.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	16314342 + 0 total 
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	0 + 0 secondary 
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	0 + 0 supplementary 
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	0 + 0 duplicates 
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	16314342 + 0 mapped (1.0:NA)
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	0 + 0 read1 
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	0 + 0 read2 
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR021FSY	ENCFF400DLH.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR055XHN	ENCFF263RTA.bam	base	29613670 + 0 total 
+ENCSR055XHN	ENCFF263RTA.bam	base	0 + 0 secondary 
+ENCSR055XHN	ENCFF263RTA.bam	base	0 + 0 supplementary 
+ENCSR055XHN	ENCFF263RTA.bam	base	0 + 0 duplicates 
+ENCSR055XHN	ENCFF263RTA.bam	base	29613670 + 0 mapped (1.0:NA)
+ENCSR055XHN	ENCFF263RTA.bam	base	0 + 0 paired in sequencing 
+ENCSR055XHN	ENCFF263RTA.bam	base	0 + 0 read1 
+ENCSR055XHN	ENCFF263RTA.bam	base	0 + 0 read2 
+ENCSR055XHN	ENCFF263RTA.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR055XHN	ENCFF263RTA.bam	base	0 + 0 with itself and mate mapped 
+ENCSR055XHN	ENCFF263RTA.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR055XHN	ENCFF263RTA.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR055XHN	ENCFF263RTA.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	35998265 + 0 total 
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	0 + 0 secondary 
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	0 + 0 supplementary 
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	0 + 0 duplicates 
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	35998265 + 0 mapped (1.0:NA)
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	0 + 0 read1 
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	0 + 0 read2 
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR055XHN	ENCFF263RTA.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	30408106 + 0 total 
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	0 + 0 secondary 
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	0 + 0 supplementary 
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	0 + 0 duplicates 
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	30408106 + 0 mapped (1.0:NA)
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	0 + 0 read1 
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	0 + 0 read2 
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR055XHN	ENCFF263RTA.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR055XHN	ENCFF310DJE.bam	base	43616962 + 0 total 
+ENCSR055XHN	ENCFF310DJE.bam	base	0 + 0 secondary 
+ENCSR055XHN	ENCFF310DJE.bam	base	0 + 0 supplementary 
+ENCSR055XHN	ENCFF310DJE.bam	base	0 + 0 duplicates 
+ENCSR055XHN	ENCFF310DJE.bam	base	43616962 + 0 mapped (1.0:NA)
+ENCSR055XHN	ENCFF310DJE.bam	base	0 + 0 paired in sequencing 
+ENCSR055XHN	ENCFF310DJE.bam	base	0 + 0 read1 
+ENCSR055XHN	ENCFF310DJE.bam	base	0 + 0 read2 
+ENCSR055XHN	ENCFF310DJE.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR055XHN	ENCFF310DJE.bam	base	0 + 0 with itself and mate mapped 
+ENCSR055XHN	ENCFF310DJE.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR055XHN	ENCFF310DJE.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR055XHN	ENCFF310DJE.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	54887430 + 0 total 
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	0 + 0 secondary 
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	0 + 0 supplementary 
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	0 + 0 duplicates 
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	54887430 + 0 mapped (1.0:NA)
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	0 + 0 read1 
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	0 + 0 read2 
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR055XHN	ENCFF310DJE.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	45244630 + 0 total 
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	0 + 0 secondary 
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	0 + 0 supplementary 
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	0 + 0 duplicates 
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	45244630 + 0 mapped (1.0:NA)
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	0 + 0 read1 
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	0 + 0 read2 
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR055XHN	ENCFF310DJE.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR055XHN	ENCFF380CDL.bam	base	60463957 + 0 total 
+ENCSR055XHN	ENCFF380CDL.bam	base	0 + 0 secondary 
+ENCSR055XHN	ENCFF380CDL.bam	base	0 + 0 supplementary 
+ENCSR055XHN	ENCFF380CDL.bam	base	0 + 0 duplicates 
+ENCSR055XHN	ENCFF380CDL.bam	base	60463957 + 0 mapped (1.0:NA)
+ENCSR055XHN	ENCFF380CDL.bam	base	0 + 0 paired in sequencing 
+ENCSR055XHN	ENCFF380CDL.bam	base	0 + 0 read1 
+ENCSR055XHN	ENCFF380CDL.bam	base	0 + 0 read2 
+ENCSR055XHN	ENCFF380CDL.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR055XHN	ENCFF380CDL.bam	base	0 + 0 with itself and mate mapped 
+ENCSR055XHN	ENCFF380CDL.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR055XHN	ENCFF380CDL.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR055XHN	ENCFF380CDL.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	73236797 + 0 total 
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	0 + 0 secondary 
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	0 + 0 supplementary 
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	0 + 0 duplicates 
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	73236797 + 0 mapped (1.0:NA)
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	0 + 0 read1 
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	0 + 0 read2 
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR055XHN	ENCFF380CDL.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	62197601 + 0 total 
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	0 + 0 secondary 
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	0 + 0 supplementary 
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	0 + 0 duplicates 
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	62197601 + 0 mapped (1.0:NA)
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	0 + 0 read1 
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	0 + 0 read2 
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR055XHN	ENCFF380CDL.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR175OHT	ENCFF673XKZ.bam	base	6467002 + 0 total 
+ENCSR175OHT	ENCFF673XKZ.bam	base	0 + 0 secondary 
+ENCSR175OHT	ENCFF673XKZ.bam	base	0 + 0 supplementary 
+ENCSR175OHT	ENCFF673XKZ.bam	base	0 + 0 duplicates 
+ENCSR175OHT	ENCFF673XKZ.bam	base	6467002 + 0 mapped (1.0:NA)
+ENCSR175OHT	ENCFF673XKZ.bam	base	6467002 + 0 paired in sequencing 
+ENCSR175OHT	ENCFF673XKZ.bam	base	3233501 + 0 read1 
+ENCSR175OHT	ENCFF673XKZ.bam	base	3233501 + 0 read2 
+ENCSR175OHT	ENCFF673XKZ.bam	base	6467002 + 0 properly paired (1.0:NA)
+ENCSR175OHT	ENCFF673XKZ.bam	base	6467002 + 0 with itself and mate mapped 
+ENCSR175OHT	ENCFF673XKZ.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR175OHT	ENCFF673XKZ.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR175OHT	ENCFF673XKZ.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	7033156 + 0 total 
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	0 + 0 secondary 
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	0 + 0 supplementary 
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	0 + 0 duplicates 
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	7033156 + 0 mapped (1.0:NA)
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	7033156 + 0 paired in sequencing 
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	3516578 + 0 read1 
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	3516578 + 0 read2 
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	7033156 + 0 properly paired (1.0:NA)
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	7033156 + 0 with itself and mate mapped 
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR175OHT	ENCFF673XKZ.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	6780832 + 0 total 
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	0 + 0 secondary 
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	0 + 0 supplementary 
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	0 + 0 duplicates 
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	6780832 + 0 mapped (1.0:NA)
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	6780832 + 0 paired in sequencing 
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	3390416 + 0 read1 
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	3390416 + 0 read2 
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	6780832 + 0 properly paired (1.0:NA)
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	6780832 + 0 with itself and mate mapped 
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR175OHT	ENCFF673XKZ.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR185OHN	ENCFF060TTT.bam	base	135233696 + 0 total 
+ENCSR185OHN	ENCFF060TTT.bam	base	0 + 0 secondary 
+ENCSR185OHN	ENCFF060TTT.bam	base	0 + 0 supplementary 
+ENCSR185OHN	ENCFF060TTT.bam	base	0 + 0 duplicates 
+ENCSR185OHN	ENCFF060TTT.bam	base	135233696 + 0 mapped (1.0:NA)
+ENCSR185OHN	ENCFF060TTT.bam	base	135233696 + 0 paired in sequencing 
+ENCSR185OHN	ENCFF060TTT.bam	base	67616848 + 0 read1 
+ENCSR185OHN	ENCFF060TTT.bam	base	67616848 + 0 read2 
+ENCSR185OHN	ENCFF060TTT.bam	base	135233696 + 0 properly paired (1.0:NA)
+ENCSR185OHN	ENCFF060TTT.bam	base	135233696 + 0 with itself and mate mapped 
+ENCSR185OHN	ENCFF060TTT.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR185OHN	ENCFF060TTT.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR185OHN	ENCFF060TTT.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	155159780 + 0 total 
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	0 + 0 secondary 
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	0 + 0 supplementary 
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	0 + 0 duplicates 
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	155159780 + 0 mapped (1.0:NA)
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	155159780 + 0 paired in sequencing 
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	77579890 + 0 read1 
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	77579890 + 0 read2 
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	155159780 + 0 properly paired (1.0:NA)
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	155159780 + 0 with itself and mate mapped 
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR185OHN	ENCFF060TTT.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	138341564 + 0 total 
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	0 + 0 secondary 
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	0 + 0 supplementary 
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	0 + 0 duplicates 
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	138341564 + 0 mapped (1.0:NA)
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	138341564 + 0 paired in sequencing 
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	69170782 + 0 read1 
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	69170782 + 0 read2 
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	138341564 + 0 properly paired (1.0:NA)
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	138341564 + 0 with itself and mate mapped 
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR185OHN	ENCFF060TTT.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR185OHN	ENCFF310ROZ.bam	base	82059694 + 0 total 
+ENCSR185OHN	ENCFF310ROZ.bam	base	0 + 0 secondary 
+ENCSR185OHN	ENCFF310ROZ.bam	base	0 + 0 supplementary 
+ENCSR185OHN	ENCFF310ROZ.bam	base	0 + 0 duplicates 
+ENCSR185OHN	ENCFF310ROZ.bam	base	82059694 + 0 mapped (1.0:NA)
+ENCSR185OHN	ENCFF310ROZ.bam	base	82059694 + 0 paired in sequencing 
+ENCSR185OHN	ENCFF310ROZ.bam	base	41029847 + 0 read1 
+ENCSR185OHN	ENCFF310ROZ.bam	base	41029847 + 0 read2 
+ENCSR185OHN	ENCFF310ROZ.bam	base	82059694 + 0 properly paired (1.0:NA)
+ENCSR185OHN	ENCFF310ROZ.bam	base	82059694 + 0 with itself and mate mapped 
+ENCSR185OHN	ENCFF310ROZ.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR185OHN	ENCFF310ROZ.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR185OHN	ENCFF310ROZ.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	93428212 + 0 total 
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	0 + 0 secondary 
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	0 + 0 supplementary 
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	0 + 0 duplicates 
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	93428212 + 0 mapped (1.0:NA)
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	93428212 + 0 paired in sequencing 
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	46714106 + 0 read1 
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	46714106 + 0 read2 
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	93428212 + 0 properly paired (1.0:NA)
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	93428212 + 0 with itself and mate mapped 
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR185OHN	ENCFF310ROZ.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	88470694 + 0 total 
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	0 + 0 secondary 
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	0 + 0 supplementary 
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	0 + 0 duplicates 
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	88470694 + 0 mapped (1.0:NA)
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	88470694 + 0 paired in sequencing 
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	44235347 + 0 read1 
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	44235347 + 0 read2 
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	88470694 + 0 properly paired (1.0:NA)
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	88470694 + 0 with itself and mate mapped 
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR185OHN	ENCFF310ROZ.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR250EHC	ENCFF028NQA.bam	base	26314481 + 0 total 
+ENCSR250EHC	ENCFF028NQA.bam	base	0 + 0 secondary 
+ENCSR250EHC	ENCFF028NQA.bam	base	0 + 0 supplementary 
+ENCSR250EHC	ENCFF028NQA.bam	base	0 + 0 duplicates 
+ENCSR250EHC	ENCFF028NQA.bam	base	26314481 + 0 mapped (1.0:NA)
+ENCSR250EHC	ENCFF028NQA.bam	base	0 + 0 paired in sequencing 
+ENCSR250EHC	ENCFF028NQA.bam	base	0 + 0 read1 
+ENCSR250EHC	ENCFF028NQA.bam	base	0 + 0 read2 
+ENCSR250EHC	ENCFF028NQA.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR250EHC	ENCFF028NQA.bam	base	0 + 0 with itself and mate mapped 
+ENCSR250EHC	ENCFF028NQA.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR250EHC	ENCFF028NQA.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR250EHC	ENCFF028NQA.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	29082899 + 0 total 
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	0 + 0 secondary 
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	0 + 0 supplementary 
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	0 + 0 duplicates 
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	29082899 + 0 mapped (1.0:NA)
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	0 + 0 read1 
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	0 + 0 read2 
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR250EHC	ENCFF028NQA.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	27986349 + 0 total 
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	0 + 0 secondary 
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	0 + 0 supplementary 
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	0 + 0 duplicates 
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	27986349 + 0 mapped (1.0:NA)
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	0 + 0 read1 
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	0 + 0 read2 
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR250EHC	ENCFF028NQA.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR250EHC	ENCFF828QUI.bam	base	29834952 + 0 total 
+ENCSR250EHC	ENCFF828QUI.bam	base	0 + 0 secondary 
+ENCSR250EHC	ENCFF828QUI.bam	base	0 + 0 supplementary 
+ENCSR250EHC	ENCFF828QUI.bam	base	0 + 0 duplicates 
+ENCSR250EHC	ENCFF828QUI.bam	base	29834952 + 0 mapped (1.0:NA)
+ENCSR250EHC	ENCFF828QUI.bam	base	0 + 0 paired in sequencing 
+ENCSR250EHC	ENCFF828QUI.bam	base	0 + 0 read1 
+ENCSR250EHC	ENCFF828QUI.bam	base	0 + 0 read2 
+ENCSR250EHC	ENCFF828QUI.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR250EHC	ENCFF828QUI.bam	base	0 + 0 with itself and mate mapped 
+ENCSR250EHC	ENCFF828QUI.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR250EHC	ENCFF828QUI.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR250EHC	ENCFF828QUI.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	33033205 + 0 total 
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	0 + 0 secondary 
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	0 + 0 supplementary 
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	0 + 0 duplicates 
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	33033205 + 0 mapped (1.0:NA)
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	0 + 0 read1 
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	0 + 0 read2 
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR250EHC	ENCFF828QUI.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	31000459 + 0 total 
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	0 + 0 secondary 
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	0 + 0 supplementary 
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	0 + 0 duplicates 
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	31000459 + 0 mapped (1.0:NA)
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	0 + 0 read1 
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	0 + 0 read2 
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR250EHC	ENCFF828QUI.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR274VPI	ENCFF102TWS.bam	base	21439212 + 0 total 
+ENCSR274VPI	ENCFF102TWS.bam	base	0 + 0 secondary 
+ENCSR274VPI	ENCFF102TWS.bam	base	0 + 0 supplementary 
+ENCSR274VPI	ENCFF102TWS.bam	base	0 + 0 duplicates 
+ENCSR274VPI	ENCFF102TWS.bam	base	21439212 + 0 mapped (1.0:NA)
+ENCSR274VPI	ENCFF102TWS.bam	base	0 + 0 paired in sequencing 
+ENCSR274VPI	ENCFF102TWS.bam	base	0 + 0 read1 
+ENCSR274VPI	ENCFF102TWS.bam	base	0 + 0 read2 
+ENCSR274VPI	ENCFF102TWS.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR274VPI	ENCFF102TWS.bam	base	0 + 0 with itself and mate mapped 
+ENCSR274VPI	ENCFF102TWS.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR274VPI	ENCFF102TWS.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR274VPI	ENCFF102TWS.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	24437349 + 0 total 
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	0 + 0 secondary 
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	0 + 0 supplementary 
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	0 + 0 duplicates 
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	24437349 + 0 mapped (1.0:NA)
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	0 + 0 read1 
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	0 + 0 read2 
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR274VPI	ENCFF102TWS.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	22390162 + 0 total 
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	0 + 0 secondary 
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	0 + 0 supplementary 
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	0 + 0 duplicates 
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	22390162 + 0 mapped (1.0:NA)
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	0 + 0 read1 
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	0 + 0 read2 
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR274VPI	ENCFF102TWS.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR274VPI	ENCFF185ATC.bam	base	14787502 + 0 total 
+ENCSR274VPI	ENCFF185ATC.bam	base	0 + 0 secondary 
+ENCSR274VPI	ENCFF185ATC.bam	base	0 + 0 supplementary 
+ENCSR274VPI	ENCFF185ATC.bam	base	0 + 0 duplicates 
+ENCSR274VPI	ENCFF185ATC.bam	base	14787502 + 0 mapped (1.0:NA)
+ENCSR274VPI	ENCFF185ATC.bam	base	0 + 0 paired in sequencing 
+ENCSR274VPI	ENCFF185ATC.bam	base	0 + 0 read1 
+ENCSR274VPI	ENCFF185ATC.bam	base	0 + 0 read2 
+ENCSR274VPI	ENCFF185ATC.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR274VPI	ENCFF185ATC.bam	base	0 + 0 with itself and mate mapped 
+ENCSR274VPI	ENCFF185ATC.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR274VPI	ENCFF185ATC.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR274VPI	ENCFF185ATC.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	17221944 + 0 total 
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	0 + 0 secondary 
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	0 + 0 supplementary 
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	0 + 0 duplicates 
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	17221944 + 0 mapped (1.0:NA)
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	0 + 0 read1 
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	0 + 0 read2 
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR274VPI	ENCFF185ATC.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	15100983 + 0 total 
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	0 + 0 secondary 
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	0 + 0 supplementary 
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	0 + 0 duplicates 
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	15100983 + 0 mapped (1.0:NA)
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	0 + 0 read1 
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	0 + 0 read2 
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR274VPI	ENCFF185ATC.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR274VPI	ENCFF465DKS.bam	base	18883660 + 0 total 
+ENCSR274VPI	ENCFF465DKS.bam	base	0 + 0 secondary 
+ENCSR274VPI	ENCFF465DKS.bam	base	0 + 0 supplementary 
+ENCSR274VPI	ENCFF465DKS.bam	base	0 + 0 duplicates 
+ENCSR274VPI	ENCFF465DKS.bam	base	18883660 + 0 mapped (1.0:NA)
+ENCSR274VPI	ENCFF465DKS.bam	base	0 + 0 paired in sequencing 
+ENCSR274VPI	ENCFF465DKS.bam	base	0 + 0 read1 
+ENCSR274VPI	ENCFF465DKS.bam	base	0 + 0 read2 
+ENCSR274VPI	ENCFF465DKS.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR274VPI	ENCFF465DKS.bam	base	0 + 0 with itself and mate mapped 
+ENCSR274VPI	ENCFF465DKS.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR274VPI	ENCFF465DKS.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR274VPI	ENCFF465DKS.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	21499735 + 0 total 
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	0 + 0 secondary 
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	0 + 0 supplementary 
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	0 + 0 duplicates 
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	21499735 + 0 mapped (1.0:NA)
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	0 + 0 read1 
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	0 + 0 read2 
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR274VPI	ENCFF465DKS.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	19270912 + 0 total 
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	0 + 0 secondary 
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	0 + 0 supplementary 
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	0 + 0 duplicates 
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	19270912 + 0 mapped (1.0:NA)
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	0 + 0 read1 
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	0 + 0 read2 
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR274VPI	ENCFF465DKS.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR409FGC	ENCFF457VRT.bam	base	78625700 + 0 total 
+ENCSR409FGC	ENCFF457VRT.bam	base	0 + 0 secondary 
+ENCSR409FGC	ENCFF457VRT.bam	base	0 + 0 supplementary 
+ENCSR409FGC	ENCFF457VRT.bam	base	0 + 0 duplicates 
+ENCSR409FGC	ENCFF457VRT.bam	base	78625700 + 0 mapped (1.0:NA)
+ENCSR409FGC	ENCFF457VRT.bam	base	78625700 + 0 paired in sequencing 
+ENCSR409FGC	ENCFF457VRT.bam	base	39312850 + 0 read1 
+ENCSR409FGC	ENCFF457VRT.bam	base	39312850 + 0 read2 
+ENCSR409FGC	ENCFF457VRT.bam	base	78625700 + 0 properly paired (1.0:NA)
+ENCSR409FGC	ENCFF457VRT.bam	base	78625700 + 0 with itself and mate mapped 
+ENCSR409FGC	ENCFF457VRT.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR409FGC	ENCFF457VRT.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR409FGC	ENCFF457VRT.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	90183178 + 0 total 
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	0 + 0 secondary 
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	0 + 0 supplementary 
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	0 + 0 duplicates 
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	90183178 + 0 mapped (1.0:NA)
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	90183178 + 0 paired in sequencing 
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	45091589 + 0 read1 
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	45091589 + 0 read2 
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	90183178 + 0 properly paired (1.0:NA)
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	90183178 + 0 with itself and mate mapped 
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR409FGC	ENCFF457VRT.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	85801078 + 0 total 
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	0 + 0 secondary 
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	0 + 0 supplementary 
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	0 + 0 duplicates 
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	85801078 + 0 mapped (1.0:NA)
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	85801078 + 0 paired in sequencing 
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	42900539 + 0 read1 
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	42900539 + 0 read2 
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	85801078 + 0 properly paired (1.0:NA)
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	85801078 + 0 with itself and mate mapped 
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR409FGC	ENCFF457VRT.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR409FGC	ENCFF489JGD.bam	base	96032244 + 0 total 
+ENCSR409FGC	ENCFF489JGD.bam	base	0 + 0 secondary 
+ENCSR409FGC	ENCFF489JGD.bam	base	0 + 0 supplementary 
+ENCSR409FGC	ENCFF489JGD.bam	base	0 + 0 duplicates 
+ENCSR409FGC	ENCFF489JGD.bam	base	96032244 + 0 mapped (1.0:NA)
+ENCSR409FGC	ENCFF489JGD.bam	base	96032244 + 0 paired in sequencing 
+ENCSR409FGC	ENCFF489JGD.bam	base	48016122 + 0 read1 
+ENCSR409FGC	ENCFF489JGD.bam	base	48016122 + 0 read2 
+ENCSR409FGC	ENCFF489JGD.bam	base	96032244 + 0 properly paired (1.0:NA)
+ENCSR409FGC	ENCFF489JGD.bam	base	96032244 + 0 with itself and mate mapped 
+ENCSR409FGC	ENCFF489JGD.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR409FGC	ENCFF489JGD.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR409FGC	ENCFF489JGD.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	111001654 + 0 total 
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	0 + 0 secondary 
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	0 + 0 supplementary 
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	0 + 0 duplicates 
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	111001654 + 0 mapped (1.0:NA)
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	111001654 + 0 paired in sequencing 
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	55500827 + 0 read1 
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	55500827 + 0 read2 
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	111001654 + 0 properly paired (1.0:NA)
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	111001654 + 0 with itself and mate mapped 
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR409FGC	ENCFF489JGD.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	100804058 + 0 total 
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	0 + 0 secondary 
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	0 + 0 supplementary 
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	0 + 0 duplicates 
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	100804058 + 0 mapped (1.0:NA)
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	100804058 + 0 paired in sequencing 
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	50402029 + 0 read1 
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	50402029 + 0 read2 
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	100804058 + 0 properly paired (1.0:NA)
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	100804058 + 0 with itself and mate mapped 
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR409FGC	ENCFF489JGD.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR457NQR	ENCFF827SPR.bam	base	27106796 + 0 total 
+ENCSR457NQR	ENCFF827SPR.bam	base	0 + 0 secondary 
+ENCSR457NQR	ENCFF827SPR.bam	base	0 + 0 supplementary 
+ENCSR457NQR	ENCFF827SPR.bam	base	0 + 0 duplicates 
+ENCSR457NQR	ENCFF827SPR.bam	base	27106796 + 0 mapped (1.0:NA)
+ENCSR457NQR	ENCFF827SPR.bam	base	27106796 + 0 paired in sequencing 
+ENCSR457NQR	ENCFF827SPR.bam	base	13553398 + 0 read1 
+ENCSR457NQR	ENCFF827SPR.bam	base	13553398 + 0 read2 
+ENCSR457NQR	ENCFF827SPR.bam	base	27106796 + 0 properly paired (1.0:NA)
+ENCSR457NQR	ENCFF827SPR.bam	base	27106796 + 0 with itself and mate mapped 
+ENCSR457NQR	ENCFF827SPR.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR457NQR	ENCFF827SPR.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR457NQR	ENCFF827SPR.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	30321004 + 0 total 
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	0 + 0 secondary 
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	0 + 0 supplementary 
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	0 + 0 duplicates 
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	30321004 + 0 mapped (1.0:NA)
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	30321004 + 0 paired in sequencing 
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	15160502 + 0 read1 
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	15160502 + 0 read2 
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	30321004 + 0 properly paired (1.0:NA)
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	30321004 + 0 with itself and mate mapped 
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR457NQR	ENCFF827SPR.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	28599216 + 0 total 
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	0 + 0 secondary 
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	0 + 0 supplementary 
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	0 + 0 duplicates 
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	28599216 + 0 mapped (1.0:NA)
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	28599216 + 0 paired in sequencing 
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	14299608 + 0 read1 
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	14299608 + 0 read2 
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	28599216 + 0 properly paired (1.0:NA)
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	28599216 + 0 with itself and mate mapped 
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR457NQR	ENCFF827SPR.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR543PVV	ENCFF419IZV.bam	base	12498521 + 0 total 
+ENCSR543PVV	ENCFF419IZV.bam	base	0 + 0 secondary 
+ENCSR543PVV	ENCFF419IZV.bam	base	0 + 0 supplementary 
+ENCSR543PVV	ENCFF419IZV.bam	base	0 + 0 duplicates 
+ENCSR543PVV	ENCFF419IZV.bam	base	12498521 + 0 mapped (1.0:NA)
+ENCSR543PVV	ENCFF419IZV.bam	base	0 + 0 paired in sequencing 
+ENCSR543PVV	ENCFF419IZV.bam	base	0 + 0 read1 
+ENCSR543PVV	ENCFF419IZV.bam	base	0 + 0 read2 
+ENCSR543PVV	ENCFF419IZV.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR543PVV	ENCFF419IZV.bam	base	0 + 0 with itself and mate mapped 
+ENCSR543PVV	ENCFF419IZV.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR543PVV	ENCFF419IZV.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR543PVV	ENCFF419IZV.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	19110509 + 0 total 
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	0 + 0 secondary 
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	0 + 0 supplementary 
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	0 + 0 duplicates 
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	19110509 + 0 mapped (1.0:NA)
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	0 + 0 read1 
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	0 + 0 read2 
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR543PVV	ENCFF419IZV.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	13232473 + 0 total 
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	0 + 0 secondary 
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	0 + 0 supplementary 
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	0 + 0 duplicates 
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	13232473 + 0 mapped (1.0:NA)
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	0 + 0 read1 
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	0 + 0 read2 
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR543PVV	ENCFF419IZV.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR543PVV	ENCFF722ODM.bam	base	27092960 + 0 total 
+ENCSR543PVV	ENCFF722ODM.bam	base	0 + 0 secondary 
+ENCSR543PVV	ENCFF722ODM.bam	base	0 + 0 supplementary 
+ENCSR543PVV	ENCFF722ODM.bam	base	0 + 0 duplicates 
+ENCSR543PVV	ENCFF722ODM.bam	base	27092960 + 0 mapped (1.0:NA)
+ENCSR543PVV	ENCFF722ODM.bam	base	0 + 0 paired in sequencing 
+ENCSR543PVV	ENCFF722ODM.bam	base	0 + 0 read1 
+ENCSR543PVV	ENCFF722ODM.bam	base	0 + 0 read2 
+ENCSR543PVV	ENCFF722ODM.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR543PVV	ENCFF722ODM.bam	base	0 + 0 with itself and mate mapped 
+ENCSR543PVV	ENCFF722ODM.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR543PVV	ENCFF722ODM.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR543PVV	ENCFF722ODM.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	38669364 + 0 total 
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	0 + 0 secondary 
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	0 + 0 supplementary 
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	0 + 0 duplicates 
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	38669364 + 0 mapped (1.0:NA)
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	0 + 0 read1 
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	0 + 0 read2 
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR543PVV	ENCFF722ODM.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	28273332 + 0 total 
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	0 + 0 secondary 
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	0 + 0 supplementary 
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	0 + 0 duplicates 
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	28273332 + 0 mapped (1.0:NA)
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	0 + 0 read1 
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	0 + 0 read2 
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR543PVV	ENCFF722ODM.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR558HTE	ENCFF139IPG.bam	base	25082806 + 0 total 
+ENCSR558HTE	ENCFF139IPG.bam	base	0 + 0 secondary 
+ENCSR558HTE	ENCFF139IPG.bam	base	0 + 0 supplementary 
+ENCSR558HTE	ENCFF139IPG.bam	base	0 + 0 duplicates 
+ENCSR558HTE	ENCFF139IPG.bam	base	25082806 + 0 mapped (1.0:NA)
+ENCSR558HTE	ENCFF139IPG.bam	base	25082806 + 0 paired in sequencing 
+ENCSR558HTE	ENCFF139IPG.bam	base	12541403 + 0 read1 
+ENCSR558HTE	ENCFF139IPG.bam	base	12541403 + 0 read2 
+ENCSR558HTE	ENCFF139IPG.bam	base	25082806 + 0 properly paired (1.0:NA)
+ENCSR558HTE	ENCFF139IPG.bam	base	25082806 + 0 with itself and mate mapped 
+ENCSR558HTE	ENCFF139IPG.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR558HTE	ENCFF139IPG.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR558HTE	ENCFF139IPG.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	28004878 + 0 total 
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	0 + 0 secondary 
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	0 + 0 supplementary 
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	0 + 0 duplicates 
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	28004878 + 0 mapped (1.0:NA)
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	28004878 + 0 paired in sequencing 
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	14002439 + 0 read1 
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	14002439 + 0 read2 
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	28004878 + 0 properly paired (1.0:NA)
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	28004878 + 0 with itself and mate mapped 
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR558HTE	ENCFF139IPG.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	26216810 + 0 total 
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	0 + 0 secondary 
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	0 + 0 supplementary 
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	0 + 0 duplicates 
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	26216810 + 0 mapped (1.0:NA)
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	26216810 + 0 paired in sequencing 
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	13108405 + 0 read1 
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	13108405 + 0 read2 
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	26216810 + 0 properly paired (1.0:NA)
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	26216810 + 0 with itself and mate mapped 
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR558HTE	ENCFF139IPG.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR592KRF	ENCFF118JUO.bam	base	46700590 + 0 total 
+ENCSR592KRF	ENCFF118JUO.bam	base	0 + 0 secondary 
+ENCSR592KRF	ENCFF118JUO.bam	base	0 + 0 supplementary 
+ENCSR592KRF	ENCFF118JUO.bam	base	0 + 0 duplicates 
+ENCSR592KRF	ENCFF118JUO.bam	base	46700590 + 0 mapped (1.0:NA)
+ENCSR592KRF	ENCFF118JUO.bam	base	0 + 0 paired in sequencing 
+ENCSR592KRF	ENCFF118JUO.bam	base	0 + 0 read1 
+ENCSR592KRF	ENCFF118JUO.bam	base	0 + 0 read2 
+ENCSR592KRF	ENCFF118JUO.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR592KRF	ENCFF118JUO.bam	base	0 + 0 with itself and mate mapped 
+ENCSR592KRF	ENCFF118JUO.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR592KRF	ENCFF118JUO.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR592KRF	ENCFF118JUO.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	60722969 + 0 total 
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	0 + 0 secondary 
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	0 + 0 supplementary 
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	0 + 0 duplicates 
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	60722969 + 0 mapped (1.0:NA)
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	0 + 0 read1 
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	0 + 0 read2 
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR592KRF	ENCFF118JUO.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	51591478 + 0 total 
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	0 + 0 secondary 
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	0 + 0 supplementary 
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	0 + 0 duplicates 
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	51591478 + 0 mapped (1.0:NA)
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	0 + 0 read1 
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	0 + 0 read2 
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR592KRF	ENCFF118JUO.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR616VTK	ENCFF640LIY.bam	base	11443196 + 0 total 
+ENCSR616VTK	ENCFF640LIY.bam	base	0 + 0 secondary 
+ENCSR616VTK	ENCFF640LIY.bam	base	0 + 0 supplementary 
+ENCSR616VTK	ENCFF640LIY.bam	base	0 + 0 duplicates 
+ENCSR616VTK	ENCFF640LIY.bam	base	11443196 + 0 mapped (1.0:NA)
+ENCSR616VTK	ENCFF640LIY.bam	base	0 + 0 paired in sequencing 
+ENCSR616VTK	ENCFF640LIY.bam	base	0 + 0 read1 
+ENCSR616VTK	ENCFF640LIY.bam	base	0 + 0 read2 
+ENCSR616VTK	ENCFF640LIY.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR616VTK	ENCFF640LIY.bam	base	0 + 0 with itself and mate mapped 
+ENCSR616VTK	ENCFF640LIY.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR616VTK	ENCFF640LIY.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR616VTK	ENCFF640LIY.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	15177015 + 0 total 
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	0 + 0 secondary 
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	0 + 0 supplementary 
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	0 + 0 duplicates 
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	15177015 + 0 mapped (1.0:NA)
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	0 + 0 read1 
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	0 + 0 read2 
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR616VTK	ENCFF640LIY.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	15243904 + 0 total 
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	0 + 0 secondary 
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	0 + 0 supplementary 
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	0 + 0 duplicates 
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	15243904 + 0 mapped (1.0:NA)
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	0 + 0 read1 
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	0 + 0 read2 
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR616VTK	ENCFF640LIY.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR632VDU	ENCFF213HIV.bam	base	4822832 + 0 total 
+ENCSR632VDU	ENCFF213HIV.bam	base	0 + 0 secondary 
+ENCSR632VDU	ENCFF213HIV.bam	base	0 + 0 supplementary 
+ENCSR632VDU	ENCFF213HIV.bam	base	0 + 0 duplicates 
+ENCSR632VDU	ENCFF213HIV.bam	base	4822832 + 0 mapped (1.0:NA)
+ENCSR632VDU	ENCFF213HIV.bam	base	4822832 + 0 paired in sequencing 
+ENCSR632VDU	ENCFF213HIV.bam	base	2411416 + 0 read1 
+ENCSR632VDU	ENCFF213HIV.bam	base	2411416 + 0 read2 
+ENCSR632VDU	ENCFF213HIV.bam	base	4822832 + 0 properly paired (1.0:NA)
+ENCSR632VDU	ENCFF213HIV.bam	base	4822832 + 0 with itself and mate mapped 
+ENCSR632VDU	ENCFF213HIV.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR632VDU	ENCFF213HIV.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR632VDU	ENCFF213HIV.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	5580050 + 0 total 
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	0 + 0 secondary 
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	0 + 0 supplementary 
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	0 + 0 duplicates 
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	5580050 + 0 mapped (1.0:NA)
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	5580050 + 0 paired in sequencing 
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	2790025 + 0 read1 
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	2790025 + 0 read2 
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	5580050 + 0 properly paired (1.0:NA)
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	5580050 + 0 with itself and mate mapped 
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR632VDU	ENCFF213HIV.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	5589166 + 0 total 
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	0 + 0 secondary 
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	0 + 0 supplementary 
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	0 + 0 duplicates 
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	5589166 + 0 mapped (1.0:NA)
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	5589166 + 0 paired in sequencing 
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	2794583 + 0 read1 
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	2794583 + 0 read2 
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	5589166 + 0 properly paired (1.0:NA)
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	5589166 + 0 with itself and mate mapped 
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR632VDU	ENCFF213HIV.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR632VDU	ENCFF634YMX.bam	base	3988972 + 0 total 
+ENCSR632VDU	ENCFF634YMX.bam	base	0 + 0 secondary 
+ENCSR632VDU	ENCFF634YMX.bam	base	0 + 0 supplementary 
+ENCSR632VDU	ENCFF634YMX.bam	base	0 + 0 duplicates 
+ENCSR632VDU	ENCFF634YMX.bam	base	3988972 + 0 mapped (1.0:NA)
+ENCSR632VDU	ENCFF634YMX.bam	base	3988972 + 0 paired in sequencing 
+ENCSR632VDU	ENCFF634YMX.bam	base	1994486 + 0 read1 
+ENCSR632VDU	ENCFF634YMX.bam	base	1994486 + 0 read2 
+ENCSR632VDU	ENCFF634YMX.bam	base	3988972 + 0 properly paired (1.0:NA)
+ENCSR632VDU	ENCFF634YMX.bam	base	3988972 + 0 with itself and mate mapped 
+ENCSR632VDU	ENCFF634YMX.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR632VDU	ENCFF634YMX.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR632VDU	ENCFF634YMX.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	4606860 + 0 total 
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	0 + 0 secondary 
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	0 + 0 supplementary 
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	0 + 0 duplicates 
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	4606860 + 0 mapped (1.0:NA)
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	4606860 + 0 paired in sequencing 
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	2303430 + 0 read1 
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	2303430 + 0 read2 
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	4606860 + 0 properly paired (1.0:NA)
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	4606860 + 0 with itself and mate mapped 
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR632VDU	ENCFF634YMX.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	4616104 + 0 total 
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	0 + 0 secondary 
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	0 + 0 supplementary 
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	0 + 0 duplicates 
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	4616104 + 0 mapped (1.0:NA)
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	4616104 + 0 paired in sequencing 
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	2308052 + 0 read1 
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	2308052 + 0 read2 
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	4616104 + 0 properly paired (1.0:NA)
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	4616104 + 0 with itself and mate mapped 
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR632VDU	ENCFF634YMX.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR687FDK	ENCFF869WSS.bam	base	4145688 + 0 total 
+ENCSR687FDK	ENCFF869WSS.bam	base	0 + 0 secondary 
+ENCSR687FDK	ENCFF869WSS.bam	base	0 + 0 supplementary 
+ENCSR687FDK	ENCFF869WSS.bam	base	0 + 0 duplicates 
+ENCSR687FDK	ENCFF869WSS.bam	base	4145688 + 0 mapped (1.0:NA)
+ENCSR687FDK	ENCFF869WSS.bam	base	0 + 0 paired in sequencing 
+ENCSR687FDK	ENCFF869WSS.bam	base	0 + 0 read1 
+ENCSR687FDK	ENCFF869WSS.bam	base	0 + 0 read2 
+ENCSR687FDK	ENCFF869WSS.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR687FDK	ENCFF869WSS.bam	base	0 + 0 with itself and mate mapped 
+ENCSR687FDK	ENCFF869WSS.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR687FDK	ENCFF869WSS.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR687FDK	ENCFF869WSS.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	6047142 + 0 total 
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	0 + 0 secondary 
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	0 + 0 supplementary 
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	0 + 0 duplicates 
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	6047142 + 0 mapped (1.0:NA)
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	0 + 0 read1 
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	0 + 0 read2 
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR687FDK	ENCFF869WSS.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	4393108 + 0 total 
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	0 + 0 secondary 
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	0 + 0 supplementary 
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	0 + 0 duplicates 
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	4393108 + 0 mapped (1.0:NA)
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	0 + 0 read1 
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	0 + 0 read2 
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR687FDK	ENCFF869WSS.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR726FHN	ENCFF874ZHI.bam	base	24502572 + 0 total 
+ENCSR726FHN	ENCFF874ZHI.bam	base	0 + 0 secondary 
+ENCSR726FHN	ENCFF874ZHI.bam	base	0 + 0 supplementary 
+ENCSR726FHN	ENCFF874ZHI.bam	base	0 + 0 duplicates 
+ENCSR726FHN	ENCFF874ZHI.bam	base	24502572 + 0 mapped (1.0:NA)
+ENCSR726FHN	ENCFF874ZHI.bam	base	0 + 0 paired in sequencing 
+ENCSR726FHN	ENCFF874ZHI.bam	base	0 + 0 read1 
+ENCSR726FHN	ENCFF874ZHI.bam	base	0 + 0 read2 
+ENCSR726FHN	ENCFF874ZHI.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR726FHN	ENCFF874ZHI.bam	base	0 + 0 with itself and mate mapped 
+ENCSR726FHN	ENCFF874ZHI.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR726FHN	ENCFF874ZHI.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR726FHN	ENCFF874ZHI.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	31807633 + 0 total 
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	0 + 0 secondary 
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	0 + 0 supplementary 
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	0 + 0 duplicates 
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	31807633 + 0 mapped (1.0:NA)
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	0 + 0 read1 
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	0 + 0 read2 
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR726FHN	ENCFF874ZHI.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	24783466 + 0 total 
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	0 + 0 secondary 
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	0 + 0 supplementary 
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	0 + 0 duplicates 
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	24783466 + 0 mapped (1.0:NA)
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	0 + 0 read1 
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	0 + 0 read2 
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR726FHN	ENCFF874ZHI.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR834LCU	ENCFF142CQF.bam	base	38053768 + 0 total 
+ENCSR834LCU	ENCFF142CQF.bam	base	0 + 0 secondary 
+ENCSR834LCU	ENCFF142CQF.bam	base	0 + 0 supplementary 
+ENCSR834LCU	ENCFF142CQF.bam	base	0 + 0 duplicates 
+ENCSR834LCU	ENCFF142CQF.bam	base	38053768 + 0 mapped (1.0:NA)
+ENCSR834LCU	ENCFF142CQF.bam	base	0 + 0 paired in sequencing 
+ENCSR834LCU	ENCFF142CQF.bam	base	0 + 0 read1 
+ENCSR834LCU	ENCFF142CQF.bam	base	0 + 0 read2 
+ENCSR834LCU	ENCFF142CQF.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR834LCU	ENCFF142CQF.bam	base	0 + 0 with itself and mate mapped 
+ENCSR834LCU	ENCFF142CQF.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR834LCU	ENCFF142CQF.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR834LCU	ENCFF142CQF.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	41910831 + 0 total 
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	0 + 0 secondary 
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	0 + 0 supplementary 
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	0 + 0 duplicates 
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	41910831 + 0 mapped (1.0:NA)
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	0 + 0 read1 
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	0 + 0 read2 
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR834LCU	ENCFF142CQF.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	39597282 + 0 total 
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	0 + 0 secondary 
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	0 + 0 supplementary 
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	0 + 0 duplicates 
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	39597282 + 0 mapped (1.0:NA)
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	0 + 0 read1 
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	0 + 0 read2 
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR834LCU	ENCFF142CQF.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR834LCU	ENCFF848RJZ.bam	base	30805902 + 0 total 
+ENCSR834LCU	ENCFF848RJZ.bam	base	0 + 0 secondary 
+ENCSR834LCU	ENCFF848RJZ.bam	base	0 + 0 supplementary 
+ENCSR834LCU	ENCFF848RJZ.bam	base	0 + 0 duplicates 
+ENCSR834LCU	ENCFF848RJZ.bam	base	30805902 + 0 mapped (1.0:NA)
+ENCSR834LCU	ENCFF848RJZ.bam	base	0 + 0 paired in sequencing 
+ENCSR834LCU	ENCFF848RJZ.bam	base	0 + 0 read1 
+ENCSR834LCU	ENCFF848RJZ.bam	base	0 + 0 read2 
+ENCSR834LCU	ENCFF848RJZ.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR834LCU	ENCFF848RJZ.bam	base	0 + 0 with itself and mate mapped 
+ENCSR834LCU	ENCFF848RJZ.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR834LCU	ENCFF848RJZ.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR834LCU	ENCFF848RJZ.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	33756583 + 0 total 
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	0 + 0 secondary 
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	0 + 0 supplementary 
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	0 + 0 duplicates 
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	33756583 + 0 mapped (1.0:NA)
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	0 + 0 read1 
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	0 + 0 read2 
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR834LCU	ENCFF848RJZ.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	32226915 + 0 total 
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	0 + 0 secondary 
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	0 + 0 supplementary 
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	0 + 0 duplicates 
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	32226915 + 0 mapped (1.0:NA)
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	0 + 0 read1 
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	0 + 0 read2 
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR834LCU	ENCFF848RJZ.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR872BBM	ENCFF171TMI.bam	base	15426631 + 0 total 
+ENCSR872BBM	ENCFF171TMI.bam	base	0 + 0 secondary 
+ENCSR872BBM	ENCFF171TMI.bam	base	0 + 0 supplementary 
+ENCSR872BBM	ENCFF171TMI.bam	base	0 + 0 duplicates 
+ENCSR872BBM	ENCFF171TMI.bam	base	15426631 + 0 mapped (1.0:NA)
+ENCSR872BBM	ENCFF171TMI.bam	base	0 + 0 paired in sequencing 
+ENCSR872BBM	ENCFF171TMI.bam	base	0 + 0 read1 
+ENCSR872BBM	ENCFF171TMI.bam	base	0 + 0 read2 
+ENCSR872BBM	ENCFF171TMI.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR872BBM	ENCFF171TMI.bam	base	0 + 0 with itself and mate mapped 
+ENCSR872BBM	ENCFF171TMI.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR872BBM	ENCFF171TMI.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR872BBM	ENCFF171TMI.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	17503219 + 0 total 
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	0 + 0 secondary 
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	0 + 0 supplementary 
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	0 + 0 duplicates 
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	17503219 + 0 mapped (1.0:NA)
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	0 + 0 read1 
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	0 + 0 read2 
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR872BBM	ENCFF171TMI.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	16017964 + 0 total 
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	0 + 0 secondary 
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	0 + 0 supplementary 
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	0 + 0 duplicates 
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	16017964 + 0 mapped (1.0:NA)
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	0 + 0 read1 
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	0 + 0 read2 
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR872BBM	ENCFF171TMI.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR872BBM	ENCFF381IQN.bam	base	18356171 + 0 total 
+ENCSR872BBM	ENCFF381IQN.bam	base	0 + 0 secondary 
+ENCSR872BBM	ENCFF381IQN.bam	base	0 + 0 supplementary 
+ENCSR872BBM	ENCFF381IQN.bam	base	0 + 0 duplicates 
+ENCSR872BBM	ENCFF381IQN.bam	base	18356171 + 0 mapped (1.0:NA)
+ENCSR872BBM	ENCFF381IQN.bam	base	0 + 0 paired in sequencing 
+ENCSR872BBM	ENCFF381IQN.bam	base	0 + 0 read1 
+ENCSR872BBM	ENCFF381IQN.bam	base	0 + 0 read2 
+ENCSR872BBM	ENCFF381IQN.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR872BBM	ENCFF381IQN.bam	base	0 + 0 with itself and mate mapped 
+ENCSR872BBM	ENCFF381IQN.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR872BBM	ENCFF381IQN.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR872BBM	ENCFF381IQN.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	20852994 + 0 total 
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	0 + 0 secondary 
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	0 + 0 supplementary 
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	0 + 0 duplicates 
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	20852994 + 0 mapped (1.0:NA)
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	0 + 0 read1 
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	0 + 0 read2 
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR872BBM	ENCFF381IQN.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	19030960 + 0 total 
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	0 + 0 secondary 
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	0 + 0 supplementary 
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	0 + 0 duplicates 
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	19030960 + 0 mapped (1.0:NA)
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	0 + 0 read1 
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	0 + 0 read2 
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR872BBM	ENCFF381IQN.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR872BBM	ENCFF392SLA.bam	base	17973085 + 0 total 
+ENCSR872BBM	ENCFF392SLA.bam	base	0 + 0 secondary 
+ENCSR872BBM	ENCFF392SLA.bam	base	0 + 0 supplementary 
+ENCSR872BBM	ENCFF392SLA.bam	base	0 + 0 duplicates 
+ENCSR872BBM	ENCFF392SLA.bam	base	17973085 + 0 mapped (1.0:NA)
+ENCSR872BBM	ENCFF392SLA.bam	base	0 + 0 paired in sequencing 
+ENCSR872BBM	ENCFF392SLA.bam	base	0 + 0 read1 
+ENCSR872BBM	ENCFF392SLA.bam	base	0 + 0 read2 
+ENCSR872BBM	ENCFF392SLA.bam	base	0 + 0 properly paired (0.0:NA)
+ENCSR872BBM	ENCFF392SLA.bam	base	0 + 0 with itself and mate mapped 
+ENCSR872BBM	ENCFF392SLA.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR872BBM	ENCFF392SLA.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR872BBM	ENCFF392SLA.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	20584454 + 0 total 
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	0 + 0 secondary 
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	0 + 0 supplementary 
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	0 + 0 duplicates 
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	20584454 + 0 mapped (1.0:NA)
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	0 + 0 paired in sequencing 
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	0 + 0 read1 
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	0 + 0 read2 
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	0 + 0 properly paired (0.0:NA)
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	0 + 0 with itself and mate mapped 
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR872BBM	ENCFF392SLA.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	18601956 + 0 total 
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	0 + 0 secondary 
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	0 + 0 supplementary 
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	0 + 0 duplicates 
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	18601956 + 0 mapped (1.0:NA)
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	0 + 0 paired in sequencing 
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	0 + 0 read1 
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	0 + 0 read2 
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	0 + 0 properly paired (0.0:NA)
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	0 + 0 with itself and mate mapped 
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR872BBM	ENCFF392SLA.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR946MAI	ENCFF454XJV.bam	base	15935134 + 0 total 
+ENCSR946MAI	ENCFF454XJV.bam	base	0 + 0 secondary 
+ENCSR946MAI	ENCFF454XJV.bam	base	0 + 0 supplementary 
+ENCSR946MAI	ENCFF454XJV.bam	base	0 + 0 duplicates 
+ENCSR946MAI	ENCFF454XJV.bam	base	15935134 + 0 mapped (1.0:NA)
+ENCSR946MAI	ENCFF454XJV.bam	base	15935134 + 0 paired in sequencing 
+ENCSR946MAI	ENCFF454XJV.bam	base	7967567 + 0 read1 
+ENCSR946MAI	ENCFF454XJV.bam	base	7967567 + 0 read2 
+ENCSR946MAI	ENCFF454XJV.bam	base	15935134 + 0 properly paired (1.0:NA)
+ENCSR946MAI	ENCFF454XJV.bam	base	15935134 + 0 with itself and mate mapped 
+ENCSR946MAI	ENCFF454XJV.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR946MAI	ENCFF454XJV.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR946MAI	ENCFF454XJV.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	17643072 + 0 total 
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	0 + 0 secondary 
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	0 + 0 supplementary 
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	0 + 0 duplicates 
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	17643072 + 0 mapped (1.0:NA)
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	17643072 + 0 paired in sequencing 
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	8821536 + 0 read1 
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	8821536 + 0 read2 
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	17643072 + 0 properly paired (1.0:NA)
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	17643072 + 0 with itself and mate mapped 
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR946MAI	ENCFF454XJV.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	17628496 + 0 total 
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	0 + 0 secondary 
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	0 + 0 supplementary 
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	0 + 0 duplicates 
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	17628496 + 0 mapped (1.0:NA)
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	17628496 + 0 paired in sequencing 
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	8814248 + 0 read1 
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	8814248 + 0 read2 
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	17628496 + 0 properly paired (1.0:NA)
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	17628496 + 0 with itself and mate mapped 
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR946MAI	ENCFF454XJV.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR975GZA	ENCFF117EZD.bam	base	27820436 + 0 total 
+ENCSR975GZA	ENCFF117EZD.bam	base	0 + 0 secondary 
+ENCSR975GZA	ENCFF117EZD.bam	base	0 + 0 supplementary 
+ENCSR975GZA	ENCFF117EZD.bam	base	0 + 0 duplicates 
+ENCSR975GZA	ENCFF117EZD.bam	base	27820436 + 0 mapped (1.0:NA)
+ENCSR975GZA	ENCFF117EZD.bam	base	27820436 + 0 paired in sequencing 
+ENCSR975GZA	ENCFF117EZD.bam	base	13910218 + 0 read1 
+ENCSR975GZA	ENCFF117EZD.bam	base	13910218 + 0 read2 
+ENCSR975GZA	ENCFF117EZD.bam	base	27820436 + 0 properly paired (1.0:NA)
+ENCSR975GZA	ENCFF117EZD.bam	base	27820436 + 0 with itself and mate mapped 
+ENCSR975GZA	ENCFF117EZD.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR975GZA	ENCFF117EZD.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR975GZA	ENCFF117EZD.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	31206274 + 0 total 
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	0 + 0 secondary 
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	0 + 0 supplementary 
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	0 + 0 duplicates 
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	31206274 + 0 mapped (1.0:NA)
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	31206274 + 0 paired in sequencing 
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	15603137 + 0 read1 
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	15603137 + 0 read2 
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	31206274 + 0 properly paired (1.0:NA)
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	31206274 + 0 with itself and mate mapped 
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR975GZA	ENCFF117EZD.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	28697680 + 0 total 
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	0 + 0 secondary 
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	0 + 0 supplementary 
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	0 + 0 duplicates 
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	28697680 + 0 mapped (1.0:NA)
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	28697680 + 0 paired in sequencing 
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	14348840 + 0 read1 
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	14348840 + 0 read2 
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	28697680 + 0 properly paired (1.0:NA)
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	28697680 + 0 with itself and mate mapped 
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR975GZA	ENCFF117EZD.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+ENCSR975GZA	ENCFF295YDF.bam	base	40088490 + 0 total 
+ENCSR975GZA	ENCFF295YDF.bam	base	0 + 0 secondary 
+ENCSR975GZA	ENCFF295YDF.bam	base	0 + 0 supplementary 
+ENCSR975GZA	ENCFF295YDF.bam	base	0 + 0 duplicates 
+ENCSR975GZA	ENCFF295YDF.bam	base	40088490 + 0 mapped (1.0:NA)
+ENCSR975GZA	ENCFF295YDF.bam	base	40088490 + 0 paired in sequencing 
+ENCSR975GZA	ENCFF295YDF.bam	base	20044245 + 0 read1 
+ENCSR975GZA	ENCFF295YDF.bam	base	20044245 + 0 read2 
+ENCSR975GZA	ENCFF295YDF.bam	base	40088490 + 0 properly paired (1.0:NA)
+ENCSR975GZA	ENCFF295YDF.bam	base	40088490 + 0 with itself and mate mapped 
+ENCSR975GZA	ENCFF295YDF.bam	base	0 + 0 singletons (0.0:NA)
+ENCSR975GZA	ENCFF295YDF.bam	base	0 + 0 with mate mapped to a different chr 
+ENCSR975GZA	ENCFF295YDF.bam	base	0 + 0 with mate mapped to a different chr q5 
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	45012866 + 0 total 
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	0 + 0 secondary 
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	0 + 0 supplementary 
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	0 + 0 duplicates 
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	45012866 + 0 mapped (1.0:NA)
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	45012866 + 0 paired in sequencing 
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	22506433 + 0 read1 
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	22506433 + 0 read2 
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	45012866 + 0 properly paired (1.0:NA)
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	45012866 + 0 with itself and mate mapped 
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	0 + 0 singletons (0.0:NA)
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	0 + 0 with mate mapped to a different chr 
+ENCSR975GZA	ENCFF295YDF.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	41050646 + 0 total 
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	0 + 0 secondary 
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	0 + 0 supplementary 
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	0 + 0 duplicates 
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	41050646 + 0 mapped (1.0:NA)
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	41050646 + 0 paired in sequencing 
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	20525323 + 0 read1 
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	20525323 + 0 read2 
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	41050646 + 0 properly paired (1.0:NA)
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	41050646 + 0 with itself and mate mapped 
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	0 + 0 singletons (0.0:NA)
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	0 + 0 with mate mapped to a different chr 
+ENCSR975GZA	ENCFF295YDF.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	19695990 + 0 total 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	0 + 0 secondary 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	0 + 0 supplementary 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	0 + 0 duplicates 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	19695990 + 0 mapped (1.0:NA)
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	0 + 0 paired in sequencing 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	0 + 0 read1 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	0 + 0 read2 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	0 + 0 properly paired (0.0:NA)
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	0 + 0 with itself and mate mapped 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	0 + 0 singletons (0.0:NA)
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	0 + 0 with mate mapped to a different chr 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	base	0 + 0 with mate mapped to a different chr q5 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	19695990 + 0 total 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	0 + 0 secondary 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	0 + 0 supplementary 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	0 + 0 duplicates 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	19695990 + 0 mapped (1.0:NA)
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	0 + 0 paired in sequencing 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	0 + 0 read1 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	0 + 0 read2 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	0 + 0 properly paired (0.0:NA)
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	0 + 0 with itself and mate mapped 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	0 + 0 singletons (0.0:NA)
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	0 + 0 with mate mapped to a different chr 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	19698166 + 0 total 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	0 + 0 secondary 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	0 + 0 supplementary 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	0 + 0 duplicates 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	19698166 + 0 mapped (1.0:NA)
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	0 + 0 paired in sequencing 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	0 + 0 read1 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	0 + 0 read2 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	0 + 0 properly paired (0.0:NA)
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	0 + 0 with itself and mate mapped 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	0 + 0 singletons (0.0:NA)
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	0 + 0 with mate mapped to a different chr 
+IHECRE00000004.H3K27ac	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.noseq.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	22734433 + 0 total 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	0 + 0 secondary 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	0 + 0 supplementary 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	0 + 0 duplicates 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	22734433 + 0 mapped (1.0:NA)
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	0 + 0 paired in sequencing 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	0 + 0 read1 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	0 + 0 read2 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	0 + 0 properly paired (0.0:NA)
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	0 + 0 with itself and mate mapped 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	0 + 0 singletons (0.0:NA)
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	0 + 0 with mate mapped to a different chr 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	base	0 + 0 with mate mapped to a different chr q5 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	22734433 + 0 total 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	0 + 0 secondary 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	0 + 0 supplementary 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	0 + 0 duplicates 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	22734433 + 0 mapped (1.0:NA)
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	0 + 0 paired in sequencing 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	0 + 0 read1 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	0 + 0 read2 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	0 + 0 properly paired (0.0:NA)
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	0 + 0 with itself and mate mapped 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	0 + 0 singletons (0.0:NA)
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	0 + 0 with mate mapped to a different chr 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	22736054 + 0 total 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	0 + 0 secondary 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	0 + 0 supplementary 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	0 + 0 duplicates 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	22736054 + 0 mapped (1.0:NA)
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	0 + 0 paired in sequencing 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	0 + 0 read1 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	0 + 0 read2 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	0 + 0 properly paired (0.0:NA)
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	0 + 0 with itself and mate mapped 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	0 + 0 singletons (0.0:NA)
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	0 + 0 with mate mapped to a different chr 
+IHECRE00000004.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00000004.3.08828406-540b-464b-b2f8-9402ccb1159b.ctl_noseq.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	56597470 + 0 total 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	0 + 0 secondary 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	0 + 0 supplementary 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	0 + 0 duplicates 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	56597470 + 0 mapped (1.0:NA)
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	56597470 + 0 paired in sequencing 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	28298735 + 0 read1 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	28298735 + 0 read2 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	56597470 + 0 properly paired (1.0:NA)
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	56597470 + 0 with itself and mate mapped 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	0 + 0 singletons (0.0:NA)
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	0 + 0 with mate mapped to a different chr 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	base	0 + 0 with mate mapped to a different chr q5 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	56597470 + 0 total 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	0 + 0 secondary 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	0 + 0 supplementary 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	0 + 0 duplicates 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	56597470 + 0 mapped (1.0:NA)
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	56597470 + 0 paired in sequencing 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	28298735 + 0 read1 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	28298735 + 0 read2 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	56597470 + 0 properly paired (1.0:NA)
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	56597470 + 0 with itself and mate mapped 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	0 + 0 singletons (0.0:NA)
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	0 + 0 with mate mapped to a different chr 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	56600832 + 0 total 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	0 + 0 secondary 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	0 + 0 supplementary 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	0 + 0 duplicates 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	56600832 + 0 mapped (1.0:NA)
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	56600832 + 0 paired in sequencing 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	28300416 + 0 read1 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	28300416 + 0 read2 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	56600832 + 0 properly paired (1.0:NA)
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	56600832 + 0 with itself and mate mapped 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	0 + 0 singletons (0.0:NA)
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	0 + 0 with mate mapped to a different chr 
+IHECRE00001002.H3K4me3	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.47bafce5-cf92-4589-82d6-1f8a597d67d2.noseq.bam	nodedup	0 + 0 with mate mapped to a different chr q5 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	56389438 + 0 total 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	0 + 0 secondary 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	0 + 0 supplementary 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	0 + 0 duplicates 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	56389438 + 0 mapped (1.0:NA)
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	56389438 + 0 paired in sequencing 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	28194719 + 0 read1 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	28194719 + 0 read2 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	56389438 + 0 properly paired (1.0:NA)
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	56389438 + 0 with itself and mate mapped 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	0 + 0 singletons (0.0:NA)
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	0 + 0 with mate mapped to a different chr 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	base	0 + 0 with mate mapped to a different chr q5 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	56389438 + 0 total 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	0 + 0 secondary 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	0 + 0 supplementary 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	0 + 0 duplicates 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	56389438 + 0 mapped (1.0:NA)
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	56389438 + 0 paired in sequencing 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	28194719 + 0 read1 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	28194719 + 0 read2 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	56389438 + 0 properly paired (1.0:NA)
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	56389438 + 0 with itself and mate mapped 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	0 + 0 singletons (0.0:NA)
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	0 + 0 with mate mapped to a different chr 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	mapq0	0 + 0 with mate mapped to a different chr q5 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	56390386 + 0 total 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	0 + 0 secondary 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	0 + 0 supplementary 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	0 + 0 duplicates 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	56390386 + 0 mapped (1.0:NA)
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	56390386 + 0 paired in sequencing 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	28195193 + 0 read1 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	28195193 + 0 read2 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	56390386 + 0 properly paired (1.0:NA)
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	56390386 + 0 with itself and mate mapped 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	0 + 0 singletons (0.0:NA)
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	0 + 0 with mate mapped to a different chr 
+IHECRE00001002.Input	ihec.chipseq.ihec-chipseq-containerv1.1.4.IHECRE00001002.4.308bde30-3fb4-4075-a143-aa64ea58703c.ctl_noseq.bam	nodedup	0 + 0 with mate mapped to a different chr q5 

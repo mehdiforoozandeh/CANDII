@@ -1,0 +1,8 @@
+assay_group	candidate	ENCODE_cell_types	ENCODE_donors	ChIP-Atlas_cell_types	ChIP-Atlas_donors	EpiATLAS_cell_types	EpiATLAS_donors	dedup_cell_types
+CTCF	1	168	200	349	129	0	0	393
+POLR2A	1	57	36	326	16	0	0	333
+RNA-seq	1	916	1076	0	0	196	682	1003
+accessibility	1	557	840	1300	1104	0	0	1632
+control	1	299	386	1448	548	236	469	1672
+histone	0	0	0	95	0	0	0	95
+histone	1	269	369	1473	769	244	878	1678

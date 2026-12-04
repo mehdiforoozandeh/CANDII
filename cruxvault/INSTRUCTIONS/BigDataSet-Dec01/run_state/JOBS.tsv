@@ -1,0 +1,31 @@
+jobid	cluster	purpose	submitted_utc	status	note
+497149	solar	close-out probe (listing + ssh test)	2026-12-04	FAILED (ssh test, expected)	
+497150	solar	close-out second-method gate (a) check, verify_gate.py on 38 pairs	2026-12-04	COMPLETED	result -> pilot/closeout/; PILOT.md section 2
+497151	solar	close-out collect.py	2026-12-04	COMPLETED	
+497155	solar	close-out dump of TSVs	2026-12-04	COMPLETED	
+497156	solar	Solar-to-Nibi reachability test	2026-12-04	COMPLETED	MFA refuses BatchMode ssh
+497276	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	COMPLETED	cs-venus-03, 4 CPU, 64G, 8h
+497277	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	COMPLETED	cs-venus-03, 4 CPU, 64G, 8h
+497278	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	COMPLETED	cs-venus-03, 4 CPU, 64G, 8h
+497279	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	COMPLETED	cs-venus-03, 4 CPU, 64G, 8h
+497280	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	COMPLETED	cs-venus-03, 4 CPU, 64G, 8h
+497281	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	COMPLETED	cs-venus-03, 4 CPU, 64G, 8h
+29469156	nibi	setup: internet, runtime, download rate (C4)	2026-12-04	COMPLETED	/scratch/mforooz/epi4d/setup/probe_net.txt
+29469158	nibi	setup: env_setup.sh (C4)	2026-12-04	COMPLETED	
+29469160	nibi	setup: probe env, afterok 29469158 (C4)	2026-12-04	COMPLETED	
+497273	solar	setup: probe net + env (C4)	2026-12-04	COMPLETED	cs-venus-03
+497336	solar	parity smoke (C14), built at b1a543d8	2026-12-04	COMPLETED	
+497337	solar	parity smoke (C14), built at b1a543d8	2026-12-04	FAILED (crop50 of 36 bp reads empty; A44)	
+497338	solar	parity smoke (C14), built at b1a543d8	2026-12-04	FAILED (crop50 of 36 bp reads empty; A44)	
+497339	solar	parity smoke (C14), built at b1a543d8	2026-12-04	FAILED (noseq 1 bp reads, crops empty; A43)	
+497340	solar	parity smoke (C14), built at b1a543d8	2026-12-04	OUT_OF_MEMORY (planned 1G probe)	
+497341	solar	parity smoke (C14), built at b1a543d8	2026-12-04	CANCELLED (stale code; A45)	
+497342	solar	parity smoke (C14), built at b1a543d8	2026-12-04	COMPLETED	
+497343	solar	parity smoke (C14), built at b1a543d8	2026-12-04	COMPLETED	
+497344	solar	parity smoke (C14), built at b1a543d8	2026-12-04	CANCELLED (stale code; A45)	
+497345	solar	parity smoke (C14), built at b1a543d8	2026-12-04	CANCELLED (stale code; A45)	
+497346	solar	parity smoke (C14), built at b1a543d8	2026-12-04	CANCELLED (stale code; A45)	
+497347	solar	parity smoke (C14), built at b1a543d8	2026-12-04	CANCELLED (stale code; A45)	
+497348	solar	parity smoke (C14), built at b1a543d8	2026-12-04	CANCELLED (stale code; A45)	
+497349	solar	parity smoke (C14), built at b1a543d8	2026-12-04	CANCELLED (stale code; A45)	
+497350	solar	parity smoke (C14), built at b1a543d8	2026-12-04	CANCELLED (stale code; A45)	

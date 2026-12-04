@@ -1,0 +1,29 @@
+{
+  "cluster": "solar",
+  "root": "/localscratch/mfa76/epi4d",
+  "store": "/localscratch/mfa76/epi4d/store",
+  "work": "/localscratch/mfa76/epi4d/work",
+  "dl": "/localscratch/mfa76/epi4d/dl",
+  "reads": "/localscratch/mfa76/epi4d/reads",
+  "logs": "/localscratch/mfa76/epi4d/logs",
+  "code": "/localscratch/mfa76/epi4d/code",
+  "runtime": "singularity",
+  "runtime_version": "singularity-ce version 4.1.2-focal",
+  "sif": "/localscratch/mfa76/epi4d_pilot/images/chip-seq-pipeline_v2.2.2.sif",
+  "sif_sha256": "74f1e9c494b3830eafb7a90da2a159ec0ccc97b38d48727a11751259632ccf04",
+  "image_ref": "docker://encodedcc/chip-seq-pipeline@sha256:acc1cdbeba69a87da2158862c8ca4696ecf24099dfdcbf89d9a3e9d1a0b42982",
+  "chrsz": "/localscratch/mfa76/epi4d_pilot/dl/ref/GRCh38_EBV.chrom.sizes.tsv",
+  "umap_k36": "/localscratch/mfa76/epi4d/ref/umap/k36.umap.bed.gz",
+  "umap_k50": "/localscratch/mfa76/epi4d/ref/umap/k50.umap.bed.gz",
+  "conda_sh": "/localscratch/mfa76/epi4d_pilot/env/miniforge/etc/profile.d/conda.sh",
+  "env_counts": "/localscratch/mfa76/epi4d_pilot/env/miniforge/envs/epi4d_py",
+  "env_macs": "/localscratch/mfa76/epi4d_pilot/env/miniforge/envs/epi4d",
+  "sbatch_flags": [
+    "-A",
+    "compbio-lab",
+    "-w",
+    "cs-venus-03"
+  ],
+  "threads": 4,
+  "download_streams": 4
+}

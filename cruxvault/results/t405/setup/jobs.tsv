@@ -1,0 +1,5 @@
+job_id	cluster	name	purpose	resources	depends_on	log	submitted_utc	state_at_submit
+29469156	nibi	e4b_c4_net	probe.sh net: compute-node internet (encodeproject, ihec), runtime versions, download rate at 1/4/8 streams on 3 pilot files	1 CPU, 2G, 10 min		/scratch/mforooz/epi4d/logs/e4b_c4_net-29469156.out	2026-12-04	PENDING
+29469158	nibi	e4b_c4_env	env_setup.sh /scratch/mforooz/epi4d: miniforge, envs epi4d and epi4d_py, image pull by digest, chrsz, Umap k36 k50, versions.txt, task script hashes	4 CPU, 16G, 3 h		/scratch/mforooz/epi4d/logs/e4b_c4_env-29469158.out	2026-12-04	PENDING
+29469160	nibi	e4b_c4_probe_env	probe.sh env: the Nibi environment works	1 CPU, 4000M, 15 min	afterok:29469158	/scratch/mforooz/epi4d/logs/e4b_c4_probe_env-29469160.out	2026-12-04	PENDING
+497273	solar	e4b_c4_solar	cs-venus-03: probe.sh net, then env_setup.sh with the pilot root (Umap k36 k50, task script hashes of the pilot image, runtime version, new root), then probe.sh env	2 CPU, 8G, 1 h		/localscratch/mfa76/epi4d/logs/e4b_c4_solar-497273.out	2026-12-04	RUNNING

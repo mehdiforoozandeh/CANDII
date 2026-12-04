@@ -1,0 +1,12 @@
+all candidate: meas 13355 assays 37 +control; cells (non-control assays) 644 cells incl control 646
+panel: meas 13214 cells 646 assays 16
+3+: cells 330 meas 12140 pairs 2828
+('cd14positivecd16negativeclassicalmonocyte', 'H3K27ac') 171
+('k562', 'control') 276
+capped: meas 5420 cells 330 assays 16
+by source {'ENCODE': 3895, 'EpiATLAS': 1525}
+frac EpiATLAS 0.281  PE 0.323 (mixed 0.026, unknown 0.097)  accessibility 0.103
+pre-cap frac EpiATLAS 0.401 PE 0.372 access 0.104
+ENCODE capped 3895 with filtered size 3895 TB filtered 22.51 | unfiltered needed 1510 with size 1509 TB unfiltered 21.58
+median filtered GB per ENCODE measurement 3.88
+EpiATLAS capped 1525 PE 521 no sizes in inputs
