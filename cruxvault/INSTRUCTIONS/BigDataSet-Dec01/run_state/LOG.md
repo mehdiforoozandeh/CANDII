@@ -16,3 +16,4 @@
 - 2026-12-04T11:54Z C1 scope tables: unstable component dedup found; send-back for deterministic tie-break (A22).
 - 2026-12-04T11:57Z EpiATLAS diagnosis submitted on Solar (497276-497281, ~8.2 job-h); leading suspect fragment length (IHEC 185/190 vs pilot 140/110). macs2 v1.1.4 arm follows cluster setup (A24).
 - 2026-12-04T11:58Z cluster setup submitted: Nibi 29469156/58/60, Solar 497273. One check scheduled in 45 min.
+- 2026-12-04T12:19Z wave 2 merged except input files (C6). 208 tests pass. Nibi compute has internet (net probe 29469156 COMPLETED). Nibi env 29469158 RUNNING; EpiATLAS diagnosis 3 running, 3 pending; 497150 running. Emulation references: 21 usable now, 42 wait for Fir (A37).
