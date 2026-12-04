@@ -21,8 +21,16 @@ Extension rule (pilot `build`; `extended_counts.py` FRAGLEN rules):
   ChIP-seq (histone, TF): (0, fraglen), with fraglen = `meta["view_fraglen"][view]` when the
     reads stage re-estimated it for that view (crop, pe2se), else `meta["fraglen"]`;
   control: rule 4, the rounded mean (chip.wdl) of the pooled fraglen of every ChIP-seq user
-    (`m["users"]`, read from `<work>/<user>/meta.json`); rule 5 when no user is in scope, the
-    median fraglen over every ChIP-seq `meta.json` under `<work>`.
+    (`m["users"]`, read from `<work>/<user>/meta.json`); when no user is in scope (decision
+    A32), one constant that does not depend on what else is built: the `ctl_fraglen` column of
+    the measurement's `build_spec.tsv` row when that column exists and is filled
+    (`m["ctl_fraglen"]`, set by `build.measurement`), else CONTROL_FALLBACK_FRAGLEN; the h5 attr
+    `fraglen_source` is then `fallback_constant`.
+
+CONTROL_FALLBACK_FRAGLEN = 160: the rounded median of the 16 pooled ChIP-seq fraglens of the
+pilot (`cruxvault/results/t399/pilot/closeout/collect/experiments.tsv`, rows with kind `chip`):
+sorted 105, 110, 120, 125, 135, 140, 140, 145, 175, 180, 185, 208, 218, 230, 255, 262; the
+median of an even count is the mean of the 8th and 9th values, (145 + 175) / 2 = 160.
 """
 from __future__ import annotations
 
@@ -32,7 +40,6 @@ import json
 import os
 import re
 import resource
-import statistics
 import subprocess
 import sys
 import time
@@ -62,6 +69,7 @@ CHIP_CLASSES = ("narrow_histone", "broad_histone", "TF")
 ACCESS_EXT = (-75, 150)
 COUNT_RULE = ("starts: 5' base // 25 per strand; extended: MACS2 treat_pileup without --SPMR at "
               "base 25 i + 12 (t400 EXT_RULE)")
+CONTROL_FALLBACK_FRAGLEN = 160  # module doc: median of the pilot ChIP-seq fraglens
 PARTS = (None,) + _ids.HALVES  # the view itself, then its 2 halves
 
 
@@ -187,15 +195,8 @@ def ext_for(m: dict, cfg: dict, meta: dict, view: str = "base") -> tuple[int, in
                                         f"meta.json: {', '.join(missing)}")
             fl = [int(_read_json(work / u / "meta.json")["fraglen"]) for u in users]
             return 0, chip_mean(fl), "control_mean:" + ",".join(f"{u}={f}" for u, f in zip(users, fl))
-        vals = []
-        for p in sorted(work.glob("*/meta.json")):
-            j = _read_json(p)
-            if j.get("fraglen") is not None and p.parent.name != m["measurement_id"]:
-                vals.append(int(j["fraglen"]))
-        if not vals:
-            raise ValueError(f"{m['measurement_id']}: control with no user and no ChIP-seq fraglen "
-                             f"under {work}")
-        return 0, int(round(statistics.median(vals))), f"assay_median:n={len(vals)}"
+        c = str(m.get("ctl_fraglen") or "").strip()
+        return 0, (int(c) if c else CONTROL_FALLBACK_FRAGLEN), "fallback_constant"
     raise ValueError(f"{m.get('measurement_id')}: unknown assay_class {cls!r}")
 
 

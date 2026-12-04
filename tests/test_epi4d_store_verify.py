@@ -336,7 +336,32 @@ def test_extension_rule(tmp_path):
     assert (sh, ex) == (0, 108) and src.startswith("control_mean")   # round(107.5) = 108
     with pytest.raises(FileNotFoundError):
         store.ext_for(_m("K", "control", users=["U1", "U9"]), cfg, {})
-    assert store.ext_for(_m("K", "control"), cfg, {})[:3] == (0, 115, "assay_median:n=3")
+    assert store.ext_for(_m("K", "control"), cfg, {}) == (0, 160, "fallback_constant")
+    assert store.CONTROL_FALLBACK_FRAGLEN == 160
+    k = dict(_m("K", "control"), ctl_fraglen="171")
+    assert store.ext_for(k, cfg, {}) == (0, 171, "fallback_constant")
+
+
+def test_control_fallback_ignores_other_preps(tmp_path, monkeypatch):
+    """A control with no in-scope user gets the same bytes whatever else is under <work>."""
+    monkeypatch.setenv("EPI4D_CODE_COMMIT", "c" * 40)
+    cfg, cp, cat = make_env(tmp_path, mid=CTL, seed=3, fraglen=None)
+    bs = cat / "build_spec.tsv"   # drop every user of the control from the catalogue
+    lines = bs.read_text().splitlines()
+    bs.write_text("\n".join(ln.replace(CTL, "") if not ln.startswith(CTL) else ln
+                            for ln in lines) + "\n")
+    write_meta(cfg, CTL, views=["base"], seed=3, fraglen=None)
+    p = ids.view_path(cfg["store"], ids.view_id(CTL, "base", 1))
+    assert run_build(cp, cat, mid=CTL, extra=("--views", "base")) == 0
+    first = p.read_bytes()
+    with h5py.File(p, "r") as f:
+        assert int(f.attrs["ext_extsize"]) == 160 and f.attrs["fraglen_source"] == "fallback_constant"
+    for i, u in enumerate((CHP, CHS, "ENCODE.ENCSR900TFS.pooled")):
+        (Path(cfg["work"]) / u).mkdir(parents=True, exist_ok=True)
+        (Path(cfg["work"]) / u / "meta.json").write_text(json.dumps({"fraglen": 300 + i}))
+    p.unlink()
+    assert run_build(cp, cat, mid=CTL, extra=("--views", "base")) == 0
+    assert p.read_bytes() == first
 
 
 def test_control_count_uses_user_fraglen(tmp_path, monkeypatch):
