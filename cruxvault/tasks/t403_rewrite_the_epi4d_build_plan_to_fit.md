@@ -7,9 +7,9 @@ parent: t399
 blocked_by: None
 refs: 
 hypothesis_refs: 
-status: open
-created: 2026-12-03T00:55:30
-updated: 2026-12-03T00:55:30
+status: done
+created: "2026-12-03T00:55:30"
+updated: "2026-12-04T04:07:38"
 ---
 
 # t403 — rewrite the Epi4D build plan to fit 2 weeks of wall time
@@ -24,7 +24,7 @@ PI 2026-12-03: data prep capped at 2 weeks; pilot rates give about 7 months on o
 
 <!-- required before `done`, and the engine checks it resolves. Either form:
      - [Deduped table](results/dedupe/table.tsv)   - [[wiki/candi-datasets]] -->
-_(none yet)_
+- [Epi4D 2-week plan](INSTRUCTIONS/BigDataSet-Dec01/PLAN.md)
 
 ## Evidence
 
