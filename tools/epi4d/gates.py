@@ -302,33 +302,60 @@ def _samstats_in(d: Path):
 
 
 def filtered_count(m: dict, cfg: dict, meta: dict, runner=None) -> dict:
-    """Our filtered read count per replicate against the released filtered BAM's (decision A8).
+    """Our filtered read count per replicate against ENCODE's (decisions A8 and A38).
 
     Ours: `meta["filter_qc"][<unfiltered file name>]` (the samstats.qc of the prep's own filter),
-    else the filter is run here on `<dl>/<unfiltered file name>` (a gate step). Theirs:
-    `meta["released_flagstat"][<filtered file name>]`, else `samtools flagstat` in the image on
-    `<dl>/<filtered file name>`. Both files must have been downloaded by the prep stage."""
+    else, for base source `our_filter`, the samstats.qc in the prep's base filter directory
+    `<work>/<measurement_id>/rep<r>/base`, else the filter is run here on
+    `<dl>/<unfiltered file name>` (a gate step).
+    Theirs, base source `released_filtered`: `meta["released_flagstat"][<filtered file name>]`,
+    else `samtools flagstat` in the image on `<dl>/<filtered file name>`. Both files must have been
+    downloaded by the prep stage.
+    Theirs, base source `our_filter` (A38): the `encode_filtered_reads` column of the replicate's
+    unfiltered inputs row (ENCODE's samtools flagstat metric of its filtered BAM). An empty column
+    gives the replicate status `no_reference`, which is not a failure. The `our_filter` result is
+    `advisory`: the store's base view comes from our filter either way, so a mismatch only says
+    that the released BAM of that pipeline version may not replace it."""
     run = runner or _Runner(cfg, m["measurement_id"])
     work = Path(cfg["work"]) / m["measurement_id"] / "gate_fc"
+    ours_filter = m.get("base_source") == "our_filter"
     pe = bool(meta.get("paired_end"))
     fq, fs = meta.get("filter_qc") or {}, meta.get("released_flagstat") or {}
+
+    def ours(rep, uname):
+        qc = fq.get(uname)
+        if not qc and ours_filter:
+            qc = _samstats_in(Path(cfg["work"]) / m["measurement_id"] / f"rep{rep}" / "base")
+        if not qc:
+            d = work / f"rep{rep}"
+            d.mkdir(parents=True, exist_ok=True)
+            qc = _samstats_in(d)
+            if qc is None:
+                run(f"python3 $(which encode_task_filter.py) {Path(cfg['dl']) / uname}"
+                    + filter_args(m["assay_row"], pe, cfg["chrsz"], int(cfg["threads"]),
+                                  run.mem_gb) + f" --out-dir {d}",
+                    step="filtered_count_filter", view=f"rep{rep}", cwd=d, image=True)
+                qc = _samstats_in(d)
+        return flagstat_total(Path(qc).read_text()) if qc else None
+
     pairs = []
     for rep, unf, flt in replicate_pairs(m.get("inputs", [])):
         p = {"replicate": rep, "unfiltered": unf["file"] if unf else "",
              "filtered": flt["file"] if flt else "", "ours": None, "theirs": None}
-        if unf and flt:
+        if ours_filter:
+            ref = str((unf or {}).get("encode_filtered_reads", "") or "").strip()
+            p["reference"] = "encode_api_flagstat"
+            if unf is None:
+                p["status"] = "no_unfiltered"
+            elif not ref:
+                p["status"] = "no_reference"
+            else:
+                p["theirs"] = int(ref)
+                p["ours"] = ours(rep, Path(unf["file"]).name)
+                p["status"] = "checked" if p["ours"] is not None else "no_ours"
+        elif unf and flt:
             uname, fname = Path(unf["file"]).name, Path(flt["file"]).name
-            qc = fq.get(uname)
-            if not qc:
-                d = work / f"rep{rep}"
-                d.mkdir(parents=True, exist_ok=True)
-                qc = _samstats_in(d)
-                if qc is None:
-                    run(f"python3 $(which encode_task_filter.py) {Path(cfg['dl']) / uname}"
-                        + filter_args(m["assay_row"], pe, cfg["chrsz"], int(cfg["threads"]),
-                                      run.mem_gb) + f" --out-dir {d}",
-                        step="filtered_count_filter", view=f"rep{rep}", cwd=d, image=True)
-                    qc = _samstats_in(d)
+            p["ours"] = ours(rep, uname)
             fl = fs.get(fname)
             if not fl:
                 fl = work / f"{fname}.flagstat.qc"
@@ -337,12 +364,17 @@ def filtered_count(m: dict, cfg: dict, meta: dict, runner=None) -> dict:
                     run(f"samtools flagstat -@ {int(cfg['threads'])} {Path(cfg['dl']) / fname}"
                         f" > {fl}.part && mv {fl}.part {fl}", step="filtered_count_flagstat",
                         view=f"rep{rep}", cwd=work, image=True)
-            p["ours"] = flagstat_total(Path(qc).read_text()) if qc else None
             p["theirs"] = flagstat_total(Path(fl).read_text())
         pairs.append(p)
     res = compare_counts(pairs)
     res.update({"measurement_id": m["measurement_id"],
-                "pipeline_version": m.get("pipeline_version", "")})
+                "pipeline_version": m.get("pipeline_version", ""),
+                "base_source": m.get("base_source", "")})
+    if ours_filter:
+        res["advisory"] = True
+        res["n_no_reference"] = sum(1 for p in pairs if p.get("status") == "no_reference")
+        if res["n_checked"] == 0 and pairs and res["n_no_reference"] == len(pairs):
+            res["status"] = "no_reference"
     return res
 
 
