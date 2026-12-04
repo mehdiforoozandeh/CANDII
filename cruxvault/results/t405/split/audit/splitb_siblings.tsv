@@ -1,0 +1,374 @@
+arm	ck	assay	grp	ndon	sg	sgd	sgd_names	src
+test_b	activatedcd4positivealphabetamemorytcell	H3K9me3	CL:0000624	1	12	1	activatednaivecd4positivealphabetatcell	ENCODE
+test_b	activatedcd8positivealphabetamemorytcell	H3K27me3	CL:0000625	1	8	1	activatednaivecd8positivealphabetatcell	ENCODE
+test_b	activatedcd8positivealphabetamemorytcell	H3K36me3	CL:0000625	1	8	2	activatednaivecd8positivealphabetatcell,naivethymusderivedcd8positivealphabetatc	ENCODE
+test_b	activatednaivecd8positivealphabetatcell	H3K4me1	CL:0000625	3	9	3	activatedcd8positivealphabetamemorytcell,naivethymusderivedcd8positivealphabetat	ENCODE
+test_b	activatedtcell	H3K27me3	CL:0000084	3	4	1	tcell	ENCODE
+test_b	activatedtcell	H3K36me3	CL:0000084	3	6	1	tcell	ENCODE
+test_b	activatedthelper17cell	H3K4me3	CL:0000624	1	13	1	thelper17cell	ENCODE
+test_b	adultendothelialprogenitorcell	H3K27ac	CL:0011026	2	9	0		EpiATLAS
+test_b	adultendothelialprogenitorcell	H3K4me1	CL:0011026	2	9	0		EpiATLAS
+test_b	ag04450	H3K27me3	CL:0000057	1	9	0		ENCODE
+test_b	ag04450	H3K9me3	CL:0000057	1	7	0		ENCODE
+test_b	ag09309	CTCF	CL:0000057	1	16	0		ENCODE
+test_b	ag10803	DNase-seq	CL:0000057	1	16	0		ENCODE
+test_b	alternativelyactivatedmacrophage	H3K27me3	CL:0000763	3	4	0		EpiATLAS
+test_b	alternativelyactivatedmacrophage	H3K36me3	CL:0000763	3	10	0		EpiATLAS
+test_b	alternativelyactivatedmacrophage	H3K4me1	CL:0000763	3	9	0		EpiATLAS
+test_b	amygdala	H3K36me3	UBERON:0000955	3	12	0		EpiATLAS
+test_b	aorta	H3K27me3	UBERON:0003509	2	3	0		ENCODE
+test_b	aorta	H3K36me3	UBERON:0003509	2	1	0		ENCODE
+test_b	ascendingaorta	DNase-seq	UBERON:0003509	2	3	1	coronaryartery	ENCODE
+test_b	ascendingcolon	H3K27me3	UBERON:0001155	3	4	0		EpiATLAS
+test_b	ascendingcolon	H3K9me3	UBERON:0001155	3	4	0		EpiATLAS
+test_b	astrocyte	H2AFZ	CL:0002319	1	3	0		ENCODE
+test_b	astrocyte	H3K9ac	CL:0002319	1	2	0		ENCODE
+test_b	astrocyteofthespinalcord	DNase-seq	CL:0002319	1	5	0		ENCODE
+test_b	bcell	ATAC-seq	CL:0000236	1	4	1	activatedbcell	ENCODE
+test_b	be2c	CTCF	EFO:0005725	1	0	0		ENCODE
+test_b	bipolarneuron	H3K9ac	CL:0002319	1	2	0		ENCODE
+test_b	bodyofpancreas	ATAC-seq	UBERON:0001264	3	0	0		ENCODE
+test_b	brain	DNase-seq	UBERON:0000955	3	3	0		ENCODE
+test_b	breastepithelium	DNase-seq	UBERON:0000310	2	0	0		ENCODE
+test_b	breastepithelium	H3K9me3	UBERON:0000310	2	0	0		ENCODE
+test_b	brodmann1909area46	H3K27me3	UBERON:0000955	1	14	6	angulargyrus,brain,caudatenucleus,cingulategyrus,layerofhippocampus,temporallobe	EpiATLAS
+test_b	bronchialepithelialcell	CTCF	CL:0000066	1	8	0		ENCODE
+test_b	bronchialepithelialcell	H3K36me3	CL:0000066	1	8	0		ENCODE
+test_b	capillaryblood	H3K4me1	UBERON:0000178	3	1	0		EpiATLAS
+test_b	cd34positivecd38negativehematopoieticstemcell	H3K4me1	CL:0011026	1	9	0		EpiATLAS
+test_b	cd34positivecd38negativehematopoieticstemcell	H3K4me3	CL:0011026	1	9	0		EpiATLAS
+test_b	cd34positivecd38positivecommonmyeloidprogenitororcd34positivecd38positivecommonlymphoidprogenitor	H3K27ac	CL:0011026	1	9	0		EpiATLAS
+test_b	cd34positivecd38positivecommonmyeloidprogenitororcd34positivecd38positivecommonlymphoidprogenitor	H3K27me3	CL:0011026	1	10	0		EpiATLAS
+test_b	cd34positivecd38positivecommonmyeloidprogenitororcd34positivecd38positivecommonlymphoidprogenitor	H3K4me1	CL:0011026	1	9	0		EpiATLAS
+test_b	cd4positivealphabetatcell	ATAC-seq	CL:0000624	1	6	1	activatedcd4positivealphabetatcell	ENCODE
+test_b	cd4positivehelpertcell	H3K27me3	CL:0000624	3	16	0		EpiATLAS
+test_b	cd8positivealphabetatcell	DNase-seq	CL:0000625	3	9	1	activatedcd8positivealphabetamemorytcell	ENCODE
+test_b	cd8positivealphabetatcell	H3K27ac	CL:0000625	3	8	0		ENCODE,EpiATLAS
+test_b	centralmemorycd4positivealphabetatcell	H3K4me3	CL:0000624	3	13	2	effectormemorycd4positivealphabetatcell,naivethymusderivedcd4positivealphabetatc	EpiATLAS
+test_b	cingulategyrus	H3K4me3	UBERON:0000955	3	16	8	angulargyrus,brain,brodmann1909area46,caudatenucleus,dorsolateralprefrontalcorte	ENCODE,EpiATLAS
+test_b	colonicmucosa	CTCF	UBERON:0001155	1	2	0		ENCODE
+test_b	coronaryartery	H3K27ac	UBERON:0003509	2	4	1	ascendingaorta	ENCODE
+test_b	dnd41	H3K79me2	CL:0000084	1	1	0		ENCODE
+test_b	dohh2	H3K36me3	CL:0000236	1	13	0		ENCODE
+test_b	dohh2	H3K4me1	CL:0000236	1	8	0		ENCODE
+test_b	effectormemorycd4positivealphabetatcellterminallydifferentiated	H3K9me3	CL:0000624	2	12	0		EpiATLAS
+test_b	effectormemorycd8positivealphabetatcell	H3K27ac	CL:0000625	3	8	3	centralmemorycd8positivealphabetatcell,stimulatedactivatedeffectormemorycd8posit	ENCODE,EpiATLAS
+test_b	effectormemorycd8positivealphabetatcellterminallydifferentiated	H3K36me3	CL:0000625	1	8	0		EpiATLAS
+test_b	effectormemorycd8positivealphabetatcellterminallydifferentiated	H3K4me1	CL:0000625	1	9	0		EpiATLAS
+test_b	endodermalcell	H3K9ac	CL:0000223	1	0	0		ENCODE
+test_b	epithelialcellofprostate	DNase-seq	CL:0000066	1	7	0		ENCODE
+test_b	erythroblast	H3K4me3	CL:0011026	2	9	0		EpiATLAS
+test_b	erythroidprogenitorcell	H3K36me3	CL:0011026	1	11	0		EpiATLAS
+test_b	fibroblastofbreast	H3K27ac	CL:0000057	3	8	0		ENCODE,EpiATLAS
+test_b	fibroblastofbreast	H3K27me3	CL:0000057	3	9	0		ENCODE,EpiATLAS
+test_b	fibroblastoftheaorticadventitia	H3K4me3	CL:0000057	1	16	0		ENCODE
+test_b	foreskinmelanocyte	DNase-seq	CL:0000148	2	0	0		ENCODE
+test_b	foreskinmelanocyte	H3K27ac	CL:0000148	2	1	0		ENCODE,EpiATLAS
+test_b	gastrocnemiusmedialis	POLR2A	UBERON:0002101	2	0	0		ENCODE
+test_b	gastroesophagealsphincter	CTCF	UBERON:0000945	3	0	0		ENCODE
+test_b	gastroesophagealsphincter	H3K4me3	UBERON:0000945	3	2	0		ENCODE
+test_b	glutamatergicneuron	H3K27ac	CL:0002319	1	4	2	astrocyte,bipolarneuron	ENCODE
+test_b	gm12878	ATAC-seq	CL:0000236	1	4	0		ENCODE
+test_b	gm12878	CTCF	CL:0000236	1	7	0		ENCODE
+test_b	gm12878	DNase-seq	CL:0000236	1	6	0		ENCODE
+test_b	gm12878	H3K4me2	CL:0000236	1	4	0		ENCODE
+test_b	gm23248	H2AFZ	CL:0000057	1	3	0		ENCODE
+test_b	gm23248	H3K4me1	CL:0000057	1	7	0		ENCODE
+test_b	gm23338	DNase-seq	CL:0000034	1	3	0		ENCODE
+test_b	granulocytemonocyteprogenitorcell	H3K27ac	CL:0011026	1	9	0		EpiATLAS
+test_b	h1	DNase-seq	CL:0000034	1	3	0		ENCODE
+test_b	h1	H3K36me3	CL:0000034	1	14	0		ENCODE
+test_b	h1	H3K79me2	CL:0000034	1	2	0		ENCODE
+test_b	h1	POLR2A	CL:0000034	1	1	0		ENCODE
+test_b	h9	H3K4me3	CL:0000034	1	11	0		ENCODE
+test_b	hct116	H3K27me3	EFO:0002824	1	0	0		ENCODE
+test_b	hct116	POLR2A	EFO:0002824	1	0	0		ENCODE
+test_b	heartleftventricle	H3K4me1	UBERON:0000948	3	5	2	heartrightventricle,rightcardiacatrium	ENCODE
+test_b	heartrightventricle	ATAC-seq	UBERON:0000948	3	2	0		ENCODE
+test_b	heartrightventricle	H3K27me3	UBERON:0000948	3	5	2	heartleftventricle,rightcardiacatrium	ENCODE
+test_b	heartrightventricle	H3K4me3	UBERON:0000948	3	5	1	heartleftventricle	ENCODE
+test_b	hek293	H3K36me3	CL:0000066	1	8	0		ENCODE
+test_b	helas3	H4K20me1	EFO:0002791	1	0	0		ENCODE
+test_b	hepatocyte	H3K4me1	CL:0000066	3	9	1	typebpancreaticcell	ENCODE,EpiATLAS
+test_b	hffmyc	H3K4me3	CL:0000057	1	16	1	foreskinfibroblast	ENCODE
+test_b	hues48	H3K4me1	CL:0000034	1	13	0		ENCODE
+test_b	hues48	H3K9ac	CL:0000034	1	7	0		ENCODE
+test_b	igdnegativememorybcell	H3K4me1	CL:0000236	3	8	0		ENCODE
+test_b	inducedpluripotentstemcell	H3K27me3	CL:0000034	1	10	0		EpiATLAS
+test_b	inducedpluripotentstemcell	H3K9me3	CL:0000034	1	12	0		EpiATLAS
+test_b	inflammatorymacrophage	H3K27ac	CL:0000763	3	8	0		EpiATLAS
+test_b	ips15b	H3K27me3	CL:0000034	1	10	0		ENCODE
+test_b	ipsdf1911	DNase-seq	CL:0000034	1	3	1	ipsdf69	ENCODE
+test_b	layerofhippocampus	H3K27ac	UBERON:0000955	3	12	5	angulargyrus,brodmann1909area46,caudatenucleus,cingulategyrus,temporallobe	ENCODE,EpiATLAS
+test_b	leftlung	CTCF	UBERON:0002048	2	5	0		ENCODE
+test_b	leftlung	H3K36me3	UBERON:0002048	2	4	0		ENCODE
+test_b	lefttemporallobe	H3K27me3	UBERON:0000955	1	14	0		EpiATLAS
+test_b	lowerlobeofrightlung	H3K36me3	UBERON:0002048	1	4	2	lowerlobeofleftlung,upperlobeofrightlung	ENCODE
+test_b	lowerlobeofrightlung	H3K9me3	UBERON:0002048	1	5	2	lowerlobeofleftlung,upperlobeofrightlung	ENCODE
+test_b	luminalepithelialcellofmammarygland	H3K27me3	CL:0000066	2	10	2	basalmyoepithelialcellofmammarygland,myoepithelialcellofmammarygland	ENCODE,EpiATLAS
+test_b	luminalepithelialcellofmammarygland	H3K36me3	CL:0000066	2	8	1	basalmyoepithelialcellofmammarygland	ENCODE,EpiATLAS
+test_b	luminalepithelialcellofmammarygland	H3K4me1	CL:0000066	2	9	2	basalmyoepithelialcellofmammarygland,myoepithelialcellofmammarygland	ENCODE,EpiATLAS
+test_b	lung	DNase-seq	UBERON:0002048	3	4	0		ENCODE
+test_b	lung	H3K27ac	UBERON:0002048	2	3	0		ENCODE
+test_b	mammaryepithelialcell	CTCF	CL:0000066	2	8	0		ENCODE
+test_b	mammaryglandepithelialcell	H3K4me3	CL:0000066	1	10	1	mammaryepithelialcell	EpiATLAS
+test_b	matureeosinophil	H3K27ac	CL:0000763	2	8	3	bandformneutrophil,macrophage,segmentedneutrophilofbonemarrow	EpiATLAS
+test_b	matureeosinophil	H3K9me3	CL:0000763	2	8	2	macrophage,segmentedneutrophilofbonemarrow	EpiATLAS
+test_b	matureneutrophil	H3K27me3	CL:0000763	3	4	0		EpiATLAS
+test_b	mesendoderm	H3K27me3	UBERON:0000922	1	2	0		ENCODE
+test_b	mesendoderm	H3K4me1	UBERON:0000922	1	0	0		ENCODE
+test_b	mesodermalcell	H3K27me3	CL:0000222	1	0	0		ENCODE
+test_b	mm1s	H3K4me1	EFO:0005724	1	0	0		ENCODE
+test_b	mucosaofdescendingcolon	CTCF	UBERON:0001155	1	2	0		ENCODE
+test_b	mucosaofdescendingcolon	H3K4me3	UBERON:0001155	1	6	0		ENCODE
+test_b	musclelayerofcolon	H3K27me3	UBERON:0001155	3	4	0		ENCODE,EpiATLAS
+test_b	musclelayerofcolon	H3K4me1	UBERON:0001155	2	4	0		ENCODE,EpiATLAS
+test_b	muscleofleg	H3K36me3	UBERON:0002101	1	0	0		ENCODE
+test_b	muscleofleg	H3K4me3	UBERON:0002101	1	1	0		ENCODE
+test_b	muscleoftrunk	H3K36me3	UBERON:0000383	1	3	0		ENCODE
+test_b	myoepithelialcellofmammarygland	H3K36me3	CL:0000066	2	8	0		ENCODE
+test_b	naivebcell	DNase-seq	CL:0000236	3	6	0		ENCODE
+test_b	naivethymusderivedcd8positivealphabetatcell	H3K4me3	CL:0000625	3	9	5	activatedcd8positivealphabetamemorytcell,activatednaivecd8positivealphabetatcell	ENCODE
+test_b	nephron	H3K27me3	UBERON:0002113	1	1	0		ENCODE
+test_b	nephron	H3K36me3	UBERON:0002113	1	1	0		ENCODE
+test_b	nephronprogenitorcell	DNase-seq	CL:0011026	1	3	2	neuralprogenitorcell,progenitorcellofendocrinepancreas	ENCODE
+test_b	nephronprogenitorcell	H3K27me3	CL:0011026	1	10	2	neuralprogenitorcell,progenitorcellofendocrinepancreas	ENCODE
+test_b	neuralcell	POLR2A	CL:0002319	1	1	0		ENCODE
+test_b	neuralprogenitorcell	H2AFZ	CL:0011026	1	0	0		ENCODE
+test_b	neuralprogenitorcell	H3K27ac	CL:0011026	2	9	2	nephronprogenitorcell,progenitorcellofendocrinepancreas	ENCODE,EpiATLAS
+test_b	neuralprogenitorcell	H3K4me2	CL:0011026	1	1	0		ENCODE
+test_b	neuroepithelialstemcell	H3K27ac	CL:0000723	1	0	0		ENCODE
+test_b	neuroepithelialstemcell	H3K36me3	CL:0000723	1	0	0		ENCODE
+test_b	neuronalstemcell	H3K4me3	CL:0002319	2	9	3	midneurogenesisradialglialcells,neuralcell,neuron	ENCODE
+test_b	neurosphere	H3K27me3	CL:0000034	3	10	0		ENCODE
+test_b	neutrophil	H3K27me3	CL:0000763	2	4	0		ENCODE
+test_b	neutrophilicmyelocyte	H3K4me1	CL:0011026	2	9	0		EpiATLAS
+test_b	pancreas	ATAC-seq	UBERON:0001264	3	0	0		ENCODE
+test_b	placenta	H3K4me1	UBERON:0001987	3	0	0		ENCODE,EpiATLAS
+test_b	placentalbasalplate	H3K4me1	UBERON:0001987	1	0	0		ENCODE
+test_b	progenitorcellofendocrinepancreas	CTCF	CL:0011026	1	2	2	nephronprogenitorcell,neuralprogenitorcell	ENCODE
+test_b	prostategland	H3K27ac	UBERON:0002367	2	0	0		ENCODE
+test_b	prostategland	H3K27me3	UBERON:0002367	1	0	0		ENCODE
+test_b	radialglialcell	H3K36me3	CL:0002319	1	5	2	neuron,neuronalstemcell	ENCODE
+test_b	radialglialcell	H3K4me3	CL:0002319	1	9	2	midneurogenesisradialglialcells,neuron	ENCODE
+test_b	rightatriumauricularregion	ATAC-seq	UBERON:0000948	1	2	1	heartleftventricle	ENCODE
+test_b	rightfrontallobe	H3K9me3	UBERON:0000955	3	15	0		EpiATLAS
+test_b	rightlobeofliver	H3K4me1	UBERON:0002107	3	1	0		ENCODE
+test_b	rightoccipitallobe	H3K27ac	UBERON:0000955	1	12	0		EpiATLAS
+test_b	rightoccipitallobe	H3K36me3	UBERON:0000955	1	12	0		EpiATLAS
+test_b	rwpe2	DNase-seq	CL:0000066	1	7	0		ENCODE
+test_b	rwpe2	H3K4me3	CL:0000066	1	10	0		ENCODE
+test_b	segmentedneutrophilofbonemarrow	H3K27me3	CL:0000763	2	4	2	macrophage,matureeosinophil	EpiATLAS
+test_b	sigmoidcolon	DNase-seq	UBERON:0001155	3	3	1	transversecolon	ENCODE
+test_b	sigmoidcolon	H3K27ac	UBERON:0001155	3	5	1	transversecolon	ENCODE,EpiATLAS
+test_b	sigmoidcolon	H3K9me3	UBERON:0001155	3	4	1	transversecolon	ENCODE,EpiATLAS
+test_b	skeletalmusclesatellitecell	H3K36me3	CL:0011026	1	11	0		ENCODE,EpiATLAS
+test_b	skeletalmuscletissue	H3K27ac	UBERON:0000383	2	4	0		ENCODE,EpiATLAS
+test_b	sknmc	H3K9me3	EFO:0002860	1	0	0		ENCODE
+test_b	smoothmusclecell	H3K27ac	CL:0000192	1	0	0		ENCODE
+test_b	spleen	H3K4me3	UBERON:0002106	3	0	0		ENCODE
+test_b	stimulatedactivatedmemorybcell	H3K4me1	NTR:0000662	1	0	0		ENCODE
+test_b	stomach	H3K27me3	UBERON:0000945	3	2	0		ENCODE
+test_b	stomach	H3K9me3	UBERON:0000945	3	3	1	gastroesophagealsphincter	ENCODE
+test_b	substantianigra	H3K27me3	UBERON:0000955	2	14	6	angulargyrus,brain,caudatenucleus,cingulategyrus,layerofhippocampus,temporallobe	ENCODE,EpiATLAS
+test_b	suprapubicskin	CTCF	UBERON:0002097	3	1	1	lowerlegskin	ENCODE
+test_b	tcell	H3K9me3	CL:0000084	3	5	1	activatedtcell	ENCODE,EpiATLAS
+test_b	testis	H3K27me3	UBERON:0000473	2	0	0		ENCODE
+test_b	thelper1cell	DNase-seq	CL:0000624	3	12	2	cd4positivecd25positivealphabetaregulatorytcell,effectormemorycd4positivealphabe	ENCODE
+test_b	thelper2cell	H3K4me1	CL:0000624	1	14	2	activatedcd4positivealphabetatcell,activatedthelper1cell	ENCODE
+test_b	thoracicaorta	CTCF	UBERON:0003509	1	3	1	tibialartery	ENCODE
+test_b	thoracicaorta	H3K4me3	UBERON:0003509	2	4	1	tibialartery	ENCODE
+test_b	tibialartery	DNase-seq	UBERON:0003509	3	3	2	coronaryartery,thoracicaorta	ENCODE
+test_b	tibialartery	H3K36me3	UBERON:0003509	3	1	1	thoracicaorta	ENCODE
+test_b	tibialnerve	CTCF	UBERON:0001021	3	0	0		ENCODE
+test_b	tonsilgerminalcenterbcell	H3K4me1	CL:0000236	3	8	3	cd38negativenaivebcell,classswitchedmemorybcell,unswitchedmemorybcell	EpiATLAS
+test_b	trophoblast	H3K9me3	UBERON:0000922	3	1	0		ENCODE,EpiATLAS
+test_b	trophoblastcell	H3K4me3	CL:0000351	1	0	0		ENCODE
+test_b	typebpancreaticcell	DNase-seq	CL:0000066	1	7	1	hepatocyte	ENCODE
+test_b	typebpancreaticcell	H3K36me3	CL:0000066	1	8	1	hepatocyte	ENCODE
+test_b	ucsf4	H3K27me3	CL:0000034	2	10	0		ENCODE,EpiATLAS
+test_b	unswitchedmemorybcell	H3K27ac	CL:0000236	1	11	2	cd38negativenaivebcell,tonsilgerminalcenterbcell	EpiATLAS
+test_b	upperlobeofleftlung	H3K4me1	UBERON:0002048	3	5	0		ENCODE
+test_b	upperlobeofleftlung	H3K4me3	UBERON:0002048	3	5	0		ENCODE
+test_b	urinarybladder	H3K27ac	UBERON:0001255	1	0	0		ENCODE
+test_b	vagina	H3K4me1	UBERON:0000996	1	0	0		ENCODE
+test_b	venousblood	H3K27ac	UBERON:0000178	3	1	0		EpiATLAS
+test_b	venousblood	H3K4me3	UBERON:0000178	3	1	0		EpiATLAS
+test_b	wtc11	H3K36me3	CL:0000057	1	8	0		ENCODE
+test_b	wtc11	H3K9me3	CL:0000057	1	7	0		ENCODE
+val_tracks	activatedcd4positivealphabetamemorytcell	H3K36me3	CL:0000624	1	16	0		ENCODE
+val_tracks	activatedcd8positivealphabetatcell	H3K9me3	CL:0000625	1	8	1	cd8positivealphabetatcell	ENCODE
+val_tracks	activatednaivecd8positivealphabetatcell	H3K9me3	CL:0000625	3	8	3	activatedcd8positivealphabetamemorytcell,naivethymusderivedcd8positivealphabetat	ENCODE
+val_tracks	activatedtcell	ATAC-seq	CL:0000084	3	1	0		ENCODE
+val_tracks	activatedtcell	DNase-seq	CL:0000084	3	2	1	tcell	ENCODE
+val_tracks	activatedtcell	H3K27ac	CL:0000084	3	4	1	tcell	ENCODE
+val_tracks	activatedthelper2cell	H3K4me1	CL:0000624	1	14	2	activatedcd4positivealphabetatcell,activatedthelper1cell	ENCODE
+val_tracks	adultendothelialprogenitorcell	H3K27me3	CL:0011026	2	10	0		EpiATLAS
+val_tracks	ag04449	H3K4me3	CL:0000057	1	16	1	ag04450	ENCODE
+val_tracks	angulargyrus	H3K36me3	UBERON:0000955	3	12	8	brain,brodmann1909area46,caudatenucleus,cingulategyrus,dorsolateralprefrontalcor	ENCODE,EpiATLAS
+val_tracks	ascendingaorta	H3K36me3	UBERON:0003509	2	1	0		ENCODE
+val_tracks	ascendingcolon	H3K36me3	UBERON:0001155	3	6	0		EpiATLAS
+val_tracks	astrocyte	H3K4me3	CL:0002319	2	9	2	bipolarneuron,glutamatergicneuron	ENCODE
+val_tracks	astrocyte	H4K20me1	CL:0002319	1	2	0		ENCODE
+val_tracks	bandformneutrophil	H3K27me3	CL:0000763	2	4	2	macrophage,matureeosinophil	EpiATLAS
+val_tracks	bandformneutrophil	H3K9me3	CL:0000763	2	8	2	macrophage,segmentedneutrophilofbonemarrow	EpiATLAS
+val_tracks	basalmyoepithelialcellofmammarygland	H3K4me3	CL:0000066	3	10	1	luminalepithelialcellofmammarygland	EpiATLAS
+val_tracks	bcell	H3K27me3	CL:0000236	3	14	0		ENCODE,EpiATLAS
+val_tracks	bcell	H3K4me1	CL:0000236	3	8	0		ENCODE,EpiATLAS
+val_tracks	bcell	H3K9ac	CL:0000236	1	3	0		ENCODE
+val_tracks	bcell	H3K9me3	CL:0000236	3	12	0		ENCODE,EpiATLAS
+val_tracks	bipolarneuron	H3K36me3	CL:0002319	1	5	2	astrocyte,glutamatergicneuron	ENCODE
+val_tracks	bj	DNase-seq	CL:0000057	1	16	0		ENCODE
+val_tracks	bronchialepithelialcell	H3K4me3	CL:0000066	1	10	0		ENCODE
+val_tracks	cd34negativecd41positivecd42positivemegakaryocytecell	H3K27me3	CL:0000763	1	4	0		EpiATLAS
+val_tracks	cd4positivealphabetamemorytcell	DNase-seq	CL:0000624	3	12	2	activatedcd4positivealphabetamemorytcell,activatednaivecd4positivealphabetatcell	ENCODE
+val_tracks	cd4positivealphabetamemorytcell	H3K4me3	CL:0000624	3	13	1	naivethymusderivedcd4positivealphabetatcell	ENCODE,EpiATLAS
+val_tracks	cd4positivealphabetatcell	H3K4me3	CL:0000624	3	13	2	cd4positivecd25positivealphabetaregulatorytcell,effectormemorycd4positivealphabe	ENCODE,EpiATLAS
+val_tracks	cd4positivealphabetatcell	H3K9me3	CL:0000624	3	12	1	activatedcd4positivealphabetatcell	ENCODE,EpiATLAS
+val_tracks	cd8positivealphabetamemorytcell	H3K4me3	CL:0000625	2	9	0		ENCODE,EpiATLAS
+val_tracks	cd8positivealphabetamemorytcell	H3K9me3	CL:0000625	3	8	2	activatedcd8positivealphabetamemorytcell,naivethymusderivedcd8positivealphabetat	ENCODE
+val_tracks	cd8positivealphabetatcell	ATAC-seq	CL:0000625	1	8	1	activatedcd8positivealphabetatcell	ENCODE
+val_tracks	cd8positivealphabetatcell	CTCF	CL:0000625	1	1	1	activatedcd8positivealphabetatcell	ENCODE
+val_tracks	centralmemorycd4positivealphabetatcell	H3K9me3	CL:0000624	3	12	2	effectormemorycd4positivealphabetatcell,naivethymusderivedcd4positivealphabetatc	EpiATLAS
+val_tracks	chorionicvillus	H3K4me1	UBERON:0000922	2	0	0		ENCODE
+val_tracks	classswitchedmemorybcell	H3K27ac	CL:0000236	3	11	2	cd38negativenaivebcell,tonsilgerminalcenterbcell	EpiATLAS
+val_tracks	classswitchedmemorybcell	H3K27me3	CL:0000236	3	14	4	cd38negativenaivebcell,naivebcell,tonsilgerminalcenterbcell,unswitchedmemorybcel	EpiATLAS
+val_tracks	classswitchedmemorybcell	H3K36me3	CL:0000236	3	13	4	cd38negativenaivebcell,naivebcell,tonsilgerminalcenterbcell,unswitchedmemorybcel	EpiATLAS
+val_tracks	colon	H3K4me1	UBERON:0001155	3	4	0		EpiATLAS
+val_tracks	colonepithelialcell	H3K4me3	CL:0000066	3	10	0		EpiATLAS
+val_tracks	commonmyeloidprogenitorcd34positive	H3K27me3	CL:0011026	3	10	2	neutrophilicmetamyelocyte,neutrophilicmyelocyte	ENCODE,EpiATLAS
+val_tracks	commonmyeloidprogenitorcd34positive	H3K36me3	CL:0011026	3	11	2	neutrophilicmetamyelocyte,neutrophilicmyelocyte	ENCODE,EpiATLAS
+val_tracks	commonmyeloidprogenitorcd34positive	H3K4me3	CL:0011026	3	9	1	neutrophilicmyelocyte	ENCODE,EpiATLAS
+val_tracks	dnd41	H3K4me1	CL:0000084	1	4	0		ENCODE
+val_tracks	dnd41	H4K20me1	CL:0000084	1	1	0		ENCODE
+val_tracks	dohh2	H3K27ac	CL:0000236	1	11	0		ENCODE
+val_tracks	dorsolateralprefrontalcortex	H3K27ac	UBERON:0000955	3	12	4	angulargyrus,caudatenucleus,cingulategyrus,temporallobe	ENCODE
+val_tracks	ectodermalcell	H3K4me1	CL:0000221	1	0	0		ENCODE
+val_tracks	effectormemorycd8positivealphabetatcell	H3K36me3	CL:0000625	3	8	3	centralmemorycd8positivealphabetatcell,stimulatedactivatedeffectormemorycd8posit	ENCODE,EpiATLAS
+val_tracks	endodermalcell	H3K4me1	CL:0000223	2	0	0		ENCODE
+val_tracks	epithelialcellofendometrialgland	H3K27ac	CL:0000066	3	11	0		EpiATLAS
+val_tracks	epithelialcellofendometrialgland	H3K4me1	CL:0000066	3	9	0		EpiATLAS
+val_tracks	epithelialcellofendometrialgland	H3K4me3	CL:0000066	3	10	0		EpiATLAS
+val_tracks	esophagusmuscularismucosa	H3K27me3	UBERON:0001043	3	2	1	esophagussquamousepithelium	ENCODE
+val_tracks	esophagussquamousepithelium	H3K36me3	UBERON:0001043	3	2	1	esophagusmuscularismucosa	ENCODE
+val_tracks	fibroblastofdermis	H3K27ac	CL:0000057	1	8	0		ENCODE
+val_tracks	fibroblastofdermis	H3K9ac	CL:0000057	1	3	0		ENCODE
+val_tracks	fibroblastoflung	CTCF	CL:0000057	3	16	0		ENCODE
+val_tracks	fibroblastoflung	H3K36me3	CL:0000057	1	8	0		ENCODE
+val_tracks	fibroblastoflung	H3K4me3	CL:0000057	3	16	0		ENCODE
+val_tracks	gastrocnemiusmedialis	H3K36me3	UBERON:0002101	3	0	0		ENCODE
+val_tracks	gastrocnemiusmedialis	H3K4me1	UBERON:0002101	3	1	0		ENCODE
+val_tracks	gastroesophagealsphincter	H3K27me3	UBERON:0000945	1	2	0		ENCODE
+val_tracks	gastroesophagealsphincter	H3K4me1	UBERON:0000945	3	3	0		ENCODE
+val_tracks	glutamatergicneuron	ATAC-seq	CL:0002319	1	1	0		ENCODE
+val_tracks	gm06990	DNase-seq	CL:0000236	1	6	0		ENCODE
+val_tracks	gm12864	H3K4me3	CL:0000236	1	14	0		ENCODE
+val_tracks	gm12865	H3K4me3	CL:0000236	1	14	0		ENCODE
+val_tracks	gm12878	H3K4me1	CL:0000236	1	8	0		ENCODE
+val_tracks	gm23338	H3K27me3	CL:0000034	1	10	0		ENCODE
+val_tracks	granulocytemonocyteprogenitorcell	H3K4me3	CL:0011026	1	9	0		EpiATLAS
+val_tracks	granulocytemonocyteprogenitorcell	H3K9me3	CL:0011026	1	12	0		EpiATLAS
+val_tracks	h1	H3K4me3	CL:0000034	1	11	0		ENCODE
+val_tracks	h1	H4K20me1	CL:0000034	1	2	0		ENCODE
+val_tracks	h54	DNase-seq	EFO:0002782	1	0	0		ENCODE
+val_tracks	h7	H3K36me3	CL:0000034	1	14	0		ENCODE
+val_tracks	h7	H3K4me3	CL:0000034	1	11	0		ENCODE
+val_tracks	h9	H3K9me3	CL:0000034	1	12	0		ENCODE
+val_tracks	hct116	H3K79me2	EFO:0002824	1	0	0		ENCODE
+val_tracks	hct116	H3K9ac	EFO:0002824	1	0	0		ENCODE
+val_tracks	heartrightventricle	H3K27ac	UBERON:0000948	3	4	2	heartleftventricle,rightcardiacatrium	ENCODE
+val_tracks	hek293	H3K9me3	CL:0000066	1	9	0		ENCODE
+val_tracks	helas3	CTCF	EFO:0002791	1	0	0		ENCODE
+val_tracks	helas3	H2AFZ	EFO:0002791	1	0	0		ENCODE
+val_tracks	hepatocyte	H3K79me2	CL:0000066	1	1	0		ENCODE
+val_tracks	hues6	H3K4me1	CL:0000034	1	13	0		ENCODE
+val_tracks	imr90	H3K9me3	CL:0000057	1	7	0		ENCODE
+val_tracks	ips15b	H3K4me3	CL:0000034	1	11	0		ENCODE
+val_tracks	ips18a	H3K27ac	CL:0000034	1	11	0		ENCODE
+val_tracks	ips18a	H3K9ac	CL:0000034	1	7	0		ENCODE
+val_tracks	karpas422	H3K4me3	CL:0000236	1	14	0		ENCODE
+val_tracks	keratinocyte	H3K36me3	CL:0000312	1	1	0		ENCODE
+val_tracks	kidney	DNase-seq	UBERON:0002113	3	0	0		ENCODE
+val_tracks	leftlung	DNase-seq	UBERON:0002048	3	4	0		ENCODE
+val_tracks	leftlung	H3K27ac	UBERON:0002048	2	3	0		ENCODE
+val_tracks	leftventriclemyocardiuminferior	ATAC-seq	UBERON:0000948	1	2	1	rightcardiacatrium	ENCODE
+val_tracks	leftventriclemyocardiuminferior	H3K36me3	UBERON:0000948	1	4	0		ENCODE
+val_tracks	liver	DNase-seq	UBERON:0002107	2	1	0		ENCODE
+val_tracks	liver	H3K36me3	UBERON:0002107	3	1	0		ENCODE,EpiATLAS
+val_tracks	liver	H3K9ac	UBERON:0002107	2	0	0		ENCODE
+val_tracks	loucy	H3K4me2	CL:0000084	1	1	0		ENCODE
+val_tracks	lowerlobeofleftlung	H3K27me3	UBERON:0002048	2	5	2	lowerlobeofrightlung,upperlobeofrightlung	ENCODE
+val_tracks	luminalepithelialcellofmammarygland	H3K9me3	CL:0000066	2	9	2	basalmyoepithelialcellofmammarygland,myoepithelialcellofmammarygland	ENCODE,EpiATLAS
+val_tracks	mammaryepithelialcell	DNase-seq	CL:0000066	3	7	0		ENCODE
+val_tracks	matureneutrophil	H3K9me3	CL:0000763	3	8	0		EpiATLAS
+val_tracks	mcf10a	CTCF	CL:0000066	1	8	0		ENCODE
+val_tracks	mcf10a	H3K27me3	CL:0000066	2	10	0		ENCODE,EpiATLAS
+val_tracks	memorybcell	H3K36me3	CL:0000236	1	13	2	naivebcell,stimulatedactivatednaivebcell	ENCODE
+val_tracks	mesodermalcell	H3K4me1	CL:0000222	1	0	0		ENCODE
+val_tracks	motorneuron	H3K4me1	CL:0002319	3	8	0		ENCODE
+val_tracks	musclelayerofcolon	H3K9me3	UBERON:0001155	3	4	0		ENCODE,EpiATLAS
+val_tracks	muscleofleg	H3K27ac	UBERON:0002101	1	1	0		ENCODE
+val_tracks	myeloidcell	H3K27ac	CL:0000763	3	8	0		EpiATLAS
+val_tracks	myeloidcell	H3K4me1	CL:0000763	3	9	0		EpiATLAS
+val_tracks	naivebcell	H3K4me1	CL:0000236	3	8	3	cd38negativenaivebcell,classswitchedmemorybcell,unswitchedmemorybcell	ENCODE,EpiATLAS
+val_tracks	naivebcell	H3K9me3	CL:0000236	3	12	5	cd38negativenaivebcell,classswitchedmemorybcell,stimulatedactivatednaivebcell,to	ENCODE,EpiATLAS
+val_tracks	naivetcell	H3K27ac	CL:0000084	3	4	0		EpiATLAS
+val_tracks	naivetcell	H3K27me3	CL:0000084	3	4	0		EpiATLAS
+val_tracks	naivetcell	H3K4me1	CL:0000084	3	4	0		EpiATLAS
+val_tracks	naivetcell	H3K4me3	CL:0000084	3	5	0		EpiATLAS
+val_tracks	nephron	H3K27ac	UBERON:0002113	1	1	0		ENCODE
+val_tracks	nephronprogenitorcell	H3K9me3	CL:0011026	1	12	2	neuralprogenitorcell,progenitorcellofendocrinepancreas	ENCODE
+val_tracks	neuralcell	CTCF	CL:0002319	1	5	0		ENCODE
+val_tracks	neuralcell	H3K27ac	CL:0002319	1	4	1	neuronalstemcell	ENCODE
+val_tracks	neuralcell	H3K36me3	CL:0002319	1	5	1	neuronalstemcell	ENCODE
+val_tracks	neuralprogenitorcell	H3K4me3	CL:0011026	3	9	2	nephronprogenitorcell,progenitorcellofendocrinepancreas	ENCODE,EpiATLAS
+val_tracks	neuralprogenitorcell	H4K20me1	CL:0011026	1	0	0		ENCODE
+val_tracks	neuron	H2AFZ	CL:0002319	1	3	1	neuronalstemcell	ENCODE
+val_tracks	neuronalstemcell	H3K27me3	CL:0002319	2	7	3	midneurogenesisradialglialcells,neuralcell,neuron	ENCODE
+val_tracks	neutrophilicmetamyelocyte	H3K4me1	CL:0011026	3	9	0		EpiATLAS
+val_tracks	ocily1	H2AFZ	EFO:0005907	1	0	0		ENCODE
+val_tracks	osteoclast	H3K27me3	CL:0000763	2	4	0		EpiATLAS
+val_tracks	ovary	H3K36me3	UBERON:0000992	3	0	0		ENCODE
+val_tracks	pancreas	H3K36me3	UBERON:0001264	3	2	0		ENCODE
+val_tracks	pancreas	H3K9me3	UBERON:0001264	3	2	0		ENCODE
+val_tracks	placenta	H3K27ac	UBERON:0001987	3	1	0		ENCODE,EpiATLAS
+val_tracks	precursorbcell	H3K27ac	CL:0000236	3	11	0		EpiATLAS
+val_tracks	prostategland	ATAC-seq	UBERON:0002367	1	0	0		ENCODE
+val_tracks	prostategland	H3K4me1	UBERON:0002367	2	0	0		ENCODE
+val_tracks	psoasmuscle	H3K27me3	UBERON:0000383	3	4	0		ENCODE
+val_tracks	rightcardiacatrium	DNase-seq	UBERON:0000948	3	5	1	leftventriclemyocardiuminferior	ENCODE
+val_tracks	rightfrontallobe	H3K36me3	UBERON:0000955	3	12	0		EpiATLAS
+val_tracks	rightlobeofliver	ATAC-seq	UBERON:0002107	3	1	0		ENCODE
+val_tracks	righttemporallobe	H3K36me3	UBERON:0000955	1	12	0		EpiATLAS
+val_tracks	rwpe1	CTCF	CL:0000066	1	8	1	rwpe2	ENCODE
+val_tracks	sigmoidcolon	H3K4me1	UBERON:0001155	3	4	1	transversecolon	ENCODE,EpiATLAS
+val_tracks	skeletalmuscletissue	H3K36me3	UBERON:0000383	3	3	0		ENCODE,EpiATLAS
+val_tracks	sknmc	POLR2A	EFO:0002860	1	0	0		ENCODE
+val_tracks	smoothmusclecell	H3K27me3	CL:0000192	1	0	0		ENCODE
+val_tracks	smoothmusclecell	H3K4me2	CL:0000192	1	0	0		ENCODE
+val_tracks	spleen	H3K27me3	UBERON:0002106	3	0	0		ENCODE
+val_tracks	spleen	H3K4me1	UBERON:0002106	3	0	0		ENCODE
+val_tracks	stimulatedactivatedmemorybcell	ATAC-seq	NTR:0000662	1	0	0		ENCODE
+val_tracks	stimulatedactivatedmemorybcell	H3K36me3	NTR:0000662	1	0	0		ENCODE
+val_tracks	stimulatedactivatednaivebcell	DNase-seq	CL:0000236	1	6	1	memorybcell	ENCODE
+val_tracks	stimulatedactivatednaivebcell	H3K4me3	CL:0000236	2	14	2	memorybcell,naivebcell	ENCODE
+val_tracks	stomach	CTCF	UBERON:0000945	3	0	0		ENCODE
+val_tracks	stomach	H3K4me3	UBERON:0000945	3	2	0		ENCODE
+val_tracks	stomachsmoothmuscle	H3K36me3	UBERON:0000945	2	3	0		ENCODE,EpiATLAS
+val_tracks	substantianigra	H3K9me3	UBERON:0000955	2	15	7	angulargyrus,brodmann1909area46,caudatenucleus,cingulategyrus,dorsolateralprefro	ENCODE,EpiATLAS
+val_tracks	sudhl6	H3K9me3	CL:0000236	1	12	0		ENCODE
+val_tracks	tcell	ATAC-seq	CL:0000084	3	1	0		ENCODE
+val_tracks	tcell	H3K4me1	CL:0000084	2	4	0		ENCODE,EpiATLAS
+val_tracks	thelper1cell	H3K4me1	CL:0000624	1	14	2	activatedcd4positivealphabetatcell,activatedthelper1cell	ENCODE
+val_tracks	thelper2cell	H3K9me3	CL:0000624	1	12	4	activatedcd4positivealphabetatcell,activatedthelper1cell,activatedthelper2cell,t	ENCODE
+val_tracks	tibialnerve	DNase-seq	UBERON:0001021	3	0	0		ENCODE
+val_tracks	trophoblast	H3K4me1	UBERON:0000922	3	0	0		ENCODE,EpiATLAS
+val_tracks	trophoblastcell	DNase-seq	CL:0000351	3	0	0		ENCODE
+val_tracks	trophoblastcell	H2AFZ	CL:0000351	1	0	0		ENCODE
+val_tracks	trophoblastcell	H3K4me2	CL:0000351	1	0	0		ENCODE
+val_tracks	upperlobeofrightlung	H3K27ac	UBERON:0002048	1	3	2	lowerlobeofleftlung,lowerlobeofrightlung	ENCODE
+val_tracks	uterus	DNase-seq	UBERON:0000995	2	0	0		ENCODE
+val_tracks	uterus	H3K27ac	UBERON:0000995	2	0	0		ENCODE
+val_tracks	uterus	H3K4me3	UBERON:0000995	2	0	0		ENCODE
+val_tracks	wtc11	DNase-seq	CL:0000057	1	16	0		ENCODE
+val_tracks	wtc11	H3K4me1	CL:0000057	1	7	0		ENCODE

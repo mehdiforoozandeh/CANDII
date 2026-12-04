@@ -1,0 +1,13 @@
+arm	name	relative_in_train
+test_a	large intestine	colon, colonic mucosa
+test_a	mucosa of large intestine	colon, colonic mucosa
+test_a	mucosa of rectum	colon, colonic mucosa
+test_a	lymphocyte of B lineage	B cell
+test_a	peripheral blood mononuclear cell	B cell, T-cell
+test_a	mononuclear cell	B cell, T-cell
+test_a	mononuclear cell of bone marrow	B cell, T-cell
+test_a	hematopoietic cell	hematopoietic stem cell
+test_a	extravillous trophoblast	trophoblast cell
+test_a	184-hTERT	mammary epithelial cell, MCF 10A
+test_a	KMS-11	MM.1S
+test_a	OCI-LY3	OCI-LY1

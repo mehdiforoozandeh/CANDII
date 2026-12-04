@@ -1,0 +1,292 @@
+{
+ "arms": {
+  "set_aside": {
+   "cancer_share": 0.004,
+   "cell_types": 49,
+   "measurements": 262
+  },
+  "test_a": {
+   "cancer_share": 0.417,
+   "cell_types": 34,
+   "measurements": 551
+  },
+  "test_b": {
+   "cancer_share": 0.024,
+   "cell_types": 137,
+   "measurements": 375
+  },
+  "train": {
+   "cancer_share": 0.029,
+   "cell_types": 246,
+   "measurements": 3337
+  },
+  "val_groups": {
+   "cancer_share": 0.278,
+   "cell_types": 39,
+   "measurements": 533
+  },
+  "val_tracks": {
+   "cancer_share": 0.025,
+   "cell_types": 121,
+   "measurements": 363
+  }
+ },
+ "catalogue": {
+  "assays": 16,
+  "buildable": 5392,
+  "cell_types": 330,
+  "in_arms": 5159,
+  "measurements": 5421
+ },
+ "near_dup": {
+  "test_a": [
+   500,
+   551
+  ],
+  "val_groups": [
+   355,
+   533
+  ]
+ },
+ "near_dup_strict": {
+  "cell_types": 12,
+  "test_a": [
+   167,
+   551
+  ],
+  "unmatched": []
+ },
+ "null_cells": {
+  "test_a": 78,
+  "test_b": 54,
+  "val_groups": 78,
+  "val_tracks": 54
+ },
+ "null_exceed": {
+  "test_a": 29,
+  "test_b": 0,
+  "val_groups": 13,
+  "val_tracks": 0
+ },
+ "per_assay": {
+  "test_a": {
+   "ATAC-seq": 14,
+   "CTCF": 25,
+   "DNase-seq": 30,
+   "H2AFZ": 9,
+   "H3K27ac": 56,
+   "H3K27me3": 53,
+   "H3K36me3": 62,
+   "H3K4me1": 57,
+   "H3K4me2": 10,
+   "H3K4me3": 67,
+   "H3K79me2": 9,
+   "H3K9ac": 15,
+   "H3K9me3": 51,
+   "H4K20me1": 8,
+   "POLR2A": 14,
+   "control": 71
+  },
+  "test_b": {
+   "ATAC-seq": 14,
+   "CTCF": 24,
+   "DNase-seq": 40,
+   "H2AFZ": 3,
+   "H3K27ac": 48,
+   "H3K27me3": 62,
+   "H3K36me3": 42,
+   "H3K4me1": 50,
+   "H3K4me2": 2,
+   "H3K4me3": 43,
+   "H3K79me2": 3,
+   "H3K9ac": 4,
+   "H3K9me3": 31,
+   "H4K20me1": 1,
+   "POLR2A": 8
+  },
+  "train": {
+   "ATAC-seq": 110,
+   "CTCF": 167,
+   "DNase-seq": 234,
+   "H2AFZ": 23,
+   "H3K27ac": 326,
+   "H3K27me3": 328,
+   "H3K36me3": 352,
+   "H3K4me1": 328,
+   "H3K4me2": 26,
+   "H3K4me3": 388,
+   "H3K79me2": 24,
+   "H3K9ac": 60,
+   "H3K9me3": 349,
+   "H4K20me1": 21,
+   "POLR2A": 70,
+   "control": 531
+  },
+  "val_groups": {
+   "ATAC-seq": 5,
+   "CTCF": 20,
+   "DNase-seq": 38,
+   "H2AFZ": 10,
+   "H3K27ac": 50,
+   "H3K27me3": 57,
+   "H3K36me3": 57,
+   "H3K4me1": 56,
+   "H3K4me2": 11,
+   "H3K4me3": 64,
+   "H3K79me2": 10,
+   "H3K9ac": 16,
+   "H3K9me3": 54,
+   "H4K20me1": 9,
+   "POLR2A": 6,
+   "control": 70
+  },
+  "val_tracks": {
+   "ATAC-seq": 14,
+   "CTCF": 13,
+   "DNase-seq": 33,
+   "H2AFZ": 4,
+   "H3K27ac": 40,
+   "H3K27me3": 39,
+   "H3K36me3": 53,
+   "H3K4me1": 56,
+   "H3K4me2": 3,
+   "H3K4me3": 49,
+   "H3K79me2": 2,
+   "H3K9ac": 6,
+   "H3K9me3": 45,
+   "H4K20me1": 5,
+   "POLR2A": 1
+  }
+ },
+ "polr2a_single_end": {
+  "test_a": [
+   13,
+   14
+  ],
+  "train": [
+   13,
+   70
+  ]
+ },
+ "set_aside_by_rule": {
+  "catalogue_A40": 29
+ },
+ "set_aside_donor": 233,
+ "smd": {
+  "test_a": {
+   "base_source": {
+    "pooled": 0.31,
+    "within": 0.56
+   },
+   "lab": {
+    "pooled": 0.33,
+    "within": 1.19
+   },
+   "log10_depth": {
+    "pooled": 0.15,
+    "within": 1.1
+   },
+   "platform": {
+    "pooled": 0.39,
+    "within": 1.59
+   },
+   "rl_bin": {
+    "pooled": 0.42,
+    "within": 2.45
+   },
+   "run_type": {
+    "pooled": 0.2,
+    "within": 2.25
+   }
+  },
+  "test_b": {
+   "base_source": {
+    "pooled": 0.05,
+    "within": 0.49
+   },
+   "lab": {
+    "pooled": 0.14,
+    "within": 0.41
+   },
+   "log10_depth": {
+    "pooled": 0.04,
+    "within": 0.44
+   },
+   "platform": {
+    "pooled": 0.1,
+    "within": 0.46
+   },
+   "rl_bin": {
+    "pooled": 0.08,
+    "within": 0.45
+   },
+   "run_type": {
+    "pooled": 0.07,
+    "within": 0.39
+   }
+  },
+  "val_groups": {
+   "base_source": {
+    "pooled": 0.17,
+    "within": 0.71
+   },
+   "lab": {
+    "pooled": 0.41,
+    "within": 0.89
+   },
+   "log10_depth": {
+    "pooled": 0.16,
+    "within": 0.67
+   },
+   "platform": {
+    "pooled": 0.3,
+    "within": 0.78
+   },
+   "rl_bin": {
+    "pooled": 0.31,
+    "within": 1.13
+   },
+   "run_type": {
+    "pooled": 0.17,
+    "within": 0.71
+   }
+  },
+  "val_tracks": {
+   "base_source": {
+    "pooled": 0.12,
+    "within": 0.48
+   },
+   "lab": {
+    "pooled": 0.19,
+    "within": 0.51
+   },
+   "log10_depth": {
+    "pooled": 0.03,
+    "within": 0.45
+   },
+   "platform": {
+    "pooled": 0.12,
+    "within": 0.78
+   },
+   "rl_bin": {
+    "pooled": 0.11,
+    "within": 0.49
+   },
+   "run_type": {
+    "pooled": 0.11,
+    "within": 0.49
+   }
+  }
+ },
+ "test_b_kept_assays": {
+  "cell_types": 137,
+  "le3": 18,
+  "median": 6.0,
+  "min": 2
+ },
+ "test_b_sibling": {
+  "also_same_donor": 59,
+  "cells": 197,
+  "with_same_group_same_assay": 165
+ }
+}

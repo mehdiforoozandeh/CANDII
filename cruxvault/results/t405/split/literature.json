@@ -1,0 +1,18 @@
+{
+ "_source": "Literature survey of 2026-12-04 (read-only agent); facts cite cruxvault/raw and cruxvault/wiki files named per row.",
+ "eic": {"train": 267, "validation": 45, "blind_test": 51, "test_cell_types": 12, "test_cell_types_le2_train": 9,
+         "entrants": 23, "entrants_beaten_by_average": 21,
+         "source": "raw/schreiber-2023-encode-imputation-challenge.pdf p.2, 6-8, 14-16"},
+ "ag2": {"test_tracks": 184, "test_conditions": 30, "val_tracks": 26, "val_conditions": 12,
+         "source": "raw/gayoso-2026-alphagenome2.pdf, Methods 'Imputation split'"},
+ "edice": {"train": 709, "validation": 102, "test": 203, "source": "raw/hawkins-hooker-2023-edice.xml"},
+ "corgi": {"samples": 580, "train": 488, "validation": 28, "easy_test": 27, "test": 37, "clusters": 40,
+           "source": "raw/aksu-2026-corgi.pdf p.3-4, p.7"},
+ "grid": [
+  ["AlphaGenome 2 (imputation)", "tracks in known conditions", "a condition needs at least one training track", "single-end and paired-end are separate output channels", "channel mean, Avocado"],
+  ["AlphaGenome, Borzoi, Enformer", "genomic regions", "homology-grouped region blocks", "not mentioned", "other sequence models"],
+  ["Corgi", "cell types, regions, and both", "whole expression clusters held out; keyword near-duplicates removed", "not mentioned", "per-assay mean"],
+  ["eDICE, Avocado, PREDICTD", "tracks (random)", "none between cell types", "not mentioned", "per-assay average"],
+  ["ENCODE Imputation Challenge", "experiments, blind and prospective", "none between cell types", "no: single-end training vs paired-end blind", "average activity"]
+ ]
+}

@@ -1,0 +1,74 @@
+arm	name	n	near_in_train	has
+test_a	184-hTERT	14	mammary epithelial cell;MCF 10A;breast epithelium	True
+test_a	A549	40	lung;bronchial epithelial cell	True
+test_a	A673	10		False
+test_a	Caco-2	19	colon epithelial cell;HCT116;colonic mucosa	True
+test_a	HAP-1	9		False
+test_a	HepG2	33	hepatocyte;liver;right lobe of liver	True
+test_a	HepaRG	12	hepatocyte;liver;right lobe of liver	True
+test_a	K562	32		False
+test_a	KMS-11	12	MM.1S	True
+test_a	LNCaP clone FGC	8	RWPE2;epithelial cell of prostate;prostate gland	True
+test_a	NT2/D1	8	H1;H9	True
+test_a	OCI-LY3	13	OCI-LY1;Karpas-422;SU-DHL-6;DOHH2	True
+test_a	PC-3	15	RWPE2;epithelial cell of prostate;prostate gland	True
+test_a	Panc1	14	pancreas;body of pancreas	True
+test_a	SK-N-SH	29	BE2C;SK-N-MC	True
+test_a	brain microvascular endothelial cell	9	adult endothelial progenitor cell	True
+test_a	conventional dendritic cell	4	macrophage	True
+test_a	dendritic cell	10	macrophage;inflammatory macrophage	True
+test_a	endothelial cell of umbilical vein	34	adult endothelial progenitor cell	True
+test_a	extravillous trophoblast	21	trophoblast cell;trophoblast;placenta;placental basal plate	True
+test_a	hematopoietic cell	7	CD34-positive, CD38-negative hematopoietic stem cell;common myeloid progenitor, CD34-positive	True
+test_a	immature conventional dendritic cell	19	macrophage	True
+test_a	large intestine	10	colon;transverse colon;sigmoid colon;ascending colon	True
+test_a	lymph node	13	spleen;Peyer's patch;tonsil germinal center B cell	True
+test_a	lymphocyte of B lineage	11	B cell;naive B cell;memory B cell	True
+test_a	mature conventional dendritic cell	18	macrophage	True
+test_a	mesenchymal stem cell	13	fibroblast of dermis;IMR-90	True
+test_a	mesenchymal stem cell of the bone marrow	14	fibroblast of dermis	True
+test_a	mononuclear cell	5	T-cell;B cell;venous blood	True
+test_a	mononuclear cell of bone marrow	7	CD34-positive, CD38-negative hematopoietic stem cell;segmented neutrophil of bone marrow	True
+test_a	mucosa of large intestine	21	colonic mucosa;mucosa of descending colon	True
+test_a	mucosa of rectum	23	colonic mucosa;rectal smooth muscle tissue	True
+test_a	peripheral blood mononuclear cell	23	T-cell;B cell;venous blood	True
+test_a	plasma cell	21	memory B cell;class switched memory B cell;MM.1S	True
+val_groups	ACC112	8		False
+val_groups	BLaER1	27		False
+val_groups	CD14-positive monocyte	18	macrophage;inflammatory macrophage	True
+val_groups	CD14-positive, CD16-negative classical monocyte	20	macrophage	True
+val_groups	CD16-positive, CD56-dim natural killer cell, human	21	T-cell	True
+val_groups	Calu3	10	lung;bronchial epithelial cell	True
+val_groups	HL-60	10	neutrophil;common myeloid progenitor, CD34-positive	True
+val_groups	Ishikawa	7	uterus;epithelial cell of endometrial gland	True
+val_groups	MCF-7	29		False
+val_groups	MG63	7		False
+val_groups	NB4	6	neutrophil;common myeloid progenitor, CD34-positive	True
+val_groups	NCI-H929	15	MM.1S	True
+val_groups	OCI-LY7	12	OCI-LY1;Karpas-422;SU-DHL-6;DOHH2	True
+val_groups	PC-9	15	lung;bronchial epithelial cell	True
+val_groups	SJCRH30	9		False
+val_groups	SJSA1	9		False
+val_groups	WERI-Rb-1	11		False
+val_groups	adipocyte	14		False
+val_groups	amnion	13	placenta	True
+val_groups	cardiac fibroblast	8	heart left ventricle;fibroblast of lung	True
+val_groups	cardiac muscle cell	13	heart left ventricle;heart;right atrium auricular region	True
+val_groups	chorion	7	chorionic villus;placenta	True
+val_groups	chorion membrane	6	chorionic villus;placenta	True
+val_groups	duodenal mucosa	21	mucosa of stomach;colonic mucosa	True
+val_groups	germinal neuroepithelium	12	germinal matrix;neuroepithelial stem cell	True
+val_groups	immature natural killer cell	4	T-cell	True
+val_groups	monocyte	21	macrophage;inflammatory macrophage	True
+val_groups	mononuclear cytotrophoblast cell	21	trophoblast cell;trophoblast;placenta	True
+val_groups	muscle layer of duodenum	19	stomach smooth muscle;muscle layer of colon	True
+val_groups	natural killer cell	19	T-cell	True
+val_groups	osteoblast	13		False
+val_groups	parathyroid adenoma	17		False
+val_groups	retinal pigment epithelial cell	4		False
+val_groups	skeletal muscle myoblast	15	skeletal muscle satellite cell;skeletal muscle tissue	True
+val_groups	spinal cord	8	astrocyte of the spinal cord;brain	True
+val_groups	stromal cell	7		False
+val_groups	stromal cell of endometrium	14	uterus;epithelial cell of endometrial gland	True
+val_groups	subcutaneous abdominal adipose tissue	23		False
+val_groups	syncytiotrophoblast cell	20	trophoblast cell;trophoblast;placenta	True
