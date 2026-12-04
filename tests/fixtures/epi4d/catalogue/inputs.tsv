@@ -1,11 +1,13 @@
 unit_id	in_scope	file	role	url	md5	bytes	replicate	run_type	read_length	pipeline_version
 ENCODE.ENCSR900ATC.pooled	1	ENCFF900AA1.bam	filtered	https://www.encodeproject.org/files/ENCFF900AA1/@@download/ENCFF900AA1.bam	48aab6e125a4c7bcfebea85b713da4d4	2100000000	1	PE	50	v1.9.1
 ENCODE.ENCSR900ATC.pooled	1	ENCFF900AA2.bam	unfiltered	https://www.encodeproject.org/files/ENCFF900AA2/@@download/ENCFF900AA2.bam	f84820143353a5c1369edfa5c944b7f1	3400000000	1	PE	50	v1.9.1
+ENCODE.ENCSR900BRD.pooled	1	ENCFF900GG1.bam	filtered	https://www.encodeproject.org/files/ENCFF900GG1/@@download/ENCFF900GG1.bam	6147c7eae84fe75f9f13a0276be7039a	800000000	1	unknown	unknown	v1.6.1
 ENCODE.ENCSR900CHP.pooled	1	ENCFF900BB1.bam	filtered	https://www.encodeproject.org/files/ENCFF900BB1/@@download/ENCFF900BB1.bam	0e0e5b18c9e396888107265c49e4f0ee	1800000000	1	PE	100	v1.9.1
 ENCODE.ENCSR900CHP.pooled	1	ENCFF900BB2.bam	unfiltered	https://www.encodeproject.org/files/ENCFF900BB2/@@download/ENCFF900BB2.bam	20ff3c6fe07bcd7ca261ea8ec7d301ca	2900000000	1	PE	100	v1.9.1
 ENCODE.ENCSR900CHS.pooled	1	ENCFF900CC1.bam	filtered	https://www.encodeproject.org/files/ENCFF900CC1/@@download/ENCFF900CC1.bam	fa433f809996e77ccb63512640834041	900000000	1	SE	36	v1.6.1
 ENCODE.ENCSR900CHS.pooled	1	ENCFF900CC2.bam	filtered	https://www.encodeproject.org/files/ENCFF900CC2/@@download/ENCFF900CC2.bam	06c8bd8b1a81945b3c749531e592a739	950000000	2	SE	36	v1.6.1
 ENCODE.ENCSR900CTL.pooled	1	ENCFF900DD1.bam	filtered	https://www.encodeproject.org/files/ENCFF900DD1/@@download/ENCFF900DD1.bam	4dd7bdd16cf34d38cb43e572c3bd355d	1200000000	1	SE	36	v1.6.1
 ENCODE.ENCSR900DNS.pooled	1	ENCFF900EE1.bam	unfiltered	https://www.encodeproject.org/files/ENCFF900EE1/@@download/ENCFF900EE1.bam	7cad60d7ef00f293ca8dcc894dc2f5e9	1500000000	1	SE	36	v3.0.0-alpha.2
+ENCODE.ENCSR900TFS.pooled	1	ENCFF900FF1.bam	filtered	https://www.encodeproject.org/files/ENCFF900FF1/@@download/ENCFF900FF1.bam	1b0d2d56b01751126b87d768557e786c	700000000	1	SE	50	v1.9.1
 EpiATLAS.IHECRE00009001.1_0a1b2c3d-0000-4000-8000-000000000001.pooled	1	IHECRE00009001.1.H3K27ac.noseq.bam	noseq	https://example.org/epiatlas/IHECRE00009001.1/H3K27ac.noseq.bam	08270f6d8d80ba75c3ada3741546d786	2500000000	1	PE	151	unknown
 EpiATLAS.IHECRE00009001.1_0a1b2c3d-0000-4000-8000-0000000000c0.pooled	0	IHECRE00009001.1.Input.noseq.bam	noseq	https://example.org/epiatlas/IHECRE00009001.1/Input.noseq.bam	c1546e2f532d1e11246dc1a69df20b17	2300000000	1	PE	151	unknown

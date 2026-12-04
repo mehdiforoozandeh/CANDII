@@ -26,6 +26,8 @@ CHP = "ENCODE.ENCSR900CHP.pooled"
 CTL = "ENCODE.ENCSR900CTL.pooled"
 ATC = "ENCODE.ENCSR900ATC.pooled"
 DNS = "ENCODE.ENCSR900DNS.pooled"
+TFS = "ENCODE.ENCSR900TFS.pooled"
+BRD = "ENCODE.ENCSR900BRD.pooled"
 EPI = "EpiATLAS.IHECRE00009001.1_0a1b2c3d-0000-4000-8000-000000000001.pooled"
 EPI_IN = "EpiATLAS.IHECRE00009001.1_0a1b2c3d-0000-4000-8000-0000000000c0.pooled"
 ALL11 = ("base depth50 depth25 depth10 ctlmix25 ctlmix50 nodedup mapq0 crop36 crop50 pe2se").split()
@@ -78,10 +80,10 @@ BASE6 = ["base", "depth50", "depth25", "depth10", "crop36", "crop50"]
 
 @pytest.mark.parametrize("m,s10,want", [
     # ChIP-seq SE
-    ({"assay": "H3K4me3", "assay_class": "histone", "run_type": "SE"}, False,
+    ({"assay": "H3K4me3", "assay_class": "narrow_histone", "run_type": "SE"}, False,
      BASE6[:4] + ["ctlmix25", "ctlmix50"] + BASE6[4:]),
     # ChIP-seq PE in the 10% sample
-    ({"assay": "H3K27ac", "assay_class": "histone", "run_type": "PE"}, True,
+    ({"assay": "H3K27ac", "assay_class": "narrow_histone", "run_type": "PE"}, True,
      BASE6[:4] + ["ctlmix25", "ctlmix50", "nodedup", "mapq0"] + BASE6[4:] + ["pe2se"]),
     # control: no control mixing
     ({"assay": "control", "assay_class": "control", "run_type": "SE"}, False, BASE6),
@@ -93,7 +95,7 @@ BASE6 = ["base", "depth50", "depth25", "depth10", "crop36", "crop50"]
     ({"assay": "DNase-seq", "assay_class": "accessibility", "run_type": "SE"}, True,
      BASE6[:4] + ["nodedup", "mapq0"] + BASE6[4:]),
     # mixed and unknown run types get no pe2se
-    ({"assay": "H3K27ac", "assay_class": "histone", "run_type": "mixed"}, False,
+    ({"assay": "H3K27me3", "assay_class": "broad_histone", "run_type": "mixed"}, False,
      BASE6[:4] + ["ctlmix25", "ctlmix50"] + BASE6[4:]),
     ({"assay": "CTCF", "assay_class": "TF", "run_type": "unknown"}, False,
      BASE6[:4] + ["ctlmix25", "ctlmix50"] + BASE6[4:]),
@@ -102,10 +104,39 @@ def test_views_for_rules(m, s10, want):
     assert registry.views_for(m, s10) == want
 
 
+@pytest.mark.parametrize("cls", ["histone", "", None, "TFs"])
+def test_views_for_unknown_class_raises(cls):
+    with pytest.raises(ValueError):
+        registry.views_for({"assay": "H3K27ac", "assay_class": cls, "run_type": "SE"}, False)
+
+
+def _params(row):
+    return dict(x.split("=", 1) for x in row["parameters"].split("; ") if "=" in x)
+
+
+def test_depth_ladder_is_nested():
+    reg = {r["view"]: r for r in registry.recipes()}
+    chain = [("depth50", "base", 0.5, 0.5), ("depth25", "depth50", 0.5, 0.25),
+             ("depth10", "depth25", 0.4, 0.1)]
+    for view, parent, frac, of_base in chain:
+        p = _params(reg[view])
+        assert p["parent"] == parent and float(p["fraction_of_parent"]) == frac, view
+        assert float(p["fraction_of_base"]) == of_base, view
+        assert p["seed"] == "ids.seed(view_id)", view
+        assert "nesting" in reg[view]["gate"].split(","), view
+    # the product of the fractions along the chain gives each rung's fraction of base
+    f = 1.0
+    for view, _, frac, of_base in chain:
+        f *= frac
+        assert abs(f - of_base) < 1e-12, view
+
+
 # --------------------------------------------------------------------------------- loader
 
-def test_fixture_has_the_6_measurements(cat):
-    assert cat.ids() == sorted([CHS, CHP, CTL, ATC, DNS, EPI])
+def test_fixture_has_the_8_measurements(cat):
+    assert cat.ids() == sorted([CHS, CHP, CTL, ATC, DNS, EPI, TFS, BRD])
+    classes = {cat.measurements[m]["assay_class"] for m in cat.ids()}
+    assert classes == set(registry.ASSAY_CLASSES)
     for mid in cat.ids():
         assert mid == ids.measurement_id(cat.measurements[mid]["uid"])
 
@@ -138,7 +169,7 @@ def test_out_of_scope_control_is_reachable(cat):
 
 
 def test_users_of_a_control(cat):
-    assert cat.users(CTL) == [CHP, CHS]
+    assert cat.users(CTL) == sorted([BRD, CHP, CHS, TFS])
     assert cat.users(EPI_IN) == [EPI]
     assert cat.users("nobody") == []
 
@@ -214,7 +245,7 @@ def test_bad_split_change_fails(tmpcat, row):
 def test_catalogue_check_fixture_passes(capsys):
     assert E.main(["catalogue-check", "--dir", str(FIX)]) == 0
     lines = capsys.readouterr().out.strip().splitlines()
-    assert lines[-1] == "cell_types 3 assays 5 measurements 6"
+    assert lines[-1] == "cell_types 3 assays 7 measurements 8"
 
 
 def test_catalogue_check_cli_subprocess():
@@ -222,7 +253,7 @@ def test_catalogue_check_cli_subprocess():
                        cwd=_ROOT, env={"PYTHONPATH": str(_ROOT / "tools"), "PATH": "/usr/bin:/bin"},
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
-    assert r.stdout.strip().splitlines()[-1] == "cell_types 3 assays 5 measurements 6"
+    assert r.stdout.strip().splitlines()[-1] == "cell_types 3 assays 7 measurements 8"
 
 
 def test_catalogue_check_skips_absent_tables(tmp_path, capsys):
@@ -233,7 +264,7 @@ def test_catalogue_check_skips_absent_tables(tmp_path, capsys):
     assert E.main(["catalogue-check", "--dir", str(d)]) == 0
     out = capsys.readouterr().out.strip().splitlines()
     assert "note: build_spec.tsv absent, skipped" in out
-    assert out[-1] == "cell_types 3 assays 5 measurements 6"
+    assert out[-1] == "cell_types 3 assays 7 measurements 8"
 
 
 def _edit(p, old, new):
@@ -245,10 +276,12 @@ def _edit(p, old, new):
 @pytest.mark.parametrize("table,old,new,msg", [
     ("measurements", "\tH3K4me3\t", "\tH3K4me9\t", "measurements.assay"),
     ("measurements", "\tgm12878\tATAC-seq", "\tgm99999\tATAC-seq", "measurements.cell_key"),
-    ("measurements", "\tSE\t36.0\t<=36\tcomp_chs", "\tXE\t36.0\t<=36\tcomp_chs", "run_type"),
+    ("measurements", "\tSE\t36\t<=36\tENCODE|ENCSR900CHS", "\tXE\t36\t<=36\tENCODE|ENCSR900CHS", "run_type"),
+    ("assays", "\nH3K27me3\tbroad_histone\t", "\nH3K27me3\tbroad_mark\t", "assay_class: bad values"),
+    ("measurements", "\tH3K27me3\tbroad_histone\t", "\tH3K27me3\tnarrow_histone\t", "measurements.assay_class"),
     ("measurements", "ENCODE.ENCSR900CHS.pooled\tENCODE|", "ENCODE.ENCSR900CHT.pooled\tENCODE|",
      "ids.measurement_id"),
-    ("cell_types", "\tEFO:0002067\t3", "\tEFO:9999999\t3", "cell_types.group_id"),
+    ("cell_types", "\tEFO:0002067\t5", "\tEFO:9999999\t5", "cell_types.group_id"),
     ("build_spec", "\tENCODE.ENCSR900CTL.pooled\tbwa", "\tENCODE.NOCTL.pooled\tbwa",
      "build_spec.control_unit"),
     ("build_spec", "crop50,pe2se", "crop50,pe3se", "unknown views"),

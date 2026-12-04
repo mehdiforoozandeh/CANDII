@@ -32,16 +32,25 @@ COLUMNS = ("view", "version", "applies_to", "needs", "parameters", "established_
 VIEW_ORDER = ("base", "depth50", "depth25", "depth10", "ctlmix25", "ctlmix50", "nodedup", "mapq0",
               "crop36", "crop50", "pe2se")
 HALVES = "halves=pr1,pr2; halves_method=encode_task_spr.py; halves_seed=ids.seed(view_id)"
-ACCESSIBILITY = ("ATAC-seq", "DNase-seq")
+CHIP_CLASSES = ("narrow_histone", "broad_histone", "TF")
+ASSAY_CLASSES = CHIP_CLASSES + ("accessibility", "control")
 
 
-def _depth(frac, pct):
+# Nested depth ladder (foreman decision A25): each rung thins the rung above it, with its own
+# view seed, so depth10 reads are a subset of depth25 reads, which are a subset of depth50 reads.
+# (view, parent, fraction of the parent kept, fraction of base kept)
+DEPTH_LADDER = (("depth50", "base", 0.5, 0.5), ("depth25", "depth50", 0.5, 0.25),
+                ("depth10", "depth25", 0.4, 0.1))
+
+
+def _depth(view, parent, frac, of_base):
     return dict(
-        view=f"depth{pct}", version=1, applies_to="all", needs="base",
-        parameters=f"fraction={frac}; nested=depth50>depth25>depth10; unit=fragment (PE: both mates "
+        view=view, version=1, applies_to="all", needs="base",
+        parameters=f"parent={parent}; fraction_of_parent={frac}; fraction_of_base={of_base}; "
+                   f"nested=1 ({view} = {parent} thinned at {frac}); unit=fragment (PE: both mates "
                    f"of a fragment kept together); seed=ids.seed(view_id); {HALVES}",
         established_operation="ENCODE subsampling (choose_ctl) as in the pilot: nested Bernoulli "
-                              "thinning of the base reads",
+                              "thinning, each rung drawn from the rung above",
         gate="halves_sum,nesting")
 
 
@@ -74,7 +83,7 @@ RECIPES = (
          established_operation="chip-seq-pipeline2 v2.2.2 filter and bam2ta tasks; dnase-seq-pipeline "
                                "v3.0.0 filter settings for DNase-seq",
          gate="halves_sum,filtered_count,reproduction"),
-    _depth(0.5, 50), _depth(0.25, 25), _depth(0.1, 10),
+    *(_depth(*d) for d in DEPTH_LADDER),
     _ctlmix(0.25, 25), _ctlmix(0.5, 50),
     dict(view="nodedup", version=1, applies_to="accessibility,sample10", needs="unfiltered|noseq",
          parameters=f"filter=the assay's ENCODE filter with --no-dup-removal; {HALVES}",
@@ -121,25 +130,21 @@ def write(path) -> Path:
     return path
 
 
-def _is_accessibility(m) -> bool:
-    return m.get("assay_class") == "accessibility" or m.get("assay") in ACCESSIBILITY
-
-
-def _is_control(m) -> bool:
-    return m.get("assay") == "control" or m.get("assay_class") == "control"
-
-
 def views_for(m_row: dict, sample10: bool) -> list[str]:
     """Views a measurement gets (decision rows 3, 4, 5), in VIEW_ORDER.
 
-    Every measurement: base, depth50, depth25, depth10, crop36, crop50. ChIP-seq (not control):
-    ctlmix25, ctlmix50. Accessibility: nodedup. run_type PE: pe2se (`mixed` and `unknown` get none
-    until the run type is resolved per file). sample10: nodedup and mapq0, on any assay class.
+    Every measurement: base, depth50, depth25, depth10, crop36, crop50. ChIP-seq (assay_class
+    narrow_histone, broad_histone or TF): ctlmix25, ctlmix50. accessibility: nodedup. run_type PE:
+    pe2se (`mixed` and `unknown` get none until the run type is resolved per file). sample10:
+    nodedup and mapq0, on any assay class. An assay_class outside ASSAY_CLASSES raises ValueError.
     """
+    cls = m_row.get("assay_class")
+    if cls not in ASSAY_CLASSES:
+        raise ValueError(f"unknown assay_class {cls!r} for {m_row.get('measurement_id', m_row)}")
     v = {"base", "depth50", "depth25", "depth10", "crop36", "crop50"}
-    if not _is_accessibility(m_row) and not _is_control(m_row):
+    if cls in CHIP_CLASSES:
         v |= {"ctlmix25", "ctlmix50"}
-    if _is_accessibility(m_row):
+    if cls == "accessibility":
         v.add("nodedup")
     if m_row.get("run_type") == "PE":
         v.add("pe2se")

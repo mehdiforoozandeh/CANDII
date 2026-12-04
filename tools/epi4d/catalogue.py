@@ -209,6 +209,16 @@ class Catalogue:
         if bad_rt:
             err.append(f"measurements.run_type: bad values {bad_rt}")
         fk("measurements", "assay", ms, A, "assays")
+        bad_cls = sorted({r["assay_class"] for r in ms + self.tables["assays"]
+                          if r["assay_class"] not in _registry.ASSAY_CLASSES})
+        if bad_cls:
+            err.append(f"assay_class: bad values {bad_cls}")
+        if self.present["assays"]:
+            off = sorted(r["measurement_id"] for r in ms
+                         if r["assay"] in A and r["assay_class"] != A[r["assay"]]["assay_class"])
+            if off:
+                err.append(f"measurements.assay_class: {len(off)} rows differ from assays.tsv, "
+                           f"e.g. {off[0]}")
         fk("measurements", "cell_key", ms, C, "cell_types")
         fk("cell_types", "group_id", self.tables["cell_types"], G, "groups")
         if self.present["measurements"]:
