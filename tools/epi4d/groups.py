@@ -392,7 +392,7 @@ def run(survey, ontology_dir, out, report_dir, measurements):
     for k, g in assign.items():
         members[g].append(k)
     g_rows = sorted([[g, gname[g], len(ks), ",".join(sorted(ks))] for g, ks in members.items()],
-                    key=lambda r: (-r[2], r[0]))
+                    key=lambda r: r[0])  # catalogue tables are sorted by their key
 
     out = Path(out)
     write_tsv(out / "cell_types.tsv", ["cell_key", "name", "ontology_id", "ontology_source",
@@ -404,7 +404,7 @@ def run(survey, ontology_dir, out, report_dir, measurements):
         write_tsv(rd / "unmapped.tsv", ["cell_key", "name", "native_id", "reason"], sorted(unmapped))
         write_report(rd / "GROUPS.md", ct_rows, g_rows, pin, placed)
     print(f"cell_types {len(ct_rows)} groups {len(g_rows)} unmapped {len(unmapped)} "
-          f"max_group {g_rows[0][2]}")
+          f"max_group {max(r[2] for r in g_rows)}")
     return ct_rows, g_rows
 
 
@@ -453,7 +453,7 @@ def write_report(path, ct_rows, g_rows, pin, placed):
     lines += [f"| {s} | {c} | {s * c} |" for s, c in sorted(sizes.items())]
     lines += ["", f"## Groups with 2 or more cell types", "",
               "| group_id | group_name | n | members |", "|---|---|---|---|"]
-    lines += [f"| {g} | {nm} | {k} | {m.replace(',', ', ')} |" for g, nm, k, m in g_rows if k >= 2]
+    lines += [f"| {g} | {nm} | {k} | {m.replace(',', ', ')} |" for g, nm, k, m in sorted(g_rows, key=lambda r: (-r[2], r[0])) if k >= 2]
     lines.append("")
     Path(path).write_text("\n".join(lines), encoding="utf-8")
 

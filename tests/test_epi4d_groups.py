@@ -165,3 +165,10 @@ def test_ontology_pin():
     for r in pin:
         assert len(r["sha256"]) == 64 and int(r["bytes"]) > 0 and r["version"]
         assert r["authority"] == G.AUTHORITY + r["file"]
+
+
+def test_catalogue_check_on_real_configs():
+    from epi4d import catalogue
+    err, _ = catalogue.load(CFG).check()
+    assert not any(e.startswith(("groups", "cell_types")) for e in err), err
+    assert err == [], err
