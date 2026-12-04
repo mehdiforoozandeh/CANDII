@@ -1,23 +1,28 @@
 # Epi4D build: state page (rewritten at each milestone)
 
-Updated: 2026-12-04. Foreman session; brief = HANDOFF_2026-12-04_epi4d-build.md.
+Updated: 2026-12-04. Build task t405; branch data-acquisition/t405-epi4d-build (draft PR 81), worktree /Users/mforooz/Desktop/research/libbrechteam@sfu/.orchestrate-wt/CANDII/t405-build. Run state lives HERE (this branch), not in the main checkout.
 
 ## Goal now
-Pilot close-out (handoff section 7), then ask the PI once for the go to build. Build NOT approved.
+Day 1 of PLAN.md (catalogue, groups + split, Nibi/Solar setup, code, EpiATLAS diagnosis, canary definition), then the canary and the PI checkpoint.
+
+## Done
+- Pilot close-out committed on spec branch f9cd1c70: gates pass for all ENCODE assays; filtered counts exact for 50/50 ChIP+ATAC replicates; DNase falls back to our filter (A8); cost 1.49-1.56 job-h/measurement on the capped set.
+- Recount reproduced 330 / 5,420 exactly.
+- PI go (row 18); EpiATLAS keep + diagnose (row 19); transfer via Duo master on node (row 20).
 
 ## In flight
-- Subagent: pilot close-out on Solar cs-venus-03 (collect.py, verify_gate.py, filtered-count match per pipeline version, Solar-to-Nibi transfer feasibility, fill PILOT.md). No commit yet.
-- Subagent: rebuild unit table (results/t399/scripts/build_units.py) in session scratchpad; recount 13,355 / 13,214 / 12,140 / 5,420; fractions EpiATLAS, paired-end, accessibility.
+- Planner (fable) writing .orchestrate/plan.md in the worktree.
+- Laptop -> Nibi rsync of survey metadata to /project/def-maxwl/mforooz/epi4d/survey_inputs/ (A11), background shell.
+- Solar job 497150: second-method gate (a) check; result -> results/t399/pilot/closeout/ and PILOT.md section 2 (spec branch).
 
 ## Cluster
-- Fir: master up but "Session open refused by peer" on new sessions (2026-12-04). Reported to PI.
-- Nibi: OK; /scratch 4993 GiB used (PI soft quota 20 TB).
-- Solar: OK; no jobs queued.
+- Fir: refuses new sessions (2026-12-04); PI asked to reconnect. Build sized on Nibi + Solar until then.
+- Nibi OK; Solar OK.
 
 ## Next 3 steps
-1. Review both slips; commit PILOT.md + closeout evidence on the spec branch; push.
-2. Transfer-rate test Solar to Nibi (needs a non-interactive path; see slip).
-3. Ask the PI for the go (alacarte), with updated cost from the pilot and recount.
+1. Review plan (plan check agent), then wave 1 builders in chunk worktrees.
+2. Check job 497150 once; finish PILOT.md section 2.
+3. Canary submission after code merges.
 
 ## Open asks to the PI
-- Fir refuses new SSH sessions: hpc down fir; hpc up fir.
+- Reconnect Fir: hpc down fir; hpc up fir.

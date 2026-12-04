@@ -8,3 +8,7 @@
 - 2026-12-04T11:18Z found results/t399/ is gitignored and untracked on every branch (handoff said the pilot code is on the spec branch; it is not). Commit needs conversion to the runall contract.
 - 2026-12-04T11:21Z PI: GO to build (row 18); EpiATLAS keep + diagnose day 1 (row 19); Solar->Nibi via Duo master on node (row 20). t399 results converted to runall contract (runall check 35/35).
 - 2026-12-04T11:32Z build task t405 created; branch data-acquisition/t405-epi4d-build in worktree /Users/mforooz/Desktop/research/libbrechteam@sfu/.orchestrate-wt/CANDII/t405-build (from spec f9cd1c70). Run state moves to this branch.
+- 2026-12-04T11:43Z survey metadata copied to Nibi /project/def-maxwl/mforooz/epi4d/survey_inputs/ (A11).
+- 2026-12-04T11:43Z planner done: 16 chunks, waves 0-4 (.orchestrate/plan.md). Plan review spawned. ENCODE download already 44.09 TB (> PLAN 40 TB bound, < 60 TB stop).
+- 2026-12-04T11:46Z plan review returned 20+ findings; planner amending once with foreman rulings (A19-A21).
+- 2026-12-04T11:49Z plan amended (waves 0-5, 16 chunks); halves on every view add ~0.3-0.4 job-h/measurement (canary checkpoint item). Wave 0 (merge origin/main) starts.
