@@ -22,10 +22,13 @@ Extension rule (pilot `build`; `extended_counts.py` FRAGLEN rules):
     reads stage re-estimated it for that view (crop, pe2se), else `meta["fraglen"]`;
   control: rule 4, the rounded mean (chip.wdl) of the pooled fraglen of every ChIP-seq user
     (`m["users"]`, read from `<work>/<user>/meta.json`); when no user is in scope (decision
-    A32), one constant that does not depend on what else is built: the `ctl_fraglen` column of
-    the measurement's `build_spec.tsv` row when that column exists and is filled
-    (`m["ctl_fraglen"]`, set by `build.measurement`), else CONTROL_FALLBACK_FRAGLEN; the h5 attr
-    `fraglen_source` is then `fallback_constant`.
+    A32), the one constant CONTROL_FALLBACK_FRAGLEN, which does not depend on what else is
+    built; the h5 attr `fraglen_source` is then `fallback_constant`.
+
+Provenance is required: `write` raises when the code commit resolves to `unknown` or the
+config's `sif_sha256` is empty. A view is skipped only when its 3 files match their manifest
+rows AND their attrs `tagalign`, `input_md5`, `ext_shift` and `ext_extsize` equal what the
+current prep meta.json gives; a redone prep (a new fraglen, new inputs) forces a recount.
 
 CONTROL_FALLBACK_FRAGLEN = 160: the rounded median of the 16 pooled ChIP-seq fraglens of the
 pilot (`cruxvault/results/t399/pilot/closeout/collect/experiments.tsv`, rows with kind `chip`):
@@ -195,8 +198,7 @@ def ext_for(m: dict, cfg: dict, meta: dict, view: str = "base") -> tuple[int, in
                                         f"meta.json: {', '.join(missing)}")
             fl = [int(_read_json(work / u / "meta.json")["fraglen"]) for u in users]
             return 0, chip_mean(fl), "control_mean:" + ",".join(f"{u}={f}" for u, f in zip(users, fl))
-        c = str(m.get("ctl_fraglen") or "").strip()
-        return 0, (int(c) if c else CONTROL_FALLBACK_FRAGLEN), "fallback_constant"
+        return 0, CONTROL_FALLBACK_FRAGLEN, "fallback_constant"
     raise ValueError(f"{m.get('measurement_id')}: unknown assay_class {cls!r}")
 
 
@@ -270,8 +272,13 @@ def _row(store_root, path, vid) -> dict:
             "sha256": _ids.sha256_file(p), "view_id": vid}
 
 
-def _intact(store_root, vid, old: dict) -> bool:
-    """The view and both halves exist and match their manifest rows (size and sha256)."""
+def _attr(v):
+    return v.decode() if isinstance(v, bytes) else (int(v) if isinstance(v, np.integer) else v)
+
+
+def _intact(store_root, vid, old: dict, want: dict) -> bool:
+    """The view and both halves exist, match their manifest rows (size and sha256), and carry the
+    attrs `want` gives per part ({half or "view": {attr: value}})."""
     for half in PARTS:
         p = _ids.view_path(store_root, vid, half)
         r = old.get(p.relative_to(store_root).as_posix())
@@ -279,6 +286,9 @@ def _intact(store_root, vid, old: dict) -> bool:
             return False
         if _ids.sha256_file(p) != r["sha256"]:
             return False
+        with h5py.File(p, "r") as f:
+            if any(_attr(f.attrs.get(k)) != v for k, v in want[half or "view"].items()):
+                return False
     return True
 
 
@@ -308,15 +318,22 @@ def write(m: dict, cfg: dict, meta: dict, views=None) -> list[dict]:
                   "fraglen": meta.get("fraglen"), "prep_lines": meta.get("lines", {}),
                   "inputs_md5": meta.get("inputs_md5", {})})
     smeta.setdefault("views", {})
-    commit = None
+    commit = code_commit()
+    if commit == "unknown":
+        raise ValueError(f"{mid}: the code commit is unknown; set EPI4D_CODE_COMMIT or run from "
+                         f"the push_kit code tree")
+    if not str(cfg.get("sif_sha256") or "").strip():
+        raise ValueError(f"{mid}: the config's sif_sha256 is empty")
+    input_md5 = json.dumps(meta.get("inputs_md5", {}), sort_keys=True)
     for view in views:
         vid = _ids.view_id(mid, view, versions[view])
-        if _intact(store, vid, old):
-            print(f"skip {vid}: 3 files match the manifest", flush=True)
-            continue
-        if commit is None:
-            commit = code_commit()
         shift, size, src = ext_for(m, cfg, meta, view)
+        want = {(h or "view"): {"tagalign": Path(ta).name, "input_md5": input_md5,
+                                "ext_shift": int(shift), "ext_extsize": int(size)}
+                for h, ta in _parts_of(meta, view)}
+        if _intact(store, vid, old, want):
+            print(f"skip {vid}: 3 files match the manifest and the prep meta.json", flush=True)
+            continue
         seed = int((meta.get("seeds") or {}).get(view, _ids.seed(vid)))
         if seed != _ids.seed(vid):
             raise ValueError(f"{vid}: meta seed {seed} is not ids.seed(view_id) {_ids.seed(vid)}")
@@ -324,7 +341,7 @@ def write(m: dict, cfg: dict, meta: dict, views=None) -> list[dict]:
             "view_id": vid, "view": view, "recipe_version": int(versions[view]), "seed": seed,
             "measurement_id": mid, "assay": m.get("assay", ""), "kind": m.get("assay_class", ""),
             "image_sha256": cfg.get("sif_sha256", ""), "code_commit": commit,
-            "input_md5": json.dumps(meta.get("inputs_md5", {}), sort_keys=True),
+            "input_md5": input_md5,
             "fraglen_source": src,
         }
         if view == "pe2se":

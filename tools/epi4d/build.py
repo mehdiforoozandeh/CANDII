@@ -31,12 +31,9 @@ STAGES = ("prep", "count", "all")
 
 
 def measurement(cat, mid: str) -> dict:
-    """`Catalogue.measurement` plus `users` (for a control), `ctl_fraglen` (build_spec.tsv, when
-    that column exists) and `view_versions` (views.tsv)."""
+    """`Catalogue.measurement` plus `users` (for a control) and `view_versions` (views.tsv)."""
     m = cat.measurement(mid)
     m["users"] = cat.users(mid) if m.get("assay_class") == "control" else []
-    # decision A32: optional catalogue column, the fallback extension of a control with no user
-    m["ctl_fraglen"] = (cat.build_spec.get(mid) or {}).get("ctl_fraglen") or ""
     m["view_versions"] = {v: int(r["version"]) for v, r in cat.registry().items()}
     return m
 

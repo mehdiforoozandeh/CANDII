@@ -69,11 +69,11 @@ def make_env(tmp, mid=CHS, n=400, seed=1, fraglen=FRAGLEN):
     return cfg, cp, cat
 
 
-def write_meta(cfg, mid, views=VIEWS, n=400, seed=1, fraglen=FRAGLEN):
+def write_meta(cfg, mid, views=VIEWS, n=400, seed=1, fraglen=FRAGLEN, extra=()):
     rng = np.random.default_rng(seed)
     w = Path(cfg["work"]) / mid
     (w / "ta").mkdir(parents=True, exist_ok=True)
-    base = _reads(rng, n) + [("chrM", 10, 46, "+")]
+    base = _reads(rng, n) + [("chrM", 10, 46, "+")] + list(extra)
     u = rng.random(len(base))
     tas = {"base": base,
            "depth50": [r for r, x in zip(base, u) if x < 0.5],
@@ -108,6 +108,12 @@ def run_build(cp, cat, mid=CHS, extra=()):
 
 def snapshot(root):
     return {p: (p.stat().st_mtime_ns, p.stat().st_ino) for p in Path(root).rglob("*") if p.is_file()}
+
+
+@pytest.fixture(autouse=True)
+def _provenance(monkeypatch):
+    """Every test sets the code commit explicitly (store.write refuses `unknown`)."""
+    monkeypatch.setenv("EPI4D_CODE_COMMIT", "c" * 40)
 
 
 @pytest.fixture
@@ -338,8 +344,6 @@ def test_extension_rule(tmp_path):
         store.ext_for(_m("K", "control", users=["U1", "U9"]), cfg, {})
     assert store.ext_for(_m("K", "control"), cfg, {}) == (0, 160, "fallback_constant")
     assert store.CONTROL_FALLBACK_FRAGLEN == 160
-    k = dict(_m("K", "control"), ctl_fraglen="171")
-    assert store.ext_for(k, cfg, {}) == (0, 171, "fallback_constant")
 
 
 def test_control_fallback_ignores_other_preps(tmp_path, monkeypatch):
@@ -408,3 +412,72 @@ def test_count_without_prep_and_unknown_view(tmp_path, monkeypatch):
     (Path(cfg["work"]) / CHS / "meta.json").write_text(json.dumps(meta))
     with pytest.raises(ValueError, match="seed"):
         run_build(cp, cat, extra=("--views", "base"))
+
+
+# --------------------------------------------------------------------------- review fixes
+
+def test_partial_last_bin_read(tmp_path):
+    """Starts in chr2's last partial bin (510 bp: bins 0..19; bases 500..509 are off the grid):
+    a plus read at 500 and a minus read whose 5' base is 505."""
+    cfg, cp, cat = make_env(tmp_path)
+    Path(cfg["chrsz"]).write_text("chr1\t1000\nchr2\t510\nchrM\t300\n")
+    write_meta(cfg, CHS, views=["base"], extra=[("chr2", 500, 510, "+"), ("chr2", 470, 506, "-")])
+    assert run_build(cp, cat, extra=("--views", "base")) == 0
+    with h5py.File(ids.view_path(cfg["store"], ids.view_id(CHS, "base", 1)), "r") as f:
+        assert int(f.attrs["n_off_grid"]) == 2 and f["starts"]["chr2"].shape == (20, 2)
+        assert int(f.attrs["n_main"]) == 402
+    r = verify.check_measurement(cfg["store"], CHS)
+    assert r["ok"], r["failures"]
+
+
+def test_provenance_required(tmp_path, monkeypatch):
+    cfg, cp, cat = make_env(tmp_path)
+    monkeypatch.setattr(store, "code_commit", lambda: "unknown")
+    with pytest.raises(ValueError, match="code commit"):
+        run_build(cp, cat, extra=("--views", "base"))
+    monkeypatch.setattr(store, "code_commit", lambda: "c" * 40)
+    c = json.loads(cp.read_text())
+    c["sif_sha256"] = ""
+    cp.write_text(json.dumps(c))
+    with pytest.raises(ValueError, match="sif_sha256"):
+        run_build(cp, cat, extra=("--views", "base"))
+
+
+def test_redone_prep_forces_recount(built, capsys):
+    cfg, cp, cat = built
+    st = Path(cfg["store"])
+    mp = Path(cfg["work"]) / CHS / "meta.json"
+    meta = json.loads(mp.read_text())
+    meta["fraglen"] = 120
+    mp.write_text(json.dumps(meta))
+    capsys.readouterr()
+    assert run_build(cp, cat) == 0
+    out = capsys.readouterr().out
+    assert "skip" not in out and "(written)" in out
+    with h5py.File(ids.view_path(st, ids.view_id(CHS, "base", 1), "pr2"), "r") as f:
+        assert int(f.attrs["ext_extsize"]) == 120
+    assert verify.check_measurement(st, CHS)["ok"]
+    meta["inputs_md5"] = {"ENCFF900CC1.bam": "1" * 32}   # new inputs, same fraglen
+    mp.write_text(json.dumps(meta))
+    capsys.readouterr()
+    assert run_build(cp, cat, extra=("--views", "base")) == 0
+    assert "skip" not in capsys.readouterr().out
+
+
+def test_verify_catches_absent_view(built, capsys):
+    cfg, cp, cat = built
+    st = Path(cfg["store"])
+    vid = ids.view_id(CHS, "ctlmix50", 1)
+    rows = [r for r in store.read_manifest(store.manifest_path(st, CHS)) if r["view_id"] != vid]
+    for half in (None, "pr1", "pr2"):
+        ids.view_path(st, vid, half).unlink()
+    store.write_manifest(st, CHS, rows)
+    r = verify.check_measurement(st, CHS)
+    assert r["checks"]["expected_views"] is False and vid in " ".join(r["failures"])
+    # a measurement built with fewer views than its catalogue list fails with --catalogue only
+    cfg2, cp2, cat2 = make_env(st.parent.parent / "second")
+    assert run_build(cp2, cat2, extra=("--views", "base,depth50")) == 0
+    assert E.main(["verify", "--config", str(cp2)]) == 0
+    capsys.readouterr()
+    assert E.main(["verify", "--config", str(cp2), "--catalogue", str(cat2)]) == 1
+    assert f"FAIL {CHS} expected_views" in capsys.readouterr().out

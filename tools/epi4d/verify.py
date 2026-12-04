@@ -1,21 +1,26 @@
 """Store checks of Epi4D, read back from the written files (DESIGN.md section 3; pilot
 `pilot_run.py::view_checks`).
 
-    verify.check_measurement(store_root, measurement_id) -> dict   # {"ok", "failures", "checks"}
+    verify.check_measurement(store_root, measurement_id, expected=None) -> dict
+                                                    # {"ok", "failures", "checks"}
     verify.merge(store_root) -> Path                                # MANIFEST.tsv from MANIFEST.d
-    python -m epi4d verify --config <json> [--ids <file>] [--merge]
+    python -m epi4d verify --config <json> [--ids <file>] [--merge] [--catalogue <dir>]
 
 Checks per measurement (each failure is one printed line `FAIL <measurement_id> <check>: ...`):
   manifest       `MANIFEST.d/<measurement_id>.tsv` exists, every h5 under `<measurement_id>/` is
                  in it, and every view has its 2 halves in it;
+  expected_views every view id of `<measurement_id>/meta.json`, and of `expected` (with
+                 `--catalogue`: the catalogue's view list at the registry's versions), has rows
+                 in the manifest;
   path           every row's path equals `ids.view_path(view_id[, half])`;
   sha256         every row's file exists with its bytes and sha256;
   attrs          the h5 attrs `view_id` and `seed` equal the row's view_id and `ids.seed`;
   halves_sum     pr1 + pr2 == the view on every bin, starts and extended, for every view;
   nesting        base >= depth50 >= depth25 >= depth10 on every bin, starts and extended
                  (the nested ladder of decision A25), for the rungs present;
-  totals         the start total of each file equals its main-chromosome line count, in the h5
-                 attrs and in `<measurement_id>/meta.json`;
+  totals         the start total of each file equals its main-chromosome line count minus its
+                 off-grid starts (a start in a chromosome's last partial bin), in the h5 attrs
+                 (`n_main - n_off_grid`) and in `<measurement_id>/meta.json`;
   base_lines     the base view's line count equals the prep stage's base line count (meta.json).
 """
 from __future__ import annotations
@@ -48,7 +53,8 @@ def _half_of(name: str) -> str | None:
     return None
 
 
-def check_measurement(store_root, measurement_id) -> dict:
+def check_measurement(store_root, measurement_id, expected=None) -> dict:
+    """`expected`: view ids that must be in the manifest, besides those of meta.json."""
     store = Path(store_root)
     mid = measurement_id
     fails: list[str] = []
@@ -108,6 +114,12 @@ def check_measurement(store_root, measurement_id) -> dict:
     else:
         fail("totals", f"{mid}/meta.json is missing")
     views_meta = smeta.get("views", {})
+    have = {r["view_id"] for r in rows}
+    absent = sorted((set(views_meta) | set(expected or ())) - have)
+    if absent:
+        fail("expected_views", f"not in the manifest: {', '.join(absent)}")
+    else:
+        ok("expected_views")
     ladder = {}
     for vid, parts in sorted(by_view.items()):
         _m, view, _v = _ids.parse_view_id(vid)
@@ -137,11 +149,13 @@ def check_measurement(store_root, measurement_id) -> dict:
                     ok("halves_sum")
                 vm = views_meta.get(vid, {})
                 for k, f in fs.items():
-                    n_main = int(f.attrs.get("n_main", -1))
-                    meta_main = vm.get(k, {}).get("main_chrom_lines")
-                    if totals[k] != n_main or meta_main is None or totals[k] != int(meta_main):
-                        fail("totals", f"{parts[k].name}: starts total {totals[k]}, n_main attr "
-                                       f"{n_main}, meta.json main_chrom_lines {meta_main}")
+                    on_grid = int(f.attrs.get("n_main", -1)) - int(f.attrs.get("n_off_grid", 0))
+                    km = vm.get(k, {})
+                    meta_on = (None if km.get("main_chrom_lines") is None
+                               else int(km["main_chrom_lines"]) - int(km.get("n_off_grid", 0)))
+                    if totals[k] != on_grid or meta_on is None or totals[k] != meta_on:
+                        fail("totals", f"{parts[k].name}: starts total {totals[k]}, attrs "
+                                       f"n_main - n_off_grid {on_grid}, meta.json {meta_on}")
                     else:
                         ok("totals")
                 if view == "base":
@@ -204,14 +218,23 @@ def main(argv=None) -> int:
     ap.add_argument("--ids", help="file of measurement ids (first column; default: every "
                                   "MANIFEST.d entry)")
     ap.add_argument("--merge", action="store_true", help="also write store/MANIFEST.tsv")
+    ap.add_argument("--catalogue", help="catalogue dir: also require each measurement's views")
     a = ap.parse_args(argv)
     cfg = _config.load(a.config)
     store = Path(cfg["store"])
     mids = (_read_ids(a.ids) if a.ids
             else sorted(p.stem for p in (store / "MANIFEST.d").glob("*.tsv")))
+    cat = reg = None
+    if a.catalogue:
+        from . import catalogue as _catalogue
+        cat = _catalogue.load(a.catalogue)
+        reg = cat.registry()
     n_bad = 0
     for mid in mids:
-        r = check_measurement(store, mid)
+        exp = None
+        if cat is not None and mid in cat.measurements:
+            exp = [_ids.view_id(mid, v, reg[v]["version"]) for v in cat.views(mid)]
+        r = check_measurement(store, mid, exp)
         for line in r["failures"]:
             print(line)
         n_bad += not r["ok"]
