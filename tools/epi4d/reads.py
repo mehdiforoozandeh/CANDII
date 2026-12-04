@@ -23,23 +23,30 @@ chip-seq-pipeline2 v2.2.2 image (`cfg["sif"]`) with the pilot's arguments. Chang
    already pair-filtered) keeps read 1 of each pair (`samtools view -f 64`). Both clear the pair
    flags (0x1, 0x2, 0x8, 0x20, 0x40, 0x80) and the mate fields, then run the single-end ENCODE
    filter with Picard dedup, bam2ta, and (ChIP-seq) single-end xcor on the single-end no-dedup
-   filtered reads: `meta["view_fraglen"]["pe2se"]`.
+   filtered reads: `meta["view_fraglen"]["pe2se"]`. The view covers the paired-end replicates
+   only (decision A36): `meta["pe2se_replicates"]`, `meta["pe2se_depth"]` (lines).
 5. Every random step takes its seed from `ids.seed(view_id)` and runs inside the image: the
    `--pseudoreplication-random-seed` of `encode_task_spr.py` (the halves pr1 and pr2 of every view),
    the `srand` of each depth rung, and the `srand` of control mixing (ChIP reads: the view seed;
-   control reads: `ids.seed(view_id + ":control")`). The depth ladder is nested (decision A25):
-   depth50 = base x 0.5, depth25 = depth50 x 0.5, depth10 = depth25 x 0.4, one draw per fragment
-   (paired-end: per 2 lines, as the pilot).
+   control reads: `ids.seed(view_id + ":control")`). An awk `srand` gets `seed % 2147483647`
+   (mawk clamps at 2^31 - 1; decision A36), recorded in `meta["awk_seeds"]`. The depth ladder is
+   nested (decision A25): depth50 = base x 0.5, depth25 = depth50 x 0.5, depth10 = depth25 x 0.4,
+   one draw per fragment (paired-end: per 2 lines, as the pilot).
 6. `crop36` and `crop50` call `emulate.crop` on the base tagAlign; a ChIP-seq crop gets its own xcor
    fragment length on the kept reads (`meta["view_fraglen"]`; paired-end: every first line of a
    fragment).
+7. Replicates of mixed run type (decision A36): an arm's replicates are pooled per run type into
+   parts (`<arm>.SE.tagAlign.gz`, `<arm>.PE.tagAlign.gz`); thinning, control mixing, cropping and
+   the halves run on each part in its own run type, and the view (and each half) is the
+   concatenation of its parts. `spr --paired-end` never sees a single-end line.
+   `meta["run_type_views"]` is SE, PE or mixed per view.
+8. The base tagAlign and each filter arm that was built (`nodedup`, `mapq0`, `pe2se`) are copied to
+   `<reads>/<measurement_id>/<arm>.tagAlign.gz` (decision A3). The input BAMs are deleted after the
+   stage unless `keep_inputs` is set.
+
 Keys of `meta` read by the count stage: `fraglen` (base, from xcor; None when not ChIP-seq),
 `view_fraglen` ({view: fraglen} for crop36, crop50 and pe2se of ChIP-seq), `pe2se_source`,
 `inputs_md5` ({role: md5}, md5s joined by ',' over replicates), `views`, `halves`, `seeds`, `lines`.
-
-7. The base tagAlign and each filter arm that was built (`nodedup`, `mapq0`, `pe2se`) are copied to
-   `<reads>/<measurement_id>/<arm>.tagAlign.gz` (decision A3). The input BAMs are deleted after the
-   stage unless `keep_inputs` is set.
 
 Control mixing (ctlmix25, ctlmix50; ChIP-seq only) reads the control unit's base tagAlign from
 `<reads>/<control_unit>/` and its `<work>/<control_unit>/meta.json`. When the control's prep has not
@@ -291,8 +298,12 @@ class Plan:
             raise ValueError(f"{self.mid}: no inputs")
         self.steps: list[Step] = []
         self.ta: dict[str, Path] = {}          # view -> tagAlign
-        self.pe_view: dict[str, bool] = {}     # view -> tagAlign is paired-end
+        self.pe_view: dict[str, bool] = {}     # view -> every line is in a 2-line fragment
         self.halves: dict[str, list[Path]] = {}
+        self.parts: dict[str, list[tuple[Path, bool]]] = {}  # view -> [(tagAlign, paired-end)]
+        self.rt_view: dict[str, str] = {}      # view -> SE, PE or mixed
+        self.awk_seeds: dict[str, int] = {}
+        self.pe2se_reps: list[str] = []
         self.xcor: dict[str, list[Path]] = {}  # "base" / "pe2se" / "cropK" -> fraglen files
         self.fraglen_src: list[str] = []
         self.pending: dict[str, str] = {}
@@ -351,15 +362,18 @@ class Plan:
         fl = x / "fraglen.txt"
         src = bam_ref
         if pe:
-            self.add(name="xcor_r1", view=view, image=True, cwd=str(x), dl=dl, outputs=(fl,),
+            r1 = x / "R1.bam"
+            self.add(name="xcor_r1", view=view, image=True, cwd=str(x), dl=dl, outputs=(r1,),
+                     done_if=lambda fl=fl: fl.exists(),
                      cmd=(f"{_one_bam(bam_ref)} && samtools view -@ {self.nth} -b -f 64 "
-                          f"-o {q(x / 'R1.bam')} \"$B\""))
-            src = str(x / "R1.bam")
-        self.add(name="xcor_bam2ta", view=view, image=True, cwd=str(x), dl=dl, outputs=(fl,),
+                          f"-o {q(r1)}.part.bam \"$B\" && mv {q(r1)}.part.bam {q(r1)}"))
+            src = str(r1)
+        self.add(name="xcor_bam2ta", view=view, image=True, cwd=str(x), dl=dl, outputs=(),
+                 done_if=lambda fl=fl, x=x: fl.exists() or bool(list((x / "ta").glob("*.tagAlign.gz"))),
                  cmd=(f"{_one_bam(src)} && rm -rf ta && python3 $(which encode_task_bam2ta.py) "
                       f"\"$B\" --disable-tn5-shift --mito-chr-name chrM --nth {self.nth}"
                       f" --mem-gb {MEM_GB} --out-dir {q(x / 'ta')}"))
-        self.xcor_ta_step(key, view, f"{x}/ta/*.tagAlign.gz", x)
+        self.xcor_ta_step(key, view, f"{q(x)}/ta/*.tagAlign.gz", x)
 
     def xcor_ta_step(self, key, view, ta_glob: str, x: Path):
         fl = x / "fraglen.txt"
@@ -371,10 +385,27 @@ class Plan:
                       f"set -- {q(x)}/*.cc.fraglen.txt && [ $# -eq 1 ] && cp \"$1\" {q(fl)}"))
         self.xcor.setdefault(key, []).append(fl)
 
-    def pool_step(self, arm, tas: list[Path], out: Path):
-        self.add(name="pool", view=arm, outputs=(out, _lines(out)),
+    def pool_step(self, view, tas: list[Path], out: Path, name="pool"):
+        self.add(name=name, view=view, outputs=(out, _lines(out)),
                  cmd=(f"cat {' '.join(q(t) for t in tas)} > {q(out)}.part && "
                       f"mv {q(out)}.part {q(out)} && gzip -dcf {q(out)} | wc -l > {q(_lines(out))}"))
+
+    # ---- parts: a view is one tagAlign per run type (A36); a mixed view is their concatenation
+
+    def part_path(self, d: Path, stem: str, parts_n: int, pe: bool) -> Path:
+        return d / (f"{stem}.tagAlign.gz" if parts_n == 1 else f"{stem}.{_tag(pe)}.tagAlign.gz")
+
+    def set_view(self, view, parts: list[tuple[Path, bool]], out: Path, requested=True):
+        """Record the parts of a view; with more than one part, concatenate them into `out`."""
+        self.parts[view] = parts
+        if len(parts) > 1:
+            self.pool_step(view, [p for p, _ in parts], out, name="join_parts")
+        else:
+            out = parts[0][0]
+        if requested:
+            self.ta[view] = out
+            self.pe_view[view] = all(pe for _, pe in parts)
+            self.rt_view[view] = _run_type([pe for _, pe in parts])
 
     # ---- the measurement
 
@@ -387,8 +418,7 @@ class Plan:
                      "noseq_filter": "noseq"}[bs]
         P = W / "pooled"
         arms = ["base"] + [x for x in FILTER_ARMS if x in self.views]
-        rep_tas: dict[str, list[Path]] = {x: [] for x in arms}
-        arm_pe: dict[str, list[bool]] = {x: [] for x in arms}
+        rep_tas: dict[str, list[tuple[Path, bool]]] = {x: [] for x in arms}
         for r, rep in self.reps.items():
             D = W / f"rep{r}"
             # base
@@ -405,8 +435,7 @@ class Plan:
                 self.filter_step("filter_base", "base", bam, d, filter_args(a, pe, "base", self.cfg),
                                  out, dl=f)
                 self.bam2ta_step("bam2ta_base", "base", str(d), d, out, pe, self.tn5())
-            rep_tas["base"].append(out)
-            arm_pe["base"].append(pe)
+            rep_tas["base"].append((out, pe))
             # filter arms and the no-dedup reads of xcor
             src = self.src_row(rep)
             need_nd = "nodedup" in arms or (self.chip and src is not None)
@@ -424,8 +453,7 @@ class Plan:
                     self.filter_step(f"filter_{arm}", arm, sbam, d,
                                      filter_args(a, spe, arm, self.cfg), out, dl=sf)
                     self.bam2ta_step(f"bam2ta_{arm}", arm, str(d), d, out, spe, self.tn5())
-                    rep_tas[arm].append(out)
-                    arm_pe[arm].append(spe)
+                    rep_tas[arm].append((out, spe))
                 else:  # nodedup BAM for xcor only
                     self.filter_step(f"filter_{arm}", "xcor", sbam, d,
                                      filter_args(a, spe, arm, self.cfg), fl_done, dl=sf)
@@ -437,10 +465,13 @@ class Plan:
                     self.xcor_steps("base", "xcor", str(bam), D / "xcor", pe, dl=f)
                     self.fraglen_src.append("released_filtered")
         for arm in arms:
-            out = P / f"{arm}.tagAlign.gz"
-            self.pool_step(arm, rep_tas[arm], out)
-            self.ta[arm] = out
-            self.pe_view[arm] = any(arm_pe[arm])
+            groups = _by_run_type(rep_tas[arm])
+            parts = []
+            for pe, tas in groups:
+                out = self.part_path(P, arm, len(groups), pe)
+                self.pool_step(arm, tas, out)
+                parts.append((out, pe))
+            self.set_view(arm, parts, P / f"{arm}.tagAlign.gz")
             self.arms_built.append(arm)
         if "pe2se" in self.views:
             self._pe2se(P)
@@ -460,6 +491,7 @@ class Plan:
                           f"mv {q(dst)}.part {q(dst)} && cp {q(_lines(src))} {q(_lines(dst))}"))
 
     def _pe2se(self, P: Path):
+        """The view covers the paired-end replicates only (A36): `pe2se_replicates`."""
         how = self.m.get("pe2se_source", "")
         if how not in ("unfiltered", "filtered"):
             raise ValueError(f"{self.mid}: view pe2se needs pe2se_source unfiltered or filtered, "
@@ -479,8 +511,8 @@ class Plan:
             self.add(name="pe2se_se_bam", view="pe2se", image=True, cwd=str(D), dl=f,
                      outputs=(se,),
                      cmd=(f"samtools view -h{sel} {q(bam)} | awk -v RN={rn} {q(PE2SE_AWK)} | "
-                          f"samtools view -@ {self.nth} -b -o {q(se)}.part - && "
-                          f"mv {q(se)}.part {q(se)}"))
+                          f"samtools view -@ {self.nth} -b -o {q(se)}.part.bam - && "
+                          f"mv {q(se)}.part.bam {q(se)}"))
             d = D / "filter"
             self.filter_step("filter_pe2se", "pe2se", se, d,
                              filter_args(self.a, False, "base", self.cfg), out)
@@ -492,12 +524,13 @@ class Plan:
                                  filter_args(self.a, False, "nodedup", self.cfg), x / "fraglen.txt")
                 self.xcor_steps("pe2se", "pe2se", str(nd), x, False)
             tas.append(out)
+            self.pe2se_reps.append(r)
         if not tas:
             raise ValueError(f"{self.mid}: view pe2se requested, but no replicate has a "
                              f"paired-end {role} BAM")
         out = P / "pe2se.tagAlign.gz"
         self.pool_step("pe2se", tas, out)
-        self.ta["pe2se"], self.pe_view["pe2se"] = out, False
+        self.set_view("pe2se", [(out, False)], out)
         self.arms_built.append("pe2se")
 
     def _depth(self):
@@ -505,23 +538,23 @@ class Plan:
         if not want:
             return
         last = max(DEPTHS.index(v) for v in want)
-        pe = self.pe_view["base"]
-        st = 2 if pe else 1
         V = self.W / "views"
         for view, parent, frac, _of_base in _registry.DEPTH_LADDER[:last + 1]:
-            src = self.ta[parent] if parent == "base" else V / f"{parent}.tagAlign.gz"
-            out = V / f"{view}.tagAlign.gz"
-            self.add(name="thin", view=view, image=True, cwd=str(V), outputs=(out, _lines(out)),
-                     cmd=(f"gzip -dc {q(src)} | awk -v s={self.seed(view)} -v f={frac} -v st={st} "
-                          f"'BEGIN{{srand(s)}} {{if ((NR - 1) % st == 0) u = rand(); "
-                          f"if (u < f) print}}' | gzip -nc > {q(out)}.part && "
-                          f"mv {q(out)}.part {q(out)} && gzip -dc {q(out)} | wc -l > {q(_lines(out))}"))
-            if view in self.views:
-                self.ta[view], self.pe_view[view] = out, pe
+            s = awk_seed(self.seed(view))
+            self.awk_seeds[view] = s
+            src_parts = self.parts[parent]
+            parts = []
+            for src, pe in src_parts:
+                out = self.part_path(V, view, len(src_parts), pe)
+                self.add(name="thin", view=view, image=True, cwd=str(V),
+                         outputs=(out, _lines(out)), cmd=thin_cmd(src, out, s, frac, pe))
+                parts.append((out, pe))
+            self.set_view(view, parts, V / f"{view}.tagAlign.gz", requested=view in self.views)
 
     def _ctlmix(self):
         """ChIP-seq only (synthetic): keep each ChIP fragment with probability 1 - a, add each
-        control fragment with probability min(1, a * N_chip / N_ctl) (the pilot's build)."""
+        control fragment with probability min(1, a * N_chip / N_ctl) (the pilot's build). Each
+        run type of the ChIP reads and the control reads is its own part."""
         want = [v for v in CTLMIX if v in self.views]
         if not self.chip:
             raise ValueError(f"{self.mid}: {want} apply to ChIP-seq only")
@@ -535,60 +568,120 @@ class Plan:
             return
         n_ctl = int(self.ctl_meta["lines"]["base"])
         ctl_pe = bool(self.ctl_meta["paired_end"])
-        pe = self.pe_view["base"]
-        sc, cc = (2 if pe else 1), (2 if ctl_pe else 1)
         base = self.ta["base"]
         V = self.W / "views"
         for v in want:
             a = CTLMIX[v]
-            out = V / f"{v}.tagAlign.gz"
             vid = self.vid(v)
-            s_chip, s_ctl = _ids.seed(vid), _ids.seed(vid + ":control")
+            s_chip, s_ctl = awk_seed(_ids.seed(vid)), awk_seed(_ids.seed(vid + ":control"))
+            self.awk_seeds[v] = s_chip
+            parts = []
+            for src, pe in self.parts["base"]:
+                out = V / f"{v}.chip.{_tag(pe)}.tagAlign.gz"
+                self.add(name="ctlmix", view=v, image=True, cwd=str(V), outputs=(out, _lines(out)),
+                         cmd=(f"gzip -dc {q(src)} | awk -v s={s_chip} -v a={a} -v st={2 if pe else 1} "
+                              f"'BEGIN{{srand(s)}} {{if ((NR - 1) % st == 0) u = rand(); "
+                              f"if (u >= a) print}}' | gzip -nc > {q(out)}.part && "
+                              f"mv {q(out)}.part {q(out)} && gzip -dc {q(out)} | wc -l > {q(_lines(out))}"))
+                parts.append((out, pe))
+            out = V / f"{v}.control.{_tag(ctl_pe)}.tagAlign.gz"
             self.add(name="ctlmix", view=v, image=True, cwd=str(V), outputs=(out, _lines(out)),
-                     cmd=(f"NC=$(cat {q(_lines(base))}) && {{ gzip -dc {q(base)} | "
-                          f"awk -v s={s_chip} -v a={a} -v st={sc} 'BEGIN{{srand(s)}} "
-                          f"{{if ((NR - 1) % st == 0) u = rand(); if (u >= a) print}}' && "
-                          f"gzip -dc {q(ctl_ta)} | awk -v s={s_ctl} -v a={a} -v nc=\"$NC\" "
-                          f"-v nk={n_ctl} -v st={cc} 'BEGIN{{srand(s); p = a * nc / nk; "
+                     cmd=(f"NC=$(cat {q(_lines(base))}) && gzip -dc {q(ctl_ta)} | "
+                          f"awk -v s={s_ctl} -v a={a} -v nc=\"$NC\" -v nk={n_ctl} "
+                          f"-v st={2 if ctl_pe else 1} 'BEGIN{{srand(s); p = a * nc / nk; "
                           f"if (p > 1) p = 1}} {{if ((NR - 1) % st == 0) u = rand(); "
-                          f"if (u < p) print}}'; }} | gzip -nc > {q(out)}.part && "
+                          f"if (u < p) print}}' | gzip -nc > {q(out)}.part && "
                           f"mv {q(out)}.part {q(out)} && gzip -dc {q(out)} | wc -l > {q(_lines(out))}"))
-            self.ta[v] = out
-            # spr --paired-end only when every line belongs to a 2-line fragment
-            self.pe_view[v] = pe and ctl_pe
-            self.p_ctl[v] = {"a": a, "n_ctl": n_ctl, "control_unit": cu, "seed_control": s_ctl}
+            parts.append((out, ctl_pe))
+            self.set_view(v, parts, V / f"{v}.tagAlign.gz")
+            self.p_ctl[v] = {"a": a, "n_ctl": n_ctl, "control_unit": cu,
+                             "awk_seed_control": s_ctl}
 
     def _crop(self, view, k):
         V = self.W / "views"
-        out = V / f"{view}.tagAlign.gz"
-        pe = self.pe_view["base"]
-        self.add(name="crop", view=view, outputs=(out,), fn=_crop,
-                 args=(str(self.ta["base"]), str(out), k, self.cfg[f"umap_k{k}"], pe))
-        self.add(name="count_lines", view=view, outputs=(_lines(out),),
-                 cmd=f"gzip -dc {q(out)} | wc -l > {q(_lines(out))}")
-        self.ta[view], self.pe_view[view] = out, pe
+        src_parts = self.parts["base"]
+        parts = []
+        for src, pe in src_parts:
+            out = self.part_path(V, view, len(src_parts), pe)
+            self.add(name="crop", view=view, outputs=(out,), fn=_crop,
+                     args=(str(src), str(out), k, self.cfg[f"umap_k{k}"], pe))
+            self.add(name="count_lines", view=view, outputs=(_lines(out),),
+                     cmd=f"gzip -dc {q(out)} | wc -l > {q(_lines(out))}")
+            parts.append((out, pe))
+        self.set_view(view, parts, V / f"{view}.tagAlign.gz")
         if self.chip:
             x = self.W / f"xcor_{view}"
-            if pe:  # read 1 of each fragment, as chip.wdl's xcor: the first of each 2 lines
-                r1 = x / "r1.tagAlign.gz"
-                self.add(name="xcor_r1", view=view, image=True, cwd=str(x),
-                         outputs=(x / "fraglen.txt",),
-                         cmd=(f"gzip -dc {q(out)} | awk 'NR % 2 == 1' | gzip -nc > {q(r1)}"))
-                self.xcor_ta_step(view, view, q(r1), x)
-            else:
-                self.xcor_ta_step(view, view, q(out), x)
+            fl = x / "fraglen.txt"
+            if len(parts) == 1 and not parts[0][1]:
+                self.xcor_ta_step(view, view, q(parts[0][0]), x)
+                return
+            # read 1 of each fragment, as chip.wdl's xcor: the first of each 2 lines of a PE part
+            r1 = x / "r1.tagAlign.gz"
+            sub = "; ".join(f"gzip -dc {q(p)}" + (" | awk 'NR % 2 == 1'" if pe else "")
+                            for p, pe in parts)
+            self.add(name="xcor_r1", view=view, image=True, cwd=str(x), outputs=(r1,),
+                     done_if=lambda fl=fl: fl.exists(),
+                     cmd=f"{{ {sub}; }} | gzip -nc > {q(r1)}.part && mv {q(r1)}.part {q(r1)}")
+            self.xcor_ta_step(view, view, q(r1), x)
 
     def _halves(self, view):
+        """encode_task_spr.py per part, in the part's own run type; the halves of a mixed view
+        are the concatenations of the parts' halves."""
         V = self.W / "views"
-        d = V / f"spr_{view}"
-        pr = [V / f"{view}.pr1.tagAlign.gz", V / f"{view}.pr2.tagAlign.gz"]
-        self.add(name="spr", view=view, image=True, cwd=str(d), outputs=tuple(pr),
-                 cmd=(f"python3 $(which encode_task_spr.py) {q(self.ta[view])}"
-                      f"{' --paired-end' if self.pe_view[view] else ''}"
-                      f" --pseudoreplication-random-seed {self.seed(view)} --out-dir {q(d)} && "
-                      f"set -- {q(d)}/*.pr1.tagAlign.gz && [ $# -eq 1 ] && mv \"$1\" {q(pr[0])} && "
-                      f"set -- {q(d)}/*.pr2.tagAlign.gz && [ $# -eq 1 ] && mv \"$1\" {q(pr[1])}"))
-        self.halves[view] = pr
+        final = [V / f"{view}.pr1.tagAlign.gz", V / f"{view}.pr2.tagAlign.gz"]
+        parts = self.parts[view]
+        prs = []
+        for src, pe in parts:
+            one = len(parts) == 1
+            stem = Path(src).name[:-len(".tagAlign.gz")]   # unique per part
+            d = V / (f"spr_{view}" if one else f"spr_{stem}")
+            pr = final if one else [V / f"{stem}.pr1.tagAlign.gz", V / f"{stem}.pr2.tagAlign.gz"]
+            self.add(name="spr", view=view, image=True, cwd=str(d), outputs=tuple(pr),
+                     cmd=(f"python3 $(which encode_task_spr.py) {q(src)}"
+                          f"{' --paired-end' if pe else ''}"
+                          f" --pseudoreplication-random-seed {self.seed(view)} --out-dir {q(d)} && "
+                          f"set -- {q(d)}/*.pr1.tagAlign.gz && [ $# -eq 1 ] && mv \"$1\" {q(pr[0])} && "
+                          f"set -- {q(d)}/*.pr2.tagAlign.gz && [ $# -eq 1 ] && mv \"$1\" {q(pr[1])}"))
+            prs.append(pr)
+        if len(parts) > 1:
+            for i in (0, 1):
+                self.add(name="join_halves", view=view, outputs=(final[i],),
+                         cmd=(f"cat {' '.join(q(p[i]) for p in prs)} > {q(final[i])}.part && "
+                              f"mv {q(final[i])}.part {q(final[i])}"))
+        self.halves[view] = final
+
+
+AWK_SEED_MOD = 2147483647  # mawk clamps srand at 2^31 - 1 (decision A36)
+
+
+def awk_seed(seed: int) -> int:
+    return int(seed) % AWK_SEED_MOD
+
+
+def thin_cmd(src, out, seed: int, frac: float, pe: bool) -> str:
+    """Bernoulli thinning in awk: one draw per fragment (2 lines for paired-end), keep u < frac."""
+    return (f"gzip -dc {q(src)} | awk -v s={seed} -v f={frac} -v st={2 if pe else 1} "
+            f"'BEGIN{{srand(s)}} {{if ((NR - 1) % st == 0) u = rand(); "
+            f"if (u < f) print}}' | gzip -nc > {q(out)}.part && "
+            f"mv {q(out)}.part {q(out)} && gzip -dc {q(out)} | wc -l > {q(_lines(out))}")
+
+
+def _tag(pe: bool) -> str:
+    return "PE" if pe else "SE"
+
+
+def _run_type(pes: list[bool]) -> str:
+    return "PE" if all(pes) else "SE" if not any(pes) else "mixed"
+
+
+def _by_run_type(items: list[tuple[Path, bool]]) -> list[tuple[bool, list[Path]]]:
+    """[(pe, [paths])], SE first, in replicate order within a run type."""
+    out = []
+    for pe in (False, True):
+        paths = [p for p, x in items if x == pe]
+        if paths:
+            out.append((pe, paths))
+    return out
 
 
 def _lines(p: Path) -> Path:
@@ -704,6 +797,8 @@ def prepare(m: dict, cfg: dict, views: list[str], *, keep_inputs: bool | None = 
         "pe2se_source": m.get("pe2se_source", "") if "pe2se" in built else "",
         "paired_end": plan.pe_view["base"],
         "paired_end_views": {v: plan.pe_view[v] for v in built},
+        "run_type_views": {v: plan.rt_view[v] for v in built},
+        "awk_seeds": dict(sorted(plan.awk_seeds.items())),
         "fraglen": None,
         "fraglen_source": None,
         "view_fraglen": {},
@@ -729,6 +824,9 @@ def prepare(m: dict, cfg: dict, views: list[str], *, keep_inputs: bool | None = 
     for k, files in plan.xcor.items():
         if k != "base":
             meta["view_fraglen"][k] = mean_fraglen(files)
+    if "pe2se" in built:
+        meta["pe2se_replicates"] = list(plan.pe2se_reps)
+        meta["pe2se_depth"] = meta["lines"]["pe2se"]
     if plan.p_ctl:
         n_chip = meta["lines"]["base"]
         meta["ctlmix"] = {v: {**d, "n_chip": n_chip,

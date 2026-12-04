@@ -165,12 +165,14 @@ def test_chip_se_plan(cat, cfg):
     assert "xcor_r1" not in s.names("xcor")              # single-end
     assert meta["fraglen"] == 100 and meta["fraglen_source"] == "released_filtered"
     assert meta["view_fraglen"] == {"crop36": 100, "crop50": 100}
-    assert s.names().count("spr") == len(m["views"])
+    # one spr per view part: the 2 ctlmix views have a ChIP part and a control part
+    assert s.names().count("spr") == len(m["views"]) + 2
+    assert s.names().count("join_halves") == 4
     assert sorted(meta["halves"]) == sorted(m["views"])
     assert [r[1] for r in s.rec if r[0] == "call"] == ["crop", "crop"]
     crop = [r[3] for r in s.rec if r[0] == "call"]
     assert crop[0][2:] == (36, "/ref/k36.bed.gz", False) and crop[1][2:] == (50, "/ref/k50.bed.gz", False)
-    assert s.names().count("ctlmix") == 2 and meta["pending"] == {}
+    assert s.names().count("ctlmix") == 4 and meta["pending"] == {}
     assert meta["ctlmix"]["ctlmix25"]["p_ctl"] == pytest.approx(0.25 * 100 / 1000)
     assert set(meta["reads"]) == {"base"} and s.names().count("keep_reads") == 1
     assert sorted(s.removed) == sorted(str(Path(cfg["dl"]) / f) for f in
@@ -197,6 +199,7 @@ def test_chip_pe_sample10_plan(cat, cfg):
                                               + str(Path(cfg["work"]) / CHP / "rep1/pe2se/filter"))
     assert "--no-dup-removal" in s.cmds("filter_pe2se_nodedup")[0]
     assert meta["pe2se_source"] == "unfiltered" and meta["view_fraglen"]["pe2se"] == 100
+    assert meta["pe2se_replicates"] == ["1"] and meta["pe2se_depth"] == 100
     assert meta["paired_end"] is True and meta["paired_end_views"]["pe2se"] is False
     assert set(meta["reads"]) == {"base", "nodedup", "mapq0", "pe2se"}
     assert set(meta["inputs_md5"]) == {"filtered", "unfiltered"}
@@ -271,7 +274,8 @@ def test_depth_ladder_is_nested(cat, cfg):
     assert thin[1].startswith(f"gzip -dc {w}/views/depth50.tagAlign.gz") and "-v f=0.5 " in thin[1]
     assert thin[2].startswith(f"gzip -dc {w}/views/depth25.tagAlign.gz") and "-v f=0.4 " in thin[2]
     for c, v in zip(thin, ("depth50", "depth25", "depth10")):
-        assert f"-v s={meta['seeds'][v]} " in c and "-v st=1 " in c
+        assert f"-v s={meta['awk_seeds'][v]} " in c and "-v st=1 " in c
+        assert meta["awk_seeds"][v] == meta["seeds"][v] % 2147483647
     # a deeper rung alone still builds its parents, which are not views
     s2, meta2 = _prep(cat, cfg, TFS, views=["base", "depth10"])
     assert len(s2.cmds("thin")) == 3 and sorted(meta2["views"]) == ["base", "depth10"]
@@ -291,14 +295,18 @@ def test_seeds_differ_per_view_and_are_stable(cat, cfg):
         assert sd == ids.seed(ids.view_id(CHS, v, 1))
     spr = s.cmds("spr")
     for v in meta["views"]:
-        assert sum(f"--pseudoreplication-random-seed {seeds[v]} " in c for c in spr) == 1
+        n = 2 if v.startswith("ctlmix") else 1
+        assert sum(f"--pseudoreplication-random-seed {seeds[v]} " in c for c in spr) == n
     s2, meta2 = _prep(cat, cfg.copy() | {"work": cfg["work"] + "2", "store": cfg["store"] + "2"},
                       CHS)
     assert meta2["seeds"] == seeds
     assert seeds != _prep(cat, cfg, TFS)[1]["seeds"]
     mix = s.cmds("ctlmix")[0]
     vid = ids.view_id(CHS, "ctlmix25", 1)
-    assert f"-v s={ids.seed(vid)} " in mix and f"-v s={ids.seed(vid + ':control')} " in mix
+    ctl = [c for c in s.cmds("ctlmix") if "ENCSR900CTL" in c][0]
+    assert f"-v s={ids.seed(vid) % 2147483647} " in mix
+    assert f"-v s={ids.seed(vid + ':control') % 2147483647} " in ctl
+    assert meta["ctlmix"]["ctlmix25"]["awk_seed_control"] == ids.seed(vid + ":control") % 2147483647
 
 
 def test_image_steps(cat, cfg):
@@ -376,3 +384,228 @@ def test_download_fetch_skips_verified(tmp_path):
                         "bytes": "1"}, str(tmp_path))
     assert r["skipped"] is True and r["bytes"] == 1
     assert download.md5(tmp_path / "a.bam") == "9dd4e461268c8034f5c8564e155c67a6"
+
+
+# --------------------------------------------------------------------------- awk draws
+
+def _write_ta(path, n, chrom="chr1"):
+    import gzip
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt") as f:
+        for i in range(n):
+            f.write(f"{chrom}\t{i * 10}\t{i * 10 + 36}\tN\t1000\t{'+' if i % 2 == 0 else '-'}\n")
+
+
+def _lines_of(path):
+    import gzip
+    with gzip.open(path, "rt") as f:
+        return f.readlines()
+
+
+def _bash(cmd):
+    import subprocess
+    subprocess.run(["bash", "-c", "set -o pipefail; " + cmd], check=True)
+
+
+def test_thin_awk_nests_and_seeds_differ(tmp_path):
+    base = tmp_path / "base.tagAlign.gz"
+    _write_ta(base, 5000)
+    prev, got = base, {}
+    for view, _parent, frac, _ in reads._registry.DEPTH_LADDER:
+        out = tmp_path / f"{view}.tagAlign.gz"
+        _bash(reads.thin_cmd(prev, out, reads.awk_seed(ids.seed(f"m.{view}.v1")), frac, False))
+        got[view] = _lines_of(out)
+        assert int((tmp_path / f"{view}.tagAlign.gz.lines").read_text().split()[0]) == len(got[view])
+        prev = out
+    assert set(got["depth10"]) <= set(got["depth25"]) <= set(got["depth50"])
+    assert 2200 < len(got["depth50"]) < 2800 and 1000 < len(got["depth25"]) < 1500
+    assert 300 < len(got["depth10"]) < 700
+    a, b = tmp_path / "a.tagAlign.gz", tmp_path / "b.tagAlign.gz"
+    _bash(reads.thin_cmd(base, a, 12345, 0.5, False))
+    _bash(reads.thin_cmd(base, b, 54321, 0.5, False))
+    assert _lines_of(a) != _lines_of(b)
+    # paired-end: the 2 lines of a fragment are kept or dropped together
+    c = tmp_path / "c.tagAlign.gz"
+    _bash(reads.thin_cmd(base, c, 7, 0.5, True))
+    idx = [int(x.split("\t")[1]) // 10 for x in _lines_of(c)]
+    assert idx and len(idx) % 2 == 0
+    assert all(idx[k] % 2 == 0 and idx[k + 1] == idx[k] + 1 for k in range(0, len(idx), 2))
+
+
+def test_awk_seed_is_below_mawk_clamp():
+    assert reads.awk_seed(2**32 - 1) == (2**32 - 1) % 2147483647
+    assert reads.awk_seed(2**32 - 1) < 2**31 - 1
+    assert reads.awk_seed(5) == 5
+
+
+# --------------------------------------------------------------------------- mixed run types
+
+def _mixed(cat):
+    """CHS with replicate 2 paired-end: one SE and one PE replicate."""
+    m = cat.measurement(CHS)
+    m["inputs"] = [dict(r) for r in m["inputs"]]
+    m["inputs"][1]["run_type"] = "PE"
+    return m
+
+
+def test_mixed_run_type_arm_is_split_by_run_type(cat, cfg):
+    _ready_control(cfg, CTL)
+    m = _mixed(cat)
+    s = Stub()
+    meta = reads.prepare(m, cfg, m["views"], runner=s)
+    w = Path(cfg["work"]) / CHS
+    pools = s.cmds("pool")
+    assert any("rep1/base/base.tagAlign.gz" in c and f"{w}/pooled/base.SE.tagAlign.gz" in c
+               for c in pools)
+    assert any("rep2/base/base.tagAlign.gz" in c and f"{w}/pooled/base.PE.tagAlign.gz" in c
+               for c in pools)
+    assert meta["views"]["base"] == str(w / "pooled/base.tagAlign.gz")
+    assert meta["run_type_views"]["base"] == "mixed" and meta["paired_end"] is False
+    thin = s.cmds("thin")
+    assert len(thin) == 6
+    assert sum("-v st=2 " in c and ".PE.tagAlign.gz" in c for c in thin) == 3
+    assert sum("-v st=1 " in c and ".SE.tagAlign.gz" in c for c in thin) == 3
+    spr = s.cmds("spr")
+    for c in spr:
+        src = c.split("encode_task_spr.py) ")[1].split(" ")[0]
+        if "--paired-end" in c:
+            assert src.endswith(".PE.tagAlign.gz"), src
+        else:
+            assert ".PE." not in src, src
+    assert sum("--paired-end" in c for c in spr) > 0
+    joins = s.cmds("join_halves")
+    assert any(c.startswith(f"cat {w}/views/depth50.SE.pr1.tagAlign.gz "
+                            f"{w}/views/depth50.PE.pr1.tagAlign.gz") for c in joins)
+    crop = [r[3] for r in s.rec if r[1] == "crop"]
+    assert [c[4] for c in crop] == [False, True, False, True]
+    assert "awk 'NR % 2 == 1'" in [c for c in s.cmds("xcor_r1") if "crop36" in c][0]
+
+
+# --------------------------------------------------------------------------- Shell, end to end
+
+FAKE_RUNTIME = """#!/bin/bash
+# stand-in for `singularity exec`: drop the flags, cd to --pwd, run what follows the image
+shift
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --pwd) cd "$2"; shift 2;;
+    -B) shift 2;;
+    --*) shift;;
+    *) shift; break;;
+  esac
+done
+exec "$@"
+"""
+
+FAKE_TOOLS = {
+    "encode_task_bam2ta.py": (
+        "import gzip, os, sys\n"
+        "a = sys.argv[1:]; bam = a[0]\n"
+        "out = a[a.index('--out-dir') + 1] if '--out-dir' in a else '.'\n"
+        "os.makedirs(out, exist_ok=True)\n"
+        "name = os.path.basename(bam)[:-4]\n"
+        "with gzip.open(os.path.join(out, name + '.tagAlign.gz'), 'wt') as f:\n"
+        "    for i in range(400):\n"
+        "        f.write(f'chr1\\t{i * 10}\\t{i * 10 + 36}\\tN\\t1000\\t+\\n')\n"),
+    "encode_task_filter.py": (
+        "import os, sys\n"
+        "a = sys.argv[1:]; out = a[a.index('--out-dir') + 1]\n"
+        "name = os.path.basename(a[0])[:-4]\n"
+        "for ext in ('.filt.bam', '.filt.bam.bai', '.lib_complexity.qc'):\n"
+        "    open(os.path.join(out, name + ext), 'w').write('x\\n')\n"),
+    "encode_task_xcor.py": (
+        "import os, sys\n"
+        "a = sys.argv[1:]; out = a[a.index('--out-dir') + 1]\n"
+        "open(os.path.join(out, 'x.cc.fraglen.txt'), 'w').write('180\\n')\n"
+        "open(os.path.join(out, 'x.cc.qc'), 'w').write('qc\\n')\n"),
+    "encode_task_spr.py": (
+        "import gzip, os, sys\n"
+        "a = sys.argv[1:]; ta = a[0]; out = a[a.index('--out-dir') + 1]\n"
+        "step = 2 if '--paired-end' in a else 1\n"
+        "lines = gzip.open(ta, 'rt').readlines()\n"
+        "assert len(lines) % step == 0\n"
+        "name = os.path.basename(ta)[:-len('.tagAlign.gz')]\n"
+        "p1 = gzip.open(os.path.join(out, name + '.pr1.tagAlign.gz'), 'wt')\n"
+        "p2 = gzip.open(os.path.join(out, name + '.pr2.tagAlign.gz'), 'wt')\n"
+        "for k in range(0, len(lines), step):\n"
+        "    (p1 if (k // step) % 2 == 0 else p2).writelines(lines[k:k + step])\n"
+        "p1.close(); p2.close()\n"),
+    "samtools": (
+        "import sys\n"
+        "a = sys.argv[1:]\n"
+        "if '-o' in a:\n"
+        "    if a[-1] == '-':\n"
+        "        sys.stdin.read()\n"
+        "    open(a[a.index('-o') + 1], 'w').write('bam\\n')\n"
+        "else:\n"
+        "    print('@HD\\tVN:1.6')\n"),
+}
+
+
+@pytest.fixture
+def fake_shell(tmp_path, monkeypatch, cfg):
+    import gzip
+    import os
+    import stat
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    rt = bin_ / "fake_runtime"
+    rt.write_text(FAKE_RUNTIME)
+    rt.chmod(rt.stat().st_mode | stat.S_IXUSR)
+    os.symlink(sys.executable, bin_ / "python3")
+    for name, code in FAKE_TOOLS.items():
+        p = bin_ / name
+        p.write_text((f"#!{sys.executable}\n" if name == "samtools" else "") + code)
+        p.chmod(p.stat().st_mode | stat.S_IXUSR)
+    monkeypatch.setenv("PATH", f"{bin_}:{os.environ['PATH']}")
+
+    def fake_crop(ta_in, ta_out, k, umap_bed, paired_end):
+        lines = _lines_of(ta_in)
+        keep = lines[:-2] if paired_end else lines[:-1]
+        with gzip.open(ta_out, "wt") as f:
+            f.writelines(keep)
+        return {"n_in": len(lines), "n_kept": len(keep)}
+
+    monkeypatch.setattr(reads, "_crop", fake_crop)
+    c = dict(cfg, runtime=str(rt))
+    Path(c["dl"]).mkdir(parents=True)
+    return c
+
+
+def _stage_inputs(cfg, m):
+    for r in m["inputs"]:
+        (Path(cfg["dl"]) / r["file"]).write_text("bam\n")
+        (Path(cfg["dl"]) / (r["file"] + ".md5ok")).write_text(r["md5"] + "\n")
+
+
+def _ready_control_reads(cfg):
+    _ready_control(cfg, CTL, n=300)
+    _write_ta(Path(cfg["reads"]) / CTL / "base.tagAlign.gz", 300, chrom="chr2")
+    Path(cfg["reads"], CTL, "base.tagAlign.gz.lines").write_text("300\n")
+
+
+@pytest.mark.parametrize("which", ["CHS", "CHP", "mixed"])
+def test_shell_runs_full_chip_prepare(cat, fake_shell, which):
+    cfg = fake_shell
+    m = _mixed(cat) if which == "mixed" else cat.measurement({"CHS": CHS, "CHP": CHP}[which])
+    _stage_inputs(cfg, m)
+    _ready_control_reads(cfg)
+    meta = reads.prepare(m, cfg, m["views"])
+    assert meta["pending"] == {} and sorted(meta["views"]) == sorted(m["views"])
+    assert meta["fraglen"] == 180
+    for v in meta["views"]:
+        n = len(_lines_of(meta["views"][v]))
+        pr = [_lines_of(h) for h in meta["halves"][v]]
+        assert len(pr[0]) + len(pr[1]) == meta["lines"][v] == n, v
+    d = {v: set(_lines_of(meta["views"][v])) for v in ("base", "depth50", "depth25", "depth10")}
+    assert d["depth10"] <= d["depth25"] <= d["depth50"] <= d["base"]
+    for a in meta["reads"].values():
+        assert Path(a).exists()
+    assert not any(Path(cfg["dl"]).glob("*.bam"))           # inputs deleted
+    assert meta["view_fraglen"]["crop36"] == 180
+    if which == "CHP":
+        assert meta["view_fraglen"]["pe2se"] == 180 and meta["pe2se_replicates"] == ["1"]
+    if which == "mixed":
+        assert meta["run_type_views"]["depth50"] == "mixed"
+    again = reads.prepare(m, cfg, m["views"])
+    assert again == meta
