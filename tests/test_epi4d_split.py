@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -27,13 +29,27 @@ def write(path, header, rows):
             w.writerow([r[c] for c in header])
 
 
+LINEAGES = ("hematopoietic", "epithelial", "neural", "mesenchymal", "trophoblast")
+BIG = range(1, 9)  # groups 1-8 share a donor and are large: one unit over the Test A cap
+
+
+@pytest.fixture(autouse=True)
+def synthetic_lineages(monkeypatch):
+    """Give the synthetic groups lineages; the real groups keep theirs."""
+    lin = dict(S.LINEAGE)
+    lin.update({f"CL:{g:07d}": LINEAGES[g % len(LINEAGES)] for g in range(200)})
+    monkeypatch.setattr(S, "LINEAGE", lin)
+
+
 def synth(d: Path, n_groups=60, shared_donor=True, unbuildable=()):
-    """A synthetic catalogue: n_groups groups of 1-3 cell types, 6 assays per cell type."""
+    """A synthetic catalogue: n_groups groups of 1-3 cell types, 6 assays per cell type; groups
+    1-8 have 60 cell types each, so the unit they form holds most measurements."""
     rng = random.Random(7)
     meas, cts, grps, spec = [], [], [], []
     for g in range(n_groups):
         gid = f"CL:{g:07d}"
-        members = [f"c{g:03d}{x}" for x in "abc"[:1 + g % 3]]
+        members = ([f"c{g:03d}x{i:02d}" for i in range(60)] if g in BIG
+                   else [f"c{g:03d}{x}" for x in "abc"[:1 + g % 3]])
         grps.append({"group_id": gid, "group_name": f"group {g}", "n_cell_types": len(members),
                      "members": ",".join(members)})
         for ck in members:
@@ -43,7 +59,7 @@ def synth(d: Path, n_groups=60, shared_donor=True, unbuildable=()):
                     uid = f"ENCODE|X{ck}{a}{rep}"
                     mid = ids.measurement_id(uid)
                     donor = f"D{ck}"
-                    if shared_donor and g in (1, 2, 3, 4, 5, 6, 7, 8) and a == "H3K4me3":
+                    if shared_donor and g in BIG and a == "H3K4me3":
                         donor = "Dshared"  # one donor across 8 groups
                     meas.append({"measurement_id": mid, "uid": uid, "source": "ENCODE",
                                  "accession": f"X{ck}{a}{rep}", "cell_key": ck, "assay": a,
@@ -117,28 +133,42 @@ def test_balance_levels_need_20_training_measurements():
 
 # ------------------------------------------------------------------------------ draw
 
-def test_group_draw_is_a_pure_function_of_the_id():
-    salt = S.salt_of(3)
-    for g in ("CL:0000034", "UBERON:0000955", "EFO:0001086", "new:group"):
-        u = ids.seed(f"{salt}:{g}") / 2 ** 32
-        want = "test_a" if u < 0.1 else "val_groups" if u < 0.2 else "train"
-        assert S.group_arm(salt, g) == want
+def test_units_merge_groups_linked_by_a_donor_or_a_component(tmp_path):
+    rows = S.rows_of(C.load(synth(tmp_path / "cat")))
+    units = S.unit_table(rows)
+    uid = S.unit_of(units)
+    assert len({uid[f"CL:{g:07d}"] for g in BIG}) == 1
+    assert len(units) == 60 - len(BIG) + 1
+    # a shared component links two groups as a shared donor does
+    rows[0] = dict(rows[0], component="shared")
+    other = next(i for i, r in enumerate(rows) if r["group_id"] != rows[0]["group_id"]
+                 and uid[r["group_id"]] != uid[rows[0]["group_id"]])
+    rows[other] = dict(rows[other], component="shared")
+    uid2 = S.unit_of(S.unit_table(rows))
+    assert uid2[rows[0]["group_id"]] == uid2[rows[other]["group_id"]]
 
 
-def test_draw_does_not_depend_on_row_order_or_new_groups(tmp_path):
+def test_draw_is_deterministic_and_free_of_row_order(tmp_path):
     d = synth(tmp_path / "cat")
     rows = S.rows_of(C.load(d))
     a = S.draw(rows, S.salt_of(0))
     shuffled = rows[:]
     random.Random(1).shuffle(shuffled)
     assert S.draw(shuffled, S.salt_of(0)) == a
-    d2 = synth(tmp_path / "cat2", n_groups=70)  # 10 more groups appended
-    rows2 = S.rows_of(C.load(d2))
-    split2 = S.draw(rows2, S.salt_of(0))[0]
-    gid = {r["measurement_id"]: r["group_id"] for r in rows}
-    for m, s in a[0].items():
-        if s in S.GROUP_ARMS:
-            assert split2[m] == s, (m, gid[m])
+    assert S.draw(rows, S.salt_of(0)) == a
+
+
+def test_fill_keeps_the_diversity_rules():
+    units = {f"u{i:02d}": {"groups": {f"u{i:02d}"}, "cell_types": set(), "n": 5 + i % 7,
+                           "lineage": LINEAGES[i % 5]} for i in range(80)}
+    units["big"] = {"groups": {"big"}, "cell_types": set(), "n": 4000, "lineage": "mixed"}
+    chosen, st = S.fill(units, sorted(units), 0.10 * 4320, "x")
+    assert "big" not in chosen  # over 15% of the target
+    assert st["valid"] and st["n_units"] >= S.MIN_UNITS
+    assert st["max_share"] <= S.MAX_UNIT_SHARE and st["lineages"] >= S.MIN_LINEAGES
+    # one lineage over half of the arm fails the check
+    one = {k: dict(u, lineage="epithelial") for k, u in units.items()}
+    assert not S.fill(one, sorted(one), 0.10 * 4320, "x")[1]["valid"]
 
 
 def test_generated_split_keeps_rules(tmp_path):
@@ -147,10 +177,15 @@ def test_generated_split_keeps_rules(tmp_path):
     assert set(cat.split_frozen) == set(cat.measurements)
     eff = S.effective(cat)
     assert set(eff.values()) >= {"train", "test_a", "test_b"}
-    assert S.leaks(cat) == {"group_leak": 0, "donor_leak": 0, "component_leak": 0,
-                            "track_rule_fail": 0}
-    # the shared donor spans several groups; the donor rule set some of it aside
-    assert any(r["reason"].startswith("donor rule") for r in cat.split_changes)
+    assert S.leaks(cat) == {"group_leak": 0, "unit_leak": 0, "donor_leak": 0,
+                            "component_leak": 0, "track_rule_fail": 0}
+    # the shared donor merges groups 1-8 into one unit over the cap: it stays on the train side,
+    # and nothing is set aside for a donor
+    assert not any(r["reason"].startswith("donor") for r in cat.split_changes)
+    assert {S.side(eff[m]) for m, r in cat.split_frozen.items()
+            if r["group_id"] in {f"CL:{g:07d}" for g in BIG}} == {"train"}
+    for st in S.diversity(cat).values():
+        assert st["n_units"] >= S.MIN_UNITS and st["max_share"] <= S.MAX_UNIT_SHARE
     assert S.check_main(["--dir", str(d)]) == 0
     err, _ = cat.check()
     assert err == []
@@ -193,6 +228,7 @@ def test_planted_donor_leak(tmp_path):
     write(d / "measurements.tsv", hdr, rows)
     out = S.leaks(C.load(d))
     assert out["donor_leak"] == 1 and out["group_leak"] == 0
+    assert out["unit_leak"] == 1  # the shared donor now links the two groups into one unit
 
 
 def test_planted_component_leak(tmp_path):
@@ -262,8 +298,8 @@ def test_refill_test_b_replaces_from_the_same_stratum(tmp_path):
                for x in moved)
     assert len({(cat.measurements[x]["cell_key"], cat.measurements[x]["assay"])
                 for x in moved}) == 1
-    assert S.leaks(cat2) == {"group_leak": 0, "donor_leak": 0, "component_leak": 0,
-                             "track_rule_fail": 0}
+    assert S.leaks(cat2) == {"group_leak": 0, "unit_leak": 0, "donor_leak": 0,
+                             "component_leak": 0, "track_rule_fail": 0}
 
 
 def test_refill_refuses_a_training_measurement(tmp_path):
@@ -300,8 +336,20 @@ def test_tracked_split_passes_split_check():
                        cwd=ROOT, env={"PYTHONPATH": str(ROOT / "tools"), "PATH": "/usr/bin:/bin"},
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
-    for k in ("group_leak 0", "donor_leak 0", "component_leak 0"):
+    for k in ("group_leak 0", "unit_leak 0", "donor_leak 0", "component_leak 0"):
         assert k in r.stdout.splitlines()
+    assert any(ln.startswith("test_a n_units ") for ln in r.stdout.splitlines())
+
+
+def test_tracked_test_a_is_diverse():
+    cat = C.load(CFG)
+    st = S.diversity(cat)["test_a"]
+    n = sum(1 for r in cat.split.values() if r["split"] != "set_aside")
+    assert abs(st["n"] - S.TEST_A_FRAC * n) <= S.SIZE_TOL * S.TEST_A_FRAC * n
+    assert st["n_units"] >= S.MIN_UNITS and st["max_share"] <= S.MAX_UNIT_SHARE
+    assert st["lineages"] >= S.MIN_LINEAGES and st["max_lineage_share"] <= S.MAX_LINEAGE_SHARE
+    # no donor set-asides: only decision A40 sets measurements aside at the freeze
+    assert all(r["reason"].startswith(("A40", "refill")) for r in cat.split_changes)
 
 
 def test_split_frozen_sha256_matches():

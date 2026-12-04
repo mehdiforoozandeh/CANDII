@@ -1,217 +1,215 @@
 covariate	level	arm	n_arm	n_train	value_arm	value_train	smd
-log10_depth	mean	test_a	577	3003	7.7230	7.7089	0.0406
-log10_depth	mean	val_groups	323	3003	7.7352	7.7089	0.0707
-log10_depth	mean	test_b	324	2528	7.6736	7.7167	0.1183
-log10_depth	mean	val_tracks	298	2528	7.6868	7.7167	0.0825
-run_type	PE	test_a	624	3372	0.4776	0.2945	0.3829
-run_type	PE	val_groups	350	3372	0.3029	0.2945	0.0183
-run_type	PE	test_b	359	2822	0.2451	0.2980	0.1191
-run_type	PE	val_tracks	342	2822	0.3246	0.2980	0.0574
-run_type	SE	test_a	624	3372	0.4776	0.5759	0.1980
-run_type	SE	val_groups	350	3372	0.6114	0.5759	0.0723
-run_type	SE	test_b	359	2822	0.6100	0.5734	0.0747
-run_type	SE	val_tracks	342	2822	0.5088	0.5734	0.1299
-run_type	mixed	test_a	624	3372	0.0128	0.0267	0.0998
-run_type	mixed	val_groups	350	3372	0.0171	0.0267	0.0652
-run_type	mixed	test_b	359	2822	0.0474	0.0273	0.1060
-run_type	mixed	val_tracks	342	2822	0.0409	0.0273	0.0753
-run_type	unknown	test_a	624	3372	0.0321	0.1029	0.2853
-run_type	unknown	val_groups	350	3372	0.0686	0.1029	0.1229
-run_type	unknown	test_b	359	2822	0.0975	0.1013	0.0129
-run_type	unknown	val_tracks	342	2822	0.1257	0.1013	0.0769
-rl_bin	101-150	test_a	624	3372	0.0272	0.0243	0.0185
-rl_bin	101-150	val_groups	350	3372	0.0400	0.0243	0.0890
-rl_bin	101-150	test_b	359	2822	0.0195	0.0252	0.0383
-rl_bin	101-150	val_tracks	342	2822	0.0205	0.0252	0.0314
-rl_bin	37-50	test_a	624	3372	0.2548	0.1379	0.2975
-rl_bin	37-50	val_groups	350	3372	0.1086	0.1379	0.0893
-rl_bin	37-50	test_b	359	2822	0.1727	0.1361	0.1015
-rl_bin	37-50	val_tracks	342	2822	0.1082	0.1361	0.0852
-rl_bin	51-75	test_a	624	3372	0.3462	0.1676	0.4176
-rl_bin	51-75	val_groups	350	3372	0.2743	0.1676	0.2594
-rl_bin	51-75	test_b	359	2822	0.1643	0.1648	0.0012
-rl_bin	51-75	val_tracks	342	2822	0.2281	0.1648	0.1598
-rl_bin	76-100	test_a	624	3372	0.1266	0.2960	0.4241
-rl_bin	76-100	val_groups	350	3372	0.1429	0.2960	0.3765
-rl_bin	76-100	test_b	359	2822	0.3148	0.2966	0.0394
-rl_bin	76-100	val_tracks	342	2822	0.2690	0.2966	0.0613
-rl_bin	<=36	test_a	624	3372	0.2067	0.2702	0.1493
-rl_bin	<=36	val_groups	350	3372	0.3629	0.2702	0.2003
-rl_bin	<=36	test_b	359	2822	0.2312	0.2753	0.1016
-rl_bin	<=36	val_tracks	342	2822	0.2485	0.2753	0.0610
-rl_bin	unknown	test_a	624	3372	0.0321	0.1029	0.2853
-rl_bin	unknown	val_groups	350	3372	0.0686	0.1029	0.1229
-rl_bin	unknown	test_b	359	2822	0.0975	0.1013	0.0129
-rl_bin	unknown	val_tracks	342	2822	0.1257	0.1013	0.0769
-lab	AMED-CREST	test_a	624	3372	0.0000	0.0255	0.2288
-lab	AMED-CREST	val_groups	350	3372	0.0400	0.0255	0.0815
-lab	AMED-CREST	test_b	359	2822	0.0223	0.0255	0.0211
-lab	AMED-CREST	val_tracks	342	2822	0.0088	0.0255	0.1292
-lab	BLUEPRINT	test_a	624	3372	0.1875	0.1192	0.1904
-lab	BLUEPRINT	val_groups	350	3372	0.0371	0.1192	0.3094
-lab	BLUEPRINT	test_b	359	2822	0.1448	0.1169	0.0828
-lab	BLUEPRINT	val_tracks	342	2822	0.0789	0.1169	0.1281
-lab	Bing Ren, UCSD	test_a	624	3372	0.0000	0.0510	0.3279
-lab	Bing Ren, UCSD	val_groups	350	3372	0.0171	0.0510	0.1875
-lab	Bing Ren, UCSD	test_b	359	2822	0.0836	0.0517	0.1270
-lab	Bing Ren, UCSD	val_tracks	342	2822	0.0439	0.0517	0.0369
-lab	Bradley Bernstein, Broad	test_a	624	3372	0.4295	0.3843	0.0920
-lab	Bradley Bernstein, Broad	val_groups	350	3372	0.3714	0.3843	0.0266
-lab	Bradley Bernstein, Broad	test_b	359	2822	0.4011	0.3955	0.0115
-lab	Bradley Bernstein, Broad	val_tracks	342	2822	0.3977	0.3955	0.0045
-lab	CEEHRC_[CEMT]	test_a	624	3372	0.0224	0.0566	0.1762
-lab	CEEHRC_[CEMT]	val_groups	350	3372	0.0800	0.0566	0.0927
-lab	CEEHRC_[CEMT]	test_b	359	2822	0.0529	0.0546	0.0073
-lab	CEEHRC_[CEMT]	val_tracks	342	2822	0.1023	0.0546	0.1784
-lab	CEEHRC_[EMC_McGill]	test_a	624	3372	0.0417	0.0139	0.1693
-lab	CEEHRC_[EMC_McGill]	val_groups	350	3372	0.0171	0.0139	0.0259
-lab	CEEHRC_[EMC_McGill]	test_b	359	2822	0.0195	0.0131	0.0505
-lab	CEEHRC_[EMC_McGill]	val_tracks	342	2822	0.0146	0.0131	0.0129
-lab	DEEP	test_a	624	3372	0.0785	0.0110	0.3312
-lab	DEEP	val_groups	350	3372	0.0343	0.0110	0.1572
-lab	DEEP	test_b	359	2822	0.0167	0.0106	0.0524
-lab	DEEP	val_tracks	342	2822	0.0175	0.0106	0.0587
-lab	John Stamatoyannopoulos, UW	test_a	624	3372	0.1042	0.1266	0.0704
-lab	John Stamatoyannopoulos, UW	val_groups	350	3372	0.0886	0.1266	0.1231
-lab	John Stamatoyannopoulos, UW	test_b	359	2822	0.0752	0.1339	0.1928
-lab	John Stamatoyannopoulos, UW	val_tracks	342	2822	0.1023	0.1339	0.0980
-lab	Joseph Costello, UCSF	test_a	624	3372	0.0208	0.0347	0.0845
-lab	Joseph Costello, UCSF	val_groups	350	3372	0.0200	0.0347	0.0902
-lab	Joseph Costello, UCSF	test_b	359	2822	0.0474	0.0333	0.0714
-lab	Joseph Costello, UCSF	val_tracks	342	2822	0.0585	0.0333	0.1205
-lab	Michael Snyder, Stanford	test_a	624	3372	0.0337	0.0783	0.1951
-lab	Michael Snyder, Stanford	val_groups	350	3372	0.0800	0.0783	0.0063
-lab	Michael Snyder, Stanford	test_b	359	2822	0.0557	0.0744	0.0759
-lab	Michael Snyder, Stanford	val_tracks	342	2822	0.0643	0.0744	0.0397
-lab	NIH_Roadmap_Epigenomics	test_a	624	3372	0.0401	0.0555	0.0722
-lab	NIH_Roadmap_Epigenomics	val_groups	350	3372	0.0571	0.0555	0.0073
-lab	NIH_Roadmap_Epigenomics	test_b	359	2822	0.0557	0.0535	0.0097
-lab	NIH_Roadmap_Epigenomics	val_tracks	342	2822	0.0731	0.0535	0.0805
-lab	Peggy Farnham, USC	test_a	624	3372	0.0064	0.0095	0.0347
-lab	Peggy Farnham, USC	val_groups	350	3372	0.0114	0.0095	0.0191
-lab	Peggy Farnham, USC	test_b	359	2822	0.0028	0.0096	0.0866
-lab	Peggy Farnham, USC	val_tracks	342	2822	0.0117	0.0096	0.0208
-lab	Richard Myers, HAIB	test_a	624	3372	0.0064	0.0154	0.0868
-lab	Richard Myers, HAIB	val_groups	350	3372	0.0229	0.0154	0.0543
-lab	Richard Myers, HAIB	test_b	359	2822	0.0111	0.0089	0.0229
-lab	Richard Myers, HAIB	val_tracks	342	2822	0.0117	0.0089	0.0281
-source	ENCODE	test_a	624	3372	0.6298	0.7159	0.1843
-source	ENCODE	val_groups	350	3372	0.7343	0.7159	0.0412
-source	ENCODE	test_b	359	2822	0.6880	0.7232	0.0773
-source	ENCODE	val_tracks	342	2822	0.6988	0.7232	0.0539
-source	EpiATLAS	test_a	624	3372	0.3702	0.2841	0.1843
-source	EpiATLAS	val_groups	350	3372	0.2657	0.2841	0.0412
-source	EpiATLAS	test_b	359	2822	0.3120	0.2768	0.0773
-source	EpiATLAS	val_tracks	342	2822	0.3012	0.2768	0.0539
-assay_class	TF	test_a	624	3372	0.0385	0.0715	0.1452
-assay_class	TF	val_groups	350	3372	0.0629	0.0715	0.0344
-assay_class	TF	test_b	359	2822	0.0724	0.0854	0.0481
-assay_class	TF	val_tracks	342	2822	0.0614	0.0854	0.0921
-assay_class	accessibility	test_a	624	3372	0.1090	0.1041	0.0158
-assay_class	accessibility	val_groups	350	3372	0.1171	0.1041	0.0416
-assay_class	accessibility	test_b	359	2822	0.0696	0.1244	0.1858
-assay_class	accessibility	val_tracks	342	2822	0.0819	0.1244	0.1401
-assay_class	broad_histone	test_a	624	3372	0.4712	0.4116	0.1201
-assay_class	broad_histone	val_groups	350	3372	0.4229	0.4116	0.0228
-assay_class	broad_histone	test_b	359	2822	0.5710	0.4918	0.1592
-assay_class	broad_histone	val_tracks	342	2822	0.5526	0.4918	0.1219
-assay_class	control	test_a	624	3372	0.1282	0.1631	0.0991
-assay_class	control	val_groups	350	3372	0.1086	0.1631	0.1597
-assay_class	narrow_histone	test_a	624	3372	0.2532	0.2497	0.0081
-assay_class	narrow_histone	val_groups	350	3372	0.2886	0.2497	0.0877
-assay_class	narrow_histone	test_b	359	2822	0.2869	0.2984	0.0252
-assay_class	narrow_histone	val_tracks	342	2822	0.3041	0.2984	0.0125
-platform	Illumina Genome Analyzer	test_a	624	3372	0.0593	0.0584	0.0037
-platform	Illumina Genome Analyzer	val_groups	350	3372	0.0686	0.0584	0.0416
-platform	Illumina Genome Analyzer	test_b	359	2822	0.0474	0.0503	0.0138
-platform	Illumina Genome Analyzer	val_tracks	342	2822	0.0322	0.0503	0.0914
-platform	Illumina Genome Analyzer II	test_a	624	3372	0.0080	0.0211	0.1091
-platform	Illumina Genome Analyzer II	val_groups	350	3372	0.0171	0.0211	0.0286
-platform	Illumina Genome Analyzer II	test_b	359	2822	0.0167	0.0234	0.0476
-platform	Illumina Genome Analyzer II	val_tracks	342	2822	0.0234	0.0234	0.0000
-platform	Illumina Genome Analyzer IIx	test_a	624	3372	0.0224	0.0848	0.2796
-platform	Illumina Genome Analyzer IIx	val_groups	350	3372	0.0943	0.0848	0.0332
-platform	Illumina Genome Analyzer IIx	test_b	359	2822	0.0418	0.0858	0.1807
-platform	Illumina Genome Analyzer IIx	val_tracks	342	2822	0.0877	0.0858	0.0070
-platform	Illumina HiSeq 2000	test_a	624	3372	0.0946	0.1530	0.1783
-platform	Illumina HiSeq 2000	val_groups	350	3372	0.1743	0.1530	0.0575
-platform	Illumina HiSeq 2000	test_b	359	2822	0.1783	0.1481	0.0817
-platform	Illumina HiSeq 2000	val_tracks	342	2822	0.1842	0.1481	0.0971
-platform	Illumina HiSeq 2000;Illumina HiSeq 2500	test_a	624	3372	0.0657	0.0264	0.1884
-platform	Illumina HiSeq 2000;Illumina HiSeq 2500	val_groups	350	3372	0.0314	0.0264	0.0301
-platform	Illumina HiSeq 2000;Illumina HiSeq 2500	test_b	359	2822	0.0474	0.0273	0.1060
-platform	Illumina HiSeq 2000;Illumina HiSeq 2500	val_tracks	342	2822	0.0322	0.0273	0.0287
-platform	Illumina HiSeq 2500	test_a	624	3372	0.0353	0.1219	0.3262
-platform	Illumina HiSeq 2500	val_groups	350	3372	0.0086	0.1219	0.4715
-platform	Illumina HiSeq 2500	test_b	359	2822	0.1616	0.1297	0.0904
-platform	Illumina HiSeq 2500	val_tracks	342	2822	0.1023	0.1297	0.0855
-platform	Illumina HiSeq 2500;Illumina NextSeq 500	test_a	624	3372	0.0000	0.0074	0.1222
-platform	Illumina HiSeq 2500;Illumina NextSeq 500	val_groups	350	3372	0.0000	0.0074	0.1222
-platform	Illumina HiSeq 2500;Illumina NextSeq 500	test_b	359	2822	0.0000	0.0085	0.1310
-platform	Illumina HiSeq 2500;Illumina NextSeq 500	val_tracks	342	2822	0.0058	0.0085	0.0315
-platform	Illumina HiSeq 4000	test_a	624	3372	0.0321	0.0718	0.1797
-platform	Illumina HiSeq 4000	val_groups	350	3372	0.0886	0.0718	0.0619
-platform	Illumina HiSeq 4000	test_b	359	2822	0.0557	0.0734	0.0718
-platform	Illumina HiSeq 4000	val_tracks	342	2822	0.0731	0.0734	0.0010
-platform	Illumina NextSeq 500	test_a	624	3372	0.2324	0.1005	0.3596
-platform	Illumina NextSeq 500	val_groups	350	3372	0.0829	0.1005	0.0613
-platform	Illumina NextSeq 500	test_b	359	2822	0.0864	0.0989	0.0432
-platform	Illumina NextSeq 500	val_tracks	342	2822	0.1053	0.0989	0.0211
-platform	Illumina NovaSeq 6000	test_a	624	3372	0.0433	0.0300	0.0710
-platform	Illumina NovaSeq 6000	val_groups	350	3372	0.0286	0.0300	0.0082
-platform	Illumina NovaSeq 6000	test_b	359	2822	0.0167	0.0333	0.1064
-platform	Illumina NovaSeq 6000	val_tracks	342	2822	0.0058	0.0333	0.1992
-platform	unknown	test_a	624	3372	0.3702	0.2841	0.1843
-platform	unknown	val_groups	350	3372	0.2657	0.2841	0.0412
-platform	unknown	test_b	359	2822	0.3120	0.2768	0.0773
-platform	unknown	val_tracks	342	2822	0.3012	0.2768	0.0539
-pipeline	atac-seq-pipeline v1.10.0	test_a	624	3372	0.0240	0.0071	0.1370
-pipeline	atac-seq-pipeline v1.10.0	val_groups	350	3372	0.0143	0.0071	0.0697
-pipeline	atac-seq-pipeline v1.10.0	test_b	359	2822	0.0000	0.0085	0.1310
-pipeline	atac-seq-pipeline v1.10.0	val_tracks	342	2822	0.0000	0.0085	0.1310
-pipeline	atac-seq-pipeline v1.9.1	test_a	624	3372	0.0048	0.0193	0.1329
-pipeline	atac-seq-pipeline v1.9.1	val_groups	350	3372	0.0171	0.0193	0.0160
-pipeline	atac-seq-pipeline v1.9.1	test_b	359	2822	0.0111	0.0230	0.0919
-pipeline	atac-seq-pipeline v1.9.1	val_tracks	342	2822	0.0146	0.0230	0.0619
-pipeline	chip-seq-pipeline2 ENCODE3 GRCh38	test_a	624	3372	0.0673	0.1053	0.1355
-pipeline	chip-seq-pipeline2 ENCODE3 GRCh38	val_groups	350	3372	0.0686	0.1053	0.1306
-pipeline	chip-seq-pipeline2 ENCODE3 GRCh38	test_b	359	2822	0.0975	0.1042	0.0222
-pipeline	chip-seq-pipeline2 ENCODE3 GRCh38	val_tracks	342	2822	0.1287	0.1042	0.0764
-pipeline	chip-seq-pipeline2 v1.4.0	test_a	624	3372	0.0032	0.0184	0.1473
-pipeline	chip-seq-pipeline2 v1.4.0	val_groups	350	3372	0.0057	0.0184	0.1163
-pipeline	chip-seq-pipeline2 v1.5.0	test_a	624	3372	0.0000	0.0113	0.1510
-pipeline	chip-seq-pipeline2 v1.5.0	val_groups	350	3372	0.0000	0.0113	0.1510
-pipeline	chip-seq-pipeline2 v1.5.0	test_b	359	2822	0.0111	0.0135	0.0211
-pipeline	chip-seq-pipeline2 v1.5.0	val_tracks	342	2822	0.0058	0.0135	0.0780
-pipeline	chip-seq-pipeline2 v1.5.1	test_a	624	3372	0.0833	0.2301	0.4123
-pipeline	chip-seq-pipeline2 v1.5.1	val_groups	350	3372	0.2171	0.2301	0.0312
-pipeline	chip-seq-pipeline2 v1.5.1	test_b	359	2822	0.2061	0.2172	0.0272
-pipeline	chip-seq-pipeline2 v1.5.1	val_tracks	342	2822	0.1901	0.2172	0.0675
-pipeline	chip-seq-pipeline2 v1.6.0	test_a	624	3372	0.0272	0.0222	0.0322
-pipeline	chip-seq-pipeline2 v1.6.0	val_groups	350	3372	0.0886	0.0222	0.2930
-pipeline	chip-seq-pipeline2 v1.6.0	test_b	359	2822	0.0446	0.0266	0.0972
-pipeline	chip-seq-pipeline2 v1.6.0	val_tracks	342	2822	0.0380	0.0266	0.0647
-pipeline	chip-seq-pipeline2 v1.6.1	test_a	624	3372	0.0689	0.0985	0.1069
-pipeline	chip-seq-pipeline2 v1.6.1	val_groups	350	3372	0.0629	0.0985	0.1310
-pipeline	chip-seq-pipeline2 v1.6.1	test_b	359	2822	0.1309	0.1134	0.0535
-pipeline	chip-seq-pipeline2 v1.6.1	val_tracks	342	2822	0.1170	0.1134	0.0112
-pipeline	chip-seq-pipeline2 v1.8.0	test_a	624	3372	0.2692	0.1074	0.4232
-pipeline	chip-seq-pipeline2 v1.8.0	val_groups	350	3372	0.0971	0.1074	0.0337
-pipeline	chip-seq-pipeline2 v1.8.0	test_b	359	2822	0.1031	0.1088	0.0186
-pipeline	chip-seq-pipeline2 v1.8.0	val_tracks	342	2822	0.1287	0.1088	0.0614
-pipeline	chip-seq-pipeline2 v1.8.1	test_a	624	3372	0.0000	0.0101	0.1427
-pipeline	chip-seq-pipeline2 v1.8.1	val_groups	350	3372	0.0771	0.0101	0.3329
-pipeline	chip-seq-pipeline2 v1.8.1	test_b	359	2822	0.0084	0.0117	0.0335
-pipeline	chip-seq-pipeline2 v1.8.1	val_tracks	342	2822	0.0029	0.0117	0.1031
-pipeline	dnase-seq-pipeline v3.0.0	test_a	624	3372	0.0385	0.0202	0.1086
-pipeline	dnase-seq-pipeline v3.0.0	val_groups	350	3372	0.0257	0.0202	0.0371
-pipeline	dnase-seq-pipeline v3.0.0	test_b	359	2822	0.0139	0.0241	0.0745
-pipeline	dnase-seq-pipeline v3.0.0	val_tracks	342	2822	0.0058	0.0241	0.1507
-pipeline	dnase-seq-pipeline v3.0.0-alpha.2	test_a	624	3372	0.0417	0.0531	0.0538
-pipeline	dnase-seq-pipeline v3.0.0-alpha.2	val_groups	350	3372	0.0457	0.0531	0.0340
-pipeline	dnase-seq-pipeline v3.0.0-alpha.2	test_b	359	2822	0.0446	0.0634	0.0835
-pipeline	dnase-seq-pipeline v3.0.0-alpha.2	val_tracks	342	2822	0.0585	0.0634	0.0207
-pipeline	ihec-chipseq-container v1.1.4	test_a	624	3372	0.3702	0.2841	0.1843
-pipeline	ihec-chipseq-container v1.1.4	val_groups	350	3372	0.2657	0.2841	0.0412
-pipeline	ihec-chipseq-container v1.1.4	test_b	359	2822	0.3120	0.2768	0.0773
-pipeline	ihec-chipseq-container v1.1.4	val_tracks	342	2822	0.3012	0.2768	0.0539
+log10_depth	mean	test_a	530	3494	7.7695	7.7085	0.1733
+log10_depth	mean	val_groups	117	3494	7.8488	7.7085	0.3600
+log10_depth	mean	test_b	335	2963	7.6645	7.7126	0.1355
+log10_depth	mean	val_tracks	355	2963	7.6797	7.7126	0.0916
+run_type	PE	test_a	550	3939	0.2945	0.3250	0.0658
+run_type	PE	val_groups	117	3939	0.5043	0.3250	0.3702
+run_type	PE	test_b	383	3312	0.2663	0.3294	0.1383
+run_type	PE	val_tracks	403	3312	0.3623	0.3294	0.0692
+run_type	SE	test_a	550	3939	0.5855	0.5588	0.0540
+run_type	SE	val_groups	117	3939	0.3333	0.5588	0.4657
+run_type	SE	test_b	383	3312	0.5953	0.5562	0.0793
+run_type	SE	val_tracks	403	3312	0.5112	0.5562	0.0903
+run_type	mixed	test_a	550	3939	0.0891	0.0147	0.3400
+run_type	mixed	val_groups	117	3939	0.1624	0.0147	0.5383
+run_type	mixed	test_b	383	3312	0.0183	0.0154	0.0224
+run_type	mixed	val_tracks	403	3312	0.0149	0.0154	0.0042
+run_type	unknown	test_a	550	3939	0.0309	0.1015	0.2870
+run_type	unknown	val_groups	117	3939	0.0000	0.1015	0.4754
+run_type	unknown	test_b	383	3312	0.1201	0.0990	0.0675
+run_type	unknown	val_tracks	403	3312	0.1117	0.0990	0.0411
+rl_bin	101-150	test_a	550	3939	0.1055	0.0129	0.3997
+rl_bin	101-150	val_groups	117	3939	0.0684	0.0129	0.2834
+rl_bin	101-150	test_b	383	3312	0.0104	0.0136	0.0289
+rl_bin	101-150	val_tracks	403	3312	0.0223	0.0136	0.0659
+rl_bin	37-50	test_a	550	3939	0.1145	0.1452	0.0913
+rl_bin	37-50	val_groups	117	3939	0.2051	0.1452	0.1581
+rl_bin	37-50	test_b	383	3312	0.1514	0.1431	0.0235
+rl_bin	37-50	val_tracks	403	3312	0.1216	0.1431	0.0636
+rl_bin	51-75	test_a	550	3939	0.1782	0.2069	0.0729
+rl_bin	51-75	val_groups	117	3939	0.1368	0.2069	0.1868
+rl_bin	51-75	test_b	383	3312	0.1958	0.2029	0.0177
+rl_bin	51-75	val_tracks	403	3312	0.2680	0.2029	0.1539
+rl_bin	76-100	test_a	550	3939	0.2091	0.2813	0.1684
+rl_bin	76-100	val_groups	117	3939	0.3761	0.2813	0.2028
+rl_bin	76-100	test_b	383	3312	0.2924	0.2850	0.0163
+rl_bin	76-100	val_tracks	403	3312	0.2382	0.2850	0.1067
+rl_bin	<=36	test_a	550	3939	0.3600	0.2490	0.2429
+rl_bin	<=36	val_groups	117	3939	0.2137	0.2490	0.0840
+rl_bin	<=36	test_b	383	3312	0.2298	0.2533	0.0551
+rl_bin	<=36	val_tracks	403	3312	0.2382	0.2533	0.0351
+rl_bin	unknown	test_a	550	3939	0.0309	0.1015	0.2870
+rl_bin	unknown	val_groups	117	3939	0.0000	0.1015	0.4754
+rl_bin	unknown	test_b	383	3312	0.1201	0.0990	0.0675
+rl_bin	unknown	val_tracks	403	3312	0.1117	0.0990	0.0411
+lab	AMED-CREST	test_a	550	3939	0.1073	0.0114	0.4143
+lab	AMED-CREST	val_groups	117	3939	0.0000	0.0114	0.1520
+lab	AMED-CREST	test_b	383	3312	0.0131	0.0109	0.0201
+lab	AMED-CREST	val_tracks	403	3312	0.0050	0.0109	0.0667
+lab	BLUEPRINT	test_a	550	3939	0.0764	0.1191	0.1442
+lab	BLUEPRINT	val_groups	117	3939	0.1111	0.1191	0.0249
+lab	BLUEPRINT	test_b	383	3312	0.1305	0.1165	0.0426
+lab	BLUEPRINT	val_tracks	403	3312	0.0918	0.1165	0.0810
+lab	Bing Ren, UCSD	test_a	550	3939	0.0000	0.0480	0.3175
+lab	Bing Ren, UCSD	val_groups	117	3939	0.0000	0.0480	0.3175
+lab	Bing Ren, UCSD	test_b	383	3312	0.0783	0.0486	0.1221
+lab	Bing Ren, UCSD	val_tracks	403	3312	0.0447	0.0486	0.0187
+lab	Bradley Bernstein, Broad	test_a	550	3939	0.3800	0.4067	0.0547
+lab	Bradley Bernstein, Broad	val_groups	117	3939	0.1795	0.4067	0.5155
+lab	Bradley Bernstein, Broad	test_b	383	3312	0.4021	0.4139	0.0241
+lab	Bradley Bernstein, Broad	val_tracks	403	3312	0.4094	0.4139	0.0092
+lab	CEEHRC_[CEMT]	test_a	550	3939	0.0182	0.0553	0.1985
+lab	CEEHRC_[CEMT]	val_groups	117	3939	0.1197	0.0553	0.2291
+lab	CEEHRC_[CEMT]	test_b	383	3312	0.0679	0.0537	0.0592
+lab	CEEHRC_[CEMT]	val_tracks	403	3312	0.0968	0.0537	0.1637
+lab	CEEHRC_[EMC_McGill]	test_a	550	3939	0.0000	0.0198	0.2010
+lab	CEEHRC_[EMC_McGill]	val_groups	117	3939	0.0000	0.0198	0.2010
+lab	CEEHRC_[EMC_McGill]	test_b	383	3312	0.0183	0.0190	0.0055
+lab	CEEHRC_[EMC_McGill]	val_tracks	403	3312	0.0174	0.0190	0.0124
+lab	DEEP	test_a	550	3939	0.0127	0.0188	0.0487
+lab	DEEP	val_groups	117	3939	0.1026	0.0188	0.3565
+lab	DEEP	test_b	383	3312	0.0157	0.0184	0.0213
+lab	DEEP	val_tracks	403	3312	0.0273	0.0184	0.0594
+lab	John Stamatoyannopoulos, UW	test_a	550	3939	0.1055	0.1252	0.0617
+lab	John Stamatoyannopoulos, UW	val_groups	117	3939	0.1880	0.1252	0.1737
+lab	John Stamatoyannopoulos, UW	test_b	383	3312	0.0574	0.1338	0.2618
+lab	John Stamatoyannopoulos, UW	val_tracks	403	3312	0.1141	0.1338	0.0595
+lab	Joseph Costello, UCSF	test_a	550	3939	0.0000	0.0416	0.2948
+lab	Joseph Costello, UCSF	val_groups	117	3939	0.0000	0.0416	0.2948
+lab	Joseph Costello, UCSF	test_b	383	3312	0.0731	0.0402	0.1429
+lab	Joseph Costello, UCSF	val_tracks	403	3312	0.0496	0.0402	0.0457
+lab	Michael Snyder, Stanford	test_a	550	3939	0.0873	0.0688	0.0689
+lab	Michael Snyder, Stanford	val_groups	117	3939	0.1880	0.0688	0.3622
+lab	Michael Snyder, Stanford	test_b	383	3312	0.0627	0.0673	0.0189
+lab	Michael Snyder, Stanford	val_tracks	403	3312	0.0447	0.0673	0.0987
+lab	NIH_Roadmap_Epigenomics	test_a	550	3939	0.0000	0.0584	0.3522
+lab	NIH_Roadmap_Epigenomics	val_groups	117	3939	0.0000	0.0584	0.3522
+lab	NIH_Roadmap_Epigenomics	test_b	383	3312	0.0653	0.0562	0.0382
+lab	NIH_Roadmap_Epigenomics	val_tracks	403	3312	0.0744	0.0562	0.0741
+lab	Richard Myers, HAIB	test_a	550	3939	0.0418	0.0096	0.2042
+lab	Richard Myers, HAIB	val_groups	117	3939	0.0513	0.0096	0.2441
+source	ENCODE	test_a	550	3939	0.7855	0.7152	0.1630
+source	ENCODE	val_groups	117	3939	0.6667	0.7152	0.1051
+source	ENCODE	test_b	383	3312	0.6893	0.7231	0.0743
+source	ENCODE	val_tracks	403	3312	0.6824	0.7231	0.0892
+source	EpiATLAS	test_a	550	3939	0.2145	0.2848	0.1630
+source	EpiATLAS	val_groups	117	3939	0.3333	0.2848	0.1051
+source	EpiATLAS	test_b	383	3312	0.3107	0.2769	0.0743
+source	EpiATLAS	val_tracks	403	3312	0.3176	0.2769	0.0892
+assay_class	TF	test_a	550	3939	0.0964	0.0622	0.1267
+assay_class	TF	val_groups	117	3939	0.0855	0.0622	0.0891
+assay_class	TF	test_b	383	3312	0.0679	0.0740	0.0237
+assay_class	TF	val_tracks	403	3312	0.0596	0.0740	0.0578
+assay_class	accessibility	test_a	550	3939	0.0909	0.1087	0.0592
+assay_class	accessibility	val_groups	117	3939	0.1453	0.1087	0.1102
+assay_class	accessibility	test_b	383	3312	0.0653	0.1292	0.2171
+assay_class	accessibility	val_tracks	403	3312	0.0918	0.1292	0.1195
+assay_class	broad_histone	test_a	550	3939	0.4109	0.4252	0.0290
+assay_class	broad_histone	val_groups	117	3939	0.3504	0.4252	0.1540
+assay_class	broad_histone	test_b	383	3312	0.5666	0.5057	0.1222
+assay_class	broad_histone	val_tracks	403	3312	0.5409	0.5057	0.0705
+assay_class	control	test_a	550	3939	0.1145	0.1592	0.1301
+assay_class	control	val_groups	117	3939	0.1709	0.1592	0.0317
+assay_class	narrow_histone	test_a	550	3939	0.2873	0.2447	0.0964
+assay_class	narrow_histone	val_groups	117	3939	0.2479	0.2447	0.0073
+assay_class	narrow_histone	test_b	383	3312	0.3003	0.2911	0.0202
+assay_class	narrow_histone	val_tracks	403	3312	0.3077	0.2911	0.0363
+platform	Illumina Genome Analyzer	test_a	550	3939	0.1291	0.0465	0.2952
+platform	Illumina Genome Analyzer	val_groups	117	3939	0.1197	0.0465	0.2676
+platform	Illumina Genome Analyzer	test_b	383	3312	0.0339	0.0399	0.0314
+platform	Illumina Genome Analyzer	val_tracks	403	3312	0.0248	0.0399	0.0851
+platform	Illumina Genome Analyzer II	test_a	550	3939	0.0127	0.0180	0.0431
+platform	Illumina Genome Analyzer II	val_groups	117	3939	0.0256	0.0180	0.0521
+platform	Illumina Genome Analyzer II	test_b	383	3312	0.0157	0.0199	0.0322
+platform	Illumina Genome Analyzer II	val_tracks	403	3312	0.0223	0.0199	0.0167
+platform	Illumina Genome Analyzer IIe;Illumina Genome Analyzer IIx	test_a	550	3939	0.0091	0.0081	0.0105
+platform	Illumina Genome Analyzer IIe;Illumina Genome Analyzer IIx	val_groups	117	3939	0.0000	0.0081	0.1280
+platform	Illumina Genome Analyzer IIe;Illumina Genome Analyzer IIx	test_b	383	3312	0.0157	0.0091	0.0598
+platform	Illumina Genome Analyzer IIe;Illumina Genome Analyzer IIx	val_tracks	403	3312	0.0074	0.0091	0.0178
+platform	Illumina Genome Analyzer IIx	test_a	550	3939	0.0782	0.0751	0.0114
+platform	Illumina Genome Analyzer IIx	val_groups	117	3939	0.0342	0.0751	0.1809
+platform	Illumina Genome Analyzer IIx	test_b	383	3312	0.0470	0.0764	0.1224
+platform	Illumina Genome Analyzer IIx	val_tracks	403	3312	0.0645	0.0764	0.0464
+platform	Illumina HiSeq 2000	test_a	550	3939	0.1364	0.1546	0.0518
+platform	Illumina HiSeq 2000	val_groups	117	3939	0.0769	0.1546	0.2446
+platform	Illumina HiSeq 2000	test_b	383	3312	0.1958	0.1492	0.1238
+platform	Illumina HiSeq 2000	val_tracks	403	3312	0.1712	0.1492	0.0602
+platform	Illumina HiSeq 2000;Illumina HiSeq 2500	test_a	550	3939	0.0891	0.0203	0.3060
+platform	Illumina HiSeq 2000;Illumina HiSeq 2500	val_groups	117	3939	0.1538	0.0203	0.4875
+platform	Illumina HiSeq 2000;Illumina HiSeq 2500	test_b	383	3312	0.0235	0.0205	0.0202
+platform	Illumina HiSeq 2000;Illumina HiSeq 2500	val_tracks	403	3312	0.0323	0.0205	0.0732
+platform	Illumina HiSeq 2500	test_a	550	3939	0.1218	0.1158	0.0187
+platform	Illumina HiSeq 2500	val_groups	117	3939	0.0085	0.1158	0.4554
+platform	Illumina HiSeq 2500	test_b	383	3312	0.1488	0.1223	0.0776
+platform	Illumina HiSeq 2500	val_tracks	403	3312	0.0868	0.1223	0.1160
+platform	Illumina HiSeq 2500;Illumina NextSeq 500	test_a	550	3939	0.0018	0.0061	0.0681
+platform	Illumina HiSeq 2500;Illumina NextSeq 500	val_groups	117	3939	0.0000	0.0061	0.1107
+platform	Illumina HiSeq 2500;Illumina NextSeq 500	test_b	383	3312	0.0000	0.0069	0.1183
+platform	Illumina HiSeq 2500;Illumina NextSeq 500	val_tracks	403	3312	0.0050	0.0069	0.0258
+platform	Illumina HiSeq 4000	test_a	550	3939	0.0782	0.0660	0.0471
+platform	Illumina HiSeq 4000	val_groups	117	3939	0.2222	0.0660	0.4562
+platform	Illumina HiSeq 4000	test_b	383	3312	0.0574	0.0691	0.0481
+platform	Illumina HiSeq 4000	val_tracks	403	3312	0.0645	0.0691	0.0185
+platform	Illumina NextSeq 500	test_a	550	3939	0.0455	0.1328	0.3101
+platform	Illumina NextSeq 500	val_groups	117	3939	0.0000	0.1328	0.5534
+platform	Illumina NextSeq 500	test_b	383	3312	0.0940	0.1313	0.1183
+platform	Illumina NextSeq 500	val_tracks	403	3312	0.1390	0.1313	0.0223
+platform	Illumina NovaSeq 6000	test_a	550	3939	0.0236	0.0333	0.0579
+platform	Illumina NovaSeq 6000	val_groups	117	3939	0.0171	0.0333	0.1033
+platform	Illumina NovaSeq 6000	test_b	383	3312	0.0183	0.0374	0.1166
+platform	Illumina NovaSeq 6000	val_tracks	403	3312	0.0124	0.0374	0.1611
+platform	unknown	test_a	550	3939	0.2145	0.2848	0.1630
+platform	unknown	val_groups	117	3939	0.3333	0.2848	0.1051
+platform	unknown	test_b	383	3312	0.3107	0.2769	0.0743
+platform	unknown	val_tracks	403	3312	0.3176	0.2769	0.0892
+pipeline	atac-seq-pipeline v1.10.0	test_a	550	3939	0.0055	0.0112	0.0630
+pipeline	atac-seq-pipeline v1.10.0	val_groups	117	3939	0.0000	0.0112	0.1503
+pipeline	atac-seq-pipeline v1.10.0	test_b	383	3312	0.0078	0.0133	0.0534
+pipeline	atac-seq-pipeline v1.10.0	val_tracks	403	3312	0.0000	0.0133	0.1641
+pipeline	atac-seq-pipeline v1.9.1	test_a	550	3939	0.0127	0.0170	0.0354
+pipeline	atac-seq-pipeline v1.9.1	val_groups	117	3939	0.0000	0.0170	0.1860
+pipeline	atac-seq-pipeline v1.9.1	test_b	383	3312	0.0183	0.0202	0.0142
+pipeline	atac-seq-pipeline v1.9.1	val_tracks	403	3312	0.0124	0.0202	0.0618
+pipeline	chip-seq-pipeline2 ENCODE3 GRCh38	test_a	550	3939	0.0327	0.1079	0.2972
+pipeline	chip-seq-pipeline2 ENCODE3 GRCh38	val_groups	117	3939	0.0000	0.1079	0.4918
+pipeline	chip-seq-pipeline2 ENCODE3 GRCh38	test_b	383	3312	0.1253	0.1054	0.0625
+pipeline	chip-seq-pipeline2 ENCODE3 GRCh38	val_tracks	403	3312	0.1191	0.1054	0.0435
+pipeline	chip-seq-pipeline2 v1.4.0	test_a	550	3939	0.0127	0.0170	0.0354
+pipeline	chip-seq-pipeline2 v1.4.0	val_groups	117	3939	0.0000	0.0170	0.1860
+pipeline	chip-seq-pipeline2 v1.5.0	test_a	550	3939	0.0018	0.0099	0.1061
+pipeline	chip-seq-pipeline2 v1.5.0	val_groups	117	3939	0.0000	0.0099	0.1414
+pipeline	chip-seq-pipeline2 v1.5.0	test_b	383	3312	0.0104	0.0118	0.0127
+pipeline	chip-seq-pipeline2 v1.5.0	val_tracks	403	3312	0.0050	0.0118	0.0748
+pipeline	chip-seq-pipeline2 v1.5.1	test_a	550	3939	0.2745	0.2028	0.1688
+pipeline	chip-seq-pipeline2 v1.5.1	val_groups	117	3939	0.3419	0.2028	0.3162
+pipeline	chip-seq-pipeline2 v1.5.1	test_b	383	3312	0.2063	0.1932	0.0326
+pipeline	chip-seq-pipeline2 v1.5.1	val_tracks	403	3312	0.1663	0.1932	0.0703
+pipeline	chip-seq-pipeline2 v1.6.0	test_a	550	3939	0.0709	0.0251	0.2153
+pipeline	chip-seq-pipeline2 v1.6.0	val_groups	117	3939	0.0000	0.0251	0.2271
+pipeline	chip-seq-pipeline2 v1.6.0	test_b	383	3312	0.0418	0.0299	0.0640
+pipeline	chip-seq-pipeline2 v1.6.0	val_tracks	403	3312	0.0298	0.0299	0.0007
+pipeline	chip-seq-pipeline2 v1.6.1	test_a	550	3939	0.1745	0.0817	0.2803
+pipeline	chip-seq-pipeline2 v1.6.1	val_groups	117	3939	0.1538	0.0817	0.2251
+pipeline	chip-seq-pipeline2 v1.6.1	test_b	383	3312	0.1018	0.0945	0.0246
+pipeline	chip-seq-pipeline2 v1.6.1	val_tracks	403	3312	0.0943	0.0945	0.0007
+pipeline	chip-seq-pipeline2 v1.8.0	test_a	550	3939	0.0618	0.1485	0.2855
+pipeline	chip-seq-pipeline2 v1.8.0	val_groups	117	3939	0.0000	0.1485	0.5906
+pipeline	chip-seq-pipeline2 v1.8.0	test_b	383	3312	0.1175	0.1492	0.0932
+pipeline	chip-seq-pipeline2 v1.8.0	val_tracks	403	3312	0.1687	0.1492	0.0536
+pipeline	chip-seq-pipeline2 v1.8.1	test_a	550	3939	0.0618	0.0061	0.3114
+pipeline	chip-seq-pipeline2 v1.8.1	val_groups	117	3939	0.0256	0.0061	0.1569
+pipeline	chip-seq-pipeline2 v1.8.1	test_b	383	3312	0.0078	0.0069	0.0104
+pipeline	chip-seq-pipeline2 v1.8.1	val_tracks	403	3312	0.0025	0.0069	0.0652
+pipeline	dnase-seq-pipeline v3.0.0	test_a	550	3939	0.0255	0.0223	0.0204
+pipeline	dnase-seq-pipeline v3.0.0	val_groups	117	3939	0.0513	0.0223	0.1542
+pipeline	dnase-seq-pipeline v3.0.0	test_b	383	3312	0.0078	0.0266	0.1445
+pipeline	dnase-seq-pipeline v3.0.0	val_tracks	403	3312	0.0124	0.0266	0.1026
+pipeline	dnase-seq-pipeline v3.0.0-alpha.2	test_a	550	3939	0.0382	0.0541	0.0758
+pipeline	dnase-seq-pipeline v3.0.0-alpha.2	val_groups	117	3939	0.0940	0.0541	0.1530
+pipeline	dnase-seq-pipeline v3.0.0-alpha.2	test_b	383	3312	0.0313	0.0643	0.1550
+pipeline	dnase-seq-pipeline v3.0.0-alpha.2	val_tracks	403	3312	0.0645	0.0643	0.0008
+pipeline	ihec-chipseq-container v1.1.4	test_a	550	3939	0.2145	0.2848	0.1630
+pipeline	ihec-chipseq-container v1.1.4	val_groups	117	3939	0.3333	0.2848	0.1051
+pipeline	ihec-chipseq-container v1.1.4	test_b	383	3312	0.3107	0.2769	0.0743
+pipeline	ihec-chipseq-container v1.1.4	val_tracks	403	3312	0.3176	0.2769	0.0892

@@ -7,25 +7,41 @@ usage:
   PYTHONPATH=tools python -m epi4d split --dir configs/epi4d_v1 --refill <ids file> --reason <text>
   PYTHONPATH=tools python -m epi4d split-check --dir configs/epi4d_v1
 
-Arms. `test_a` and `val_groups` hold whole similarity groups (zero-shot to unseen cell types).
+Arms. `test_a` and `val_groups` hold whole split units (zero-shot to unseen cell types).
 `test_b` and `val_tracks` hold whole cell type x assay cells inside training cell types (EIC-style).
 Everything else is `train`. `set_aside` exists only through `split_changes.tsv`.
 
-The draw, for one salt (decision rows 13, 14, 15, A1; plan C7 rules 1 to 6):
-  1. Group draw. u = ids.seed(f"{salt}:{group_id}") / 2**32. u < GROUP_FRAC -> test_a;
-     u < 2 * GROUP_FRAC -> val_groups; else train side. A function of group_id and salt only.
-  2. Set aside before the draw: measurements with no build_spec.tsv row (decision A40).
-  3. Donor rule. A known donor (not `unknown`, not empty) whose measurements sit on more than one
-     side of {train side, test_a, val_groups} keeps its largest side; the measurements on its other
-     sides are set aside (ties keep test_a, then val_groups, then train). The train side is
-     train + test_b + val_tracks: a held-out track shares its donor with the training tracks of its
-     cell type by design.
-  4. Track draw over the non-control cells of train-side cell types, in order of
+Split units (PI decision row 21). A split unit is a connected set of similarity groups: two groups
+are linked when they share a known donor or a read-set component (union-find). A unit sits whole on
+one side of {train side, test_a, val_groups}, so donor and component leakage are 0 by construction.
+The unit id is its smallest group id. Its lineage is LINEAGE[group] when all its groups share one
+lineage, else "mixed"; groups.tsv and cell_types.tsv carry no lineage column.
+
+The draw, for one salt (PI decision row 22; plan C7 rules 2 to 6):
+  1. Set aside before the draw: measurements with no build_spec.tsv row (decision A40). Unit sizes
+     count buildable measurements only; N is their total.
+  2. val_groups. Target VAL_GROUP_FRAC * N measurements. A unit is eligible when its size is at
+     most MAX_UNIT_SHARE of the target. Eligible units are taken in order of
+     ids.seed(f"{salt}:{unit_id}"); a unit is skipped when it would take the arm over
+     (1 + SIZE_TOL) * target; the fill stops at the target. val_groups goes first because its
+     unit cap is small and Test A would otherwise take most small units.
+  3. Test A. The same fill over the units val_groups left, with target TEST_A_FRAC * N. A unit
+     over MAX_UNIT_SHARE of the Test A target stays in train (rule `unit_over_cap`).
+  4. A group arm is valid when it has at least MIN_UNITS units, no unit over MAX_UNIT_SHARE of its
+     measurements, no lineage over MAX_LINEAGE_SHARE, at least min(MIN_LINEAGES, lineages among its
+     eligible units) lineages, and a size within SIZE_TOL of its target. A salt with an invalid arm
+     scores inf.
+  5. Track draw over the non-control cells of train-side cell types, in order of
      u = ids.seed(f"{salt}:{cell_key}|{assay}") / 2**32: u < TRACK_FRAC -> test_b;
      u < 2 * TRACK_FRAC -> val_tracks. A cell moves only if its cell type keeps at least
      MIN_TRAIN_ASSAYS training assays (controls do not count) and it has a buildable measurement.
-  The search tries N_SALTS salts f"{SALT}:{k}" and keeps the one with the smallest imbalance (max
-  standardized mean difference over covariates, levels and arms; ties -> smaller k).
+  The search tries N_SALTS salts f"{SALT}:{k}" and keeps the valid one with the smallest imbalance
+  (max standardized mean difference over covariates, levels and arms; ties -> smaller k).
+
+Determinism. The draw is a deterministic function of the unit table and the salt constant. It is
+not a function of one group id alone, because the constraints couple the units. A group added
+later that joins an existing unit inherits that unit's split; a new unit goes to train unless an
+appended split_changes.tsv row says otherwise.
 
 Refill (foreman ruling 13): a test or validation measurement that fails its gate becomes set_aside.
 For test_b / val_tracks, the replacement is the training cell of the same stratum
@@ -54,7 +70,14 @@ except ImportError:  # run as a script
 
 SALT = "epi4d_v1_split"
 N_SALTS = 20
-GROUP_FRAC = 0.10       # of groups, each for test_a and val_groups
+TEST_A_FRAC = 0.10      # of buildable measurements (PI row 22)
+VAL_GROUP_FRAC = 0.02   # of buildable measurements; the units outside the largest unit hold too few
+                        # measurements for 10% (see SPLIT.md)
+MIN_UNITS = 10
+MAX_UNIT_SHARE = 0.15
+MIN_LINEAGES = 4
+MAX_LINEAGE_SHARE = 0.50
+SIZE_TOL = 0.10
 TRACK_FRAC = 0.10       # of train-side cells, each for test_b and val_tracks
 MIN_TRAIN_ASSAYS = 2
 MIN_LEVEL_TRAIN = 20    # a categorical level enters the imbalance with >= 20 training measurements
@@ -71,6 +94,32 @@ NUMERIC = ("log10_depth",)
 FROZEN_FILES = ("split.tsv", "groups.tsv", "cell_types.tsv")
 SPLIT_HEADER = ("measurement_id", "split", "group_id", "rule")
 CHANGES_HEADER = ("date", "measurement_id", "old_split", "new_split", "reason")
+# Coarse lineage of a similarity group, by the cell of origin (a cell line by its tumour or tissue
+# of origin). Hand-assigned from groups.tsv and cell_types.tsv names, which carry no lineage column.
+# A group absent from the map is "unmapped"; every group outside the largest unit is mapped.
+LINEAGE = {
+    **{g: "hematopoietic" for g in (
+        "CL:0000451", "UBERON:0000178", "UBERON:0002371", "CL:0000988", "UBERON:0000029",
+        "EFO:0002067", "EFO:0001221", "EFO:0005724", "EFO:0005907", "EFO:0006710", "EFO:0006711",
+        "EFO:0002793", "EFO:0002798", "CL:0000236", "CL:0000084", "CL:0000576", "CL:0000623",
+        "CL:0000624", "CL:0000625", "CL:0000763", "CL:0000842", "UBERON:0002106",
+        "UBERON:0002370", "UBERON:0001744")},
+    **{g: "epithelial" for g in (
+        "EFO:0001086", "EFO:0002824", "EFO:0001187", "EFO:0001203", "EFO:0002791", "EFO:0001099",
+        "EFO:0002847", "EFO:0002074", "EFO:0002713", "EFO:0009375", "EFO:0001186", "EFO:0002819",
+        "EFO:0005726", "EFO:0007070", "EFO:0005718", "UBERON:0001132", "CL:0009004",
+        "CL:0000066", "CL:0000312")},
+    **{g: "neural" for g in (
+        "EFO:0003072", "EFO:0002860", "EFO:0005715", "EFO:0005725", "EFO:0005236", "EFO:0002782",
+        "CL:0002319", "UBERON:0000955", "UBERON:0002240", "UBERON:0001021")},
+    **{g: "mesenchymal" for g in (
+        "EFO:0002106", "EFO:0005722", "EFO:0002330", "EFO:0002234", "CL:0000057", "CL:0000056",
+        "CL:0000192", "CL:0002320", "CL:0002372", "CL:0002494", "CL:0000115")},
+    **{g: "trophoblast" for g in (
+        "CL:0000523", "CL:0008036", "CL:0000525", "CL:0000351", "UBERON:0001987",
+        "UBERON:0016887")},
+    "EFO:0007598": "other",  # HAP-1, near-haploid line derived from KBM-7
+}
 # EpiATLAS projects whose data the ENCODE portal hosts (t399 AVAILABILITY.md section 8).
 AG2_INSIDE_PROJECTS = ("ENCODE", "Roadmap", "NIH_Roadmap_Epigenomics")
 
@@ -119,46 +168,120 @@ def rows_of(cat) -> list[dict]:
 
 # ------------------------------------------------------------------------------------- draw
 
-def group_arm(salt: str, group_id: str) -> str:
-    u = u01(f"{salt}:{group_id}")
-    if u < GROUP_FRAC:
-        return "test_a"
-    if u < 2 * GROUP_FRAC:
-        return "val_groups"
-    return "train"
+def unit_table(rows: list[dict]) -> dict:
+    """unit_id -> {"groups", "cell_types", "n" (buildable measurements), "lineage"}. Groups are
+    linked by a shared known donor or a shared read-set component (union-find)."""
+    parent: dict = {}
+
+    def find(x):
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    links = defaultdict(set)
+    for r in rows:
+        find(r["group_id"])
+        if known_donor(r["donor"]):
+            links["d:" + r["donor"]].add(r["group_id"])
+        links["c:" + r["component"]].add(r["group_id"])
+    for gs in links.values():
+        gs = sorted(gs)
+        for g in gs[1:]:
+            ra, rb = find(gs[0]), find(g)
+            if ra != rb:
+                parent[max(ra, rb)] = min(ra, rb)
+    members = defaultdict(set)
+    for g in parent:
+        members[find(g)].add(g)
+    out = {}
+    for gs in members.values():
+        lin = {LINEAGE.get(g, "unmapped") for g in gs}
+        out[min(gs)] = {"groups": gs, "cell_types": set(), "n": 0,
+                        "lineage": lin.pop() if len(lin) == 1 else "mixed"}
+    uid = {g: min(gs) for gs in members.values() for g in gs}
+    for r in rows:
+        u = out[uid[r["group_id"]]]
+        u["cell_types"].add(r["cell_key"])
+        if r["buildable"]:
+            u["n"] += 1
+    return out
 
 
-def draw(rows: list[dict], salt: str) -> tuple[dict, dict, dict]:
+def unit_of(units: dict) -> dict:
+    """group_id -> unit_id."""
+    return {g: k for k, u in units.items() for g in u["groups"]}
+
+
+def arm_stats(units: dict, ids_in_arm) -> dict:
+    """n_units, n (measurements), max_share, lineages and max_lineage_share of one group arm."""
+    sizes = [units[k]["n"] for k in ids_in_arm]
+    n = sum(sizes)
+    lin = Counter()
+    for k in ids_in_arm:
+        lin[units[k]["lineage"]] += units[k]["n"]
+    return {"n_units": len(sizes), "n": n,
+            "max_share": max(sizes) / n if n else 0.0,
+            "lineages": len(lin),
+            "max_lineage_share": max(lin.values()) / n if n else 0.0}
+
+
+def fill(units: dict, pool: list, target: float, salt: str) -> tuple[list, dict]:
+    """Fill one group arm from pool (unit ids) in hash order; returns (chosen, checks)."""
+    cap = MAX_UNIT_SHARE * target
+    elig = sorted((k for k in pool if 0 < units[k]["n"] <= cap),
+                  key=lambda k: (_ids.seed(f"{salt}:{k}"), k))
+    chosen, n = [], 0
+    for k in elig:
+        if n >= target:
+            break
+        if n + units[k]["n"] > (1 + SIZE_TOL) * target:
+            continue
+        chosen.append(k)
+        n += units[k]["n"]
+    st = arm_stats(units, chosen)
+    need_lin = min(MIN_LINEAGES, len({units[k]["lineage"] for k in elig}))
+    st["need_lineages"] = need_lin
+    st["valid"] = (st["n_units"] >= MIN_UNITS and st["max_share"] <= MAX_UNIT_SHARE
+                   and st["lineages"] >= need_lin
+                   and st["max_lineage_share"] <= MAX_LINEAGE_SHARE
+                   and abs(n - target) <= SIZE_TOL * target)
+    return chosen, st
+
+
+def group_draw(units: dict, salt: str) -> tuple[dict, dict]:
+    """unit_id -> arm for the held-out units, and the per-arm checks."""
+    n_total = sum(u["n"] for u in units.values())
+    arm, checks = {}, {}
+    pool = sorted(units)
+    # val_groups first: its unit cap is small, and Test A would otherwise take most small units
+    for a, frac in (("val_groups", VAL_GROUP_FRAC), ("test_a", TEST_A_FRAC)):
+        chosen, checks[a] = fill(units, pool, frac * n_total, salt)
+        for k in chosen:
+            arm[k] = a
+        pool = [k for k in pool if k not in arm]
+    return arm, checks
+
+
+def draw(rows: list[dict], salt: str, units: dict | None = None) -> tuple[dict, dict, dict]:
     """Returns (split, rule, aside): split and rule per measurement as written to split.tsv, and
     aside = {measurement_id: reason} for the rows that split_changes.tsv sets aside."""
+    units = unit_table(rows) if units is None else units
+    uid = unit_of(units)
+    arm, _ = group_draw(units, salt)
+    cap = MAX_UNIT_SHARE * TEST_A_FRAC * sum(u["n"] for u in units.values())
     split, rule, aside = {}, {}, {}
     for r in rows:
-        a = group_arm(salt, r["group_id"])
+        k = uid[r["group_id"]]
+        a = arm.get(k, "train")
         split[r["measurement_id"]] = a
-        rule[r["measurement_id"]] = "group_draw" if a != "train" else "train"
+        rule[r["measurement_id"]] = ("unit_draw" if a != "train" else
+                                     "unit_over_cap" if units[k]["n"] > cap else "train")
         if not r["buildable"]:
             aside[r["measurement_id"]] = "A40: no build_spec row (set aside before the build)"
-    donor_rule(rows, split, aside)
     track_draw(rows, salt, split, rule, aside)
     return split, rule, aside
-
-
-def donor_rule(rows, split, aside) -> None:
-    by_donor = defaultdict(list)
-    for r in rows:
-        if known_donor(r["donor"]) and r["measurement_id"] not in aside:
-            by_donor[r["donor"]].append(r["measurement_id"])
-    order = {"test_a": 0, "val_groups": 1, "train": 2}
-    for d, mids in sorted(by_donor.items()):
-        n = Counter(side(split[m]) for m in mids)
-        if len(n) < 2:
-            continue
-        keep = min(n, key=lambda s: (-n[s], order[s]))
-        for m in mids:
-            if side(split[m]) != keep:
-                aside[m] = (f"donor rule: donor {d} spans "
-                            + ", ".join(f"{s} {n[s]}" for s in sorted(n, key=order.get))
-                            + f"; keeps {keep}")
 
 
 def train_assays(rows, split, aside) -> dict:
@@ -266,15 +389,20 @@ def imbalance(bal: list[dict]) -> float:
 
 
 def search(rows, n_salts: int = N_SALTS):
-    """Try n_salts salts; return (k, split, rule, aside, bal, scores)."""
+    """Try n_salts salts; return (k, split, rule, aside, bal, scores). An invalid salt (a group
+    arm fails its diversity checks) scores inf."""
+    units = unit_table(rows)
     best, scores = None, []
     for k in range(n_salts):
-        split, rule, aside = draw(rows, salt_of(k))
+        _, checks = group_draw(units, salt_of(k))
+        split, rule, aside = draw(rows, salt_of(k), units)
         bal = balance(rows, split, aside)
-        score = imbalance(bal)
+        score = imbalance(bal) if all(c["valid"] for c in checks.values()) else math.inf
         scores.append((k, score))
         if best is None or score < best[0]:
             best = (score, k, split, rule, aside, bal)
+    if math.isinf(best[0]):
+        raise RuntimeError(f"no salt in 0..{n_salts - 1} gives valid group arms")
     _, k, split, rule, aside, bal = best
     return k, split, rule, aside, bal, scores
 
@@ -295,6 +423,12 @@ def leaks(cat, eff: dict | None = None) -> dict:
     for r in live:
         gsides[r["group_id"]].add(side(eff[r["measurement_id"]]))
     group_leak = sum(1 for s in gsides.values() if len(s) > 1)
+    # rule 3: split units (groups linked by a donor or a component) sit in one side
+    uid = unit_of(unit_table(rows))
+    usides = defaultdict(set)
+    for r in live:
+        usides[uid[r["group_id"]]].add(side(eff[r["measurement_id"]]))
+    unit_leak = sum(1 for s in usides.values() if len(s) > 1)
     # rule 3: donors and components
     dsides, csides = defaultdict(set), defaultdict(set)
     for r in live:
@@ -318,23 +452,44 @@ def leaks(cat, eff: dict | None = None) -> dict:
         if s & set(TRACK_ARMS):
             if len(s) > 1 or assay == "control" or len(tassays[ck]) < MIN_TRAIN_ASSAYS:
                 track_fail += 1
-    return {"group_leak": group_leak, "donor_leak": donor_leak,
+    return {"group_leak": group_leak, "unit_leak": unit_leak, "donor_leak": donor_leak,
             "component_leak": component_leak, "track_rule_fail": track_fail}
 
 
 def find_salt(cat) -> int | None:
-    """The salt index whose group draw reproduces the held-out groups of split.tsv."""
+    """The salt index whose unit draw reproduces the held-out units of split.tsv."""
+    rows = [r for r in rows_of(cat) if r["measurement_id"] in cat.split_frozen]
+    units = unit_table(rows)
+    uid = unit_of(units)
     want = {}
-    for m, r in cat.split_frozen.items():
-        if r["split"] in GROUP_ARMS:
-            want[r["group_id"]] = r["split"]
-    gids = sorted({r["group_id"] for r in cat.split_frozen.values()})
+    for r in rows:
+        a = cat.split_frozen[r["measurement_id"]]["split"]
+        if a in GROUP_ARMS:
+            want[uid[r["group_id"]]] = a
     for k in range(N_SALTS):
-        s = salt_of(k)
-        if all((group_arm(s, g) if group_arm(s, g) != "train" else None) == want.get(g)
-               for g in gids):
+        if group_draw(units, salt_of(k))[0] == want:
             return k
     return None
+
+
+def diversity(cat, eff: dict | None = None) -> dict:
+    """Per group arm on the effective split: n_units, n, max_share, lineages, max_lineage_share."""
+    eff = effective(cat) if eff is None else eff
+    rows = rows_of(cat)
+    units = unit_table(rows)
+    uid = unit_of(units)
+    out = {}
+    for a in GROUP_ARMS:
+        n = Counter(uid[r["group_id"]] for r in rows if eff.get(r["measurement_id"]) == a)
+        tot = sum(n.values())
+        lin = Counter()
+        for k, v in n.items():
+            lin[units[k]["lineage"]] += v
+        out[a] = {"n_units": len(n), "n": tot,
+                  "max_share": max(n.values()) / tot if tot else 0.0,
+                  "lineages": len(lin),
+                  "max_lineage_share": max(lin.values()) / tot if tot else 0.0}
+    return out
 
 
 def frozen_lines(d: Path) -> list[str]:
@@ -469,151 +624,158 @@ def git_head(d: Path) -> str:
 def report(cat, rows, k, split, rule, aside, bal, scores, ag2) -> str:
     live = [r for r in rows if r["measurement_id"] not in aside]
     arms = ("train",) + HELD_OUT
+    units = unit_table(rows)
+    uid = unit_of(units)
+    n_total = sum(u["n"] for u in units.values())
+    cap = MAX_UNIT_SHARE * TEST_A_FRAC * n_total
     n_m = Counter(split[r["measurement_id"]] for r in live)
-    n_g = defaultdict(set)
-    n_c = defaultdict(set)
-    n_cell = defaultdict(set)
+    n_u, n_c, n_cell, n_g = (defaultdict(set) for _ in range(4))
     for r in live:
-        s = split[r["measurement_id"]]
-        n_g[s].add(r["group_id"])
-        n_c[s].add(r["cell_key"])
+        a = split[r["measurement_id"]]
+        n_u[a].add(uid[r["group_id"]])
+        n_g[a].add(r["group_id"])
+        n_c[a].add(r["cell_key"])
         if r["assay"] != "control":
-            n_cell[s].add((r["cell_key"], r["assay"]))
-    n_ctl = Counter(split[r["measurement_id"]] for r in live if r["assay"] == "control")
+            n_cell[a].add((r["cell_key"], r["assay"]))
     n_ag = Counter(split[r["measurement_id"]] for r in live if ag2_outside(r))
-    asides = Counter(v.split(":")[0] for v in aside.values())
-    donor_aside = Counter(split[m] for m, v in aside.items() if v.startswith("donor"))
-    donors_hit = len({v.split()[3] for v in aside.values() if v.startswith("donor")})
     kept_min2 = len({(r["cell_key"], r["assay"]) for r in rows
                      if rule[r["measurement_id"]] == "track_kept_min2"})
-    gsize = Counter(int(g["n_cell_types"]) for g in cat.groups.values())
-    gmeas = Counter(r["group_id"] for r in rows)
-    gkept = Counter(r["group_id"] for r in live)
+    big_units = sorted((k_ for k_, u in units.items() if u["n"] > cap),
+                       key=lambda k_: -units[k_]["n"])
+    small = [k_ for k_, u in units.items() if 0 < u["n"] <= cap]
+    n_small = sum(units[k_]["n"] for k_ in small)
     score = dict(scores)[k]
     L = []
     L.append("# Epi4D frozen split (epi4d_v1)\n")
     L.append(f"Drawn on {FREEZE_DATE} by `python -m epi4d split` (`tools/epi4d/split.py`) from "
-             "catalogue metadata only. No signal was read. Every number below comes from "
-             "`configs/epi4d_v1/split.tsv`, `split_changes.tsv`, `groups.tsv`, `cell_types.tsv` "
-             "and `balance.tsv`.\n")
-    L.append("## What the split is\n")
-    L.append("- **Test A** holds out whole similarity groups. It measures zero-shot imputation on "
-             "cell types the model has never seen. It is the headline test.")
-    L.append("- **Test B** holds out cell type x assay tracks inside training cell types, as the "
-             "EIC did. Only this test can compare Avocado-type competitors.")
-    L.append("- **Validation** mirrors both: `val_groups` holds out whole groups, `val_tracks` "
-             "holds out tracks.")
-    L.append(f"- Fractions: {GROUP_FRAC:.0%} of groups each for Test A and `val_groups`, by a hash "
-             f"of the group id; then {TRACK_FRAC:.0%} of the remaining non-control cells each for "
-             "Test B and `val_tracks`, by a hash of the cell. A hash threshold gives about these "
-             "fractions, not exactly them. A new group or cell gets its split from the same hash "
-             "later, with no redraw.")
-    L.append(f"- A cell type keeps at least {MIN_TRAIN_ASSAYS} training assays. Control cells "
-             "stay in training inside training cell types, because a control is an input.")
-    L.append(f"- The salt search tried {len(scores)} salts and kept salt {k} "
-             f"(`{salt_of(k)}`), whose imbalance is {score:.3f}. The imbalance of a draw is the "
-             "largest standardized mean difference over covariates, levels and arms.\n")
-    L.append("## Arms\n")
-    L.append("| arm | groups | cell types | non-control cells | measurements | controls | "
-             "outside AlphaGenome 2 (estimate) |")
+             "catalogue metadata only. No signal was read. Every number below is computed from "
+             "`configs/epi4d_v1/split.tsv`, `split_changes.tsv`, `groups.tsv`, `cell_types.tsv`, "
+             "`measurements.tsv` and `balance.tsv`. The split follows PI decision rows 21 "
+             "(donor-linked groups merge into one split unit) and 22 (a diverse Test A).\n")
+    L.append("## Split sizes\n")
+    L.append("| arm | measurements | cell types | split units | similarity groups | "
+             "non-control cells | controls |")
     L.append("|---|---|---|---|---|---|---|")
     for a in arms:
-        L.append(f"| {a} | {len(n_g[a])} | {len(n_c[a])} | {len(n_cell[a])} | {n_m[a]} | "
-                 f"{n_ctl[a]} | {n_ag[a]} |")
-    L.append(f"| set_aside | | | | {len(aside)} | | |\n")
-    L.append(f"Total: {len(rows)} measurements = {len(live)} in an arm + {len(aside)} set aside. "
-             "A cell type can sit in two arms (training tracks and Test B tracks).\n")
-    L.append("## Set aside at the freeze\n")
-    L.append("`split_changes.tsv` carries these rows. `split.tsv` gives their drawn arm; "
-             "`catalogue.load` applies the change.\n")
-    L.append(f"- {asides.get('A40', 0)} measurements have no build_spec row (decision A40).")
-    L.append(f"- {asides.get('donor rule', 0)} measurements fall to the donor rule, from "
-             f"{donors_hit} donors. A donor whose measurements sit both in training and in a "
-             "held-out group keeps its largest side, and its other measurements are set aside. "
-             "By drawn arm: "
-             + ", ".join(f"{a} {donor_aside[a]}" for a in arms if donor_aside[a]) + ".")
-    L.append(f"- {kept_min2} drawn cells stayed in training to keep a cell type at "
-             f"{MIN_TRAIN_ASSAYS} training assays.\n")
-    L.append("## AlphaGenome 2\n")
-    n_test_out = n_ag["test_a"] + n_ag["test_b"]
-    L.append(f"Test A and Test B hold {n_test_out} measurements outside AlphaGenome 2's training "
-             f"set (Test A {n_ag['test_a']}, Test B {n_ag['test_b']}). A measurement counts as "
-             "outside when it is an EpiATLAS record whose project is not ENCODE or NIH Roadmap; "
-             "this is the rule of the t399 estimate (`AVAILABILITY.md` section 8), and it is an "
-             "upper bound, because AlphaGenome 2's training list was not read.")
-    if ag2:
-        L[-1] += (f" Over the whole survey, the t399 estimate counted {int(float(ag2['outside_estimate'])):,} "
-                 f"of {int(float(ag2['dedup_total'])):,} deduplicated read sets as outside.")
-    L.append("")
-    L.append("## Similarity groups\n")
-    L.append(f"{len(cat.groups)} groups hold {len(cat.cell_types)} cell types (decision A29).\n")
-    L.append("| cell types per group | groups |")
-    L.append("|---|---|")
-    for s in sorted(gsize):
-        L.append(f"| {s} | {gsize[s]} |")
-    L.append("")
-    L.append("Held-out groups:\n")
-    L.append("| arm | group | name | cell types | measurements | kept after the donor rule |")
-    L.append("|---|---|---|---|---|---|")
-    held = sorted({(split[r["measurement_id"]], r["group_id"]) for r in rows
-                   if rule[r["measurement_id"]] == "group_draw"})
-    for a, g in held:
-        gr = cat.groups[g]
-        L.append(f"| {a} | {g} | {gr['group_name']} | {gr['n_cell_types']} | {gmeas[g]} | "
-                 f"{gkept[g]} |")
-    L.append("")
-    for a in GROUP_ARMS:
-        top = sorted(((gkept[g], g) for aa, g in held if aa == a), reverse=True)[:2]
-        tot = sum(gkept[g] for aa, g in held if aa == a)
-        if tot:
-            L.append(f"- In {a}, the two largest groups ({', '.join(g for _, g in top)}) hold "
-                     f"{sum(n for n, _ in top)} of its {tot} kept measurements "
-                     f"({sum(n for n, _ in top) / tot:.0%}).")
-    L.append("")
-    L.append("## Balance\n")
-    L.append("`balance.tsv` has one row per covariate x level x arm. Each row compares a held-out "
-             "arm with `train`. For depth (log10 of `depth_reads`, unknown left out) the value is "
-             "the absolute difference of means over the pooled standard deviation. For each level "
-             f"of a categorical covariate with {MIN_LEVEL_TRAIN} or more training measurements it "
-             "is |p_arm - p_train| / sqrt((p_arm (1 - p_arm) + p_train (1 - p_train)) / 2). "
-             "Covariates: run type, read length bin, lab, source, assay class, platform, pipeline "
-             "with its version, depth. Dedup is the same on every base view, so it is not a "
-             "covariate. A common rule of thumb calls a value above 0.1 imbalanced and above "
-             f"0.25 large.\n")
-    worst = defaultdict(lambda: (None, -1.0))
-    for b in bal:
-        if b["smd"] is not None and b["smd"] > worst[(b["covariate"], b["arm"])][1]:
-            worst[(b["covariate"], b["arm"])] = (b["level"], b["smd"])
-    L.append("Largest value per covariate and arm (level in brackets):\n")
-    L.append("| covariate | " + " | ".join(HELD_OUT) + " |")
-    L.append("|---|" + "---|" * len(HELD_OUT))
-    for cov in NUMERIC + CATEGORICAL:
-        cells = []
-        for a in HELD_OUT:
-            lv, v = worst[(cov, a)]
-            cells.append("NA" if lv is None else f"{v:.3f} ({lv})")
-        L.append(f"| {cov} | " + " | ".join(cells) + " |")
-    L.append("")
+        L.append(f"| {a} | {n_m[a]} | {len(n_c[a])} | {len(n_u[a])} | {len(n_g[a])} | "
+                 f"{len(n_cell[a])} | "
+                 f"{sum(1 for r in live if split[r['measurement_id']] == a and r['assay'] == 'control')} |")
+    L.append(f"| set_aside | {len(aside)} | | | | | |\n")
+    L.append(f"Total: {len(rows)} measurements = {len(live)} in an arm + {len(aside)} set aside "
+             "(decision A40: no build_spec row). No measurement is set aside under a donor rule. "
+             "A cell type of a training unit can sit in train, test_b and val_tracks at once, "
+             "because those arms hold tracks, so the cell type and unit columns overlap.\n")
+    L.append("## Split units\n")
+    L.append(f"A split unit is a connected set of similarity groups: two groups are linked when "
+             f"they share a known donor or a read-set component. {len(cat.groups)} groups form "
+             f"{len(units)} units. A group arm holds whole units, so `unit_leak`, `donor_leak` and "
+             "`component_leak` are 0 by construction.\n")
+    L.append(f"- Test A targets {TEST_A_FRAC:.0%} of the {n_total} buildable measurements "
+             f"({TEST_A_FRAC * n_total:.0f}). A unit with more than {MAX_UNIT_SHARE:.0%} of that "
+             f"target ({cap:.0f} measurements) cannot enter a group arm and stays in train.")
+    if big_units:
+        u = units[big_units[0]]
+        L.append(f"- {len(big_units)} unit(s) exceed the cap and stay in train. The largest "
+                 f"({big_units[0]}) joins {len(u['groups'])} groups and {len(u['cell_types'])} "
+                 f"cell types and holds {u['n']} measurements ({u['n'] / n_total:.1%} of the "
+                 "buildable total). Donors with samples in many tissues (ENTEx and other ENCODE "
+                 "donors) link nearly every tissue and primary-cell group into it.")
+    L.append(f"- The other {len(small)} units hold {n_small} measurements "
+             f"({n_small / n_total:.1%}). Test A and `val_groups` are drawn from them only. "
+             f"Train keeps {sum(units[k_]['n'] for k_ in small if k_ in n_u['train'])} of them, "
+             f"in {sum(1 for k_ in small if k_ in n_u['train'])} units.")
+    L.append(f"- `val_groups` targets {VAL_GROUP_FRAC:.0%} of the buildable measurements "
+             f"({VAL_GROUP_FRAC * n_total:.0f}), not 10%. Test A at 10% and `val_groups` at 10% "
+             f"would need {0.2 * n_total:.0f} measurements from a pool of {n_small}.\n")
+    L.append("## Test A units\n")
+    L.append(_unit_table(cat, units, live, split, uid, "test_a"))
+    L.append("## val_groups units\n")
+    L.append(_unit_table(cat, units, live, split, uid, "val_groups"))
+    L.append("## Draw rules\n")
+    L.append(f"- A group arm needs at least {MIN_UNITS} units, no unit over {MAX_UNIT_SHARE:.0%} "
+             f"of its measurements, at least {MIN_LINEAGES} lineages, no lineage over "
+             f"{MAX_LINEAGE_SHARE:.0%}, and a size within {SIZE_TOL:.0%} of its target.")
+    L.append("- Lineage is a coarse cell-of-origin class (hematopoietic, epithelial, neural, "
+             "mesenchymal, trophoblast, other), assigned by hand per group in `split.py` "
+             "(`LINEAGE`), because `groups.tsv` and `cell_types.tsv` carry no lineage column. A "
+             "cell line takes the lineage of its tumour or tissue of origin.")
+    L.append(f"- For each of {len(scores)} salts, `val_groups` and then Test A take eligible units "
+             "in the order of a hash of salt and unit id until each target is met; then the "
+             "track draw runs. The search "
+             f"kept salt {k} (`{salt_of(k)}`), the valid draw with the smallest imbalance "
+             f"({score:.3f}). Imbalance per salt (inf = a group arm failed its checks): "
+             + ", ".join(f"{kk} {s_:.3f}" for kk, s_ in scores) + ".")
+    L.append(f"- Test B and `val_tracks`: {TRACK_FRAC:.0%} each of the non-control cells of "
+             f"train-side cell types, by a hash of the cell. A cell type keeps at least "
+             f"{MIN_TRAIN_ASSAYS} training assays; {kept_min2} drawn cells stayed in train for "
+             "that.")
+    L.append("- Determinism: the draw is a deterministic function of the unit table and the salt "
+             "constant in code. It is not a function of one group id, because the constraints "
+             "couple the units. A group added later that joins an existing unit inherits that "
+             "unit's split; a new unit goes to train unless an appended `split_changes.tsv` row "
+             "says otherwise.\n")
     big = sorted((b for b in bal if b["smd"] is not None and b["smd"] > REPORT_THRESHOLD),
                  key=lambda b: -b["smd"])
-    L.append(f"Every value above {REPORT_THRESHOLD} ({len(big)} rows):\n")
+    L.append(f"## Balance values above {REPORT_THRESHOLD}\n")
+    L.append("Each value compares a held-out arm with train: |difference| over the pooled "
+             "standard deviation for log10 depth, and |p_arm - p_train| / "
+             "sqrt((p_arm (1 - p_arm) + p_train (1 - p_train)) / 2) for each level of a "
+             f"categorical covariate with {MIN_LEVEL_TRAIN} or more training measurements. "
+             f"`balance.tsv` has all {len(bal)} rows. {len(big)} rows are above "
+             f"{REPORT_THRESHOLD}.\n")
     L.append("| covariate | level | arm | p or mean in arm | in train | value |")
     L.append("|---|---|---|---|---|---|")
     for b in big:
         L.append(f"| {b['covariate']} | {b['level']} | {b['arm']} | {fmt(b['value_arm'], 3)} | "
                  f"{fmt(b['value_train'], 3)} | {b['smd']:.3f} |")
     L.append("")
-    L.append("Whole groups carry their labs, platforms and pipelines with them, so the group arms "
-             "cannot match training on every level. The salt search picks the least imbalanced of "
-             f"{len(scores)} draws; it cannot remove imbalance that a group itself carries.\n")
-    L.append("Imbalance of every salt tried: "
-             + ", ".join(f"{kk} {s:.3f}" for kk, s in scores) + ".\n")
+    L.append("Whole units carry their labs, sources and pipelines with them. The group arms are "
+             "drawn from cell lines and a few primary-cell units, while train is mostly tissues "
+             "and primary cells, so the group arms cannot match train on every level.\n")
+    L.append("## Outside AlphaGenome 2\n")
+    L.append("| arm | measurements outside AlphaGenome 2 (estimate) |")
+    L.append("|---|---|")
+    for a in arms:
+        L.append(f"| {a} | {n_ag[a]} |")
+    L.append("")
+    L.append("A measurement counts as outside when it is an EpiATLAS record whose project is not "
+             "ENCODE or NIH Roadmap. This is the rule of the t399 estimate (`AVAILABILITY.md` "
+             "section 8). It is an upper bound, because AlphaGenome 2's training list was not "
+             "read.")
+    if ag2:
+        L[-1] += (f" Over the whole survey, the t399 estimate counted "
+                  f"{int(float(ag2['outside_estimate'])):,} of "
+                  f"{int(float(ag2['dedup_total'])):,} deduplicated read sets as outside.")
+    L.append("")
     L.append("## Checks\n")
-    L.append("`python -m epi4d split-check --dir configs/epi4d_v1` recomputes the group, donor, "
-             "component and track rules on the split after `split_changes.tsv`.")
-    L.append("`(cd configs/epi4d_v1 && shasum -a 256 -c SPLIT_FROZEN.sha256)` checks the frozen "
+    L.append("`python -m epi4d split-check --dir configs/epi4d_v1` recomputes the group, unit, "
+             "donor, component and track rules and the Test A and `val_groups` diversity checks "
+             "on the split after `split_changes.tsv`. "
+             "`(cd configs/epi4d_v1 && shasum -a 256 -c SPLIT_FROZEN.sha256)` checks the frozen "
              "files.")
     return "\n".join(L) + "\n"
+
+
+def _unit_table(cat, units, live, split, uid, arm) -> str:
+    n = Counter(uid[r["group_id"]] for r in live if split[r["measurement_id"]] == arm)
+    cts = defaultdict(set)
+    for r in live:
+        if split[r["measurement_id"]] == arm:
+            cts[uid[r["group_id"]]].add(r["cell_key"])
+    tot = sum(n.values())
+    lin = Counter()
+    T = ["| unit | lineage | cell types | measurements | share |", "|---|---|---|---|---|"]
+    for k_ in sorted(n, key=lambda x: (-n[x], x)):
+        names = ", ".join(sorted(cat.cell_types.get(c, {}).get("name", c) for c in cts[k_]))
+        gname = cat.groups.get(k_, {}).get("group_name", "")
+        lin[units[k_]["lineage"]] += n[k_]
+        T.append(f"| {k_} {gname} | {units[k_]['lineage']} | {names} | {n[k_]} | {n[k_] / tot:.1%} |")
+    T.append(f"| total | {len(lin)} lineages | {sum(len(v) for v in cts.values())} | {tot} | |")
+    T.append("")
+    T.append("By lineage: " + ", ".join(f"{lv} {v} ({v / tot:.0%})"
+                                         for lv, v in sorted(lin.items(), key=lambda x: -x[1]))
+             + ".\n")
+    return "\n".join(T)
 
 
 # ------------------------------------------------------------------------------------- verbs
@@ -689,7 +851,7 @@ def check_main(argv=None) -> int:
         fails.append(f"{len(gbad)} split rows name the wrong group, e.g. {gbad[0]}")
     k = find_salt(cat)
     if k is None:
-        fails.append(f"no salt in 0..{N_SALTS - 1} reproduces the held-out groups (rule 1)")
+        fails.append(f"no salt in 0..{N_SALTS - 1} reproduces the held-out units (rule 1)")
     else:
         print(f"salt {k}")
     p = d / "SPLIT_FROZEN.sha256"
@@ -703,6 +865,20 @@ def check_main(argv=None) -> int:
         print(f"{key} {v}")
         if v:
             fails.append(f"{key} {v}")
+    units = unit_table(rows_of(cat))
+    cap = MAX_UNIT_SHARE * TEST_A_FRAC * sum(u["n"] for u in units.values())
+    need_lin = min(MIN_LINEAGES, len({u["lineage"] for u in units.values() if u["n"] <= cap}))
+    for a, st in diversity(cat).items():
+        print(f"{a} n_units {st['n_units']} max_unit_share {st['max_share']:.3f} "
+              f"lineages {st['lineages']} max_lineage_share {st['max_lineage_share']:.3f}")
+        if st["n_units"] < MIN_UNITS:
+            fails.append(f"{a} has {st['n_units']} units, under {MIN_UNITS}")
+        if st["max_share"] > MAX_UNIT_SHARE:
+            fails.append(f"{a} has a unit at {st['max_share']:.3f} of its measurements")
+        if st["lineages"] < need_lin:
+            fails.append(f"{a} spans {st['lineages']} lineages, under {need_lin}")
+        if st["max_lineage_share"] > MAX_LINEAGE_SHARE:
+            fails.append(f"{a} has a lineage at {st['max_lineage_share']:.3f} of its measurements")
     eff = Counter(effective(cat).values())
     print(" ".join(f"{s} {eff[s]}" for s in _cat.CHANGED_SPLITS))
     for f in fails:
