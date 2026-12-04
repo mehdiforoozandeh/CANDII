@@ -1,0 +1,99 @@
+# Decisions
+
+## 2026-12-01 -- branch consolidation (integrate/2026-12-01)
+
+Survey base: origin/main at 023595f8. 10 leaves ahead of main.
+
+| leaf | verdict | reason |
+|---|---|---|
+| implementation/t390-eic-blind-scoring | hold | Commit today; dirty worktree (.claude/worktrees/eic-entry); open PR 70. |
+| exp/start-vs-count-dedup | hold | Commits 2026-11-30; dirty worktree (.claude/worktrees/startcount); open PR 68. |
+| implementation/t392-read-start-minicandi | hold | Dirty worktree (.claude/worktrees/readstart) with untracked run outputs; rescue those before the branch goes. |
+| origin/implementation/t148-runall-pilot | drop | real = 0: main has every patch (PR 56). |
+| claude/cool-almeida-494c2a | drop | Rescued t57 task file; main holds t57 under a later slug. |
+| claude/vibrant-curie-c0e381 | drop | Rescued AGENTS.md and RECIPE.md rewrite; main deleted RECIPE.md (75b91adb) and rewrote AGENTS.md since. |
+| docs/t3-golden-gate-cmd | cherry-pick (CLAUDE.md fix only, adapted) | Main's CLAUDE.md still says `python tools/golden.py` with no subcommand, which golden.py rejects (it needs save/check). The original adds 4 lines; CLAUDE.md is at its 120-line cap, so the fix is rewritten in 2 lines. The task file and TASKHUB lines are dropped: main's t3 is a different task. |
+| worktree-agent-a78d490e6e79b8e04 | drop | t83 plan draft; main has the later re-scoped version (8cfd95bb). |
+| implementation/t28-store-eval-units | drop | Shipped as PR 16 (ce212d05); candi.eval later removed by t30. |
+| implementation/t23-train-from-store | drop | Main's train.py already has `--store` (t23). |
+
+## 2026-12-02 -- t400, EIC recount under the ENCODE counting convention
+
+| choice | options | reason |
+|---|---|---|
+| Bin value = MACS2 treat_pileup (no `--SPMR`) sampled at the bin-centre base 25 i + 12 | bin-centre sample; mean over the bin | An integer, so the NB/Poisson likelihoods stay on integer counts and the uint32 store layout of `eic_v1_2` is kept; the gate against MACS2 is then exact equality. The bin mean is reported beside it in the gate (nMSE). Also logged in `cruxvault/results/t400/REPORT.md` for the spec owner to copy into the spec. |
+| Build on Fir, not Nibi | Fir; Nibi | The six `onion-work` tars behind `eic_v1_2` sit on Fir disk (`/scratch/mforooz/rs392/tars`, 1.19 TB, used by the t392 read-start build); on Nibi they exist only on `/nearline`, which compute nodes do not mount. The measurement dirs and tables are on both. The brief said Nibi to keep heavy compute off the laptop; Fir meets that. |
+| fraglen per measurement: own pipeline xcor (`rep<i>.xcor.qc` of the run arm; pooled = rounded replicate mean, chip.wdl), derived views inherit their library's base-run value | own xcor per view by rerunning spp; inherit | Depth, MAPQ, dedup and antibody-proxy views were never pipeline runs, so they have no xcor; rerunning spp per view would add estimator noise to a one-knob counterfactual. Pipeline-run arms (`crop36`, `crop50`, `se`) use their own xcor. |
+| Control extension = rounded mean fraglen of the ChIP experiments that name the control | treatment-specific control tracks; fixed median; mean of users | A control is one CANDI track but serves several treatments with different `--extsize`; one track needs one extension. The read-start store keeps the strand-specific starts, so a treatment-specific control can be re-derived. |
+| ATAC: no second Tn5 shift | shift again; trust tagAlign | The onion ATAC tagAligns already carry the pipeline's Tn5 shift (`align_views.TN5_AWK`). |
+| Gate MACS2: Alliance wheel MACS2 2.2.9.1 on Fir (job venv only), plus the pipeline image's MACS2 2.2.4 on Nibi for testbed tracks | image only; wheel only | The pipeline image is only on Nibi; the wheel needs no copy. The pileup code is the same in 2.2.x; the Nibi 2.2.4 runs check that. No repo dependency added. |
+
+## 2026-12-02 -- ENCSR806XIU density check (data-acquisition/t400-encsr806xiu-density)
+
+| choice | options | reason |
+|---|---|---|
+| Evidence folder `cruxvault/results/t400_encsr806xiu/` | reuse `results/t400/`; new folder | The id t400 was issued twice (ENCODE counts, and this check). `results/t400/` is frozen evidence of the other task. |
+| Task file copied from implementation/t390-eic-blind-scoring | new crux task; copy | The task already existed on that branch; a second task would add a third t400. |
+| No store row rebuilt or deleted | rebuild now; report only | The brief needs the PI's yes for any rebuild or delete. |
+
+## 2026-12-02 -- ENCSR806XIU fix (data-acquisition/t403-encsr806xiu-fix, crux t403)
+
+| choice | options | reason |
+|---|---|---|
+| Task id t403 | t399 (engine's next id on main); t403 | t399-t402 are already used on other branches. |
+| A truncated mate turns its replicate single-end from the complete mate (code rule in fastq_uniform) | hand-assemble rows from the old se run; code rule and rerun | The se run kept no BAMs, so mapq0 and nodedup cannot be rebuilt from it, and arms from mixed sources break the shared read-level split. A code rule also fixes any future case. |
+| Rerun build-list rows 46 (base), 95 (crop36), 96 (crop50) on Nibi into /scratch/mforooz/t403/rebuild | Fir; Nibi | Fir /scratch is at 997K/1000K files. Caper and the images live on Nibi. |
+| Row 94 (se) not rerun; the existing pooled.uniform.se row stays | rerun; keep | It reads only the complete read 1, and the PI said to keep it. Under the new rule se would be NOT_APPLICABLE for this experiment, because base and se now hold the same rep1 reads. |
+| Guard threshold 0.25 of the autosomal median density, judged on chr1-22 and chrX, chrY never judged | other thresholds | One X in a male sample gives about 0.5; a cut chromosome gives about 0. Calibrated against the store scan. |
+| Control halves of ENCSR720GSE restored from nearline tar onion-work__003 (disk-resident) | Fir copy; tape restore | Data stays on Nibi; the tar is not released, so no tape recall. |
+| Store scan on the Nibi overlap store only (3,400 rows) | also Fir stores | Nibi holds every Fir row plus 560; the extension and read-start stores are counted from the same reads and gated against it. |
+| Rebuilt rows go to sibling store roots; new tables eic_v1_2_1 and eic_v1_3_1; old stores and tables frozen; interim drop stays for the old tables | (a) sibling roots + new tables; (b) overwrite in place | Main session answered "a" 2026-12-02: no running job's data changes and no run loses its scores. An overwrite would be the PI's call. |
+
+## 2026-12-03 -- t403: recover from the chrom_sizes.json bug
+- Choice: fix `read_sizes` to read the store's nested `chrom_sizes` key, and let `fastq_uniform.run` resume after a verified Caper harvest (HARVEST.tsv sizes match) instead of rerunning Caper. Options: rerun from scratch (about 2 h of Caper per row, 3 rows); resume. Reason: the three builds (Nibi 29344852) died in the guard after the harvest, so the outputs were complete.
+- Cancelled my own signal pass 29344853: it was rerunning Caper for row 46 and would have hit the same bug.
+- Restore of the ENCSR720GSE control files moved from a batch job to the Nibi login node: `/nearline` is not mounted on compute nodes (job 29344843 failed on it). gzip -t passed on all four tagAligns.
+- Resubmitted with kit T403c (874b9655): scan 29376163, rows 95-96 29376164, row 46 29376215.
+
+## 2026-12-03 -- t403: scan result and the cut score
+- Scan of 3,400 Nibi overlap rows (jobs 29376163): 7 failed the 0.25 floor (ENCSR806XIU br1; six ENCSR539TKY pooled arms, chr14 0.17-0.21). The floor passed the eight defective pooled ENCSR806XIU rows (worst 0.46) and three ENCSR539TKY arms.
+- ENCSR539TKY (H3K4me3, cell C25, track C25M22, in_eic = train) is a second coordinate-ordered cut: counts are full on chr1-chr3, stop near chr4:90 Mb, and are near zero after (chr5 sum 1,627; chr1 21.8 M). Its provenance says truncated_source = false: both ENCODE mates are complete gzip files of 9,633,957 records. No fix was made; a fix of a training row is the PI's call.
+- Choice: add a genome-order cut score (median ratio before a split over the median after, at least 3 autosomes per side), fail at 2.0. Options: lower the floor (cannot separate: lowest clean 0.26-0.29 on chrX); compare to the control (needs a control; 1,317 rows have none); the cut score. Reason: clean rows at most 1.58, all 18 cut rows at least 2.59, no control needed.
+- Rescan with the committed rule: 29411173 (store), 29411175 (the 11 rebuilt rows), kit T403d (b3e72526).
+
+## 2026-12-03 -- t403: ENCSR539TKY stays defective; training drops listed files
+- PI (via the peer session): "can you redownload and fix it?". Redownload on Nibi (job 29412470, /scratch/mforooz/t403/r539): all six FASTQs match the portal md5 and read count. ENCODE's own replicate-1 BAM ENCFF867DKI (GRCh38, from ENCFF290BQP) has 0.74-2.69 M reads on chr1-chr4 and 269-1,937 on each later chromosome. The portal serves the cut, so a redownload cannot fix replicate 1. Per the peer's step 3, the nine rows go on the defective list (both table hashes, 18 lines).
+- Replicate 2 (ENCFF295XWS, ENCFF756KJS, mates archived but downloadable and md5-correct) is complete (BAM ENCFF790PIQ: 0.21-1.78 M reads per chromosome). A rebuild from replicate 2 changes which data the row is made of, so it waits for the PI.
+- Choice: OnionDataset mode train deletes every listed file (id + counts sha256) from its rows; run.json records `dropped_defective`. Options: drop in train mode only; drop in every mode; a config key. Reason: score.py already drops eval jobs, deleting rows in eval modes would break job enumeration, and a key would let a run train on a known-cut file. Runs already started keep the data they loaded.
+
+## 2026-12-03 -- t403: ENCSR539TKY rebuilt from replicate 2; new extension rows
+- PI (via the peer session): rebuild ENCSR539TKY from its complete replicate 2. Build 29414187 (row 117, kit T403e) wrote six rows to /scratch/mforooz/t403/rebuild/measurements: base, depth0.50, depth0.25, depth0.125, nodedup, mapq0. Each row's provenance.json gained `source_change` (replicate 1 -> replicate 2, with accessions and the reason).
+- Choice: build replicate 2 single-end from read 1. Options: single-end from read 1; fetch the archived mates and build paired-end. Reason: ENCODE aligned it single-end (BAM ENCFF790PIQ). The archived mates are not part of the released experiment.
+- Choice: drop crop36, crop50 and se of ENCSR539TKY from the new table versions. Options: drop; keep the old cut rows. Reason: 36 bp reads cannot be cropped to 36 or 50 bp, and se repeats a single-end base. The cut rows must not return.
+- Fragment length: replicate 2 cross-correlation gives 260 bp (replicate 1 gave 210). The extsize rule then moves the control ENCSR720GSE (mean over 10 treatments) from 205 to 210 bp. The H3K4me3 median and the all-ChIP median do not move. The recomputation reproduced all 600 derived eic_v1_3 rows exactly with the old value (script /scratch/mforooz/t403/derived.py on Fir).
+- Choice: recount the 8 ENCSR720GSE extension rows at 210 bp, and add `patch_tables.py --ext-only` for rows whose overlap counts do not change. Options: recount; keep 205 and record the inconsistency. Reason: eic_v1_3_1 must follow its own extsize rule. The recount is 8 rows of cheap CPU work.
+- The ENCSR806XIU extension and read-start jobs 29414356 and 29414357 failed: I passed `--work-root /scratch/mforooz/onion/work`, which the reader prefixes to paths already under /scratch/mforooz. Resubmitted with `--work-root /scratch/mforooz` as 29417892 and 29417893.
+- The control's depth, mapq0 and nodedup read sets come from nearline tar onion-work__003 to /scratch/mforooz/t403/ctl. A first extraction ran with an empty member list and wrote 16 other experiments' work folders (30 GB, 558 files) into the same folder before I stopped it. The originals stay in the tar. The stray copies wait for the PI's word before deletion.
+- Choice: mirror eic_v1_3 tables (11 files, 4.2 MB, sha256 checked) from Fir to Nibi /project/def-maxwl/mforooz/ONION/tables/eic_v1_3. Options: mirror; build eic_v1_3_1 on Fir after a Globus copy. Reason: the rebuilt rows are on Nibi; the mirror lets both versions publish now. Its counts paths name the Fir extension store, which Nibi lacks.
+
+## 2026-12-03 -- t403: eic_v1_2_1 and eic_v1_3_1 published on Nibi
+- eic_v1_2_1 (patch job 29419198) and eic_v1_3_1 (29420156) are in Nibi /project/def-maxwl/mforooz/ONION/tables/: 15 rows replaced (9 ENCSR806XIU, 6 ENCSR539TKY), 3 dropped (ENCSR539TKY crop36, crop50, se) with 38 pairs and 3 covariates_fill lines; eic_v1_3_1 also recounts the 8 ENCSR720GSE extension rows at 210 bp. 2,737 rows each. The defective list matches 18 rows in each old version and 0 in each new one.
+- Jobs: ENCSR806XIU ext 29417892 and read-start 29417893; ENCSR539TKY ext 29419179 and read-start 29419180; control ext 29419181. All gates passed. ENCSR539TKY balance scan 29418311: cut scores 1.03-1.14.
+- Choice: run patch_tables.py as a batch job (slurm/t403/patch.sh). Reason: build_tables imports torch, which the login node lacks.
+- Not done: the read-start reader takes one root (`read_start_store`), so training on store_t403 needs a reader change; the per-cell average files must be rebuilt for the new tables; the three sibling roots and both table folders need a Globus copy to Fir (230 files, 4.6 GB).
+
+## 2026-12-04 -- t403: stray extraction deleted; Globus copy listed
+- PI (via the peer): "yes delete after restore". After EXTRACT_DONE, deleted the 16 stray folders in Nibi /scratch/mforooz/t403/ctl/onion/work/ (ENCSR490JVQ, ENCSR491CCY, ENCSR491VZZ, ENCSR495GRN, ENCSR496DCY, ENCSR499CAZ, ENCSR499IIR, ENCSR499RMZ, ENCSR500ZGF, ENCSR501JET, ENCSR502IWF, ENCSR503UNI, ENCSR503YOF, ENCSR509MHV, ENCSR517CFV, ENCSR521AIV; 558 files, 31.5 GB). ENCSR720GSE stays. The originals stay in nearline tar onion-work__003.
+- PI: "yes run the globus copy". The peer runs it. Folder list with file counts and bytes: shared notes t403_globus_copy.md (5 folders, 251 files, 4,852,535,586 bytes).
+
+## 2026-12-04 -- t403: read-start roots and average files for the new tables
+- PI (via the peer): do the read-start reader change and the average rebuild in this session.
+- Choice: `read_start_store` may be a list of roots; each row reads the root whose `starts.h5` gate `reference_sha256` equals the row's tables `sha256` (commit 6741a439). Options: a list resolved by sha256; a merged store of symlinks; a per-version config key. Reason: the order of roots cannot pick a wrong file, an old-tables run never reads a rebuilt row, and a symlink store adds 2,737 inodes to Fir /scratch, which is near its file limit. One root reads as before (golden 0 ULP).
+- Choice: `patch_average.py` recomputes only the tracks that sum a rebuilt row and copies the rest; `--check` must first reproduce the stored file from its own tables (commit ea0b8f24). Options: patch tracks; full rebuild. Reason: the same rule and order as the builders (tests: bit-identical to a full rebuild), at a fraction of the reads.
+- Tracks to recompute: H3K4me3 holds ENCSR539TKY.pooled.uniform.base in eic_v1_average.h5, eic_v1_3_average.h5 and (by its copied id list) eic_v1_2_read_start_average.h5; chipseq-control holds ENCSR720GSE.pooled.uniform.base, whose extension counts changed, so it is recomputed in the extension average only. ENCSR806XIU is in no average.
+- The average jobs run on Fir: the extension rows of eic_v1_3 and the old read-start store exist only there. They wait for the Globus copy. Fir refused SSH sessions on 2026-12-04, so nothing is submitted yet.
+
+## 2026-12-04 -- t403: average rebuild submitted on Fir
+- The Globus copy landed on Fir (peer verified; recount 78/92/60/10/11 files). Kit T403g at git 56fcab87 at /project/def-maxwl/mforooz/onion_kit/T403g (src, tools, slurm, requirements; wheels symlink as T401).
+- Each average is a check job (old file + old tables must reproduce bit for bit) and a write job with afterok on it. Check 8494182 / write 8494183: onion/aux eic_v1_2_1_average.h5 (H3K4me3). Check 8494184 / write 8494185: eic_v1_3_1_average.h5 (H3K4me3, chipseq-control). Check 8494186 / write 8494187: rs392/aux eic_v1_2_1_read_start_average.h5 (H3K4me3; roots store_t403 then store). Logs /project/def-maxwl/mforooz/ONION/logs/t403_avg_<id>.out. Never resubmit.
+- Result (2026-12-04): all six jobs COMPLETED. Every check was bit-identical (H3K4me3 on eic_v1_average.h5; H3K4me3 and chipseq-control on eic_v1_3_average.h5; H3K4me3 on the read-start average). New files on Fir: /scratch/mforooz/onion/aux/eic_v1_2_1_average.h5 (H3K4me3: 48,615,597 bins changed), /scratch/mforooz/onion/aux/eic_v1_3_1_average.h5 (H3K4me3: 87,248,823; chipseq-control: 20,877,410), /scratch/mforooz/rs392/aux/eic_v1_2_1_read_start_average.h5 (H3K4me3: 27,619,784). Old files untouched.

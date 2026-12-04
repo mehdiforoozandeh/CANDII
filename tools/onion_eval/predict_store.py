@@ -102,8 +102,10 @@ def pair_region_indices(scorer) -> list:
 
 
 def requests(scorer) -> list:
-    """The forward requests of one scoring, in the scorer's job order (module docstring)."""
-    imp, cor, rep, ctl = scorer.jobs()
+    """The forward requests of one scoring, in the scorer's job order (module docstring). Built
+    from every job, those that read a row of `defective_rows.tsv` included (crux t403): the
+    metric phase reads only the jobs it scores, and a store stays valid when the list changes."""
+    imp, cor, rep, ctl = scorer.jobs(drop_defective=False)
     allr = list(range(len(scorer.regions)))
     pr = pair_region_indices(scorer)
     out = []

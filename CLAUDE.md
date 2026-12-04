@@ -72,8 +72,8 @@ on one laptop is already lost. `origin` is the record; `firmerge` is a truck to 
 **Non-experiment lanes** — the PR must not move a number:
 
 ```bash
-pytest tests/ -q          # green
-python tools/golden.py    # bit-exact against the pre-change tree
+pytest tests/ -q                      # green
+python tools/golden.py check ref.pt   # 0 ULP vs `golden.py save ref.pt` run before the change
 ```
 
 If a `docs/` or `implementation/` branch moves a number, it was mislabelled. Find the bug or

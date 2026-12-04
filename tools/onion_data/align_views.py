@@ -1621,6 +1621,14 @@ def run_notes(armj: dict) -> dict:
         notes["truncated_reads"] = {
             a: {k: p.get(k) for k in ("reads_kept", "reads_expected", "kept_fraction")}
             for a, p in prep.items() if p.get("truncated_source")}
+    if armj.get("truncated_mate_single_end"):
+        # t403: a replicate with a truncated mate aligned single-end from the complete mates
+        notes["truncated_mate_single_end"] = armj["truncated_mate_single_end"]
+    unreleased = {f"rep{r['rep']}": r["mates_not_released"] for r in armj.get("reps") or []
+                  if r.get("mates_not_released")}
+    if unreleased:
+        # t403: a replicate whose mates are archived on the portal aligned single-end from mate 1
+        notes["mates_not_released"] = unreleased
     if armj.get("java_heap"):
         notes["java_heap"] = armj["java_heap"]
     if armj.get("adapter_source"):

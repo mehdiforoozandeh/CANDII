@@ -1,5 +1,5 @@
 ---
-id: f420
+id: f421
 type: finding
 schema: 3
 title: At 1 seed, the Average anchor missed 3 of 4 blind expectations (slope 0.80…
@@ -12,6 +12,6 @@ created: "2026-12-04T13:47:37"
 updated: "2026-12-04T13:47:37"
 ---
 
-# f420 — At 1 seed, the Average anchor missed 3 of 4 blind expectations (slope 0.80…
+# f421 — At 1 seed, the Average anchor missed 3 of 4 blind expectations (slope 0.80…
 
 Parent:: [[h99_anchoring_minicandi_s_nb_mean_on_the_ave]]

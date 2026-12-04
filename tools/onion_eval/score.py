@@ -246,6 +246,16 @@ to the target's own C' depth. Such a record carries `lambda_source_training_aver
 training_average_control` (and, under `per_target`, the same key); when the position average is the
 main predictor its `lambda_source` is `training_average_control`. Targets with an observed control,
 and ATAC-seq and DNase-seq targets, are unchanged.
+
+Defective rows (crux t403). `jobs()` leaves out every job that reads a file listed in
+`tools/onion_eval/defective_rows.tsv` (`defective.py`; a row is listed when its id and the sha256
+that the eval set's tables record for it are listed, so a rebuilt row is scored): an imputation or control target whose
+target or an input is listed, a correction or replicate pair with a listed member. When the list
+touches the jobs, scores.json gets `dropped_defective` (the list path and sha256, the count dropped
+per kind, the scorable assays left with no job); otherwise it is unchanged. A finished output
+(SCORED or pairs_only.json) whose recorded list hash differs from the one this scoring would record
+is refused (exit 2), not skipped; --force rescores it. The prediction store's requests keep every
+job, so a store stays valid when the list changes.
 """
 from __future__ import annotations
 
@@ -270,6 +280,7 @@ _TOOLS = Path(__file__).resolve().parents[1]
 if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
 
+from onion_eval import defective as DF  # noqa: E402
 from onion_eval import metrics as Mx  # noqa: E402
 
 #: FL: estimate kinds in scores.json (the side table's `estimate_kind`, signal_provenance renamed)
@@ -816,6 +827,49 @@ def _pair_key(job) -> str:
     return job.get("pair_id") or job["source"] + ">" + job["target"]
 
 
+#: crux t403: scores.json key of the jobs dropped because they read a row of `defective_rows.tsv`
+DEFECTIVE_KEY = "dropped_defective"
+
+
+def _job_rows(j) -> list:
+    return [j["target"]] + list(j.get("inputs", [])) + ([j["source"]] if "source" in j else [])
+
+
+def evalset_touches_defective(ev: dict, ids: set, split: str) -> bool:
+    """crux t403: whether an imputation or control target (target or input) or a correction pair
+    of the split reads a listed row. Reads the eval set json only (no tables), so the skip check
+    of `main` can use it. Replicate pairs are resolved from pairs.tsv and are not looked at."""
+    if not ids:
+        return False
+    items = ev.get("imputation_targets", []) + ev.get("control_targets", []) + \
+        ev.get("correction_pairs", [])
+    return any(j.get("split") == split and ids.intersection(_job_rows(j)) for j in items)
+
+
+def defective_drop_mismatch(out: Path, evalset, split: str, pairs_only: bool) -> str:
+    """crux t403: why a finished output of `out` was made under another defective-rows list than
+    this scoring would use, or ''. The recorded state is scores.json (pairs_only.json)
+    `dropped_defective.sha256`, absent when that scoring dropped nothing; this scoring would record
+    the list's sha256 when the list touches the eval set, else nothing."""
+    f = Path(out) / ("pairs_only.json" if pairs_only else "scores.json")
+    if not f.is_file():
+        return ""
+    old = (json.loads(f.read_text(encoding="utf-8")).get(DEFECTIVE_KEY) or {}).get("sha256")
+    rows = DF.load()
+    ev = json.loads(Path(evalset).read_text(encoding="utf-8"))
+    ids = set()
+    if rows:
+        from onion_eval.evalset import tables_dir_of
+        tdir = tables_dir_of(ev, evalset)
+        if (tdir / "measurements.tsv").is_file():
+            ids = DF.defective_ids(rows, DF.table_hashes(tdir))
+    new = DF.sha256() if evalset_touches_defective(ev, ids, split) else None
+    if old == new:
+        return ""
+    return (f"{f} was scored with defective-rows list sha256 {str(old)[:12]}, this scoring would "
+            f"use {str(new)[:12]} ({DF.PATH}); rescore with --force")
+
+
 DEVIANCE_ENV = "ONION_SCORE_DEVIANCE"
 
 
@@ -1209,6 +1263,7 @@ class Scorer:
         self.external = signal_override is not None
         self.n_pairs_not_read_disjoint = 0
         self.pairs_not_applicable = {}           # SF0: see _pair_not_applicable
+        self.dropped_defective = {}              # crux t403: see _drop_defective
         self.pair_regional = {}                  # SF0: pair key -> per-region sums
         #: CM: the same-view pass (off by default) and its records (run() fills them)
         self.same_view = bool(same_view)
@@ -2946,7 +3001,11 @@ class Scorer:
             return "the source is an evaluation-only track, never a model input"
         return ""
 
-    def jobs(self):
+    def jobs(self, drop_defective=True):
+        """(imputation, correction, replicate, control) jobs of this scoring. `drop_defective`
+        (crux t403): leave out every job that reads a row of `defective_rows.tsv` and set
+        `self.dropped_defective`; the prediction store builds its requests with False, so a store
+        holds the forwards of every job and one made before a list change stays valid."""
         meas = self.ds.rows
         imp = [dict(t, kind="imputation") for t in self.ev["imputation_targets"]
                if t["split"] == self.split]
@@ -3002,7 +3061,52 @@ class Scorer:
                 self.ds.check_row(m)
         if not self.predict_control:
             ctl = []
+        if drop_defective:
+            imp, cor, rep, ctl = self._drop_defective(imp, cor, rep, ctl)
         return imp, cor, rep, ctl
+
+    def _drop_defective(self, imp, cor, rep, ctl):
+        """crux t403: the jobs without those that read a listed row, and `self.dropped_defective`
+        (the scores.json block; empty when the list touches none of this scoring's jobs). A row is
+        dropped only when the file these tables record for it (measurements.tsv `sha256`) is a
+        listed one: a rebuilt row keeps its id but not its hash."""
+        rows = DF.load()
+        ids = DF.defective_ids(rows, {m: (r.get("sha256") or "").strip()
+                                      for m, r in self.ds.rows.items()}) if rows else set()
+        self.dropped_defective = {}
+        if not ids:
+            return imp, cor, rep, ctl
+        n, kept = {}, []
+        for kind, js in (("imputation", imp), ("correction", cor), ("replicate", rep),
+                         ("control", ctl)):
+            k = [j for j in js if not ids.intersection(_job_rows(j))]
+            n[kind] = len(js) - len(k)
+            kept.append(k)
+        if not any(n.values()) and not evalset_touches_defective(self.ev, ids, self.split):
+            return imp, cor, rep, ctl
+        sc = self.ev.get("scorable", {})
+        emptied = {}
+        for kind, before, after in (("imputation", imp, kept[0]), ("correction", cor, kept[1])):
+            had = {j["assay"] for j in before if kind == "correction" or
+                   j.get("regime", "leave_one_assay_out") == "leave_one_assay_out"}
+            has = {j["assay"] for j in after if kind == "correction" or
+                   j.get("regime", "leave_one_assay_out") == "leave_one_assay_out"}
+            lost = sorted(a for a in had - has if a in set(sc.get(kind, [])))
+            if lost:
+                emptied[kind] = lost
+        self.dropped_defective = {
+            "path": str(DF.PATH), "sha256": DF.sha256(), "n_dropped": n,
+            "defective_ids": sorted(ids),
+            "rule": ("jobs that read a listed file are not scored (a row whose id and counts.h5 "
+                     "sha256 in these tables are listed): an imputation or control target whose "
+                     "target or an input is listed, a correction or replicate pair with a listed "
+                     "member (crux t403)"),
+            "scorable_assays_without_jobs": emptied}
+        if any(n.values()):
+            self.log(f"score: dropped jobs that read a defective row ({DF.PATH.name}): "
+                     + ", ".join(f"{k} {v}" for k, v in n.items())
+                     + (f"; scorable assays left with no job: {emptied}" if emptied else ""))
+        return tuple(kept)
 
     # -------------------------------------------------------------- SM: worker processes
     def _parallel(self, group_list, pairs, same_view=()) -> dict:
@@ -3112,6 +3216,8 @@ class Scorer:
                     "correction_pair_records": [jrec(r) for r in cor_recs],
                     "replicate_pair_records": [jrec(r) for r in rep_recs],
                     "wall_seconds": round(time.time() - t0, 1)})
+        if self.dropped_defective:                # crux t403: only when the list touches the jobs
+            res[DEFECTIVE_KEY] = self.dropped_defective
         if self.foreign is not None:              # E5: keys only with the switch
             res[FOREIGN_KEY] = self.foreign_block(
                 {"in": [j["source"] for j in cor + rep], "out": [j["target"] for j in cor + rep]})
@@ -3348,6 +3454,8 @@ class Scorer:
             scores["count_space_reason"] = EXTERNAL_REASON
         if self.n_pairs_not_read_disjoint:
             scores["correction_pairs_not_read_disjoint"] = self.n_pairs_not_read_disjoint
+        if self.dropped_defective:                # crux t403: only when the list touches the jobs
+            scores[DEFECTIVE_KEY] = self.dropped_defective
         if self.addon:
             fl = sorted(self.flagged)
             scores["addon"] = {
@@ -4131,6 +4239,11 @@ def main(argv=None) -> int:
             setattr(a, k, os.path.expandvars(getattr(a, k)))
     done = Path(a.out) / ("pairs_only.json" if a.pairs_only else SCORED)
     if done.is_file() and not a.force:
+        # crux t403: never keep, silently, a score made under another defective-rows list
+        why = defective_drop_mismatch(Path(a.out), a.evalset, a.split, a.pairs_only)
+        if why:
+            print(f"refused: {why}", file=sys.stderr)
+            return 2
         print(f"skip: {done} exists")
         return 0
     set_threads()

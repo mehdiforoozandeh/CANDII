@@ -1,15 +1,15 @@
 ---
 id: t370
 type: task
-title: miniCANDI recipe: a Pareto-dominant recipe on imputation, correction and calibration (conditioned skips, pre/post CAC layers, FiLM placement, control prediction, EIC comparison)
+title: "miniCANDI recipe: a Pareto-dominant recipe on imputation, correction and calibration (conditioned skips, pre/post CAC layers, FiLM placement, control prediction, EIC comparison)"
 category: implementation
 parent: 
 blocked_by: None
 refs: q75, h44, h45, h46, q76, q73
 hypothesis_refs: 
-status: open
-created: 2026-11-21T04:04:24
-updated: 2026-11-21T04:04:24
+status: done
+created: "2026-11-21T04:04:24"
+updated: "2026-12-01T13:36:40"
 ---
 
 # t370 — miniCANDI recipe: a Pareto-dominant recipe on imputation, correction and calibration (conditioned skips, pre/post CAC layers, FiLM placement, control prediction, EIC comparison)
@@ -24,7 +24,7 @@ settles the architecture for scaling (q72) and unblocks t369
 
 <!-- required before `done`, and the engine checks it resolves. Either form:
      - [Deduped table](results/dedupe/table.tsv)   - [[wiki/candi-datasets]] -->
-_(none yet)_
+- [Merged bf32fbab](INSTRUCTIONS/t370_recipe/run_state/HANDOFF_CLOSEOUT.md)
 
 ## Evidence
 
