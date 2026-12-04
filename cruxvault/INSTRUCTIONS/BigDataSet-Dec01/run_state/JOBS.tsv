@@ -4,3 +4,9 @@ jobid	cluster	purpose	submitted_utc	status	note
 497151	solar	close-out collect.py	2026-12-04	COMPLETED	
 497155	solar	close-out dump of TSVs	2026-12-04	COMPLETED	
 497156	solar	Solar-to-Nibi reachability test	2026-12-04	COMPLETED	MFA refuses BatchMode ssh
+497276	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
+497277	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
+497278	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
+497279	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
+497280	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
+497281	solar	EpiATLAS diagnosis arm (C5)	2026-12-04	submitted	cs-venus-03, 4 CPU, 64G, 8h
