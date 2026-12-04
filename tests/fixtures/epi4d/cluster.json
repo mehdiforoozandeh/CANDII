@@ -1,0 +1,27 @@
+{
+  "cluster": "fixture",
+  "root": "/tmp/epi4d_fixture",
+  "store": "/tmp/epi4d_fixture/store",
+  "work": "/tmp/epi4d_fixture/work",
+  "dl": "/tmp/epi4d_fixture/dl",
+  "reads": "/tmp/epi4d_fixture/reads",
+  "logs": "/tmp/epi4d_fixture/logs",
+  "code": "/tmp/epi4d_fixture/code",
+  "runtime": "apptainer",
+  "runtime_version": "1.3.4",
+  "sif": "/tmp/epi4d_fixture/images/chip-seq-pipeline_v2.2.2.sif",
+  "sif_sha256": "PENDING",
+  "image_ref": "docker://encodedcc/chip-seq-pipeline@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "chrsz": "/tmp/epi4d_fixture/ref/GRCh38_EBV.chrom.sizes.tsv",
+  "umap_k36": "/tmp/epi4d_fixture/ref/k36.umap.bed.gz",
+  "umap_k50": "/tmp/epi4d_fixture/ref/k50.umap.bed.gz",
+  "conda_sh": "/tmp/epi4d_fixture/env/miniforge/etc/profile.d/conda.sh",
+  "env_counts": "epi4d",
+  "env_macs": "epi4d_macs",
+  "sbatch_flags": [
+    "-A",
+    "fixture-account"
+  ],
+  "threads": 4,
+  "download_streams": 4
+}
