@@ -4,11 +4,15 @@
 #
 #   job.sh <kit> <config> prep  <measurement_id> <catalogue>
 #   job.sh <kit> <config> count <measurement_id> <catalogue> [--gates]
+#   job.sh <kit> <config> ctlprep <control unit> <catalogue>   base prep of a control unit outside
+#                                                              measurements.tsv (decision A42)
 #   job.sh <kit> <config> listdone <out file>        ids whose work/<id>/meta.json exists
 #   job.sh <kit> <config> digest   <out file> <ids file>   rule 11 digest of every view h5
 #   job.sh <kit> <config> collect  <out dir>          cost and step tables (epi4d collect)
 #
 # <kit> is <code>/<sha>, the tree push_kit.sh sent. Every path comes from <config>.
+# On Solar, submit.py sends `--wrap 'bash <kit>/slurm/epi4d/job.sh ...'`: the kit is on the node's
+# /localscratch, which sbatch on the submit host cannot read (decision A42).
 # Out of memory (foreman decision A34): the job does not requeue itself and never queries the
 # scheduler. A prep that dies of memory ends OUT_OF_MEMORY (or exit 137); `submit.py retry-oom`,
 # run once per status check, resubmits it once at the higher size.
@@ -35,7 +39,7 @@ JID=${SLURM_JOB_ID:-none}
 echo "== e4b $MODE $* cluster=$E4_CLUSTER job=$JID restart=${SLURM_RESTART_COUNT:-0} host=$(hostname) $(date -u +%FT%TZ)"
 
 case "$MODE" in
-  prep|count)
+  prep|count|ctlprep)
     MID=${1:?measurement_id}; CAT=${2:?catalogue}; shift 2
     GATES=()
     while [ $# -gt 0 ]; do
@@ -46,7 +50,11 @@ case "$MODE" in
     done
     mkdir -p "$E4_WORK/$MID"
     echo "$(date -u +%FT%TZ) start $MODE job=$JID restart=${SLURM_RESTART_COUNT:-0}" >> "$E4_WORK/$MID/progress_$MODE.txt"
-    python -m epi4d build "$MID" --config "$CFG" --catalogue "$CAT" --stage "$MODE" ${GATES[@]+"${GATES[@]}"}
+    if [ "$MODE" = ctlprep ]; then
+      python "$KIT/slurm/epi4d/submit.py" prep-control "$MID" --config "$CFG" --catalogue "$CAT"
+    else
+      python -m epi4d build "$MID" --config "$CFG" --catalogue "$CAT" --stage "$MODE" ${GATES[@]+"${GATES[@]}"}
+    fi
     rc=$?
     echo "$(date -u +%FT%TZ) end $MODE job=$JID rc=$rc" >> "$E4_WORK/$MID/progress_$MODE.txt"
     [ $rc -eq 137 ] && echo "== $MODE ended with exit 137 (out of memory); submit.py retry-oom resubmits a prep once" >&2

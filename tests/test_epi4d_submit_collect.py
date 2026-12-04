@@ -36,6 +36,7 @@ DNS = "ENCODE.ENCSR900DNS.pooled"
 TFS = "ENCODE.ENCSR900TFS.pooled"
 BRD = "ENCODE.ENCSR900BRD.pooled"
 EPI = "EpiATLAS.IHECRE00009001.1_0a1b2c3d-0000-4000-8000-000000000001.pooled"
+EPC = "EpiATLAS.IHECRE00009001.1_0a1b2c3d-0000-4000-8000-0000000000c0.pooled"  # in_scope 0
 ALL = [ATC, BRD, CHP, CHS, CTL, DNS, TFS, EPI]
 SHA = "a" * 40
 KIT = f"/tmp/epi4d_fixture/code/{SHA}"
@@ -80,10 +81,11 @@ def deps(a, lines):
 
 def test_dry_run_lines_sizes_and_edges(capsys, tmp_path):
     lines, err = dry(capsys, tmp_path, ALL)
-    assert len(lines) == 16
+    assert len(lines) == 17  # 8 preps, 8 counts, 1 ctlprep (EPC, outside measurements.tsv)
     jobs = by_name(lines)
     for a in lines:
         assert a[:2] == ["sbatch", "--parsable"]
+        assert "--wrap" not in a
         assert a[2:4] == ["-A", "fixture-account"]
         assert "-n" in a and a[a.index("-n") + 1] == "1"
         assert opt(a, "--time="), "every job sets --time"
@@ -104,16 +106,18 @@ def test_dry_run_lines_sizes_and_edges(capsys, tmp_path):
         c, _ = jobs[f"e4b_count_{m}"]
         assert c[c.index("-c") + 1] == "4" and opt(c, "--mem=") == ["16G"]
         assert opt(c, "--time=") == ["12:00:00"] and "--requeue" not in c
-    # edges: own prep; a ChIP-seq measurement also its control; a control also its users
+    # edges: own prep; a ChIP-seq measurement also its control; a control also its users;
+    # a ChIP-seq prep its control's prep (decision A42)
     p = {m: f"e4b_prep_{m}" for m in ALL}
+    p[EPC] = f"e4b_ctlprep_{EPC}"
     assert deps(jobs[f"e4b_count_{CHS}"][0], lines) == {p[CHS], p[CTL]}
     assert deps(jobs[f"e4b_count_{CTL}"][0], lines) == {p[CTL], p[BRD], p[CHP], p[CHS], p[TFS]}
     assert deps(jobs[f"e4b_count_{ATC}"][0], lines) == {p[ATC]}
-    assert deps(jobs[f"e4b_count_{EPI}"][0], lines) == {p[EPI]}
-    for m in ALL:  # a dependency always points to an earlier line
-        a, i = jobs[f"e4b_count_{m}"]
+    assert deps(jobs[f"e4b_count_{EPI}"][0], lines) == {p[EPI], p[EPC]}
+    assert deps(jobs[p[CHS]][0], lines) == {p[CTL]} and deps(jobs[p[EPI]][0], lines) == {p[EPC]}
+    assert f"e4b_count_{EPC}" not in jobs
+    for name, (a, i) in jobs.items():  # a dependency always points to an earlier line
         assert all(jobs[d][1] < i for d in deps(a, lines))
-    assert "outside measurements.tsv" in err
 
 
 def test_dry_run_done_ids_get_no_prep_and_no_edge(capsys, tmp_path):
@@ -121,7 +125,8 @@ def test_dry_run_done_ids_get_no_prep_and_no_edge(capsys, tmp_path):
     lines, _ = dry(capsys, tmp_path, ALL, "--done", str(done))
     jobs = by_name(lines)
     assert f"e4b_prep_{CTL}" not in jobs and f"e4b_prep_{ATC}" not in jobs
-    assert len(lines) == 14
+    assert len(lines) == 15
+    assert deps(jobs[f"e4b_prep_{CHS}"][0], lines) == set()
     assert deps(jobs[f"e4b_count_{CHS}"][0], lines) == {f"e4b_prep_{CHS}"}
     assert deps(jobs[f"e4b_count_{ATC}"][0], lines) == set()
     assert not opt(jobs[f"e4b_count_{ATC}"][0], "--dependency")
@@ -129,7 +134,7 @@ def test_dry_run_done_ids_get_no_prep_and_no_edge(capsys, tmp_path):
 
 
 def test_dry_run_gates_size(capsys, tmp_path):
-    lines, _ = dry(capsys, tmp_path, [CHS, CTL], "--gates")
+    lines, _ = dry(capsys, tmp_path, [CHS, CTL, BRD, CHP, TFS], "--gates")
     c, _ = by_name(lines)[f"e4b_count_{CHS}"]
     assert opt(c, "--mem=") == ["64G"] and opt(c, "--time=") == ["1-12:00:00"]
     assert c[-1] == "--gates"
@@ -137,12 +142,11 @@ def test_dry_run_gates_size(capsys, tmp_path):
     assert opt(p, "--mem=") == ["16G"] and "--gates" not in p
 
 
-def test_missing_control_is_an_error_missing_users_a_note(capsys, tmp_path):
+def test_missing_control_or_user_is_an_error(capsys, tmp_path):
     with pytest.raises(SystemExit, match="neither in --ids nor in --done"):
         dry(capsys, tmp_path, [CHS])
-    lines, err = dry(capsys, tmp_path, [CTL])
-    assert "4 of 4 users" in err
-    assert deps(by_name(lines)[f"e4b_count_{CTL}"][0], lines) == {f"e4b_prep_{CTL}"}
+    with pytest.raises(SystemExit, match=f"4 of 4 ChIP-seq users .* {BRD} {CHP} {CHS} {TFS}"):
+        dry(capsys, tmp_path, [CTL])
 
 
 def test_unknown_id_is_an_error(capsys, tmp_path):
@@ -175,18 +179,22 @@ class FakeRunner:
 def test_live_run_resolves_ids_and_writes_ledger(capsys, tmp_path):
     r = FakeRunner()
     ledger = tmp_path / "jobs.tsv"
+    done = ids_file(tmp_path, [BRD, CHP, TFS], "done.txt")
     rc = submit.main(["--config", str(CFG), "--ids", str(ids_file(tmp_path, [CHS, CTL])),
-                      "--sha", SHA, "--catalogue", str(FIX), "--ledger", str(ledger)], runner=r)
+                      "--sha", SHA, "--catalogue", str(FIX), "--ledger", str(ledger),
+                      "--done", str(done)], runner=r)
     assert rc == 0
     cmds = [shlex.split(c) for _, c in r.calls]
     assert {cl for cl, _ in r.calls} == {"fixture"}
-    # preps 1001 (CHS), 1002 (CTL); count CHS 1003 needs both; count CTL 1004 needs CTL + CHS
-    assert opt(cmds[2], "--dependency=") == ["afterok:1001:1002"]
-    assert opt(cmds[3], "--dependency=") == ["afterok:1002:1001"]
+    # preps 1001 (CTL, controls first), 1002 (CHS, needs CTL); count CHS 1003 needs both;
+    # count CTL 1004 needs CTL + CHS
+    assert opt(cmds[1], "--dependency=") == ["afterok:1001"]
+    assert opt(cmds[2], "--dependency=") == ["afterok:1002:1001"]
+    assert opt(cmds[3], "--dependency=") == ["afterok:1001:1002"]
     rows = list(csv.DictReader(open(ledger), delimiter="\t"))
     assert list(rows[0]) == list(submit.LEDGER_COLS)
     assert [(x["jobid"], x["purpose"], x["mem"]) for x in rows] == [
-        ("1001", f"prep {CHS}", "16G"), ("1002", f"prep {CTL}", "16G"),
+        ("1001", f"prep {CTL}", "16G"), ("1002", f"prep {CHS}", "16G"),
         ("1003", f"count {CHS}", "16G"), ("1004", f"count {CTL}", "16G")]
     # a second submission appends under the same header
     submit.main(["--config", str(CFG), "--ids", str(ids_file(tmp_path, [ATC])), "--sha", SHA,
