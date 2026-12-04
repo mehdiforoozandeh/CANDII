@@ -30,7 +30,7 @@ def write(path, header, rows):
 
 
 LINEAGES = ("hematopoietic", "epithelial", "neural", "mesenchymal", "trophoblast")
-BIG = range(1, 9)  # groups 1-8 share a donor and are large: one unit over the Test A cap
+BIG = range(1, 9)  # groups 1-8 share a donor and are large: each is over the Test A cap
 
 
 @pytest.fixture(autouse=True)
@@ -41,7 +41,7 @@ def synthetic_lineages(monkeypatch):
     monkeypatch.setattr(S, "LINEAGE", lin)
 
 
-def synth(d: Path, n_groups=60, shared_donor=True, unbuildable=()):
+def synth(d: Path, n_groups=90, shared_donor=True, unbuildable=()):
     """A synthetic catalogue: n_groups groups of 1-3 cell types, 6 assays per cell type; groups
     1-8 have 60 cell types each, so the unit they form holds most measurements."""
     rng = random.Random(7)
@@ -133,19 +133,27 @@ def test_balance_levels_need_20_training_measurements():
 
 # ------------------------------------------------------------------------------ draw
 
-def test_units_merge_groups_linked_by_a_donor_or_a_component(tmp_path):
+def test_units_join_groups_by_component_only(tmp_path):
     rows = S.rows_of(C.load(synth(tmp_path / "cat")))
     units = S.unit_table(rows)
     uid = S.unit_of(units)
-    assert len({uid[f"CL:{g:07d}"] for g in BIG}) == 1
-    assert len(units) == 60 - len(BIG) + 1
-    # a shared component links two groups as a shared donor does
+    # a shared donor does not join groups (PI row 24)
+    assert len({uid[f"CL:{g:07d}"] for g in BIG}) == len(BIG)
+    assert len(units) == 90
+    # a shared component does
     rows[0] = dict(rows[0], component="shared")
-    other = next(i for i, r in enumerate(rows) if r["group_id"] != rows[0]["group_id"]
-                 and uid[r["group_id"]] != uid[rows[0]["group_id"]])
+    other = next(i for i, r in enumerate(rows) if r["group_id"] != rows[0]["group_id"])
     rows[other] = dict(rows[other], component="shared")
     uid2 = S.unit_of(S.unit_table(rows))
     assert uid2[rows[0]["group_id"]] == uid2[rows[other]["group_id"]]
+
+
+def test_donor_rule_sets_aside_the_smaller_side():
+    rows = [{"measurement_id": f"m{i}", "donor": "D", "group_id": "g"} for i in range(5)]
+    split = {"m0": "test_a", "m1": "test_a", "m2": "train", "m3": "train", "m4": "train"}
+    aside = {}
+    S.donor_rule(rows, split, aside)
+    assert set(aside) == {"m0", "m1"} and all("keeps train" in v for v in aside.values())
 
 
 def test_draw_is_deterministic_and_free_of_row_order(tmp_path):
@@ -179,9 +187,7 @@ def test_generated_split_keeps_rules(tmp_path):
     assert set(eff.values()) >= {"train", "test_a", "test_b"}
     assert S.leaks(cat) == {"group_leak": 0, "unit_leak": 0, "donor_leak": 0,
                             "component_leak": 0, "track_rule_fail": 0}
-    # the shared donor merges groups 1-8 into one unit over the cap: it stays on the train side,
-    # and nothing is set aside for a donor
-    assert not any(r["reason"].startswith("donor") for r in cat.split_changes)
+    # groups 1-8 are each over the cap: they stay on the train side
     assert {S.side(eff[m]) for m, r in cat.split_frozen.items()
             if r["group_id"] in {f"CL:{g:07d}" for g in BIG}} == {"train"}
     for st in S.diversity(cat).values():
@@ -228,7 +234,7 @@ def test_planted_donor_leak(tmp_path):
     write(d / "measurements.tsv", hdr, rows)
     out = S.leaks(C.load(d))
     assert out["donor_leak"] == 1 and out["group_leak"] == 0
-    assert out["unit_leak"] == 1  # the shared donor now links the two groups into one unit
+    assert out["unit_leak"] == 0  # donors do not join groups into units (PI row 24)
 
 
 def test_planted_component_leak(tmp_path):
@@ -348,8 +354,11 @@ def test_tracked_test_a_is_diverse():
     assert abs(st["n"] - S.TEST_A_FRAC * n) <= S.SIZE_TOL * S.TEST_A_FRAC * n
     assert st["n_units"] >= S.MIN_UNITS and st["max_share"] <= S.MAX_UNIT_SHARE
     assert st["lineages"] >= S.MIN_LINEAGES and st["max_lineage_share"] <= S.MAX_LINEAGE_SHARE
-    # no donor set-asides: only decision A40 sets measurements aside at the freeze
-    assert all(r["reason"].startswith(("A40", "refill")) for r in cat.split_changes)
+    assert all(r["reason"].startswith(("A40", "donor rule", "refill")) for r in cat.split_changes)
+    # Test A holds tissues and primary cells, not only cancer lines (PI row 24)
+    cls = {S.biosample_class(cat.cell_types[cat.measurements[m]["cell_key"]])
+           for m, r in cat.split.items() if r["split"] == "test_a"}
+    assert {"tissue", "primary cell or non-cancer line"} <= cls
 
 
 def test_split_frozen_sha256_matches():

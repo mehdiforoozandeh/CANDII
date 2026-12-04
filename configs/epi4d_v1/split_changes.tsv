@@ -1,30 +1,263 @@
 date	measurement_id	old_split	new_split	reason
-2026-12-04	ENCODE.ENCSR012LAX.pooled	test_a	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR000ANS.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000ANT.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000ANU.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000ANV.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000ANW.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000ANX.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000ANY.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000ANZ.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000AON.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000AOY.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000AOZ.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000AQM.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000ATI.pooled	train	set_aside	donor rule: donor ENCDO341XKY spans val_groups 14, train 13; keeps val_groups
+2026-12-04	ENCODE.ENCSR000DSA.pooled	val_groups	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSB.pooled	test_a	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSD.pooled	val_groups	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSF.pooled	val_groups	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSG.pooled	test_a	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSI.pooled	val_groups	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSJ.pooled	val_groups	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSK.pooled	test_a	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSM.pooled	val_groups	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSN.pooled	val_groups	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSO.pooled	test_a	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSP.pooled	val_groups	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000DSX.pooled	train	set_aside	donor rule: donor ENCDO227AAA spans test_a 9, train 4; keeps test_a
+2026-12-04	ENCODE.ENCSR000DSY.pooled	train	set_aside	donor rule: donor ENCDO227AAA spans test_a 9, train 4; keeps test_a
+2026-12-04	ENCODE.ENCSR000DSZ.pooled	train	set_aside	donor rule: donor ENCDO227AAA spans test_a 9, train 4; keeps test_a
+2026-12-04	ENCODE.ENCSR000EMV.pooled	val_groups	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000EMW.pooled	test_a	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000EMY.pooled	val_groups	set_aside	donor rule: donor ENCDO221AAA spans test_a 5, val_groups 10, train 11; keeps train
+2026-12-04	ENCODE.ENCSR000ENC.pooled	train	set_aside	donor rule: donor ENCDO227AAA spans test_a 9, train 4; keeps test_a
+2026-12-04	ENCODE.ENCSR000EOP.pooled	train	set_aside	donor rule: donor ENCDO094AAA spans val_groups 1, train 1; keeps val_groups
+2026-12-04	ENCODE.ENCSR004UBJ.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR005LPI.pooled	val_groups	set_aside	donor rule: donor ENCDO451RUA spans val_groups 2, train 130; keeps train
+2026-12-04	ENCODE.ENCSR012LAX.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR012MIG.pooled	test_a	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR012PII.pooled	val_groups	set_aside	donor rule: donor ENCDO190HXC spans val_groups 11, train 14; keeps train
+2026-12-04	ENCODE.ENCSR012RCX.pooled	val_groups	set_aside	donor rule: donor ENCDO836ICQ spans val_groups 4, train 12; keeps train
+2026-12-04	ENCODE.ENCSR013JVJ.pooled	val_groups	set_aside	donor rule: donor ENCDO451RUA spans val_groups 2, train 130; keeps train
+2026-12-04	ENCODE.ENCSR013KEC.pooled	test_a	set_aside	donor rule: donor ENCDO000AAW spans test_a 11, train 91; keeps train
+2026-12-04	ENCODE.ENCSR021FSY.pooled	val_groups	set_aside	donor rule: donor ENCDO190HXC spans val_groups 11, train 14; keeps train
+2026-12-04	ENCODE.ENCSR031PXV.pooled	test_a	set_aside	donor rule: donor ENCDO336AAA spans test_a 10, train 81; keeps train
+2026-12-04	ENCODE.ENCSR036HAT.pooled	val_groups	set_aside	donor rule: donor ENCDO022PVU spans val_groups 2, train 6; keeps train
 2026-12-04	ENCODE.ENCSR041UZZ.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
-2026-12-04	ENCODE.ENCSR113FMX.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR050UUC.pooled	val_groups	set_aside	donor rule: donor ENCDO976NED spans val_groups 6, train 15; keeps train
+2026-12-04	ENCODE.ENCSR056GJY.pooled	val_groups	set_aside	donor rule: donor ENCDO922TOC spans val_groups 5, train 9; keeps train
+2026-12-04	ENCODE.ENCSR064VLH.pooled	train	set_aside	donor rule: donor ENCDO463PIS spans val_groups 6, train 6; keeps val_groups
+2026-12-04	ENCODE.ENCSR065HOR.pooled	test_a	set_aside	donor rule: donor ENCDO000AAW spans test_a 11, train 91; keeps train
+2026-12-04	ENCODE.ENCSR071LSL.pooled	val_groups	set_aside	donor rule: donor ENCDO553CCA spans val_groups 5, train 12; keeps train
+2026-12-04	ENCODE.ENCSR073YZL.pooled	val_groups	set_aside	donor rule: donor ENCDO424HVB spans val_groups 6, train 41; keeps train
+2026-12-04	ENCODE.ENCSR074FPH.pooled	train	set_aside	donor rule: donor ENCDO150YZC spans val_groups 19, train 11; keeps val_groups
+2026-12-04	ENCODE.ENCSR080XUB.pooled	val_groups	set_aside	donor rule: donor ENCDO190HXC spans val_groups 11, train 14; keeps train
+2026-12-04	ENCODE.ENCSR083DYK.pooled	test_a	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR083FBK.pooled	val_groups	set_aside	donor rule: donor ENCDO087TLK spans test_a 1, val_groups 1; keeps test_a
+2026-12-04	ENCODE.ENCSR083RXV.pooled	val_groups	set_aside	donor rule: donor ENCDO022PVU spans val_groups 2, train 6; keeps train
+2026-12-04	ENCODE.ENCSR084ODZ.pooled	test_a	set_aside	donor rule: donor ENCDO336AAA spans test_a 10, train 81; keeps train
+2026-12-04	ENCODE.ENCSR086KHK.pooled	val_groups	set_aside	donor rule: donor ENCDO836ICQ spans val_groups 4, train 12; keeps train
+2026-12-04	ENCODE.ENCSR088FBX.pooled	val_groups	set_aside	donor rule: donor ENCDO271OUW spans val_groups 4, train 156; keeps train
+2026-12-04	ENCODE.ENCSR089DTY.pooled	val_groups	set_aside	donor rule: donor ENCDO845WKR spans val_groups 1, train 149; keeps train
+2026-12-04	ENCODE.ENCSR093VUP.pooled	train	set_aside	donor rule: donor ENCDO157PKH spans val_groups 4, train 4; keeps val_groups
+2026-12-04	ENCODE.ENCSR097PJQ.pooled	train	set_aside	donor rule: donor ENCDO150YZC spans val_groups 19, train 11; keeps val_groups
+2026-12-04	ENCODE.ENCSR101USF.pooled	train	set_aside	donor rule: donor ENCDO157PKH spans val_groups 4, train 4; keeps val_groups
+2026-12-04	ENCODE.ENCSR102BZX.pooled	val_groups	set_aside	donor rule: donor ENCDO976NED spans val_groups 6, train 15; keeps train
+2026-12-04	ENCODE.ENCSR113FMX.pooled	val_tracks	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR115EBL.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR116WWW.pooled	val_groups	set_aside	donor rule: donor ENCDO555CMC spans test_a 1, val_groups 1, train 1; keeps test_a
+2026-12-04	ENCODE.ENCSR117SLI.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR128HTH.pooled	train	set_aside	donor rule: donor ENCDO150YZC spans val_groups 19, train 11; keeps val_groups
+2026-12-04	ENCODE.ENCSR133QMT.pooled	test_a	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
 2026-12-04	ENCODE.ENCSR138DOM.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
-2026-12-04	ENCODE.ENCSR255SDP.pooled	test_a	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR154OUQ.pooled	val_groups	set_aside	donor rule: donor ENCDO793LXB spans val_groups 2, train 174; keeps train
+2026-12-04	ENCODE.ENCSR166ZZZ.pooled	train	set_aside	donor rule: donor ENCDO273TST spans test_a 1, train 1; keeps test_a
+2026-12-04	ENCODE.ENCSR167XYG.pooled	val_groups	set_aside	donor rule: donor ENCDO187BUH spans val_groups 4, train 15; keeps train
+2026-12-04	ENCODE.ENCSR169WAD.pooled	val_groups	set_aside	donor rule: donor ENCDO187BUH spans val_groups 4, train 15; keeps train
+2026-12-04	ENCODE.ENCSR179NYV.pooled	val_groups	set_aside	donor rule: donor ENCDO478OMA spans val_groups 6, train 35; keeps train
+2026-12-04	ENCODE.ENCSR182NLA.pooled	train	set_aside	donor rule: donor ENCDO157PKH spans val_groups 4, train 4; keeps val_groups
+2026-12-04	ENCODE.ENCSR182QBE.pooled	val_groups	set_aside	donor rule: donor ENCDO553CCA spans val_groups 5, train 12; keeps train
+2026-12-04	ENCODE.ENCSR187MVB.pooled	val_groups	set_aside	donor rule: donor ENCDO258PRN spans val_groups 1, train 6; keeps train
+2026-12-04	ENCODE.ENCSR190BZA.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR191AZW.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR191YDG.pooled	val_groups	set_aside	donor rule: donor ENCDO553CCA spans val_groups 5, train 12; keeps train
+2026-12-04	ENCODE.ENCSR203BOA.pooled	train	set_aside	donor rule: donor ENCDO150YZC spans val_groups 19, train 11; keeps val_groups
+2026-12-04	ENCODE.ENCSR204YIP.pooled	val_groups	set_aside	donor rule: donor ENCDO553CCA spans val_groups 5, train 12; keeps train
+2026-12-04	ENCODE.ENCSR205NEW.pooled	val_groups	set_aside	donor rule: donor ENCDO119ASK spans test_a 7, val_groups 7; keeps test_a
+2026-12-04	ENCODE.ENCSR213GNK.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR217YRJ.pooled	train	set_aside	donor rule: donor ENCDO555CMC spans test_a 1, val_groups 1, train 1; keeps test_a
+2026-12-04	ENCODE.ENCSR218MVT.pooled	test_a	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR219DIX.pooled	test_a	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR225GZF.pooled	val_groups	set_aside	donor rule: donor ENCDO922TOC spans val_groups 5, train 9; keeps train
+2026-12-04	ENCODE.ENCSR225OKX.pooled	val_groups	set_aside	donor rule: donor ENCDO271OUW spans val_groups 4, train 156; keeps train
+2026-12-04	ENCODE.ENCSR233WMP.pooled	test_a	set_aside	donor rule: donor ENCDO336AAA spans test_a 10, train 81; keeps train
+2026-12-04	ENCODE.ENCSR234BAD.pooled	val_groups	set_aside	donor rule: donor ENCDO187BUH spans val_groups 4, train 15; keeps train
+2026-12-04	ENCODE.ENCSR236JVK.pooled	val_groups	set_aside	donor rule: donor ENCDO190HXC spans val_groups 11, train 14; keeps train
+2026-12-04	ENCODE.ENCSR237QFJ.pooled	val_groups	set_aside	donor rule: donor ENCDO119ASK spans test_a 7, val_groups 7; keeps test_a
+2026-12-04	ENCODE.ENCSR241JLU.pooled	val_groups	set_aside	donor rule: donor ENCDO651ROT spans val_groups 6, train 11; keeps train
+2026-12-04	ENCODE.ENCSR244MNY.pooled	val_groups	set_aside	donor rule: donor ENCDO651ROT spans val_groups 6, train 11; keeps train
+2026-12-04	ENCODE.ENCSR244XWL.pooled	val_groups	set_aside	donor rule: donor ENCDO190HXC spans val_groups 11, train 14; keeps train
+2026-12-04	ENCODE.ENCSR245KON.pooled	val_groups	set_aside	donor rule: donor ENCDO187BUH spans val_groups 4, train 15; keeps train
+2026-12-04	ENCODE.ENCSR255SDP.pooled	val_groups	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR268SLH.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR270VNK.pooled	val_groups	set_aside	donor rule: donor ENCDO424HVB spans val_groups 6, train 41; keeps train
+2026-12-04	ENCODE.ENCSR273NXD.pooled	train	set_aside	donor rule: donor ENCDO150YZC spans val_groups 19, train 11; keeps val_groups
+2026-12-04	ENCODE.ENCSR277YKG.pooled	val_groups	set_aside	donor rule: donor ENCDO976NED spans val_groups 6, train 15; keeps train
 2026-12-04	ENCODE.ENCSR293MTQ.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR300DWM.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR306WYL.pooled	test_a	set_aside	donor rule: donor ENCDO336AAA spans test_a 10, train 81; keeps train
 2026-12-04	ENCODE.ENCSR313GUP.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
 2026-12-04	ENCODE.ENCSR315IRO.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR318RRK.pooled	test_a	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR322MTA.pooled	train	set_aside	donor rule: donor ENCDO157PKH spans val_groups 4, train 4; keeps val_groups
 2026-12-04	ENCODE.ENCSR324JDC.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
-2026-12-04	ENCODE.ENCSR336PTS.pooled	test_a	set_aside	A40: no build_spec row (set aside before the build)
-2026-12-04	ENCODE.ENCSR354HOM.pooled	test_a	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR330NKU.pooled	val_groups	set_aside	donor rule: donor ENCDO119ASK spans test_a 7, val_groups 7; keeps test_a
+2026-12-04	ENCODE.ENCSR333DCK.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR336PTS.pooled	val_groups	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR338LJG.pooled	val_groups	set_aside	donor rule: donor ENCDO922TOC spans val_groups 5, train 9; keeps train
+2026-12-04	ENCODE.ENCSR340OPI.pooled	val_groups	set_aside	donor rule: donor ENCDO478OMA spans val_groups 6, train 35; keeps train
+2026-12-04	ENCODE.ENCSR354HOM.pooled	val_groups	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR369WMO.pooled	val_groups	set_aside	donor rule: donor ENCDO976NED spans val_groups 6, train 15; keeps train
 2026-12-04	ENCODE.ENCSR374OSU.pooled	test_b	set_aside	A40: no build_spec row (set aside before the build)
-2026-12-04	ENCODE.ENCSR399JUL.pooled	test_a	set_aside	A40: no build_spec row (set aside before the build)
-2026-12-04	ENCODE.ENCSR568EZU.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR391EQV.pooled	val_groups	set_aside	donor rule: donor ENCDO028NGF spans val_groups 6, train 9; keeps train
+2026-12-04	ENCODE.ENCSR394JFQ.pooled	val_groups	set_aside	donor rule: donor ENCDO836ICQ spans val_groups 4, train 12; keeps train
+2026-12-04	ENCODE.ENCSR397FAN.pooled	val_tracks	set_aside	donor rule: donor ENCDO150YZC spans val_groups 19, train 11; keeps val_groups
+2026-12-04	ENCODE.ENCSR399JUL.pooled	val_groups	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR400VWA.pooled	val_groups	set_aside	donor rule: donor ENCDO190HXC spans val_groups 11, train 14; keeps train
+2026-12-04	ENCODE.ENCSR417RFS.pooled	val_groups	set_aside	donor rule: donor ENCDO478OMA spans val_groups 6, train 35; keeps train
+2026-12-04	ENCODE.ENCSR420YAN.pooled	val_groups	set_aside	donor rule: donor ENCDO836ICQ spans val_groups 4, train 12; keeps train
+2026-12-04	ENCODE.ENCSR429AMH.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR432LMR.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR434WEY.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR436KET.pooled	test_a	set_aside	donor rule: donor ENCDO336AAA spans test_a 10, train 81; keeps train
+2026-12-04	ENCODE.ENCSR436PLB.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR442OSV.pooled	val_groups	set_aside	donor rule: donor ENCDO922TOC spans val_groups 5, train 9; keeps train
+2026-12-04	ENCODE.ENCSR444GJM.pooled	val_groups	set_aside	donor rule: donor ENCDO028NGF spans val_groups 6, train 9; keeps train
+2026-12-04	ENCODE.ENCSR449FFA.pooled	val_groups	set_aside	donor rule: donor ENCDO651ROT spans val_groups 6, train 11; keeps train
+2026-12-04	ENCODE.ENCSR452DCM.pooled	val_groups	set_aside	donor rule: donor ENCDO190HXC spans val_groups 11, train 14; keeps train
+2026-12-04	ENCODE.ENCSR454VRA.pooled	val_groups	set_aside	donor rule: donor ENCDO478OMA spans val_groups 6, train 35; keeps train
+2026-12-04	ENCODE.ENCSR461VPV.pooled	val_groups	set_aside	donor rule: donor ENCDO424HVB spans val_groups 6, train 41; keeps train
+2026-12-04	ENCODE.ENCSR466ZEA.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR479IAH.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR494CRX.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR494OXB.pooled	train	set_aside	donor rule: donor ENCDO463PIS spans val_groups 6, train 6; keeps val_groups
+2026-12-04	ENCODE.ENCSR499IIR.pooled	val_groups	set_aside	donor rule: donor ENCDO651ROT spans val_groups 6, train 11; keeps train
+2026-12-04	ENCODE.ENCSR501JET.pooled	test_a	set_aside	donor rule: donor ENCDO000AAW spans test_a 11, train 91; keeps train
+2026-12-04	ENCODE.ENCSR517EEQ.pooled	train	set_aside	donor rule: donor ENCDO463PIS spans val_groups 6, train 6; keeps val_groups
+2026-12-04	ENCODE.ENCSR519SOC.pooled	val_groups	set_aside	donor rule: donor ENCDO190HXC spans val_groups 11, train 14; keeps train
+2026-12-04	ENCODE.ENCSR526NKM.pooled	test_a	set_aside	donor rule: donor ENCDO000AAW spans test_a 11, train 91; keeps train
+2026-12-04	ENCODE.ENCSR538JMW.pooled	val_groups	set_aside	donor rule: donor ENCDO424HVB spans val_groups 6, train 41; keeps train
+2026-12-04	ENCODE.ENCSR541DBO.pooled	val_groups	set_aside	donor rule: donor ENCDO119ASK spans test_a 7, val_groups 7; keeps test_a
+2026-12-04	ENCODE.ENCSR541IET.pooled	test_a	set_aside	donor rule: donor ENCDO336AAA spans test_a 10, train 81; keeps train
+2026-12-04	ENCODE.ENCSR543CPW.pooled	val_groups	set_aside	donor rule: donor ENCDO058AAA spans val_groups 3, train 57; keeps train
+2026-12-04	ENCODE.ENCSR554CUI.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR568EZU.pooled	val_tracks	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR570AUC.pooled	val_groups	set_aside	donor rule: donor ENCDO028NGF spans val_groups 6, train 9; keeps train
+2026-12-04	ENCODE.ENCSR574KCT.pooled	train	set_aside	donor rule: donor ENCDO150YZC spans val_groups 19, train 11; keeps val_groups
+2026-12-04	ENCODE.ENCSR575ICR.pooled	train	set_aside	donor rule: donor ENCDO463PIS spans val_groups 6, train 6; keeps val_groups
+2026-12-04	ENCODE.ENCSR603KDJ.pooled	train	set_aside	donor rule: donor ENCDO150YZC spans val_groups 19, train 11; keeps val_groups
+2026-12-04	ENCODE.ENCSR604ATU.pooled	val_groups	set_aside	donor rule: donor ENCDO976NED spans val_groups 6, train 15; keeps train
+2026-12-04	ENCODE.ENCSR606WJA.pooled	train	set_aside	donor rule: donor ENCDO150YZC spans val_groups 19, train 11; keeps val_groups
+2026-12-04	ENCODE.ENCSR616PRQ.pooled	test_a	set_aside	donor rule: donor ENCDO336AAA spans test_a 10, train 81; keeps train
 2026-12-04	ENCODE.ENCSR620AZM.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR622UQY.pooled	test_a	set_aside	donor rule: donor ENCDO336AAA spans test_a 10, train 81; keeps train
+2026-12-04	ENCODE.ENCSR633OJL.pooled	test_a	set_aside	donor rule: donor ENCDO000AAW spans test_a 11, train 91; keeps train
+2026-12-04	ENCODE.ENCSR638GEZ.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR647SQF.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR654LST.pooled	val_groups	set_aside	donor rule: donor ENCDO922TOC spans val_groups 5, train 9; keeps train
+2026-12-04	ENCODE.ENCSR658EHM.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR664DNR.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
 2026-12-04	ENCODE.ENCSR666TFS.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR673XMI.pooled	train	set_aside	donor rule: donor ENCDO150YZC spans val_groups 19, train 11; keeps val_groups
+2026-12-04	ENCODE.ENCSR680JEL.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR685HSP.pooled	test_a	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR687YOP.pooled	val_groups	set_aside	donor rule: donor ENCDO478OMA spans val_groups 6, train 35; keeps train
+2026-12-04	ENCODE.ENCSR693UHT.pooled	val_groups	set_aside	donor rule: donor ENCDO271OUW spans val_groups 4, train 156; keeps train
+2026-12-04	ENCODE.ENCSR696ZDW.pooled	val_groups	set_aside	donor rule: donor ENCDO976NED spans val_groups 6, train 15; keeps train
+2026-12-04	ENCODE.ENCSR700DCY.pooled	test_a	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR701KJD.pooled	test_a	set_aside	donor rule: donor ENCDO000AAW spans test_a 11, train 91; keeps train
+2026-12-04	ENCODE.ENCSR702WFF.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR704HNG.pooled	val_groups	set_aside	donor rule: donor ENCDO190HXC spans val_groups 11, train 14; keeps train
+2026-12-04	ENCODE.ENCSR713YQD.pooled	test_a	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR717BNA.pooled	train	set_aside	donor rule: donor ENCDO463PIS spans val_groups 6, train 6; keeps val_groups
+2026-12-04	ENCODE.ENCSR718AAB.pooled	val_groups	set_aside	donor rule: donor ENCDO028NGF spans val_groups 6, train 9; keeps train
+2026-12-04	ENCODE.ENCSR718LCI.pooled	val_groups	set_aside	donor rule: donor ENCDO553CCA spans val_groups 5, train 12; keeps train
+2026-12-04	ENCODE.ENCSR726DXL.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR726FHN.pooled	val_groups	set_aside	donor rule: donor ENCDO028NGF spans val_groups 6, train 9; keeps train
 2026-12-04	ENCODE.ENCSR726WVB.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR731QLJ.pooled	test_a	set_aside	donor rule: donor ENCDO000AAW spans test_a 11, train 91; keeps train
+2026-12-04	ENCODE.ENCSR746CUY.pooled	test_a	set_aside	donor rule: donor ENCDO000AAW spans test_a 11, train 91; keeps train
 2026-12-04	ENCODE.ENCSR747HAM.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR749PIF.pooled	val_groups	set_aside	donor rule: donor ENCDO651ROT spans val_groups 6, train 11; keeps train
+2026-12-04	ENCODE.ENCSR759ZAX.pooled	test_a	set_aside	donor rule: donor ENCDO336AAA spans test_a 10, train 81; keeps train
+2026-12-04	ENCODE.ENCSR767NPV.pooled	train	set_aside	donor rule: donor ENCDO150YZC spans val_groups 19, train 11; keeps val_groups
 2026-12-04	ENCODE.ENCSR770OIC.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
-2026-12-04	ENCODE.ENCSR780OZE.pooled	test_a	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR773TWR.pooled	val_groups	set_aside	donor rule: donor ENCDO119ASK spans test_a 7, val_groups 7; keeps test_a
+2026-12-04	ENCODE.ENCSR780OZE.pooled	val_groups	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR786GJM.pooled	test_a	set_aside	donor rule: donor ENCDO000AAW spans test_a 11, train 91; keeps train
+2026-12-04	ENCODE.ENCSR787CAJ.pooled	val_groups	set_aside	donor rule: donor ENCDO651ROT spans val_groups 6, train 11; keeps train
+2026-12-04	ENCODE.ENCSR788TRR.pooled	val_groups	set_aside	donor rule: donor ENCDO271OUW spans val_groups 4, train 156; keeps train
+2026-12-04	ENCODE.ENCSR792IJA.pooled	val_groups	set_aside	donor rule: donor ENCDO058AAA spans val_groups 3, train 57; keeps train
+2026-12-04	ENCODE.ENCSR796FCS.pooled	val_groups	set_aside	donor rule: donor ENCDO028NGF spans val_groups 6, train 9; keeps train
+2026-12-04	ENCODE.ENCSR818HHN.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR820ABR.pooled	train	set_aside	donor rule: donor ENCDO463PIS spans val_groups 6, train 6; keeps val_groups
+2026-12-04	ENCODE.ENCSR824UNY.pooled	test_a	set_aside	donor rule: donor ENCDO000AAW spans test_a 11, train 91; keeps train
+2026-12-04	ENCODE.ENCSR826URD.pooled	test_a	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR832JVP.pooled	test_a	set_aside	donor rule: donor ENCDO000AAW spans test_a 11, train 91; keeps train
+2026-12-04	ENCODE.ENCSR856OLB.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR859EIX.pooled	val_groups	set_aside	donor rule: donor ENCDO119ASK spans test_a 7, val_groups 7; keeps test_a
+2026-12-04	ENCODE.ENCSR877PAS.pooled	val_groups	set_aside	donor rule: donor ENCDO424HVB spans val_groups 6, train 41; keeps train
 2026-12-04	ENCODE.ENCSR883QMZ.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR884LIO.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
 2026-12-04	ENCODE.ENCSR892HPQ.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
-2026-12-04	ENCODE.ENCSR917QEH.pooled	test_b	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR892XFG.pooled	val_groups	set_aside	donor rule: donor ENCDO119ASK spans test_a 7, val_groups 7; keeps test_a
+2026-12-04	ENCODE.ENCSR917QEH.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR925IAP.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR931UQB.pooled	val_groups	set_aside	donor rule: donor ENCDO058AAA spans val_groups 3, train 57; keeps train
 2026-12-04	ENCODE.ENCSR931WLE.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR939JZW.pooled	val_groups	set_aside	donor rule: donor ENCDO190HXC spans val_groups 11, train 14; keeps train
 2026-12-04	ENCODE.ENCSR941WHT.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR944QSH.pooled	val_groups	set_aside	donor rule: donor ENCDO424HVB spans val_groups 6, train 41; keeps train
+2026-12-04	ENCODE.ENCSR945KSP.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
+2026-12-04	ENCODE.ENCSR947ZBW.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
 2026-12-04	ENCODE.ENCSR957XEV.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
-2026-12-04	ENCODE.ENCSR962AKF.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR958DEW.pooled	val_groups	set_aside	donor rule: donor ENCDO478OMA spans val_groups 6, train 35; keeps train
+2026-12-04	ENCODE.ENCSR962AKF.pooled	val_tracks	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR963TKB.pooled	val_groups	set_aside	donor rule: donor ENCDO190HXC spans val_groups 11, train 14; keeps train
 2026-12-04	ENCODE.ENCSR966QUX.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR968GYD.pooled	val_groups	set_aside	donor rule: donor ENCDO793LXB spans val_groups 2, train 174; keeps train
+2026-12-04	ENCODE.ENCSR970DQR.pooled	val_groups	set_aside	donor rule: donor ENCDO222AAA spans test_a 10, val_groups 31, train 175; keeps train
 2026-12-04	ENCODE.ENCSR971ETA.pooled	train	set_aside	A40: no build_spec row (set aside before the build)
+2026-12-04	ENCODE.ENCSR993KKI.pooled	test_a	set_aside	donor rule: donor ENCDO336AAA spans test_a 10, train 81; keeps train
+2026-12-04	EpiATLAS.IHECRE00000096.3_131a889b-854e-40f6-8628-78c64ebb1acd.pooled	val_groups	set_aside	donor rule: donor C0010K spans val_groups 1, train 7; keeps train
+2026-12-04	EpiATLAS.IHECRE00000109.3_a2e82134-9d99-4d51-94f0-98e7b6fd05a2.pooled	train	set_aside	donor rule: donor C000S5 spans val_groups 6, train 2; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00000228.3_4a4a3e76-3b28-4e5b-88f0-29c203f107d8.pooled	val_groups	set_aside	donor rule: donor CEMT_35-38_pool spans val_groups 7, train 14; keeps train
+2026-12-04	EpiATLAS.IHECRE00000228.3_6dc10c5d-c31d-41e0-b93a-1f02c86942e4.pooled	val_groups	set_aside	donor rule: donor CEMT_35-38_pool spans val_groups 7, train 14; keeps train
+2026-12-04	EpiATLAS.IHECRE00000228.3_7281ed79-ca1f-4f34-ad6b-6aeb18d6b751.pooled	val_groups	set_aside	donor rule: donor CEMT_35-38_pool spans val_groups 7, train 14; keeps train
+2026-12-04	EpiATLAS.IHECRE00000228.3_733171c1-b776-4277-a4e8-9b25e6d08804.pooled	val_groups	set_aside	donor rule: donor CEMT_35-38_pool spans val_groups 7, train 14; keeps train
+2026-12-04	EpiATLAS.IHECRE00000228.3_8bd2a4a9-ace6-4e3a-b0aa-9993e4990638.pooled	val_groups	set_aside	donor rule: donor CEMT_35-38_pool spans val_groups 7, train 14; keeps train
+2026-12-04	EpiATLAS.IHECRE00000228.3_eab68876-e57f-4e6d-b66b-00c271b4eee3.pooled	val_groups	set_aside	donor rule: donor CEMT_35-38_pool spans val_groups 7, train 14; keeps train
+2026-12-04	EpiATLAS.IHECRE00001903.1_03a5399b-8198-4c5d-9733-643e52230ded.pooled	train	set_aside	donor rule: donor 43_Hm03 spans val_groups 7, train 7; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00001903.1_416699f9-7423-4550-be49-8f02faa2b0d5.pooled	train	set_aside	donor rule: donor 43_Hm03 spans val_groups 7, train 7; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00001903.1_7f8e529d-cf30-4d19-82b7-6287d94d8e26.pooled	train	set_aside	donor rule: donor 43_Hm03 spans val_groups 7, train 7; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00001903.1_a4b839f4-cb72-4000-8141-3e889aede665.pooled	train	set_aside	donor rule: donor 43_Hm03 spans val_groups 7, train 7; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00001903.1_b39bd01e-3692-461c-860c-2c0569187cd6.pooled	train	set_aside	donor rule: donor 43_Hm03 spans val_groups 7, train 7; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00001903.1_df6f0905-c0c8-425c-b0f1-0f9ff68f7793.pooled	train	set_aside	donor rule: donor 43_Hm03 spans val_groups 7, train 7; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00004603.3_33f77abf-b8ba-4cf9-9bf5-2a20b352f908.pooled	test_b	set_aside	donor rule: donor 14-17 spans val_groups 7, train 6; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00004603.3_40563a1e-eb2a-4c6e-bd0b-903d353efee9.pooled	test_b	set_aside	donor rule: donor 14-17 spans val_groups 7, train 6; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00004603.3_4c655c7c-8a8a-4e2d-a610-f4e47cf57813.pooled	val_tracks	set_aside	donor rule: donor 14-17 spans val_groups 7, train 6; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00004603.3_7d97a6bf-d33b-47aa-868b-891cee1e0474.pooled	train	set_aside	donor rule: donor 14-17 spans val_groups 7, train 6; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00004603.3_aa33cda4-5f7e-468f-8713-d439ef935bb1.pooled	train	set_aside	donor rule: donor 14-17 spans val_groups 7, train 6; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00004603.3_f7f63af7-a252-4e53-93e7-699016d35fa0.pooled	test_b	set_aside	donor rule: donor 14-17 spans val_groups 7, train 6; keeps val_groups
+2026-12-04	EpiATLAS.IHECRE00004608.1_2b4cac07-82e4-4fde-addf-f528201b15bb.pooled	val_groups	set_aside	donor rule: donor 11-18 spans val_groups 7, train 10; keeps train
+2026-12-04	EpiATLAS.IHECRE00004608.1_51923222-e72a-4522-b89e-61752ad6e164.pooled	val_groups	set_aside	donor rule: donor 11-18 spans val_groups 7, train 10; keeps train
+2026-12-04	EpiATLAS.IHECRE00004608.1_5ec97f16-e54d-4318-8ca6-fd123c69fcf5.pooled	val_groups	set_aside	donor rule: donor 11-18 spans val_groups 7, train 10; keeps train
+2026-12-04	EpiATLAS.IHECRE00004608.1_6d8749d8-24c7-4e6d-8992-3543e47f35de.pooled	val_groups	set_aside	donor rule: donor 11-18 spans val_groups 7, train 10; keeps train
+2026-12-04	EpiATLAS.IHECRE00004608.1_7e686e4a-008d-44af-95b1-78718b51ae70.pooled	val_groups	set_aside	donor rule: donor 11-18 spans val_groups 7, train 10; keeps train
+2026-12-04	EpiATLAS.IHECRE00004608.1_932e0a0c-709e-4631-95af-583a27cb7950.pooled	val_groups	set_aside	donor rule: donor 11-18 spans val_groups 7, train 10; keeps train
+2026-12-04	EpiATLAS.ctl_EGAR00001072370.pooled	train	set_aside	donor rule: donor C0011I spans val_groups 1, train 1; keeps val_groups
+2026-12-04	EpiATLAS.ctl_EGAR00001218876_EGAR00001332604.pooled	val_groups	set_aside	donor rule: donor CEMT_35-38_pool spans val_groups 7, train 14; keeps train
+2026-12-04	EpiATLAS.ctl_EGAR00001284401.pooled	train	set_aside	donor rule: donor C000S5 spans val_groups 6, train 2; keeps val_groups
+2026-12-04	EpiATLAS.ctl_EGAR00001459943_EGAR00001459940.pooled	train	set_aside	donor rule: donor 43_Hm03 spans val_groups 7, train 7; keeps val_groups
+2026-12-04	EpiATLAS.ctl_EGAR00001991714_EGAR00001991742.pooled	val_groups	set_aside	donor rule: donor 11-18 spans val_groups 7, train 10; keeps train
+2026-12-04	EpiATLAS.ctl_SRR2172713_SRR2172714.pooled	train	set_aside	donor rule: donor CTL01 spans val_groups 6, train 1; keeps val_groups
