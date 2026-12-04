@@ -276,7 +276,7 @@ def _edit(p, old, new):
 @pytest.mark.parametrize("table,old,new,msg", [
     ("measurements", "\tH3K4me3\t", "\tH3K4me9\t", "measurements.assay"),
     ("measurements", "\tgm12878\tATAC-seq", "\tgm99999\tATAC-seq", "measurements.cell_key"),
-    ("measurements", "\tSE\t36\t<=36\tENCODE|ENCSR900CHS", "\tXE\t36\t<=36\tENCODE|ENCSR900CHS", "run_type"),
+    ("measurements", "\tSE\t76\t76-100\tENCODE|ENCSR900CHS", "\tXE\t76\t76-100\tENCODE|ENCSR900CHS", "run_type"),
     ("assays", "\nH3K27me3\tbroad_histone\t", "\nH3K27me3\tbroad_mark\t", "assay_class: bad values"),
     ("measurements", "\tH3K27me3\tbroad_histone\t", "\tH3K27me3\tnarrow_histone\t", "measurements.assay_class"),
     ("measurements", "ENCODE.ENCSR900CHS.pooled\tENCODE|", "ENCODE.ENCSR900CHT.pooled\tENCODE|",

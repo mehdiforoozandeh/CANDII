@@ -43,6 +43,21 @@ chip-seq-pipeline2 v2.2.2 image (`cfg["sif"]`) with the pilot's arguments. Chang
 8. The base tagAlign and each filter arm that was built (`nodedup`, `mapq0`, `pe2se`) are copied to
    `<reads>/<measurement_id>/<arm>.tagAlign.gz` (decision A3). The input BAMs are deleted after the
    stage unless `keep_inputs` is set.
+9. `noseq_repair` (decision A43): an EpiATLAS noseq.bam stores every mapped record as CIGAR `1M`,
+   SEQ `N`, QUAL `#` (TLEN kept), so bam2ta would write 1 bp reads with each minus-strand 5' end at
+   the read's left end. Before any filter (base, nodedup, mapq0, pe2se), every noseq input is
+   rewritten once, streaming, inside the image: CIGAR `<L>M` with L = the measurement's
+   `read_length` (a positive integer, else ValueError), SEQ L x `N`, QUAL L x `#`. A properly
+   paired minus-strand mate whose TLEN implies the fragment end E = PNEXT + |TLEN| - 1 takes the
+   aligned length E - POS + 1 when that is within REPAIR_TLEN_TOL_BP of L; otherwise it keeps L.
+   A mapped record whose CIGAR is not `1M` stops the step (the input is not a noseq BAM).
+   `meta["noseq_repair"]` records L, the tolerance and the count of records under each rule.
+10. Crop applicability (decision A44): crop k is built only when the read length exceeds k. The
+   read length is the catalogue's (`read_length`, else the shortest input `read_length`); when
+   it is unknown, the crops wait until the base tagAlign exists and the read length is read from
+   it (the longest of its first READ_LENGTH_PROBE_LINES lines, plus 4 bp under the Tn5 shift).
+   A requested crop that does not apply is left out and named in `meta["skipped_views"]` with the
+   reason; `meta["read_length"]` and `meta["read_length_source"]` record what the rule read.
 
 Keys of `meta` read by the count stage: `fraglen` (base, from xcor; None when not ChIP-seq),
 `view_fraglen` ({view: fraglen} for crop36, crop50 and pe2se of ChIP-seq), `pe2se_source`,
@@ -86,7 +101,9 @@ MEM_GB = 14.0
 PICARD_HEAP = "10G"
 XCOR_SUBSAMPLE = 15_000_000
 CTLMIX = {"ctlmix25": 0.25, "ctlmix50": 0.5}
-CROPS = {"crop36": 36, "crop50": 50}
+CROPS = _registry.CROP_K
+REPAIR_TLEN_TOL_BP = 5           # decision A43: a minus mate's TLEN-implied length within L +- 5
+READ_LENGTH_PROBE_LINES = 100_000
 FILTER_ARMS = ("nodedup", "mapq0")
 KEPT_ARMS = ("base", "nodedup", "mapq0", "pe2se")
 DEPTHS = tuple(d[0] for d in _registry.DEPTH_LADDER)
@@ -100,6 +117,47 @@ PE2SE_AWK = ('function clr(f, b) { return (int(f / b) % 2) ? f - b : f } '
              'else if (int(f / 128) % 2) s = "/2" } '
              'f = clr(f, 1); f = clr(f, 2); f = clr(f, 8); f = clr(f, 32); f = clr(f, 64); '
              'f = clr(f, 128); $1 = $1 s; $2 = f; $7 = "*"; $8 = 0; $9 = 0; print }')
+
+
+# Decision A43: give each mapped noseq record its read length. -v L (read length), T (tolerance in
+# bp), C (counts file). POSIX awk (mawk in the image); counts as JSON with %.0f (no 2^31 limit).
+REPAIR_AWK = (
+    'function bit(f, b) { return int(f / b) % 2 } '
+    'BEGIN { FS = OFS = "\\t"; S = ""; Q = ""; for (i = 0; i < L + T; i++) { S = S "N"; Q = Q "#" } } '
+    '/^@/ { print; next } '
+    '{ if (bit($2, 4) || $6 == "*") { nu++; print; next } '
+    'if ($6 != "1M") { bad = $6; exit 3 } '
+    'len = L; '
+    'if (bit($2, 1) && bit($2, 2) && bit($2, 16) && $7 == "=" && $9 < 0) { '
+    'a = ($8 - $9 - 1) - $4 + 1; '
+    'if (a > 0 && a - L <= T && L - a <= T) { len = a; nt++; if (a != L) nc++ } else { nf++; nl++ } '
+    '} else nl++; '
+    '$6 = len "M"; $10 = substr(S, 1, len); $11 = substr(Q, 1, len); print } '
+    'END { if (bad != "") { print "noseq_repair: mapped record with CIGAR " bad " (not 1M)" '
+    '> "/dev/stderr"; exit 3 } '
+    'printf "{\\"read_length\\": %.0f, \\"tolerance_bp\\": %.0f, \\"unmapped_kept\\": %.0f, '
+    '\\"rule_read_length\\": %.0f, \\"rule_tlen\\": %.0f, \\"rule_tlen_changed_length\\": %.0f, '
+    '\\"proper_minus_outside_tolerance\\": %.0f}\\n", L, T, nu, nl, nt, nc, nf > C }')
+
+
+def repair_cmd(bam, out, counts, L: int, nth) -> str:
+    """samtools view | REPAIR_AWK | samtools view -b, streaming; outputs written as .part, then moved."""
+    return (f"samtools view -h {q(bam)} | awk -v L={int(L)} -v T={REPAIR_TLEN_TOL_BP} "
+            f"-v C={q(str(counts) + '.part')} {q(REPAIR_AWK)} | "
+            f"samtools view -@ {nth} -b -o {q(out)}.part.bam - && "
+            f"mv {q(out)}.part.bam {q(out)} && mv {q(str(counts) + '.part')} {q(counts)}")
+
+
+def catalogue_read_length(m: dict) -> tuple[int | None, str]:
+    """(read length, source) for the crop rule (A44): the measurement's `read_length`, else the
+    shortest `read_length` of its inputs when every input has one, else (None, "unknown")."""
+    n = _registry.read_length_int(m.get("read_length", ""))
+    if n is not None:
+        return n, "catalogue"
+    ins = [_registry.read_length_int(r.get("read_length", "")) for r in m.get("inputs", [])]
+    if ins and None not in ins:
+        return min(ins), "inputs"
+    return None, "unknown"
 
 
 def q(x) -> str:
@@ -276,8 +334,11 @@ class Plan:
     """The steps of one measurement, with the paths `prepare` reads back into `meta`."""
 
     def __init__(self, m: dict, cfg: dict, views: list[str], pe_of: dict[str, bool],
-                 ctl_meta: dict | None):
+                 ctl_meta: dict | None, read_len: tuple[int | None, str] | None = None):
+        """`read_len` = (read length, source) for the crop rule (A44); default
+        `catalogue_read_length(m)`. With an unknown length the crops go to `self.deferred`."""
         self.m, self.cfg, self.pe_of, self.ctl_meta = m, cfg, pe_of, ctl_meta
+        self.read_len, self.read_len_src = read_len or catalogue_read_length(m)
         self.mid = m["measurement_id"]
         self.a = m["assay_row"]
         if self.a is None:
@@ -309,7 +370,11 @@ class Plan:
         self.pending: dict[str, str] = {}
         self.p_ctl: dict[str, dict] = {}
         self.arms_built: list[str] = []
+        self.skipped: dict[str, str] = {}      # requested view -> why it was not built (A44)
+        self.deferred: list[str] = []          # crops waiting for the base read length (A44)
+        self.repair: dict[str, dict] = {}      # noseq file -> {bam, counts, step} (A43)
         self._build()
+        self._repair_done_rules()
 
     # ---- helpers
 
@@ -337,6 +402,38 @@ class Plan:
     def src_row(self, rep: dict):
         """The pre-filter BAM of a replicate: unfiltered, else noseq, else None."""
         return rep.get("unfiltered") or rep.get("noseq")
+
+    def noseq_read_length(self) -> int:
+        n = _registry.read_length_int(self.m.get("read_length", ""))
+        if n is None:
+            raise ValueError(f"{self.mid}: noseq_repair needs the measurement's read_length as a "
+                             f"positive integer, got {self.m.get('read_length')!r}")
+        return n
+
+    def input_bam(self, r: str, row: dict) -> tuple[Path, tuple]:
+        """(BAM, dl names) a step reads for an input row: a noseq row is read through its
+        repaired copy (decision A43), made once per file by a `noseq_repair` step."""
+        fname = _download.file_name(row)
+        if row["role"] != "noseq":
+            return self.dl(row), (fname,)
+        if fname not in self.repair:
+            L = self.noseq_read_length()
+            d = self.W / f"rep{r}" / "noseq_repair"
+            out, cnt = d / "repaired.bam", d / "noseq_repair.json"
+            self.add(name="noseq_repair", view="base", image=True, cwd=str(d), dl=(fname,),
+                     outputs=(out, cnt), cmd=repair_cmd(self.dl(row), out, cnt, L, self.nth))
+            self.repair[fname] = {"bam": out, "counts": cnt, "step": self.steps[-1],
+                                  "read_length": L}
+        return self.repair[fname]["bam"], ()
+
+    def _repair_done_rules(self):
+        """A repaired BAM is needed only while a step that reads it is not done: with its counts
+        file kept, the repair counts as done once every reader is done (the BAM may be gone)."""
+        for rp in self.repair.values():
+            step, bam = rp["step"], str(rp["bam"])
+            readers = [s for s in self.steps if s is not step and (bam in s.cmd or q(bam) in s.cmd)]
+            step.done_if = (lambda cnt=rp["counts"], readers=readers:
+                            cnt.exists() and all(s.done() for s in readers))
 
     # ---- step builders
 
@@ -426,7 +523,8 @@ class Plan:
             if row is None:
                 raise ValueError(f"{self.mid}: replicate {r} has no {base_role} file "
                                  f"(base_source {bs})")
-            bam, pe, f = self.dl(row), self.pe(row), (_download.file_name(row),)
+            pe = self.pe(row)
+            bam, f = self.input_bam(r, row)
             d = D / "base"
             out = d / "base.tagAlign.gz"
             if bs == "released_filtered":
@@ -445,7 +543,8 @@ class Plan:
                 if src is None:
                     raise ValueError(f"{self.mid}: view {arm} needs an unfiltered or noseq BAM; "
                                      f"replicate {r} has none")
-                sbam, spe, sf = self.dl(src), self.pe(src), (_download.file_name(src),)
+                spe = self.pe(src)
+                sbam, sf = self.input_bam(r, src)
                 d = D / arm
                 out = d / f"{arm}.tagAlign.gz"
                 fl_done = D / "xcor" / "fraglen.txt"
@@ -479,8 +578,15 @@ class Plan:
         if any(v in self.views for v in CTLMIX):
             self._ctlmix()
         for v, k in CROPS.items():
-            if v in self.views:
+            if v not in self.views:
+                continue
+            if self.read_len is None:
+                self.deferred.append(v)
+            elif self.read_len > k:
                 self._crop(v, k)
+            else:
+                self.skipped[v] = (f"read length {self.read_len} bp ({self.read_len_src}) is not "
+                                   f"longer than k={k} (decision A44)")
         for v in self.views:
             if v in self.ta:
                 self._halves(v)
@@ -503,7 +609,7 @@ class Plan:
             if row is None or not self.pe(row):
                 continue
             D = self.W / f"rep{r}" / "pe2se"
-            bam, f = self.dl(row), (_download.file_name(row),)
+            bam, f = self.input_bam(r, row)
             se = D / "se.bam"
             out = D / "pe2se.tagAlign.gz"
             sel = " -f 64" if how == "filtered" else ""
@@ -704,6 +810,8 @@ def _meta_complete(meta_path: Path, views: list[str]) -> dict | None:
     if meta.get("pending"):
         return None
     for v in ["base"] + list(views):
+        if v in meta.get("skipped_views", {}):
+            continue
         if v not in meta.get("views", {}) or not Path(meta["views"][v]).exists():
             return None
         if any(not Path(h).exists() for h in meta.get("halves", {}).get(v, [])):
@@ -715,6 +823,18 @@ def _probe_pe(runner, bam: Path) -> bool:
     out = runner.capture(f"{{ samtools view -f 1 {q(bam)} || true; }} | head -n 1 | wc -l",
                          image=True)
     return int(out.split()[0]) > 0
+
+
+def _probe_read_length(runner, tas: list[Path], tn5: bool) -> int:
+    """The longest read (end - start) among the first READ_LENGTH_PROBE_LINES lines of each base
+    tagAlign part; the Tn5 shift (+4 on plus, -5 on minus) shortens reads, so 4 bp are added back."""
+    n = 0
+    for ta in tas:
+        out = runner.capture(f"{{ gzip -dc {q(ta)} || true; }} | head -n {READ_LENGTH_PROBE_LINES} "
+                             f"| awk 'BEGIN {{ m = 0 }} {{ if ($3 - $2 > m) m = $3 - $2 }} "
+                             f"END {{ print m }}'")
+        n = max(n, int(out.split()[0]))
+    return n + (4 if tn5 else 0)
 
 
 def _md5_by_role(inputs: list[dict]) -> dict[str, str]:
@@ -767,19 +887,27 @@ def prepare(m: dict, cfg: dict, views: list[str], *, keep_inputs: bool | None = 
         _write_text(rt_path, json.dumps(pe_of, indent=1, sort_keys=True) + "\n")
     plan = Plan(m, cfg, views, pe_of, ctl_meta)
     log = StepLog(Path(cfg["store"]) / mid / "steps_prep.tsv", mid)
-    for s in plan.steps:
-        if s.done():
-            continue
-        if s.cwd:
-            Path(s.cwd).mkdir(parents=True, exist_ok=True)
-        for o in s.outputs:
-            Path(o).parent.mkdir(parents=True, exist_ok=True)
-        t0 = time.time()
-        if s.fn is not None:
-            runner.call(s)
-        else:
-            runner.run(s)
-        log.add(s, time.time() - t0)
+
+    def run_steps(plan):
+        for s in plan.steps:
+            if s.done():
+                continue
+            if s.cwd:
+                Path(s.cwd).mkdir(parents=True, exist_ok=True)
+            for o in s.outputs:
+                Path(o).parent.mkdir(parents=True, exist_ok=True)
+            t0 = time.time()
+            if s.fn is not None:
+                runner.call(s)
+            else:
+                runner.run(s)
+            log.add(s, time.time() - t0)
+
+    run_steps(plan)
+    if plan.deferred:  # A44: the read length is unknown; read it from the base reads, then crop
+        rl = _probe_read_length(runner, [p for p, _ in plan.parts["base"]], plan.tn5() == "")
+        plan = Plan(m, cfg, views, pe_of, ctl_meta, read_len=(rl, "base_reads"))
+        run_steps(plan)
 
     def read_int(p):
         return int(runner.capture(f"cat {q(p)}").split()[0])
@@ -815,7 +943,16 @@ def prepare(m: dict, cfg: dict, views: list[str], *, keep_inputs: bool | None = 
         "image_sha256": cfg["sif_sha256"],
         "image_ref": cfg["image_ref"],
         "pending": plan.pending,
+        "skipped_views": dict(plan.skipped),
+        "read_length": plan.read_len,
+        "read_length_source": plan.read_len_src,
     }
+    if plan.repair:
+        meta["noseq_repair"] = {
+            "read_length": next(iter(plan.repair.values()))["read_length"],
+            "tolerance_bp": REPAIR_TLEN_TOL_BP,
+            "files": {f: json.loads(runner.capture(f"cat {q(rp['counts'])}"))
+                      for f, rp in sorted(plan.repair.items())}}
     if "base" in plan.xcor:
         meta["fraglen_reps"] = [read_int(p) for p in plan.xcor["base"]]
         meta["fraglen"] = int(round(sum(meta["fraglen_reps"]) / len(meta["fraglen_reps"])))
@@ -835,7 +972,8 @@ def prepare(m: dict, cfg: dict, views: list[str], *, keep_inputs: bool | None = 
     _write_text(meta_path, json.dumps(meta, indent=1, sort_keys=True) + "\n")
     if not keep_inputs:
         dl = Path(cfg["dl"])
-        runner.remove([p for f in sorted(rows) for p in (dl / f, dl / (f + ".md5ok"))])
+        runner.remove([p for f in sorted(rows) for p in (dl / f, dl / (f + ".md5ok"))]
+                      + [rp["bam"] for _, rp in sorted(plan.repair.items())])
     return meta
 
 
