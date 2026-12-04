@@ -1,0 +1,57 @@
+---
+title: Epi4D decision record
+kind: decision log
+created: 2026-12-04
+spec: "[[SPEC]]"
+design: "[[DESIGN]]"
+plan: "[[PLAN]]"
+---
+
+# Epi4D decision record
+
+The PI walked these forks on 2026-12-04, one question at a time, after the PI ruling of 2026-12-03 capped all Epi4D data preparation at 2 weeks of wall time. Each row gives the choice, the options that were offered, and the reason. Rows marked "agent" are implementation choices that I made and logged; the PI can reverse any row.
+
+Sizes use the CAM system: cell types, assay types, measurements. All counts come from the availability survey (`cruxvault/results/t399/`, unit table `work/units.tsv`), restricted to released BAMs, with one measurement per read set (records that share reads count once).
+
+## Size after the decisions
+
+| stage | cell types | assays | measurements |
+|---|---|---|---|
+| all candidate assays, released BAMs | 643 | 37 + control | 13,355 |
+| the PI's panel, released BAMs | 646 | 15 + control | 13,214 |
+| panel, cell types with 3 or more panel assays | 330 | 15 + control | 12,140 |
+| the same, at most 3 measurements per cell type x assay | **330** | **15 + control** | **5,420** |
+
+Arithmetic of the cap: 2,828 cell type x assay pairs; 12,140 measurements before the cap; 5,420 after (a 55% cut). Most of the removed measurements are extra Blueprint donors in EpiATLAS (for example, 171 classical-monocyte H3K27ac measurements become 3) and K562 controls (276 become 3).
+
+## Decisions (PI, 2026-12-04)
+
+| # | fork | choice | options offered | reason |
+|---|---|---|---|---|
+| 1 | cell-type scope | cell types with 3 or more panel assays (330) | 3+, 5+ (290), 8+ (139), all (644) | Keeps the most cell-type diversity for about 3% more measurements than 5+. |
+| 2 | redundancy cap | at most 3 measurements per cell type x assay; the kept ones are picked greedily for covariate spread (lab first, then run type, read length, donor, source) | cap 1, 2, 3, none | Correction learns from several measurements of one cell type x assay; 3 keeps that ladder and cuts 55% of the work. The PI reopened this fork once and kept cap 3. |
+| 3 | views on every measurement | depth ladder (50%, 25%, 10%), pseudoreplicate halves, control mixing (25%, 50%; ChIP only) | cheap views on all and filter views on a sample; every view on all; base and halves only on all | The cheap views come from the base reads in minutes; nodedup and mapq0 each need an extra filter and Picard pass. |
+| 4 | views on a sample | nodedup and mapq0 on a stratified 10% sample (about 540 measurements) | (as row 3) | Enough to teach these two covariates at about one tenth of their cost. |
+| 5 | extra views | (a) read-length crop emulation at 36 and 50 bp on every measurement; (b) paired-end to single-end emulation on every paired-end measurement; (c) nodedup on every accessibility measurement | the three above, and fragment-length perturbation (not chosen) | In the knob ranking (`cruxvault/results/t133/ranking.tsv`, 192 base-to-arm pairs), depth, the antibody-efficiency proxy (control mixing), the 36 bp crop, MAPQ 0 and run type are the strongest covariates; dedup is second for DNase. The EIC failed on the single-end vs paired-end imbalance. |
+| 6 | PI constraints on the views | every view follows an established protocol (no new method where one exists); each emulated view must pass a gate against real FASTQ-built EIC rows before it scales; cost estimates must not be badly wrong | (PI condition) | Methodological defensibility, and a budget that holds. |
+| 7 | ENCODE base-view source | ENCODE's released filtered BAM, on condition that our ENCODE filter reproduces ENCODE's filtered read count exactly on the pilot, per pipeline version | released filtered BAM; our filter on the unfiltered BAM | It is ENCODE's own output, it skips one filter pass, and it cuts the download by about a third (46.5 vs 70.4 TB over all ENCODE). Unfiltered BAMs are downloaded only where a view needs them: the 10% sample, accessibility (nodedup), and paired-end measurements (pe2se emulation; `DESIGN.md` section 5). |
+| 8 | EpiATLAS processing | the assay's ENCODE filter and every agreed view, applied to the public `noseq.bam`; aligner and centre are recorded as covariates and gated as their own stratum | ENCODE filters on noseq; the cap prefers ENCODE; exclude EpiATLAS | Non-ENCODE labs and primary cells at no alignment cost; the pilot ran 4 IHEC files end to end. |
+| 9 | ChIP-Atlas | none in this build; its candidates stay in the catalogue | none; a targeted set of about 200 now | Every ChIP-Atlas track needs FASTQ alignment (median 13.4 h per product), which the PI deferred. |
+| 10 | reproduction gates | a stratified sample: at least 2 measurements per assay x source x pipeline version (about 110) | stratified sample; every measurement | The gates were 39% of pilot job-hours (64 of 164); gate (b) had 0 differing bins on every track checked. A failure blocks only its stratum. |
+| 11 | compute placement | Fir, Nibi and Solar at once; each cluster downloads its own share; outputs consolidate on Nibi `/scratch` | 3 clusters; Fir and Nibi; Solar only | Parallel downloads remove the single-stream bottleneck; Solar alone breaks the 2-week cap. |
+| 12 | rollout | a canary of about 100 measurements over every stratum, then one wave, dense cell types first; a cost overrun above 1.5x pauses the wave for the PI | canary then one wave; gated phases | Phases serialize the clusters and lose days. |
+| 13 | cell-type redundancy | keep all 330 cell types; ontology similarity groups (CL, Uberon; refined later by signal correlation) decide split membership and training sampling weight (inverse group size) | keep all with groups and reweighting; cap cell types per group; no grouping | Near-duplicate cell types add contrasts for the onion analysis; groups control the bias and the split leakage; a dropped cell type needs a rebuild. |
+| 14 | split timing | draw the split now from catalogue metadata; freeze the test set; build test tracks first | now; after the build | Every split rule needs only metadata; no signal is seen before the split. |
+| 15 | test design | two test sets. Test A: whole similarity groups held out (zero-shot, the headline). Test B: held-out cell type x assay tracks inside training cell types (EIC-style, competitor-comparable) | both; groups only; EIC-style only | Zero-shot to new cell types is CANDI's claim; Avocado-type competitors need a trained cell embedding, so only Test B compares them. |
+| 16 | scalability and release | each CAM axis (cell types, assays, views) can grow later without rebuilding what exists; Epi4D will be released and must be reproducible from public inputs | (PI requirement) | See `DESIGN.md` sections 2 and 3. |
+| 17 | start | do not start building yet | (PI) | The PI reviews the written spec first. |
+
+FASTQ-level work (single-end realignment, ChIP-Atlas alignment) stays deferred (PI, 2026-12-04).
+
+## Agent decisions (logged, 2026-12-04)
+
+| # | choice | options | reason |
+|---|---|---|---|
+| A1 | the validation set mirrors both test designs (held-out groups and held-out tracks) | mirror both; mirror Test B only | Model selection must see the same two regimes that are reported. |
+| A2 | quote the panel figure (13,214) for Epi4D from now on, not the all-assay figure (13,355) | (reporting) | The 26 non-panel marks are out by the PI's ruling of 2026-12-02. |
+| A3 | keep each measurement's filtered reads (base tagAlign) after the build, on cluster storage, then tar to nearline | keep; delete after counting | A new view or counting convention can then be built without a new download (`DESIGN.md` section 2). |

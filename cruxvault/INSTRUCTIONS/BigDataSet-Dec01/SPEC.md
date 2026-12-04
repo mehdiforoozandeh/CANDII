@@ -2,7 +2,9 @@
 title: Epi4D spec (draft)
 kind: spec draft
 created: 2026-12-01
-status: draft; PI rulings of 2026-12-01 are in force; items marked OPEN wait on a decision
+status: PI rulings of 2026-12-01, 2026-12-02 and 2026-12-04 are in force; the 2026-12-04 decisions are in DECISIONS.md; build not started (PI)
+decisions: "[[DECISIONS]]"
+design: "[[DESIGN]]"
 background: "[[BACKGROUND]]"
 ---
 
@@ -21,7 +23,9 @@ Epi4D is the new extended dataset. The name means 4 dimensions: cell type, assay
 - An experiment enters only if its aligned reads (BAM) are available to us. Processed signal alone (bigwig, p-value) does not qualify.
 - A track is worth adding if it helps separate one variation source from another (onion rule, unchanged).
 - Public data only. EpiATLAS controlled access stays refused (ruling 5).
-- Source order (PI, 2026-12-02): first, take released BAMs (ENCODE, public EpiATLAS). Second, align only the ChIP-Atlas experiments that fill an empty ladder rung, a rare mark, or a measurement stratum. A FASTQ-level run costs a median of 13.4 h per product (`onion data plan.md#raw-read-cost`). The alignment budget is set after the catalogue.
+- Source order (PI, 2026-12-02): first, take released BAMs (ENCODE, public EpiATLAS). Second, align only the ChIP-Atlas experiments that fill an empty ladder rung, a rare mark, or a measurement stratum. A FASTQ-level run costs a median of 13.4 h per product (`onion data plan.md#raw-read-cost`).
+- **This build (PI, 2026-12-04).** Released BAMs only. ENCODE: the released filtered BAM is the base view, on condition that our ENCODE filter reproduces ENCODE's filtered read count exactly on the pilot, per pipeline version. EpiATLAS: the assay's ENCODE filter applied to the public `noseq.bam`; aligner and centre are covariates. ChIP-Atlas: none; its candidates stay in the catalogue for a later FASTQ build. All FASTQ-level work is deferred.
+- **Scope (PI, 2026-12-04).** The cell types with 3 or more panel assays (330), with at most 3 measurements per cell type x assay, picked greedily for covariate spread. Size: 330 cell types, 15 assays + control, 5,420 measurements. All near-duplicate cell types stay; similarity groups handle the bias (section 6).
 
 - **Other data types (PI, 2026-12-02).**
   - Bulk RNA-seq enters as a cell-type input only, never as a target. Sources: ENCODE and EpiATLAS. Each RNA library is matched to its biosample at the closest level (same biosample, then same term and donor), and the match level is recorded.
@@ -41,12 +45,13 @@ Epi4D is the new extended dataset. The name means 4 dimensions: cell type, assay
 - **Base view.** The ENCODE-DCC pipeline convention for the assay (chip-seq-pipeline2, atac-seq-pipeline, dnase-seq-pipeline v3.0.0), with repository, tag and image digest recorded.
 - **Variant views.** Counterfactual arms of the same reads. Each arm changes one covariate that our earlier work found consequential: the CAC testbed (counterfactual testbed for the covariate-aware head), the miniCANDI ablations, and the EIC failure analysis. Candidates: depth thinning, dedup on/off, paired-end to single-end, read-length crop, MAPQ filter, control mixing.
 - Views are training augmentations. They teach CANDI the covariate effects. A held-out slice of views is the covariate-correction test set (D7, unchanged).
-- Arm list (PI, 2026-12-02):
-  1. BAM-level arms on every BAM: a depth-thinning ladder, pseudoreplicate halves, dedup off, and MAPQ 0. They are built from the unfiltered BAM, at about 1 h per view.
-  2. Paired-end to single-end on a stratified subset of the paired-end experiments: both ends are concatenated and realigned as single-end, as the EIC did. A median of 13.4 h per view.
-  3. Control mixing: control reads are mixed into the ChIP sample to mimic weaker enrichment. BAM-level. It is synthetic, so its views are labelled as such.
-  - Read-length crops are not built, because fragment extension removes most of the read-length effect on counts.
-- OPEN (waits on the availability survey): the size of the paired-end to single-end subset, set with the budget.
+- View list (PI, 2026-12-04; replaces the arm list of 2026-12-02):
+  1. On every measurement: the depth ladder (50%, 25%, 10%), the pseudoreplicate halves, and control mixing (25%, 50%; ChIP only; synthetic, labelled as such).
+  2. Read-length crop emulation (36 and 50 bp) on every measurement, and paired-end to single-end emulation on every paired-end measurement. Both are BAM-level emulations of the FASTQ re-runs. Each must pass its emulation gate against the real FASTQ-built EIC rows (83 crop rows, 49 single-end rows in `eic_v1_3`) before it scales. A view that fails is dropped, and its rule is not tuned to pass. Recipes: `DESIGN.md` section 4.
+  3. nodedup on every accessibility measurement (dedup is the second-ranked knob for DNase).
+  4. nodedup and MAPQ 0 on a stratified 10% sample of the other measurements (about 540).
+  - Every view follows an established ENCODE operation where one exists (PI, 2026-12-04).
+  - Evidence for the list: the knob ranking `cruxvault/results/t133/ranking.tsv`.
 
 ## 4. Data space (PI, 2026-12-01)
 
@@ -74,6 +79,9 @@ Epi4D is the new extended dataset. The name means 4 dimensions: cell type, assay
 - **Balance every consequential covariate, one by one.** Single-end vs paired-end, read length, depth, dedup, lab, platform and pipeline each get a per-split distribution check. The EIC failed on the single-end vs paired-end imbalance between its training and blind sets.
 - **No biosample leakage.** All tracks of one biosample group go to the same split. The group joins replicates of one experiment, biosamples of one ENCODE term, biosamples of one donor, and isogenic replicates. If one replicate is in train, its partner is never in validation or test.
 - **AlphaGenome 2.** The test set holds enough tracks outside AlphaGenome 2's training set for a fair comparison (ruling 34b).
+- **Similarity groups (PI, 2026-12-04).** Cell types are grouped by the cell and tissue ontologies (CL, Uberon), refined by signal correlation after the canary. A whole group goes to one split. Training samples cell types with weight 1 / (group size).
+- **Two test sets (PI, 2026-12-04).** Test A holds out whole similarity groups: zero-shot to unseen cell types, the headline. Test B holds out cell type x assay tracks inside training cell types: EIC-style, the only setting where Avocado-type competitors run. Validation mirrors both (agent).
+- **Drawn now (PI, 2026-12-04).** The split is drawn from catalogue metadata before the build, and the test set is frozen. Test tracks are built first. A test measurement that fails its gate is refilled from the same stratum by a logged rule.
 - Split fractions and the stratification search are the agent's choice, logged.
 
 ## 7. Competitor spaces (survey running 2026-12-01)
@@ -118,9 +126,9 @@ Conversion routes from CANDI counts (to build or verify):
 - Preferred source: the existing tagAligns (exact). Fallback: the read-start store (approximate, because starts are kept only per 25 bp bin).
 - Rerun scope (PI, 2026-12-02): retrain the settled miniCANDI recipe on the extended counts, with read overlap as one ablation arm. Rerun other ablations only if the recipe's scores move beyond the noise floor.
 
-## 9. Compute and storage estimate (2026-12-02)
+## 9. Compute and storage estimate (2026-12-02; superseded for the build by PLAN.md)
 
-Measured on 2026-12-02, unless marked as an assumption.
+Measured on 2026-12-02, unless marked as an assumption. The pilot (2026-12-02 to 12-04) replaced the compute assumptions below; the current budget is in `PLAN.md`.
 
 - **Input.** ENCODE releases 15,328 unfiltered BAMs for the panel assays on GRCh38, totalling 70.4 TB (median 2.8 GB). The filtered BAMs (46.5 TB) are not needed, because every ENCODE filter can be applied to the unfiltered BAM. EpiATLAS adds about 4,750 non-ENCODE BAMs, of unknown size. Source: ENCODE search API, file_size field.
 - **Output.** The EIC store holds 3,400 views in 363 GB on Nibi, i.e. about 107 MB per view with its pseudoreplicate halves. Assumption: about 13,000 experiments × 7 views gives about 9.7 TB.

@@ -1,44 +1,97 @@
 ---
-title: Epi4D build plan (phased)
+title: Epi4D build plan (2 weeks)
 kind: plan
 created: 2026-12-02
-status: draft, to be rewritten after the pilot; PI ruling 2026-12-03: at most 2 weeks for all data preparation
+rewritten: 2026-12-04
+status: written for PI review; build not started (PI, 2026-12-04)
 spec: "[[SPEC]]"
+design: "[[DESIGN]]"
+decisions: "[[DECISIONS]]"
 ---
 
 # Epi4D build plan
 
-PI ruling (2026-12-03): the whole Epi4D data preparation gets at most 2 weeks of wall time. The phase plan below does not meet that limit: the pilot measured about 20 CPU-h per experiment, i.e. about 7 months for about 13,400 experiments on `cs-venus-03` alone. After the pilot ends, this plan is rewritten. The first lever (PI) is to exclude redundant experiments and cell types that add nothing for imputation or correction, and to keep the data high quality, big and diverse. Other levers are to run Solar, Fir and Nibi at the same time for maximum throughput, and options still to be listed.
+PI ruling (2026-12-03): all Epi4D data preparation gets at most 2 weeks of wall time. The decisions of 2026-12-04 (`DECISIONS.md`) fit the build into that limit. Size: **330 cell types, 15 assays + control, 5,420 measurements**. FASTQ-level work is deferred. The build starts only on the PI's go.
 
-PI ruling (2026-12-02): the build runs in phases, never all at once. Each phase must pass its gate before the next one starts. A 1-day pilot comes first, and its measurements set the budget for later phases.
+## 1. Budget
 
-## Gates that every phase must pass
+All numbers are estimates from the Solar pilot (34 units, 164 job-hours at 4 CPUs; `cruxvault/results/t399/PILOT.md`). The canary (section 3) measures them again before the wave.
 
-1. **Reproduction gate.** For a sample of experiments in the phase, our pipeline runs from the released BAM to ENCODE's released processed files. Those files are the signal p-value and fold-change bigwigs, and the filtered BAM read counts. The agreement must be reported per assay, at 25 bp, and must meet a threshold fixed in the pilot before results are seen. This gate checks that our BAM-to-count step follows the ENCODE convention (SPEC sections 4 and 7). It runs on the reproduction path, i.e. ENCODE filters, `fraglen` from cross-correlation, and MACS2.
-2. **View checks.** Every view passes the store checks: pseudoreplicate halves sum to the whole, depth-thinned views nest inside their parent, the totals match the read counts in provenance, and the per-view size is in line with the pilot.
-3. **Cost check.** The measured job-hours, download rate and output size per experiment stay within 1.5 times the pilot values. Otherwise the plan is revised before the next phase.
-4. **Transfer check.** The phase's output reaches Nibi `/scratch`, and its checksums match the source.
+Unit costs from the pilot:
+- One ENCODE filter + Picard pass: 77 job-h / (3 passes x 34 units) = about 0.75 job-h.
+- Everything else in production (download, tagAlign, view scans): 100 - 77 = 23 job-h / 34 = about 0.7 job-h per measurement.
 
-## Phase 0: pilot (1 day, Solar `cs-venus-03`)
+Per measurement, averaged over the scope (fractions from the in-scope catalogue before the cap):
 
-- **Sample.** About 20 experiments with released BAMs. It covers every panel assay (6 core marks, 5 second-tier marks, DNase-seq, ATAC-seq, CTCF, POLR2A, control), single-end and paired-end runs, at least 3 labs, and 2 EpiATLAS BAMs from non-ENCODE centres.
-- **Setup.** A conda environment in `/project/compbio-lab/mfa76` with the pinned tools of the ENCODE pipelines (samtools, bedtools, MACS2 at the pipeline's version, phantompeakqualtools). Jobs work in `/localscratch`.
-- **Steps.**
-  1. Download each unfiltered BAM with checksum verification. Measure throughput at 1, 4 and 8 parallel streams.
-  2. Apply the ENCODE filters to get the filtered reads, then build the base view and every view arm (SPEC section 3). Reuse the extended-count builder from the EIC recount task, so EIC and Epi4D share one code path.
-  3. Run the reproduction gate on all pilot experiments.
-  4. Measure job-hours, peak memory and output size per experiment and per view.
-  5. Transfer the pilot output to Nibi `/scratch` with the chosen method (Globus Connect Personal, or rsync over a Duo-authenticated SSH master). Measure the rate.
-- **Output.** A pilot report in `cruxvault/results/t399/PILOT.md` with the measured rates, the gate results, and a revised time and size estimate for each later phase.
-- **Depends on.** The extended-count builder from the EIC recount task.
-
-## Later phases (sizes revised after the pilot)
-
-| phase | scope | purpose |
+| part | applies to | job-h |
 |---|---|---|
-| 1 | the cell types with 8 or more assays and released BAMs (139) | the densest slice, which is enough to train and test the headline regime |
-| 2 | the rest of the cell types with 5 or more assays (290 in total) | the main training set |
-| 3 | the remaining released BAMs, plus the EpiATLAS non-ENCODE BAMs | breadth, the cross-lab ladder, and test tracks outside AlphaGenome |
-| 4 | targeted ChIP-Atlas alignment (about 1,000 experiments) | the accessibility cross-lab rung, the second-tier marks, more non-ENCODE test tracks |
+| base path and the cheap views | all | 0.7 |
+| our filter pass | EpiATLAS (40%) | 0.40 x 0.75 = 0.30 |
+| pe2se filter pass | paired-end (37%) | 0.37 x 0.75 = 0.28 |
+| nodedup pass | accessibility (10%) | 0.10 x 0.75 = 0.08 |
+| nodedup and mapq0 passes | the 10% sample | 0.10 x 1.5 = 0.15 |
+| **total** | | **about 1.5** |
 
-The split (SPEC section 6) is drawn once the phase 1 catalogue is fixed. Later phases add training data only, so the test set never changes after it is drawn.
+- Production: 5,420 x 1.5 = about 8,100 job-h (about 32,500 CPU-h).
+- Reproduction gates: about 110 measurements; the gate MACS2 call takes up to 18 h on a deep experiment, so at most about 2,000 job-h.
+- Emulation gates: 83 crop and 49 single-end EIC rows plus 2 pilot realignments; about 150 views at well under 1 job-h each.
+- Wall time: at about 150 concurrent 4-CPU jobs across Fir, Nibi and Solar, 10,000 job-h is about 67 h, i.e. 3 days of compute.
+- Download: computed exactly by the catalogue step. Rough bound: about 30 to 40 TB, split across the 3 clusters; at the measured 85 MB/s per cluster with 8 streams, 3 clusters give about 250 MB/s, i.e. about 2 days for 40 TB.
+- Output: about 0.9 GB of views per measurement, i.e. about 5 TB; the kept filtered reads add about the same again, tarred to nearline after the build.
+
+The earlier draft estimated 6,000 to 7,000 job-h. The pe2se and EpiATLAS filter passes raise it to about 8,100; this is still inside the 2-week cap.
+
+## 2. Steps before the build (metadata and setup only)
+
+These steps write no data products. They wait for the PI's go, like the build.
+
+1. **Catalogue.** Build `cell_types.tsv`, `assays.tsv`, `measurements.tsv` and `views.tsv` (`DESIGN.md` section 1) from the survey's unit table: panel, cell types with 3 or more assays, the greedy cap of 3, the input files per measurement (`DESIGN.md` section 5), and the exact download bytes per cluster.
+2. **Similarity groups and split.** Map cell types to CL or Uberon ids, form the groups, draw the split with both test sets, and freeze it (`DESIGN.md` section 6). Report the group table and the split balance to the PI.
+3. **Cluster setup.** Pull the pinned chip-seq-pipeline2 v2.2.2 image onto Fir and Nibi (apptainer), port the pilot environment, and write one config per cluster. Work directories: Solar `/localscratch/mfa76`, Fir `/scratch`, Nibi `/scratch`. Nothing runs on a login node.
+4. **Filtered-BAM check.** For every pilot replicate, compare our filtered read count with ENCODE's (`cruxvault/results/t399/pilot/encode_filtered_counts.tsv`). Any pipeline version that does not match exactly falls back to our filter on the unfiltered BAM for that version.
+5. **Code.** `epi4d build`, `epi4d verify`, the view recipes and the emulation views, with tests, on a task branch (one task, one PR).
+
+## 3. Canary (2 days)
+
+- About 100 measurements, at least 2 per assay x source x pipeline version, spread over the 3 clusters. Test-set measurements are taken first.
+- It runs the reproduction gates (sample), the emulation gates, the store checks and the transfer check to Nibi.
+- It measures job-h, peak memory, download rate and output size per measurement on each cluster.
+- **PI checkpoint.** The wave starts if every gate passes (or its stratum is set aside with a stated reason) and the measured cost is within 1.5x of section 1. Otherwise the PI decides.
+
+## 4. Wave (about 8 days)
+
+- All remaining measurements, in this order: test measurements, then cell types with 8 or more assays, then the rest.
+- Each cluster downloads its own share straight from ENCODE or IHEC to its scratch, builds there, and verifies its manifest.
+- One status check per cluster per step; no scheduler polling.
+- A cost overrun above 1.5x pauses the wave for the PI.
+
+## 5. Consolidation (2 days)
+
+- Copy every cluster's output to Nibi `/scratch` (Solar by rsync over a Duo-opened SSH master; Fir by Globus), and check the sha256 of every file against the manifest.
+- Run `epi4d verify` on the whole store.
+- Tar the kept filtered reads to nearline.
+- Write the release package draft (`DESIGN.md` section 3) and a final report as a deck.
+
+## 6. Timeline from the PI's go
+
+| days | work |
+|---|---|
+| 1 | catalogue, groups, split, cluster setup, filtered-BAM check (section 2) |
+| 2 to 3 | canary and PI checkpoint (section 3) |
+| 4 to 11 | wave (section 4) |
+| 12 to 13 | consolidation (section 5) |
+| 14 | buffer |
+
+The code (section 2, step 5) is written in parallel with day 1.
+
+## 7. Risks
+
+- **Fair share.** Fir's GPU fair share was exhausted on 2026-10-29 and Nibi's CPU fair share was 0.11 on 2026-12-02. CPU jobs still started within minutes on 2026-10-31. If a cluster's queue stalls, its share moves to the other two.
+- **ENCODE download limits.** Three clusters downloading at once may be throttled. The canary measures the combined rate.
+- **Storage.** Nibi `/scratch` has a 20 TB soft quota (PI); output and kept reads are about 10 TB. Solar `/localscratch` has 6.5 TB, which caps Solar's concurrent downloads.
+- **Emulation gates.** If crop or pe2se fails its gate, that view is dropped and Epi4D teaches read length and run type only through the EIC rows. The PI then decides whether to bring the FASTQ question forward.
+
+## 8. Open items for the PI
+
+1. The go to start (section 2 onward).
+2. The release host (`DESIGN.md` section 3), before release; not needed to start.
