@@ -10,7 +10,7 @@ length bin, donor, source; ties by uid).
     PYTHONPATH=tools python -m epi4d.scope --survey-root <SURVEY> --out configs/epi4d_v1
 
 The command refuses to run when an input's sha256 differs from <out>/inputs_pin.tsv. It asserts the
-stage counts and the cell-type and pair counts, and reports the uid difference against the t399
+stage counts (exit 1 on a mismatch, also under python -O) and the cell-type and pair counts, and reports the uid difference against the t399
 <SURVEY>/scope_capped.tsv.
 It writes <out>/measurements.tsv and <out>/assays.tsv, and, with --results, stage_counts.tsv.
 """
@@ -157,8 +157,8 @@ def measurements_table(K: pd.DataFrame) -> pd.DataFrame:
         "read_length": K.read_length.map(_rl), "rl_bin": K.rl_bin, "component": K.component,
     })
     M = M.fillna("unknown")
-    assert M.measurement_id.is_unique, "measurement_id not unique"
-    assert M.measurement_id.str.fullmatch(r"[A-Za-z0-9._-]+").all()
+    _gate(M.measurement_id.is_unique, "measurement_id not unique")
+    _gate(M.measurement_id.str.fullmatch(r"[A-Za-z0-9._-]+").all(), "measurement_id has a bad character")
     return M.sort_values("measurement_id").reset_index(drop=True)[MEAS_COLS]
 
 
@@ -193,9 +193,22 @@ def stage_counts(A, B, S, K) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["section", "name", "n"])
 
 
+REQUIRED_PINS = ("work/units.tsv", "scope_capped.tsv")
+
+
+def _gate(ok, msg: str) -> None:
+    """Explicit check that survives python -O: exit nonzero with a message."""
+    if not ok:
+        sys.exit(f"gate failed: {msg}")
+
+
 def check_pins(survey_root: Path, pin_path: Path) -> None:
     P = pd.read_csv(pin_path, sep="\t", dtype=str, keep_default_na=False)
-    assert list(P.columns) == PIN_COLS, f"bad pin columns {list(P.columns)}"
+    if list(P.columns) != PIN_COLS:
+        sys.exit(f"refuse: bad pin columns {list(P.columns)} in {pin_path}")
+    missing = [p for p in REQUIRED_PINS if p not in set(P.path)]
+    if missing:
+        sys.exit(f"refuse: {pin_path} has no pin row for {missing}")
     for r in P.itertuples():
         f = survey_root / r.path
         got = sha256_file(f)
@@ -221,11 +234,11 @@ def main(argv=None) -> int:
     got = {"candidate": len(A), "panel": len(B), "three_plus": len(S), "capped": len(K),
            "cell_types": K.cell_key.nunique(), "pairs": S.groupby(["cell_key", "a"]).ngroups,
            "assays": K.a.nunique()}
-    assert got == EXPECT, f"counts {got} != {EXPECT}"
+    _gate(got == EXPECT, f"counts {got} != {EXPECT}")
     ref = pd.read_csv(a.survey_root / "scope_capped.tsv", sep="\t", dtype=str, usecols=["uid"])
     n_in, n_out = len(set(K.uid) - set(ref.uid)), len(set(ref.uid) - set(K.uid))
     M = measurements_table(K)
-    assert M.groupby(["cell_key", "assay"]).size().max() <= 3
+    _gate(M.groupby(["cell_key", "assay"]).size().max() <= 3, "a cell type x assay has more than 3 rows")
     _write(M, a.out / "measurements.tsv")
     _write(assays_table(sorted(K.a.unique())), a.out / "assays.tsv")
     if a.results is not None:

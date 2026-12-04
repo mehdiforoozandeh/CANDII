@@ -41,6 +41,29 @@ def test_cap_prefers_new_lab_then_run_type():
     assert sorted(K.uid) == ["u1", "u3", "u4"]
 
 
+def test_cap_prefers_new_read_length_over_new_donor():
+    rows = [_row("u1", "c", "H3K27ac"),
+            _row("u2", "c", "H3K27ac", donor="D2", source="EpiATLAS"),   # new donor and source
+            _row("u3", "c", "H3K27ac", rl_bin="76-100"),                 # new read length bin only
+            _row("u4", "c", "H3K27ac")]
+    S = _units(rows)
+    S["a"] = S.assay
+    # Round 2: u3 (new rl_bin) beats u2 (new donor + new source), because rl_bin ranks above donor.
+    K = scope.greedy_cap(S, cap=2)
+    assert sorted(K.uid) == ["u1", "u3"]
+
+
+def test_cap_prefers_new_donor_over_new_source():
+    rows = [_row("u1", "c", "H3K27ac"),
+            _row("u2", "c", "H3K27ac", source="EpiATLAS"),   # new source only
+            _row("u3", "c", "H3K27ac", donor="D2"),          # new donor only
+            _row("u4", "c", "H3K27ac")]
+    S = _units(rows)
+    S["a"] = S.assay
+    K = scope.greedy_cap(S, cap=2)
+    assert sorted(K.uid) == ["u1", "u3"]
+
+
 def test_cap_ties_broken_by_uid():
     rows = [_row(u, "c", "H3K4me3") for u in ["b", "d", "a", "c", "e"]]
     S = _units(rows)
@@ -108,6 +131,22 @@ def test_pin_mismatch_refuses(tmp_path):
     pin.write_text("path\tbytes\tsha256\tauthority\nwork/units.tsv\t2\t" + "0" * 64 + "\tnibi:/x\n")
     with pytest.raises(SystemExit, match="refuse"):
         scope.check_pins(tmp_path, pin)
+
+
+def test_pin_row_missing_refuses(tmp_path):
+    (tmp_path / "work").mkdir()
+    f = tmp_path / "work" / "units.tsv"
+    f.write_text("x\n")
+    pin = tmp_path / "inputs_pin.tsv"
+    pin.write_text("path\tbytes\tsha256\tauthority\nwork/units.tsv\t2\t"
+                   + scope.sha256_file(f) + "\tnibi:/x\n")   # scope_capped.tsv row missing
+    with pytest.raises(SystemExit, match="no pin row"):
+        scope.check_pins(tmp_path, pin)
+
+
+def test_count_gate_exits_nonzero():
+    with pytest.raises(SystemExit, match="gate failed"):
+        scope._gate(False, "x")
 
 
 def test_tracked_measurements_table():
