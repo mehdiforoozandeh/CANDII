@@ -213,10 +213,27 @@ def test_rule4_views_and_pe2se_source():
     assert spec[EPI_MID]["pe2se_source"] == "filtered" and "pe2se" in spec[EPI_MID]["views"]
     assert spec[mid(CHS)]["pe2se_source"] == "" and "pe2se" not in spec[mid(CHS)]["views"]
     assert spec[mid(CHS)]["views"].split(",") == registry.views_for(
-        {"assay_class": "narrow_histone", "run_type": "SE"}, True)
+        {"assay_class": "narrow_histone", "run_type": "SE", "read_length": "76"}, True)
     assert spec[mid(CHS)]["sample10"] == "1" and spec[mid(CHP)]["sample10"] == "0"
-    assert spec[mid(DNS)]["views"].split(",") == ["base", "depth50", "depth25", "depth10", "nodedup",
-                                                  "crop36", "crop50"]
+    # 36 bp reads: no crop36, no crop50 (decision A44)
+    assert spec[mid(DNS)]["views"].split(",") == ["base", "depth50", "depth25", "depth10", "nodedup"]
+
+
+def test_a44_unknown_read_length_resolved_from_files():
+    """An ENCODE measurement with an unknown catalogue read length takes the shortest
+    mapped_read_length of its files (36 bp here), so it gets no crop."""
+    ms = fixture_measurements()
+    for m in ms:
+        if m["measurement_id"] == mid(CHP):
+            assert m["read_length"] == "100"
+            m["read_length"] = "unknown"
+    _, spec, _, _ = inputs.build(ms, assays(), encode_index(), epi_index(), sample=set())
+    views = {r["measurement_id"]: r for r in spec}[mid(CHP)]["views"]
+    assert "crop36" not in views and "crop50" not in views
+    assert inputs.resolved_read_length("76", ["36"]) == "76"
+    assert inputs.resolved_read_length("unknown", ["50", "36"]) == "36"
+    assert inputs.resolved_read_length("", ["50", None]) == "unknown"
+    assert inputs.resolved_read_length("unknown", []) == "unknown"
 
 
 def test_rule4_run_type_resolved_from_files():
