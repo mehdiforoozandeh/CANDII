@@ -136,8 +136,9 @@ def test_dispatcher_lists_every_pinned_verb():
     assert set(pinned) <= set(E.VERBS)
 
 
-def test_dispatcher_missing_module_fails_only_when_called(capsys):
-    assert E.main(["collect", "--config", "x"]) == 2
+def test_dispatcher_missing_module_fails_only_when_called(capsys, monkeypatch):
+    monkeypatch.setitem(E.VERBS, "not-built", ("not_built_module", "main"))
+    assert E.main(["not-built", "--config", "x"]) == 2
     assert "not written yet" in capsys.readouterr().err
     assert E.main(["no-such-verb"]) == 2
     assert E.main([]) == 2
