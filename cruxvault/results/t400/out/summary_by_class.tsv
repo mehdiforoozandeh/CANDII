@@ -1,0 +1,6 @@
+assay_class	n_rows	gate_passed	extsize_min	extsize_median	extsize_max	ext_per_read_median	overlap_per_read_median
+accessibility_atac	30	30	150	150.0	150	5.9860	4.1008
+accessibility_dnase	147	147	150	150	150	6.0000	2.4400
+broad_histone	901	901	105	179	300	7.1499	2.4385
+control	408	408	119	160.0	402	6.3857	2.4345
+narrow_histone	1254	1254	105	150.0	755	5.9849	2.4377

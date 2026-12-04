@@ -1,0 +1,74 @@
+[
+ {
+  "accession": "ENCFF033XNT",
+  "biological_replicates": [
+   1
+  ],
+  "file_size": 1044389343,
+  "md5sum": null,
+  "paired_end": "2",
+  "paired_with": "/files/ENCFF699YPR/",
+  "read_count": null,
+  "read_length": 76,
+  "run_type": "paired-ended",
+  "status": "released",
+  "submitted_file_name": null,
+  "technical_replicates": [
+   "1_1"
+  ]
+ },
+ {
+  "accession": "ENCFF699YPR",
+  "biological_replicates": [
+   1
+  ],
+  "file_size": 1655830369,
+  "md5sum": null,
+  "paired_end": "1",
+  "paired_with": "/files/ENCFF033XNT/",
+  "read_count": null,
+  "read_length": 76,
+  "run_type": "paired-ended",
+  "status": "released",
+  "submitted_file_name": null,
+  "technical_replicates": [
+   "1_1"
+  ]
+ },
+ {
+  "accession": "ENCFF714UEL",
+  "biological_replicates": [
+   2
+  ],
+  "file_size": 1423092026,
+  "md5sum": null,
+  "paired_end": null,
+  "paired_with": null,
+  "read_count": null,
+  "read_length": 76,
+  "run_type": "single-ended",
+  "status": "released",
+  "submitted_file_name": null,
+  "technical_replicates": [
+   "2_1"
+  ]
+ },
+ {
+  "accession": "ENCFF900VEU",
+  "biological_replicates": [
+   2
+  ],
+  "file_size": 1314259748,
+  "md5sum": null,
+  "paired_end": null,
+  "paired_with": null,
+  "read_count": null,
+  "read_length": 76,
+  "run_type": "single-ended",
+  "status": "released",
+  "submitted_file_name": null,
+  "technical_replicates": [
+   "2_1"
+  ]
+ }
+]

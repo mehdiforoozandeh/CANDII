@@ -72,18 +72,25 @@ HALVES = ("pr1", "pr2")
 
 # --------------------------------------------------------------------------- scan
 
-def scan(paths, sizes: dict, reach: int = REACH, chunksize: int = CHUNKSIZE) -> dict:
+def scan(paths, sizes: dict, reach: int = REACH, chunksize: int = CHUNKSIZE,
+         ext: tuple[int, int] | None = None) -> dict:
     """One pass over the read files: stranded starts, the rebuilt overlap and the span kernel.
 
     `sizes`: {chrom: length in bp}; the grid is `len // 25`. Returns `starts` {chrom: uint32
     [n_bins, 2]}, `overlap` {chrom: uint32 [n_bins]}, `kernel_counts` int64 [2, 2 reach + 1],
     `n_reads_strand` int64 [2], `n_lines`, `n_main`, `n_off_grid`.
+
+    `ext = (shift, extsize)` also returns `extended` {chrom: uint32 [n_bins]}: the MACS2
+    treatment pileup without `--SPMR` (`callpeak -f BED --nomodel --shift S --extsize D
+    --keep-dup all -B`) sampled at each bin's centre base `25 i + 12` (t400,
+    `extended_counts.EXT_RULE`).
     """
     reach = int(reach)
     width = 2 * reach + 1
     nb = {c: int(sizes[c]) // RES for c in sizes}
     starts = {c: np.zeros((nb[c], 2), np.uint32) for c in sizes}
     diff = {c: np.zeros(nb[c] + 2, np.int64) for c in sizes}
+    ediff = {c: np.zeros(nb[c] + 1, np.int64) for c in sizes} if ext is not None else None
     kdiff = np.zeros((2, width + 1), np.int64)
     n_lines = n_main = n_off = 0
     for path in paths:
@@ -125,6 +132,19 @@ def scan(paths, sizes: dict, reach: int = REACH, chunksize: int = CHUNKSIZE) -> 
                 d = diff[chrom]
                 d += np.bincount((sb + lo)[keep], minlength=d.shape[0])
                 d -= np.bincount((sb + hi + 1)[keep], minlength=d.shape[0])
+                if ext is not None:
+                    # MACS2 FWTrack: position = start (+) or end (-); fragment [a, b); a >= 0
+                    shift, size = int(ext[0]), int(ext[1])
+                    a = np.maximum(np.where(minus, e - shift - size, s + shift), 0)
+                    b = np.where(minus, e - shift, s + shift + size)
+                    # bins whose centre base 25 i + 12 lies in [a, b)
+                    c0 = RES // 2
+                    elo = np.clip((a - c0 + RES - 1) // RES, 0, n_bins)
+                    ehi = np.clip((b - c0 + RES - 1) // RES, 0, n_bins)
+                    sel = elo < ehi
+                    ed = ediff[chrom]
+                    ed += np.bincount(elo[sel], minlength=n_bins + 1)
+                    ed -= np.bincount(ehi[sel], minlength=n_bins + 1)
                 # span kernel: kept bins covered by lines kept on the grid
                 kk = keep & on
                 hik = np.minimum(hi, n_bins - 1 - sb)
@@ -142,9 +162,18 @@ def scan(paths, sizes: dict, reach: int = REACH, chunksize: int = CHUNKSIZE) -> 
     kernel_counts = np.cumsum(kdiff, axis=1)[:, :width]
     n_reads_strand = np.array([sum(int(starts[c][:, k].sum()) for c in starts) for k in (0, 1)],
                               np.int64)
-    return {"starts": starts, "overlap": overlap, "kernel_counts": kernel_counts,
-            "n_reads_strand": n_reads_strand, "n_lines": n_lines, "n_main": n_main,
-            "n_off_grid": n_off}
+    out = {"starts": starts, "overlap": overlap, "kernel_counts": kernel_counts,
+           "n_reads_strand": n_reads_strand, "n_lines": n_lines, "n_main": n_main,
+           "n_off_grid": n_off}
+    if ext is not None:
+        out["extended"] = {}
+        for c in sizes:
+            v = np.cumsum(ediff[c])[: nb[c]]
+            if v.size and int(v.max()) > np.iinfo(np.uint32).max:
+                raise ValueError(f"{c}: extended count {int(v.max())} overflows uint32")
+            out["extended"][c] = v.astype(np.uint32)
+            del ediff[c]
+    return out
 
 
 def kernel_of(kernel_counts, n_reads_strand) -> np.ndarray:

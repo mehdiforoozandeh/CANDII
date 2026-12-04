@@ -1,0 +1,11 @@
+{
+ "counts": "/scratch/mforooz/t400/store_probe/ENCSR851EBF.pooled.uniform.base/counts.h5",
+ "bdg": "/localscratch/mforooz.7818474.0/macs2/ENCSR851EBF.pooled.uniform.base_treat_pileup.bdg",
+ "n_bins": 123530780,
+ "n_differing_centre": 0,
+ "max_abs_diff_centre": 0.0,
+ "result": "pass",
+ "nmse_vs_bin_mean": 0.0011849878246110396,
+ "sum_counts": 221485392.0,
+ "sum_bin_mean": 221485391.99999994
+}
