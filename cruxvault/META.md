@@ -41,7 +41,7 @@ Root: [[candii]]
         - ◐ `h96` [H] [[h96_the_output_side_covariates_of_the_blind_|The output-side covariates of the blind targets (paired-end 100 bp, about 214 M reads) lie outside the training targets' covariate range, and the FiLM depth and run-type conditioning does not extrapolate, so the predicted scale is wrong]] — *leaning* · moderate · mixed
         - ● `h97` [H] [[h97_blind_cells_have_few_inputs_median_2_aga|Blind cells have few inputs (median 2, against 11 on validation), and with sparse inputs the model shrinks its output toward a low prior instead of following the Average input]] — *settled* · strong · against
         - ◐ `h98` [H] [[h98_the_training_objective_and_target_handli|The training objective and target handling compress high counts: the NB mean head and the per-track scale factor s learn a saturating map, so peaks above the training count range are under-predicted on any target, not only blind]] — *leaning* · moderate · against
-        - ○ `h99` [H] [[h99_anchoring_minicandi_s_nb_mean_on_the_ave|Anchoring miniCANDI's NB mean on the Average track (the network predicts a per-bin log factor on top of the Average, with Average dropout in training), trained on extension-based counts, removes both blind failures: the count scale for 100 bp targets and the flattened peaks]] — *open*
+        - ◐ `h99` [H] [[h99_anchoring_minicandi_s_nb_mean_on_the_ave|Anchoring miniCANDI's NB mean on the Average track (the network predicts a per-bin log factor on top of the Average, with Average dropout in training), trained on extension-based counts, removes both blind failures: the count scale for 100 bp targets and the flattened peaks]] — *leaning* · moderate · against
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
     - ● `h18` [H] [[h18_the_1_pseudocount_in_x_log_1_counts_make|The +1 pseudocount in x = log(1 + counts) makes the g → f designs miss the depth law]] — *settled* · strong · against (`never-trained depth miss, rung A0 (no +1): 0.46 (NB) / 0.38 (Poisson-mean) median |log2 err| vs trained 0.12`)
     - ◐ `h19` [H] [[h19_g_fits_trained_base_arm_depth_pairs_but_|g fits trained base ↔ arm depth pairs but does not carry the fit over to never-trained arm → arm depth pairs]] — *leaning* · moderate · supports
@@ -160,6 +160,6 @@ Root: [[candii]]
 ## Dashboard
 
 - **Questions** (86): open 25 · leaning 50 · settled 11 · parked 0
-- **Hypotheses** (64): open 17 · leaning 31 · settled 10 · parked 6
-- **Confidence**: weak 26 · moderate 55 · strong 21
-- **Findings**: 185
+- **Hypotheses** (64): open 16 · leaning 32 · settled 10 · parked 6
+- **Confidence**: weak 26 · moderate 56 · strong 21
+- **Findings**: 186
