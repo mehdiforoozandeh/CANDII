@@ -1,0 +1,16 @@
+quantity	t157	t399	note
+ENCODE released human H3K27ac experiments	458	631	t157 report counted Histone ChIP-seq only (458); t399 adds Mint-ChIP-seq (173)
+ENCODE released human H3K27me3 experiments	431	588	t157 report counted Histone ChIP-seq only (431); t399 adds Mint-ChIP-seq (157)
+ENCODE released human H3K36me3 experiments	396	559	t157 report counted Histone ChIP-seq only (396); t399 adds Mint-ChIP-seq (163)
+ENCODE released human H3K4me1 experiments	396	562	t157 report counted Histone ChIP-seq only (396); t399 adds Mint-ChIP-seq (166)
+ENCODE released human H3K4me3 experiments	547	712	t157 report counted Histone ChIP-seq only (547); t399 adds Mint-ChIP-seq (165)
+ENCODE released human H3K9me3 experiments	377	540	t157 report counted Histone ChIP-seq only (377); t399 adds Mint-ChIP-seq (163)
+ENCODE released human ATAC-seq experiments	463	463	
+ENCODE released human DNase-seq experiments	3144	3144	
+ENCODE released human ChIP controls	1635	1810	t399 adds Control Mint-ChIP-seq (175); Control ChIP-seq alone = 1635
+ChIP-Atlas hg38 panel non-control experiments	91441	91441	same file (sha256 identical)
+ChIP-Atlas hg38 input controls	18504	18504	
+ChIP-Atlas hg38 all histone-class experiments		40444	t399 takes every histone-class antigen; t157 only the 33-mark panel
+EpiATLAS observed histone experiments	5339	5339	
+EpiATLAS observed histone experiments with public reads	894	1207	t157 also required the run to be found public at ENA/ENCODE
+EpiATLAS input controls	1777	870	t157 counted one per (epigenome, control set); t399 counts distinct control read sets

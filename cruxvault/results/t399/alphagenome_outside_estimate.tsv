@@ -1,0 +1,7 @@
+assay_group	dedup_total	no_encode_member	dropped_encode_hint	outside_estimate	outside_bam_released	outside_reads_only	outside_from_epiatlas	outside_chipatlas_only	outside_cell_types
+CTCF	1987	1530	12	1518	0	1518	0	1518	262
+POLR2A	4346	4181	9	4172	0	4172	0	4172	298
+accessibility	54424	50818	79	50739	0	50727	0	50739	1191
+control	18637	16944	67	16877	620	16254	621	16256	1475
+histone	42237	38207	319	37888	4132	33716	4132	33756	1483
+all	121631	111680	486	111194	4752	106387	4753	106441	2191

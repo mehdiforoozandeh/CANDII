@@ -55,3 +55,25 @@ FASTQ-level work (single-end realignment, ChIP-Atlas alignment) stays deferred (
 | A1 | the validation set mirrors both test designs (held-out groups and held-out tracks) | mirror both; mirror Test B only | Model selection must see the same two regimes that are reported. |
 | A2 | quote the panel figure (13,214) for Epi4D from now on, not the all-assay figure (13,355) | (reporting) | The 26 non-panel marks are out by the PI's ruling of 2026-12-02. |
 | A3 | keep each measurement's filtered reads (base tagAlign) after the build, on cluster storage, then tar to nearline | keep; delete after counting | A new view or counting convention can then be built without a new download (`DESIGN.md` section 2). |
+| A4 | keep run state in `BigDataSet-Dec01/run_state/` (STATE.md, JOBS.tsv, LOG.md), not a repo-root `.longrun/` | `.longrun/`; `run_state/` | The PI named `run_state/` in the foreman brief (2026-12-04); one home per meaning. |
+| A5 | do the pilot close-out (collect, gate check, filtered-count comparison) with one Opus subagent that runs the Solar jobs and returns conclusions only | inline; one subagent | Keeps job logs out of the foreman context; the steps are sequential. |
+| A6 | greedy cap of 3 implemented as written in row 2 (lab, then run type, read length, donor, source), ties broken by measurement uid; code will move into the catalogue step of the build branch | uid tie-break; random seed; file size | No greedy-cap code existed (old counts used a plain clip at 3, which gives the count but no pick); a uid tie-break is deterministic and reproducible from public inputs (row 16). |
+| A7 | cost estimate uses the capped-set fractions (EpiATLAS 28.1%, paired-end 32.3%, accessibility 10.3%), not the pre-cap fractions PLAN.md section 1 used (40%, 37%, 10%) | capped; pre-cap | The work is on the capped set; recount 2026-12-04. |
+| A8 | base view source per pipeline version: ENCODE released filtered BAM for every ChIP-seq and ATAC-seq version in the pilot (v1.4.0 to v1.9.1, 50 of 50 replicates exact); our filter on the unfiltered BAM for DNase-seq (v3.0.0-alpha.2, 0 of 2 exact) and for any version absent from the pilot until a canary replicate matches | as chosen; our filter everywhere | Applies PI row 7 to the measured counts (`results/t399/pilot/closeout/filtered_counts_vs_encode.tsv`). |
+| A9 | convert `results/t399/` to the runall contract (AGENTS.md section 4.11) so PILOT.md, the pilot code and the close-out evidence can be committed | convert; commit only PILOT.md with a gitignore exception | The folder is gitignored and was never committed; the contract is the repo rule for tracked results. |
+| A10 | pilot cost is quoted as measured by collect.py (280.65 job-h), replacing the hand tally (164 job-h); production per measurement uses capped-set fractions (1.49 to 1.56 job-h) | (reporting) | The handoff asked for collect.py numbers; the hand tally missed the failed jobs and the 12/03 builds. |
+
+## Decisions after the pilot close-out (PI, 2026-12-04)
+
+| # | fork | choice | options offered | reason |
+|---|---|---|---|---|
+| 18 | start | go: day 1 setup, then the canary of about 100 measurements and the PI checkpoint (supersedes row 17) | go; go metadata only; not yet | Every ENCODE gate passed; measured cost 8,080 to 8,450 job-h fits the plan. |
+| 19 | EpiATLAS stratum after its gate (a) miss (r 0.944 to 0.978; gate (b) exact) | keep it in the canary; diagnose the p-value scale gap on day 1 (about 20 job-h); drop it only if the cause is a convention error on our side | keep and diagnose; keep as is; drop EpiATLAS | The miss was expected from IHEC's own pipeline; EpiATLAS is 1,525 of 5,420 measurements and holds the non-ENCODE labs and primary cells. |
+| 20 | Solar-to-Nibi transfer | the PI approves one Duo push for an SSH master opened inside a job on cs-venus-03 at consolidation; rsync runs while that job lives | Duo master on node; Globus Connect Personal on Solar; Solar output stays separate | The plan assumed it; nothing to install. Nibi MFA refuses unattended ssh from Solar (job 497156). |
+
+## Agent decisions after the go (2026-12-04)
+
+| # | choice | options | reason |
+|---|---|---|---|
+| A11 | the survey's raw metadata (568 MB) and work tables (112 MB) and the recount inputs, now only in laptop session scratchpads under /private/tmp, are copied to Nibi `/project/def-maxwl/mforooz/epi4d/survey_inputs/` | Nibi /project; Fir /project (Fir refuses sessions); leave in /private/tmp | /private/tmp is purged on reboot; these are metadata, not datasets; row 16 requires reproducibility. |
+| A12 | the recount's unit table is authoritative for the catalogue | recount table; survey table | Both give identical counts at every stage (13,355 / 13,214 / 12,140 / 5,420) and an identical dedup partition; they differ only in 3 component labels. |

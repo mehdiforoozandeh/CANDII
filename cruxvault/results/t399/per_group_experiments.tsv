@@ -1,0 +1,8 @@
+assay_group	candidate	ENCODE_total	ENCODE_bam	ChIP-Atlas_total	ChIP-Atlas_reads_only	ChIP-Atlas_reads_unverified	EpiATLAS_total	dedup_total	dedup_bam_released	dedup_reads_only	dedup_quant_only	dedup_unverified	dedup_merged_across_sources	dedup_chipatlas_only	dedup_epiatlas_only	ENCODE_reads_only	ENCODE_none	EpiATLAS_bam	ENCODE_bam_hg19_only	EpiATLAS_quant_only	EpiATLAS_quant_only+reads	EpiATLAS_bam_not_found	n_assays
+CTCF	1	457	457	2275	2275	0	0	1987	457	1530	0	0	436	1530	0	0	0	0	0	0	0	0	1
+POLR2A	1	165	165	4352	4352	0	0	4346	165	4181	0	0	165	4181	0	0	0	0	0	0	0	0	1
+RNA-seq	1	2185	1171	0	0	0	1555	3690	1157	1135	1395	3	36	0	1519	1010	3	0	1	1395	160	0	1
+accessibility	1	3607	1923	53380	53368	12	0	54424	1922	51924	0	578	1920	50818	0	1118	566	0	0	0	0	0	2
+control	1	1810	1797	18504	18502	2	870	18637	2359	16275	0	3	1470	16264	680	13	0	869	0	0	0	1	1
+histone	0	0	0	615	611	4	0	615	0	611	0	4	0	615	0	0	0	0	0	0	0	0	35
+histone	1	4077	4059	39829	39789	40	5339	42237	8452	33743	0	42	3034	33767	4440	16	2	5339	0	0	0	0	110

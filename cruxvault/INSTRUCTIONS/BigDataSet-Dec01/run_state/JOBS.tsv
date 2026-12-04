@@ -1,0 +1,6 @@
+jobid	cluster	purpose	submitted_utc	status	note
+497149	solar	close-out probe (listing + ssh test)	2026-12-04	FAILED (ssh test, expected)	
+497150	solar	close-out second-method gate (a) check, verify_gate.py on 38 pairs	2026-12-04	RUNNING	result -> pilot/closeout/; PILOT.md section 2
+497151	solar	close-out collect.py	2026-12-04	COMPLETED	
+497155	solar	close-out dump of TSVs	2026-12-04	COMPLETED	
+497156	solar	Solar-to-Nibi reachability test	2026-12-04	COMPLETED	MFA refuses BatchMode ssh

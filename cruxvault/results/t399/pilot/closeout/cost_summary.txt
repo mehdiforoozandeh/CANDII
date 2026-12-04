@@ -1,0 +1,61 @@
+jobs counted: 89 (pilot jobs, e4_close_* excluded); job-h = ElapsedRaw x AllocCPUS / 4 / 3600 (4-CPU-equivalent wall hours)
+TOTAL job-h = 280.65  (CPU-h = 1122.6)
+  build      lost n=  3 job-h=24.48
+  build      ok   n= 34 job-h=137.67
+  epi4d_dl   ok   n=  1 job-h=0.46
+  epi4d_env  lost n=  3 job-h=0.16
+  pe2se      ok   n=  2 job-h=6.42
+  prep       lost n= 12 job-h=12.59
+  prep       ok   n= 34 job-h=98.88
+lost to failed/OOM jobs: 37.23 job-h; completed jobs: 243.42 job-h
+
+steps.tsv (sum of logged step wall time, job-h; pe2se steps x2 for 8 CPUs):
+  macs2_pileup         n= 32   106.16  GATE
+  filter_mapq0         n= 56    33.57  
+  filter_nodedup       n= 56    27.40  
+  signal_chip          n= 16    21.90  GATE
+  filter_base          n= 46    18.23  
+  scan                 n=306     4.54  
+  bam2ta_base          n= 56     4.34  
+  bwa_aln_se           n=  2     4.33  
+  bam2ta_mapq0         n= 56     4.11  
+  bam2ta_nodedup       n= 56     3.61  
+  gate_a               n= 20     2.61  GATE
+  xcor                 n= 25     2.12  
+  flagstat             n= 56     1.95  
+  filter_se            n=  2     1.68  
+  spr                  n= 34     1.58  
+  thin                 n= 34     0.94  
+  gate_b               n= 34     0.83  GATE
+  signal_atac          n=  4     0.82  GATE
+  ctlmix               n= 32     0.66  
+  xcor_bam2ta          n= 25     0.32  
+  xcor_r1              n=  6     0.21  
+  bam2fastq            n=  2     0.20  
+  bam2ta_se            n=  2     0.11  
+  pool                 n=102     0.07  
+  download_bwa_index   n=  1     0.05  
+gate-only steps = 132.32; production steps = 103.62; pe2se probe = 6.41; logged total = 242.35
+unlogged = completed-job job-h - logged = 243.42 - 242.35 = 1.07 (python start-up, json, and steps lost when a resubmitted job rewrote steps_<stage>.tsv)
+
+filter + Picard passes (34 units, 56 BAMs):
+  base: filter 18.23 h over 46 BAMs = 0.396 h/BAM; x56 BAMs = 22.20; /34 units = 0.653 job-h/unit; with bam2ta (4.34 h/56) = 0.781
+  nodedup: filter 27.40 h over 56 BAMs = 0.489 h/BAM; x56 BAMs = 27.40; /34 units = 0.806 job-h/unit; with bam2ta (3.61 h/56) = 0.912
+  mapq0: filter 33.57 h over 56 BAMs = 0.599 h/BAM; x56 BAMs = 33.57; /34 units = 0.987 job-h/unit; with bam2ta (4.11 h/56) = 1.108
+  3 passes, filter only, scaled to 56 BAMs: 83.17 job-h; /(3x34) = 0.815 job-h per pass per unit
+
+production other than the 3 filter passes (logged): 24.42 job-h; /34 = 0.718 job-h per unit
+download job: 0.46 job-h
+base path + cheap views (filter_base scaled, bam2ta_base, xcor*, pool, spr, thin, ctlmix, scan): 37.00 job-h; /34 = 1.088 job-h per unit
+
+peak ru_maxrss per step (steps.tsv rss_kb, GB): {'scan': 3.91}
+sacct MaxRSS max per (stage, ReqMem, state), GB:
+   ('build', '16G', 'COMPLETED') 16.0
+   ('build', '16G', 'OUT_OF_MEMORY') 16.0
+   ('build', '48G', 'COMPLETED') 48.0
+   ('build', '64G', 'COMPLETED') 55.67
+   ('epi4d_dl', '8G', 'COMPLETED') 8.01
+   ('epi4d_env', '16G', 'FAILED') 11.7
+   ('pe2se', '32G', 'COMPLETED') 32.0
+   ('prep', '16G', 'COMPLETED') 16.0
+   ('prep', '16G', 'FAILED') 16.0
