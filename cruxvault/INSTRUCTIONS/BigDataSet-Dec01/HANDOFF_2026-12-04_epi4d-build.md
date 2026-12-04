@@ -72,7 +72,7 @@ Every row of `DECISIONS.md` (PI, 2026-12-04). In one line each:
 
 ## 7. State (checked 2026-12-04)
 
-- **Spec branch:** `data-acquisition/t399-epi4d-spec` (draft PR 73), head `754e38c6`, in sync with origin. It holds `BigDataSet-Dec01/` and the pilot code. The crux record closing task t403 (`cruxvault/tasks/t403_rewrite_the_epi4d_build_plan_to_fit.md`, `cruxvault/TASKHUB.md`) was committed with this handoff.
+- **Spec branch:** `data-acquisition/t399-epi4d-spec` (draft PR 73), head `f9e7685b` or later, in sync with origin. It holds `BigDataSet-Dec01/` and the pilot code. The crux record closing task t403 (`cruxvault/tasks/t403_rewrite_the_epi4d_build_plan_to_fit.md`, `cruxvault/TASKHUB.md`) was committed with this handoff.
 - **Pilot on Solar:** every job finished; nothing is queued (`sacct` 2026-12-04). Outputs: `cs-venus-03:/localscratch/mfa76/epi4d_pilot/` (`out/`, `work/`, `logs/`). The pilot's close-out was not done:
   1. run `collect.py` and `verify_gate.py` on `cs-venus-03` through `srun -A compbio-lab -w cs-venus-03`;
   2. run the transfer test of the pilot output to Nibi `/scratch` and measure the rate;
