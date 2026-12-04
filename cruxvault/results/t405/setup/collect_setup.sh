@@ -38,7 +38,7 @@ split() {  # cluster: splits $T/<cluster>.raw into $T/<cluster>/<file with / as 
 B=$(reader "$NIBI_ROOT")
 hpc run nibi "echo $B | base64 -d | bash" > "$T/nibi.raw" 2>&1 || true
 B=$(reader "$SOLAR_ROOT")
-hpc run solar "srun -A compbio-lab -w cs-venus-03 -c 1 --mem=1G -t 0:05:00 -J e4b_collect_setup bash -c 'echo $B | base64 -d | bash'" \
+hpc run solar "srun -n 1 -A compbio-lab -w cs-venus-03 -c 1 --mem=1G -t 0:05:00 -J e4b_collect_setup bash -c 'echo $B | base64 -d | bash'" \
   > "$T/solar.raw" 2>&1 || true
 split nibi
 split solar
