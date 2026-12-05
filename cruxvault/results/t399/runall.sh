@@ -55,7 +55,7 @@ PILOT_OUTS=(pilot/jobids.txt pilot/closeout/collect/disk.tsv pilot/closeout/coll
   pilot/closeout/collect/replicates.tsv pilot/closeout/collect/steps.tsv
   pilot/closeout/collect/views.tsv pilot/closeout/samstats_base.tsv
   pilot/closeout/pe2se_samstats.txt pilot/closeout/filtered_counts_vs_encode.tsv
-  pilot/closeout/cost_summary.txt)
+  pilot/closeout/cost_summary.txt pilot/closeout/verify_gate.sorted.tsv)
 ALL_OUTS=("${SURVEY_OUTS[@]}" inputs_manifest.tsv recount/recount.log "${NET_OUTS[@]}" "${PILOT_OUTS[@]}")
 
 sha() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1
