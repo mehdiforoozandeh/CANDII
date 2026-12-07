@@ -1,0 +1,39 @@
+---
+id: q97
+type: question
+schema: 3
+title: Why does miniCANDI's predicted p-value track correlate only 0.36 with the EIC blind truth when our observed reads, converted the same way, reach 0.72?
+parent: q90
+created: "2026-12-07T02:51:11"
+updated: "2026-12-07T02:51:11"
+---
+
+# q97 — Why does miniCANDI's predicted p-value track correlate only 0.36 with the EIC blind truth when our observed reads, converted the same way, reach 0.72?
+
+Parent:: [[q90_can_a_count_space_model_like_minicandi_b]]
+
+## ELI5
+
+_(one sentence a science undergraduate follows — the correct terms, any beyond that glossed in 10 words or fewer)_
+
+## TL;DR
+
+_(one paragraph: what this asks, and what would settle it)_
+
+## Question
+
+Why does miniCANDI's predicted p-value track correlate only 0.36 with the EIC blind truth when our observed reads, converted the same way, reach 0.72?
+
+## Bears on
+
+the correlation gap is what keeps miniCANDI at 17 of 26 after the read cap; its cause decides the fix
+
+## Protocol
+
+<!-- optional (engine 1.4 / spec 11): the pre-registered rules — endpoints, arms, thresholds,
+     scope — fixed BEFORE any run. `crux deck` surfaces this as the pre-registration note. -->
+_(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
+
+<!-- crux:ledger:start -->
+_(no children yet)_
+<!-- crux:ledger:end -->

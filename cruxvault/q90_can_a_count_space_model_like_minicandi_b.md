@@ -35,12 +35,13 @@ an exact, tested conversion shows how much of the chain's p-value error is the m
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-**4 children** · open 0, leaning 3, settled 1, parked 0 · 14 finding(s) on this question
+**5 children** · open 1, leaning 3, settled 1, parked 0 · 14 finding(s) on this question
 
 - `h90` [[h90_max_s_quantile_normalization_rule_and_hi|Max's quantile-normalization rule and his 1 bp MACS2 formula together reproduce the organizers' signal p-value pipeline exactly, so a count route can be converted without a conversion error of its own]] — *settled · strong*
 - `h91` [[h91_peaks_kept_by_the_encode_naive_overlap_r|Peaks kept by the ENCODE naive-overlap rule across two halves of the reads (an entrant-side analogue of the pseudoreplicate-overlap set) bring the count route's normalized score close to the score it gets with the truth's own peaks]] — *leaning · moderate*
 - `q91` _(Q)_ [[q91_why_does_our_chip_reprocessing_of_the_bl|Why does our ChIP reprocessing of the blind set differ from Jacob Schreiber's SE tracks before the p-value step, when the DNase track is byte-identical?]] — *leaning · moderate*
 - `q96` _(Q)_ [[q96_why_do_our_observed_blind_reads_scored_a|Why do our observed blind reads, scored as an entry, place only 17 of 26 on the original-truth board while validation reads place 1 of 11?]] — *leaning · moderate*
+- `q97` _(Q)_ [[q97_why_does_minicandi_s_predicted_p_value_t|Why does miniCANDI's predicted p-value track correlate only 0.36 with the EIC blind truth when our observed reads, converted the same way, reach 0.72?]] — *open*
 - `f391` finding (moderate) [[f391_3_experiments_only_one_per_assay_class_t|3 experiments only, one per assay class; the model-side test needs blind…]]
 - `f393` finding (moderate) [[f393_3_experiments_reproduction_exact_placeme|3 experiments; reproduction exact, placements are observed-read rungs, not…]]
 - `f395` finding (moderate) [[f395_3_experiments_observed_reads_how_to_make|3 experiments, observed reads; how to make two halves from a model's…]]
