@@ -124,3 +124,23 @@ Validation evidence only. Each interval is `common.paired_bootstrap` over the 43
 Notes on the gate:
 - F1 and F3 pass with small effects (+0.0175 and +0.0050 median gwcorr). The F3 bound is fitted on the scored track, so a usable recalibration fitted on other tracks will gain less.
 - F4 passes on the smoothing clause only. On validation the model is level with the best round-1 entry, so the gap clause has nothing to close.
+
+## Blind, descriptive
+
+This section was written after the gate commit (sha in `GATE_WRITTEN`). It describes three existing tracks only: the capped entry, the uncapped entry and the floor. It chooses nothing, and the gate table above is unchanged. There are no bootstrap intervals over blind tracks for a fix, because no fix is scored here.
+
+Row counts: `decomposition_blind.tsv`, `lag_scan_blind.tsv`, `window_edge_blind.tsv`, `anatomy/anatomy_blind.tsv` and `baselines/pred_vs_average_blind.tsv` have 51 rows each; `per_chrom_blind.tsv` has 1,173 = 51 × 23. There was no shortfall. The maximum `abs_diff_board` is 9.4e-8 (`decomposition_blind.tsv`).
+
+D1 checks on blind (`decomposition/*_blind.tsv`): no chromosome is zero-filled. The median `edge_jump_ratio` is 1.328, under 1.5; 14 of 51 tracks are over 1.5. Three tracks have a non-zero best lag for the prediction with the floor at 0: C07M29 (-4), C19M20 (+4) and C39M29 (-1), i.e. two H3K9me3 M29 tracks and one H3K4me1 M20 track. Their gain at the best lag is at most 0.0019, so their lag curves are flat. This is smoothness of a broad mark, not a grid offset.
+
+Decomposition (`decomposition/decomposition_blind.tsv`, medians over 51): gwcorr 0.357, floor 0.724, observed counts against truth 0.607, `r_mu_obs` 0.511, `r_pred_floor` 0.360. So `share_lost_count` is 0.489 (validation 0.282) and `share_lost_conversion` is 0.068 (validation 0.071). On blind the count prediction loses more, and the conversion loses the same.
+
+Inputs (`decomposition/decomposition_by_inputs_blind.tsv`): 22 blind tracks have 1 input (median gwcorr 0.323), 21 have 2 or 3 (0.410), and 8 have 4 or more (0.463). 43 of 51 have no input of the same assay class (0.342, against 0.490 for the other 8). On validation 40 of 43 tracks have 4 or more inputs and 4 of 43 have no same-class input. The blind targets are much poorer in inputs than the validation targets. This is the most likely reason that validation shows no entrant gap and blind shows 0.110. This is a description, not a tested cause.
+
+By assay (`decomposition/decomposition_by_assay_blind.tsv`, median gwcorr against floor): M01 ATAC 0.582 / 0.939; M02 DNase 0.439 / 0.738; M16 H3K27ac 0.487 / 0.980; M17 H3K27me3 0.235 / 0.522; M18 H3K36me3 0.512 / 0.652; M20 H3K4me1 0.275 / 0.753; M22 H3K4me3 0.742 / 0.991; M29 H3K9me3 0.210 / 0.384. The broad marks (33 tracks) have 0.275 against a floor of 0.604.
+
+Anatomy (`anatomy/anatomy_blind.tsv`, medians over 51): `acf_halfwidth` 28 bins against 9 for the truth; `top1_ratio` 0.130 (validation 0.480); `top1_recall` 0.277 against 0.467 for the floor; `r_in_peaks` 0.235. The blind prediction is smoother and its peaks are much lower than on validation.
+
+Prediction against its Average (`baselines/pred_vs_average_blind.tsv`, no truth opened): median `r_pred_avg` 0.828 and `rlog_pred_avg` 0.720 (validation `r_pred_avg` 0.809).
+
+Read cap (`conversion/variants_summary_blind.tsv`): the uncapped entry minus the capped entry is +0.0001 [-0.0114, +0.0031] on MOESM2 and +0.0187 [+0.0130, +0.0238] on MOESM4. The 50 M read cap does not explain the gwcorr gap.
