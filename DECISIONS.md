@@ -109,3 +109,15 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 | No candidate-fix variant or blend is scored on blind before the final comparison; one blind score for all of t406, after the PI's yes | blind descriptive tables of variants; blind only at the end | the cold review found three routes for blind truth to steer a choice (D2) |
 | Added checks: lag scan, per-chromosome r, window edges, no-same-class-input flag, training-Average self-leakage, reproduction of Max's training-fitted blend (0.2517 -> 0.4666 on his scores) | as listed | coverage gaps named by the cold review |
 | Final report format: a short deck, about 10 minutes | deck; PDF | PI prefers decks |
+
+## 2026-12-07 -- t406 R1 read-out and gate table (chunk/t406-R1)
+
+| decision | options | reason |
+|---|---|---|
+| Wave-1 chunks ran from frozen per-chunk code copies on scratch, not the shared folder that deploy.sh rsyncs with --delete (D1, D3, D4; D2 called deploy.sh once at submit) | shared code folder; per-chunk copy | deploy.sh --delete removes sibling chunks' modules under queued jobs |
+| D4 deltas are taken against `entry_recomputed` (the entry reconverted with the frozen SE.read_cov, ROUTE_CLASS and _control), with a 1e-3 flag; it equals the scored entry to 3.1e-12 | scored entry; recomputed entry | D4 retry 1: the hand-copied covariates of attempt 1 dropped read_length; attempt-1 outputs (attempt1_a622129d/) are not used |
+| D3 Avocado validation rows use MOESM6 Avocado_p0 and our train-only Avocado scores; no bigWig was rebinned | rebin bigWigs; published rows | Fir /scratch/mforooz/eicx/avocado holds 0 validation bigWigs (baselines/NOTES.txt) |
+| R1 reads "best of D4's variants 2 to 8" (gate F1) as the variant with the largest median delta (scale_4) | largest median; largest interval lower bound | the rule ranks by median_delta_vs_entry; scale_2 also passes, so the verdict does not depend on the choice |
+| R1 treats the F4 gap clause as not met when the gap to the best round-1 entry is not positive (validation: -0.0004) | met; not met | a non-positive gap leaves nothing to close; F4 passes on the acf clause alone |
+| R1 keeps the extra tables the chunk runall.sh files pull (conversion/checks_val.tsv, baselines/entrants_long_{fir,nibi}.tsv, baselines/leak_part_{fir,nibi}.tsv, conversion/variants_summary_blind.tsv) in the folder and MANIFEST.tsv | delete them; keep | runall.sh pulls them on every rebuild, so the manifest check needs them; each is under 1 MB |
+| D2's runall.sh was not edited: it calls deploy.sh only for a cluster with no JOBS.txt line, and both lines exist | remove the call; leave it | the call cannot run on a rebuild of this folder |

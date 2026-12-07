@@ -1,0 +1,53 @@
+tcfloor recipe (read from Max's code, read-only; t406 D3)
+
+Source files (Nibi):
+  fit code       /scratch/maxwl/epi_imputation/017_ws/scripts/fir_coeffs.py (per-target oracle coefficients, run on Fir)
+                 /scratch/maxwl/epi_imputation/017_ws/scripts/hpc_fit_trainside.py (per-assay map; rung 'tcfloor' =
+                 design ('per_assay', 'floor'), bank 'rawpair')
+                 /scratch/maxwl/epi_imputation/017_ws/scripts/banks.py (build_features 'rawpair', solve)
+                 /scratch/maxwl/epi_imputation/017_ws/scripts/hpc_fit017.py (ridge_fit, LAM = 1e-3)
+  inputs         /scratch/maxwl/epi_imputation/017_ws/inputs/train_oracle.csv (133 training targets),
+                 targets_trainonly.tsv, avgpool_train.tsv
+  coefficients   /scratch/maxwl/epi_imputation/018/betas.csv (rung tcfloor, b0 / b1_candi / b2_average per experiment)
+
+Form: Z_hat = c + a * CANDI + b * Average, per track, three coefficients per assay
+(b0 = c, b1_candi = a, b2_average = b).
+
+Step A, per training target (fir_coeffs.py): ordinary least squares, ridge 1e-6 x trace/k on the
+slopes only (banks.solve, intercept unpenalised), of the target's own truth Z on
+X = [1, CANDI, Average], in RAW -log10 p space (the scored space; no log, no transform).
+  - targets: 133 EIC training-split experiments (targets_trainonly.tsv); the blind and
+    validation experiments are not used.
+  - chromosomes: chr1, chr11, chr21 (fir_common.sh FIT_CHROMS: 'one large, one mid, one small',
+    about 15 % of the genome); the challenge blacklist bins are deleted before the fit.
+  - CANDI: the mean over 3 seeds (eic8_on_s0..s2) of max(exp(var/2) * sinh(mu), 0) per seed.
+  - Average: the per-assay sum S of the training truth tracks (avgpool_train.tsv), leave-one-out:
+    (S - Z) / (n - 1) when the target is in the pool (it is for all 133: loo = 1), else S / n.
+Step B, per assay (hpc_fit_trainside.py, per_assay, tag 'floor'): ridge_fit of the 133 x 3
+coefficient matrix on an intercept-only design ([1]; the intercept is not penalised), i.e. the
+UNWEIGHTED MEAN of the per-target coefficients over the assay's training targets (every
+experiment one vote). The R6 thin-assay fallback (fewer than 8 targets) does not apply to the
+'floor' tag, so ATAC-seq (4 targets) keeps its own mean.
+Step C: the per-assay coefficients are applied frozen to every blind experiment of that assay.
+Contrast (same file): 'tcmse' pools the normal equations per assay instead of averaging the
+per-target solutions; it weights loud tracks more and is NOT tcfloor.
+
+The per-assay table below recomputes Step B from train_oracle.csv (mean of rawpair_b0..b2) and
+puts it beside the betas.csv values; max_abs_diff is over the three coefficients.
+
+Step 1 (score tables, MOESM2 truth, all23, median over experiments):
+  candi.true.none        n=51  median gwcorr 0.2517
+  candi.true.tcfloor     n=51  median gwcorr 0.4666
+  candi.repro.none       n=51  median gwcorr 0.2546
+  candi.repro.tcfloor    n=51  median gwcorr 0.4666
+
+Step 2 (per-assay coefficients):
+assay	n_train	n_loo	b0_mean	b1_candi_mean	b2_average_mean	betas_b0	betas_b1_candi	betas_b2_average	max_abs_diff
+ATAC-seq	4	4	0.091225	-0.067435	0.869544	0.091229	-0.067432	0.869543	3.93e-06
+DNase-seq	19	19	-0.068979	0.400991	0.852213	-0.068940	0.400999	0.852213	3.89e-05
+H3K27ac	18	18	-0.056990	0.651960	0.319933	-0.056990	0.651961	0.319933	2.80e-07
+H3K27me3	14	14	-0.097143	0.940782	0.408915	-0.097137	0.940765	0.408916	1.73e-05
+H3K36me3	20	20	-0.120140	0.492659	0.868666	-0.120139	0.492655	0.868666	3.21e-06
+H3K4me1	16	16	-0.183848	1.321709	0.241133	-0.183841	1.321702	0.241134	7.26e-06
+H3K4me3	27	27	-0.048533	0.103401	0.984233	-0.048533	0.103401	0.984233	4.44e-09
+H3K9me3	15	15	-0.144958	0.824291	0.646706	-0.144957	0.824288	0.646706	2.54e-06
