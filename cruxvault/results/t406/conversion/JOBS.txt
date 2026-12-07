@@ -1,0 +1,3 @@
+fir run_array 8982033 (43 tracks; logs /scratch/mforooz/t406/conversion/fir/logs/t406_conv_8982033_<i>.out)
+fir collect 8982045
+nibi blind 29711726
