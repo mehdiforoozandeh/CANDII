@@ -37,6 +37,7 @@ Root: [[candii]]
         - ● `h100` [H] [[h100_the_2019_processing_capped_each_merged_d|The 2019 processing capped each merged dataset at 50 million reads; our blind store keeps every read (118-357 M), so our peaks run 2-6 times high, and capping at 50 M closes most of the gap]] — *settled* · strong · supports
       - ◐ `q97` [Q] [[q97_why_does_minicandi_s_predicted_p_value_t|**Why does miniCANDI's predicted p-value track correlate only 0.36 with the EIC blind truth when our observed reads, converted the same way, reach 0.72?**]] — *leaning* · moderate
         - ○ `h101` [H] [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
+        - ○ `h102` [H] [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *open*
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
     - ● `h18` [H] [[h18_the_1_pseudocount_in_x_log_1_counts_make|The +1 pseudocount in x = log(1 + counts) makes the g → f designs miss the depth law]] — *settled* · strong · against (`never-trained depth miss, rung A0 (no +1): 0.46 (NB) / 0.38 (Poisson-mean) median |log2 err| vs trained 0.12`)
     - ◐ `h19` [H] [[h19_g_fits_trained_base_arm_depth_pairs_but_|g fits trained base ↔ arm depth pairs but does not carry the fit over to never-trained arm → arm depth pairs]] — *leaning* · moderate · supports
@@ -155,6 +156,6 @@ Root: [[candii]]
 ## Dashboard
 
 - **Questions** (87): open 25 · leaning 51 · settled 11 · parked 0
-- **Hypotheses** (58): open 16 · leaning 27 · settled 9 · parked 6
+- **Hypotheses** (59): open 17 · leaning 27 · settled 9 · parked 6
 - **Confidence**: weak 26 · moderate 52 · strong 20
 - **Findings**: 175
