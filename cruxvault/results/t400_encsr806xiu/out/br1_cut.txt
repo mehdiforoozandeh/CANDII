@@ -1,0 +1,6 @@
+chr9 bins 5535788 nonzero bins 2715928 last 1Mb window with normal br1 depth: 138 of 138 -> 138.0 Mb
+   br1/br2 per-1Mb ratio around end: [1.59 1.26 1.9  1.84]
+chr10 bins 5351896 nonzero bins 1982654 last 1Mb window with normal br1 depth: 84 of 133 -> 84.0 Mb
+   br1/br2 per-1Mb ratio around end: [1.25 1.1  1.03 0.4  0.   0.   0.  ]
+chr11 bins 5403464 nonzero bins 1463 last 1Mb window with normal br1 depth: None of 135 -> 
+   br1/br2 per-1Mb ratio around end: [0. 0. 0. 0.]

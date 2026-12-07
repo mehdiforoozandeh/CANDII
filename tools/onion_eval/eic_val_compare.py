@@ -26,6 +26,12 @@ no training track gets no file and is listed under `no_training_track`.
 them, and `beats:<other>` = the number of those tracks on which the entry is strictly better than
 the other entry (higher for gwcorr and gwspear, lower for the MSE measures; a NaN never wins).
 
+`score` and `table` leave out the EIC tracks whose pooled base store row is in
+`defective_rows.tsv` (crux t403; `defective.py`) and log which. With `--tables DIR` a track is
+left out only when the counts.h5 sha256 that DIR records for that row is listed (a rebuilt row is
+kept); without it, by EIC track. `score` does not score them; `table` drops them from score files
+made before the list.
+
 `val-cells` prints the number of cells of the eval set's validation leave-one-assay-out targets
 (stdlib only; `slurm/onion_eval/eic_val.sh` sizes its array with it).
 """
@@ -42,6 +48,8 @@ from pathlib import Path
 _TOOLS = Path(__file__).resolve().parents[1]
 if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
+
+from onion_eval import defective as DF  # noqa: E402  (stdlib only)
 
 REGIME = "leave_one_assay_out"
 SET_ALL = "all23"
@@ -174,7 +182,23 @@ def build_average(train, out, truth=None, chroms=None, workers=1, log=print) -> 
 
 # --------------------------------------------------------------------------------------- score
 
-def score(pred, name, truth, cache, out, workers=0, log=print) -> int:
+def defective_tracks(tables=None, log=print, tag="") -> set:
+    """crux t403: the EIC tracks to leave out (module docstring) and how they were chosen."""
+    rows = DF.load()
+    if not rows:
+        return set()
+    if tables is None:
+        drop = DF.dropped_tracks(rows)
+        how = "by EIC track (no --tables: the rows' sha256 is not checked)"
+    else:
+        drop = DF.dropped_tracks(rows, DF.table_hashes(tables))
+        how = f"by the sha256 that {tables} records for the pooled base row"
+    log(f"[{tag}] defective store rows ({DF.PATH.name}), matched {how}: "
+        f"{', '.join(sorted(drop)) or 'none'}")
+    return drop
+
+
+def score(pred, name, truth, cache, out, workers=0, log=print, tables=None) -> int:
     pred = Path(pred)
     if not pred.is_dir():
         raise SystemExit(f"no prediction folder {pred}")
@@ -185,6 +209,11 @@ def score(pred, name, truth, cache, out, workers=0, log=print) -> int:
         f"predicted; not predicted: {sorted(set(truth_t) - set(have)) or 'none'}")
     argv = ["score", "--pred", str(pred), "--entry", name, "--truth", str(truth),
             "--cache", str(cache), "--out", str(out)]
+    drop = sorted(defective_tracks(tables, log, "score") & set(truth_t))
+    if drop:
+        log(f"[score] {name}: left out {len(drop)} track(s) with defective store rows "
+            f"({DF.PATH.name}): {', '.join(drop)}")
+        argv += ["--exclude", ",".join(drop)]
     if workers:
         argv += ["--workers", str(workers)]
     return _eic().main(argv)
@@ -240,8 +269,14 @@ def table_rows(scores) -> list[dict]:
     return rows
 
 
-def write_table(paths, out, log=print) -> list[dict]:
+def write_table(paths, out, log=print, tables=None) -> list[dict]:
     scores = read_scores(paths)
+    drop = defective_tracks(tables, log, "table")
+    gone = sorted(drop & {x for v in scores.values() for x in v})
+    if gone:
+        scores = {e: {x: m for x, m in v.items() if x not in drop} for e, v in scores.items()}
+        log(f"[table] left out {len(gone)} track(s) with defective store rows "
+            f"({DF.PATH.name}): {', '.join(gone)}")
     if not scores:
         raise SystemExit("no all23 rows in the score files")
     rows = table_rows(scores)
@@ -274,6 +309,8 @@ def main(argv=None) -> int:
     p.add_argument("--cache", required=True, help="eic_score cache (binned truth, per-entry scores)")
     p.add_argument("--out", required=True)
     p.add_argument("--workers", type=int, default=0, help="default SLURM_CPUS_PER_TASK // 4")
+    p.add_argument("--tables", default=None, help="tables dir: leave out a defective track only "
+                   "when its pooled base row's sha256 there is listed (default: by track)")
 
     p = sp.add_parser("average", help="the Average baseline of the training tracks only")
     p.add_argument("--train", default=f"{DEFAULT_DATA}/training_data")
@@ -284,6 +321,8 @@ def main(argv=None) -> int:
     p = sp.add_parser("table", help="one row per entry and measure, with pairwise track wins")
     p.add_argument("--scores", nargs="+", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--tables", default=None, help="tables dir: leave out a defective track only "
+                   "when its pooled base row's sha256 there is listed (default: by track)")
 
     p = sp.add_parser("val-cells", help="number of validation cells of the eval set")
     p.add_argument("--tables", required=True)
@@ -291,12 +330,13 @@ def main(argv=None) -> int:
 
     a = ap.parse_args(argv)
     if a.cmd == "score":
-        return score(a.pred, a.name, a.truth, a.cache, a.out, workers=a.workers) or 0
+        return score(a.pred, a.name, a.truth, a.cache, a.out, workers=a.workers,
+                     tables=a.tables) or 0
     if a.cmd == "average":
         build_average(a.train, a.out, truth=a.truth, workers=a.workers)
         return 0
     if a.cmd == "table":
-        write_table(a.scores, a.out)
+        write_table(a.scores, a.out, tables=a.tables)
         return 0
     print(len(val_cells(a.tables, a.evalset)))
     return 0

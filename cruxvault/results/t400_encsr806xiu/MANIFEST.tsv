@@ -1,0 +1,5 @@
+path	bytes	sha256	where
+out/br1_cut.txt	477	0a3679a90575bd12cac732063030f4bd13ccb56eb58d371a0660377e5698c6c3	git
+out/br1_provenance.json	4637	7cc7d48188870ad98d5cd291e10bd9b6c61b98ced68901d23b729863cb1b6c20	git
+out/chrom_means.txt	4116	30d624c404f6bbd64eebe9bfc0976d51afb09a5eb7d8a0dc1c8c8066ff2e6695	git
+out/portal_fastqs.json	1375	10298f7d7151efee631b562331f9cba54980fa0393cffe6e0de848c613541f35	git

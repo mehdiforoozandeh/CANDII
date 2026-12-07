@@ -436,6 +436,17 @@ class OnionDataset(IterableDataset):
             self.rows[r["measurement_id"]] = r
         if mode == "train":
             self._refuse_addon_tables()
+        #: t403: mode train never reads a listed defective file (tools/onion_eval/defective_rows.tsv,
+        #: matched by id and counts sha256, so a rebuilt row is read); other modes leave the drop to
+        #: score.py
+        self.dropped_defective = []
+        if mode == "train":
+            from onion_eval import defective as D
+            bad = D.defective_ids(D.load(), {m: (r.get("sha256") or "").strip()
+                                             for m, r in self.rows.items()})
+            self.dropped_defective = sorted(bad)
+            for m in bad:
+                del self.rows[m]
         #: A4: measurement id -> QC cells of the `qc_table` side table (inputs only)
         self.qc_override: dict = {}
         if self.config.get("qc_table"):

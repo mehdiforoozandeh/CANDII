@@ -30,11 +30,20 @@ same measurements of starts x 1e6 / depth_reads, `[n_bins, 2]`; the window's own
 subtracted as in `OnionDataset.average`. Without it, the average is computed from the store
 directly (small tables only).
 
+Several stores. `read_start_store` may be a list of roots (t403: a sibling root holds the rows
+that a later tables version rebuilt, e.g. `["/scratch/mforooz/rs392/store_t403",
+"/scratch/mforooz/rs392/store"]`). A row then reads the root whose
+`<root>/<id>/provenance.json` gate on `starts.h5` was run against the row's own counts file:
+`outputs["starts.h5"]["gate"]["reference_sha256"]` equals the tables' `sha256`. No match, or two
+roots that match with different starts, raises. One root (a string) reads `<root>/<id>` with no
+check, as before.
+
 Refused (ValueError): `input_depth = fixed`, `aug_revcomp`, `two_step`, `res_bp` other than 25,
 `res_in_sub` or `res_out_sub` above 1, a `store:` row, and a config without `read_start_store`.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -53,6 +62,62 @@ from minicandi.read_start import STRANDS, UNSTRANDED_TRACKS  # noqa: E402
 
 STORE_FILES = {"counts": "starts.h5", "pr1": "starts_pr1.h5", "pr2": "starts_pr2.h5"}
 _UNSTRANDED_T = frozenset(C.TRACK_INDEX[a] for a in UNSTRANDED_TRACKS)
+
+
+def store_roots(value) -> list[Path]:
+    """`read_start_store` as a list of roots (a string is one root)."""
+    if isinstance(value, (list, tuple)):
+        if not value:
+            raise ValueError("read_start_store is an empty list")
+        return [Path(v) for v in value]
+    return [Path(value)]
+
+
+class StoreResolver:
+    """The directory of one measurement in the read-start store(s) (module docstring, 'Several
+    stores'). `rows` maps id -> tables row (for its `sha256`)."""
+
+    def __init__(self, roots, rows: dict):
+        self.roots = [Path(r) for r in roots]
+        self.rows = rows
+        self._dirs: dict[str, Path] = {}
+
+    @staticmethod
+    def gate_sha(d: Path) -> str | None:
+        try:
+            p = json.loads((d / "provenance.json").read_text())
+            return p["outputs"][STORE_FILES["counts"]]["gate"]["reference_sha256"]
+        except (OSError, KeyError, TypeError, ValueError):
+            return None
+
+    def dir(self, mid: str) -> Path:
+        if len(self.roots) == 1:
+            return self.roots[0] / mid
+        d = self._dirs.get(mid)
+        if d is not None:
+            return d
+        want = (self.rows.get(mid) or {}).get("sha256") or ""
+        if not want:
+            raise ValueError(f"{mid}: no sha256 in the tables, so no read-start root can be chosen")
+        hits = [r / mid for r in self.roots if self.gate_sha(r / mid) == want]
+        if not hits:
+            raise ValueError(f"{mid}: no read-start root in {[str(r) for r in self.roots]} was "
+                             f"gated against counts sha256 {want[:12]}")
+        if len(hits) > 1:
+            shas = {self.gate_sha_of_starts(h) for h in hits}
+            if len(shas) > 1:
+                raise ValueError(f"{mid}: roots {[str(h.parent) for h in hits]} match with "
+                                 f"different starts")
+        self._dirs[mid] = hits[0]
+        return hits[0]
+
+    @staticmethod
+    def gate_sha_of_starts(d: Path) -> str | None:
+        try:
+            return json.loads((d / "provenance.json").read_text())["outputs"][
+                STORE_FILES["counts"]]["sha256"]
+        except (OSError, KeyError, TypeError, ValueError):
+            return None
 
 
 def _ids(attr) -> list[str]:
@@ -92,18 +157,28 @@ class ReadStartDataset(OnionDataset):
         if rows:
             raise ValueError(f"ReadStartDataset does not serve a store: row (or any row that is "
                              f"not h5:): {sorted(rows)[:5]}")
-        self.rs_store = Path(self.config["read_start_store"])
+        self.set_store(self.config["read_start_store"])
         avg = self.config.get("read_start_average_h5")
         self.rs_average_h5 = Path(avg) if avg else None
         self._strand_cache: dict | None = None
 
     # ---------------------------------------------------------------- reading
 
+    def set_store(self, value) -> None:
+        """Point the dataset at a read-start store: one root or a list (module docstring)."""
+        roots = store_roots(value)
+        self.rs_store = roots[0]
+        self.rs_resolver = StoreResolver(roots, self.rows)
+
+    def rs_dir(self, mid: str) -> Path:
+        """The store directory that holds `mid`'s starts files."""
+        return self.rs_resolver.dir(mid)
+
     def start_path(self, mid: str, which: str = "counts") -> Path:
         self.check_row(mid)
         if which not in FILES:
             raise ValueError(f"which {which!r} not in {FILES}")
-        return self.rs_store / mid / STORE_FILES[which]
+        return self.rs_dir(mid) / STORE_FILES[which]
 
     def read_strands(self, mid: str, chrom: str, start: int, L: int | None = None,
                      which: str = "counts") -> np.ndarray:
@@ -244,16 +319,18 @@ def build_average_h5(reference_average_h5, store, tables, out) -> Path:
     holds single-end views such as `ENCSR191FOV.pooled.uniform.se`; it is not recomputed), and
     one dataset per chromosome of that file, float32 [n_bins, 2], holds the sum over those
     measurements of starts x 1e6 / depth_reads (`depth_reads` of `<tables>/measurements.tsv`,
-    starts of `<store>/<id>/starts.h5`). A listed id with no row, no depth or no store file
-    raises."""
-    store, out = Path(store), Path(out)
+    starts of `<store>/<id>/starts.h5`; `store` may be a list of roots, resolved per id as in
+    `StoreResolver`). A listed id with no row, no depth or no store file raises."""
+    out = Path(out)
     rows = {r["measurement_id"]: r for r in read_tsv(Path(tables) / "measurements.tsv")}
+    resolver = StoreResolver(store_roots(store), rows)
     out.parent.mkdir(parents=True, exist_ok=True)
     step = 1 << 20
     with h5py.File(reference_average_h5, "r") as fr, h5py.File(out, "w") as fo:
         fo.attrs["counting_rule"] = "read_start"
         fo.attrs["strand_columns"] = "plus,minus"
         fo.attrs["reference_average_h5"] = str(reference_average_h5)
+        fo.attrs["tables"] = str(tables)
         for track, gr in fr.items():
             mids = _ids(gr.attrs["measurement_ids"])
             missing = [m for m in mids if m not in rows]
@@ -266,7 +343,7 @@ def build_average_h5(reference_average_h5, store, tables, out) -> Path:
             go = fo.create_group(track)
             go.attrs["n_cells"] = gr.attrs["n_cells"]
             go.attrs["measurement_ids"] = np.asarray(mids, dtype=h5py.string_dtype())
-            files = [h5py.File(store / m / STORE_FILES["counts"], "r") for m in mids]
+            files = [h5py.File(resolver.dir(m) / STORE_FILES["counts"], "r") for m in mids]
             try:
                 for chrom in gr.keys():
                     nb = int(gr[chrom].shape[0])
@@ -285,4 +362,5 @@ def build_average_h5(reference_average_h5, store, tables, out) -> Path:
     return out
 
 
-__all__ = ["STORE_FILES", "ReadStartDataset", "build_average_h5"]
+__all__ = ["STORE_FILES", "ReadStartDataset", "StoreResolver", "build_average_h5",
+           "store_roots"]
