@@ -97,3 +97,11 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - The Globus copy landed on Fir (peer verified; recount 78/92/60/10/11 files). Kit T403g at git 56fcab87 at /project/def-maxwl/mforooz/onion_kit/T403g (src, tools, slurm, requirements; wheels symlink as T401).
 - Each average is a check job (old file + old tables must reproduce bit for bit) and a write job with afterok on it. Check 8494182 / write 8494183: onion/aux eic_v1_2_1_average.h5 (H3K4me3). Check 8494184 / write 8494185: eic_v1_3_1_average.h5 (H3K4me3, chipseq-control). Check 8494186 / write 8494187: rs392/aux eic_v1_2_1_read_start_average.h5 (H3K4me3; roots store_t403 then store). Logs /project/def-maxwl/mforooz/ONION/logs/t403_avg_<id>.out. Never resubmit.
 - Result (2026-12-04): all six jobs COMPLETED. Every check was bit-identical (H3K4me3 on eic_v1_average.h5; H3K4me3 and chipseq-control on eic_v1_3_average.h5; H3K4me3 on the read-start average). New files on Fir: /scratch/mforooz/onion/aux/eic_v1_2_1_average.h5 (H3K4me3: 48,615,597 bins changed), /scratch/mforooz/onion/aux/eic_v1_3_1_average.h5 (H3K4me3: 87,248,823; chipseq-control: 20,877,410), /scratch/mforooz/rs392/aux/eic_v1_2_1_read_start_average.h5 (H3K4me3: 27,619,784). Old files untouched.
+
+## 2026-12-07 -- t406 correlation-gap diagnosis (implementation/t406-corr-gap)
+
+| decision | options | reason |
+|---|---|---|
+| Orchestrated run on a new branch cut from origin/main, plan in the worktree's untracked .orchestrate/plan.md | extend exp/t399-average-anchor; new branch | PI asked to orchestrate the diagnosis and fix; it is a new issue, and the t399 branch is the anchor experiment |
+| Diagnosis first on existing outputs (no retraining), fixes behind a gate chosen on validation only | retrain immediately; diagnose first | blind truth may only measure (D2); the gap also shows on validation (0.60 vs 0.92), so fixes can be chosen there |
+| Planner on fable, builders on opus | per orchestrate and dispatch skills | the orchestrate skill names fable for the planner |
