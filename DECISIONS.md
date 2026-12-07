@@ -121,3 +121,11 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 | R1 treats the F4 gap clause as not met when the gap to the best round-1 entry is not positive (validation: -0.0004) | met; not met | a non-positive gap leaves nothing to close; F4 passes on the acf clause alone |
 | R1 keeps the extra tables the chunk runall.sh files pull (conversion/checks_val.tsv, baselines/entrants_long_{fir,nibi}.tsv, baselines/leak_part_{fir,nibi}.tsv, conversion/variants_summary_blind.tsv) in the folder and MANIFEST.tsv | delete them; keep | runall.sh pulls them on every rebuild, so the manifest check needs them; each is under 1 MB |
 | D2's runall.sh was not edited: it calls deploy.sh only for a cluster with no JOBS.txt line, and both lines exist | remove the call; leave it | the call cannot run on a rebuild of this folder |
+
+### PI rulings, 2026-12-07 (after the R1 read-out)
+| decision | options | reason | date |
+|---|---|---|---|
+| Gate fixes on a sparse-input validation set: the 45 validation targets re-predicted with inputs thinned to the blind profile. First test whether sparse inputs cause the gap | sparse set; dense set; both | PI: "let's first make sure if the gap is actually due to sparse inputs" | 2026-12-07 |
+| If sparse inputs are the cause, try cross-cell-type context: an eDICE-like attention (or another function) over other assays of the same cell type and the same assay in other cell types at each position, training cells only; a simpler arm is a ChromImpute-like regression tree on the same inputs | as stated | PI: CANDI has never read other cell types at a position, only the training-set per-position Average | 2026-12-07 |
+| Retrain pilots approved: sparse-input dropout, bin-equal loss, longer training (4x windows) | any subset; none | PI selected all three | 2026-12-07 |
+| F1 and F3 on dense validation are held | run now; hold | their gains are at most +0.02 on a set that cannot see the blind gap | 2026-12-07 |
