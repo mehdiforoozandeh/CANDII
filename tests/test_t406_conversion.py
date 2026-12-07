@@ -29,12 +29,13 @@ def _signal_track(mu, n, assay_class, ctl, cov, *, mode="plug_in", dnase_route="
     mu = np.asarray(mu, np.float64)
     if SFC0.route_of(assay_class) in ("atac", "dnase"):
         assert ctl is None
-        lam = SFC0.macs2_lambda(lambda_bg=150.0 * cov["depth_reads"] / gsize, treat_pileup=mu)
+        lam = SFC0.macs2_lambda(lambda_bg=150.0 * float(cov["depth_reads"]) / gsize, treat_pileup=mu)
         return SFC0.plug_in_neglog10p(mu, 1.0, lam).astype(np.float32), "local_background"
-    d, cext = cov["extsize"], cov["control_extsize"]
-    lam = SFC0.macs2_lambda(lambda_bg=d * cov["depth_reads"] / gsize,
+    d, cext = float(cov["extsize"]), float(cov["control_extsize"])
+    dep, cdep = float(cov["depth_reads"]), float(cov["control_depth_reads"])
+    lam = SFC0.macs2_lambda(lambda_bg=d * dep / gsize,
                             control_pileup=np.asarray(ctl, np.float64) * (d / cext),
-                            ratio_treat2control=cov["depth_reads"] / cov["control_depth_reads"])
+                            ratio_treat2control=dep / cdep)
     return SFC0.plug_in_neglog10p(mu, 1.0, lam).astype(np.float32), "observed_control"
 
 
@@ -42,8 +43,9 @@ SFC = types.SimpleNamespace(signal_track=_signal_track, macs2_lambda=SFC0.macs2_
                             plug_in_neglog10p=SFC0.plug_in_neglog10p,
                             MACS2_GSIZE_HS=SFC0.MACS2_GSIZE_HS, ATAC_SMOOTH_WIN=150)
 
-CHIP = {"route": "chip", "depth_reads": 2.0e7, "extsize": 200, "control_depth_reads": 4.0e7,
-        "control_extsize": 180}
+CHIP = {"route": "chip", "depth_reads": "2.0e7", "read_length": "36", "extsize": "200",
+        "control_depth_reads": "4.0e7", "control_extsize": "180"}   # SE.read_cov gives strings
+RC = {"chip": "narrow_histone", "dnase": "DNase-seq", "atac": "ATAC-seq"}   # SE.ROUTE_CLASS
 
 
 def _mu(n=4000, seed=0):
@@ -60,11 +62,13 @@ def _ref(mu, lam):
 
 def test_entry_matches_hand_reference_chip():
     mu = _mu()
-    cov = V.covariates(CHIP)
+    cov = V.covariates(CHIP, "observed_control")
+    assert cov["control_is_predicted"] is False and cov["read_length"] == "36"
+    assert V.covariates(CHIP, "predicted_control")["control_is_predicted"] is True
     ctl = np.full(mu.shape, 30.0)               # constant: every MACS2 window equals it
-    r = CHIP["depth_reads"] / CHIP["control_depth_reads"]
+    r = 2.0e7 / 4.0e7
     lam = max(200 * 2.0e7 / SFC.MACS2_GSIZE_HS, 30.0 * (200 / 180) * r)
-    out, lam_diff = V.chrom_variants(mu, ctl, cov, "chip", SFC)
+    out, lam_diff = V.chrom_variants(mu, ctl, cov, "chip", SFC, RC)
     np.testing.assert_allclose(out["entry_recomputed"], _ref(mu + V.EPS, lam), rtol=1e-5, atol=1e-6)
     np.testing.assert_allclose(out["fold"], (mu + V.EPS) / lam, rtol=1e-6)
     assert lam_diff == 0.0
@@ -77,18 +81,18 @@ def test_entry_matches_hand_reference_chip():
 def test_lambda_genome_equals_signal_track_with_zero_control():
     mu = _mu(seed=3)
     cov = V.covariates(CHIP)
-    out, _ = V.chrom_variants(mu, np.full(mu.shape, 5.0), cov, "chip", SFC)
-    zero = V.convert(mu + V.EPS, np.zeros(mu.shape), cov, "chip", SFC)
+    out, _ = V.chrom_variants(mu, np.full(mu.shape, 5.0), cov, "chip", SFC, RC)
+    zero = V.convert(mu + V.EPS, np.zeros(mu.shape), cov, "chip", SFC, RC)
     np.testing.assert_array_equal(out["lambda_genome"], zero)
 
 
 def test_dnase_route_lambda_bg_dominates():
     mu = _mu(seed=1)
-    row = {"route": "dnase", "depth_reads": 1.0e11, "extsize": 150}     # lambda_bg >> every mu
+    row = {"route": "dnase", "depth_reads": "1.0e11", "read_length": "36", "extsize": "150"}     # lambda_bg >> every mu
     cov = V.covariates(row)
     lam = 150 * 1.0e11 / SFC.MACS2_GSIZE_HS
     assert lam > 5 * mu.max()
-    out, lam_diff = V.chrom_variants(mu, None, cov, "dnase", SFC)
+    out, lam_diff = V.chrom_variants(mu, None, cov, "dnase", SFC, RC)
     np.testing.assert_allclose(out["entry_recomputed"], _ref(mu + V.EPS, lam), rtol=1e-5, atol=1e-6)
     assert lam_diff == 0.0
 
@@ -96,7 +100,7 @@ def test_dnase_route_lambda_bg_dominates():
 def test_scale_changes_heights_not_positions():
     mu = _mu(seed=2)
     cov = V.covariates(CHIP)
-    out, _ = V.chrom_variants(mu, np.full(mu.shape, 2.0), cov, "chip", SFC)
+    out, _ = V.chrom_variants(mu, np.full(mu.shape, 2.0), cov, "chip", SFC, RC)
     e = out["entry_recomputed"].astype(np.float64)
     order = np.argsort(mu, kind="stable")
     for k in ("0.5", "2", "4"):
@@ -141,6 +145,13 @@ def test_summarize_paired_bootstrap():
     assert s["fold"]["n_M02"] == 10 and s["fold"]["median_delta_M22"] == pytest.approx(0.1)
     assert cols[:8] == ["board", "variant", "median_r_truth", "median_delta_vs_entry", "boot_lo",
                         "boot_hi", "n_better", "n"]
+    rows.append({"board": "validation", "track": "C99M22", "variant": "entry", "r_truth": 0.9})
+    rows.append({"board": "validation", "track": "C99M22", "variant": "fold", "r_truth": 0.1})
+    assay["C99M22"] = "M22"
+    _, out2 = V.summarize(rows, assay, exclude={"C99M22"})
+    s2 = {r["variant"]: r for r in out2}
+    assert s2["fold"]["n"] == 30 and s2["fold"]["n_flagged"] == 1
+    assert s2["fold"]["boot_lo"] == pytest.approx(0.1)
 
 
 def test_blind_reads_two_existing_entries_only(tmp_path):

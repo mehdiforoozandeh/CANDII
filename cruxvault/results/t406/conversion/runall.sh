@@ -43,10 +43,8 @@ submit() {   # submit <cluster>: copy code, sbatch; prints "<cluster> <what> <id
   local common="--parsable --account=def-maxwl --gres=none"
   if [ "$H" = fir ]; then
     awk -F'\t' '$1=="validation" && $11==1 {print $2}' "$REPO/cruxvault/results/t406/tracks.tsv" \
-      > /tmp/t406_conversion_tracks.$$
-    local n; n=$(wc -l < /tmp/t406_conversion_tracks.$$ | tr -d ' ')
-    rsync -a -e 'ssh -o BatchMode=yes' /tmp/t406_conversion_tracks.$$ "$H:$O/tracks.txt"
-    rm -f /tmp/t406_conversion_tracks.$$
+      | r "$H" "cat > $O/tracks.txt"
+    local n; n=$(r "$H" "wc -l < $O/tracks.txt" | tr -d ' ')
     local run="$ENV; set -euo pipefail; cd $O/code; T=\$(sed -n \"\$((SLURM_ARRAY_TASK_ID + 1))p\" $O/tracks.txt); python -m tools.t406.conversion run --index $O/tracks.tsv --track \$T --out $O"
     local A C
     A=$(r "$H" "sbatch $common --job-name=t406_conv --array=0-$((n - 1))%12 --exclude=fc10713,fc10715 --cpus-per-task=5 --mem=16G --time=1:30:00 --output=$O/logs/%x_%A_%a.out --wrap='$run'")
