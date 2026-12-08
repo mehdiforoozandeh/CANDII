@@ -182,3 +182,8 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Choice (PI): score all five fine-tuned models (control + 4 arms) on chr1, chr8 and chr21 only, sparse and dense sets, paired against the control; then genome-wide sparse and dense for the winning arm only.
 - Options: this (about 1,800 core-h); genome-wide for all (about 9,000-10,000); sparse genome-wide, dense for the winner (about 5,000).
 - Reason: PI choice; the comparison stays paired at about 1/5 of the cost. Counts as the PI's yes for the first-pass compute.
+
+## 2026-12-08 -- Cross-cell first pass held for the EIC-fair rulings
+- Choice: hold slurm/t409/submit_first_pass.sh until (1) tables without the uncited and cell-less ChIP controls exist, and (2) the fair-protocol validation predictor exists (class-typical C', 50 M depth, predicted control, class-median fragment length). Reuse the blind-gap session's builds of both.
+- Options: run now on eic_v1_3_1 with observed covariates (breaks the PI's control ruling and judges on an unfair protocol); build both here (duplicates the blind-gap session's work).
+- Reason: PI rulings of 2026-12-08 (implementation/t406-corr-gap DECISIONS.md, EIC_PROTOCOL_AUDIT.md). The smokes and the neighbor table only measure cost, so they continue.
