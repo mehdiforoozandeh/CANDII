@@ -1,0 +1,25 @@
+name, driver_version, memory.used [MiB], memory.total [MiB]
+NVIDIA GeForce RTX 2080 Ti, 580.95.05, 1 MiB, 11264 MiB
+2.6.0+cu124 True NVIDIA GeForce RTX 2080 Ti
+drwxr-xr-x 21 root  root         4096 Dec  2 00:20 /localscratch
+drwx------  6 mfa76 domain users 4096 Dec  4 03:57 /localscratch/mfa76
+/dev/mapper/vg0-scratch  7.1T  1.1T  5.7T  16% /localscratch
+{"holdout_experiments": 1, "holdout_targets": 1, "dropped_control_experiments": 1, "core": {"rows": 120, "rows_kept": 112, "pairs": 360, "pairs_kept": 336, "source": "/project/compbio-lab/mfa76/t412/fastloop_smoke/tables/synth_c3"}, "regions": 6, "headline_regions": 6, "headline_fit_regions": 2}
+[14:56:44] filter: 112 of 120 rows kept
+[14:56:44] average: /project/compbio-lab/mfa76/t412/fastloop_smoke/out/cache/average_666a27c4ef3f.h5 in 0 s
+[14:58:04] train: 8000 windows, wall 67 s
+score: leave_one_assay_out DNase-seq: 1 targets
+score: leave_one_assay_out H3K27ac: 1 targets
+score: leave_one_assay_out H3K4me3: 1 targets
+score: accessibility_only H3K27ac: 1 targets
+score: accessibility_only H3K4me3: 1 targets
+score: 5 correction pairs, 0 replicate pairs
+[14:59:00] headline: {'imputation': None, 'correction': None, 'calibration': None, 'composite_v3': None, 'composite_version': 3, 'goal_reasons': {'imputation': 'missing', 'correction': 'gap closed (oracle floor, pairs with no duplicate-keeping side) undefined: no scorable assay with a pair', 'uncertainty': 'no scorable assay with a target'}, 'copy_leak_pass': True}
+[14:59:02] val: 18/18 blocks in 1 s
+[14:59:03] val: n 3, median r_mu_obs F 0.8136 A 0.8137 B 0.8133, Average 0.3299
+[14:59:03] holdout: 6/6 blocks in 1 s
+[14:59:04] holdout: n 1, median r_mu_obs F 0.8310 A 0.8310 B 0.8310, Average 0.4324
+[14:59:04] done in 140 s; row appended to /project/compbio-lab/mfa76/t412/fastloop_smoke/out/runs.tsv
+{"step": 600, "windows_seen": 4800, "training_flops": 8041385164800.0, "loss": 1.3423352241516113, "grad_norm": 0.6450566649436951, "lr": 0.0004409747188629463, "wall_seconds": 40.08, "parts": {"main": 1.3423352241516113, "impute": 1.7673152685165405, "correct": 0.998318076133728, "same": 1.262218713760376, "main_no_control": 1.459144949913025}, "cuda_peak_mem_mb": 448}
+{"step": 800, "windows_seen": 6400, "training_flops": 10721846886400.0, "loss": 1.4764350652694702, "grad_norm": 3.7259552478790283, "lr": 0.00019580273480023638, "wall_seconds": 52.66, "parts": {"main": 1.4764350652694702, "impute": 1.6637930870056152, "correct": 1.1225396394729614, "same": 1.4204367399215698, "main_no_control": 1.569976806640625}, "cuda_peak_mem_mb": 448}
+{"step": 1000, "windows_seen": 8000, "training_flops": 13402308608000.0, "loss": 1.427597165107727, "grad_norm": 1.2282963991165161, "lr": 0.00010000246056395179, "wall_seconds": 66.74, "parts": {"main": 1.427597165107727, "impute": 1.7006309032440186, "correct": 1.0620641708374023, "same": 1.2520766258239746, "main_no_control": 1.5323048830032349}, "cuda_peak_mem_mb": 448}

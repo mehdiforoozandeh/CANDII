@@ -1,0 +1,23 @@
+{
+ "_source": "config of Fir /project/def-maxwl/mforooz/ONION/runs_t401/rcp_combo_w2x_unet_ext/seed0/run.json (rcp_combo_w2x_unet_ext), minus heldout_loss; run.py sets chroms, windows_seen, average_h5 and genome_dir",
+ "average_input": true,
+ "base_depth": "native",
+ "batch_size": 8,
+ "context_bins": 1024,
+ "control_input": true,
+ "count_transform": "pearson",
+ "covariate_injection": "film",
+ "dna": "own",
+ "lr": 0.001,
+ "mask_mode": "token",
+ "param_budget": 1000000.0,
+ "predict_control": true,
+ "qc_on_input": false,
+ "rung": 4,
+ "scramble_all": false,
+ "scramble_covariates": false,
+ "simpler_than_base": null,
+ "skip_source": "both",
+ "train_halves": "pairs",
+ "two_step": false
+}
