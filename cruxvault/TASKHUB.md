@@ -84,6 +84,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t405` [data-acquisition] Cap the blind store at 50 M reads and rescore the floor — refs [[q96_why_do_our_observed_blind_reads_scored_a\|q96]]
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]]
 - `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]]
+- `t409` [implementation] cross-cell-type context for miniCANDI: late ridge stacking, early and intermediate attention, empirical and ontology pools — refs [[q99_where_should_cross_cell_type_context_the\|q99]], [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]], [[h105_early_fusion_an_attention_over_the_same_\|h105]], [[h106_intermediate_fusion_cross_attention_from\|h106]]
 
 ## Blocked
 
@@ -197,6 +198,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t398` [implementation] fix the testbed half-split nesting check in the onion build: depth-thinned and keep-duplicates views draw their own random read halves, so their halves exceed or fall below the base halves (7 blind-retest rows fail verify, base rows pass) — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]], [[q90_can_a_count_space_model_like_minicandi_b\|q90]] — *open*
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]] — *open*
 - `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]] — *open*
+- `t409` [implementation] cross-cell-type context for miniCANDI: late ridge stacking, early and intermediate attention, empirical and ontology pools — refs [[q99_where_should_cross_cell_type_context_the\|q99]], [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]], [[h105_early_fusion_an_attention_over_the_same_\|h105]], [[h106_intermediate_fusion_cross_attention_from\|h106]] — *open*
 
 ### visualization
 

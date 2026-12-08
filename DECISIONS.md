@@ -149,3 +149,23 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Choice: test the out-of-range target covariates on validation. The 43 sparse targets are re-predicted with the blind setup (100 bp, paired-end, Snyder lab, platform OBI:0002049), and with a clamp rule. The test runs on chr1, chr8 and chr21 only.
 - Options: three chromosomes (at most 250 CPU-h); genome-wide (about 1,400 CPU-h for two arms); probe blind targets directly (that would choose on blind data, so it is unfair).
 - Reason: the covariate audit found 48 of 51 blind targets out of their class training range, against 1 of 43 on validation. The test is paired, so a chromosome subset keeps it fair at about 1/6 of the cost. The clamp rule is fixed before any result.
+
+## 2026-12-08 -- Cross-cell-type context: design record (PI, alacarte walk)
+- Choice (PI): regression fusion late (ridge stacks miniCANDI's prediction); attention fusion arms early (replaces the Average channel, default) and intermediate (cross-attention at bottleneck or decoder); pool arms empirical K=8 nearest (default) and ontology-nearest (PI added: organ/system slim then graph distance, empirical fallback); value scale depth-scaled counts; fine-tune from t401 seed 0 with a matched no-cross-cell control; no sparse-input dropout now. Fixed: training cells only; scored on the sparse validation set plus a dense no-harm check; no blind scoring.
+- Options: as in the walk (late/early/intermediate per design; empirical/random/all/ontology pool; counts/fold enrichment; scratch/fine-tune; dropout yes/no/both).
+- Reason: PI choices, 2026-12-08. Run count: 5 CPU fine-tunes (2 fusion x 2 pools + control) and 2 CPU regression passes.
+
+## 2026-12-08 -- Cross-cell branch is stacked on the corr-gap branch
+- Choice: cut exp/t409-cross-cell-context from origin/main, merge origin/implementation/t406-corr-gap into it, and open the draft PR against that branch.
+- Options: (a) this; (b) plain origin/main (lacks xcell_regress.py, the sparse set tooling and h101, which the task must reuse); (c) copy the files over (duplicates PR 82's content).
+- Reason: the reuse is required and PR 82 is open. GitHub retargets the PR to main once PR 82 merges.
+
+## 2026-12-08 -- Crux counters advanced past ids used on other branches
+- Choice: set counter_q 98, counter_h 103, counter_t 408, counter_f 425 before adding nodes, so the new ids (q99, h104-h106, t409) collide with no branch.
+- Options: this; accept the engine's local next ids (t408 and q98 already exist on other branches).
+- Reason: ids are allocated per branch; a collision breaks the merge of the vault.
+
+## 2026-12-08 -- Fine-tunes train on eic_v1_3_1 tables and score on the eic_v1_3_1 sparse copy
+- Choice: all cross-cell fine-tunes and the matched control use eic_v1_3_1 tables; scoring uses /scratch/mforooz/t406/sparse_v131/evalset_sparse.json.
+- Options: this; eic_v1_3 (main's dataset refuses its Average, as for the dropout arm).
+- Reason: the matched control absorbs the table change against t401; comparisons are always arm vs control.
