@@ -1,0 +1,78 @@
+{
+ "rung": 4,
+ "context_bins": 1024,
+ "skip_source": "both",
+ "covariate_injection": "film",
+ "mask_mode": "token",
+ "dna": "own",
+ "scramble_covariates": false,
+ "scramble_all": false,
+ "count_transform": "pearson",
+ "qc_on_input": false,
+ "two_step": false,
+ "base_depth": "native",
+ "average_input": true,
+ "control_input": true,
+ "predict_control": true,
+ "param_budget": 1000000.0,
+ "windows_seen": 160000,
+ "lr": 0.001,
+ "batch_size": 8,
+ "simpler_than_base": null,
+ "heldout_loss": {
+  "batches": 16,
+  "every": 20
+ },
+ "train_halves": "pairs",
+ "average_h5": "/scratch/mforooz/onion/aux/eic_v1_3_average.h5",
+ "_mask_profile_source": "crux t407: (n_inputs, n_same_class_inputs) joint counts of the 51 blind targets, cruxvault/results/t406/sparse/blind_profile.tsv (branch implementation/t406-corr-gap); base config tools/minicandi/configs/recipe/t401/combo_w2x_ext.json at 4f69cf35",
+ "mask_scheme": "profile",
+ "mask_profile_prob": 0.5,
+ "mask_profile": [
+  {
+   "n_inputs": 1,
+   "n_same": 0,
+   "weight": 22
+  },
+  {
+   "n_inputs": 2,
+   "n_same": 0,
+   "weight": 6
+  },
+  {
+   "n_inputs": 2,
+   "n_same": 1,
+   "weight": 1
+  },
+  {
+   "n_inputs": 3,
+   "n_same": 0,
+   "weight": 11
+  },
+  {
+   "n_inputs": 3,
+   "n_same": 1,
+   "weight": 3
+  },
+  {
+   "n_inputs": 5,
+   "n_same": 2,
+   "weight": 2
+  },
+  {
+   "n_inputs": 9,
+   "n_same": 0,
+   "weight": 2
+  },
+  {
+   "n_inputs": 9,
+   "n_same": 4,
+   "weight": 2
+  },
+  {
+   "n_inputs": 12,
+   "n_same": 0,
+   "weight": 2
+  }
+ ]
+}
