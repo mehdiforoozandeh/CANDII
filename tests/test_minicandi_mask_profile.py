@@ -27,6 +27,8 @@ L = 64
 ARM_KEYS = {"mask_scheme", "mask_profile", "mask_profile_prob"}
 #: retry 1 (foreman, 2026-12-08): the t403-corrected Average, beside tables eic_v1_3_1
 AVERAGE_H5 = "/scratch/mforooz/onion/aux/eic_v1_3_1_average.h5"
+#: retry 1: heldout_batches reads eic_v1_3's eval set (there is no eval/eic_v1_3_1)
+EVALSET = "/project/def-maxwl/mforooz/ONION/eval/eic_v1_3/evalset.json"
 CONFIG = _ROOT / "tools" / "minicandi" / "configs" / "t406" / "combo_w2x_ext_sparse_dropout.json"
 
 #: sha256 of 200 `plan()` outputs (dataset seed 0, generator default_rng(7), config
@@ -199,13 +201,14 @@ def test_arm_config_differs_from_the_base_in_the_mask_keys_only():
     if base_path.exists():
         base = json.loads(base_path.read_text(encoding="utf-8"))
         base["average_h5"] = AVERAGE_H5
+        base["evalset"] = EVALSET
     else:                                    # the base lives on implementation/t401 (4f69cf35)
         base = {k: v for k, v in cfg.items() if k not in ARM_KEYS and not k.startswith("_")}
-        assert len(base) == 23 and base["mask_mode"] == "token"   # the 23 keys of the base
+        assert len(base) == 24 and base["mask_mode"] == "token"   # the 23 keys of the base + evalset
     changed = {k for k in set(cfg) | set(base) if cfg.get(k) != base.get(k)}
     assert {k for k in changed if not k.startswith("_")} == ARM_KEYS
     assert cfg["mask_scheme"] == "profile" and cfg["mask_profile_prob"] == 0.5
-    assert cfg["average_h5"] == AVERAGE_H5
+    assert cfg["average_h5"] == AVERAGE_H5 and cfg["evalset"] == EVALSET
     joint = {(e["n_inputs"], e["n_same"]): e["weight"] for e in cfg["mask_profile"]}
     assert joint == BLIND_JOINT and sum(joint.values()) == 51
     from minicandi.train import check_config_keys
