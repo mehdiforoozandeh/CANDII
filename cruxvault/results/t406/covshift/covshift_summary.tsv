@@ -1,0 +1,307 @@
+kind	covariate	assay_class	set	role	n	min	p01	p05	p25	p50	p75	p95	p99	max	n_levels	median_value	median_qpos_class	n_oor_all	n_tail_all	n_oor_class	n_tail_class
+train_range	log2_depth	all	train		4656	18.41	19.92	20.98	22.65	23.83	24.86	26.2	27.03	28.25							
+train_range	log2_depth	accessibility_atac	train		60	21.14	21.71	22.14	24.03	25.02	25.9	26.99	27.02	27.07							
+train_range	log2_depth	accessibility_dnase	train		266	20.71	21.29	21.86	23.69	24.81	25.87	26.98	27.52	28.23							
+train_range	log2_depth	broad_histone	train		1408	18.84	20.2	21.16	22.77	23.92	24.88	26.13	26.71	27.52							
+train_range	log2_depth	control	train		804	18.44	19.43	20.43	22.25	23.51	24.67	26.29	27.25	28.25							
+train_range	log2_depth	narrow_histone	train		2118	18.41	20.04	21.04	22.64	23.79	24.74	25.97	26.72	27.75							
+train_range	run_type_pe	all	train		2328	0	0	0	0	0	0	1	1	1							
+train_range	run_type_pe	accessibility_atac	train		30	0	0	0	1	1	1	1	1	1							
+train_range	run_type_pe	accessibility_dnase	train		133	0	0	0	0	0	0	1	1	1							
+train_range	run_type_pe	broad_histone	train		704	0	0	0	0	0	0	0	1	1							
+train_range	run_type_pe	control	train		402	0	0	0	0	0	0	0	1	1							
+train_range	run_type_pe	narrow_histone	train		1059	0	0	0	0	0	0	0	1	1							
+train_range	read_length	all	train		2328	27	30	32	36	36	50	76	100	100							
+train_range	read_length	accessibility_atac	train		30	36	36	36	100	100	100	100	100	100							
+train_range	read_length	accessibility_dnase	train		133	27	27	32.4	36	36	36	36	36	36							
+train_range	read_length	broad_histone	train		704	30	30.18	36	36	36	75	76	76	83							
+train_range	read_length	control	train		402	28	28	36	36	36	75	76	100	100							
+train_range	read_length	narrow_histone	train		1059	30	30	30	36	36	36	76	76	100							
+train_range	dedup_on	all	train		2328	0	0	0	1	1	1	1	1	1							
+train_range	dedup_on	accessibility_atac	train		30	0	0	0	1	1	1	1	1	1							
+train_range	dedup_on	accessibility_dnase	train		133	0	0	0	1	1	1	1	1	1							
+train_range	dedup_on	broad_histone	train		704	0	0	0	1	1	1	1	1	1							
+train_range	dedup_on	control	train		402	0	0	0	1	1	1	1	1	1							
+train_range	dedup_on	narrow_histone	train		1059	0	0	0	1	1	1	1	1	1							
+train_range	mapq_threshold	all	train		2328	0	0	0	30	30	30	30	30	30							
+train_range	mapq_threshold	accessibility_atac	train		30	30	30	30	30	30	30	30	30	30							
+train_range	mapq_threshold	accessibility_dnase	train		133	0	0	0	10	10	10	10	10	10							
+train_range	mapq_threshold	broad_histone	train		704	0	0	0	30	30	30	30	30	30							
+train_range	mapq_threshold	control	train		402	0	0	0	30	30	30	30	30	30							
+train_range	mapq_threshold	narrow_histone	train		1059	0	0	0	30	30	30	30	30	30							
+train_range	pipeline_id	all	train		2328										4						
+train_range	pipeline_id	accessibility_atac	train		30										1						
+train_range	pipeline_id	accessibility_dnase	train		133										1						
+train_range	pipeline_id	broad_histone	train		704										2						
+train_range	pipeline_id	control	train		402										2						
+train_range	pipeline_id	narrow_histone	train		1059										2						
+train_range	pipeline_version_id	all	train		2328										4						
+train_range	pipeline_version_id	accessibility_atac	train		30										1						
+train_range	pipeline_version_id	accessibility_dnase	train		133										1						
+train_range	pipeline_version_id	broad_histone	train		704										2						
+train_range	pipeline_version_id	control	train		402										2						
+train_range	pipeline_version_id	narrow_histone	train		1059										2						
+train_range	lab_id	all	train		2328										6						
+train_range	lab_id	accessibility_atac	train		30										1						
+train_range	lab_id	accessibility_dnase	train		133										1						
+train_range	lab_id	broad_histone	train		704										5						
+train_range	lab_id	control	train		402										6						
+train_range	lab_id	narrow_histone	train		1059										6						
+train_range	platform_id	all	train		2328										19						
+train_range	platform_id	accessibility_atac	train		30										2						
+train_range	platform_id	accessibility_dnase	train		133										9						
+train_range	platform_id	broad_histone	train		704										11						
+train_range	platform_id	control	train		402										7						
+train_range	platform_id	narrow_histone	train		1059										10						
+train_range	antibody_id	all	train		2328										114						
+train_range	antibody_id	accessibility_atac	train		30										1						
+train_range	antibody_id	accessibility_dnase	train		133										1						
+train_range	antibody_id	broad_histone	train		704										52						
+train_range	antibody_id	control	train		402										1						
+train_range	antibody_id	narrow_histone	train		1059										64						
+train_range	donor_id	all	train		2328										49						
+train_range	donor_id	accessibility_atac	train		30										4						
+train_range	donor_id	accessibility_dnase	train		133										29						
+train_range	donor_id	broad_histone	train		704										26						
+train_range	donor_id	control	train		402										31						
+train_range	donor_id	narrow_histone	train		1059										32						
+flags	log2_depth	all	val	target	43											25.18	0.8173	0	1	0	2
+flags	run_type_pe	all	val	target	43											0	0.4811	0	0	0	0
+flags	read_length	all	val	target	43											36	0.4320	0	0	0	1
+flags	dedup_on	all	val	target	43											1	0.5652	0	0	0	0
+flags	mapq_threshold	all	val	target	43											30	0.5652	0	0	0	0
+flags	pipeline_id	all	val	target	43											2	0.9245	0	0	0	0
+flags	pipeline_version_id	all	val	target	43											2	0.9245	0	0	0	0
+flags	lab_id	all	val	target	43											1	0.4645	0	1	0	0
+flags	platform_id	all	val	target	43											11	0.2372	1	1	1	1
+flags	antibody_id	all	val	target	43											41	0.0264	0	19	0	4
+flags	donor_id	all	val	target	43											4	0.0568	1	3	1	4
+flags	any	all	val	target	43													2	23	2	10
+flags	log2_depth	accessibility_dnase	val	target	1											25.38	0.6842	0	0	0	0
+flags	run_type_pe	accessibility_dnase	val	target	1											0	0.4511	0	0	0	0
+flags	read_length	accessibility_dnase	val	target	1											36	0.5263	0	0	0	0
+flags	dedup_on	accessibility_dnase	val	target	1											1	0.5602	0	0	0	0
+flags	mapq_threshold	accessibility_dnase	val	target	1											10	0.5602	0	0	0	0
+flags	pipeline_id	accessibility_dnase	val	target	1											3	1.0000	0	0	0	0
+flags	pipeline_version_id	accessibility_dnase	val	target	1											4	1.0000	0	0	0	0
+flags	lab_id	accessibility_dnase	val	target	1											3	1.0000	0	0	0	0
+flags	platform_id	accessibility_dnase	val	target	1											11	0.3609	0	0	0	0
+flags	antibody_id	accessibility_dnase	val	target	1											0	1.0000	0	0	0	0
+flags	donor_id	accessibility_dnase	val	target	1											0	0.0000	1	1	1	1
+flags	any	accessibility_dnase	val	target	1													1	1	1	1
+flags	log2_depth	broad_histone	val	target	19											25.42	0.8445	0	1	0	2
+flags	run_type_pe	broad_histone	val	target	19											0	0.4830	0	0	0	0
+flags	read_length	broad_histone	val	target	19											36	0.3416	0	0	0	1
+flags	dedup_on	broad_histone	val	target	19											1	0.5646	0	0	0	0
+flags	mapq_threshold	broad_histone	val	target	19											30	0.5646	0	0	0	0
+flags	pipeline_id	broad_histone	val	target	19											2	0.8409	0	0	0	0
+flags	pipeline_version_id	broad_histone	val	target	19											2	0.8409	0	0	0	0
+flags	lab_id	broad_histone	val	target	19											2	0.3324	0	1	0	0
+flags	platform_id	broad_histone	val	target	19											11	0.1662	1	1	1	1
+flags	antibody_id	broad_histone	val	target	19											44	0.0341	0	7	0	1
+flags	donor_id	broad_histone	val	target	19											16	0.0540	0	2	0	1
+flags	any	broad_histone	val	target	19													1	10	1	5
+flags	log2_depth	narrow_histone	val	target	23											24.98	0.7965	0	0	0	0
+flags	run_type_pe	narrow_histone	val	target	23											0	0.4811	0	0	0	0
+flags	read_length	narrow_histone	val	target	23											36	0.4320	0	0	0	0
+flags	dedup_on	narrow_histone	val	target	23											1	0.5652	0	0	0	0
+flags	mapq_threshold	narrow_histone	val	target	23											30	0.5652	0	0	0	0
+flags	pipeline_id	narrow_histone	val	target	23											2	0.9245	0	0	0	0
+flags	pipeline_version_id	narrow_histone	val	target	23											2	0.9245	0	0	0	0
+flags	lab_id	narrow_histone	val	target	23											1	0.5873	0	0	0	0
+flags	platform_id	narrow_histone	val	target	23											11	0.4608	0	0	0	0
+flags	antibody_id	narrow_histone	val	target	23											41	0.0179	0	12	0	3
+flags	donor_id	narrow_histone	val	target	23											4	0.1218	0	0	0	2
+flags	any	narrow_histone	val	target	23													0	12	0	4
+flags	log2_depth	all	val	input	589											25.15	0.8133	0	13	0	22
+flags	run_type_pe	all	val	input	589											0	0.4811	0	0	0	0
+flags	read_length	all	val	input	589											36	0.4320	0	1	0	3
+flags	dedup_on	all	val	input	589											1	0.5652	0	0	0	0
+flags	mapq_threshold	all	val	input	589											30	0.5652	0	0	0	0
+flags	pipeline_id	all	val	input	589											2	0.9245	0	0	0	0
+flags	pipeline_version_id	all	val	input	589											2	0.9245	0	0	0	0
+flags	lab_id	all	val	input	589											1	0.5873	0	4	0	2
+flags	platform_id	all	val	input	589											11	0.1891	0	13	0	9
+flags	antibody_id	all	val	input	589											45	0.0264	0	240	0	60
+flags	donor_id	all	val	input	589											3	0.1429	0	15	0	10
+flags	any	all	val	input	589													0	266	0	98
+flags	log2_depth	accessibility_atac	val	input	3											26.1	0.8417	0	0	0	0
+flags	run_type_pe	accessibility_atac	val	input	3											1	0.5667	0	0	0	0
+flags	read_length	accessibility_atac	val	input	3											100	0.6000	0	0	0	0
+flags	dedup_on	accessibility_atac	val	input	3											1	0.5667	0	0	0	0
+flags	mapq_threshold	accessibility_atac	val	input	3											30	0.5000	0	0	0	0
+flags	pipeline_id	accessibility_atac	val	input	3											1	1.0000	0	0	0	0
+flags	pipeline_version_id	accessibility_atac	val	input	3											3	1.0000	0	0	0	0
+flags	lab_id	accessibility_atac	val	input	3											5	1.0000	0	0	0	0
+flags	platform_id	accessibility_atac	val	input	3											19	0.7333	0	0	0	0
+flags	antibody_id	accessibility_atac	val	input	3											0	1.0000	0	0	0	0
+flags	donor_id	accessibility_atac	val	input	3											43	0.2667	0	0	0	0
+flags	any	accessibility_atac	val	input	3													0	0	0	0
+flags	log2_depth	accessibility_dnase	val	input	17											26.24	0.8741	0	8	0	0
+flags	run_type_pe	accessibility_dnase	val	input	17											0	0.4511	0	0	0	0
+flags	read_length	accessibility_dnase	val	input	17											36	0.5263	0	1	0	0
+flags	dedup_on	accessibility_dnase	val	input	17											1	0.5602	0	0	0	0
+flags	mapq_threshold	accessibility_dnase	val	input	17											10	0.5602	0	0	0	0
+flags	pipeline_id	accessibility_dnase	val	input	17											3	1.0000	0	0	0	0
+flags	pipeline_version_id	accessibility_dnase	val	input	17											4	1.0000	0	0	0	0
+flags	lab_id	accessibility_dnase	val	input	17											3	1.0000	0	0	0	0
+flags	platform_id	accessibility_dnase	val	input	17											11	0.3609	0	0	0	0
+flags	antibody_id	accessibility_dnase	val	input	17											0	1.0000	0	0	0	0
+flags	donor_id	accessibility_dnase	val	input	17											3	0.1429	0	1	0	0
+flags	any	accessibility_dnase	val	input	17													0	10	0	0
+flags	log2_depth	broad_histone	val	input	180											25.13	0.7965	0	0	0	10
+flags	run_type_pe	broad_histone	val	input	180											0	0.4830	0	0	0	0
+flags	read_length	broad_histone	val	input	180											36	0.3416	0	0	0	3
+flags	dedup_on	broad_histone	val	input	180											1	0.5646	0	0	0	0
+flags	mapq_threshold	broad_histone	val	input	180											30	0.5646	0	0	0	0
+flags	pipeline_id	broad_histone	val	input	180											2	0.8409	0	0	0	0
+flags	pipeline_version_id	broad_histone	val	input	180											2	0.8409	0	0	0	0
+flags	lab_id	broad_histone	val	input	180											1	0.3324	0	2	0	0
+flags	platform_id	broad_histone	val	input	180											8	0.1662	0	8	0	0
+flags	antibody_id	broad_histone	val	input	180											43.5	0.0298	0	91	0	14
+flags	donor_id	broad_histone	val	input	180											4	0.0909	0	6	0	4
+flags	any	broad_histone	val	input	180													0	98	0	27
+flags	log2_depth	control	val	input	43											25.25	0.8439	0	1	0	1
+flags	run_type_pe	control	val	input	43											0	0.4801	0	0	0	0
+flags	read_length	control	val	input	43											36	0.3756	0	0	0	0
+flags	dedup_on	control	val	input	43											1	0.5784	0	0	0	0
+flags	mapq_threshold	control	val	input	43											30	0.5784	0	0	0	0
+flags	pipeline_id	control	val	input	43											2	0.8657	0	0	0	0
+flags	pipeline_version_id	control	val	input	43											2	0.8657	0	0	0	0
+flags	lab_id	control	val	input	43											1	0.4229	0	0	0	0
+flags	platform_id	control	val	input	43											11	0.1692	0	2	0	0
+flags	antibody_id	control	val	input	43											0	1.0000	0	0	0	0
+flags	donor_id	control	val	input	43											6	0.0498	0	2	0	0
+flags	any	control	val	input	43													0	5	0	1
+flags	log2_depth	narrow_histone	val	input	346											25.08	0.8166	0	4	0	11
+flags	run_type_pe	narrow_histone	val	input	346											0	0.4811	0	0	0	0
+flags	read_length	narrow_histone	val	input	346											36	0.4320	0	0	0	0
+flags	dedup_on	narrow_histone	val	input	346											1	0.5652	0	0	0	0
+flags	mapq_threshold	narrow_histone	val	input	346											30	0.5652	0	0	0	0
+flags	pipeline_id	narrow_histone	val	input	346											2	0.9245	0	0	0	0
+flags	pipeline_version_id	narrow_histone	val	input	346											2	0.9245	0	0	0	0
+flags	lab_id	narrow_histone	val	input	346											1	0.5873	0	2	0	2
+flags	platform_id	narrow_histone	val	input	346											11	0.4608	0	3	0	9
+flags	antibody_id	narrow_histone	val	input	346											61	0.0236	0	149	0	46
+flags	donor_id	narrow_histone	val	input	346											3	0.3824	0	6	0	6
+flags	any	narrow_histone	val	input	346													0	153	0	70
+flags	log2_depth	all	blind	target	51											25.58	0.8835	0	0	0	0
+flags	run_type_pe	all	blind	target	51											1	0.9830	0	0	0	0
+flags	read_length	all	blind	target	51											100	1.0000	0	0	36	48
+flags	dedup_on	all	blind	target	51											1	0.5646	0	0	0	0
+flags	mapq_threshold	all	blind	target	51											30	0.5646	0	0	0	0
+flags	pipeline_id	all	blind	target	51											2	0.8409	0	0	0	0
+flags	pipeline_version_id	all	blind	target	51											2	0.8409	0	0	0	0
+flags	lab_id	all	blind	target	51											5	0.0000	0	0	33	33
+flags	platform_id	all	blind	target	51											19	0.0000	0	0	45	45
+flags	antibody_id	all	blind	target	51											0	0.0170	0	7	0	7
+flags	donor_id	all	blind	target	51											15	0.0000	7	43	44	47
+flags	any	all	blind	target	51													7	44	51	51
+flags	log2_depth	accessibility_atac	blind	target	3											25.58	0.6500	0	0	0	0
+flags	run_type_pe	accessibility_atac	blind	target	3											1	0.5667	0	0	0	0
+flags	read_length	accessibility_atac	blind	target	3											100	0.6000	0	0	0	0
+flags	dedup_on	accessibility_atac	blind	target	3											1	0.5667	0	0	0	0
+flags	mapq_threshold	accessibility_atac	blind	target	3											30	0.5000	0	0	0	0
+flags	pipeline_id	accessibility_atac	blind	target	3											1	1.0000	0	0	0	0
+flags	pipeline_version_id	accessibility_atac	blind	target	3											3	1.0000	0	0	0	0
+flags	lab_id	accessibility_atac	blind	target	3											5	1.0000	0	0	0	0
+flags	platform_id	accessibility_atac	blind	target	3											19	0.7333	0	0	0	0
+flags	antibody_id	accessibility_atac	blind	target	3											0	1.0000	0	0	0	0
+flags	donor_id	accessibility_atac	blind	target	3											14	0.0000	1	1	3	3
+flags	any	accessibility_atac	blind	target	3													1	1	3	3
+flags	log2_depth	accessibility_dnase	blind	target	3											25.58	0.7105	0	0	0	0
+flags	run_type_pe	accessibility_dnase	blind	target	3											1	0.9511	0	0	0	0
+flags	read_length	accessibility_dnase	blind	target	3											76	1.0000	0	0	3	3
+flags	dedup_on	accessibility_dnase	blind	target	3											1	0.5602	0	0	0	0
+flags	mapq_threshold	accessibility_dnase	blind	target	3											10	0.5602	0	0	0	0
+flags	pipeline_id	accessibility_dnase	blind	target	3											3	1.0000	0	0	0	0
+flags	pipeline_version_id	accessibility_dnase	blind	target	3											4	1.0000	0	0	0	0
+flags	lab_id	accessibility_dnase	blind	target	3											3	1.0000	0	0	0	0
+flags	platform_id	accessibility_dnase	blind	target	3											19	0.0226	0	0	0	0
+flags	antibody_id	accessibility_dnase	blind	target	3											0	1.0000	0	0	0	0
+flags	donor_id	accessibility_dnase	blind	target	3											14	0.0000	1	1	3	3
+flags	any	accessibility_dnase	blind	target	3													1	1	3	3
+flags	log2_depth	broad_histone	blind	target	33											25.58	0.8835	0	0	0	0
+flags	run_type_pe	broad_histone	blind	target	33											1	0.9830	0	0	0	0
+flags	read_length	broad_histone	blind	target	33											100	1.0000	0	0	33	33
+flags	dedup_on	broad_histone	blind	target	33											1	0.5646	0	0	0	0
+flags	mapq_threshold	broad_histone	blind	target	33											30	0.5646	0	0	0	0
+flags	pipeline_id	broad_histone	blind	target	33											2	0.8409	0	0	0	0
+flags	pipeline_version_id	broad_histone	blind	target	33											2	0.8409	0	0	0	0
+flags	lab_id	broad_histone	blind	target	33											5	0.0000	0	0	33	33
+flags	platform_id	broad_histone	blind	target	33											19	0.0000	0	0	33	33
+flags	antibody_id	broad_histone	blind	target	33											0	0.0170	0	0	0	0
+flags	donor_id	broad_histone	blind	target	33											15	0.0000	4	30	30	30
+flags	any	broad_histone	blind	target	33													4	30	33	33
+flags	log2_depth	narrow_histone	blind	target	12											25.58	0.9042	0	0	0	0
+flags	run_type_pe	narrow_histone	blind	target	12											1	0.9811	0	0	0	0
+flags	read_length	narrow_histone	blind	target	12											100	0.9958	0	0	0	12
+flags	dedup_on	narrow_histone	blind	target	12											1	0.5652	0	0	0	0
+flags	mapq_threshold	narrow_histone	blind	target	12											30	0.5652	0	0	0	0
+flags	pipeline_id	narrow_histone	blind	target	12											2	0.9245	0	0	0	0
+flags	pipeline_version_id	narrow_histone	blind	target	12											2	0.9245	0	0	0	0
+flags	lab_id	narrow_histone	blind	target	12											5	0.0104	0	0	0	0
+flags	platform_id	narrow_histone	blind	target	12											19	0.0000	0	0	12	12
+flags	antibody_id	narrow_histone	blind	target	12											105	0.0019	0	7	0	7
+flags	donor_id	narrow_histone	blind	target	12											17	0.0000	1	11	8	11
+flags	any	narrow_histone	blind	target	12													1	12	12	12
+flags	log2_depth	all	blind	input	148											25.86	0.8647	0	31	0	24
+flags	run_type_pe	all	blind	input	148											0	0.4830	0	0	0	0
+flags	read_length	all	blind	input	148											36	0.5263	0	0	0	7
+flags	dedup_on	all	blind	input	148											1	0.5652	0	0	0	0
+flags	mapq_threshold	all	blind	input	148											30	0.5652	0	0	0	0
+flags	pipeline_id	all	blind	input	148											2	0.9245	0	0	0	0
+flags	pipeline_version_id	all	blind	input	148											2	0.9245	0	0	0	0
+flags	lab_id	all	blind	input	148											3	0.2757	0	0	0	0
+flags	platform_id	all	blind	input	148											10	0.1709	0	14	0	0
+flags	antibody_id	all	blind	input	148											5	0.0810	0	37	0	2
+flags	donor_id	all	blind	input	148											14	0.0312	0	78	0	32
+flags	any	all	blind	input	148													0	116	0	49
+flags	log2_depth	accessibility_dnase	blind	input	38											25.98	0.7951	0	16	0	16
+flags	run_type_pe	accessibility_dnase	blind	input	38											1	0.9511	0	0	0	0
+flags	read_length	accessibility_dnase	blind	input	38											36	0.5263	0	0	0	0
+flags	dedup_on	accessibility_dnase	blind	input	38											1	0.5602	0	0	0	0
+flags	mapq_threshold	accessibility_dnase	blind	input	38											10	0.5602	0	0	0	0
+flags	pipeline_id	accessibility_dnase	blind	input	38											3	1.0000	0	0	0	0
+flags	pipeline_version_id	accessibility_dnase	blind	input	38											4	1.0000	0	0	0	0
+flags	lab_id	accessibility_dnase	blind	input	38											3	1.0000	0	0	0	0
+flags	platform_id	accessibility_dnase	blind	input	38											11	0.3308	0	10	0	0
+flags	antibody_id	accessibility_dnase	blind	input	38											0	1.0000	0	0	0	0
+flags	donor_id	accessibility_dnase	blind	input	38											16.5	0.0526	0	36	0	16
+flags	any	accessibility_dnase	blind	input	38													0	38	0	16
+flags	log2_depth	broad_histone	blind	input	32											25.89	0.9134	0	4	0	4
+flags	run_type_pe	broad_histone	blind	input	32											0	0.4830	0	0	0	0
+flags	read_length	broad_histone	blind	input	32											56	0.6179	0	0	0	0
+flags	dedup_on	broad_histone	blind	input	32											1	0.5646	0	0	0	0
+flags	mapq_threshold	broad_histone	blind	input	32											30	0.5646	0	0	0	0
+flags	pipeline_id	broad_histone	blind	input	32											2	0.8409	0	0	0	0
+flags	pipeline_version_id	broad_histone	blind	input	32											2	0.8409	0	0	0	0
+flags	lab_id	broad_histone	blind	input	32											2	0.4645	0	0	0	0
+flags	platform_id	broad_histone	blind	input	32											11.5	0.1470	0	4	0	0
+flags	antibody_id	broad_histone	blind	input	32											32	0.0348	0	16	0	0
+flags	donor_id	broad_histone	blind	input	32											15	0.0455	0	0	0	0
+flags	any	broad_histone	blind	input	32													0	18	0	4
+flags	log2_depth	control	blind	input	29											24.48	0.7071	0	11	0	4
+flags	run_type_pe	control	blind	input	29											0	0.4801	0	0	0	0
+flags	read_length	control	blind	input	29											36	0.3756	0	0	0	0
+flags	dedup_on	control	blind	input	29											1	0.5784	0	0	0	0
+flags	mapq_threshold	control	blind	input	29											30	0.5784	0	0	0	0
+flags	pipeline_id	control	blind	input	29											2	0.8657	0	0	0	0
+flags	pipeline_version_id	control	blind	input	29											2	0.8657	0	0	0	0
+flags	lab_id	control	blind	input	29											3	0.1343	0	0	0	0
+flags	platform_id	control	blind	input	29											1	0.1542	0	0	0	0
+flags	antibody_id	control	blind	input	29											0	1.0000	0	0	0	0
+flags	donor_id	control	blind	input	29											9	0.0149	0	21	0	0
+flags	any	control	blind	input	29													0	25	0	4
+flags	log2_depth	narrow_histone	blind	input	49											25.74	0.9327	0	0	0	0
+flags	run_type_pe	narrow_histone	blind	input	49											0	0.4811	0	0	0	0
+flags	read_length	narrow_histone	blind	input	49											37	0.7771	0	0	0	7
+flags	dedup_on	narrow_histone	blind	input	49											1	0.5652	0	0	0	0
+flags	mapq_threshold	narrow_histone	blind	input	49											30	0.5652	0	0	0	0
+flags	pipeline_id	narrow_histone	blind	input	49											2	0.9245	0	0	0	0
+flags	pipeline_version_id	narrow_histone	blind	input	49											2	0.9245	0	0	0	0
+flags	lab_id	narrow_histone	blind	input	49											2	0.2757	0	0	0	0
+flags	platform_id	narrow_histone	blind	input	49											11	0.1709	0	0	0	0
+flags	antibody_id	narrow_histone	blind	input	49											66	0.0387	0	21	0	2
+flags	donor_id	narrow_histone	blind	input	49											14	0.0312	0	21	0	16
+flags	any	narrow_histone	blind	input	49													0	35	0	25
