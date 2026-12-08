@@ -169,3 +169,11 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Choice: all cross-cell fine-tunes and the matched control use eic_v1_3_1 tables; scoring uses /scratch/mforooz/t406/sparse_v131/evalset_sparse.json.
 - Options: this; eic_v1_3 (main's dataset refuses its Average, as for the dropout arm).
 - Reason: the matched control absorbs the table change against t401; comparisons are always arm vs control.
+
+## 2026-12-08 -- Cross-cell implementation choices (t409)
+- Late fusion is a fixed equal-weight blend, expm1(0.5 log1p(miniCANDI) + 0.5 log1p(regression)). Options: ridge with miniCANDI as a feature fit on training stand-in cells (miniCANDI's prediction there is in-sample, since it trained on those tracks); fit on validation targets leave-one-cell-out (reads validation truth); fixed blend. Reason: only the fixed blend reads neither. The regression itself stays fit on training cells only.
+- Ontology closeness: two cells are close when they share an ENCODE organ slim; score = Jaccard of kind-tagged organ, system and cell slims (1 for the same term). Terms read from the ENCODE portal per EIC experiment (cruxvault/results/t409/cell_ontology.tsv; 51 cells, one term each). Graph distance in CL/UBERON was dropped: it needs an ontology file download. 8 of 51 cells have no close cell; their slots fall back to the empirical order.
+- Empirical similarity is recomputed per window from that window's own inputs (mean chr21 Pearson r of log1p rates over shared input assays), so sparse inputs at prediction rank neighbours exactly as the sparse set sees them. Options: one fixed table per cell.
+- Intermediate fusion: per bottleneck position, cross-attention to K rank-slot tokens (slot k = the k-th nearest cell of each assay, the 36 assays' pooled log1p rates and masks), added through a per-channel gate that starts at 0. Options: one token per (assay, slot) (288 tokens per position; too costly on CPU).
+- The pinned `c_cross` covariates of the other cells are not used. Reason: no current need; the attention scores read the cells' values and rank.
+- Fine-tune budget 40,000 windows (one quarter of t401's 160,000) at lr 3e-4, for every arm and the control. Options: full 160,000; 20,000. Reason: about 4 h on 12 CPUs per arm by t401's rate; the control absorbs the effect of extra training.
