@@ -4,21 +4,24 @@
 #   bash runall.sh
 #
 # No arguments, no environment variables. Fir only. Steps:
-#   0. kit      when /scratch/mforooz/t406/P1/fir/kit is absent: `git archive` of the last commit
+#   0. kit      when /scratch/mforooz/t406/P1/fir/kit_r1 is absent: `git archive` of the last commit
 #               that touched tools/minicandi or slurm/t406/submit_dropout.sh, unpacked there (a
 #               frozen per-chunk copy; never deploy.sh, never push_kit.sh), wheels -> the shared
 #               /project/def-maxwl/mforooz/onion_kit/wheels, the sha in .kit_stamp
-#   1. submit   when JOBS.txt is absent: slurm/t406/submit_dropout.sh on Fir (train, then the
+#   1. submit   when JOBS.txt has no `train` line: slurm/t406/submit_dropout.sh on Fir (train, then the
 #               sparse-set prediction afterok, then the validation scoring afterok); ids -> JOBS.txt
 #   2. pending  the board missing and a job live -> `PENDING <ids>`, exit 0
 #   3. pull     board_validation.tsv of entry sparse_dropout_seed0_sparse here; `PULLED <n> files`
+# Retry 1 (2026-12-08): attempt 0 (JOBS.txt lines *_a0, kit .../fir/kit) failed in training on the
+# eic_v1_3 Average; its lines stay as the record. Retry 1 uses kit_r1, tables eic_v1_3_1 and the
+# eic_v1_3_1 Average (submit_dropout.sh); its lines are train, predict, scorewrap, kit.
 # Outputs on Fir: /scratch/mforooz/t406/retrain_dropout/ (runs/, val_pred/, logs/), the entry under
 # /scratch/mforooz/t406/entry/sparse_dropout_seed0_sparse. ssh exit 69 or 255: run `hpc up fir`.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 REPO=$(cd ../../.. && pwd)
 H=fir
-KIT=/scratch/mforooz/t406/P1/fir/kit
+KIT=/scratch/mforooz/t406/P1/fir/kit_r1
 WHEELS=/project/def-maxwl/mforooz/onion_kit/wheels
 ENTRY=/scratch/mforooz/t406/entry/sparse_dropout_seed0_sparse
 
@@ -48,11 +51,11 @@ have=$(remote "sed -n 's/.*git=\([0-9a-f]*\).*/\1/p' $KIT/.kit_stamp")
 [ "$have" = "$SHA" ] || echo "note: kit is at $have, the branch code at $SHA (kit stays frozen)" >&2
 
 # 1. submit
-if [ ! -f JOBS.txt ]; then
+if [ -z "$(jobline train)" ]; then
   out=$(remote "bash $KIT/slurm/t406/submit_dropout.sh $KIT")
-  printf '%s\n' "$out" | awk 'NF==2{printf "%s\t%s\n", $1, $2}' > JOBS.txt
+  printf '%s\n' "$out" | awk 'NF==2{printf "%s\t%s\n", $1, $2}' >> JOBS.txt
   printf 'kit\t%s\n' "$have" >> JOBS.txt
-  echo "1 submit: $(tr '\n\t' '  ' < JOBS.txt)" >&2
+  echo "1 submit: $(tr '\n\t' '  ' <<< "$out")" >&2
 fi
 
 # 2. pending

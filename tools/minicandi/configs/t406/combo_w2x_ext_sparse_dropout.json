@@ -24,8 +24,8 @@
   "every": 20
  },
  "train_halves": "pairs",
- "average_h5": "/scratch/mforooz/onion/aux/eic_v1_3_average.h5",
- "_mask_profile_source": "crux t407: (n_inputs, n_same_class_inputs) joint counts of the 51 blind targets, cruxvault/results/t406/sparse/blind_profile.tsv (branch implementation/t406-corr-gap); base config tools/minicandi/configs/recipe/t401/combo_w2x_ext.json at 4f69cf35",
+ "average_h5": "/scratch/mforooz/onion/aux/eic_v1_3_1_average.h5",
+ "_mask_profile_source": "crux t407: (n_inputs, n_same_class_inputs) joint counts of the 51 blind targets, cruxvault/results/t406/sparse/blind_profile.tsv (branch implementation/t406-corr-gap); base config tools/minicandi/configs/recipe/t401/combo_w2x_ext.json at 4f69cf35; retry 1 (2026-12-08, foreman): average_h5 moved to the t403-corrected eic_v1_3_1 Average, trained on tables eic_v1_3_1",
  "mask_scheme": "profile",
  "mask_profile_prob": 0.5,
  "mask_profile": [
