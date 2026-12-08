@@ -11,19 +11,23 @@
 #   1. submit   when JOBS.txt has no `train` line: slurm/t406/submit_dropout.sh on Fir (train, then the
 #               sparse-set prediction afterok, then the validation scoring afterok); ids -> JOBS.txt
 #   2. pending  the board missing and a job live -> `PENDING <ids>`, exit 0
-#   3. pull     board_validation.tsv of entry sparse_dropout_seed0_sparse here; `PULLED <n> files`
+#   3. pull     board_validation.tsv of entry sparse_dropout_seed0_sparse_v131 here; `PULLED <n> files`
 # Retry 1 (2026-12-08): attempt 0 (JOBS.txt lines *_a0, kit .../fir/kit) failed in training on the
 # eic_v1_3 Average; its lines stay as the record. Retry 1 uses kit_r1, tables eic_v1_3_1 and the
 # eic_v1_3_1 Average (submit_dropout.sh); its lines are train, predict, scorewrap, kit.
+# Retry 2 (2026-12-08): predict 9110898 failed (eval set on eic_v1_3 tables, run on eic_v1_3_1).
+# slurm/t406/resubmit_dropout_predict.sh predicted and scored the same run on the eic_v1_3_1
+# sparse set /scratch/mforooz/t406/sparse_v131/evalset_sparse.json; lines predict_r2, scorewrap_r2;
+# entry sparse_dropout_seed0_sparse_v131 (steps 2 and 3 read it).
 # Outputs on Fir: /scratch/mforooz/t406/retrain_dropout/ (runs/, val_pred/, logs/), the entry under
-# /scratch/mforooz/t406/entry/sparse_dropout_seed0_sparse. ssh exit 69 or 255: run `hpc up fir`.
+# /scratch/mforooz/t406/entry/sparse_dropout_seed0_sparse_v131. ssh exit 69 or 255: run `hpc up fir`.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 REPO=$(cd ../../.. && pwd)
 H=fir
 KIT=/scratch/mforooz/t406/P1/fir/kit_r1
 WHEELS=/project/def-maxwl/mforooz/onion_kit/wheels
-ENTRY=/scratch/mforooz/t406/entry/sparse_dropout_seed0_sparse
+ENTRY=/scratch/mforooz/t406/entry/sparse_dropout_seed0_sparse_v131
 
 remote() {  # remote <command>
   local rc=0
@@ -60,7 +64,7 @@ fi
 
 # 2. pending
 if ! remote "test -s $ENTRY/board_validation.tsv"; then
-  ids="$(jobline train) $(jobline predict) $(jobline scorewrap)"
+  ids="$(jobline train) $(jobline predict_r2) $(jobline scorewrap_r2)"
   if remote "test -s $ENTRY/JOBS.txt"; then   # score + collect jobs the wrapper submitted
     ids+=" $(remote "awk '{print \$2}' $ENTRY/JOBS.txt" | tr '\n' ' ')"
   fi
