@@ -111,3 +111,4 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 | Kit T408 = copy of kit RCP9 (which trained and scored t401) plus mm_head.py, mm_track_table.py, the test and the t408 config | RCP9 + files; a kit from this branch | RCP9's unet.py differs from main's; training on RCP9 keeps the head the only difference from t401's seeds | 2026-12-08 |
 | Train all 3 seeds now (~190 CPU-h); predict and score seed 0 only, then ask the PI before seeds 1 and 2 (~940 CPU-h each) | as briefed | the brief | 2026-12-08 |
 | Question numbered q98 and task t408 by hand: branch implementation/t406-corr-gap already holds a q97 and t407 exists | renumber; keep the engine's ids | avoid an id collision at merge | 2026-12-08 |
+| Submitted on Fir: side table 9108887, unit tests 9108888, training seeds 0-2 9108889-9108891 (kit T408). Never resubmit | — | — | 2026-12-08 |
