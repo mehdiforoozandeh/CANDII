@@ -115,3 +115,4 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 
 - 2026-12-08: seed-0 prediction submitted on Fir: predict shards 9165859-9165866, metrics 9165867 (afterok). Seeds 0 and 2 trained in 3.9 h and 3.6 h; seed 1 still running. Never resubmit.
 - 2026-12-08: seed-1 training (9108890) hit its 10 h limit at step 8000 of 20000; node fc30132 ran ~3x slower than seeds 0 and 2 (35,452 s for 8000 steps vs 13,615 s for 20000). Options: resume from ckpt.pt, restart from zero, drop seed 1. Chose resume (train.py resumes exactly; cost ~2-3 h of 12 CPUs), excluding fc30132: job 9202415, recorded as train_s1_resume in jobs.tsv. Never resubmit.
+- 2026-12-08: PI yes to predict seeds 1 and 2 (~1,900 CPU-h). Seed 1: predict 9283966-9283973, metrics 9283974. Seed 2: predict 9283975-9283983, metrics 9283985. Never resubmit. Seed-0 headline vs t401 built on Fir at runs_t408/compare_p256_sv/headline.tsv (symlinked arms; arm_report headline, sub p256_sv).
