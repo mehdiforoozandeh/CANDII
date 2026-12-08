@@ -112,3 +112,5 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 | Train all 3 seeds now (~190 CPU-h); predict and score seed 0 only, then ask the PI before seeds 1 and 2 (~940 CPU-h each) | as briefed | the brief | 2026-12-08 |
 | Question numbered q98 and task t408 by hand: branch implementation/t406-corr-gap already holds a q97 and t407 exists | renumber; keep the engine's ids | avoid an id collision at merge | 2026-12-08 |
 | Submitted on Fir: side table 9108887, unit tests 9108888, training seeds 0-2 9108889-9108891 (kit T408). Never resubmit | — | — | 2026-12-08 |
+
+- 2026-12-08: seed-0 prediction submitted on Fir: predict shards 9165859-9165866, metrics 9165867 (afterok). Seeds 0 and 2 trained in 3.9 h and 3.6 h; seed 1 still running. Never resubmit.
