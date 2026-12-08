@@ -35,10 +35,11 @@ the correlation gap is what keeps miniCANDI at 17 of 26 after the read cap; its 
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-**3 children** · open 2, leaning 1, settled 0, parked 0 · 1 finding(s) on this question
+**4 children** · open 2, leaning 1, settled 1, parked 0 · 1 finding(s) on this question
 
 - `h101` [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
 - `h102` [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning · moderate*
 - `h103` [[h103_out_of_range_target_covariates_read_leng|Out-of-range target covariates (read length, lab, platform) cause miniCANDI's blind count-prediction gap]] — *open*
+- `q98` _(Q)_ [[q98_does_our_eic_comparison_use_only_what_an|Does our EIC comparison use only what an EIC entrant had?]] — *settled · strong*
 - `f424` finding (moderate) [[f424_every_number_is_a_validation_median_with|Every number is a validation median with a paired bootstrap over 43 tracks…]]
 <!-- crux:ledger:end -->
