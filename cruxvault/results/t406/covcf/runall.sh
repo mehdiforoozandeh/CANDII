@@ -36,7 +36,8 @@ remote() {  # remote <command>
   return "$rc"
 }
 jobline() { [ -f JOBS.txt ] && awk -F'\t' -v k="$1" '$1==k{print $2}' JOBS.txt | tail -1 || true; }
-states() { remote "sacct -j $1 -X -n -o State%20" </dev/null | tr -s ' \n' ' '; }
+# sacct on Fir lists nothing for a job that never started: squeue first, then sacct from a fixed start
+states() { { remote "squeue -h -j $1 -o %T" || true; remote "sacct -S 2026-12-01 -j $1 -X -n -o State%20" || true; } </dev/null | tr -s ' \n' ' '; }
 live() { case "$1" in *PENDING*|*RUNNING*|*REQUEUED*|*CONFIGURING*) return 0 ;; esac; return 1; }
 sb() { remote "cd $O && sbatch --parsable $*" | cut -d';' -f1; }
 
@@ -67,7 +68,7 @@ if [ -z "$(jobline predict)" ]; then
   R=$(remote "python3 -c \"import json;p=json.load(open('$O/smoke/parts/$T.json'));print([x for x in p if x['arm']=='A'][0]['a_repro_r'])\"")
   awk -v r="$R" 'BEGIN{exit !(r >= 0.999)}' || { echo "gate (b) failed: A re-predicted r $R" >&2; exit 1; }
   SEC=$(remote "grep -o 'chr21: [0-9]* bins, 3 arms in [0-9.]* s' $O/logs/t406_cf_smoke_${J}_$SMOKE_TASK.out" | awk '{print $6}')
-  MS=$(remote "sacct -j $M -X -n -o ElapsedRaw" | awk '{s+=$1} END{print s}')
+  MS=$(remote "sacct -S 2026-12-01 -j $M -X -n -o ElapsedRaw" | awk '{s+=$1} END{print s}')
   # predict: chr21 is 1,868,399 of the 17,632,200 bins of chr1+chr8+chr21 (x 9.437); 3 smoke arms
   # bound 2 array arms; + 300 s venv setup; 8 CPUs. metrics: smoke elapsed x 3, 2 CPUs.
   read -r PT PROJ <<< "$(awk -v s="$SEC" -v m="$MS" -v n=$N 'BEGIN{t=s*9.437+300;
@@ -92,7 +93,7 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 rsync -a -e 'ssh -o BatchMode=yes' "$H:$O/metrics/parts/" "$TMP/parts/"
 rsync -a -e 'ssh -o BatchMode=yes' "$H:$O/pred/echo/" "$TMP/echo/" || true
 IDS="$(jobline smoke),$(jobline smoke_metrics),$A,$B"
-COST=$(remote "sacct -j $IDS -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s+=$1*$2} END{printf "%.1f", s/3600}')
+COST=$(remote "sacct -S 2026-12-01 -j $IDS -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s+=$1*$2} END{printf "%.1f", s/3600}')
 grep -q '^cost_cpu_h' JOBS.txt || printf 'cost_cpu_h\t%s\n' "$COST" >> JOBS.txt
 echo "PULLED $(ls "$TMP/parts" | wc -l | tr -d ' ') files; measured cost $COST CPU-h (sacct ElapsedRaw x AllocCPUS)" >&2
 PYTHONPATH="$REPO/src:$REPO" "$PY" "$REPO/tools/t406/cf_predict.py" collect --parts "$TMP/parts" --out . --expected $N
