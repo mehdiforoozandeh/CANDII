@@ -39,6 +39,7 @@ Root: [[candii]]
         - ○ `h101` [H] [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
         - ◐ `h102` [H] [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning* · moderate · against
         - ○ `h103` [H] [[h103_out_of_range_target_covariates_read_leng|Out-of-range target covariates (read length, lab, platform) cause miniCANDI's blind count-prediction gap]] — *open*
+        - ● `q98` [Q] [[q98_does_our_eic_comparison_use_only_what_an|**Does our EIC comparison use only what an EIC entrant had?**]] — *settled* · strong
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
     - ● `h18` [H] [[h18_the_1_pseudocount_in_x_log_1_counts_make|The +1 pseudocount in x = log(1 + counts) makes the g → f designs miss the depth law]] — *settled* · strong · against (`never-trained depth miss, rung A0 (no +1): 0.46 (NB) / 0.38 (Poisson-mean) median |log2 err| vs trained 0.12`)
     - ◐ `h19` [H] [[h19_g_fits_trained_base_arm_depth_pairs_but_|g fits trained base ↔ arm depth pairs but does not carry the fit over to never-trained arm → arm depth pairs]] — *leaning* · moderate · supports
@@ -156,7 +157,7 @@ Root: [[candii]]
 
 ## Dashboard
 
-- **Questions** (87): open 25 · leaning 51 · settled 11 · parked 0
+- **Questions** (88): open 25 · leaning 51 · settled 12 · parked 0
 - **Hypotheses** (60): open 17 · leaning 28 · settled 9 · parked 6
-- **Confidence**: weak 26 · moderate 53 · strong 20
-- **Findings**: 176
+- **Confidence**: weak 26 · moderate 53 · strong 21
+- **Findings**: 177
