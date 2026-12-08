@@ -83,6 +83,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t404` [data-acquisition] Fix the EIC blind reprocessing so our observed reads match the 2019 original truth (issue 72) — refs [[q91_why_does_our_chip_reprocessing_of_the_bl\|q91]]
 - `t405` [data-acquisition] Cap the blind store at 50 M reads and rescore the floor — refs [[q96_why_do_our_observed_blind_reads_scored_a\|q96]]
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]]
+- `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]]
 
 ## Blocked
 
@@ -195,6 +196,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t394` [implementation] Investigate why the read-start miniCANDI loses to the read-count version (low compute) — refs [[h49_the_full_combination_minicandi_trained_o\|h49]] — *open*
 - `t398` [implementation] fix the testbed half-split nesting check in the onion build: depth-thinned and keep-duplicates views draw their own random read halves, so their halves exceed or fall below the base halves (7 blind-retest rows fail verify, base rows pass) — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]], [[q90_can_a_count_space_model_like_minicandi_b\|q90]] — *open*
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]] — *open*
+- `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]] — *open*
 
 ### visualization
 
