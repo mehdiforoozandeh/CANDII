@@ -114,3 +114,4 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 | Submitted on Fir: side table 9108887, unit tests 9108888, training seeds 0-2 9108889-9108891 (kit T408). Never resubmit | — | — | 2026-12-08 |
 
 - 2026-12-08: seed-0 prediction submitted on Fir: predict shards 9165859-9165866, metrics 9165867 (afterok). Seeds 0 and 2 trained in 3.9 h and 3.6 h; seed 1 still running. Never resubmit.
+- 2026-12-08: seed-1 training (9108890) hit its 10 h limit at step 8000 of 20000; node fc30132 ran ~3x slower than seeds 0 and 2 (35,452 s for 8000 steps vs 13,615 s for 20000). Options: resume from ckpt.pt, restart from zero, drop seed 1. Chose resume (train.py resumes exactly; cost ~2-3 h of 12 CPUs), excluding fc30132: job 9202415, recorded as train_s1_resume in jobs.tsv. Never resubmit.
