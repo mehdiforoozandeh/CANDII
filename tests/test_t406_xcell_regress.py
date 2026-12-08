@@ -4,6 +4,10 @@ The planted world: training cells come in pairs that share (a) a private pattern
 assay X (so the pair is mutually most similar) and (b) an independent private pattern q in the
 target assay A. The target cell V1 pairs with C01. So X of a cell says nothing about its A, the
 Average of A is weak, and only the nearest cell's A carries the target.
+
+Guards: V1 also has a training replicate of A (V1_A2, an Average member: reading it would leak the
+target). C10 has A and a second kept assay Y (shared, weakly, with V1) but lacks X, so as a fit cell
+its X columns must come from the Average of X with C10 and V1 left out.
 """
 import sys
 import types
@@ -24,6 +28,18 @@ def _track(rng, pattern):
     return rng.poisson(np.exp(1.0 + pattern)).astype(np.uint32)
 
 
+def _add(d, rows, data, rng, mid, assay, cell, pat, noise=0.3, split="train"):
+    depth = 1e7 * (1 + 0.1 * len(rows))
+    tr = {c: _track(rng, pat[c] + rng.normal(0, noise, L)) for c in CHROMS}
+    p = d / f"{mid}.h5"
+    with h5py.File(p, "w") as f:
+        for c in CHROMS:
+            f.create_dataset(c, data=tr[c])
+    rows.append(dict(measurement_id=mid, assay=assay, cell=cell, in_eic=split,
+                     depth_reads=f"{depth:.0f}", counts_path=f"h5:{p}"))
+    data[mid] = (tr, depth)
+
+
 @pytest.fixture(scope="module")
 def world(tmp_path_factory):
     d = tmp_path_factory.mktemp("xcell")
@@ -34,24 +50,21 @@ def world(tmp_path_factory):
         q = {c: rng.normal(0, 1, L) for c in CHROMS}
         for cell in pair:
             for assay, pat in (("X", r), ("A", q)):
-                mid = f"{cell}_{assay}"
                 split = "val" if (cell, assay) == ("V1", "A") else "train"
-                depth = 1e7 * (1 + 0.1 * len(rows))
-                tr = {c: _track(rng, pat[c] + rng.normal(0, 0.3, L)) for c in CHROMS}
-                p = d / f"{mid}.h5"
-                with h5py.File(p, "w") as f:
-                    for c in CHROMS:
-                        f.create_dataset(c, data=tr[c])
-                rows.append(dict(measurement_id=mid, assay=assay, cell=cell, in_eic=split,
-                                 depth_reads=f"{depth:.0f}", counts_path=f"h5:{p}"))
-                data[mid] = (tr, depth)
+                _add(d, rows, data, rng, f"{cell}_{assay}", assay, cell, pat, split=split)
+        if i == 0:
+            _add(d, rows, data, rng, "V1_A2", "A", "V1", q)       # the target's training replicate
+    y = {c: rng.normal(0, 1, L) for c in CHROMS}
+    _add(d, rows, data, rng, "V1_Y", "Y", "V1", y)
+    _add(d, rows, data, rng, "C10_Y", "Y", "C10", {c: 0.4 * y[c] for c in CHROMS}, noise=1.0)
+    _add(d, rows, data, rng, "C10_A", "A", "C10", {c: rng.normal(0, 1, L) for c in CHROMS})
     # a blind row of the target assay: never readable
     rows.append(dict(measurement_id="B1_A", assay="A", cell="B1", in_eic="blind",
                      depth_reads="1e7", counts_path=f"h5:{d / 'missing.h5'}"))
     XR.write_tsv(d / "measurements.tsv", COLS, rows)
     avg = d / "average.h5"
     with h5py.File(avg, "w") as f:
-        for assay in ("A", "X"):
+        for assay in ("A", "X", "Y"):
             mem = [r["measurement_id"] for r in rows
                    if r["assay"] == assay and r["in_eic"] == "train"]
             g = f.create_group(assay)
@@ -61,7 +74,8 @@ def world(tmp_path_factory):
                 g.create_dataset(c, data=sum(data[m][0][c] * (1e6 / data[m][1]) for m in mem)
                                  .astype(np.float32))
     XR.write_tsv(d / "assignment.tsv", ["track", "measurement_id", "kept_inputs", "kept_assays"],
-                 [dict(track="V1MA", measurement_id="V1_A", kept_inputs="V1_X", kept_assays="X")])
+                 [dict(track="V1MA", measurement_id="V1_A", kept_inputs="V1_X,V1_Y",
+                                kept_assays="X,Y")])
     XR.write_tsv(d / "tracks.tsv", ["board", "track", "cell", "assay_name", "measurement_id",
                                      "depth_reads"],
                  [dict(board="validation", track="V1MA", cell="V1", assay_name="A",
@@ -130,6 +144,41 @@ def test_leave_target_out_features_never_hold_the_fit_target(world):
         XR.Plan("C02", "A", ["X"], {}, {"C02"}, ["C02"])
     with pytest.raises(AssertionError):
         XR.Plan("C02", "A", ["X"], {}, {"V1"}, ["C03"])
+
+
+def test_target_cell_replicate_never_enters(world):
+    d, data = world
+    s = _store(world)
+    t = _target(world)
+    assert s.members("A")["V1"] == "V1_A2"
+    tplan, fplans, _ = XR.target_plan(s, t, "chr1")
+    assert all(p.cell != "V1" and "V1" not in p.nearest for p in fplans)
+    assert "V1" not in tplan.nearest
+    others = [m for c, m in s.members("A").items() if c != "V1"]
+    for ch in CHROMS:
+        want = np.mean([data[m][0][ch] * (XR.COMMON_DEPTH / data[m][1]) for m in others], axis=0)
+        assert np.allclose(s.average("A", ch, {"V1"}), want, rtol=1e-5, atol=1e-6)
+        with h5py.File(d / "average.h5", "r") as f:              # rebuild == the stored sum
+            stored = f["A"][ch][:].astype(float) / f["A"].attrs["n_cells"] * (XR.COMMON_DEPTH / 1e6)
+        assert np.allclose(s.average("A", ch, set()), stored, rtol=1e-5, atol=1e-5)
+    s2 = _store(world)
+    _, rows = XR.run_target(s2, t, "ridge", 2000, "chr1")
+    assert "V1_A2" not in s2.reads and "V1_A" not in s2.reads
+    assert {r["k_eff"] for r in rows} == {XR.N_NEAREST}
+
+
+def test_fit_cell_missing_a_kept_assay_takes_the_leave_out_average(world):
+    s = _store(world)
+    tplan, fplans, _ = XR.target_plan(s, _target(world), "chr1")
+    p = {q.cell: q for q in fplans}.get("C10")
+    assert p is not None and "X" not in p.same and p.exclude == {"C10", "V1"}
+    cols = XR.column_names(p.kept_assays)
+    jx = [cols.index("same:X"), cols.index(f"same:X:mean{XR.WIN}")]
+    for ch in CHROMS:
+        X = XR.features(s, p, ch)
+        avg = s.average("X", ch, {"C10", "V1"})
+        assert np.allclose(X[:, jx[0]], np.log1p(avg).astype(np.float32))
+        assert np.allclose(X[:, jx[1]], np.log1p(XR.window_mean(avg)).astype(np.float32))
 
 
 def test_sampled_bins_are_the_same_over_two_runs():
@@ -209,12 +258,13 @@ def test_summarize_gate():
     sca = {t: base[t] + 0.01 for t in tracks}
     full = {t: sca[t] + 0.05 + rng.normal(0, 0.005) for t in tracks}
     route = {t: 0.43 for t in tracks}
-    S, G = XR.summarize(tracks, {"same_cell": sc, "same_cell_average": sca, "full": full},
-                        base, route, {}, n_boot=500)
+    S, G, gate = XR.summarize(tracks, {"same_cell": sc, "same_cell_average": sca, "full": full},
+                              base, route, {}, n_boot=500)
     g = {r["contrast"]: r for r in G}
-    assert g["gate_x2"]["median_delta"] == "pass"
+    assert gate == "pass" and "gate_x2" not in g
+    assert all(isinstance(r["median_delta"], float) for r in G)
     assert g["full_minus_same_cell_average"]["n_better"] == 20
     assert len([r for r in S if r["fix"] == "full" and r["track"] in tracks]) == 20
-    S, G = XR.summarize(tracks, {"same_cell": sc, "same_cell_average": sca, "full": sca},
-                        base, route, {}, n_boot=500)
-    assert {r["contrast"]: r for r in G}["gate_x2"]["median_delta"] == "fail"
+    _, _, gate = XR.summarize(tracks, {"same_cell": sc, "same_cell_average": sca, "full": sca},
+                              base, route, {}, n_boot=500)
+    assert gate == "fail"

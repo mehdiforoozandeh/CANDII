@@ -13,7 +13,13 @@ at least one kept assay of c; for each, the same features with c' in the place o
 out of the Average and of the nearest pool), regressed on c''s own counts of a over N_SAMPLE bins
 drawn with default_rng(0). The prediction for c is the mean over the c' regressors. Three nested
 models share one fit pass: same_cell; same_cell_average (the control set X2's gate compares
-against); full.
+against); full. Every plan (fit cells and target) uses the same number of nearest cells,
+k_eff = min(N_NEAREST, the shortest nearest list over the fit plans); the slots past k_eff take
+the nearest mean, so fit and prediction fill them the same way. The fit rows record k_eff.
+
+Bias, not corrected: the regression target is log1p(counts) and the prediction is expm1 of the
+fitted value, so the predicted count is a geometric-type mean and is biased low against the
+arithmetic mean. No smearing or variance correction is applied.
 
 Fairness, enforced by `Store`: only rows with in_eic == train are ever read, so the target's own
 track and every validation or blind truth are unreadable here. The kept inputs of c are training
@@ -29,7 +35,7 @@ when chosen; plan Decisions needed (v)).
         -> D/pred/<model>/counts/<track>.h5 (group mu, the target's depth), D/rows/fit_<track>.tsv
     python -m tools.t406.xcell_regress summarize --assignment A --sparse-board B \
         --average-route TSV --board same_cell=B1 --board same_cell_average=B2 --board full=B3 --out D
-        -> D/xcell_summary.tsv, D/feature_gain.tsv
+        -> D/xcell_summary.tsv, D/feature_gain.tsv, D/gate_x2.txt (one line: pass or fail)
 """
 from __future__ import annotations
 
@@ -43,7 +49,6 @@ from pathlib import Path
 import numpy as np
 
 COMMON_DEPTH = 1e7          # reads; every feature and the fit target are scaled to this depth
-AVG_RATE_DEPTH = 1e6        # the Average h5 stores sums of counts x 1e6 / depth_reads
 WIN = 21                    # bins of the same_cell window mean (centered)
 N_NEAREST = 5
 N_FIT = 5
@@ -56,8 +61,9 @@ GROUPS = ("same_cell", "average", "nearest")
 MODELS = {"same_cell": ("same_cell",),
           "same_cell_average": ("same_cell", "average"),
           "full": ("same_cell", "average", "nearest")}
-FIT_COLS = ["track", "role", "cell", "n_kept_available", "similarity", "nearest_cells",
-            "r_fit_same_cell", "r_fit_same_cell_average", "r_fit_full", "n_bins", "seconds"]
+FIT_COLS = ["track", "role", "cell", "n_kept_available", "similarity", "k_eff", "nearest_cells",
+            "r_fit_same_cell", "r_fit_same_cell_average", "r_fit_full", "n_bins", "sim_seconds",
+            "seconds"]
 SUMMARY_COLS = ["fix", "seed", "track", "gwcorr", "baseline_gwcorr"]
 GAIN_COLS = ["contrast", "median_delta", "boot_lo", "boot_hi", "n_better", "n"]
 
@@ -159,20 +165,23 @@ class Store:
         return self._cache[key]
 
     def average(self, assay, chrom, exclude_cells) -> np.ndarray:
-        """The Average of `assay` at COMMON_DEPTH with every member of `exclude_cells` subtracted
-        (D3's leave-target-out arithmetic: stored sum minus the members' rates, over n - k)."""
+        """The leave-out Average of `assay` at COMMON_DEPTH: the mean rate of the members whose
+        cell is not in `exclude_cells`, rebuilt from their counts. Equal to D3's stored-sum
+        arithmetic (sum minus the excluded members' rates, over n - k), but an excluded member,
+        e.g. a training replicate of the target cell, is never read."""
         import h5py
         mem = self.members(assay)
         with h5py.File(self.average_h5, "r") as f:
-            g = f[assay]
-            n = int(g.attrs["n_cells"])
-            s = g[chrom][:].astype(np.float64)
-        out = [m for c, m in mem.items() if c in exclude_cells]
-        for m in out:
-            s = s - self.counts(m, chrom) * (AVG_RATE_DEPTH / COMMON_DEPTH)
-        k = n - len(out)
-        rate = np.maximum(s, 0.0) / k if k > 0 else np.zeros_like(s)
-        return rate * (COMMON_DEPTH / AVG_RATE_DEPTH)
+            n = int(f[assay].attrs["n_cells"])
+        if n != len(mem):
+            raise SystemExit(f"Average group {assay}: n_cells {n} != {len(mem)} members")
+        keep = [m for c, m in sorted(mem.items()) if c not in exclude_cells]
+        if not keep:
+            return np.zeros(self.length(chrom), np.float64)
+        s = np.zeros(self.length(chrom), np.float64)
+        for m in keep:
+            s += self.counts(m, chrom)
+        return s / len(keep)
 
 
 def fit_len(x, L) -> np.ndarray:
@@ -373,8 +382,12 @@ def run_target(store, target, backend="ridge", n_sample=N_SAMPLE, sim_chrom=SIM_
     Returns ({model: {chrom: mu at the target's depth}}, fit rows)."""
     t0 = time.time()
     tplan, fplans, ranked = target_plan(store, target, sim_chrom)
+    t_sim = time.time() - t0                         # the similarity ranking: fixed, not per bin
     if not fplans:
         raise SystemExit(f"{target['track']}: no training cell has {target['assay']} and a kept assay")
+    k_eff = min([N_NEAREST] + [len(p.nearest) for p in fplans])
+    for p in fplans + [tplan]:
+        p.nearest = p.nearest[:k_eff]
     cols = columns(tplan.kept_assays)
     store.clear()
     bins = sample_bins({ch: store.length(ch) for ch in store.chroms}, n_sample)
@@ -393,7 +406,7 @@ def run_target(store, target, backend="ridge", n_sample=N_SAMPLE, sim_chrom=SIM_
         X, y = np.concatenate(Xs[p.cell]), np.concatenate(ys[p.cell])
         fits[p.cell] = {}
         row = dict(track=target["track"], role="fit", cell=p.cell,
-                   n_kept_available=len(p.same), similarity=sim.get(p.cell),
+                   n_kept_available=len(p.same), similarity=sim.get(p.cell), k_eff=k_eff,
                    nearest_cells=",".join(p.nearest), n_bins=int(X.shape[0]))
         for name, groups in MODELS.items():
             j = sum((cols[g] for g in groups), [])
@@ -411,8 +424,8 @@ def run_target(store, target, backend="ridge", n_sample=N_SAMPLE, sim_chrom=SIM_
             out[name][ch] = (np.maximum(np.expm1(yh), 0.0) * scale).astype(np.float32)
         store.clear()
     rows.append(dict(track=target["track"], role="target", cell=tplan.cell,
-                     n_kept_available=len(tplan.same), similarity="",
-                     nearest_cells=",".join(tplan.nearest), n_bins="",
+                     n_kept_available=len(tplan.same), similarity="", k_eff=k_eff,
+                     nearest_cells=",".join(tplan.nearest), n_bins="", sim_seconds=round(t_sim, 1),
                      seconds=round(time.time() - t0, 1)))
     return out, rows
 
@@ -515,8 +528,7 @@ def summarize(tracks, boards: dict, base: dict, route: dict, ranks: dict, n_boot
         G.append(dict(contrast=name, median_delta=md, boot_lo=lo, boot_hi=hi,
                       n_better=int(np.sum(d > 0)), n=len(d)))
     gate = "pass" if G[1]["boot_lo"] > 0 else "fail"    # plan X1: the X2 gate, fixed
-    G.append(dict(contrast="gate_x2", median_delta=gate, n=len(full)))
-    return S, G
+    return S, G, gate
 
 
 def cmd_summarize(a):
@@ -531,10 +543,14 @@ def cmd_summarize(a):
     gw = {k: board_measure(p, "gwcorr") for k, p in boards.items()}
     base = board_measure(a.sparse_board, "gwcorr")
     route = {r["track"]: float(r["r_avg_truth"]) for r in read_tsv(a.average_route)}
-    S, G = summarize(tracks, gw, base, route, ranks)
+    S, G, gate = summarize(tracks, gw, base, route, ranks)
     write_tsv(Path(a.out) / "xcell_summary.tsv", SUMMARY_COLS, S)
     write_tsv(Path(a.out) / "feature_gain.tsv", GAIN_COLS, G)
-    print("; ".join(f"{g['contrast']} {fmt(g['median_delta'])}" for g in G))
+    g = G[1]
+    (Path(a.out) / "gate_x2.txt").write_text(
+        f"gate_x2\t{gate}\tfull_minus_same_cell_average median {fmt(g['median_delta'])} "
+        f"interval [{fmt(g['boot_lo'])}, {fmt(g['boot_hi'])}] n {g['n']}\n")
+    print(f"gate_x2 {gate}; " + "; ".join(f"{g['contrast']} {fmt(g['median_delta'])}" for g in G))
     return 0
 
 
