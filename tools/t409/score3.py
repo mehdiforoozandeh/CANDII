@@ -8,6 +8,12 @@
            DIR is a predict.py --out run with --chroms: its parts/<track>/<chrom>.npz.
            The cache is a score cache's board directory (<entry>/score_cache/validation), whose
            truth/<track>/<chrom>.npy is blacklist-deleted already.
+    python -m tools.t409.score3 score-fair --pred O --cov cov.tsv --tracks T [T ...] --out per_target.tsv
+        [--chroms chr1 chr8 chr21]  (scorer env; the frozen t399 scorer)
+        -> the same column for a tools/t406/fair_protocol.py predict run (O/counts, O/control) and
+           its `fair_protocol cov` table: the counts are converted exactly as the validation board
+           converts them (score_ext's covariates and plug-in extended counting, the predicted
+           control, conversion.convert / on_grid), then scored as above. Truth from --cache.
     python -m tools.t409.score3 compare --arm A.tsv --control C.tsv [--subset S.tsv] --out D.tsv
         -> one row per target set (all; histone; and the --subset tracks): n, medians, the median
            of the paired difference arm - control and its 95% paired-bootstrap interval
@@ -72,6 +78,35 @@ def cmd_score(a) -> int:
     return 0
 
 
+def cmd_score_fair(a) -> int:
+    from tools.t406 import conversion as CV
+    SE, sfc = CV.frozen()
+    LP, _ = CM._frozen()
+    sizes = LP.chrom_sizes(SE.SIZES)
+    bl = CM.blacklist()
+    rows = []
+    for t in a.tracks:
+        cov_row = SE.read_cov(a.cov, t)
+        route = cov_row["route"]
+        label = SE._control(cov_row["control"], "chr21")[1] if route == "chip" else None
+        if route == "chip" and label != "predicted_control":
+            raise SystemExit(f"{t}: control {cov_row['control']} is {label}, not the predicted "
+                             f"control; not the fair protocol")
+        cov = CV.covariates(cov_row, label)
+        mu = CM.load_counts(str(Path(a.pred) / "counts" / f"{t}.h5"), "mu", a.chroms)
+        sig = {}
+        for c in a.chroms:
+            ctl = SE._control(cov_row["control"], c)[0] if route == "chip" else None
+            sig[c] = CV.on_grid(CV.convert(mu[c] + CV.EPS, ctl, cov, route, sfc, SE.ROUTE_CLASS),
+                                -(-int(sizes[c]) // 25))
+        truth = {c: np.load(Path(a.cache) / "truth" / t / f"{c}.npy") for c in a.chroms}
+        r = gwcorr_sub(sig, truth, a.chroms, bl)
+        rows.append({"track": t, "gwcorr_sub": f"{r:.6f}"})
+        print(f"{t}\t{r:.4f}", flush=True)
+    write_tsv(a.out, ("track", "gwcorr_sub"), rows)
+    return 0
+
+
 def compare_rows(arm: dict, ctl: dict, assay: dict, subset: list | None) -> list[dict]:
     common = sorted(set(arm) & set(ctl))
     if set(arm) != set(ctl):
@@ -118,6 +153,14 @@ def main(argv=None) -> int:
     p.add_argument("--chroms", nargs="+", default=CHROMS3)
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_score)
+    p = sp.add_parser("score-fair")
+    p.add_argument("--pred", required=True)
+    p.add_argument("--cov", required=True)
+    p.add_argument("--cache", required=True)
+    p.add_argument("--tracks", nargs="+", required=True)
+    p.add_argument("--chroms", nargs="+", default=CHROMS3)
+    p.add_argument("--out", required=True)
+    p.set_defaults(fn=cmd_score_fair)
     p = sp.add_parser("compare")
     p.add_argument("--arm", required=True)
     p.add_argument("--control", required=True)

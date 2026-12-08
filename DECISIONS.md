@@ -200,3 +200,8 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 ## 2026-12-08 -- PI rulings: controls and validation tracks in training
 - Controls (PI): train only on ChIP controls that an EIC experiment cites. Drop the 8 uncited controls and any control without a cell. The predicted control stays for the fair p-value conversion.
 - Validation tracks (PI): the final blind model trains on training plus validation tracks (EIC wiki 2.3, 2.4). All design choices stay on the train-only model, judged on validation.
+
+## 2026-12-08 -- Cross-cell arms judged under the EIC-fair protocol
+- Choice: the first pass predicts with tools/t406/fair_protocol.py (class-typical C', 50 M depth, predicted control, class-median d; commit 310568a3) on chr1, chr8, chr21, and scores with tools/t409/score3.py score-fair, which converts counts exactly as the validation board does (conversion.convert, on_grid) and refuses an observed control. The late blend will use the control fine-tune's fair prediction (its mu and predicted control) and the regression's mu rescaled from the target's depth to 50 M.
+- Options: predict.py with observed covariates and controls (the protocol the audit ruled unfair); score genome-wide through score_ext.py (5x the cost; the PI chose three chromosomes).
+- Reason: the blind-gap session's protocol (PI rulings 2026-12-08); arms judged on validation the same way they would be on blind.
