@@ -159,3 +159,7 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Choice: before any further blind score, rebuild the blind protocol to use only what an EIC entrant had: (1) target covariates = the assay class's training-typical setup (mode of categorical, median of numeric training rows), depth 50 M (the published cap); (2) count-to-p-value conversion with the model's predicted control, never the blind observed control; (3) fragment length = training class median; (4) MOESM4 scored on the raw submitted track, with no quantile normalization from blind-truth levels. Validate the same protocol on validation first, commit the gate table, then run one blind pass.
 - Options: this; keep the current protocol and note the departures (unfair: it uses blind-only information).
 - Reason: the EIC protocol audit (paper pp. 6-8, 15-18; Synapse wiki 2.4, 2.7, 3.3; ENCODE-DCC imputation_challenge code) shows entrants had no blind metadata, controls or reads, and their submissions were not quantile-normalized. PI asked for exact EIC steps (2026-12-08).
+
+## 2026-12-08 -- PI rulings: controls and validation tracks in training
+- Controls (PI): train only on ChIP controls that an EIC experiment cites. Drop the 8 uncited controls and any control without a cell. The predicted control stays for the fair p-value conversion.
+- Validation tracks (PI): the final blind model trains on training plus validation tracks (EIC wiki 2.3, 2.4). All design choices stay on the train-only model, judged on validation.
