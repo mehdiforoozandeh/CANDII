@@ -4,7 +4,9 @@
 #   sbatch --array=0-42%12 late_job.sh <pool: empirical|ontology> <out dir> [xcell_regress args...]
 # The environment is t406's (StdEnv/2023, python/3.11, scipy-stack, a venv with h5py).
 set -euo pipefail
+set +u   # /etc/profile and module read unset variables
 source /etc/profile >/dev/null 2>&1; module load StdEnv/2023 python/3.11 scipy-stack
+set -u
 export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-1}
 virtualenv -q --no-download --system-site-packages $SLURM_TMPDIR/venv
 source $SLURM_TMPDIR/venv/bin/activate
