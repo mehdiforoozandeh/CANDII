@@ -43,6 +43,7 @@ Root: [[candii]]
         - ○ `h110` [H] [[h110_adding_synthetic_tracks_that_carry_the_b|Adding synthetic tracks that carry the blind sequencing setup (100 bp, paired-end, Snyder lab, platform OBI:0002049) in every assay class, with covariate effects measured on real EIC views, makes miniCANDI's validation prediction robust to that setup]] — *open*
         - ○ `h111` [H] [[h111_a_minicandi_trained_only_on_fully_synthe|A miniCANDI trained only on fully synthetic tracks (no real experiment) transfers to real EIC validation targets]] — *open*
         - ○ `h112` [H] [[h112_under_the_eic_fair_protocol_targets_pred|Under the EIC-fair protocol (targets predicted at their class's training-typical setup), adding synthetic tracks that span many sequencing setups raises miniCANDI's agreement with real targets whose true setup is paired-end 100 bp or Snyder lab]] — *open*
+        - ◐ `q104` [Q] [[q104_how_do_read_length_run_type_mapping_qual|**How do read length, run type, mapping-quality filter, duplicate removal, depth and lab change binned read counts in the EIC training data?**]] — *leaning* · moderate
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
     - ● `h18` [H] [[h18_the_1_pseudocount_in_x_log_1_counts_make|The +1 pseudocount in x = log(1 + counts) makes the g → f designs miss the depth law]] — *settled* · strong · against (`never-trained depth miss, rung A0 (no +1): 0.46 (NB) / 0.38 (Poisson-mean) median |log2 err| vs trained 0.12`)
     - ◐ `h19` [H] [[h19_g_fits_trained_base_arm_depth_pairs_but_|g fits trained base ↔ arm depth pairs but does not carry the fit over to never-trained arm → arm depth pairs]] — *leaning* · moderate · supports
@@ -160,7 +161,7 @@ Root: [[candii]]
 
 ## Dashboard
 
-- **Questions** (88): open 26 · leaning 51 · settled 11 · parked 0
+- **Questions** (89): open 26 · leaning 52 · settled 11 · parked 0
 - **Hypotheses** (63): open 20 · leaning 28 · settled 9 · parked 6
-- **Confidence**: weak 26 · moderate 53 · strong 20
-- **Findings**: 176
+- **Confidence**: weak 26 · moderate 54 · strong 20
+- **Findings**: 177
