@@ -139,3 +139,8 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Choice: build the sparse validation set again on eic_v1_3_1 tables, with the same thinning rule and assignment, and predict the dropout model on it. Report the comparison on all 43 targets and on the 42 targets outside the t403 rows.
 - Options: (a) this; (b) retrain the dropout arm on eic_v1_3 (fails: the eic_v1_3 Average sums the defective t403 rows); (c) bypass the predictor's table check (breaks a fairness guard).
 - Reason: the predictor refuses a model trained on other tables than the eval set's. The two table versions differ only in the t403 rows.
+
+## 2026-12-08 -- Next blind-gap diagnostics after the sparse-input refutation
+- Choice: (1) run S2, the four wave-1 diagnostics on the sparse prediction; (2) a new covariate-shift audit of blind and validation targets and inputs against training ranges, from metadata only.
+- Options: these; the truth-shift test as first proposed; waiting for the three retrain arms.
+- Reason: the truth-shift premise was a misreading. The acf numbers compared prediction with truth, and the blind truth's acf (9 bins) equals the validation truth's (8 bins). Blind r_mu_obs is 0.511 against 0.718 on validation, which points at the conditioned count prediction itself. The eDICE/ChromImpute work moved to its own session (PI, 2026-12-08).
