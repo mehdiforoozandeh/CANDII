@@ -1,7 +1,7 @@
 # Synthetic training data for miniCANDI (t412)
 
 Code: `tools/t412/synthgen.py`. Tests: `tests/test_t412_synthgen.py`. Solar job:
-`tools/t412/synthgen_job.sh`.
+`tools/t412/synthgen_job.sh`. Design review and the ranked plan: `tools/t412/SYNTHGEN_REVIEW.md`.
 
 ## Rule
 
@@ -9,7 +9,9 @@ The generator builds every count from scratch. It reads no real experiment's cou
 real inputs: (1) the genome subset (`dna.h5`, `mask.h5`, `chrom_sizes.json`; real hg38 chr1, chr8,
 chr21), so the DNA that miniCANDI reads is real; (2) the real `covariates.json`, whose vocabulary
 holds every synthetic categorical value. Priors may come from measurements on `in_eic = train`
-rows only (PI ruling).
+rows only (PI ruling). One optional third input exists: `--anchor-average`, an Average h5 over
+`in_eic = train` rows. It is an aggregate of training rows, so it is a prior under the ruling. It
+is off by default, because it ends the "reads no real counts" property; the PI decides its use.
 
 ## Model, in order
 
@@ -21,6 +23,12 @@ rows only (PI ruling).
    CpG-rich A-compartment bins (classes: housekeeping, tissue, Polycomb target; one tissue group
    each); enhancers near genes (Laplace offset, 20 kb scale) or in A; H3K9me3 heterochromatin
    in repeat-rich, B-compartment bins (12 % of bins).
+   With `--anchor-average` (review item 1) the elements sit where real training cells have them:
+   TSSs are drawn with weight (Average H3K4me3 / mean)^`anchor.power`; enhancers with the weight
+   of Average H3K27ac + H3K4me1 divided by (1 + Average H3K4me3), linked to the nearest gene
+   within 5 x `annot.enh_gene_dist_bp`; the gene body goes to the side with more Average
+   H3K36me3; Average H3K9me3 adds to the heterochromatin score. A track that the Average lacks
+   falls back to the DNA rule. Cell programs, emissions and reads are unchanged.
 3. **Cell types** (`syn_c000`, ...) in tissue groups. Per cell: genes on or off (group-specific
    probability plus a TAD co-regulation term, so genes in one domain switch together), an
    expression level, active and primed enhancers, a compartment field (shared + group + cell), a
@@ -29,6 +37,12 @@ rows only (PI ruling).
    (smoothed per assay to its peak width) and domains `body body3` (3'-ramped) `body5`
    (5'-decaying) `pc het bcomp`. The signal of assay a is
    `(floor + sum_c emission[a,c] * F_c) * exp(comp_beta[a] * compartment)`, normalized to mean 1.
+   Each (cell, assay) signal is multiplied by its own smooth log-normal field (log sd
+   `signal.assay_jitter_sd`, correlation length `signal.jitter_scale_bp`), shared by the views of
+   the track. Each view multiplies the signal by a second field (log sd `view.rep_jitter_sd`),
+   which stands for the biology that differs between two experiments on one cell type. Without
+   these fields, two assays of one family were exact copies up to read noise, and two views
+   differed by Poisson-like noise only.
 5. **Reads** per view (one sequencing setup of one track). Expected units per bin:
    `lambda = D/lines / bins_total * [f * S + (1-f) * B] * gc_curve * mappability`, with
    `f = signal_frac[a] * lab snr`, `B` = copy number x (1 + open-chromatin bias), the GC curve
@@ -51,8 +65,20 @@ base rows). View 1 is the blind setup with probability `setup.blind_view_frac` (
 100 bp PE, "Michael Snyder, Stanford", OBI:0002049; DNase 76 bp PE, "John Stamatoyannopoulos,
 UW", OBI:0002049. Every other view is randomized: read length in {36, 50, 75, 76, 100, 101, 150},
 SE or PE, any lab and any single-term platform of the vocabulary, for every class. Lab and
-platform effect strengths are drawn once per generated set (seed), per label, from the `lab.*`
-and `platform.*` distributions, unless the priors file fixes them.
+platform effect strengths (`view_effects`): a value that the priors file fixes
+(`lab.<lab name>.<param>`, `platform.<id>.<param>`, e.g. measured on training rows) holds for
+every view of that label. Every other value is drawn per view from the `lab.*` and `platform.*`
+distributions. An unmeasured effect is then a nuisance that no label predicts, and no fabricated
+effect is tied to a real lab name. (Version 1 drew one random effect per label per seed.) The
+effects of each view are in `synthgen/setups.tsv`. A blind view has an empty antibody with
+probability `setup.blind_antibody_unknown_frac` (36 of 51 blind targets, COVSHIFT.md result 6).
+
+## Controls (`--biology`)
+
+`planted` is the default. `shifted` moves each assay of a cell along the chromosome by its own
+offset: cross-assay and DNA-to-signal relations are destroyed, and the views of one track still
+share their signal, so the covariate contrasts stay. `single` gives each cell one assay: the
+sampler then forms view pairs only, with no cross-assay input.
 
 ## Covariates
 
@@ -70,8 +96,8 @@ within a view. View 0 has the smallest id, so it is the track's base view for `t
 
 `ROOT/genome` (a symlink to `--genome`), `ROOT/measurements/<mid>/{counts,pr1,pr2}.h5` (uint32,
 gzip, chunks 4096), `ROOT/tables/<name>/{measurements.tsv, pairs.tsv, withheld.tsv,
-covariates.json}`, and the planted truth in `ROOT/synthgen/` (`priors_used.json` with the drawn
-lab effects, `cells.tsv`, `setups.tsv`, `genes.tsv`, `features.h5`). Size: about 1 byte per bin
+covariates.json}`, and the planted truth in `ROOT/synthgen/` (`priors_used.json`, `cells.tsv`,
+`setups.tsv` with the effects of each view, `genes.tsv`, `features.h5`). Size: about 1 byte per bin
 per measurement (0.98 measured); chr1 + chr8 + chr21 hold 17.6 M bins, so 18 MB per measurement.
 The default (32 cells, about 11 assays per cell, 2 views) is about 680 measurements, i.e. 12 GB.
 `generate --dry-run` prints the estimate. Speed: 0.56 us per bin per measurement on one core.
@@ -127,25 +153,30 @@ plausible values, not measurements, unless marked "measured".
 | `cells.comp_group_weight`, `cells.comp_cell_weight` | 0.5, 0.3 | compartment perturbation |
 | `cells.cnv_sigma`, `cells.cnv_scale_bp` | 0.10, 5e6 | copy-number field (log sd, scale) |
 | `signal.floor`, `background.open_bias` | 0.05, 0.25 | signal floor; input enrichment at open chromatin |
+| `signal.assay_jitter_sd`, `view.rep_jitter_sd`, `signal.jitter_scale_bp` | 0.3, 0.2, 2000 | log sd of the per-(cell, assay) field and of the per-view field; their correlation length |
+| `anchor.power` | 2 | exponent of the Average in the element weights (`--anchor-average`) |
 | `emission.<assay>.<component>` | per family | weight of a component in an assay (36 x 11) |
 | `width.<assay>` | 2 to 30 | peak width sd in bins for impulse components |
 | `comp_beta.<assay>` | -0.3 to 0.2 | compartment modulation |
 | `signal_frac.<assay>` | 0 to 0.55 | FRiP-like share of reads from signal (control 0) |
-| `nb_size.<assay>` | 3 to 10 | NB size of unit counts per bin |
+| `nb_size.<assay>` | 3 to 10 | NB size of unit counts per bin (all fragment length classes together). A count sums the units of about 7 bins (fragment length / 25 bp), so the NB size of a count is about 7 times larger |
 | `depth.<class>.log2_mean`, `.log2_sd` | measured | log2 reads of base views, eic_v1_3_1 train |
 | `frag.<chip class>.mean_bp`, `frag.sd_bp` | 180/200/200, 50 | ChIP fragment length |
 | `xcor.err_se_bp`, `xcor.err_pe_bp` | 40, 20 | error of the extension estimate |
 | `dup.rate` | 0.10 | PCR duplicate rate (nodedup arm, NRF/PBC) |
-| `lab.snr_sd`, `lab.gc_lin_mean`, `lab.gc_lin_sd`, `lab.gc_quad_mean`, `lab.gc_quad_sd`, `lab.frag_sd_bp` | 0.25, 0, 1.5, -4, 3, 25 | distributions of per-lab effects |
-| `lab.<lab name>.snr`, `.gc_lin`, `.gc_quad`, `.frag_shift_bp` | drawn | fix one lab's effect (e.g. a measured one) |
-| `platform.gc_lin_sd`, `platform.nb_size_mult_sd` | 0.4, 0.2 | distributions of per-platform effects |
-| `platform.<id>.gc_lin`, `.nb_size_mult` | drawn | fix one platform's effect |
+| `lab.snr_sd`, `lab.gc_lin_mean`, `lab.gc_lin_sd`, `lab.gc_quad_mean`, `lab.gc_quad_sd`, `lab.frag_sd_bp` | 0.25, 0, 1.5, -4, 3, 25 | distributions of the unmeasured lab effects (drawn per view) |
+| `lab.<lab name>.snr`, `.gc_lin`, `.gc_quad`, `.frag_shift_bp` | absent | fix one lab's effect for all its views (a measured one) |
+| `platform.gc_lin_sd`, `platform.nb_size_mult_sd` | 0.4, 0.2 | distributions of the unmeasured platform effects (drawn per view) |
+| `platform.<id>.gc_lin`, `.nb_size_mult` | absent | fix one platform's effect |
 | `view.snr_sd`, `view.gc_lin_sd` | 0.1, 0.2 | per-view jitter |
 | `setup.blind_view_frac`, `setup.random_view_frac` | 0.5, 1.0 | view mix (see Sequencing setups) |
+| `setup.blind_antibody_unknown_frac` | 0.7 | share of blind views with an empty antibody |
 | `setup_weight.<class>.<i>` | measured counts | weight of typical setup i of a class |
 
 Mapping for the covariate study (`cruxvault/results/t412/covstudy/priors.json`): a measured lab
 GC curve goes to `lab.<lab>.gc_lin` / `gc_quad`; a measured lab signal-to-noise ratio, relative
 to the mean lab, to `lab.<lab>.snr`; a measured FRiP-like share per assay to `signal_frac.<assay>`;
 a measured read-length effect in repeats to `genome.map_lambda_bp`; a measured depth spread to
-`depth.<class>.*`; an NB size per assay to `nb_size.<assay>`.
+`depth.<class>.*`; an NB size per assay to `nb_size.<assay>`; the log sd of the ratio of two
+experiments on one cell and assay (after depth scaling, above the Poisson part) to
+`view.rep_jitter_sd`. The order of calibration is in `SYNTHGEN_REVIEW.md`, question 5.

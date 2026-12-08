@@ -14,13 +14,16 @@ Subcommands
 
 Model, per 25 bp bin (all vectorized numpy; Python loops only over genes and domains):
   genome features  GC, CpG density, k-mer uniqueness (canonical k-mers, per chromosome)
-  annotation       A/B compartment field (~1 Mb), TAD-like domains (~400 kb) with CTCF sites at
+  annotation       (with --anchor-average the elements sit where real training cells have them)
+                   A/B compartment field (~1 Mb), TAD-like domains (~400 kb) with CTCF sites at
                    boundaries, genes at CpG-rich A-compartment sites (housekeeping / tissue /
                    Polycomb-target), enhancers near genes, H3K9me3 heterochromatin in repeat-rich B
   cell types       tissue groups; per cell an expression program (genes on/off, TAD co-regulation),
                    active/primed enhancers, compartment perturbation, copy-number field
   components       tss, enh, enh_weak, biv, ctcf (impulses, smoothed per assay width); body,
                    body3, body5, pc, het, bcomp (domains); assay signal = emission-weighted sum
+  jitter           one smooth log-normal field per (cell, assay) and one per view, so assays and
+                   repeat experiments of a cell are not exact functions of each other
   reads            fragment midpoints (or DNase/ATAC cuts) ~ NB(lambda, size); lambda mixes signal
                    and background by the signal fraction x lab SNR, times a lab/platform GC curve,
                    times read-length mappability; counts = ENCODE/MACS2 pileup at bin centres
@@ -186,6 +189,10 @@ def default_priors() -> dict:
         "cells.comp_group_weight": 0.5, "cells.comp_cell_weight": 0.3,
         "cells.cnv_sigma": 0.10, "cells.cnv_scale_bp": 5.0e6,
         "signal.floor": 0.05, "background.open_bias": 0.25,
+        # assay-specific biology (one field per cell and assay, shared by its views) and
+        # experiment-to-experiment biology (one field per view): log sd of a smooth field
+        "signal.assay_jitter_sd": 0.3, "view.rep_jitter_sd": 0.2, "signal.jitter_scale_bp": 2000.0,
+        "anchor.power": 2.0,                    # element weight = (train Average / mean) ** power
         "dup.rate": 0.10,
         "lab.snr_sd": 0.25, "lab.gc_lin_mean": 0.0, "lab.gc_lin_sd": 1.5,
         "lab.gc_quad_mean": -4.0, "lab.gc_quad_sd": 3.0, "lab.frag_sd_bp": 25.0,
@@ -193,6 +200,8 @@ def default_priors() -> dict:
         "view.snr_sd": 0.1, "view.gc_lin_sd": 0.2,
         "xcor.err_se_bp": 40.0, "xcor.err_pe_bp": 20.0,
         "setup.blind_view_frac": 0.5, "setup.random_view_frac": 1.0,
+        # 36 of 51 blind targets have an antibody outside the vocabulary (COVSHIFT.md, result 6)
+        "setup.blind_antibody_unknown_frac": 0.7,
     }
     for a, fam in FAMILY_OF.items():
         emit, width, beta, sig, size = FAMILIES[fam]
@@ -426,7 +435,37 @@ class ChromAnnot:
     tad_u: np.ndarray                 # [n_tads, n_groups] domain co-regulation
 
 
-def build_annotation(feat: Feat, P: dict, rng) -> ChromAnnot:
+def load_anchor(average_h5, chroms: dict) -> dict:
+    """chrom -> {track: float32 [n] mean training rate} from an Average h5 (`build_average_h5`:
+    per-track sums over in_eic = train base rows, attr `n_cells`). An aggregate of training rows
+    only, so it is a prior under the PI's fairness ruling; no single experiment is read."""
+    out = {c: {} for c in chroms}
+    with h5py.File(average_h5, "r") as f:
+        for track in ("H3K4me3", "H3K27ac", "H3K4me1", "H3K36me3", "H3K9me3"):
+            if track not in f:
+                continue
+            g = f[track]
+            k = max(int(g.attrs["n_cells"]), 1)
+            for c, nb in chroms.items():
+                if c in g:
+                    a = np.zeros(nb, np.float32)
+                    v = g[c][:nb]
+                    a[: v.shape[0]] = v / k
+                    out[c][track] = a
+    return out
+
+
+def _rel(x: np.ndarray, valid: np.ndarray, sd: float) -> np.ndarray:
+    y = gauss_smooth(x, sd)
+    return y / max(float(y[valid].mean()) if valid.any() else 0.0, 1e-9)
+
+
+def build_annotation(feat: Feat, P: dict, rng, anchor: dict | None = None) -> ChromAnnot:
+    """`anchor` ({track: mean training rate}, `load_anchor`) places the elements where real
+    training cells have them: TSSs at Average H3K4me3, enhancers at Average H3K27ac / H3K4me1
+    away from H3K4me3, gene bodies toward Average H3K36me3, heterochromatin at Average H3K9me3.
+    Without it the placement uses DNA features only (CpG, GC, k-mer uniqueness)."""
+    anchor = anchor or {}
     n = feat.n
     G = int(P["cells.n_groups"])
     valid = feat.valid
@@ -439,6 +478,9 @@ def build_annotation(feat: Feat, P: dict, rng) -> ChromAnnot:
     rep = 1.0 - feat.uniq
     repz = gauss_smooth((rep - rep.mean()) / (rep.std() + 1e-6), 40)
     het_score = coarse_field(rng, n, 200000 / RES) - 0.8 * comp + 0.6 * repz
+    if "H3K9me3" in anchor:
+        h = np.log1p(_rel(anchor["H3K9me3"], valid, 40))
+        het_score = het_score + 1.5 * (h - h[valid].mean()) / (h[valid].std() + 1e-6)
     het_thr = float(np.quantile(het_score[valid], 1 - P["annot.het_frac"])) if valid.any() else 0.0
     # TAD-like domains
     med = P["annot.tad_len_median_bp"] / RES
@@ -453,12 +495,20 @@ def build_annotation(feat: Feat, P: dict, rng) -> ChromAnnot:
     cpgz = gauss_smooth(feat.cpg, 20)
     cpgz = (cpgz - cpgz[valid].mean()) / (cpgz[valid].std() + 1e-6)
     w = np.exp(np.clip(1.5 * cpgz + 1.0 * comp, -20, 20)) * valid
+    k4 = _rel(anchor["H3K4me3"], valid, 4) if "H3K4me3" in anchor else None
+    if k4 is not None and float((k4 * valid).sum()) > 0:
+        w = (k4.astype(np.float64) ** P["anchor.power"]) * valid
     n_genes = max(4, rng.poisson(P["annot.genes_per_mb"] * mb))
     tss = np.unique(rng.choice(n, size=n_genes, p=w / w.sum()))
     ng = tss.shape[0]
     strand = rng.choice([-1, 1], size=ng)
     glen = np.clip(rng.lognormal(math.log(P["annot.gene_len_median_bp"] / RES),
                                  P["annot.gene_len_sigma"], ng), 40, 40000).astype(np.int64)
+    if "H3K36me3" in anchor:                    # the gene body lies on the side with more H3K36me3
+        c36 = np.concatenate([[0.0], np.cumsum(anchor["H3K36me3"], dtype=np.float64)])
+        right = c36[np.clip(tss + glen, 0, n)] - c36[tss]
+        left = c36[tss] - c36[np.clip(tss - glen, 0, n)]
+        strand = np.where(right > left, 1, np.where(left > right, -1, strand))
     end_other = np.clip(tss + strand * glen, 0, n - 1)
     g_start, g_end = np.minimum(tss, end_other), np.maximum(tss, end_other) + 1
     u = rng.random(ng)
@@ -476,6 +526,17 @@ def build_annotation(feat: Feat, P: dict, rng) -> ChromAnnot:
     wa = np.exp(np.clip(comp, -10, 10)) * valid
     far = rng.choice(n, size=n_enh, p=wa / wa.sum())
     e_pos = np.clip(np.where(near, tss[np.maximum(e_gene, 0)] + off, far), 0, n - 1)
+    enh_tracks = [t for t in ("H3K27ac", "H3K4me1") if t in anchor]
+    if enh_tracks:
+        we = sum(_rel(anchor[t], valid, 4) for t in enh_tracks).astype(np.float64)
+        we = (we / (1.0 + (k4 if k4 is not None else 0.0))) ** P["anchor.power"] * valid
+        if float(we.sum()) > 0:
+            e_pos = rng.choice(n, size=n_enh, p=we / we.sum())
+            j = np.clip(np.searchsorted(tss, e_pos), 1, max(ng - 1, 1))
+            j = np.where(np.abs(tss[j - 1] - e_pos) < np.abs(tss[np.minimum(j, ng - 1)] - e_pos),
+                         j - 1, np.minimum(j, ng - 1))
+            near = near & (np.abs(tss[j] - e_pos) <= 5 * P["annot.enh_gene_dist_bp"] / RES)
+            e_gene = np.where(near, j, -1)
     e_group = np.where(near & (cls[np.maximum(e_gene, 0)] > 0), group[np.maximum(e_gene, 0)],
                        rng.integers(0, G, n_enh))
     e_ubiq = rng.random(n_enh) < P["annot.enh_ubiquitous_frac"]
@@ -590,27 +651,29 @@ def assay_signal(assay: str, F: dict, cache: dict, P: dict) -> np.ndarray:
 
 # ------------------------------------------------------------------ setups and lab effects
 
-def lab_effects(vocab: dict, P: dict, rng) -> dict:
-    """Per lab label (snr, gc_lin, gc_quad, frag_shift_bp) and per platform (gc_lin, nb_mult),
-    drawn once per generated set (domain randomization), unless a priors key fixes a value."""
-    out = {"lab": {}, "platform": {}}
-    for lab in vocab.get("lab", []):
-        out["lab"][lab] = {
-            "snr": P.get(f"lab.{lab}.snr", float(np.exp(rng.normal(0, P["lab.snr_sd"])))),
-            "gc_lin": P.get(f"lab.{lab}.gc_lin",
-                            float(rng.normal(P["lab.gc_lin_mean"], P["lab.gc_lin_sd"]))),
-            "gc_quad": P.get(f"lab.{lab}.gc_quad",
-                             float(min(rng.normal(P["lab.gc_quad_mean"], P["lab.gc_quad_sd"]),
-                                       0.0))),
-            "frag_shift_bp": P.get(f"lab.{lab}.frag_shift_bp",
-                                   float(rng.normal(0, P["lab.frag_sd_bp"])))}
-    for plat in vocab.get("platform", []):
-        out["platform"][plat] = {
-            "gc_lin": P.get(f"platform.{plat}.gc_lin",
-                            float(rng.normal(0, P["platform.gc_lin_sd"]))),
-            "nb_mult": P.get(f"platform.{plat}.nb_size_mult",
-                             float(np.exp(rng.normal(0, P["platform.nb_size_mult_sd"]))))}
-    return out
+def view_effects(st: dict, P: dict, rng) -> dict:
+    """The lab and platform effects of one view: (snr, gc_lin, gc_quad, frag_shift_bp) of its lab
+    and (gc_lin, nb_mult) of its platform. A value the priors fix (`lab.<lab name>.<param>`,
+    `platform.<id>.<param>`, e.g. measured on training rows) is used as it is. Every other value
+    is drawn per view, so an unmeasured effect is a nuisance that no lab or platform label
+    predicts (a fabricated effect is never tied to a real label)."""
+    lab, plat = st["lab"], st["platform"]
+    draws = {
+        "snr": float(np.exp(rng.normal(0, P["lab.snr_sd"]))),
+        "gc_lin": float(rng.normal(P["lab.gc_lin_mean"], P["lab.gc_lin_sd"])),
+        "gc_quad": float(min(rng.normal(P["lab.gc_quad_mean"], P["lab.gc_quad_sd"]), 0.0)),
+        "frag_shift_bp": float(rng.normal(0, P["lab.frag_sd_bp"])),
+        "plat_gc_lin": float(rng.normal(0, P["platform.gc_lin_sd"])),
+        "nb_mult": float(np.exp(rng.normal(0, P["platform.nb_size_mult_sd"]))),
+        "antibody_unknown": float(st["kind"] == "blind"
+                                  and rng.random() < P["setup.blind_antibody_unknown_frac"]),
+    }
+    keys = {"snr": f"lab.{lab}.snr", "gc_lin": f"lab.{lab}.gc_lin",
+            "gc_quad": f"lab.{lab}.gc_quad", "frag_shift_bp": f"lab.{lab}.frag_shift_bp",
+            "plat_gc_lin": f"platform.{plat}.gc_lin", "nb_mult": f"platform.{plat}.nb_size_mult"}
+    fx = {k: float(P.get(keys[k], v)) if k in keys else v for k, v in draws.items()}
+    fx["measured"] = ",".join(k for k in keys if keys[k] in P)
+    return fx
 
 
 def _setup(cls, lab, plat, rl, rt, kind):
@@ -692,7 +755,8 @@ class ViewSim:
             for Lk in _len_classes(frag_mean, frag_sd, K):
                 h = int(round(Lk / 2 / RES))
                 self.kernels.append(((-h, -h + e - 1), (h - e + 1, h)))
-            self.units = [nb_draw(rng, lam / K, nb_size) for _ in range(K)]
+            # size / K per class: the K classes then sum to NB(lam, nb_size) per bin
+            self.units = [nb_draw(rng, lam / K, nb_size / K) for _ in range(K)]
             self.lost = [rng.poisson(lam_lost / K) for _ in range(K)]
         # strand split for SE ChIP (each fragment gives one read, + or -)
         self.plus = ([rng.binomial(u, 0.5) for u in self.units]
@@ -764,9 +828,9 @@ class Ctx:
     feats: dict
     annots: dict
     P: dict
-    effects: dict
     arms: list
     vocab: dict
+    biology: str = "planted"
 
 
 _CTX: Ctx | None = None
@@ -784,6 +848,14 @@ def _write_h5(path: Path, arrays: dict, mid: str, depth: float, frags: float, at
                                          "pileup at bin centres", **attrs})
 
 
+def _jitter(rng, n: int, sd: float, P: dict) -> np.ndarray | float:
+    """exp of a smooth field with log sd `sd` (correlation length signal.jitter_scale_bp)."""
+    if sd <= 0:
+        return 1.0
+    return np.exp(sd * coarse_field(rng, n, P["signal.jitter_scale_bp"] / RES)
+                  - 0.5 * sd * sd).astype(np.float32)
+
+
 def _gen_cell(cell: Cell) -> list:
     ctx = _CTX
     P, feats = ctx.P, ctx.feats
@@ -793,7 +865,13 @@ def _gen_cell(cell: Cell) -> list:
     for c in chroms:
         F = cell_fields(cell, ctx.annots[c], feats[c], P, rng)
         cache = {}
-        S[c] = {a: assay_signal(a, F, cache, P) for a in cell.assays if a != C.CONTROL}
+        S[c] = {a: assay_signal(a, F, cache, P) * _jitter(rng, feats[c].n,
+                                                          P["signal.assay_jitter_sd"], P)
+                for a in cell.assays if a != C.CONTROL}
+        if ctx.biology == "shifted":            # control: each assay moved by its own offset
+            n = feats[c].n
+            S[c] = {a: np.roll(s, int(rng.integers(n // 4, max(n // 4 + 1, 3 * n // 4))))
+                    for a, s in S[c].items()}
         acc[c] = (gauss_smooth(F["tss"], 4) + gauss_smooth(F["enh"], 4)
                   + 0.5 * gauss_smooth(F["ctcf"], 4))
         cnv[c], comp[c] = F["_cnv"], F["_comp"]
@@ -841,9 +919,9 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     ctx = _CTX
     P, feats = ctx.P, ctx.feats
     chroms = list(feats)
-    lab = ctx.effects["lab"].get(st["lab"], {"snr": 1.0, "gc_lin": 0.0, "gc_quad": -4.0,
-                                            "frag_shift_bp": 0.0})
-    plat = ctx.effects["platform"].get(st["platform"], {"gc_lin": 0.0, "nb_mult": 1.0})
+    fx = st["fx"]
+    lab = fx
+    plat = {"gc_lin": fx["plat_gc_lin"], "nb_mult": fx["nb_mult"]}
     paired = st["run_type"] == "paired-ended"
     depth = float(2 ** rng.normal(P[f"depth.{cls}.log2_mean"], P[f"depth.{cls}.log2_sd"]))
     if st["kind"] == "blind":
@@ -881,12 +959,13 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
         ft = feats[c]
         mix = (1 - f) * bg[c] / gm["bg"]
         if f > 0:
-            mix = mix + f * S[c][a]
+            sv = S[c][a] * _jitter(rng, ft.n, P["view.rep_jitter_sd"], P)
+            mix = mix + f * sv
         lam0 = scale * mix * (gcb[c] / gm["gcb"]) * ft.valid
         mp_ = mappability(ft, st["read_length"], paired, P)
         lam = lam0 * mp_
         if f > 0:
-            sig = scale * f * S[c][a] * (gcb[c] / gm["gcb"]) * ft.valid * mp_
+            sig = scale * f * sv * (gcb[c] / gm["gcb"]) * ft.valid * mp_
             signal_reads += float(sig.sum())
         total_reads += float(lam.sum())
         sims[c] = ViewSim(cls, lam, lam0 * (1 - mp_), nb, paired, frag_mean, P["frag.sd_bp"],
@@ -923,7 +1002,8 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
             "platform": st["platform"], "lab": st["lab"], "pipeline": pipe,
             "pipeline_version": pver, "dedup": "0" if knob == "nodedup" else "1",
             "mapq_threshold": "0" if knob == "mapq" else str(mapq),
-            "antibody": ANTIBODY.get(a, ""), "donor": cell.donor,
+            "antibody": "" if fx["antibody_unknown"] else ANTIBODY.get(a, ""),
+            "donor": cell.donor,
             "control_measurement_id": (ctrl_mid.get(v, ctrl_mid.get(0, ""))
                                        if cls in ("narrow_histone", "broad_histone") else ""),
             "has_pseudoreps": "1", "has_signal": "0",
@@ -941,7 +1021,7 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
 
 
 def plan_cells(n_cells: int, n_views: int, n_extra: int, core: list, P: dict, vocab: dict,
-               seed: int, assay_list: list | None = None) -> list:
+               seed: int, assay_list: list | None = None, biology: str = "planted") -> list:
     rng = np.random.default_rng([seed, 7])
     G = int(P["cells.n_groups"])
     extra_pool = [a for a in C.TRACKS if a not in core and a not in ("DNase-seq", "ATAC-seq")]
@@ -957,21 +1037,38 @@ def plan_cells(n_cells: int, n_views: int, n_extra: int, core: list, P: dict, vo
                 assays.append("ATAC-seq")
             k = min(n_extra, len(extra_pool))
             assays += list(rng.choice(extra_pool, size=k, replace=False))
+        if biology == "single":                 # one assay per cell: no cross-assay relation
+            pool = [a for a in sorted(set(assays)) if a != C.CONTROL] or assays
+            assays = [pool[i % len(pool)]]
         cell = Cell(i, f"syn_c{i:03d}", i % G, f"syn_d{i:03d}", sorted(set(assays)),
                     int(rng.integers(2 ** 31)))
         for a in cell.assays:
             cell.views[a] = draw_views(C.assay_class(a), n_views, vocab, P, rng)
+            for st in cell.views[a]:
+                st["fx"] = view_effects(st, P, rng)
         cells.append(cell)
     return cells
 
 
+BIOLOGY = ("planted", "shifted", "single")
+#: the planted effects of each view, written to synthgen/setups.tsv (`view_effects`)
+FX_COLUMNS = ("snr", "gc_lin", "gc_quad", "frag_shift_bp", "plat_gc_lin", "nb_mult",
+              "antibody_unknown", "measured")
 CORE = ["H3K4me3", "H3K27ac", "H3K4me1", "H3K36me3", "H3K27me3", "H3K9me3", C.CONTROL]
 
 
 def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2, n_extra=3,
              core=None, assays=None, arms=(), seed=0, workers=1, name="synth",
-             withheld=None) -> Path:
-    """Write a synthetic tables directory (module docstring) and return it."""
+             withheld=None, anchor_average=None, biology="planted") -> Path:
+    """Write a synthetic tables directory (module docstring) and return it.
+
+    anchor_average: an Average h5 over in_eic = train rows; elements are then placed where real
+    training cells have them (`build_annotation`). biology: `planted`; `shifted` (control: each
+    assay of a cell is moved along the chromosome by its own offset, so cross-assay and
+    DNA-to-signal relations are destroyed and the views of one track still share their signal);
+    `single` (one assay per cell: view contrasts only, no cross-assay input)."""
+    if biology not in BIOLOGY:
+        raise ValueError(f"biology {biology!r} not in {BIOLOGY}")
     global _CTX
     root, genome_dir = Path(root).resolve(), Path(genome_dir).resolve()
     P, unknown = load_priors(priors)
@@ -988,12 +1085,13 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
     sdir = root / "synthgen"
     sdir.mkdir(exist_ok=True)
     feats = genome_features(genome_dir, sdir / "features.h5", int(P["genome.map_k"]))
-    rng = np.random.default_rng([seed, 0])
-    annots = {c: build_annotation(ft, P, np.random.default_rng([seed, 1, i]))
+    anchor = (load_anchor(anchor_average, {c: ft.n for c, ft in feats.items()})
+              if anchor_average else {})
+    annots = {c: build_annotation(ft, P, np.random.default_rng([seed, 1, i]), anchor.get(c))
               for i, (c, ft) in enumerate(feats.items())}
-    effects = lab_effects(vocab, P, rng)
-    cells = plan_cells(n_cells, n_views, n_extra, list(core or CORE), P, vocab, seed, assays)
-    _CTX = Ctx(root, feats, annots, P, effects, list(arms), vocab)
+    cells = plan_cells(n_cells, n_views, n_extra, list(core or CORE), P, vocab, seed, assays,
+                       biology)
+    _CTX = Ctx(root, feats, annots, P, list(arms), vocab, biology)
     if workers > 1:
         with mp.get_context("fork").Pool(workers) as pool:
             res = pool.map(_gen_cell, cells, chunksize=1)
@@ -1016,15 +1114,18 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
     # provenance and the planted truth
     (sdir / "priors_used.json").write_text(json.dumps(
         {"priors": P, "unknown_keys_in_file": unknown, "priors_file": str(priors or ""),
-         "effects": effects, "seed": seed, "n_cells": n_cells, "n_views": n_views,
-         "arms": list(arms)}, indent=1), encoding="utf-8")
+         "seed": seed, "n_cells": n_cells, "n_views": n_views, "arms": list(arms),
+         "biology": biology,
+         "anchor_average": str(Path(anchor_average).resolve()) if anchor_average else "",
+         "anchor_tracks": sorted({t for d in anchor.values() for t in d})},
+        indent=1), encoding="utf-8")
     write_tsv(sdir / "cells.tsv", ("cell", "group", "donor", "assays"),
               [{"cell": c.name, "group": c.group, "donor": c.donor,
                 "assays": ",".join(c.assays)} for c in cells])
     write_tsv(sdir / "setups.tsv", ("cell", "assay", "view", "kind", "lab", "platform",
-                                    "read_length", "run_type"),
+                                    "read_length", "run_type") + FX_COLUMNS,
               [{"cell": c.name, "assay": a, "view": v, **{k: s[k] for k in
-                ("kind", "lab", "platform", "read_length", "run_type")}}
+                ("kind", "lab", "platform", "read_length", "run_type")}, **s["fx"]}
                for c in cells for a in c.assays for v, s in enumerate(c.views[a])])
     grows = []
     for chrom, an in annots.items():
@@ -1180,6 +1281,9 @@ def main(argv=None) -> int:
     g.add_argument("--seed", type=int, default=0)
     g.add_argument("--workers", type=int, default=1)
     g.add_argument("--dry-run", action="store_true")
+    g.add_argument("--anchor-average", help="an Average h5 over in_eic = train rows: place the "
+                                            "synthetic elements where real training cells have them")
+    g.add_argument("--biology", default="planted", choices=BIOLOGY)
     m = sub.add_parser("merge")
     m.add_argument("--real-tables", required=True)
     m.add_argument("--syn-tables", required=True)
@@ -1203,7 +1307,8 @@ def main(argv=None) -> int:
         t = generate(args.out, args.genome, args.covariates, priors=args.priors,
                      n_cells=args.n_cells, n_views=args.views, n_extra=args.n_extra, arms=arms,
                      seed=args.seed, workers=args.workers, name=args.name,
-                     withheld=args.withheld)
+                     withheld=args.withheld, anchor_average=args.anchor_average,
+                     biology=args.biology)
         print(t)
     elif args.cmd == "merge":
         rp = [tuple(x.split("=", 1)) for x in args.rewrite_real_prefix]

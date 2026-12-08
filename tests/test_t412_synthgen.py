@@ -186,3 +186,88 @@ def test_merge_and_average(gen, tmp_path):
                                           "average_input": True, "average_h5": str(avg)})
     b = ds.batch(2)
     assert "avg" in b and float(b["avg"].sum()) > 0
+
+
+def test_unmeasured_effects_are_per_view_and_priors_fix_a_lab(gen, tmp_path):
+    """An unmeasured lab effect is drawn per view (no fabricated effect is tied to a real lab
+    label); a priors key fixes it for every view of that lab."""
+    tmp, td = gen
+    st = list(csv.DictReader(open(tmp / "syn" / "synthgen" / "setups.tsv"), delimiter="\t"))
+    snyder = [r for r in st if r["lab"] == G.SNYDER]
+    assert len({r["gc_lin"] for r in snyder}) > 1 and not any(r["measured"] for r in st)
+    P, unknown = G.load_priors(None)
+    P[f"lab.{G.SNYDER}.snr"] = 1.7
+    rng = np.random.default_rng(0)
+    fx = [G.view_effects({"lab": G.SNYDER, "platform": "OBI:0002049", "kind": "blind"}, P, rng)
+          for _ in range(40)]
+    assert {f["snr"] for f in fx} == {1.7} and all(f["measured"] == "snr" for f in fx)
+    assert len({f["gc_lin"] for f in fx}) == 40
+    assert 10 < sum(f["antibody_unknown"] for f in fx) < 38      # prior 0.7 of blind views
+
+
+def test_assays_and_views_are_not_exact_copies():
+    """Two assays of one family in one cell, and two repeat views, differ by the planted smooth
+    jitter (log sd 0.3 and 0.2), so one is not a noise-free function of the other."""
+    rng = np.random.default_rng(3)
+    P, _ = G.load_priors(None)
+    j = np.log(np.stack([G._jitter(rng, 40000, P["signal.assay_jitter_sd"], P) for _ in range(4)]))
+    assert abs(float(j.std()) - 0.3) < 0.05
+    assert abs(float(np.corrcoef(j[0], j[1])[0, 1])) < 0.2
+    assert float(np.corrcoef(j[0, :-20], j[0, 20:])[0, 1]) > 0.5     # smooth over 500 bp
+    assert G._jitter(rng, 10, 0.0, P) == 1.0
+
+
+def test_anchor_places_elements_at_the_training_average(gen, tmp_path):
+    """With an Average h5, TSSs and heterochromatin follow the Average, not the CpG heuristic."""
+    tmp, _ = gen
+    feats = G.genome_features(tmp / "genome_src", tmp / "syn" / "synthgen" / "features.h5", 24)
+    P, _ = G.load_priors(None)
+    P.update({"annot.genes_per_mb": 40.0, "annot.enh_per_mb": 120.0})
+    rng = np.random.default_rng(5)
+    avg = tmp_path / "avg.h5"
+    hot = {}
+    with h5py.File(avg, "w") as f:
+        for track in ("H3K4me3", "H3K27ac", "H3K9me3", "H3K36me3"):
+            g = f.create_group(track)
+            g.attrs["n_cells"] = 4
+            for c, nb in CHROMS.items():
+                x = np.full(nb, 0.4, np.float32)
+                pos = rng.choice(np.arange(200, nb - 200), 12, replace=False)
+                if track == "H3K9me3":
+                    x[nb // 2: nb // 2 + 1500] = 8.0
+                else:
+                    for q in pos:
+                        x[q - 4:q + 5] = 80.0
+                hot[(track, c)] = pos
+                g.create_dataset(c, data=x)
+    anchor = G.load_anchor(avg, {c: ft.n for c, ft in feats.items()})
+    for i, c in enumerate(CHROMS):
+        an = G.build_annotation(feats[c], P, np.random.default_rng([9, i]), anchor[c])
+        d = np.abs(an.g_tss[:, None] - hot[("H3K4me3", c)][None, :]).min(1)
+        assert (d <= 12).mean() > 0.8, (c, d)
+        de = np.abs(an.e_pos[:, None] - hot[("H3K27ac", c)][None, :]).min(1)
+        assert (de <= 12).mean() > 0.6
+        nb = feats[c].n
+        inside = an.het_score[nb // 2 + 100: nb // 2 + 1400].mean()
+        assert inside > an.het_score[feats[c].valid].mean() + 1.0
+        free = G.build_annotation(feats[c], P, np.random.default_rng([9, i]))
+        d0 = np.abs(free.g_tss[:, None] - hot[("H3K4me3", c)][None, :]).min(1)
+        assert (d0 <= 12).mean() < 0.5
+
+
+def test_biology_controls(gen, tmp_path):
+    """`single`: one assay per cell (view contrasts only). `shifted`: the tables still load."""
+    tmp, _ = gen
+    for mode in ("single", "shifted"):
+        td = G.generate(tmp_path / mode, tmp / "genome_src", COV, n_cells=3, n_views=2,
+                        assays=["H3K4me3", "H3K27me3", C.CONTROL], seed=4, biology=mode)
+        rows = _rows(td)
+        per_cell = {c: {r["assay"] for r in rows if r["cell"] == c} for c in {r["cell"] for r in rows}}
+        assert all(len(v) == (1 if mode == "single" else 3) for v in per_cell.values())
+        ds = D.OnionDataset(td, "train", {"context_bins": 256, "batch_size": 4}, seed=0)
+        b = ds.batch(4)
+        C.validate_batch(b)
+        if mode == "single":
+            assert C.KIND_IMPUTE not in set(b["y_kind"][b["y_avail"] > 0].tolist())
+    with pytest.raises(ValueError):
+        G.generate(tmp_path / "bad", tmp / "genome_src", COV, n_cells=1, biology="nope")
