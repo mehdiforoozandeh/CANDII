@@ -1,5 +1,5 @@
 {
- "_source": "crux t409 (q99, h104-h106): fine-tune from t401 seed 0 (config tools/minicandi/configs/recipe/t401/combo_w2x_ext.json) on tables eic_v1_3_1 with the t403-corrected Average; 40000 windows at lr 3e-4; heldout batches read eic_v1_3's evalset (no eval/eic_v1_3_1 exists); arm mid_onto",
+ "_source": "crux t409 (q99, h104-h106): fine-tune from t401 seed 0 (config tools/minicandi/configs/recipe/t401/combo_w2x_ext.json) on tables eic_v1_3_2 (eic_v1_3_1 minus uncited and cell-less ChIP controls, PI 2026-12-08) with its Average; 40000 windows at lr 3e-4; heldout batches read eval/eic_v1_3_2; arm mid_onto",
  "rung": 4,
  "context_bins": 1024,
  "skip_source": "both",
@@ -25,13 +25,13 @@
   "every": 20
  },
  "train_halves": "pairs",
- "average_h5": "/scratch/mforooz/onion/aux/eic_v1_3_1_average.h5",
- "evalset": "/project/def-maxwl/mforooz/ONION/eval/eic_v1_3/evalset.json",
+ "average_h5": "/project/def-maxwl/mforooz/ONION/tables/eic_v1_3_2/AVERAGE_H5_TBD",
+ "evalset": "/project/def-maxwl/mforooz/ONION/eval/eic_v1_3_2/evalset.json",
  "init_from": "/project/def-maxwl/mforooz/ONION/runs_t401/rcp_combo_w2x_unet_ext/seed0/ckpt.pt",
  "cross_cell": "attention",
  "cross_cell_fusion": "intermediate",
  "cross_cell_k": 8,
  "cross_cell_pool": "ontology",
- "cross_cell_corr": "/scratch/mforooz/t409/neighbors/corr_eic_v1_3_1.tsv",
+ "cross_cell_corr": "/scratch/mforooz/t409/neighbors/corr_eic_v1_3_2.tsv",
  "cross_cell_ontology": "/scratch/mforooz/t409/neighbors/ontology.tsv"
 }

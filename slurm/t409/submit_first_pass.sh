@@ -1,6 +1,6 @@
 #!/bin/bash
 # t409 first pass on Fir (PI, 2026-12-08): for the control and the four cross-cell arms, fine-tune
-# from t401 seed 0 (40,000 windows), predict the 43 targets of the eic_v1_3_1 sparse and dense
+# from t401 seed 0 (40,000 windows), predict the 43 targets of the eic_v1_3_2 sparse and dense
 # validation sets on chr1, chr8 and chr21, then score both with tools/t409/score3.py.
 #   TRAIN_TIME=hh:mm:ss PRED_TIME=hh:mm:ss bash $KIT/slurm/t409/submit_first_pass.sh
 # The times come from the 400-window smokes (submit_smoke.sh). Prediction arrays run one after
@@ -10,17 +10,21 @@ set -euo pipefail
 : "${TRAIN_TIME:?set TRAIN_TIME from the smokes}" "${PRED_TIME:?set PRED_TIME}"
 KIT=/project/def-maxwl/mforooz/onion_kit/T409
 R=/scratch/mforooz/t409
-TABLES=/project/def-maxwl/mforooz/ONION/tables/eic_v1_3_1
-EVS=/scratch/mforooz/t406/sparse_v131/evalset_sparse.json
-EVD=/scratch/mforooz/t406/sparse_v131/evalset.json
+TABLES=/project/def-maxwl/mforooz/ONION/tables/eic_v1_3_2
+EVS=/scratch/mforooz/t406/sparse_v132/evalset_sparse.json
+EVD=/project/def-maxwl/mforooz/ONION/eval/eic_v1_3_2/evalset.json
 CACHE=/scratch/mforooz/t406/entry/val_t401_seed0_sparse/score_cache/validation
 FRAGLEN=/project/def-maxwl/mforooz/ONION/e2/eic_v1_fraglen.tsv
 INDEX=$KIT/cruxvault/results/t406/tracks.tsv
 EXCL=fc10713,fc10715,fc30238,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649
 ARMS=(control early_emp early_onto mid_emp mid_onto)
 grep -q '^train_control' "$R/JOBS.tsv" && { echo "first pass already submitted; never resubmit" >&2; exit 2; }
-for p in "$EVS" "$EVD" "$CACHE/truth" "$FRAGLEN" "$R/neighbors/corr_eic_v1_3_1.tsv"; do
+for p in "$EVS" "$EVD" "$CACHE/truth" "$FRAGLEN" "$R/neighbors/corr_eic_v1_3_2.tsv"; do
   [ -e "$p" ] || { echo "missing $p" >&2; exit 2; }
+done
+for A in "${ARMS[@]}"; do
+  H=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['average_h5'])" $KIT/tools/minicandi/configs/t409/$A.json)
+  [ -e "$H" ] || { echo "config $A: average_h5 $H missing" >&2; exit 2; }
 done
 TRACKS=$(awk -F'\t' 'NR>1{printf "%s ", $1}' $KIT/cruxvault/results/t406/sparse/assignment.tsv)
 [ "$(wc -w <<< "$TRACKS")" = 43 ] || { echo "assignment.tsv does not list 43 tracks" >&2; exit 2; }
