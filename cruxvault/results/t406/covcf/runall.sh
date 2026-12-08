@@ -7,8 +7,10 @@
 #      (C09M20, broad histone), arms A,B,C re-predicted on chr21, and its metrics (afterok).
 #   2. no `predict` line: the smoke must be COMPLETED and pass three gates: (a) the covariate echo
 #      shows arm B fed another read length and platform than A; (b) the re-predicted A matches the
-#      S1 file (r >= 0.999); (c) the projected cost <= 250 CPU-h. Then the predict array
-#      (0-42%12, arms B,C) and the metrics array (afterany). Prints `PENDING <ids>`.
+#      S1 file (r >= 0.999); (c) the projected cost <= 250 CPU-h, from the `probe4` job (task 3,
+#      arms B,C, chr21, 4 CPUs; the 8-CPU 3-arm smoke took 450 s on chr21, which projects over
+#      budget). Then the predict array (0-42%12, arms B,C, 4 CPUs) and the metrics array
+#      (afterany). Prints `PENDING <ids>`.
 #   3. pull: the metrics parts to a temp folder, `cf_predict collect` writes cf_per_target.tsv and
 #      cf_summary.tsv here, the measured cost (sacct, CPU-h) goes to JOBS.txt. Last line: verdict.
 # Outputs on Fir: /scratch/mforooz/t406/CF/{pred,metrics,smoke,logs}. ssh exit 69/255: `hpc up fir`.
@@ -58,25 +60,25 @@ fi
 
 # 2. gates, then the arrays
 if [ -z "$(jobline predict)" ]; then
-  J=$(jobline smoke); M=$(jobline smoke_metrics); s="$(states "$J,$M")"
-  if live "$s"; then echo "PENDING $J $M"; exit 0; fi
-  [ "$(echo "$s" | tr ' ' '\n' | grep -c COMPLETED)" = 2 ] || { echo "smoke failed: $s (logs $O/logs)" >&2; exit 1; }
+  J=$(jobline smoke); M=$(jobline smoke_metrics); P4=$(jobline probe4); s="$(states "$J,$M,$P4")"
+  if live "$s"; then echo "PENDING $J $M $P4"; exit 0; fi
+  [ "$(echo "$s" | tr ' ' '\n' | grep -c COMPLETED)" = 3 ] || { echo "smoke failed: $s (logs $O/logs)" >&2; exit 1; }
   T=$(remote "awk -F'\t' -v n=$((SMOKE_TASK + 2)) 'NR==n{print \$2}' $IDX")
   ECHO=$(remote "cat $O/smoke/echo/$T.tsv"); echo "$ECHO" >&2
   echo "$ECHO" | awk -F'\t' '$3=="read_length"||$3=="platform_id"{if($5==$6)bad=1} END{exit bad}' \
     || { echo "gate (a) failed: arm B fed the original read length or platform" >&2; exit 1; }
   R=$(remote "python3 -c \"import json;p=json.load(open('$O/smoke/parts/$T.json'));print([x for x in p if x['arm']=='A'][0]['a_repro_r'])\"")
   awk -v r="$R" 'BEGIN{exit !(r >= 0.999)}' || { echo "gate (b) failed: A re-predicted r $R" >&2; exit 1; }
-  SEC=$(remote "grep -o 'chr21: [0-9]* bins, 3 arms in [0-9.]* s' $O/logs/t406_cf_smoke_${J}_$SMOKE_TASK.out" | awk '{print $6}')
+  SEC=$(remote "grep -o 'chr21: [0-9]* bins, 2 arms in [0-9.]* s' $O/logs/t406_cf_probe4_${P4}_$SMOKE_TASK.out" | awk '{print $7}')
   MS=$(remote "sacct -S 2026-12-01 -j $M -X -n -o ElapsedRaw" | awk '{s+=$1} END{print s}')
   # predict: chr21 is 1,868,399 of the 17,632,200 bins of chr1+chr8+chr21 (x 9.437); 3 smoke arms
-  # bound 2 array arms; + 300 s venv setup; 8 CPUs. metrics: smoke elapsed x 3, 2 CPUs.
+  # + 300 s venv setup; 4 CPUs. metrics: smoke elapsed x 3, 2 CPUs.
   read -r PT PROJ <<< "$(awk -v s="$SEC" -v m="$MS" -v n=$N 'BEGIN{t=s*9.437+300;
-    printf "%d %.1f", t, n*(t*8 + m*3*2)/3600}')"
-  echo "smoke chr21 3 arms ${SEC} s; metrics ${MS} s; projected ${PROJ} CPU-h (budget $BUDGET)" >&2
+    printf "%d %.1f", t, n*(t*4 + m*3*2)/3600}')"
+  echo "probe chr21 2 arms 4 CPUs ${SEC} s; metrics ${MS} s; projected ${PROJ} CPU-h (budget $BUDGET)" >&2
   awk -v p="$PROJ" -v b=$BUDGET 'BEGIN{exit !(p <= b)}' || { echo "gate (c) failed: $PROJ CPU-h > $BUDGET" >&2; exit 1; }
-  TL=$(( (PT * 3 / 2) / 60 + 15 ))
-  A=$(sb "--job-name=t406_cf_pred --time=$TL --cpus-per-task=8 --mem=32000M $EXCL --array=0-$((N - 1))%12 \
+  TL=$(( (PT * 5 / 2) / 60 + 15 ))   # x2.5: the 8-CPU smoke node ran 1.7x slower than the probe
+  A=$(sb "--job-name=t406_cf_pred --time=$TL --cpus-per-task=4 --mem=16000M $EXCL --array=0-$((N - 1))%12 \
       --output=$O/logs/%x_%A_%a.out $O/submit_cf.sh predict $O/code $KIT $PARGS --out $O/pred --arms B,C")
   B=$(sb "--job-name=t406_cf_met --time=1:00:00 --cpus-per-task=2 --mem=16000M $EXCL --array=0-$((N - 1))%12 \
       --dependency=afterany:$A --output=$O/logs/%x_%A_%a.out $O/submit_cf.sh metrics $O/code $KIT \
@@ -92,7 +94,7 @@ if [ "${n:-0}" -lt "$N" ] && live "$(states "$A,$B")"; then echo "PENDING $A $B"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 rsync -a -e 'ssh -o BatchMode=yes' "$H:$O/metrics/parts/" "$TMP/parts/"
 rsync -a -e 'ssh -o BatchMode=yes' "$H:$O/pred/echo/" "$TMP/echo/" || true
-IDS="$(jobline smoke),$(jobline smoke_metrics),$A,$B"
+IDS="$(jobline smoke),$(jobline smoke_metrics),$(jobline probe4),$A,$B"
 COST=$(remote "sacct -S 2026-12-01 -j $IDS -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s+=$1*$2} END{printf "%.1f", s/3600}')
 grep -q '^cost_cpu_h' JOBS.txt || printf 'cost_cpu_h\t%s\n' "$COST" >> JOBS.txt
 echo "PULLED $(ls "$TMP/parts" | wc -l | tr -d ' ') files; measured cost $COST CPU-h (sacct ElapsedRaw x AllocCPUS)" >&2

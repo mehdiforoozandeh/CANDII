@@ -23,7 +23,11 @@ Pending. The jobs are in `JOBS.txt`. When they finish, `bash runall.sh` writes `
 2. The re-predicted arm A matches the S1 file (r >= 0.999). This shows that arm A and the new arms come from the same code.
 3. The projected cost is at most 250 CPU-h.
 
+Smoke result (C09M20, chr21; job logs on Fir `/scratch/mforooz/t406/CF/logs`, ids in `JOBS.txt`). Gate 1 passed: arm B fed read length 100, run type 1, lab 5 and platform 19; arm C fed 83, 1, 2 and 11; arm A fed the original 36, 0, 2 and 11 (`smoke/echo/C09M20.tsv`). Gate 2 passed: the re-predicted A equals the S1 file (max abs difference 0, r 1.000000), and the recomputed entry equals the scored raw track (max abs 0). Gate 3 passed: the 4-CPU probe took 135.5 s for 2 arms on chr21; the projection is 78.3 CPU-h. One target is not evidence: the smoke values are a plumbing check only.
+
 ## Decisions and deviations
+
+- Cost: the array uses 4 CPUs per task. The 8-CPU 3-arm smoke took 450.1 s on chr21, which projected over budget. The time limit is 2.5 x the projection plus 15 min (80 min).
 
 - The DNase-seq target (C03M02, 1 of 43) gets the DNase-seq blind setup (76 bp, UW lab), not the Snyder lab and 100 bp. The brief named the histone setup, and "the blind setup of its class" governs.
 - The clamp acts only on the four columns that arm B changes. Other out-of-range covariates (C03M02 donor, one platform) stay as in arm A.
