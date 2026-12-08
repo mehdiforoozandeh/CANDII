@@ -177,3 +177,8 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Intermediate fusion: per bottleneck position, cross-attention to K rank-slot tokens (slot k = the k-th nearest cell of each assay, the 36 assays' pooled log1p rates and masks), added through a per-channel gate that starts at 0. Options: one token per (assay, slot) (288 tokens per position; too costly on CPU).
 - The pinned `c_cross` covariates of the other cells are not used. Reason: no current need; the attention scores read the cells' values and rank.
 - Fine-tune budget 40,000 windows (one quarter of t401's 160,000) at lr 3e-4, for every arm and the control. Options: full 160,000; 20,000. Reason: about 4 h on 12 CPUs per arm by t401's rate; the control absorbs the effect of extra training.
+
+## 2026-12-08 -- Cross-cell first pass on three chromosomes (PI)
+- Choice (PI): score all five fine-tuned models (control + 4 arms) on chr1, chr8 and chr21 only, sparse and dense sets, paired against the control; then genome-wide sparse and dense for the winning arm only.
+- Options: this (about 1,800 core-h); genome-wide for all (about 9,000-10,000); sparse genome-wide, dense for the winner (about 5,000).
+- Reason: PI choice; the comparison stays paired at about 1/5 of the cost. Counts as the PI's yes for the first-pass compute.
