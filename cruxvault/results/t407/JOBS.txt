@@ -3,3 +3,8 @@ predict_a0	9097747
 scorewrap_a0	9097748
 kit_a0	815cb8c4aa638e2531b538b4ee2739f767a164b0
 note_a0	attempt 0: train FAILED after 50 s (RoleError, eic_v1_3 Average sums ENCSR539TKY.pooled.uniform.base); predict and scorewrap CANCELLED
+smoke_r1	9109701
+train	9110897
+predict	9110898
+scorewrap	9110899
+kit	0d6a5e37d2904dc69fe0aa68ec8cb1fcf0ce33b9
