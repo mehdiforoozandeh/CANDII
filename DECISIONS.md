@@ -154,3 +154,8 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Ruling (PI): miniCANDI trains on the original EIC dataset only. No new experiments, biosamples or donors may be added. Reprocessing, modification, augmentation and synthetic counterfactual generation of the EIC data are fair game. Inputs are counts, not signal p-values.
 - Consequence: the option of adding 100 bp paired-end source experiments is dropped.
 - Also ruled: (1) audit our protocol against the EIC paper and its supplements, step by step; (2) explore synthetic training data (built from scratch with biology and covariate priors), in its own session on Solar, with a fast loop from idea to result.
+
+## 2026-12-08 -- EIC-fair blind protocol
+- Choice: before any further blind score, rebuild the blind protocol to use only what an EIC entrant had: (1) target covariates = the assay class's training-typical setup (mode of categorical, median of numeric training rows), depth 50 M (the published cap); (2) count-to-p-value conversion with the model's predicted control, never the blind observed control; (3) fragment length = training class median; (4) MOESM4 scored on the raw submitted track, with no quantile normalization from blind-truth levels. Validate the same protocol on validation first, commit the gate table, then run one blind pass.
+- Options: this; keep the current protocol and note the departures (unfair: it uses blind-only information).
+- Reason: the EIC protocol audit (paper pp. 6-8, 15-18; Synapse wiki 2.4, 2.7, 3.3; ENCODE-DCC imputation_challenge code) shows entrants had no blind metadata, controls or reads, and their submissions were not quantile-normalized. PI asked for exact EIC steps (2026-12-08).
