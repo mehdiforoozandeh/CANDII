@@ -12,7 +12,7 @@
 #   score:   the scorer environment of tools/t399/run_score.sh (python 3.11 scipy-stack + h5py);
 #            validation = score_ext.py run --board validation (as run_score.sh submit);
 #            blind = fair_protocol score-raw (MOESM2 and MOESM4 on the raw track, no QN)
-#   collect: score_ext.py collect; blind also board_stats.py (scope all_published is the headline)
+#   collect: score_ext.py collect; blind also relabel-moesm4 (kind qn -> raw) and board_stats.py (scope all_published is the headline)
 #SBATCH --account=def-maxwl
 #SBATCH --gres=none
 set -euo pipefail
@@ -59,7 +59,10 @@ case "$MODE" in
     SCORER=${1:?scorer}; BOARD=${2:?board}; OUT=${3:?out}
     scorer_env
     python "$SCORER/tools/t399/score_ext.py" collect --out "$OUT" --board "$BOARD"
-    if [ "$BOARD" = blind ]; then python "$SCORER/tools/t399/board_stats.py" "$SCORER" "$OUT"; fi ;;
+    if [ "$BOARD" = blind ]; then
+      python "$CODE/tools/t406/fair_protocol.py" relabel-moesm4 --out "$OUT"
+      python "$SCORER/tools/t399/board_stats.py" "$SCORER" "$OUT"
+    fi ;;
   *) echo "mode must be predict, score or collect" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"

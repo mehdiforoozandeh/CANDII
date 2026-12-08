@@ -32,6 +32,8 @@ Subcommands
               --evalset E --split val|blind --pred O --out cov.tsv   (rows sorted by track)
     score-raw (scorer env)       python fair_protocol.py score-raw --scorer <code root> --pred O
               --cov cov.tsv --track C##M## --out D   (blind: convert, MOESM2 raw, MOESM4 raw)
+    relabel-moesm4               python fair_protocol.py relabel-moesm4 --out D   (after the blind
+              collect: board_moesm4.tsv kind qn -> raw, SUMMARY.md title; the track was not QN'd)
     collect   (laptop)           python fair_protocol.py collect --fair-board B --s1-board B0
               --done <dir of done jsons> --out <results dir>
 """
@@ -368,6 +370,36 @@ def cmd_score_raw(a):
     return 0
 
 
+MOESM4_QN_TITLE = "MOESM4 (QN with own peaks vs the qnorm truth)"
+MOESM4_RAW_TITLE = "MOESM4 (raw submitted track vs the qnorm truth; no QN, t406 FP)"
+
+
+def relabel_moesm4_raw(out) -> int:
+    """After score_entry's blind collect: board_moesm4.tsv says kind (column `track`) qn and
+    SUMMARY.md says QN, but score-raw scored the raw track. Rewrite both; returns rows relabelled."""
+    out = Path(out)
+    b = out / "board_moesm4.tsv"
+    rows = read_tsv(b)
+    n = 0
+    for r in rows:
+        if r["board"] == "moesm4" and r["track"] == "qn":
+            r["track"] = "raw"
+            n += 1
+    with open(b, "w", newline="") as fh:
+        w = csv.DictWriter(fh, list(rows[0]), delimiter="\t", lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    sm = out / "SUMMARY.md"
+    if sm.is_file():
+        sm.write_text(sm.read_text().replace(MOESM4_QN_TITLE, MOESM4_RAW_TITLE))
+    return n
+
+
+def cmd_relabel(a):
+    log(f"relabelled {relabel_moesm4_raw(a.out)} board_moesm4.tsv rows kind qn -> raw")
+    return 0
+
+
 # ---------------------------------------------------------------------------- collect (laptop)
 def board_gwcorr(path) -> dict:
     return {r["experiment"]: float(r["value"]) for r in read_tsv(path)
@@ -455,6 +487,9 @@ def main(argv=None):
     for k in ("scorer", "pred", "cov", "track", "out"):
         p.add_argument(f"--{k}", required=True)
     p.set_defaults(fn=cmd_score_raw)
+    p = sp.add_parser("relabel-moesm4", help="blind collect: board_moesm4 kind qn -> raw")
+    p.add_argument("--out", required=True)
+    p.set_defaults(fn=cmd_relabel)
     p = sp.add_parser("collect")
     for k in ("fair-board", "s1-board", "done", "out"):
         p.add_argument(f"--{k}", required=True)
