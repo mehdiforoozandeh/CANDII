@@ -162,3 +162,96 @@ def test_summarize_paired_bootstrap():
     assert S["median_delta_fair_minus_s1"][2] <= -0.05 <= S["median_delta_fair_minus_s1"][3]
     assert S["n_targets_covariates_changed_excl_depth"][1] == 4
     assert S["n_targets_changed_lab_id"][1] == 4 and S["n_targets_depth_changed"][1] == 9
+
+
+# ---------------------------------------------------------------------------- path tests
+def test_score_raw_never_calls_qn(tmp_path, monkeypatch):
+    """Blind scoring: convert, then MOESM2 and MOESM4 on the raw track; SE.qn must not run."""
+    import types
+    calls = []
+
+    def qn(*a, **k):
+        raise AssertionError("score-raw called SE.qn")
+
+    SE = types.SimpleNamespace(
+        read_cov=lambda path, track: {"track": track, "route": "chip"},
+        convert=lambda pred, cov, out, mode, eps: calls.append(("convert", str(out), mode, eps)),
+        score=lambda out, board, track, path: calls.append(("score", board, str(path))),
+        qn=qn)
+    d = tmp_path / "scorer" / "tools" / "t399"
+    d.mkdir(parents=True)
+    (d / "score_ext.py").write_text("SE = None\n")
+    monkeypatch.delitem(sys.modules, "score_ext", raising=False)
+    import importlib
+    monkeypatch.syspath_prepend(str(d))
+    se_mod = importlib.import_module("score_ext")
+    monkeypatch.setattr(se_mod, "SE", SE)
+    FP.main(["score-raw", "--scorer", str(tmp_path / "scorer"), "--pred", "/p", "--cov", "c.tsv",
+             "--track", "C05M17", "--out", str(tmp_path / "e")])
+    raw = str(tmp_path / "e" / "raw" / "C05M17" / "C05M17.npy")
+    assert calls == [("convert", raw, "plug_in", 1e-6), ("score", "moesm2", raw),
+                     ("score", "moesm4", raw)]
+
+
+def test_predict_fair_overrides_only_target_row_and_control_uses_it():
+    torch = pytest.importorskip("torch")
+    import contextlib
+    import numpy as np
+    from minicandi import contract as K
+    P = FP.fair_class(None)
+    p = object.__new__(P)
+    assay = "H3K27me3"
+    t, ci = K.TRACK_INDEX[assay], K.TRACK_INDEX[K.CONTROL]
+    L, nb, KM = 8, 16, K.K_META
+    inp = K.TRACK_INDEX["H3K4me1"]
+
+    def window(chrom, w, inputs, targets):
+        c = np.zeros((K.A, KM), np.float32)
+        c[t] = 7.0                                   # the target's own C'
+        av = np.zeros(K.A, bool)
+        av[t] = True
+        kind = np.zeros(K.A, np.uint8)
+        kind[t] = K.KIND_IMPUTE
+        c_in = np.zeros((K.A, KM), np.float32)
+        c_in[inp] = 3.0
+        return {"c_out": c, "y_avail": av, "y_kind": kind, "c_in": c_in,
+                "x_cross": np.full((L, 2), 5.0, np.float32)}   # an extra key must pass through
+
+    seen = []
+
+    def forward(batch):
+        seen.append({k: v.clone() for k, v in batch.items()})
+        B = batch["c_out"].shape[0]
+        mu = batch["c_out"][:, None, :, 1].expand(B, L, K.A).double().numpy().copy()
+        return {"n": np.ones_like(mu), "mu": mu}
+
+    p.ds = type("DS", (), {})()
+    p.ds.rows = {"m": {"assay": assay}}
+    p.ds.n_bins = {"chr21": nb}
+    p.ds.window = window
+    p.L, p.stride, p.bs, p.predict_control = L, L, 1, True
+    p._hidden_target = lambda job: contextlib.nullcontext()
+    p._forward = forward
+    fair = {i: float(10 + i) for i in range(KM)}
+    n, mu, ctl, fed = p.predict_fair({"target": "m", "inputs": []}, "chr21", fair, True)
+    assert fed == [10.0 + i for i in range(KM)]
+    assert np.all(mu == 11.0) and np.all(ctl == 11.0)            # column 1 of the fair row
+    first, second = seen[0], seen[1]
+    others = [a for a in range(K.A) if a != t]
+    assert torch.all(first["c_out"][:, t] == torch.tensor(fed))
+    assert torch.all(first["c_out"][:, others] == 0)              # only row t overridden
+    assert torch.all(first["c_in"][:, inp] == 3.0)                 # inputs' C untouched
+    assert torch.all(second["c_out"][:, ci] == torch.tensor(fed))  # control asked at the fair row
+    assert bool(second["y_avail"][:, ci].all()) and int(second["y_kind"][0, ci]) == K.KIND_IMPUTE
+    assert not bool(first["y_avail"][:, ci].any())                 # target pass leaves control off
+    assert torch.all(first["x_cross"] == 5.0) and torch.all(second["x_cross"] == 5.0)
+
+
+def test_relabel_moesm4_raw(tmp_path):
+    (tmp_path / "board_moesm4.tsv").write_text(
+        "board\texperiment\ttrack\tmeasure\tvalue\nmoesm4\tC05M17\tqn\tgwcorr\t0.4\n"
+        "moesm4\tC05M17\tqn\tcombined_rank\t3\n")
+    (tmp_path / "SUMMARY.md").write_text(f"## {FP.MOESM4_QN_TITLE}\n")
+    assert FP.relabel_moesm4_raw(tmp_path) == 2
+    assert {r["track"] for r in FP.read_tsv(tmp_path / "board_moesm4.tsv")} == {"raw"}
+    assert FP.MOESM4_RAW_TITLE in (tmp_path / "SUMMARY.md").read_text()
