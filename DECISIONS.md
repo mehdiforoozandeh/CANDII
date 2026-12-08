@@ -154,3 +154,11 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Ruling (PI): miniCANDI trains on the original EIC dataset only. No new experiments, biosamples or donors may be added. Reprocessing, modification, augmentation and synthetic counterfactual generation of the EIC data are fair game. Inputs are counts, not signal p-values.
 - Consequence: the option of adding 100 bp paired-end source experiments is dropped.
 - Also ruled: (1) audit our protocol against the EIC paper and its supplements, step by step; (2) explore synthetic training data (built from scratch with biology and covariate priors), in its own session on Solar, with a fast loop from idea to result.
+
+## 2026-12-08 -- Synthetic training data (t412): set-up decisions
+| decision | options | reason | date |
+|---|---|---|---|
+| PI ruling: copy the chr1, chr8, chr21 subset of every non-blind measurement of eic_v1_3_1 (base rows and all augmented views: depth, mapq, nodedup, se, crop, abproxy) to Solar, with pseudoreplicate halves, Average and genome for those chromosomes (~24 GB) | 3-chromosome subset; chr21 only; no data on Solar | PI: the data ladder (original, augmented, synthetic) must all be tested on Solar | 2026-12-08 |
+| The fast loop trains and scores on chr1, chr8, chr21 only | these three; genome-wide; chr21 only | they are the chromosomes of the covariate counterfactual test, so its blind-setup arm is directly comparable; EIC splits by track, not by locus, so training and scoring on the same chromosomes is fair | 2026-12-08 |
+| Branch exp/t412-synthetic-data is based on implementation/t406-corr-gap, and its PR targets that branch | origin/main; t406 branch | the fast loop reuses tools/t406 (sparse set, counterfactual arms), which is not on main; same pattern as PR 85 | 2026-12-08 |
+| crux id counters were raised (q 103, h 109, t 411, f 440) before new nodes were opened | raise; leave | sibling branches already hold q99, h106, f426, t409, and the local counter (h 102) was below an existing h103 | 2026-12-08 |
