@@ -6,3 +6,5 @@ train_long	9096817
 progress_long	9096818
 predict_long	9096819
 scorewrap_long	9096820
+rmuobs_bin_equal	9365202
+rmuobs_bin_equal_collect	9365203
