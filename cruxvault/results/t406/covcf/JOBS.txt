@@ -9,3 +9,4 @@ cancelled_short_time	9289684
 projection_cpu_h	78.3
 predict	9289691
 metrics	9289693
+cost_cpu_h	71.6
