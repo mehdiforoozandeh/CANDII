@@ -216,3 +216,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 
 ## 2026-12-08 -- PI ruling: pass rule and round focus
 - PI agreed with rule (a): gain on the PE fold, no harm on sparse validation, mse guard on both. PI: "don't worry about the pass or fail threshold now. focus on finding actionable insights and leads". The round reports effect sizes and leads per arm; thresholds are secondary. Only compute-saving gates stay.
+
+## 2026-12-09 -- Submit the one fair-protocol blind pass
+- Choice: submit the EIC-fair blind pass (Nibi 29905882-84) after the validation gate table was committed (a8dee5d7).
+- Options: submit now; wait for the paired-end fold verdict first.
+- Reason: the fair protocol is a fairness correction, not a candidate fix. Validation showed no loss (median gwcorr delta +0.006 [-0.018, +0.024], n 43). The PI approved one blind score for it on 2026-12-08. Its number becomes the honest baseline that every later fix is compared against.
