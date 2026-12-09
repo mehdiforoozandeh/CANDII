@@ -181,3 +181,9 @@ Evidence: cruxvault/results/t406/ideas/{model_training,data_inputs,outputs_ensem
 | big bet | none now; decide after the cheap round (~3 days) | stack may suffice; fold must exist first |
 | final model | train+val, 3-seed mean, passing fixes, one blind score both truths | PI earlier ruling; seed mean is a free gain |
 Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, rank inputs, group DRO, sharpness covariates, peak-gain map, upper quantile, prediction clip.
+
+## 2026-12-08 -- PE fold round: planner's open items, decided by the foreman
+- (i) Measurement head in the stack: run the head arm (H1, ~1,370 CPU-h) only if the plain stack passes. Options: parallel now; drop. Reason: the stack refits scale, so the head can add little unless the stack works; halves the round's cost. Still honours the PI pick (head is tested, sequenced).
+- (ii) Pass rule: gain on the PE fold (CI lower bound > 0) AND no harm on the sparse set (upper bound >= 0, median >= -0.010) AND mse guard on both. Option: gain on both. Reason: the model already beats the Average on validation, so "gain on both" rejects the stack by construction.
+- (iii) Retrained arms compare against a plain fold-0 model on both sets (+482 CPU-h once). Reason: removes the table-version confound.
+- (iv) Accept the planner's four corrections: 14 scored targets (H3F3A has no training track left); DNase signature not testable in the fold; ENCSR987PNT reads its control only; ENCSR539TKY and ENCSR806XIU stay though their count rows are single-end.
