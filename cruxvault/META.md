@@ -40,6 +40,7 @@ Root: [[candii]]
         - ◐ `h102` [H] [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning* · moderate · against
         - ● `h103` [H] [[h103_out_of_range_target_covariates_read_leng|Out-of-range target covariates (read length, lab, platform) cause miniCANDI's blind count-prediction gap]] — *settled* · strong · against
         - ◐ `h104` [H] [[h104_switching_the_model_s_dedup_covariate_of|Switching the model's dedup covariate off makes its decode match paired-end-style no-dedup truth]] — *leaning* · moderate · against
+        - ● `h105` [H] [[h105_the_input_clamp_at_pearson_residual_30_h|The input clamp at Pearson residual 30 hides peak heights and makes the model under-predict the tallest truth bins]] — *settled* · strong · against
         - ● `q99` [Q] [[q99_does_our_eic_comparison_use_only_what_an|**Does our EIC comparison use only what an EIC entrant had?**]] — *settled* · strong
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
     - ● `h18` [H] [[h18_the_1_pseudocount_in_x_log_1_counts_make|The +1 pseudocount in x = log(1 + counts) makes the g → f designs miss the depth law]] — *settled* · strong · against (`never-trained depth miss, rung A0 (no +1): 0.46 (NB) / 0.38 (Poisson-mean) median |log2 err| vs trained 0.12`)
@@ -160,6 +161,6 @@ Root: [[candii]]
 ## Dashboard
 
 - **Questions** (89): open 25 · leaning 52 · settled 12 · parked 0
-- **Hypotheses** (61): open 16 · leaning 29 · settled 10 · parked 6
-- **Confidence**: weak 26 · moderate 55 · strong 22
-- **Findings**: 180
+- **Hypotheses** (62): open 16 · leaning 29 · settled 11 · parked 6
+- **Confidence**: weak 26 · moderate 55 · strong 23
+- **Findings**: 181
