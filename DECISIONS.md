@@ -221,3 +221,9 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Times: TRAIN_TIME 08:00:00 (slowest smoke arm 2.7 s/step × 5,000 steps = 3.75 h); PRED_TIME 02:00:00 (fair smoke 149 s on chr21, so about 23 min for 3 chromosomes).
 - Jobs (ledger /scratch/mforooz/t409/JOBS.tsv): train 9322111/15/30/41/47; predict arrays 9322112–13, 9322116/27, 9322131/32, 9322142/43, 9322148/49; score 9322114/29/39/46/50. Never resubmit.
 - Kit T409 at git 9671547a. Under the PI's compute yes for the 3-chromosome first pass.
+
+## 2026-12-09 · t409: resume the first pass
+- Verified on Fir: control done and scored; early_emp sparse task 8 (C16M17) TIMEOUT on slow node fc20603 (about 1 h per chromosome against about 20 min elsewhere), which cancelled score_early_emp (9322129); mid_emp and mid_onto predictions and the scores of early_onto, mid_emp and mid_onto were queued, pending on the afterany chain, not missing.
+- Choice: rerun only task 8 with 06:00:00 and fc20603 excluded (9487506), and resubmit score_early_emp on it (9487507). Options: rerun with 2 h; longer limit. Reason: the other 42 tasks took at most 1 h 19 min, so the 2 h limit only fails on a slow node.
+- Late arm: late_job.sh retargeted to eic_v1_3_2; blend gains --rescale-b 5e7 --index tracks.tsv, because xcell_regress writes the target's observed depth and the fair protocol 50 M. Sparse set only, as the regression is defined by the sparse kept inputs. Jobs 9488055–58 (submit_late.sh).
+- Seed noise: a second control fine-tune, seed 1 (same init, other window order), sparse set only: train 9488073, predict 9488074 (afterany on the last arm array), score 9488083. Options: no noise floor; t401 seed spread (wrong protocol); a seed-1 control. Reason: the compare needs a fine-tune noise floor under the fair protocol; cost about 150 core-hours, small next to the first pass.
