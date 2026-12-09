@@ -13,7 +13,7 @@
 #SBATCH --gres=gpu:2080_ti:1
 #SBATCH -c 10
 #SBATCH --mem=48G
-#SBATCH -t 01:30:00
+#SBATCH -t 04:00:00
 #SBATCH -J t412fl
 #SBATCH -o /project/compbio-lab/mfa76/slurm-logs/t412fl-%j.out
 set -euo pipefail
