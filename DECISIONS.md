@@ -211,3 +211,7 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Options: use the first build now; wait.
 - Reason: the PI amended the control rule (keep every cited control, with or without a cell label; drop only the 9 uncited ones). The first build dropped cited controls with no cell, so 340 rows lost their control. Relayed by the EIC blind-gap session.
 - Also: score3 score-fair passed its Fir test (job 9297094, 20 s) on the blind-gap session's chr21 fair smoke: C09M20 gwcorr_sub 0.644.
+## 2026-12-08 -- PI ruling: controls, amended
+- Ruling (PI): training keeps every ChIP control that an EIC row cites, with or without a cell label. Only the controls that no row cites are dropped.
+- Reason: the first build dropped cell-less controls too (21 experiments), and 340 kept rows lost their control (ENCSR001BSB alone was cited by 88 rows). A cited control is the organizers' processing input for an EIC experiment.
+- Consequence: eic_v1_3_2 is rebuilt under the amended rule. The first build is not used.
