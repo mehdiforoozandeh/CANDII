@@ -215,3 +215,9 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Ruling (PI): training keeps every ChIP control that an EIC row cites, with or without a cell label. Only the controls that no row cites are dropped.
 - Reason: the first build dropped cell-less controls too (21 experiments), and 340 kept rows lost their control (ENCSR001BSB alone was cited by 88 rows). A cited control is the organizers' processing input for an EIC experiment.
 - Consequence: eic_v1_3_2 is rebuilt under the amended rule. The first build is not used.
+
+## 2026-12-08 · t409: first pass submitted on eic_v1_3_2
+- Choice: rebuild the neighbor correlation table on eic_v1_3_2 (Fir 9321875) and chain all five fine-tunes afterok on it (new CORR_JOB option in submit_first_pass.sh), rather than wait and poll.
+- Times: TRAIN_TIME 08:00:00 (slowest smoke arm 2.7 s/step × 5,000 steps = 3.75 h); PRED_TIME 02:00:00 (fair smoke 149 s on chr21, so about 23 min for 3 chromosomes).
+- Jobs (ledger /scratch/mforooz/t409/JOBS.tsv): train 9322111/15/30/41/47; predict arrays 9322112–13, 9322116/27, 9322131/32, 9322142/43, 9322148/49; score 9322114/29/39/46/50. Never resubmit.
+- Kit T409 at git 9671547a. Under the PI's compute yes for the 3-chromosome first pass.
