@@ -171,3 +171,13 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 
 ## 2026-12-08 -- PI ruling: laptop relay for the Solar data move
 - Ruling (PI): the synthetic-data session may stream the v3 EIC data Fir -> laptop network -> Solar, without writing to the laptop disk. This is a one-time exception to "datasets never come to this laptop", for this move only.
+
+## 2026-12-08 -- PI alacarte: next round for the EIC blind gap
+Evidence: cruxvault/results/t406/ideas/{model_training,data_inputs,outputs_ensembles}.md, rankloss/RANKLOSS.md.
+| fork | choice | reason |
+|---|---|---|
+| selector | sparse validation AND a new paired-end hold-out fold (13 PE training + 2 PE validation experiments held out, retrain, score vs official EIC bigWigs); a fix must pass both | validation lacks the PE shift and orders methods opposite to blind |
+| cheap fixes (arms) | (1) per-assay Average stack a*model+b*Average+c in p-value space, out-of-fold on training, over Max's head; (2) input +-30 SD clamp diagnostic (20 CPU-h), retrain only if many peak bins clip; (3) dedup-off pre-test on validation | only the stack has blind evidence (CANDI 14th->1st); clamp and dedup are cheap, untested causes |
+| big bet | none now; decide after the cheap round (~3 days) | stack may suffice; fold must exist first |
+| final model | train+val, 3-seed mean, passing fixes, one blind score both truths | PI earlier ruling; seed mean is a free gain |
+Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, rank inputs, group DRO, sharpness covariates, peak-gain map, upper quantile, prediction clip.
