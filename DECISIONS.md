@@ -213,3 +213,6 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Deck headline rule: a sub-part (CRPS scale error) that clears 2× SD while no headline metric does is named in the axis title. Reason: the first build said "no metric moves" while the scale error fell 78%, which hid the main imputation effect. Options were: keep headline-only titles, or name the moved part. Chose the latter.
 - Finding confidence on q98 set to moderate, not strong. Reason: 3 seeds per arm, one confirmation set, no blind scoring.
 - Deck published as a private artifact: https://claude.ai/artifact/XWDU6ANsZHvD1JhpzbtQqx; mirrored in `cruxvault/results/t408/DELIVERABLE.md`.
+
+## 2026-12-08 -- PI ruling: pass rule and round focus
+- PI agreed with rule (a): gain on the PE fold, no harm on sparse validation, mse guard on both. PI: "don't worry about the pass or fail threshold now. focus on finding actionable insights and leads". The round reports effect sizes and leads per arm; thresholds are secondary. Only compute-saving gates stay.
