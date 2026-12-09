@@ -26,6 +26,8 @@
 #   ROUNDS                 calibration rounds (generate CAL_CELLS cells, gate, correct); 0 = none
 #   ANCHOR                 Average h5 over training rows (--anchor-average); empty = unanchored
 #   COUNTS_ROOT            counts_path root written into measurements.tsv (e.g. the Solar path)
+#   EXCLUDE                held-out fold (tools/t412/pefold_exclude.txt): passed to priors_map.py
+#                          and synth_gate.py; COVPRIORS must come from covstudy with that fold
 set -euo pipefail
 REPO=${REPO:-$SLURM_SUBMIT_DIR}
 DATA=${DATA:-/project/compbio-lab/mfa76/t412/data}
@@ -61,6 +63,9 @@ COUNTS_ROOT=${COUNTS_ROOT:-}
 AVERAGE=${AVERAGE:-1}
 GATE_VIEWS=${GATE_VIEWS:-0,1}
 LABELONLY=${LABELONLY:-0}
+EXCLUDE=${EXCLUDE:-}
+XARG=()
+[[ -n "$EXCLUDE" ]] && XARG=(--exclude-experiments "$EXCLUDE")
 W=${SLURM_CPUS_PER_TASK:-1}
 GW=${GEN_WORKERS:-$W}
 export PYTHONPATH=$REPO/src:$REPO/tools
@@ -77,7 +82,7 @@ if [[ "$MAP" == 1 ]]; then
     START=()                       # START_PRIORS: continue from an earlier calibrated file
     [[ -n "${START_PRIORS:-}" ]] && START=(--prev "$START_PRIORS")
     [[ -f "$PRIORS" ]] || $PY "$T/priors_map.py" --priors "$COVPRIORS" --track-stats "$TRACKSTATS" \
-        "${START[@]}" --out "$PRIORS"
+        "${START[@]}" "${XARG[@]}" --out "$PRIORS"
     for ((r = 0; r < ROUNDS; r++)); do
         C=$OUT/calib/r$r
         echo "round $r generate $(date -Is)"
@@ -86,9 +91,9 @@ if [[ "$MAP" == 1 ]]; then
         echo "round $r gate $(date -Is)"
         $PY "$T/synth_gate.py" --tables "$C/tables/synth" --features "$FEATURES" \
             --priors "$COVPRIORS" --out "$OUT/calib/gate_r$r.json" --workers "$W" \
-            --views "$GATE_VIEWS" > /dev/null
+            --views "$GATE_VIEWS" "${XARG[@]}" > /dev/null
         $PY "$T/priors_map.py" --priors "$COVPRIORS" --track-stats "$TRACKSTATS" --prev "$PRIORS" \
-            --calib "$OUT/calib/gate_r$r.json" --out "$OUT/calib/priors_r$((r + 1)).json"
+            --calib "$OUT/calib/gate_r$r.json" "${XARG[@]}" --out "$OUT/calib/priors_r$((r + 1)).json"
         PRIORS=$OUT/calib/priors_r$((r + 1)).json
         rm -rf "$C/measurements" "$OUT/calib/gate_r${r}_work/arrays"
     done
@@ -109,7 +114,8 @@ $PY "$T/synthgen.py" generate "${COMMON[@]}" --out "$OUT" --name "$NAME" --n-cel
 if [[ -n "$FEATURES" && -f "$COVPRIORS" ]] && $PY -c "import scipy" 2>/dev/null; then
     echo "final gate $(date -Is)"
     $PY "$T/synth_gate.py" --tables "$OUT/tables/$NAME" --features "$FEATURES" \
-        --priors "$COVPRIORS" --out "$OUT/gate.json" --workers "$W" --views "$GATE_VIEWS"
+        --priors "$COVPRIORS" --out "$OUT/gate.json" --workers "$W" --views "$GATE_VIEWS" \
+        "${XARG[@]}"
 fi
 # the Average over the synthetic training tracks (synthetic-only training); it reads counts_path,
 # so it is skipped when COUNTS_ROOT points to another cluster

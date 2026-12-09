@@ -37,7 +37,14 @@ is off by default, because it ends the "reads no real counts" property; the PI d
 4. **Components**, i.e. the chromatin-state fields: impulses `tss enh enh_weak biv ctcf`
    (smoothed per assay to its peak width) and domains `body body3` (3'-ramped) `body5`
    (5'-decaying) `pc het bcomp`. The signal of assay a is
-   `(floor + sum_c emission[a,c] * F_c) * exp(comp_beta[a] * compartment)`, normalized to mean 1.
+   `(floor + sum_c emission[a,c] * F_c) * exp(comp_beta[a] * compartment)`, normalized to mean 1;
+   for a broad mark it is then `(1 - w) S + w D_a`, with `w = emission.<a>.dom` the domain share
+   (0-0.95) and `D_a` the assay's **activity domains** (`domain_field`, mean 1): a genome-tied partition into segments of log-normal length (median
+   `dom.len_bins.<a>`, 40-4000 bins = 1-100 kb), shared by all cells; in each cell the segments
+   with the highest mean of the family's driver component (H3K36me3: `body3`; H3K79me2: `body5`;
+   H3K27me3: `pc`; H3K9me3: `het`; H3K4me1: `enh` + `enh_weak`) are on until they cover
+   `dom.cov.<a>` of the bins, each with a log-normal amplitude. The domain draws use their own
+   random stream, so a priors file without domain weights gives the version-3 counts bit for bit.
    Each (cell, assay) signal is multiplied by its own smooth log-normal field (log sd
    `signal.assay_jitter_sd`, correlation length `signal.jitter_scale_bp`), shared by the views of
    the track. Each view multiplies the signal by a second field (log sd `view.rep_jitter_sd`),
@@ -47,7 +54,8 @@ is off by default, because it ends the "reads no real counts" property; the PI d
 5. **Reads** per view (one sequencing setup of one track). Expected units per bin:
    `lambda = D/lines / bins_total * [f * S + (1-f) * B] * gc_curve * mappability`, with
    `f = signal_frac[a] * lab snr`, `B` = copy number x (1 + open-chromatin bias), the GC curve
-   `exp(gc_lin x + gc_quad x^2)` (x = GC - 0.42; lab + platform + view terms) and mappability.
+   `exp(gc_lin x + gc_quad x^2)` (x = GC - 0.42; lab + platform + view terms + the assay's
+   calibrated `gc_lin.<a>`) and mappability.
    With `--features` (the covstudy features h5) mappability is the measured kept fraction per
    map stratum of the empirical proxy (`map_table`, see "Measured priors"); without it, the
    fallback `1 - repeat * exp(-(R_eff - k) / lambda_bp)` (`R_eff` = read length, + 120 bp for PE
@@ -187,6 +195,9 @@ plausible values, not measurements, unless marked "measured".
 | `ext.empirical`, `ext.<class>.median_bp`, `ext.between_lab_logsd`, `ext.within_lab_logsd`, `ext.lab_tail_frac`, `ext.track_tail_frac`, `ext.tail_lo_bp`, `ext.tail_hi_bp` | 0, ... | extension model (`draw_extension`) |
 | `lab.<lab>.ext_median_bp.<class>` | absent | a measured lab's median extension |
 | `lab.<lab>.<param>_se` | absent | per-view SD around a fixed lab or platform value (log scale for `snr`, `nb_size_mult`) |
+| `emission.<assay>.dom`, `dom.len_bins.<assay>`, `dom.cov.<assay>` | 0, 800, 0.08 | activity-domain share of the signal (0-0.95), median segment length (bins), coverage (`domain_field`) |
+| `dom.len_sigma`, `dom.amp_sd`, `dom.select_sd`, `dom.edge_sd` | 0.8, 0.5, 0.5, 4 | log sd of segment lengths, of domain amplitude, of the per-cell selection noise; edge smoothing (bins). Choices, not measured |
+| `gc_lin.<assay>` | 0 | per-assay GC slope added to every view's GC curve (calibrated) |
 
 Mapping for the covariate study (`cruxvault/results/t412/covstudy/priors.json`): a measured lab
 GC curve goes to `lab.<lab>.gc_lin` / `gc_quad`; a measured lab signal-to-noise ratio, relative
@@ -221,6 +232,10 @@ in_eic = train minus the shifted-setup holdout). The file's `_doc` repeats this 
 | `width.<assay>` | `peak_len_bins_mean`, `acf_len_bins` | calibrated (assays with an impulse emission): x the measured / synthetic peak length ratio, only in rounds where the top-1 % share passes (a weak signal also shortens the called peaks); the autocorrelation length is reported only |
 | `signal.assay_jitter_sd` | `biology.cross_assay_corr` (1 kb) | calibrated: + 1.5 x median (synthetic - measured) Pearson |
 | `background.field_sd` | `biology.same_assay_across_cells` (1 kb) | starts at 0.5; calibrated: - 2.0 x median (synthetic - measured) Pearson |
+| `dom.len_bins.<a>`, `dom.cov.<a>` (H3K36me3, H3K27me3, H3K9me3, H3K79me2, H3K4me1) | `biology.per_assay.<a>.acf_median` minus the input control's, `domain_frac` | tau = decay length of log(acf - acf_control) over lags 16-400; length = tau / (1 - cov), clipped 40-4000 bins; cov = median domain_frac |
+| `emission.<a>.dom` | `acf_median` at lag 32 | starts at 0.5; calibrated: + 2 x (measured - synthetic), clipped to [0.02, 0.95] (a bounded share: a multiplicative weight grew without bound against the top-1 % calibration of `signal_frac`) |
+| `gc_lin.<a>` | `gc_slope` | calibrated: + (measured - synthetic), step <= 6, assays with >= 3 measured tracks |
+| shape donors | | an assay with no measured prior track (H3F3A once the paired-end fold is held out) copies `signal_frac`, `floor`, `width`, `gc_lin`, `nb_size` from its family's best-measured assay, else from H2AFZ (`_source.shape_donors`) |
 
 Left at their defaults (not measured, or the measurement is not usable): `emission.*`,
 `comp_beta.*`, `nb_size.*` (`nb_phi_local` is a coverage-level statistic and unreliable,
@@ -243,7 +258,9 @@ gate.json` computes on the synthetic view-0 tracks the covariate study's own sta
 (`covstudy.profile_stats`, `biology`, `strat_sums`, `stratum_logratio`) and compares them with
 priors.json. It prints a table (synthetic / measured, ratio or difference, pass or warn) and
 writes it to `gate.txt` beside the JSON. Tolerances are in its docstring: top-1 % share within
-x1.5, autocorrelation and peak length within x2, zero fraction within 0.05, GC and map slope
+x1.5, autocorrelation and peak length within x2, the median autocorrelation at lag 32 and 400
+bins (0.8 and 10 kb: the broad-domain plateau and its decay) within 0.10, the domain fraction
+within x1.5, zero fraction within 0.05, GC and map slope
 within one between-lab SD, extension and coverage per million reads within x1.25, cross-assay and
 same-assay-across-cells Pearson at 1 kb within 0.15 per pair (the statistic passes when the
 median |diff| <= 0.10 and >= 70 % of pairs pass), read-length contrasts within 0.3 per map stratum
@@ -259,6 +276,20 @@ from the assay median; synthetic tracks of views 0 and 1 against the prior track
 `track_stats.tsv`): log top-1 % share (measured 0.48), log extension of ChIP tracks (0.21) and
 zero fraction (0.068). The spread of log top1 calibrates `view.snr_sd`, and the spread of log
 extension calibrates `ext.within_lab_logsd` (each: sqrt(old^2 + measured^2 - synthetic^2)).
+
+## Held-out fold (`--exclude-experiments`)
+
+The PI's paired-end fold (`tools/t412/pefold_exclude.txt`, 15 experiments) is removed from every
+input that real data reaches: (1) the covariate study (`COVSTUDY_EXCLUDE=<file>` in covstudy.py,
+run into its own `COVSTUDY_OUT`; priors.json records the list in `source.exclude_experiments`;
+the fold's ENCSR539TKY has a MAPQ-0 view without a crop arm, so the mapproxy feature changes);
+(2) `priors_map.py --exclude-experiments` (drops its track_stats.tsv rows and refuses a priors.json
+aggregated with another list); (3) `synth_gate.py --exclude-experiments` (same check; spreads);
+(4) `synthgen.py average --exclude-experiments` (the anchor Average); (5) `synthgen.py merge
+--exclude-experiments` (every real row and view of those experiments, any in_eic, and their
+pairs; `build_info.json` lists what was removed). The job script passes `EXCLUDE` to (2) and (3).
+A row is excluded when its experiment, or the experiment prefix of its measurement id, parent or
+subset source, is listed.
 
 ## Shape variation and the label-only control
 

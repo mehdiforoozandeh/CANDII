@@ -395,3 +395,219 @@ def test_regeneration_is_reproducible(gen, tmp_path):
                         counts_root="/solar/x")
         outs.append((G.content_sums(tmp_path / k), (td / "measurements.tsv").read_bytes()))
     assert outs[0] == outs[1]
+
+
+# ------------------------------------------------------------------ broad-mark activity domains
+
+def _acf(x: np.ndarray, lag: int) -> float:
+    y = np.log1p(x / max(float(x.mean()), 1e-9))
+    y = y - y.mean()
+    return float((y[:-lag] @ y[lag:]) / max(float(y @ y), 1e-12))
+
+
+def test_domains_off_by_default_and_broaden_the_signal(gen, tmp_path):
+    """With emission.<assay>.dom = 0 (default) no domain field is built; with it on, the H3K36me3
+    and H3K27me3 counts gain long-range autocorrelation (lag 32 bins = 0.8 kb)."""
+    tmp, _ = gen
+    P0, _ = G.load_priors(None)
+    assert G.domain_assays(P0) == []
+    pri = {**PRIORS, "_source": "test"}
+    pri_dom = json.loads(json.dumps(pri))
+    pri_dom.update({f"emission.{a}.dom": 0.8 for a in ("H3K36me3", "H3K27me3")})
+    pri_dom.update({f"dom.len_bins.{a}": 300.0 for a in ("H3K36me3", "H3K27me3")})
+    pri_dom.update({f"signal_frac.{a}": 0.6 for a in ("H3K36me3", "H3K27me3")})
+    pri_nod = {k: v for k, v in pri_dom.items() if not k.startswith("emission.")}
+    acf = {}
+    for tag, p in (("dom", pri_dom), ("nodom", pri_nod)):
+        f = tmp_path / f"{tag}.json"
+        f.write_text(json.dumps(p))
+        td = G.generate(tmp_path / tag, tmp / "genome_src", COV, priors=f, n_cells=2, n_views=1,
+                        assays=["H3K36me3", "H3K27me3", "H3K4me3", C.CONTROL], seed=5)
+        for r in _rows(td):
+            with h5py.File(r["counts_path"][3:]) as h:
+                x = np.concatenate([h[c][:].astype(float) for c in CHROMS])
+            acf.setdefault((tag, r["assay"]), []).append(_acf(x, 32))
+    for a in ("H3K36me3", "H3K27me3"):
+        assert np.mean(acf[("dom", a)]) > np.mean(acf[("nodom", a)]) + 0.05, (a, acf)
+
+
+def test_domain_segments_and_field():
+    P, _ = G.load_priors(None)
+    P["dom.len_bins.H3K36me3"] = 500.0
+    st = G.domain_segments(200000, P, "H3K36me3", np.random.default_rng(0))
+    lens = np.diff(np.concatenate([st, [200000]]))
+    assert st[0] == 0 and (lens[:-1] >= 40).all() and (lens <= 4000).all()
+    assert 300 < np.median(lens[:-1]) < 800
+    F = {"body3": np.zeros(200000, np.float32)}
+    F["body3"][50000:90000] = 1.0
+    valid = np.ones(200000, bool)
+    P["dom.cov.H3K36me3"] = 0.1
+    D = G.domain_field(F, st, "H3K36me3", valid, P, np.random.default_rng(1))
+    assert abs(float(D.mean()) - 1.0) < 1e-3
+    assert 0.07 < float((D > 0.05).mean()) < 0.2              # coverage near dom.cov
+    assert D[55000:85000].mean() > 3 * D.mean()               # the driver's region is on
+
+
+def test_domain_keys_fit_from_measured_acf():
+    import priors_map as PM
+    m = PM.build(PRIORS_JSON, TRACK_STATS)
+    bio = json.loads(PRIORS_JSON.read_text())["biology"]["per_assay"]
+    for a in PM.DOMAIN_ASSAYS:
+        assert 40 <= m[f"dom.len_bins.{a}"] <= 4000
+        assert m[f"dom.cov.{a}"] == bio[a]["domain_frac"]["median"]
+        assert m[f"emission.{a}.dom"] == PM.DOM_W0
+    # H3K36me3 decays more slowly than H3K4me1 in the measured curves (gene bodies vs enhancers)
+    assert m["dom.len_bins.H3K36me3"] > 2 * m["dom.len_bins.H3K4me1"]
+
+
+def test_calibration_moves_domain_weight_and_gc_term():
+    import priors_map as PM
+    gate = {"per_assay": {
+        "H3K36me3": {"n_meas": 22, "acf_32": {"syn": 0.2, "meas": 0.4},
+                     "gc_slope": {"syn": -1.0, "meas": 2.4}},
+        "H3K27ac": {"n_meas": 21, "gc_slope": {"syn": 1.6, "meas": 3.9}},
+        "H4K12ac": {"n_meas": 1, "gc_slope": {"syn": 1.5, "meas": 12.2}}}}
+    P, log = PM.calibrate({"emission.H3K36me3.dom": 0.5}, gate)
+    assert P["emission.H3K36me3.dom"] == pytest.approx(0.9)          # 0.5 + 2 x (0.4 - 0.2)
+    P, log = PM.calibrate({"emission.H3K36me3.dom": 1.0}, gate)
+    assert P["emission.H3K36me3.dom"] == pytest.approx(PM.DOM_W_MAX)  # 1.0 + 2 x 0.2, capped
+    assert P["gc_lin.H3K36me3"] == pytest.approx(3.4)
+    assert P["gc_lin.H3K27ac"] == pytest.approx(2.3)
+    assert "gc_lin.H4K12ac" not in P                                 # one measured track
+    assert "emission.H3K27ac.dom" not in P                           # domains off: untouched
+
+
+def test_label_only_files_stay_byte_consistent():
+    import priors_map as PM
+    for s in ("anchored", "unanchored"):
+        d = json.loads((_ROOT / "tools" / "t412" / f"priors_calibrated_{s}.json").read_text())
+        lo = (_ROOT / "tools" / "t412" / f"priors_calibrated_{s}_labelonly.json").read_text()
+        assert json.dumps(PM.label_only(d), indent=1) == lo
+    d = {"emission.H3K36me3.dom": 2.0, "gc_lin.H3K27ac": 1.5, "view.snr_sd": 0.6,
+         f"lab.{G.SNYDER}.snr": 1.2}
+    lo = PM.label_only(d)
+    assert lo["view.snr_sd"] == 0.0 and f"lab.{G.SNYDER}.snr" not in lo
+    assert lo["emission.H3K36me3.dom"] == 2.0 and lo["gc_lin.H3K27ac"] == 1.5   # per cell/assay
+
+
+# ------------------------------------------------------------------ held-out fold exclusion
+
+FOLD = _ROOT / "tools" / "t412" / "pefold_exclude.txt"
+
+
+def _fold_tables(tmp_path: Path) -> Path:
+    """Fixture real tables in which two experiments carry fold ids: ENCSR987PNT (train) and
+    ENCSR806XIU (validation); every view keeps the experiment column."""
+    td = synth.make_synthetic_tables(tmp_path / "real", chrom_bins=CHROMS)
+    (td / "covariates.json").write_bytes(COV.read_bytes())
+    rows = _rows(td)
+    ren = {"ENCSR000002": "ENCSR987PNT", "ENCSR000003": "ENCSR806XIU"}
+    for r in rows:
+        r["experiment"] = ren.get(r["experiment"], r["experiment"])
+    G.write_tsv(td / "measurements.tsv", D.MEASUREMENT_COLUMNS, rows)
+    return td
+
+
+def test_exclusion_list_and_row_rule(tmp_path):
+    ids = G.read_exclusions(FOLD)
+    assert len(ids) == 15 and "ENCSR987PNT" in ids and "ENCSR536SZD" in ids
+    empty = tmp_path / "e.txt"
+    empty.write_text("# nothing\n\n")
+    with pytest.raises(ValueError):
+        G.read_exclusions(empty)
+    assert G.row_excluded({"experiment": "ENCSR987PNT"}, ids)
+    assert G.row_excluded({"experiment": "", "measurement_id": "ENCSR987PNT.br1.uniform.base"},
+                          ids)
+    assert G.row_excluded({"experiment": "X", "measurement_id": "X.a",
+                           "parent_measurement_id": "ENCSR536SZD.pooled.uniform.base"}, ids)
+    assert not G.row_excluded({"experiment": "ENCSR000001",
+                               "measurement_id": "ENCSR000001.pooled.uniform.base"}, ids)
+
+
+def test_merge_and_average_drop_the_fold(gen, tmp_path):
+    tmp, _ = gen
+    real_td = _fold_tables(tmp_path)
+    syn_td = G.generate(tmp_path / "syn", tmp_path / "real" / "genome", COV, n_cells=2,
+                        n_views=2, assays=["H3K4me3", C.CONTROL], seed=2)
+    fold = {"ENCSR987PNT", "ENCSR806XIU"}
+    n_fold = sum(r["experiment"] in fold for r in _rows(real_td))
+    assert n_fold == 8
+    for mix in ("real_base", "real_aug", "real_base_syn", "real_aug_syn"):
+        out = G.merge(real_td, syn_td, tmp_path / "m", mix=mix, name=mix,
+                      exclude_experiments=FOLD)
+        rows = _rows(out)
+        assert not [r for r in rows if r["experiment"] in fold], mix
+        ids = {r["measurement_id"] for r in rows}
+        pairs = list(csv.DictReader(open(out / "pairs.tsv"), delimiter="\t"))
+        assert all(p["a"] in ids and p["b"] in ids for p in pairs)
+        info = json.loads((out / "build_info.json").read_text())
+        assert len(info["excluded_experiments"]) == 15
+        assert sorted(set(info["excluded_experiments"]) - set(info["excluded_ids_not_found"])) \
+            == sorted(fold)
+        if mix == "real_aug":
+            assert info["rows_excluded"] == n_fold
+    keep = G.merge(real_td, syn_td, tmp_path / "m", mix="real_aug", name="all")
+    assert len(_rows(keep)) == len(_rows(real_td))
+    avg = G.build_average(real_td, tmp_path / "avg.h5", {"context_bins": 1},
+                          exclude_experiments=FOLD)
+    full = G.build_average(real_td, tmp_path / "avg_full.h5", {"context_bins": 1})
+    with h5py.File(avg) as f, h5py.File(full) as g:
+        summed = {m for k in f for m in f[k].attrs["measurement_ids"]}
+        summed_full = {m for k in g for m in g[k].attrs["measurement_ids"]}
+        assert len(f.attrs["exclude_experiments"]) == 15
+    assert "ENCSR000002.pooled.uniform.base" in summed_full
+    assert "ENCSR000002.pooled.uniform.base" not in summed
+    assert summed == summed_full - {"ENCSR000002.pooled.uniform.base"}
+    assert not (tmp_path / ".avg_tables").exists()
+
+
+def test_priors_map_and_gate_need_a_priors_file_built_without_the_fold(tmp_path):
+    import priors_map as PM
+    with pytest.raises(ValueError, match="COVSTUDY_EXCLUDE"):
+        PM.build(PRIORS_JSON, TRACK_STATS, exclude_experiments=FOLD)
+    pri = json.loads(PRIORS_JSON.read_text())
+    pri["source"]["exclude_experiments"] = sorted(G.read_exclusions(FOLD))
+    del pri["biology"]["per_assay"]["H3F3A"]       # its only prior track is in the fold
+    pj = tmp_path / "priors.json"
+    pj.write_text(json.dumps(pri))
+    m = PM.build(pj, TRACK_STATS, exclude_experiments=FOLD)
+    assert m["_source"]["exclude_experiments"] == pri["source"]["exclude_experiments"]
+    # H3F3A takes its shape keys from H2AFZ instead of failing
+    assert m["_source"]["shape_donors"] == {"H3F3A": "H2AFZ"}
+    P, _ = G.load_priors(None)
+    for s in PM.SHAPE_KEYS:
+        assert m[f"{s}.H3F3A"] == m.get(f"{s}.H2AFZ", P[f"{s}.H2AFZ"])
+    # the fold's tracks leave the extension prior (ENCSR987PNT is not in track_stats as prior)
+    full = PM.build(PRIORS_JSON, TRACK_STATS)
+    ts = [t for t in csv.DictReader(open(TRACK_STATS), delimiter="\t")
+          if t["set"] == "prior" and G.row_excluded(t, G.read_exclusions(FOLD))]
+    assert ts and m["ext.narrow_histone.median_bp"] > 0
+    assert any(m[k] != full[k] for k in m if k.startswith("ext.") and k in full)
+
+
+def test_covstudy_read_rows_drops_the_fold(tmp_path):
+    import covstudy as CS
+    td = _fold_tables(tmp_path)
+    rows, _ = CS.read_rows(td, exclude=str(FOLD))
+    fold = [r for r in rows if r["experiment"] in ("ENCSR987PNT", "ENCSR806XIU")]
+    assert fold and all(r["excluded"] and not r["prior"] and not r["usable"]
+                        and not r["holdout"] for r in fold)
+    rest = [r for r in rows if r not in fold and r["in_eic"] == "train"
+            and r["assay"] != C.CONTROL]
+    assert any(r["prior"] for r in rest) and all(r["prior"] or r["holdout"] for r in rest)
+
+
+def test_chip_se_pe_step_falls_back_to_dnase_without_histone_se_views(tmp_path):
+    """All histone se views are in the paired-end fold: the ChIP SE -> PE mappability step is
+    then the DNase-seq step with its 36 bp anchor (and the gate skips the histone path)."""
+    import priors_map as PM
+    pri = json.loads(PRIORS_JSON.read_text())
+    del pri["blind_setup_path"]["histone"]
+    pj = tmp_path / "p.json"
+    pj.write_text(json.dumps(pri))
+    m = PM.build(pj, TRACK_STATS)
+    dn = pri["blind_setup_path"]["accessibility_dnase"]["steps"]["36SE_to_36PE"]["mean"]
+    assert [m[f"map.sepe.chip.{i}"] for i in range(G.N_MAP)] == [float(x) for x in dn]
+    assert m["map.sepe_anchor.chip"] == 36.0
+    import synth_gate as SG
+    assert SG.compare_contrasts({}, {}, pri, None) == {}

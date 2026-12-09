@@ -10,6 +10,8 @@ Rows used for the priors ("prior rows"): in_eic == train, minus
     row (in eic_v1_3_1 this is ENCSR987PNT only; the Snyder ATAC-seq rows stay prior rows);
   * ChIP controls that no EIC row cites (control_measurement_id) and controls without a cell.
 The holdout rows are measured too, but only as an out-of-sample check of the priors.
+With COVSTUDY_EXCLUDE=<file> (a held-out fold) the listed experiments, all views, are removed
+from every stage, and priors.json records them in source.exclude_experiments.
 
 Stages (each is idempotent: it skips outputs that exist):
   features   GC fraction of a 225 bp window centred on each bin (gc225), valid mask
@@ -51,6 +53,9 @@ OUT = os.environ.get("COVSTUDY_OUT", "/scratch/mforooz/t412/covstudy")
 #: COVSTUDY_CHROMS / COVSTUDY_VERIFY exist only for the local smoke test on tiny synthetic tables
 CHROMS = tuple(os.environ.get("COVSTUDY_CHROMS", "chr1,chr8,chr21").split(","))
 VERIFY_CHROMS = tuple(os.environ.get("COVSTUDY_VERIFY", "chr12").split(","))
+#: a held-out fold (file, one experiment id per line): every row and view of those experiments
+#: is neither a prior nor a holdout row in any stage; run it with its own COVSTUDY_OUT
+EXCLUDE = os.environ.get("COVSTUDY_EXCLUDE", "")
 RES = 25
 SNYDER = "Michael Snyder, Stanford"
 CONTROL = "chipseq-control"
@@ -72,8 +77,24 @@ def log(*a):
 
 # ----------------------------------------------------------------------------- rows
 
-def read_rows(tables=TABLES):
+def excluded_ids(path=None):
+    path = EXCLUDE if path is None else path
+    if not path:
+        return set()
+    ids = {ln.split("#", 1)[0].strip() for ln in open(path, encoding="utf-8")} - {""}
+    if not ids:
+        raise ValueError(f"{path}: no experiment ids")
+    return ids
+
+
+def read_rows(tables=TABLES, exclude=None):
     rows = list(csv.DictReader(open(Path(tables) / "measurements.tsv"), delimiter="\t"))
+    xids = excluded_ids(exclude)
+    for r in rows:
+        r["excluded"] = bool(xids) and any(
+            (v or "").split(".", 1)[0] in xids for v in (
+                r["experiment"], r["measurement_id"], r.get("parent_measurement_id"),
+                r.get("reads_subset_of")))
     by = {r["measurement_id"]: r for r in rows}
     train = [r for r in rows if r["in_eic"] == "train"]
     hold_exp = set()
@@ -90,8 +111,11 @@ def read_rows(tables=TABLES):
         r["holdout"] = r["experiment"] in hold_exp
         drop = (r["assay"] == CONTROL and (not r["cell"] or r["experiment"] not in cited))
         r["dropped_control"] = drop
-        r["prior"] = r["in_eic"] == "train" and not r["holdout"] and not drop
-        r["usable"] = r["in_eic"] == "train" and not drop  # prior rows + holdout rows
+        if r["excluded"]:
+            r["holdout"] = False
+        r["prior"] = r["in_eic"] == "train" and not r["holdout"] and not drop and not r["excluded"]
+        r["usable"] = (r["in_eic"] == "train" and not drop  # prior rows + holdout rows
+                       and not r["excluded"])
         r["path"] = r["counts_path"][3:] if r["counts_path"].startswith("h5:") else r["counts_path"]
     return rows, by
 
@@ -425,7 +449,7 @@ def stage_tracks(args):
     rows, by = read_rows()
     for d in ("tracks", "arrays"):
         (Path(OUT) / d).mkdir(parents=True, exist_ok=True)
-    todo = [r for r in rows if r["in_eic"] == "train" and not r["arm_knob"]
+    todo = [r for r in rows if r["in_eic"] == "train" and not r["arm_knob"] and not r["excluded"]
             and os.path.exists(r["path"])]
     todo = shard(todo, args)
     log(f"tracks: {len(todo)} train base rows")
@@ -616,6 +640,11 @@ def stage_aggregate(args):
     for p in (Path(OUT) / "pairs_verify").glob("*.json"):
         s = json.load(open(p))
         PV[s["measurement_id"]] = s
+    # cached outputs of excluded (or unknown) rows never enter the aggregate
+    T = {m: s for m, s in T.items() if m in by and not by[m]["excluded"]}
+    P = {m: s for m, s in P.items() if m in by and not by[m]["excluded"]
+         and not by.get(s.get("base"), {}).get("excluded")}
+    PV = {m: s for m, s in PV.items() if m in by and not by[m]["excluded"]}
     with h5py.File(Path(OUT) / "features.h5", "r") as f:
         cuts = f["mapproxy"].attrs["cuts"].tolist()
         n_mq = int(f["mapproxy"].attrs["n_pairs"])
@@ -1243,7 +1272,8 @@ def make_priors(res, base):
         "source": {"tables": TABLES, "chroms": list(CHROMS), "resolution_bp": RES,
                    "rows": "in_eic == train minus the shifted-setup holdout (narrow-histone "
                            "Snyder / PE 100 bp experiment ENCSR987PNT, all views) minus uncited "
-                           "and cell-less controls", "features_h5": f"{OUT}/features.h5"},
+                           "and cell-less controls", "features_h5": f"{OUT}/features.h5",
+                   "exclude_experiments": sorted(excluded_ids())},
         "map_strata": {"labels": res["map_strata"], "cuts": res["map_cuts"],
                        "track": "features.h5 mapproxy/<chrom>"},
         "gc_edges": res["gc_edges"],

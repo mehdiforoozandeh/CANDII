@@ -213,11 +213,20 @@ def default_priors() -> dict:
         "ext.empirical": 0.0, "ext.between_lab_logsd": 0.2, "ext.within_lab_logsd": 0.15,
         "ext.lab_tail_frac": 0.0, "ext.track_tail_frac": 0.0, "ext.tail_lo_bp": 300.0,
         "ext.tail_hi_bp": 450.0,
+        # broad-mark activity domains (`domain_field`): log sd of segment lengths, of the
+        # per-domain amplitude and of the per-cell selection noise; edge smoothing sd in bins
+        "dom.len_sigma": 0.8, "dom.amp_sd": 0.5, "dom.select_sd": 0.5, "dom.edge_sd": 4.0,
     }
     for a, fam in FAMILY_OF.items():
         emit, width, beta, sig, size = FAMILIES[fam]
         for comp in COMPONENTS:
             p[f"emission.{a}.{comp}"] = float(emit.get(comp, 0.0))
+        # activity domains (off until priors_map.py sets the weight) and a per-assay GC slope
+        # added to every view's GC curve (calibrated by priors_map.py; 0 = version-3 output)
+        p[f"emission.{a}.dom"] = 0.0
+        p[f"dom.len_bins.{a}"] = 800.0
+        p[f"dom.cov.{a}"] = 0.08
+        p[f"gc_lin.{a}"] = 0.0
         p[f"width.{a}"] = float(width)
         p[f"comp_beta.{a}"] = float(beta)
         p[f"signal_frac.{a}"] = float(sig)
@@ -524,6 +533,7 @@ class ChromAnnot:
     e_amp: np.ndarray
     tad_u: np.ndarray                 # [n_tads, n_groups] domain co-regulation
     bfield: np.ndarray | None = None  # standardized shared coverage field (background.field_*)
+    dom_seg: dict | None = None       # assay -> int64 segment starts (activity domains)
 
 
 def load_anchor(average_h5, chroms: dict) -> dict:
@@ -722,8 +732,65 @@ def cell_fields(cell: Cell, an: ChromAnnot, feat: Feat, P: dict, rng) -> dict:
     return F
 
 
+#: the cell component whose mean over a segment selects the activity domains of an assay family
+#: (transcription-coupled marks over expressed gene bodies, Polycomb and heterochromatin marks
+#: over their repressive components, H3K4me1 over enhancer clusters)
+DOMAIN_DRIVER = {"k36me3": ("body3",), "k79me2": ("body5",), "k79me1": ("body5", "body"),
+                 "h4k20me1": ("body",), "k27me3": ("pc",), "k9me3": ("het",),
+                 "k9me2": ("bcomp",), "k4me1": ("enh", "enh_weak")}
+
+
+def domain_assays(P: dict) -> list:
+    """Assays whose activity-domain weight is on (`emission.<assay>.dom` > 0)."""
+    return [a for a in C.TRACKS if P.get(f"emission.{a}.dom", 0.0) > 0
+            and FAMILY_OF[a] in DOMAIN_DRIVER]
+
+
+def domain_segments(n: int, P: dict, assay: str, rng) -> np.ndarray:
+    """Starts of a genome-tied partition of n bins into segments with log-normal lengths (median
+    `dom.len_bins.<assay>`, log sd `dom.len_sigma`), clipped to 40-4000 bins (1-100 kb), with a
+    random phase. Shared by every cell, so domain boundaries sit at the same loci in all cells."""
+    med = float(np.clip(P[f"dom.len_bins.{assay}"], 40, 4000))
+    k = int(n / med * 3) + 8
+    lens = np.clip(rng.lognormal(math.log(med), P["dom.len_sigma"], k), 40, 4000).astype(np.int64)
+    while lens.sum() < 2 * n:
+        lens = np.concatenate([lens, lens])
+    ends = np.cumsum(lens) - int(rng.integers(0, lens[0]))
+    return np.concatenate([[0], ends[(ends > 0) & (ends < n)]]).astype(np.int64)
+
+
+def domain_field(F: dict, starts: np.ndarray, assay: str, valid: np.ndarray, P: dict,
+                 rng) -> np.ndarray:
+    """Activity domains of one assay in one cell: the segments (`domain_segments`) with the
+    highest mean of the cell's driver component (`DOMAIN_DRIVER`) x a log-normal selection noise
+    (`dom.select_sd`) are on until they cover `dom.cov.<assay>` of the valid bins; each carries a
+    log-normal amplitude (`dom.amp_sd`); edges are smoothed (`dom.edge_sd`). Returned with mean
+    1 over the valid bins (float32)."""
+    n = valid.shape[0]
+    drv = sum(F[c] for c in DOMAIN_DRIVER[FAMILY_OF[assay]]).astype(np.float64)
+    ends = np.concatenate([starts[1:], [n]])
+    cs = np.concatenate([[0.0], np.cumsum(drv)])
+    cv = np.concatenate([[0], np.cumsum(valid, dtype=np.int64)])
+    lens = ends - starts
+    mean = (cs[ends] - cs[starts]) / np.maximum(lens, 1)
+    sd = P["dom.select_sd"]
+    score = (mean + 1e-3 * float(drv.mean()) + 1e-12) * np.exp(sd * rng.standard_normal(lens.size))
+    order = np.argsort(-score, kind="stable")
+    nval = (cv[ends] - cv[starts])[order]
+    target = P[f"dom.cov.{assay}"] * float(valid.sum())
+    k = int(np.searchsorted(np.cumsum(nval), target)) + 1
+    amp = np.zeros(lens.size)
+    asd = P["dom.amp_sd"]
+    amp[order[:k]] = np.exp(asd * rng.standard_normal(min(k, lens.size)) - 0.5 * asd * asd)
+    D = gauss_smooth(np.repeat(amp, lens).astype(np.float32), P["dom.edge_sd"])
+    m = float(D[valid].mean()) if valid.any() else 0.0
+    return (D / max(m, 1e-9)).astype(np.float32)
+
+
 def assay_signal(assay: str, F: dict, cache: dict, P: dict) -> np.ndarray:
-    """Unnormalized signal: (floor + sum_c w[a,c] F_c) x exp(beta_a comp)."""
+    """Unnormalized signal: (floor + sum_c w[a,c] F_c) x exp(beta_a comp). The activity domains
+    (`domain_field`) are mixed in by `_gen_cell`: signal = (1 - w) S / mean(S) + w D_a, with
+    w = emission.<assay>.dom the domain share in [0, 1]."""
     width = P[f"width.{assay}"]
     s = np.full(F["tss"].shape[0], P.get(f"floor.{assay}", P["signal.floor"]), np.float32)
     for comp in COMPONENTS:
@@ -1007,12 +1074,22 @@ def _gen_cell(cell: Cell) -> list:
     chroms = list(feats)
     rng = np.random.default_rng([cell.seed, 1])
     S, acc, cnv, comp = {}, {}, {}, {}
-    for c in chroms:
+    dom = [a for a in domain_assays(P) if a in cell.assays]
+    for ci, c in enumerate(chroms):
         F = cell_fields(cell, ctx.annots[c], feats[c], P, rng)
+        for a in dom:                           # own stream: the main draws stay as before
+            F[f"_dom.{a}"] = domain_field(F, ctx.annots[c].dom_seg[a], a, feats[c].valid, P,
+                                          np.random.default_rng([cell.seed, 3, ci,
+                                                                 C.TRACK_INDEX[a]]))
         cache = {}
         S[c] = {a: assay_signal(a, F, cache, P) * _jitter(rng, feats[c].n,
                                                           P["signal.assay_jitter_sd"], P)
                 for a in cell.assays if a != C.CONTROL}
+        v = feats[c].valid
+        for a in dom:                           # activity domains take the share w of the signal
+            w = min(max(P[f"emission.{a}.dom"], 0.0), 1.0)
+            m = float(S[c][a][v].mean()) if v.any() else 1.0
+            S[c][a] = ((1.0 - w) * S[c][a] / max(m, 1e-9) + w * F[f"_dom.{a}"]).astype(np.float32)
         if ctx.biology == "shifted":            # control: each assay moved by its own offset
             n = feats[c].n
             S[c] = {a: np.roll(s, int(rng.integers(n // 4, max(n // 4 + 1, 3 * n // 4))))
@@ -1081,7 +1158,8 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     frag_per_read = 0.5 if (paired and cls != "accessibility_dnase") else 1.0
     f = 0.0 if a == C.CONTROL else min(0.95, P[f"signal_frac.{a}"] * lab["snr"]
                                        * math.exp(rng.normal(0, P["view.snr_sd"])))
-    gc_lin = lab["gc_lin"] + plat["gc_lin"] + rng.normal(0, P["view.gc_lin_sd"])
+    gc_lin = (lab["gc_lin"] + plat["gc_lin"] + rng.normal(0, P["view.gc_lin_sd"])
+              + P.get(f"gc_lin.{a}", 0.0))       # the assay's calibrated GC term
     gc_quad = lab["gc_quad"]
     nb = P[f"nb_size.{a}"] * plat["nb_mult"]
     err = P["xcor.err_pe_bp"] if paired else P["xcor.err_se_bp"]
@@ -1270,6 +1348,9 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
               if anchor_average else {})
     annots = {c: build_annotation(ft, P, np.random.default_rng([seed, 1, i]), anchor.get(c))
               for i, (c, ft) in enumerate(feats.items())}
+    for i, (c, ft) in enumerate(feats.items()):     # activity-domain boundaries (own stream)
+        annots[c].dom_seg = {a: domain_segments(ft.n, P, a, np.random.default_rng(
+            [seed, 5, i, C.TRACK_INDEX[a]])) for a in domain_assays(P)}
     cells = plan_cells(n_cells, n_views, n_extra, list(core or CORE), P, vocab, seed, assays,
                        biology)
     _CTX = Ctx(root, feats, annots, P, list(arms), vocab, biology,
@@ -1358,13 +1439,51 @@ def estimate(n_cells, n_views, n_extra, arms, n_bins_total, core=None) -> dict:
     return {"measurements": int(n_meas), "gb": round(n_meas * n_bins_total * 1.0 / 1e9, 2)}
 
 
+# ------------------------------------------------------------------ experiment exclusion
+
+def read_exclusions(path) -> set:
+    """Experiment ids (one ENCSR id per line; blank lines and `#` comments skipped) of a held-out
+    fold. An empty list is an error: an exclusion that removes nothing must not pass silently."""
+    ids = set()
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        s = line.split("#", 1)[0].strip()
+        if s:
+            ids.add(s)
+    if not ids:
+        raise ValueError(f"{path}: no experiment ids")
+    return ids
+
+
+def _exp_of(mid: str) -> str:
+    return (mid or "").split(".", 1)[0]
+
+
+def row_excluded(r: dict, ids: set) -> bool:
+    """A row is excluded when its experiment is in `ids`, or its measurement id, parent or
+    subset source belongs to such an experiment (every view of a held-out experiment)."""
+    return bool(ids) and ((r.get("experiment") or "") in ids
+                          or _exp_of(r.get("measurement_id", "")) in ids
+                          or _exp_of(r.get("parent_measurement_id", "")) in ids
+                          or _exp_of(r.get("reads_subset_of", "")) in ids)
+
+
+def check_priors_exclusion(pri: dict, ids: set, path="priors.json") -> None:
+    """A covstudy priors.json is an aggregate: it must have been built with the same exclusion
+    (covstudy.py COVSTUDY_EXCLUDE writes source.exclude_experiments)."""
+    have = set((pri.get("source") or {}).get("exclude_experiments") or [])
+    if have != set(ids):
+        raise ValueError(f"{path} was aggregated with {len(have)} excluded experiments, not the "
+                         f"{len(ids)} given: rerun covstudy.py with COVSTUDY_EXCLUDE=<file>")
+
+
 # ------------------------------------------------------------------ merge
 
-MIXES = ("synthetic", "real_base", "real_aug", "real_base_syn", "real_aug_syn")
+MIXES =("synthetic", "real_base", "real_aug", "real_base_syn", "real_aug_syn")
 
 
 def merge(real_tables, syn_tables, out_root, *, mix: str, name: str = "merged",
-          syn_frac: float | None = None, genome=None, rewrite_prefix=()) -> Path:
+          syn_frac: float | None = None, genome=None, rewrite_prefix=(),
+          exclude_experiments=None) -> Path:
     """Write out_root/tables/<name> from a real tables dir and a synthetic one.
 
     mix: synthetic (synthetic rows only; score on the real tables, whose covariates.json is the
@@ -1373,7 +1492,9 @@ def merge(real_tables, syn_tables, out_root, *, mix: str, name: str = "merged",
     rows are always kept as they are. `syn_frac` (the synthetic share of training windows): the
     sampler draws a training cell uniformly, so the share is n_syn / (n_syn + n_real) over
     training cells; the first n_syn = round(f n_real / (1 - f)) synthetic cells are kept.
-    covariates.json and withheld.tsv are copied byte-identical from the real tables."""
+    covariates.json and withheld.tsv are copied byte-identical from the real tables.
+    exclude_experiments: a file of experiment ids (`read_exclusions`); every real row and view
+    of those experiments (any in_eic) is removed, and so are pairs that touch them."""
     if mix not in MIXES:
         raise ValueError(f"mix {mix!r} not in {MIXES}")
     real_tables, syn_tables = Path(real_tables), Path(syn_tables)
@@ -1382,6 +1503,12 @@ def merge(real_tables, syn_tables, out_root, *, mix: str, name: str = "merged",
     tdir.mkdir(parents=True, exist_ok=True)
     vocab = json.loads((real_tables / "covariates.json").read_text(encoding="utf-8"))["vocab"]
     real = read_tsv(real_tables / "measurements.tsv") if mix != "synthetic" else []
+    xids = read_exclusions(exclude_experiments) if exclude_experiments else set()
+    n_before = len(real)
+    found = {r["experiment"] for r in real if row_excluded(r, xids)} | {
+        _exp_of(r["measurement_id"]) for r in real if row_excluded(r, xids)}
+    real = [r for r in real if not row_excluded(r, xids)]
+    gone = n_before - len(real)
     for old, new in rewrite_prefix:
         for r in real:
             if r["counts_path"].startswith("h5:" + old):
@@ -1428,7 +1555,11 @@ def merge(real_tables, syn_tables, out_root, *, mix: str, name: str = "merged",
             "rows_real": len(real), "rows_synthetic": len(syn),
             "train_cells_real": n_real, "train_cells_synthetic": n_syn,
             "synthetic_window_share": round(share, 4), "syn_frac_requested": syn_frac,
-            "rewrite_prefix": [list(x) for x in rewrite_prefix]}
+            "rewrite_prefix": [list(x) for x in rewrite_prefix],
+            "exclude_experiments_file": str(Path(exclude_experiments).resolve())
+            if exclude_experiments else "",
+            "excluded_experiments": sorted(xids), "rows_excluded": gone,
+            "excluded_ids_not_found": sorted(xids - found) if mix != "synthetic" else []}
     (tdir / "build_info.json").write_text(json.dumps(info, indent=1), encoding="utf-8")
     g = out_root / "genome"
     if genome and not g.exists():
@@ -1436,13 +1567,44 @@ def merge(real_tables, syn_tables, out_root, *, mix: str, name: str = "merged",
     return tdir
 
 
-def build_average(tables_dir, out_h5, config: dict | None = None) -> Path:
+def build_average(tables_dir, out_h5, config: dict | None = None,
+                  exclude_experiments=None) -> Path:
     """The dataset's Average (`dataset.build_average_h5`) over the tables' training tracks.
     Policy (SYNTHGEN.md): synthetic-only tables -> build it over the synthetic tables; mixed
     tables -> keep the real run's average_h5 (real cells see the baseline Average), or build it
-    over the merged tables to give synthetic cells an Average of their own biology."""
+    over the merged tables to give synthetic cells an Average of their own biology.
+    exclude_experiments: a file of experiment ids; the Average is then built over a copy of the
+    tables without any row of those experiments (the anchor of `--anchor-average` for a held-out
+    fold), and the root attr `exclude_experiments` lists them."""
     from minicandi.dataset import build_average_h5
-    return build_average_h5(tables_dir, out_h5, config)
+    tables_dir, out_h5 = Path(tables_dir), Path(out_h5)
+    if not exclude_experiments:
+        return build_average_h5(tables_dir, out_h5, config)
+    xids = read_exclusions(exclude_experiments)
+    cfg = dict(config or {})
+    cfg.setdefault("genome_dir", str((tables_dir.parent.parent / "genome").resolve()))
+    tmp = out_h5.parent / f".{out_h5.stem}_tables"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    tmp.mkdir(parents=True)
+    try:
+        rows = [r for r in read_tsv(tables_dir / "measurements.tsv")
+                if not row_excluded(r, xids)]
+        write_tsv(tmp / "measurements.tsv", MEASUREMENT_COLUMNS, rows)
+        ids = {r["measurement_id"] for r in rows}
+        if (tables_dir / "pairs.tsv").is_file():
+            write_tsv(tmp / "pairs.tsv", PAIR_COLUMNS,
+                      [q for q in read_tsv(tables_dir / "pairs.tsv")
+                       if q["a"] in ids and q["b"] in ids])
+        for p in tables_dir.iterdir():
+            if p.is_file() and p.name not in ("measurements.tsv", "pairs.tsv"):
+                shutil.copyfile(p, tmp / p.name)
+        build_average_h5(tmp, out_h5, cfg)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    with h5py.File(out_h5, "a") as f:
+        f.attrs["exclude_experiments"] = np.asarray(sorted(xids), dtype=h5py.string_dtype())
+    return out_h5
 
 
 def content_sums(root) -> list:
@@ -1498,12 +1660,16 @@ def main(argv=None) -> int:
     m.add_argument("--genome")
     m.add_argument("--rewrite-real-prefix", action="append", default=[],
                    help="OLD=NEW prefix of real counts paths")
+    m.add_argument("--exclude-experiments", help="file of experiment ids (one per line): drop "
+                                                 "every real row and view of them")
     cs = sub.add_parser("content-sums", help="decoded-array sha256 of every measurement file")
     cs.add_argument("--root", required=True)
     cs.add_argument("--out", required=True)
     a = sub.add_parser("average")
     a.add_argument("--tables", required=True)
     a.add_argument("--out", required=True)
+    a.add_argument("--exclude-experiments", help="file of experiment ids (one per line): the "
+                                                 "Average skips every row of them")
     args = ap.parse_args(argv)
     if args.cmd == "generate":
         arms = [x for x in args.arms.split(",") if x]
@@ -1521,14 +1687,16 @@ def main(argv=None) -> int:
     elif args.cmd == "merge":
         rp = [tuple(x.split("=", 1)) for x in args.rewrite_real_prefix]
         print(merge(args.real_tables, args.syn_tables, args.out, mix=args.mix, name=args.name,
-                    syn_frac=args.syn_frac, genome=args.genome, rewrite_prefix=rp))
+                    syn_frac=args.syn_frac, genome=args.genome, rewrite_prefix=rp,
+                    exclude_experiments=args.exclude_experiments))
     elif args.cmd == "content-sums":
         rows = content_sums(args.root)
         Path(args.out).write_text("".join(f"{m}\t{n}\t{h}\n" for m, n, h in rows),
                                   encoding="utf-8")
         print(args.out, len(rows))
     else:
-        print(build_average(args.tables, args.out))
+        print(build_average(args.tables, args.out,
+                            exclude_experiments=args.exclude_experiments))
     return 0
 
 

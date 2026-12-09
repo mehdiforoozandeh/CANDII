@@ -4,7 +4,8 @@ tools/t412/covstudy.py profile_stats, biology, strat_sums, stratum_logratio) and
 cruxvault/results/t412/covstudy/priors.json. CPU only.
 
     python tools/t412/synth_gate.py --tables ROOT/tables/synth --features features.h5 \
-        --priors cruxvault/results/t412/covstudy/priors.json --out gate.json [--workers 16]
+        --priors cruxvault/results/t412/covstudy/priors.json --out gate.json [--workers 16] \
+        [--exclude-experiments fold.txt]
 
 Statistics and tolerances (a statistic outside its tolerance is flagged `warn`, else `pass`):
   per assay (synthetic median over view-0 tracks vs measured median over prior tracks):
@@ -16,6 +17,10 @@ Statistics and tolerances (a statistic outside its tolerance is flagged `warn`, 
     map_slope            |diff| <= 1.34          (one between-lab SD)
     extsize_median       ratio in [0.8, 1.25]    (ChIP assays)
     mean_cov_per_Mread   ratio in [0.8, 1.25]
+    acf_32, acf_400      |diff| <= 0.10          (median autocorrelation at 0.8 kb and 10 kb:
+                                                  the broad-domain plateau and its decay, which
+                                                  the 1/e crossing acf_len_bins can miss)
+    domain_frac          ratio in [1/1.5, 1.5]   (bins whose 1 kb mean is >= 2x the track mean)
     nb_phi_local         reported only (unreliable, COVSTUDY.md B)
   cross-assay Pearson at 1 kb (median over cells with >= 6 assays, assay pairs measured in both):
     per pair pass if |diff| <= 0.15 and no sign flip where |measured| > 0.2; the statistic passes
@@ -55,11 +60,15 @@ import covstudy as CS  # noqa: E402
 import synthgen as G  # noqa: E402
 
 TOL_RATIO = {"top1pct_frac": 1.5, "acf_len_bins": 2.0, "peak_len_bins_mean": 2.0,
-             "extsize_median": 1.25, "mean_cov_per_Mread": 1.25}
-TOL_DIFF = {"zero_frac_at_cov1": 0.05, "gc_slope": 2.6, "map_slope": 1.34}
+             "extsize_median": 1.25, "mean_cov_per_Mread": 1.25, "domain_frac": 1.5}
+TOL_DIFF = {"zero_frac_at_cov1": 0.05, "gc_slope": 2.6, "map_slope": 1.34, "acf_32": 0.10,
+            "acf_400": 0.10}
 REPORT_ONLY = ("nb_phi_local",)
-STATS = ("top1pct_frac", "acf_len_bins", "peak_len_bins_mean", "zero_frac_at_cov1", "gc_slope",
-         "map_slope", "extsize_median", "mean_cov_per_Mread", "nb_phi_local")
+STATS = ("top1pct_frac", "acf_len_bins", "acf_32", "acf_400", "domain_frac",
+         "peak_len_bins_mean", "zero_frac_at_cov1", "gc_slope", "map_slope", "extsize_median",
+         "mean_cov_per_Mread", "nb_phi_local")
+#: lags whose median autocorrelation is a statistic (acf_<lag>)
+ACF_STAT_LAGS = (32, 400)
 PAIR_TOL, PAIR_SIGN_MIN, MED_TOL, SHARE = 0.15, 0.2, 0.10, 0.7
 CONTRAST_TOL = 0.3
 #: within-assay spread across tracks (pooled robust SD of the residual from the assay median):
@@ -116,12 +125,23 @@ def _flag_ratio(syn, meas, tol):
     return r, ("pass" if 1 / tol <= r <= tol else "warn")
 
 
+def _with_acf_lags(e: dict) -> dict:
+    """The per-assay entry with acf_<lag> = its median autocorrelation curve at that lag."""
+    e = dict(e)
+    curve = e.get("acf_median")
+    if curve and len(curve) == len(CS.ACF_LAGS):
+        for k in ACF_STAT_LAGS:
+            e[f"acf_{k}"] = curve[CS.ACF_LAGS.index(k)]
+    return e
+
+
 def compare_per_assay(syn_bio: dict, meas_bio: dict) -> dict:
     out = {}
     for a, se in sorted(syn_bio["per_assay"].items()):
         me = meas_bio["per_assay"].get(a)
         if not me:
             continue
+        se, me = _with_acf_lags(se), _with_acf_lags(me)
         row = {"n_syn": se["n_tracks"], "n_meas": me["n_tracks"]}
         for k in STATS:
             sv = se.get(k)
@@ -241,10 +261,12 @@ def compare_contrasts(res: dict, meta: dict, pri: dict, P: dict | None) -> dict:
         if P is not None and P.get("map.empirical", 0) > 0.5:
             exp = G.map_logmult(P, cls, L1, pe1) - G.map_logmult(P, cls, L0, pe0)
             model_resid.append(c - exp)
-    meas = {"histone 36 SE -> blind 100 PE": path["histone"]["total_mean"],
-            "DNase 36 SE -> blind 76 PE": path["accessibility_dnase"]["total_mean"]}
+    meas = {"histone 36 SE -> blind 100 PE": path.get("histone", {}).get("total_mean"),
+            "DNase 36 SE -> blind 76 PE": path.get("accessibility_dnase", {}).get("total_mean")}
     out = {}
     for g, lst in groups.items():
+        if meas[g] is None:                  # no measured path (e.g. the fold held out)
+            continue
         syn = np.nanmedian(np.array(lst), 0)
         m = np.array(meas[g], float)
         d = syn - m
@@ -262,7 +284,10 @@ def compare_contrasts(res: dict, meta: dict, pri: dict, P: dict | None) -> dict:
 
 
 def run(tables, features, priors, out, workers=1, views=(0,), max_pairs=400,
-        track_stats=None) -> dict:
+        track_stats=None, exclude_experiments=None) -> dict:
+    """exclude_experiments: a held-out fold (file of experiment ids). priors.json must have been
+    aggregated without it (covstudy.py COVSTUDY_EXCLUDE); its track_stats.tsv rows are dropped
+    from the measured spreads."""
     global _CH
     tables, out = Path(tables).resolve(), Path(out).resolve()
     root = tables.parent.parent
@@ -280,6 +305,9 @@ def run(tables, features, priors, out, workers=1, views=(0,), max_pairs=400,
     _CH = chroms
     CS.feats(chroms)                                  # load once before the fork
     pri = json.loads(Path(priors).read_text(encoding="utf-8"))
+    xids = G.read_exclusions(exclude_experiments) if exclude_experiments else set()
+    if xids:
+        G.check_priors_exclusion(pri, xids, priors)
     pu = root / "synthgen" / "priors_used.json"
     P = json.loads(pu.read_text(encoding="utf-8"))["priors"] if pu.is_file() else None
     track_rows = [r for r in base if _view(r) in views]
@@ -305,6 +333,7 @@ def run(tables, features, priors, out, workers=1, views=(0,), max_pairs=400,
     by = {r["measurement_id"]: r for r, _ in base_list}
     syn_bio = CS.biology(base_list, by)
     res = {"tables": str(tables), "features": str(features), "priors": str(priors),
+           "exclude_experiments": sorted(xids),
            "n_tracks": len(track_rows), "n_view_pairs": len(contrasts),
            "per_assay": compare_per_assay(syn_bio, pri["biology"]),
            "cross_assay": compare_cross(syn_bio, pri["biology"]),
@@ -312,7 +341,8 @@ def run(tables, features, priors, out, workers=1, views=(0,), max_pairs=400,
            "contrasts": compare_contrasts(contrasts, meta, pri, P)}
     ts = Path(track_stats) if track_stats else Path(priors).parent / "track_stats.tsv"
     if ts.is_file():
-        meas_items = [(t["assay"], t["class"], t) for t in G.read_tsv(ts) if t["set"] == "prior"]
+        meas_items = [(t["assay"], t["class"], t) for t in G.read_tsv(ts)
+                      if t["set"] == "prior" and not G.row_excluded(t, xids)]
         syn_items = [(r["assay"], r["assay_class"], s) for r, s in base_list]
         res["spread"] = compare_spread(syn_items, meas_items)
     summ = defaultdict(lambda: {"pass": 0, "warn": 0})
@@ -388,11 +418,14 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True, help="gate JSON")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--views", default="0", help="views whose tracks give the per-assay stats")
+    ap.add_argument("--exclude-experiments", help="file of experiment ids held out of the "
+                                                  "measured reference")
     ap.add_argument("--track-stats", help="covstudy track_stats.tsv (within-assay spreads); "
                                           "default: beside --priors")
     a = ap.parse_args(argv)
     res = run(a.tables, a.features, a.priors, a.out, a.workers,
-              tuple(int(x) for x in a.views.split(",")), track_stats=a.track_stats)
+              tuple(int(x) for x in a.views.split(",")), track_stats=a.track_stats,
+              exclude_experiments=a.exclude_experiments)
     txt = fmt_table(res)
     Path(a.out).with_suffix(".txt").write_text(txt + "\n", encoding="utf-8")
     print(txt)

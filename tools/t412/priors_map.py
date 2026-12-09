@@ -3,7 +3,7 @@ dotted keys of the synthetic generator (tools/t412/synthgen.py; keys in SYNTHGEN
 
     python tools/t412/priors_map.py --priors cruxvault/results/t412/covstudy/priors.json \
         --track-stats cruxvault/results/t412/covstudy/track_stats.tsv --out mapped.json \
-        [--calib gate.json --prev mapped_prev.json]
+        [--calib gate.json --prev mapped_prev.json] [--exclude-experiments fold.txt]
 
 Without --calib the biology keys start at the generator defaults. With --calib (the JSON of
 synth_gate.py on a set generated with --prev) the biology keys of --prev are corrected toward the
@@ -28,6 +28,7 @@ for _p in (_HERE, _HERE.parent):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+import covstudy as CS  # noqa: E402
 import synthgen as G  # noqa: E402
 
 N = G.N_MAP
@@ -44,8 +45,26 @@ STEP_MAX = 2.5
 #: start of the shared coverage field's log sd before calibration (round 0 of the gate without
 #: it: same-assay-across-cells Pearson 0.21 below measured, cross-assay 0.28 below)
 FIELD_SD0 = 0.5
+#: broad marks that get activity domains (synthgen.domain_field): the gate's autocorrelation
+#: misses (H3K36me3, H3K79me2, H3K4me1) and the repressive marks that cost the most blind rank
+DOMAIN_ASSAYS = ("H3K36me3", "H3K27me3", "H3K9me3", "H3K79me2", "H3K4me1")
+#: start share of the activity domains in the assay signal (calibrated by the gate); the share
+#: is bounded in [0, DOM_W_MAX], so it cannot run away against signal_frac (a multiplicative
+#: weight did: it grew to 50 while the top-1 % calibration drove signal_frac to 0.02)
+DOM_W0, DOM_W_MAX, DOM_GAIN = 0.5, 0.95, 2.0
+#: lags (bins) of the autocorrelation curve that fit the domain length (beyond the fragment
+#: kernel, about 8 bins), and the lag whose value calibrates the domain weight
+DOM_FIT_LAGS = (16, 24, 32, 48, 64, 96, 128, 192, 256, 320, 400)
+DOM_ACF_LAG = 32
+#: largest change of a per-assay GC slope in one round; assays need this many measured tracks
+GC_STEP, GC_MIN_TRACKS = 6.0, 3
+#: an assay with no measured prior track (e.g. H3F3A once the paired-end fold is held out)
+#: takes its shape keys from the measured assay of its family with the most tracks, else from
+#: this donor (the other histone-variant track)
+FAMILY_DONOR = {"h33": "H2AFZ"}
+SHAPE_KEYS = ("signal_frac", "floor", "width", "gc_lin", "nb_size")
 #: calibrated keys that map_keys also sets (their start value): --prev overrides them
-CALIBRATED = ("background.field_sd",)
+CALIBRATED = ("background.field_sd",) + tuple(f"emission.{a}.dom" for a in DOMAIN_ASSAYS)
 
 DOC = {
     "map.base_log.<class>.<s>": "minus the MAPQ-0 knob map_logratio (covariate_effects.knobs "
@@ -59,6 +78,9 @@ DOC = {
         "same SD rule",
     "map.sepe.chip.<s>, _sd": "blind_setup_path.histone.steps.76SE_to_76PE (11 se views), anchor "
         "76 bp; applied to narrow, broad and control",
+    "map.sepe.chip (no histone se view)": "when blind_setup_path has no histone entry (all "
+        "histone se views are in the paired-end hold-out fold), the DNase-seq 36SE_to_36PE step "
+        "with anchor 36 bp",
     "map.sepe.dnase.<s>, _sd": "blind_setup_path.accessibility_dnase.steps.36SE_to_36PE "
         "(3 se views), anchor 36 bp",
     "map.sepe.atac.<s>, _sd": "minus knobs se|1|prior|accessibility_atac map_logratio, SE = "
@@ -98,6 +120,24 @@ DOC = {
         "(synthetic - measured) same-assay-across-cells 1 kb Pearson, clipped to [0, 1.5]",
     "signal.assay_jitter_sd": "calibrated: + 1.5 x median over assay pairs of (synthetic - "
         "measured) 1 kb cross-assay Pearson, clipped to [0.05, 1.2]",
+    "dom.len_bins.<assay>": "activity-domain median length (bins), assays "
+        f"{', '.join(DOMAIN_ASSAYS)}: tau / (1 - c), tau = decay length of the measured "
+        "autocorrelation in excess of the input control's (biology.per_assay acf_median, log-"
+        f"linear fit over lags {DOM_FIT_LAGS[0]}-{DOM_FIT_LAGS[-1]}), c = dom.cov; clipped to "
+        "40-4000 bins (1-100 kb). A two-state domain process with coverage c and mean domain "
+        "length L has correlation length L (1 - c)",
+    "dom.cov.<assay>": "biology.per_assay.<assay>.domain_frac median (bins whose 1 kb mean is "
+        ">= 2x the track mean)",
+    "emission.<assay>.dom": f"domain share of the signal; starts at {DOM_W0}; calibrated: + "
+        f"{DOM_GAIN} x (acf at lag {DOM_ACF_LAG} measured - synthetic), clipped to [0.02, "
+        f"{DOM_W_MAX}]",
+    "gc_lin.<assay>": f"per-assay GC slope added to every view's GC curve; calibrated: + (gc_slope "
+        f"measured - synthetic), step <= {GC_STEP}, assays with >= {GC_MIN_TRACKS} measured tracks",
+    "shape donors": "an assay with no measured prior track takes signal_frac, floor, width, "
+        "gc_lin and nb_size from the measured assay of its family with the most tracks, else "
+        f"from FAMILY_DONOR {FAMILY_DONOR} (listed in _source.shape_donors)",
+    "--exclude-experiments": "every track_stats.tsv row of the listed experiments is dropped; "
+        "priors.json must come from covstudy.py run with the same COVSTUDY_EXCLUDE",
     "left at default": "emission.*, comp_beta.*, nb_size.* (nb_phi_local is unreliable, "
         "COVSTUDY.md B), annot.*, cells.*, view.rep_jitter_sd, signal.jitter_scale_bp, "
         "platform.*, lab.gc_quad_*, xcor.err_*, frag.* (unused when ext.empirical), depth.* "
@@ -126,8 +166,11 @@ def map_keys(pri: dict) -> dict:
             P[f"map.{name}_beta.{i}"] = float(f["beta"][i])
             P[f"map.{name}_beta_sd.{i}"] = float(sd[i]) / dh
     path = pri["blind_setup_path"]
-    for fam, step in (("chip", path["histone"]["steps"]["76SE_to_76PE"]),
-                      ("dnase", path["accessibility_dnase"]["steps"]["36SE_to_36PE"])):
+    dn = path["accessibility_dnase"]["steps"]["36SE_to_36PE"]
+    # without a measured histone se view (every one is in the paired-end hold-out fold) the
+    # ChIP SE -> PE step is the DNase-seq step, transferred with its 36 bp anchor
+    chip = path["histone"]["steps"]["76SE_to_76PE"] if "histone" in path else dn
+    for fam, step in (("chip", chip), ("dnase", dn)):
         for i in range(N):
             P[f"map.sepe.{fam}.{i}"] = float(step["mean"][i])
             P[f"map.sepe_sd.{fam}.{i}"] = float(step["se"][i])
@@ -136,7 +179,8 @@ def map_keys(pri: dict) -> dict:
     for i in range(N):
         P[f"map.sepe.atac.{i}"] = -m[i]
         P[f"map.sepe_sd.atac.{i}"] = sd[i] / math.sqrt(max(k["n"], 1))
-    for fam, a in (("chip", 76.0), ("dnase", 36.0), ("atac", 100.0)):
+    for fam, a in (("chip", 76.0 if "histone" in path else 36.0), ("dnase", 36.0),
+                   ("atac", 100.0)):
         P[f"map.sepe_anchor.{fam}"] = a
     for cls, t in pri["typical_setup"].items():
         P[f"map.typ_len.{cls}"] = float(t["read_length_median"])
@@ -248,6 +292,41 @@ def ext_keys(tracks: list) -> dict:
     return P
 
 
+def fit_domain(acf: list, acf_ctrl: list, cov: float) -> tuple[float, float]:
+    """(tau, median domain length) in bins from an assay's median autocorrelation curve and the
+    input control's: tau = -1 / slope of log(acf - acf_ctrl) over DOM_FIT_LAGS; length =
+    tau / (1 - cov), clipped to 40-4000 bins."""
+    lags = list(CS.ACF_LAGS)
+    x, y = [], []
+    for k in DOM_FIT_LAGS:
+        e = acf[lags.index(k)] - acf_ctrl[lags.index(k)]
+        if e > 0.01:
+            x.append(k)
+            y.append(math.log(e))
+    if len(x) < 3:
+        return float("nan"), 40.0
+    slope = float(np.polyfit(x, y, 1)[0])
+    tau = 1e9 if slope >= 0 else -1.0 / slope
+    return tau, float(np.clip(tau / max(1.0 - cov, 0.05), 40.0, 4000.0))
+
+
+def dom_keys(pri: dict) -> dict:
+    """Activity-domain keys of DOMAIN_ASSAYS from the measured biology (prior rows only)."""
+    bio = pri["biology"]["per_assay"]
+    ctrl = bio[G.C.CONTROL]["acf_median"]
+    P = {}
+    for a in DOMAIN_ASSAYS:
+        e = bio.get(a)
+        if not e or not e.get("acf_median"):
+            continue
+        cov = float(e["domain_frac"]["median"])
+        _, L = fit_domain(e["acf_median"], ctrl, cov)
+        P[f"dom.len_bins.{a}"] = L
+        P[f"dom.cov.{a}"] = cov
+        P[f"emission.{a}.dom"] = DOM_W0
+    return P
+
+
 def calibrate(prev: dict, gate: dict) -> tuple[dict, list]:
     """One correction round of the biology keys from a gate result (synth_gate.py JSON)."""
     P, log = {}, []
@@ -281,6 +360,20 @@ def calibrate(prev: dict, gate: dict) -> tuple[dict, list]:
             k = f"width.{a}"
             P[k] = float(np.clip(cur(k) * r, 1.0, 80.0))
             log.append(f"{k} {cur(k):.2f} -> {P[k]:.2f}")
+        k = f"emission.{a}.dom"
+        ac = st.get(f"acf_{DOM_ACF_LAG}", {})
+        if cur(k) > 0 and ac.get("syn") is not None and ac.get("meas") is not None:
+            P[k] = float(np.clip(cur(k) + DOM_GAIN * (ac["meas"] - ac["syn"]), 0.02, DOM_W_MAX))
+            log.append(f"{k} {cur(k):.3f} -> {P[k]:.3f} (acf lag {DOM_ACF_LAG} meas "
+                       f"{ac['meas']:.3f} syn {ac['syn']:.3f})")
+        g = st.get("gc_slope", {})
+        if (g.get("syn") is not None and g.get("meas") is not None
+                and st.get("n_meas", 0) >= GC_MIN_TRACKS):
+            k = f"gc_lin.{a}"
+            P[k] = float(np.clip(cur(k) + np.clip(g["meas"] - g["syn"], -GC_STEP, GC_STEP),
+                                 -15.0, 15.0))
+            log.append(f"{k} {cur(k):+.2f} -> {P[k]:+.2f} (gc_slope meas {g['meas']:.2f} syn "
+                       f"{g['syn']:.2f})")
     sp = gate.get("spread", {})
     e = sp.get("top1pct_frac", {})
     if e.get("syn") and e.get("meas"):
@@ -341,14 +434,37 @@ def read_tsv(path) -> list:
         return list(csv.DictReader(fh, delimiter="\t"))
 
 
-def build(priors_json, track_stats, prev=None, gate=None) -> dict:
+def shape_donors(pri: dict) -> dict:
+    """assay -> donor assay, for every non-control assay without a measured prior track."""
+    bio = pri["biology"]["per_assay"]
+    n = {a: int(e.get("n_tracks", 0)) for a, e in bio.items()}
+    out = {}
+    for a in G.C.TRACKS:
+        if a == G.C.CONTROL or n.get(a, 0) > 0:
+            continue
+        fam = G.FAMILY_OF[a]
+        same = sorted((b for b in n if n[b] > 0 and G.FAMILY_OF.get(b) == fam),
+                      key=lambda b: (-n[b], b))
+        d = same[0] if same else FAMILY_DONOR.get(fam)
+        if d and n.get(d, 0) > 0:
+            out[a] = d
+    return out
+
+
+def build(priors_json, track_stats, prev=None, gate=None, exclude_experiments=None) -> dict:
     pri = json.loads(Path(priors_json).read_text(encoding="utf-8"))
     tracks = read_tsv(track_stats)
+    xids = set()
+    if exclude_experiments:
+        xids = G.read_exclusions(exclude_experiments)
+        G.check_priors_exclusion(pri, xids, priors_json)
+        tracks = [t for t in tracks if not G.row_excluded(t, xids)]
     P = {}
     P.update(map_keys(pri))
     P.update(lab_keys(pri, tracks))
     P.update(knob_keys(pri))
     P.update(ext_keys(tracks))
+    P.update(dom_keys(pri))
     log = []
     if prev:
         prevd = json.loads(Path(prev).read_text(encoding="utf-8"))
@@ -360,9 +476,15 @@ def build(priors_json, track_stats, prev=None, gate=None) -> dict:
     if gate:
         upd, log = calibrate({**prevd, **P}, json.loads(Path(gate).read_text(encoding="utf-8")))
         P.update(upd)
+    donors = shape_donors(pri)
+    defaults = G.default_priors()
+    for a, d in donors.items():
+        for s in SHAPE_KEYS:
+            P[f"{s}.{a}"] = float(P.get(f"{s}.{d}", defaults[f"{s}.{d}"]))
     out = {"_doc": DOC, "_source": {"priors": str(priors_json), "track_stats": str(track_stats),
                                     "prev": str(prev or ""), "gate": str(gate or ""),
-                                    "calibration_log": log}}
+                                    "exclude_experiments": sorted(xids),
+                                    "shape_donors": donors, "calibration_log": log}}
     out.update({k: P[k] for k in sorted(P)})
     return out
 
@@ -374,6 +496,8 @@ def main(argv=None) -> int:
     ap.add_argument("--prev", help="the mapped priors of the previous round")
     ap.add_argument("--calib", help="synth_gate.py JSON of a set generated with --prev")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--exclude-experiments", help="file of experiment ids (one per line) held "
+                                                  "out of every calibration input")
     ap.add_argument("--label-only", help="write the label-only control of this calibrated "
                                          "priors file to --out (no other input is used)")
     a = ap.parse_args(argv)
@@ -386,7 +510,7 @@ def main(argv=None) -> int:
         ap.error("--priors and --track-stats are required (unless --label-only)")
     if a.calib and not a.prev:
         ap.error("--calib needs --prev")
-    out = build(a.priors, a.track_stats, a.prev, a.calib)
+    out = build(a.priors, a.track_stats, a.prev, a.calib, a.exclude_experiments)
     Path(a.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
     for line in out["_source"]["calibration_log"]:
         print(line)
