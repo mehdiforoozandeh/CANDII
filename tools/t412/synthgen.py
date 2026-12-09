@@ -188,7 +188,12 @@ def default_priors() -> dict:
         "cells.p_enh_active_ubiq": 0.5, "cells.p_enh_primed": 0.5, "cells.p_ctcf": 0.95,
         "cells.comp_group_weight": 0.5, "cells.comp_cell_weight": 0.3,
         "cells.cnv_sigma": 0.10, "cells.cnv_scale_bp": 5.0e6,
-        "signal.floor": 0.05, "background.open_bias": 0.25,
+        "signal.floor": 0.05, "background.open_bias": 1.0,
+        "background.open_q": 0.995,
+        # a smooth coverage field shared by every cell, assay and view (the broad coverage
+        # structure that real tracks share: fragmentation, sonication and GC bias beyond the
+        # GC curve); log sd and correlation length; 0 = off (version 2)
+        "background.field_sd": 0.0, "background.field_scale_bp": 1000.0,
         # assay-specific biology (one field per cell and assay, shared by its views) and
         # experiment-to-experiment biology (one field per view): log sd of a smooth field
         "signal.assay_jitter_sd": 0.3, "view.rep_jitter_sd": 0.2, "signal.jitter_scale_bp": 2000.0,
@@ -202,6 +207,12 @@ def default_priors() -> dict:
         "setup.blind_view_frac": 0.5, "setup.random_view_frac": 1.0,
         # 36 of 51 blind targets have an antibody outside the vocabulary (COVSHIFT.md, result 6)
         "setup.blind_antibody_unknown_frac": 0.7,
+        # empirical mappability (--features): off until priors_map.py fills the map.* keys
+        "map.empirical": 0.0, "map.floor_emp": 1e-3,
+        # extension (xcor fragment length) model: off until priors_map.py fills the ext.* keys
+        "ext.empirical": 0.0, "ext.between_lab_logsd": 0.2, "ext.within_lab_logsd": 0.15,
+        "ext.lab_tail_frac": 0.0, "ext.track_tail_frac": 0.0, "ext.tail_lo_bp": 300.0,
+        "ext.tail_hi_bp": 450.0,
     }
     for a, fam in FAMILY_OF.items():
         emit, width, beta, sig, size = FAMILIES[fam]
@@ -211,6 +222,7 @@ def default_priors() -> dict:
         p[f"comp_beta.{a}"] = float(beta)
         p[f"signal_frac.{a}"] = float(sig)
         p[f"nb_size.{a}"] = float(size)
+        p[f"floor.{a}"] = p["signal.floor"]     # per-assay signal floor (calibrated, priors_map)
     # depth: log2 reads of base views (eic_v1_3_1 train base rows: median, (q90 - q10) / 2.56)
     for cls, (med, q10, q90) in {"accessibility_dnase": (25.15, 23.9, 26.17),
                                  "accessibility_atac": (26.38, 24.66, 27.16),
@@ -224,6 +236,23 @@ def default_priors() -> dict:
     p["frag.broad_histone.mean_bp"] = 200.0
     p["frag.control.mean_bp"] = 200.0
     p["frag.sd_bp"] = 50.0
+    for cls in CLASSES:
+        p[f"dup.{cls}.rate"] = p["dup.rate"]    # PCR duplicate share of the nodedup arm
+        p[f"dup.{cls}.signal_exp"] = 0.0         # duplicates ~ (local rate)^exp (0: uniform)
+        p[f"ext.{cls}.median_bp"] = p.get(f"frag.{cls}.mean_bp", 150.0)
+        fam = MAP_FAMILY[cls]
+        p[f"map.typ_len.{cls}"] = 100.0 if fam == "atac" else 36.0
+        p[f"map.typ_pe.{cls}"] = 1.0 if fam == "atac" else 0.0
+        for i in range(N_MAP):
+            p[f"map.base_log.{cls}.{i}"] = 0.0
+    for i in range(N_MAP):
+        for k in ("se_beta", "se_beta_sd", "pe_beta", "pe_beta_sd"):
+            p[f"map.{k}.{i}"] = 0.0
+        for fam in ("chip", "dnase", "atac"):
+            p[f"map.sepe.{fam}.{i}"] = 0.0
+            p[f"map.sepe_sd.{fam}.{i}"] = 0.0
+    for fam, a in (("chip", 76.0), ("dnase", 36.0), ("atac", 100.0)):
+        p[f"map.sepe_anchor.{fam}"] = a
     return p
 
 
@@ -344,6 +373,7 @@ class Feat:
     cpg: np.ndarray         # float32 CpG dinucleotides per bin
     uniq: np.ndarray        # float32 fraction of unique canonical k-mers starting in the bin
     valid: np.ndarray       # bool: mask.h5 == 1 (and not all N)
+    mapcls: np.ndarray | None = None   # int8 map stratum of the empirical proxy (--features)
 
     @property
     def n(self) -> int:
@@ -351,7 +381,10 @@ class Feat:
 
 
 def chrom_list(genome_dir: Path) -> dict:
+    """chrom -> bins; chrom_sizes.json may be flat or the store layout ({"chrom_sizes": {...}})."""
     sizes = json.loads((Path(genome_dir) / "chrom_sizes.json").read_text(encoding="utf-8"))
+    if isinstance(sizes.get("chrom_sizes"), dict):
+        sizes = sizes["chrom_sizes"]
     return {c: int(s) // RES for c, s in sizes.items() if c not in EXCLUDE_CHROMS}
 
 
@@ -398,8 +431,65 @@ def genome_features(genome_dir, cache, k: int) -> dict:
     return out
 
 
-def mappability(feat: Feat, read_length: int, paired: bool, P: dict) -> np.ndarray:
-    """Fraction of reads kept at MAPQ >= threshold: 1 - repeat x exp(-(R_eff - k) / lambda)."""
+N_MAP = 9                    # map strata of the covariate study (priors.json map_strata)
+MAP_FAMILY = {"narrow_histone": "chip", "broad_histone": "chip", "control": "chip",
+              "accessibility_dnase": "dnase", "accessibility_atac": "atac"}
+
+
+def load_map_features(path, feats: dict) -> dict:
+    """Attach the empirical map stratum to each Feat, from a covstudy features h5
+    (`mapproxy/<chrom>`, cut points in its `cuts` attribute; t412 covstudy.py stage_mapproxy).
+    Stratum 0 is the most mappable half of the bins, stratum 8 the top 0.1 % multi-mapping excess."""
+    with h5py.File(path, "r") as f:
+        cuts = np.asarray(f["mapproxy"].attrs["cuts"], float)
+        if cuts.shape[0] != N_MAP - 1:
+            raise ValueError(f"{path}: {cuts.shape[0]} map cuts, expected {N_MAP - 1}")
+        for c, ft in feats.items():
+            if c not in f["mapproxy"]:
+                raise ValueError(f"{path}: no mapproxy/{c}")
+            m = f["mapproxy"][c][:]
+            if m.shape[0] != ft.n:
+                raise ValueError(f"{path}: mapproxy/{c} has {m.shape[0]} bins, genome {ft.n}")
+            ft.mapcls = np.searchsorted(cuts, m, side="right").astype(np.int8)
+    return feats
+
+
+def map_logmult(P: dict, cls: str, read_length: float, paired: bool, z=(0.0, 0.0, 0.0)):
+    """Per-stratum log coverage multiplier of a setup relative to 36 bp single-end (stratum 0 = 0),
+    from the measured crop and se-view effects (priors_map.py; COVSTUDY.md A):
+      SE:  g(L) = b_SE (1/L - 1/36)
+      PE:  g(L) = g_SE(A) + d_PE + b_PE (1/L - 1/A),  A = the anchor read length of the family
+    z = (z_SE, z_PE, z_d): per-view standard-normal draws; each moves its term by z x its SE."""
+    fam = MAP_FAMILY[cls]
+    s = np.arange(N_MAP)
+    b_se = np.array([P[f"map.se_beta.{i}"] + z[0] * P[f"map.se_beta_sd.{i}"] for i in s])
+    g = b_se * (1.0 / read_length - 1.0 / 36.0)
+    if not paired:
+        return g
+    A = P[f"map.sepe_anchor.{fam}"]
+    b_pe = np.array([P[f"map.pe_beta.{i}"] + z[1] * P[f"map.pe_beta_sd.{i}"] for i in s])
+    d = np.array([P[f"map.sepe.{fam}.{i}"] + z[2] * P[f"map.sepe_sd.{fam}.{i}"] for i in s])
+    return b_se * (1.0 / A - 1.0 / 36.0) + d + b_pe * (1.0 / read_length - 1.0 / A)
+
+
+def map_table(P: dict, cls: str, read_length: float, paired: bool, z=(0.0, 0.0, 0.0)):
+    """Kept fraction (MAPQ >= threshold) per map stratum for one setup: the measured absolute
+    log mappability at the class's typical setup (`map.base_log.<cls>.<s>`, from the MAPQ-0
+    knob) plus the setup contrast g(setup) - g(typical), capped at 1, floored at map.floor_emp."""
+    base = np.array([P[f"map.base_log.{cls}.{i}"] for i in range(N_MAP)])
+    typ = map_logmult(P, cls, P[f"map.typ_len.{cls}"], P[f"map.typ_pe.{cls}"] > 0.5, z)
+    lm = base + map_logmult(P, cls, read_length, paired, z) - typ
+    return np.clip(np.exp(np.minimum(lm, 0.0)), P["map.floor_emp"], 1.0)
+
+
+def mappability(feat: Feat, read_length: int, paired: bool, P: dict, cls: str | None = None,
+                z=(0.0, 0.0, 0.0)) -> np.ndarray:
+    """Fraction of reads kept at MAPQ >= threshold, per bin. With the empirical map strata
+    (`--features`, priors from priors_map.py, `map.empirical` = 1): `map_table` looked up by
+    stratum. Fallback (no features): 1 - repeat x exp(-(R_eff - k) / lambda), from k-mer
+    uniqueness within each chromosome."""
+    if feat.mapcls is not None and P.get("map.empirical", 0) > 0.5 and cls is not None:
+        return map_table(P, cls, read_length, paired, z).astype(np.float32)[feat.mapcls]
     k = P["genome.map_k"]
     r_eff = read_length + (P["genome.pe_rescue_bp"] if paired else 0.0)
     rep = 1.0 - box_mean(feat.uniq, 3)
@@ -433,6 +523,7 @@ class ChromAnnot:
     e_ubiq: np.ndarray
     e_amp: np.ndarray
     tad_u: np.ndarray                 # [n_tads, n_groups] domain co-regulation
+    bfield: np.ndarray | None = None  # standardized shared coverage field (background.field_*)
 
 
 def load_anchor(average_h5, chroms: dict) -> dict:
@@ -542,9 +633,10 @@ def build_annotation(feat: Feat, P: dict, rng, anchor: dict | None = None) -> Ch
     e_ubiq = rng.random(n_enh) < P["annot.enh_ubiquitous_frac"]
     e_amp = rng.lognormal(0.0, 0.5, n_enh).astype(np.float32)
     tad_u = rng.standard_normal((starts.shape[0], G)).astype(np.float32)
+    bfield = coarse_field(rng, n, P["background.field_scale_bp"] / RES)
     return ChromAnnot(comp.astype(np.float32), comp_group, het_score.astype(np.float32), het_thr,
                       starts, tad_of_bin, ctcf, tss, g_start, g_end, strand, cls, group, level,
-                      tad_of_bin[tss], pcd, e_pos, e_gene, e_group, e_ubiq, e_amp, tad_u)
+                      tad_of_bin[tss], pcd, e_pos, e_gene, e_group, e_ubiq, e_amp, tad_u, bfield)
 
 
 # ------------------------------------------------------------------ cells
@@ -633,7 +725,7 @@ def cell_fields(cell: Cell, an: ChromAnnot, feat: Feat, P: dict, rng) -> dict:
 def assay_signal(assay: str, F: dict, cache: dict, P: dict) -> np.ndarray:
     """Unnormalized signal: (floor + sum_c w[a,c] F_c) x exp(beta_a comp)."""
     width = P[f"width.{assay}"]
-    s = np.full(F["tss"].shape[0], P["signal.floor"], np.float32)
+    s = np.full(F["tss"].shape[0], P.get(f"floor.{assay}", P["signal.floor"]), np.float32)
     for comp in COMPONENTS:
         w = P[f"emission.{assay}.{comp}"]
         if w == 0:
@@ -656,7 +748,13 @@ def view_effects(st: dict, P: dict, rng) -> dict:
     and (gc_lin, nb_mult) of its platform. A value the priors fix (`lab.<lab name>.<param>`,
     `platform.<id>.<param>`, e.g. measured on training rows) is used as it is. Every other value
     is drawn per view, so an unmeasured effect is a nuisance that no lab or platform label
-    predicts (a fabricated effect is never tied to a real label)."""
+    predicts (a fabricated effect is never tied to a real label).
+
+    A fixed value may carry its measurement error: `<key>_se` (log scale for `snr` and
+    `nb_size_mult`, else additive) adds a per-view normal draw with that SD (domain randomization
+    within the measured uncertainty). Also drawn per view: `map_z_*`, the standard-normal shifts of
+    the three measured mappability terms (`map_logmult`), and `ext_bp` / `frag_core_bp`, the
+    pileup extension and the true fragment length (`draw_extension`)."""
     lab, plat = st["lab"], st["platform"]
     draws = {
         "snr": float(np.exp(rng.normal(0, P["lab.snr_sd"]))),
@@ -672,8 +770,44 @@ def view_effects(st: dict, P: dict, rng) -> dict:
             "gc_quad": f"lab.{lab}.gc_quad", "frag_shift_bp": f"lab.{lab}.frag_shift_bp",
             "plat_gc_lin": f"platform.{plat}.gc_lin", "nb_mult": f"platform.{plat}.nb_size_mult"}
     fx = {k: float(P.get(keys[k], v)) if k in keys else v for k, v in draws.items()}
+    for k, key in keys.items():
+        se = P.get(key + "_se", 0.0) if key in P else 0.0
+        if se > 0:
+            e = float(rng.normal(0, se))
+            fx[k] = fx[k] * math.exp(e) if k in ("snr", "nb_mult") else fx[k] + e
     fx["measured"] = ",".join(k for k in keys if keys[k] in P)
+    for i, name in enumerate(("map_z_se", "map_z_pe", "map_z_sepe")):
+        fx[name] = float(rng.standard_normal())
+    fx.update(draw_extension(st, P, rng))
     return fx
+
+
+def draw_extension(st: dict, P: dict, rng) -> dict:
+    """Pileup extension (the xcor fragment-length estimate, `ext_bp`) and the true mean fragment
+    length (`frag_core_bp`) of one ChIP view. With `ext.empirical` (priors_map.py, from the
+    measured extsize of prior tracks): the lab median is the measured one
+    (`lab.<lab>.ext_median_bp.<class>`, labs with >= 5 prior tracks in the class) or a per-view
+    draw: class median x exp(N(0, ext.between_lab_logsd)), replaced with probability
+    ext.lab_tail_frac by U(ext.tail_lo_bp, ext.tail_hi_bp) (the heavy upper tail of xcor
+    estimates; no lab's value is planted). The view's core length is the lab median x
+    exp(N(0, ext.within_lab_logsd)); the extension equals the core, except with probability
+    ext.track_tail_frac, when it is a tail draw (an xcor failure: the fragments stay at the core).
+    Without `ext.empirical` both are 0 and `_gen_view` keeps the version-2 rule."""
+    cls = st.get("class", "")
+    if P.get("ext.empirical", 0) < 0.5 or cls not in CLASSES or cls.startswith("accessibility"):
+        return {"ext_bp": 0.0, "frag_core_bp": 0.0, "ext_measured": 0.0}
+    key = f"lab.{st['lab']}.ext_median_bp.{cls}"
+    tail = (P["ext.tail_lo_bp"], P["ext.tail_hi_bp"])
+    if key in P:
+        med, measured = P[key], 1.0
+    elif rng.random() < P["ext.lab_tail_frac"]:
+        med, measured = float(rng.uniform(*tail)), 0.0
+    else:
+        med = P[f"ext.{cls}.median_bp"] * math.exp(rng.normal(0, P["ext.between_lab_logsd"]))
+        measured = 0.0
+    core = float(np.clip(med * math.exp(rng.normal(0, P["ext.within_lab_logsd"])), 80, 500))
+    ext = float(rng.uniform(*tail)) if rng.random() < P["ext.track_tail_frac"] else core
+    return {"ext_bp": ext, "frag_core_bp": core, "ext_measured": measured}
 
 
 def _setup(cls, lab, plat, rl, rt, kind):
@@ -740,8 +874,17 @@ class ViewSim:
     binomial subsets; mapq0 / nodedup add reads to the base)."""
 
     def __init__(self, cls: str, lam: np.ndarray, lam_lost: np.ndarray, nb_size: float,
-                 paired: bool, frag_mean: float, frag_sd: float, ext_bp: float, rng):
+                 paired: bool, frag_mean: float, frag_sd: float, ext_bp: float, rng,
+                 dup_rate: float | None = None, dup_exp: float = 0.0):
         self.cls, self.paired, self.rng = cls, paired, rng
+        self.dup_rate = DUP_RATE[0] if dup_rate is None else float(dup_rate)
+        # duplicate weight per bin ~ (local rate)^dup_exp, rate-weighted mean 1
+        self.dup_w = None
+        if dup_exp > 0:
+            r = lam / max(float(lam.mean()), 1e-12)
+            w = np.power(np.maximum(r, 1e-6), dup_exp)
+            self.dup_w = (w / max(float((w * lam).sum() / max(lam.sum(), 1e-12)), 1e-12)
+                          ).astype(np.float32)
         self.access = cls.startswith("accessibility")
         self.idx = np.arange(lam.shape[0])
         if self.access:
@@ -802,7 +945,8 @@ class ViewSim:
                 if plus is not None:
                     plus = [p + rng.binomial(a, 0.5) for p, a in zip(plus, add)]
             else:                                                   # nodedup
-                add = [rng.poisson(DUP_RATE[0] * u) for u in units]
+                w = 1.0 if self.dup_w is None else self.dup_w
+                add = [rng.poisson(self.dup_rate * u * w) for u in units]
                 units = [u + a for u, a in zip(units, add)]
                 if plus is not None:
                     plus = [p + rng.binomial(a, 0.5) for p, a in zip(plus, add)]
@@ -831,6 +975,7 @@ class Ctx:
     arms: list
     vocab: dict
     biology: str = "planted"
+    counts_root: str = ""
 
 
 _CTX: Ctx | None = None
@@ -841,7 +986,7 @@ def _write_h5(path: Path, arrays: dict, mid: str, depth: float, frags: float, at
     with h5py.File(path, "w") as f:
         for chrom, v in arrays.items():
             f.create_dataset(chrom, data=np.minimum(v, 2 ** 32 - 1).astype(np.uint32),
-                             chunks=(min(4096, v.size),), compression="gzip")
+                             chunks=(min(4096, v.size),), compression="gzip", track_times=False)
         f.attrs.update({"schema": 1, "measurement_id": mid, "depth_reads": depth,
                         "depth_fragments": frags, "resolution": RES,
                         "counting_rule": "synthetic (tools/t412/synthgen.py): ENCODE/MACS2 "
@@ -881,9 +1026,13 @@ def _gen_cell(cell: Cell) -> list:
     def gmean(arrs):
         return sum(float(arrs[c][feats[c].valid].sum()) for c in chroms) / max(vsum, 1)
 
-    acc_m = gmean(acc)
+    # open-chromatin share of the input background: scaled to 1 at the 99.5th percentile of
+    # valid bins and capped there, so input is at most (1 + open_bias) x enriched at open sites
+    # (version 2 divided by the mean of a sparse impulse field, which made input peaks of 10-100x)
+    q = float(np.quantile(np.concatenate([acc[c][feats[c].valid] for c in chroms]),
+                          P["background.open_q"]))
     for c in chroms:
-        acc[c] = acc[c] / max(acc_m, 1e-9)
+        acc[c] = np.minimum(acc[c] / max(q, 1e-9), 1.0).astype(np.float32)
     for a in [a for a in cell.assays if a != C.CONTROL]:
         m = gmean({c: S[c][a] for c in chroms})
         for c in chroms:
@@ -935,12 +1084,15 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     gc_lin = lab["gc_lin"] + plat["gc_lin"] + rng.normal(0, P["view.gc_lin_sd"])
     gc_quad = lab["gc_quad"]
     nb = P[f"nb_size.{a}"] * plat["nb_mult"]
+    err = P["xcor.err_pe_bp"] if paired else P["xcor.err_se_bp"]
     if cls.startswith("accessibility"):
         frag_mean, ext = 150.0, 150.0
+    elif fx.get("ext_bp", 0.0) > 0:                 # measured extension model (draw_extension)
+        ext = fx["ext_bp"]
+        frag_mean = float(np.clip(fx["frag_core_bp"] + rng.normal(0, err), 80, 500))
     else:
         frag_mean = max(100.0, P[f"frag.{cls}.mean_bp"] + lab["frag_shift_bp"]
                         + rng.normal(0, 10))
-        err = P["xcor.err_pe_bp"] if paired else P["xcor.err_se_bp"]
         ext = float(np.clip(frag_mean + rng.normal(0, err), 80, 400))
     # background and GC curve (normalized over all valid bins of the subset)
     gcb, bg = {}, {}
@@ -955,21 +1107,38 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     sims = {}
     signal_reads = 0.0
     total_reads = 0.0
+    z = (fx.get("map_z_se", 0.0), fx.get("map_z_pe", 0.0), fx.get("map_z_sepe", 0.0))
+    lam0s, mps, sigs = {}, {}, {}
     for c in chroms:
         ft = feats[c]
         mix = (1 - f) * bg[c] / gm["bg"]
         if f > 0:
             sv = S[c][a] * _jitter(rng, ft.n, P["view.rep_jitter_sd"], P)
             mix = mix + f * sv
-        lam0 = scale * mix * (gcb[c] / gm["gcb"]) * ft.valid
-        mp_ = mappability(ft, st["read_length"], paired, P)
+            sigs[c] = f * sv
+        lam0s[c] = scale * mix * (gcb[c] / gm["gcb"]) * ft.valid
+        sd_b = P["background.field_sd"]
+        if sd_b > 0 and ctx.annots[c].bfield is not None:
+            lam0s[c] = lam0s[c] * np.exp(sd_b * ctx.annots[c].bfield - 0.5 * sd_b * sd_b)
+        mps[c] = mappability(ft, st["read_length"], paired, P, cls, z)
+    # depth_reads counts reads kept after the MAPQ filter, so the kept rate is renormalized to
+    # the drawn depth; the reads the filter removed (mapq0 arm) scale with it
+    kept = sum(float((lam0s[c] * mps[c]).sum()) for c in chroms)
+    renorm = sum(float(lam0s[c].sum()) for c in chroms) / max(kept, 1e-12)
+    dup_rate, dup_exp = P[f"dup.{cls}.rate"], P[f"dup.{cls}.signal_exp"]
+    for c in chroms:
+        ft = feats[c]
+        lam0 = lam0s[c] * renorm
+        mp_ = mps[c]
         lam = lam0 * mp_
         if f > 0:
-            sig = scale * f * sv * (gcb[c] / gm["gcb"]) * ft.valid * mp_
+            sig = scale * sigs[c] * (gcb[c] / gm["gcb"]) * ft.valid * mp_ * renorm
             signal_reads += float(sig.sum())
         total_reads += float(lam.sum())
         sims[c] = ViewSim(cls, lam, lam0 * (1 - mp_), nb, paired, frag_mean, P["frag.sd_bp"],
-                          ext, rng)
+                          ext, rng, dup_rate, dup_exp)
+        del lam0s[c], mps[c]
+        sigs.pop(c, None)
     exp = f"SYN{cell.index:04d}{C.TRACK_INDEX[a]:02d}V{v}"
     base_mid = f"{exp}.pooled.uniform.base"
     pipe, pver, mapq = PIPELINE[cls]
@@ -990,7 +1159,7 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
         del arrs
         knob, value = ("", "") if arm is None else ARMS[arm]
         row = {k: "" for k in MEASUREMENT_COLUMNS}
-        dup = DUP_RATE[0]
+        dup = P[f"dup.{cls}.rate"]
         row.update({
             "measurement_id": mid, "experiment": exp, "assay": a, "assay_class": cls,
             "cell": cell.name, "eic_track": f"{cell.name}M{C.TRACK_INDEX[a] + 1:02d}",
@@ -1013,7 +1182,9 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
             "pbc2": f"{1 / dup:.4f}" if knob in ("", "nodedup") else "",
             "frip": "",
             "frag_len": f"{ext:.0f}" if cls in ("narrow_histone", "broad_histone") else "",
-            "counts_path": f"h5:{(mdir / 'counts.h5').resolve()}", "sha256": "",
+            "counts_path": (f"h5:{ctx.counts_root}/measurements/{mid}/counts.h5"
+                            if ctx.counts_root else f"h5:{(mdir / 'counts.h5').resolve()}"),
+            "sha256": "",
         })
         out_rows.append(row)
         mids.append(mid)
@@ -1053,20 +1224,26 @@ def plan_cells(n_cells: int, n_views: int, n_extra: int, core: list, P: dict, vo
 BIOLOGY = ("planted", "shifted", "single")
 #: the planted effects of each view, written to synthgen/setups.tsv (`view_effects`)
 FX_COLUMNS = ("snr", "gc_lin", "gc_quad", "frag_shift_bp", "plat_gc_lin", "nb_mult",
-              "antibody_unknown", "measured")
+              "antibody_unknown", "measured", "map_z_se", "map_z_pe", "map_z_sepe", "ext_bp",
+              "frag_core_bp", "ext_measured")
 CORE = ["H3K4me3", "H3K27ac", "H3K4me1", "H3K36me3", "H3K27me3", "H3K9me3", C.CONTROL]
 
 
 def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2, n_extra=3,
              core=None, assays=None, arms=(), seed=0, workers=1, name="synth",
-             withheld=None, anchor_average=None, biology="planted") -> Path:
+             withheld=None, anchor_average=None, biology="planted", features=None,
+             counts_root=None) -> Path:
     """Write a synthetic tables directory (module docstring) and return it.
 
     anchor_average: an Average h5 over in_eic = train rows; elements are then placed where real
     training cells have them (`build_annotation`). biology: `planted`; `shifted` (control: each
     assay of a cell is moved along the chromosome by its own offset, so cross-assay and
     DNA-to-signal relations are destroyed and the views of one track still share their signal);
-    `single` (one assay per cell: view contrasts only, no cross-assay input)."""
+    `single` (one assay per cell: view contrasts only, no cross-assay input).
+    features: a covstudy features h5 (`mapproxy/<chrom>`): mappability then follows the measured
+    per-stratum effects (`map_table`; needs the map.* priors of priors_map.py). counts_root:
+    write counts_path as h5:<counts_root>/measurements/<mid>/counts.h5 (the root the set will
+    have on another cluster) instead of the local path."""
     if biology not in BIOLOGY:
         raise ValueError(f"biology {biology!r} not in {BIOLOGY}")
     global _CTX
@@ -1085,13 +1262,18 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
     sdir = root / "synthgen"
     sdir.mkdir(exist_ok=True)
     feats = genome_features(genome_dir, sdir / "features.h5", int(P["genome.map_k"]))
+    if features:
+        if P["map.empirical"] < 0.5:
+            raise ValueError("--features needs priors with map.empirical = 1 (priors_map.py)")
+        load_map_features(features, feats)
     anchor = (load_anchor(anchor_average, {c: ft.n for c, ft in feats.items()})
               if anchor_average else {})
     annots = {c: build_annotation(ft, P, np.random.default_rng([seed, 1, i]), anchor.get(c))
               for i, (c, ft) in enumerate(feats.items())}
     cells = plan_cells(n_cells, n_views, n_extra, list(core or CORE), P, vocab, seed, assays,
                        biology)
-    _CTX = Ctx(root, feats, annots, P, list(arms), vocab, biology)
+    _CTX = Ctx(root, feats, annots, P, list(arms), vocab, biology,
+               str(counts_root).rstrip("/") if counts_root else "")
     if workers > 1:
         with mp.get_context("fork").Pool(workers) as pool:
             res = pool.map(_gen_cell, cells, chunksize=1)
@@ -1115,7 +1297,8 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
     (sdir / "priors_used.json").write_text(json.dumps(
         {"priors": P, "unknown_keys_in_file": unknown, "priors_file": str(priors or ""),
          "seed": seed, "n_cells": n_cells, "n_views": n_views, "arms": list(arms),
-         "biology": biology,
+         "biology": biology, "features": str(Path(features).resolve()) if features else "",
+         "counts_root": str(counts_root or ""),
          "anchor_average": str(Path(anchor_average).resolve()) if anchor_average else "",
          "anchor_tracks": sorted({t for d in anchor.values() for t in d})},
         indent=1), encoding="utf-8")
@@ -1262,6 +1445,23 @@ def build_average(tables_dir, out_h5, config: dict | None = None) -> Path:
     return build_average_h5(tables_dir, out_h5, config)
 
 
+def content_sums(root) -> list:
+    """(measurement_id, file, sha256 of the decoded uint32 arrays in chromosome order) for every
+    counts/pr1/pr2 h5 under ROOT/measurements: a checksum that does not depend on the h5 or zlib
+    build, so a set regenerated on another cluster can be checked against this one."""
+    import hashlib
+    out = []
+    for d in sorted((Path(root) / "measurements").iterdir()):
+        for name in ("counts", "pr1", "pr2"):
+            h = hashlib.sha256()
+            with h5py.File(d / f"{name}.h5", "r") as f:
+                for c in sorted(f):
+                    h.update(c.encode())
+                    h.update(np.ascontiguousarray(f[c][:], np.uint32).tobytes())
+            out.append((d.name, name, h.hexdigest()))
+    return out
+
+
 # ------------------------------------------------------------------ CLI
 
 def main(argv=None) -> int:
@@ -1284,6 +1484,10 @@ def main(argv=None) -> int:
     g.add_argument("--anchor-average", help="an Average h5 over in_eic = train rows: place the "
                                             "synthetic elements where real training cells have them")
     g.add_argument("--biology", default="planted", choices=BIOLOGY)
+    g.add_argument("--features", help="covstudy features h5 with mapproxy/<chrom>: empirical "
+                                      "mappability strata (else the k-mer model)")
+    g.add_argument("--counts-root", help="write counts_path under this root (e.g. the Solar "
+                                         "path of the set) instead of --out")
     m = sub.add_parser("merge")
     m.add_argument("--real-tables", required=True)
     m.add_argument("--syn-tables", required=True)
@@ -1294,6 +1498,9 @@ def main(argv=None) -> int:
     m.add_argument("--genome")
     m.add_argument("--rewrite-real-prefix", action="append", default=[],
                    help="OLD=NEW prefix of real counts paths")
+    cs = sub.add_parser("content-sums", help="decoded-array sha256 of every measurement file")
+    cs.add_argument("--root", required=True)
+    cs.add_argument("--out", required=True)
     a = sub.add_parser("average")
     a.add_argument("--tables", required=True)
     a.add_argument("--out", required=True)
@@ -1308,12 +1515,18 @@ def main(argv=None) -> int:
                      n_cells=args.n_cells, n_views=args.views, n_extra=args.n_extra, arms=arms,
                      seed=args.seed, workers=args.workers, name=args.name,
                      withheld=args.withheld, anchor_average=args.anchor_average,
-                     biology=args.biology)
+                     biology=args.biology, features=args.features,
+                     counts_root=args.counts_root)
         print(t)
     elif args.cmd == "merge":
         rp = [tuple(x.split("=", 1)) for x in args.rewrite_real_prefix]
         print(merge(args.real_tables, args.syn_tables, args.out, mix=args.mix, name=args.name,
                     syn_frac=args.syn_frac, genome=args.genome, rewrite_prefix=rp))
+    elif args.cmd == "content-sums":
+        rows = content_sums(args.root)
+        Path(args.out).write_text("".join(f"{m}\t{n}\t{h}\n" for m, n, h in rows),
+                                  encoding="utf-8")
+        print(args.out, len(rows))
     else:
         print(build_average(args.tables, args.out))
     return 0

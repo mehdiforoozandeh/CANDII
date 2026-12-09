@@ -3,20 +3,44 @@
 #SBATCH --account=compbio-lab
 #SBATCH --cpus-per-task=12
 #SBATCH --mem=64G
-#SBATCH --time=03:00:00
+#SBATCH --time=06:00:00
 #SBATCH --output=/project/compbio-lab/mfa76/slurm-logs/%x-%j.out
-# Solar CPU job: generate a synthetic tables dir (tools/t412/synthgen.py; design in SYNTHGEN.md).
-# Submit from the repo root on Solar:
-#   OUT=/project/compbio-lab/mfa76/t412/data/synth_v1 N_CELLS=32 sbatch tools/t412/synthgen_job.sh
+# CPU job: (optional) calibrate the measured priors against the realism gate, then generate a
+# synthetic tables dir (tools/t412/synthgen.py; design and priors in SYNTHGEN.md) and gate it.
+# Solar (defaults below): the final calibrated sets, from the calibrated priors in the repo
+#   cd /project/compbio-lab/mfa76/t412/code
+#   SET=anchored sbatch -w cs-venus-03 tools/t412/synthgen_job.sh
+#   SET=unanchored sbatch -w cs-venus-03 tools/t412/synthgen_job.sh
+#   SET=anchored_labelonly / unanchored_labelonly: the label-only controls (priors_map.py
+#   --label-only of the calibrated file: labels vary, signal shape does not)
+# SET picks PRIORS=tools/t412/priors_calibrated_<SET>.json, OUT=/project/compbio-lab/mfa76/t412/
+# synth/<SET>, SEED=0, and (anchored) ANCHOR=$DATA/aux/eic_v1_3_1_c3_average.h5. With the same
+# inputs the decoded counts and the tables equal those of the Fir calibration run: compare
+# CONTENT_SHA256.tsv and TABLES_SHA256 (h5 file bytes can differ between h5py / zlib builds).
+# Fir (override the header on the command line; DATA etc. as env vars):
+#   sbatch --account=def-maxwl --cpus-per-task=16 --mem=64000M --time=3:00:00 \
+#       --output=/scratch/mforooz/t412/synth/logs/%x-%j.out tools/t412/synthgen_job.sh
 # Every knob is an env var (exported in the shell, then plain `sbatch`; never `--export=...,a,b`).
+#   COVPRIORS, TRACKSTATS  covstudy priors.json and track_stats.tsv -> priors_map.py (MAP=1)
+#   FEATURES               covstudy features h5 (mapproxy): empirical mappability, and the gate
+#   ROUNDS                 calibration rounds (generate CAL_CELLS cells, gate, correct); 0 = none
+#   ANCHOR                 Average h5 over training rows (--anchor-average); empty = unanchored
+#   COUNTS_ROOT            counts_path root written into measurements.tsv (e.g. the Solar path)
 set -euo pipefail
 REPO=${REPO:-$SLURM_SUBMIT_DIR}
 DATA=${DATA:-/project/compbio-lab/mfa76/t412/data}
-PY=${PY:-/project/compbio-lab/mfa76/t412/venv/bin/python}     # needs numpy, h5py, torch
+PY=${PY:-/project/compbio-lab/mfa76/envs/t412/bin/python}  # numpy, h5py, torch (+ scipy: gate)
 GENOME=${GENOME:-$DATA/genome}
-COV=${COV:-$DATA/tables/eic_v1_3_1/covariates.json}
-WITHHELD=${WITHHELD:-$DATA/tables/eic_v1_3_1/withheld.tsv}
-OUT=${OUT:?set OUT to the output root}
+COV=${COV:-$DATA/tables/eic_v1_3_1_c3/covariates.json}
+WITHHELD=${WITHHELD:-$DATA/tables/eic_v1_3_1_c3/withheld.tsv}
+SET=${SET:-}
+if [[ -n "$SET" ]]; then
+    PRIORS=${PRIORS:-$REPO/tools/t412/priors_calibrated_$SET.json}
+    OUT=${OUT:-/project/compbio-lab/mfa76/t412/synth/$SET}
+    FEATURES=${FEATURES:-$DATA/aux/t412_covstudy_features.h5}
+    [[ "$SET" == anchored* ]] && ANCHOR=${ANCHOR:-$DATA/aux/eic_v1_3_1_c3_average.h5}
+fi
+OUT=${OUT:?set OUT to the output root (or SET)}
 NAME=${NAME:-synth}
 N_CELLS=${N_CELLS:-32}
 VIEWS=${VIEWS:-2}
@@ -24,19 +48,78 @@ N_EXTRA=${N_EXTRA:-3}
 ARMS=${ARMS:-}
 SEED=${SEED:-0}
 PRIORS=${PRIORS:-}
+MAP=${MAP:-0}
+COVPRIORS=${COVPRIORS:-$REPO/cruxvault/results/t412/covstudy/priors.json}
+TRACKSTATS=${TRACKSTATS:-$REPO/cruxvault/results/t412/covstudy/track_stats.tsv}
+FEATURES=${FEATURES:-}
+ROUNDS=${ROUNDS:-0}
+CAL_CELLS=${CAL_CELLS:-12}
+CAL_EXTRA=${CAL_EXTRA:-8}
+CAL_SEED=${CAL_SEED:-100}
+ANCHOR=${ANCHOR:-}
+COUNTS_ROOT=${COUNTS_ROOT:-}
+AVERAGE=${AVERAGE:-1}
+GATE_VIEWS=${GATE_VIEWS:-0,1}
+LABELONLY=${LABELONLY:-0}
+W=${SLURM_CPUS_PER_TASK:-1}
+GW=${GEN_WORKERS:-$W}
 export PYTHONPATH=$REPO/src:$REPO/tools
+T=$REPO/tools/t412
+echo "host $(hostname) start $(date -Is) out $OUT"
+mkdir -p "$OUT"
+COMMON=(--genome "$GENOME" --covariates "$COV" --views "$VIEWS" --workers "$GW")
+[[ -f "$WITHHELD" ]] && COMMON+=(--withheld "$WITHHELD")
+[[ -n "$FEATURES" ]] && COMMON+=(--features "$FEATURES")
+[[ -n "$ANCHOR" ]] && COMMON+=(--anchor-average "$ANCHOR")
+if [[ "$MAP" == 1 ]]; then
+    mkdir -p "$OUT/calib"
+    PRIORS=$OUT/calib/priors_r0.json
+    START=()                       # START_PRIORS: continue from an earlier calibrated file
+    [[ -n "${START_PRIORS:-}" ]] && START=(--prev "$START_PRIORS")
+    [[ -f "$PRIORS" ]] || $PY "$T/priors_map.py" --priors "$COVPRIORS" --track-stats "$TRACKSTATS" \
+        "${START[@]}" --out "$PRIORS"
+    for ((r = 0; r < ROUNDS; r++)); do
+        C=$OUT/calib/r$r
+        echo "round $r generate $(date -Is)"
+        $PY "$T/synthgen.py" generate "${COMMON[@]}" --out "$C" --name synth --n-cells "$CAL_CELLS" \
+            --n-extra "$CAL_EXTRA" --seed "$CAL_SEED" --priors "$PRIORS"
+        echo "round $r gate $(date -Is)"
+        $PY "$T/synth_gate.py" --tables "$C/tables/synth" --features "$FEATURES" \
+            --priors "$COVPRIORS" --out "$OUT/calib/gate_r$r.json" --workers "$W" \
+            --views "$GATE_VIEWS" > /dev/null
+        $PY "$T/priors_map.py" --priors "$COVPRIORS" --track-stats "$TRACKSTATS" --prev "$PRIORS" \
+            --calib "$OUT/calib/gate_r$r.json" --out "$OUT/calib/priors_r$((r + 1)).json"
+        PRIORS=$OUT/calib/priors_r$((r + 1)).json
+        rm -rf "$C/measurements" "$OUT/calib/gate_r${r}_work/arrays"
+    done
+    cp "$PRIORS" "$OUT/priors_final.json"
+fi
+if [[ "$LABELONLY" == 1 ]]; then         # the label-only control of the priors in use
+    $PY "$T/priors_map.py" --label-only "$PRIORS" --out "$OUT/priors_labelonly.json"
+    PRIORS=$OUT/priors_labelonly.json
+fi
 EXTRA=()
 [[ -n "$PRIORS" ]] && EXTRA+=(--priors "$PRIORS")
-[[ -f "$WITHHELD" ]] && EXTRA+=(--withheld "$WITHHELD")
-echo "host $(hostname) start $(date -Is) out $OUT"
-$PY "$REPO/tools/t412/synthgen.py" generate --genome "$GENOME" --covariates "$COV" --out "$OUT" \
-    --name "$NAME" --n-cells "$N_CELLS" --views "$VIEWS" --n-extra "$N_EXTRA" --arms "$ARMS" \
-    --seed "$SEED" --workers "${SLURM_CPUS_PER_TASK:-1}" --dry-run
-$PY "$REPO/tools/t412/synthgen.py" generate --genome "$GENOME" --covariates "$COV" --out "$OUT" \
-    --name "$NAME" --n-cells "$N_CELLS" --views "$VIEWS" --n-extra "$N_EXTRA" --arms "$ARMS" \
-    --seed "$SEED" --workers "${SLURM_CPUS_PER_TASK:-1}" "${EXTRA[@]}"
-# the Average over the synthetic training tracks (used for synthetic-only training)
-$PY "$REPO/tools/t412/synthgen.py" average --tables "$OUT/tables/$NAME" \
-    --out "$OUT/aux/${NAME}_average.h5"
-du -sh "$OUT/measurements" || true
+[[ -n "$COUNTS_ROOT" ]] && EXTRA+=(--counts-root "$COUNTS_ROOT")
+$PY "$T/synthgen.py" generate --genome "$GENOME" --covariates "$COV" --out "$OUT" --name "$NAME" \
+    --n-cells "$N_CELLS" --views "$VIEWS" --n-extra "$N_EXTRA" --arms "$ARMS" --dry-run
+echo "final generate $(date -Is)"
+$PY "$T/synthgen.py" generate "${COMMON[@]}" --out "$OUT" --name "$NAME" --n-cells "$N_CELLS" \
+    --n-extra "$N_EXTRA" --arms "$ARMS" --seed "$SEED" "${EXTRA[@]}"
+if [[ -n "$FEATURES" && -f "$COVPRIORS" ]] && $PY -c "import scipy" 2>/dev/null; then
+    echo "final gate $(date -Is)"
+    $PY "$T/synth_gate.py" --tables "$OUT/tables/$NAME" --features "$FEATURES" \
+        --priors "$COVPRIORS" --out "$OUT/gate.json" --workers "$W" --views "$GATE_VIEWS"
+fi
+# the Average over the synthetic training tracks (synthetic-only training); it reads counts_path,
+# so it is skipped when COUNTS_ROOT points to another cluster
+if [[ "$AVERAGE" == 1 && -z "$COUNTS_ROOT" ]]; then
+    $PY "$T/synthgen.py" average --tables "$OUT/tables/$NAME" --out "$OUT/aux/${NAME}_average.h5"
+fi
+(cd "$OUT" && find measurements tables synthgen -type f ! -name 'features.h5' -print0 | sort -z \
+    | xargs -0 sha256sum > SHA256SUMS)
+$PY "$T/synthgen.py" content-sums --root "$OUT" --out "$OUT/CONTENT_SHA256.tsv"
+(cd "$OUT/tables/$NAME" && sha256sum measurements.tsv pairs.tsv withheld.tsv covariates.json \
+    > "$OUT/TABLES_SHA256")
+du -sh "$OUT/measurements" "$OUT" || true
 echo "done $(date -Is)"

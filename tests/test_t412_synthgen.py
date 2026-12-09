@@ -271,3 +271,127 @@ def test_biology_controls(gen, tmp_path):
             assert C.KIND_IMPUTE not in set(b["y_kind"][b["y_avail"] > 0].tolist())
     with pytest.raises(ValueError):
         G.generate(tmp_path / "bad", tmp / "genome_src", COV, n_cells=1, biology="nope")
+
+
+# ------------------------------------------------------------------ measured priors and the gate
+
+PRIORS_JSON = _ROOT / "cruxvault" / "results" / "t412" / "covstudy" / "priors.json"
+TRACK_STATS = _ROOT / "cruxvault" / "results" / "t412" / "covstudy" / "track_stats.tsv"
+
+
+def _features(gdir: Path, out: Path, feats: dict) -> Path:
+    """A covstudy-style features h5 for the tiny genome: valid, gc225, and a mapproxy that rises
+    in low k-mer uniqueness (the copied 3 kb segment), cut at the covstudy quantiles."""
+    import covstudy as CS
+    rng = np.random.default_rng(11)
+    prox = {c: np.where(ft.valid, (1.0 - G.box_mean(ft.uniq, 9)) * 4.0, 0.0)
+            + 0.5 * G.coarse_field(rng, ft.n, 200) for c, ft in feats.items()}
+    allv = np.concatenate([prox[c][feats[c].valid] for c in feats])
+    cuts = np.quantile(allv, CS.MAP_Q)
+    with h5py.File(out, "w") as f:
+        for c, ft in feats.items():
+            f.create_dataset(f"valid/{c}", data=ft.valid.astype(np.uint8))
+            f.create_dataset(f"gc225/{c}", data=G.box_mean(ft.gc, 9))
+            f.create_dataset(f"mapproxy/{c}", data=prox[c].astype(np.float32))
+        f["mapproxy"].attrs["cuts"] = cuts
+    return out
+
+
+@pytest.fixture(scope="module")
+def mapped(gen, tmp_path_factory):
+    import priors_map as PM
+    tmp, _ = gen
+    out = tmp_path_factory.mktemp("pm")
+    m = PM.build(PRIORS_JSON, TRACK_STATS)
+    m.update({f"annot.{k}": v for k, v in PRIORS["annot"].items()})
+    (out / "mapped.json").write_text(json.dumps(m))
+    feats = G.genome_features(tmp / "genome_src", out / "gf.h5", 24)
+    fh = _features(tmp / "genome_src", out / "features.h5", feats)
+    td = G.generate(out / "syn", tmp / "genome_src", COV, priors=out / "mapped.json",
+                    n_cells=3, n_views=2, assays=ASSAYS, arms=("mapq0", "nodedup"), seed=3,
+                    features=fh, counts_root="/solar/root/set")
+    return out, td, fh
+
+
+def test_priors_map_keys_are_known_and_measured():
+    import priors_map as PM
+    m = PM.build(PRIORS_JSON, TRACK_STATS)
+    P, unknown = G.load_priors(None)
+    assert not [k for k in m if not k.startswith("_") and k not in P
+                and not k.startswith("lab.")], "keys the generator does not know"
+    assert m["map.empirical"] == 1.0 and m["ext.empirical"] == 1.0
+    assert abs(m["lab.snr_sd"] - 0.238) < 0.01                   # between-lab SD, COVSTUDY B
+    P.update({k: v for k, v in m.items() if not k.startswith("_")})
+    # histone 36 SE -> 100 PE through the measured model vs the measured sum of steps
+    g = G.map_logmult(P, "narrow_histone", 100, True) - G.map_logmult(P, "narrow_histone", 36, False)
+    tot = json.loads(PRIORS_JSON.read_text())["blind_setup_path"]["histone"]["total_mean"]
+    assert np.max(np.abs(g - np.array(tot))) < 0.15
+    # single-end read length matters much more than paired-end read length in the tail strata
+    se = G.map_logmult(P, "narrow_histone", 76, False) - G.map_logmult(P, "narrow_histone", 36, False)
+    pe = G.map_logmult(P, "narrow_histone", 76, True) - G.map_logmult(P, "narrow_histone", 36, True)
+    assert se[5] > 0.8 and abs(pe[5]) < 0.15
+    # the Snyder lab has no measured ChIP extension: it is drawn per view, never planted
+    assert not [k for k in m if k.startswith(f"lab.{G.SNYDER}.")]
+    assert m["ext.narrow_histone.median_bp"] < 250 and m["ext.tail_hi_bp"] >= 400
+
+
+def test_empirical_mappability_and_paths(mapped):
+    out, td, fh = mapped
+    rows = _rows(td)
+    assert all(r["counts_path"].startswith("h5:/solar/root/set/measurements/") for r in rows)
+    pu = json.loads((out / "syn" / "synthgen" / "priors_used.json").read_text())
+    assert pu["features"] and pu["unknown_keys_in_file"] == []
+    st = list(csv.DictReader(open(out / "syn" / "synthgen" / "setups.tsv"), delimiter="\t"))
+    chip = [r for r in st if r["assay"] in ("H3K4me3", "H3K27ac", "H3K27me3")]
+    assert chip and all(80 <= float(r["ext_bp"]) <= 500 for r in chip)
+    # the per-view map draws differ between views (domain randomization)
+    assert len({r["map_z_se"] for r in st}) == len(st)
+    # mapq0 adds reads in the low-mappability strata only, nodedup adds reads
+    with h5py.File(fh) as f:
+        cuts = f["mapproxy"].attrs["cuts"]
+        cls = {c: np.searchsorted(cuts, f["mapproxy"][c][:], side="right") for c in CHROMS}
+    by = {r["measurement_id"]: r for r in rows}
+    root = out / "syn"
+    for r in rows:
+        if r["arm_knob"] != "mapq":
+            continue
+        b = by[r["parent_measurement_id"]]
+        with h5py.File(root / "measurements" / r["measurement_id"] / "counts.h5") as fv, \
+                h5py.File(root / "measurements" / b["measurement_id"] / "counts.h5") as fb:
+            lo = sum(float(fv[c][:][cls[c] == 0].sum()) / max(float(fb[c][:][cls[c] == 0].sum()), 1)
+                     for c in CHROMS) / len(CHROMS)
+            hi = sum(float(fv[c][:][cls[c] >= 5].sum()) / max(float(fb[c][:][cls[c] >= 5].sum()), 1)
+                     for c in CHROMS) / len(CHROMS)
+        assert hi > 2 * lo, (r["measurement_id"], lo, hi)
+
+
+def test_gate_runs_and_flags(mapped, tmp_path):
+    import synth_gate as SG
+    out, td, fh = mapped
+    res = SG.run(td, fh, PRIORS_JSON, tmp_path / "gate.json", workers=1)
+    assert res["n_tracks"] == 3 * len(ASSAYS)
+    assert "H3K4me3" in res["per_assay"] and "top1pct_frac" in res["per_assay"]["H3K4me3"]
+    for e in res["per_assay"]["H3K4me3"].values():
+        if isinstance(e, dict):
+            assert e["flag"] in ("pass", "warn", "report")
+    assert res["cross_assay"]["n_pairs"] > 5
+    assert any(g.startswith("all view pairs") for g in res["contrasts"])
+    txt = SG.fmt_table(res)
+    assert "cross-assay" in txt
+    # one calibration round moves signal_frac toward the measured top-1 % share
+    import priors_map as PM
+    m = PM.build(PRIORS_JSON, TRACK_STATS, prev=out / "mapped.json", gate=tmp_path / "gate.json")
+    assert m["_source"]["calibration_log"]
+
+
+def test_regeneration_is_reproducible(gen, tmp_path):
+    """Same priors, inputs and seed in another root (with --counts-root fixed) give the same
+    decoded counts and the same tables: the Solar regeneration of a Fir-calibrated set."""
+    tmp, _ = gen
+    outs = []
+    for k, w in (("a", 1), ("b", 2)):
+        td = G.generate(tmp_path / k, tmp / "genome_src", COV, n_cells=2, n_views=2,
+                        assays=["H3K4me3", "H3K27me3", C.CONTROL], seed=7, workers=w,
+                        counts_root="/solar/x")
+        outs.append((G.content_sums(tmp_path / k), (td / "measurements.tsv").read_bytes()))
+    assert outs[0] == outs[1]
