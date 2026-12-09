@@ -1,0 +1,33 @@
+set	group_kind	group	n	measure	median_delta	boot_lo	boot_hi	reads_as
+pefold	all	all	14	gwcorr	0.02350524665	0.0007921792	0.04044919982	gain
+pefold	all	all	14	mse	0.06244179285	-0.354460885	0.2668432027	
+pefold	assay	H2AFZ	2	gwcorr	-0.02164291585			
+pefold	assay	H2AFZ	2	mse	-0.08735599605			
+pefold	assay	H3K27ac	1	gwcorr	-0.0247416708			
+pefold	assay	H3K27ac	1	mse	36.547105			
+pefold	assay	H3K27me3	1	gwcorr	0.0035359979			
+pefold	assay	H3K27me3	1	mse	-0.2539121673			
+pefold	assay	H3K36me3	2	gwcorr	0.02437251405			
+pefold	assay	H3K36me3	2	mse	0.2342721886			
+pefold	assay	H3K4me1	1	gwcorr	0.1393172876			
+pefold	assay	H3K4me1	1	mse	-0.354460885			
+pefold	assay	H3K4me2	2	gwcorr	0.0390263858			
+pefold	assay	H3K4me2	2	mse	-4.505633749			
+pefold	assay	H3K4me3	1	gwcorr	0.0007921792			
+pefold	assay	H3K4me3	1	mse	-37.29390261			
+pefold	assay	H3K79me2	1	gwcorr	0.0466538414			
+pefold	assay	H3K79me2	1	mse	3.65124832			
+pefold	assay	H3K9ac	2	gwcorr	-0.0036422991			
+pefold	assay	H3K9ac	2	mse	0.5881284745			
+pefold	assay	H4K20me1	1	gwcorr	0.0513135002			
+pefold	assay	H4K20me1	1	mse	0.0354384284			
+pefold	assay_class	broad_histone	6	gwcorr	0.0362288352	0.0132385985	0.0953153939	
+pefold	assay_class	broad_histone	6	mse	0.1185698014	-0.3041865261	1.959045761	
+pefold	assay_class	narrow_histone	8	gwcorr	0.00900015865	-0.0247416708	0.0292667127	
+pefold	assay_class	narrow_histone	8	mse	-0.08735599605	-6.681612258	0.914795609	
+pefold	cell	C25	8	gwcorr	0.0132385985	-0.0244927363	0.0487860589	
+pefold	cell	C25	8	mse	0.06244179285	-6.681612258	0.914795609	
+pefold	cell	C31	5	gwcorr	0.025803829	0.0172081381	0.1393172876	
+pefold	cell	C31	5	mse	-0.2641571494	-2.32965524	0.26146134	
+pefold	cell	C38	1	gwcorr	-0.0247416708			
+pefold	cell	C38	1	mse	36.547105			
