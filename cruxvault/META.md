@@ -35,11 +35,6 @@ Root: [[candii]]
       - ◐ `q91` [Q] [[q91_why_does_our_chip_reprocessing_of_the_bl|**Why does our ChIP reprocessing of the blind set differ from Jacob Schreiber's SE tracks before the p-value step, when the DNase track is byte-identical?**]] — *leaning* · moderate
       - ◐ `q96` [Q] [[q96_why_do_our_observed_blind_reads_scored_a|**Why do our observed blind reads, scored as an entry, place only 17 of 26 on the original-truth board while validation reads place 1 of 11?**]] — *leaning* · moderate
         - ● `h100` [H] [[h100_the_2019_processing_capped_each_merged_d|The 2019 processing capped each merged dataset at 50 million reads; our blind store keeps every read (118-357 M), so our peaks run 2-6 times high, and capping at 50 M closes most of the gap]] — *settled* · strong · supports
-      - ◐ `q97` [Q] [[q97_why_does_minicandi_s_predicted_p_value_t|**Why does miniCANDI's predicted p-value track correlate only 0.36 with the EIC blind truth when our observed reads, converted the same way, reach 0.72?**]] — *leaning* · moderate
-        - ○ `h101` [H] [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
-        - ◐ `h102` [H] [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning* · moderate · against
-        - ● `h103` [H] [[h103_out_of_range_target_covariates_read_leng|Out-of-range target covariates (read length, lab, platform) cause miniCANDI's blind count-prediction gap]] — *settled* · strong · against
-        - ● `q98` [Q] [[q98_does_our_eic_comparison_use_only_what_an|**Does our EIC comparison use only what an EIC entrant had?**]] — *settled* · strong
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
     - ● `h18` [H] [[h18_the_1_pseudocount_in_x_log_1_counts_make|The +1 pseudocount in x = log(1 + counts) makes the g → f designs miss the depth law]] — *settled* · strong · against (`never-trained depth miss, rung A0 (no +1): 0.46 (NB) / 0.38 (Poisson-mean) median |log2 err| vs trained 0.12`)
     - ◐ `h19` [H] [[h19_g_fits_trained_base_arm_depth_pairs_but_|g fits trained base ↔ arm depth pairs but does not carry the fit over to never-trained arm → arm depth pairs]] — *leaning* · moderate · supports
@@ -153,11 +148,12 @@ Root: [[candii]]
       - ◐ `h53` [H] [[h53_the_read_start_model_s_inputs_observed_t|The read-start model's inputs (observed tracks, average-signal input, input transform, covariates, masking) were built differently from the reference by mistake]] — *leaning* · moderate · against
       - ○ `h54` [H] [[h54_the_fixed_training_budget_80_000_windows|The fixed training budget (80,000 windows, about 1M parameters) is too small for the noisier start target, so the read-start model is under-trained]] — *open*
       - ◐ `h55` [H] [[h55_the_read_start_model_s_h3k36me3_loss_is_|The read-start model's H3K36me3 loss is a broad level error: it misplaces the total starts over gene-body domains, not per-bin noise]] — *leaning* · weak · supports
+  - ◐ `q98` [Q] [[q98_how_much_does_max_s_measurement_model_he|**How much does Max's measurement-model head (fixed rendering of a depth-free core) change miniCANDI's imputation, correction and calibration when trained on the same recipe and data (eic_v1_3)?**]] — *leaning* · moderate
 - ○ `q73` [Q] [[q73_how_does_the_final_minicandi_score_on_th|**How does the final miniCANDI score on the 51 EIC blind tracks, against the published EIC board and the baselines, once the blind rows are built?**]] — *open*
 
 ## Dashboard
 
-- **Questions** (88): open 25 · leaning 51 · settled 12 · parked 0
-- **Hypotheses** (60): open 16 · leaning 28 · settled 10 · parked 6
-- **Confidence**: weak 26 · moderate 53 · strong 22
-- **Findings**: 178
+- **Questions** (87): open 25 · leaning 51 · settled 11 · parked 0
+- **Hypotheses** (57): open 15 · leaning 27 · settled 9 · parked 6
+- **Confidence**: weak 26 · moderate 52 · strong 20
+- **Findings**: 175

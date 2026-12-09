@@ -40,6 +40,6 @@ _(optional: the pre-registered rules — endpoints, thresholds, scope — locked
 - `h101` [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
 - `h102` [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning · moderate*
 - `h103` [[h103_out_of_range_target_covariates_read_leng|Out-of-range target covariates (read length, lab, platform) cause miniCANDI's blind count-prediction gap]] — *settled · strong*
-- `q98` _(Q)_ [[q98_does_our_eic_comparison_use_only_what_an|Does our EIC comparison use only what an EIC entrant had?]] — *settled · strong*
+- `q99` _(Q)_ [[q99_does_our_eic_comparison_use_only_what_an|Does our EIC comparison use only what an EIC entrant had?]] — *settled · strong*
 - `f424` finding (moderate) [[f424_every_number_is_a_validation_median_with|Every number is a validation median with a paired bootstrap over 43 tracks…]]
 <!-- crux:ledger:end -->

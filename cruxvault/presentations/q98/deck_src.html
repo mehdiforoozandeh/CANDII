@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="prezit-arc" content="paper">
+<title>Max's measurement-model head against miniCANDI</title>
+<meta name="claude:search" content="A nine-slide research deck comparing two output heads of an epigenome count model. It shows the architecture difference as two pipelines, then per-seed dot strips for imputation, correction and calibration metrics with a noise-floor verdict per metric. Keyboard-navigated slides on a pale ground, like a lab-meeting talk.">
+<!--
+  prezit · PAPER ARC · anchor q98 (how much does Max's measurement-model head change miniCANDI?)
+  arc      motivation -> method (the architecture difference) -> results (one slide per axis) -> discussion
+  build    python build_deck.py  ->  index.html beside this file
+  numbers  every measured number comes from DATA, which build_deck.py reads from
+           results/t408/summary.json (summarize.py over the six scores.json files, runall.sh).
+           Typed design constants carry data-src="literal": the reference fragment length, the
+           factor in the significance rule, the lower bound of the variance ratio.
+  rule     a difference counts when the gap between the two arms' seed means exceeds 2x the larger
+           of the two seed standard deviations (paper-arc default; three seeds per arm).
+  notes    every slide carries speaker notes (press n).
+-->
+<script type="application/json" id="deck-sources">__SOURCES__</script>
+<style>
+  :root{
+    /* --- chrome ------------------------------------------------------- */
+    --paper:#faf9f7;
+    --ink:#1a1a1a;
+    --muted:#77736c;
+    --faint:#a6a29a;
+    --hair:#e6e3dd;
+    --accent:#b5462e;
+
+    /* --- semantic series colours -------------------------------------- */
+    /* One colour per arm, reused identically in chart, legend and bullets.
+       Rename the tokens to your arms; never colour by chart. */
+    --baseline:#8d8f98;
+    --arm-a:#3f7d7a;
+    --arm-b:#b5462e;
+
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow:hidden;
+  }
+
+  #progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);
+    width:0;transition:width .5s ease;z-index:50}
+
+  #deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:5.5vh 8vw 8.5vh;   /* bottom pad clears the fixed foot / counter / nav */
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s ease;   /* fade only — no slide, no zoom */
+  }
+  .slide.active{opacity:1;visibility:visible;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+
+  .wrap{width:100%;max-width:1160px;margin:0 auto}
+
+  /* --- typography ----------------------------------------------------- */
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:22px}
+  h1{font-family:var(--serif);font-weight:400;line-height:1.12;
+    font-size:clamp(30px,4.6vw,58px);letter-spacing:-.01em}
+  h2{font-weight:600;line-height:1.14;font-size:clamp(24px,3.4vw,42px);
+    letter-spacing:-.015em;margin-bottom:26px}
+  .lead{font-family:var(--serif);font-weight:400;line-height:1.32;
+    font-size:clamp(22px,2.9vw,36px);letter-spacing:-.005em}
+  .sub{color:var(--muted);font-size:clamp(15px,1.5vw,19px);line-height:1.5;
+    margin-top:22px;max-width:56ch}
+  .note{color:var(--faint);font-size:13px;line-height:1.5;margin-top:26px}
+
+  ul.pts{list-style:none;margin-top:26px;max-width:70ch}
+  ul.pts li{position:relative;padding-left:26px;margin:14px 0;
+    font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:.62em;
+    width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  ul.pts li b{color:var(--ink);font-weight:600}
+  .em{color:var(--accent);font-weight:600}
+
+  ul.pts.lg li{font-size:clamp(16px,1.65vw,21px);margin:11px 0}
+  ul.pts.cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 48px;
+    max-width:none;margin-top:18px}
+  @media (max-width:900px){ul.pts.cols{grid-template-columns:1fr}}
+
+  /* numbers the vault owns render in tabular figures so a --refresh that
+     changes a digit does not reflow the sentence around it */
+  [data-src],[data-derived]{font-variant-numeric:tabular-nums;font-weight:600}
+
+  /* --- lineage chain -------------------------------------------------- */
+  .chain{display:flex;align-items:stretch;gap:0;margin-top:34px;flex-wrap:wrap}
+  .node{flex:1;min-width:180px;border:1px solid var(--hair);border-radius:10px;
+    padding:18px 20px;background:#fff}
+  .node .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:8px}
+  .node .txt{font-size:15px;line-height:1.4;color:#2a2a2a}
+  .node.now{border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+  .node.now .lab{color:var(--accent)}
+  .arrow{display:flex;align-items:center;padding:0 12px;color:var(--faint);font-size:20px}
+
+  /* --- method pipeline ------------------------------------------------ */
+  .pipe{display:flex;align-items:flex-start;gap:0;margin-top:22px;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;padding:14px 16px;text-align:left}
+  .step .n{font-family:var(--serif);font-size:22px;color:var(--accent);line-height:1}
+  .step .t{font-size:14.5px;line-height:1.4;color:#2a2a2a;margin-top:8px}
+  .psep{color:var(--faint);font-size:18px;padding:24px 4px 0}
+
+  /* --- target callout ------------------------------------------------- */
+  .target{border-left:3px solid var(--accent);background:#fff;border-radius:0 8px 8px 0;
+    padding:16px 22px;margin-top:6px}
+  .target .tlab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:8px}
+  .target .ttxt{font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  .target .ttxt b{color:var(--ink);font-weight:600}
+
+  .cols2{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;margin-top:26px;
+    align-items:start}
+  @media (max-width:900px){.cols2{grid-template-columns:1fr}}
+  .blk .blab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;margin-bottom:14px}
+
+  /* --- chips: a short fixed list, when a table would be overkill ------ */
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{border:1px solid var(--hair);background:#fff;border-radius:8px;padding:10px 14px;line-height:1.2}
+  .chip .cn{font-size:15px;font-weight:600;color:var(--ink)}
+  .chip .cc{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+
+  /* --- tables --------------------------------------------------------- */
+  table.dtable{border-collapse:collapse;width:100%;font-size:15px}
+  table.dtable th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;text-align:left;padding:0 14px 10px 0;
+    border-bottom:1px solid var(--hair)}
+  table.dtable td{padding:11px 14px 11px 0;border-bottom:1px solid var(--hair);
+    color:#333;line-height:1.35}
+  table.dtable td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  table.dtable td.num{font-variant-numeric:tabular-nums}
+  table.dtable td .role{color:var(--muted);font-size:13px}
+
+  /* --- chart ---------------------------------------------------------- */
+  .chartbox{margin:8px 0}
+  .fig{display:flex;justify-content:center}
+  /* Cap chart height so a tall figure can never crowd out its caption bullets.
+     A full-width chart + a legend + four two-line bullets + a footnote is the
+     ceiling for one slide — check the fit after every content edit. */
+  .fig svg{width:100%;height:auto;max-height:44vh;display:block}
+  .fig.wide svg{max-width:1160px}
+  .fig.mid svg{max-width:960px}
+  .legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px;justify-content:center;
+    font-size:15px;color:var(--muted)}
+  .legend.big{font-size:16px;gap:30px}
+  .legend .item{display:flex;align-items:center;gap:9px}
+  .legend .sw{width:16px;height:16px;border-radius:3px;flex:none}
+
+  /* SVG text lives in viewBox units and gets scaled DOWN when the svg is placed
+     in a column — so everything here is sized for a projector, ~1.5x what looks
+     right on a laptop. Do not shrink these to taste. */
+  .axlbl{font:500 17px var(--sans);fill:#3a3a3a}
+  .ptitle{font:600 22px var(--sans);fill:#1a1a1a;letter-spacing:.02em}
+  .psub{font:400 14px var(--sans);fill:#8a8a8a}
+  .tick{font:400 15px var(--sans);fill:#9a9a9a}
+  .val{font:600 16px var(--sans)}
+  .cap{font:400 14px var(--sans);fill:#9a9a9a}
+  .grid{stroke:#ececea;stroke-width:1}
+  .axis{stroke:#cfccc6;stroke-width:1.2}
+  .zero{stroke:#bbb;stroke-width:1.6;stroke-dasharray:5 4}
+  .sep{stroke:#e6e3dd;stroke-width:1}
+  .barval{font:600 20px var(--sans)}
+  .mult{font:600 19px var(--sans);fill:#1a1a1a}
+  .xlab{font:600 22px var(--sans);fill:#1a1a1a}
+  .xsub{font:400 15px var(--sans);fill:#8a8a8a}
+  .ylab{font:500 18px var(--sans);fill:#8a8a8a}
+
+  /* --- chrome --------------------------------------------------------- */
+  .foot{position:fixed;bottom:20px;left:8vw;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--faint)}
+  .count{position:fixed;bottom:20px;right:8vw;font-size:12px;color:var(--faint);
+    font-variant-numeric:tabular-nums}
+  .nav{position:fixed;bottom:16px;right:calc(8vw + 64px);display:flex;gap:6px}
+  .nav button{border:1px solid var(--hair);background:#fff;color:var(--muted);
+    width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;
+    transition:border-color .2s,color .2s}
+  .nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .hint{margin-top:40px;font-size:12px;color:var(--faint)}
+  kbd{font-family:var(--sans);border:1px solid var(--hair);border-bottom-width:2px;
+    border-radius:4px;padding:1px 6px;font-size:11px;color:var(--muted);background:#fff}
+
+  /* --- speaker notes ---------------------------------------------------
+     Optional: an <aside class="notes"> inside a slide, written in <p> (an <li>
+     there counts toward the slide's 7 units). Hidden; `n` overlays the active
+     slide's notes; print puts them under each slide. A deck without notes is
+     unaffected. */
+  aside.notes{display:none}
+  body.shownotes .slide.active aside.notes{display:block;position:fixed;left:7vw;right:7vw;
+    bottom:58px;max-height:52vh;overflow:auto;background:#fff;border:1px solid var(--hair);
+    border-left:4px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:16.5px;
+    line-height:1.55;color:#333;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  aside.notes::before{content:"Speaker notes · n to close";display:block;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  aside.notes p{margin:0 0 6px}
+
+  @media print{
+    body{overflow:visible}
+    #progress,.nav,.count,.hint{display:none}
+    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;
+      height:100vh;transition:none}
+    aside.notes{display:block;margin-top:18px;border-top:1px solid #bbb;padding-top:10px;
+      font-size:12.5px;line-height:1.5;color:#333}
+  }
+
+  /* --- paper arc ------------------------------------------------------ */
+  :root{--mini:#3f7d7a;--mm:#b5462e;--noise:#a6a29a}
+  .kicker .sec{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;
+    border-radius:4px;margin-right:12px;letter-spacing:.14em}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+  @media (max-width:900px){.cards{grid-template-columns:1fr}}
+  .card{border:1px solid var(--hair);border-top:3px solid var(--c,var(--accent));background:#fff;
+    border-radius:8px;padding:16px 18px}
+  .card .rl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--accent));
+    font-weight:700;margin-bottom:8px}
+  .card p{font-size:clamp(14px,1.4vw,17px);line-height:1.45;color:#333}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panels>div{padding:0 14px}
+  .panels .fig svg{max-height:40vh}
+  .panels>div+div{border-left:1px solid var(--hair)}
+  @media (max-width:900px){.panels{grid-template-columns:1fr}.panels>div+div{border-left:0;border-top:1px solid var(--hair)}}
+  table.dtable td.run{color:var(--own);font-weight:600}
+  table.dtable td.off{color:var(--faint)}
+</style><style>
+  .pipeA,.pipeB{display:flex;align-items:center;gap:0;flex-wrap:nowrap}
+  .box{border:2px solid var(--c,#bbb);border-radius:9px;padding:10px 14px;background:#fff;
+    font-size:clamp(13px,1.35vw,17px);line-height:1.3;text-align:center;min-width:110px}
+  .box small{display:block;color:var(--muted);font-size:.8em;margin-top:3px}
+  .ar{color:var(--faint);font-size:22px;padding:0 8px}
+  .rowlab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+    margin:22px 0 10px;color:var(--c)}
+  .fig.tall svg{max-height:58vh}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+  <!-- 1 · TITLE
+       job      the question as a headline; the scope in one line
+       source   DATA.design
+       numbers  seed and region counts from DATA
+       cut      the nav hint -->
+  <section class="slide active">
+    <div class="wrap">
+      <div class="kicker">miniCANDI · architecture head-to-head</div>
+      <h1>Does Max's measurement-model head improve miniCANDI?</h1>
+      <p class="sub">Same network, same recipe, same data; only the output head differs. <span id="tSeeds"></span> seeds per arm, scored on <span id="tRegions"></span> confirmation regions on three axes: imputation, correction and calibration.</p>
+      <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> &nbsp;·&nbsp; <kbd>n</kbd> shows the speaker notes</p>
+      <aside class="notes"><p>This deck compares our current miniCANDI with the same model carrying Max's measurement-model head. First the architectural difference, then how much it changes each of our three evaluation axes.</p></aside>
+    </div>
+  </section>
+
+  <!-- 2 · MOTIVATION
+       job      why the head might help, and what a fair test needs
+       source   Max's notes/measurement_model_v2.md; q98 question
+       numbers  none
+       cut      a fourth card -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Motivation</span>the idea and the test</div>
+      <h2>Max's head writes the known physics of a track into the output layer</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--mm)"><div class="rl">The idea</div><p>A track's count is a fixed transformation of the underlying signal: reads are extended to the fragment length, and deduplication caps how many reads one position can keep. A head that applies these rules leaves the network to learn only the signal.</p></div>
+        <div class="card" style="--c:var(--mini)"><div class="rl">What it could buy</div><p>Better correction across depths, because deduplication saturates as depth grows; and better calibration, because the variance follows from the same rules.</p></div>
+        <div class="card" style="--c:var(--noise)"><div class="rl">A fair test</div><p>Train the head on our current recipe and data, so the head is the only difference. Max's own checkpoints used older data and code, so they are not an arm here.</p></div>
+      </div>
+      <aside class="notes"><p>Max designed the head and trained it on an older data kit. Here it is ported onto our current miniCANDI and trained from scratch on exactly our recipe, so any change comes from the head.</p></aside>
+    </div>
+  </section>
+
+  <!-- 3 · METHOD · (a) the architecture difference
+       job      the two output paths as a schematic
+       source   tools/minicandi/mm_head.py (the port), Max's head.py and measurement_model_v2.md
+       numbers  the reference fragment length (literal); the parameter counts from DATA
+       cut      the formula line -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>(a) the architecture difference</div>
+      <h2>Same U-Net; Max's head renders its output through fragment length and deduplication</h2>
+      <div class="rowlab" style="--c:var(--mini)">miniCANDI</div>
+      <div class="pipeA">
+        <div class="box" style="--c:#999">U-Net<small>covariates in and out</small></div><span class="ar">→</span>
+        <div class="box" style="--c:var(--mini)">NB mean and size<small>negative binomial, per bin and assay</small></div><span class="ar">→</span>
+        <div class="box" style="--c:#999">NB likelihood loss<small>against the observed counts</small></div>
+      </div>
+      <div class="rowlab" style="--c:var(--mm)">Max's measurement-model head</div>
+      <div class="pipeB">
+        <div class="box" style="--c:#999">U-Net<small>identical</small></div><span class="ar">→</span>
+        <div class="box" style="--c:var(--mm)">signal<small>the network's mean, read as fold enrichment</small></div><span class="ar">→</span>
+        <div class="box" style="--c:var(--mm)">× fragment length<small>÷ <span data-src="literal">150</span> bp reference</small></div><span class="ar">→</span>
+        <div class="box" style="--c:var(--mm)">deduplication<small>single-end, deduplicated tracks only</small></div><span class="ar">→</span>
+        <div class="box" style="--c:#999">NB likelihood loss<small>same loss</small></div>
+      </div>
+      <p class="note">Trained parameters: miniCANDI <span id="tParMini"></span>, Max's head <span id="tParMM"></span>. The head adds fixed formulas and no trained weight.</p>
+      <aside class="notes"><p>Both arms share the U-Net and the loss. In miniCANDI the network's mean goes straight into the negative binomial. In Max's head it is first scaled by the track's fragment length, because our counts are pileups of reads extended to that length. Then, on single-end tracks that were deduplicated, the expected count is reduced by the share of reads that deduplication keeps, and the negative binomial size is matched to the resulting mean and variance. Tracks that are paired-end or not deduplicated get only the fragment-length scaling.</p></aside>
+    </div>
+  </section>
+
+  <!-- 4 · METHOD · (b) what the deduplication step does
+       job      show the kept-share curve that caps the mean
+       source   mm_head.kept_share (formula)
+       numbers  none measured; the curve is the formula
+       cut      the third curve -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>(b) the deduplication step</div>
+      <h2>Deduplication keeps at most one read per position and strand, so the expected count saturates</h2>
+      <div class="fig mid" id="figKept"></div>
+      <p class="note">λ is the expected number of distinct reads per position and strand, at the depth the library was deduplicated. The kept share is averaged over the signal's gamma uncertainty, whose shape is the NB size; a smaller size means a wider spread, so the kept share falls at lower λ.</p>
+      <aside class="notes"><p>When coverage is low almost every read is kept. As coverage grows, more reads land on a position that already has one and are removed, so the kept share falls. The head uses this curve to bend the expected count, and the moments of the same mixture give the negative binomial size.</p></aside>
+    </div>
+  </section>
+
+  <!-- 5 · METHOD · (c) the grid of arms (the deck's one table)
+       job      what each arm is, and what is held fixed
+       source   DATA.design (run.json of each seed)
+       numbers  design constants from DATA
+       cut      the windows column -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>(c) the two arms</div>
+      <h2>Two arms, identical except for the output head</h2>
+      <table class="dtable">
+        <thead><tr><th>arm</th><th>output head</th><th>recipe and data</th><th>seeds</th><th>training steps per seed</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--mini)">miniCANDI</td><td>negative binomial, direct</td><td>current recipe, extended-count tables</td><td class="num" id="tSeedsA"></td><td class="num" id="tStepsA"></td></tr>
+          <tr><td style="color:var(--mm)">Max's head</td><td>fragment length, then deduplication</td><td>identical</td><td class="num" id="tSeedsB"></td><td class="num" id="tStepsB"></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Scored on the same <span id="tRegions2"></span> held-out confirmation regions: <span id="tNImp"></span> imputation targets and <span id="tNCor"></span> correction pairs. A difference between the arms counts only when the gap between their seed means exceeds <span data-src="literal">2</span>× the larger seed standard deviation (spread of a metric across random restarts); a smaller gap is labelled below the noise floor and stays on the slide.</p>
+      <aside class="notes"><p>The miniCANDI arm reuses our existing three trained seeds. The new arm was trained three times with the same seeds, recipe, data and step count. Both were predicted and scored with the same code on the same regions.</p></aside>
+    </div>
+  </section>
+
+  <!-- 6 · RESULTS · (a) imputation
+       job      one claim, one figure
+       source   results/t408/summary.json (imputation metrics)
+       numbers  DATA.metrics
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(a) imputation</div>
+      <h2 id="hImp"></h2>
+      <div class="fig wide tall" id="figImp"></div>
+      <div class="legend big"><span class="item"><span class="sw" style="background:var(--mini)"></span>miniCANDI</span><span class="item"><span class="sw" style="background:var(--mm)"></span>Max's head</span></div>
+      <aside class="notes"><p>Each dot is one seed and each tick is the mean of three seeds. CRPS, the continuous ranked probability score, is shown with its two parts: the part left after an oracle rescales each assay, and the scale error. Specific variance and specific correlation measure how well the cell-type-specific part of the signal is recovered.</p></aside>
+    </div>
+  </section>
+
+  <!-- 7 · RESULTS · (b) correction
+       job      one claim, one figure
+       source   results/t408/summary.json (correction metrics, refs)
+       numbers  DATA.metrics, DATA.refs
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(b) correction</div>
+      <h2 id="hCor"></h2>
+      <div class="fig wide tall" id="figCor"></div>
+      <p class="note">References on the correction CRPS: depth-only rescaling <span id="tDepthOnly"></span>, pseudoreplicate floor <span id="tFloor"></span>; <span id="tBelow"></span>.</p>
+      <aside class="notes"><p>Correction asks the model to turn one observed track into the same experiment at another depth or after another processing step. The depth-law error measures how far the predicted change with depth is from the true law, on depths never seen in training.</p></aside>
+    </div>
+  </section>
+
+  <!-- 8 · RESULTS · (c) calibration
+       job      one claim, one figure
+       source   results/t408/summary.json (calibration metrics)
+       numbers  DATA.metrics
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(c) calibration</div>
+      <h2 id="hCal"></h2>
+      <div class="fig wide tall" id="figCal"></div>
+      <p class="note">PIT deviation: distance of the probability integral transform (where each observation falls in its predicted distribution) from uniform; zero is perfect. The variance ratio is a lower-bound check: a calibrated model scores at least <span data-src="literal">1</span>, and a value far above it means an over-wide predictive distribution.</p>
+      <aside class="notes"><p>PIT deviation is the selection metric for calibration. The variance ratio compares the predicted variance with the variance between the two pseudoreplicate halves of the same library, which is the sampling noise alone.</p></aside>
+    </div>
+  </section>
+
+  <!-- 9 · DISCUSSION · per-axis summary
+       job      how much each axis moved, restated from (a) to (c)
+       source   restated from results
+       numbers  none new; counts computed from DATA
+       cut      the limitations line -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>how much each axis moved</div>
+      <h2 id="hDisc"></h2>
+      <div class="cards" id="discCards"></div>
+      <p class="note" id="tLimits"></p>
+      <aside class="notes"><p>Each card counts the metrics of one axis that cleared the noise floor, and in which direction. The discussion adds no number of its own.</p></aside>
+    </div>
+  </section>
+
+</div>
+
+<div class="foot">miniCANDI · Max's measurement-model head, head-to-head</div>
+<div class="nav"><button id="prev" aria-label="previous">&larr;</button><button id="next" aria-label="next">&rarr;</button></div>
+<div class="count"><span id="cur"></span> / <span id="tot"></span></div>
+
+<script>
+const DATA = __DATA__;
+const put=(id,html)=>{const e=document.getElementById(id); if(e) e.innerHTML=html;};
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/(a.length-1));};
+const fmt=v=>{const a=Math.abs(v);return a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):v.toFixed(3);};
+const K=2;
+const pct=r=>(r>0?'+':r<0?'−':'')+(Math.abs(r)<0.095?Math.abs(r*100).toFixed(1):Math.abs(r*100).toFixed(0))+'%';
+const NAMES={
+  specific_variance_recovered_above_noise:'Specific variance recovered above noise',
+  r_spec:'Specific correlation',
+  count_crps:'Count CRPS',
+  count_crps_oracle_scaled:'  of which oracle-scaled part',
+  count_crps_scale_error:'  of which scale error',
+  count_crps_skill_vs_position_average:'CRPS skill over the position average',
+  correction_gap_closed_vs_depth_only_never_trained:'Gap closed over depth-only rescaling',
+  correction_crps_model:'Correction CRPS',
+  correction_crps_model_oracle_scaled:'  of which oracle-scaled part',
+  correction_crps_model_scale_error:'  of which scale error',
+  subset_pairs_gap_closed:'Gap closed on subset pairs',
+  depth_law_abs_log2_error_never_trained:'Depth-law error (absolute log2)',
+  pit_deviation_pooled:'PIT deviation, pooled',
+  pit_deviation_worst_stratum:'PIT deviation, worst stratum',
+  predicted_over_replicate_variance:'Predicted over replicate variance'};
+const DIR={up:'higher is better',down:'lower is better',ge1:'closer to one is better, at least one'};
+
+/* verdict of one metric: gap of seed means against K x the larger seed SD */
+function verdict(k){
+  const m=DATA.metrics[k], a=m.minicandi, b=m.mm_head;
+  const d=mean(b)-mean(a), floor=K*Math.max(sd(a),sd(b));
+  let better;
+  if(m.direction==='up') better=d>0; else if(m.direction==='down') better=d<0;
+  else better=Math.abs(mean(b)-1)<Math.abs(mean(a)-1);
+  const sig=Math.abs(d)>floor;
+  return {d, floor, sig, better, rel: d/Math.abs(mean(a))};
+}
+
+/* one strip row per metric: seed dots of both arms on a shared row axis, then the verdict */
+function strips(keys){
+  const W=1160, Lg=420, Rg=300, rowH=58, top=20, H=top+keys.length*rowH+30;
+  const pW=W-Lg-Rg;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
+  keys.forEach((k,i)=>{
+    const m=DATA.metrics[k], all=[...m.minicandi,...m.mm_head];
+    let lo=Math.min(...all), hi=Math.max(...all); const pad=(hi-lo)*0.15||Math.abs(hi)*0.05||1; lo-=pad; hi+=pad;
+    const xx=v=>Lg+(v-lo)/(hi-lo)*pW, y=top+i*rowH+rowH/2, sub=NAMES[k].startsWith('  ');
+    if(i>0 && !sub) s+=`<line x1="10" y1="${y-rowH/2}" x2="${W-10}" y2="${y-rowH/2}" class="sep"/>`;
+    s+=`<text x="${sub?40:14}" y="${y-2}" class="axlbl" ${sub?'fill="#888"':''}>${NAMES[k].trim()}</text>`;
+    if(!sub) s+=`<text x="14" y="${y+18}" class="cap">${DIR[m.direction]}</text>`;
+    s+=`<line x1="${Lg}" y1="${y}" x2="${Lg+pW}" y2="${y}" class="grid"/>`;
+    s+=`<text x="${Lg}" y="${y+24}" class="cap">${fmt(lo+pad)}</text><text x="${Lg+pW}" y="${y+24}" text-anchor="end" class="cap">${fmt(hi-pad)}</text>`;
+    [['minicandi','var(--mini)',-8],['mm_head','var(--mm)',8]].forEach(([a,c,dy])=>{
+      m[a].forEach(v=>{s+=`<circle cx="${xx(v)}" cy="${y+dy}" r="6" fill="${c}" fill-opacity=".75"/>`;});
+      s+=`<line x1="${xx(mean(m[a]))}" y1="${y+dy-11}" x2="${xx(mean(m[a]))}" y2="${y+dy+11}" stroke="${c}" stroke-width="3.5"/>`;
+    });
+    const v=verdict(k), col=v.sig?(v.better?'var(--mini)':'var(--mm)'):'#999';
+    const word=v.sig?(v.better?'Max better':'miniCANDI better'):'below the noise floor';
+    s+=`<text x="${W-14}" y="${y-2}" text-anchor="end" class="val" fill="${v.sig?(v.better?'var(--mm)':'var(--mini)'):'#999'}">${v.d>0?'+':'−'}${fmt(Math.abs(v.d))} (${pct(v.rel)})</text>`;
+    s+=`<text x="${W-14}" y="${y+18}" text-anchor="end" class="cap">${word}</text>`;
+  });
+  s+=`<text x="${W-14}" y="${H-4}" text-anchor="end" class="cap">Max's head minus miniCANDI, seed means</text>`;
+  return s+`</svg>`;
+}
+const AX={imputation:[],correction:[],calibration:[]};
+Object.keys(NAMES).forEach(k=>{if(DATA.metrics[k]) AX[DATA.metrics[k].axis].push(k);});
+put('figImp',strips(AX.imputation)); put('figCor',strips(AX.correction)); put('figCal',strips(AX.calibration));
+
+/* headlines and discussion cards, computed from the verdicts (headline metrics only, not the CRPS parts) */
+const tally=ax=>{const ks=AX[ax].filter(k=>!NAMES[k].startsWith('  ')).map(verdict);
+  return {n:ks.length, up:ks.filter(v=>v.sig&&v.better).length, down:ks.filter(v=>v.sig&&!v.better).length};};
+const sentence=(ax,label)=>{const t=tally(ax);
+  const parts=AX[ax].filter(k=>NAMES[k].startsWith('  ')&&verdict(k).sig);
+  if(!t.up&&!t.down) return parts.length
+    ? `${label}: no headline metric moves; CRPS ${NAMES[parts[0]].trim().replace(/^of which /,'')} ${verdict(parts[0]).rel<0?'falls':'rises'} ${pct(Math.abs(verdict(parts[0]).rel)).slice(1)}`
+    : `${label}: no metric moves beyond the noise floor`;
+  const p=[]; if(t.up) p.push(`${t.up} of ${t.n} metrics better with Max's head`); if(t.down) p.push(`${t.down} of ${t.n} worse`);
+  return `${label}: ${p.join(', ')}`;};
+put('hImp',sentence('imputation','Imputation')); put('hCor',sentence('correction','Correction')); put('hCal',sentence('calibration','Calibration'));
+put('discCards',['imputation','correction','calibration'].map(ax=>{const t=tally(ax);
+  const c=t.up&&!t.down?'var(--mm)':t.down&&!t.up?'var(--mini)':'var(--noise)';
+  const moved=AX[ax].filter(k=>verdict(k).sig).map(k=>{const v=verdict(k);
+    return `<li style="margin:4px 0">${NAMES[k].trim().replace(/^of which /,'CRPS ')}: <b style="color:${v.better?'var(--mm)':'var(--mini)'}">${pct(v.rel)}</b></li>`;}).join('');
+  return `<div class="card" style="--c:${c}"><div class="rl">${ax}</div><p>${t.up} better, ${t.down} worse, ${t.n-t.up-t.down} below the noise floor, of ${t.n} headline metrics.</p>${moved?`<ul style="list-style:none;margin-top:10px;font-size:15px;color:#333">${moved}</ul>`:''}</div>`;}).join(''));
+const AXES=['imputation','correction','calibration'], better=AXES.filter(ax=>tally(ax).up), worse=AXES.filter(ax=>tally(ax).down);
+put('hDisc', better.length||worse.length ? `Max’s head ${better.length?'improves '+better.join(' and '):''}${better.length&&worse.length?'; it loses on ':''}${!better.length&&worse.length?'loses on ':''}${worse.join(' and ')}` : 'Max’s head moves no axis beyond the noise floor');
+put('tLimits',`Limitations: ${DATA.seeds.length} seeds per arm, so the noise floor is itself uncertain; one recipe and one confirmation set; blind tracks not scored.`);
+
+/* kept-share curve: K(lambda, n) = (1 - (1 + lambda/n)^-n) / lambda, and the point form */
+(function(){
+  const W=960,H=380,L=90,R=40,top=40,B=60, pW=W-L-R, pB=H-B;
+  const lmin=-2,lmax=2, xx=l=>L+(Math.log10(l)-lmin)/(lmax-lmin)*pW, yy=v=>top+(pB-top)*(1-v);
+  const Kf=(l,n)=>n===Infinity?(1-Math.exp(-l))/l:(1-Math.pow(1+l/n,-n))/l;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
+  for(let e=lmin;e<=lmax;e++){s+=`<line x1="${xx(10**e)}" y1="${top}" x2="${xx(10**e)}" y2="${pB}" class="grid"/><text x="${xx(10**e)}" y="${pB+24}" text-anchor="middle" class="tick">${10**e}</text>`;}
+  [0,0.5,1].forEach(v=>{s+=`<text x="${L-12}" y="${yy(v)+5}" text-anchor="end" class="tick">${v}</text>`;});
+  s+=`<line x1="${L}" y1="${pB}" x2="${W-R}" y2="${pB}" class="axis"/>`;
+  [[Infinity,'var(--mm)','no uncertainty (point)'],[2,'#c97b62','gamma, size two'],[0.5,'#e0b4a6','gamma, size one half']].forEach(([n,c,lab],j)=>{
+    let d=''; for(let i=0;i<=200;i++){const l=10**(lmin+(lmax-lmin)*i/200); d+=(i?'L':'M')+xx(l).toFixed(1)+','+yy(Kf(l,n)).toFixed(1);}
+    s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="3.5"/>`;
+    s+=`<text x="${W-R-8}" y="${top+28+j*26}" text-anchor="end" class="val" fill="${c}">${lab}</text>`;
+  });
+  s+=`<text x="${L+pW/2}" y="${H-8}" text-anchor="middle" class="axlbl">λ, expected distinct reads per position and strand (log scale)</text>`;
+  s+=`<text transform="translate(26,${(top+pB)/2}) rotate(-90)" text-anchor="middle" class="ylab">kept share</text>`;
+  put('figKept',s+`</svg>`);
+})();
+
+/* prose numbers */
+const D=DATA.design;
+put('tSeeds',DATA.seeds.length); put('tSeedsA',DATA.seeds.length); put('tSeedsB',DATA.seeds.length);
+put('tRegions',D.n_regions); put('tRegions2',D.n_regions);
+put('tNImp',D.n_imputation_targets); put('tNCor',D.n_correction_pairs);
+const one=a=>[...new Set(a)].map(v=>v.toLocaleString('en-US')).join(' / ');
+put('tParMini',one(D.param_count.minicandi)); put('tParMM',one(D.param_count.mm_head));
+put('tStepsA',one(D.steps.minicandi)); put('tStepsB',one(D.steps.mm_head));
+put('tDepthOnly',fmt(DATA.refs.correction_crps_depth_only));
+{const mx=Math.max(...DATA.metrics.correction_crps_model.minicandi,...DATA.metrics.correction_crps_model.mm_head); put('tBelow', mx<DATA.refs.correction_crps_pseudoreplicate_floor?'every seed of both arms scores below both':'not every seed scores below the floor');} put('tFloor',fmt(DATA.refs.correction_crps_pseudoreplicate_floor));
+
+/* navigation and speaker notes */
+const slides=[...document.querySelectorAll('.slide')];
+const tot=slides.length; let cur=0;
+document.getElementById('tot').textContent=tot;
+function show(i){cur=Math.max(0,Math.min(tot-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('cur').textContent=cur+1;
+  document.getElementById('progress').style.width=((cur+1)/tot*100)+'%';}
+const next=()=>show(cur+1), prev=()=>show(cur-1);
+document.getElementById('next').onclick=next; document.getElementById('prev').onclick=prev;
+window.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0);} else if(e.key==='End'){show(tot-1);}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();document.body.classList.toggle('shownotes');}
+  else if(e.key==='Escape'){document.body.classList.remove('shownotes');}
+});
+show(0);
+</script>
+</body>
+</html>
