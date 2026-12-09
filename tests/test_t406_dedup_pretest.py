@@ -27,7 +27,7 @@ def idx_row(track, mid, cell="C01", assay="H3K4me3", cls="narrow_histone", score
 def tab_row(mid, knob="", in_eic="val", rep="pooled"):
     exp, _, layer = mid.split(".")[:3]
     return {"measurement_id": mid, "experiment": exp, "layer": layer, "arm_knob": knob,
-            "in_eic": in_eic, "bio_rep": rep, "counts_path": f"h5:/store/{mid}/counts.h5"}
+            "in_eic": in_eic, "unit": rep, "counts_path": f"h5:/store/{mid}/counts.h5"}
 
 
 def test_match_units_by_experiment_and_layer():

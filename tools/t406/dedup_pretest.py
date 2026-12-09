@@ -1,7 +1,7 @@
 """t406 C1: dedup-off pre-test on the sparse validation set (plan amendment "PE fold round", arm C).
 
 Unit: the scored sparse validation targets that hold a pooled `nodedup` validation view (same
-experiment and layer, arm_knob nodedup, bio_rep pooled, in_eic val). Two decodes of mu under the
+experiment and layer, arm_knob nodedup, unit pooled, in_eic val). Two decodes of mu under the
 fair protocol (fair_protocol.class_typical: the whole target C' is the class training-typical
 setup): `on` feeds that C' (its dedup_on is the class mode, 1), `off` feeds the same C' with the one
 column dedup_on set to the encoder's value of dedup "0" (cf_predict.apply_override). Inputs are
@@ -88,7 +88,7 @@ def match_units(index_rows, table_rows) -> tuple[list[dict], list[str]]:
     nd = {}
     for r in table_rows:
         if (r.get("arm_knob") == "nodedup" and r.get("in_eic") == "val"
-                and r.get("bio_rep") == "pooled"):
+                and r.get("unit") == "pooled"):
             nd[(r["experiment"], r["layer"])] = r
     tab = {r["measurement_id"]: r for r in table_rows}
     units, skipped = [], []
