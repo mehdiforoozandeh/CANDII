@@ -205,3 +205,9 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Choice: the first pass predicts with tools/t406/fair_protocol.py (class-typical C', 50 M depth, predicted control, class-median d; commit 310568a3) on chr1, chr8, chr21, and scores with tools/t409/score3.py score-fair, which converts counts exactly as the validation board does (conversion.convert, on_grid) and refuses an observed control. The late blend will use the control fine-tune's fair prediction (its mu and predicted control) and the regression's mu rescaled from the target's depth to 50 M.
 - Options: predict.py with observed covariates and controls (the protocol the audit ruled unfair); score genome-wide through score_ext.py (5x the cost; the PI chose three chromosomes).
 - Reason: the blind-gap session's protocol (PI rulings 2026-12-08); arms judged on validation the same way they would be on blind.
+
+## 2026-12-08 · t409: hold for the eic_v1_3_2 rebuild
+- Choice: do not use the first eic_v1_3_2 build; wait for the verified rebuild (same paths; Average at /scratch/mforooz/onion/aux/eic_v1_3_2_average.h5).
+- Options: use the first build now; wait.
+- Reason: the PI amended the control rule (keep every cited control, with or without a cell label; drop only the 9 uncited ones). The first build dropped cited controls with no cell, so 340 rows lost their control. Relayed by the EIC blind-gap session.
+- Also: score3 score-fair passed its Fir test (job 9297094, 20 s) on the blind-gap session's chr21 fair smoke: C09M20 gwcorr_sub 0.644.
