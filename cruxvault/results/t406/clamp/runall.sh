@@ -87,11 +87,24 @@ NR=$(remote "ls $O/rows/*.json 2>/dev/null | wc -l" | tr -d ' ')
 if [ "$NR" != "$N" ]; then
   s="$(states "$A")"
   if live "$s"; then echo "PENDING $A"; exit 0; fi
+  R2=$(jobline array_mem)
+  if [ -z "$R2" ]; then
+    # one rerun of the failed tasks (OUT_OF_MEMORY at 8000M) at 24000M; never the completed ones
+    FAILED=$(remote "sacct -S 2026-12-08 -j $A -X -n -P -o JobID,State" | awk -F'|' '$2!="COMPLETED"{split($1,a,"_"); printf "%s%s", c, a[2]; c=","}')
+    [ -n "$FAILED" ] || { echo "no failed task found in $A" >&2; exit 1; }
+    R2=$(sb "--job-name=t406_b1_clamp_mem --time=1:00:00 --cpus-per-task=$CPUS --mem=24000M $EXCL --array=$FAILED%12 \
+        --output=$O/logs/%x_%A_%a.out $O/submit_clamp.sh $O/code $KIT $TARGS --out $O")
+    [[ "$R2" =~ ^[0-9]+$ ]] || { echo "sbatch rerun failed: '$R2'" >&2; exit 1; }
+    printf 'array_mem\t%s\nrerun_tasks\t%s\n' "$R2" "$FAILED" >> JOBS.txt
+    echo "PENDING $R2"; exit 0
+  fi
+  s="$(states "$R2")"
+  if live "$s"; then echo "PENDING $R2"; exit 0; fi
   echo "no live job and $NR of $N records ($s); see $O/logs" >&2; exit 1
 fi
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 rsync -a -e 'ssh -o BatchMode=yes' "$H:$O/rows/" "$TMP/rows/"
-IDS="$(jobline smoke),$A"
+IDS="$(jobline smoke),$A${R2:+,$R2}"
 COST=$(remote "sacct -S 2026-12-08 -j $IDS -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s+=$1*$2} END{printf "%.1f", s/3600}')
 grep -q '^cost_cpu_h' JOBS.txt || printf 'cost_cpu_h\t%s\n' "$COST" >> JOBS.txt
 echo "measured cost $COST CPU-h (sacct ElapsedRaw x AllocCPUS)" >&2
