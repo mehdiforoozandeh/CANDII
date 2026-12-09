@@ -168,3 +168,6 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Ruling (PI): training keeps every ChIP control that an EIC row cites, with or without a cell label. Only the controls that no row cites are dropped.
 - Reason: the first build dropped cell-less controls too (21 experiments), and 340 kept rows lost their control (ENCSR001BSB alone was cited by 88 rows). A cited control is the organizers' processing input for an EIC experiment.
 - Consequence: eic_v1_3_2 is rebuilt under the amended rule. The first build is not used.
+
+## 2026-12-08 -- PI ruling: laptop relay for the Solar data move
+- Ruling (PI): the synthetic-data session may stream the v3 EIC data Fir -> laptop network -> Solar, without writing to the laptop disk. This is a one-time exception to "datasets never come to this laptop", for this move only.
