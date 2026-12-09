@@ -129,6 +129,8 @@ def load_pavg(avg_dir, chroms, track=None, truth=None, loo=False) -> dict:
             raise ValueError(f"--loo 1: {track} is not a member of {avg_dir}")
         if n < 2:
             raise ValueError(f"--loo 1: {avg_dir} has one member")
+    elif track is not None and track in mem:
+        raise ValueError(f"--loo 0: {track} is a member of {avg_dir}; its own truth is in the Average")
     for c in chroms:
         s = np.load(Path(avg_dir) / f"{c}.npy").astype(np.float64)
         if loo:
@@ -346,7 +348,7 @@ def proxy_summary(rows, expected: int) -> list[dict]:
                     "holds": "yes" if s1_ok else "no"})
         out.append({"key": f"{pre}S2_model_minus_average", "value": med, "boot_lo": lo,
                     "boot_hi": hi, "n": len(d), "holds": "yes" if s2_ok else "no"})
-        held[kind] = (s1_ok, s2_ok, len(rk))
+        held[kind] = (s1_ok, s2_ok, min(len(rk), len(d)))
     out.insert(2, {"key": "S3_dnase_pe_truth", "value": "not_testable", "n": 0, "holds": ""})
     s1_ok, s2_ok, n = held["official"]
     if n < expected:
