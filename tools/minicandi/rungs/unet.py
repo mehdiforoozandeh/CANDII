@@ -117,6 +117,7 @@ from minicandi.contract import (A, CONTROL_INDEX, K_META, LOG2_DEPTH_COL, MiniCa
                                 k_input)
 from minicandi.covariates import drop_field_indices, model_covariates, scramble_mode  # noqa: E402
 from minicandi.read_start import STRANDS, strand_output  # noqa: E402
+from minicandi import cross_cell as XC  # noqa: E402
 from minicandi.dna_fusion import DnaCrossAttn, DnaFiLM, fusion_of, without_fusion  # noqa: E402
 from minicandi.trunk_film import TrunkFiLM, placement_of, pooled_condition, sites_of  # noqa: E402
 
@@ -205,6 +206,21 @@ class Model(MiniCandi):
         # enter); dna = off leaves no DNA features
         self.build_extras(cfg, self.chans[0] if self.dna_mode != "off" else None,
                           ("in_inj", "out_inj"))
+        # t409 cross-cell context, built after everything (outside the width search and the
+        # budget check, so the trunk is the base model's); absent builds nothing
+        self.xcell_fusion = None
+        if XC.enabled(cfg):
+            fusion, k, _ = XC.settings(cfg)
+            if self.injection == "tokens":
+                raise NotApplicable("rung 4: cross_cell is not built with tokens injection")
+            if fusion == "early":
+                if not self.average_input or self.read_start:
+                    raise ValueError("cross_cell_fusion = early replaces the Average channel: it "
+                                     "needs average_input = true and read_start off")
+                self.xcell_early = XC.CrossCellEarly(D_TRACK, k)
+            else:
+                self.xcell_mid = XC.CrossCellMid(self.chans[-1], A, k, N_HEADS)
+            self.xcell_fusion = fusion
 
     # ------------------------------------------------------------------ construction
     def _build(self, cfg: dict, width: int) -> None:
@@ -362,6 +378,9 @@ class Model(MiniCandi):
         h, vis = self.mask(h, x_avail, x_bin_mask)
         if self.average_input and self.read_start:
             h = h + self.avg_in(torch.log1p(batch["avg_sub"].float().clamp_min(0)))
+        elif self.average_input and self.xcell_fusion == "early":    # t409: replaces the Average
+            mix = self.xcell_early(h, vis, batch["x_cross"], batch["x_cross_mask"])
+            h = h + self.avg_in(torch.log1p(mix)[..., None])
         elif self.average_input:
             h = h + self.avg_in(torch.log1p(batch["avg"].float().clamp_min(0))[..., None])
         h_track = torch.cat([h, vis[..., None].to(h.dtype)], dim=-1)      # [B, L, A, d+1]
@@ -422,6 +441,8 @@ class Model(MiniCandi):
                 seq = self.attn.norm(seq)
         else:
             seq = self.attn(seq)
+        if self.xcell_fusion == "intermediate":                      # t409, zero-gated at start
+            seq = self.xcell_mid(seq, batch["x_cross"], batch["x_cross_mask"], stride)
         z = seq.transpose(1, 2)
 
         # global output condition that steers the skips

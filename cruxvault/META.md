@@ -153,11 +153,15 @@ Root: [[candii]]
       - ◐ `h53` [H] [[h53_the_read_start_model_s_inputs_observed_t|The read-start model's inputs (observed tracks, average-signal input, input transform, covariates, masking) were built differently from the reference by mistake]] — *leaning* · moderate · against
       - ○ `h54` [H] [[h54_the_fixed_training_budget_80_000_windows|The fixed training budget (80,000 windows, about 1M parameters) is too small for the noisier start target, so the read-start model is under-trained]] — *open*
       - ◐ `h55` [H] [[h55_the_read_start_model_s_h3k36me3_loss_is_|The read-start model's H3K36me3 loss is a broad level error: it misplaces the total starts over gene-body domains, not per-bin noise]] — *leaning* · weak · supports
+  - ○ `q99` [Q] [[q99_where_should_cross_cell_type_context_the|**Where should cross-cell-type context, the same assay in other training cell types at the same position, join miniCANDI (early, intermediate or late fusion), and does it raise imputation on sparse-input cells?**]] — *open*
+    - ○ `h104` [H] [[h104_late_fusion_a_chromimpute_like_ridge_reg|Late fusion: a ChromImpute-like ridge regression that stacks miniCANDI's prediction with the same assay in nearest training cells raises sparse-set gwcorr over miniCANDI alone]] — *open*
+    - ○ `h105` [H] [[h105_early_fusion_an_attention_over_the_same_|Early fusion: an attention over the same assay in K=8 training cells, replacing the Average input channel and fine-tuned from t401, raises sparse-set gwcorr over a matched fine-tune with no cross-cell input]] — *open*
+    - ○ `h106` [H] [[h106_intermediate_fusion_cross_attention_from|Intermediate fusion: cross-attention from the U-Net bottleneck or decoder features to the same assay in K=8 training cells, fine-tuned from t401 behind a zero gate, raises sparse-set gwcorr over the matched control and over early fusion]] — *open*
 - ○ `q73` [Q] [[q73_how_does_the_final_minicandi_score_on_th|**How does the final miniCANDI score on the 51 EIC blind tracks, against the published EIC board and the baselines, once the blind rows are built?**]] — *open*
 
 ## Dashboard
 
-- **Questions** (88): open 25 · leaning 51 · settled 12 · parked 0
-- **Hypotheses** (60): open 17 · leaning 28 · settled 9 · parked 6
+- **Questions** (89): open 26 · leaning 51 · settled 12 · parked 0
+- **Hypotheses** (63): open 20 · leaning 28 · settled 9 · parked 6
 - **Confidence**: weak 26 · moderate 53 · strong 21
 - **Findings**: 177

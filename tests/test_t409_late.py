@@ -1,0 +1,42 @@
+"""t409 late fusion: the ontology reorder of xcell_regress's nearest lists, and the blend."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+_ROOT = Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from tools.t409 import late as LT  # noqa: E402
+
+
+class _Store:
+    def cell(self, m):
+        return m.split(".")[0]
+
+
+def test_ontology_ranker_puts_close_cells_first():
+    base = lambda store, q, cands, chrom=None: [("c1", 0.9), ("c2", 0.5), ("c3", 0.1), ("c4", None)]  # noqa: E731
+    rank = LT.ontology_ranker({"c0": {"c3": 0.5, "c4": 0.8}}, base)
+    got = [c for c, _ in rank(_Store(), {"H3K4me3": "c0.H3K4me3"}, ["c1", "c2", "c3", "c4"])]
+    assert got == ["c4", "c3", "c1", "c2"]
+    rank = LT.ontology_ranker({"c0": {"c3": 0.5, "c2": 0.5}}, base)
+    got = [c for c, _ in rank(_Store(), {"a": "c0.a"}, [])]
+    assert got == ["c2", "c3", "c1", "c4"]                 # ties keep the similarity order
+    assert rank(_Store(), {}, []) == base(None, {}, [])    # no query: unchanged
+
+
+def test_blend_is_the_geometric_type_mean():
+    a = {"chr1": np.array([0.0, 3.0, 8.0], np.float32)}
+    b = {"chr1": np.array([0.0, 15.0, 8.0], np.float32)}
+    got = LT.blend(a, b, 0.5)["chr1"]
+    assert np.allclose(got, [0.0, 7.0, 8.0])
+    assert np.allclose(LT.blend(a, b, 1.0)["chr1"], a["chr1"])
+    with pytest.raises(SystemExit):
+        LT.blend(a, {"chr2": b["chr1"]}, 0.5)
+    with pytest.raises(SystemExit):
+        LT.blend(a, {"chr1": b["chr1"][:2]}, 0.5)

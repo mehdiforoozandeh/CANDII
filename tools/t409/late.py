@@ -1,0 +1,119 @@
+"""t409 late fusion: the ChromImpute-like regression (tools/t406/xcell_regress.py) blended with
+miniCANDI's prediction after both are made.
+
+    python -m tools.t409.late predict <xcell_regress predict args> [--pool empirical|ontology
+        --ontology ontology.tsv]
+        -> xcell_regress's outputs. `ontology` reorders every nearest-cell list (the target's
+           and each fit cell's): the cells close to the query cell in ontology.tsv first, by score,
+           ties by xcell_regress's own similarity order; then the rest in that order. `empirical`
+           is xcell_regress unchanged.
+    python -m tools.t409.late blend --a DIR --b DIR --out DIR [--weight-a 0.5]
+        -> DIR/counts/<track>.h5, group mu: expm1(w log1p(mu_a) + (1 - w) log1p(mu_b)) per bin,
+           for every track in both DIR/counts. Both must be at the target's depth on one grid.
+
+Why a fixed blend and not a ridge fit with miniCANDI as a feature (decision 2026-12-08,
+DECISIONS.md): xcell_regress fits on training cells standing in for the target, and miniCANDI's
+prediction of a training cell's own track is in-sample (it trained on that track); a fit on the
+validation targets would read validation truth. A fixed equal-weight blend reads neither.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+from pathlib import Path
+
+import numpy as np
+
+_ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from tools.t406 import xcell_regress as XR  # noqa: E402
+
+
+def read_ontology(path) -> dict:
+    out: dict[str, dict[str, float]] = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            out.setdefault(r["cell"], {})[r["other"]] = float(r["score"])
+    return out
+
+
+def ontology_ranker(close: dict, base=XR.rank_cells):
+    """A drop-in for XR.rank_cells that puts the query cell's close cells first."""
+    def rank(store, query: dict, candidates, chrom=XR.SIM_CHROM):
+        ranked = base(store, query, candidates, chrom)
+        if not query:
+            return ranked
+        cells = {store.cell(m) for m in query.values()}
+        if len(cells) != 1:
+            raise SystemExit(f"ontology pool: query tracks of {sorted(cells)}, want one cell")
+        near = close.get(cells.pop(), {})
+        pos = {c: i for i, (c, _) in enumerate(ranked)}
+        return sorted(ranked, key=lambda cs: (0 if cs[0] in near else 1,
+                                              -near.get(cs[0], 0.0), pos[cs[0]]))
+    return rank
+
+
+def cmd_predict(argv) -> int:
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument("--pool", choices=["empirical", "ontology"], default="empirical")
+    ap.add_argument("--ontology")
+    a, rest = ap.parse_known_args(argv)
+    if a.pool == "ontology":
+        if not a.ontology:
+            raise SystemExit("--pool ontology needs --ontology")
+        XR.rank_cells = ontology_ranker(read_ontology(a.ontology))
+    return XR.main(["predict", *rest])
+
+
+def blend(mu_a: dict, mu_b: dict, w: float) -> dict:
+    if sorted(mu_a) != sorted(mu_b):
+        raise SystemExit(f"blend: chromosomes differ {sorted(set(mu_a) ^ set(mu_b))}")
+    out = {}
+    for ch in mu_a:
+        x, y = np.asarray(mu_a[ch], np.float64), np.asarray(mu_b[ch], np.float64)
+        if x.shape != y.shape:
+            raise SystemExit(f"blend: {ch} has {x.shape} and {y.shape} bins")
+        z = w * np.log1p(np.maximum(x, 0)) + (1 - w) * np.log1p(np.maximum(y, 0))
+        out[ch] = np.expm1(z).astype(np.float32)
+    return out
+
+
+def _read_mu(path) -> dict:
+    import h5py
+    with h5py.File(path, "r") as f:
+        return {ch: f["mu"][ch][:] for ch in f["mu"]}
+
+
+def cmd_blend(argv) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--a", required=True)
+    ap.add_argument("--b", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--weight-a", type=float, default=0.5)
+    a = ap.parse_args(argv)
+    ta = {p.stem for p in (Path(a.a) / "counts").glob("*.h5")}
+    tb = {p.stem for p in (Path(a.b) / "counts").glob("*.h5")}
+    both = sorted(ta & tb)
+    if not both:
+        raise SystemExit("blend: no track in both directories")
+    for t in both:
+        mu = blend(_read_mu(Path(a.a) / "counts" / f"{t}.h5"),
+                   _read_mu(Path(a.b) / "counts" / f"{t}.h5"), a.weight_a)
+        XR.write_counts(Path(a.out) / "counts" / f"{t}.h5", mu)
+    print(f"blended {len(both)} tracks -> {a.out}; only in a: {sorted(ta - tb)}; "
+          f"only in b: {sorted(tb - ta)}")
+    return 0
+
+
+def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] not in ("predict", "blend"):
+        raise SystemExit("usage: late.py predict|blend ...")
+    return {"predict": cmd_predict, "blend": cmd_blend}[argv[0]](argv[1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

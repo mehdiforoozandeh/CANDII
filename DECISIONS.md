@@ -150,6 +150,43 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Options: three chromosomes (at most 250 CPU-h); genome-wide (about 1,400 CPU-h for two arms); probe blind targets directly (that would choose on blind data, so it is unfair).
 - Reason: the covariate audit found 48 of 51 blind targets out of their class training range, against 1 of 43 on validation. The test is paired, so a chromosome subset keeps it fair at about 1/6 of the cost. The clamp rule is fixed before any result.
 
+## 2026-12-08 -- Cross-cell-type context: design record (PI, alacarte walk)
+- Choice (PI): regression fusion late (ridge stacks miniCANDI's prediction); attention fusion arms early (replaces the Average channel, default) and intermediate (cross-attention at bottleneck or decoder); pool arms empirical K=8 nearest (default) and ontology-nearest (PI added: organ/system slim then graph distance, empirical fallback); value scale depth-scaled counts; fine-tune from t401 seed 0 with a matched no-cross-cell control; no sparse-input dropout now. Fixed: training cells only; scored on the sparse validation set plus a dense no-harm check; no blind scoring.
+- Options: as in the walk (late/early/intermediate per design; empirical/random/all/ontology pool; counts/fold enrichment; scratch/fine-tune; dropout yes/no/both).
+- Reason: PI choices, 2026-12-08. Run count: 5 CPU fine-tunes (2 fusion x 2 pools + control) and 2 CPU regression passes.
+
+## 2026-12-08 -- Cross-cell branch is stacked on the corr-gap branch
+- Choice: cut exp/t409-cross-cell-context from origin/main, merge origin/implementation/t406-corr-gap into it, and open the draft PR against that branch.
+- Options: (a) this; (b) plain origin/main (lacks xcell_regress.py, the sparse set tooling and h101, which the task must reuse); (c) copy the files over (duplicates PR 82's content).
+- Reason: the reuse is required and PR 82 is open. GitHub retargets the PR to main once PR 82 merges.
+
+## 2026-12-08 -- Crux counters advanced past ids used on other branches
+- Choice: set counter_q 98, counter_h 103, counter_t 408, counter_f 425 before adding nodes, so the new ids (q99, h104-h106, t409) collide with no branch.
+- Options: this; accept the engine's local next ids (t408 and q98 already exist on other branches).
+- Reason: ids are allocated per branch; a collision breaks the merge of the vault.
+
+## 2026-12-08 -- Fine-tunes train on eic_v1_3_1 tables and score on the eic_v1_3_1 sparse copy
+- Choice: all cross-cell fine-tunes and the matched control use eic_v1_3_1 tables; scoring uses /scratch/mforooz/t406/sparse_v131/evalset_sparse.json.
+- Options: this; eic_v1_3 (main's dataset refuses its Average, as for the dropout arm).
+- Reason: the matched control absorbs the table change against t401; comparisons are always arm vs control.
+
+## 2026-12-08 -- Cross-cell implementation choices (t409)
+- Late fusion is a fixed equal-weight blend, expm1(0.5 log1p(miniCANDI) + 0.5 log1p(regression)). Options: ridge with miniCANDI as a feature fit on training stand-in cells (miniCANDI's prediction there is in-sample, since it trained on those tracks); fit on validation targets leave-one-cell-out (reads validation truth); fixed blend. Reason: only the fixed blend reads neither. The regression itself stays fit on training cells only.
+- Ontology closeness: two cells are close when they share an ENCODE organ slim; score = Jaccard of kind-tagged organ, system and cell slims (1 for the same term). Terms read from the ENCODE portal per EIC experiment (cruxvault/results/t409/cell_ontology.tsv; 51 cells, one term each). Graph distance in CL/UBERON was dropped: it needs an ontology file download. 8 of 51 cells have no close cell; their slots fall back to the empirical order.
+- Empirical similarity is recomputed per window from that window's own inputs (mean chr21 Pearson r of log1p rates over shared input assays), so sparse inputs at prediction rank neighbours exactly as the sparse set sees them. Options: one fixed table per cell.
+- Intermediate fusion: per bottleneck position, cross-attention to K rank-slot tokens (slot k = the k-th nearest cell of each assay, the 36 assays' pooled log1p rates and masks), added through a per-channel gate that starts at 0. Options: one token per (assay, slot) (288 tokens per position; too costly on CPU).
+- The pinned `c_cross` covariates of the other cells are not used. Reason: no current need; the attention scores read the cells' values and rank.
+- Fine-tune budget 40,000 windows (one quarter of t401's 160,000) at lr 3e-4, for every arm and the control. Options: full 160,000; 20,000. Reason: about 4 h on 12 CPUs per arm by t401's rate; the control absorbs the effect of extra training.
+
+## 2026-12-08 -- Cross-cell first pass on three chromosomes (PI)
+- Choice (PI): score all five fine-tuned models (control + 4 arms) on chr1, chr8 and chr21 only, sparse and dense sets, paired against the control; then genome-wide sparse and dense for the winning arm only.
+- Options: this (about 1,800 core-h); genome-wide for all (about 9,000-10,000); sparse genome-wide, dense for the winner (about 5,000).
+- Reason: PI choice; the comparison stays paired at about 1/5 of the cost. Counts as the PI's yes for the first-pass compute.
+
+## 2026-12-08 -- Cross-cell first pass held for the EIC-fair rulings
+- Choice: hold slurm/t409/submit_first_pass.sh until (1) tables without the uncited and cell-less ChIP controls exist, and (2) the fair-protocol validation predictor exists (class-typical C', 50 M depth, predicted control, class-median fragment length). Reuse the blind-gap session's builds of both.
+- Options: run now on eic_v1_3_1 with observed covariates (breaks the PI's control ruling and judges on an unfair protocol); build both here (duplicates the blind-gap session's work).
+- Reason: PI rulings of 2026-12-08 (implementation/t406-corr-gap DECISIONS.md, EIC_PROTOCOL_AUDIT.md). The smokes and the neighbor table only measure cost, so they continue.
 ## 2026-12-08 -- PI ruling: what training data is fair against the EIC entrants
 - Ruling (PI): miniCANDI trains on the original EIC dataset only. No new experiments, biosamples or donors may be added. Reprocessing, modification, augmentation and synthetic counterfactual generation of the EIC data are fair game. Inputs are counts, not signal p-values.
 - Consequence: the option of adding 100 bp paired-end source experiments is dropped.
@@ -164,6 +201,16 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Controls (PI): train only on ChIP controls that an EIC experiment cites. Drop the 8 uncited controls and any control without a cell. The predicted control stays for the fair p-value conversion.
 - Validation tracks (PI): the final blind model trains on training plus validation tracks (EIC wiki 2.3, 2.4). All design choices stay on the train-only model, judged on validation.
 
+## 2026-12-08 -- Cross-cell arms judged under the EIC-fair protocol
+- Choice: the first pass predicts with tools/t406/fair_protocol.py (class-typical C', 50 M depth, predicted control, class-median d; commit 310568a3) on chr1, chr8, chr21, and scores with tools/t409/score3.py score-fair, which converts counts exactly as the validation board does (conversion.convert, on_grid) and refuses an observed control. The late blend will use the control fine-tune's fair prediction (its mu and predicted control) and the regression's mu rescaled from the target's depth to 50 M.
+- Options: predict.py with observed covariates and controls (the protocol the audit ruled unfair); score genome-wide through score_ext.py (5x the cost; the PI chose three chromosomes).
+- Reason: the blind-gap session's protocol (PI rulings 2026-12-08); arms judged on validation the same way they would be on blind.
+
+## 2026-12-08 · t409: hold for the eic_v1_3_2 rebuild
+- Choice: do not use the first eic_v1_3_2 build; wait for the verified rebuild (same paths; Average at /scratch/mforooz/onion/aux/eic_v1_3_2_average.h5).
+- Options: use the first build now; wait.
+- Reason: the PI amended the control rule (keep every cited control, with or without a cell label; drop only the 9 uncited ones). The first build dropped cited controls with no cell, so 340 rows lost their control. Relayed by the EIC blind-gap session.
+- Also: score3 score-fair passed its Fir test (job 9297094, 20 s) on the blind-gap session's chr21 fair smoke: C09M20 gwcorr_sub 0.644.
 ## 2026-12-08 -- PI ruling: controls, amended
 - Ruling (PI): training keeps every ChIP control that an EIC row cites, with or without a cell label. Only the controls that no row cites are dropped.
 - Reason: the first build dropped cell-less controls too (21 experiments), and 340 kept rows lost their control (ENCSR001BSB alone was cited by 88 rows). A cited control is the organizers' processing input for an EIC experiment.
