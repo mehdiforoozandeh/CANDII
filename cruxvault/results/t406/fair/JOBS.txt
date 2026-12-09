@@ -3,3 +3,4 @@ projection_cpu_h	543.5
 predict	9296980
 score	9296981
 collect	9296982
+cost_cpu_h	472.1
