@@ -7,7 +7,8 @@
 #   TRAIN_TIME=hh:mm:ss PRED_TIME=hh:mm:ss bash $KIT/slurm/t409/submit_first_pass.sh
 # The times come from the 400-window smokes (submit_smoke.sh). Prediction arrays run one after
 # another (afterany) so at most 12 torch imports share the /project venv. Appends to JOBS.tsv;
-# refuses to run twice.
+# refuses to run twice. CORR_JOB=<id> chains every fine-tune afterok on a still-running
+# correlation-table job, in place of requiring the table to exist already.
 set -euo pipefail
 : "${TRAIN_TIME:?set TRAIN_TIME from the smokes}" "${PRED_TIME:?set PRED_TIME}"
 KIT=/project/def-maxwl/mforooz/onion_kit/T409
@@ -20,7 +21,8 @@ INDEX=$KIT/cruxvault/results/t406/tracks.tsv
 EXCL=fc10713,fc10715,fc30238,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649
 ARMS=(control early_emp early_onto mid_emp mid_onto)
 grep -q '^train_control' "$R/JOBS.tsv" && { echo "first pass already submitted; never resubmit" >&2; exit 2; }
-for p in "$EVS" "$EVD" "$CACHE/truth" "$R/neighbors/corr_eic_v1_3_2.tsv"; do
+NEED=("$EVS" "$EVD" "$CACHE/truth"); [ -n "${CORR_JOB:-}" ] || NEED+=("$R/neighbors/corr_eic_v1_3_2.tsv")
+for p in "${NEED[@]}"; do
   [ -e "$p" ] || { echo "missing $p" >&2; exit 2; }
 done
 for A in "${ARMS[@]}"; do
@@ -62,6 +64,7 @@ for ARM in "${ARMS[@]}"; do
   RUN=$R/runs/$ARM/seed0; mkdir -p "$RUN"
   T=$(sb train_$ARM --job-name=t409_$ARM --time=$TRAIN_TIME --cpus-per-task=12 --mem=48000M \
     --exclude=$EXCL --output=$RUN/train_%j.out \
+    ${CORR_JOB:+--dependency=afterok:$CORR_JOB --kill-on-invalid-dep=yes} \
     $KIT/slurm/minicandi/train.sh $KIT $KIT/tools/minicandi/configs/t409/$ARM.json $TABLES 0 $RUN cpu)
   PIDS=()
   for S in sparse dense; do
