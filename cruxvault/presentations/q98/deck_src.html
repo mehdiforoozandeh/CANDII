@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="prezit-arc" content="paper">
 <title>Max's measurement-model head against miniCANDI</title>
+<meta name="claude:search" content="A nine-slide research deck comparing two output heads of an epigenome count model. It shows the architecture difference as two pipelines, then per-seed dot strips for imputation, correction and calibration metrics with a noise-floor verdict per metric. Keyboard-navigated slides on a pale ground, like a lab-meeting talk.">
 <!--
   prezit · PAPER ARC · anchor q98 (how much does Max's measurement-model head change miniCANDI?)
   arc      motivation -> method (the architecture difference) -> results (one slide per axis) -> discussion
@@ -480,7 +481,10 @@ put('figImp',strips(AX.imputation)); put('figCor',strips(AX.correction)); put('f
 const tally=ax=>{const ks=AX[ax].filter(k=>!NAMES[k].startsWith('  ')).map(verdict);
   return {n:ks.length, up:ks.filter(v=>v.sig&&v.better).length, down:ks.filter(v=>v.sig&&!v.better).length};};
 const sentence=(ax,label)=>{const t=tally(ax);
-  if(!t.up&&!t.down) return `${label}: no metric moves beyond the noise floor`;
+  const parts=AX[ax].filter(k=>NAMES[k].startsWith('  ')&&verdict(k).sig);
+  if(!t.up&&!t.down) return parts.length
+    ? `${label}: no headline metric moves; CRPS ${NAMES[parts[0]].trim().replace(/^of which /,'')} ${verdict(parts[0]).rel<0?'falls':'rises'} ${pct(Math.abs(verdict(parts[0]).rel)).slice(1)}`
+    : `${label}: no metric moves beyond the noise floor`;
   const p=[]; if(t.up) p.push(`${t.up} of ${t.n} metrics better with Max's head`); if(t.down) p.push(`${t.down} of ${t.n} worse`);
   return `${label}: ${p.join(', ')}`;};
 put('hImp',sentence('imputation','Imputation')); put('hCor',sentence('correction','Correction')); put('hCal',sentence('calibration','Calibration'));

@@ -35,5 +35,7 @@ decides whether the project adopts Max's head in the scaled model
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-_(no children yet)_
+**0 children** · open 0, leaning 0, settled 0, parked 0 · 1 finding(s) on this question
+
+- `f421` finding (moderate) [[f421_three_seeds_per_arm_on_one_confirmation_|Three seeds per arm on one confirmation set, with no blind scoring, so the…]]
 <!-- crux:ledger:end -->

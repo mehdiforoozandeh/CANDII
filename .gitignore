@@ -60,3 +60,4 @@ cruxvault/results/*
 cruxvault/results/t370/*
 !cruxvault/results/t370/recal_study/
 /.longrun
+!cruxvault/results/t408/

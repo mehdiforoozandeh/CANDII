@@ -1,0 +1,269 @@
+{
+ "arms": [
+  "minicandi",
+  "mm_head"
+ ],
+ "design": {
+  "n_correction_pairs": 102,
+  "n_imputation_targets": 43,
+  "n_regions": 256,
+  "n_targets": 43,
+  "param_count": {
+   "minicandi": [
+    993615,
+    993615,
+    993615
+   ],
+   "mm_head": [
+    993615,
+    993615,
+    993615
+   ]
+  },
+  "steps": {
+   "minicandi": [
+    20000,
+    20000,
+    20000
+   ],
+   "mm_head": [
+    20000,
+    20000,
+    20000
+   ]
+  },
+  "windows_seen": {
+   "minicandi": [
+    160000,
+    160000,
+    160000
+   ],
+   "mm_head": [
+    160000,
+    160000,
+    160000
+   ]
+  }
+ },
+ "metrics": {
+  "correction_crps_model": {
+   "axis": "correction",
+   "direction": "down",
+   "minicandi": [
+    0.8219219072220013,
+    0.7977770471913139,
+    0.802225143367
+   ],
+   "mm_head": [
+    0.8048672511663678,
+    0.7977305077056213,
+    0.7976790285845206
+   ]
+  },
+  "correction_crps_model_oracle_scaled": {
+   "axis": "correction",
+   "direction": "down",
+   "minicandi": [
+    0.7979263969876385,
+    0.7794949481868099,
+    0.7844702241200693
+   ],
+   "mm_head": [
+    0.7964815909064416,
+    0.7877558492050869,
+    0.77983828439187
+   ]
+  },
+  "correction_crps_model_scale_error": {
+   "axis": "correction",
+   "direction": "down",
+   "minicandi": [
+    0.02399551023436286,
+    0.01828209900450406,
+    0.017754919246930734
+   ],
+   "mm_head": [
+    0.008385660259926264,
+    0.009974658500534361,
+    0.01784074419265058
+   ]
+  },
+  "correction_gap_closed_vs_depth_only_never_trained": {
+   "axis": "correction",
+   "direction": "up",
+   "minicandi": [
+    2.8255572371116737,
+    3.17194907613859,
+    3.165449919758123
+   ],
+   "mm_head": [
+    3.0341532052504503,
+    3.196499775978822,
+    3.201373233754377
+   ]
+  },
+  "count_crps": {
+   "axis": "imputation",
+   "direction": "down",
+   "minicandi": [
+    1.336294777013608,
+    1.2578284565231206,
+    1.2816382685598502
+   ],
+   "mm_head": [
+    1.2590054091778424,
+    1.2419041082881341,
+    1.2148544433814348
+   ]
+  },
+  "count_crps_oracle_scaled": {
+   "axis": "imputation",
+   "direction": "down",
+   "minicandi": [
+    1.2221295071805616,
+    1.2022071610510514,
+    1.2051010316964508
+   ],
+   "mm_head": [
+    1.236955309263981,
+    1.2235147779353288,
+    1.2022786375626011
+   ]
+  },
+  "count_crps_scale_error": {
+   "axis": "imputation",
+   "direction": "down",
+   "minicandi": [
+    0.11416526983304642,
+    0.05562129547206935,
+    0.07653723686339957
+   ],
+   "mm_head": [
+    0.022050099913861372,
+    0.01838933035280542,
+    0.012575805818833887
+   ]
+  },
+  "count_crps_skill_vs_position_average": {
+   "axis": "imputation",
+   "direction": "up",
+   "minicandi": [
+    0.2262769640081937,
+    0.3047432844986808,
+    0.2809334724619514
+   ],
+   "mm_head": [
+    0.30356633184395926,
+    0.32066763273366744,
+    0.34771729764036663
+   ]
+  },
+  "depth_law_abs_log2_error_never_trained": {
+   "axis": "correction",
+   "direction": "down",
+   "minicandi": [
+    0.23001516995908092,
+    0.19438770636594196,
+    0.1608514076714898
+   ],
+   "mm_head": [
+    0.1253903812933787,
+    0.12077197906621277,
+    0.1258980096828
+   ]
+  },
+  "pit_deviation_pooled": {
+   "axis": "calibration",
+   "direction": "down",
+   "minicandi": [
+    0.05134133098126223,
+    0.041168506587543896,
+    0.03684710314389571
+   ],
+   "mm_head": [
+    0.04210857618139266,
+    0.02822748455419336,
+    0.026135962502783456
+   ]
+  },
+  "pit_deviation_worst_stratum": {
+   "axis": "calibration",
+   "direction": "down",
+   "minicandi": [
+    0.10127288448483956,
+    0.09859874120004618,
+    0.09728865016741095
+   ],
+   "mm_head": [
+    0.09431181521128423,
+    0.09492201026138364,
+    0.08790487665487451
+   ]
+  },
+  "predicted_over_replicate_variance": {
+   "axis": "calibration",
+   "direction": "ge1",
+   "minicandi": [
+    4.160582724629835,
+    3.838272611158248,
+    4.721636092382671
+   ],
+   "mm_head": [
+    2.5795435794878667,
+    2.244989536422344,
+    2.2456886571183863
+   ]
+  },
+  "r_spec": {
+   "axis": "imputation",
+   "direction": "up",
+   "minicandi": [
+    0.3724324401551445,
+    0.3688167282134658,
+    0.3707547610366797
+   ],
+   "mm_head": [
+    0.3645856116718642,
+    0.3717211826892124,
+    0.3721128200509451
+   ]
+  },
+  "specific_variance_recovered_above_noise": {
+   "axis": "imputation",
+   "direction": "up",
+   "minicandi": [
+    0.4983265631030902,
+    0.5119242305452545,
+    0.5144255521369163
+   ],
+   "mm_head": [
+    0.4915965271371653,
+    0.5082910292943288,
+    0.5123744361806526
+   ]
+  },
+  "subset_pairs_gap_closed": {
+   "axis": "correction",
+   "direction": "up",
+   "minicandi": [
+    1.629137625567826,
+    1.7056262163110893,
+    1.6797969722666208
+   ],
+   "mm_head": [
+    1.6759643539855402,
+    1.71965488962728,
+    1.6908471927170707
+   ]
+  }
+ },
+ "refs": {
+  "correction_crps_depth_only": 1.030388528604072,
+  "correction_crps_pseudoreplicate_floor": 0.9351076002542048
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ]
+}

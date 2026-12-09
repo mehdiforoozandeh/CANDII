@@ -118,3 +118,9 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - 2026-12-08: PI yes to predict seeds 1 and 2 (~1,900 CPU-h). Seed 1: predict 9283966-9283973, metrics 9283974. Seed 2: predict 9283975-9283983, metrics 9283985. Never resubmit. Seed-0 headline vs t401 built on Fir at runs_t408/compare_p256_sv/headline.tsv (symlinked arms; arm_report headline, sub p256_sv).
 - 2026-12-08: the EIC protocol audit from the blind-gap session (implementation/t406-corr-gap, cruxvault/results/t406/EIC_PROTOCOL_AUDIT.md) does not apply here. This head-to-head uses only the 256-region same-view confirmation set (p256_sv) and quotes no blind scores. Blind scoring of either arm, if ever wanted, goes through the blind-gap session.
 - 2026-12-08: seed-2 predict shard 1 (9283976) hit its 6 h limit at 150 of 197 requests on fc30540; metrics_s2 (9283985) was cancelled by its dependency. predict.sh skips stored requests, so I reran only that shard (9346152, predict_s2_1_rerun) and the metrics (9346153, metrics_s2_rerun, afterok). Options: rerun the shard, raise --time on all shards, drop seed 2. Chose the shard rerun (cheapest; ~1.5 h). Never resubmit.
+
+### t408 close-out (2026-12-08)
+- Seeds 1 and 2 of Max's head scored (metrics 9283974, 9346153; shard rerun 9346152). `results/t408/runall.sh` built summary.json; 15 of 15 outputs match MANIFEST.tsv.
+- Deck headline rule: a sub-part (CRPS scale error) that clears 2× SD while no headline metric does is named in the axis title. Reason: the first build said "no metric moves" while the scale error fell 78%, which hid the main imputation effect. Options were: keep headline-only titles, or name the moved part. Chose the latter.
+- Finding confidence on q98 set to moderate, not strong. Reason: 3 seeds per arm, one confirmation set, no blind scoring.
+- Deck published as a private artifact: https://claude.ai/artifact/XWDU6ANsZHvD1JhpzbtQqx; mirrored in `cruxvault/results/t408/DELIVERABLE.md`.
