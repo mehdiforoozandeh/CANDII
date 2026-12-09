@@ -4,3 +4,6 @@ predict	9296980
 score	9296981
 collect	9296982
 cost_cpu_h	472.1
+blind_predict	29905882
+blind_score	29905883
+blind_collect	29905884
