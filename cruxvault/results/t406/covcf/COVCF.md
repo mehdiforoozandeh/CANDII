@@ -38,3 +38,14 @@ Smoke result (C09M20, chr21; job logs on Fir `/scratch/mforooz/t406/CF/logs`, id
 ## Not checked
 
 - Seed noise: there is one model seed. The bootstrap over targets is the only noise estimate.
+
+## Result (2026-12-08)
+
+42 of 43 sparse validation targets scored. Shard 23 failed with StopIteration in the job lookup (its target is absent from the job list); it is left out.
+
+| metric | original (A) | blind setup (B) | B - A, median [95% paired CI] | clamped (C) | C - A |
+|---|---|---|---|---|---|
+| r_mu_obs | 0.695 | 0.678 | -0.011 [-0.047, -0.001] | 0.662 | -0.006 [-0.031, 0.002] |
+| gwcorr_sub | 0.549 | 0.507 | -0.009 [-0.025, -0.002] | 0.545 | -0.003 [-0.011, 0.005] |
+
+Verdict: against h103. The blind setup lowers correlation by about 0.01, i.e. one tenth of the expected 0.08 to 0.10, and far below the blind gap (0.36 vs the 0.72 floor). The effect is real (interval excludes 0) but small. Cost 71.6 CPU-h.
