@@ -10,3 +10,4 @@ progress_train_pf0	9415978
 predict	9416009
 progress_predict	9416011
 score	9416019
+cost_cpu_h	228.6
