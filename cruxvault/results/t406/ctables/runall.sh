@@ -12,7 +12,7 @@
 #   3. dense    /project/def-maxwl/mforooz/ONION/eval/eic_v1_3_2/evalset.json (eval/eic_v1_3 args)
 #   4. sparse   /scratch/mforooz/t406/sparse_v132/evalset_sparse.json (sparse_set build, committed
 #               blind profile; its assignment must equal ../sparse/assignment.tsv)
-# Last line: `BUILT eic_v1_3_2 <rows of measurements.tsv>`. ssh exit 69 or 255: run `hpc up fir`.
+# Last line: `BUILT eic_v1_3_2 <rows of measurements.tsv>` (2683). ssh exit 69 or 255: run `hpc up fir`.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 REPO=$(cd ../../../.. && pwd)
@@ -57,11 +57,11 @@ if [ ! -f $SP/evalset_sparse.json ]; then
   cmp $SP/build/assignment.tsv /scratch/mforooz/t406/sparse/assignment.tsv
 fi
 sha256sum -c --quiet <<'SUMS'
-e88192d17137e6c866c72652e1d8c411173c7867b76922a01b2891c64479c831  $NEW/build_info.json
-bbc248a86c79d0bcd95bc66362b0727529af4ff9869112ae471b425ace147db7  $NEW/measurements.tsv
-d6eba130f30565a84d9f752c5d2bb7bd90b88886a64b9e10290266a0f8ff05ba  $AVG
-7f08fdfaa94191f6778a90595597be98ce0dde34874632577b659ed0dda924e3  $EV
-5e28058700baaa997ff272f8019f07b1ac49b7a80ba9d56aa2d674fa86a2fb05  $SP/evalset_sparse.json
+83665c10ad75b26bd9069bbfc05f79b2fc492a12aad0d1daca7028220ca1e36b  $NEW/build_info.json
+10822e3afbfa6f3e3246f83d920738d37822491f431556c4769350cf9f360f1c  $NEW/measurements.tsv
+0062de8c49f0d7af2a42110aeed342c465a257d1f82a8476ce6102450456e5f0  $AVG
+e39b6c43783d50d2354882271e9c5cb5e411f9b73cedaf064d9d9a218162b2bb  $EV
+8bd23a9ae8bf6dcd033e34909e8cc8790934c5b009155dad6ad9107152807158  $SP/evalset_sparse.json
 SUMS
 tail -1 $C/tables.log
 EOF

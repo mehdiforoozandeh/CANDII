@@ -1,5 +1,6 @@
-"""t406 CT: control filtering on synthetic tables (uncited and cell-less controls leave with all
-their views; cited ones stay; dependent tables stay consistent)."""
+"""t406 CT: control filtering on synthetic tables (amended rule: uncited controls leave with all
+their views; cited ones stay, with or without a cell; no citation changes; dependent tables stay
+consistent)."""
 import json
 
 import pytest
@@ -58,8 +59,7 @@ def _tables(tmp_path):
 def test_rule(tmp_path):
     d = _tables(tmp_path)
     rows = F.read_tsv_text((d / "measurements.tsv").read_text())[1]
-    assert F.controls_to_drop(rows) == {"BOTH": "no cell; cited by no row", "NOCELL": "no cell",
-                                        "UNCITED": "cited by no row"}
+    assert F.controls_to_drop(rows) == {"BOTH": "cited by no row", "UNCITED": "cited by no row"}
 
 
 def test_build_consistent(tmp_path):
@@ -69,13 +69,15 @@ def test_build_consistent(tmp_path):
     cols, rows = F.read_tsv_text((out / "measurements.tsv").read_text())
     ids = {r["measurement_id"] for r in rows}
     assert cols == COLS
-    assert ids == {"CITED.pooled.uniform.base", "CITED.pooled.uniform.depth0.50",
-                   "CITED.br1.uniform.base", "T1.pooled.uniform.base", "T2.pooled.uniform.base",
-                   "D1.pooled.uniform.base"}
+    assert ids == {f"{e}.{v}" for e in ("CITED", "NOCELL") for v in
+                   ("pooled.uniform.base", "pooled.uniform.depth0.50", "br1.uniform.base")} | {
+        "T1.pooled.uniform.base", "T2.pooled.uniform.base", "D1.pooled.uniform.base"}
     by = {r["measurement_id"]: r for r in rows}
     assert by["T1.pooled.uniform.base"]["control_measurement_id"] == "CITED.pooled.uniform.base"
-    assert by["T2.pooled.uniform.base"]["control_measurement_id"] == ""
-    assert info["plan"]["cleared"] == ["T2.pooled.uniform.base"]
+    assert by["T2.pooled.uniform.base"]["control_measurement_id"] == "NOCELL.pooled.uniform.base"
+    base_rows = {r["measurement_id"]: r for r in
+                 F.read_tsv_text((d / "measurements.tsv").read_text())[1]}
+    assert all(r == base_rows[m] for m, r in by.items())          # no kept row changed
     # dependent tables: no line names a dropped id or a dropped experiment
     pairs = F.read_tsv_text((out / "pairs.tsv").read_text())[1]
     assert [p["pair_id"] for p in pairs] == ["p1", "p4"]
@@ -85,16 +87,16 @@ def test_build_consistent(tmp_path):
     assert [m["experiment"] for m in miss] == ["D1"]
     for f in ("withheld.tsv", "covariates.json"):
         assert (out / f).read_bytes() == (d / f).read_bytes()
-    assert info["before"]["control"] == 12 and info["after"]["control"] == 3
-    assert info["removed"] == {"measurements.tsv": 9, "pairs.tsv": 2, "ext.tsv": 9,
+    assert info["before"]["control"] == 12 and info["after"]["control"] == 6
+    assert info["removed"] == {"measurements.tsv": 6, "pairs.tsv": 2, "ext.tsv": 6,
                                "missing.tsv": 1}
     bi = json.loads((out / "build_info.json").read_text())
     for f, h in bi["files_sha256"].items():
         assert F.sha256_file(out / f) == h
     changes = (out / "CHANGES.md").read_text()
-    for e in ("BOTH", "NOCELL", "UNCITED"):
+    for e in ("BOTH", "UNCITED"):
         assert f"`{e}`" in changes and f"`{e}.br1.uniform.base`" in changes
-    assert "`CITED`" not in changes
+    assert "`CITED`" not in changes and "`NOCELL`" not in changes
     assert F.sha256_file(out / "build_info.json") in changes
     # the base is untouched and the version is written once
     assert (d / "CHANGES.md").read_text() == "old\n"

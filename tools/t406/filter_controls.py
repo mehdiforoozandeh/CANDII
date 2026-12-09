@@ -1,10 +1,10 @@
 """t406 chunk CT: a tables version without the ChIP controls that the PI ruled out of training.
 
-PI ruling (2026-12-08, DECISIONS.md): miniCANDI trains only on ChIP controls that an EIC experiment
-cites. A control experiment (rows with `assay_class` = control) is dropped, with every row of it
-(all units, views and arms), when
-  (1) no row of it has a `cell` (the dataset would group such rows under the empty cell ""), or
-  (2) no row of the tables names any of its measurements in `control_measurement_id`.
+PI ruling (2026-12-08, DECISIONS.md; amended the same day): miniCANDI trains only on ChIP controls
+that an EIC experiment cites. A control experiment (rows with `assay_class` = control) is dropped,
+with every row of it (all units, views and arms), when no row of the tables names any of its
+measurements in `control_measurement_id`. A cited control stays, with or without a `cell`, so no
+row loses its control citation.
 
     python -m tools.t406.filter_controls build --base <tables> --out <new tables> [--dropped-tsv <tsv>]
     python -m tools.t406.filter_controls verify --base <tables> --out <new tables>
@@ -14,15 +14,14 @@ cites. A control experiment (rows with `assay_class` = control) is dropped, with
         --old-average <h5> --config <run.json>
 
 `build` (standard library only) writes `--out` once (it must not exist):
-  * measurements.tsv  without the dropped rows. A kept row whose `control_measurement_id` names a
-                      dropped row gets it cleared (the control is gone; the scorer then uses the
-                      predicted control). A kept row whose `parent_measurement_id` or
-                      `reads_subset_of` names a dropped row stops the build.
+  * measurements.tsv  without the dropped rows. A kept row whose `control_measurement_id`,
+                      `parent_measurement_id` or `reads_subset_of` names a dropped row stops the
+                      build.
   * every other .tsv  without each line whose `measurement_id`, `a` or `b` is a dropped id, or
                       whose `experiment` is a dropped experiment (missing.tsv lists unbuilt ids).
   * every other file  a byte copy (covariates.json too: its vocabulary sets model shapes).
-  * build_info.json   base, base files' sha256, the rule, dropped experiments and ids, cleared
-                      citations, lines removed, and the sha256 of every data file.
+  * build_info.json   base, base files' sha256, the rule, dropped experiments and ids, lines
+                      removed, and the sha256 of every data file.
   * CHANGES.md        the rule, the dropped experiments with reasons and ids, rows per
                       assay_class before and after, and the sha256 of every other file.
 `verify` rebuilds into a temporary folder and asserts every file equals `--out` byte for byte
@@ -30,14 +29,15 @@ cites. A control experiment (rows with `assay_class` = control) is dropped, with
 
 `average` (h5py, numpy, minicandi) writes the Average of the new tables by the rule of
 `minicandi.dataset.build_average_h5`: per track the training base views of
-`OnionDataset(tables, "train").train_base` in sorted (cell, track) order. A track whose summed set
-in `--reference` equals the new set is copied (h5py group copy); a track whose set lost only
+`OnionDataset(tables, "train").train_base` in sorted (cell, track) order. When every track's summed
+set in `--reference` equals the new set, the reference is copied byte for byte (sha256 checked).
+Otherwise a track with an equal set is copied (h5py group copy); a track whose set lost only
 dropped ids is summed again over the new set (float64 then float32, `patch_average.track_sums`)
 with `n_cells` and `measurement_ids` of the new set; any other difference raises.
 
 `rolecheck` builds `OnionDataset(tables, "train", config)` with `average_h5` = `--average`, draws
-one batch, and calls `average` for every training cell; then shows that `--old-average` raises
-`RoleError` on the new tables (the failure this version removes).
+one batch, and calls `average` for every training cell; then reports whether `--old-average`
+raises `RoleError` on the new tables.
 """
 from __future__ import annotations
 
@@ -64,10 +64,11 @@ CHANGES = "CHANGES.md"
 CONTROL_CLASS = "control"
 ID_COLUMNS = ("measurement_id", "a", "b")
 LINK_COLUMNS = ("parent_measurement_id", "reads_subset_of")
-RULE = ("PI ruling 2026-12-08 (t406): miniCANDI trains only on ChIP controls that an EIC "
-        "experiment cites. A control experiment is dropped, with all its rows (units, views, "
-        "arms), when (1) no row of it has a cell, or (2) no row's control_measurement_id names "
-        "any of its measurements.")
+RULE = ("PI ruling 2026-12-08 (t406), as amended the same day: miniCANDI trains only on ChIP "
+        "controls that an EIC experiment cites. A control experiment is dropped, with all its "
+        "rows (units, views, arms), when no row's control_measurement_id names any of its "
+        "measurements. A cited control stays, with or without a cell; no row loses its "
+        "control citation.")
 DROPPED_COLS = ["measurement_id", "experiment", "cell", "in_eic", "reason", "n_citing_rows"]
 
 
@@ -107,36 +108,25 @@ def controls_to_drop(rows: list[dict]) -> dict:
     exp_of = {r["measurement_id"]: r["experiment"] for r in rows}
     cited = {exp_of.get(c, c.split(".")[0]) for c in
              ((r.get("control_measurement_id") or "").strip() for r in rows) if c}
-    out = {}
-    for e, rs in sorted(exps.items()):
-        why = []
-        if not any((r.get("cell") or "").strip() for r in rs):
-            why.append("no cell")
-        if e not in cited:
-            why.append("cited by no row")
-        if why:
-            out[e] = "; ".join(why)
-    return out
+    return {e: "cited by no row" for e in sorted(exps) if e not in cited}
 
 
 def plan(rows: list[dict]) -> dict:
-    """The drop plan: experiments, ids, cleared citations, and the per-id table."""
+    """The drop plan: experiments, ids, and the per-id table."""
     drop_exp = controls_to_drop(rows)
     dropped = [r for r in rows if r["experiment"] in drop_exp]
     ids = {r["measurement_id"] for r in dropped}
     citing = collections.Counter((r.get("control_measurement_id") or "").strip() for r in rows
                                  if r["measurement_id"] not in ids)
-    cleared = sorted(r["measurement_id"] for r in rows if r["measurement_id"] not in ids
-                     and (r.get("control_measurement_id") or "").strip() in ids)
     bad = [(r["measurement_id"], c, r[c]) for r in rows if r["measurement_id"] not in ids
-           for c in LINK_COLUMNS if (r.get(c) or "").strip() in ids]
+           for c in LINK_COLUMNS + ("control_measurement_id",) if (r.get(c) or "").strip() in ids]
     if bad:
         raise SystemExit(f"kept rows link to dropped rows: {bad[:10]}")
     table = [{"measurement_id": r["measurement_id"], "experiment": r["experiment"],
               "cell": r.get("cell", ""), "in_eic": r.get("in_eic", ""),
               "reason": drop_exp[r["experiment"]],
               "n_citing_rows": citing.get(r["measurement_id"], 0)} for r in dropped]
-    return {"experiments": drop_exp, "ids": ids, "cleared": cleared, "table": table}
+    return {"experiments": drop_exp, "ids": ids, "table": table}
 
 
 def class_counts(rows) -> dict:
@@ -149,13 +139,7 @@ def filtered_texts(base: Path) -> tuple[dict, dict]:
     cols, rows = read_tsv_text((base / MEASUREMENTS).read_text())
     p = plan(rows)
     ids, exps = p["ids"], set(p["experiments"])
-    kept = []
-    for r in rows:
-        if r["measurement_id"] in ids:
-            continue
-        if (r.get("control_measurement_id") or "").strip() in ids:
-            r = dict(r, control_measurement_id="")
-        kept.append(r)
+    kept = [r for r in rows if r["measurement_id"] not in ids]
     texts = {MEASUREMENTS: tsv_text(cols, kept)}
     removed = {MEASUREMENTS: len(rows) - len(kept)}
     for f in sorted(base.iterdir()):
@@ -191,7 +175,7 @@ def write_tables(base, out, created_utc=None) -> dict:
           "created_utc": created_utc or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
           "base_tables": str(base), "base_files_sha256": base_files, "rule": RULE,
           "dropped_experiments": p["experiments"], "dropped": sorted(p["ids"]),
-          "cleared_control_measurement_id": p["cleared"], "lines_removed": info["removed"],
+          "lines_removed": info["removed"],
           "rows_per_class_before": info["before"], "rows_per_class_after": info["after"],
           "files_sha256": files}
     (tmp / BUILD_INFO).write_text(json.dumps(bi, indent=1) + "\n")
@@ -218,9 +202,8 @@ def changes_md(name, base, info, folder: Path) -> str:
         cell = rs[0]["cell"] or "none"
         L.append(f"- `{e}` (cell {cell}; {why}; {len(rs)} rows; cited by {cited_by[e]} kept "
                  f"rows): " + ", ".join(f"`{r['measurement_id']}`" for r in rs))
-    L += ["", f"Kept rows whose `control_measurement_id` named a dropped control and is now empty: "
-          f"{len(p['cleared'])} (listed in build_info.json `cleared_control_measurement_id`).", "",
-          "Rows per assay_class (before -> after):", "",
+    L += ["", "No kept row's `control_measurement_id` changed (a dropped control is cited by no "
+          "row).", "", "Rows per assay_class (before -> after):", "",
           "| assay_class | before | after | dropped |", "|---|---|---|---|"]
     for c in sorted(set(info["before"]) | set(info["after"])):
         b, a = info["before"].get(c, 0), info["after"].get(c, 0)
@@ -290,6 +273,17 @@ def write_average(reference, tables, out) -> dict:
         raise SystemExit(f"{out} exists")
     report = {}
     tmp = out.with_name(out.name + ".part")
+    with h5py.File(reference, "r") as fr:
+        same = sorted(fr.keys()) == sorted(want) and all(
+            set(x.decode() if isinstance(x, bytes) else str(x)
+                for x in np.atleast_1d(fr[t].attrs["measurement_ids"])) == set(want[t])
+            for t in fr.keys())
+    if same:
+        shutil.copyfile(reference, tmp)
+        if sha256_file(tmp) != sha256_file(reference):
+            raise SystemExit(f"{tmp}: copy differs from {reference}")
+        tmp.rename(out)
+        return {"byte_copy_of": str(reference), "tracks": len(want)}
     with h5py.File(reference, "r") as fr, h5py.File(tmp, "w") as fo:
         if sorted(fr.keys()) != sorted(want):
             raise SystemExit(f"tracks differ: reference {sorted(fr.keys())}, new {sorted(want)}")
