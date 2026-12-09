@@ -6,7 +6,10 @@
 # Tool: tools/t406/pefold_score.py; job body and submitter: slurm/t406/submit_pefold.sh. Steps:
 #   0. code     $CODE absent: the frozen per-chunk code copy (tools/t406, the two job scripts, the
 #               five fold configs, fold_members.tsv). Never deploy.sh, never refreshed.
-#   1. smoke    no `smoke` line: the 20-step training smoke of fold 0. No `selfcheck` line: the
+#   0b. links   $R/eval/eic_v1_3_2_pf<j> -> pf<j> (j = 0 to 4): train.py's held-out batches read
+#               <tables>/../../eval/<tables name>/evalset.json, and PF1a wrote eval/pf<j>/. Smoke
+#               9407697 (key `smoke`) failed on this path; the rerun has the key `smoke2`.
+#   1. smoke    no `smoke2` line: the 20-step training smoke of fold 0. No `selfcheck` line: the
 #               self-check job (independent of training). Then `PENDING`.
 #   2. train    no `train_pf0` line: the smoke must be COMPLETED and pass (a) CAPPED at 160 windows
 #               with 20 finite losses, (b) run.json reads the fold-0 Average, (c) the projected
@@ -64,16 +67,21 @@ if ! remote "test -f $CODE/tools/t406/pefold_score.py"; then
   echo "0 code: frozen copy at $CODE" >&2
 fi
 
+# 0b. eval-set links for train.py's held-out batches
+for j in 0 1 2 3 4; do
+  remote "test -e $R/eval/eic_v1_3_2_pf$j || ln -s pf$j $R/eval/eic_v1_3_2_pf$j"
+done
+
 # 1. smoke and self-check
-if [ -z "$(jobline smoke)" ] || [ -z "$(jobline selfcheck)" ]; then
-  [ -n "$(jobline smoke)" ] || record "$(remote "$SUBMIT smoke")"
+if [ -z "$(jobline smoke2)" ] || [ -z "$(jobline selfcheck)" ]; then
+  [ -n "$(jobline smoke2)" ] || record "$(remote "$SUBMIT smoke" | awk -F'\t' -v OFS='\t' '$1=="smoke"{$1="smoke2"} 1')"
   [ -n "$(jobline selfcheck)" ] || record "$(remote "$SUBMIT selfcheck")"
-  echo "PENDING $(jobline smoke) $(jobline selfcheck) $(jobline progress_selfcheck)"; exit 0
+  echo "PENDING $(jobline smoke2) $(jobline selfcheck)"; exit 0
 fi
 
 # 2. gates, then the fold-0 training
 if [ -z "$(jobline train_pf0)" ]; then
-  J=$(jobline smoke); s="$(states "$J")"
+  J=$(jobline smoke2); s="$(states "$J")"
   if live "$s"; then echo "PENDING $J"; exit 0; fi
   case "$s" in *COMPLETED*) ;; *) echo "smoke $J failed: $s (log $C/smoke_run/train_$J.out)" >&2; exit 1 ;; esac
   TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
@@ -140,7 +148,7 @@ if [ "$DONE_SUMMARY" = 0 ] || [ "$FRESH" = 1 ]; then
   PYTHONPATH="$REPO/src:$REPO" "$PY" -m tools.t406.pefold_score collect --rows "$TMP/rows" \
     --members ../pefold/fold_members.tsv --out . --expected $N
   if ! grep -q '^cost_cpu_h' JOBS.txt; then
-    ALL="$(jobline smoke),$(jobline selfcheck),$IDS"
+    ALL="$(jobline smoke),$(jobline smoke2),$(jobline selfcheck),$IDS"
     COST=$(remote "sacct -S 2026-12-09 -j $ALL -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s+=$1*$2} END{printf "%.1f", s/3600}')
     printf 'cost_cpu_h\t%s\n' "$COST" >> JOBS.txt
     echo "measured cost $COST CPU-h (sacct ElapsedRaw x AllocCPUS)" >&2
