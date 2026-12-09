@@ -148,11 +148,12 @@ Root: [[candii]]
       - ◐ `h53` [H] [[h53_the_read_start_model_s_inputs_observed_t|The read-start model's inputs (observed tracks, average-signal input, input transform, covariates, masking) were built differently from the reference by mistake]] — *leaning* · moderate · against
       - ○ `h54` [H] [[h54_the_fixed_training_budget_80_000_windows|The fixed training budget (80,000 windows, about 1M parameters) is too small for the noisier start target, so the read-start model is under-trained]] — *open*
       - ◐ `h55` [H] [[h55_the_read_start_model_s_h3k36me3_loss_is_|The read-start model's H3K36me3 loss is a broad level error: it misplaces the total starts over gene-body domains, not per-bin noise]] — *leaning* · weak · supports
+  - ◐ `q98` [Q] [[q98_how_much_does_max_s_measurement_model_he|**How much does Max's measurement-model head (fixed rendering of a depth-free core) change miniCANDI's imputation, correction and calibration when trained on the same recipe and data (eic_v1_3)?**]] — *leaning* · moderate
 - ○ `q73` [Q] [[q73_how_does_the_final_minicandi_score_on_th|**How does the final miniCANDI score on the 51 EIC blind tracks, against the published EIC board and the baselines, once the blind rows are built?**]] — *open*
 
 ## Dashboard
 
-- **Questions** (86): open 25 · leaning 50 · settled 11 · parked 0
+- **Questions** (87): open 25 · leaning 51 · settled 11 · parked 0
 - **Hypotheses** (57): open 15 · leaning 27 · settled 9 · parked 6
-- **Confidence**: weak 26 · moderate 51 · strong 20
-- **Findings**: 174
+- **Confidence**: weak 26 · moderate 52 · strong 20
+- **Findings**: 175
