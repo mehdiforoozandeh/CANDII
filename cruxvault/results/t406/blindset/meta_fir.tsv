@@ -1,0 +1,58 @@
+measurement_id	cell	in_eic	depth_reads	run_type	read_length	nsc	rsc	frip
+ENCSR000APD.pooled.uniform.base	C24	val	52589985	single-ended	36			
+ENCSR000AQW.pooled.uniform.base	C12	val	65193746	single-ended	36			
+ENCSR000ARC.pooled.uniform.base	C12	val	44831033	single-ended	36			
+ENCSR000DQU.pooled.uniform.base	C16	val	24386919	single-ended	36			
+ENCSR000EWB.pooled.uniform.base	C24	val	36577542	single-ended	36			
+ENCSR011CSR.pooled.uniform.base	C31	train	80097996	paired-ended	76			
+ENCSR038OIN.pooled.uniform.base	C46	val	52516087	single-ended	36			
+ENCSR054BKO.pooled.uniform.base	C48	val	17340554	single-ended	50	1.168356	1.375064	
+ENCSR080PZL.pooled.uniform.base	C03	val	43584083	single-ended	36			
+ENCSR123JZO.pooled.uniform.base	C32	val	51154667	single-ended	36			
+ENCSR124DYB.pooled.uniform.base	C23	val	50430505	single-ended	36			
+ENCSR130EML.pooled.uniform.base	C17	val	52728379	single-ended	30			
+ENCSR133QBG.pooled.uniform.base	C37	val	94861576	single-ended	76			
+ENCSR162MGR.pooled.native.base	C36	val	17998763	single-ended	75			
+ENCSR188GJE.pooled.uniform.base	C18	val	43618682	single-ended	36			
+ENCSR213TIR.pooled.uniform.base	C46	val	29345841	single-ended	36			
+ENCSR219MYH.pooled.uniform.base	C23	val	20787557	single-ended	36			
+ENCSR234YIU.pooled.uniform.base	C02	val	22286014	single-ended	36	1.072819	1.112588	
+ENCSR241JLU.pooled.native.base	C10	val	33041728	single-ended	75			
+ENCSR241PXI.pooled.native.base	C29	val	10787407	single-ended	76			
+ENCSR254NLC.pooled.uniform.base	C32	val	135364172	single-ended	36			
+ENCSR327OGS.pooled.uniform.base	C31	train	68351386	mixed	76			
+ENCSR339FOO.pooled.uniform.base	C31	val	151354000	single-ended	76			
+ENCSR371FHD.pooled.uniform.base	C46	val	15663163	single-ended	36	1.401317	1.664183	
+ENCSR430RVP.pooled.native.base	C04	val	26924832	single-ended	75			
+ENCSR444TMC.pooled.uniform.base	C23	val	35821330	single-ended	36			
+ENCSR474VGQ.pooled.uniform.base	C25	train	68791017	mixed	76			
+ENCSR499RMZ.pooled.uniform.base	C25	train	80673800	mixed	76			
+ENCSR521AIV.br1.uniform.base	C25	val	48782386	paired-ended	76	1.294782	1.379711	
+ENCSR521AIV.pooled.uniform.se	C25	val	49372182	single-ended	76			
+ENCSR523ENE.pooled.uniform.base	C23	val	30296927	single-ended	36			
+ENCSR526NKM.pooled.uniform.base	C27	val	18358235	single-ended	36	1.166836	1.989419	
+ENCSR536SZD.pooled.uniform.base	C31	train	87023026	mixed	76			
+ENCSR539TKY.pooled.uniform.base	C25	train	15298694	paired-ended	76	1.050538	1.120503	
+ENCSR559IFS.pooled.uniform.base	C31	train	96769702	paired-ended	76			
+ENCSR562JTY.pooled.uniform.base	C31	train	105976072	paired-ended	76			
+ENCSR594AQO.pooled.uniform.base	C27	val	89623134	single-ended	36			
+ENCSR604THF.pooled.uniform.base	C27	val	16850875	single-ended	36	1.220192	1.669697	
+ENCSR611DJQ.pooled.uniform.base	C45	val	46461458	single-ended	76	1.170731	1.296039	
+ENCSR687EBF.pooled.uniform.base	C32	val	33018321	single-ended	36	1.062566	1.276419	
+ENCSR692HIO.pooled.uniform.base	C31	train	100559554	paired-ended	76			
+ENCSR701KJD.pooled.uniform.base	C27	val	28118070	single-ended	36			
+ENCSR703KXH.pooled.uniform.base	C17	val	38138380	single-ended	36			
+ENCSR728SZE.pooled.uniform.base	C17	val	46681250	single-ended	36			
+ENCSR730POX.pooled.uniform.base	C18	val	26442277	single-ended	32			
+ENCSR747ZDF.pooled.uniform.base	C34	val	68171680	single-ended	36			
+ENCSR790QWJ.pooled.uniform.base	C25	train	64960403	mixed	76			
+ENCSR806XIU.pooled.uniform.base	C25	val	59820294	mixed	76			
+ENCSR817QHX.pooled.native.base	C13	val	7736425	single-ended	83			
+ENCSR835YBD.pooled.uniform.base	C25	train	60955585	mixed	76			
+ENCSR847UJW.pooled.uniform.base	C25	train	84117584	mixed	76			
+ENCSR869GBP.pooled.uniform.base	C47	val	62500706	single-ended	76	1.012287	0.4967145	
+ENCSR883AQJ.pooled.uniform.base	C17	val	26095123	single-ended	36			
+ENCSR887ESB.pooled.native.base	C09	val	36901218	single-ended	36			
+ENCSR901SIL.pooled.uniform.base	C20	val	98522194	single-ended	76	1.560339	1.316605	
+ENCSR941QJQ.pooled.uniform.base	C46	val	88448133	single-ended	36			
+ENCSR987PNT.pooled.uniform.base	C38	train	103583096	paired-ended	100			
