@@ -1,0 +1,5 @@
+arm	set	n	measure	median_arm	median_base	median_delta	boot_lo	boot_hi	n_worse	verdict
+sparse_dropout	all	43	gwcorr	0.531841	0.556437	-0.00174478	-0.00989045	0.00854322	25	null
+sparse_dropout	no_C25M21	42	gwcorr	0.538863	0.575043	-0.00157225	-0.00962047	0.00991267	24	null
+sparse_dropout	all	43	gwspear	0.341601	0.341912	-0.00316298	-0.0048321	0.00559827	24	null
+sparse_dropout	no_C25M21	42	gwspear	0.347605	0.344583	-0.00292482	-0.0048321	0.00645022	23	null

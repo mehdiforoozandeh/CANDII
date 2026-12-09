@@ -1,0 +1,18 @@
+train_a0	9097746
+predict_a0	9097747
+scorewrap_a0	9097748
+kit_a0	815cb8c4aa638e2531b538b4ee2739f767a164b0
+note_a0	attempt 0: train FAILED after 50 s (RoleError, eic_v1_3 Average sums ENCSR539TKY.pooled.uniform.base); predict and scorewrap CANCELLED
+smoke_r1	9109701
+train	9110897
+predict	9110898
+scorewrap	9110899
+kit	0d6a5e37d2904dc69fe0aa68ec8cb1fcf0ce33b9
+note_r1	retry 1: train 9110897 COMPLETED; predict 9110898 FAILED on every task (predict.py: eval set tables_sha256 8a1b1b32bed6 eic_v1_3 != run tables 8a81f8c7e960 eic_v1_3_1); scorewrap 9110899 CANCELLED
+smoke_r2	login node, predict.py cell 0 --chroms chr21 on the eic_v1_3_1 sparse set: passed (C02M22 chr21 in 153 s, 4 threads)
+predict_r2	9167318
+scorewrap_r2	9167319
+evalset_r2	/scratch/mforooz/t406/sparse_v131/evalset_sparse.json sha256 e8dab015ebb8cd0584f93993fb2741f77d5ee328145bed90c484e32a093240ee
+note_r2	retry 2: eic_v1_3_1 sparse eval set (same builder, args, 43 targets and kept inputs as eic_v1_3; only tables keys differ); prediction and scoring only, no retrain; entry sparse_dropout_seed0_sparse_v131
+rmuobs	9365204
+rmuobs_collect	9365205
