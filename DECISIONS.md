@@ -163,3 +163,8 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 ## 2026-12-08 -- PI rulings: controls and validation tracks in training
 - Controls (PI): train only on ChIP controls that an EIC experiment cites. Drop the 8 uncited controls and any control without a cell. The predicted control stays for the fair p-value conversion.
 - Validation tracks (PI): the final blind model trains on training plus validation tracks (EIC wiki 2.3, 2.4). All design choices stay on the train-only model, judged on validation.
+
+## 2026-12-08 -- PI ruling: controls, amended
+- Ruling (PI): training keeps every ChIP control that an EIC row cites, with or without a cell label. Only the controls that no row cites are dropped.
+- Reason: the first build dropped cell-less controls too (21 experiments), and 340 kept rows lost their control (ENCSR001BSB alone was cited by 88 rows). A cited control is the organizers' processing input for an EIC experiment.
+- Consequence: eic_v1_3_2 is rebuilt under the amended rule. The first build is not used.
