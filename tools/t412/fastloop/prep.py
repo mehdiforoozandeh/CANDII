@@ -86,6 +86,27 @@ def holdout_experiments(rows: list[dict]) -> list[dict]:
     return [dict(d, reason="+".join(sorted(d["reason"]))) for _, d in sorted(out.items())]
 
 
+def holdout_from_file(rows: list[dict], path) -> list[dict]:
+    """The PI paired-end hold-out fold (2026-12-08): one dict per experiment listed in `path`
+    (ENCSR<TAB>cell<TAB>assay<TAB>role; '#' lines skipped), every role. The fold's rows may carry
+    in_eic = val (tables eic_v1_3_2*); every row of each listed experiment leaves training."""
+    listed = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            f = line.split("\t")
+            listed[f[0]] = f[3] if len(f) > 3 else ""
+    out = {}
+    for r in rows:
+        if r["experiment"] in listed and r["experiment"] not in out:
+            out[r["experiment"]] = {"experiment": r["experiment"], "cell": r["cell"],
+                                    "assay": r["assay"], "assay_class": row_class(r),
+                                    "reason": "pe_fold_" + listed[r["experiment"]].split("(")[0]}
+    missing = set(listed) - set(out)
+    if missing:
+        raise SystemExit(f"holdout file lists experiments absent from the tables: {sorted(missing)}")
+    return [out[e] for e in sorted(out)]
+
+
 def dropped_controls(rows: list[dict]) -> list[dict]:
     """Control experiments that no non-control row cites, or with a row without a cell."""
     by_id = {r["measurement_id"]: r for r in rows}
@@ -212,7 +233,7 @@ def cmd_eval(a) -> int:
     chroms = a.chroms.split(",")
     src = Path(a.tables)
     rows = read_tsv(src / "measurements.tsv", MEASUREMENT_COLUMNS)
-    held = holdout_experiments(rows)
+    held = holdout_from_file(rows, a.holdout_file) if a.holdout_file else holdout_experiments(rows)
     write_tsv(out / "holdout.tsv", held, ("experiment", "cell", "assay", "assay_class", "reason"))
     dc = dropped_controls(rows)
     write_tsv(out / "dropped_controls.tsv", dc, ("experiment", "rows", "reason"))
@@ -284,6 +305,9 @@ def main(argv=None) -> int:
     p.add_argument("--evalset", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--chroms", default=",".join(CHROMS))
+    p.add_argument("--holdout-file", default=None,
+                   help="PI paired-end fold list (tools/t412/pefold_holdout.txt); replaces the "
+                        "shifted-setup rule")
     p.set_defaults(fn=cmd_eval)
     p = sp.add_parser("filter")
     p.add_argument("--tables", required=True)

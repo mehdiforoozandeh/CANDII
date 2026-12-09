@@ -19,11 +19,13 @@ One-time setup, after the data is on Solar (a CPU job is enough):
 
 ```bash
 R=/project/compbio-lab/mfa76/t412/data
-python tools/t412/fastloop/prep.py eval --tables $R/tables/eic_v1_3_1_c3 \
-    --evalset $R/eval/eic_v1_3_1_c3/evalset_sparse.json --out $R/eval/fastloop
+python tools/t412/fastloop/prep.py eval --tables $R/tables/eic_v1_3_2_c3 \
+    --evalset $R/eval/eic_v1_3_1_c3/evalset_sparse.json --out $R/eval/fastloop \
+    --holdout-file tools/t412/pefold_holdout.txt
 ```
 
-It writes the shifted-setup holdout, the arm F covariates, the 3-chromosome evalset for the
+The holdout is the PI paired-end hold-out fold (2026-12-08; 15 experiments, tools/t412/pefold_holdout.txt);
+eic_v1_3_2_c3 is eic_v1_3_1_c3 with the fold rows set to in_eic = val. It writes the holdout, the arm F covariates, the 3-chromosome evalset for the
 project scorer, the oracle floor of that evalset, and the Average of the real training rows.
 
 ## What one run does (`run.py`)

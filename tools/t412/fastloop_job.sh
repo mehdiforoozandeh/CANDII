@@ -3,7 +3,7 @@
 #
 #   sbatch tools/t412/fastloop_job.sh <tables dir> <arm name> <seed> [extra run.py args]
 #   e.g. sbatch /project/compbio-lab/mfa76/t412/code/tools/t412/fastloop_job.sh \
-#            /project/compbio-lab/mfa76/t412/data/tables/eic_v1_3_1_c3 original_aug 0
+#            /project/compbio-lab/mfa76/t412/data/tables/eic_v1_3_2_c3 original_aug 0
 #
 # One RTX 2080 Ti, 10 CPUs (data workers), 48 GB; 4 jobs fill cs-venus-03. Results:
 # /project/compbio-lab/mfa76/t412/fastloop/runs/<arm>/seed<k>/ and one row in .../fastloop/runs.tsv.
@@ -33,8 +33,11 @@ mkdir -p "$R/eval"
 (
   flock 9
   if [ ! -f "$EVAL/evalset_c3.json" ] || [ ! -f "$EVAL/baselines/oracle_floor/seed0/oracle_floor.json" ]; then
-    "$PY" "$CODE/tools/t412/fastloop/prep.py" eval --tables "$R/tables/eic_v1_3_1_c3" \
-        --evalset "$R/eval/eic_v1_3_1_c3/evalset_sparse.json" --out "$EVAL"
+    # PI paired-end hold-out fold (2026-12-08): fold rows are in_eic = val in eic_v1_3_2_c3,
+    # and the fold experiments are the holdout every arm loses
+    "$PY" "$CODE/tools/t412/fastloop/prep.py" eval --tables "$R/tables/eic_v1_3_2_c3" \
+        --evalset "$R/eval/eic_v1_3_1_c3/evalset_sparse.json" --out "$EVAL" \
+        --holdout-file "$CODE/tools/t412/pefold_holdout.txt"
   fi
 ) 9>"$R/eval/.fastloop_prep.lock"
 "$PY" "$CODE/tools/t412/fastloop/run.py" --tables "$TABLES" --name "$NAME" --seed "$SEED" \
