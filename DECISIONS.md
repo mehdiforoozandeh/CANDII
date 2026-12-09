@@ -221,3 +221,5 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice: submit the EIC-fair blind pass (Nibi 29905882-84) after the validation gate table was committed (a8dee5d7).
 - Options: submit now; wait for the paired-end fold verdict first.
 - Reason: the fair protocol is a fairness correction, not a candidate fix. Validation showed no loss (median gwcorr delta +0.006 [-0.018, +0.024], n 43). The PI approved one blind score for it on 2026-12-08. Its number becomes the honest baseline that every later fix is compared against.
+- 2026-12-09 -- After the paired-end fold rejected: PI chose 'diagnose the blind set' (options: diagnose blind set; stack on sparse val; wait for fair blind). Reason: gap sits in the blind set, no fold copies it.
+- 2026-12-09 -- Kept the PI's "diagnose the blind set" choice after correcting its premise (the blind Average margin is 0.04, not 0.36). Options: re-ask; proceed with the diagnosis refocused on the shrinking model-minus-Average lead and the DNase-seq MOESM2/MOESM4 flip. Reason: the diagnosis is cheap (at most 60 CPU-h) and stays useful under the corrected numbers; the PI can redirect.
