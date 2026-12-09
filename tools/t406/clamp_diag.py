@@ -227,6 +227,10 @@ def targets(evalset: dict, rows_by_id: dict) -> list[tuple[dict, list[dict]]]:
 def cmd_target(a):
     import torch
     t0 = time.time()
+    # minicandi (and the real `candi` it pulls in) must load before the frozen scorer's
+    # ladder_probe, which stubs `candi` (seen on Fir: candi.store.genome not found otherwise)
+    import minicandi.components  # noqa: F401
+    import minicandi.covariates  # noqa: F401
     ev = json.loads(Path(a.evalset).read_text())
     rows = {r["measurement_id"]: r for r in read_tsv(Path(a.tables) / "measurements.tsv")}
     tgt, ins = targets(ev, rows)[a.task_id]
