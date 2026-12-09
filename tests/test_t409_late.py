@@ -40,3 +40,9 @@ def test_blend_is_the_geometric_type_mean():
         LT.blend(a, {"chr2": b["chr1"]}, 0.5)
     with pytest.raises(SystemExit):
         LT.blend(a, {"chr1": b["chr1"][:2]}, 0.5)
+
+
+def test_depth_scales_read_the_validation_depth(tmp_path):
+    ix = tmp_path / "tracks.tsv"
+    ix.write_text("board\ttrack\tdepth_reads\nvalidation\tC1M1\t2e7\nblind\tC1M1\t1e7\n")
+    assert LT.depth_scales(ix, 5e7) == {"C1M1": 2.5}

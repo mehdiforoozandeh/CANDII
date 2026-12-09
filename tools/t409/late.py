@@ -8,8 +8,11 @@ miniCANDI's prediction after both are made.
            ties by xcell_regress's own similarity order; then the rest in that order. `empirical`
            is xcell_regress unchanged.
     python -m tools.t409.late blend --a DIR --b DIR --out DIR [--weight-a 0.5]
+        [--rescale-b DEPTH --index tracks.tsv]
         -> DIR/counts/<track>.h5, group mu: expm1(w log1p(mu_a) + (1 - w) log1p(mu_b)) per bin,
-           for every track in both DIR/counts. Both must be at the target's depth on one grid.
+           for every track in both DIR/counts. Both must be at one depth on one grid.
+           --rescale-b multiplies b by DEPTH / the track's validation depth_reads in tracks.tsv:
+           xcell_regress writes the target's observed depth, the fair protocol 50 M reads.
 
 Why a fixed blend and not a ridge fit with miniCANDI as a feature (decision 2026-12-08,
 DECISIONS.md): xcell_regress fits on training cells standing in for the target, and miniCANDI's
@@ -81,6 +84,13 @@ def blend(mu_a: dict, mu_b: dict, w: float) -> dict:
     return out
 
 
+def depth_scales(index, depth: float) -> dict:
+    """track -> depth / its validation depth_reads (tracks.tsv, board == validation)."""
+    with open(index, newline="", encoding="utf-8") as f:
+        return {r["track"]: depth / float(r["depth_reads"])
+                for r in csv.DictReader(f, delimiter="\t") if r["board"] == "validation"}
+
+
 def _read_mu(path) -> dict:
     import h5py
     with h5py.File(path, "r") as f:
@@ -93,15 +103,22 @@ def cmd_blend(argv) -> int:
     ap.add_argument("--b", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--weight-a", type=float, default=0.5)
+    ap.add_argument("--rescale-b", type=float)
+    ap.add_argument("--index")
     a = ap.parse_args(argv)
+    if a.rescale_b and not a.index:
+        raise SystemExit("--rescale-b needs --index")
+    scale = depth_scales(a.index, a.rescale_b) if a.rescale_b else {}
     ta = {p.stem for p in (Path(a.a) / "counts").glob("*.h5")}
     tb = {p.stem for p in (Path(a.b) / "counts").glob("*.h5")}
     both = sorted(ta & tb)
     if not both:
         raise SystemExit("blend: no track in both directories")
     for t in both:
-        mu = blend(_read_mu(Path(a.a) / "counts" / f"{t}.h5"),
-                   _read_mu(Path(a.b) / "counts" / f"{t}.h5"), a.weight_a)
+        mu_b = _read_mu(Path(a.b) / "counts" / f"{t}.h5")
+        if a.rescale_b:
+            mu_b = {ch: np.asarray(v, np.float64) * scale[t] for ch, v in mu_b.items()}
+        mu = blend(_read_mu(Path(a.a) / "counts" / f"{t}.h5"), mu_b, a.weight_a)
         XR.write_counts(Path(a.out) / "counts" / f"{t}.h5", mu)
     print(f"blended {len(both)} tracks -> {a.out}; only in a: {sorted(ta - tb)}; "
           f"only in b: {sorted(tb - ta)}")

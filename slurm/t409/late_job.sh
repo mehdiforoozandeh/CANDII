@@ -18,5 +18,5 @@ cd $KIT
 python -m tools.t409.late predict --pool $POOL --ontology $R/neighbors/ontology.tsv \
   --task ${SLURM_ARRAY_TASK_ID:-0} --assignment $KIT/cruxvault/results/t406/sparse/assignment.tsv \
   --index $KIT/cruxvault/results/t406/tracks.tsv \
-  --tables /project/def-maxwl/mforooz/ONION/tables/eic_v1_3/measurements.tsv \
-  --average /scratch/mforooz/onion/aux/eic_v1_3_average.h5 --out $OUT "$@"
+  --tables /project/def-maxwl/mforooz/ONION/tables/eic_v1_3_2/measurements.tsv \
+  --average /scratch/mforooz/onion/aux/eic_v1_3_2_average.h5 --out $OUT "$@"
