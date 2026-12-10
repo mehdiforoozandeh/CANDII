@@ -2,7 +2,8 @@
 
 Code: `tools/t412/covfx/readlen.py` (transform), `tools/t412/covfx/validate_readlen.py`
 (Solar validation), `tests/test_t412_covfx_readlen.py`. Result: `result.json` in this folder.
-Solar jobs: 513078 (form choice on the fit pairs), 513099 (default fit and held-out scoring).
+Solar jobs: 513078 (form choice on the fit pairs), 513099 (default fit and held-out scoring),
+513146 (depth-matched null, added later).
 Job 513078 was added to `slurm_job_ids` by hand; the result.json written on Solar lists only 513099.
 
 ## Sources
@@ -126,6 +127,38 @@ Intervals are 95% bootstrap intervals over experiments.
 - Run time: 12.8 s per held-out pair (8 cores). The result.json `git_sha` is the label
   `442f8e43+C4`: the run used the uncommitted chunk code; the committed transform differs only
   in `default_params()`, which the scorer does not use.
+
+## Depth-matched null (post-hoc control)
+
+A sibling review found that `m_lr_rmse` rewards any consistent depth difference between two
+tracks. With a 0.1 CPM pseudocount, a sparser track has more negative log ratios in low-count
+bins. So part of the identity error can come from depth alone. This control is post hoc; the
+pinned numbers and the verdict above are unchanged.
+
+- Null: for each held-out pair, the parent is binomially thinned with p = view total / parent
+  total (valid bins, chr8 + chr21). The null has the view's depth and no per-stratum change.
+  It is scored with the pinned `m_lr_rmse` on the same 11 held-out pairs, as the mean of 20
+  draws. Slurm job 513146 (`validate_readlen.py --null`). The job refit the transform with the
+  same seed and pairs; all 11 per-experiment transform scores equal the stored ones.
+- The crops removed little depth: p was 0.94 to 0.96 (crop 36) and 0.97 to 0.98 (crop 50).
+- Seed noise: the SD of the null score over the 20 draws was 2e-5 to 6e-5 per pair. This is
+  below 0.2% of every gain below.
+- Gain vs depth null = null - transform. Triples are [lo, med, hi] of the bootstrap mean over
+  held-out experiments (2000 draws), result.json key `gain_vs_depth_null`.
+
+| part | n_held | transform | identity | depth null | null - identity [lo, med, hi] | gain vs depth null [lo, med, hi] | experiments better than null |
+|---|---|---|---|---|---|---|---|
+| crop36 | 6 | 0.0149 | 0.0918 | 0.0909 | [-0.0013, -0.0009, -0.0006] | [0.0533, 0.0760, 0.0929] | 6 of 6 |
+| crop50 | 5 | 0.0090 | 0.0522 | 0.0519 | [-0.0003, -0.0003, -0.0002] | [0.0380, 0.0429, 0.0486] | 5 of 5 |
+
+- The depth null removed only about 1% of the identity error (crop 36: 0.0918 to 0.0909;
+  crop 50: 0.0522 to 0.0519). The identity error is a per-stratum effect: the null kept the
+  stratum 3 and 4 excess of +0.13 to +0.22 (crop 36) that the transform removes.
+- The transform beats the depth-matched null in both parts. The interval lower bounds lie far
+  above 0, and every held-out experiment improved.
+- Limit: the counts are MACS2 pileup per 25 bp bin. Thinning per pileup unit is not the same
+  as thinning whole reads; it gives less spatially correlated noise. At p >= 0.94 this changes
+  the null by far less than the gains above.
 
 ## Wiring note for C9a
 
