@@ -1,0 +1,2 @@
+shrink_score	30021979
+collect	30021989
