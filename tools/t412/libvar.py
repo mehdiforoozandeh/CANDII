@@ -10,7 +10,7 @@ and m a log-normal multiplier with mean 1 over valid bins:
     log m(i) = field_logsd * F(i) + peak_logsd * w(i) * G(i) + const
 
 F and G are independent standardized Gaussian fields with exponential autocorrelation
-exp(-d / scale) (scale `field_scale_bp`, in [1e4, 1e5], and `peak_scale_bp`). w(i) in [0, 1] is
+exp(-d / scale) (scale `field_scale_bp`, in [1e4, 1e6], and `peak_scale_bp`). w(i) in [0, 1] is
 the peak weight: the 1 kb box mean of eta over its 95th percentile, clipped to 1, so the peak
 term moves the peak heights and leaves the background alone.
 
@@ -30,7 +30,7 @@ Fit (`fit`, Solar; uniform-layer pooled training base rows outside the fold, chr
      so the floor of the full track is var(d) / 4.
   6. Per assay, average the moments over tracks. Field: least squares of the block-averaged
      exponential covariance (lag 0 with the floor removed, lags 10 kb to 1 Mb) over a grid of
-     scales in [1e4, 1e5]; sigma^2 in closed form. Peak: the same at 1 kb over peak blocks,
+     scales in [1e4, 1e6]; sigma^2 in closed form. Peak: the same at 1 kb over peak blocks,
      after the floor and the field's share are removed, scales in [1e3, 2e4].
 
     python tools/t412/libvar.py fit --table <measurements.tsv> --average <Average h5> \
@@ -63,7 +63,7 @@ FLOOR = 0.02                  # enrichment-fit floor, in units of the mean-1 bac
 PEAK_Q = 0.95
 PEAK_LAGS = (1, 2, 4, 8)                      # 1 kb blocks
 FIELD_LAGS = (1, 2, 5, 10, 20, 50, 100)       # 10 kb blocks: 10 kb .. 1 Mb
-FIELD_SCALE = (1e4, 1e5)
+FIELD_SCALE = (1e4, 1e6)   # widened from [1e4, 1e5] by the foreman (C16 retry 1)
 PEAK_SCALE = (1e3, 2e4)
 MIN_CELLS = 10                # A5: fewer training cells -> parameters of the assay class
 NULL_SCALE_BP = 2000.0        # version-4 signal.jitter_scale_bp: the null arm's scale
@@ -688,7 +688,7 @@ def report(d) -> str:
          "A library of assay a has rate eta_a x m, with eta_a the training Average (mean 1) and "
          "m a log-normal multiplier with mean 1: log m = field_logsd x F + peak_logsd x w x G. F "
          "and G are standardized Gaussian fields with exponential autocorrelation (scales "
-         "field_scale_bp in [1e4, 1e5] and peak_scale_bp in [1e3, 2e4]). w is the peak weight "
+         "field_scale_bp in [1e4, 1e6] and peak_scale_bp in [1e3, 2e4]). w is the peak weight "
          "(the 1 kb Average over its 95th percentile, clipped to 1). Parameters are per assay; "
          "every library draws its own m, so no cell type is encoded.", "",
          "Each fitted track is compared with its leave-one-out Average (the Average file holds "
@@ -718,8 +718,8 @@ def report(d) -> str:
                  f"{_f(p['resid_logsd_peak'])} | {_f(p['resid_logsd_10kb'])} | "
                  + "/".join(_f(ac["real"][i], 2) for i in ix) + " | "
                  + "/".join(_f(ac["fit"][i], 2) for i in ix) + " |")
-    L += ["", "Field scale with the upper bound lifted to 1e7 bp (reported only; the plan "
-          "bounds field_scale_bp to [1e4, 1e5]):", "",
+    L += ["", "Field scale with the upper bound lifted to 1e7 bp (reported only; the foreman "
+          "widened field_scale_bp to [1e4, 1e6]):", "",
           "| assay | field_logsd | field_scale_bp |", "|---|---|---|"]
     for a, p in sorted(P["assays"].items()):
         if p["source"] == "assay":
@@ -770,7 +770,7 @@ def report(d) -> str:
           "(3) The arms carry no library enrichment spread (k = 1). (4) An assay with one "
           "training cell has no leave-one-out Average; it takes its class fit (n_tracks = 0).",
           "", "Assays with source = class have no fit of their own; for the others the "
-          "unbounded scale above shows how far the plan's [1e4, 1e5] bound is from the data."]
+          "unbounded scale above shows whether the [1e4, 1e6] bound still binds."]
     c = V["counts"][s0]
     L += ["", f"Library variation: fitted {c['fitted']['inside']} of {c['fitted']['of']} assays "
           f"inside the real range (Average alone {c['average']['inside']}, null field "
