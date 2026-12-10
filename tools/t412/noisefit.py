@@ -921,6 +921,18 @@ def report(d: Path) -> str:
         fails = ", ".join(f"{a} ({_g(ck['assays'][a]['frac_grid_in'], '{:.2f}')})" for a in bad)
         L.append(f"- `{name}`: {len(ok)} of {len(ck['assays'])} assays passed. Failed (share "
                  f"of grid points inside): {fails or 'none'}.")
+    r, nh = cal["heldout_real_pass_rate"], cal["n_heldout_real"]
+    if r is not None and nh:
+        L += ["", f"The binomial standard error of the pass rate on {nh} tracks was "
+                  f"{math.sqrt(r * (1 - r) / nh):.3f}."]
+    badc = sorted(a for a, e in A.items() if e["source"] == "assay"
+                  and e.get("phi_pr_pooled") is not None and abs(e["phi_pr_pooled"]) > 0.01)
+    L += ["", "## Notes", "",
+          "- The noise floor of each phi is its bootstrap 5-95 % interval over experiments "
+          "(`phi_lo`, `phi_hi` in noise_params.json).",
+          "- The pr1/pr2 control failed (|pooled phi| > 0.01) for: "
+          f"{', '.join(badc) or 'none'}. The cause was not checked; there the control does not "
+          "validate the estimator."]
     zinb = sorted(a for a, e in A.items() if e["zero_test"]["verdict"] == "zinb")
     L += ["", f"Count-model calibration: {cal['status']} "
               f"({_g(cal['heldout_real_pass_rate'], '{:.3f}')})",
