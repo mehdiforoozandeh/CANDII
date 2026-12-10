@@ -11,3 +11,6 @@ blind_rerun_predict_15	29953856
 blind_rerun_score_15	29953857
 blind_rerun_score_24	29953858
 blind_rerun_collect	29953859
+blind_rerun_score_10	30001209
+blind_rerun_collect_2	30001210
+cancelled_rerun_collect	29953859
