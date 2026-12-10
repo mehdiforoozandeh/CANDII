@@ -6,3 +6,6 @@ smoke_chr21_seconds	122.2
 predict	9683292
 progress_predict	9683293
 grid_pefold	9683294
+grid_k4_sparse	9719926
+grid_k4_pefold	9719929
+cost_cpu_h	149.4

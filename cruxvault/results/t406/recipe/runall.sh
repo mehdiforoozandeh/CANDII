@@ -9,6 +9,9 @@
 #   3. grid     sparse set: 43-task array (fair and requested renderings, 10 ceilings each)
 #   4. predict  after a smoke that passes (max relative |diff| <= 2e-3): the PE fold own-covariate
 #               count pass (14 tasks, fold-0 model) and its grid array (aftercorr)
+#   4b. k4      added after the first slip (DECISIONS.md 2026-12-10, "Broad-mark conversion scale joins
+#               the recipe round as a combined arm"): a second frozen code copy $R/code_k4 and two
+#               grid arrays on the broad histone targets with conversion scale k = 4 (re-scoring only)
 #   5. pull     the grid rows and the sparse requested covariates; recipe.py collect writes the
 #               tables and RECIPE.md; `PENDING <ids>` while a job lives
 #   6. cost, MANIFEST.tsv (written when absent, then every row re-hashed)
@@ -20,7 +23,7 @@ PY=/Users/mforooz/miniforge3/envs/candii/bin/python
 H=fir
 R=/scratch/mforooz/t406/recipe
 CODE=$R/code
-NS=43; NP=14
+NS=43; NP=14; NSB=19; NPB=6; K=4; CODE_K=$R/code_k4
 EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238
 SB="--account=def-maxwl --gres=none --exclude=$EXCL"
 remote() {  # remote <command>
@@ -85,10 +88,24 @@ if [ -z "$(jobline predict)" ]; then
     --array=0-$((NP - 1))%12 --dependency=aftercorr:$A --output=$R/logs/%x_%A_%a.out \
     $CODE/job.sh grid $CODE pefold")"
 fi
+# 4b. the broad-mark scale arm
+if ! remote "test -f $CODE_K/tools/t406/recipe.py"; then
+  remote "mkdir -p $CODE_K/tools/t406"
+  rsync -a --exclude __pycache__ -e 'ssh -o BatchMode=yes' "$REPO/tools/t406/" "$H:$CODE_K/tools/t406/"
+  rsync -a -e 'ssh -o BatchMode=yes' job.sh targets_sparse_broad.tsv targets_pefold_broad.tsv "$H:$CODE_K/"
+  echo "4b code: frozen copy at $CODE_K" >&2
+fi
+for S in sparse pefold; do
+  if [ -z "$(jobline grid_k${K}_$S)" ]; then
+    N=$NSB; [ "$S" = pefold ] && N=$NPB
+    record grid_k${K}_$S "$(sb "--job-name=t406_e2_grid_k${K}_$S --time=1:30:00 --cpus-per-task=4 \
+      --mem=16000M --array=0-$((N - 1))%12 --output=$R/logs/%x_%A_%a.out $CODE_K/job.sh grid $CODE_K $S $K")"
+  fi
+done
 # 5. pull and collect
-IDS="$(jobline grid_sparse),$(jobline predict),$(jobline grid_pefold)"
+IDS="$(jobline grid_sparse),$(jobline predict),$(jobline grid_pefold),$(jobline grid_k${K}_sparse),$(jobline grid_k${K}_pefold)"
 NG=$(remote "ls $R/grid 2>/dev/null | grep -c '\.tsv$'" || true)
-if [ "${NG:-0}" -lt $((NS + NP)) ] && live "$(states "$IDS")"; then
+if [ "${NG:-0}" -lt $((NS + NP + NSB + NPB)) ] && live "$(states "$IDS")"; then
   PEND=1
 else
   PEND=0
@@ -101,12 +118,16 @@ if [ "$NS_GOT" -lt "$NS" ]; then
   echo "no live job and $NS_GOT of $NS sparse grid rows; see $R/logs" >&2; exit 1
 fi
 rsync -a -e 'ssh -o BatchMode=yes' "$H:$R/cov_sparse_requested.tsv" "$H:$R/cov_pefold_requested.tsv" .
+# corrfix's committed scale-4 rows (the correlation re-scoring round), read from the working branch
+# commit that holds them; used only for the k4 cross-check
+git -C "$REPO" show 84df7186:cruxvault/results/t406/corrfix/corrfix_rows.tsv > "$TMP/corrfix_rows.tsv" 2>/dev/null || : > "$TMP/corrfix_rows.tsv"
 PYTHONPATH="$REPO/src:$REPO" "$PY" -m tools.t406.recipe collect --grid-dir "$TMP/grid" \
   --members ../pefold/fold_members.tsv --sparse-tracks ../sparse/tracks_sparse.tsv \
   --sparse-fair-ref ../fair/fair_val_per_target.tsv --pefold-ref ../pefold_run/proxy_per_target.tsv \
-  --req-cov-sparse cov_sparse_requested.tsv --out . --expected-pefold $NP
+  --req-cov-sparse cov_sparse_requested.tsv --corrfix-rows "$TMP/corrfix_rows.tsv" \
+  --out . --expected-pefold $NP
 NP_GOT=$(ls "$TMP/grid" | grep -c '^pefold_' || true)
-if [ "$NP_GOT" -lt "$NP" ]; then
+if [ "$NP_GOT" -lt $((NP + NPB)) ] || [ "$(ls "$TMP/grid" | grep -c '^sparse_k')" -lt "$NSB" ]; then
   [ "$PEND" = 1 ] && { echo "PENDING ${IDS//,/ }"; exit 0; }
   echo "no live job and $NP_GOT of $NP PE fold grid rows; see $R/logs" >&2; exit 1
 fi
@@ -119,7 +140,8 @@ if ! grep -q '^cost_cpu_h' JOBS.txt; then
 fi
 OUTS=(RECIPE.md recipe_summary.tsv recipe_effects.tsv recipe_arms.tsv recipe_per_target.tsv
       fit_ceilings.tsv fit_rho.tsv loco_fits.tsv grid_sparse.tsv grid_pefold.tsv
-      cov_sparse_requested.tsv cov_pefold_requested.tsv targets_sparse.tsv targets_pefold.tsv JOBS.txt)
+      cov_sparse_requested.tsv cov_pefold_requested.tsv targets_sparse.tsv targets_pefold.tsv
+      targets_sparse_broad.tsv targets_pefold_broad.tsv fit_rho_k4.tsv JOBS.txt)
 if [ ! -s MANIFEST.tsv ]; then
   { printf 'path\tbytes\tsha256\twhere\n'
     for f in "${OUTS[@]}"; do printf '%s\t%s\t%s\tgit\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(shasum -a 256 "$f" | cut -d' ' -f1)"; done

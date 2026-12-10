@@ -5,7 +5,9 @@
 #                                 set), then max |mu - stored sparse entry mu| on chr21
 #   job.sh predict  <code>        array task i: the own-covariate count pass of the i-th PE fold target
 #                                 (fold-0 model), genome-wide
-#   job.sh grid     <code> <set>  array task i: recipe.py grid on the i-th target of targets_<set>.tsv
+#   job.sh grid     <code> <set> [k]  array task i: recipe.py grid on the i-th target of targets_<set>.tsv;
+#                                 with k != 1 (the broad-mark scale arm, added after the first slip) on
+#                                 the i-th target of targets_<set>_broad.tsv, rows to grid/<set>_k<k>_<track>.tsv
 #   job.sh progress <file> <pattern> <min lines>   sleeps 30 min; fails unless the file has the lines
 #SBATCH --account=def-maxwl
 #SBATCH --gres=none
@@ -58,8 +60,9 @@ case "$MODE" in
       --evalset /scratch/mforooz/t406/pefold/eval/pf0/evalset_pefold.json --split val \
       --task-id "$TASK" --out "$R/pred_pefold" ;;
   grid)
-    CODE=${2:?code}; SET=${3:?set}
-    read -r T A K <<< "$(awk -F'\t' -v n=$((TASK + 2)) 'NR==n{print $1, $2, $3}' "$CODE/targets_$SET.tsv")"
+    CODE=${2:?code}; SET=${3:?set}; SCALE=${4:-1}
+    if [ "$SCALE" = 1 ]; then TL=$CODE/targets_$SET.tsv; PFX=$SET; else TL=$CODE/targets_${SET}_broad.tsv; PFX=${SET}_k$SCALE; fi
+    read -r T A K <<< "$(awk -F'\t' -v n=$((TASK + 2)) 'NR==n{print $1, $2, $3}' "$TL")"
     [ -n "${T:-}" ] || { echo "no target row for task $TASK" >&2; exit 2; }
     case "$SET" in
       sparse) E=/scratch/mforooz/t406/entry/val_t401_seed0_sparse_fair; FP=/scratch/mforooz/t406/FP/pred
@@ -68,14 +71,14 @@ case "$MODE" in
               Q=$R/pred_pefold; TC=/scratch/mforooz/t406/pefold/truth/pefold ;;
       *) echo "set must be sparse or pefold" >&2; exit 2 ;;
     esac
-    OUT=$R/grid/${SET}_$T.tsv
+    OUT=$R/grid/${PFX}_$T.tsv
     [ -s "$OUT" ] && { echo "skip: $OUT exists"; exit 0; }
     scorer_env
     cd "$CODE"
     python -m tools.t406.recipe grid --set "$SET" --track "$T" --assay "$A" --assay-class "$K" \
       --fair-raw "$E/raw/$T/$T.npy" --fair-pred "$FP" --fair-cov "$E/covariates.tsv" \
       --req-pred "$Q" --req-cov "$R/cov_${SET}_requested.tsv" --truth-cache "$TC" \
-      --scorer "$SCORER" --tmp "$SLURM_TMPDIR/grid" --out "$OUT" ;;
+      --scorer "$SCORER" --tmp "$SLURM_TMPDIR/grid" --out "$OUT" --scale "$SCALE" ;;
   progress)
     F=${2:?file}; PAT=${3:?pattern}; MIN=${4:?min}
     sleep 1800

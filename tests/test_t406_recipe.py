@@ -123,3 +123,31 @@ def test_gate():
     assert R.gate([e("r2_raw", 0.01), e("gwcorr", -0.005)])["verdict"] == "pass"
     assert R.gate([e("r2_raw", -0.01), e("gwcorr", 0.0)])["verdict"] == "fail"
     assert R.gate([e("r2_raw", 0.01), e("gwcorr", -0.0051)])["verdict"] == "fail"
+
+
+def test_scaled_h5_gives_k_times_mu_plus_eps(tmp_path):
+    h5py = pytest.importorskip("h5py")
+    src = tmp_path / "a.h5"
+    mu = np.array([0.0, 1.5, 300.0, 60000.0], np.float16)
+    with h5py.File(src, "w") as f:
+        f.create_group("mu").create_dataset("chr21", data=mu)
+    n = R._scaled_h5(src, tmp_path / "b.h5", 1000.0, ["chr21"], 4.0)
+    with h5py.File(tmp_path / "b.h5", "r") as f:
+        got = f["mu"]["chr21"][:].astype(np.float64) + R.EPS       # the frozen convert adds EPS
+    want = 4.0 * (np.minimum(mu.astype(np.float64), 1000.0) + R.EPS)
+    assert n == 1
+    assert np.allclose(got, want, rtol=1e-6, atol=1e-6)
+    assert np.isfinite(got).all()                                  # no float16 overflow at 4 x 60000
+
+
+def test_k_arm_rows_only_broad():
+    g = _arm_grid()
+    g += [dict(r, rendering=R.K_REND, r=0.62, s=3.0) for r in g if r["rendering"] == "requested"]
+    ce = {"H3K27me3": {"ceiling": 5.0}, "H3K4me3": {"ceiling": math.inf}}
+    rho = {"sharp active": {"rho": 0.7}, "repressive": {"rho": 0.4}}
+    pt = R.arm_rows(g, ce, rho, "pefold", {})
+    k = {r["track"]: r for r in R.k_arm_rows(g, ce, {"repressive": {"rho": 0.2}}, pt)}
+    rec = {r["track"]: r for r in pt if r["arm"] == "recipe"}
+    assert k["C1M22"]["r2_raw"] == rec["C1M22"]["r2_raw"]           # narrow: unchanged
+    assert k["C2M17"]["slope"] == 0.2 and k["C2M17"]["r"] == 0.62 and k["C2M17"]["ceiling"] == 5.0
+    assert k["C2M17"]["arm"] == R.K_ARM
