@@ -35,7 +35,7 @@ Root: [[candii]]
       - ◐ `q91` [Q] [[q91_why_does_our_chip_reprocessing_of_the_bl|**Why does our ChIP reprocessing of the blind set differ from Jacob Schreiber's SE tracks before the p-value step, when the DNase track is byte-identical?**]] — *leaning* · moderate
       - ◐ `q96` [Q] [[q96_why_do_our_observed_blind_reads_scored_a|**Why do our observed blind reads, scored as an entry, place only 17 of 26 on the original-truth board while validation reads place 1 of 11?**]] — *leaning* · moderate
         - ● `h100` [H] [[h100_the_2019_processing_capped_each_merged_d|The 2019 processing capped each merged dataset at 50 million reads; our blind store keeps every read (118-357 M), so our peaks run 2-6 times high, and capping at 50 M closes most of the gap]] — *settled* · strong · supports
-      - ◐ `q97` [Q] [[q97_why_does_minicandi_s_predicted_p_value_t|**Why does miniCANDI's predicted p-value track correlate only 0.36 with the EIC blind truth when our observed reads, converted the same way, reach 0.72?**]] — *leaning* · moderate
+      - ● `q97` [Q] [[q97_why_does_minicandi_s_predicted_p_value_t|**Why does miniCANDI's predicted p-value track correlate only 0.36 with the EIC blind truth when our observed reads, converted the same way, reach 0.72?**]] — *settled* · strong
         - ○ `h101` [H] [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
         - ◐ `h102` [H] [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning* · moderate · against
         - ● `h103` [H] [[h103_out_of_range_target_covariates_read_leng|Out-of-range target covariates (read length, lab, platform) cause miniCANDI's blind count-prediction gap]] — *settled* · strong · against
@@ -164,7 +164,7 @@ Root: [[candii]]
 
 ## Dashboard
 
-- **Questions** (89): open 25 · leaning 52 · settled 12 · parked 0
+- **Questions** (89): open 25 · leaning 51 · settled 13 · parked 0
 - **Hypotheses** (66): open 16 · leaning 33 · settled 11 · parked 6
-- **Confidence**: weak 26 · moderate 59 · strong 23
-- **Findings**: 190
+- **Confidence**: weak 26 · moderate 58 · strong 24
+- **Findings**: 191
