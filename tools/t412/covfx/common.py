@@ -57,31 +57,41 @@ def _make_paths(root) -> dict:
 PATHS: dict = _make_paths(os.environ.get("T412_DATA", SOLAR_DATA))
 
 # The table "Pinned per chunk" of the plan, verbatim. `held` maps each pinned part to its exact
-# held-out experiment count.
+# held-out experiment count; `parts` gives each pinned part's metric function and scorer mode
+# (the `metric` and `mode` keys of a `score` output), which `check` asserts.
 PINNED: dict = {
     "depth": {"primary_metric": "m_ks25_raw", "identity": "parent counts unchanged",
               "random": "params (random fraction)",
-              "held": {"depth0.50": 42, "depth0.25": 42, "depth0.125": 42}, "mode": "val"},
+              "held": {"depth0.50": 42, "depth0.25": 42, "depth0.125": 42}, "mode": "val",
+              "parts": {k: {"metric": "m_ks25_raw", "mode": "val"}
+                        for k in ("depth0.50", "depth0.25", "depth0.125")}},
     "dedup": {"primary_metric": "m_lr_signal", "identity": "parent unchanged",
-              "random": "params", "held": {"nodedup": 42}, "mode": "val"},
+              "random": "params", "held": {"nodedup": 42}, "mode": "val",
+              "parts": {"nodedup": {"metric": "m_lr_signal", "mode": "val"}}},
     "mapq": {"primary_metric": "m_lr_rmse", "identity": "parent unchanged",
-             "random": "params", "held": {"mapq0": 42}, "mode": "val"},
+             "random": "params", "held": {"mapq0": 42}, "mode": "val",
+             "parts": {"mapq0": {"metric": "m_lr_rmse", "mode": "val"}}},
     "readlen": {"primary_metric": "m_lr_rmse", "identity": "parent unchanged",
-                "random": "params", "held": {"crop36": 6, "crop50": 5}, "mode": "val"},
+                "random": "params", "held": {"crop36": 6, "crop50": 5}, "mode": "val",
+                "parts": {k: {"metric": "m_lr_rmse", "mode": "val"} for k in ("crop36", "crop50")}},
     "runtype": {"primary_metric": "m_lr_rmse (part se); m_one_minus_r25 (part ext)",
                 "identity": "`row_from` unchanged", "random": "params",
                 "held": {"se": 7}, "mode": "loo (se); val (ext)",
+                "parts": {"se": {"metric": "m_lr_rmse", "mode": "loo"}},
                 "note": "part ext: reported, not pinned"},
     "labplat": {"primary_metric": "m_gc_curve", "identity": "the assay Average unchanged",
-                "random": "swap (`lab`, `platform`)", "held": {"signal": 39}, "mode": "val"},
+                "random": "swap (`lab`, `platform`)", "held": {"signal": 39}, "mode": "val",
+                "parts": {"signal": {"metric": "m_gc_curve", "mode": "val"}}},
     "library": {"primary_metric": "m_lr_signal", "identity": "replicate A unchanged",
-                "random": "params", "held": {"replicates": 26}, "mode": "val, per-pair fit"},
+                "random": "params", "held": {"replicates": 26}, "mode": "val, per-pair fit",
+                "parts": {"replicates": {"metric": "m_lr_signal", "mode": "val"}}},
 }
 
 # The C0 smoke run (not a chunk of the table): a stand-in module whose apply returns x, scored
 # on the held-out nodedup pairs.
 SMOKE: dict = {"primary_metric": "m_lr_signal", "identity": "stand-in apply returns x",
-               "random": "params", "held": {"nodedup": 42}, "mode": "val"}
+               "random": "params", "held": {"nodedup": 42}, "mode": "val",
+               "parts": {"nodedup": {"metric": "m_lr_signal", "mode": "val"}}}
 
 
 def _spec(name: str) -> dict:
@@ -124,7 +134,9 @@ def load_rows(table=None, exclude=None) -> list:
             continue
         r["path"] = _strip(r.get("counts_path", ""))
         ext = float("nan")
-        if r["path"] and os.path.exists(r["path"]):
+        if r["path"]:
+            if not os.path.exists(r["path"]):
+                raise FileNotFoundError(f"{r['measurement_id']}: counts file {r['path']} absent")
             with h5py.File(r["path"], "r") as f:
                 if "ext_extsize" in f.attrs:
                     ext = float(f.attrs["ext_extsize"])
@@ -179,11 +191,12 @@ def _exp(pair) -> str:
 
 def split_pairs(pairs, min_held=5) -> tuple:
     """(fit, held, mode): fit = pairs of in_eic train experiments, held = in_eic val, mode "val".
-    When held has fewer than `min_held` experiments: (pairs, pairs, "loo")."""
+    When held has fewer than `min_held` experiments: (fit, pairs, "loo"): every experiment is
+    held out in turn, and its refit uses the train pairs of the other experiments only."""
     fit = [p for p in pairs if p[1]["in_eic"] == "train"]
     held = [p for p in pairs if p[1]["in_eic"] == "val"]
     if len({_exp(p) for p in held}) < min_held:
-        return list(pairs), list(pairs), "loo"
+        return fit, list(pairs), "loo"
     return fit, held, "val"
 
 
@@ -447,8 +460,10 @@ def _mean_metrics(ms) -> dict:
 
 
 def _verdict_part(gi, gr) -> str:
-    return "pass" if (np.isfinite(gi[1]) and gi[1] > 0 and np.isfinite(gr[1]) and gr[1] > 0) \
-        else "fail"
+    """Pass rule: the 95% intervals of identity - transform and random - transform both lie
+    above 0. A missing or non-finite triple fails."""
+    ok = _finite3(gi) and _finite3(gr) and gi[1] > 0 and gr[1] > 0
+    return "pass" if ok else "fail"
 
 
 def score(module, pairs, metric_fn, fit_chroms=("chr1",), score_chroms=("chr8", "chr21"),
@@ -473,10 +488,11 @@ def score(module, pairs, metric_fn, fit_chroms=("chr1",), score_chroms=("chr8", 
         params = module.fit(sel, load_track, _ctx_of, tuple(fit_chroms))
         params_of = {e: params for e in exps}
     else:
-        n_fit = max(len(exps) - 1, 0)
+        n_fit = 0
         for e in exps:
-            params_of[e] = module.fit([p for p in fit if _exp(p) != e], load_track, _ctx_of,
-                                      tuple(fit_chroms))
+            others = [p for p in fit if _exp(p) != e]      # fit holds in_eic = train pairs only
+            n_fit = max(n_fit, len({_exp(p) for p in others}))
+            params_of[e] = module.fit(others, load_track, _ctx_of, tuple(fit_chroms))
     seconds_fit = time.time() - t0
 
     donors = []
@@ -568,10 +584,10 @@ def score_between(module, rows, metric_fn, swap_keys, **kw) -> dict:
 
 def verdict(result) -> str:
     """"pass" | "fail" by the pass rule: both gain intervals lie above 0. For a written result
-    (with `parts`), the chunk verdict stored in it."""
+    (with `parts` and `name`), the chunk verdict recomputed from its gains."""
     if "parts" in result:
-        return result["verdict"]
-    return _verdict_part(result["gain_vs_identity"], result["gain_vs_random"])
+        return chunk_verdict(result["parts"], result["name"])
+    return _verdict_part(result.get("gain_vs_identity"), result.get("gain_vs_random"))
 
 
 def _fmt(x) -> str:
@@ -621,16 +637,24 @@ def _jsonable(o):
     return o
 
 
-def chunk_verdict(parts, name) -> str:
-    """"pass" if every pinned part is present and every testable part passes; "not testable"
-    if no part is testable; else "fail"."""
-    pinned = _spec(name)["held"]
-    testable = {k: p for k, p in parts.items() if p.get("verdict") != "not testable"}
-    if not testable:
+def _part_verdict(p) -> str:
+    """A part's verdict recomputed from its gain triples; a stub stays "not testable"."""
+    if p.get("verdict") == "not testable":
         return "not testable"
-    ok = all(k in testable for k in pinned) and all(p.get("verdict") == "pass"
-                                                     for p in testable.values())
-    return "pass" if ok else "fail"
+    return _verdict_part(p.get("gain_vs_identity"), p.get("gain_vs_random"))
+
+
+def chunk_verdict(parts, name) -> str:
+    """Judged on the pinned parts only, each recomputed from its gains: "pass" if every pinned
+    part is present, testable and passes; "not testable" if every pinned part is present and
+    not testable; else "fail". Unpinned parts are reported but do not change the verdict."""
+    pinned = list(_spec(name)["held"])
+    vs = [_part_verdict(parts[k]) if k in parts else "missing" for k in pinned]
+    if vs and all(v == "pass" for v in vs):
+        return "pass"
+    if vs and all(v == "not testable" for v in vs):
+        return "not testable"
+    return "fail"
 
 
 def write_result(result, name, out_dir, job_ids) -> None:
@@ -643,6 +667,7 @@ def write_result(result, name, out_dir, job_ids) -> None:
         for f in ("mode", "n_fit", "transform", "identity", "random", "gain_vs_identity",
                   "gain_vs_random", "metrics", "verdict"):
             q.setdefault(f, None)
+        q["verdict"] = _part_verdict(q)
         parts[k] = q
     sp = [p["seconds_per_pair"] for p in parts.values() if p.get("seconds_per_pair")]
     spec = _spec(name)
@@ -681,6 +706,9 @@ def check(name, root=None) -> list:
                 continue
             if p.get("n_held") != n:
                 bad.append(f"part {k}: n_held {p.get('n_held')} != {n}")
+            for f in ("metric", "mode"):
+                if p.get(f) != SMOKE["parts"][k][f]:
+                    bad.append(f"part {k}: {f} {p.get(f)!r} != {SMOKE['parts'][k][f]!r}")
             if p.get("gain_vs_identity") != [0, 0, 0]:
                 bad.append(f"part {k}: gain_vs_identity {p.get('gain_vs_identity')} != [0, 0, 0]")
         s = r.get("seconds_per_pair")
@@ -697,8 +725,19 @@ def check(name, root=None) -> list:
         p = parts.get(k)
         if p is None:
             bad.append(f"part {k}: missing")
+            continue
         elif p.get("n_held") != n:
             bad.append(f"part {k}: n_held {p.get('n_held')} != pinned {n}")
+        for f in ("metric", "mode"):
+            if p.get(f) != spec["parts"][k][f]:
+                bad.append(f"part {k}: {f} {p.get(f)!r} != pinned {spec['parts'][k][f]!r}")
+    for k, p in parts.items():
+        if p.get("verdict") != _part_verdict(p):
+            bad.append(f"part {k}: stored verdict {p.get('verdict')!r} != recomputed "
+                       f"{_part_verdict(p)!r}")
+    cv = chunk_verdict(parts, name)
+    if r.get("verdict") != cv:
+        bad.append(f"verdict {r.get('verdict')!r} != recomputed {cv!r}")
     rep = d / "REPORT.md"
     if not rep.exists():
         bad.append(f"{rep}: missing")

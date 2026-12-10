@@ -227,11 +227,61 @@ def test_write_result_and_check(root, tmp_path):
     assert C.check("dedup", d) == []
     assert "| nodedup | val |" in C.report_table(json.loads((d / "result.json").read_text()))
 
+    # pinned part passes on its gains; a failing unpinned part does not fail the chunk
     m = tmp_path / "mapq"
-    C.write_result({"mapq0": dict(part, verdict="pass"),
+    good = dict(part, metric="m_lr_rmse", gain_vs_identity=[0.1, 0.05, 0.2],
+                gain_vs_random=[0.3, 0.1, 0.5], verdict="fail")
+    C.write_result({"mapq0": good, "extra": dict(part, verdict="pass"),
                     "pipeline": {"verdict": "not testable", "mode": "val"}}, "mapq", m, ["1"])
     doc = json.loads((m / "result.json").read_text())
     assert doc["verdict"] == "pass" and doc["parts"]["pipeline"]["n_held"] == 0
+    assert doc["parts"]["mapq0"]["verdict"] == "pass" and doc["parts"]["extra"]["verdict"] == "fail"
+    assert C.verdict(doc) == "pass"
     (m / "REPORT.md").write_text("Verdict: pass\n")
     assert C.check("mapq", m) == []
+    # a pinned part with the wrong metric fails the check
+    doc["parts"]["mapq0"]["metric"] = "m_lr_signal"
+    (m / "result.json").write_text(json.dumps(doc))
+    assert any("metric" in b for b in C.check("mapq", m))
+    # a pinned part that is not testable fails the chunk
+    C.write_result({"mapq0": {"verdict": "not testable"}}, "mapq", m, ["1"])
+    assert json.loads((m / "result.json").read_text())["verdict"] == "not testable"
     assert C.main(["check", "depth", "--dir", str(tmp_path / "none")]) == 1
+
+
+def test_stored_pass_with_zero_gains_fails_check(root, tmp_path):
+    """A part stored as verdict "pass" whose gains are [0, 0, 0] must fail the check, even when
+    the chunk verdict and REPORT.md both say pass."""
+    d = tmp_path / "dedup"
+    d.mkdir()
+    part = {"mode": "val", "metric": "m_lr_signal", "n_fit": 60, "n_held": 42,
+            "transform": 1.0, "identity": 1.0, "random": 1.0, "gain_vs_identity": [0, 0, 0],
+            "gain_vs_random": [0, 0, 0], "metrics": {}, "verdict": "pass"}
+    doc = {"name": "dedup", "git_sha": "x", "slurm_job_ids": ["1"],
+           "primary_metric": "m_lr_signal", "identity": "parent unchanged",
+           "parts": {"nodedup": part}, "verdict": "pass", "seconds_per_pair": 1.0}
+    (d / "result.json").write_text(json.dumps(doc))
+    (d / "REPORT.md").write_text("Verdict: pass\n")
+    bad = C.check("dedup", d)
+    assert any("stored verdict 'pass' != recomputed 'fail'" in b for b in bad)
+    assert any("verdict 'pass' != recomputed 'fail'" in b for b in bad)
+    assert C.main(["check", "dedup", "--dir", str(d)]) == 1
+
+
+def test_loo_fits_on_train_only(root):
+    rows = C.load_rows()
+    pairs = [p for p in C.knob_pairs(rows, "nodedup")
+             if p[1]["experiment"] in ("ENCSR004", "ENCSR005", "ENCSR006", "ENCSR007")]
+    seen = []
+    mod = _identity_module()
+    mod.fit = lambda prs, load, ctx_of, chroms: seen.append({p[1]["in_eic"] for p in prs}) or {}
+    res = C.score(mod, pairs, C.m_lr_rmse, n_random=1, n_boot=50)
+    assert res["mode"] == "loo" and res["n_held"] == 4 and res["n_fit"] == 2
+    assert len(seen) == 4 and all(s <= {"train"} for s in seen)
+
+
+def test_missing_counts_file_raises(root):
+    rows = C.load_rows()
+    (C.Path(rows[0]["path"])).unlink()
+    with pytest.raises(FileNotFoundError):
+        C.load_rows()
