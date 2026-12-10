@@ -36,9 +36,45 @@ PARAM_RANGES = {
     "platform.*.gc_lin": (-3.0, 3.0),
 }
 
-# Fitted on Solar (validate_labplat.py, held-out run; see REPORT.md).
+# Fitted on Solar, Slurm job 513137 (validate_labplat.py): 214 training histone experiments, chr1.
+# GC terms are relative to the assay Average (a mixture of labs), not absolute curves.
 _FITTED: dict = {
     "use_snr": 0.0,
+    "lab.Bradley Bernstein, Broad.gc_lin": -1.663,
+    "lab.Bradley Bernstein, Broad.gc_lin_se": 0.3167,
+    "lab.Bradley Bernstein, Broad.gc_quad": 0.0997,
+    "lab.Bradley Bernstein, Broad.gc_quad_se": 1.2539,
+    "lab.Bradley Bernstein, Broad.n": 62.0,
+    "lab.John Stamatoyannopoulos, UW.gc_lin": 2.0632,
+    "lab.John Stamatoyannopoulos, UW.gc_lin_se": 0.6549,
+    "lab.John Stamatoyannopoulos, UW.gc_quad": -2.4232,
+    "lab.John Stamatoyannopoulos, UW.gc_quad_se": 2.9333,
+    "lab.John Stamatoyannopoulos, UW.n": 17.0,
+    "lab.Bing Ren, UCSD.gc_lin": 3.0857,
+    "lab.Bing Ren, UCSD.gc_lin_se": 0.5125,
+    "lab.Bing Ren, UCSD.gc_quad": -11.8443,
+    "lab.Bing Ren, UCSD.gc_quad_se": 2.3635,
+    "lab.Bing Ren, UCSD.n": 112.0,
+    "lab.Joseph Costello, UCSF.gc_lin": -1.291,
+    "lab.Joseph Costello, UCSF.gc_lin_se": 0.3572,
+    "lab.Joseph Costello, UCSF.gc_quad": -0.9198,
+    "lab.Joseph Costello, UCSF.gc_quad_se": 1.7541,
+    "lab.Joseph Costello, UCSF.n": 23.0,
+    "platform.OBI:0000703.gc_lin": -2.6223,
+    "platform.OBI:0000703.gc_lin_se": 0.7393,
+    "platform.OBI:0000703.n": 36.0,
+    "platform.OBI:0002000.gc_lin": 1.1673,
+    "platform.OBI:0002000.gc_lin_se": 0.7652,
+    "platform.OBI:0002000.n": 28.0,
+    "platform.NTR:0004974.gc_lin": 1.0149,
+    "platform.NTR:0004974.gc_lin_se": 0.597,
+    "platform.NTR:0004974.n": 13.0,
+    "platform.OBI:0002002.gc_lin": -1.3653,
+    "platform.OBI:0002002.gc_lin_se": 0.4803,
+    "platform.OBI:0002002.n": 27.0,
+    "platform.OBI:0002001.gc_lin": 0.9084,
+    "platform.OBI:0002001.gc_lin_se": 0.5214,
+    "platform.OBI:0002001.n": 94.0,
 }
 
 
