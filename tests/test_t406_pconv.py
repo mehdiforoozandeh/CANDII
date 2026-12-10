@@ -116,11 +116,11 @@ def test_summarize_ranks_and_reference_delta():
 
 def test_truth_matched_specs():
     sp = {s["variant"]: s for s in P.truth_matched_specs(FAIR, "narrow_histone", chip=True)}
-    s = sp["tm_D60M_d210_rescaled"]
+    s = sp["tm_D60M_dtm_rescaled"]
     assert s["kT"] == pytest.approx(1.2 * 210 / 150) and s["kC"] == pytest.approx(1.2)
     assert s["cov"]["depth_reads"] == 60e6 and s["cov"]["extsize"] == 210.0
-    assert sp["tm_D60M_d210"]["kT"] == pytest.approx(1.2)
-    assert "tm_D30M_d210" in sp
+    assert sp["tm_D60M_dtm"]["kT"] == pytest.approx(1.2)
+    assert "tm_D30M_dtm" in sp
     dn = P.truth_matched_specs({**FAIR, "extsize": 150.0}, "accessibility_dnase", chip=False)
     assert len(dn) == 1 and dn[0]["C"] is None and dn[0]["cov"]["extsize"] == 73.0
     assert dn[0]["kT"] == pytest.approx(2.0 * 73 / 150)

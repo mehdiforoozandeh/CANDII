@@ -261,8 +261,8 @@ def truth_matched_specs(fair: dict, cls: str, chip: bool) -> list[dict]:
         for D in (TM_DEPTH, 30_000_000):
             tag = f"{int(D / 1e6)}M"
             k = D / D0
-            add(f"tm_D{tag}_d{int(d)}", "predT", k, "predC", k, D, d, D, fair["control_extsize"])
-            add(f"tm_D{tag}_d{int(d)}_rescaled", "predT", k * d / fair["extsize"], "predC", k, D, d,
+            add(f"tm_D{tag}_dtm", "predT", k, "predC", k, D, d, D, fair["control_extsize"])
+            add(f"tm_D{tag}_dtm_rescaled", "predT", k * d / fair["extsize"], "predC", k, D, d,
                 D, fair["control_extsize"])
     else:
         D, w = TM_ACCESS
@@ -623,10 +623,13 @@ def decomposition(rows):
 
 
 def cmd_collect(a):
+    import re
     rows, cq, checks = [], [], []
     d = Path(a.rows)
     for f in sorted((d / "rows").glob("*.tsv")):
         rows += read_tsv(f)
+    for r in rows:      # job 9803160 named the class d (180 / 210); the code now names it dtm
+        r["variant"] = re.sub(r"^(tm_D\d+M)_d(180|210)", r"\1_dtm", r["variant"])
     for f in sorted((d / "cq").glob("*.tsv")):
         cq += read_tsv(f)
     for f in sorted((d / "checks").glob("*.tsv")):
