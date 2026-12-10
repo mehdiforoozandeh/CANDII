@@ -24,21 +24,23 @@ STAGE = "rate"
 # log_k: plausible range of one library's log enrichment against another of the same assay.
 # Max's sprint 27: one SD of log strength = ln 2.5 = 0.92 (10th-90th pct 0.42..2.57); +-2 SD.
 PARAM_RANGES = {"log_k": (-1.8, 1.8)}
-FIT_BOUNDS = (-4.0, 3.0)        # wider than PARAM_RANGES: the per-pair fit also absorbs noise
+FIT_BOUNDS = (-4.0, 3.0)        # search bounds of one directional fit
+FIT_BLOCK = 40                  # the per-pair fit works on 1 kb sums (40 bins of 25 bp)
 FLOOR = 0.02                    # GENERATOR.md version 4 floor, in units of the mean-1 background
 PSEUDO = 0.1
 
 # Fitted values (validate_library.py, Solar; see REPORT.md). log_k = 0 is the identity (k = 1);
-# a per-pair value comes from fit(). The rest feed to_priors.
+# a per-pair value comes from fit(). The rest feed to_priors. Every value is from in_eic = train
+# rows only.
 _DEFAULTS = {
     "log_k": 0.0,
-    # between-experiment SD of log k, all assay classes pooled (232 training tracks; Solar job
-    # 513085). Per class: histone broad 0.75, narrow 0.62, DNase 0.12, ATAC 0.12.
+    # between-experiment SD of log k against a leave-one-out assay Average, all assay classes
+    # pooled (REPORT.md, "Measured parameters"; per class there).
     "enrich_logsd": 0.6466,
-    # within-experiment replicate spread per library: RMS(d) of the 151 "neither" experiments
-    # (0.3154) / sqrt(2)
-    "view_snr_sd": 0.2230,
-    # 2 kb residual log SD after enrichment, Poisson part removed (median of 203 pairs); an upper
+    # within-experiment replicate spread per library: RMS(d) of the 134 training experiments where
+    # neither antibody nor donor differs (0.3017) / sqrt(2); from Solar job 513085's per-pair d.
+    "view_snr_sd": 0.2133,
+    # 2 kb residual log SD after enrichment, Poisson part removed (median over pairs); an upper
     # bound on sigma_z (it also holds overdispersion). Reported; no generator key consumes it here.
     "z_logsd": 0.4633,
 }
@@ -49,9 +51,11 @@ def default_params() -> dict:
 
 
 def random_params(rng) -> dict:
+    """log k ~ Normal(0, sqrt(2) view_snr_sd): the spread of log k between two replicate
+    libraries, clipped to PARAM_RANGES."""
     p = default_params()
     lo, hi = PARAM_RANGES["log_k"]
-    p["log_k"] = float(rng.uniform(lo, hi))
+    p["log_k"] = float(np.clip(rng.normal(0.0, math.sqrt(2.0) * p["view_snr_sd"]), lo, hi))
     return p
 
 
@@ -165,14 +169,22 @@ def fit_logk(xs, os_, ctxs, block=1) -> float:
     return float(r.x)
 
 
+def fit_symmetric(xa, xb, ctxs, block=FIT_BLOCK) -> float:
+    """d = (log k_AB - log k_BA) / 2. Each directional fit takes its strata from its own noisy
+    source track, so it is attenuated toward a shrink (regression to the mean); the attenuation
+    cancels in the difference when the two tracks are equally noisy."""
+    return 0.5 * (fit_logk(xa, xb, ctxs, block) - fit_logk(xb, xa, ctxs, block))
+
+
 def fit(pairs, load, ctx_of, chroms) -> dict:
-    """One log_k for the given pairs (every pair's chromosomes pooled into one track a side)."""
-    xs, os_, cs = [], [], []
+    """One log_k for the given pairs: the symmetric 1 kb estimate, every pair's chromosomes
+    pooled into one track a side."""
+    xa, xb, cs = [], [], []
     for a, b in pairs:
         for c in chroms:
-            xs.append(load(a, c)); os_.append(load(b, c)); cs.append(ctx_of(b, c))
+            xa.append(load(a, c)); xb.append(load(b, c)); cs.append(ctx_of(b, c))
     p = default_params()
-    p["log_k"] = fit_logk(xs, os_, cs) if xs else 0.0
+    p["log_k"] = fit_symmetric(xa, xb, cs) if xa else 0.0
     return p
 
 

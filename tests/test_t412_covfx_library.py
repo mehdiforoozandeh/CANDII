@@ -140,3 +140,38 @@ def test_to_priors_floats():
     pr = L.to_priors(L.default_params())
     assert set(pr) == {"library.enrich_logsd", "view.snr_sd"}
     assert all(isinstance(v, float) for v in pr.values())
+
+
+def _truth(n, seed=3):
+    rng = np.random.default_rng(seed)
+    valid = np.ones(n, bool)
+    b = np.exp(rng.normal(0, 0.2, n))
+    s = np.exp(rng.normal(0, 1.5, n // 40)).repeat(40)[:n]       # 1 kb-scale signal shape
+    t = 0.3 * s / s.mean() + 0.7 * b / b.mean()
+    ctx = {"chrom": "chrT", "res": 25, "valid": valid, "gc": np.full(n, 0.42, np.float32),
+           "mapcls": np.zeros(n, np.int8), "eta": None, "bg": b.astype(np.float32)}
+    return t, ctx
+
+
+@pytest.mark.parametrize("depth_b", [2.0, 1.0])
+def test_two_poisson_replicates_of_one_truth_fit_zero(depth_b):
+    """Null control: two independent Poisson draws of one truth have true log k = 0. The fit must
+    not read the regression to the mean of the noisy source as a shrink."""
+    n = 400_000
+    t, ctx = _truth(n)
+    rng = np.random.default_rng(11)
+    a = rng.poisson(2.0 * t).astype(np.float32)
+    b = rng.poisson(depth_b * t).astype(np.float32)
+    ra, rb = _rows()
+    p = L.fit([(ra, rb)], lambda r, c: a if r is ra else b, lambda r, c: ctx, ("chrT",))
+    assert abs(p["log_k"]) < 0.1
+    # the directional 25 bp fit is the biased estimator the symmetric fit replaces
+    assert L.fit_logk([a], [b], [ctx], block=1) < -0.2
+
+
+def test_random_params_is_replicate_spread():
+    rng = np.random.default_rng(0)
+    d = np.array([L.random_params(rng)["log_k"] for _ in range(4000)])
+    sd = math.sqrt(2) * L.default_params()["view_snr_sd"]
+    assert abs(d.mean()) < 0.03
+    assert d.std() == pytest.approx(sd, rel=0.06)
