@@ -164,7 +164,9 @@ def random_params(rng) -> dict:
 def apply(x, cov_from, cov_to, ctx, rng=None, params=None) -> np.ndarray:
     """Coverage at cov_to's read length. Run type from cov_to (a crop keeps the parent's run
     type; a run-type change is the runtype transform's job). A blank read length, or equal
-    lengths, returns x."""
+    lengths, returns x. The integer draw (`rng` given) treats x as counts (counts.h5 scale:
+    thinning of rounded counts); for Average-scale x (mean 1) use `rng=None` and draw after
+    scaling to depth."""
     lf, lt = read_len(cov_from), read_len(cov_to)
     if lf is None or lt is None or lf == lt:
         return x

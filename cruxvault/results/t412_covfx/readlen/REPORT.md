@@ -3,6 +3,7 @@
 Code: `tools/t412/covfx/readlen.py` (transform), `tools/t412/covfx/validate_readlen.py`
 (Solar validation), `tests/test_t412_covfx_readlen.py`. Result: `result.json` in this folder.
 Solar jobs: 513078 (form choice on the fit pairs), 513099 (default fit and held-out scoring).
+Job 513078 was added to `slurm_job_ids` by hand; the result.json written on Solar lists only 513099.
 
 ## Sources
 
@@ -81,15 +82,15 @@ experiments, chr1), job 513099. SD = bootstrap over experiments (200 draws).
 | pe_beta | -0.20 | 0.54 | 0.48 | -0.72 | 0.72 | 2.20 | 1.33 | 0.89 | 1.70 |
 | pe_beta_sd | 0.17 | 0.16 | 0.16 | 0.19 | 0.28 | 0.12 | 0.16 | 0.13 | 0.21 |
 
-- n: single-end 25 pairs (17 of them from 76 bp parents; 14 experiments; histone, parents 37,
-  41, 50 and 76 bp). Paired-end 6 pairs (3 experiments; Snyder ATAC-seq, parent 100 bp).
+- n: single-end 25 pairs (20 of them from 76 bp parents: 8 crop 36 and 12 crop 50; 17
+  experiments; histone, parents 37, 41, 50 and 76 bp). Paired-end 6 pairs (3 experiments; Snyder ATAC-seq, parent 100 bp).
 - Implied log multiplier, stratum 0 ... 8:
   - single-end 76 -> 36: -0.00, -0.04, -0.24, -0.56, -0.79, -1.00, -0.95, -0.80, -0.71.
   - single-end 76 -> 50: -0.00, -0.02, -0.11, -0.26, -0.37, -0.47, -0.44, -0.37, -0.33.
   - paired-end 100 -> 36: between -0.01 and +0.04 in every stratum (mate rescue).
 - The largest loss is in strata 4 to 6 (q0.95 to q0.995 of the multi-mapping proxy). The top
   strata lose less, because those bins have few unique reads at any read length.
-- Misfit. The three 50 bp Ren-lab parents (50 -> 36) lost more in strata 6 to 8 (-0.89 to
+- Misfit. The three 50 bp Ren-lab parents (50 -> 36) lost more in strata 6 to 8 (-0.94 to
   -1.16 at stratum 7) than 1/L predicts (-0.43). One h for all parents does not capture this.
 - Noise floor. The 37 -> 36 pair (a 1 bp crop) moved strata 2 to 8 by +0.12 to +0.30, with the
   wrong sign. This gives a per-pair floor of about 0.3 in the tail strata, as in COVSTUDY.md.
@@ -118,6 +119,10 @@ Intervals are 95% bootstrap intervals over experiments.
 - Seed noise. The transform arm is deterministic (`rng=None`). The fit uses every training
   experiment (n_fit 16 and 15 are below `max_fit` 60), so no seed enters it. Only the random
   arm is random, and its gain interval lies far from 0.
+- The random arm is weak by design. It draws all 9 betas per run type, stratum 0 included,
+  uniformly from (-150, 50), so it moves even the unique bins. It scored worse than identity
+  (crop 36: random 0.226, identity 0.092; crop 50: 0.130 and 0.052). The gain vs random is
+  therefore close to automatic. The gain vs identity is the binding test for this chunk.
 - Run time: 12.8 s per held-out pair (8 cores). The result.json `git_sha` is the label
   `442f8e43+C4`: the run used the uncommitted chunk code; the committed transform differs only
   in `default_params()`, which the scorer does not use.

@@ -91,12 +91,24 @@ def test_fit_recovers_beta():
 
 
 def test_transform_beats_identity_on_metric():
+    """obs is built from known betas, independently of apply; the fitted transform must beat
+    an identity prediction (a stub returning x would fail)."""
     ctx = _ctx()
-    p = R.default_params()
-    x = np.random.default_rng(5).poisson(50.0, N).astype(np.float32)
-    obs = R.apply(x, _row(76), _row(36), ctx, params=p)
-    pred = R.apply(x, _row(76), _row(36), ctx, params=p)
-    assert C.m_lr_rmse(pred, obs, ctx, x) <= C.m_lr_rmse(x, obs, ctx, x)
+    true = np.array([0.0, -2, -15, -40, -55, -70, -65, -55, -50])
+    rng = np.random.default_rng(5)
+    tracks, pairs = {}, []
+    for i in range(3):
+        x = rng.poisson(50.0, N).astype(np.float32)
+        tracks[f"p{i}"] = x
+        tracks[f"v{i}"] = rng.poisson(x * np.exp(true * (1 / 36 - 1 / 76))[ctx["mapcls"]]
+                                      ).astype(np.float32)
+        pairs.append(({"measurement_id": f"p{i}", **_row(76, exp=f"E{i}")},
+                      {"measurement_id": f"v{i}", **_row(36, exp=f"E{i}")}))
+    prm = R.fit(pairs[:2], lambda r, c: tracks[r["measurement_id"]], lambda r, c: ctx, ("chrT",))
+    a, b = pairs[2]
+    x, obs = tracks["p2"], tracks["v2"]
+    pred = R.apply(x, a, b, ctx, params=prm)
+    assert C.m_lr_rmse(pred, obs, ctx, x) < 0.5 * C.m_lr_rmse(x, obs, ctx, x)
 
 
 @pytest.mark.parametrize("form", sorted(R.H_FORMS))
