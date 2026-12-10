@@ -33,4 +33,18 @@ not as relabelling and not as synthetic data of the Average framework.
 
 ### Covariate-response test of the label-only control arm
 
-Pending: Solar Slurm array 513298 (12 checkpoints, chr21) was running on 2026-12-10. The verdict line goes here once `cruxvault/results/t412_relabel_response/runall.sh` has run.
+Run: Solar Slurm array 513298 (12 checkpoints: 6 seeds per arm, chr21, one 2080 Ti each,
+about 16 min each), code sha c23ab865. Result: `cruxvault/results/t412_relabel_response/RESULT.md`.
+
+- Read length (crop 36 and crop 50; 11 pairs, 6 experiments): both arms already respond.
+  Pearson r of the predicted and real response is +0.751 [+0.603, +0.883] for the label-only
+  arm and +0.752 [+0.480, +0.907] for `original_aug`. The r difference is -0.001
+  [-0.155, +0.169]. The gain_none difference is +0.021 [+0.001, +0.042]. That interval lies
+  just above 0, but it is the same size as the 3-seed noise floor of `original_aug` (+0.019
+  [-0.010, +0.045]), and it rests on 6 experiments.
+- Positive controls (35 experiments each): MAPQ 0 r = +0.976 (label-only) and +0.981
+  (`original_aug`), so the test detects a response. For depth, nodedup and MAPQ 0, no arm
+  difference has an interval above 0 on both metrics.
+
+Verdict: mixed. The label-only arm does not add a read-length response beyond the baseline
+that is clearly larger than seed noise.

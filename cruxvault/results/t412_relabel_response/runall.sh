@@ -33,7 +33,7 @@ sha() {  # sha <file> -> hex digest (macOS shasum or GNU sha256sum)
 }
 
 # 1. predictions
-n=$(ls predict/*.json 2>/dev/null | wc -l | tr -d ' ')
+n=$( (ls predict/*.json 2>/dev/null || true) | wc -l | tr -d ' ')
 if [ "$n" = 12 ]; then echo "1 predictions: have 12"
 else
   mkdir -p predict
