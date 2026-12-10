@@ -235,3 +235,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice: add one re-scoring arm, fair protocol + shrink by validation correlation (no requested processing, no cap), gated on the paired-end fold with the recipe's rule.
 - Options: (a) this arm; (b) stop the recipe line; (c) fair + cap + shrink (needs new conversion jobs).
 - Reason: in the recipe round the requested processing lost height and the cap did nothing, while the shrink alone gained +1.089 [+0.253, +2.236] raw R² on the fold. The arm was chosen after seeing fold results, so its fold pass is weaker evidence than a pre-registered one; the report says so.
+
+## 2026-12-10 One blind score for fair protocol + shrink
+- Choice: score the fair blind predictions, shrunk by the validation-fit rho per mark group (fit_rho_fair.tsv), once on both blind boards.
+- Options: (a) score it now; (b) wait for the PI.
+- Reason: it passed the gate on the paired-end fold and on the sparse cross-fit; the PI's standing rule is one blind score per passing fix, and the PI asked for overnight work without stops. Re-scoring only, at most 60 CPU-h. The arm was chosen after the recipe result; the report states it.
