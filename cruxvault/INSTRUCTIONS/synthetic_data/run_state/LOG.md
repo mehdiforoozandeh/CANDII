@@ -14,3 +14,7 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-10T22:12Z glossary: admitted 'Wasserstein' (English word, Zipf 1.7)
 - 2026-12-10T22:12Z glossary: blocked reply with mover's
 - 2026-12-10T22:13Z PI confirmed decision record D13-D23
+- 2026-12-10T22:13Z planner launched for plan_v6
+- 2026-12-10T22:29Z cancel-own.sh cancel on solar: 513178
+- 2026-12-10T22:29Z C10 closed (TaskStop); Solar 513178 cancelled (513177 had failed); C21 QC2 rescoring supersedes
+- 2026-12-10T22:29Z D24: label-only arm is planted-biology synthetic with zeroed shape variation, not relabelled real; asked PI
