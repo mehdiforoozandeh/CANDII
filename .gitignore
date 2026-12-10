@@ -53,6 +53,7 @@ cruxvault/results/*
 !cruxvault/results/t412_covfx/
 !cruxvault/results/t412_share01_control/
 !cruxvault/results/t412_v5_fastloop/
+!cruxvault/results/t412_figs/
 !cruxvault/results/t400/
 !cruxvault/results/t400_encsr806xiu/
 !cruxvault/results/t404/
