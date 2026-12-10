@@ -279,12 +279,14 @@ def combine(moments: list) -> dict:
     C1.update({L * 1000.0: mean("c1p", i) - s2f * block_cov(ellf, 1000.0, L * 1000.0)
                for i, L in enumerate(PEAK_LAGS)})
     s2p, ellp = fit_exp_cov(C1, 1000.0, PEAK_SCALE)
+    s2u, ellu = fit_exp_cov(C10, B10 * 1000.0, (1e4, 1e7))
     c0 = C10[0.0]
     lags = [L * B10 * 1000.0 for L in FIELD_LAGS]
     g0 = block_cov(ellf, 1e4, 0.0)
     return {"n_tracks": len(moments),
             "peak_logsd": math.sqrt(s2p), "peak_scale_bp": ellp,
             "field_logsd": math.sqrt(s2f), "field_scale_bp": ellf,
+            "field_unbounded": {"field_logsd": math.sqrt(s2u), "field_scale_bp": ellu},
             "noise_floor_logsd": math.sqrt(max(f1, 0.0)),
             "noise_floor_logsd_10kb": math.sqrt(max(f10, 0.0)),
             "resid_logsd_peak": math.sqrt(max(v1, 0.0)),
@@ -468,6 +470,10 @@ def run_fit(table, average, features, exclude, out, check_table=None, chroms=("c
                          "n_tracks": own["n_tracks"],
                          "own_fit": {k: own[k] for k in PARAM_KEYS}}
         assays[a]["assay_class"] = cls_of[a]
+    for r in res:                     # one training cell: no leave-one-out Average; class fit
+        if "moments" not in r and r["assay"] not in assays and r["assay_class"] in classes:
+            assays[r["assay"]] = {**classes[r["assay_class"]], "source": "class", "n_cells": 1,
+                                  "n_tracks": 0, "assay_class": r["assay_class"]}
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     params = {**_header(table, chroms, xids, _job_ids()),
@@ -712,6 +718,13 @@ def report(d) -> str:
                  f"{_f(p['resid_logsd_peak'])} | {_f(p['resid_logsd_10kb'])} | "
                  + "/".join(_f(ac["real"][i], 2) for i in ix) + " | "
                  + "/".join(_f(ac["fit"][i], 2) for i in ix) + " |")
+    L += ["", "Field scale with the upper bound lifted to 1e7 bp (reported only; the plan "
+          "bounds field_scale_bp to [1e4, 1e5]):", "",
+          "| assay | field_logsd | field_scale_bp |", "|---|---|---|"]
+    for a, p in sorted(P["assays"].items()):
+        if p["source"] == "assay":
+            u = p["field_unbounded"]
+            L.append(f"| {a} | {_f(u['field_logsd'])} | {_f(u['field_scale_bp'], 4)} |")
     L += ["", "Class fits (used by assays with source = class):", "",
           "| class | cells | tracks | peak_logsd | peak_scale_bp | field_logsd | field_scale_bp |",
           "|---|---|---|---|---|---|---|"]
@@ -750,6 +763,14 @@ def report(d) -> str:
         c = V["counts"][str(ss)]
         L.append(f"| {ss} | " + " | ".join(f"{c[a]['inside']} of {c[a]['of']}" for a in ARMS)
                  + " |")
+    L += ["", "Limits of this check. (1) The synthetic noise is Poisson fragments without "
+          "overdispersion (the fitted NB of chunk C14 is not used here), so a synthetic track is "
+          "less noisy than a real one at the same depth; this raises its acf_10kb. (2) Each "
+          "assay has 1 to 3 val tracks, so the real ranges come mostly from training tracks. "
+          "(3) The arms carry no library enrichment spread (k = 1). (4) An assay with one "
+          "training cell has no leave-one-out Average; it takes its class fit (n_tracks = 0).",
+          "", "Assays with source = class have no fit of their own; for the others the "
+          "unbounded scale above shows how far the plan's [1e4, 1e5] bound is from the data."]
     c = V["counts"][s0]
     L += ["", f"Library variation: fitted {c['fitted']['inside']} of {c['fitted']['of']} assays "
           f"inside the real range (Average alone {c['average']['inside']}, null field "
