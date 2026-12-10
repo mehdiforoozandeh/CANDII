@@ -1,0 +1,3 @@
+set	n	median_gwcorr	reference_median	max_abs_diff_vs_reference	reference	max_recompute_abs
+sparse	43	0.5463506275	0.546332	0.0002123938	fair/fair_val_per_target.tsv gwcorr_fair	0
+pefold	14	0.4607252265	0.4607252265	0	pefold_run/proxy_per_target.tsv gwcorr (official)	0
