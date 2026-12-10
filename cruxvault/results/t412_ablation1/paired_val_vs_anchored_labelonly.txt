@@ -1,0 +1,7 @@
+set=val mode=F baseline=v3_anchored_labelonly__real_aug_syn (seeds averaged per target)
+original                                 seeds=3 n=43 median_diff=-0.0008 CI95=[-0.0054,+0.0090] wins=21/43
+original_aug                             seeds=3 n=43 median_diff=+0.0053 CI95=[-0.0116,+0.0131] wins=24/43
+v3_anchored__real_aug_syn                seeds=3 n=43 median_diff=-0.0057 CI95=[-0.0187,-0.0010] wins=15/43
+v3_anchored__synthetic                   seeds=3 n=43 median_diff=-0.0331 CI95=[-0.0485,-0.0124] wins=11/43
+v3_unanchored__real_aug_syn              seeds=3 n=43 median_diff=-0.0123 CI95=[-0.0221,-0.0001] wins=15/43
+v3_unanchored_labelonly__real_aug_syn    seeds=3 n=43 median_diff=+0.0030 CI95=[-0.0055,+0.0103] wins=23/43

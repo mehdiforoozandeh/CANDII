@@ -1,0 +1,7 @@
+original_aug                           n=3 comp=0.512 [0.483 0.589 0.463] imp=0.450 corr=0.641 cal=0.506 valrF=0.653 [0.634 0.665 0.660] hoF=0.604 [0.584 0.594 0.635] hoB=0.591
+original                               n=3 comp=0.445 [0.426 0.415 0.495] imp=0.439 corr=0.470 cal=0.432 valrF=0.653 [0.654 0.671 0.633] hoF=0.586 [0.570 0.603 0.586] hoB=0.600
+v3_anchored__synthetic                 n=3 comp=0.141 [0.227 0.155 0.042] imp=0.298 corr=-0.062 cal=0.032 valrF=0.597 [0.610 0.586 0.596] hoF=0.497 [0.494 0.526 0.470] hoB=0.477
+v3_anchored__real_aug_syn              n=3 comp=0.484 [0.483 0.480 0.488] imp=0.462 corr=0.570 cal=0.442 valrF=0.645 [0.638 0.638 0.660] hoF=0.630 [0.625 0.627 0.637] hoB=0.604
+v3_unanchored__real_aug_syn            n=3 comp=0.483 [0.475 0.548 0.426] imp=0.451 corr=0.490 cal=0.540 valrF=0.651 [0.654 0.650 0.649] hoF=0.610 [0.628 0.616 0.586] hoB=0.589
+v3_unanchored_labelonly__real_aug_syn  n=3 comp=0.515 [0.509 0.497 0.539] imp=0.425 corr=0.636 cal=0.571 valrF=0.660 [0.660 0.661 0.659] hoF=0.611 [0.603 0.617 0.614] hoB=0.624
+v3_anchored_labelonly__real_aug_syn    n=3 comp=0.507 [0.505 0.530 0.486] imp=0.439 corr=0.631 cal=0.520 valrF=0.654 [0.656 0.663 0.643] hoF=0.598 [0.580 0.629 0.584] hoB=0.624
