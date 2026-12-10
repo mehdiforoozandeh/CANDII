@@ -14,9 +14,15 @@ map stratum s (`ctx["mapcls"]`), two kinds of reads:
   the track's mean coverage `xbar` (mean of x over valid bins of the chromosome), not to the
   local coverage.
 
-Parameters are per assay class (`<cls>.b.<s>`, `<cls>.c.<s>`; class `all` is the pooled
-fallback). `<cls>.r.<s>` is the mean of x / xbar in stratum s at fit time; it is used only by
-`to_priors` to convert (b, c) to the generator's kept fraction `map.base_log.<cls>.<s>`.
+Parameters are per assay class (class `all` is the pooled fallback):
+- `<cls>.b.<s>`, `<cls>.c.<s>`: the least-squares fit of E[x0 | x]. The drawn path (`rng` given)
+  and `to_priors` use them as they are.
+- `<cls>.k.<s>`: a scale of the added reads used only by the expected-value path (`rng=None`):
+  `b -> 1 + k (b - 1)`, `c -> k c`. It cancels the bias of log(expected value) against the log
+  of a noisy count, which the pinned metric sees; a drawn count has that noise already, so the
+  drawn path must not use k.
+- `<cls>.r.<s>`: the mean of x / xbar in stratum s at fit time; used only by `to_priors` to
+  convert (b, c) to the generator's kept fraction `map.base_log.<cls>.<s>`.
 Any threshold above 0 is treated as the class's pipeline filter: the data hold only 0 vs the
 pipeline value. `pipeline` and `pipeline_version` are labels: no pair isolates them, and the
 transform leaves the track unchanged for them.
@@ -39,28 +45,39 @@ for _c in CLASSES:
         PARAM_RANGES[f"{_c}.b.{_s}"] = (1.0, B_MAX[_s])
         PARAM_RANGES[f"{_c}.c.{_s}"] = (0.0, C_MAX[_s])
         PARAM_RANGES[f"{_c}.r.{_s}"] = (0.0, 2.0)
+        PARAM_RANGES[f"{_c}.k.{_s}"] = (0.0625, 2.25)     # product of 2 passes of CAL_GRID
 
 # Fitted on the 60 in_eic = train experiments that `common.score` selects (seed 0, stratified by
-# class), chr1, outside the fold (validate_mapq.py --fit-all, Solar job 513105).
+# class), chr1, outside the fold. b, c: least squares (Solar job 513097); k: calibration
+# (Solar job 513105; b, c there were the k-scaled values). Rechecked by job in REPORT.md.
 _FITTED: dict = {
-    "accessibility_atac.b.0": 1.024808,
-    "accessibility_atac.b.1": 1.079443,
-    "accessibility_atac.b.2": 1.167349,
-    "accessibility_atac.b.3": 1.429787,
-    "accessibility_atac.b.4": 2.295235,
-    "accessibility_atac.b.5": 4.106159,
-    "accessibility_atac.b.6": 4.760087,
-    "accessibility_atac.b.7": 5.170269,
-    "accessibility_atac.b.8": 4.6728,
+    "accessibility_atac.b.0": 1.033411,
+    "accessibility_atac.b.1": 1.081272,
+    "accessibility_atac.b.2": 1.207243,
+    "accessibility_atac.b.3": 1.532244,
+    "accessibility_atac.b.4": 2.604006,
+    "accessibility_atac.b.5": 4.882699,
+    "accessibility_atac.b.6": 5.947482,
+    "accessibility_atac.b.7": 6.85301,
+    "accessibility_atac.b.8": 8.029282,
     "accessibility_atac.c.0": 0.0,
-    "accessibility_atac.c.1": 0.018954,
-    "accessibility_atac.c.2": 0.233267,
-    "accessibility_atac.c.3": 0.533131,
-    "accessibility_atac.c.4": 0.599728,
-    "accessibility_atac.c.5": 0.735239,
-    "accessibility_atac.c.6": 0.945825,
-    "accessibility_atac.c.7": 1.347669,
-    "accessibility_atac.c.8": 2.753451,
+    "accessibility_atac.c.1": 0.01939,
+    "accessibility_atac.c.2": 0.288875,
+    "accessibility_atac.c.3": 0.660225,
+    "accessibility_atac.c.4": 0.742698,
+    "accessibility_atac.c.5": 0.919048,
+    "accessibility_atac.c.6": 1.244506,
+    "accessibility_atac.c.7": 1.891465,
+    "accessibility_atac.c.8": 5.269763,
+    "accessibility_atac.k.0": 0.7425,
+    "accessibility_atac.k.1": 0.9775,
+    "accessibility_atac.k.2": 0.8075,
+    "accessibility_atac.k.3": 0.8075,
+    "accessibility_atac.k.4": 0.8075,
+    "accessibility_atac.k.5": 0.8,
+    "accessibility_atac.k.6": 0.76,
+    "accessibility_atac.k.7": 0.7125,
+    "accessibility_atac.k.8": 0.5225,
     "accessibility_atac.r.0": 1.358839,
     "accessibility_atac.r.1": 0.712807,
     "accessibility_atac.r.2": 0.787362,
@@ -70,24 +87,33 @@ _FITTED: dict = {
     "accessibility_atac.r.6": 0.022489,
     "accessibility_atac.r.7": 0.012581,
     "accessibility_atac.r.8": 0.011033,
-    "accessibility_dnase.b.0": 1.000167,
-    "accessibility_dnase.b.1": 1.014584,
-    "accessibility_dnase.b.2": 1.179935,
-    "accessibility_dnase.b.3": 1.795913,
-    "accessibility_dnase.b.4": 2.980641,
-    "accessibility_dnase.b.5": 4.751691,
-    "accessibility_dnase.b.6": 5.231313,
-    "accessibility_dnase.b.7": 4.754051,
-    "accessibility_dnase.b.8": 2.755691,
-    "accessibility_dnase.c.0": 0.000631,
-    "accessibility_dnase.c.1": 0.012933,
-    "accessibility_dnase.c.2": 0.255594,
-    "accessibility_dnase.c.3": 0.545753,
-    "accessibility_dnase.c.4": 0.603681,
-    "accessibility_dnase.c.5": 0.66892,
-    "accessibility_dnase.c.6": 0.811433,
-    "accessibility_dnase.c.7": 1.127302,
-    "accessibility_dnase.c.8": 3.674085,
+    "accessibility_dnase.b.0": 1.000446,
+    "accessibility_dnase.b.1": 1.02493,
+    "accessibility_dnase.b.2": 1.210451,
+    "accessibility_dnase.b.3": 1.930892,
+    "accessibility_dnase.b.4": 3.330166,
+    "accessibility_dnase.b.5": 5.689613,
+    "accessibility_dnase.b.6": 6.567517,
+    "accessibility_dnase.b.7": 6.268843,
+    "accessibility_dnase.b.8": 4.192166,
+    "accessibility_dnase.c.0": 0.001684,
+    "accessibility_dnase.c.1": 0.022107,
+    "accessibility_dnase.c.2": 0.29894,
+    "accessibility_dnase.c.3": 0.638307,
+    "accessibility_dnase.c.4": 0.710212,
+    "accessibility_dnase.c.5": 0.83615,
+    "accessibility_dnase.c.6": 1.067676,
+    "accessibility_dnase.c.7": 1.582178,
+    "accessibility_dnase.c.8": 6.680155,
+    "accessibility_dnase.k.0": 0.375,
+    "accessibility_dnase.k.1": 0.585,
+    "accessibility_dnase.k.2": 0.855,
+    "accessibility_dnase.k.3": 0.855,
+    "accessibility_dnase.k.4": 0.85,
+    "accessibility_dnase.k.5": 0.8,
+    "accessibility_dnase.k.6": 0.76,
+    "accessibility_dnase.k.7": 0.7125,
+    "accessibility_dnase.k.8": 0.55,
     "accessibility_dnase.r.0": 1.43316,
     "accessibility_dnase.r.1": 0.75571,
     "accessibility_dnase.r.2": 0.59559,
@@ -97,24 +123,33 @@ _FITTED: dict = {
     "accessibility_dnase.r.6": 0.007082,
     "accessibility_dnase.r.7": 0.003919,
     "accessibility_dnase.r.8": 0.003668,
-    "all.b.0": 1.024808,
-    "all.b.1": 1.079443,
-    "all.b.2": 1.167349,
-    "all.b.3": 1.429787,
-    "all.b.4": 2.295235,
-    "all.b.5": 4.106159,
-    "all.b.6": 4.760087,
-    "all.b.7": 5.170269,
-    "all.b.8": 4.6728,
+    "all.b.0": 1.033411,
+    "all.b.1": 1.081272,
+    "all.b.2": 1.207243,
+    "all.b.3": 1.532244,
+    "all.b.4": 2.604006,
+    "all.b.5": 4.882699,
+    "all.b.6": 5.947482,
+    "all.b.7": 6.85301,
+    "all.b.8": 8.029282,
     "all.c.0": 0.0,
-    "all.c.1": 0.018954,
-    "all.c.2": 0.233267,
-    "all.c.3": 0.533131,
-    "all.c.4": 0.599728,
-    "all.c.5": 0.735239,
-    "all.c.6": 0.945825,
-    "all.c.7": 1.347669,
-    "all.c.8": 2.753451,
+    "all.c.1": 0.01939,
+    "all.c.2": 0.288875,
+    "all.c.3": 0.660225,
+    "all.c.4": 0.742698,
+    "all.c.5": 0.919048,
+    "all.c.6": 1.244506,
+    "all.c.7": 1.891465,
+    "all.c.8": 5.269763,
+    "all.k.0": 0.7425,
+    "all.k.1": 0.9775,
+    "all.k.2": 0.8075,
+    "all.k.3": 0.8075,
+    "all.k.4": 0.8075,
+    "all.k.5": 0.8,
+    "all.k.6": 0.76,
+    "all.k.7": 0.7125,
+    "all.k.8": 0.5225,
     "all.r.0": 1.358839,
     "all.r.1": 0.712807,
     "all.r.2": 0.787362,
@@ -124,24 +159,33 @@ _FITTED: dict = {
     "all.r.6": 0.022489,
     "all.r.7": 0.012581,
     "all.r.8": 0.011033,
-    "broad_histone.b.0": 1.017701,
-    "broad_histone.b.1": 1.075391,
-    "broad_histone.b.2": 1.137099,
-    "broad_histone.b.3": 1.250845,
-    "broad_histone.b.4": 1.622164,
-    "broad_histone.b.5": 2.62694,
-    "broad_histone.b.6": 3.30533,
-    "broad_histone.b.7": 4.282668,
-    "broad_histone.b.8": 4.654309,
-    "broad_histone.c.0": 0.007852,
-    "broad_histone.c.1": 0.016851,
-    "broad_histone.c.2": 0.202175,
-    "broad_histone.c.3": 0.544501,
-    "broad_histone.c.4": 0.748418,
-    "broad_histone.c.5": 0.881696,
-    "broad_histone.c.6": 1.103667,
-    "broad_histone.c.7": 1.471419,
-    "broad_histone.c.8": 2.248194,
+    "broad_histone.b.0": 1.032184,
+    "broad_histone.b.1": 1.089752,
+    "broad_histone.b.2": 1.169782,
+    "broad_histone.b.3": 1.310644,
+    "broad_histone.b.4": 1.777705,
+    "broad_histone.b.5": 3.14071,
+    "broad_histone.b.6": 4.073773,
+    "broad_histone.b.7": 5.689526,
+    "broad_histone.b.8": 7.644199,
+    "broad_histone.c.0": 0.014276,
+    "broad_histone.c.1": 0.020061,
+    "broad_histone.c.2": 0.250372,
+    "broad_histone.c.3": 0.674305,
+    "broad_histone.c.4": 0.935522,
+    "broad_histone.c.5": 1.160127,
+    "broad_histone.c.6": 1.471556,
+    "broad_histone.c.7": 2.102027,
+    "broad_histone.c.8": 4.087626,
+    "broad_histone.k.0": 0.55,
+    "broad_histone.k.1": 0.84,
+    "broad_histone.k.2": 0.8075,
+    "broad_histone.k.3": 0.8075,
+    "broad_histone.k.4": 0.8,
+    "broad_histone.k.5": 0.76,
+    "broad_histone.k.6": 0.75,
+    "broad_histone.k.7": 0.7,
+    "broad_histone.k.8": 0.55,
     "broad_histone.r.0": 1.251004,
     "broad_histone.r.1": 0.802898,
     "broad_histone.r.2": 0.935105,
@@ -151,24 +195,33 @@ _FITTED: dict = {
     "broad_histone.r.6": 0.025418,
     "broad_histone.r.7": 0.013391,
     "broad_histone.r.8": 0.008349,
-    "control.b.0": 1.004652,
-    "control.b.1": 1.019779,
+    "control.b.0": 1.00827,
+    "control.b.1": 1.023546,
     "control.b.2": 1.0,
     "control.b.3": 1.0,
     "control.b.4": 1.0,
     "control.b.5": 1.0,
     "control.b.6": 1.0,
-    "control.b.7": 1.056688,
+    "control.b.7": 1.066692,
     "control.b.8": 1.0,
-    "control.c.0": 0.009067,
-    "control.c.1": 0.040319,
-    "control.c.2": 0.277572,
-    "control.c.3": 0.554696,
-    "control.c.4": 0.767546,
-    "control.c.5": 0.985193,
-    "control.c.6": 1.144914,
-    "control.c.7": 1.369461,
-    "control.c.8": 1.887498,
+    "control.c.0": 0.01612,
+    "control.c.1": 0.047998,
+    "control.c.2": 0.36284,
+    "control.c.3": 0.686931,
+    "control.c.4": 0.950521,
+    "control.c.5": 1.159051,
+    "control.c.6": 1.346958,
+    "control.c.7": 1.61113,
+    "control.c.8": 2.359372,
+    "control.k.0": 0.5625,
+    "control.k.1": 0.84,
+    "control.k.2": 0.765,
+    "control.k.3": 0.8075,
+    "control.k.4": 0.8075,
+    "control.k.5": 0.85,
+    "control.k.6": 0.85,
+    "control.k.7": 0.85,
+    "control.k.8": 0.8,
     "control.r.0": 1.250703,
     "control.r.1": 0.882008,
     "control.r.2": 0.840521,
@@ -178,24 +231,33 @@ _FITTED: dict = {
     "control.r.6": 0.032226,
     "control.r.7": 0.014402,
     "control.r.8": 0.007617,
-    "narrow_histone.b.0": 1.013211,
-    "narrow_histone.b.1": 1.073921,
-    "narrow_histone.b.2": 1.187944,
-    "narrow_histone.b.3": 1.626296,
-    "narrow_histone.b.4": 2.794155,
-    "narrow_histone.b.5": 4.634304,
-    "narrow_histone.b.6": 5.521175,
-    "narrow_histone.b.7": 5.52153,
-    "narrow_histone.b.8": 4.572784,
+    "narrow_histone.b.0": 1.036698,
+    "narrow_histone.b.1": 1.088002,
+    "narrow_histone.b.2": 1.245678,
+    "narrow_histone.b.3": 1.775599,
+    "narrow_histone.b.4": 3.242694,
+    "narrow_histone.b.5": 5.845739,
+    "narrow_histone.b.6": 7.028233,
+    "narrow_histone.b.7": 7.459328,
+    "narrow_histone.b.8": 8.145568,
     "narrow_histone.c.0": 0.0,
-    "narrow_histone.c.1": 0.019439,
-    "narrow_histone.c.2": 0.25769,
-    "narrow_histone.c.3": 0.574744,
-    "narrow_histone.c.4": 0.573317,
-    "narrow_histone.c.5": 0.611357,
-    "narrow_histone.c.6": 0.864927,
-    "narrow_histone.c.7": 1.343002,
-    "narrow_histone.c.8": 3.365513,
+    "narrow_histone.c.1": 0.023141,
+    "narrow_histone.c.2": 0.336849,
+    "narrow_histone.c.3": 0.711757,
+    "narrow_histone.c.4": 0.716646,
+    "narrow_histone.c.5": 0.815143,
+    "narrow_histone.c.6": 1.153236,
+    "narrow_histone.c.7": 1.918574,
+    "narrow_histone.c.8": 6.731027,
+    "narrow_histone.k.0": 0.36,
+    "narrow_histone.k.1": 0.84,
+    "narrow_histone.k.2": 0.765,
+    "narrow_histone.k.3": 0.8075,
+    "narrow_histone.k.4": 0.8,
+    "narrow_histone.k.5": 0.75,
+    "narrow_histone.k.6": 0.75,
+    "narrow_histone.k.7": 0.7,
+    "narrow_histone.k.8": 0.5,
     "narrow_histone.r.0": 1.44908,
     "narrow_histone.r.1": 0.59846,
     "narrow_histone.r.2": 0.705614,
@@ -215,7 +277,10 @@ def default_params() -> dict:
 
 
 def random_params(rng) -> dict:
-    return {k: float(rng.uniform(lo, hi)) for k, (lo, hi) in PARAM_RANGES.items()}
+    """Uniform draws of b, c and r inside PARAM_RANGES. k stays 1: it is a bias correction of
+    the expected-value path, not part of the mechanism (as in the scored run, Solar 513125)."""
+    return {k: (1.0 if ".k." in k else float(rng.uniform(lo, hi)))
+            for k, (lo, hi) in PARAM_RANGES.items()}
 
 
 def _thr(cov) -> float:
@@ -230,9 +295,13 @@ def _cls(cov, params) -> str:
     return c if f"{c}.b.0" in params else "all"
 
 
-def _coef(params, cls) -> tuple:
+def _coef(params, cls, expected=False) -> tuple:
+    """(b, c) per stratum: least squares; with `expected`, scaled by k (expected-value path)."""
     b = np.array([params[f"{cls}.b.{s}"] for s in range(N_MAP)], np.float64)
     c = np.array([params[f"{cls}.c.{s}"] for s in range(N_MAP)], np.float64)
+    if expected:
+        k = np.array([params.get(f"{cls}.k.{s}", 1.0) for s in range(N_MAP)], np.float64)
+        b, c = 1.0 + k * (b - 1.0), k * c
     return b, c
 
 
@@ -248,7 +317,7 @@ def apply(x, cov_from, cov_to, ctx, rng=None, params=None):
         return x
     xf = np.asarray(x, np.float64)
     xbar = float(xf[valid].mean())
-    b, c = _coef(params, _cls(cov_from, params))
+    b, c = _coef(params, _cls(cov_from, params), expected=rng is None)
     s = np.clip(ctx["mapcls"].astype(np.int64), 0, N_MAP - 1)
     to_unfiltered = q1 == 0
     if to_unfiltered:                           # filtered -> unfiltered: add reads
@@ -318,11 +387,12 @@ CAL_PASSES = 2
 def fit(pairs, load, ctx_of, chroms) -> dict:
     """Two steps, per class and map stratum, pooled over the given pairs and chromosomes.
     (1) Least squares of o / xbar on x / xbar (o: the unfiltered view, x: the filtered parent),
-    clipped to b >= 1, c >= 0. (2) Calibration: a scale k_s of the added reads (b_s - 1 -> k_s
-    (b_s - 1), c_s -> k_s c_s) chosen from `CAL_GRID` so that the mean per-bin
+    clipped to b >= 1, c >= 0; stored as b, c (drawn path, priors). (2) Calibration of the
+    expected-value path only: a scale k_s of the added reads (stored as k), chosen from
+    `CAL_GRID` so that the mean per-bin
     log((pred_cpm + 0.1) / (obs_cpm + 0.1)) of the stratum is closest to 0 (the CPM total is held
     at the previous pass's value; `CAL_PASSES` passes). Step 2 removes the bias that the log of a
-    noisy count has against its mean."""
+    noisy count has against its mean; under a draw that bias is real, so k is not used there."""
     pairs = _oriented(pairs)
     keys = lambda cls: {cls, "all"} & set(CLASSES)
     stats = {c: np.zeros((N_MAP, 5)) for c in CLASSES}
@@ -341,6 +411,7 @@ def fit(pairs, load, ctx_of, chroms) -> dict:
             n = stats[k][s][0]
             p[f"{k}.b.{s}"], p[f"{k}.c.{s}"] = b, c
             p[f"{k}.r.{s}"] = float(stats[k][s][1] / n) if n > 0 else 1.0
+    kk = {k: np.ones(N_MAP) for k in fitted}
     for _ in range(CAL_PASSES):
         acc = {k: np.zeros((N_MAP, CAL_GRID.size)) for k in fitted}
         cnt = {k: np.zeros(N_MAP) for k in fitted}
@@ -350,7 +421,7 @@ def fit(pairs, load, ctx_of, chroms) -> dict:
             n_s = np.bincount(s, minlength=N_MAP)[:N_MAP]
             for k in keys(cls):
                 b, c = _coef(p, k)
-                added = (b[s] - 1.0) * x + c[s] * xbar
+                added = kk[k][s] * ((b[s] - 1.0) * x + c[s] * xbar)
                 tot = (x + added).sum()
                 for j, g in enumerate(CAL_GRID):
                     lr = np.log((x + g * added) * (1e6 / tot) + 0.1) - ocl
@@ -360,13 +431,14 @@ def fit(pairs, load, ctx_of, chroms) -> dict:
             for s in range(N_MAP):
                 if cnt[k][s] == 0:
                     continue
-                g = float(CAL_GRID[int(np.argmin(np.abs(acc[k][s] / cnt[k][s])))])
-                p[f"{k}.b.{s}"] = 1.0 + g * (p[f"{k}.b.{s}"] - 1.0)
-                p[f"{k}.c.{s}"] = g * p[f"{k}.c.{s}"]
+                kk[k][s] *= float(CAL_GRID[int(np.argmin(np.abs(acc[k][s] / cnt[k][s])))])
+    for k in fitted:
+        for s in range(N_MAP):
+            p[f"{k}.k.{s}"] = float(kk[k][s])
     for k in CLASSES:                           # classes without pairs take the pooled values
         if k not in fitted and "all" in fitted:
             for s in range(N_MAP):
-                for f in "bcr":
+                for f in "bcrk":
                     p[f"{k}.{f}.{s}"] = p[f"all.{f}.{s}"]
     return p
 

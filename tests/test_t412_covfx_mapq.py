@@ -25,7 +25,7 @@ def _row(q, cls="narrow_histone", pipe="chip-seq-pipeline2", ver="v2.2.2"):
 def _params(b, c, cls="narrow_histone"):
     p = M.default_params()
     for s in range(M.N_MAP):
-        p[f"{cls}.b.{s}"], p[f"{cls}.c.{s}"] = b[s], c[s]
+        p[f"{cls}.b.{s}"], p[f"{cls}.c.{s}"], p[f"{cls}.k.{s}"] = b[s], c[s], 1.0
     return p
 
 
@@ -128,6 +128,8 @@ def test_fit_recovers_parameters():
     got_b = [p[f"narrow_histone.b.{s}"] for s in range(M.N_MAP)]
     got_c = [p[f"narrow_histone.c.{s}"] for s in range(M.N_MAP)]
     assert np.allclose(got_b, b, atol=1e-6) and np.allclose(got_c, c, atol=1e-6)
+    # noise-free: no log bias, so the calibration scale stays 1 where reads are added
+    assert all(p[f"narrow_histone.k.{s}"] == pytest.approx(1.0) for s in range(1, M.N_MAP))
     # classes without pairs take the pooled values
     assert p["control.b.5"] == pytest.approx(p["all.b.5"])
     # pair order does not matter
@@ -163,3 +165,53 @@ def test_registry_and_stage():
     assert covfx.get("mapq") is M
     assert covfx.stage_of(M, "pipeline") == "label"
     assert C.PINNED["mapq"]["primary_metric"] == "m_lr_rmse"
+
+
+def _poisson_pairs(seed, b, c, n_pairs=6, n=40000):
+    rng = np.random.default_rng(seed)
+    ctx = {"valid": np.ones(n, bool), "mapcls": rng.integers(0, M.N_MAP, n).astype(np.int8)}
+    tracks, pairs = {}, []
+    for i in range(n_pairs):
+        lam = rng.gamma(1.0, 3.0, n)
+        x = rng.poisson(lam).astype(np.float64)
+        xbar = x.mean()
+        s = ctx["mapcls"]
+        o = x + rng.poisson((b[s] - 1.0) * x + c[s] * xbar)
+        ra, rb = dict(_row(30), mid=f"a{i}"), dict(_row(0), mid=f"b{i}")
+        tracks[f"a{i}"], tracks[f"b{i}"] = x, o
+        pairs.append((ra, rb))
+    return pairs, tracks, ctx
+
+
+def test_least_squares_unbiased_under_poisson():
+    """Added reads drawn as Poisson: the least-squares b, c (drawn path) recover the truth; the
+    calibration acts only through k (expected-value path)."""
+    b = np.array([1.0, 1.1, 1.2, 1.6, 2.5, 4.0, 5.0, 6.0, 8.0])
+    c = np.array([0.0, 0.02, 0.25, 0.6, 0.7, 0.8, 1.2, 1.9, 6.0])
+    pairs, tracks, ctx = _poisson_pairs(11, b, c)
+    p = M.fit(pairs, lambda r, ch: tracks[r["mid"]], lambda r, ch: ctx, ("chr1",))
+    got_b = np.array([p[f"narrow_histone.b.{s}"] for s in range(M.N_MAP)])
+    got_c = np.array([p[f"narrow_histone.c.{s}"] for s in range(M.N_MAP)])
+    assert np.allclose(got_b, b, rtol=0.05, atol=0.03)
+    assert np.allclose(got_c, c, rtol=0.1, atol=0.03)
+    # the drawn path with the fitted parameters reproduces the mean of the observed view
+    x, o = tracks["a0"], tracks["b0"]
+    full = {"valid": ctx["valid"], "mapcls": ctx["mapcls"]}
+    d = M.apply(x, _row(30), _row(0), full, rng=np.random.default_rng(3), params=p)
+    for s in (0, 4, 8):
+        m = ctx["mapcls"] == s
+        assert abs(d[m].mean() / o[m].mean() - 1.0) < 0.05
+    # the calibration scale exists and is used only on the expected-value path
+    k = np.array([p[f"narrow_histone.k.{s}"] for s in range(M.N_MAP)])
+    assert ((k > 0) & (k <= 2.25)).all()
+    e = M.apply(x, _row(30), _row(0), full, params=p)
+    s = ctx["mapcls"].astype(int)
+    want = (1 + k[s] * (got_b[s] - 1)) * x + k[s] * got_c[s] * x.mean()
+    assert np.allclose(e, want, rtol=1e-5)
+
+
+def test_priors_from_least_squares():
+    p = M.default_params()
+    for s in range(M.N_MAP):
+        p[f"narrow_histone.k.{s}"] = 0.5
+    assert M.to_priors(p) == M.to_priors(M.default_params())

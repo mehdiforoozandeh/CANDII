@@ -74,8 +74,10 @@ Per assay class and map stratum s (`ctx["mapcls"]`, 9 strata), from a filtered t
     E[x0(i)] = b_s * x(i) + c_s * xbar,     b_s >= 1, c_s >= 0
 
 `xbar` is the mean of x over the valid bins of the chromosome. `b_s - 1` is the local part
-(kind 2), `c_s` the uniform part (kind 1). With `rng`, the added reads are a Poisson draw of
-mean `E[x0] - x`, added to x ("units" stage). The reverse direction (0 to a threshold) inverts
+(kind 2), `c_s` the uniform part (kind 1). With `rng` (the drawn path), the added reads are a
+Poisson draw of mean `E[x0] - x` with the least-squares `b_s`, `c_s`, added to x ("units"
+stage). Without `rng` (the expected-value path, the one the pinned scorer calls), the added
+reads are scaled by the calibration `k_s` (below). The reverse direction (0 to a threshold) inverts
 the mean and thins x by binomial draws. Any threshold above 0 counts as the pipeline filter: the
 data hold only 0 vs the pipeline value (30 for ChIP, 10 for DNase-seq). Same threshold, or only a
 pipeline label change: the track is returned unchanged.
@@ -86,6 +88,7 @@ with no fit pair takes the pooled values (class `all`).
 
 Form choice, on train pairs only (dev run, Solar job 513105; 20 train experiments played the
 held-out role, fit on at most 30 others; no val row was read). Lower `m_lr_rmse` is better.
+Numbers from `dev.json` in this folder.
 
 | form | transform | identity | random |
 |---|---|---|---|
@@ -99,38 +102,50 @@ filtered track: a multiplier of 0 is 0. The least-squares fit left a positive bi
 frozen fit adds a calibration step: per class and stratum, a scale `k_s` of the added reads
 (`b_s - 1 -> k_s (b_s - 1)`, `c_s -> k_s c_s`), picked from 0.25 to 1.5 so that the stratum's
 mean per-bin log ratio on the fit pairs is closest to 0 (2 passes). The form was frozen and
-committed (60fc4ec5) before the held-out run.
+committed (60fc4ec5) before the held-out run. That commit folded `k_s` into `b_s`, `c_s`. The
+review retry (this version) stores the least-squares `b_s`, `c_s` and `k_s` apart: the
+expected-value path gives the same numbers as the scored run, and the drawn path and the priors
+use the least-squares values. `k_s` corrects the log of an expected value; a drawn count does
+not need that correction for its mean: k-scaled values give 1 - k_s fewer added reads
+in expectation (k_s 0.36 to 0.84 for narrow_histone, i.e. 16 to 64% fewer).
 
 ## Measured parameters
 
 Fit on the 60 train experiments that `common.score` selects (seed 0, stratified by class), chr1
 only, outside the fold: narrow_histone, broad_histone, control and DNase-seq pairs in proportion
-to the 274 train experiments (132 / 84 / 42 / 16). Solar job 513105 (`--fit-all`); the held-out
-run 513125 refits the same selection and gets the same values. They are committed in
-`default_params()`. Stratum 0 is the most mappable half of the bins, stratum 8 the top 0.1 %
-of the multi-mapping excess. `map.base_log` is the generator key: the log kept fraction at the
-pipeline threshold, relative to stratum 0.
+to the 274 train experiments (132 / 84 / 42 / 16). Least squares from Solar job 513097, `k_s`
+from job 513105. Job 513138 refit them with the current code: the largest difference from the
+committed `default_params()` was 5e-7 (rounding). The held-out run 513125 refit the same
+selection. Stratum 0 is the most mappable half of the bins, stratum 8 the top 0.1 % of the
+multi-mapping excess. `map.base_log` is the generator key, built from the least-squares values:
+the log kept fraction at the pipeline threshold, relative to stratum 0.
 
 | class | parameter | s0 | s1 | s2 | s3 | s4 | s5 | s6 | s7 | s8 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| narrow_histone | b_s | 1.01 | 1.07 | 1.19 | 1.63 | 2.79 | 4.63 | 5.52 | 5.52 | 4.57 |
-| narrow_histone | c_s | 0.00 | 0.02 | 0.26 | 0.57 | 0.57 | 0.61 | 0.86 | 1.34 | 3.37 |
-| narrow_histone | map.base_log | 0.00 | -0.09 | -0.43 | -1.09 | -1.80 | -2.92 | -3.88 | -4.70 | -5.44 |
-| broad_histone | b_s | 1.02 | 1.08 | 1.14 | 1.25 | 1.62 | 2.63 | 3.31 | 4.28 | 4.65 |
-| broad_histone | c_s | 0.01 | 0.02 | 0.20 | 0.54 | 0.75 | 0.88 | 1.10 | 1.47 | 2.25 |
-| broad_histone | map.base_log | 0.00 | -0.07 | -0.28 | -0.72 | -1.46 | -2.87 | -3.82 | -4.71 | -5.59 |
-| control | b_s | 1.00 | 1.02 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.06 | 1.00 |
-| control | c_s | 0.01 | 0.04 | 0.28 | 0.55 | 0.77 | 0.99 | 1.14 | 1.37 | 1.89 |
-| control | map.base_log | 0.00 | -0.05 | -0.27 | -0.68 | -1.32 | -2.63 | -3.59 | -4.55 | -5.50 |
-| accessibility_dnase | b_s | 1.00 | 1.01 | 1.18 | 1.80 | 2.98 | 4.75 | 5.23 | 4.75 | 2.76 |
-| accessibility_dnase | c_s | 0.00 | 0.01 | 0.26 | 0.55 | 0.60 | 0.67 | 0.81 | 1.13 | 3.67 |
-| accessibility_dnase | map.base_log | 0.00 | -0.03 | -0.48 | -1.38 | -2.17 | -3.57 | -4.79 | -5.68 | -6.91 |
-| all | b_s | 1.02 | 1.08 | 1.17 | 1.43 | 2.30 | 4.11 | 4.76 | 5.17 | 4.67 |
-| all | c_s | 0.00 | 0.02 | 0.23 | 0.53 | 0.60 | 0.74 | 0.95 | 1.35 | 2.75 |
+| narrow_histone | b_s (least squares) | 1.04 | 1.09 | 1.25 | 1.78 | 3.24 | 5.85 | 7.03 | 7.46 | 8.15 |
+| narrow_histone | c_s (least squares) | 0.00 | 0.02 | 0.34 | 0.71 | 0.72 | 0.82 | 1.15 | 1.92 | 6.73 |
+| narrow_histone | k_s (expected path only) | 0.36 | 0.84 | 0.77 | 0.81 | 0.80 | 0.75 | 0.75 | 0.70 | 0.50 |
+| narrow_histone | map.base_log | 0.00 | -0.08 | -0.51 | -1.22 | -1.97 | -3.17 | -4.14 | -5.03 | -6.10 |
+| broad_histone | b_s (least squares) | 1.03 | 1.09 | 1.17 | 1.31 | 1.78 | 3.14 | 4.07 | 5.69 | 7.64 |
+| broad_histone | c_s (least squares) | 0.01 | 0.02 | 0.25 | 0.67 | 0.94 | 1.16 | 1.47 | 2.10 | 4.09 |
+| broad_histone | k_s (expected path only) | 0.55 | 0.84 | 0.81 | 0.81 | 0.80 | 0.76 | 0.75 | 0.70 | 0.55 |
+| broad_histone | map.base_log | 0.00 | -0.07 | -0.32 | -0.82 | -1.62 | -3.11 | -4.08 | -5.05 | -6.17 |
+| control | b_s (least squares) | 1.01 | 1.02 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.07 | 1.00 |
+| control | c_s (least squares) | 0.02 | 0.05 | 0.36 | 0.69 | 0.95 | 1.16 | 1.35 | 1.61 | 2.36 |
+| control | k_s (expected path only) | 0.56 | 0.84 | 0.77 | 0.81 | 0.81 | 0.85 | 0.85 | 0.85 | 0.80 |
+| control | map.base_log | 0.00 | -0.05 | -0.34 | -0.78 | -1.48 | -2.77 | -3.74 | -4.71 | -5.72 |
+| accessibility_dnase | b_s (least squares) | 1.00 | 1.02 | 1.21 | 1.93 | 3.33 | 5.69 | 6.57 | 6.27 | 4.19 |
+| accessibility_dnase | c_s (least squares) | 0.00 | 0.02 | 0.30 | 0.64 | 0.71 | 0.84 | 1.07 | 1.58 | 6.68 |
+| accessibility_dnase | k_s (expected path only) | 0.38 | 0.58 | 0.85 | 0.85 | 0.85 | 0.80 | 0.76 | 0.71 | 0.55 |
+| accessibility_dnase | map.base_log | 0.00 | -0.05 | -0.54 | -1.50 | -2.32 | -3.79 | -5.06 | -6.01 | -7.51 |
+| all | b_s (least squares) | 1.03 | 1.08 | 1.21 | 1.53 | 2.60 | 4.88 | 5.95 | 6.85 | 8.03 |
+| all | c_s (least squares) | 0.00 | 0.02 | 0.29 | 0.66 | 0.74 | 0.92 | 1.24 | 1.89 | 5.27 |
+| all | k_s (expected path only) | 0.74 | 0.98 | 0.81 | 0.81 | 0.81 | 0.80 | 0.76 | 0.71 | 0.52 |
 
 Reading. The control (input) track has `b_s = 1`: all its added reads are uniform, as expected
 for a track with no local enrichment. Histone and DNase-seq tracks have both parts. In stratum 8
-the kept fraction at MAPQ 30 is about exp(-6) of the unfiltered coverage. ATAC-seq has no
+the kept fraction at MAPQ 30 is about exp(-6) of the unfiltered coverage (narrow_histone
+-6.10). ATAC-seq has no
 MAPQ-0 pair (source 2); it takes the pooled class `all`.
 
 The map strata (`mapproxy`) were built from 257 training MAPQ-0 pairs (COVSTUDY.md), so the
@@ -161,6 +176,36 @@ intervals over experiments (2,000 resamples). Solar job 513125, 16.6 min, 8.5 s 
   The scored prediction is the expected value (`rng=None`), which has no zero bins, so ks25 and
   zero_frac_err are worse than identity. These two need the drawn arm (`rng` given), which was
   not scored.
+- Depth-matched null (not pinned; Solar job 513145; `result.json` key `depth_null`). The
+  pseudocount of `m_lr_rmse` can reward any change of total depth, and the MAPQ-0 view has
+  1.21x the base's reads (mean over the 42). Null: the base plus Poisson reads in proportion to
+  the local rate, scaled so its total matches the MAPQ-0 view, with no per-stratum change:
+  `x + Poisson((T_o / T_x - 1) x)`, T = total over valid bins of chr8 and chr21; 3 seeds (seed SD
+  of the null's metric 8e-5). A deterministic `x * T_o / T_x` equals identity under the CPM metric.
+  The null scored 0.747, the same as identity (0.746). Transform gain vs the null:
+  0.564 [0.500, 0.616]; transform beat the null in 42 of 42 experiments. The literal
+  `Poisson(T_o / T_x * x)` null scored 0.752; gain 0.569 [0.507, 0.621]. So the transform's gain
+  is not a depth effect.
+- Drawn path on the held-out pairs (secondary, same job 513145): the least-squares draw scored
+  0.249, gain vs the depth null 0.498 [0.422, 0.569]; it beat the null in 40 of 42.
+- Drawn path, train-only dev (secondary; Solar job 513138; the same 20 dev experiments and fit
+  as `dev.json`; 2 draw seeds, which differed by 0.0002; output at
+  `/project/compbio-lab/mfa76/t412/covfx_work/mapq/out/drawn/dev_drawn.json` on Solar):
+
+  | arm | m_lr_rmse | gain vs identity [95% CI] | zero_frac_err |
+  |---|---|---|---|
+  | identity | 0.753 | - | 0.060 |
+  | expected value, k-scaled (the scored path) | 0.189 | 0.564 [0.477, 0.647] | 0.310 |
+  | drawn, least squares (committed drawn path) | 0.240 | 0.513 [0.401, 0.622] | 0.017 |
+  | drawn, k-scaled | 0.194 | 0.558 [0.490, 0.623] | 0.012 |
+
+  Both drawn arms beat identity by far. The pinned metric prefers the k-scaled draw (0.194 vs
+  0.240). The least-squares draw matches the mean added counts by construction (unit test
+  `test_least_squares_unbiased_under_poisson`). The draw here adds independent Poisson reads
+  per bin, while the real added reads are extended-read coverage that spans several bins; this
+  difference in noise structure likely accounts for the metric's preference. The generator draws
+  fragments and covers bins (GENERATOR.md section 4), so its noise is closer to the real noise
+  than this per-bin draw is.
 - Noise. The scorer has no seed in the transform arm (expected value, fixed fit). The fit
   selection is seeded; the train-only dev run, with a different fit set (30 experiments) and a
   different scored set (20 train experiments), gave 0.189 against the held-out 0.184. The gain
@@ -170,9 +215,13 @@ intervals over experiments (2,000 resamples). Solar job 513125, 16.6 min, 8.5 s 
 
 - Stage: `mapq_threshold` is "units" (added reads on the drawn units of the MAPQ-0 arm);
   `pipeline` and `pipeline_version` are "label" (no track change).
-- `to_priors` keys: `map.base_log.<cls>.<s>` (existing key; replaces the values from
-  `priors_map.py`), and two new keys per class and stratum: `map.q0_local.<cls>.<s>` (`b_s - 1`)
-  and `map.q0_uniform.<cls>.<s>` (`c_s`, in units of the track mean).
+- `to_priors` keys, all from the least-squares `b_s`, `c_s` (no `k_s`): `map.base_log.<cls>.<s>`
+  (existing key; replaces the values from `priors_map.py`; for example narrow_histone s8
+  -6.10), and two new keys per class and stratum: `map.q0_local.<cls>.<s>` (`b_s - 1`) and
+  `map.q0_uniform.<cls>.<s>` (`c_s`, in units of the track mean).
+- Drawing: use the least-squares parameters, i.e. `<cls>.b.<s>` and `<cls>.c.<s>` of
+  `default_params()` (equal to `map.q0_local + 1` and `map.q0_uniform`). Do not use
+  `<cls>.k.<s>`: it belongs to the expected-value path only.
 - Change needed in `_gen_view` / `ViewSim`. Version 4 sets the lost reads of the MAPQ-0 arm as
   `lam0 * (1 - m)`, i.e. proportional to the local rate (the rate-only form, which lost to random
   on the dev run). Replace it by `lost(i) = q0_local[s] * lam(i) + q0_uniform[s] * mean(lam)`

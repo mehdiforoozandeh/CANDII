@@ -2,7 +2,9 @@
  "name": "mapq",
  "git_sha": "60fc4ec5f67bb79525a97418a7deb875d6778346",
  "slurm_job_ids": [
-  "513125"
+  "513125",
+  "513138",
+  "513145"
  ],
  "primary_metric": "m_lr_rmse",
  "identity": "parent unchanged",
@@ -418,5 +420,47 @@
   }
  },
  "verdict": "pass",
- "seconds_per_pair": 8.454478331974574
+ "seconds_per_pair": 8.454478331974574,
+ "depth_null": {
+  "n_held": 42,
+  "metric": "m_lr_rmse",
+  "n_seeds": 3,
+  "means": {
+   "identity": 0.7464668687374202,
+   "transform": 0.18357537075856833,
+   "drawn_least_squares": 0.24936677511338065,
+   "depth_null": 0.7472341429847428,
+   "depth_null_redraw": 0.7521860149016248,
+   "depth_null_seed_sd": 8.243396952525022e-05,
+   "scale": 1.2097084698939002
+  },
+  "gain_transform_vs_depth_null": [
+   0.5636587722261744,
+   0.49963747074709325,
+   0.616004441804767
+  ],
+  "gain_drawn_vs_depth_null": [
+   0.497867367871362,
+   0.42151304336090917,
+   0.56911801101645
+  ],
+  "gain_depth_null_vs_identity": [
+   -0.0007672742473225649,
+   -0.0009465191866655378,
+   -0.0006078723719444921
+  ],
+  "gain_transform_vs_depth_null_redraw": [
+   0.5686106441430565,
+   0.5066574876442106,
+   0.6213477049218236
+  ],
+  "gain_drawn_vs_depth_null_redraw": [
+   0.502819239788244,
+   0.4275267188069601,
+   0.5738029555390315
+  ],
+  "null_definition": "depth_null = x + Poisson((T_o/T_x - 1) x); depth_null_redraw = Poisson((T_o/T_x) x); T over valid bins of chr8+chr21",
+  "slurm_job_id": "513145",
+  "note": "not a pinned part; the expected-path transform is the committed default_params (= the scored fit, rechecked by job 513138 to 5e-7)"
+ }
 }
