@@ -33,11 +33,14 @@ for _c in CLASSES:
     PARAM_RANGES[f"rate.{_c}"] = (0.0, 0.6)
     PARAM_RANGES[f"exp.{_c}"] = (0.0, 2.0)
 
-# fitted by `fit` on in_eic = train nodedup pairs, chr1 (validate_dedup.py; REPORT.md)
-_FITTED = {"P": 25.0, "pe_mult": 100.0}
-for _c in CLASSES:
-    _FITTED[f"rate.{_c}"] = 0.10
-    _FITTED[f"exp.{_c}"] = 0.0
+# fitted by `fit` on 60 in_eic = train nodedup pairs, chr1 (Solar job 513104; REPORT.md).
+# pe_mult rests on the paired-end train pairs only (no held-out paired-end pair).
+_FITTED = {"P": 40.0, "pe_mult": 4.0,
+           "rate.accessibility_dnase": 0.1604, "exp.accessibility_dnase": 1.0,
+           "rate.accessibility_atac": 0.1308, "exp.accessibility_atac": 0.0,
+           "rate.broad_histone": 0.0407, "exp.broad_histone": 0.25,
+           "rate.narrow_histone": 0.1236, "exp.narrow_histone": 0.25,
+           "rate.control": 0.0303, "exp.control": 1.0}
 
 
 def default_params() -> dict:

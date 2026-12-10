@@ -60,7 +60,7 @@ def test_off_to_on_keeps_target_fraction_and_never_adds():
 
 def test_saturation_flattens_single_end_peaks_not_paired_end():
     x, ctx = _track(), _ctx()
-    prm = dict(D.default_params(), P=4.0, pe_mult=1000.0)
+    prm = dict(D.default_params(), P=4.0, pe_mult=1000.0, **{"exp.narrow_histone": 0.0})
     se_off, se_on = _rows("single-ended")
     pe_off, pe_on = _rows("paired-ended")
     ys = D.apply(x, se_off, se_on, ctx, params=prm)
@@ -76,7 +76,7 @@ def test_saturation_flattens_single_end_peaks_not_paired_end():
 def test_no_cap_no_exp_is_uniform_thinning():
     off, on = _rows(reads=(1000, 700))
     x, ctx = _track(), _ctx()
-    prm = dict(D.default_params(), P=1e9)
+    prm = dict(D.default_params(), P=1e9, **{"exp.narrow_histone": 0.0})
     y = D.apply(x, off, on, ctx, params=prm)
     np.testing.assert_allclose(y, 0.7 * x, rtol=1e-3, atol=1e-4)
 
@@ -84,7 +84,7 @@ def test_no_cap_no_exp_is_uniform_thinning():
 def test_fallback_rate_without_depth():
     off, on = _rows()
     off["depth_reads"] = on["depth_reads"] = ""
-    prm = dict(D.default_params(), P=1e9, **{"rate.narrow_histone": 0.25})
+    prm = dict(D.default_params(), P=1e9, **{"rate.narrow_histone": 0.25, "exp.narrow_histone": 0.0})
     x, ctx = _track(), _ctx()
     y = D.apply(x, off, on, ctx, params=prm)
     assert abs(y[ctx["valid"]].sum() / x[ctx["valid"]].sum() - 0.75) < 1e-3
@@ -93,7 +93,7 @@ def test_fallback_rate_without_depth():
 def test_signal_exp_takes_more_from_strong_bins():
     off, on = _rows(reads=(1000, 800))
     x, ctx = _track(), _ctx()
-    p0 = dict(D.default_params(), P=1e9)
+    p0 = dict(D.default_params(), P=1e9, **{"exp.narrow_histone": 0.0})
     p1 = dict(p0, **{"exp.narrow_histone": 1.0})
     y0, y1 = D.apply(x, off, on, ctx, params=p0), D.apply(x, off, on, ctx, params=p1)
     assert y1[1000:1010].sum() < y0[1000:1010].sum()
