@@ -1,16 +1,21 @@
 # Synthetic training data for CANDI: instructions folder
 
-This folder holds the core ideas of the synthetic-data line. The PI set the direction on
-2026-12-10. Read the files in this order.
+This folder holds everything about the synthetic-data line. It is the run's memory: it must
+survive session compaction. Read in this order after any reset.
 
-| file | content |
+| path | content |
 |---|---|
-| `idea.md` | the PI's own statement of the idea (PI-owned; recovered 2026-12-10 from an Obsidian snapshot of 03:00) |
-| `AGENT_IDEA.md` | motivation, idea statement, vision, scope, fairness rules |
-| `GENERATOR.md` | the average-transform generator: the ground truth, one transform per covariate, sampling |
-| `QUALITY.md` | how to check that synthetic tracks look like real tracks |
+| `pi/` | the PI's own words, verbatim (protected; agents never edit): `idea.md`, `redirect_2026-12-10.md`, `direction_2026-12-10.md` |
+| `run_state/STATE.md` | where the run is now: goal, in-flight jobs, next steps, open asks |
+| `run_state/GOALS.md` | requirements ledger: one row per PI requirement, tier, status, evidence |
+| `run_state/DECISIONS.md` | decisions in force, with source and provenance |
+| `run_state/LOG.md` | timestamped event log |
+| `AGENT_IDEA.md` | motivation, idea statement, vision, scope, fairness rules (agent's write-up) |
+| `GENERATOR.md` | the Average-transform generator: ground truth, one transform per covariate, sampling |
+| `QUALITY.md` | the realism checks |
 | `FAST_LOOP.md` | the test loop, its bottlenecks, and how to make it fast and decisive |
 | `HISTORY.md` | what was tried before 2026-12-10 and what it showed |
 
-Work record: crux task t412, questions q103 and q104, hypotheses h110, h111 and h112, branch
-`exp/t412-synthetic-data`. Code: `tools/t412/`. Decisions: `DECISIONS.md` at the repo root.
+`.longrun` at the repo root is a symlink to `run_state/`. Work record: crux task t412, questions
+q103 and q104, hypotheses h110, h111 and h112, branch `exp/t412-synthetic-data`. Code:
+`tools/t412/`. Evidence: `cruxvault/results/t412_*`. Repo-wide decisions: `DECISIONS.md`.
