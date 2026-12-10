@@ -35,7 +35,7 @@ the correlation gap is what keeps miniCANDI at 17 of 26 after the read cap; its 
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-**10 children** · open 1, leaning 6, settled 3, parked 0 · 6 finding(s) on this question
+**10 children** · open 1, leaning 6, settled 3, parked 0 · 7 finding(s) on this question
 
 - `h101` [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
 - `h102` [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning · moderate*
@@ -53,4 +53,5 @@ _(optional: the pre-registered rules — endpoints, thresholds, scope — locked
 - `f436` finding (moderate) [[f436_on_the_blind_boards_the_fair_shrink_entr|On the blind boards the fair + shrink entry held position 16/26 (MOESM2) and…]]
 - `f438` finding (moderate) [[f438_validation_does_not_share_the_blind_set_|Validation does not share the blind set's depth gap. Validation targets are…]]
 - `f439` finding (strong) [[f439_the_moesm2_blind_truth_for_chip_seq_was_|The MOESM2 blind truth for ChIP-seq was made by MACS2 at exactly 60 M tags…]]
+- `f440` finding (moderate) [[f440_on_validation_the_count_to_p_value_conve|On validation the count-to-p-value conversion is not the height bottleneck:…]]
 <!-- crux:ledger:end -->
