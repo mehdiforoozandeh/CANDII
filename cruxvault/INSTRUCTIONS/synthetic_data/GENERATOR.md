@@ -58,6 +58,23 @@ A label with a measured effect gets that effect in every view. A label with no m
 gets a random effect per view, so the model learns it as noise and no false effect is tied to a
 real lab name.
 
+### As implemented in version 4 (commit 26684fea)
+
+- The Average already holds the typical training setup's mappability. The generator divides
+  it out first (`eta / max(m_typical, 0.05)`), so the view's own mappability acts once.
+- The Average already is a real library mixture of signal and background, so `f_l` is not
+  applied again. Enrichment acts around the background instead:
+  `S_l(i) = max(b(i) + k_l * (eta_a(i) z_l(i) - b(i)), 0.02)`, with
+  `k_l = s_l * snr(lab) * view jitter`. `k_l = 1` gives back the Average.
+
+## 3b. Per-covariate research (2026-12-10)
+
+The PI asked for one research agent per covariate. Each agent studies the mechanism (papers,
+ENCODE pipeline documents and code, real data), writes the transform, and validates it on real
+pairs that isolate the covariate (same experiment, one covariate changed). A transform is kept
+only if it beats both no transform and a random transform on held-out experiments. Results go
+to `cruxvault/results/t412_covfx/<covariate>/REPORT.md`; code to `tools/t412/covfx/`.
+
 ## 4. Sampling
 
 1. Units (fragments or cuts) per bin: `N_l(i) ~ NB(mean = lambda_l(i), size = r_a)`. The NB
