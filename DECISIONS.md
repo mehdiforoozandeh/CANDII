@@ -250,3 +250,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice (PI directive): three parallel rounds. (1) Find the target depth and processing the EIC organizers used to make the blind truth p-values: paper, Synapse, ENCODE metadata; if not documented, infer it from the data. (2) Check whether validation has the same unknown-depth problem, and why miniCANDI still ranks first on validation. (3) Research the control side and the count-to-p-value conversion: how to predict a good control and which target and control covariates give the best p-value conversion.
 - Budgets set by foreman: (1) and (2) at most 50 CPU-h each; (3) at most 200 CPU-h and 20 GPU-h, inference only, no training.
 - Reason: the PI's reading of the depth offset showed the height error sits outside the count model (p-value conversion, unknown truth depth and control).
+
+## 2026-12-10 PI: one blind score of the truth-matched render
+- Choice (PI, AskUserQuestion): render the fair blind predictions at the organizers' processing (ChIP-seq 60 M tags with class-typical fragment length: narrow ~210 bp, broad ~180 bp; DNase-seq/ATAC-seq 100 M tags with a 73 bp window) plus the mixed control (half predicted, half class-average EIC training control), no shrink; score once on MOESM2 and MOESM4.
+- Options: (a) this; (b) the same plus shrink; (c) no blind score, final model at 50 M.
+- Reason: the blind truth is about 1.3-1.8x taller than the 50 M render (blindtruth/REPORT.md), so blind predictions are too short; validation cannot test it (ties 50 M, pconv/REPORT.md). The setting came from diagnosing the blind truth; the paper must say so. Class-level settings only; no per-target metadata.
