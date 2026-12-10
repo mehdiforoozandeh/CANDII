@@ -1,0 +1,6 @@
+# Nibi, root /scratch/mforooz/t406/F1. NEVER resubmit these ids.
+30044925	smoke: repro_known C19M22 (list index 113); COMPLETED but the first lambda fit was wrong (21.2 vs 2.28); output deleted	2026-12-10
+30044926	array 0-146%12, afterok smoke; CANCELLED before any task started (bad lambda fit)	2026-12-10
+30045220	srun debug: top atoms, C19M22 repro + MOESM2	2026-12-10
+30045301	srun debug: fixed fit on 4 tracks (repro C19M22 30.0 M d 205; repro C12M02 50.0 M d 150)	2026-12-10
+30045317	array 0-146%12: all 147 tracks (51 moesm2, 48 se_zenodo, 48 repro_known), fixed code	2026-12-10
