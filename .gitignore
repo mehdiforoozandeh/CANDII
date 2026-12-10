@@ -50,6 +50,7 @@ cruxvault/results/*
 !cruxvault/results/region_sampling_checks/
 !cruxvault/results/t390/
 !cruxvault/results/t412_ablation1/
+!cruxvault/results/t412_covfx/
 !cruxvault/results/t412_share01_control/
 !cruxvault/results/t400/
 !cruxvault/results/t400_encsr806xiu/
