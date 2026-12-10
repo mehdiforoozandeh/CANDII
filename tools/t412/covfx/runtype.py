@@ -96,7 +96,9 @@ _DEFAULTS = {
     "xcor.err_se_bp": 15.7253,
 }
 
-PARAM_RANGES = {f"sepe.{f}.{s}": (-2.0, 0.5) for f in FAMS for s in range(1, N_MAP)}
+# per-stratum terms: +-0.4, about the largest fitted |sepe| (0.39), so the random arm draws
+# profiles of the fitted size (retry 1: the earlier (-2, 0.5) made the random arm a strawman)
+PARAM_RANGES = {f"sepe.{f}.{s}": (-0.4, 0.4) for f in FAMS for s in range(1, N_MAP)}
 PARAM_RANGES.update({f"sepe.{f}.log_lines": (-1.5, 0.0) for f in FAMS})
 PARAM_RANGES.update({"ext.kernel_scale": (0.0, 2.0), "ext.sharpen_gain": (0.0, 1.0)})
 

@@ -30,6 +30,7 @@ from t412.covfx import runtype as R
 CHIP = ("narrow_histone", "broad_histone", "control")
 SCORE_CHROMS = ("chr8", "chr21")
 FIT_CHROMS = ("chr1",)
+N_NULL = 5
 
 
 def log(*a):
@@ -199,6 +200,36 @@ def main(argv=None):
                         n_random=a.n_random)
     log("se", C.report_table(res["se"]))
 
+    # depth-matched null (retry 1): the paired-end base binomially thinned per bin to the se
+    # view's line count (p = depth_reads se / depth_reads base; marginally exact per bin), scored
+    # with the pinned metric; mean over N_NULL draws per experiment
+    null_rows = []
+    by_exp = {r["experiment"]: r for r in res["se"]["per_experiment"]}
+    for i, (pf, pt) in enumerate(se):
+        xs, os_, ctxs = _load3(pf, pt)
+        cx = C._cat_ctx(ctxs)
+        x, o = np.concatenate(xs), np.concatenate(os_)
+        p = min(1.0, _f(pt["depth_reads"]) / _f(pf["depth_reads"]))
+        rng = np.random.default_rng([11, i])
+        vals = [C.m_lr_rmse(rng.binomial(x.astype(np.int64), p).astype(float), o, cx, x)
+                for _ in range(N_NULL)]
+        e = pt["experiment"]
+        null_rows.append({"experiment": e, "p_thin": p, "null": float(np.mean(vals)),
+                          "null_sd_over_draws": float(np.std(vals)),
+                          "transform": by_exp[e]["transform"], "identity": by_exp[e]["identity"]})
+    g = _ci([r["null"] - r["transform"] for r in null_rows], seed=3)
+    res["se"]["null_depth_matched"] = {
+        "description": "paired-end base binomially thinned to the se line count; m_lr_rmse",
+        "n_draws": N_NULL, "null": float(np.mean([r["null"] for r in null_rows])),
+        "gain_vs_null": g, "gain_vs_null_lo_mean_hi": [g[1], g[0], g[2]],
+        "passes": bool(g[1] > 0), "per_experiment": null_rows}
+    log("se null", json.dumps(res["se"]["null_depth_matched"])[:600])
+
+    # inverse direction (retry 1, secondary): se view -> paired-end base
+    se_inv = C.score(memo, [(b, a) for a, b in se], C.m_lr_rmse, fit_chroms=FIT_CHROMS,
+                     score_chroms=SCORE_CHROMS, n_random=a.n_random)
+    log("se inverse", C.report_table(se_inv))
+
     # secondary of se: acf length, signal strata, the draw (loo parameters, as in score)
     fit_se = [p for p in se if p[1]["in_eic"] == "train"]
     sec_se = []
@@ -273,6 +304,10 @@ def main(argv=None):
             for n, g in (("up", up), ("down", dn))}
 
     sec = {"se": sec_se,
+           "se_inverse": {k: se_inv[k] for k in ("mode", "n_fit", "n_held", "transform",
+                                                 "identity", "random", "gain_vs_identity",
+                                                 "gain_vs_random", "verdict",
+                                                 "per_experiment")},
            "se_summary": {
                "log_acf_ratio_identity": _ci([abs(math.log(r["acf_identity"] / r["acf_obs"]))
                                               for r in sec_se]),

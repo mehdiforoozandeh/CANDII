@@ -185,3 +185,28 @@ def test_extension_reads_ext_then_frag_len_then_class_median():
     assert R.extension({"assay_class": "broad_histone", "ext_extsize": float("nan"),
                         "frag_len": ""}) == R.default_params()["ext.broad_histone.median_bp"]
     assert R.extension({"assay_class": "accessibility_dnase", "ext_extsize": 300.0}) == 150.0
+
+
+def test_m_lr_rmse_pseudocount_bias_at_low_rate():
+    """At a low rate (0.1 CPM is about 1 count here), the pinned m_lr_rmse penalizes the exact
+    expected value against a Poisson draw (Jensen: E log(obs + c) < log(E obs + c)), and a draw
+    of the same rate scores near 0. So an expectation-valued transform carries a bias against a
+    draw-valued null in low-count strata; at a high rate the bias vanishes."""
+    from t412.covfx import common as C
+    rng = np.random.default_rng(4)
+    n = 100000
+    ctx = _ctx(n, seed=6)
+    ctx["mapcls"] = np.where(np.arange(n) < n // 2, 0, 1).astype(np.int8)
+    total = 1e7                                          # 0.1 CPM = 1 count
+    for rate_hi, rate_lo, expect_bias in ((150.0, 50.0, False), (199.0, 1.0, True)):
+        lam = np.where(ctx["mapcls"] == 0, rate_hi, rate_lo).astype(np.float64)
+        lam = lam * total / lam.sum()
+        obs = rng.poisson(lam).astype(float)
+        draw = rng.poisson(lam).astype(float)
+        m_exp = C.m_lr_rmse(lam, obs, ctx, lam)
+        m_draw = C.m_lr_rmse(draw, obs, ctx, lam)
+        assert m_draw < 0.01
+        if expect_bias:
+            assert m_exp > 0.05 and m_exp > 10 * m_draw
+        else:
+            assert m_exp < 0.01
