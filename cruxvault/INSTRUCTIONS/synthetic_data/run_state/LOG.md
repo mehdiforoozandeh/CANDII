@@ -20,3 +20,22 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-10T22:29Z D24: label-only arm is planted-biology synthetic with zeroed shape variation, not relabelled real; asked PI
 - 2026-12-10T22:39Z plan_v6 accepted after amend; wave 1 spawned (C13a,C14-C19)
 - 2026-12-10T22:40Z wave 1 running; PLAN.md snapshot in run_state
+- 2026-12-10T22:49Z C18 gap table done: 7 of 8 blind covariate cells have zero training rows; held for batch review
+- 2026-12-10T22:49Z glossary: blocked reply with extrapolation
+- 2026-12-10T22:52Z C15 effects check: calibrated 0.917 (11/12 val cells)
+- 2026-12-10T22:52Z glossary: blocked reply with testable, vouch
+- 2026-12-10T22:59Z C13a realism2 code done, held for review
+- 2026-12-10T23:02Z C17 nuisance bounds done
+- 2026-12-10T23:47Z C14 noise fit done; count-model check too strict (0.75), C13r repair needed
+- 2026-12-10T23:47Z glossary: blocked reply with bootstrap
+- 2026-12-10T23:47Z glossary: admitted 'bootstrap' (English word, Zipf 2.9)
+- 2026-12-10T23:49Z C16 libvar 16/23 vs Average 18; retry 1 with wider field scale (D26)
+- 2026-12-10T23:49Z glossary: blocked reply with refit
+- 2026-12-10T23:49Z C19 label-only response: mixed, no difference from base arm beyond seed noise
+- 2026-12-10T23:49Z glossary: blocked reply with mapq
+- 2026-12-10T23:50Z glossary: rejected 'MAPQ' (coinage: 4 titles in Europe PMC and OpenAlex)
+- 2026-12-10T23:50Z audit: first audit; 7 rows have wave-1 evidence on unmerged branches; D13 term fixed; D27 nearest-settings QC for cells without real tracks; D17 default arm waits on library-variation retry
+- 2026-12-10T23:55Z wave 1 complete; C16 libvar 13/23 vs Average 18; D28 round 1 scores Average-alone control with NB noise
+- 2026-12-10T23:55Z glossary: blocked reply with autocorrelation
+- 2026-12-10T23:55Z glossary: admitted 'autocorrelation' (English word, Zipf 2.1)
+- 2026-12-10T23:59Z merged 6 of 7 wave-1 chunks; C14 sent back: count-model calibration used the wrong unit, 0.750 void
