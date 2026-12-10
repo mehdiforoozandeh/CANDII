@@ -39,6 +39,6 @@ _(optional: the pre-registered rules — endpoints, thresholds, scope — locked
 
 - `h110` [[h110_adding_synthetic_tracks_that_carry_the_b|Adding synthetic tracks that carry the blind sequencing setup (100 bp, paired-end, Snyder lab, platform OBI:0002049) in every assay class, with covariate effects measured on real EIC views, makes miniCANDI's validation prediction robust to that setup]] — *open*
 - `h111` [[h111_a_minicandi_trained_only_on_fully_synthe|A miniCANDI trained only on fully synthetic tracks (no real experiment) transfers to real EIC validation targets]] — *leaning · weak*
-- `h112` [[h112_under_the_eic_fair_protocol_targets_pred|Under the EIC-fair protocol (targets predicted at their class's training-typical setup), adding synthetic tracks that span many sequencing setups raises miniCANDI's agreement with real targets whose true setup is paired-end 100 bp or Snyder lab]] — *leaning · weak*
+- `h112` [[h112_under_the_eic_fair_protocol_targets_pred|Under the EIC-fair protocol (targets predicted at their class's training-typical setup), adding synthetic tracks that span many sequencing setups raises miniCANDI's agreement with real targets whose true setup is paired-end 100 bp or Snyder lab]] — *leaning · moderate*
 - `q104` _(Q)_ [[q104_how_do_read_length_run_type_mapping_qual|How do read length, run type, mapping-quality filter, duplicate removal, depth and lab change binned read counts in the EIC training data?]] — *leaning · moderate*
 <!-- crux:ledger:end -->
