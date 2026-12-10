@@ -342,3 +342,65 @@ Generation is deterministic for given priors, inputs, seed and `--counts-root` (
 the worker count; `test_regeneration_is_reproducible`). h5 datasets are written without
 timestamps; `CONTENT_SHA256.tsv` (sha256 of the decoded arrays) and `TABLES_SHA256` check a
 regenerated set against the Fir run independent of the h5 / zlib build.
+
+## Version 5: the covariate transforms wired (`priors_covfx_v5.json`)
+
+The per-covariate research (`cruxvault/results/t412_covfx/<name>/REPORT.md`, code in
+`tools/t412/covfx/`) validated one transform per covariate against no transform and a random
+transform on held-out experiments. Version 5 wires the transforms that passed into
+`--biology average`. All new behavior is behind priors keys. Their defaults give the version-4
+output bit for bit (`test_v4_priors_output_is_bit_exact`, digests saved before the change).
+
+Wired:
+- depth: depth arms thin the deduplicated base units (`depth.thin_after_dedup` = 1). The base is
+  deduplicated once and cached, so every depth arm is a nested subset of the base, as in the
+  real arms.
+- read length: `map.se_beta.<s>`, `map.se_beta_sd.<s>`, `map.pe_beta.<s>`, `map.pe_beta_sd.<s>`
+  from `covfx.readlen.to_priors` (crop 36 and crop 50 passed, and beat a depth-matched null).
+- MAPQ: the kept fraction per stratum and new MAPQ-0 reads
+  `lost(i) = q0_local[s] lam(i) + q0_uniform[s] mean(lam)` (`mapq0_lost`; mean over the valid
+  bins of the chromosome; `lam` = the kept rate), drawn as Poisson. Version 4 used
+  `lam0 (1 - m)`. `map.mapq_param_set` picks one set of (b, c) for both parts, so the base
+  kept fraction and the drawn MAPQ-0 extras agree (foreman ruling 2026-12-10):
+  "calibrated" (the value in the file): `map.base_log_cal`, `map.q0_local_cal`,
+  `map.q0_uniform_cal`, all from the k-scaled b' = 1 + k (b - 1), c' = k c;
+  "least_squares": `map.base_log`, `map.q0_local` (b - 1), `map.q0_uniform` (c).
+  All come from `covfx.mapq.to_priors` (the calibrated set: `to_priors` of the k-scaled
+  parameters). "" = version 4 (`map.base_log`, `lam0 (1 - m)`). A set needs `--features`.
+- deduplication: synthgen's own `_dedup` form with `dedup.positions_per_bin` = 40 (on units) and
+  `dedup.pe_position_mult` = 100 (version-4 value), and `dup.<class>.rate` from
+  `covfx.dedup.to_priors` (already r = d / (1 - d)). `covfx.dedup.apply` is not used: it
+  differs from `_dedup` by 9-25 %.
+- library enrichment spread (a measured prior, not a transform): `library.enrich_logsd.<class>`
+  = 0.745 for histone classes and 0.157 for accessibility classes (DECISIONS 2026-12-10).
+  `enrich_logsd(P, assay)` falls back to `library.enrich_logsd` (0.9).
+
+Not wired:
+- lab and platform (labplat): failed (GC-curve gain inside the null); the version-4 nuisance
+  draws stay.
+- library transform: failed against a fair random arm; only its spread is used (above).
+- run type, single-end vs paired-end (runtype se): did not beat the depth-matched null;
+  `map.sepe.*` keep their version-4 values.
+- run type, extension (runtype ext): its gain was denoising (a wrong-direction blur gained as
+  much); `ext.*` and `xcor.*` keep their version-4 values.
+- `dup.<class>.signal_exp`: kept at the version-4 calibrated values (foreman decision). The
+  dedup chunk fitted its exponents with `apply`'s observed-count weighting, which `_dedup`
+  does not use.
+- `pipeline_id`, `pipeline_version_id`: label only (no isolating pair; mapq REPORT).
+
+The file is `priors_calibrated_v3_anchored.json` (the version-4 priors) plus the keys listed in
+its `_covfx.changed_keys`; every other key keeps its version-4 value
+(`test_v5_priors_file_is_v4_plus_covfx_keys`). It was built from the committed
+`default_params()` of each module (`to_priors`), plus `depth.thin_after_dedup` = 1, the k-scaled
+MAPQ set, P = 40, pe_mult = 100 and the per-class library spread. On Solar, with the fold-free
+(xpe) anchor Average and features, so the 15 fold experiments never enter:
+
+    SET=covfx_v5 sbatch tools/t412/synthgen_job.sh                          # version 5
+    SET=v3_anchored BIOLOGY=average \
+        ANCHOR=$DATA/aux/eic_v1_3_1_c3_xpe_average.h5 \
+        FEATURES=$DATA/aux/t412_covstudy_features_xpe.h5 sbatch tools/t412/synthgen_job.sh
+
+`SET=covfx_v5` sets these two files itself; `SET=v3_anchored` has no anchor default.
+Bit-exactness: `test_v4_priors_output_is_bit_exact` compares average-mode and planted-mode
+digests against the output of the synthgen.py of commit 9092514e. Not checked:
+the realism of the version-5 output on real-size data (the realism run does this).

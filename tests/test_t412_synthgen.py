@@ -653,3 +653,273 @@ def test_average_biology_follows_the_average_and_dedup_caps(gen, tmp_path):
     assert out[2.0][0] < out[0.0][0]                        # the dedup cap lowers the peaks
     with pytest.raises(ValueError):
         G.generate(tmp_path / "noavg", tmp / "genome_src", COV, n_cells=1, biology="average")
+
+
+# ------------------------------------------------------------------ version 5 (covfx wiring)
+
+V4_PRIORS = _ROOT / "tools" / "t412" / "priors_calibrated_v3_anchored.json"
+V5_PRIORS = _ROOT / "tools" / "t412" / "priors_covfx_v5.json"
+AVG_ASSAYS = ["H3K4me3", "H3K27me3", "DNase-seq", "ATAC-seq", C.CONTROL]
+ALL_ARMS = ("depth0.50", "depth0.25", "depth0.125", "mapq0", "nodedup")
+#: tiny-genome overrides: more reads per bin (the genome is 26 k bins, not 124 M)
+SMALL = {"genome.bins_total": 2.0e5, "setup.blind_view_frac": 1.0}
+
+
+def _avg_h5(path: Path, seed: int = 5) -> Path:
+    """An Average h5 for AVG_ASSAYS on the tiny genome: background 0.5, ten 7-bin peaks of 60."""
+    rng = np.random.default_rng(seed)
+    with h5py.File(path, "w") as f:
+        for track in AVG_ASSAYS:
+            g = f.create_group(track)
+            g.attrs["n_cells"] = 2
+            for c, nb in CHROMS.items():
+                x = np.full(nb, 0.5, np.float32)
+                for q in rng.choice(np.arange(300, nb - 300), 10, replace=False):
+                    x[q - 3:q + 4] = 60.0
+                g.create_dataset(c, data=x)
+    return path
+
+
+def _avg_digest(tmp: Path, name: str, priors: dict, seed: int = 4, biology: str = "average",
+                gen=None) -> str:
+    """sha256 of a set with every arm: the decoded counts / pr1 / pr2 of every row
+    (`content_sums`), measurements.tsv and pairs.tsv. counts_root fixes the written paths.
+    `gen`: the synthgen module to run (default G; the fixture used the base commit's copy)."""
+    gen = G if gen is None else gen
+    import hashlib
+    gdir = tmp / "genome_src"
+    if not gdir.exists():
+        _genome(gdir)
+    feats = G.genome_features(gdir, tmp / f"gf_{name}.h5", 24)
+    fh = _features(gdir, tmp / f"features_{name}.h5", feats)
+    avg = _avg_h5(tmp / f"avg_{name}.h5")
+    pri = tmp / f"priors_{name}.json"
+    pri.write_text(json.dumps(priors))
+    td = gen.generate(tmp / name, gdir, COV, priors=pri, n_cells=2, n_views=2,
+                      assays=AVG_ASSAYS, arms=ALL_ARMS, seed=seed, biology=biology,
+                      anchor_average=avg if biology == "average" else None, features=fh,
+                      counts_root="/fixed/root")
+    h = hashlib.sha256(json.dumps(gen.content_sums(tmp / name)).encode())
+    h.update((td / "measurements.tsv").read_bytes())
+    h.update((td / "pairs.tsv").read_bytes())
+    return h.hexdigest()
+
+
+def _v4_configs() -> dict:
+    """name -> (priors, biology) of the version-4 bit-exact fixture."""
+    v4 = json.loads(V4_PRIORS.read_text())
+    d40 = {"dedup.positions_per_bin": 40.0, "dedup.pe_position_mult": 100.0}
+    annot = {f"annot.{k}": v for k, v in PRIORS["annot"].items()}
+    return {"v4file": ({**v4, **SMALL}, "average"),
+            "v4file_dedup40": ({**v4, **SMALL, **d40}, "average"),
+            "planted_v4file_dedup40": ({**v4, **SMALL, **d40, **annot}, "planted")}
+
+
+#: digests of `_avg_digest` under the version-4 priors, computed by running the synthgen.py of
+#: commit 9092514e (before the version-5 wiring; `git show 9092514e:tools/t412/synthgen.py`);
+#: a change here is a defect of the version-5 code
+V4_DIGESTS = {
+    "v4file": "37420dec8291e502f34fbe6a94f2fea6dc8c1f31994ace1b7e92f69a892c052a",
+    "v4file_dedup40": "d6ca3c6cd73f7be27c13a55d12b5ca8143bb40567f4e9b746faecbe01ba21091",
+    "planted_v4file_dedup40":
+        "e4edcb8570452662f0af367e11e26feee59bda21db111b0f597815985213a6cd",
+}
+
+
+def test_v4_priors_output_is_bit_exact(tmp_path):
+    """Under the version-4 priors (also with the dedup cap on) the average-mode and the planted
+    output (decoded arrays of every arm, measurements.tsv, pairs.tsv) equal the output of the
+    pre-version-5 code."""
+    for name, (pri, bio) in _v4_configs().items():
+        assert _avg_digest(tmp_path, name, pri, biology=bio) == V4_DIGESTS[name], name
+
+
+def test_v5_priors_file_is_v4_plus_covfx_keys():
+    v4 = json.loads(V4_PRIORS.read_text())
+    v5 = json.loads(V5_PRIORS.read_text())
+    P, unknown = G.load_priors(V5_PRIORS)
+    assert unknown == []
+    changed = set(v5["_covfx"]["changed_keys"])
+    # every key not named as changed keeps its version-4 value
+    assert all(v5[k] == v for k, v in v4.items() if not k.startswith("_") and k not in changed)
+    assert P["map.mapq_param_set"] == "calibrated"
+    assert P["dedup.positions_per_bin"] == 40.0 and P["dedup.pe_position_mult"] == 100.0
+    assert P["depth.thin_after_dedup"] == 1.0
+    # not wired: lab / platform effects, runtype (map.sepe), view.snr_sd keep version 4
+    for k in v4:
+        if k.startswith(("lab.", "platform.", "map.sepe", "view.snr_sd", "ext.")):
+            assert k not in changed, k
+    # the least-squares set is selectable and differs from the calibrated one
+    s = 8
+    assert P[f"map.q0_local.narrow_histone.{s}"] > P[f"map.q0_local_cal.narrow_histone.{s}"] > 0
+
+
+def test_enrich_logsd_differs_by_class(tmp_path, monkeypatch):
+    P4, _ = G.load_priors(V4_PRIORS)
+    P5, _ = G.load_priors(V5_PRIORS)
+    assert G.enrich_logsd(P4, "H3K4me3") == G.enrich_logsd(P4, "DNase-seq") == 0.9
+    assert G.enrich_logsd(P5, "H3K4me3") == G.enrich_logsd(P5, "H3K27me3") == 0.745
+    assert G.enrich_logsd(P5, "DNase-seq") == G.enrich_logsd(P5, "ATAC-seq") == 0.157
+    # the realized s_l of `_gen_cell_average` (captured before any view is simulated)
+    seen = []
+    monkeypatch.setattr(G, "_cell_rows",
+                        lambda cell, *a: (seen.append(dict(cell.lib_s)), [[], []])[1])
+    _genome(tmp_path / "g")
+    avg = _avg_h5(tmp_path / "avg.h5")
+    pri = tmp_path / "v5.json"
+    pri.write_text(V5_PRIORS.read_text())
+    feats = G.genome_features(tmp_path / "g", tmp_path / "gf.h5", 24)
+    fh = _features(tmp_path / "g", tmp_path / "features.h5", feats)
+    G.generate(tmp_path / "s", tmp_path / "g", COV, priors=pri, n_cells=40, n_views=1,
+               assays=["H3K4me3", "DNase-seq", C.CONTROL], seed=9, biology="average",
+               anchor_average=avg, features=fh)
+    sd = {a: float(np.std([np.log(d[a]) for d in seen])) for a in ("H3K4me3", "DNase-seq")}
+    assert len(seen) == 40
+    assert 0.5 < sd["H3K4me3"] < 1.0 and sd["DNase-seq"] < 0.3
+
+
+def test_v5_mapq_param_sets_drive_the_added_reads():
+    """`mapq0_lost`: the added rate is q0_local[s] lam + q0_uniform[s] mean(lam) of the chosen set;
+    the realized lost units of a ViewSim recover both parts per stratum."""
+    P5, _ = G.load_priors(V5_PRIORS)
+    n_s, cls = 40000, "accessibility_dnase"
+    mapcls = np.repeat(np.arange(G.N_MAP), n_s).astype(np.int8)
+    lam = np.tile(np.repeat([1.0, 9.0], n_s // 2), G.N_MAP)          # mean 5 in every stratum
+    ft = G.Feat(gc=None, cpg=None, uniq=None, valid=np.ones(lam.size, bool), mapcls=mapcls)
+    lost = {}
+    for qset, sfx in (("calibrated", "_cal"), ("least_squares", "")):
+        P = {**P5, "map.mapq_param_set": qset}
+        L = G.mapq0_lost(P, cls, lam, lam, np.ones_like(lam), ft)
+        lost[qset] = L
+        sim = G.ViewSim(cls, lam, L, 1e6, False, 150.0, 1.0, 150.0, np.random.default_rng(2))
+        u = sim.lost[0].astype(float)
+        for s in range(1, G.N_MAP):
+            lo = slice(s * n_s, s * n_s + n_s // 2)
+            hi = slice(s * n_s + n_s // 2, (s + 1) * n_s)
+            r_lo, r_hi = u[lo].mean() / 1.0, u[hi].mean() / 9.0
+            qu = (r_lo - r_hi) / (5.0 - 5.0 / 9.0)
+            ql = r_hi - qu * 5.0 / 9.0
+            el, eu = P[f"map.q0_local{sfx}.{cls}.{s}"], P[f"map.q0_uniform{sfx}.{cls}.{s}"]
+            assert abs(ql - el) < 0.05 + 0.05 * el, (qset, s, ql, el)
+            assert abs(qu - eu) < 0.05 + 0.05 * eu, (qset, s, qu, eu)
+    assert not np.allclose(lost["calibrated"], lost["least_squares"])
+    v4 = G.mapq0_lost({**P5, "map.mapq_param_set": ""}, cls, lam, lam, np.full_like(lam, 0.5), ft)
+    assert np.allclose(v4, 0.5 * lam)                               # version 4: lam0 (1 - m)
+    # the calibrated set's kept fraction comes from the same k-scaled b, c
+    Pc, Pl = {**P5, "map.mapq_param_set": "calibrated"}, {**P5, "map.mapq_param_set": "least_squares"}
+    assert not np.allclose(G.map_table(Pc, cls, 36, False), G.map_table(Pl, cls, 36, False))
+
+
+def test_v5_shorter_reads_lose_reads_in_low_mappability_bins():
+    P5, _ = G.load_priors(V5_PRIORS)
+    for cls in ("narrow_histone", "accessibility_dnase"):
+        m36, m100 = G.map_table(P5, cls, 36, False), G.map_table(P5, cls, 100, False)
+        assert (m36[1:8] < m100[1:8]).all()              # every lower-mappability stratum
+        assert m36[5] < 0.5 * m100[5]                    # strongly so in a repeat stratum
+        assert abs(np.log(m36[0] / m100[0])) < 0.01      # most mappable half: no change
+
+
+def test_v5_depth_arms_are_nested_subsets_of_the_deduped_base():
+    """ViewSim with the dedup cap: thinning after dedup gives arms that never exceed the base in
+    any unit class, and a saturated bin's arm is about q x the cap (version 4: near the cap)."""
+    n = 400
+    lam = np.full(n, 2.0)
+    lam[100:200] = 400.0                                 # saturated under P = 5 per strand
+    ratio = {}
+    for after in (False, True):
+        sim = G.ViewSim("narrow_histone", lam, np.zeros(n), 1e6, False, 200.0, 1.0, 200.0,
+                        np.random.default_rng(1), 0.1, 0.0, 5.0, 100.0,
+                        thin_after_dedup=after)
+        base = sim.files(None)[0]
+        arm = sim.files("depth0.25")[0]
+        if after:
+            bu, bp = sim._base()
+            assert all((u >= 0).all() for u in bu)
+            assert (arm <= base).all()
+        ratio[after] = arm[120:180].mean() / base[120:180].mean()
+    assert abs(ratio[True] - 0.25) < 0.05
+    assert ratio[False] > 0.6                            # version 4: the cap hides the thinning
+
+
+def _v5_generate(tmp: Path, name: str, extra: dict | None = None):
+    if not (tmp / "genome_src").exists():
+        _genome(tmp / "genome_src")
+    feats = G.genome_features(tmp / "genome_src", tmp / "gf.h5", 24)
+    fh = _features(tmp / "genome_src", tmp / "features.h5", feats)
+    avg = _avg_h5(tmp / "avg.h5")
+    pri = tmp / f"{name}.json"
+    pri.write_text(json.dumps({**json.loads(V5_PRIORS.read_text()),
+                               "genome.bins_total": 1.0e7, "setup.blind_view_frac": 1.0,
+                               **(extra or {})}))
+    td = G.generate(tmp / name, tmp / "genome_src", COV, priors=pri, n_cells=2, n_views=2,
+                    assays=AVG_ASSAYS, arms=ALL_ARMS, seed=4, biology="average",
+                    anchor_average=avg, features=fh)
+    G.load_map_features(fh, feats)
+    return td, feats, avg
+
+
+@pytest.fixture(scope="module")
+def v5set(tmp_path_factory):
+    td, feats, avg = _v5_generate(tmp_path_factory.mktemp("v5"), "syn")
+    with h5py.File(avg) as f:
+        peaks = {c: f["H3K4me3"][c][:] >= 60.0 for c in CHROMS}
+    return td, feats, peaks
+
+
+def test_v5_mapq_param_set_changes_the_mapq0_arms(tmp_path):
+    """"calibrated", "least_squares" and "" (version 4) give three different mapq0 arms."""
+    sums = {}
+    for qset in ("calibrated", "least_squares", ""):
+        td, _, _ = _v5_generate(tmp_path, f"q{qset or 'v4'}", {"map.mapq_param_set": qset})
+        rows = [r for r in _rows(td) if r["arm_knob"] == "mapq"]
+        X = _arrays(rows, lambda r: r["measurement_id"])
+        sums[qset] = np.array([X[m][c].sum() for m in sorted(X) for c in CHROMS])
+    assert not np.array_equal(sums["calibrated"], sums["least_squares"])
+    assert not np.array_equal(sums["calibrated"], sums[""])
+    assert not np.array_equal(sums["least_squares"], sums[""])
+
+
+def _arrays(rows, mid_of):
+    out = {}
+    for r in rows:
+        with h5py.File(r["counts_path"].split(":", 1)[1]) as f:
+            out[mid_of(r)] = {c: f[c][:].astype(np.float64) for c in CHROMS}
+    return out
+
+
+def test_v5_generate_arms_follow_the_wired_transforms(v5set):
+    td, feats, peaks = v5set
+    rows = _rows(td)
+    X = _arrays(rows, lambda r: r["measurement_id"])
+    by_base = {}
+    for r in rows:
+        if r["arm_knob"]:
+            by_base.setdefault(r["parent_measurement_id"], {})[r["arm_knob"] + r["arm_value"]] = (
+                r["measurement_id"])
+    num, den = np.zeros(G.N_MAP), np.zeros(G.N_MAP)
+    for base, arms in by_base.items():
+        b = X[base]
+        for k in ("depth0.50", "depth0.25", "depth0.125"):          # nested subsets
+            for c in CHROMS:
+                assert (X[arms[k]][c] <= b[c]).all(), (base, k)
+        for c in CHROMS:                                            # MAPQ-0 extra by stratum
+            v, s = feats[c].valid, feats[c].mapcls
+            extra = X[arms["mapq0"]][c] - b[c]       # mapq0 is deduped anew: compare sums
+            num += np.bincount(s[v], extra[v], G.N_MAP)
+            den += np.bincount(s[v], b[c][v], G.N_MAP)
+    rel = num / np.maximum(den, 1)
+    assert rel[-2:].mean() > 3 * rel[0]          # mapq0 adds reads in low-mappability bins
+    # dedup caps strong bins: the deduped base keeps a smaller share of the nodedup reads at
+    # the H3K4me3 peaks than in the background
+    assay = {r["measurement_id"]: r["assay"] for r in rows}
+    pk, bg = np.zeros(2), np.zeros(2)
+    for base, arms in by_base.items():
+        if assay[base] != "H3K4me3":
+            continue
+        for c in CHROMS:
+            p = peaks[c]
+            v = feats[c].valid & ~np.convolve(p, np.ones(41), "same").astype(bool)
+            pk += [X[base][c][p].sum(), X[arms["nodedup"]][c][p].sum()]
+            bg += [X[base][c][v].sum(), X[arms["nodedup"]][c][v].sum()]
+    assert pk[1] > 0 and bg[1] > 0
+    assert pk[0] / pk[1] < bg[0] / bg[1]

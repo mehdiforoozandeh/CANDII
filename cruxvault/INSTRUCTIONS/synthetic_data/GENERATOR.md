@@ -75,6 +75,27 @@ pairs that isolate the covariate (same experiment, one covariate changed). A tra
 only if it beats both no transform and a random transform on held-out experiments. Results go
 to `cruxvault/results/t412_covfx/<covariate>/REPORT.md`; code to `tools/t412/covfx/`.
 
+Version 5 wires the transforms that passed into `--biology average` under
+`tools/t412/priors_covfx_v5.json`. Under the version-4 priors the output is unchanged, bit for
+bit. Details and keys: `tools/t412/SYNTHGEN.md`, section "Version 5".
+
+Wired:
+- depth: depth arms thin the deduplicated base units, so each arm is a nested subset of the base.
+- read length: the measured mappability slope per map stratum (`map.se_beta`, `map.pe_beta`).
+- MAPQ: kept fraction per stratum, and MAPQ-0 reads = a local part (x the kept rate) plus a
+  uniform part (x the mean rate). One key picks one parameter set for both: the k-scaled set
+  by default, or least squares.
+- deduplication: the cap `P (1 - exp(-n / P))` with P = 40 per strand, the paired-end multiplier
+  100, and the measured duplicate rate per class.
+  The duplicate weighting exponent (`dup.<class>.signal_exp`) keeps its version-4 value.
+- library enrichment spread (prior only): log SD 0.745 for histone, 0.157 for accessibility.
+
+Not wired:
+- lab and platform: failed; the per-view nuisance draws stay.
+- library transform: failed against a fair random transform.
+- run type (single-end vs paired-end, and extension): did not beat a depth-matched null.
+- pipeline and pipeline version: label only; no pair isolates them.
+
 ## 4. Sampling
 
 1. Units (fragments or cuts) per bin: `N_l(i) ~ NB(mean = lambda_l(i), size = r_a)`. The NB
