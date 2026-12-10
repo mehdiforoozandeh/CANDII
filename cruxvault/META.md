@@ -167,4 +167,4 @@ Root: [[candii]]
 - **Questions** (89): open 25 · leaning 52 · settled 12 · parked 0
 - **Hypotheses** (66): open 16 · leaning 33 · settled 11 · parked 6
 - **Confidence**: weak 26 · moderate 59 · strong 23
-- **Findings**: 189
+- **Findings**: 190
