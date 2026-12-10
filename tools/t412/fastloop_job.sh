@@ -18,7 +18,7 @@
 #SBATCH -o /project/compbio-lab/mfa76/slurm-logs/t412fl-%j.out
 set -euo pipefail
 TABLES=$1; NAME=$2; SEED=$3; shift 3
-CODE=${T412_CODE:-/project/compbio-lab/mfa76/t412/code}
+CODE=${CODE:-${T412_CODE:-/project/compbio-lab/mfa76/t412/code}}  # CODE (or T412_CODE): code dir
 PY=/project/compbio-lab/mfa76/envs/t412/bin/python
 export PYTHONPATH=$CODE/src:$CODE/tools
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4

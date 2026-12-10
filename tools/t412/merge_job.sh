@@ -7,7 +7,8 @@
 #SBATCH -t 01:00:00
 #SBATCH --output=/project/compbio-lab/mfa76/slurm-logs/%x-%j.out
 set -euo pipefail
-cd /project/compbio-lab/mfa76/t412/code; export PYTHONPATH=$PWD/src:$PWD/tools
+# CODE: the code dir to run (default the original fast-loop copy)
+cd "${CODE:-/project/compbio-lab/mfa76/t412/code}"; export PYTHONPATH=$PWD/src:$PWD/tools
 D=/project/compbio-lab/mfa76/t412/data; S=/project/compbio-lab/mfa76/t412/synth
 for spec in "$@"; do  # spec = set:mix[:syn_frac]
   IFS=: read -r set_ mix frac <<< "$spec"; arm=${set_}__${mix}${frac:+_f$frac}
