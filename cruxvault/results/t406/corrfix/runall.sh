@@ -11,7 +11,8 @@
 #               board's within 0.002, and its k = 1 recompute must match the stored raw track
 #               within 1e-3. Then the array 1-56 (%12). `PENDING`.
 #   3. pull     when all 57 row files exist: corrfix_rows.tsv, corrfix_checks.tsv, then corrfix
-#               collect writes the arm tables here; cost_cpu_h goes to JOBS.txt.
+#               collect writes the arm tables here when arm_verdicts.tsv is absent; cost_cpu_h
+#               goes to JOBS.txt. The Fir code copy was built from commit af051ee2 (JOBS.txt).
 #   4. manifest MANIFEST.tsv when absent, then re-hash every row.
 # Outputs on Fir: /scratch/mforooz/t406/corrfix/{code,rows,logs}. ssh exit 69/255: `hpc up fir`.
 set -euo pipefail
@@ -86,8 +87,9 @@ if [ ! -s corrfix_rows.tsv ]; then
     printf 'cost_cpu_h\t%s\n' "$C" >> JOBS.txt
   fi
 fi
-"$PY" -m tools.t406.corrfix collect --rows corrfix_rows.tsv --checks corrfix_checks.tsv \
-  --fair-table ../fair/fair_val_per_target.tsv --proxy-table ../pefold_run/proxy_per_target.tsv --out .
+[ -s arm_verdicts.tsv ] || "$PY" -m tools.t406.corrfix collect --rows corrfix_rows.tsv \
+  --checks corrfix_checks.tsv --fair-table ../fair/fair_val_per_target.tsv \
+  --proxy-table ../pefold_run/proxy_per_target.tsv --out .
 
 # 4. manifest
 hash() { shasum -a 256 "$1" | cut -d' ' -f1; }
