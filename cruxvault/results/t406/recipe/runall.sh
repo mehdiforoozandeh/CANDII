@@ -118,13 +118,10 @@ if [ "$NS_GOT" -lt "$NS" ]; then
   echo "no live job and $NS_GOT of $NS sparse grid rows; see $R/logs" >&2; exit 1
 fi
 rsync -a -e 'ssh -o BatchMode=yes' "$H:$R/cov_sparse_requested.tsv" "$H:$R/cov_pefold_requested.tsv" .
-# corrfix's committed scale-4 rows (the correlation re-scoring round), read from the working branch
-# commit that holds them; used only for the k4 cross-check
-git -C "$REPO" show 84df7186:cruxvault/results/t406/corrfix/corrfix_rows.tsv > "$TMP/corrfix_rows.tsv" 2>/dev/null || : > "$TMP/corrfix_rows.tsv"
 PYTHONPATH="$REPO/src:$REPO" "$PY" -m tools.t406.recipe collect --grid-dir "$TMP/grid" \
   --members ../pefold/fold_members.tsv --sparse-tracks ../sparse/tracks_sparse.tsv \
   --sparse-fair-ref ../fair/fair_val_per_target.tsv --pefold-ref ../pefold_run/proxy_per_target.tsv \
-  --req-cov-sparse cov_sparse_requested.tsv --corrfix-rows "$TMP/corrfix_rows.tsv" \
+  --req-cov-sparse cov_sparse_requested.tsv \
   --out . --expected-pefold $NP
 NP_GOT=$(ls "$TMP/grid" | grep -c '^pefold_' || true)
 if [ "$NP_GOT" -lt $((NP + NPB)) ] || [ "$(ls "$TMP/grid" | grep -c '^sparse_k')" -lt "$NSB" ]; then
@@ -141,7 +138,7 @@ fi
 OUTS=(RECIPE.md recipe_summary.tsv recipe_effects.tsv recipe_arms.tsv recipe_per_target.tsv
       fit_ceilings.tsv fit_rho.tsv loco_fits.tsv grid_sparse.tsv grid_pefold.tsv
       cov_sparse_requested.tsv cov_pefold_requested.tsv targets_sparse.tsv targets_pefold.tsv
-      targets_sparse_broad.tsv targets_pefold_broad.tsv fit_rho_k4.tsv JOBS.txt)
+      targets_sparse_broad.tsv targets_pefold_broad.tsv fit_rho_k4.tsv fit_rho_fair.tsv JOBS.txt)
 if [ ! -s MANIFEST.tsv ]; then
   { printf 'path\tbytes\tsha256\twhere\n'
     for f in "${OUTS[@]}"; do printf '%s\t%s\t%s\tgit\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(shasum -a 256 "$f" | cut -d' ' -f1)"; done

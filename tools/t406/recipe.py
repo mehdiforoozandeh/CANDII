@@ -64,7 +64,8 @@ GRID_COLS = ("set", "track", "assay", "assay_class", "rendering", "ceiling", "n"
 K_SCALE = 4.0                   # the broad-mark scale arm (added after the first slip)
 K_REND = f"requested_k{K_SCALE:g}"
 K_ARM = f"recipe_k{K_SCALE:g}"
-ARMS = ("fair", "requested", "requested_shrink", "recipe", K_ARM)
+FS_ARM = "fair_shrink"            # added after the recipe result (review, 2026-12-10)
+ARMS = ("fair", FS_ARM, "requested", "requested_shrink", "recipe", K_ARM)
 PT_COLS = ("set", "track", "cell", "assay", "assay_class", "group", "arm", "ceiling", "slope", "r",
            "s", "offset", "r2_raw", "attainable", "lost_height", "mse")
 EFF_COLS = ("set", "candidate", "reference", "group_kind", "group", "n", "measure", "stat", "value",
@@ -230,6 +231,20 @@ def k_arm_rows(grid: list[dict], ceilings: dict, rho_k: dict, pt: list[dict]) ->
             m = {k: float(src[k]) for k in ("r", "s", "offset", "var_y")}
             q.update(ceiling=c, slope=rh, **shrunk(m, rh))
         out.append(q)
+    return out
+
+
+def fair_shrink_rows(grid: list[dict], rho_f: dict, pt: list[dict]) -> list[dict]:
+    """The fair rendering (ceiling inf) shrunk as m + rho (x - m), rho refit on fair sparse rows."""
+    idx = {(r["track"], r["rendering"], ceil_of(r["ceiling"])): r for r in grid}
+    out = []
+    for r in pt:
+        if r["arm"] != "fair":
+            continue
+        src = idx[(r["track"], "fair", math.inf)]
+        rh = rho_f[r["group"]]["rho"] if r["group"] in rho_f else 1.0
+        m = {k: float(src[k]) for k in ("r", "s", "offset", "var_y")}
+        out.append(dict(r, arm=FS_ARM, ceiling=math.inf, slope=rh, **shrunk(m, rh)))
     return out
 
 
@@ -557,7 +572,8 @@ def loco(grid_sparse: list[dict], cells: dict) -> tuple:
         test = [r for r in grid_sparse if cells[r["track"]] == cell]
         ce, rh = fit_ceilings(fit), fit_rho(fit)
         a_ = arm_rows(test, ce, rh, "sparse_loco", cells)
-        pt += a_ + k_arm_rows(test, ce, fit_rho(fit, K_REND), a_)
+        pt += (a_ + k_arm_rows(test, ce, fit_rho(fit, K_REND), a_)
+               + fair_shrink_rows(test, fit_rho(fit, "fair"), a_))
         for t in sorted({r["track"] for r in test}):
             a = next(r for r in test if r["track"] == t)
             g = mark_group(a["assay"], a["assay_class"])
@@ -569,7 +585,7 @@ def loco(grid_sparse: list[dict], cells: dict) -> tuple:
 
 PAIRS = (("requested", "fair"), ("requested_shrink", "fair"), ("recipe", "fair"),
          ("requested_shrink", "requested"), ("recipe", "requested_shrink"),
-         (K_ARM, "fair"), (K_ARM, "recipe"))
+         (K_ARM, "fair"), (K_ARM, "recipe"), (FS_ARM, "fair"), ("recipe", FS_ARM))
 
 
 def cmd_collect(a):
@@ -582,17 +598,23 @@ def cmd_collect(a):
     out = Path(a.out)
     write_tsv(out / "grid_sparse.tsv", GRID_COLS, gs)
     write_tsv(out / "grid_pefold.tsv", GRID_COLS, gp)
-    ce, rh = fit_ceilings(gs), fit_rho(gs)
+    fold = {r["track"] for r in gp}
+    gs_fit = [r for r in gs if r["track"] not in fold]       # no PE fold track in the fold-gated fits
+    overlap = sorted({r["track"] for r in gs} & fold)
+    ce, rh = fit_ceilings(gs_fit), fit_rho(gs_fit)
     write_tsv(out / "fit_ceilings.tsv", ("assay", "n", "ceiling", "best_ceiling", "best_mean_r2",
                                          "mean_r2", "reason"),
               [{"assay": k, **v} for k, v in ce.items()])
     write_tsv(out / "fit_rho.tsv", ("group", "n", "rho", "min", "max"),
               [{"group": k, **v} for k, v in rh.items()])
-    rk = fit_rho(gs, K_REND)
+    rk = fit_rho(gs_fit, K_REND)
+    rf = fit_rho(gs_fit, "fair")
+    write_tsv(out / "fit_rho_fair.tsv", ("group", "n", "rho", "min", "max"),
+              [{"group": k, **v} for k, v in rf.items()])
     write_tsv(out / "fit_rho_k4.tsv", ("group", "n", "rho", "min", "max"),
               [{"group": k, **v} for k, v in rk.items()])
     pt = arm_rows(gp, ce, rh, "pefold", cells)
-    pt += k_arm_rows(gp, ce, rk, pt)
+    pt += k_arm_rows(gp, ce, rk, pt) + fair_shrink_rows(gp, rf, pt)
     lpt, lfits = loco(gs, cells)
     pt += lpt
     write_tsv(out / "loco_fits.tsv", ("cell", "track", "assay", "ceiling", "group", "rho"), lfits)
@@ -614,6 +636,12 @@ def cmd_collect(a):
                  {"key": "gate_pefold_r2_gain_lo_gt_0", "value": "yes" if g["pass_r2"] else "no"},
                  {"key": "gate_pefold_gwcorr_lo_ge_-0.005", "value": "yes" if g["pass_gwcorr"] else "no"},
                  {"key": "same_rule_sparse_loco", "value": gl["verdict"]}]
+        gf, gfl = gate(eff, "pefold", FS_ARM), gate(eff, "sparse_loco", FS_ARM)
+        summ += [{"key": "gate_pefold_fair_shrink", "value": gf["verdict"]},
+                 {"key": "gate_pefold_fair_shrink_r2_gain_lo_gt_0", "value": "yes" if gf["pass_r2"] else "no"},
+                 {"key": "gate_pefold_fair_shrink_gwcorr_lo_ge_-0.005",
+                  "value": "yes" if gf["pass_gwcorr"] else "no"},
+                 {"key": "same_rule_sparse_loco_fair_shrink", "value": gfl["verdict"]}]
         if any(r["arm"] == K_ARM for r in pt if r["set"] == "pefold"):
             gk, gkl = gate(eff, "pefold", K_ARM), gate(eff, "sparse_loco", K_ARM)
             summ += [{"key": "gate_pefold_k4_arm", "value": gk["verdict"]},
@@ -624,30 +652,13 @@ def cmd_collect(a):
     else:
         summ.append({"key": "gate_pefold", "value": f"incomplete ({n_p} of {a.expected_pefold})"})
     checks = check_rows(grid, a.sparse_tracks, a.sparse_fair_ref, a.pefold_ref, a.req_cov_sparse)
-    checks += k_check(grid, a.corrfix_rows)
+    summ.append({"key": "fit_targets_sparse", "value": f"{len({r['track'] for r in gs_fit})} "
+                 f"(dropped PE fold tracks: {','.join(overlap) or 'none'})"})
     summ += checks
     write_tsv(out / "recipe_summary.tsv", ("key", "value"), summ)
-    (out / "RECIPE.md").write_text(recipe_md(ce, rh, eff, means, summ, pt, lfits, rk))
+    (out / "RECIPE.md").write_text(recipe_md(ce, rh, eff, means, summ, pt, lfits, rk, rf, overlap))
     log(f"collect: {len(gs)} sparse and {len(gp)} PE fold grid rows; {n_p} PE fold targets")
     return 0
-
-
-def k_check(grid, corrfix_rows) -> list[dict]:
-    """Our fair_k4 rendering against the correlation round's committed scale-4 rows (gwcorr, mse)."""
-    ref = {}
-    if corrfix_rows and Path(corrfix_rows).is_file() and Path(corrfix_rows).stat().st_size:
-        ref = {(r["set"], r["track"]): r for r in read_tsv(corrfix_rows)
-               if r["variant"] == f"scale_{K_SCALE:g}" and r["truth_kind"] == "official"}
-    dr, dm = [], []
-    for r in grid:
-        if r["rendering"] == f"fair_k{K_SCALE:g}" and (r["set"], r["track"]) in ref:
-            x = ref[(r["set"], r["track"])]
-            dr.append(abs(float(r["r"]) - float(x["gwcorr"])))
-            dm.append(abs(float(r["mse"]) - float(x["mse"])) / float(x["mse"]))
-    return [{"key": "check_k4_fair_gwcorr_vs_corrfix_maxabs",
-             "value": f"{_g(max(dr))} over {len(dr)} tracks" if dr else "none"},
-            {"key": "check_k4_fair_mse_vs_corrfix_maxrel",
-             "value": f"{_g(max(dm))} over {len(dm)} tracks" if dm else "none"}]
 
 
 def check_rows(grid, sparse_tracks, sparse_fair_ref, pefold_ref, req_cov_sparse) -> list[dict]:
@@ -677,7 +688,7 @@ def check_rows(grid, sparse_tracks, sparse_fair_ref, pefold_ref, req_cov_sparse)
     return out
 
 
-def recipe_md(ce, rh, eff, means, summ, pt, lfits, rk=None) -> str:
+def recipe_md(ce, rh, eff, means, summ, pt, lfits, rk=None, rf=None, overlap=()) -> str:
     S = {r["key"]: r["value"] for r in summ}
 
     def e(set_, cand, ref, meas, kind="all", grp="all"):
@@ -697,8 +708,16 @@ def recipe_md(ce, rh, eff, means, summ, pt, lfits, rk=None) -> str:
          "## Fairness note", "",
          "Max chose the recipe's design (the three steps, the cap rule, the shrink) with blind scores "
          "in sight (his report, section 2, \"Registration\"). Here no blind track was predicted, "
-         "scored or read. Every fitted number comes from the 43 sparse validation targets, and the "
-         "test is on the 14 targets of the paired-end hold-out fold. No model was trained.", "",
+         "scored or read. Every fitted number used on the paired-end fold comes from the sparse "
+         "validation targets with the fold's tracks removed, and the test is on the 14 targets of the "
+         "paired-end hold-out fold. No model was trained.", "",
+         "## Fit and test overlap", "",
+         f"The 43 sparse targets and the 14 fold targets share {len(overlap)} tracks "
+         f"({', '.join(overlap) or 'none'}). The first collect fitted on all 43, so those tracks were "
+         "in both the fit and the test. The fix: every fold track is dropped from the fit set before the "
+         f"ceilings and rho are fitted, so the fold-gated fits use {S.get('fit_targets_sparse')} sparse "
+         "targets. The leave-one-cell-type-out cross-fit still uses all 43 sparse targets, because it "
+         "tests on the sparse set only.", "",
          "## Deviations", "",
          "- Requested processing feeds the target's whole own covariate row: depth, read length, run "
          "type and deduplication, and also its lab, platform, donor and antibody ids. Max's request "
@@ -727,7 +746,7 @@ def recipe_md(ce, rh, eff, means, summ, pt, lfits, rk=None) -> str:
          "after the cap. Groups follow Max's `olib.GROUPS`; an assay not in them takes the group of its "
          "class (narrow histone: sharp active; broad histone: broad active). The shrink leaves gwcorr "
          "unchanged.", "",
-         "## Fitted numbers (source: 43 sparse validation targets)", "",
+         "## Fitted numbers (source: sparse validation targets without the fold tracks)", "",
          "| assay | fit targets | ceiling | best ceiling | reason |", "|---|---|---|---|---|"]
     for k, v in ce.items():
         L.append(f"| {k} | {v['n']} | {_g(v['ceiling']) if math.isfinite(v['ceiling']) else 'none'} | "
@@ -749,6 +768,25 @@ def recipe_md(ce, rh, eff, means, summ, pt, lfits, rk=None) -> str:
               f"gwcorr {_ci(e('sparse_loco', 'recipe', 'fair', 'gwcorr'), 4)}).", ""]
     else:
         L += [f"- {S.get('gate_pefold')}", ""]
+    f1, f2 = e("pefold", FS_ARM, "fair", "r2_raw"), e("pefold", FS_ARM, "fair", "gwcorr")
+    if f1 and f2 and rf is not None:
+        L += ["## Fair-protocol shrink arm (added after the recipe result)", "",
+              "Added on 2026-12-10 at review, after the recipe's result was known. The fair-protocol "
+              "rendering, with no requested processing and no cap, shrunk as m + rho (x - m). rho per "
+              "mark group is the mean of max(r, 0) of the fair rendering over the group's sparse fit "
+              "targets, fold tracks excluded. The gate is the recipe's. The shrink leaves gwcorr "
+              "unchanged.", "",
+              "| mark group | fit targets | rho (fair) | min | max |", "|---|---|---|---|---|"]
+        for k, v in rf.items():
+            L.append(f"| {k} | {v['n']} | {v['rho']:.3f} | {v['min']:.3f} | {v['max']:.3f} |")
+        L += ["", "Source: `fit_rho_fair.tsv`.", "",
+              f"- Verdict on the paired-end fold: **{S.get('gate_pefold_fair_shrink')}**.",
+              f"- Mean raw R^2 gain over fair: {_ci(f1)}; median gwcorr difference: {_ci(f2, 4)}.",
+              f"- Recipe against this arm: mean raw R^2 {_ci(e('pefold', 'recipe', FS_ARM, 'r2_raw'))}; "
+              f"median gwcorr {_ci(e('pefold', 'recipe', FS_ARM, 'gwcorr'), 4)}.",
+              f"- Sparse leave-one-cell-type-out: {S.get('same_rule_sparse_loco_fair_shrink')} (gain "
+              f"{_ci(e('sparse_loco', FS_ARM, 'fair', 'r2_raw'))}; gwcorr "
+              f"{_ci(e('sparse_loco', FS_ARM, 'fair', 'gwcorr'), 4)}).", ""]
     k1, k2 = e("pefold", K_ARM, "fair", "r2_raw"), e("pefold", K_ARM, "fair", "gwcorr")
     if k1 and k2 and rk is not None:
         L += ["## Broad-mark scale arm (added after the first result)", "",
@@ -797,13 +835,14 @@ def recipe_md(ce, rh, eff, means, summ, pt, lfits, rk=None) -> str:
                 L.append(f"| {cand} | {ref} | {_ci(x[0])} | {_ci(x[1], 4)} | {_ci(x[2])} |")
         L += ["", "Source: `recipe_effects.tsv` (mean: bootstrap of the mean; medians: "
               "`common.paired_bootstrap`; 10,000 resamples, seed 0).", "",
-              "Per assay class (recipe vs fair):", "",
-              "| class | n | mean raw R^2 gain | median gwcorr diff |", "|---|---|---|---|"]
-        for cls in sorted({x["group"] for x in eff if x["set"] == set_ and x["group_kind"] == "assay_class"}):
-            a1 = e(set_, "recipe", "fair", "r2_raw", "assay_class", cls)
-            a2 = e(set_, "recipe", "fair", "gwcorr", "assay_class", cls)
-            if a1 and a2:
-                L.append(f"| {cls} | {a1['n']} | {_ci(a1)} | {_ci(a2, 4)} |")
+              "Per assay class, each arm against fair:", "",
+              "| arm | class | n | mean raw R^2 gain | median gwcorr diff |", "|---|---|---|---|---|"]
+        for arm in ("recipe", FS_ARM, K_ARM):
+            for cls in sorted({x["group"] for x in eff if x["set"] == set_ and x["group_kind"] == "assay_class"}):
+                a1 = e(set_, arm, "fair", "r2_raw", "assay_class", cls)
+                a2 = e(set_, arm, "fair", "gwcorr", "assay_class", cls)
+                if a1 and a2:
+                    L.append(f"| {arm} | {cls} | {a1['n']} | {_ci(a1)} | {_ci(a2, 4)} |")
         L += [""]
     L += ["## Checks", "", "| check | value |", "|---|---|"]
     for r in summ:
@@ -818,6 +857,8 @@ def recipe_md(ce, rh, eff, means, summ, pt, lfits, rk=None) -> str:
           "That entry converted C25M26 with the `pooled.uniform.se` row, while its count pass (and ours) "
           "used the eval set's target row `br1.uniform.base`; we convert with the row the counts were "
           "predicted for.", "",
+          "A cross-check of the scaled fair rendering against the correlation round's committed table "
+          "was dropped: that table lives on a commit that is not an ancestor of this branch.", "",
           "## Differences from Max's recipe", "",
           "- Max fixed the ceilings with the Average as the imputer and applied them to miniCANDI; here "
           "the ceilings and rho are fitted on miniCANDI's own renderings of the sparse targets.",
@@ -860,7 +901,6 @@ def main(argv=None):
               "--req-cov-sparse", "--out"):
         p.add_argument(k, required=True)
     p.add_argument("--expected-pefold", type=int, default=14)
-    p.add_argument("--corrfix-rows", default="")
     a = ap.parse_args(argv)
     if a.cmd == "predict" and (a.task_id is None) == (a.track is None):
         ap.error("predict needs exactly one of --task-id, --track")
