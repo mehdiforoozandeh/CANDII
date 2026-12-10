@@ -112,3 +112,15 @@ def test_summarize_ranks_and_reference_delta():
     assert out[0]["d_gwcorr"] == pytest.approx(0.1)
     assert out[0]["d_mse1obs"] == pytest.approx(-5.0)
     assert math.isclose(out[1]["d_gwcorr"], 0.0, abs_tol=1e-12)
+
+
+def test_truth_matched_specs():
+    sp = {s["variant"]: s for s in P.truth_matched_specs(FAIR, "narrow_histone", chip=True)}
+    s = sp["tm_D60M_d210_rescaled"]
+    assert s["kT"] == pytest.approx(1.2 * 210 / 150) and s["kC"] == pytest.approx(1.2)
+    assert s["cov"]["depth_reads"] == 60e6 and s["cov"]["extsize"] == 210.0
+    assert sp["tm_D60M_d210"]["kT"] == pytest.approx(1.2)
+    assert "tm_D30M_d210" in sp
+    dn = P.truth_matched_specs({**FAIR, "extsize": 150.0}, "accessibility_dnase", chip=False)
+    assert len(dn) == 1 and dn[0]["C"] is None and dn[0]["cov"]["extsize"] == 73.0
+    assert dn[0]["kT"] == pytest.approx(2.0 * 73 / 150)

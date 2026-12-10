@@ -4,6 +4,7 @@
 #   job.sh avgctl              class-average training control (all cells' sums + per target cell)
 #   job.sh ladder [chroms]     array task i: pconv ladder on the i-th line of $R/tracks.txt
 #   job.sh infer               array task i: pconv_infer on the i-th ChIP-seq target (chr21)
+#   job.sh ladder_tm           array task i: pconv ladder --set tm (truth-matched settings after F1)
 #   job.sh iscore              array task i: pconv infer-score on the i-th line of $R/tracks_chip.txt
 #SBATCH --account=def-maxwl
 #SBATCH --gres=none
@@ -11,7 +12,7 @@ set -euo pipefail
 MODE=${1:?mode}
 TASK=${SLURM_ARRAY_TASK_ID:-0}
 R=/scratch/mforooz/t406/F3
-CODE=$R/code
+CODE=${CODE:-$R/code}       # ladder_tm runs from the second frozen copy $R/code_tm
 KIT=/project/def-maxwl/mforooz/onion_kit/T399
 RUN=/project/def-maxwl/mforooz/ONION/runs_t401/rcp_combo_w2x_unet_ext/seed0
 TABLES=/project/def-maxwl/mforooz/ONION/tables/eic_v1_3
@@ -59,6 +60,12 @@ case "$MODE" in
     python -m tools.t406.pconv ladder --track "$T" --s1-cov "$S1_COV" --fair-cov "$FAIR_ENTRY/covariates.tsv" \
       --fair-pred "$FAIR_PRED" --fair-raw "$FAIR_ENTRY/raw/$T/$T.npy" --floor-raw "$FLOOR/$T/$T.npy" \
       --truth-cache "$TRUTH" --avg "$R/avg_control.h5" --out "$OUT" ${CH:+--chroms $CH} ;;
+  ladder_tm)
+    T=$(sed -n "$((TASK + 1))p" "$R/tracks.txt"); [ -n "$T" ] || exit 2
+    scorer_env
+    python -m tools.t406.pconv ladder --set tm --track "$T" --s1-cov "$S1_COV" \
+      --fair-cov "$FAIR_ENTRY/covariates.tsv" --fair-pred "$FAIR_PRED" --fair-raw "$FAIR_ENTRY/raw/$T/$T.npy" \
+      --truth-cache "$TRUTH" --out "$R/ladder_tm" ;;
   infer)
     kit_env
     python "$CODE/tools/t406/pconv_infer.py" --kit "$KIT" --run "$RUN" --tables "$TABLES" \

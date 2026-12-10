@@ -73,18 +73,31 @@ if [ -z "$(jobline ladder_mem)" ]; then
   echo "PENDING $L2"; exit 0
 fi
 
+# 1c. truth-matched settings (foreman note after round F1, 2026-12-10): a second frozen code copy
+#     $R/code_tm (the first copy is never refreshed) and a 43-task array of pconv ladder --set tm
+if [ -z "$(jobline ladder_tm)" ]; then
+  remote "mkdir -p $R/code_tm/tools/t406"
+  rsync -a --exclude __pycache__ -e 'ssh -o BatchMode=yes' "$REPO/tools/t406/" "$H:$R/code_tm/tools/t406/"
+  rsync -a -e 'ssh -o BatchMode=yes' job.sh "$H:$R/code_tm/"
+  T2=$(sb "--job-name=t406_f3_tm --time=1:30:00 --cpus-per-task=2 --mem=24000M --export=ALL,CODE=$R/code_tm \
+      --array=0-$((N - 1))%12 --output=$R/logs/%x_%A_%a.out $R/code_tm/job.sh ladder_tm")
+  record ladder_tm "$T2"
+  echo "PENDING $T2"; exit 0
+fi
+
 # 2. pull
-IDS="$(jobline avgctl),$(jobline smoke_ladder),$(jobline ladder),$(jobline ladder_mem),$(jobline infer),$(jobline iscore)"
+IDS="$(jobline avgctl),$(jobline smoke_ladder),$(jobline ladder),$(jobline ladder_mem),$(jobline ladder_tm),$(jobline infer),$(jobline iscore)"
 s="$(states "$IDS")"
 if live "$s"; then echo "PENDING $IDS"; exit 0; fi
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
-for d in ladder iscore; do
+for d in ladder ladder_tm iscore; do
   rsync -a -e 'ssh -o BatchMode=yes' "$H:$R/$d/" "$TMP/$d/"
 done
 rsync -a -e 'ssh -o BatchMode=yes' "$H:$R/avg_control.controls.tsv" avg_controls.tsv
 rsync -a -e 'ssh -o BatchMode=yes' "$H:$R/infer/" --include='*.json' --exclude='*' "$TMP/infer/"
 PYTHONPATH="$REPO/src:$REPO" "$PY" -m tools.t406.pconv collect --rows "$TMP/ladder" --out .
-mkdir -p infer
+mkdir -p infer tm
+PYTHONPATH="$REPO/src:$REPO" "$PY" -m tools.t406.pconv collect --rows "$TMP/ladder_tm" --out tm
 PYTHONPATH="$REPO/src:$REPO" "$PY" -m tools.t406.pconv collect --rows "$TMP/iscore" --out infer
 cat "$TMP"/infer/*.json > infer/fed_rows.jsonl
 

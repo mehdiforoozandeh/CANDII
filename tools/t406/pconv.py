@@ -234,6 +234,42 @@ def variant_specs(own: dict, fair: dict, chip: bool) -> list[dict]:
     return specs
 
 
+#: round F1 (cruxvault/results/t406/blindtruth/REPORT.md): the MOESM2 ChIP-seq truth is MACS2 at
+#: 60 M tags with the experiment's own d (narrow marks median about 211 bp, broad about 180 bp);
+#: DNase-seq / ATAC-seq at about 100 M tags with a 73 bp window; the single-end MOESM4 base at 30 M.
+TM_D = {"narrow_histone": 210.0, "broad_histone": 180.0}
+TM_DEPTH = 60_000_000
+TM_ACCESS = (100_000_000, 73.0)
+
+
+def truth_matched_specs(fair: dict, cls: str, chip: bool) -> list[dict]:
+    """The `truth-matched` settings (foreman note after F1). ChIP-seq: treatment and predicted
+    control scaled to 60 M (and 30 M, the MOESM4 base) and converted with d = TM_D[cls]; `_rescaled`
+    also multiplies the treatment pileup by d / class extsize (an extended pileup's height is
+    proportional to the extension; the model predicts at the class extsize), plain keeps the
+    pileup and changes only lambda_bg and the control's d / control_extsize. DNase-seq: 100 M with
+    a 73 bp window (pileup x 73 / 150, lambda_bg = 73 x depth / gsize)."""
+    D0 = float(FAIR_DEPTH)
+    sp = []
+
+    def add(name, T, kT, C, kC, depth, ext, cdepth=None, cext=None):
+        sp.append({"variant": name, "kind": "fair", "T": T, "kT": kT, "C": C, "kC": kC,
+                   "cov": {"depth_reads": depth, "extsize": ext, "control_depth_reads": cdepth,
+                           "control_extsize": cext}})
+    if chip:
+        d = TM_D[cls]
+        for D in (TM_DEPTH, 30_000_000):
+            tag = f"{int(D / 1e6)}M"
+            k = D / D0
+            add(f"tm_D{tag}_d{int(d)}", "predT", k, "predC", k, D, d, D, fair["control_extsize"])
+            add(f"tm_D{tag}_d{int(d)}_rescaled", "predT", k * d / fair["extsize"], "predC", k, D, d,
+                D, fair["control_extsize"])
+    else:
+        D, w = TM_ACCESS
+        add(f"tm_D{int(D / 1e6)}M_w{int(w)}", "predT", D / D0 * w / fair["extsize"], None, 1.0, D, w)
+    return sp
+
+
 # ---------------------------------------------------------------------------- frozen calls
 def frozen():
     from tools.t406 import conversion as CV
@@ -387,7 +423,7 @@ def run_ladder(track, cls, route, own_row, fair_row, sources, chroms, grid, trut
                 v = float(np.max(np.abs(sig.astype(np.float64) - ref[:sig.size]))) if sig.size else 0.0
                 key = f"{s['variant']}_vs_stored_maxabs"
                 checks[key] = max(checks.get(key, 0.0), v)
-        if chip:
+        if chip and cq:
             ref_n = norm_control(get("obsC"), own["control_depth_reads"], own["control_extsize"])
             lam_cov = {"depth_reads": FAIR_DEPTH, "extsize": fair["extsize"],
                        "control_depth_reads": FAIR_DEPTH, "control_extsize": AVG_EXT}
@@ -465,10 +501,15 @@ def cmd_ladder(a):
     bl = C.blacklist()
     truth = C.load_truth(a.truth_cache, a.track)
     fair_raw = C.load_signal(a.fair_raw, chroms)
+    if a.set == "tm":
+        a.floor_raw = ""
     floor_raw = C.load_signal(a.floor_raw, chroms) if a.floor_raw else None
     grid = {c: fair_raw[c].shape[0] for c in chroms}
     own, fair = numeric(own_row), numeric(fair_row)
     specs = variant_specs(own, fair, chip)
+    if a.set == "tm":
+        specs = truth_matched_specs(fair, cls, chip) + [
+            s_ for s_ in specs if s_["variant"] in ("predT_predC", "pp_D50M_classext")]
     if not chip:
         specs = [s for s in specs if s["C"] is None]
     log(f"{a.track} {cls} {route}: {len(specs)} variants; own {own}; fair {fair}")
@@ -480,7 +521,7 @@ def cmd_ladder(a):
         checks_raw["obsT_obsC" if chip else "obsT_noC"] = floor_raw
     t0 = time.time()
     cqs = {"predC": (FAIR_DEPTH, fair["control_extsize"]), "avgC": (FAIR_DEPTH, AVG_EXT),
-           "mixC": (FAIR_DEPTH, AVG_EXT)} if (chip and a.avg) else {}
+           "mixC": (FAIR_DEPTH, AVG_EXT)} if (chip and a.avg and a.set == "all") else {}
     rows, cq, checks = run_ladder(a.track, cls, route, own_row, fair_row, src, chroms, grid, truth,
                                   bl, specs, sfc, SE.ROUTE_CLASS, checks_raw, cqs)
     # second method: the frozen full-array measures of the stored fair raw track
@@ -609,7 +650,8 @@ def cmd_collect(a):
     dc, dec = decomposition(rows)
     write_tsv(out / "decomposition.tsv", dc, dec)
     cqs = []
-    for k in ("predC", "avgC", "mixC"):
+    names = sorted({r["control"] for r in cq}, key=lambda k: (k != "predC", k))
+    for k in names:
         sub = [r for r in cq if r["control"] == k]
         row = {"control": k, "n": len(sub)}
         for m in ("r25", "r1k", "r10k", "mean_ratio", "lambda_r", "lambda_mean_ratio",
@@ -617,15 +659,17 @@ def cmd_collect(a):
             v = [num(r[m]) for r in sub]
             row[m] = float(np.median(v)) if v else float("nan")
         cqs.append(row)
-    if cq:
-        for k in ("avgC", "mixC"):
-            a_ = {r["track"]: r for r in cq if r["control"] == k}
-            p_ = {r["track"]: r for r in cq if r["control"] == "predC"}
-            for m in ("r1k", "r10k", "lambda_r"):
-                tr = sorted(set(a_) & set(p_))
-                med, lo, hi = paired_bootstrap([num(a_[t][m]) - num(p_[t][m]) for t in tr])
-                cqs.append({"control": f"{k}_minus_predC", "n": len(tr), m: med,
-                            "mean_ratio": float("nan")} | {f"{m}_lo": lo, f"{m}_hi": hi})
+    p_ = {r["track"]: r for r in cq if r["control"] == "predC"}
+    for k in names:
+        if k == "predC":
+            continue
+        a_ = {r["track"]: r for r in cq if r["control"] == k}
+        tr = sorted(set(a_) & set(p_))
+        row = {"control": f"{k}_minus_predC", "n": len(tr)}
+        for m in ("r1k", "r10k", "lambda_r"):
+            row[m], row[f"{m}_lo"], row[f"{m}_hi"] = paired_bootstrap(
+                [num(a_[t][m]) - num(p_[t][m]) for t in tr])
+        cqs.append(row)
     write_tsv(out / "control_quality_summary.tsv",
               ("control", "n", "r25", "r1k", "r1k_lo", "r1k_hi", "r10k", "r10k_lo", "r10k_hi",
                "mean_ratio", "lambda_r", "lambda_r_lo", "lambda_r_hi", "lambda_mean_ratio",
@@ -727,6 +771,7 @@ def main(argv=None):
     p.add_argument("--floor-raw", default="")
     p.add_argument("--avg", default="")
     p.add_argument("--chroms", default="")
+    p.add_argument("--set", default="all", choices=("all", "tm"))
     p.set_defaults(fn=cmd_ladder)
     p = sp.add_parser("infer-score")
     for k in ("track", "s1-cov", "fair-cov", "fair-pred", "fair-raw", "truth-cache", "infer", "out"):
