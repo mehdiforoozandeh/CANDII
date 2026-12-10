@@ -19,7 +19,9 @@ bins; 1 kb = sums of 40 bins that are all valid.
 Checks per assay (`value` = synthetic statistic, `lo`/`hi` = real reference range):
   1  ks_cpm_25bp, ks_cpm_1kb: median KS distance over (synthetic, real) track pairs; range =
      10th to 90th percentile of the real-vs-real KS distances (pairs of different cells);
-     pass if value <= hi. A real track whose counts equal the synthetic track's is skipped.
+     pass if value <= hi. Pairs from one cell are skipped. real_track_copies counts
+     (synthetic, sampled real) pairs with byte-identical counts: such pairs are skipped, and any
+     copy makes the assay warn ("real track in synthetic set").
      Reported only: zero_frac, q50/q90/q99/q999 of the 25 bp CPM.
   2  acf_<lag> (autocorrelation of log1p CPM at 25 bp, 100 bp, 1 kb, 10 kb, 100 kb),
      top1_share (fraction of counts in the top 1 % of bins), gc_slope (least-squares slope of
@@ -30,7 +32,7 @@ Checks per assay (`value` = synthetic statistic, `lo`/`hi` = real reference rang
      pass if inside. Above the range: too close to the Average. Below: signal destroyed.
   4  contrasts, per assay class: for pairs (from, to) of one library that differ in one
      covariate, map = mean over map strata 1-7 of the change of (log stratum mean - log stratum 0
-     mean), sharp = log(top-1 % share to / from). Real pairs: knob views of training
+     mean; strata 1-8), sharp = log(top-1 % share to / from). Real pairs: knob views of training
      experiments and their parents (`crop` -> readlen, `se` -> runtype, else `<knob><value>`).
      Synthetic pairs: the same knob views, plus two views of one (cell, assay) that differ only in
      read length (readlen, from the longer) or only in run type (runtype, from paired-end).
@@ -38,8 +40,8 @@ Checks per assay (`value` = synthetic statistic, `lo`/`hi` = real reference rang
      1/L_from). Range = 10th to 90th percentile over real pairs (>= 3 needed, else `n/a`); pass
      if the synthetic median is inside. Only keys that have real pairs in the class are shown.
 A value is `nan` (status warn) when the statistic is undefined, e.g. for a constant track.
-Gate: `pass` when every high-weight assay (>= 10 training cells in the real table) that has
-synthetic tracks passes checks 1-3. The EIC blind assays are not known to this tool.
+Gate: `pass` when every high-weight assay (>= 10 training cells in the real table) has
+synthetic tracks and passes checks 1-3; a high-weight assay with no synthetic track is a warn. The EIC blind assays are not known to this tool.
 """
 from __future__ import annotations
 
@@ -68,14 +70,15 @@ from t412.covfx import common as CM  # noqa: E402
 BLOCK = 40                                   # 1 kb in 25 bp bins
 ACF_LAGS = {"25bp": 1, "100bp": 4, "1kb": 40, "10kb": 400, "100kb": 4000}
 QUANTS = {"q50_cpm": 0.5, "q90_cpm": 0.9, "q99_cpm": 0.99, "q999_cpm": 0.999}
-CONTRAST_STRATA = range(1, 8)
+CONTRAST_STRATA = range(1, CM.N_MAP)       # every map stratum against stratum 0
 HIGH_WEIGHT_CELLS = 10
 MIN_REAL = 3
 CHECK1 = ("ks_cpm_25bp", "ks_cpm_1kb")
 CHECK2 = tuple(f"acf_{k}" for k in ACF_LAGS) + ("top1_share", "gc_slope", "map_slope")
 CHECK3 = ("pearson_log1p_cpm_1kb",)
 REPORT = ("zero_frac",) + tuple(QUANTS)
-CHECK_NO = {**{c: 1 for c in CHECK1 + REPORT}, **{c: 2 for c in CHECK2},
+LEAK = "real_track_copies"                   # synthetic tracks byte-identical to a real one
+CHECK_NO = {LEAK: 1, **{c: 1 for c in CHECK1 + REPORT}, **{c: 2 for c in CHECK2},
             **{c: 3 for c in CHECK3}}
 
 _F: dict = {}                                # features of the chosen chromosomes (fork-shared)
@@ -231,16 +234,17 @@ def load_features(features, chroms) -> dict:
 
 
 def load_counts(path: str, F: dict) -> np.ndarray:
-    """float64 counts of the chosen chromosomes, cut or zero-padded to the features length."""
+    """float64 counts of the chosen chromosomes, cut to the features length; a shorter track
+    raises."""
     parts = []
     with h5py.File(path, "r") as f:
         for c, n in zip(F["chroms"], F["lens"]):
             if c not in f:
                 raise KeyError(f"{path}: no {c}")
-            a = np.zeros(n, np.float64)
             v = f[c][:n]
-            a[: v.shape[0]] = v
-            parts.append(a)
+            if v.shape[0] < n:
+                raise ValueError(f"{path}: {c} has {v.shape[0]} bins, features have {n}")
+            parts.append(v.astype(np.float64))
     return np.concatenate(parts)
 
 
@@ -362,10 +366,14 @@ def compare_assay(R: list, S: list) -> dict:
             for k, fn in pk.items():
                 rr[k].append(fn(R[i][1], R[j][1]))
     sr = {k: [] for k in pk}
-    for _, ss in S:
-        for _, sx in R:
+    leaks = 0
+    for rs, ss in S:
+        for rx, sx in R:
             if ss["sha1"] == sx["sha1"]:
-                continue                       # this synthetic track is a copy of the real one
+                leaks += 1                     # a real track in the synthetic set
+                continue
+            if rs.get("cell") == rx.get("cell"):
+                continue
             for k, fn in pk.items():
                 sr[k].append(fn(ss, sx))
     out = {}
@@ -382,6 +390,9 @@ def compare_assay(R: list, S: list) -> dict:
     elif e["note"] == "below range":
         e["note"] = "below range: signal destroyed"
     out[k] = e
+    e = cell(float(leaks), 0.0, 0.0, "upper", MIN_REAL)
+    e["note"] = "real track in synthetic set" if leaks else ""
+    out[LEAK] = e
     for k, e in out.items():
         e["check"] = CHECK_NO[k]
     return out
@@ -467,7 +478,8 @@ def run(real_dir, syn_dir, features, exclude, out, chroms=("chr21",), max_real=1
                                    if e["status"] != "report")}
     contrasts = compare_contrasts(contrast_values(rpairs, stats, "R"),
                                   contrast_values(spairs, stats, "S"))
-    hw = [a for a in assays if meta[a]["high_weight"]]
+    hw = sorted(a for a, n in n_cells.items() if n >= HIGH_WEIGHT_CELLS)
+    hw_missing = [a for a in hw if a not in assays]
     res = {"real": str(real_dir), "synthetic": str(syn_dir), "features": str(features),
            "exclude": str(exclude), "n_excluded_experiments": len(xids), "chroms": list(chroms),
            "max_real": max_real, "max_syn": max_syn, "seed": seed, "workers": workers,
@@ -475,8 +487,9 @@ def run(real_dir, syn_dir, features, exclude, out, chroms=("chr21",), max_real=1
            "meta": meta,
            "summary": {"assays_pass_1_3": [a for a in assays if meta[a]["pass_1_3"]],
                        "assays_warn_1_3": [a for a in assays if not meta[a]["pass_1_3"]],
-                       "high_weight": hw,
-                       "gate": "pass" if all(meta[a]["pass_1_3"] for a in hw) else "warn"},
+                       "high_weight": hw, "high_weight_missing": hw_missing,
+                       "gate": "pass" if all(a in assays and meta[a]["pass_1_3"] for a in hw)
+                       else "warn"},
            "seconds": round(time.time() - t0, 1)}
     (out / "realism.json").write_text(json.dumps(_clean(res), indent=1), encoding="utf-8")
     (out / "REALISM.md").write_text(markdown(res), encoding="utf-8")
@@ -517,12 +530,13 @@ def markdown(res: dict) -> str:
          f"{res['seconds']} s on {res['workers']} workers.", "",
          f"Gate: {s['gate']}. Assays passing checks 1-3: {len(s['assays_pass_1_3'])} of "
          f"{len(res['assays'])}. High-weight assays (>= {HIGH_WEIGHT_CELLS} training cells): "
-         f"{', '.join(s['high_weight']) or 'none'}. The EIC blind assays are not known to "
+         f"{', '.join(s['high_weight']) or 'none'}; without synthetic tracks (gate warn): "
+         f"{', '.join(s['high_weight_missing']) or 'none'}. The EIC blind assays are not known to "
          f"this tool.", "",
          "| assay | check | status | value | real range |", "|---|---|---|---|---|"]
     for a, checks in res["assays"].items():
         m = res["meta"][a]
-        for k in CHECK1 + CHECK2 + CHECK3 + REPORT:
+        for k in (LEAK,) + CHECK1 + CHECK2 + CHECK3 + REPORT:
             L.append(_row(f"{a} (n {m['n_syn']}/{m['n_real']})", k, checks[k]))
     for cls, checks in res["contrasts"].items():
         for k, e in checks.items():
