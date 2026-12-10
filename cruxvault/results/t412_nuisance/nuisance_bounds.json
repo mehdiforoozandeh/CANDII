@@ -1,0 +1,272 @@
+{
+ "schema": "t412.nuisance.v1",
+ "git_sha": "7bacb9d14d659ca5cc2d322318f79cc30ce275fa",
+ "slurm_job_ids": [
+  "513291",
+  "513305"
+ ],
+ "table": "eic_v1_3_2_c3",
+ "layer": "uniform",
+ "n_excluded_experiments": 15,
+ "chroms": [
+  "chr1",
+  "chr8",
+  "chr21"
+ ],
+ "n_tracks_total": 240,
+ "params": {
+  "lab.snr": {
+   "scale": "log",
+   "center": -0.023659613136605546,
+   "sd": 0.16652627733155048,
+   "lo": -0.1760223635342345,
+   "hi": 0.12350098446140612,
+   "n_groups": 3,
+   "n_tracks": 118
+  },
+  "lab.gc_lin": {
+   "scale": "add",
+   "center": 0.07064368861577286,
+   "sd": 1.687137315030626,
+   "lo": -1.843235808770034,
+   "hi": 1.4849456261433054,
+   "n_groups": 4,
+   "n_tracks": 154
+  },
+  "lab.frag_shift_bp": {
+   "scale": "add",
+   "center": -7.752790026741936,
+   "sd": 17.92556230796293,
+   "lo": -26.616364561066103,
+   "hi": 10.314168809207317,
+   "n_groups": 4,
+   "n_tracks": 154
+  },
+  "platform.gc_lin": {
+   "scale": "add",
+   "center": -0.24645583758569015,
+   "sd": 1.1023075258081139,
+   "lo": -1.5711802158125405,
+   "hi": 1.147099488462014,
+   "n_groups": 6,
+   "n_tracks": 223
+  },
+  "platform.nb_size_mult": {
+   "scale": "log",
+   "center": 0.004919309040631273,
+   "sd": 0.07452976167493607,
+   "lo": -0.07850341689379056,
+   "hi": 0.10543607089973661,
+   "n_groups": 6,
+   "n_tracks": 157
+  }
+ },
+ "detail": {
+  "lab.snr": {
+   "statistic": "log_top1",
+   "blocks": [
+    "lab"
+   ],
+   "n_rows": 205,
+   "tau_reml": 0.1860955469858737,
+   "sigma_resid": 0.4924280074834225,
+   "groups": {
+    "Bing Ren, UCSD": {
+     "effect": -0.19377729656248174,
+     "n_tracks": 48.0
+    },
+    "Bradley Bernstein, Broad": {
+     "effect": -0.016227966280009422,
+     "n_tracks": 53.0
+    },
+    "John Stamatoyannopoulos, UW": {
+     "effect": 0.13902642343267452,
+     "n_tracks": 17.0
+    },
+    "Michael Snyder, Stanford": {
+     "effect": -6.661338147750939e-16,
+     "n_tracks": 0.0
+    },
+    "Peggy Farnham, USC": {
+     "effect": 0.07097883940981453,
+     "n_tracks": 2.0
+    }
+   },
+   "sd_null_median": 0.0030052763376123112,
+   "sd_null_q95": 0.11857674749778586,
+   "above_noise_floor": true,
+   "v4_sd": 0.2237497564488802
+  },
+  "lab.gc_lin": {
+   "statistic": "gc_slope",
+   "blocks": [
+    "lab",
+    "platform"
+   ],
+   "n_rows": 240,
+   "tau_reml": 1.8013961783705112,
+   "sigma_resid": 2.694748144417885,
+   "groups": {
+    "Bing Ren, UCSD": {
+     "effect": 1.3000635128538818,
+     "n_tracks": 59.0
+    },
+    "Bradley Bernstein, Broad": {
+     "effect": -2.089966732567092,
+     "n_tracks": 67.0
+    },
+    "John Stamatoyannopoulos, UW": {
+     "effect": -0.44509390725337283,
+     "n_tracks": 25.0
+    },
+    "Michael Snyder, Stanford": {
+     "effect": -0.2825747544623938,
+     "n_tracks": 1.0
+    },
+    "Peggy Farnham, USC": {
+     "effect": 1.5175718814296744,
+     "n_tracks": 3.0
+    }
+   },
+   "sd_null_median": 0.009258513841412127,
+   "sd_null_q95": 0.4777399948929399,
+   "above_noise_floor": true,
+   "v4_sd": 2.5896046149149585
+  },
+  "lab.frag_shift_bp": {
+   "statistic": "ext_bp",
+   "blocks": [
+    "lab"
+   ],
+   "n_rows": 220,
+   "tau_reml": 28.476028101007095,
+   "sigma_resid": 43.49540667580338,
+   "groups": {
+    "Bing Ren, UCSD": {
+     "effect": -28.544083787017815,
+     "n_tracks": 59.0
+    },
+    "Bradley Bernstein, Broad": {
+     "effect": 1.3250646534390584,
+     "n_tracks": 67.0
+    },
+    "John Stamatoyannopoulos, UW": {
+     "effect": -15.692622280673058,
+     "n_tracks": 25.0
+    },
+    "Michael Snyder, Stanford": {
+     "effect": 31.011160106965633,
+     "n_tracks": 1.0
+    },
+    "Peggy Farnham, USC": {
+     "effect": 11.900481307284073,
+     "n_tracks": 3.0
+    }
+   },
+   "sd_null_median": 0.14571303944067793,
+   "sd_null_q95": 5.106122362242453,
+   "above_noise_floor": true,
+   "v4_sd": 25.0
+  },
+  "platform.gc_lin": {
+   "statistic": "gc_slope",
+   "blocks": [
+    "lab",
+    "platform"
+   ],
+   "n_rows": 240,
+   "tau_reml": 1.3956140483572428,
+   "sigma_resid": 2.694748144417885,
+   "groups": {
+    "NTR:0004974": {
+     "effect": -0.038493490559972976,
+     "n_tracks": 24.0
+    },
+    "OBI:0000703": {
+     "effect": -0.6758898322454545,
+     "n_tracks": 39.33333333333333
+    },
+    "OBI:0002000": {
+     "effect": -0.2957164482292409,
+     "n_tracks": 32.0
+    },
+    "OBI:0002001": {
+     "effect": 1.5422971481360097,
+     "n_tracks": 86.5
+    },
+    "OBI:0002002": {
+     "effect": -1.8696103436682359,
+     "n_tracks": 38.33333333333333
+    },
+    "OBI:0002021": {
+     "effect": 0.15164928033217606,
+     "n_tracks": 0.5
+    },
+    "OBI:0002027": {
+     "effect": 0.6578752744336867,
+     "n_tracks": 2.333333333333333
+    },
+    "OBI:0002049": {
+     "effect": -0.14132205894724637,
+     "n_tracks": 3.0
+    },
+    "OBI:0002128": {
+     "effect": 0.6692104707485688,
+     "n_tracks": 1.0
+    }
+   },
+   "sd_null_median": 0.017112848776196947,
+   "sd_null_q95": 0.38366159529129384,
+   "above_noise_floor": true,
+   "v4_sd": 0.4
+  },
+  "platform.nb_size_mult": {
+   "statistic": "log_phi",
+   "blocks": [
+    "lab",
+    "platform"
+   ],
+   "n_rows": 172,
+   "tau_reml": 0.1548551565346658,
+   "sigma_resid": 0.9119956691725011,
+   "groups": {
+    "NTR:0004974": {
+     "effect": -0.09076464289402691,
+     "n_tracks": 12.5
+    },
+    "OBI:0000703": {
+     "effect": -0.04171973889308153,
+     "n_tracks": 34.0
+    },
+    "OBI:0002000": {
+     "effect": 0.12966612864966454,
+     "n_tracks": 26.0
+    },
+    "OBI:0002001": {
+     "effect": 0.004999100290463689,
+     "n_tracks": 75.5
+    },
+    "OBI:0002002": {
+     "effect": 0.03274589764995281,
+     "n_tracks": 6.0
+    },
+    "OBI:0002027": {
+     "effect": -0.02332677076116725,
+     "n_tracks": 1.0
+    },
+    "OBI:0002049": {
+     "effect": -0.00541089055918495,
+     "n_tracks": 3.0
+    },
+    "OBI:0002128": {
+     "effect": -0.006189083482612198,
+     "n_tracks": 1.0
+    }
+   },
+   "sd_null_median": 0.006631157167069057,
+   "sd_null_q95": 0.24655984209885082,
+   "above_noise_floor": false,
+   "v4_sd": 0.2
+  }
+ }
+}
