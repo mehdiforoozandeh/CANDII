@@ -1,8 +1,8 @@
 {
  "schema": "t412.libvar_val.v1",
- "git_sha": "df426f3046cddc3cd77f43ef89cb1251c06dd0ce",
+ "git_sha": "f963df75d6f72a9db81ef5d1ab41c16fee6f33b1",
  "slurm_job_ids": [
-  "513322"
+  "513323"
  ],
  "table": "eic_v1_3_2_c3",
  "layer": "uniform",
@@ -11,7 +11,7 @@
   "chr21"
  ],
  "params": "/project/compbio-lab/mfa76/t412/v6_work/C16/out/libvar_params.json",
- "params_sha256": "3cc09a925c858676a32d32234d9b38463c0293512fe8ce5b7c08aac434577381",
+ "params_sha256": "b8ee890774bbf21f2b2143376ab24f78880273ade05d867cfa9ba17558a257ba",
  "n_syn": 8,
  "seed_sets": [
   0,
@@ -26,7 +26,7 @@
     "of": 23
    },
    "fitted": {
-    "inside": 16,
+    "inside": 13,
     "of": 23
    },
    "null": {
@@ -40,7 +40,7 @@
     "of": 23
    },
    "fitted": {
-    "inside": 15,
+    "inside": 13,
     "of": 23
    },
    "null": {
@@ -90,30 +90,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.19869591559347777,
+       "median": 0.19858217939671524,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.10929034097370949,
+       "median": 0.1230011095290173,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.6167856726258538,
+       "median": 0.6238910049243369,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.09828950866101913,
+       "median": 0.09792493343436198,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.07022950297243992,
+       "median": 0.06787479818046316,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5194862489422907,
+       "median": 0.5208362506985511,
        "inside": false
       },
       "inside": false
@@ -137,30 +137,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.2111074985963544,
+       "median": 0.2033753607120053,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.12458486325162146,
+       "median": 0.12541024715311752,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.6208220231715879,
+       "median": 0.626436267502577,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.09774661320337949,
+       "median": 0.09718737981219963,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.06424628741343319,
+       "median": 0.06373746698384186,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5215057274531918,
+       "median": 0.5247412498347852,
        "inside": false
       },
       "inside": false
@@ -208,30 +208,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.20150994862109434,
+       "median": 0.20774289488718628,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.092687753933752,
+       "median": 0.13312320440801972,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.4338683585774926,
+       "median": 0.42998513166678964,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.0628074795370579,
+       "median": 0.06217729582895616,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.03714167662690269,
+       "median": 0.03868321887722606,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.3740143554564251,
+       "median": 0.37545607181414453,
        "inside": true
       },
       "inside": false
@@ -255,30 +255,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.19954971209766353,
+       "median": 0.1970322418821141,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.08851922107703203,
+       "median": 0.11727993741332182,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.4254330212378799,
+       "median": 0.4213020200123535,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.062299080266626186,
+       "median": 0.061602987825688044,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.03612049752003329,
+       "median": 0.03713032222082954,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.3720808845441229,
+       "median": 0.3714604458621249,
        "inside": true
       },
       "inside": false
@@ -326,30 +326,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.3630868191127832,
+       "median": 0.3654012485186383,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.2230556947081915,
+       "median": 0.26101117025062703,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.6650610066266596,
+       "median": 0.6748310909914322,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.19224875227844018,
+       "median": 0.1913214093916985,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.14178149743797075,
+       "median": 0.14327788883620549,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.6048626086952353,
+       "median": 0.6051817770403107,
        "inside": false
       },
       "inside": false
@@ -373,30 +373,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.37039766669007557,
+       "median": 0.37161493091079834,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.2238778194828941,
+       "median": 0.26551252330553454,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.665468792935284,
+       "median": 0.6764555046786507,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.19757216093855223,
+       "median": 0.19693227518850498,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.1430475060976215,
+       "median": 0.14360054522210763,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.6025858561319971,
+       "median": 0.6016414497652591,
        "inside": false
       },
       "inside": false
@@ -444,30 +444,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.278061799797346,
+       "median": 0.2777190415899377,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.1621728048700139,
+       "median": 0.18315685657342742,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.4646148813734685,
-       "inside": true
+       "median": 0.44205514347704855,
+       "inside": false
       },
-      "inside": true
+      "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.13980056800838375,
+       "median": 0.13882059936084898,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.10224564052327849,
+       "median": 0.10220778563378641,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.4079924355519975,
+       "median": 0.4076261957310443,
        "inside": false
       },
       "inside": false
@@ -491,30 +491,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.2807623746401891,
+       "median": 0.26651511915330167,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.17202301802411685,
+       "median": 0.18769015901232097,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.4563383616429779,
+       "median": 0.4556917915432609,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.13841277100038835,
+       "median": 0.13755250788340906,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.10055035893914575,
+       "median": 0.10089852605556998,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.41622388605658844,
+       "median": 0.41464783189285437,
        "inside": false
       },
       "inside": false
@@ -562,30 +562,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.4084734819173218,
+       "median": 0.38115385748310904,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.23284179216411177,
+       "median": 0.2660612585565173,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.644788011249537,
+       "median": 0.6580633602736123,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.21167317059849128,
+       "median": 0.2132102881675959,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.1442008920747379,
+       "median": 0.14503153839035643,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5833330207787985,
+       "median": 0.5842313785321434,
        "inside": true
       },
       "inside": true
@@ -609,30 +609,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.4021587655531065,
+       "median": 0.38639542032569424,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.22778771979419482,
+       "median": 0.2714880603986569,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.6591894431616341,
+       "median": 0.661939696660467,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.2096307700040011,
+       "median": 0.20977979502452215,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.14851668867977158,
+       "median": 0.14819655444035226,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5844117759958702,
+       "median": 0.5857088142617093,
        "inside": true
       },
       "inside": true
@@ -680,30 +680,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.25409124250562676,
+       "median": 0.2669621233055469,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.14817455029550103,
+       "median": 0.18955664581996917,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5901015279218432,
+       "median": 0.6021456498319517,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.11398671397764798,
+       "median": 0.113964655078155,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.07700858783697712,
+       "median": 0.07863440676859171,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.5296617476436696,
+       "median": 0.5305974034329257,
        "inside": false
       },
       "inside": false
@@ -727,30 +727,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.2582111455974214,
+       "median": 0.2625937097574817,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.14389279367435298,
+       "median": 0.18327009608736738,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5978814869563377,
+       "median": 0.5991862255574767,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.11345264348736703,
+       "median": 0.11502935390132767,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.08061483472323627,
+       "median": 0.08032277984900135,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.5296197037032921,
+       "median": 0.5300805307684769,
        "inside": false
       },
       "inside": false
@@ -798,30 +798,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.2822198628545657,
+       "median": 0.2672774845755742,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.17963782524061223,
+       "median": 0.19261968874067475,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.7043449393947645,
+       "median": 0.7225737850499464,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.1560403078898322,
+       "median": 0.15654692943415469,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.12096865025457643,
+       "median": 0.12106145599782447,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.6457780548430361,
+       "median": 0.6467839864189391,
        "inside": true
       },
       "inside": false
@@ -845,30 +845,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.2915022568824097,
+       "median": 0.2759264103028878,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.18928000608665368,
+       "median": 0.2006940536009273,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.7087070922455696,
+       "median": 0.712349426781576,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.15750648253848615,
+       "median": 0.15779143892818803,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.12048347473366955,
+       "median": 0.12065299980986235,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.6470930075478689,
+       "median": 0.6483767907383259,
        "inside": true
       },
       "inside": false
@@ -916,30 +916,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.20853431471263623,
+       "median": 0.21127968493215588,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.11692247462733606,
+       "median": 0.14543782681680717,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.6278780144405907,
+       "median": 0.6329079243573718,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.10830433915132787,
+       "median": 0.10828338330030553,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.0766876286019263,
+       "median": 0.07627399302615115,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.5686472175908159,
+       "median": 0.56787261064516,
        "inside": false
       },
       "inside": false
@@ -963,30 +963,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.2164210346925563,
+       "median": 0.2280531008612729,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.11461909928900114,
-       "inside": false
-      },
-      "pearson_1kb": {
-       "median": 0.6241723219014736,
+       "median": 0.16584502479360885,
        "inside": true
       },
-      "inside": false
+      "pearson_1kb": {
+       "median": 0.6475740776416803,
+       "inside": true
+      },
+      "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.11301412552685133,
+       "median": 0.11347530482288815,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.07685848948174488,
+       "median": 0.07717641017175969,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.5699972642401441,
+       "median": 0.5698530591221898,
        "inside": false
       },
       "inside": false
@@ -1034,30 +1034,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.2578968595765932,
+       "median": 0.2481766449320948,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.1097054989906406,
+       "median": 0.1063285698281075,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5150605708696022,
+       "median": 0.5212438874857944,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.08478179264485858,
+       "median": 0.08476691560334651,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.05194239228128626,
+       "median": 0.05146941639427047,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.420405562628593,
+       "median": 0.4205491908174957,
        "inside": false
       },
       "inside": false
@@ -1081,30 +1081,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.24383201659421314,
+       "median": 0.2495070534008228,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.11297206695965631,
+       "median": 0.10410454494053162,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5016554673366371,
+       "median": 0.5080272697098521,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.08475174821110182,
+       "median": 0.08462677323009536,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.044448460693021344,
+       "median": 0.044140311985397765,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.4199366252831557,
+       "median": 0.41947119215071166,
        "inside": false
       },
       "inside": false
@@ -1152,30 +1152,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.3560968066209063,
+       "median": 0.33509983099791096,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.16683759602235743,
+       "median": 0.2102683126636399,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5302262941195728,
+       "median": 0.5582693252590463,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.16834656129615172,
+       "median": 0.16915808650322994,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.10293867965488826,
+       "median": 0.1030806308730621,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5089086567440863,
+       "median": 0.509240804598504,
        "inside": false
       },
       "inside": false
@@ -1199,30 +1199,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.33962197783547443,
+       "median": 0.33366137019629827,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.16478540972722389,
+       "median": 0.21673357845991337,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5484341642159858,
+       "median": 0.5361597706023014,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.17177022101959183,
+       "median": 0.17132740973822597,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.1040881082919797,
+       "median": 0.10355301807823067,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5069705287977505,
+       "median": 0.5077388230413977,
        "inside": false
       },
       "inside": false
@@ -1270,30 +1270,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.49088737965815177,
+       "median": 0.4885696761370506,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.23111977791318375,
+       "median": 0.24255819536532353,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.7159542593868713,
+       "median": 0.7143368240019393,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.3469310854505878,
+       "median": 0.3467829691215234,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.1766491358605332,
+       "median": 0.17704959976676832,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.6841546601011899,
+       "median": 0.684527930239273,
        "inside": true
       },
       "inside": true
@@ -1317,30 +1317,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.48878283814276624,
+       "median": 0.4933563124686441,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.23102607287160004,
-       "inside": true
+       "median": 0.25399617011974396,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.7171608986427,
+       "median": 0.719424553567166,
        "inside": true
       },
-      "inside": true
+      "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.34217778567327106,
+       "median": 0.34294236034005804,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.1719420623987393,
+       "median": 0.17247684782887596,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.6820598833691123,
+       "median": 0.6826443679456129,
        "inside": true
       },
       "inside": true
@@ -1388,30 +1388,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.33177574260429166,
+       "median": 0.32166156926443845,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.19053935208456557,
+       "median": 0.24203563963321145,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.6791773057997197,
+       "median": 0.6837516582347263,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.1525685090478997,
+       "median": 0.15329086600268793,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.11539866814564395,
+       "median": 0.11683366901874803,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.6053055851159153,
+       "median": 0.6068618977436783,
        "inside": true
       },
       "inside": false
@@ -1435,30 +1435,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.3310035668575185,
+       "median": 0.3302284795306737,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.18926088168668992,
+       "median": 0.23341504623474116,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.6785803655476239,
+       "median": 0.6832130125662794,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.15219615834630063,
+       "median": 0.15210976144817687,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.1136633813198968,
+       "median": 0.11443026022079575,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.606225784205517,
+       "median": 0.606114587349022,
        "inside": true
       },
       "inside": false
@@ -1506,30 +1506,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.4073720345771258,
+       "median": 0.4047718918103268,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.20073072852925825,
-       "inside": true
+       "median": 0.2539624525007166,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.6049068890711626,
+       "median": 0.6258383563905845,
        "inside": true
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.15058395227334648,
+       "median": 0.15197002506773696,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.09286279997218885,
+       "median": 0.09335768914055288,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5132332588336985,
+       "median": 0.5135678245550701,
        "inside": true
       },
       "inside": true
@@ -1553,30 +1553,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.3993512838887152,
+       "median": 0.37687601582823826,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.1906751409567058,
+       "median": 0.20668859617749835,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.6083857310386519,
+       "median": 0.6059181144068677,
        "inside": true
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.14659290788885015,
+       "median": 0.14614358113176049,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.09192061869697787,
-       "inside": true
+       "median": 0.09102817682340908,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.511892261584099,
+       "median": 0.5139271549626645,
        "inside": true
       },
       "inside": false
@@ -1624,30 +1624,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.2137518774280187,
+       "median": 0.19773386630422635,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.12012978126655695,
-       "inside": true
+       "median": 0.14175390525350043,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.6058316550369354,
+       "median": 0.6215305086040632,
        "inside": true
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.11666886609353813,
+       "median": 0.11931373318814098,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.08352945233297882,
+       "median": 0.08350354832818586,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.55222039505279,
+       "median": 0.5536900777907998,
        "inside": true
       },
       "inside": true
@@ -1671,30 +1671,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.2103808173242559,
+       "median": 0.19037194774331168,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.11661456398236802,
-       "inside": true
+       "median": 0.13430336205518265,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.6162740416839297,
+       "median": 0.6233813974248112,
        "inside": true
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.12106266186547229,
+       "median": 0.12295704424142655,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.08159349901214694,
+       "median": 0.07954762238999313,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5528885657790615,
+       "median": 0.5548496294310015,
        "inside": true
       },
       "inside": true
@@ -1742,30 +1742,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.1597832741192379,
+       "median": 0.15800115001692333,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.06336131082374546,
+       "median": 0.07482097050139944,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.46547325086873936,
+       "median": 0.4720900499340475,
        "inside": true
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.04283030893024258,
+       "median": 0.042856619486946745,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.027858415930228052,
+       "median": 0.027880157398157523,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.3996713257449691,
+       "median": 0.3996859766449687,
        "inside": true
       },
       "inside": false
@@ -1789,30 +1789,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.15219100323308005,
+       "median": 0.144185570316352,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.059475144171352495,
+       "median": 0.06961603003921098,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.4659236400949421,
+       "median": 0.47063034367168927,
        "inside": true
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.0396863082171183,
+       "median": 0.03967486845970341,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.027245014308353924,
+       "median": 0.02724749494278056,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.3987471362299468,
+       "median": 0.39877112609528526,
        "inside": true
       },
       "inside": false
@@ -1860,30 +1860,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.44098317192404207,
+       "median": 0.4491186005411023,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.24706613302402547,
-       "inside": true
+       "median": 0.2911304889075439,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.7483689907428389,
+       "median": 0.7655816056476229,
        "inside": true
       },
-      "inside": true
+      "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.26605194940828414,
+       "median": 0.2662519254517825,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.17745336524335947,
+       "median": 0.17749882085988727,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.7052949532314412,
+       "median": 0.7052876346666822,
        "inside": true
       },
       "inside": true
@@ -1907,30 +1907,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.43029031207653473,
+       "median": 0.4406617327808624,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.24697910265712172,
-       "inside": true
+       "median": 0.28485857882666193,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.7482895766655687,
+       "median": 0.7525305729972953,
        "inside": true
       },
-      "inside": true
+      "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.26815856215241735,
+       "median": 0.26724793807503966,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.17856974814681228,
+       "median": 0.1785453177654798,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.7035246067128382,
+       "median": 0.7035623281791079,
        "inside": true
       },
       "inside": true
@@ -1978,30 +1978,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.47658162090975337,
+       "median": 0.47794380767563777,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.18989752562507473,
-       "inside": true
+       "median": 0.23787616554471674,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.6026223298896425,
+       "median": 0.6098283167375715,
        "inside": true
       },
-      "inside": true
+      "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.3044851382764564,
+       "median": 0.304516035584835,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.13149812069863173,
+       "median": 0.13149227611336822,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5579295548365698,
+       "median": 0.5580320664608137,
        "inside": true
       },
       "inside": true
@@ -2025,30 +2025,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.4732419886951882,
+       "median": 0.47401755396718676,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.20115022522141934,
-       "inside": true
+       "median": 0.224357819761276,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.5910726707345115,
+       "median": 0.5957879956088277,
        "inside": true
       },
-      "inside": true
+      "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.29452501406045695,
+       "median": 0.29454628036141883,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.13420229656498356,
+       "median": 0.13425331706048654,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5549217943490159,
+       "median": 0.5549125333940643,
        "inside": true
       },
       "inside": true
@@ -2096,30 +2096,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.208363855005505,
+       "median": 0.19842948918368042,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.11437366836557264,
+       "median": 0.1387816873401328,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.46379148643109314,
+       "median": 0.470597414174867,
        "inside": false
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.08519694676918517,
+       "median": 0.08679438140271728,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.06813292565445525,
+       "median": 0.06927419479357444,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.4092571106644377,
+       "median": 0.410365625593169,
        "inside": false
       },
       "inside": false
@@ -2143,30 +2143,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.20074387439572938,
+       "median": 0.20758342657322326,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.11144695417871238,
+       "median": 0.15440884935849455,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.46749151185693794,
+       "median": 0.46545215722224187,
        "inside": false
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.08971722713569874,
+       "median": 0.09114990197519245,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.06942595869893708,
+       "median": 0.07061926462409895,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.41259771979851023,
+       "median": 0.41283124505956337,
        "inside": false
       },
       "inside": false
@@ -2214,30 +2214,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.31971786007352176,
+       "median": 0.2912343102092112,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.11536070571357357,
+       "median": 0.14739335340026843,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5816862113566197,
+       "median": 0.6014139585143452,
        "inside": true
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.09991472528900563,
+       "median": 0.10000797693163108,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.038506926063902484,
+       "median": 0.03942097261701489,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.5514632883995179,
+       "median": 0.5514357402770704,
        "inside": true
       },
       "inside": false
@@ -2261,30 +2261,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.3205340475227527,
+       "median": 0.30545146111650207,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.10885862675975064,
-       "inside": true
+       "median": 0.17229607195470337,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.5811384065940973,
+       "median": 0.5835057332627995,
        "inside": true
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.09984430878745267,
+       "median": 0.10067770027959783,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.039822755524487045,
+       "median": 0.040775019593605494,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.549470237738436,
+       "median": 0.549308661881986,
        "inside": true
       },
       "inside": false
@@ -2332,30 +2332,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.4737280999759097,
+       "median": 0.48005772923357926,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.26835738285878596,
-       "inside": true
+       "median": 0.3035076435538406,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.6674527816071021,
+       "median": 0.6789377398838293,
        "inside": false
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.3022702279456867,
+       "median": 0.3023312043248597,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.19608389050309533,
+       "median": 0.19608769100064577,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.6313202316331907,
+       "median": 0.6313801253733443,
        "inside": false
       },
       "inside": false
@@ -2379,30 +2379,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.48493210260916686,
+       "median": 0.45977011856949856,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.273804777817246,
-       "inside": true
+       "median": 0.28700789169431107,
+       "inside": false
       },
       "pearson_1kb": {
-       "median": 0.6694241397336604,
-       "inside": false
+       "median": 0.6799087629306348,
+       "inside": true
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.30754301895811437,
+       "median": 0.3075515551819179,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.2016575872162278,
+       "median": 0.20199414679034056,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.63363475649062,
+       "median": 0.6328171417261768,
        "inside": false
       },
       "inside": false
@@ -2450,30 +2450,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.2674108632773096,
+       "median": 0.2668644656808221,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.16334327049719832,
+       "median": 0.1980216763394002,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.4087590413696587,
-       "inside": true
+       "median": 0.36967171183276,
+       "inside": false
       },
-      "inside": true
+      "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.13397060621154694,
+       "median": 0.13455684322568517,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.1032061322458935,
+       "median": 0.10450448851150299,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.3750928346142943,
+       "median": 0.3745748680260452,
        "inside": false
       },
       "inside": false
@@ -2497,30 +2497,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.25691172336039203,
+       "median": 0.27122335357018756,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.1450133606757693,
+       "median": 0.20094222236679107,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.41049244978800836,
+       "median": 0.40728276130071384,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.1315648858857475,
+       "median": 0.13228172980215813,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.10282791714766312,
+       "median": 0.10368934503135785,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.36615831377787494,
+       "median": 0.366194106600829,
        "inside": false
       },
       "inside": false
@@ -2568,30 +2568,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.2088388432915994,
+       "median": 0.2111526538501729,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.12178800097058742,
-       "inside": false
+       "median": 0.14562985133492523,
+       "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5670543022554408,
-       "inside": false
+       "median": 0.5764708353007665,
+       "inside": true
       },
-      "inside": false
+      "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.10493893604017554,
+       "median": 0.10471606047136348,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.0736004085254661,
+       "median": 0.07495603160520806,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.5140218526515677,
+       "median": 0.5145807006113666,
        "inside": false
       },
       "inside": false
@@ -2615,30 +2615,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.21022902836104415,
+       "median": 0.19746483180839755,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.11775870786846672,
+       "median": 0.1305873276891482,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.5555193593028608,
-       "inside": false
+       "median": 0.5789663643126648,
+       "inside": true
       },
       "inside": false
      },
      "null": {
       "acf_10kb": {
-       "median": 0.10240843977849257,
+       "median": 0.10240631283514653,
        "inside": false
       },
       "acf_100kb": {
-       "median": 0.07234733689611181,
+       "median": 0.07175269197524738,
        "inside": false
       },
       "pearson_1kb": {
-       "median": 0.5076444717782935,
+       "median": 0.5076689379329669,
        "inside": false
       },
       "inside": false
@@ -2686,30 +2686,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.16764366158769003,
+       "median": 0.160497779022822,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.07246725117177602,
+       "median": 0.09355481057000778,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5484490663506963,
+       "median": 0.54023010781751,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.09965085395789205,
+       "median": 0.09838785181627901,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.0544564393466223,
+       "median": 0.0541791552332829,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5424870533437054,
+       "median": 0.5423385442352944,
        "inside": true
       },
       "inside": true
@@ -2733,30 +2733,30 @@
      },
      "fitted": {
       "acf_10kb": {
-       "median": 0.1672222912495583,
+       "median": 0.16135499138343518,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.07697508186816118,
+       "median": 0.09890364379777421,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.539148679611619,
+       "median": 0.5450898501811403,
        "inside": true
       },
       "inside": true
      },
      "null": {
       "acf_10kb": {
-       "median": 0.1025422501049166,
+       "median": 0.10250267557569051,
        "inside": true
       },
       "acf_100kb": {
-       "median": 0.0538051625658834,
+       "median": 0.055039295185515064,
        "inside": true
       },
       "pearson_1kb": {
-       "median": 0.5411316743185886,
+       "median": 0.5414497696825253,
        "inside": true
       },
       "inside": true
