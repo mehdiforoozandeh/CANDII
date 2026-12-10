@@ -1,0 +1,8 @@
+smoke	9680714
+grid_sparse	9680720
+progress_grid_sparse	9680721
+smoke_maxrel	0
+smoke_chr21_seconds	122.2
+predict	9683292
+progress_predict	9683293
+grid_pefold	9683294
