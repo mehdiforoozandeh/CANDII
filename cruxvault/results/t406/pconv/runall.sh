@@ -64,8 +64,17 @@ if [ -z "$(jobline ladder)" ]; then
   echo "PENDING $A $S $L $I $Q"; exit 0
 fi
 
+# 1b. the ladder array ran out of memory at 8000M in the final full-genome check (14 of 14 started
+#     tasks; the rest were cancelled): one rerun of the whole array at 24000M, recorded as ladder_mem
+if [ -z "$(jobline ladder_mem)" ]; then
+  L2=$(sb "--job-name=t406_f3_ladder --time=2:00:00 --cpus-per-task=2 --mem=24000M \
+      --array=0-$((N - 1))%12 --output=$R/logs/%x_%A_%a.out $CODE/job.sh ladder")
+  record ladder_mem "$L2"
+  echo "PENDING $L2"; exit 0
+fi
+
 # 2. pull
-IDS="$(jobline avgctl),$(jobline smoke_ladder),$(jobline ladder),$(jobline infer),$(jobline iscore)"
+IDS="$(jobline avgctl),$(jobline smoke_ladder),$(jobline ladder),$(jobline ladder_mem),$(jobline infer),$(jobline iscore)"
 s="$(states "$IDS")"
 if live "$s"; then echo "PENDING $IDS"; exit 0; fi
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
