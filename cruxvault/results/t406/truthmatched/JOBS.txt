@@ -1,2 +1,4 @@
 avgsum	9817670
 check	30058179
+render	30059309
+collect	30059311
