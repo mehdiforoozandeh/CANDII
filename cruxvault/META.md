@@ -44,6 +44,7 @@ Root: [[candii]]
         - ◐ `h106` [H] [[h106_re_scoring_only_corrections_a_per_class_|Re-scoring-only corrections (a per-class conversion scale, a quantile-normalized entry, a training-fit peak recalibration) raise miniCANDI's median gwcorr over the fair protocol on both validation selectors]] — *leaning* · moderate · against
         - ◐ `h107` [H] [[h107_max_s_three_step_eic_recipe_cap_requeste|Max's three-step EIC recipe (cap, requested processing, shrink by validation correlation), fitted on sparse validation, raises miniCANDI's raw R² over the fair protocol without losing correlation]] — *leaning* · moderate · against
         - ◐ `h108` [H] [[h108_shrinking_the_fair_protocol_rendering_to|Shrinking the fair-protocol rendering toward its own mean by the mark group's validation correlation raises raw R² without changing correlation]] — *leaning* · moderate · supports
+        - ◐ `h109` [H] [[h109_a_monotone_calibration_curve_per_mark_gr|A monotone calibration curve per mark group, fitted by isotonic regression on validation, raises raw R² over the fair rendering without losing peak error]] — *leaning* · moderate · against
         - ● `q99` [Q] [[q99_does_our_eic_comparison_use_only_what_an|**Does our EIC comparison use only what an EIC entrant had?**]] — *settled* · strong
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
     - ● `h18` [H] [[h18_the_1_pseudocount_in_x_log_1_counts_make|The +1 pseudocount in x = log(1 + counts) makes the g → f designs miss the depth law]] — *settled* · strong · against (`never-trained depth miss, rung A0 (no +1): 0.46 (NB) / 0.38 (Poisson-mean) median |log2 err| vs trained 0.12`)
@@ -164,6 +165,6 @@ Root: [[candii]]
 ## Dashboard
 
 - **Questions** (89): open 25 · leaning 52 · settled 12 · parked 0
-- **Hypotheses** (65): open 16 · leaning 32 · settled 11 · parked 6
-- **Confidence**: weak 26 · moderate 58 · strong 23
-- **Findings**: 188
+- **Hypotheses** (66): open 16 · leaning 33 · settled 11 · parked 6
+- **Confidence**: weak 26 · moderate 59 · strong 23
+- **Findings**: 189

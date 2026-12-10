@@ -35,7 +35,7 @@ the correlation gap is what keeps miniCANDI at 17 of 26 after the read cap; its 
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-**9 children** · open 1, leaning 5, settled 3, parked 0 · 4 finding(s) on this question
+**10 children** · open 1, leaning 6, settled 3, parked 0 · 4 finding(s) on this question
 
 - `h101` [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
 - `h102` [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning · moderate*
@@ -45,6 +45,7 @@ _(optional: the pre-registered rules — endpoints, thresholds, scope — locked
 - `h106` [[h106_re_scoring_only_corrections_a_per_class_|Re-scoring-only corrections (a per-class conversion scale, a quantile-normalized entry, a training-fit peak recalibration) raise miniCANDI's median gwcorr over the fair protocol on both validation selectors]] — *leaning · moderate*
 - `h107` [[h107_max_s_three_step_eic_recipe_cap_requeste|Max's three-step EIC recipe (cap, requested processing, shrink by validation correlation), fitted on sparse validation, raises miniCANDI's raw R² over the fair protocol without losing correlation]] — *leaning · moderate*
 - `h108` [[h108_shrinking_the_fair_protocol_rendering_to|Shrinking the fair-protocol rendering toward its own mean by the mark group's validation correlation raises raw R² without changing correlation]] — *leaning · moderate*
+- `h109` [[h109_a_monotone_calibration_curve_per_mark_gr|A monotone calibration curve per mark group, fitted by isotonic regression on validation, raises raw R² over the fair rendering without losing peak error]] — *leaning · moderate*
 - `q99` _(Q)_ [[q99_does_our_eic_comparison_use_only_what_an|Does our EIC comparison use only what an EIC entrant had?]] — *settled · strong*
 - `f424` finding (moderate) [[f424_every_number_is_a_validation_median_with|Every number is a validation median with a paired bootstrap over 43 tracks…]]
 - `f431` finding (moderate) [[f431_on_every_blind_truth_the_model_minus_ave|On every blind truth the model-minus-Average median per-target gwcorr…]]
