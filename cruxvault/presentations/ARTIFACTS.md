@@ -25,6 +25,7 @@ This file lists every page published on claude.ai for CANDII, as of 2026-11-17 (
 | Max Sprint 07 | https://claude.ai/artifact/Cd4t3AQ9JdsisYvHRduuTc | a walkthrough of Max's sprint 07 (2026-11-04 to 11-11); every number is Max's | [README.md](max-sprint07/README.md) |
 | Onion Run Status (2026-11-14) | https://claude.ai/artifact/FwKjytRr1UuhT3xhTpWDrL (private) | status deck of the peeling-the-onion run: story, done, left, the 256 and 16 regions, the iterations | [DECK.md](onion-status-2026-11-14/DECK.md) |
 | Onion Shipment One (18 slides) | https://claude.ai/artifact/4RSUdsFwJC3nYcyHb9s2bU (private) | shipment 1 of the peeling-the-onion run: Methods (data, evaluation) and the model-free Results | [DECK.md](onion-ship1-2026-11-15/DECK.md) |
+| Max's EIC Recipe Sprint (15 slides) | https://claude.ai/artifact/UWaCpiofcMqXWNn1sJwbqo (private) | a walkthrough of Max's sprint 27 report (the EIC recipe: cap, render at the requested processing, shrink); every number in slides 1-13 is Max's; slides 14-15 link it to the blind-gap diagnosis | [DECK.md](max-sprint27-eic-recipe/DECK.md) |
 
 Not published as a page (local files only):
 - Report for Max, 2026-11-15 (5 pages, PDF sent to Max by the PI on 2026-11-16): [report.pdf](onion-update-max-2026-11-15/report.pdf), source `report.tex`, numbers `NUMBERS.tsv`. It lacks the view result.
