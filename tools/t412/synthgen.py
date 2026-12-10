@@ -199,6 +199,12 @@ def default_priors() -> dict:
         "signal.assay_jitter_sd": 0.3, "view.rep_jitter_sd": 0.2, "signal.jitter_scale_bp": 2000.0,
         "anchor.power": 2.0,                    # element weight = (train Average / mean) ** power
         "dup.rate": 0.10,
+        # average biology (version 4, cruxvault/INSTRUCTIONS/synthetic_data/GENERATOR.md)
+        "library.enrich_logsd": 0.9,            # log SD of library enrichment s_l (Max s27: x2.5)
+        "dedup.positions_per_bin": 0.0,         # SE 5' positions per bin and strand; 0 = no cap
+        "dedup.pe_position_mult": 100.0,        # PE: distinct fragment ends per SE position
+        "average.floor": 0.02,                  # floor of the library signal (x genome mean)
+        "average.map_typ_floor": 0.05,          # floor of the typical kept fraction undone
         "lab.snr_sd": 0.25, "lab.gc_lin_mean": 0.0, "lab.gc_lin_sd": 1.5,
         "lab.gc_quad_mean": -4.0, "lab.gc_quad_sd": 3.0, "lab.frag_sd_bp": 25.0,
         "platform.gc_lin_sd": 0.4, "platform.nb_size_mult_sd": 0.2,
@@ -553,6 +559,34 @@ def load_anchor(average_h5, chroms: dict) -> dict:
                     v = g[c][:nb]
                     a[: v.shape[0]] = v / k
                     out[c][track] = a
+    return out
+
+
+def load_eta(average_h5, feats: dict) -> dict:
+    """chrom -> {track: float32 [n]} ground truth of the average biology (GENERATOR.md 1): every
+    track of an Average h5 (training cells' mean rate), divided by its mean over valid bins of
+    all chromosomes, so eta has mean 1 (a fold enrichment over the genome mean)."""
+    out = {c: {} for c in feats}
+    with h5py.File(average_h5, "r") as f:
+        for track in f:
+            if track not in C.TRACK_INDEX:
+                continue
+            g = f[track]
+            k = max(int(g.attrs.get("n_cells", 1)), 1)
+            arrs = {}
+            for c, ft in feats.items():
+                a = np.zeros(ft.n, np.float32)
+                if c in g:
+                    v = g[c][: ft.n]
+                    a[: v.shape[0]] = v / k
+                arrs[c] = a * ft.valid
+            tot = sum(float(arrs[c].sum()) for c in feats)
+            nv = sum(int(feats[c].valid.sum()) for c in feats)
+            m = tot / max(nv, 1)
+            if m <= 0:
+                continue
+            for c in feats:
+                out[c][track] = (arrs[c] / m).astype(np.float32)
     return out
 
 
@@ -942,8 +976,13 @@ class ViewSim:
 
     def __init__(self, cls: str, lam: np.ndarray, lam_lost: np.ndarray, nb_size: float,
                  paired: bool, frag_mean: float, frag_sd: float, ext_bp: float, rng,
-                 dup_rate: float | None = None, dup_exp: float = 0.0):
+                 dup_rate: float | None = None, dup_exp: float = 0.0,
+                 dedup_positions: float = 0.0, pe_mult: float = 100.0):
         self.cls, self.paired, self.rng = cls, paired, rng
+        # deduplication cap (0 = off): a bin holds `dedup_positions` distinct 5' positions per
+        # strand; n reads keep Binomial(P, 1 - exp(-n / P)) distinct ones
+        self.dedup_P = float(dedup_positions)
+        self.pe_mult = float(pe_mult)
         self.dup_rate = DUP_RATE[0] if dup_rate is None else float(dup_rate)
         # duplicate weight per bin ~ (local rate)^dup_exp, rate-weighted mean 1
         self.dup_w = None
@@ -987,6 +1026,35 @@ class ViewSim:
                                                                           self.idx)
         return y
 
+    def _dedup(self, units: list, plus: list | None) -> tuple:
+        """Cap the reads per bin by the distinct read positions (dedup on). Single-end ChIP: per
+        strand, P positions; paired-end: P x pe_mult (pairs of ends); DNase/ATAC cuts: 2P. The
+        kept share of the summed length classes is split back over the classes binomially."""
+        if self.dedup_P <= 0:
+            return units, plus
+        rng = self.rng
+
+        def sat(n, P):
+            q = -np.expm1(-n / P)
+            return rng.binomial(np.int64(max(1, round(P))), q)
+
+        def split(parts, kept):
+            tot = sum(parts)
+            r = np.where(tot > 0, kept / np.maximum(tot, 1), 0.0)
+            out, left = [], kept.copy()
+            for j, u in enumerate(parts):
+                k = left if j == len(parts) - 1 else np.minimum(rng.binomial(u, np.clip(r, 0, 1)), left)
+                out.append(k)
+                left = left - k
+            return out
+        if plus is not None:                                    # SE ChIP: per strand
+            minus = [u - p for u, p in zip(units, plus)]
+            kp = split(plus, sat(sum(plus), self.dedup_P))
+            km = split(minus, sat(sum(minus), self.dedup_P))
+            return [a + b for a, b in zip(kp, km)], kp
+        P = 2 * self.dedup_P if self.access else self.dedup_P * self.pe_mult
+        return split(units, sat(sum(units), P)), None
+
     def reads(self, units: list) -> int:
         """Read lines of these units: a DNase/ATAC cut is one line; a PE ChIP fragment two."""
         s = int(sum(int(u.sum()) for u in units))
@@ -1017,6 +1085,8 @@ class ViewSim:
                 units = [u + a for u, a in zip(units, add)]
                 if plus is not None:
                     plus = [p + rng.binomial(a, 0.5) for p, a in zip(plus, add)]
+        if arm is None or ARMS[arm][0] != "nodedup":
+            units, plus = self._dedup(units, plus)
         h_units = [rng.binomial(u, 0.5) for u in units]
         if plus is not None:
             h_plus = [rng.binomial(p, 0.5) for p in plus]
@@ -1043,6 +1113,7 @@ class Ctx:
     vocab: dict
     biology: str = "planted"
     counts_root: str = ""
+    eta: dict | None = None                     # average biology: chrom -> track -> eta
 
 
 _CTX: Ctx | None = None
@@ -1075,6 +1146,8 @@ def _gen_cell(cell: Cell) -> list:
     rng = np.random.default_rng([cell.seed, 1])
     S, acc, cnv, comp = {}, {}, {}, {}
     dom = [a for a in domain_assays(P) if a in cell.assays]
+    if ctx.biology == "average":
+        return _gen_cell_average(cell)
     for ci, c in enumerate(chroms):
         F = cell_fields(cell, ctx.annots[c], feats[c], P, rng)
         for a in dom:                           # own stream: the main draws stay as before
@@ -1141,6 +1214,73 @@ def _gen_cell(cell: Cell) -> list:
     return [rows, pairs]
 
 
+def _cell_rows(cell, S, acc, cnv, rng) -> list:
+    """Views of every assay of a cell (control first) and the view pairs within each track."""
+    rows, pairs = [], []
+    ctrl_mid = {}
+    order = sorted(cell.assays, key=lambda a: a != C.CONTROL)      # control first
+    for a in order:
+        cls = C.assay_class(a)
+        tmids = []
+        for v, st in enumerate(cell.views[a]):
+            r, mids = _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid)
+            rows += r
+            tmids += mids
+            if a == C.CONTROL:
+                ctrl_mid[v] = mids[0]
+        by = {r["measurement_id"]: r for r in rows}
+        for ma in tmids:
+            for mb in tmids:
+                if ma == mb:
+                    continue
+                ra, rb = by[ma], by[mb]
+                diff = [k for k in ("lab", "platform", "read_length", "run_type", "arm_knob",
+                                    "arm_value") if ra[k] != rb[k]]
+                sub = int(rb["reads_subset_of"] == ma or ra["reads_subset_of"] == mb)
+                pairs.append({"pair_id": "", "a": ma, "b": mb, "rung": "synthetic", "assay": a,
+                              "cell": cell.name, "knobs_differing": ",".join(diff),
+                              "subset_pair": str(sub), "split": "train", "never_trained": "0"})
+    return [rows, pairs]
+
+
+def _gen_cell_average(cell: Cell) -> list:
+    """Average biology (GENERATOR.md): the ground truth of assay a is eta_a, the training
+    Average with mean 1; a library is eta_a x a smooth log-normal field z_l, with its own
+    enrichment strength s_l = exp(Normal(0, library.enrich_logsd)) applied around the
+    background in `_gen_view`. The typical setup's kept fraction is divided out, so the view's
+    own mappability applies once. The background is the control's eta."""
+    ctx = _CTX
+    P, feats, eta = ctx.P, ctx.feats, ctx.eta
+    chroms = list(feats)
+    rng = np.random.default_rng([cell.seed, 11])
+    S, acc, cnv = {}, {}, {}
+    cell.lib_s = {a: float(math.exp(rng.normal(0.0, P["library.enrich_logsd"])))
+                  for a in cell.assays if a != C.CONTROL}
+    fl = P["average.map_typ_floor"]
+    for c in chroms:
+        ft = feats[c]
+        S[c] = {}
+        for a in cell.assays:
+            if a == C.CONTROL:
+                continue
+            cls = C.assay_class(a)
+            mt = mappability(ft, int(P[f"map.typ_len.{cls}"]), P[f"map.typ_pe.{cls}"] > 0.5, P, cls)
+            S[c][a] = (eta[c][a] / np.maximum(mt, fl)
+                       * _jitter(rng, ft.n, P["signal.assay_jitter_sd"], P)).astype(np.float32)
+        ctrl = eta[c].get(C.CONTROL)
+        mt = mappability(ft, int(P["map.typ_len.narrow_histone"]),
+                         P["map.typ_pe.narrow_histone"] > 0.5, P, "narrow_histone")
+        cnv[c] = ((ctrl if ctrl is not None else ft.valid.astype(np.float32))
+                  / np.maximum(mt, fl)).astype(np.float32)
+        acc[c] = np.zeros(ft.n, np.float32)
+    vsum = sum(int(feats[c].valid.sum()) for c in chroms)
+    for a in [a for a in cell.assays if a != C.CONTROL]:
+        m = sum(float(S[c][a][feats[c].valid].sum()) for c in chroms) / max(vsum, 1)
+        for c in chroms:
+            S[c][a] /= max(m, 1e-9)
+    return _cell_rows(cell, S, acc, cnv, rng)
+
+
 def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     ctx = _CTX
     P, feats = ctx.P, ctx.feats
@@ -1156,8 +1296,14 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     lines = 2 if (paired and not access) else 1          # read lines per simulated unit
     units_total = depth / lines
     frag_per_read = 0.5 if (paired and cls != "accessibility_dnase") else 1.0
-    f = 0.0 if a == C.CONTROL else min(0.95, P[f"signal_frac.{a}"] * lab["snr"]
-                                       * math.exp(rng.normal(0, P["view.snr_sd"])))
+    avg = ctx.biology == "average"
+    if avg:     # enrichment k = s_l x lab snr x view jitter, applied around the background
+        f = 0.0 if a == C.CONTROL else 1.0
+        k_enr = (cell.lib_s.get(a, 1.0) * lab["snr"] * math.exp(rng.normal(0, P["view.snr_sd"]))
+                 if a != C.CONTROL else 0.0)
+    else:
+        f = 0.0 if a == C.CONTROL else min(0.95, P[f"signal_frac.{a}"] * lab["snr"]
+                                           * math.exp(rng.normal(0, P["view.snr_sd"])))
     gc_lin = (lab["gc_lin"] + plat["gc_lin"] + rng.normal(0, P["view.gc_lin_sd"])
               + P.get(f"gc_lin.{a}", 0.0))       # the assay's calibrated GC term
     gc_quad = lab["gc_quad"]
@@ -1192,11 +1338,14 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
         mix = (1 - f) * bg[c] / gm["bg"]
         if f > 0:
             sv = S[c][a] * _jitter(rng, ft.n, P["view.rep_jitter_sd"], P)
+            if avg:                             # S_l = b + k (S - b), floored
+                bn = bg[c] / gm["bg"]
+                sv = np.maximum(bn + k_enr * (sv - bn), P["average.floor"]).astype(np.float32)
             mix = mix + f * sv
             sigs[c] = f * sv
         lam0s[c] = scale * mix * (gcb[c] / gm["gcb"]) * ft.valid
         sd_b = P["background.field_sd"]
-        if sd_b > 0 and ctx.annots[c].bfield is not None:
+        if sd_b > 0 and ctx.annots.get(c) is not None and ctx.annots[c].bfield is not None:
             lam0s[c] = lam0s[c] * np.exp(sd_b * ctx.annots[c].bfield - 0.5 * sd_b * sd_b)
         mps[c] = mappability(ft, st["read_length"], paired, P, cls, z)
     # depth_reads counts reads kept after the MAPQ filter, so the kept rate is renormalized to
@@ -1214,7 +1363,8 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
             signal_reads += float(sig.sum())
         total_reads += float(lam.sum())
         sims[c] = ViewSim(cls, lam, lam0 * (1 - mp_), nb, paired, frag_mean, P["frag.sd_bp"],
-                          ext, rng, dup_rate, dup_exp)
+                          ext, rng, dup_rate, dup_exp, P["dedup.positions_per_bin"],
+                          P["dedup.pe_position_mult"])
         del lam0s[c], mps[c]
         sigs.pop(c, None)
     exp = f"SYN{cell.index:04d}{C.TRACK_INDEX[a]:02d}V{v}"
@@ -1299,7 +1449,7 @@ def plan_cells(n_cells: int, n_views: int, n_extra: int, core: list, P: dict, vo
     return cells
 
 
-BIOLOGY = ("planted", "shifted", "single")
+BIOLOGY = ("planted", "shifted", "single", "average")
 #: the planted effects of each view, written to synthgen/setups.tsv (`view_effects`)
 FX_COLUMNS = ("snr", "gc_lin", "gc_quad", "frag_shift_bp", "plat_gc_lin", "nb_mult",
               "antibody_unknown", "measured", "map_z_se", "map_z_pe", "map_z_sepe", "ext_bp",
@@ -1344,17 +1494,27 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
         if P["map.empirical"] < 0.5:
             raise ValueError("--features needs priors with map.empirical = 1 (priors_map.py)")
         load_map_features(features, feats)
-    anchor = (load_anchor(anchor_average, {c: ft.n for c, ft in feats.items()})
-              if anchor_average else {})
-    annots = {c: build_annotation(ft, P, np.random.default_rng([seed, 1, i]), anchor.get(c))
-              for i, (c, ft) in enumerate(feats.items())}
-    for i, (c, ft) in enumerate(feats.items()):     # activity-domain boundaries (own stream)
-        annots[c].dom_seg = {a: domain_segments(ft.n, P, a, np.random.default_rng(
-            [seed, 5, i, C.TRACK_INDEX[a]])) for a in domain_assays(P)}
+    eta = None
+    if biology == "average":        # GENERATOR.md: eta = training Average; no planted biology
+        if not anchor_average:
+            raise ValueError("biology 'average' needs --anchor-average (the training Average)")
+        eta = load_eta(anchor_average, feats)
+        have = {t for d in eta.values() for t in d}
+        if assays is not None and set(assays) - have - {C.CONTROL}:
+            raise ValueError(f"no Average for {sorted(set(assays) - have - {C.CONTROL})}")
+        anchor, annots = {}, {c: None for c in feats}
+    else:
+        anchor = (load_anchor(anchor_average, {c: ft.n for c, ft in feats.items()})
+                  if anchor_average else {})
+        annots = {c: build_annotation(ft, P, np.random.default_rng([seed, 1, i]), anchor.get(c))
+                  for i, (c, ft) in enumerate(feats.items())}
+        for i, (c, ft) in enumerate(feats.items()):     # activity-domain boundaries (own stream)
+            annots[c].dom_seg = {a: domain_segments(ft.n, P, a, np.random.default_rng(
+                [seed, 5, i, C.TRACK_INDEX[a]])) for a in domain_assays(P)}
     cells = plan_cells(n_cells, n_views, n_extra, list(core or CORE), P, vocab, seed, assays,
                        biology)
     _CTX = Ctx(root, feats, annots, P, list(arms), vocab, biology,
-               str(counts_root).rstrip("/") if counts_root else "")
+               str(counts_root).rstrip("/") if counts_root else "", eta)
     if workers > 1:
         with mp.get_context("fork").Pool(workers) as pool:
             res = pool.map(_gen_cell, cells, chunksize=1)
@@ -1393,6 +1553,8 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
                for c in cells for a in c.assays for v, s in enumerate(c.views[a])])
     grows = []
     for chrom, an in annots.items():
+        if an is None:
+            continue
         for i in range(an.g_tss.shape[0]):
             grows.append({"chrom": chrom, "tss_bin": int(an.g_tss[i]),
                           "start_bin": int(an.g_start[i]), "end_bin": int(an.g_end[i]),

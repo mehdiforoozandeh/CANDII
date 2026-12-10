@@ -611,3 +611,45 @@ def test_chip_se_pe_step_falls_back_to_dnase_without_histone_se_views(tmp_path):
     assert m["map.sepe_anchor.chip"] == 36.0
     import synth_gate as SG
     assert SG.compare_contrasts({}, {}, pri, None) == {}
+
+
+def test_average_biology_follows_the_average_and_dedup_caps(gen, tmp_path):
+    """Version 4 (`biology='average'`): tracks follow the training Average of their assay, the
+    control follows the control Average, and the dedup cap flattens strong single-end peaks."""
+    tmp, _ = gen
+    rng = np.random.default_rng(3)
+    avg = tmp_path / "avg.h5"
+    hot = {}
+    with h5py.File(avg, "w") as f:
+        for track in ("H3K4me3", "H3K27me3", C.CONTROL):
+            g = f.create_group(track)
+            g.attrs["n_cells"] = 2
+            for c, nb in CHROMS.items():
+                x = np.full(nb, 0.5, np.float32)
+                pos = rng.choice(np.arange(300, nb - 300), 10, replace=False)
+                for q in pos:
+                    x[q - 3:q + 4] = 60.0
+                hot[(track, c)] = pos
+                g.create_dataset(c, data=x)
+    out = {}
+    for P_dedup in (0.0, 2.0):
+        pri = tmp_path / f"p{P_dedup}.json"
+        pri.write_text(json.dumps({**PRIORS, "dedup.positions_per_bin": P_dedup,
+                                   "library.enrich_logsd": 0.0}))
+        td = G.generate(tmp_path / f"avg{P_dedup}", tmp / "genome_src", COV, priors=pri,
+                        n_cells=2, n_views=1, assays=["H3K4me3", "H3K27me3", C.CONTROL], seed=2,
+                        biology="average", anchor_average=avg)
+        rows = _rows(td)
+        ds = D.OnionDataset(td, "train", {"context_bins": 256, "batch_size": 4}, seed=0)
+        C.validate_batch(ds.batch(4))
+        r = next(r for r in rows if r["assay"] == "H3K4me3")
+        with h5py.File(r["counts_path"].split(":", 1)[1]) as f:
+            c = list(CHROMS)[0]
+            y = f[c][:].astype(np.float64)
+        pos = hot[("H3K4me3", c)]
+        peak = np.mean([y[q - 2:q + 3].mean() for q in pos])
+        out[P_dedup] = (peak, float(np.median(y)))
+        assert peak > 5 * max(np.median(y), 0.5)            # the Average's peaks are there
+    assert out[2.0][0] < out[0.0][0]                        # the dedup cap lowers the peaks
+    with pytest.raises(ValueError):
+        G.generate(tmp_path / "noavg", tmp / "genome_src", COV, n_cells=1, biology="average")
