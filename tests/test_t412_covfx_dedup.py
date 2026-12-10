@@ -156,3 +156,47 @@ def test_to_priors_keys():
         assert isinstance(pr[f"dup.{c}.rate"], float)
         assert isinstance(pr[f"dup.{c}.signal_exp"], float)
     assert all(isinstance(v, float) for v in pr.values())
+
+
+@pytest.mark.parametrize("cls,expo,tol", [("accessibility_dnase", 0.0, 0.12),
+                                          ("narrow_histone", 0.0, 0.12),
+                                          ("accessibility_dnase", None, 0.25),
+                                          ("narrow_histone", None, 0.25)])
+def test_to_priors_drive_synthgen_like_apply(cls, expo, tol):
+    """The to_priors keys, fed to synthgen's ViewSim (nodedup arm + _dedup), give a base track
+    whose peak share and global kept fraction match dedup.apply on the nodedup track."""
+    pytest.importorskip("h5py")
+    from t412 import synthgen as S
+    prm = D.default_params()
+    if expo is not None:
+        prm[f"exp.{cls}"] = expo
+    pri = D.to_priors(prm)
+    n = 20000
+    rng = np.random.default_rng(11)
+    lam = rng.gamma(2.0, 1.0, n)
+    peaks = np.zeros(n, bool)
+    for s in range(500, n - 500, 1000):
+        peaks[s:s + 6] = True
+    lam[peaks] = 150.0
+    vs = S.ViewSim(cls, lam, np.zeros(n), 1e4, False, 150.0, 1.0, 150.0, rng,
+                   dup_rate=pri[f"dup.{cls}.rate"], dup_exp=pri[f"dup.{cls}.signal_exp"],
+                   dedup_positions=pri["dedup.positions_per_bin"],
+                   pe_mult=pri["dedup.pe_position_mult"])
+    base, _, _, rb = vs.files(None)
+    nod, _, _, rn = vs.files("nodedup")
+    base, nod = base.astype(np.float64), nod.astype(np.float64)
+    off = {"assay_class": cls, "dedup": "0", "run_type": "single-ended",
+           "depth_reads": str(rn), "ext_extsize": 150.0}
+    on = dict(off, dedup="1", depth_reads=str(rb))
+    ctx = {"valid": np.ones(n, bool)}
+    y = D.apply(nod, off, on, ctx, params=prm).astype(np.float64)
+    # coverage of peak cores (away from the box edges) as a share of the total
+    core = np.zeros(n, bool)
+    for s in range(500, n - 500, 1000):
+        core[s + 1:s + 5] = True
+    share = lambda t: t[core].sum() / t.sum()
+    assert share(y) < share(nod)                              # saturation is applied
+    # matches synthgen: within 12% for the cap alone (apply caps window-averaged ends, so it
+    # under-saturates a 6-bin peak by ~9%); with the fitted signal exponent the weights
+    # differ (apply weights by the observed x, synthgen by the true rate), REPORT.md
+    assert abs(share(y) / share(base) - 1) < tol

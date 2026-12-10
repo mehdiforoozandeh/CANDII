@@ -52,10 +52,14 @@ def random_params(rng) -> dict:
 
 
 def to_priors(params) -> dict:
+    """synthgen priors. `rate.<class>` here is the duplicate share d = 1 - g of the nodedup
+    reads; synthgen's `dup.<class>.rate` is r in nodedup = u + Poisson(r u w), so d / (1 - d)
+    is emitted (r = (1 - g) / g)."""
     p = {"dedup.positions_per_bin": float(params["P"]),
          "dedup.pe_position_mult": float(params["pe_mult"])}
     for c in CLASSES:
-        p[f"dup.{c}.rate"] = float(params[f"rate.{c}"])
+        d = min(max(float(params[f"rate.{c}"]), 0.0), 0.99)
+        p[f"dup.{c}.rate"] = d / (1.0 - d)
         p[f"dup.{c}.signal_exp"] = float(params[f"exp.{c}"])
     return p
 

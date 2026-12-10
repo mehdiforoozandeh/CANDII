@@ -1,7 +1,7 @@
 # Covariate transform: PCR-duplicate removal (`dedup_on`), chunk C2
 
 Code: `tools/t412/covfx/dedup.py` (transform), `tools/t412/covfx/validate_dedup.py` (validation).
-Validation run: Solar Slurm job 513104 at commit `4c02747e`. The run took 1 h 14 min on 8 cores.
+Validation run: Solar Slurm job 513104 at commit `4c02747e`. It ran for 1 h 14 min on 8 cores (`sacct -j 513104 -o Elapsed,NCPUS`); the log is `/project/compbio-lab/mfa76/t412/covfx_work/dedup/out/val_513104.log`.
 
 ## Sources
 
@@ -48,11 +48,17 @@ r >= 0 is solved per chromosome so that sum(y) = g sum(x). Here g = depth_reads(
 | dup rate: DNase / ATAC / broad / narrow / control | 0.160 / 0.131 / 0.041 / 0.124 / 0.030 | median over the class's selected pairs |
 | signal exponent: DNase / ATAC / broad / narrow / control | 1.0 / 0.0 / 0.25 / 0.25 / 1.0 | grid {0, 0.25, 0.5, 1} |
 
-The fitted P = 40 is close to the physical limit of 25 positions per strand per 25 bp bin. It is larger because coverage sums the ends of e bins, and the transform acts on coverage, not on 5' ends.
+The fitted P = 40 is above the physical cap of about 25 distinct 5' positions per strand per 25 bp bin. The real data therefore saturate less than the physical cap predicts. The coverage approximation does not explain the gap. Capping window-averaged ends under-saturates a peak (the synthgen test below measured about 9% for a 6-bin peak), so a coverage fit should give a lower P, not a higher one. A likely cause is that mappable 5' positions are spread over more than one bin per strand.
 
-The best P varied by experiment on train chr1, measured on 58 experiments. Libraries with low complexity (g 0.3 to 0.65) preferred P = 2 and exponent 1. Most others preferred P = 25 to 100. One shared P is a compromise.
+The signal exponent and the cap are confounded. Both lower the share of the top strata. On train chr1, 58 single-end experiments were fit one at a time on a grid of (P, exponent), and the best P varied widely:
 
-Caveat for pe_mult: no held-out pair is paired-end. There are only 8 paired-end training pairs (4 ATAC, 2 DNase, 2 control), and the stratified selection held few of them. pe_mult = 4 is therefore weakly identified and untested on held-out data. The version-4 value of 100 is just as defensible.
+| best P | 2-8 | 12-25 | 40 | 64-100 | no cap (1e4) |
+|---|---|---|---|---|---|
+| experiments | 10 | 9 | 16 | 11 | 12 |
+
+12 of 58 fit best with no cap, which means the exponent alone carries the shape there. Libraries with low complexity (g 0.3 to 0.65) preferred P = 2 and exponent 1. One shared P is a compromise. Source: `/project/compbio-lab/mfa76/t412/covfx_work/dedup/scratch/explore2.log` (Solar job 513082, train pairs only).
+
+Caveat for pe_mult: no held-out pair is paired-end (`by_run_type` in result.json holds single-ended only). pe_mult = 4 comes from the few paired-end train pairs in the fit selection, so it is weakly identified and untested on held-out data.
 
 ## Validation
 
@@ -63,6 +69,7 @@ Pairs: nodedup view (dedup off) to base parent (dedup on). Metric: m_lr_signal (
 | nodedup | val | 60 | 42 | 0.04437 | 0.07429 | 0.1216 | 0.02992 [0.02031, 0.04072] | 0.07725 [0.04797, 0.1066] | pass |
 | nodedup_classrate (secondary) | val | 60 | 42 | 0.0554 | 0.07429 | 0.2971 | 0.01889 [0.01277, 0.02648] | 0.2417 [0.1955, 0.2888] | pass |
 
+- Gain vs identity is the binding test. Gain vs random proves little: the random range of the exponent is 0 to 2 while the fit grid stops at 1, and the random arm (0.122) is worse than identity (0.074).
 - The transform is deterministic (rng=None), so the transform and identity arms have no seed noise. The intervals are bootstrap intervals over the 42 experiments, which is between-experiment noise. The random arm averages 20 seeded draws.
 - Per experiment, the transform beat identity in 41 of 42 experiments. The exception is ENCSR941QJQ, at 0.065 against 0.057. It beat random in 38 of 42.
 - By class (transform / identity): narrow histone 0.067 / 0.105 (n 21), broad histone 0.022 / 0.040 (n 19), control 0.0056 / 0.0080 (n 1), DNase 0.039 / 0.139 (n 1).
@@ -72,8 +79,10 @@ Pairs: nodedup view (dedup off) to base parent (dedup on). Metric: m_lr_signal (
 
 ## Wiring note for C9a
 
-- STAGE "units". `to_priors` emits `dedup.positions_per_bin` (40), `dedup.pe_position_mult` (4), `dup.<class>.rate` and `dup.<class>.signal_exp` (the table above).
-- `ViewSim._dedup` and the nodedup arm already implement this model on units (5' ends). Because the per-bin unit count is not coverage, P on units should be about 25. The 40 here is a coverage-scale value. C9a should check this scale, for example by setting `dedup.positions_per_bin` to 25 to 40 and comparing the realism of the top strata.
+- STAGE "units". `to_priors` emits `dedup.positions_per_bin`, `dedup.pe_position_mult`, `dup.<class>.rate` and `dup.<class>.signal_exp`.
+- `dup.<class>.rate` is synthgen's r in nodedup = u + Poisson(r u w). `to_priors` therefore emits r = d / (1 - d) from the duplicate share d = 1 - g: DNase 0.191, ATAC 0.151, broad 0.042, narrow 0.141, control 0.031.
+- Advice: set `dedup.positions_per_bin` = 40 on units. Keep `dedup.pe_position_mult` at the version-4 value 100, because 4 is untested on held-out paired-end data.
+- `tests/test_t412_covfx_dedup.py::test_to_priors_drive_synthgen_like_apply` feeds the `to_priors` keys to `ViewSim` (nodedup arm and `_dedup`). It compares the peak share with `dedup.apply` on the same nodedup track. With the cap alone, the two agreed within 12% (apply under-saturates by about 9%). With the fitted exponent (1.0 for DNase), they agreed within 25% only. The cause is that apply weights duplicates by the observed x, while synthgen weights them by the true rate.
 - No `ViewSim` / `_gen_view` code change is needed. `signal_exp` > 0 already enables `dup_w`.
 
 Verdict: pass
