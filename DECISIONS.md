@@ -240,3 +240,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice: score the fair blind predictions, shrunk by the validation-fit rho per mark group (fit_rho_fair.tsv), once on both blind boards.
 - Options: (a) score it now; (b) wait for the PI.
 - Reason: it passed the gate on the paired-end fold and on the sparse cross-fit; the PI's standing rule is one blind score per passing fix, and the PI asked for overnight work without stops. Re-scoring only, at most 60 CPU-h. The arm was chosen after the recipe result; the report states it.
+
+## 2026-12-10 Next height fix: per-group calibration curve, fitted on validation
+- Choice: replace the linear shrink with a monotone calibration curve per mark group, i.e. isotonic regression of the validation truth on the fair prediction (an estimate of E[truth | prediction]). Gate it on the paired-end fold with the recipe rule, plus a pre-registered check that fold mse1obs does not get worse than fair. One blind score only if it passes.
+- Options: (a) isotonic calibration per group; (b) two-piece shrink (shrink below a quantile, keep above); (c) stop the height line and go to the final model.
+- Reason: the blind score of fair + shrink left both positions unchanged (16, 15): the linear shrink gained on background squared errors but lost 5-10 rank places on top-1% observed bins. The squared-error-optimal map is E[truth | prediction]; the linear shrink is only its straight-line case. Isotonic needs no new knob, and its monotonicity leaves gwspear unchanged. Re-scoring only, at most 150 CPU-h.
