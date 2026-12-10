@@ -9,7 +9,8 @@
 # training pooled base rows, then the mixed-model fit -> nuisance_bounds.json and NUISANCE.md
 # (tools/t412/nuisance.py). Run from the chunk's own code directory:
 #   cd /project/compbio-lab/mfa76/t412/code_v6_C17 && sbatch tools/t412/nuisance_job.sh
-# Env (optional): CODE (default: the submit directory), WORK (output dir), CHROMS.
+# Env (optional): CODE (default: the submit directory), WORK (output dir), CHROMS, MEASURE_JOB
+# (the job id that wrote an existing $WORK/tracks.tsv; recorded in slurm_job_ids).
 set -euo pipefail
 CODE=${CODE:-$SLURM_SUBMIT_DIR}
 WORK=${WORK:-/project/compbio-lab/mfa76/t412/v6_work/C17}
@@ -25,6 +26,6 @@ if [ ! -s "$WORK/tracks.tsv" ]; then
       --out "$WORK" --chroms "$CHROMS" --workers "${SLURM_CPUS_PER_TASK:-8}"
 fi
 $PY "$CODE/tools/t412/nuisance.py" fit --tracks "$WORK/tracks.tsv" --out "$WORK/nuisance_bounds.json" \
-    --report "$WORK/NUISANCE.md" --job-ids "$SLURM_JOB_ID" --git-sha "$(cat "$CODE/VERSION")" \
+    --report "$WORK/NUISANCE.md" --job-ids "${MEASURE_JOB:+$MEASURE_JOB,}$SLURM_JOB_ID" --git-sha "$(cat "$CODE/VERSION")" \
     --chroms "$CHROMS"
 echo "DONE $(date)"

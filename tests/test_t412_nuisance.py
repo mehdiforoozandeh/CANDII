@@ -100,3 +100,10 @@ def test_v4_sds_reads_priors():
     v4 = N.v4_sds()
     assert set(v4) == set(N.PARAMS)
     assert all(v > 0 for v in v4.values())
+
+
+def test_single_group_assay_rows_are_not_informative():
+    rows = [{"assay": "ATAC"}, {"assay": "ATAC"}, {"assay": "H3"}, {"assay": "H3"}]
+    Z, names, _ = N._onehot(["S", "S", "R", "B"])
+    nt = dict(zip(names, N.informative_tracks(rows, Z)))
+    assert nt == {"B": 1.0, "R": 1.0, "S": 0.0}

@@ -30,7 +30,8 @@ Model (`fit`, pure numpy). For each statistic y, a linear mixed model
 fitted by REML-EM (Henderson's mixed-model equations). A pooled row with k platforms has
 weight 1/k on each. The group effects returned are the BLUPs, i.e. the group effects shrunk
 toward 0 by their sampling error. Per parameter: `sd` = SD (ddof 1) of the shrunken effects of
-the groups with >= MIN_TRACKS tracks, `lo` / `hi` = their 5th and 95th percentiles, `center` =
+the groups with >= MIN_TRACKS informative tracks (rows of assays that hold >= 2
+groups; `informative_tracks`), `lo` / `hi` = their 5th and 95th percentiles, `center` =
 their mean. A parameter with fewer than MIN_GROUPS such groups is not measured: `n_groups` = 0,
 `sd` = the version-4 SD, and `lo` / `hi` = -/+ 1.645 x that SD (the normal 5 % / 95 % points).
 Noise floor: the same fit after the group labels are permuted among the rows of each assay
@@ -223,6 +224,20 @@ def design(rows, stat):
     return y, F, blocks, rr
 
 
+def informative_tracks(rows, Z) -> np.ndarray:
+    """Tracks per group, counting only rows of assays that hold >= 2 groups of the block. A group
+    seen only in single-group assays (e.g. the one lab of ATAC-seq) has no estimable effect: the
+    assay fixed effect absorbs it, so its BLUP is 0 by construction and must not enter the SD."""
+    by: dict = {}
+    for i, r in enumerate(rows):
+        by.setdefault(r["assay"], []).append(i)
+    keep = np.zeros(len(rows), bool)
+    for ix in by.values():
+        if int((Z[ix].sum(0) > 0).sum()) >= 2:
+            keep[ix] = True
+    return Z[keep].sum(0)
+
+
 def _permute_within(rows, rng):
     """Row order permuted among the rows of each assay (keeps the assay mix of every group)."""
     perm = np.arange(len(rows))
@@ -244,7 +259,8 @@ def fit_param(rows, param, v4_sd=float("nan"), n_perm=N_PERM, seed=0) -> tuple:
     Zs = [blocks[b][0] for b in blk_names]
     _, us, tau2, s2 = mixed_fit(y, F, Zs)
     k = blk_names.index(carrier)
-    _, names, nt = blocks[carrier]
+    Zc, names, _ = blocks[carrier]
+    nt = informative_tracks(rr, Zc)
     ent = summarize(us[k], nt, scale, sign, v4_sd=v4_sd)
     rng = np.random.default_rng(seed)
     null = []
