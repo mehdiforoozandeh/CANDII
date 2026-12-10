@@ -1,0 +1,96 @@
+# Published synthetic-data standards and genomics simulator validation protocols
+
+Scope: (a) general synthetic-data quality standards and frameworks; (b) how genomics read/count simulators show that they are realistic. The aim is a QC protocol for synthetic epigenomic count tracks, i.e. ChIP-seq/ATAC/DNase, 25 bp bins, Negative Binomial (NB) counts, generated from a per-assay average signal with simulated covariates (depth, read length, single/paired-end, dedup, MAPQ, lab, platform).
+
+Research note: PMC, bioRxiv, Nature and Springer full texts refused automated fetch (403, captcha or login redirect) on 2026-12-10. The findings below come from search-result abstracts, package docs and indexed snippets. Items that need the full text are listed under Gaps.
+
+## Q1. Standards and frameworks for synthetic-data quality (fidelity, utility, privacy, documentation)
+
+### Takeaway
+No formal ISO/IEEE/FDA standard for synthetic-data quality turned up. The de facto convention across SDV/SDMetrics, NIST CRC/SDNist, the 2025 synthetic medical data scorecard and systematic reviews is a three-axis report (fidelity, utility, privacy), with fidelity scored per marginal (1-D) and per pair (2-D), and utility scored by train-on-synthetic, test-on-real. Every source says no single score is enough.
+
+### Cited Findings
+- SDMetrics (SDV, DataCebo) Quality Report has properties Column Shapes, Column Pair Trends and Cardinality; multi-table reports add Intertable Trends. — [SDMetrics quality report](https://docs.sdv.dev/sdmetrics/data-metrics/quality/quality-report)
+- Column Shapes gives one score per column and the property score is the average over columns; Column Pair Trends bins numerical columns, scores each pair (ContingencySimilarity for binned/categorical pairs), and averages over pairs. — [SDMetrics quality report](https://docs.sdv.dev/sdmetrics/reports/quality-report); [SDV data quality](https://docs.sdv.dev/sdv/single-table-data/evaluation/data-quality)
+- SDMetrics v0.27.0 (January 2026) changed the quality report to ignore column pairs that have no trend in the real data. — [Zenodo SDMetrics release](https://zenodo.org/records/18423186)
+- The SDMetrics Diagnostic Report is separate from the Quality Report. It checks validity and structure (boundary adherence, category adherence, key uniqueness), not distributional similarity. — [SDMetrics diagnostic report](https://docs.sdv.dev/sdmetrics/data-metrics/diagnostic/diagnostic-report); [GitHub issue #402](https://www.github.com/sdv-dev/SDMetrics/issues/402)
+- NIST Collaborative Research Cycle (CRC): all deidentification/synthesis techniques run on the same target data (NIST ACS Data Excerpts); an index.csv records algorithm type, privacy type and parameters for every sample. — [NIST CRC archive](https://pages.nist.gov/privacy_collaborative_research_cycle/pages/archive.html); [CRC overview](https://pages.nist.gov/privacy_collaborative_research_cycle)
+- Archive size differs by source: about 300 deidentified samples (arXiv 2023) vs nearly 500 (NIST page, current). — [arXiv 2306.13216](https://arxiv.org/pdf/2306.13216); [NIST CRC](https://pages.nist.gov/privacy_collaborative_research_cycle)
+- Each SDNist evaluation report contains K-marginal edit distance, K-marginal subsample equivalent, a geography-specific K-marginal score, univariate distribution comparison, Kendall tau correlation differences, and a privacy "apparent match" metric. The K-marginal score runs from 0 (no overlap) to 1000 (identical distributions). — [SDNist example report](https://pages.nist.gov/privacy_collaborative_research_cycle/select_results/20230314/MOSTLY_AI/MOSTLY_AI_SD_Platform/ma2019_ma2019_synthetic_s1_03-15-2023/report.html)
+- UK ONS (2019 working paper) defines a six-level synthetic-data spectrum, from purely synthetic data fit only for code testing to augmented data close to the original; only the first two levels are called "synthetic". — [ONS methodology working paper 16](https://www.ons.gov.uk/methodology/methodologicalpublications/generalmethodology/onsworkingpaperseries/onsmethodologyworkingpaperseriesnumber16syntheticdatapilot)
+- ONS ran a 2023 synthetic Annual Survey of Hours and Earnings pilot for accredited researchers through the UK Data Service. — [ADR UK](https://www.adruk.org/news-publications/events/events/annual-survey-of-hours-earnings-synthetic-data-pilot/)
+- UK ICO PETs guidance (June 2023): synthetic data does not by itself give output privacy; it can be combined with differential privacy. ICO says the guidance is under review after the Data (Use and Access) Act 2025. — [ICO synthetic data](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-sharing/privacy-enhancing-technologies/what-pets-are-there/synthetic-data)
+- UK Statistics Authority: synthetic data are not assumed to be risk free. — [UKSA ethics guidance](https://uksa.statisticsauthority.gov.uk/publication/ethical-considerations-relating-to-the-creation-and-use-of-synthetic-data/pages/5)
+- Scorecard for synthetic medical data (Zamzmi et al., Communications Engineering 2025; arXiv 2024; FDA DIDSR GitHub): seven criteria ("7 Cs"): Congruence (distribution alignment real vs synthetic), Coverage (variability, e.g. convex-hull volume), Constraint, Completeness, Compliance, Comprehension, Consistency. Open-source implementation exists. — [Nature Comms Eng 2025](https://www.nature.com/articles/s44172-025-00450-1); [arXiv 2406.11143](https://arxiv.org/pdf/2406.11143); [DIDSR/ScoreCard](https://github.com/DIDSR/ScoreCard)
+- 2025 systematic review of synthetic tabular-data evaluation organizes methods under Utility, Fidelity, Privacy. — [arXiv 2504.18544](https://arxiv.org/pdf/2504.18544)
+- Radiology: a 2026 systematic review (Eur J Radiol, in press) of 47 studies found large variation in how fidelity, realism, diversity and clinical validity are measured, and recommends task-specific, layered evaluation. The CLAIM checklist for AI in medical imaging is under Delphi revision; it covers AI in general, not synthetic data. — [HealthManagement summary](https://healthmanagement.org/c/imaging/news/synthetic-medical-imaging-needs-layered-evaluation); [CLAIM registry NCT05984082](https://clinicaltrials.gov/study/NCT05984082); [arXiv 2407.01561](https://arxiv.org/pdf/2407.01561)
+
+### Inferences
+- The transferable template has four parts: (1) a diagnostic/validity check (counts are non-negative integers, covariates are in range, NaN fraction, chromosome lengths), as in the SDMetrics Diagnostic Report; (2) per-marginal fidelity, i.e. Column Shapes; (3) pairwise or k-way fidelity, i.e. Column Pair Trends / K-marginals; (4) utility as train-on-synthetic, test-on-real. Privacy is moot for an average-derived generator with no donor-level data, but a "no memorization" check (synthetic track is not near-identical to one real experiment) maps onto distance-to-closest-record.
+- The SDMetrics v0.27 rule (skip pairs with no trend in the real data) argues for scoring covariate-signal relations only where the real data show a relation, e.g. depth vs zero fraction.
+- NIST CRC conventions (one fixed target dataset, an index of every generator setting, a fixed report per sample) map onto a manifest row per synthetic track with its covariate draws and a fixed QC report.
+- The ONS spectrum gives a vocabulary for where average-derived tracks sit: they are low-fidelity "structural" synthetic data unless they reproduce experiment-level variation.
+
+### Gaps
+- Synthcity metric definitions (alpha-precision, beta-recall, authenticity; Alaa et al. 2022) were not verified from a source in this session.
+- No FDA or EMA guidance specific to synthetic data quality was found. No IEEE or ISO synthetic-data quality standard was found (IEEE P3123 / ISO/IEC work were not searched directly).
+- No 2023-2025 radiology consensus statement specific to synthetic images was found; only reviews, a roadmap and the scorecard.
+- The exact SDMetrics per-column metrics (KSComplement for numerical, TVComplement for categorical; CorrelationSimilarity for numerical pairs) are known from the docs family but were not quoted from a fetched page here.
+
+## Q2. Genomics simulators: what they compare to real data, how they fit parameters, which tests
+
+### Takeaway
+Genomics simulators validate by (1) fitting parameters from a real reference and (2) comparing a fixed panel of summaries between real and simulated data: library-size distribution, per-feature mean and variance, mean-variance relation, zero fraction per feature and per sample, mean-vs-zero relation, feature-feature correlation, and for read simulators quality-score, insert-size and GC profiles. ChIP-seq simulators validate mostly by Pearson correlation of binned counts in peak-containing bins, which is a weak test.
+
+### Cited Findings
+**Bulk ChIP-seq / ATAC simulators**
+- ChIPulate (Datta et al., PLOS Comput Biol 2019) models the ChIP protocol step by step to study how experimental factors change peak intensities. It does not simulate background fragments outside peaks. — [ChIPulate PMC6445533](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6445533/); [Tulip preprint](https://www.biorxiv.org/content/10.1101/624486v1.full)
+- In a comparison against ENCODE CTCF, Pearson r over 1 kb bins containing at least one peak was 0.52 for ChIPulate and 0.84 for Tulip. Tulip also reports r = 0.95 in 5 kb peak-containing bins. — [Tulip preprint, bioRxiv](https://www.biorxiv.org/content/10.1101/624486v1.full)
+- ChIPs (Zheng et al., BMC Bioinformatics 2021) learns parameters from real data (a learn module over peaks/enriched regions) and validates by comparing read counts in 5 kb bins on chr22, real vs simulated. — [search snippet, PMC8056602](https://pmc.ncbi.nlm.nih.gov/articles/PMC8056602)
+- isChIP (Bioinformatics 2020) claims it approximates real ChIP-seq protocols; its validation details were not retrieved. — [Briefings/Bioinformatics listing](https://academic.oup.com/bib/article/22/4/bbaa352/6056230)
+- simATAC (Navidi, Zhang, Wang, Genome Biology 2021) simulates scATAC bin-by-cell counts. It estimates library sizes, non-zero cell proportion and per-bin mean from a real matrix, then samples from Gaussian-mixture and polynomial models. Validation: library-size box plots, bin-sparsity QQ-plots and cell-sparsity box plots on Buenrostro2018, Cusanovich2018 and PBMC. Added noise makes library size and sparsity drift from the real input. — [Genome Biology 2021](https://link.springer.com/article/10.1186/s13059-021-02270-w); [bioRxiv](https://www.biorxiv.org/content/10.1101/2020.08.14.251488.full.pdf); [GitHub](https://github.com/bowang-lab/simATAC)
+
+**Read-level simulators**
+- ART (Bioinformatics 2012) uses empirical error models / quality profiles from large recalibrated runs; the shipped profiles cover only 36, 44, 50 and 75 bp reads. A secondary source says ART underestimates indel rate by about 10x (Milhaven and Pfeifer 2023, not verified). — [ART, Bioinformatics](https://academic.oup.com/bioinformatics/article/28/4/593/213322); [art_illumina README](https://gensoft.pasteur.fr/docs/ART/2016-06-05/art_illumina_README); [six short-read simulators evaluation](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9905089/)
+- InSilicoSeq uses kernel density estimation (KDE) error models by default, also for insert size and GC bias; users build a model from their own BAM (`iss model`). The original paper reports better PHRED-score fidelity than ART, grinder and pIRS; v2.0 (2024) reports close match to MiSeq, HiSeq, NovaSeq, NextSeq quality profiles. — [InSilicoSeq docs](https://insilicoseq.readthedocs.io/en/latest/iss/model.html); [Bioinformatics 2019](https://academic.oup.com/bioinformatics/article-pdf/35/3/521/27699758/bty630.pdf); [InSilicoSeq 2.0](https://www.biorxiv.org/content/10.1101/2024.02.16.580469v2.full)
+- BEERS2 (bioRxiv 2023) models library prep and sequencing (polyA selection, RiboZero, PCR GC bias) and validates by MARD (mean absolute relative difference) between quantified and true values. Polyester supports configurable fragment GC bias and differential expression. — [BEERS2 preprint](https://www.biorxiv.org/content/biorxiv/early/2023/04/24/2023.04.21.537847.full.pdf)
+
+**Count-matrix simulators (scRNA-seq)**
+- Splatter `compareSCEs` (Zappia et al., Genome Biology 2017) produces the standard diagnostic panel: mean and variance distributions, mean-variance scatter, library sizes, per-gene and per-cell zero percentage, mean-vs-zeros relation, gene correlation heatmap on the most variable genes. `diffSCEs` compares each simulation against a designated reference. — [compareSCEs](http://oshlacklab.com/splatter/reference/compareSCEs.html); [Splatter PMC5596896](https://pmc.ncbi.nlm.nih.gov/articles/PMC5596896/)
+- SPARSim (Bioinformatics 2020) was assessed on 12 real count tables and reproduces the decreasing relation between gene count intensity and sparsity. — [SPARSim](https://academic.oup.com/bioinformatics/article/36/5/1468/5584234)
+- scDesign3 (Nature Biotechnology 2023) fits per-feature marginals (e.g. NB/ZINB via GAMLSS-type models with covariates) plus a copula for feature dependence; it reports model goodness-of-fit with AIC/BIC and checks realism against real data. — [scDesign3, Nat Biotechnol](https://www.nature.com/articles/s41587-023-01772-1); [bioRxiv](https://www.biorxiv.org/content/10.1101/2022.09.20.508796v3.full)
+
+### Inferences
+- The scDesign3 design (covariate-dependent NB marginal plus a dependence model) is the closest published analog of a generator that draws NB counts conditioned on depth, platform and lab. Its AIC/BIC checks suggest a likelihood-based QC: score real held-out tracks under the generator's NB model.
+- ChIP simulators judge realism mainly by binned-count Pearson r in peak-containing bins. That metric ignores background, zeros and dispersion. A track QC should not stop at correlation to the average signal.
+- simATAC's three plots (library size, bin sparsity QQ, sample sparsity) are directly transferable to 25 bp bin tracks, per assay.
+- InSilicoSeq's practice of fitting KDE models from a user BAM maps onto fitting covariate effects (read length, paired-end, MAPQ, dedup) from real experiments rather than setting them by hand.
+
+### Gaps
+- ChIPsim, SimChIP and wgsim validation protocols were not retrieved. Fragment-length, peak-shape and strand cross-correlation comparisons in ChIP simulators were not confirmed from a source.
+- isChIP's validation statistics were not retrieved.
+- SymSim and muscat own validation protocols were not retrieved; muscat appears only as a benchmarked method.
+- I found no epigenome-track (bulk bigWig-level) simulator benchmark comparable to SimBench.
+
+## Q3. Community benchmarks that define "a realistic simulation" quantitatively
+
+### Takeaway
+SimBench (Cao, Yang, Yang, Nature Communications 2021) is the quantitative standard: KDE two-sample test statistics on 13 univariate and bivariate properties, real vs simulated, over 35 datasets and 12 methods. Crowell et al. (Genome Biology 2023) adds that realism must also hold at batch and cluster level and in 2-D summaries. Both found that higher-order relations (mean-variance, correlation) are the hardest to reproduce.
+
+### Cited Findings
+- SimBench (Nature Communications 2021; the user prompt said Genome Biology, which is incorrect): 12 methods, 35 scRNA-seq datasets, 432 simulated datasets; methods judged on data properties, ability to keep biological signals, scalability and applicability. — [SimBench, PMC8617278](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8617278/); [Nature Comms](https://www.nature.com/articles/s41467-021-27130-w)
+- The 13 properties include library size, effective library size (library size times TMM factor), mean, variance, scaled variance, fraction zero per cell, fraction zero per gene, cell-cell correlation, gene-gene correlation, and three bivariate relations: mean vs variance, mean vs fraction zero, library size vs fraction zero. — [SimBench bioRxiv](https://www.biorxiv.org/content/10.1101/2021.06.01.446157v1.full.pdf); [SimBench README](https://rdrr.io/github/SydneyBioX/SimBench/f/README.md)
+- Score: the KDE test (kernel density based global two-sample comparison) per property. The authors compared several statistics, which agreed with mean correlation 0.7, and chose KDE because it applies to both univariate and bivariate properties. — [SimBench PMC](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8617278/); [SimBench README](https://rdrr.io/github/SydneyBioX/SimBench/f/readme.md)
+- Higher-order properties (mean-variance relation of genes) showed the largest real-vs-simulated differences; fraction zero per cell was captured well by almost all methods. — [SimBench bioRxiv](https://www.biorxiv.org/content/10.1101/2021.06.01.446157v1.full)
+- Crowell et al., "The shaky foundations of simulating single-cell RNA sequencing data", Genome Biology 24:62 (2023), 16 simulators: compared gene- and cell-level QC summaries in 1-D and 2-D, at global, batch and cluster level; references typed as single batch/cluster, multi-batch, multi-cluster. Most simulators cannot handle complex designs without artificial effects, and simulation can give over-optimistic or unreliable method rankings. It is unknown which summaries matter most for method comparisons. Author correction 2024 (Genome Biology 25:178). — [Genome Biology 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10061781); [correction](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11227192/)
+- A 2024 Genome Biology benchmark of single-cell and spatial simulators found Lun, SPARSim and scDesign3-tree best in their matching scenarios; ZINB-WaVE, SPARSim, Splat, SCRIP and muscat were also competitive. — [Genome Biology 2024](https://link.springer.com/article/10.1186/s13059-024-03290-y)
+
+### Inferences
+- A SimBench-style QC for 25 bp count tracks would compute, per assay and per covariate stratum, real vs synthetic KDE (or KS / Wasserstein) scores on: per-track total depth; per-bin mean and variance across tracks; mean-variance (dispersion) relation; zero fraction per bin and per track; mean vs zero fraction; depth vs zero fraction; track-track correlation; and, for genomic tracks only, lag autocorrelation along the genome and peak-region vs background count ratio (e.g. FRiP, fraction of reads in peaks). The last two are my additions; no simulator benchmark found here scores them.
+- Crowell's batch/cluster result transfers directly: realism must hold within each lab, platform and depth stratum, not only pooled. A generator fit to a per-assay average is exposed to exactly the failure Crowell reports: it removes real experiment-to-experiment structure.
+- Both benchmarks imply the decisive test is downstream: does a method ranking or trained model on synthetic data match the one on real data (train-on-synthetic, test-on-real).
+
+### Gaps
+- Per-method SimBench rankings were not verified from a fetched source. (Recollection, unverified: ZINB-WaVE, SPARSim and SymSim led on data properties.)
+- Crowell's exact statistics (believed to be KS and earth mover's distance on 1-D and 2-D summaries) were not verified, because the full text refused fetch.
+- No published threshold says what KDE or KS score counts as "realistic"; both benchmarks rank relatively.

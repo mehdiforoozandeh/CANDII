@@ -1,0 +1,95 @@
+# Mixing synthetic with real training data: evidence and practice, 2017-2026
+
+Scope note. These notes cover vision, language, and science or biology. Each section ends with inferences for CANDI. CANDI is a covariate-conditioned epigenome imputer with about 50-60 training cells and 35 assays. Its synthetic tracks are a per-assay average signal plus simulated covariate effects. At a 10% synthetic share, relabeling real tracks with synthetic covariate labels gave +0.03 correlation. The simulated signal gave nothing.
+
+## Q1. Vision: synthetic pretraining, domain randomization, diffusion-generated data, realism vs diversity
+
+### Takeaway
+In vision, synthetic data helps most when it adds diversity or label control that the real set lacks, and when the model sees real data last (mixed in, or fine-tuned on). Synthetic data close to the real distribution (fine-tuned generators, photorealistic clones) gives diminishing or negative returns at scale. Non-realistic but diverse data (domain randomization, procedural noise) transfers surprisingly well, provided it keeps some structural statistics of real data.
+
+### Cited Findings
+- Procedural pretraining: a MoCo v2 contrastive learner trained only on images from noise processes (statistical image models, random deep generative models, procedural graphics) learns usable features. The authors state two conditions: (1) the noise must capture some structural properties of real data, and (2) diversity of the generated data is a key factor; good results also appear with processes far from realistic — [Baradad et al. 2021, NeurIPS, "Learning to See by Looking at Noise"](https://arxiv.org/abs/2106.05963). FractalDB appears in its results table as a procedural baseline (0.79 vs 0.81 for "dead leaves" in one column; the metric label was not recoverable from the extract) — [NeurIPS 2021 PDF](https://papers.neurips.cc/paper_files/paper/2021/file/14f2ebeab937ca128186e7ba876faef9-Paper.pdf).
+- Domain randomization (DR): Tremblay et al. trained a KITTI car detector on non-photorealistic randomized scenes. It beat the same architecture trained on Virtual KITTI, a photorealistic synthetic set highly correlated with the test set. DR pretraining followed by fine-tuning on real KITTI beat training on real KITTI alone — [Tremblay et al. 2018, CVPR-W](https://arxiv.org/abs/1804.06516). There was no head-to-head against the photorealistic detector of Johnson-Roberson et al.; the realism-vs-diversity claim rests on the Virtual KITTI comparison — [same, ar5iv](https://ar5iv.labs.arxiv.org/html/1804.06516).
+- Tobin et al. trained an object localizer only on simulated images with non-realistic random textures and transferred it to a real robot (about 1.5 cm localization accuracy, per the abstract) — [Tobin et al. 2017](https://arxiv.org/abs/1703.06907).
+- Diffusion-generated data added to real ImageNet: a class-conditional generator fine-tuned from Imagen (FID 1.76, IS 239 at 256x256) gave synthetic data that improved accuracy of ResNet and ViT models. Adding up to 3x as many synthetic as real samples consistently improved accuracy. A ResNet-50 trained on synthetic data only reached 64.96% top-1 (256x256) and 69.24% (1024x1024), below the real-data baseline — [Azizi et al. 2023, TMLR](https://arxiv.org/abs/2304.08466).
+- Contradiction: a later study reports that training with 4.8 M synthetic images alongside real ImageNet gave lower accuracy than real-only. It attributes this to generator fine-tuning on ImageNet, which collapses the synthetic distribution toward the training distribution; it argues for diversifying the generator (prompts, conditioning) instead of fine-tuning — [Diversify, Don't Fine-Tune, 2023](https://arxiv.org/html/2312.02253v2).
+- Synthetic ImageNet clones from Stable Diffusion with class-name prompts close a large part of the synthetic-to-real gap. In ImageNet-100 runs from 0.1x to 50x real dataset size, more images from basic prompts did not keep helping; the authors say better prompts, not more volume, are needed — [Sariyildiz et al. 2023, CVPR](https://arxiv.org/pdf/2212.08420).
+- Scaling: in supervised settings, synthetic images do not scale as effectively as real images. Prompt design, classifier-free guidance scale, and the choice of generator strongly change the scaling curve — [Fan et al. 2023, "Scaling Laws of Synthetic Images for Model Training ... for Now"](https://arxiv.org/html/2312.04567v1).
+- Synthetic-only self-supervised learning: StableRep (multi-positive contrastive loss over several images from one caption) reached 76.7% ImageNet linear-probe accuracy with ViT-B/16 on synthetic images only. With language supervision, StableRep on 20 M synthetic images (10 M captions) beat CLIP on 50 M real images — [Tian et al. 2023, StableRep](https://arxiv.org/abs/2306.00984). SynCLR (synthetic captions and images, no real data) reached 80.7% (ViT-B) and 83.0% (ViT-L) ImageNet linear probe, on par with OpenAI CLIP — [Tian et al. 2024, CVPR, SynCLR](https://arxiv.org/abs/2312.17742). Different training schedules make these numbers not directly comparable — [SynCLR ablation](https://ar5iv.labs.arxiv.org/html/2312.17742).
+
+### Inferences
+- The vision evidence favors "diverse and label-controlled" over "realistic" synthetic data. A per-assay average track is the least diverse synthetic signal possible: it is close to the mode of the real distribution, like a fine-tuned generator. The "Diversify, Don't Fine-Tune" and Sariyildiz results predict that such data adds little. This matches CANDI's null result for the simulated signal.
+- In vision, the parts of synthetic data that transfer are the parts that vary a factor the real set does not vary (pose, texture, lighting). In CANDI, the covariate labels are that factor. The relabeling gain (+0.03) is consistent with DR logic: the model learns invariance or conditioning over covariate settings that the real set under-samples.
+- The positive recipes (Tremblay, Azizi) always keep real data in the loop, mixed or as a final fine-tune.
+
+### Gaps
+- I did not retrieve exact FractalDB vs ImageNet pretraining numbers, or Baradad's linear-probe values.
+- I found no vision study that varies the synthetic share finely (for example 5%, 10%, 25%) with a fixed step budget. Azizi reports multiples of the real set (up to 3x), not small shares.
+
+## Q2. Language and foundation models: textbooks, model collapse, accumulate vs replace, scaling laws, ratios
+
+### Takeaway
+Model collapse (loss of distribution tails) is a property of replacing real data with recursive synthetic data. Keeping or accumulating real data bounds the damage. Under fixed compute and abundant real data, synthetic data raises test loss. Reported optimal shares in LLM pretraining are about 30% for high-quality rephrased data and under 5% for textbook-style data at small scale. The optimum depends on data type, model size and budget.
+
+### Cited Findings
+- Model collapse: indiscriminate training on model-generated content causes irreversible defects in which the tails of the original distribution disappear. The effect occurs in LLMs, VAEs and Gaussian mixture models — [Shumailov et al. 2024, Nature 631:755](https://www.nature.com/articles/s41586-024-07566-y). For OPT-125m on wikitext2, with no original data retained, perplexity on the original task rose from 20 to 28 over generations. When a random 10% of original data was kept each generation (ten epochs), degradation was only minor — [Shumailov et al. 2024, author PDF](https://www.pure.ed.ac.uk/ws/portalfiles/portal/460496122/ShumailovEtalNature2024AIModelsCollapseWhen.pdf).
+- Accumulate vs replace: replacing data each generation caused collapse for all models and datasets tested. Accumulating real and synthetic data avoided collapse, in both a linear-model theory and LM experiments — [Gerstgrasser et al. 2024, ICML](https://arxiv.org/abs/2404.01413).
+- Follow-up: under accumulation, test loss on real data stays bounded but plateaus. In a fixed-compute setting with abundant real data, adding synthetic data only increased test loss. Small amounts of synthetic data helped only when real data was scarce — [Kazdan et al. 2025, ICML, "Collapse or Thrive?"](https://arxiv.org/abs/2410.16713); [PMLR v267](https://proceedings.mlr.press/v267/kazdan25a.html).
+- Stability of iterative retraining: the loop has a stable fixed point when (1) the first model fits the data well, and (2) each round keeps a large enough share of clean real data. Training on self-generated data only degraded quality. A 50/50 real/synthetic mix gave quality similar to real-only — [Bertrand et al. 2024, ICLR](https://arxiv.org/abs/2310.00429). Curated synthetic data with a positive real fraction each round also stays stable — [Ferbach et al. 2024](https://www.arxiv.org/pdf/2407.09499).
+- Ratios in LLM pretraining: over 1000 LLM variants (up to 3B parameters, up to 200B tokens). For high-quality rephrased web data the optimum was about 30% synthetic, 70% CommonCrawl, at all tested scales; this beat the 50% mix of Maini et al. 2024. For QA-style rephrasing the optimum fell from about 50% (small) to about 30% (larger). For textbook-style data the optimum was often under 5% at small scale. Textbook-only pretraining gave notably higher loss on many downstream domains. Generators of 8B beat 3B; 70B generators often gave worse data — [Kang et al. 2025, EMNLP, "Demystifying Synthetic Data in LLM Pre-training"](https://arxiv.org/abs/2510.01631).
+- Textbook-style data: phi-1 (1.3B parameters) trained on about 6B tokens of filtered "textbook quality" web data plus about 1B tokens of GPT-3.5-generated textbooks and exercises, reaching 50.6% pass@1 on HumanEval — [Gunasekar et al. 2023, "Textbooks Are All You Need"](https://arxiv.org/abs/2306.11644).
+- Labeling synthetic samples: tagged back-translation prepends a tag token to synthetic (back-translated) source sentences. It beat noised back-translation on English-Romanian and matched it on English-German (33.4 SacreBLEU on En-Ro with iterative tagging) — [Caswell et al. 2019, WMT](https://aclanthology.org/W19-5206/). A follow-up recommends always tagging back-translations, especially when the origin of test text is unknown — [Marie et al. 2020, ACL, "Tagged Back-translation Revisited"](https://preview.aclanthology.org/fix_video/2020.acl-main.532.pdf). A tag-free alternative beat tagging by 0.4 BLEU on English-Vietnamese, so tagging is not universally best — [arXiv 1912.10514](https://arxiv.org/pdf/1912.10514v1.pdf).
+
+### Inferences
+- CANDI's synthetic tracks are not self-generated by CANDI, so the recursive collapse loop does not apply directly. The relevant results are the fixed-compute ones (Kazdan): with scarce real data, a small synthetic share can help; with a fixed step budget, synthetic samples displace real gradient steps. CANDI's real set is scarce per covariate setting, so a small share is the regime where gains are expected.
+- The 10%-kept-real result in Shumailov and the 30% optimum in Kang both say the same thing: keep real data dominant. CANDI's 10% synthetic share is inside the safe range.
+- Tagging synthetic samples is a cheap, tested control. In CANDI, a "synthetic" flag in the covariate vector would let the model separate synthetic-signal statistics from real ones. This is an inference from MT, not tested in genomics.
+
+### Gaps
+- I did not retrieve the Liu et al. 2024 DeepMind survey ("Best practices and lessons learned on synthetic data") text, so I cite no claim from it.
+- I did not retrieve self-instruct numbers.
+- No LLM study I found reports loss weighting of synthetic samples (as opposed to share) with a clean ablation.
+
+## Q3. Science and biology: genomics, structural biology, medical imaging
+
+### Takeaway
+In biology, the strongest positive cases (AlphaFold self-distillation, medical diffusion augmentation) use synthetic data that is model-generated from real inputs, filtered for confidence, and conditioned on labels to fill under-represented groups. Simulation-trained genomics models suffer a sim-to-real gap from misspecification; domain adaptation or a final fine-tune on real data fixes much of it.
+
+### Cited Findings
+- AlphaFold2 sampled 75% of training examples from a self-distillation set (structures it predicted for Uniclust30 sequences) and 25% from PDB, in both initial training and fine-tuning — [review, PMC11645889](https://pmc.ncbi.nlm.nih.gov/articles/11645889/); [blog summary](https://seongokryu.github.io/posts/ssl-for-cofolding-part2-synthetic-data-in-cofolding). The OpenFold reproduction used about 270,000 distillation MSAs plus about 132,000 PDB structures, and masked residues with pLDDT below 0.5 from the loss — [OpenFold, bioRxiv 2022](https://www.biorxiv.org/content/10.1101/2022.11.20.517210v2.full). OpenProteinSet reported validation lDDT-Ca of 0.907 with PDB plus distillation vs 0.866 for PDB-only, but the PDB-only runs were also much shorter (10,000 vs more than 75,000 steps), so this does not isolate the distillation effect — [OpenProteinSet 2023](https://arxiv.org/pdf/2308.05326).
+- Population genetics: simulate-and-train methods depend on well-specified simulators. Mo and Siepel treat misspecification as unsupervised domain adaptation, training on labeled simulations and unlabeled real data with a gradient reversal layer. This substantially mitigated misspecification for SIA (selection) and ReLERNN (recombination rates) — [Mo and Siepel 2023, PLOS Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC10655966).
+- Genomic sequence models: EvoAug applies evolution-inspired augmentations (mutations, insertions, deletions, inversions, translocations), then fine-tunes on original, unperturbed data. The fine-tune stage removes biases the augmentations introduce, and improved results even when augmentation hyperparameters were poorly set. EvoAug models beat unaugmented training, best with several augmentations combined — [Lee et al. 2023, Genome Biology](https://link.springer.com/article/10.1186/s13059-023-02941-w).
+- Medical imaging: diffusion models conditioned on diagnostic and sensitive-attribute labels generated synthetic images to fill under-represented groups. Mixed real-plus-synthetic training improved robustness across histopathology, radiology and dermatology, and improved fairness, especially out of distribution — [Ktena et al. 2024, Nature Medicine](https://pmc.ncbi.nlm.nih.gov/articles/PMC11031395/). The preprint reports a 7.5x reduction in the dermatology sensitivity fairness gap — [arXiv 2304.09218](https://ar5iv.labs.arxiv.org/html/2304.09218).
+
+### Inferences
+- Ktena et al. is the closest analog to CANDI's goal: conditional generation targeted at sparse cells of a label grid. Their gain came from a generator trained on real images, which produces realistic within-group variation. CANDI's average-signal generator has no within-group variation, which may explain why its signal adds nothing.
+- AlphaFold's self-distillation suggests a stronger synthetic source for CANDI: CANDI's own (or a baseline imputer's) predictions for missing assay-cell pairs, confidence-masked. This is pseudo-labeling, not a recursive loop, if the generator is frozen and real data stays in the mix.
+- EvoAug and Tremblay both end with real-only fine-tuning. A short real-only fine-tune at the end of CANDI training is a cheap test that would remove biases from the synthetic signal.
+
+### Gaps
+- I did not retrieve DeepVariant or other variant-caller evidence on simulated training reads.
+- I did not retrieve scRNA-seq simulator-for-training studies with quantitative effects.
+- I found no study on synthetic epigenomic tracks for imputation models.
+
+## Q4. Practical recipes and fair measurement
+
+### Takeaway
+Recipes that worked share five features: (1) real data stays the majority or is re-injected every round, (2) synthetic data is diverse or targeted at gaps, not mode-matching, (3) synthetic samples are tagged or confidence-masked, (4) a final stage trains on real data, and (5) evaluation is on real held-out data. Fair comparisons fix compute or steps, because synthetic samples displace real steps.
+
+### Cited Findings
+- Ratio sweeps: Kang et al. swept synthetic shares across scales and found data-type-dependent optima (about 30% rephrased, under 5% textbook at small scale) — [Kang et al. 2025](https://arxiv.org/abs/2510.01631). Azizi et al. swept synthetic volume as a multiple of real data, up to 3x — [Azizi et al. 2023](https://arxiv.org/abs/2304.08466).
+- Fixed-compute control: Kazdan et al. show the sign of the synthetic effect depends on whether real data is scarce, under a fixed compute budget — [Kazdan et al. 2025](https://arxiv.org/abs/2410.16713).
+- Real-only final stage: DR pretraining then real fine-tuning beat real-only on KITTI — [Tremblay et al. 2018](https://arxiv.org/abs/1804.06516). EvoAug fine-tunes on original data to unlearn augmentation biases — [Lee et al. 2023](https://link.springer.com/article/10.1186/s13059-023-02941-w).
+- Tagging: tagged back-translation — [Caswell et al. 2019](https://aclanthology.org/W19-5206/).
+- Loss masking of low-confidence synthetic targets: pLDDT below 0.5 masked in AlphaFold-style distillation — [OpenFold](https://www.biorxiv.org/content/10.1101/2022.11.20.517210v2.full).
+- Joint training with unlabeled real data via domain-adversarial loss — [Mo and Siepel 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10655966).
+- Evaluation on real held-out data only: Shumailov evaluates on the real wikitext2 test set — [Shumailov et al. 2024](https://www.nature.com/articles/s41586-024-07566-y); Kazdan measures test loss on real data — [Kazdan et al. 2025](https://arxiv.org/abs/2410.16713).
+
+### Inferences
+- CANDI's result splits into two parts. First, relabeling real tracks with synthetic covariate labels is a form of label-space augmentation (domain randomization over covariates). It helped. Second, the average-plus-simulated-effects signal is a low-diversity, mode-matching generator. The literature predicts no gain from it, and it gave none.
+- Recipe ideas, ordered by expected value from this evidence: (1) a fixed-step ratio sweep for the relabeling arm (for example 0%, 5%, 10%, 20%, 30%), evaluated on real held-out cells only; (2) a synthetic flag in the covariate input; (3) a short real-only fine-tune at the end; (4) a higher-diversity synthetic signal, for example confidence-masked predictions of a frozen model for missing pairs, or real tracks from other cells with simulated covariate shifts, instead of the per-assay average.
+- A fair comparison keeps the total step count fixed, so that the synthetic arm sees fewer real samples. Otherwise gains can come from extra training rather than from the synthetic data.
+
+### Gaps
+- I found no direct ablation of within-batch mixing vs a curriculum (synthetic first, real later) with fixed total steps; the only evidence is the indirect pretrain-then-fine-tune results above.
+- I found no quantitative study of per-sample loss weights for synthetic data, separate from the mixing share.

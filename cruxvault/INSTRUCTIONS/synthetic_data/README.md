@@ -14,6 +14,7 @@ survive session compaction. Read in this order after any reset.
 | `GENERATOR.md` | the Average-transform generator: ground truth, one transform per covariate, sampling |
 | `QUALITY.md` | the realism checks |
 | `FAST_LOOP.md` | the test loop, its bottlenecks, and how to make it fast and decisive |
+| `RESEARCH_synthetic_data_practice.md` | deep research (2026-12-10): published practice for synthetic data QC, mixing, rebalancing, simulator calibration; 11 decisions with options. Notes in `research_notes/` |
 | `HISTORY.md` | what was tried before 2026-12-10 and what it showed |
 
 `.longrun` at the repo root is a symlink to `run_state/`. Work record: crux task t412, questions
