@@ -1,0 +1,190 @@
+set	candidate	reference	group_kind	group	n	measure	stat	value	boot_lo	boot_hi
+pefold	requested	fair	all	all	14	r2_raw	mean	-0.3819659099	-2.309370537	1.206384597
+pefold	requested	fair	all	all	14	gwcorr	median	0.02500693275	0.0029369351	0.0401029404
+pefold	requested	fair	all	all	14	mse	median	0.06946067314	-0.4515963353	0.9924631892
+pefold	requested	fair	assay_class	broad_histone	6	r2_raw	mean	-0.1253360091	-2.165620016	1.428258282
+pefold	requested	fair	assay_class	broad_histone	6	gwcorr	median	0.0321621634	0.00942709985	0.05287594665
+pefold	requested	fair	assay_class	broad_histone	6	mse	median	-0.07187530453	-1.375258431	1.83865408
+pefold	requested	fair	assay_class	narrow_histone	8	r2_raw	mean	-0.5744383355	-3.695408293	2.044384219
+pefold	requested	fair	assay_class	narrow_histone	8	gwcorr	median	0.0175888992	-0.0411792008	0.0355614469
+pefold	requested	fair	assay_class	narrow_histone	8	mse	median	0.2867533647	-0.8955351908	4.270324401
+pefold	requested_shrink	fair	all	all	14	r2_raw	mean	0.708159451	-0.2267830782	1.74154172
+pefold	requested_shrink	fair	all	all	14	gwcorr	median	0.02500693275	0.0029369351	0.0401029404
+pefold	requested_shrink	fair	all	all	14	mse	median	-0.1454408184	-0.8044394413	0.2794387551
+pefold	requested_shrink	fair	assay_class	broad_histone	6	r2_raw	mean	1.033833942	0.07394912138	2.06939419
+pefold	requested_shrink	fair	assay_class	broad_histone	6	gwcorr	median	0.0321621634	0.00942709985	0.05287594665
+pefold	requested_shrink	fair	assay_class	broad_histone	6	mse	median	-0.1454408184	-2.284613339	0.1149886124
+pefold	requested_shrink	fair	assay_class	narrow_histone	8	r2_raw	mean	0.4639035827	-0.955015809	2.191791144
+pefold	requested_shrink	fair	assay_class	narrow_histone	8	gwcorr	median	0.0175888992	-0.0411792008	0.0355614469
+pefold	requested_shrink	fair	assay_class	narrow_histone	8	mse	median	-0.3602043485	-1.244709414	2.380152428
+pefold	recipe	fair	all	all	14	r2_raw	mean	0.7082992096	-0.2266387543	1.741548708
+pefold	recipe	fair	all	all	14	gwcorr	median	0.026057281	0.0029369351	0.0401029404
+pefold	recipe	fair	all	all	14	mse	median	-0.1462590392	-0.8044394413	0.2794387551
+pefold	recipe	fair	assay_class	broad_histone	6	r2_raw	mean	1.034160046	0.07447245569	2.069591421
+pefold	recipe	fair	assay_class	broad_histone	6	gwcorr	median	0.0340699943	0.00942709985	0.05303070145
+pefold	recipe	fair	assay_class	broad_histone	6	mse	median	-0.1462590392	-2.284613339	0.1147717663
+pefold	recipe	fair	assay_class	narrow_histone	8	r2_raw	mean	0.4639035827	-0.955015809	2.191791144
+pefold	recipe	fair	assay_class	narrow_histone	8	gwcorr	median	0.0175888992	-0.0411792008	0.0355614469
+pefold	recipe	fair	assay_class	narrow_histone	8	mse	median	-0.3602043485	-1.244709414	2.380152428
+pefold	requested_shrink	requested	all	all	14	r2_raw	mean	1.090125361	0.2530848983	2.238261765
+pefold	requested_shrink	requested	all	all	14	gwcorr	median	0	0	0
+pefold	requested_shrink	requested	all	all	14	mse	median	-0.2155348476	-1.757870378	-0.02543260164
+pefold	requested_shrink	requested	assay_class	broad_histone	6	r2_raw	mean	1.159169951	0.3050121563	2.502771236
+pefold	requested_shrink	requested	assay_class	broad_histone	6	gwcorr	median	0	0	0
+pefold	requested_shrink	requested	assay_class	broad_histone	6	mse	median	-0.5666114027	-2.081638296	-0.05833619036
+pefold	requested_shrink	requested	assay_class	narrow_histone	8	r2_raw	mean	1.038341918	0.007803617769	2.77704781
+pefold	requested_shrink	requested	assay_class	narrow_histone	8	gwcorr	median	0	0	0
+pefold	requested_shrink	requested	assay_class	narrow_histone	8	mse	median	-0.1873034125	-5.010678585	0.6778215458
+pefold	recipe	requested_shrink	all	all	14	r2_raw	mean	0.000139758561	0	0.0003381102828
+pefold	recipe	requested_shrink	all	all	14	gwcorr	median	0	0	0
+pefold	recipe	requested_shrink	all	all	14	mse	median	0	0	0
+pefold	recipe	requested_shrink	assay_class	broad_histone	6	r2_raw	mean	0.000326103309	0	0.0007205653055
+pefold	recipe	requested_shrink	assay_class	broad_histone	6	gwcorr	median	0	0	0.0020625857
+pefold	recipe	requested_shrink	assay_class	broad_histone	6	mse	median	0	-0.001035066899	0
+pefold	recipe	requested_shrink	assay_class	narrow_histone	8	r2_raw	mean	0	0	0
+pefold	recipe	requested_shrink	assay_class	narrow_histone	8	gwcorr	median	0	0	0
+pefold	recipe	requested_shrink	assay_class	narrow_histone	8	mse	median	0	0	0
+pefold	recipe_k4	fair	all	all	14	r2_raw	mean	-100.8198788	-182.3787669	-31.88140411
+pefold	recipe_k4	fair	all	all	14	gwcorr	median	0.02714460565	0.0093853193	0.0419509831
+pefold	recipe_k4	fair	all	all	14	mse	median	5.332829862	-0.3602043485	81.47696922
+pefold	recipe_k4	fair	assay_class	broad_histone	6	r2_raw	mean	-235.8649219	-338.2455213	-138.6573131
+pefold	recipe_k4	fair	assay_class	broad_histone	6	gwcorr	median	0.03721394155	0.0259373229	0.08524795695
+pefold	recipe_k4	fair	assay_class	broad_histone	6	mse	median	151.1287319	43.47050374	237.4839605
+pefold	recipe_k4	fair	assay_class	narrow_histone	8	r2_raw	mean	0.4639035827	-0.955015809	2.191791144
+pefold	recipe_k4	fair	assay_class	narrow_histone	8	gwcorr	median	0.0175888992	-0.0411792008	0.0355614469
+pefold	recipe_k4	fair	assay_class	narrow_histone	8	mse	median	-0.3602043485	-1.244709414	2.380152428
+pefold	recipe_k4	recipe	all	all	14	r2_raw	mean	-101.528178	-183.1935541	-32.91528609
+pefold	recipe_k4	recipe	all	all	14	gwcorr	median	0	0	0.0120498638
+pefold	recipe_k4	recipe	all	all	14	mse	median	0	0	81.70898671
+pefold	recipe_k4	recipe	assay_class	broad_histone	6	r2_raw	mean	-236.899082	-338.8356348	-139.7697008
+pefold	recipe_k4	recipe	assay_class	broad_histone	6	gwcorr	median	0.0192958272	-0.00114074405	0.03371634265
+pefold	recipe_k4	recipe	assay_class	broad_histone	6	mse	median	153.2731361	43.75166924	237.3744914
+pefold	recipe_k4	recipe	assay_class	narrow_histone	8	r2_raw	mean	0	0	0
+pefold	recipe_k4	recipe	assay_class	narrow_histone	8	gwcorr	median	0	0	0
+pefold	recipe_k4	recipe	assay_class	narrow_histone	8	mse	median	0	0	0
+pefold	fair_shrink	fair	all	all	14	r2_raw	mean	0.8079284878	0.2361254132	1.503159387
+pefold	fair_shrink	fair	all	all	14	gwcorr	median	0	0	0
+pefold	fair_shrink	fair	all	all	14	mse	median	-0.0532153685	-0.4207722094	0.3584659687
+pefold	fair_shrink	fair	assay_class	broad_histone	6	r2_raw	mean	1.044046489	0.2997353964	1.866554133
+pefold	fair_shrink	fair	assay_class	broad_histone	6	gwcorr	median	0	0	0
+pefold	fair_shrink	fair	assay_class	broad_histone	6	mse	median	-0.2517934439	-2.018266419	-0.04245574881
+pefold	fair_shrink	fair	assay_class	narrow_histone	8	r2_raw	mean	0.6308399868	-0.04347138465	1.673336268
+pefold	fair_shrink	fair	assay_class	narrow_histone	8	gwcorr	median	0	0	0
+pefold	fair_shrink	fair	assay_class	narrow_histone	8	mse	median	0.2234572093	-0.7985409065	1.05149366
+pefold	recipe	fair_shrink	all	all	14	r2_raw	mean	-0.0996292782	-0.6616019593	0.3227370747
+pefold	recipe	fair_shrink	all	all	14	gwcorr	median	0.026057281	0.0029369351	0.0401029404
+pefold	recipe	fair_shrink	all	all	14	mse	median	-0.0287308184	-0.441030276	0.2914927383
+pefold	recipe	fair_shrink	assay_class	broad_histone	6	r2_raw	mean	-0.009886443639	-0.456284308	0.2961191174
+pefold	recipe	fair_shrink	assay_class	broad_histone	6	gwcorr	median	0.0340699943	0.00942709985	0.05303070145
+pefold	recipe	fair_shrink	assay_class	broad_histone	6	mse	median	-0.0287308184	-0.2663469204	0.2914927383
+pefold	recipe	fair_shrink	assay_class	narrow_histone	8	r2_raw	mean	-0.1669364041	-1.108720236	0.5575529284
+pefold	recipe	fair_shrink	assay_class	narrow_histone	8	gwcorr	median	0.0175888992	-0.0411792008	0.0355614469
+pefold	recipe	fair_shrink	assay_class	narrow_histone	8	mse	median	-0.03720074856	-1.222589068	0.7401693652
+sparse_loco	requested	fair	all	all	43	r2_raw	mean	-2.153734165	-4.764033809	-0.2198374149
+sparse_loco	requested	fair	all	all	43	gwcorr	median	-0.0102147405	-0.0297491632	-0.0038467893
+sparse_loco	requested	fair	all	all	43	mse	median	0.02382446927	-0.0332138695	0.240940287
+sparse_loco	requested	fair	assay_class	accessibility	1	r2_raw	mean	-0.04986455049		
+sparse_loco	requested	fair	assay_class	accessibility	1	gwcorr	median	-0.0727296778		
+sparse_loco	requested	fair	assay_class	accessibility	1	mse	median	1.345380206		
+sparse_loco	requested	fair	assay_class	broad_histone	19	r2_raw	mean	-3.087859358	-7.152029953	-0.3852278871
+sparse_loco	requested	fair	assay_class	broad_histone	19	gwcorr	median	-0.0056624148	-0.0141271347	0.0378107414
+sparse_loco	requested	fair	assay_class	broad_histone	19	mse	median	0.2078630071	-0.01551413087	1.030430211
+sparse_loco	requested	fair	assay_class	narrow_histone	23	r2_raw	mean	-1.473538118	-4.837706148	0.3540495
+sparse_loco	requested	fair	assay_class	narrow_histone	23	gwcorr	median	-0.0169925562	-0.0331438765	-0.0091678173
+sparse_loco	requested	fair	assay_class	narrow_histone	23	mse	median	-0.02339534101	-0.1898279942	0.09148695413
+sparse_loco	requested_shrink	fair	all	all	43	r2_raw	mean	-0.3681718182	-1.180117242	0.23337684
+sparse_loco	requested_shrink	fair	all	all	43	gwcorr	median	-0.0102147405	-0.0297491632	-0.0038467893
+sparse_loco	requested_shrink	fair	all	all	43	mse	median	0.02274620267	-0.07165985574	0.1582512467
+sparse_loco	requested_shrink	fair	assay_class	accessibility	1	r2_raw	mean	-0.1155974404		
+sparse_loco	requested_shrink	fair	assay_class	accessibility	1	gwcorr	median	-0.0727296778		
+sparse_loco	requested_shrink	fair	assay_class	accessibility	1	mse	median	3.11889923		
+sparse_loco	requested_shrink	fair	assay_class	broad_histone	19	r2_raw	mean	-0.4795560019	-1.608483339	0.2850377917
+sparse_loco	requested_shrink	fair	assay_class	broad_histone	19	gwcorr	median	-0.0056624148	-0.0141271347	0.0378107414
+sparse_loco	requested_shrink	fair	assay_class	broad_histone	19	mse	median	0.1008742901	-0.07867692262	0.4627959381
+sparse_loco	requested_shrink	fair	assay_class	narrow_histone	23	r2_raw	mean	-0.2871402916	-1.514234957	0.5052037807
+sparse_loco	requested_shrink	fair	assay_class	narrow_histone	23	gwcorr	median	-0.0169925562	-0.0331438765	-0.0091678173
+sparse_loco	requested_shrink	fair	assay_class	narrow_histone	23	mse	median	-0.01517260077	-0.2343065257	0.1082452959
+sparse_loco	recipe	fair	all	all	43	r2_raw	mean	-0.3658168233	-1.177770576	0.2373720626
+sparse_loco	recipe	fair	all	all	43	gwcorr	median	-0.0133318333	-0.0303311139	-0.0038467893
+sparse_loco	recipe	fair	all	all	43	mse	median	-0.01384229977	-0.07165985574	0.1582512467
+sparse_loco	recipe	fair	assay_class	accessibility	1	r2_raw	mean	-0.1155974404		
+sparse_loco	recipe	fair	assay_class	accessibility	1	gwcorr	median	-0.0727296778		
+sparse_loco	recipe	fair	assay_class	accessibility	1	mse	median	3.11889923		
+sparse_loco	recipe	fair	assay_class	broad_histone	19	r2_raw	mean	-0.4742262766	-1.603124733	0.2897567835
+sparse_loco	recipe	fair	assay_class	broad_histone	19	gwcorr	median	-0.0056624148	-0.0247034733	0.06322079658
+sparse_loco	recipe	fair	assay_class	broad_histone	19	mse	median	0.1008742901	-0.07906867947	0.4627959381
+sparse_loco	recipe	fair	assay_class	narrow_histone	23	r2_raw	mean	-0.2871402916	-1.514234957	0.5052037807
+sparse_loco	recipe	fair	assay_class	narrow_histone	23	gwcorr	median	-0.0169925562	-0.0331438765	-0.0091678173
+sparse_loco	recipe	fair	assay_class	narrow_histone	23	mse	median	-0.01517260077	-0.2343065257	0.1082452959
+sparse_loco	requested_shrink	requested	all	all	43	r2_raw	mean	1.785562346	0.4083235207	3.617524318
+sparse_loco	requested_shrink	requested	all	all	43	gwcorr	median	0	0	0
+sparse_loco	requested_shrink	requested	all	all	43	mse	median	0.01186155594	-0.0401290259	0.07006081137
+sparse_loco	requested_shrink	requested	assay_class	accessibility	1	r2_raw	mean	-0.06573288992		
+sparse_loco	requested_shrink	requested	assay_class	accessibility	1	gwcorr	median	0		
+sparse_loco	requested_shrink	requested	assay_class	accessibility	1	mse	median	1.773519025		
+sparse_loco	requested_shrink	requested	assay_class	broad_histone	19	r2_raw	mean	2.608303357	0.5747245961	5.565812623
+sparse_loco	requested_shrink	requested	assay_class	broad_histone	19	gwcorr	median	0	0	0
+sparse_loco	requested_shrink	requested	assay_class	broad_histone	19	mse	median	-0.0401290259	-1.007684008	0.02856406323
+sparse_loco	requested_shrink	requested	assay_class	narrow_histone	23	r2_raw	mean	1.186397827	-0.01535975656	3.447574019
+sparse_loco	requested_shrink	requested	assay_class	narrow_histone	23	gwcorr	median	0	0	0
+sparse_loco	requested_shrink	requested	assay_class	narrow_histone	23	mse	median	0.04567082386	0.001778204314	0.180341003
+sparse_loco	recipe	requested_shrink	all	all	43	r2_raw	mean	0.002354994922	-0.002138526648	0.008034270647
+sparse_loco	recipe	requested_shrink	all	all	43	gwcorr	median	0	0	0
+sparse_loco	recipe	requested_shrink	all	all	43	mse	median	0	0	0
+sparse_loco	recipe	requested_shrink	assay_class	accessibility	1	r2_raw	mean	0		
+sparse_loco	recipe	requested_shrink	assay_class	accessibility	1	gwcorr	median	0		
+sparse_loco	recipe	requested_shrink	assay_class	accessibility	1	mse	median	0		
+sparse_loco	recipe	requested_shrink	assay_class	broad_histone	19	r2_raw	mean	0.005329725349	-0.004850265738	0.01744175186
+sparse_loco	recipe	requested_shrink	assay_class	broad_histone	19	gwcorr	median	0	0	0
+sparse_loco	recipe	requested_shrink	assay_class	broad_histone	19	mse	median	0	0	0
+sparse_loco	recipe	requested_shrink	assay_class	narrow_histone	23	r2_raw	mean	0	0	0
+sparse_loco	recipe	requested_shrink	assay_class	narrow_histone	23	gwcorr	median	0	0	0
+sparse_loco	recipe	requested_shrink	assay_class	narrow_histone	23	mse	median	0	0	0
+sparse_loco	recipe_k4	fair	all	all	43	r2_raw	mean	-75.45140496	-143.6672781	-23.07100184
+sparse_loco	recipe_k4	fair	all	all	43	gwcorr	median	-0.0092917282	-0.0268207719	0.0146898633
+sparse_loco	recipe_k4	fair	all	all	43	mse	median	1.054008813	0.1082452959	4.421551583
+sparse_loco	recipe_k4	fair	assay_class	accessibility	1	r2_raw	mean	-0.1155974404		
+sparse_loco	recipe_k4	fair	assay_class	accessibility	1	gwcorr	median	-0.0727296778		
+sparse_loco	recipe_k4	fair	assay_class	accessibility	1	mse	median	3.11889923		
+sparse_loco	recipe_k4	fair	assay_class	broad_histone	19	r2_raw	mean	-170.4047679	-308.7594335	-58.88028526
+sparse_loco	recipe_k4	fair	assay_class	broad_histone	19	gwcorr	median	0.0146898633	-0.0149743045	0.0461455943
+sparse_loco	recipe_k4	fair	assay_class	broad_histone	19	mse	median	39.7961728	4.421551583	81.07654625
+sparse_loco	recipe_k4	fair	assay_class	narrow_histone	23	r2_raw	mean	-0.2871402916	-1.514234957	0.5052037807
+sparse_loco	recipe_k4	fair	assay_class	narrow_histone	23	gwcorr	median	-0.0169925562	-0.0331438765	-0.0091678173
+sparse_loco	recipe_k4	fair	assay_class	narrow_histone	23	mse	median	-0.01517260077	-0.2343065257	0.1082452959
+sparse_loco	recipe_k4	recipe	all	all	43	r2_raw	mean	-75.08558814	-143.0748714	-22.8723658
+sparse_loco	recipe_k4	recipe	all	all	43	gwcorr	median	0	0	0
+sparse_loco	recipe_k4	recipe	all	all	43	mse	median	0	0	2.658416323
+sparse_loco	recipe_k4	recipe	assay_class	accessibility	1	r2_raw	mean	0		
+sparse_loco	recipe_k4	recipe	assay_class	accessibility	1	gwcorr	median	0		
+sparse_loco	recipe_k4	recipe	assay_class	accessibility	1	mse	median	0		
+sparse_loco	recipe_k4	recipe	assay_class	broad_histone	19	r2_raw	mean	-169.9305416	-307.2361233	-59.2029048
+sparse_loco	recipe_k4	recipe	assay_class	broad_histone	19	gwcorr	median	0.0119179077	0.0007298288	0.0203028281
+sparse_loco	recipe_k4	recipe	assay_class	broad_histone	19	mse	median	39.89172545	4.530340061	80.61375032
+sparse_loco	recipe_k4	recipe	assay_class	narrow_histone	23	r2_raw	mean	0	0	0
+sparse_loco	recipe_k4	recipe	assay_class	narrow_histone	23	gwcorr	median	0	0	0
+sparse_loco	recipe_k4	recipe	assay_class	narrow_histone	23	mse	median	0	0	0
+sparse_loco	fair_shrink	fair	all	all	43	r2_raw	mean	0.2330605186	0.07676734956	0.4141258442
+sparse_loco	fair_shrink	fair	all	all	43	gwcorr	median	0	0	0
+sparse_loco	fair_shrink	fair	all	all	43	mse	median	0.01945668705	-0.06210600254	0.06631285635
+sparse_loco	fair_shrink	fair	assay_class	accessibility	1	r2_raw	mean	-0.07671073031		
+sparse_loco	fair_shrink	fair	assay_class	accessibility	1	gwcorr	median	0		
+sparse_loco	fair_shrink	fair	assay_class	accessibility	1	mse	median	2.069708783		
+sparse_loco	fair_shrink	fair	assay_class	broad_histone	19	r2_raw	mean	0.32788335	0.1187394555	0.5610236857
+sparse_loco	fair_shrink	fair	assay_class	broad_histone	19	gwcorr	median	0	0	0
+sparse_loco	fair_shrink	fair	assay_class	broad_histone	19	mse	median	-0.07309730935	-0.2117235349	0.04405256333
+sparse_loco	fair_shrink	fair	assay_class	narrow_histone	23	r2_raw	mean	0.1681969296	-0.04901143684	0.4589543078
+sparse_loco	fair_shrink	fair	assay_class	narrow_histone	23	gwcorr	median	0	0	0
+sparse_loco	fair_shrink	fair	assay_class	narrow_histone	23	mse	median	0.06205600877	-0.006986542248	0.3213431646
+sparse_loco	recipe	fair_shrink	all	all	43	r2_raw	mean	-0.5988773419	-1.406722806	-0.01609141372
+sparse_loco	recipe	fair_shrink	all	all	43	gwcorr	median	-0.0133318333	-0.0303311139	-0.0038467893
+sparse_loco	recipe	fair_shrink	all	all	43	mse	median	-0.01310528231	-0.07788857358	0.09468836173
+sparse_loco	recipe	fair_shrink	assay_class	accessibility	1	r2_raw	mean	-0.0388867101		
+sparse_loco	recipe	fair_shrink	assay_class	accessibility	1	gwcorr	median	-0.0727296778		
+sparse_loco	recipe	fair_shrink	assay_class	accessibility	1	mse	median	1.049190447		
+sparse_loco	recipe	fair_shrink	assay_class	broad_histone	19	r2_raw	mean	-0.8021096266	-1.949222009	-0.05578029166
+sparse_loco	recipe	fair_shrink	assay_class	broad_histone	19	gwcorr	median	-0.0056624148	-0.0247034733	0.06322079658
+sparse_loco	recipe	fair_shrink	assay_class	broad_histone	19	mse	median	0.03375611012	-0.02413567022	0.1977211604
+sparse_loco	recipe	fair_shrink	assay_class	narrow_histone	23	r2_raw	mean	-0.4553372212	-1.550666717	0.1405770725
+sparse_loco	recipe	fair_shrink	assay_class	narrow_histone	23	gwcorr	median	-0.0169925562	-0.0331438765	-0.0091678173
+sparse_loco	recipe	fair_shrink	assay_class	narrow_histone	23	mse	median	-0.07497279521	-0.2646493371	0.08838520582
