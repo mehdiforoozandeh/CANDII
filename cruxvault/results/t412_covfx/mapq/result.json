@@ -1,0 +1,422 @@
+{
+ "name": "mapq",
+ "git_sha": "60fc4ec5f67bb79525a97418a7deb875d6778346",
+ "slurm_job_ids": [
+  "513125"
+ ],
+ "primary_metric": "m_lr_rmse",
+ "identity": "parent unchanged",
+ "parts": {
+  "mapq0": {
+   "mode": "val",
+   "per_pair_fit": false,
+   "n_fit": 60,
+   "n_held": 42,
+   "transform": 0.18357537163178783,
+   "identity": 0.7464668687374202,
+   "random": 0.42667458598654207,
+   "gain_vs_identity": [
+    0.5628914971056324,
+    0.49894754064606206,
+    0.6152948136215682
+   ],
+   "gain_vs_random": [
+    0.2430992143547542,
+    0.21718315693337803,
+    0.26874120845359806
+   ],
+   "metrics": {
+    "transform": {
+     "lr_rmse": 0.18357537163178783,
+     "lr_by_stratum": [
+      0.010011951474149506,
+      0.010130952538968131,
+      0.00284319037967793,
+      -0.005520428732278832,
+      0.0018510213579305472,
+      -0.037197311365174984,
+      -0.034932350304586225,
+      -0.00770330642450741,
+      0.04210831938763902
+     ],
+     "ks25": 0.23062846003660895,
+     "ks1k": 0.05056507972652798,
+     "r25": 0.9423700293720885,
+     "r1k": 0.9532507680388114,
+     "zero_frac_err": 0.21121514131161329,
+     "top1_err": 0.03916716678737947
+    },
+    "identity": {
+     "lr_rmse": 0.7464668687374202,
+     "lr_by_stratum": [
+      0.06469729860540478,
+      0.016273442689751436,
+      -0.16194598857945033,
+      -0.4475791129016041,
+      -0.5905633606107692,
+      -0.6983302966934674,
+      -0.8322761954334427,
+      -1.0165054997697616,
+      -1.4509822348063792
+     ],
+     "ks25": 0.1369751492255921,
+     "ks1k": 0.07009997668656442,
+     "r25": 0.9143757271113048,
+     "r1k": 0.853778004269604,
+     "zero_frac_err": 0.06047716956004579,
+     "top1_err": 0.1157669369938972
+    },
+    "random": {
+     "lr_rmse": 0.4245943976764207,
+     "lr_by_stratum": [
+      -0.004160206507391652,
+      0.010602985712873384,
+      0.05712569663773627,
+      0.07807458819908054,
+      0.10259373991138128,
+      0.060999675906486375,
+      -0.07261174570999492,
+      0.1130417384049937,
+      0.5759759400172074
+     ],
+     "ks25": 0.31040505952592695,
+     "ks1k": 0.05580856958518349,
+     "r25": 0.9260527970656715,
+     "r1k": 0.9392754325288767,
+     "zero_frac_err": 0.28841982641419184,
+     "top1_err": 0.04896477408896138
+    }
+   },
+   "verdict": "pass",
+   "per_experiment": [
+    {
+     "experiment": "ENCSR000APD",
+     "n_pairs": 1,
+     "transform": 0.15847497348327022,
+     "identity": 0.7702135770595945,
+     "random": 0.41205920344654723
+    },
+    {
+     "experiment": "ENCSR000AQW",
+     "n_pairs": 1,
+     "transform": 0.1617960516201903,
+     "identity": 0.6737208962621741,
+     "random": 0.44796654053197765
+    },
+    {
+     "experiment": "ENCSR000ARC",
+     "n_pairs": 1,
+     "transform": 0.0772567715718056,
+     "identity": 0.6560594637091278,
+     "random": 0.40609119907034624
+    },
+    {
+     "experiment": "ENCSR000DQU",
+     "n_pairs": 1,
+     "transform": 0.1537916962021276,
+     "identity": 0.5720253988940022,
+     "random": 0.49229580392277467
+    },
+    {
+     "experiment": "ENCSR000EWB",
+     "n_pairs": 1,
+     "transform": 0.089583794243297,
+     "identity": 0.7097606519638117,
+     "random": 0.4708835693458779
+    },
+    {
+     "experiment": "ENCSR038OIN",
+     "n_pairs": 1,
+     "transform": 0.14565209152847014,
+     "identity": 0.8684083257765733,
+     "random": 0.36758850863554576
+    },
+    {
+     "experiment": "ENCSR054BKO",
+     "n_pairs": 1,
+     "transform": 0.10988533135327098,
+     "identity": 0.8284480919841338,
+     "random": 0.3541998609805557
+    },
+    {
+     "experiment": "ENCSR080PZL",
+     "n_pairs": 1,
+     "transform": 0.08928368056916952,
+     "identity": 0.6855245241068275,
+     "random": 0.41609955922814457
+    },
+    {
+     "experiment": "ENCSR123JZO",
+     "n_pairs": 1,
+     "transform": 0.09610039234886061,
+     "identity": 0.7544769636257963,
+     "random": 0.34703963927309406
+    },
+    {
+     "experiment": "ENCSR124DYB",
+     "n_pairs": 1,
+     "transform": 0.2558654403522078,
+     "identity": 1.011022849073374,
+     "random": 0.3436608611160906
+    },
+    {
+     "experiment": "ENCSR130EML",
+     "n_pairs": 1,
+     "transform": 0.15535119462685523,
+     "identity": 0.7520828598109401,
+     "random": 0.42555943161207044
+    },
+    {
+     "experiment": "ENCSR133QBG",
+     "n_pairs": 1,
+     "transform": 0.1446587793339984,
+     "identity": 0.5760222539539892,
+     "random": 0.40728467318850264
+    },
+    {
+     "experiment": "ENCSR162MGR",
+     "n_pairs": 1,
+     "transform": 0.13154168513538386,
+     "identity": 0.6152948698330019,
+     "random": 0.46474119706175243
+    },
+    {
+     "experiment": "ENCSR188GJE",
+     "n_pairs": 1,
+     "transform": 0.07616225002933236,
+     "identity": 0.7540791014899147,
+     "random": 0.39317610870565783
+    },
+    {
+     "experiment": "ENCSR213TIR",
+     "n_pairs": 1,
+     "transform": 0.23945033521858777,
+     "identity": 0.9799075532966126,
+     "random": 0.42284257688474935
+    },
+    {
+     "experiment": "ENCSR219MYH",
+     "n_pairs": 1,
+     "transform": 0.2282378569730805,
+     "identity": 0.604037699370178,
+     "random": 0.5174331097722193
+    },
+    {
+     "experiment": "ENCSR234YIU",
+     "n_pairs": 1,
+     "transform": 0.12049033407254596,
+     "identity": 0.8556929458564722,
+     "random": 0.32684061179682455
+    },
+    {
+     "experiment": "ENCSR241JLU",
+     "n_pairs": 1,
+     "transform": 0.07023979431110525,
+     "identity": 0.7432173843690055,
+     "random": 0.4264932029806716
+    },
+    {
+     "experiment": "ENCSR241PXI",
+     "n_pairs": 1,
+     "transform": 0.2230544783658193,
+     "identity": 0.8082701313256193,
+     "random": 0.43227751156939487
+    },
+    {
+     "experiment": "ENCSR254NLC",
+     "n_pairs": 1,
+     "transform": 0.06272312115286491,
+     "identity": 0.7715215675386121,
+     "random": 0.38307995196911926
+    },
+    {
+     "experiment": "ENCSR339FOO",
+     "n_pairs": 1,
+     "transform": 0.14676615755596698,
+     "identity": 0.5348527409806912,
+     "random": 0.4185419859649099
+    },
+    {
+     "experiment": "ENCSR371FHD",
+     "n_pairs": 1,
+     "transform": 0.10956512786952541,
+     "identity": 0.8252101615797894,
+     "random": 0.38827289400816095
+    },
+    {
+     "experiment": "ENCSR430RVP",
+     "n_pairs": 1,
+     "transform": 0.2124443684543041,
+     "identity": 0.5690812123507303,
+     "random": 0.48834133135475427
+    },
+    {
+     "experiment": "ENCSR444TMC",
+     "n_pairs": 1,
+     "transform": 0.32900721299718155,
+     "identity": 0.44878702861802483,
+     "random": 0.5817465206634851
+    },
+    {
+     "experiment": "ENCSR523ENE",
+     "n_pairs": 1,
+     "transform": 0.38455427585021534,
+     "identity": 0.4031923245514496,
+     "random": 0.5926250315318986
+    },
+    {
+     "experiment": "ENCSR526NKM",
+     "n_pairs": 1,
+     "transform": 0.31236814274109465,
+     "identity": 1.051393569379703,
+     "random": 0.3897348136375641
+    },
+    {
+     "experiment": "ENCSR594AQO",
+     "n_pairs": 1,
+     "transform": 0.27880298227977623,
+     "identity": 0.9800166207214488,
+     "random": 0.4062131865816167
+    },
+    {
+     "experiment": "ENCSR604THF",
+     "n_pairs": 1,
+     "transform": 0.07801397676186754,
+     "identity": 0.7811310487108909,
+     "random": 0.3868163455896169
+    },
+    {
+     "experiment": "ENCSR611DJQ",
+     "n_pairs": 1,
+     "transform": 0.17598089189959407,
+     "identity": 0.6527620543793289,
+     "random": 0.4035660493513813
+    },
+    {
+     "experiment": "ENCSR687EBF",
+     "n_pairs": 1,
+     "transform": 0.1512373888034975,
+     "identity": 0.8643902617744299,
+     "random": 0.3867028142825272
+    },
+    {
+     "experiment": "ENCSR701KJD",
+     "n_pairs": 1,
+     "transform": 0.6370140728086751,
+     "identity": 1.3448574617134672,
+     "random": 0.6236145927024995
+    },
+    {
+     "experiment": "ENCSR703KXH",
+     "n_pairs": 1,
+     "transform": 0.17872910797802996,
+     "identity": 0.6818799341035336,
+     "random": 0.4168664439380951
+    },
+    {
+     "experiment": "ENCSR728SZE",
+     "n_pairs": 1,
+     "transform": 0.07767789699353862,
+     "identity": 0.690435222913757,
+     "random": 0.4186261836540453
+    },
+    {
+     "experiment": "ENCSR730POX",
+     "n_pairs": 1,
+     "transform": 0.14871830192778313,
+     "identity": 0.8867428727210152,
+     "random": 0.3125273862149578
+    },
+    {
+     "experiment": "ENCSR747ZDF",
+     "n_pairs": 1,
+     "transform": 0.149605363671238,
+     "identity": 0.563428110789557,
+     "random": 0.45432465668076716
+    },
+    {
+     "experiment": "ENCSR815BDB",
+     "n_pairs": 1,
+     "transform": 0.14365067827492967,
+     "identity": 0.8236583564440838,
+     "random": 0.3547472038669738
+    },
+    {
+     "experiment": "ENCSR817QHX",
+     "n_pairs": 1,
+     "transform": 0.3681858711034716,
+     "identity": 0.37034255056159265,
+     "random": 0.5963461977185529
+    },
+    {
+     "experiment": "ENCSR869GBP",
+     "n_pairs": 1,
+     "transform": 0.20835575661288525,
+     "identity": 0.5230660834734663,
+     "random": 0.5048905203659928
+    },
+    {
+     "experiment": "ENCSR883AQJ",
+     "n_pairs": 1,
+     "transform": 0.305909839104839,
+     "identity": 1.010007712875182,
+     "random": 0.39383972684799656
+    },
+    {
+     "experiment": "ENCSR887ESB",
+     "n_pairs": 1,
+     "transform": 0.09394474802021481,
+     "identity": 0.6836269441299413,
+     "random": 0.40731468604603416
+    },
+    {
+     "experiment": "ENCSR901SIL",
+     "n_pairs": 1,
+     "transform": 0.16441266843946517,
+     "identity": 0.6634166983231802,
+     "random": 0.40301103051870263
+    },
+    {
+     "experiment": "ENCSR941QJQ",
+     "n_pairs": 1,
+     "transform": 0.26562072589475205,
+     "identity": 1.0095424065766239,
+     "random": 0.3340498888223178
+    }
+   ],
+   "n_random": 20,
+   "random_kind": "params",
+   "metric": "m_lr_rmse",
+   "seconds_fit": 628.7104723453522,
+   "seconds_per_pair": 8.454478331974574
+  },
+  "pipeline": {
+   "verdict": "not testable",
+   "mode": "none",
+   "n_held": 0,
+   "note": "no pair isolates pipeline_id; label only",
+   "n_fit": null,
+   "transform": null,
+   "identity": null,
+   "random": null,
+   "gain_vs_identity": null,
+   "gain_vs_random": null,
+   "metrics": null
+  },
+  "pipeline_version": {
+   "verdict": "not testable",
+   "mode": "none",
+   "n_held": 0,
+   "note": "no pair isolates pipeline_version_id; label only",
+   "n_fit": null,
+   "transform": null,
+   "identity": null,
+   "random": null,
+   "gain_vs_identity": null,
+   "gain_vs_random": null,
+   "metrics": null
+  }
+ },
+ "verdict": "pass",
+ "seconds_per_pair": 8.454478331974574
+}
