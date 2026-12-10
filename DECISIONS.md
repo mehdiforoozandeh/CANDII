@@ -230,3 +230,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice: after the recipe jobs finish, add one arm to the recipe round: conversion scale 4 on broad histone marks, then the recipe's cap and shrink. Gate it on the paired-end fold with the recipe's pre-registered rule.
 - Options: (a) combined arm in the recipe round; (b) gate scale 4 alone on broad marks; (c) drop it.
 - Reason: the scale raised correlation on the fold (+0.020 [+0.011, +0.033], n 6) but inflated height; the shrink step corrects height. The scale was tuned on sparse validation, so only the fold counts as evidence.
+
+## 2026-12-10 Test the shrink on the fair protocol (added after the recipe result)
+- Choice: add one re-scoring arm, fair protocol + shrink by validation correlation (no requested processing, no cap), gated on the paired-end fold with the recipe's rule.
+- Options: (a) this arm; (b) stop the recipe line; (c) fair + cap + shrink (needs new conversion jobs).
+- Reason: in the recipe round the requested processing lost height and the cap did nothing, while the shrink alone gained +1.089 [+0.253, +2.236] raw R² on the fold. The arm was chosen after seeing fold results, so its fold pass is weaker evidence than a pre-registered one; the report says so.
