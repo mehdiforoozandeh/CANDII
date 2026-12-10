@@ -39,17 +39,61 @@ GRID_GAIN = (0.0, 0.25, 0.5, 0.75, 1.0)
 #: diagnostics of the last fit (grid means of the extension step); not parameters
 LAST_FIT: dict = {}
 
-# FITTED: filled from the Solar fit (see REPORT.md, "Measured parameters").
+# Fitted by validate_runtype.py, Solar job 513116 (code 68aba551): sepe.* on the 7 in_eic =
+# train accessibility se pairs (chr1); ext.kernel_scale / sharpen_gain on the 54 train ChIP
+# replicate pairs with |frag_len difference| >= 30 bp (chr1); ext.* / xcor.* measured on the
+# in_eic = train pooled base ChIP rows (258) and train replicate pairs (123, same antibody).
+# xcor.err_pe_bp = xcor.err_se_bp (no paired-end pair; the pipeline runs xcor on read 1 only).
+# frag.sd_bp is not measured (version-4 value).
 _DEFAULTS = {
-    "sepe.dnase.log_lines": -0.69, "sepe.atac.log_lines": -0.69,
-    **{f"sepe.{f}.{s}": 0.0 for f in FAMS for s in range(1, N_MAP)},
-    **{f"sepe_sd.{f}.{s}": 0.0 for f in FAMS for s in range(1, N_MAP)},
-    "ext.kernel_scale": 1.0, "ext.sharpen_gain": 0.0,
-    # measured priors of the extension (not used by apply)
-    "ext.narrow_histone.median_bp": 140.0, "ext.broad_histone.median_bp": 170.0,
-    "ext.control.median_bp": 186.5, "ext.between_lab_logsd": 0.2, "ext.within_lab_logsd": 0.15,
-    "ext.lab_tail_frac": 0.0, "ext.track_tail_frac": 0.02, "ext.tail_lo_bp": 300.0,
-    "ext.tail_hi_bp": 450.0, "xcor.err_se_bp": 40.0, "xcor.err_pe_bp": 40.0, "frag.sd_bp": 50.0,
+    "ext.between_lab_logsd": 0.2021,
+    "ext.broad_histone.median_bp": 178.0,
+    "ext.control.median_bp": 176.5,
+    "ext.kernel_scale": 2.0,
+    "ext.lab_tail_frac": 0.0,
+    "ext.narrow_histone.median_bp": 145.0,
+    "ext.sharpen_gain": 0.0,
+    "ext.tail_hi_bp": 435.0,
+    "ext.tail_lo_bp": 300.0,
+    "ext.track_tail_frac": 0.0078,
+    "ext.within_lab_logsd": 0.1724,
+    "frag.sd_bp": 50.0,
+    "sepe.atac.1": -0.0012,
+    "sepe.atac.2": -0.1423,
+    "sepe.atac.3": -0.3867,
+    "sepe.atac.4": -0.2434,
+    "sepe.atac.5": -0.0724,
+    "sepe.atac.6": -0.0522,
+    "sepe.atac.7": -0.0507,
+    "sepe.atac.8": -0.0699,
+    "sepe.atac.log_lines": -0.7677,
+    "sepe.dnase.1": -0.0001,
+    "sepe.dnase.2": -0.1168,
+    "sepe.dnase.3": -0.2559,
+    "sepe.dnase.4": -0.1674,
+    "sepe.dnase.5": -0.0326,
+    "sepe.dnase.6": -0.009,
+    "sepe.dnase.7": -0.0016,
+    "sepe.dnase.8": -0.0315,
+    "sepe.dnase.log_lines": -0.7002,
+    "sepe_sd.atac.1": 0.0045,
+    "sepe_sd.atac.2": 0.0119,
+    "sepe_sd.atac.3": 0.0349,
+    "sepe_sd.atac.4": 0.0438,
+    "sepe_sd.atac.5": 0.0374,
+    "sepe_sd.atac.6": 0.0305,
+    "sepe_sd.atac.7": 0.0308,
+    "sepe_sd.atac.8": 0.0418,
+    "sepe_sd.dnase.1": 0.0098,
+    "sepe_sd.dnase.2": 0.0489,
+    "sepe_sd.dnase.3": 0.0758,
+    "sepe_sd.dnase.4": 0.0699,
+    "sepe_sd.dnase.5": 0.0885,
+    "sepe_sd.dnase.6": 0.0917,
+    "sepe_sd.dnase.7": 0.0904,
+    "sepe_sd.dnase.8": 0.0799,
+    "xcor.err_pe_bp": 15.7253,
+    "xcor.err_se_bp": 15.7253,
 }
 
 PARAM_RANGES = {f"sepe.{f}.{s}": (-2.0, 0.5) for f in FAMS for s in range(1, N_MAP)}
