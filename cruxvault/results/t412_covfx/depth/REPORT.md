@@ -112,3 +112,10 @@ per task: 44,816 allocated core-seconds = 12.4 core-h). Wall time per held pair:
   pair of this table has either.
 
 Verdict: pass
+
+## Review notes (foreman, 2026-12-10)
+
+- The real depth arms were made by `thin_nested` (`tools/onion_data/align_views.py`), which keeps an exact-size subset of the parent's final fragments. The pass therefore checks that the transform reproduces this construction (whole-fragment units, realized fraction equal to the `depth_reads` ratio). It says nothing about a real resequencing at lower depth.
+- The random arm is fair under the contract but weak: any rule with the correct q (for example Poisson(q·x)) would also beat it.
+- The random-arm column holds the first draw's metrics (`common.score`), not a mean over draws.
+- The sacct CPU figures and the ENCSR000AKP ratio come from Solar logs; they are not in result.json.
