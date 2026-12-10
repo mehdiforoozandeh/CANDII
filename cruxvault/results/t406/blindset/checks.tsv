@@ -1,0 +1,6 @@
+board	prediction	n	max_abs_diff	n_over_0_002	median_board	median_recomputed
+moesm2	model	51	0	0	0.35678	0.35678
+moesm2	average	51	0	0	0.397051	0.397051
+moesm4	model	51	0.068714	50	0.366548	0.377508
+moesm4	average	51	0	0	0.384524	0.384524
+moesm4	model_raw_minus_board	51	0.015525	41	0.007448	0.020182

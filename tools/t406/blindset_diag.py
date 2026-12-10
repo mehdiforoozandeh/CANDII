@@ -49,12 +49,16 @@ PI_CACHE = "/scratch/maxwl/epi_imputation/s04/cache"                      # Nibi
 TRUTH_VERSIONS = ("moesm2", "moesm3", "se", "moesm4")
 TOP_FRAC = 1e-4          # the truth's top 0.01 % of bins (about 12,000 bins genome-wide)
 N_BOOT = 10_000
+POOLED = ("validation_sparse", "pefold", "blind_moesm2")   # one row per target, blind-like inputs
 SEED = 0
 
 
 # ---------------------------------------------------------------------------- small helpers
 def write_tsv(path, rows, cols=None):
-    cols = cols or (list(rows[0]) if rows else [])
+    if not cols:
+        cols = []
+        for r in rows:
+            cols += [c for c in r if c not in cols]
     with open(path, "w") as fh:
         fh.write("\t".join(cols) + "\n")
         for r in rows:
@@ -377,6 +381,14 @@ def build_targets(T, B):
         add("validation", t, mod_val[t], avg_val[t], r["assay_class"], r["assay_name"],
             int(r["n_inputs"]), int(r["n_same_class_inputs"]), r["measurement_id"],
             int(rt.startswith("paired")), tp.get(("validation", "official", t)), "val")
+    # sparse validation: the same 43 targets with the blind-like thinned inputs (sparse/)
+    for r in read_tsv(f"{T}/sparse/sparse_vs_dense_val.tsv"):
+        t = r["track"]
+        x = tracks[("validation", t)]
+        rt = meta.get(x["measurement_id"], {}).get("run_type", "")
+        add("validation_sparse", t, fnum(r["gwcorr_sparse"]), avg_val[t], x["assay_class"],
+            x["assay_name"], int(r["n_inputs_sparse"]), int(r["n_same_sparse"]), x["measurement_id"],
+            int(rt.startswith("paired")), tp.get(("validation", "official", t)), "val")
     # PE fold
     fm = {r["track"]: r for r in read_tsv(f"{T}/pefold/fold_members.tsv")}
     for r in read_tsv(f"{T}/pefold_run/proxy_per_target.tsv"):
@@ -416,10 +428,20 @@ def checks(targets, B):
     rows = []
     for board in ("moesm2", "moesm4"):
         for who in ("model", "average"):
-            d = [abs(fnum(bm[(r["track"], board)][f"{who}_r"]) - r[f"{who}_gwcorr"])
-                 for r in targets if r["set"] == f"blind_{board}" and (r["track"], board) in bm]
+            rs = [r for r in targets if r["set"] == f"blind_{board}" and (r["track"], board) in bm]
+            ours = [fnum(bm[(r["track"], board)][f"{who}_r"]) for r in rs]
+            d = [abs(o - r[f"{who}_gwcorr"]) for o, r in zip(ours, rs)]
             rows.append(dict(board=board, prediction=who, n=len(d), max_abs_diff=max(d),
-                             n_over_0_002=sum(1 for x in d if x > 0.002)))
+                             n_over_0_002=sum(1 for x in d if x > 0.002),
+                             median_board=float(np.median([r[f"{who}_gwcorr"] for r in rs])),
+                             median_recomputed=float(np.median(ours))))
+    # the MOESM4 board scores the entry after its own quantile normalization (score_entry.py,
+    # "QN with own peaks"); the recomputation scores the raw entry. Paired raw minus board:
+    rs = [r for r in targets if r["set"] == "blind_moesm4"]
+    d = [fnum(bm[(r["track"], "moesm4")]["model_r"]) - r["model_gwcorr"] for r in rs]
+    m, lo, hi = boot_median(d)
+    rows.append(dict(board="moesm4", prediction="model_raw_minus_board", n=len(d), max_abs_diff=m,
+                     n_over_0_002=sum(1 for x in d if x > 0), median_board=lo, median_recomputed=hi))
     return rows
 
 
@@ -456,9 +478,9 @@ def q1_tables(targets):
 
 def q2_tables(targets):
     """Spearman rho of each property with the model-minus-Average difference, per set and pooled."""
-    sets = ["validation", "pefold", "blind_moesm2", "blind_moesm4"]
+    sets = ["validation", "validation_sparse", "pefold", "blind_moesm2", "blind_moesm4"]
     rows = []
-    pooled = [r for r in targets if r["set"] in ("validation", "pefold", "blind_moesm2")]
+    pooled = [r for r in targets if r["set"] in POOLED]
     groups = [(s, [r for r in targets if r["set"] == s]) for s in sets]
     groups.append(("pooled", pooled))
     # within-set: difference and property centered by the set median
@@ -475,7 +497,7 @@ def q2_tables(targets):
             row = dict(set=name, property=p, n=n, rho_with_diff=rho, boot_lo=lo, boot_hi=hi)
             if name == "pooled":
                 cv, cd = [], []
-                for s in ("validation", "pefold", "blind_moesm2"):
+                for s in POOLED:
                     idx = [i for i, r in enumerate(rs) if r["set"] == s]
                     v = np.array([vals[i] for i in idx], float)
                     dd = np.array([d[i] for i in idx], float)
@@ -489,7 +511,8 @@ def q2_tables(targets):
 
 def set_summary(targets):
     rows = []
-    for s in ("validation", "pefold", "blind_moesm2", "blind_moesm3", "blind_se", "blind_moesm4"):
+    for s in ("validation", "validation_sparse", "pefold", "blind_moesm2", "blind_moesm3", "blind_se",
+              "blind_moesm4"):
         rs = [r for r in targets if r["set"] == s]
         if not rs:
             continue
@@ -509,7 +532,7 @@ def set_summary(targets):
 def q2_strata(targets):
     """Median difference by class within each set, and by input count, to read rho against."""
     rows = []
-    for s in ("validation", "pefold", "blind_moesm2", "blind_moesm4"):
+    for s in ("validation", "validation_sparse", "pefold", "blind_moesm2", "blind_moesm4"):
         rs = [r for r in targets if r["set"] == s]
         for kind, fn in (("assay_class", lambda r: r["assay_class"]),
                          ("inputs", lambda r: "1" if r["n_inputs"] == 1 else ("2-3" if r["n_inputs"] <= 3 else "4+"))):
