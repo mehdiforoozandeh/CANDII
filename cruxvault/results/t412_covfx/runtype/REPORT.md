@@ -200,12 +200,11 @@ and the brief allows it for validation only. I did not open Fir. All validation 
 
 ## Verdict
 
-Pinned rule (`common.write_result`, recomputed from the pinned gains): pass. The coordinator's
-retry-1 ruling adds the depth-matched null to the se part, and part se fails it. The chunk
-verdict below is therefore fail. `result.json` keeps `"verdict": "pass"`, because
-`common.write_result` recomputes the verdict and cannot be overridden from this chunk. The
-ruled verdict is in `verdict_ruled` and in `parts.se.verdict_ruled`. As a consequence,
-`python -m t412.covfx.common check runtype` reports the REPORT/result.json verdict mismatch
-until `common.py` honors a ruled verdict.
+The pinned rule (`common.write_result`, recomputed from the pinned gains) gives pass. The
+coordinator's retry-1 ruling adds the depth-matched null to part se, and part se fails it. By
+the foreman's decision, the `Verdict:` line carries the pinned harness verdict, and the ruled
+verdict follows it. `result.json` holds the ruled verdict in `verdict_ruled` and
+`parts.se.verdict_ruled`. Neither part is wired.
 
-Verdict: fail
+Verdict: pass
+Ruled verdict: fail (does not beat the depth-matched null: [-0.007,0.008,0.020]); not wired.
