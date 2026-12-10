@@ -354,15 +354,19 @@ output bit for bit (`test_v4_priors_output_is_bit_exact`, digests saved before t
 Wired:
 - depth: depth arms thin the deduplicated base units (`depth.thin_after_dedup` = 1). The base is
   deduplicated once and cached, so every depth arm is a nested subset of the base, as in the
-  real arms. `depth.fraction_scale` (1.0) multiplies the arm fraction q.
+  real arms.
 - read length: `map.se_beta.<s>`, `map.se_beta_sd.<s>`, `map.pe_beta.<s>`, `map.pe_beta_sd.<s>`
   from `covfx.readlen.to_priors` (crop 36 and crop 50 passed, and beat a depth-matched null).
-- MAPQ: `map.base_log.<cls>.<s>` from `covfx.mapq.to_priors`, and new MAPQ-0 reads
-  `lost(i) = q0_local[s] lam(i) + q0_uniform[s] mean(lam)` (mean over the valid bins of the
-  chromosome; `lam` = the kept rate), drawn as Poisson. Version 4 used `lam0 (1 - m)`.
-  `map.mapq_param_set` picks the set: "calibrated" (default in the file; the k-scaled values
-  `map.q0_local_cal`, `map.q0_uniform_cal` = k (b - 1), k c) or "least_squares"
-  (`map.q0_local`, `map.q0_uniform` = b - 1, c). "" = version 4. A set needs `--features`.
+- MAPQ: the kept fraction per stratum and new MAPQ-0 reads
+  `lost(i) = q0_local[s] lam(i) + q0_uniform[s] mean(lam)` (`mapq0_lost`; mean over the valid
+  bins of the chromosome; `lam` = the kept rate), drawn as Poisson. Version 4 used
+  `lam0 (1 - m)`. `map.mapq_param_set` picks one set of (b, c) for both parts, so the base
+  kept fraction and the drawn MAPQ-0 extras agree (foreman ruling 2026-12-10):
+  "calibrated" (the value in the file): `map.base_log_cal`, `map.q0_local_cal`,
+  `map.q0_uniform_cal`, all from the k-scaled b' = 1 + k (b - 1), c' = k c;
+  "least_squares": `map.base_log`, `map.q0_local` (b - 1), `map.q0_uniform` (c).
+  All come from `covfx.mapq.to_priors` (the calibrated set: `to_priors` of the k-scaled
+  parameters). "" = version 4 (`map.base_log`, `lam0 (1 - m)`). A set needs `--features`.
 - deduplication: synthgen's own `_dedup` form with `dedup.positions_per_bin` = 40 (on units) and
   `dedup.pe_position_mult` = 100 (version-4 value), and `dup.<class>.rate` from
   `covfx.dedup.to_priors` (already r = d / (1 - d)). `covfx.dedup.apply` is not used: it
@@ -379,18 +383,24 @@ Not wired:
   `map.sepe.*` keep their version-4 values.
 - run type, extension (runtype ext): its gain was denoising (a wrong-direction blur gained as
   much); `ext.*` and `xcor.*` keep their version-4 values.
-- `dup.<class>.signal_exp`: kept at the version-4 calibrated values; the dedup chunk fitted
-  them on `apply`'s observed-count weighting, which `_dedup` does not use.
+- `dup.<class>.signal_exp`: kept at the version-4 calibrated values (foreman decision). The
+  dedup chunk fitted its exponents with `apply`'s observed-count weighting, which `_dedup`
+  does not use.
 - `pipeline_id`, `pipeline_version_id`: label only (no isolating pair; mapq REPORT).
 
 The file is `priors_calibrated_v3_anchored.json` (the version-4 priors) plus the keys listed in
 its `_covfx.changed_keys`; every other key keeps its version-4 value
 (`test_v5_priors_file_is_v4_plus_covfx_keys`). It was built from the committed
 `default_params()` of each module (`to_priors`), plus `depth.thin_after_dedup` = 1, the k-scaled
-MAPQ set, P = 40, pe_mult = 100 and the per-class library spread. On Solar:
+MAPQ set, P = 40, pe_mult = 100 and the per-class library spread. On Solar, with the fold-free
+(xpe) anchor Average and features, so the 15 fold experiments never enter:
 
     SET=covfx_v5 sbatch tools/t412/synthgen_job.sh                          # version 5
-    SET=v3_anchored BIOLOGY=average sbatch tools/t412/synthgen_job.sh       # version 4
+    SET=v3_anchored BIOLOGY=average \
+        ANCHOR=$DATA/aux/eic_v1_3_1_c3_xpe_average.h5 \
+        FEATURES=$DATA/aux/t412_covstudy_features_xpe.h5 sbatch tools/t412/synthgen_job.sh
 
-Both need the features h5 and the anchor Average (the job sets them from `SET`). Not checked:
+`SET=covfx_v5` sets these two files itself; `SET=v3_anchored` has no anchor default.
+Bit-exactness: `test_v4_priors_output_is_bit_exact` compares average-mode and planted-mode
+digests against the output of the synthgen.py of commit 9092514e. Not checked:
 the realism of the version-5 output on real-size data (the realism run does this).

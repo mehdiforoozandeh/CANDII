@@ -28,8 +28,11 @@
 #   COUNTS_ROOT            counts_path root written into measurements.tsv (e.g. the Solar path)
 #   BIOLOGY                planted (default) | average | shifted | single (synthgen --biology);
 #                          average needs ANCHOR. Version 5 (SYNTHGEN.md): SET=covfx_v5 picks
-#                          PRIORS=tools/t412/priors_covfx_v5.json, the anchor and BIOLOGY=average;
-#                          SET=v3_anchored BIOLOGY=average is its version-4 counterpart
+#                          PRIORS=tools/t412/priors_covfx_v5.json, BIOLOGY=average and the
+#                          fold-free aux/eic_v1_3_1_c3_xpe_average.h5 and
+#                          aux/t412_covstudy_features_xpe.h5. Its version-4 counterpart:
+#                          SET=v3_anchored BIOLOGY=average with ANCHOR and FEATURES set to the
+#                          same xpe files (no ANCHOR default for it: average mode then stops)
 #   EXCLUDE                held-out fold (tools/t412/pefold_exclude.txt): passed to priors_map.py
 #                          and synth_gate.py; COVPRIORS must come from covstudy with that fold
 set -euo pipefail
@@ -40,16 +43,17 @@ GENOME=${GENOME:-$DATA/genome}
 COV=${COV:-$DATA/tables/eic_v1_3_1_c3/covariates.json}
 WITHHELD=${WITHHELD:-$DATA/tables/eic_v1_3_1_c3/withheld.tsv}
 SET=${SET:-}
-if [[ "$SET" == covfx_v5 ]]; then
-    PRIORS=${PRIORS:-$REPO/tools/t412/priors_covfx_v5.json}
+if [[ "$SET" == covfx_v5 ]]; then      # fold-free (xpe) anchor and features: the 15 fold
+    PRIORS=${PRIORS:-$REPO/tools/t412/priors_covfx_v5.json}     # experiments never enter
     BIOLOGY=${BIOLOGY:-average}
-    ANCHOR=${ANCHOR:-$DATA/aux/eic_v1_3_1_c3_average.h5}
+    ANCHOR=${ANCHOR:-$DATA/aux/eic_v1_3_1_c3_xpe_average.h5}
+    FEATURES=${FEATURES:-$DATA/aux/t412_covstudy_features_xpe.h5}
 fi
 if [[ -n "$SET" ]]; then
     PRIORS=${PRIORS:-$REPO/tools/t412/priors_calibrated_$SET.json}
     OUT=${OUT:-/project/compbio-lab/mfa76/t412/synth/$SET}
     FEATURES=${FEATURES:-$DATA/aux/t412_covstudy_features.h5}
-    [[ "$SET" == anchored* || "$SET" == v3_anchored* ]] && ANCHOR=${ANCHOR:-$DATA/aux/eic_v1_3_1_c3_average.h5}
+    [[ "$SET" == anchored* ]] && ANCHOR=${ANCHOR:-$DATA/aux/eic_v1_3_1_c3_average.h5}
 fi
 OUT=${OUT:?set OUT to the output root (or SET)}
 NAME=${NAME:-synth}

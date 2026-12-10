@@ -223,10 +223,10 @@ def default_priors() -> dict:
         # per-domain amplitude and of the per-cell selection noise; edge smoothing sd in bins
         "dom.len_sigma": 0.8, "dom.amp_sd": 0.5, "dom.select_sd": 0.5, "dom.edge_sd": 4.0,
         # version 5 (covfx wiring, SYNTHGEN.md "Version 5"); these defaults give version-4 output
-        "depth.fraction_scale": 1.0,            # multiplier on the depth-arm fraction q (covfx depth)
         "depth.thin_after_dedup": 0.0,          # 1: depth arms thin the deduplicated base units
         "map.mapq_param_set": "",               # "" = version-4 lost reads lam0 (1 - m);
                                                 # "calibrated" | "least_squares": covfx mapq
+                                                # (also picks map.base_log_cal | map.base_log)
     }
     for a, fam in FAMILY_OF.items():
         emit, width, beta, sig, size = FAMILIES[fam]
@@ -267,7 +267,8 @@ def default_priors() -> dict:
             p[f"map.base_log.{cls}.{i}"] = 0.0
             # covfx mapq: MAPQ-0 added reads = q0_local x lam + q0_uniform x mean(lam), per
             # map stratum; `_cal` = the k-scaled (calibrated) set, else least squares
-            for k in ("q0_local", "q0_uniform", "q0_local_cal", "q0_uniform_cal"):
+            for k in ("q0_local", "q0_uniform", "q0_local_cal", "q0_uniform_cal",
+                      "base_log_cal"):
                 p[f"map.{k}.{cls}.{i}"] = 0.0
     for i in range(N_MAP):
         for k in ("se_beta", "se_beta_sd", "pe_beta", "pe_beta_sd"):
@@ -504,8 +505,11 @@ def map_logmult(P: dict, cls: str, read_length: float, paired: bool, z=(0.0, 0.0
 def map_table(P: dict, cls: str, read_length: float, paired: bool, z=(0.0, 0.0, 0.0)):
     """Kept fraction (MAPQ >= threshold) per map stratum for one setup: the measured absolute
     log mappability at the class's typical setup (`map.base_log.<cls>.<s>`, from the MAPQ-0
-    knob) plus the setup contrast g(setup) - g(typical), capped at 1, floored at map.floor_emp."""
-    base = np.array([P[f"map.base_log.{cls}.{i}"] for i in range(N_MAP)])
+    knob) plus the setup contrast g(setup) - g(typical), capped at 1, floored at map.floor_emp.
+    Under `map.mapq_param_set` = "calibrated" the base is `map.base_log_cal` (from the k-scaled
+    covfx mapq b, c), so the kept fraction and the drawn MAPQ-0 reads come from one set."""
+    bk = "map.base_log_cal" if P.get("map.mapq_param_set", "") == "calibrated" else "map.base_log"
+    base = np.array([P[f"{bk}.{cls}.{i}"] for i in range(N_MAP)])
     typ = map_logmult(P, cls, P[f"map.typ_len.{cls}"], P[f"map.typ_pe.{cls}"] > 0.5, z)
     lm = base + map_logmult(P, cls, read_length, paired, z) - typ
     return np.clip(np.exp(np.minimum(lm, 0.0)), P["map.floor_emp"], 1.0)
@@ -992,12 +996,11 @@ class ViewSim:
                  paired: bool, frag_mean: float, frag_sd: float, ext_bp: float, rng,
                  dup_rate: float | None = None, dup_exp: float = 0.0,
                  dedup_positions: float = 0.0, pe_mult: float = 100.0,
-                 thin_after_dedup: bool = False, depth_scale: float = 1.0):
+                 thin_after_dedup: bool = False):
         self.cls, self.paired, self.rng = cls, paired, rng
         # version 5 (covfx depth): depth arms thin the deduplicated base units (cached at the
         # first base call), so each depth arm is a nested subset of the base, as in real arms
         self.thin_after = bool(thin_after_dedup)
-        self.depth_scale = float(depth_scale)
         self._base_dd = None
         # deduplication cap (0 = off): a bin holds `dedup_positions` distinct 5' positions per
         # strand; n reads keep Binomial(P, 1 - exp(-n / P)) distinct ones
@@ -1097,7 +1100,7 @@ class ViewSim:
         if arm is not None:
             knob, value = ARMS[arm]
             if knob == "depth" and deduped:
-                q = min(1.0, float(value) * self.depth_scale)
+                q = float(value)
                 if plus is not None:
                     bu, bp = units, plus
                     plus = [rng.binomial(p, q) for p in bp]
@@ -1105,7 +1108,7 @@ class ViewSim:
                 else:
                     units = [rng.binomial(u, q) for u in units]
             elif knob == "depth":
-                q = float(value) * self.depth_scale
+                q = float(value)
                 if plus is not None:
                     plus = [rng.binomial(p, q) for p in plus]
                     units = [p + rng.binomial(u - p0, q) for p, u, p0 in
@@ -1325,6 +1328,21 @@ def _gen_cell_average(cell: Cell) -> list:
     return _cell_rows(cell, S, acc, cnv, rng)
 
 
+def mapq0_lost(P: dict, cls: str, lam, lam0, mp, ft: Feat) -> np.ndarray:
+    """Rate of the reads the MAPQ filter removed (added back by the mapq0 arm). Version 4
+    (`map.mapq_param_set` = ""): lam0 (1 - m). covfx mapq ("calibrated" | "least_squares"):
+    q0_local[s] lam(i) + q0_uniform[s] mean(lam), mean over the valid bins of the chromosome,
+    with the `_cal` (k-scaled) or the least-squares values."""
+    qset = P.get("map.mapq_param_set", "")
+    if not qset:
+        return lam0 * (1 - mp)
+    sfx = {"calibrated": "_cal", "least_squares": ""}[qset]
+    q_loc = np.array([P[f"map.q0_local{sfx}.{cls}.{i}"] for i in range(N_MAP)], np.float32)
+    q_uni = np.array([P[f"map.q0_uniform{sfx}.{cls}.{i}"] for i in range(N_MAP)], np.float32)
+    lbar = float(lam[ft.valid].mean()) if ft.valid.any() else 0.0
+    return (q_loc[ft.mapcls] * lam + q_uni[ft.mapcls] * lbar) * ft.valid
+
+
 def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     ctx = _CTX
     P, feats = ctx.P, ctx.feats
@@ -1397,30 +1415,19 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     kept = sum(float((lam0s[c] * mps[c]).sum()) for c in chroms)
     renorm = sum(float(lam0s[c].sum()) for c in chroms) / max(kept, 1e-12)
     dup_rate, dup_exp = P[f"dup.{cls}.rate"], P[f"dup.{cls}.signal_exp"]
-    qset = P.get("map.mapq_param_set", "")
-    if qset:            # covfx mapq: per-stratum local and uniform parts of the MAPQ-0 reads
-        sfx = {"calibrated": "_cal", "least_squares": ""}[qset]
-        q_loc = np.array([P[f"map.q0_local{sfx}.{cls}.{i}"] for i in range(N_MAP)], np.float32)
-        q_uni = np.array([P[f"map.q0_uniform{sfx}.{cls}.{i}"] for i in range(N_MAP)],
-                         np.float32)
     for c in chroms:
         ft = feats[c]
         lam0 = lam0s[c] * renorm
         mp_ = mps[c]
         lam = lam0 * mp_
-        if qset:
-            lbar = float(lam[ft.valid].mean()) if ft.valid.any() else 0.0
-            lost = (q_loc[ft.mapcls] * lam + q_uni[ft.mapcls] * lbar) * ft.valid
-        else:
-            lost = lam0 * (1 - mp_)
+        lost = mapq0_lost(P, cls, lam, lam0, mp_, ft)
         if f > 0:
             sig = scale * sigs[c] * (gcb[c] / gm["gcb"]) * ft.valid * mp_ * renorm
             signal_reads += float(sig.sum())
         total_reads += float(lam.sum())
         sims[c] = ViewSim(cls, lam, lost, nb, paired, frag_mean, P["frag.sd_bp"],
                           ext, rng, dup_rate, dup_exp, P["dedup.positions_per_bin"],
-                          P["dedup.pe_position_mult"], P["depth.thin_after_dedup"] > 0.5,
-                          P["depth.fraction_scale"])
+                          P["dedup.pe_position_mult"], P["depth.thin_after_dedup"] > 0.5)
         del lam0s[c], mps[c]
         sigs.pop(c, None)
     exp = f"SYN{cell.index:04d}{C.TRACK_INDEX[a]:02d}V{v}"

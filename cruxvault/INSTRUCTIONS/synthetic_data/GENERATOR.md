@@ -83,9 +83,11 @@ Wired:
 - depth: depth arms thin the deduplicated base units, so each arm is a nested subset of the base.
 - read length: the measured mappability slope per map stratum (`map.se_beta`, `map.pe_beta`).
 - MAPQ: kept fraction per stratum, and MAPQ-0 reads = a local part (x the kept rate) plus a
-  uniform part (x the mean rate); the k-scaled set by default, least squares by one key.
+  uniform part (x the mean rate). One key picks one parameter set for both: the k-scaled set
+  by default, or least squares.
 - deduplication: the cap `P (1 - exp(-n / P))` with P = 40 per strand, the paired-end multiplier
   100, and the measured duplicate rate per class.
+  The duplicate weighting exponent (`dup.<class>.signal_exp`) keeps its version-4 value.
 - library enrichment spread (prior only): log SD 0.745 for histone, 0.157 for accessibility.
 
 Not wired:
