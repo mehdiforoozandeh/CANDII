@@ -1,8 +1,8 @@
 {
  "name": "runtype",
- "git_sha": "68aba551",
+ "git_sha": "3b28ce88",
  "slurm_job_ids": [
-  "513116"
+  "513144"
  ],
  "primary_metric": "m_lr_rmse (part se); m_one_minus_r25 (part ext)",
  "identity": "`row_from` unchanged",
@@ -14,16 +14,16 @@
    "n_held": 7,
    "transform": 0.03782419777251688,
    "identity": 0.06187565779068255,
-   "random": 0.15430288005268317,
+   "random": 0.07913461825084607,
    "gain_vs_identity": [
     0.024051460018165667,
     0.016165827705040322,
     0.03189621158130575
    ],
    "gain_vs_random": [
-    0.11647868228016629,
-    0.08968508703496562,
-    0.14102685277648802
+    0.04131042047832918,
+    0.030157863548107906,
+    0.05173811204142582
    ],
    "metrics": {
     "transform": {
@@ -67,24 +67,24 @@
      "top1_err": 0.1220204068552798
     },
     "random": {
-     "lr_rmse": 0.14780260845233725,
+     "lr_rmse": 0.07814360742941343,
      "lr_by_stratum": [
-      0.1001483376466613,
-      -0.19147681162617425,
-      -0.017483581903900123,
-      -0.03788337281405665,
-      0.033338873478942745,
-      -0.0017088978169363677,
-      -0.056719981460109294,
-      -0.043125455668697944,
-      -0.12243377809704949
+      0.012286819312490566,
+      0.006818643104977255,
+      0.10656938651285554,
+      0.10139188773509399,
+      0.07766864093277599,
+      0.02290293085513358,
+      -0.00088113846783266,
+      0.015434250296011615,
+      -0.002490600742939023
      ],
-     "ks25": 0.21118930230619984,
-     "ks1k": 0.09976984759519202,
-     "r25": 0.8672665460742108,
-     "r1k": 0.9288939368159971,
+     "ks25": 0.19226195812028096,
+     "ks1k": 0.048519867926676556,
+     "r25": 0.9021060311277237,
+     "r1k": 0.9576863083863562,
      "zero_frac_err": 0.14535480271121534,
-     "top1_err": 0.22545664992972628
+     "top1_err": 0.12075305405926098
     }
    },
    "verdict": "pass",
@@ -94,56 +94,132 @@
      "n_pairs": 1,
      "transform": 0.008998833400013735,
      "identity": 0.01711906196623013,
-     "random": 0.11504862770729904
+     "random": 0.04112076824965578
     },
     {
      "experiment": "ENCSR113MBR",
      "n_pairs": 1,
      "transform": 0.03242405052219858,
      "identity": 0.06356274832859901,
-     "random": 0.18294035605220232
+     "random": 0.09269517022382712
     },
     {
      "experiment": "ENCSR210NKB",
      "n_pairs": 1,
      "transform": 0.03680275651077085,
      "identity": 0.0734172226297702,
-     "random": 0.18625980265109293
+     "random": 0.09191712490182896
     },
     {
      "experiment": "ENCSR700ILE",
      "n_pairs": 1,
      "transform": 0.060977901846253096,
      "identity": 0.07524156912617744,
-     "random": 0.12063469562944722
+     "random": 0.08418779154134304
     },
     {
      "experiment": "ENCSR788TRR",
      "n_pairs": 1,
      "transform": 0.030050597630790325,
      "identity": 0.0669359897595063,
-     "random": 0.18745119968647517
+     "random": 0.08557849363491829
     },
     {
      "experiment": "ENCSR813CKU",
      "n_pairs": 1,
      "transform": 0.0538252748736531,
      "identity": 0.06958246650591696,
-     "random": 0.12815615790727403
+     "random": 0.07456848039274774
     },
     {
      "experiment": "ENCSR851EBF",
      "n_pairs": 1,
      "transform": 0.04168996962393849,
      "identity": 0.06727054621857781,
-     "random": 0.15962932073499156
+     "random": 0.0838744988116015
     }
    ],
    "n_random": 20,
    "random_kind": "params",
    "metric": "m_lr_rmse",
-   "seconds_fit": 110.93452858924866,
-   "seconds_per_pair": 14.16582727432251
+   "seconds_fit": 107.8103895187378,
+   "seconds_per_pair": 13.581463098526001,
+   "null_depth_matched": {
+    "description": "paired-end base binomially thinned to the se line count; m_lr_rmse",
+    "n_draws": 5,
+    "null": 0.04575564767688949,
+    "gain_vs_null": [
+     0.00793144990437261,
+     -0.0071366354295443095,
+     0.019858408217497722
+    ],
+    "gain_vs_null_lo_mean_hi": [
+     -0.0071366354295443095,
+     0.00793144990437261,
+     0.019858408217497722
+    ],
+    "passes": false,
+    "per_experiment": [
+     {
+      "experiment": "ENCSR000FJH",
+      "p_thin": 0.7229401801009422,
+      "null": 0.02073388717349591,
+      "null_sd_over_draws": 5.867563923727977e-05,
+      "transform": 0.008998833400013735,
+      "identity": 0.01711906196623013
+     },
+     {
+      "experiment": "ENCSR113MBR",
+      "p_thin": 0.4331770938736614,
+      "null": 0.0580413551497598,
+      "null_sd_over_draws": 0.000245983060672755,
+      "transform": 0.03242405052219858,
+      "identity": 0.06356274832859901
+     },
+     {
+      "experiment": "ENCSR210NKB",
+      "p_thin": 0.48175436332135513,
+      "null": 0.05657774666015675,
+      "null_sd_over_draws": 0.0002390911921119256,
+      "transform": 0.03680275651077085,
+      "identity": 0.0734172226297702
+     },
+     {
+      "experiment": "ENCSR700ILE",
+      "p_thin": 0.3543892399714662,
+      "null": 0.02925028224449453,
+      "null_sd_over_draws": 0.00015254051665730724,
+      "transform": 0.060977901846253096,
+      "identity": 0.07524156912617744
+     },
+     {
+      "experiment": "ENCSR788TRR",
+      "p_thin": 0.46615121727798786,
+      "null": 0.055792604406253866,
+      "null_sd_over_draws": 0.00037382732546794467,
+      "transform": 0.030050597630790325,
+      "identity": 0.0669359897595063
+     },
+     {
+      "experiment": "ENCSR813CKU",
+      "p_thin": 0.4837374701147941,
+      "null": 0.05330191309235586,
+      "null_sd_over_draws": 0.000221327039471959,
+      "transform": 0.0538252748736531,
+      "identity": 0.06958246650591696
+     },
+     {
+      "experiment": "ENCSR851EBF",
+      "p_thin": 0.4818672283491414,
+      "null": 0.046591745011709734,
+      "null_sd_over_draws": 0.0006982144565219001,
+      "transform": 0.04168996962393849,
+      "identity": 0.06727054621857781
+     }
+    ]
+   },
+   "verdict_ruled": "fail",
+   "verdict_ruled_reason": "coordinator ruling (retry 1): the se part passes only if the transform also beats the depth-matched null (paired-end base binomially thinned to the se line count) with CI > 0; gain vs null [lo, mean, hi] = [-0.0071, 0.0079, 0.0199] includes 0"
   },
   "ext": {
    "mode": "val",
@@ -301,8 +377,8 @@
    "n_random": 20,
    "random_kind": "params",
    "metric": "m_one_minus_r25",
-   "seconds_fit": 1246.9740250110626,
-   "seconds_per_pair": 19.776685881614686
+   "seconds_fit": 1057.9619839191437,
+   "seconds_per_pair": 16.601700448989867
   },
   "ext_null_lt10": {
    "mode": "val",
@@ -453,8 +529,8 @@
    "n_random": 20,
    "random_kind": "params",
    "metric": "m_one_minus_r25",
-   "seconds_fit": 7.271766662597656e-05,
-   "seconds_per_pair": 17.549836185243393
+   "seconds_fit": 6.556510925292969e-05,
+   "seconds_per_pair": 15.018805397881401
   },
   "se_histone": {
    "verdict": "not testable",
@@ -470,5 +546,7 @@
   }
  },
  "verdict": "pass",
- "seconds_per_pair": 17.164116447060195
+ "seconds_per_pair": 15.067322981799089,
+ "verdict_ruled": "fail",
+ "verdict_ruled_note": "verdict (pass) is common.write_result's recomputation from the pinned gains, which common.py cannot override; the ruled chunk verdict is fail (se fails the null; ext is unpinned)"
 }

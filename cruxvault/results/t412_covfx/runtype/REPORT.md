@@ -1,9 +1,11 @@
 # Run type (single-end vs paired-end) and the pileup extension: transform and validation
 
 Chunk C5 of the t412 covariate-transform run (2026-12-10). Code: `tools/t412/covfx/runtype.py`,
-`tools/t412/covfx/validate_runtype.py`, tests `tests/test_t412_covfx_runtype.py`. Scored code:
-commit 68aba551. Solar job 513116 (8 cores, 32 min 54 s). The fitted values in
-`default_params()` were copied from that job's `params_full.json` after it ran.
+`tools/t412/covfx/validate_runtype.py`, tests `tests/test_t412_covfx_runtype.py`. First scoring:
+commit 68aba551, Solar job 513116. Rescoring after review (retry 1): commit 3b28ce88, Solar job
+513144 (8 cores, 32 min 20 s). Retry 1 added a depth-matched null, narrowed the random range,
+scored the inverse direction and added `secondary.json`. The fitted values in `default_params()`
+were copied from `params_full.json`; both jobs gave identical values.
 
 ## Sources
 
@@ -98,17 +100,24 @@ log((pred+0.1)/(obs+0.1)). The fitted profile differs from the COVSTUDY ratios o
 the loss lies in strata q0.75-0.95 (up to -0.39) and is near 0 in the top strata. COVSTUDY
 gave DNase-seq -0.78 to -1.74 in the top strata. The 0.1 CPM pseudocount dominates those
 low-count tail bins in the pinned metric. I take the fitted profile to be what the metric
-rewards. It is not the read-level mate-rescue loss.
+rewards. It is not the read-level mate-rescue loss. The 0.1 CPM pseudocount also biases the
+metric against an expected-value prediction in low-count strata. The test
+`test_m_lr_rmse_pseudocount_bias_at_low_rate` shows this: at 1 count per bin (0.1 CPM = 1 count),
+the exact expected value scores 0.08 against a Poisson draw, and a second draw of the same rate
+scores below 0.01.
 
 ## Validation table
 
 Lower metric is better. Gains are identity - transform and random - transform. The brackets
 give 95% bootstrap intervals over held-out experiments. Random = 20 uniform draws in
-`PARAM_RANGES` per pair. Fit on chr1, score on chr8 + chr21.
+`PARAM_RANGES` per pair. Fit on chr1, score on chr8 + chr21. Retry 1 narrowed the per-stratum
+random range from (-2, 0.5) to (-0.4, 0.4), i.e. about the largest fitted |sepe| (0.39).
+The table is from job 513144. Only the se random column changed (it was 0.1543, with a gain of
+0.117 [0.090, 0.141]).
 
 | part | mode | n_fit | n_held | transform | identity | random | gain vs identity [95% CI] | gain vs random [95% CI] | verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| se | loo | 6 | 7 | 0.03782 | 0.06188 | 0.1543 | 0.02405 [0.01617, 0.0319] | 0.1165 [0.08969, 0.141] | pass |
+| se | loo | 6 | 7 | 0.03782 | 0.06188 | 0.07913 | 0.02405 [0.01617, 0.0319] | 0.04131 [0.03016, 0.05174] | pass by the pinned rule; **fail** by the null ruling |
 | ext | val | 51 | 10 | 0.4643 | 0.4879 | 0.4764 | 0.02362 [0.007664, 0.04092] | 0.01213 [0.008702, 0.01589] | pass |
 | ext_null_lt10 | val | 39 | 9 | 0.4932 | 0.4958 | 0.4952 | 0.002612 [0.0005878, 0.005368] | 0.001958 [0.0006846, 0.003466] | pass |
 | se_histone | loo | - | 0 | - | - | - | - | - | not testable |
@@ -116,6 +125,22 @@ give 95% bootstrap intervals over held-out experiments. Random = 20 uniform draw
 - se (pinned metric `m_lr_rmse`). The transform beat the identity in all 7 held-out
   experiments, with leave-one-out refits on the other 6. The per-experiment metric fell from
   0.017-0.075 to 0.009-0.061.
+- se, depth-matched null (retry 1, the coordinator's ruling). The null is the paired-end base,
+  binomially thinned per bin to the se view's line count (p = depth_reads of the se view /
+  depth_reads of the base, 0.35 to 0.72). Per bin this is exact in distribution, because each
+  bin's count is a sum of lines. Each experiment's null is the mean of 5 draws (SD over draws
+  <= 0.0007). The null scored 0.0458 against 0.0619 for the identity. Thinning alone removed
+  2/3 of the identity's error, so most of the se gain was a depth effect.
+  Gain of the transform vs the null [lo, mean, hi] = [-0.0071, 0.0079, 0.0199]. The interval
+  includes 0, so **part se fails** under the ruling. Per experiment, the transform beat the null
+  in 5 of 7 (all 4 ATAC-seq, and DNase-seq ENCSR000FJH). It tied on ENCSR813CKU (0.0538 vs
+  0.0533) and lost on ENCSR700ILE (0.061 vs 0.029). The map-stratum profile is therefore
+  confounded with the depth halving in the pinned metric. ATAC-seq carries a possible map
+  effect of its own, but with n = 4 it is not established.
+- se, inverse direction (retry 1, secondary): se view -> paired-end base. Transform 0.0444,
+  identity 0.0619, random 0.0747. Gain vs identity 0.0175 [0.0118, 0.0236]; gain vs random
+  0.0304 [0.0217, 0.0387]. There is no depth-matched null for this direction (it would need
+  reads that the se view does not have).
 - se, secondary (`secondary.json`). The expected value does not change the autocorrelation
   length; the |log acf-length ratio| stays at 0.40 [0.18, 0.63]. The integer draw lowered it
   to 0.13 [0.05, 0.25], so the draw reproduces the shorter autocorrelation of read-1-only
@@ -150,9 +175,12 @@ and the brief allows it for validation only. I did not open Fir. All validation 
 
 ## Wiring note for C9a
 
-- Stage `kernel`. The se part: `to_priors` gives `map.sepe.{dnase,atac}.<s>` (= -sepe, which
-  is the synthgen sign of the paired-end minus single-end step) and `map.sepe_sd.*`. The
-  existing `map_logmult` path takes these keys directly; no new code path is needed.
+- Stage `kernel`. Do not wire the se profile. Part se failed the depth-matched null, and
+  `synthgen.map_table` reads `map.sepe.<fam>.<s>` as a read-level log kept-fraction step
+  (mappability, capped at 1). The fitted profile is a metric-level CPM log ratio that holds
+  the pseudocount and depth effects (see Measured parameters), so it is the wrong quantity for
+  that key. `map.sepe.{dnase,atac}.*` should keep their version-4 values. `to_priors` still
+  emits the keys (= -sepe) for the record only.
   `runtype.sepe.<fam>.log_lines` is informational, because synthgen draws depth on its own.
 - ext: my recommendation is not to wire `runtype.ext.kernel_scale` / `sharpen_gain`, for the
   reasons above. The measured `ext.*` keys (`ext.empirical` = 1, class medians, lab SDs, tail
@@ -170,4 +198,14 @@ and the brief allows it for validation only. I did not open Fir. All validation 
 - The draw's fragment-distance pairing for paired-end output (single-end -> paired-end
   draws do not add the mate at fragment distance).
 
-Verdict: pass
+## Verdict
+
+Pinned rule (`common.write_result`, recomputed from the pinned gains): pass. The coordinator's
+retry-1 ruling adds the depth-matched null to the se part, and part se fails it. The chunk
+verdict below is therefore fail. `result.json` keeps `"verdict": "pass"`, because
+`common.write_result` recomputes the verdict and cannot be overridden from this chunk. The
+ruled verdict is in `verdict_ruled` and in `parts.se.verdict_ruled`. As a consequence,
+`python -m t412.covfx.common check runtype` reports the REPORT/result.json verdict mismatch
+until `common.py` honors a ruled verdict.
+
+Verdict: fail
