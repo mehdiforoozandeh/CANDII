@@ -35,13 +35,14 @@ the correlation gap is what keeps miniCANDI at 17 of 26 after the read cap; its 
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-**6 children** · open 1, leaning 2, settled 3, parked 0 · 2 finding(s) on this question
+**7 children** · open 1, leaning 3, settled 3, parked 0 · 2 finding(s) on this question
 
 - `h101` [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
 - `h102` [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning · moderate*
 - `h103` [[h103_out_of_range_target_covariates_read_leng|Out-of-range target covariates (read length, lab, platform) cause miniCANDI's blind count-prediction gap]] — *settled · strong*
 - `h104` [[h104_switching_the_model_s_dedup_covariate_of|Switching the model's dedup covariate off makes its decode match paired-end-style no-dedup truth]] — *leaning · moderate*
 - `h105` [[h105_the_input_clamp_at_pearson_residual_30_h|The input clamp at Pearson residual 30 hides peak heights and makes the model under-predict the tallest truth bins]] — *settled · strong*
+- `h106` [[h106_re_scoring_only_corrections_a_per_class_|Re-scoring-only corrections (a per-class conversion scale, a quantile-normalized entry, a training-fit peak recalibration) raise miniCANDI's median gwcorr over the fair protocol on both validation selectors]] — *leaning · moderate*
 - `q99` _(Q)_ [[q99_does_our_eic_comparison_use_only_what_an|Does our EIC comparison use only what an EIC entrant had?]] — *settled · strong*
 - `f424` finding (moderate) [[f424_every_number_is_a_validation_median_with|Every number is a validation median with a paired bootstrap over 43 tracks…]]
 - `f431` finding (moderate) [[f431_on_every_blind_truth_the_model_minus_ave|On every blind truth the model-minus-Average median per-target gwcorr…]]
