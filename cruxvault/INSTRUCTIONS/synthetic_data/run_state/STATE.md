@@ -20,4 +20,4 @@ Time horizon: open-ended (D10). First measured result: next realism round on the
 3. Add cell-to-cell variation that is not cell-type specific (peak-height spread, domain-level field) so libraries stop copying the Average peak for peak (seen in results/t412_figs).
 
 ## Open asks to the PI
-Tiers stand as recommended (no correction). QC design waits on the deep research, then an alacarte round (D12).
+none (decision record D13-D23 confirmed 2026-12-10).

@@ -6,3 +6,11 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-10T21:44Z PI: horizon open-ended, pass bar all assays >=10 cells; QC design -> deep research then alacarte
 - 2026-12-10T21:45Z deep research launched: 5 researchers
 - 2026-12-10T21:52Z deep research report done: RESEARCH_synthetic_data_practice.md, 11 decisions
+- 2026-12-10T22:11Z alacarte: 11 decisions recorded D13-D23
+- 2026-12-10T22:11Z glossary: blocked reply with cpm, d13, d23, log1p, statistic, thinned, wasserstein
+- 2026-12-10T22:12Z glossary: admitted 'CPM' (English word, Zipf 2.8)
+- 2026-12-10T22:12Z glossary: rejected 'binomial thinning' (coinage: 3 titles in Europe PMC)
+- 2026-12-10T22:12Z glossary: admitted 'statistic' (field: MeSH)
+- 2026-12-10T22:12Z glossary: admitted 'Wasserstein' (English word, Zipf 1.7)
+- 2026-12-10T22:12Z glossary: blocked reply with mover's
+- 2026-12-10T22:13Z PI confirmed decision record D13-D23
