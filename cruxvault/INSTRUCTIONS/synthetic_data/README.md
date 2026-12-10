@@ -5,7 +5,8 @@ This folder holds the core ideas of the synthetic-data line. The PI set the dire
 
 | file | content |
 |---|---|
-| `IDEA.md` | motivation, idea statement, vision, scope, fairness rules |
+| `idea.md` | the PI's own statement of the idea (PI-owned; recovered 2026-12-10 from an Obsidian snapshot of 03:00) |
+| `AGENT_IDEA.md` | motivation, idea statement, vision, scope, fairness rules |
 | `GENERATOR.md` | the average-transform generator: the ground truth, one transform per covariate, sampling |
 | `QUALITY.md` | how to check that synthetic tracks look like real tracks |
 | `FAST_LOOP.md` | the test loop, its bottlenecks, and how to make it fast and decisive |
