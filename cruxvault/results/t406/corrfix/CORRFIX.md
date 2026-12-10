@@ -14,7 +14,7 @@ An arm **passes** when, against the baseline, the 95 % paired-bootstrap interval
 
 ## Arm settings (fixed before any job)
 
-1. **Mean-scale conversion fix**: convert k x (mu + 1e-6) instead of (mu + 1e-6) with the plug-in -log10 p. The per-class k came from the earlier validation conversion table (`../conversion/variants_val.tsv`, S1 entry): the k in {1, 2, 4} with the largest class median gain. That gave broad histone k = 4 (+0.025 there), narrow histone k = 2 (+0.008), and DNase-seq k = 1 (one target only). Truth: official.
+1. **Mean-scale conversion fix**: convert k x (mu + 1e-6) instead of (mu + 1e-6) with the plug-in -log10 p. The per-class k came from the earlier validation conversion table (`../conversion/variants_val.tsv`, S1 entry): the k in {1, 2, 4} with the largest class median gain. That gave broad histone k = 4 (+0.025 there), narrow histone k = 2 (+0.008), and DNase-seq k = 1 (one target only). That table holds the same 43 sparse targets, so k was chosen in-sample for the sparse set. Its sparse results are not independent of the choice. Only the PE fold tests the choice out of sample. Truth: official.
 2. **Quantile-normalized entry**: the raw track quantile-normalized to the assay's training reference (`pavg/<assay>/qref.npy`, the mean sorted official training bigWig values outside the fold), against the raw track. Both are scored against the normalized-truth analog. PE fold: the fold's pinned analog (single-end view, floor conversion, quantile-normalized). Sparse set: the official validation truth quantile-normalized to the same reference. Max's peak-split references, which the blind MOESM4 entry used, exist for 7 blind assays only, so they were not used.
 3. **Peak-height recalibration**: one monotone map per assay class, picked from {power 0.5, 0.75, 1.5, 2; clip at the track's own 99th, 99.9th, 99.99th percentile} by the largest median gwcorr gain over training tracks only. The training tracks are the 12 PE fold targets that are training experiments (6 broad, 6 narrow), predicted out of fold. For a PE fold target, the target itself was left out of its fit. DNase-seq has no training fit track, so it keeps the identity. The picks were power 0.5 for broad histone and clip at the 99.99th percentile for narrow histone, on every target of both sets (`recal_selection.tsv`). Truth: official.
 
@@ -44,7 +44,7 @@ From `arm_effects.tsv`. MSE and top1_ratio are differences in the same direction
 | PE fold | broad histone | 6 | +0.0197 [+0.0113, +0.0326] | +96.6 [+49.6, +315.9] | +5.81 [+2.07, +10.77] |
 | PE fold | narrow histone | 8 | +0.0056 [-0.0163, +0.0272] | +2.74 [-0.05, +14.73] | +0.65 [+0.58, +2.18] |
 
-The broad-histone gain held on both sets, with both intervals above 0. The narrow-histone k = 2 gave nothing on the sparse set, and it diluted the overall sparse effect below the gate. The fix raised MSE by a large amount, because it inflates the peak heights in -log10 p units (top1_ratio rose by 3 to 6 on broad marks). `variant_effects.tsv` gives k = 2 and k = 4 for every class: on the sparse set, k = 4 on narrow marks was -0.0110 [-0.0253, +0.0128].
+The broad-histone gain had an interval above 0 on both sets. The sparse gain is in-sample, because k was picked on the same 43 targets. The out-of-sample support is the PE fold only (n 6). The narrow-histone k = 2 gave nothing on the sparse set, and it diluted the overall sparse effect below the gate. The fix raised MSE by a large amount, because it inflates the peak heights in -log10 p units (top1_ratio rose by 3 to 6 on broad marks). `variant_effects.tsv` gives k = 2 and k = 4 for every class: on the sparse set, k = 4 on narrow marks was -0.0110 [-0.0253, +0.0128].
 
 ## Arm 2: quantile-normalized entry (normalized-truth analog)
 
@@ -76,7 +76,7 @@ The training fit picked maps that lower the peaks (power 0.5 for broad marks), n
 
 ## What passed, and its settings
 
-No arm passed the gate. For the next round, the one lead with a gain on both sets is the mean-scale conversion fix with k = 4 on broad histone marks only (sparse +0.0181 [+0.0019, +0.0332], n 19; PE fold +0.0197 [+0.0113, +0.0326], n 6). A broad-only arm was not part of the fixed gate. It needs its own gate before adoption, and its MSE cost (+49 on sparse broad targets) must be weighed against the scorer's MSE measures.
+No arm passed the gate. The one lead for the next round is the mean-scale conversion fix with k = 4 on broad histone marks only. Its out-of-sample support is the PE fold: +0.0197 [+0.0113, +0.0326], n 6. Its sparse broad-histone gain (+0.0181 [+0.0019, +0.0332], n 19) is in-sample, because k was picked on those targets, so it is not independent support. A broad-only arm was not part of the fixed gate. It needs its own gate before adoption, and its MSE cost (+49 on sparse broad targets) must be weighed against the scorer's MSE measures.
 
 ## Not checked
 
