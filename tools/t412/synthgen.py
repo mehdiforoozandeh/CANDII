@@ -222,6 +222,11 @@ def default_priors() -> dict:
         # broad-mark activity domains (`domain_field`): log sd of segment lengths, of the
         # per-domain amplitude and of the per-cell selection noise; edge smoothing sd in bins
         "dom.len_sigma": 0.8, "dom.amp_sd": 0.5, "dom.select_sd": 0.5, "dom.edge_sd": 4.0,
+        # version 5 (covfx wiring, SYNTHGEN.md "Version 5"); these defaults give version-4 output
+        "depth.fraction_scale": 1.0,            # multiplier on the depth-arm fraction q (covfx depth)
+        "depth.thin_after_dedup": 0.0,          # 1: depth arms thin the deduplicated base units
+        "map.mapq_param_set": "",               # "" = version-4 lost reads lam0 (1 - m);
+                                                # "calibrated" | "least_squares": covfx mapq
     }
     for a, fam in FAMILY_OF.items():
         emit, width, beta, sig, size = FAMILIES[fam]
@@ -260,6 +265,10 @@ def default_priors() -> dict:
         p[f"map.typ_pe.{cls}"] = 1.0 if fam == "atac" else 0.0
         for i in range(N_MAP):
             p[f"map.base_log.{cls}.{i}"] = 0.0
+            # covfx mapq: MAPQ-0 added reads = q0_local x lam + q0_uniform x mean(lam), per
+            # map stratum; `_cal` = the k-scaled (calibrated) set, else least squares
+            for k in ("q0_local", "q0_uniform", "q0_local_cal", "q0_uniform_cal"):
+                p[f"map.{k}.{cls}.{i}"] = 0.0
     for i in range(N_MAP):
         for k in ("se_beta", "se_beta_sd", "pe_beta", "pe_beta_sd"):
             p[f"map.{k}.{i}"] = 0.0
@@ -286,7 +295,9 @@ def load_priors(path=None) -> tuple[dict, list]:
     """(priors, keys of the file that are not in the defaults). The file may be flat (dotted keys)
     or nested; entries starting with `_` (comments, provenance) are kept but not used. A key the
     defaults lack is kept when it is a lab or platform override (`lab.<lab name>.<param>`,
-    `platform.<id>.<param>`), else reported as unknown."""
+    `platform.<id>.<param>`) or a per-class library spread (`library.enrich_logsd.<class>`),
+    else reported as unknown. A key whose default is a string (`map.mapq_param_set`) takes a
+    string."""
     p = default_priors()
     unknown = []
     if path:
@@ -295,9 +306,12 @@ def load_priors(path=None) -> tuple[dict, list]:
             if k.startswith("_") or "._" in k:
                 continue
             if k not in p and not (k.startswith("lab.") or k.startswith("platform.")
-                                   or k.startswith("setup_weight.")):
+                                   or k.startswith("setup_weight.")
+                                   or k.startswith("library.enrich_logsd.")):
                 unknown.append(k)
-            if isinstance(v, (int, float)) and not isinstance(v, bool):
+            if isinstance(p.get(k), str):
+                p[k] = str(v)
+            elif isinstance(v, (int, float)) and not isinstance(v, bool):
                 p[k] = float(v)
     return p, unknown
 
@@ -977,8 +991,14 @@ class ViewSim:
     def __init__(self, cls: str, lam: np.ndarray, lam_lost: np.ndarray, nb_size: float,
                  paired: bool, frag_mean: float, frag_sd: float, ext_bp: float, rng,
                  dup_rate: float | None = None, dup_exp: float = 0.0,
-                 dedup_positions: float = 0.0, pe_mult: float = 100.0):
+                 dedup_positions: float = 0.0, pe_mult: float = 100.0,
+                 thin_after_dedup: bool = False, depth_scale: float = 1.0):
         self.cls, self.paired, self.rng = cls, paired, rng
+        # version 5 (covfx depth): depth arms thin the deduplicated base units (cached at the
+        # first base call), so each depth arm is a nested subset of the base, as in real arms
+        self.thin_after = bool(thin_after_dedup)
+        self.depth_scale = float(depth_scale)
+        self._base_dd = None
         # deduplication cap (0 = off): a bin holds `dedup_positions` distinct 5' positions per
         # strand; n reads keep Binomial(P, 1 - exp(-n / P)) distinct ones
         self.dedup_P = float(dedup_positions)
@@ -1055,6 +1075,12 @@ class ViewSim:
         P = 2 * self.dedup_P if self.access else self.dedup_P * self.pe_mult
         return split(units, sat(sum(units), P)), None
 
+    def _base(self) -> tuple:
+        """The deduplicated base units (and plus strand), drawn once and cached."""
+        if self._base_dd is None:
+            self._base_dd = self._dedup(self.units, self.plus)
+        return self._base_dd
+
     def reads(self, units: list) -> int:
         """Read lines of these units: a DNase/ATAC cut is one line; a PE ChIP fragment two."""
         s = int(sum(int(u.sum()) for u in units))
@@ -1064,10 +1090,22 @@ class ViewSim:
         """(counts, pr1, pr2, reads on this chromosome) of the base view or an arm."""
         rng = self.rng
         units, plus = self.units, self.plus
+        deduped = False
+        if self.thin_after and (arm is None or ARMS[arm][0] == "depth"):
+            units, plus = self._base()
+            deduped = True
         if arm is not None:
             knob, value = ARMS[arm]
-            if knob == "depth":
-                q = float(value)
+            if knob == "depth" and deduped:
+                q = min(1.0, float(value) * self.depth_scale)
+                if plus is not None:
+                    bu, bp = units, plus
+                    plus = [rng.binomial(p, q) for p in bp]
+                    units = [p + rng.binomial(u - p0, q) for p, u, p0 in zip(plus, bu, bp)]
+                else:
+                    units = [rng.binomial(u, q) for u in units]
+            elif knob == "depth":
+                q = float(value) * self.depth_scale
                 if plus is not None:
                     plus = [rng.binomial(p, q) for p in plus]
                     units = [p + rng.binomial(u - p0, q) for p, u, p0 in
@@ -1085,7 +1123,7 @@ class ViewSim:
                 units = [u + a for u, a in zip(units, add)]
                 if plus is not None:
                     plus = [p + rng.binomial(a, 0.5) for p, a in zip(plus, add)]
-        if arm is None or ARMS[arm][0] != "nodedup":
+        if not deduped and (arm is None or ARMS[arm][0] != "nodedup"):
             units, plus = self._dedup(units, plus)
         h_units = [rng.binomial(u, 0.5) for u in units]
         if plus is not None:
@@ -1243,6 +1281,12 @@ def _cell_rows(cell, S, acc, cnv, rng) -> list:
     return [rows, pairs]
 
 
+def enrich_logsd(P: dict, assay: str) -> float:
+    """Log SD of the library enrichment s_l of an assay: `library.enrich_logsd.<class>` when the
+    priors set it (version 5: measured per class), else `library.enrich_logsd`."""
+    return float(P.get(f"library.enrich_logsd.{C.assay_class(assay)}", P["library.enrich_logsd"]))
+
+
 def _gen_cell_average(cell: Cell) -> list:
     """Average biology (GENERATOR.md): the ground truth of assay a is eta_a, the training
     Average with mean 1; a library is eta_a x a smooth log-normal field z_l, with its own
@@ -1254,7 +1298,7 @@ def _gen_cell_average(cell: Cell) -> list:
     chroms = list(feats)
     rng = np.random.default_rng([cell.seed, 11])
     S, acc, cnv = {}, {}, {}
-    cell.lib_s = {a: float(math.exp(rng.normal(0.0, P["library.enrich_logsd"])))
+    cell.lib_s = {a: float(math.exp(rng.normal(0.0, enrich_logsd(P, a))))
                   for a in cell.assays if a != C.CONTROL}
     fl = P["average.map_typ_floor"]
     for c in chroms:
@@ -1353,18 +1397,30 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     kept = sum(float((lam0s[c] * mps[c]).sum()) for c in chroms)
     renorm = sum(float(lam0s[c].sum()) for c in chroms) / max(kept, 1e-12)
     dup_rate, dup_exp = P[f"dup.{cls}.rate"], P[f"dup.{cls}.signal_exp"]
+    qset = P.get("map.mapq_param_set", "")
+    if qset:            # covfx mapq: per-stratum local and uniform parts of the MAPQ-0 reads
+        sfx = {"calibrated": "_cal", "least_squares": ""}[qset]
+        q_loc = np.array([P[f"map.q0_local{sfx}.{cls}.{i}"] for i in range(N_MAP)], np.float32)
+        q_uni = np.array([P[f"map.q0_uniform{sfx}.{cls}.{i}"] for i in range(N_MAP)],
+                         np.float32)
     for c in chroms:
         ft = feats[c]
         lam0 = lam0s[c] * renorm
         mp_ = mps[c]
         lam = lam0 * mp_
+        if qset:
+            lbar = float(lam[ft.valid].mean()) if ft.valid.any() else 0.0
+            lost = (q_loc[ft.mapcls] * lam + q_uni[ft.mapcls] * lbar) * ft.valid
+        else:
+            lost = lam0 * (1 - mp_)
         if f > 0:
             sig = scale * sigs[c] * (gcb[c] / gm["gcb"]) * ft.valid * mp_ * renorm
             signal_reads += float(sig.sum())
         total_reads += float(lam.sum())
-        sims[c] = ViewSim(cls, lam, lam0 * (1 - mp_), nb, paired, frag_mean, P["frag.sd_bp"],
+        sims[c] = ViewSim(cls, lam, lost, nb, paired, frag_mean, P["frag.sd_bp"],
                           ext, rng, dup_rate, dup_exp, P["dedup.positions_per_bin"],
-                          P["dedup.pe_position_mult"])
+                          P["dedup.pe_position_mult"], P["depth.thin_after_dedup"] > 0.5,
+                          P["depth.fraction_scale"])
         del lam0s[c], mps[c]
         sigs.pop(c, None)
     exp = f"SYN{cell.index:04d}{C.TRACK_INDEX[a]:02d}V{v}"
@@ -1494,6 +1550,11 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
         if P["map.empirical"] < 0.5:
             raise ValueError("--features needs priors with map.empirical = 1 (priors_map.py)")
         load_map_features(features, feats)
+    if P["map.mapq_param_set"] not in ("", "calibrated", "least_squares"):
+        raise ValueError(f"map.mapq_param_set {P['map.mapq_param_set']!r}: use "
+                         "'calibrated' or 'least_squares' (or '' for version 4)")
+    if P["map.mapq_param_set"] and not features:
+        raise ValueError("map.mapq_param_set needs --features (the map strata)")
     eta = None
     if biology == "average":        # GENERATOR.md: eta = training Average; no planted biology
         if not anchor_average:
