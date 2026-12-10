@@ -37,6 +37,7 @@ fit (dispersion, var = mu + phi mu^2)
   (var - m) / m^2; Poisson when phi_m <= 0). `max_abs_diff` = the largest |obs - exp|;
   `verdict` = "zinb" when the largest excess (obs - exp) is above 0.02, then
   `zi` = the bin-weighted mean of max(0, (obs - exp) / (1 - exp)).
+  An assay with fewer than 3 held-out pairs takes the zero test of its class.
   `source` = "assay" when the assay has >= 5 train pairs and >= 10 training cells (A5), else
   the fields come from its assay class.
 
@@ -81,6 +82,7 @@ MIN_PAIRS = 5                  # fewer train pairs -> class fit
 MIN_CELLS = 10                 # fewer training cells -> class fit (A5)
 MIN_STRATUM_BINS = 2000        # pooled bins for a noise stratum to count
 ZERO_GAP = 0.02
+MIN_HELD_PAIRS = 3             # fewer held-out pairs of an assay -> the class zero test
 LM_HALF, LM_GAP = 20, 8        # local mean: +/- 500 bp, the centre +/- 200 bp left out
 MIN_CURVE_BINS = 200
 MIN_REF_TRACKS = 5
@@ -603,7 +605,7 @@ def cmd_fit(args) -> int:
         if own:
             e = summarize(tr, he, args.boot, rng)
             e["zero_source"] = "assay"
-            if not he and c in classes:      # no own held-out pair: the class zero test
+            if len(he) < MIN_HELD_PAIRS and c in classes:   # too few own held-out pairs
                 e["zero_test"], e["zi"] = classes[c]["zero_test"], classes[c]["zi"]
                 e["n_heldout_pairs"] = classes[c]["n_heldout_pairs"]
                 e["zero_source"] = "class"
@@ -877,7 +879,8 @@ def report(d: Path) -> str:
          "i.e. the share of phi that is not a global affine difference between the replicates.",
          "5. Zero test: on held-out (val) pairs, the observed zero fraction per stratum against "
          "the zero fraction of the NB with the stratum's mean and variance. The verdict is "
-         "`zinb` when the excess of observed zeros is above 0.02 in any stratum.",
+         "`zinb` when the excess of observed zeros is above 0.02 in any stratum. An assay with "
+         "fewer than 3 held-out pairs took the zero test of its class.",
          "6. Count model (single track, no replicate): bins were split by the local mean (bins "
          "+/- 500 bp, the centre +/- 200 bp left out). Per stratum, the variance-to-mean ratio "
          "(Fano factor) and the zero fraction were computed. The reference is the 5th-95th "
