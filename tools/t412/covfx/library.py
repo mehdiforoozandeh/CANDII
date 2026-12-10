@@ -36,13 +36,13 @@ _DEFAULTS = {
     "log_k": 0.0,
     # between-experiment SD of log k against a leave-one-out assay Average, all assay classes
     # pooled (REPORT.md, "Measured parameters"; per class there).
-    "enrich_logsd": 0.6466,
+    "enrich_logsd": 0.7127,     # Solar job 513135; histone 0.745, accessibility 0.157
     # within-experiment replicate spread per library: RMS(d) of the 134 training experiments where
     # neither antibody nor donor differs (0.3017) / sqrt(2); from Solar job 513085's per-pair d.
     "view_snr_sd": 0.2133,
     # 2 kb residual log SD after enrichment, Poisson part removed (median over pairs); an upper
     # bound on sigma_z (it also holds overdispersion). Reported; no generator key consumes it here.
-    "z_logsd": 0.4633,
+    "z_logsd": 0.4744,          # median of 175 training pairs, Solar job 513135
 }
 
 
