@@ -1,0 +1,11 @@
+set	quantity	n	median	lo	hi
+validation	truth_mean	43	0.382776	0.357554	0.425592
+validation	truth_max	43	116.267	69.2593	167.134
+validation	truth_top1_share	43	0.200183	0.157304	0.290401
+validation	truth_var_share_top001	43	0.0905282	0.0670927	0.138874
+validation	average_gwcorr	43	0.481769	0.384025	0.587395
+blind_moesm2	truth_mean	51	0.400666	0.373069	0.491139
+blind_moesm2	truth_max	51	616.632	291.103	1749.69
+blind_moesm2	truth_top1_share	51	0.198541	0.175071	0.277785
+blind_moesm2	truth_var_share_top001	51	0.206981	0.102372	0.260629
+blind_moesm2	average_gwcorr	51	0.397051	0.248236	0.494564
