@@ -1,16 +1,33 @@
 # Library enrichment strength, antibody and donor (t412 covariate chunk C7)
 
-Code: `tools/t412/covfx/library.py`, `tools/t412/covfx/validate_library.py` (commit f92362d4).
-Runs: Solar Slurm jobs 513083 (score, seed 0), 513084 (score, seed 1), 513085 (measurements),
-then the write step (srun, under 1 min). Result: `result.json` in this folder.
+Code: `tools/t412/covfx/library.py`, `tools/t412/covfx/validate_library.py` (commit 4fb47147).
+Runs (Solar Slurm): first round 513083-513085 (directional fit; superseded, see "Revision").
+Second round 513130 (pinned score, seed 0), 513131 (seed 1), 513132 (strata from the Average),
+513133 (Poisson null), 513134 (negative-binomial null), 513135 (measurements), then the write
+step (srun). Result: `result.json` in this folder.
+
+## Revision (retry 1)
+
+The first round fitted log k by minimizing `m_lr_signal` on the scored pair itself, at 25 bp,
+from replicate A to B. That estimator is biased toward a shrink. A's noise selects its own top
+strata, so B regresses toward the mean there, and a smaller k fits better. On chr1 training pairs
+the median of the directional 25 bp log k was -0.60 (k = 0.55). Any shrink would have passed the
+first round's test. The fit is now the symmetric 1 kb estimate
+`d = (log k_AB - log k_BA) / 2`, in which the attenuation of the two directions cancels.
+`tests/test_t412_covfx_library.py::test_two_poisson_replicates_of_one_truth_fit_zero` checks
+this: on two Poisson draws of one truth the fitted |log k| is below 0.1, and the directional fit
+is below -0.2. The random arm now draws log k from Normal(0, sqrt(2) x view_snr_sd), the
+replicate spread of log k. All measured values now use `in_eic = train` rows only. The
+between-experiment k is fitted against a leave-one-out Average. All 232 tracks were inside the
+Average, so the leave-one-out step mattered. The first-round pass is withdrawn.
 
 ## Sources
 
 - Landt et al. 2012, "ChIP-seq guidelines and practices of the ENCODE and modENCODE consortia",
-  Genome Research 22:1813. ChIP quality depends on the specificity of the antibody and on the
-  enrichment that the immunoprecipitation (IP) reaches. https://genome.cshlp.org/content/22/9/1813
+  Genome Research 22:1813. ChIP quality depends on antibody specificity and on the enrichment
+  that the immunoprecipitation (IP) reaches. https://genome.cshlp.org/content/22/9/1813
 - ENCODE 3 antibody characterization standards (February 2014). A lot is approved only after a
-  primary and a secondary characterization. So characterization is per lot, and lots differ.
+  primary and a secondary characterization, so each lot is characterized on its own.
   https://gwips.ucc.ie/ENCODE/protocols/dataStandards/Antibody_Characterization_ENCODE3_February2014.pdf
 - ENCODE standards for histone-modification antibodies (2008): peptide-competition and mass-spec
   tests for cross-reactivity.
@@ -19,34 +36,30 @@ then the write step (srun, under 1 min). Result: `result.json` in this folder.
 - Egelhofer et al. 2011, Nat Struct Mol Biol 18:91. Of over 200 histone-modification antibodies,
   more than a quarter failed specificity tests, and over 20% of the specific ones failed in ChIP.
   https://www.nature.com/articles/nsmb.1972 (author manuscript https://pmc.ncbi.nlm.nih.gov/articles/PMC3017233)
-- Busby et al. 2016, Epigenetics & Chromatin 9:49. Polyclonal antibodies vary between lots and
-  each lot must be validated again. Monoclonal and polyclonal antibodies gave similar ChIP-seq
-  results, and so did two lots of one monoclonal antibody. H3K27ac was the exception.
-  https://pmc.ncbi.nlm.nih.gov/articles/PMC5097419
-- Shah et al. 2018, Mol Cell, 52 H3K4-methyl antibodies. Many do not tell me1, me2 and me3
-  apart. ChIP-seq "replicates" made with different antibodies can differ strongly, even under
-  ENCODE protocols. https://pmc.ncbi.nlm.nih.gov/articles/PMC6173622
-- Kasowski et al. 2013, Science 342:750. Histone-mark chromatin states differ between 19 human
-  donors (lymphoblastoid lines), with enhancers the most variable.
-  https://dspace.mit.edu/handle/1721.1/100726
-- Max Libbrecht, sprint 27 report (`report_details.md`, section "Can a library's enrichment be
-  predicted from its cell type?"). Library strength (read density over the Average's top 1% of
-  regions) differs by a factor of 2.5 within an assay, i.e. one SD of log strength = ln 2.5 = 0.92.
-  The 10th to 90th percentile is 0.42 to 2.57 times typical. Without one near-empty library the
-  factor is 2.0 (log SD 0.69). n = 286 libraries.
+- Busby et al. 2016, Epigenetics & Chromatin 9:49. Polyclonal lots vary and need validation per
+  lot. Monoclonal and polyclonal antibodies, and two lots of one monoclonal antibody, gave similar
+  ChIP-seq, except for H3K27ac. https://pmc.ncbi.nlm.nih.gov/articles/PMC5097419
+- Shah et al. 2018, Mol Cell, 52 H3K4-methyl antibodies. Many do not tell me1, me2 and me3 apart,
+  and ChIP-seq replicates made with different antibodies can differ strongly.
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC6173622
+- Kasowski et al. 2013, Science 342:750. Chromatin states differ between 19 human donors, with
+  enhancers the most variable. https://dspace.mit.edu/handle/1721.1/100726
+- Max Libbrecht, sprint 27 `report_details.md` (section "Can a library's enrichment be predicted
+  from its cell type?"). Library strength (read density over the Average's top 1% of regions)
+  differs by a factor of 2.5 within an assay, i.e. one SD of log strength = ln 2.5 = 0.92. The
+  factor is 2.0 (log SD 0.69) without one near-empty library. n = 286 libraries.
   https://github.com/mlibbrecht/01_2026-10-19_research/blob/HEAD/projects/03_2026-10-20_epi_imputation/sprints/27_2026-12-05_eic_recipe/report_details.md
-  The brief named the Fir notes mirror (`/project/def-maxwl/maxwl/epi_imputation/notes_mirror/`).
-  That path does not exist on Fir (checked 2026-12-10), so I read the same report from GitHub.
+  The Fir notes mirror named in the brief (`/project/def-maxwl/maxwl/epi_imputation/notes_mirror/`)
+  does not exist (checked 2026-12-10), so I read the report from GitHub.
 
 ## Mechanism
 
-A library is a mixture of signal and background reads: `a = f S + (1 - f) b`. Here S is the
-signal shape, b is the background shape (both mean 1), and f is the signal fraction, a quantity
-like FRiP (fraction of reads in peaks). Antibody affinity and specificity, the lot, IP efficiency,
-chromatin input and fixation set f. ENCODE records the antibody lot as `antibody` and the donor
-as `donor`. Neither records f. So f is latent, and a second library of the same biology has
-`f' = k f`. A donor change acts differently: it changes S locally (Kasowski 2013). It does not
-change the overall enrichment.
+A library is a mixture `a = f S + (1 - f) b`. S is the signal shape and b the background shape,
+both with mean 1. f is the signal fraction, a quantity like FRiP (fraction of reads in peaks).
+Antibody affinity and specificity, the lot, IP efficiency, chromatin input and fixation set f. The
+table records the antibody lot (`antibody`) and the donor (`donor`), but not f. So f is latent,
+and a second library of the same biology has `f' = k f`. A donor change acts on S locally
+(Kasowski 2013), not on the overall enrichment.
 
 ## Formula
 
@@ -54,103 +67,121 @@ change the overall enrichment.
        = k f S + (1 - k f) b   (when k f <= 1)
 
 The formula has one parameter, `log_k`. `b` is the control Average (`ctx["bg"]`) scaled to the
-total of `a`. DNase-seq and ATAC-seq have no control, so `b` is flat. This is GENERATOR.md
-version 4 (`S_l = max(b + k_l (eta z_l - b), 0.02)`) applied to a track. When both rows carry
-the latent float `log_enrich`, `k = exp(log_enrich_to - log_enrich_from)`. `rng` gives a Poisson
-draw. The per-pair fit is a bounded scalar search over log k in [-4, 3]. It minimizes the pinned
-metric `m_lr_signal` on chr1, with signal strata taken from replicate A.
+total of `a`. DNase-seq and ATAC-seq have no control, so `b` is flat. The formula is GENERATOR.md
+version 4. When both rows carry the latent `log_enrich`, `k = exp(log_enrich_to - log_enrich_from)`.
+The fit is `d = (log k_AB - log k_BA) / 2`. Each directional log k minimizes `m_lr_signal` on 1 kb
+sums of chr1 (bounded search over [-4, 3]).
 
-## Measured parameters
+## Measured parameters (in_eic = train only)
 
-All values are on chr1. Intervals are 95% bootstrap intervals over experiments (or tracks).
+All values are on chr1. Intervals are 95% bootstrap intervals over experiments or tracks.
 
 | quantity | value [95% CI] | n | how |
 |---|---|---|---|
-| between-experiment sigma of log k, all classes | **0.647** [0.570, 0.725] | 232 tracks | log k of each training pooled base track against its assay Average, at 1 kb; centred per assay; pooled within-assay SD |
-| sigma, broad histone | 0.750 [0.599, 0.905] | 83 | same |
-| sigma, narrow histone | 0.621 [0.536, 0.699] | 129 | same |
-| sigma, DNase-seq | 0.120 [0.081, 0.158] | 16 | same |
-| sigma, ATAC-seq | 0.124 [0.076, 0.159] | 4 | same |
-| replicate spread RMS(d), neither antibody nor donor differs | 0.315 [0.247, 0.380] | 151 experiments | d = (log k_AB - log k_BA)/2 at 1 kb; the noise attenuation cancels in the difference |
-| replicate spread RMS(d), antibody differs | 0.425 [0.311, 0.528] | 36 experiments | same |
-| replicate spread RMS(d), donor differs | 0.209 [0.135, 0.263] | 4 experiments | same |
-| replicate spread, read length or run type differs (dropped) | 0.054 | 2 experiments | not used |
-| per-library replicate jitter (`view_snr_sd`) | 0.223 | 151 | RMS(d) of the neither group / sqrt 2 |
-| sigma_z: 2 kb residual log SD, Poisson part removed | median 0.463 [0.448, 0.492]; p10 to p90 0.29 to 0.69 | 203 pairs | upper bound; it also holds overdispersion |
-| fitted per-pair log k at 25 bp (the scored estimator) | median -0.60, p10 -1.72, p90 0.44 | 203 pairs (28 held-out pairs: median -0.56) | fit A to B on chr1 |
+| between-experiment sigma of log k, all classes | **0.713** [0.631, 0.792] | 232 tracks, 30 assays | each training pooled base track against its leave-one-out assay Average, 1 kb; centred per assay; pooled within-assay SD |
+| sigma, histone (broad + narrow) | **0.745** [0.660, 0.827] | 212 tracks, 28 assays | same |
+| sigma, broad histone / narrow histone | 0.829 [0.670, 0.980] / 0.682 [0.599, 0.756] | 83 / 129 | same |
+| sigma, accessibility (DNase + ATAC), weak | **0.157** [0.100, 0.208] | 20 tracks, 2 assays (16 DNase, 4 ATAC) | same; only 2 assays, so this estimate is weak |
+| sigma, DNase-seq / ATAC-seq | 0.121 [0.082, 0.160] / 0.274 [0.084, 0.390] | 16 / 4 | same |
+| replicate spread RMS(d), neither differs (train) | 0.302 [0.237, 0.365] | 134 experiments | d at 1 kb |
+| replicate spread RMS(d), antibody differs (train) | 0.440 [0.310, 0.556] | 28 | same |
+| replicate spread RMS(d), donor differs (train) | 0.221 [0.091, 0.266] | 3 | same |
+| `view_snr_sd` (per-library replicate jitter) | 0.213 | 134 | 0.302 / sqrt 2 |
+| symmetric d over training pairs | median -0.008, RMS 0.335, p10 to p90 -0.33 to 0.36 | 175 pairs | the fit's estimator |
+| directional 25 bp log k (the first-round estimator) | median -0.60, p10 -1.76, p90 0.45 | 175 pairs | biased toward a shrink |
+| sigma_z: 2 kb residual log SD, Poisson part removed | median 0.474 [0.450, 0.503]; p10 to p90 0.32 to 0.69 | 175 pairs | upper bound; also holds overdispersion |
 
-Spread of the enrichment strength s_l: sigma = 0.65 (all classes), i.e. a factor of 1.9 per SD.
-Max's top-1% strength gives 0.92 with the near-empty library and 0.69 without it. My 0.65 agrees
-with the second value. The classes differ: histone marks are 0.62 to 0.75 and accessibility
-assays are 0.12. One pooled `library.enrich_logsd` overstates the spread for DNase-seq and
-ATAC-seq about fivefold.
+Spread of s_l: sigma = 0.71 overall. Histone marks are 0.75 (a factor of 2.1 per SD). This agrees
+with Max's 0.69 to 0.92. Accessibility is 0.16, but it rests on 2 assays and 20 tracks, so it is a
+weak estimate. Caveat: k against the Average mixes two effects. One is library strength. The
+other is how strong this cell type's peaks are against the mean over cell types. So sigma is an
+upper bound for library strength alone. The replicate spread (0.30 between two libraries of one
+experiment, 0.21 per library) has no cell-type part and is a lower bound.
 
-Spread of z_l: about 0.46 log SD at 2 kb. This is an upper bound. The residual also holds PCR
-overdispersion and any GC or mappability difference between the replicates.
+Antibody and donor (all experiments, the brief's groups 36 / 4 / 151). Antibody RMS(d) is 0.425,
+above the upper end of the neither interval (0.380). The difference antibody - neither is +0.109
+[-0.025, +0.233] (two-sample bootstrap), so it is not established. Donor RMS(d) is 0.209, below
+the neither interval, and rests on 4 experiments. No transform is scored for these parts. Both
+parts are `not testable`, with the difference stored only as `rms_d_minus_neither`.
 
-The fitted 25 bp log k values are mostly negative (median k = 0.55). At 25 bp, replicate A is a
-noisy estimate of the shape, so its highest bins regress toward the mean in B. The per-pair k
-corrects for this attenuation as well as for any true enrichment difference. The symmetric 1 kb
-measure d removes the attenuation, and its spread (0.32) is the true within-experiment difference.
-
-Antibody and donor parts. The antibody point estimate (0.425) lies above the upper end of the
-neither interval (0.380). By the rule in the brief, the antibody part is therefore testable. The
-two-sample bootstrap of the difference RMS(d) antibody - RMS(d) neither is +0.109
-[-0.025, +0.233]. The interval includes 0, so `result.json` records the antibody part as `fail`.
-This means an antibody change shows no enrichment spread beyond replicate noise that this data
-can establish. The donor spread (0.209, 4 experiments) lies below the neither interval, so the
-donor part is `not testable`. Neither part is pinned, so neither changes the chunk verdict.
-
-## Validation table
+## Validation
 
 Part `replicates`: 26 held-out (`in_eic = val`) experiments, 28 pairs. The fit is per pair on
-chr1 and the score is on chr8 + chr21. Metric `m_lr_signal`; lower is better. Identity =
-replicate A unchanged. Random = log k drawn uniformly in [-1.8, 1.8], mean of 20 draws.
+chr1 and the score is on chr8 + chr21. Pinned metric `m_lr_signal` (strata from replicate A);
+lower is better. Identity = replicate A. Random = log k ~ Normal(0, 0.302), 20 draws.
 
 | part | mode | n_fit | n_held | transform | identity | random | gain vs identity [95% CI] | gain vs random [95% CI] | verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| replicates | val | 1 | 26 | 0.2283 | 0.4603 | 0.4408 | 0.2321 [0.1637, 0.3203] | 0.2126 [0.1676, 0.2729] | pass |
-| antibody | measured | - | 0 | - | - | - | 0.1094 [-0.02546, 0.2331] (RMS(d) difference, not a score) | same | fail |
+| replicates | val | 1 | 26 | 0.3999 | 0.4603 | 0.4179 | 0.0605 [0.0159, 0.1194] | 0.0181 [-0.0226, 0.0728] | fail |
+| antibody | measured | - | 0 | - | - | - | - | - | not testable |
 | donor | measured | - | 0 | - | - | - | - | - | not testable |
 
-Seed noise. With random-arm seed 1 (job 513084), the random arm scored 0.4600 and the gain vs
-random was 0.2317 [0.1764, 0.3035]. The seed-to-seed change (0.019) is less than a tenth of the
-gain. The transform and identity arms are deterministic. The transform beat identity on 26 of 26
-experiments.
+Seed noise. With random seed 1, the random arm scored 0.4304 and the gain vs random was 0.0305
+[-0.0113, 0.0849]. Both seeds put 0 inside the interval. The transform and identity arms are
+deterministic.
 
-Secondary metrics (`common.metrics`, mean over held-out pairs; transform / identity / random):
+Fitted log k on the 28 held-out pairs: median 0.026, RMS 0.378.
 
-| metric | transform | identity | random |
+Null control. Each held-out pair was replaced by two independent draws of one truth `T = A + B`
+at the real per-chromosome depths of A and B. The true log k of these pairs is 0. They were
+fitted and scored exactly as the real pairs. The rule was fixed before the null was scored: the
+evidence is void if the Poisson null's gain vs identity has its lower end above 0 and is at least
+half the real gain.
+
+| arm | gain vs identity [95% CI] | gain vs random [95% CI] | fitted log k RMS |
 |---|---|---|---|
-| lr_rmse (map strata) | 0.133 | 0.067 | 0.112 |
-| r25 | 0.569 | 0.533 | 0.532 |
-| r1k | 0.716 | 0.684 | 0.675 |
-| top1_err | 0.473 | 0.323 | 0.541 |
-| ks25 | 0.537 | 0.197 | 0.541 |
-| zero_frac_err | 0.516 | 0.131 | 0.516 |
+| real pairs | 0.0605 [0.0159, 0.1194] | 0.0181 [-0.0226, 0.0728] | 0.378 |
+| Poisson null | 0.0112 [0.0089, 0.0133] | -0.0115 [-0.0210, -0.0020] | 0.017 |
+| negative-binomial null (size 5) | 0.0099 [0.0075, 0.0121] | -0.0286 [-0.0378, -0.0195] | 0.017 |
+| real minus Poisson null (paired over experiments) | 0.0493 [0.0054, 0.1037] | - | - |
 
-The transform improves the correlations and the pinned signal-stratum metric. It worsens the
-map-stratum bias, the top-1% share, ks25 and the zero fraction. ks25 and the zero fraction get
-worse because the scored prediction is an expected value with no zeros (`rng=None`) and the
-observation is a count track. The worse map-stratum and top-1% errors are real. Shrinking A
-toward the control Average moves reads into low-mappability bins and flattens the tallest peaks
-more than B has them. The pinned pass therefore shows that one enrichment parameter fixes the
-signal-stratum level error between replicates. It does not show that the shrunk track matches
-B in every respect.
+The null gain is 18% of the real gain, so it is not similar under the rule. The real gain over
+identity exceeds the null by 0.049 [0.005, 0.104]. The small null gain (0.011) comes from the
+expected-value prediction. It is a smooth float track, and the pinned per-stratum mean log ratio
+favors a smooth prediction slightly.
+
+Secondary: the same pairs scored with strata from the assay Average (unpinned; the fit is
+unchanged). Transform 0.1531, identity 0.1759, random 0.1919. Gain vs identity 0.0228
+[0.0104, 0.0363]. Gain vs random 0.0388 [0.0278, 0.0481]. Both intervals lie above 0 under the
+independent stratifier.
+
+Secondary: map-stratum `lr_rmse` was transform 0.0623, identity 0.0666 and random 0.0800. The
+mean log ratio per map stratum, transform / identity:
+
+| map stratum | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| transform | 0.037 | 0.067 | 0.060 | 0.061 | 0.043 | 0.030 | 0.029 | 0.029 | 0.029 |
+| identity | -0.004 | 0.017 | 0.025 | 0.026 | 0.011 | 0.003 | 0.003 | 0.003 | 0.002 |
+
+The transform is worse in strata 0 to 3 for two reasons. First, the prediction is an expected
+value with no zeros, so log((pred + 0.1)/(obs + 0.1)) is positive in every bin where B has 0.
+This gives a floor of about 0.03 in every stratum. The null shows the same floor (transform
+0.028 to 0.031 in all strata, identity 0.000 to 0.023). Second, strata 0 to 3 are the most
+mappable bins, where the peaks are. Changing k moves reads between peaks and background, and a
+wrong k (the per-pair d has noise of about 0.3) shows up as level error there. Identity is
+biased there too (0.017 to 0.026), from replicate differences. Overall `lr_rmse` is lower for the
+transform. Other secondary metrics (transform / identity / random): r25 0.539 / 0.533 / 0.538;
+r1k 0.700 / 0.684 / 0.694; top1_err 0.204 / 0.323 / 0.319. ks25 (0.526 / 0.197) and
+zero_frac_err (0.516 / 0.131) are worse only because the expected value has no zeros.
+
+Reading. Under the pinned metric, the transform beats identity, and that gain exceeds the null.
+It does not beat the random arm, a draw of log k from the replicate spread itself. The per-pair
+fit of k is as noisy (RMS 0.38) as the spread it estimates (0.30 between replicates). So on
+held-out replicate pairs, a fitted k is not better than a random k of the right size. Under the
+Average stratifier the transform beats both arms. That result is secondary and unpinned, and the
+pinned verdict stands.
 
 ## Wiring note for C9a
 
-- Stage `rate`. In `_gen_view`, the average mode already applies
-  `S = max(b + k (eta z - b), 0.02)` with `k = s_l x lab snr x view jitter`. No change to the
-  form is needed.
-- `to_priors`: `library.enrich_logsd` = 0.6466 (was 0.9) and `view.snr_sd` = 0.2230 (was 0.1).
-- Recommendation (not wired): use a per-class enrichment SD. The measured values are
-  `library.enrich_logsd.<class>` = broad 0.75, narrow 0.62, dnase 0.12, atac 0.12. This needs a
-  small change where `_gen_cell_average` draws `cell.lib_s`, to read the class key and fall back
-  to the pooled key.
-- No antibody effect beyond replicate noise was found, so `antibody_id` stays a nuisance label.
-  The donor test has only 4 experiments, so `donor_id` stays a label as well.
-- `z_logsd` = 0.46 is an upper bound for the existing smooth-field SD. I did not map it to a key,
-  because the existing z-field key belongs to the generator's realism tuning (C8).
+- Stage `rate`. In average mode, `_gen_view` already applies `S = max(b + k (eta z - b), 0.02)`
+  with `k = s_l x lab snr x view jitter`. The form needs no change.
+- `to_priors`: `library.enrich_logsd` = 0.7127 (was 0.9) and `view.snr_sd` = 0.2133 (was 0.1).
+  The pinned verdict is fail, so these are measured spreads, not a validated transform. Whether
+  to wire them is C9a's call under the plan's rule.
+- Per-class SD, if wired: histone 0.745 (212 tracks). Accessibility 0.157 is weak (2 assays,
+  20 tracks). It needs a change where `_gen_cell_average` draws `cell.lib_s`.
+- `antibody_id` and `donor_id` stay labels. No antibody effect beyond replicate spread is
+  established, and the donor test has 4 experiments.
+- `z_logsd` = 0.47 is an upper bound and is not mapped to a key.
 
-Verdict: pass
+Verdict: fail
