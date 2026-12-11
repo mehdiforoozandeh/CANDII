@@ -9,14 +9,15 @@ G1/G12: a generator whose synthetic tracks pass the rebuilt covariate-aware real
 Open-ended (D10). First measured result: QC v2 calibration and baseline on v4_small/v5_small (chunk C13b, wave 2).
 
 ## In flight
-Nothing running. C13f merged (c855e11e): floor q0.95; real 8-assay pass 0.990; per-assay power 0.625 (was 0.923); rounds 4-6 pass the assay bar 9/9, full gate fails 9/9 on effects only. Waiting on PI via foreman.
+Three builders in the session worktree (hook allows only it), disjoint files, commit by path:
+- C13g: floor quantile by real-only rule (real 8-assay pass ~0.90, D37); rescore r4-6 once.
+- C25: exploratory chr21 training test (D38): share 0/0.10/0.30 + relabelling bar, 3 seeds, round-5 priors (D39), ~3-6 GPU-h Solar.
+- C24r7: round 7 = round 6 minus DNase field; repair effects (depth, dedup, MAPQ, read length).
 
 ## Next
-1. Review C13f; merge if the full gate passes real >= 0.90 and v5_small still fails.
-2. If a round passes the new bar: training test on pilot chromosomes (D36, D20 share sweep, D6 bar). If none passes: round 7 (round 6 without the DNase field).
+1. Review each slip; rescore round 7 under the D37 floor.
+2. Report the training-test verdict (exploratory) to the PI with seed spread.
 3. Version-6 figures (C23).
 
 ## Open asks to the PI
-(i) Recalibrate the floor by a real-only rule (real 8-assay pass ~0.90) and rescore once? Recommend yes (power fell 0.92 -> 0.63). Changes the floor after one scoring.
-(ii) Start the chr21 training test now (0/10/30%, 3 seeds, vs relabelling bar) while effects fail (breaks D3)? Recommend yes, exploratory, with an effects-repair round in parallel.
-(iii) Hook: cause found (session-isolation guard on other worktrees); builders now work in the session worktree. No action needed.
+None.
