@@ -26,11 +26,17 @@ the held-out pass rate is the share of testable (key, class) cells that pass, ag
 [0.80, 0.97] (plan decision A1). Writes `effects_ref.json`, `effects_heldout.json` (the val
 pairs scored, `effects.json` schema), `pair_values.tsv` and `EFFECTS.md`.
 
-`score`: synthetic pairs come from `realism.syn_pairs` (arm views and setup pairs). A key passes
-in a class when the synthetic median lies inside [real_lo, real_hi] for every gate statistic
-(all statistics above). A (key, class) cell with fewer than 3 real or fewer than 3 synthetic
-pairs is `not testable`. A key passes when it passes in every testable class, fails when it
-fails in one, and is `not testable` when no class is testable. Writes `effects.json`.
+`score`: synthetic pairs come from `realism.syn_pairs` (arm views and setup pairs). Every pair
+(real and synthetic) also carries its run-type stratum: the parent's `run_type` (plan v6 D35).
+Real ranges are built per (key, class, run type) stratum, and a synthetic pair is compared only
+with real pairs of its own stratum. A stratum passes when the synthetic median lies inside
+[real_lo, real_hi] for every gate statistic (all statistics above). A stratum with fewer than
+`min_real_pairs` real training pairs (MIN_REAL, chosen from the calibration curve in
+`cruxvault/results/t412_qc2_testable/`) or fewer than 3 synthetic pairs is `not testable`;
+its pairs never pass or fail. A class (a key) passes when every testable stratum in it passes,
+fails when one fails, and is `not testable` when none is testable. Each key reports its
+coverage: testable synthetic pairs / all synthetic pairs, and the real count per stratum.
+Writes `effects.json`.
 """
 from __future__ import annotations
 
@@ -54,8 +60,8 @@ if str(_TOOLS) not in sys.path:
 from t412 import realism as RZ  # noqa: E402
 from t412.covfx import common as CM  # noqa: E402
 
-SCHEMA_REF = "t412.effects_ref.v1"
-SCHEMA_SCORE = "t412.effects.v1"
+SCHEMA_REF = "t412.effects_ref.v2"
+SCHEMA_SCORE = "t412.effects.v2"
 KEYS = ("depth0.50", "depth0.25", "depth0.125", "nodedup", "mapq0", "readlen", "runtype")
 SCALAR = (("zero_frac", "top1_share", "gc_slope", "map_slope") + tuple(RZ.QUANTS)
           + tuple(f"acf_{k}" for k in RZ.ACF_LAGS))
@@ -63,7 +69,8 @@ LR_MAP = tuple(f"lr_map_{s}" for s in range(CM.N_MAP))
 LR_SIG = tuple(f"lr_sig_{s}" for s in range(CM.N_SIGNAL))
 STATS = tuple(f"d_{k}" for k in SCALAR) + LR_MAP + LR_SIG
 GATE_STATS = STATS
-MIN_PAIRS = 3
+MIN_PAIRS = 3          # synthetic pairs per stratum
+MIN_REAL = 15          # real training pairs per stratum (D35; t412_qc2_testable/min_real_curve.json)
 LO_Q, HI_Q = 5.0, 95.0
 BAND = (0.80, 0.97)
 N_BOOT = 1000
@@ -201,10 +208,21 @@ def compute_values(pairs: list, root: Path, features, chroms, workers: int) -> l
 
 # ----------------------------------------------------------------------------- reference / score
 
+def run_stratum(frm: dict, to: dict | None = None) -> str:
+    """Run-type stratum of a pair: the parent's run type (D35)."""
+    return (frm.get("run_type") or "").strip() or "unknown"
+
+
+def with_strata(pairs: list, values: list) -> list:
+    """[(class, key, run type, values)] from `pairs` and `compute_values` output."""
+    return [(cls, key, run_stratum(p, r), d)
+            for (cls, key, f, p, r), (_, _, d) in zip(pairs, values)]
+
+
 def _group(values: list) -> dict:
     g: dict = defaultdict(list)
-    for cls, key, d in values:
-        g[(key, cls)].append(d)
+    for cls, key, rt, d in values:
+        g[(key, cls, rt)].append(d)
     return g
 
 
@@ -217,74 +235,120 @@ def _isfin(x) -> bool:
     return x is not None and bool(np.isfinite(x))
 
 
-def build_reference(values: list, n_boot: int = N_BOOT, seed: int = 0) -> dict:
-    """{"covariates": {key: {"classes": {cls: {"n_real_pairs", "stats": {stat: {"real_lo",
-    "real_hi", "median", "median_lo", "median_hi"}}}}}}} from per-pair real values."""
+def stratum_stats(ds: list, rng, n_boot: int = N_BOOT) -> dict:
+    """{stat: {"real_lo", "real_hi", "median", "median_lo", "median_hi"}} of per-pair values."""
+    stats = {}
+    for s in STATS:
+        a = _finite(d[s] for d in ds)
+        if a.size == 0:
+            stats[s] = {k: float("nan") for k in
+                        ("real_lo", "real_hi", "median", "median_lo", "median_hi")}
+            continue
+        boot = np.median(a[rng.integers(0, a.size, (n_boot, a.size))], axis=1)
+        lo, hi = np.percentile(a, [LO_Q, HI_Q])
+        blo, bhi = np.percentile(boot, [2.5, 97.5])
+        stats[s] = {"real_lo": float(lo), "real_hi": float(hi), "median": float(np.median(a)),
+                    "median_lo": float(blo), "median_hi": float(bhi)}
+    return stats
+
+
+def build_reference(values: list, n_boot: int = N_BOOT, seed: int = 0,
+                    min_real: int = MIN_REAL) -> dict:
+    """{"min_real_pairs", "covariates": {key: {"classes": {cls: {"n_real_pairs", "run_types":
+    {rt: {"n_real_pairs", "stats": {stat: {...}}}}}}}}} from per-pair real values
+    (class, key, run type, values)."""
     rng = np.random.default_rng(seed)
     cov: dict = {}
-    for (key, cls), ds in sorted(_group(values).items()):
-        stats = {}
-        for s in STATS:
-            a = _finite(d[s] for d in ds)
-            if a.size == 0:
-                stats[s] = {k: float("nan") for k in
-                            ("real_lo", "real_hi", "median", "median_lo", "median_hi")}
-                continue
-            boot = np.median(a[rng.integers(0, a.size, (n_boot, a.size))], axis=1)
-            lo, hi = np.percentile(a, [LO_Q, HI_Q])
-            blo, bhi = np.percentile(boot, [2.5, 97.5])
-            stats[s] = {"real_lo": float(lo), "real_hi": float(hi), "median": float(np.median(a)),
-                        "median_lo": float(blo), "median_hi": float(bhi)}
-        cov.setdefault(key, {"classes": {}})["classes"][cls] = {"n_real_pairs": len(ds),
-                                                                 "stats": stats}
-    return {"covariates": cov}
+    for (key, cls, rt), ds in sorted(_group(values).items()):
+        c = cov.setdefault(key, {"classes": {}})["classes"].setdefault(
+            cls, {"n_real_pairs": 0, "run_types": {}})
+        c["n_real_pairs"] += len(ds)
+        c["run_types"][rt] = {"n_real_pairs": len(ds), "stats": stratum_stats(ds, rng, n_boot)}
+    return {"min_real_pairs": int(min_real), "covariates": cov}
 
 
-def score_values(ref: dict, values: list) -> dict:
-    """{"covariates": {key: {"status", "n_real_pairs", "n_syn_pairs", "classes": {cls:
-    {"status", "n_real_pairs", "n_syn_pairs", "stats": {stat: {"syn_median", "real_lo",
-    "real_hi", "status"}}}}}}} for every key of KEYS. A statistic undefined in both the real
-    range and the synthetic median is skipped (no evidence either way)."""
+def _check_ref(ref: dict) -> None:
+    if "min_real_pairs" not in ref:
+        raise ValueError("effects reference has no run-type strata (schema "
+                         f"{ref.get('schema', '?')}); rebuild it with `qc2_effects.py reference`")
+
+
+def score_stratum(r: dict, ds: list) -> dict:
+    """Score synthetic per-pair values `ds` against one real stratum `r` (stats dict). A
+    statistic undefined in both the real range and the synthetic median is skipped."""
+    e, ok = {}, True
+    for s in GATE_STATS:
+        rs = r["stats"][s]
+        a = _finite(d[s] for d in ds)
+        m = float(np.median(a)) if a.size else float("nan")
+        lo, hi = rs["real_lo"], rs["real_hi"]
+        if not (_isfin(lo) and _isfin(hi)) and not _isfin(m):
+            continue
+        good = _isfin(m) and _isfin(lo) and _isfin(hi) and lo <= m <= hi
+        e[s] = {"syn_median": m, "real_lo": lo, "real_hi": hi,
+                "status": "pass" if good else "fail"}
+        ok &= good
+    return {"status": "pass" if ok else "fail", "stats": e}
+
+
+def _roll(statuses: list) -> str:
+    st = [s for s in statuses if s != "not testable"]
+    return "not testable" if not st else ("pass" if all(s == "pass" for s in st) else "fail")
+
+
+def score_values(ref: dict, values: list, min_real: int | None = None) -> dict:
+    """{"covariates": {key: {"status", "n_real_pairs", "n_syn_pairs", "n_syn_testable",
+    "coverage", "real_by_stratum", "classes": {cls: {"status", "n_real_pairs", "n_syn_pairs",
+    "run_types": {rt: {"status", "n_real_pairs", "n_syn_pairs", "stats": {...}}}}}}}} for every
+    key of KEYS. `values` = [(class, key, run type, values)]."""
+    _check_ref(ref)
+    mr = int(ref["min_real_pairs"] if min_real is None else min_real)
     syn = _group(values)
     out = {}
     for key in KEYS:
         rc = ref["covariates"].get(key, {"classes": {}})["classes"]
         classes = {}
-        for cls in sorted(set(rc) | {c for k, c in syn if k == key}):
-            nr = rc.get(cls, {}).get("n_real_pairs", 0)
-            ds = syn.get((key, cls), [])
-            e = {"n_real_pairs": nr, "n_syn_pairs": len(ds), "stats": {}}
-            if nr < MIN_PAIRS or len(ds) < MIN_PAIRS:
-                e["status"] = "not testable"
-                classes[cls] = e
-                continue
-            ok = True
-            for s in GATE_STATS:
-                r = rc[cls]["stats"][s]
-                a = _finite(d[s] for d in ds)
-                m = float(np.median(a)) if a.size else float("nan")
-                lo, hi = r["real_lo"], r["real_hi"]
-                if not (_isfin(lo) and _isfin(hi)) and not _isfin(m):
-                    continue
-                good = _isfin(m) and _isfin(lo) and _isfin(hi) and lo <= m <= hi
-                e["stats"][s] = {"syn_median": m, "real_lo": lo, "real_hi": hi,
-                                 "status": "pass" if good else "fail"}
-                ok &= good
-            e["status"] = "pass" if ok else "fail"
-            classes[cls] = e
-        st = [c["status"] for c in classes.values() if c["status"] != "not testable"]
-        status = "not testable" if not st else ("pass" if all(s == "pass" for s in st) else "fail")
-        out[key] = {"status": status,
+        for cls in sorted(set(rc) | {c for k, c, _ in syn if k == key}):
+            rrt = rc.get(cls, {}).get("run_types", {})
+            strata = {}
+            for rt in sorted(set(rrt) | {t for k, c, t in syn if k == key and c == cls}):
+                nr = rrt.get(rt, {}).get("n_real_pairs", 0)
+                ds = syn.get((key, cls, rt), [])
+                e = {"n_real_pairs": nr, "n_syn_pairs": len(ds)}
+                if nr < mr or len(ds) < MIN_PAIRS:
+                    e.update(status="not testable", stats={})
+                else:
+                    e.update(score_stratum(rrt[rt], ds))
+                strata[rt] = e
+            classes[cls] = {"status": _roll([e["status"] for e in strata.values()]),
+                            "n_real_pairs": sum(e["n_real_pairs"] for e in strata.values()),
+                            "n_syn_pairs": sum(e["n_syn_pairs"] for e in strata.values()),
+                            "run_types": strata}
+        n_syn = sum(c["n_syn_pairs"] for c in classes.values())
+        n_test = sum(e["n_syn_pairs"] for c in classes.values() for e in c["run_types"].values()
+                     if e["status"] != "not testable")
+        out[key] = {"status": _roll([c["status"] for c in classes.values()]),
                     "n_real_pairs": sum(c["n_real_pairs"] for c in classes.values()),
-                    "n_syn_pairs": sum(c["n_syn_pairs"] for c in classes.values()),
+                    "n_syn_pairs": n_syn, "n_syn_testable": n_test,
+                    "coverage": f"{n_test}/{n_syn}",
+                    "real_by_stratum": {f"{cls}/{rt}": e["n_real_pairs"]
+                                        for cls, c in classes.items()
+                                        for rt, e in c["run_types"].items()},
                     "classes": classes}
-    return {"covariates": out}
+    return {"min_real_pairs": mr, "covariates": out}
+
+
+def _cells(scored: dict):
+    """(key, class, run type, entry) of every stratum."""
+    for key, k in scored["covariates"].items():
+        for cls, c in k["classes"].items():
+            for rt, e in c["run_types"].items():
+                yield key, cls, rt, e
 
 
 def calibration(scored: dict, n_pairs: int) -> dict:
-    """Pass rate over testable (key, class) cells, and its status against BAND."""
-    cells = [c["status"] for k in scored["covariates"].values() for c in k["classes"].values()
-             if c["status"] != "not testable"]
+    """Pass rate over testable (key, class, run type) strata, and its status against BAND."""
+    cells = [e["status"] for *_, e in _cells(scored) if e["status"] != "not testable"]
     rate = sum(s == "pass" for s in cells) / len(cells) if cells else float("nan")
     if not np.isfinite(rate) or rate < BAND[0]:
         status = "too strict"
@@ -294,16 +358,19 @@ def calibration(scored: dict, n_pairs: int) -> dict:
         status = "calibrated"
     return {"n_heldout_pairs": n_pairs, "n_heldout_cells": len(cells),
             "heldout_real_pass_rate": rate, "band": list(BAND), "status": status,
-            "unit": "testable (key, assay class) cells of the val pairs scored as synthetic"}
+            "min_real_pairs": scored["min_real_pairs"],
+            "unit": "testable (key, assay class, run type) strata of the val pairs scored as "
+                    "synthetic"}
 
 
 def per_pair_coverage(ref: dict, values: list) -> dict:
-    """Diagnostic: share of single held-out pair values inside [real_lo, real_hi], per stat
-    (nominal 0.90 for a 5-95 range). Cells with fewer than 3 real pairs are skipped."""
+    """Diagnostic: share of single held-out pair values inside [real_lo, real_hi] of their
+    stratum, per stat (nominal 0.90 for a 5-95 range). Strata below min_real_pairs skipped."""
     hit: dict = defaultdict(lambda: [0, 0])
-    for cls, key, d in values:
-        c = ref["covariates"].get(key, {"classes": {}})["classes"].get(cls)
-        if not c or c["n_real_pairs"] < MIN_PAIRS:
+    for cls, key, rt, d in values:
+        c = ref["covariates"].get(key, {"classes": {}})["classes"].get(cls, {})
+        c = c.get("run_types", {}).get(rt)
+        if not c or c["n_real_pairs"] < ref["min_real_pairs"]:
             continue
         for s in STATS:
             r, x = c["stats"][s], d[s]
@@ -342,14 +409,15 @@ def _dump(path: Path, doc: dict) -> None:
 def _write_values(path: Path, rows: list) -> None:
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-        w.writerow(("split", "key", "assay_class", "parent", "view") + STATS)
+        w.writerow(("split", "key", "assay_class", "run_type", "parent", "view") + STATS)
         for split, (cls, key, f, p, r), d in rows:
-            w.writerow((split, key, cls, p["measurement_id"], r["measurement_id"])
+            w.writerow((split, key, cls, run_stratum(p, r), p["measurement_id"],
+                        r["measurement_id"])
                        + tuple(f"{d[s]:.5g}" if _isfin(d[s]) else "nan" for s in STATS))
 
 
 def reference(real, features, exclude, out, chroms=("chr21",), workers=1, seed=0,
-              n_boot=N_BOOT) -> dict:
+              n_boot=N_BOOT, min_real=MIN_REAL) -> dict:
     t0 = time.time()
     real, out = Path(real), Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -358,10 +426,10 @@ def reference(real, features, exclude, out, chroms=("chr21",), workers=1, seed=0
     tr, va = real_pairs(rows, "train"), real_pairs(rows, "val")
     print(f"pairs: train {len(tr)}, val {len(va)}", flush=True)
     vals = compute_values(tr + va, real, features, chroms, workers)
-    vtr, vva = vals[: len(tr)], vals[len(tr):]
+    vtr, vva = with_strata(tr, vals[: len(tr)]), with_strata(va, vals[len(tr):])
     ref = {"schema": SCHEMA_REF, **_header(real.name, chroms, len(xids)), "seed": seed,
            "n_boot": n_boot, "range_percentiles": [LO_Q, HI_Q], "gate_stats": list(GATE_STATS),
-           **build_reference(vtr, n_boot, seed)}
+           "stratum": "parent run_type", **build_reference(vtr, n_boot, seed, min_real)}
     held = score_values(ref, vva)
     cov = per_pair_coverage(ref, vva)
     ref["calibration"] = calibration(held, len(va))
@@ -372,19 +440,20 @@ def reference(real, features, exclude, out, chroms=("chr21",), workers=1, seed=0
           {"schema": SCHEMA_SCORE, **_header(real.name, chroms, len(xids)),
            "synthetic": "val real pairs", **held, "calibration": ref["calibration"],
            "per_pair_coverage": cov})
-    _write_values(out / "pair_values.tsv", [("train", p, d[2]) for p, d in zip(tr, vtr)]
-                  + [("val", p, d[2]) for p, d in zip(va, vva)])
+    _write_values(out / "pair_values.tsv", [("train", p, d[3]) for p, d in zip(tr, vtr)]
+                  + [("val", p, d[3]) for p, d in zip(va, vva)])
     (out / "EFFECTS.md").write_text(markdown(ref, held), encoding="utf-8")
     return ref
 
 
 def score(reference_json, synthetic, features, exclude, out, chroms=("chr21",), workers=1) -> dict:
     ref = json.loads(Path(reference_json).read_text(encoding="utf-8"))
+    _check_ref(ref)
     syn, out = Path(synthetic), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     xids = _xids(exclude)
     pairs = synthetic_pairs(_load_rows(syn, xids))
-    vals = compute_values(pairs, syn, features, chroms, workers)
+    vals = with_strata(pairs, compute_values(pairs, syn, features, chroms, workers))
     doc = {"schema": SCHEMA_SCORE, **_header(ref.get("table", ""), chroms, len(xids)),
            "synthetic": str(syn), "reference": str(reference_json),
            **score_values(ref, vals), "calibration": ref.get("calibration", {})}
@@ -409,37 +478,42 @@ def markdown(ref: dict, held: dict) -> str:
          "minus parent of a `realism.track_stats` statistic. `lr_map_<s>` / `lr_sig_<s>` = mean "
          "log((view CPM + 0.1) / (parent CPM + 0.1)) per mappability stratum / parent signal "
          "stratum, minus that of the depth-matched null (parent thinned to the view's count "
-         "total). Real range = 5th to 95th percentile of training pairs; median interval = 95 % "
-         "bootstrap. Held-out = median of the val pairs, scored as if synthetic.", "",
+         "total). Ranges are per (key, class, run type) stratum, run type = the parent's. Real "
+         "range = 5th to 95th percentile of training pairs; median interval = 95 % bootstrap. "
+         f"A stratum with fewer than {ref['min_real_pairs']} training pairs or fewer than "
+         f"{MIN_PAIRS} held-out pairs is not testable. Held-out = median of the val pairs, "
+         "scored as if synthetic.", "",
          "Calibration: the val pairs scored as a synthetic set pass "
          f"{_f(cal['heldout_real_pass_rate'])} of {cal['n_heldout_cells']} testable "
-         f"(key, class) cells ({cal['n_heldout_pairs']} val pairs); band "
+         f"(key, class, run type) strata ({cal['n_heldout_pairs']} val pairs); band "
          f"[{BAND[0]}, {BAND[1]}]. Single held-out pair values fall inside the real range at "
          f"rate {_f(cal.get('per_pair_coverage'))} (nominal 0.90).", "",
-         "| key | class | train pairs | val pairs | held-out status | failing stats |",
-         "|---|---|---|---|---|---|"]
-    for key in KEYS:
-        for cls, c in held["covariates"][key]["classes"].items():
-            fails = [s for s, e in c["stats"].items() if e["status"] == "fail"]
-            L.append(f"| {key} | {cls} | {c['n_real_pairs']} | {c['n_syn_pairs']} | "
-                     f"{c['status']} | {', '.join(fails) or '-'} |")
+         "| key | class | run type | train pairs | val pairs | held-out status | failing stats |",
+         "|---|---|---|---|---|---|---|"]
+    for key, cls, rt, e in _cells(held):
+        fails = [s for s, x in e["stats"].items() if x["status"] == "fail"]
+        L.append(f"| {key} | {cls} | {rt} | {e['n_real_pairs']} | {e['n_syn_pairs']} | "
+                 f"{e['status']} | {', '.join(fails) or '-'} |")
     for key in KEYS:
         L += ["", f"## {key}", ""]
         rc = ref["covariates"].get(key, {"classes": {}})["classes"]
         if not rc:
             L.append("No real training pairs.")
             continue
-        L += ["| class | stat | real range | median [95 % CI] | held-out median | held-out |",
-              "|---|---|---|---|---|---|"]
+        L += ["| class | run type | stat | real range | median [95 % CI] | held-out median | "
+              "held-out |", "|---|---|---|---|---|---|---|"]
         for cls, c in rc.items():
-            hc = held["covariates"][key]["classes"].get(cls, {"stats": {}, "status": "-"})
-            for s in STATS:
-                r = c["stats"][s]
-                h = hc["stats"].get(s)
-                L.append(f"| {cls} (n {c['n_real_pairs']}) | {s} | [{_f(r['real_lo'])}, "
-                         f"{_f(r['real_hi'])}] | {_f(r['median'])} [{_f(r['median_lo'])}, "
-                         f"{_f(r['median_hi'])}] | {_f(h['syn_median']) if h else '-'} | "
-                         f"{h['status'] if h else hc['status']} |")
+            for rt, r_ in c["run_types"].items():
+                hc = held["covariates"][key]["classes"].get(cls, {"run_types": {}})
+                he = hc["run_types"].get(rt, {"stats": {}, "status": "-"})
+                for s in STATS:
+                    r = r_["stats"][s]
+                    h = he["stats"].get(s)
+                    L.append(f"| {cls} | {rt} (n {r_['n_real_pairs']}) | {s} | "
+                             f"[{_f(r['real_lo'])}, {_f(r['real_hi'])}] | {_f(r['median'])} "
+                             f"[{_f(r['median_lo'])}, {_f(r['median_hi'])}] | "
+                             f"{_f(h['syn_median']) if h else '-'} | "
+                             f"{h['status'] if h else he['status']} |")
     rate = cal["heldout_real_pass_rate"]
     L += ["", f"Effects calibration: {cal['status']} ({rate:.3f})" if _isfin(rate)
           else f"Effects calibration: {cal['status']} (nan)"]
