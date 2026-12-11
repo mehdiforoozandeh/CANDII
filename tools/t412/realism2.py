@@ -9,6 +9,8 @@
         [--average <h5>] [--allocation allocation.json] [--count-model countmodel.json] \
         [--effects effects.json] [--unwired depth,...]
         -> <out>/qc2.json, <out>/qc2_tracks.tsv, <out>/QC2.md
+    python tools/t412/realism2.py refloor --calibration qc2_calibration.json --out <dir>
+        -> <dir>/qc2_calibration.json, <dir>/CALIBRATION.md with the D37 floor quantile
     python tools/t412/realism2.py gate --qc2 <out>/qc2.json --count-model countmodel.json \
         --effects effects.json [--unwired ...]
         -> rewrites qc2.json and the last three lines of QC2.md; exit 0 only on `Gate: pass`
@@ -54,6 +56,11 @@ compared with the SET of real training tracks:
               wired covariate-effect component fails ("<=2 of 8 + floor"). `calibrate` reports
               the bar's pass rate on a third batch of held-out real sets (one per assay per
               draw), apart from the floor batch, and its power on wrong-assay real sets.
+  refloor     (D37) The floor quantile is chosen by a real-only rule: over FLOOR_Q_GRID, the
+              quantile at which real 8-assay sets of the tuning batch (the training batch: real
+              draws apart from the floor and gate-test batches) pass closest to 0.90; a tie goes
+              to the lowest quantile (equal real pass, most power). The gate-test batch only
+              confirms it. Read from a calibration json's stored events; no track is reloaded.
 
 Layers per assay: validity (integer, non-negative, finite counts; full chromosome length;
 vocabulary; run type, read length, depth, dedup, MAPQ well formed; no byte copy of a real track);
@@ -119,6 +126,8 @@ DEFAULT_RULE = {"alpha": ALPHA, "alpha_grid": [0.05, 0.075, 0.10, 0.125, 0.15],
                 "floor_q": 0.95, "floor_draws": 50, "gate_draws": 100, "wrong_sets": 1000}
 MAX_HW_FAIL = 2                                      # D36: a set passes with <= 2 failing HW assays
 GATE_RULE = "<=2 of 8 + floor"
+FLOOR_Q_GRID = tuple(round(0.05 * i, 2) for i in range(20)) + (0.99,)   # D37 search grid
+FLOOR_TARGET = 0.90                                  # D37: real 8-assay pass closest to this
 SCALE_RULE = "real 5-95 % range"                     # effect = set distance / this real-only scale
 COMPONENTS = {"depth": ("depth0.50", "depth0.25", "depth0.125"), "dedup": ("nodedup",),
               "mapq": ("mapq0",), "readlen": ("readlen",)}
@@ -944,12 +953,97 @@ def floor_block(floor_stats, fl_evs, gt_evs, pw, vr, hw, P, seed) -> dict:
                                           if pairs else None),
                       "wrong_sets": len(wf),
                       "wrong_set_fail_rate": float(np.mean(wf)) if wf else None,
+                      "target_fail": {a: float(np.mean(v)) for a, v in sorted(by_t.items())},
                       "hardest_impostor": {a: {"from": b, "fail_rate": r}
                                            for a, (b, r) in sorted(best.items())},
                       "hardest_expected_n_fail": hard_nf},
             "val": {"n_sets": len(vr), "n_testable": len(vt),
                     "fail": sum(x["fail"] for x in vt)},
             "events": {"floor": fl_evs, "gate": gt_evs}, "status": st}
+
+
+def with_draws(evs) -> list:
+    """Events with a draw index. An event without one (training batch) takes its order within
+    its assay: the draws of each assay are independent, so set i of every assay forms one
+    8-assay set i, as in the gate-test batch."""
+    seen, out = Counter(), []
+    for e in evs:
+        if e.get("draw") is None:
+            e = dict(e, draw=seen[e["assay"]])
+        seen[e["assay"]] += 1
+        out.append(e)
+    return out
+
+
+def tune_floor_q(fl_evs, tune_evs, hw, alpha, grid=FLOOR_Q_GRID, target=FLOOR_TARGET) -> dict:
+    """D37: per quantile q of the grid, the floor from the floor batch and the 8-assay pass rate
+    of the tuning batch under it; the chosen q is the one whose rate is closest to `target`,
+    ties to the lowest q. Real events only."""
+    rows = []
+    for q in grid:
+        s = multi_assay_sets(tune_evs, hw, alpha, floors_of({"stats": compute_floor(fl_evs, q)}))
+        rows.append({"q": q, "rate": s["rate"], "n_sets": s["n_sets"],
+                     "n_hw_fail_hist": s["n_hw_fail_hist"]})
+    ok = [r for r in rows if r["rate"] is not None]
+    if not ok:
+        raise ValueError("tuning batch has no complete 8-assay set")
+    best = min(ok, key=lambda r: (round(abs(r["rate"] - target), 9), r["q"]))
+    nof = multi_assay_sets(tune_evs, hw, alpha, None)
+    return {"target": target, "q": best["q"], "rate": best["rate"], "n_sets": best["n_sets"],
+            "tie_rule": "lowest q", "grid": rows, "no_floor_rate": nof["rate"],
+            "reachable": [min(r["rate"] for r in ok), max(r["rate"] for r in ok)]}
+
+
+def refloor(cal_path, out, grid=FLOOR_Q_GRID, target=FLOOR_TARGET) -> dict:
+    """D37: re-choose the floor quantile of a calibration json from its stored real events
+    (floor batch -> floor values; training batch -> the quantile; gate-test batch -> the
+    confirmation). Writes <out>/qc2_calibration.json and <out>/CALIBRATION.md. The floor block
+    gains `tuning` (the grid), `previous` (the replaced quantile's real pass and power, recomputed
+    from the same events) and `confirm` (gate-test pass rate and power at every grid q, report
+    only)."""
+    cal_path, out = Path(cal_path), Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    cal = json.loads(cal_path.read_text(encoding="utf-8"))
+    old = cal["floor"]
+    hw, alpha, seed = cal["high_weight"], cal["calibration"]["alpha"], cal["seed"]
+    fl, gt = old["events"]["floor"], old["events"]["gate"]
+    pw, vr = cal["power"]["events"], cal["val"]["events"]
+    tr = with_draws(cal["training"]["events"])
+    tuning = tune_floor_q(fl, tr, hw, alpha, grid, target)
+
+    def block(q):
+        return floor_block(compute_floor(fl, q), fl, gt, pw, vr, hw,
+                           dict(cal["rule"], alpha=alpha, floor_q=q), seed)
+
+    prev = block(old["quantile"])
+    if prev["gate_test"]["rate"] != old["gate_test"]["rate"]:
+        raise AssertionError("stored events do not reproduce the replaced floor's pass rate")
+    confirm = []
+    for q in grid:
+        b = block(q)
+        confirm.append({"q": q, "gate_rate": b["gate_test"]["rate"],
+                        "assay_power": b["power"]["assay_fail_rate"],
+                        "wrong_set_fail_rate": b["power"]["wrong_set_fail_rate"]})
+    fb = block(tuning["q"])
+    fb.update(source="held-out real-vs-real training sets (floor batch), no synthetic data; "
+              "quantile by D37 on the training batch",
+              tuning=tuning, confirm=confirm,
+              previous={"quantile": old["quantile"], "gate_rate": prev["gate_test"]["rate"],
+                        "gate_se": prev["gate_test"]["se"],
+                        "assay_power": prev["power"]["assay_fail_rate"],
+                        "wrong_set_fail_rate": prev["power"]["wrong_set_fail_rate"],
+                        "target_fail": prev["power"]["target_fail"],
+                        "stats": {k: v["floor"] for k, v in prev["stats"].items()}},
+              status=fb["status"])
+    res = dict(cal, rule=dict(cal["rule"], floor_q=tuning["q"]), floor=fb,
+               refloor={"from": str(cal_path),
+                        "from_sha256": hashlib.sha256(cal_path.read_bytes()).hexdigest(),
+                        "rule": "D37", "grid": list(grid), "target": target})
+    res = CM._jsonable(res)
+    (out / "qc2_calibration.json").write_text(json.dumps(res, separators=(",", ":")),
+                                              encoding="utf-8")
+    (out / "CALIBRATION.md").write_text(cal_markdown(res), encoding="utf-8")
+    return res
 
 
 def _f(x, nd=3) -> str:
@@ -1021,6 +1115,28 @@ def cal_markdown(res) -> str:
               "", "| target | hardest impostor | its fail rate |", "|---|---|---|"]
         L += [f"| {a} | {v['from']} | {_f(v['fail_rate'], 2)} |"
               for a, v in po["hardest_impostor"].items()]
+        L += ["", "| target | wrong-assay fail rate |", "|---|---|"]
+        L += [f"| {a} | {_f(v, 2)} |" for a, v in po.get("target_fail", {}).items()]
+        tu = fb.get("tuning")
+        if tu:
+            pv = fb["previous"]
+            L += ["", f"## Floor quantile D37: real 8-assay pass closest to {tu['target']}", "",
+                  f"Tuning batch: the {tu['n_sets']} training draws (real, apart from the floor "
+                  f"and gate-test batches). Chosen q = {tu['q']} (tuning pass {_f(tu['rate'])}; "
+                  f"ties to the lowest q). Reachable tuning pass over the grid: "
+                  f"{_f(tu['reachable'][0])}-{_f(tu['reachable'][1])}; without a floor "
+                  f"{_f(tu['no_floor_rate'])}. The gate-test columns are a confirmation only.",
+                  "", "| q | tuning pass | gate-test pass | wrong-assay power | wrong 8-assay "
+                  "sets fail |", "|---|---|---|---|---|"]
+            L += [f"| {r['q']} | {_f(r['rate'])} | {_f(c['gate_rate'])} | "
+                  f"{_f(c['assay_power'])} | {_f(c['wrong_set_fail_rate'])} |"
+                  for r, c in zip(tu["grid"], fb["confirm"])]
+            L += ["", f"Replaced quantile {pv['quantile']} (D36): gate-test pass "
+                  f"{_f(pv['gate_rate'])} (SE {_f(pv['gate_se'])}), wrong-assay power "
+                  f"{_f(pv['assay_power'])}.", "",
+                  f"| target | power q {tu['q']} | power q {pv['quantile']} |", "|---|---|---|"]
+            L += [f"| {a} | {_f(v, 2)} | {_f(pv['target_fail'].get(a), 2)} |"
+                  for a, v in po.get("target_fail", {}).items()]
         L += ["", f"Floor: {fb['status']} (gate pass rate {_f(gt['rate'])}, SE {_f(gt['se'])}, "
               f"{gt['n_sets']} held-out real sets)"]
     L += ["", f"Band {ca['band']} (nominal {NOMINAL}); the verdict uses the pooled rate.", "",
@@ -1547,7 +1663,16 @@ def main(argv=None) -> int:
     g.add_argument("--unwired", default="")
     g.add_argument("--md", default=None)
     g.add_argument("--floor", default=None, help="calibration json holding the D36 floor")
+    r = sub.add_parser("refloor")
+    r.add_argument("--calibration", required=True)
+    r.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "refloor":
+        res = refloor(a.calibration, a.out)
+        fb = res["floor"]
+        print(f"Floor: q {fb['quantile']} {fb['status']} (gate pass "
+              f"{_f(fb['gate_test']['rate'])}, power {_f(fb['power']['assay_fail_rate'])})")
+        return 0
     if a.cmd == "gate":
         st = gate_cmd(a.qc2, a.count_model, a.effects, a.unwired.split(","), a.md, a.floor)
         print(f"Gate: {st}")

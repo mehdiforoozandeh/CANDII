@@ -2,6 +2,7 @@
 data)."""
 import copy
 import csv
+import hashlib
 import json
 import math
 
@@ -638,3 +639,68 @@ def test_floor_is_computed_from_real_sets_only(fx):
         {k: v["floor"] for k, v in fb["stats"].items()}
     assert q["floor"]["sha256"] == q["calibration_sha256"]
     assert "fail_sig_only" in q["assays"][TARGET] and q["gate"]["gate_rule"] == R2.GATE_RULE
+
+
+# ----------------------------------------------------------------------------- D37 floor quantile
+
+def _ev(assay, draw, p, eff, kind="gate"):
+    return {"kind": kind, "assay": assay, "from": assay, "draw": draw, "floor": 0.01,
+            "p_adj": [p] + [1.0] * (len(R2.GATE_STATS) - 1),
+            "effect": [eff] + [0.0] * (len(R2.GATE_STATS) - 1)}
+
+
+def test_with_draws_numbers_each_assay_in_order():
+    evs = [{"assay": "A"}, {"assay": "B"}, {"assay": "A"}, {"assay": "B", "draw": 7}]
+    assert [e["draw"] for e in R2.with_draws(evs)] == [0, 0, 1, 7]
+    assert "draw" not in evs[0]                                   # input untouched
+
+
+def test_tune_floor_q_picks_rate_closest_to_target_ties_low():
+    hw = ["A", "B", "C"]
+    fl = [_ev(a, d, 1.0, e, "floor") for d, e in enumerate(np.linspace(0, 1, 101))
+          for a in hw]                                    # floor q of stat 0 = q itself
+    # tuning: 10 draws; in draw d, all 3 assays are significant with effect d / 10, so a draw
+    # fails the "<= 2 of 3" bar when its effect exceeds the floor (effect > q)
+    tune = [_ev(a, d, 0.01, d / 10) for d in range(10) for a in hw]
+    t = R2.tune_floor_q(fl, tune, hw, 0.10, grid=(0.0, 0.25, 0.5, 0.75, 0.95), target=0.5)
+    rates = {r["q"]: r["rate"] for r in t["grid"]}
+    assert rates[0.0] == pytest.approx(0.1) and rates[0.95] == pytest.approx(1.0)
+    assert t["q"] == 0.5 and t["rate"] == pytest.approx(0.6)       # |0.6-0.5| < |0.3-0.5|
+    assert t["no_floor_rate"] == pytest.approx(0.0)
+    # a target below every reachable rate: ties at the lowest rate go to the lowest q
+    flat = [_ev(a, d, 1.0, 0.0) for d in range(10) for a in hw]
+    t2 = R2.tune_floor_q(fl, flat, hw, 0.10, grid=(0.0, 0.5, 0.9), target=0.9)
+    assert t2["q"] == 0.0 and t2["rate"] == 1.0 and t2["reachable"] == [1.0, 1.0]
+
+
+def test_refloor_reads_real_events_only_and_keeps_the_old_values(fx, tmp_path):
+    src = fx["cal_path"]
+    before = src.read_bytes()
+    res = R2.refloor(src, tmp_path / "rf", grid=(0.0, 0.5, 0.95))
+    assert src.read_bytes() == before                           # the source is never touched
+    fb, old = res["floor"], fx["cal"]["floor"]
+    q = fb["tuning"]["q"]
+    assert q in (0.0, 0.5, 0.95) and fb["quantile"] == q and res["rule"]["floor_q"] == q
+    # floor values come from the floor batch alone, at the chosen quantile
+    re = R2.compute_floor(old["events"]["floor"], q)
+    assert {k: v["floor"] for k, v in fb["stats"].items()} == \
+        pytest.approx({k: v["floor"] for k, v in re.items()})
+    # the quantile is tuned on the training batch: recompute it from those events
+    tr = R2.with_draws(fx["cal"]["training"]["events"])
+    assert all(e["kind"] == "train" for e in tr)
+    t = R2.tune_floor_q(old["events"]["floor"], tr, fx["cal"]["high_weight"],
+                        fx["cal"]["calibration"]["alpha"], (0.0, 0.5, 0.95))
+    assert t["q"] == q
+    # the replaced quantile is reproduced from the same events, and reported beside the new one
+    assert fb["previous"]["quantile"] == old["quantile"]
+    assert fb["previous"]["gate_rate"] == old["gate_test"]["rate"]
+    assert set(fb["power"]["target_fail"]) <= set(fx["cal"]["high_weight"])
+    assert [c["q"] for c in fb["confirm"]] == [0.0, 0.5, 0.95]
+    js = json.loads((tmp_path / "rf" / "qc2_calibration.json").read_text())
+    assert js["refloor"]["from_sha256"] == hashlib.sha256(before).hexdigest()
+    assert (tmp_path / "rf" / "qc2_calibration.json").stat().st_size < 1 << 20
+    md = (tmp_path / "rf" / "CALIBRATION.md").read_text()
+    assert "## Floor quantile D37" in md and md.rstrip().splitlines()[-1].startswith("Calibration: ")
+    # a synthetic set scored with the new floor reads it unchanged
+    fr = R2.floor_ref(js, tmp_path / "rf" / "qc2_calibration.json")
+    assert fr["quantile"] == q and fr["stats"] == js["floor"]["stats"]
