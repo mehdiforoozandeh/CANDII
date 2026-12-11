@@ -2,3 +2,8 @@ smoke_cancelled_old_code	9911854
 smoke	9911867
 val	9911940
 progress_val	9911941
+smoke_seconds	549
+projected_cpu_h	17.4
+projected_wall_h	0.76
+chroms	all
+cost_cpu_h_fir	17.4
