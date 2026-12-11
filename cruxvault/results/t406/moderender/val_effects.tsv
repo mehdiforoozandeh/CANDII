@@ -1,0 +1,9 @@
+set	candidate	reference	n	measure	stat	value	boot_lo	boot_hi
+pefold	mode	fair	14	r2_raw	mean	0.8570176358	0.1731103221	1.730486542
+pefold	mode	fair	14	gwcorr	median	-0.04467186475	-0.0847809701	-0.0153483405
+pefold	mode	fair	14	mse	median	0.0258386097	-0.3912043431	1.151160278
+pefold	mode	fair	14	mse1obs	median	7.46061371	-2.877978789	123.1463263
+sparse	mode	fair	43	r2_raw	mean	0.163569136	-0.01831118852	0.3798751185
+sparse	mode	fair	43	gwcorr	median	-0.0284043382	-0.0468645167	-0.0141884205
+sparse	mode	fair	43	mse	median	0.0920264774	0.0284891829	0.395906869
+sparse	mode	fair	43	mse1obs	median	10.14178089	5.55971749	39.45964107

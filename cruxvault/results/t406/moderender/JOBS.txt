@@ -4,3 +4,8 @@ progress_val_cancelled	10004732
 smoke	10006249
 val	10006251
 progress_val	10006254
+smoke_seconds	166
+projected_cpu_h	21.0
+projected_wall_h	0.23
+chroms	all
+cost_cpu_h_fir	19.0
