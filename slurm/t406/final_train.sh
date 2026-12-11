@@ -39,7 +39,6 @@ remote() {
   fi
   return "$rc"
 }
-if remote "test -e $RUNS/jobs.tsv"; then echo "$RUNS/jobs.tsv exists: already submitted; never resubmit" >&2; exit 1; fi
 
 AVGB="sbatch $COMMON --job-name=t406_e6_avgbuild --time=3:00:00 --cpus-per-task=2 --mem=16000M --output=$LOGS/%x_%j.out $E/final_job.sh avgtool $E/code $KIT 'build --tables $T13 --config $CFG --out $AVG' 'digest --average $AVG --out $AVG.digest.json'"
 BAVGB="sbatch $COMMON --job-name=t406_e6_blindavg --time=3:00:00 --cpus-per-task=2 --mem=16000M --output=$LOGS/%x_%j.out $E/final_job.sh avgtool $E/code $KIT 'build --tables $T13 --config $CFG --out $BAVG --drop $DROP' 'digest --average $BAVG --out $BAVG.digest.json'"
@@ -65,6 +64,7 @@ if [ "${RETRY:-}" = 1 ] && [ "${DRY_RUN:-0}" != 1 ]; then
   done
   remote "cat $RUNS/jobs.tsv"; exit 0
 fi
+if remote "test -e $RUNS/jobs.tsv"; then echo "$RUNS/jobs.tsv exists: already submitted; never resubmit" >&2; exit 1; fi
 if [ "${DRY_RUN:-0}" = 1 ]; then printf 'DRY RUN\n  %s\n  %s\n  %s\n' "$AVGB" "$(smoke_line AVG_ID)" "$(train_line 0 SMOKE_ID)"; exit 0; fi
 
 remote "mkdir -p $RUNS/config $RUNS/code $LOGS $RUNS/seed0 $RUNS/seed1 $RUNS/seed2"
