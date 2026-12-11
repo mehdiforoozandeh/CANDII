@@ -35,7 +35,7 @@ the correlation gap is what keeps miniCANDI at 17 of 26 after the read cap; its 
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-**12 children** · open 1, leaning 7, settled 4, parked 0 · 7 finding(s) on this question
+**13 children** · open 1, leaning 7, settled 5, parked 0 · 7 finding(s) on this question
 
 - `h101` [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
 - `h102` [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning · moderate*
@@ -48,6 +48,7 @@ _(optional: the pre-registered rules — endpoints, thresholds, scope — locked
 - `h109` [[h109_a_monotone_calibration_curve_per_mark_gr|A monotone calibration curve per mark group, fitted by isotonic regression on validation, raises raw R² over the fair rendering without losing peak error]] — *leaning · moderate*
 - `h110` [[h110_rendering_the_fair_blind_predictions_at_|Rendering the fair blind predictions at the organizers' processing (60 M tags, class-typical fragment length, 73 bp window for DNase/ATAC) with a mixed control improves the blind board position]] — *leaning · moderate*
 - `h111` [[h111_rendering_the_expected_p_value_e_g_y_und|Rendering the expected p-value E[g(Y)] under the model's predicted NB, instead of g(mu), improves the EIC blind position without a tuned parameter]] — *settled · strong*
+- `h112` [[h112_rendering_the_smooth_nb_mode_mu_max_0_1_|Rendering the smooth NB mode mu*max(0,1-1/n) in place of mu lowers the background level while sparing peaks, improving raw R^2 without losing gwcorr on validation]] — *settled · strong*
 - `q99` _(Q)_ [[q99_does_our_eic_comparison_use_only_what_an|Does our EIC comparison use only what an EIC entrant had?]] — *settled · strong*
 - `f424` finding (moderate) [[f424_every_number_is_a_validation_median_with|Every number is a validation median with a paired bootstrap over 43 tracks…]]
 - `f431` finding (moderate) [[f431_on_every_blind_truth_the_model_minus_ave|On every blind truth the model-minus-Average median per-target gwcorr…]]
