@@ -1,6 +1,6 @@
 # Final EIC entry: train+val model, 3-seed average, truth-matched render (t406 E6)
 
-PI choice 2026-12-11 (`DECISIONS.md`, "PI: train the final EIC entry now"). Rebuild: `bash runall.sh`. Status: **round 2 training chain submitted on Fir; no blind score yet.** Round 1 failed at its pre-flight (below). This file holds the setting, the checks and the pre-registration. The result section is written after the one score.
+PI choice 2026-12-11 (`DECISIONS.md`, "PI: train the final EIC entry now"). Rebuild: `bash runall.sh`. Status (2026-12-11 21:30 UTC): **training done on Fir (3 seeds); blind prediction round 2 running on Nibi (predict 30119855/59/61, average 30119866, render 30119869, collect 30119880; see JOBS.txt); no blind score yet.** The round-1 prediction chain was refused by the blind freeze guard before it read any blind data, because the runs were not listed in FREEZE.md. Round 1 failed at its pre-flight (below). This file holds the setting, the checks and the pre-registration. The result section is written after the one score.
 
 ## Setting
 
