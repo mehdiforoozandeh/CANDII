@@ -56,3 +56,5 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-11T09:41Z glossary: blocked reply with wobble
 - 2026-12-11T09:43Z PI D31: round 2 builds on the Average alone; library variation later, smaller
 - 2026-12-11T09:44Z PI D32: exploratory stage, pilot chromosomes only, no genome-wide work
+- 2026-12-11T09:45Z glossary: blocked reply with refit
+- 2026-12-11T09:45Z PI D32 refined: genome-wide only to test a pilot-chromosome result at scale
