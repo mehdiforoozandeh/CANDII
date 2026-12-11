@@ -97,6 +97,24 @@ def avg_all(f, chrom):
     return f["sum"][chrom][:].astype(np.float64) / int(f.attrs["n"])
 
 
+def lambda_source(route: str) -> str:
+    """The `lambda_source` field score_entry's collect reads from every raw .npy.json."""
+    return "mixed_control" if route == "chip" else "local_background"
+
+
+def annotate(entry) -> int:
+    """Add `lambda_source` to raw/*/*.npy.json of an entry rendered before the field was written
+    (collect 30059311 failed on its absence). Metadata only; the tracks are not touched."""
+    n = 0
+    for p in sorted(Path(entry).glob("raw/*/*.npy.json")):
+        d = json.loads(p.read_text())
+        if "lambda_source" not in d:
+            d["lambda_source"] = lambda_source(d["route"])
+            p.write_text(json.dumps(d))
+            n += 1
+    return n
+
+
 def convert(sfc, route_class, mu, ctl, sp, route):
     """One conversion: pconv.signal of (mu x kT + eps, ctl x kC) under the spec's covariates."""
     from tools.t406.pconv import signal
@@ -177,7 +195,7 @@ def cmd_run(a):
     LP.write_json(str(dst) + ".json", {
         "track": t, "assay_class": cls, "route": route, "source_counts": str(h5),
         "source_control": row["control"] if chip else "none", "avg_control": a.avg if chip else "",
-        "avg_n": int(fa.attrs["n"]) if chip else 0, "spec": sp, "fair_spec": fsp, "eps": EPS,
+        "avg_n": int(fa.attrs["n"]) if chip else 0, "lambda_source": lambda_source(route), "spec": sp, "fair_spec": fsp, "eps": EPS,
         "median_mean_mix_over_pred": statistics.median(stats["mean_mix_over_pred"]) if chip else None,
         "protocol": "t406 E5 truth-matched render (class-level), tools/t406/truthmatched.py"})
     log(f"{t}: wrote {dst}; spec {sp}")
@@ -279,10 +297,15 @@ def main(argv=None):
     p.add_argument("--track")
     p.add_argument("--check-only", action="store_true")
     p.add_argument("--no-score", action="store_true")
+    p = sub.add_parser("annotate")
+    p.add_argument("--entry", required=True)
     p = sub.add_parser("tables")
     for k in ("fair", "shrink", "tm", "out"):
         p.add_argument(f"--{k}", required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "annotate":
+        log(f"annotated {annotate(a.entry)} raw .npy.json files with lambda_source")
+        return 0
     return {"avg-sum": cmd_avg_sum, "run": cmd_run, "tables": cmd_tables}[a.cmd](a)
 
 

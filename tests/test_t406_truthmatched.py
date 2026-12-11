@@ -97,3 +97,17 @@ def test_verdict_rule():
     assert T.verdict(cb(16, 14, 15, 15)) == "helps"
     assert T.verdict(cb(16, 14, 15, 16)) == "does not help"
     assert T.verdict(cb(16, 16, 15, 15)) == "does not help"
+
+
+def test_annotate_adds_lambda_source_only(tmp_path):
+    import json
+    for tr, route in (("C05M17", "chip"), ("C12M02", "dnase")):
+        d = tmp_path / "raw" / tr
+        d.mkdir(parents=True)
+        (d / f"{tr}.npy").write_bytes(b"x")
+        (d / f"{tr}.npy.json").write_text(json.dumps({"track": tr, "route": route}))
+    assert T.annotate(tmp_path) == 2
+    assert T.annotate(tmp_path) == 0
+    j = json.loads((tmp_path / "raw" / "C05M17" / "C05M17.npy.json").read_text())
+    assert j == {"track": "C05M17", "route": "chip", "lambda_source": "mixed_control"}
+    assert (tmp_path / "raw" / "C05M17" / "C05M17.npy").read_bytes() == b"x"

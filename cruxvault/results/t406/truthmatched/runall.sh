@@ -85,8 +85,23 @@ if [ -z "$(jobline render)" ]; then
   echo "SUBMITTED render $R collect $C (Nibi)"; exit 0
 fi
 
-# 3. progress
+# 3. progress. collect 30059311 failed: the rendered .npy.json files lacked `lambda_source`, which
+#    score_entry collect reads for SUMMARY.md. Fix (metadata only; tracks untouched): `truthmatched
+#    annotate` on the login node, then one new collect job, recorded as collect2.
 C=$(jobline collect)
+if [ -z "$(jobline collect2)" ]; then
+  s=$(states nibi "$C"); if live "$s"; then echo "PENDING collect $C"; exit 0; fi
+  case "$s" in *COMPLETED*) ;; *)
+    push_code nibi "$O"
+    remote nibi "module load StdEnv/2023 python/3.11 scipy-stack >/dev/null 2>&1; cd $O/code && \
+      PYTHONPATH=$O/code python -m tools.t406.truthmatched annotate --entry $ENTRY"
+    C2=$(remote nibi "cd $O && sbatch --parsable --job-name=t406_e5_collect2 --time=0:30:00 --cpus-per-task=2 \
+      --mem=8G --gres=none --output=$O/logs/%x_%j.out \
+      $FP/submit_fair_val.sh collect $FP/code $SCORER blind $ENTRY" | cut -d';' -f1)
+    record collect2 "$C2"; echo "SUBMITTED collect2 $C2 (Nibi)"; exit 0 ;;
+  esac
+fi
+[ -n "$(jobline collect2)" ] && C=$(jobline collect2)
 s=$(states nibi "$C")
 if live "$s"; then echo "PENDING collect $C; scored $(remote nibi "ls $ENTRY/scores 2>/dev/null | grep -c moesm4_" || echo 0) of $N"; exit 0; fi
 case "$s" in *COMPLETED*) ;; *) echo "collect $C: $s" >&2; exit 1 ;; esac
@@ -100,7 +115,7 @@ awk -F'\t' '$1=="moesm2"&&$2=="all_published"{n=$7} END{if (n!=51) {print "n_sco
   --fair cruxvault/results/t406/fair/blind --shrink cruxvault/results/t406/shrink_blind \
   --tm cruxvault/results/t406/truthmatched --out cruxvault/results/t406/truthmatched)
 if ! grep -q '^cost_cpu_h' JOBS.txt; then
-  COST=$(remote nibi "sacct -S 2026-12-10 -j $(jobline check),$(jobline render),$C -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s+=$1*$2} END{printf "%.1f", s/3600}')
+  COST=$(remote nibi "sacct -S 2026-12-10 -j $(jobline check),$(jobline render),$(jobline collect),$C -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s+=$1*$2} END{printf "%.1f", s/3600}')
   record cost_cpu_h_nibi "$COST"
 fi
 find . -type f ! -name MANIFEST.tsv ! -name BLIND.md ! -name runall.sh ! -name job.sh ! -name JOBS.txt | sort | \
