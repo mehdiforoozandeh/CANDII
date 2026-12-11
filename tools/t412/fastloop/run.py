@@ -2,7 +2,7 @@
 
     python tools/t412/fastloop/run.py --tables <tables dir> --name <arm name> --seed <k>
         [--eval-dir <prep.py eval dir>] [--windows N] [--out-root <dir>] [--device cuda]
-        [--workers 10] [--skip-headline]
+        [--workers 10] [--skip-headline] [--chroms chr1,chr8,chr21]
     python tools/t412/fastloop/run.py table [--out-root <dir>]   # per-arm mean and seed range
 
 Steps (each skipped when its output exists, so a rerun resumes):
@@ -16,6 +16,10 @@ Steps (each skipped when its output exists, so a rerun resumes):
             with select_rule.seed_from_scores (composite version 3, oracle floor of the eval dir)
   5 fast    fast_score.py (arms F, A, B; val and holdout sets) -> <run>/score.json
   6 row     one row appended to <out root>/runs.tsv
+
+--chroms restricts training, the Average and the fast scores to those chromosomes (default the 3).
+Pass an --eval-dir built by `prep.py eval --chroms` with the same list, and its own --out-root
+(t412 C25: chr21 only, eval dir data/eval/fastloop_chr21, out root t412/fastloop_chr21).
 
 Vocabulary rule: the tables' covariates.json vocabulary must extend the eval tables' one (every
 eval value at the same index), because a categorical id is a vocabulary index and the project
@@ -96,7 +100,12 @@ def run(a) -> int:
     t_all = time.time()
     tables = Path(a.tables).resolve()
     eval_dir = Path(a.eval_dir)
-    eval_tables = Path(json.loads((eval_dir / "evalset_c3.json").read_text())["tables_dir"])
+    ev3 = json.loads((eval_dir / "evalset_c3.json").read_text())
+    eval_tables = Path(ev3["tables_dir"])
+    off = sorted({c for c, _ in ev3["regions"]} - set(a.chroms.split(",")))
+    if off:
+        raise SystemExit(f"refused: {eval_dir}/evalset_c3.json has regions on {off}, outside "
+                         f"--chroms {a.chroms} (build the eval dir with prep.py eval --chroms)")
     root = Path(a.out_root)
     rdir = root / "runs" / a.name / f"seed{a.seed}"
     rdir.mkdir(parents=True, exist_ok=True)
@@ -109,18 +118,20 @@ def run(a) -> int:
         log(f"filter: {info['rows_kept']} of {info['rows']} rows kept")
     sha = tables_sha256(ftab)
     # 2 average
-    avg = root / "cache" / f"average_{sha[:12]}.h5"
+    chroms = tuple(a.chroms.split(","))
+    tag = "" if chroms == CHROMS else "_" + "-".join(chroms)
+    avg = root / "cache" / f"average_{sha[:12]}{tag}.h5"
     if not avg.is_file():
         t0 = time.time()
         part = avg.with_name(avg.name + f".{os.getpid()}.part")
         part.parent.mkdir(parents=True, exist_ok=True)
-        build_average_h5(ftab, part, {"chroms": list(CHROMS), "dna": "off",
+        build_average_h5(ftab, part, {"chroms": list(chroms), "dna": "off",
                                       "genome_dir": str(tables.parent.parent / "genome")})
         os.replace(part, avg)
         log(f"average: {avg} in {time.time() - t0:.0f} s")
     # 3 train
     cfg = json.loads((_HERE / "base_config.json").read_text())
-    cfg.update({"chroms": list(CHROMS), "windows_seen": int(a.windows), "average_h5": str(avg),
+    cfg.update({"chroms": list(chroms), "windows_seen": int(a.windows), "average_h5": str(avg),
                 "genome_dir": str(tables.parent.parent / "genome")})
     run_dir = rdir / "run"
     t0 = time.time()
@@ -137,7 +148,7 @@ def run(a) -> int:
     sp = rdir / "score.json"
     if not sp.is_file():
         FS.score(run_dir, eval_tables, eval_dir, a.evalset or eval_dir / "evalset_c3.json", sp,
-                 train_tables=ftab, device=a.device, workers=a.workers)
+                 train_tables=ftab, device=a.device, workers=a.workers, chroms=chroms)
     sc = json.loads(sp.read_text())
     sc["headline"] = hl
     sc["headline_seconds"] = t_hl
@@ -216,6 +227,8 @@ def main(argv=None) -> int:
     ap.add_argument("--workers", type=int, default=10)
     ap.add_argument("--stage-dir", default=None)
     ap.add_argument("--skip-headline", action="store_true")
+    ap.add_argument("--chroms", default=",".join(CHROMS),
+                    help="comma list; must match the --eval-dir's prep.py eval --chroms")
     return run(ap.parse_args(argv))
 
 
