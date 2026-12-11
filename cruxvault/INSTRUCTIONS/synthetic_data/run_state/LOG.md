@@ -73,3 +73,5 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-11T12:48Z C13t merged: effects check scores only strata with >= 15 real pairs; calibrated 1.000 (per-pair 0.889); depth now passes
 - 2026-12-11T12:48Z glossary: blocked reply with finer
 - 2026-12-11T12:53Z C24r5 merged: no high-weight gain two rounds running; strategic: all-8 gate passes real sets only ~0.40; routed to foreman
+- 2026-12-11T12:54Z foreman: let round 6 finish and merge, then hold (no new round, training or genome-wide) until the PI rules on the gate bar
+- 2026-12-11T13:25Z effects scorer reverted to v1: v2 was too lax by its own band; D35 suspended; round 6 rescoring
