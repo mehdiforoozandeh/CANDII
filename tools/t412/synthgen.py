@@ -328,7 +328,8 @@ V6_PREFIXES = ("noise.a0.", "noise.a1.", "noise.zi.", "library.peak_logsd.",
                "library.peak_scale_bp.", "library.field_logsd.", "library.field_scale_bp.",
                "nuisance.", "gc_resid.", "gc.average_residual", "library.var_only.",
                "access.pair.", "dup.mix.", "dup.cluster_size.", "map.q0_gc.",
-               "arms.depth_pe.")
+               "arms.depth_pe.", "dup.same_strand", "dup.map.", "map.q0_map.",
+               "average.sharpen.")
 #: view_effects draw -> nuisance parameter whose measured bounds clip it (version 6). The
 #: platform NB-size multiplier is not bounded: its platform spread was not above the
 #: permutation null (tools/t412/fits/nuisance_bounds.json), so it is not wired.
@@ -1069,7 +1070,8 @@ class ViewSim:
                  dup_rate: float | None = None, dup_exp: float = 0.0,
                  dedup_positions: float = 0.0, pe_mult: float = 100.0,
                  thin_after_dedup: bool = False, size_fn=None, zi: float = 0.0,
-                 pairs: list | None = None, dup_mix: float = 1.0, dup_k: float = 0.0):
+                 pairs: list | None = None, dup_mix: float = 1.0, dup_k: float = 0.0,
+                 dup_map: np.ndarray | None = None, dup_same_strand: bool = False):
         """size_fn (version 6, noise.model = "trend"): coverage mean -> NB dispersion phi of the
         coverage counts (`noisefit.phi_trend`). The unit size per bin is then set so that the
         coverage, a weighted sum of units over the kernel (`_kernel_moments`), has that
@@ -1108,6 +1110,17 @@ class ViewSim:
             # rate, the rest follow the reads (weight 1); the rate-weighted mean stays 1
             if dup_mix < 1.0:
                 self.dup_w = ((1.0 - dup_mix) + dup_mix * self.dup_w).astype(np.float32)
+        # round 8 (`dup.map.<class>.<s>`): per-bin weight of the duplicate rate by mappability
+        # stratum; the product is renormalized to a rate-weighted mean of 1, so the arm's
+        # duplicate total is unchanged
+        if dup_map is not None:
+            w = (np.ones(lam.shape[0], np.float64) if self.dup_w is None
+                 else self.dup_w.astype(np.float64)) * np.asarray(dup_map, np.float64)
+            m = float((w * lam).sum() / max(float(lam.sum()), 1e-12))
+            self.dup_w = (w / max(m, 1e-12)).astype(np.float32)
+        # round 8 (`dup.same_strand` = 1): a PCR copy of a single-end read keeps its strand;
+        # before, each copy drew its strand anew, which put reads where the parent had none
+        self.dup_same_strand = bool(dup_same_strand)
         # round 7 (`dup.cluster_size.<class>` > 0): PCR copies per kept unit ~ NB(mean rate x w,
         # size k), so a bin's copies are NB(rate w u, k u); 0: Poisson(rate w u), as before
         self.dup_k = float(dup_k)
@@ -1303,6 +1316,18 @@ class ViewSim:
                 units = [u + a for u, a in zip(units, add)]
                 if plus is not None:
                     plus = [p + rng.binomial(a, 0.5) for p, a in zip(plus, add)]
+            elif plus is not None and self.dup_same_strand:         # nodedup, SE ChIP
+                w = 1.0 if self.dup_w is None else self.dup_w
+                ap, am = [], []
+                for u, p in zip(units, plus):
+                    for side, out in ((p, ap), (u - p, am)):
+                        if self.dup_k > 0:
+                            out.append(dup_copies(rng, self.dup_rate * side * w,
+                                                  self.dup_k * side))
+                        else:
+                            out.append(rng.poisson(self.dup_rate * side * w))
+                units = [u + a + b for u, a, b in zip(units, ap, am)]
+                plus = [p + a for p, a in zip(plus, ap)]
             else:                                                   # nodedup
                 w = 1.0 if self.dup_w is None else self.dup_w
                 if self.dup_k > 0:
@@ -1514,7 +1539,7 @@ def _gen_cell_average(cell: Cell) -> list:
                 field = _libvar_field(cell, a, ci, eta[c][a], ft.valid, P)
             else:
                 field = _jitter(rng, ft.n, P["signal.assay_jitter_sd"], P)
-            S[c][a] = (eta[c][a] / np.maximum(mt, fl) * field).astype(np.float32)
+            S[c][a] = (sharpen(eta[c][a], P, a) / np.maximum(mt, fl) * field).astype(np.float32)
         ctrl = eta[c].get(C.CONTROL)
         mt = mappability(ft, int(P["map.typ_len.narrow_histone"]),
                          P["map.typ_pe.narrow_histone"] > 0.5, P, "narrow_histone")
@@ -1531,6 +1556,17 @@ def _gen_cell_average(cell: Cell) -> list:
         for c in chroms:
             S[c][a] /= max(m, 1e-9)
     return _cell_rows(cell, S, acc, cnv, rng)
+
+
+def sharpen(eta_a: np.ndarray, P: dict, a: str) -> np.ndarray:
+    """Round 8 (`average.sharpen.<assay>` = g): the library's ground truth is eta^g instead of
+    eta, so peaks stand higher over the background and the log signal stays linear in log eta.
+    The scale is set by the per-assay mean normalization of `_gen_cell_average`. No key, or
+    g = 1: eta itself (bit-exact)."""
+    g = float(P.get(f"average.sharpen.{a}", 1.0))
+    if g == 1.0:
+        return eta_a
+    return np.power(np.maximum(np.asarray(eta_a, np.float64), 0.0), g)
 
 
 def libvar_on(P: dict, a: str) -> bool:
@@ -1573,15 +1609,40 @@ def mapq0_lost(P: dict, cls: str, lam, lam0, mp, ft: Feat) -> np.ndarray:
     lbar = float(lam[ft.valid].mean()) if ft.valid.any() else 0.0
     lost = (q_loc[ft.mapcls] * lam + q_uni[ft.mapcls] * lbar) * ft.valid
     g = q0_gc_weights(P, cls)
-    if g is None or not ft.valid.any():
-        return lost
-    # round 7: the lost reads of GC decile b (deciles of the chromosome's valid bins) scale by
-    # map.q0_gc.<class>.<b>, renormalized so the chromosome's lost total is unchanged
-    gcb = gc_deciles(ft)
-    tot = float(lost.sum())
-    new = lost * g[gcb]
-    s = float(new.sum())
-    return (new * (tot / s)).astype(lost.dtype) if s > 0 else lost
+    if g is not None and ft.valid.any():
+        # round 7: the lost reads of GC decile b (deciles of the chromosome's valid bins) scale
+        # by map.q0_gc.<class>.<b>, renormalized so the chromosome's lost total is unchanged
+        gcb = gc_deciles(ft)
+        tot = float(lost.sum())
+        new = lost * g[gcb]
+        s = float(new.sum())
+        lost = (new * (tot / s)).astype(lost.dtype) if s > 0 else lost
+    m = stratum_weights(P, f"map.q0_map.{cls}")
+    if m is not None and ft.valid.any():
+        # round 8: then the lost reads of mappability stratum s scale by map.q0_map.<class>.<s>,
+        # renormalized the same way
+        tot = float(lost.sum())
+        new = lost * m[ft.mapcls]
+        s = float(new.sum())
+        lost = (new * (tot / s)).astype(lost.dtype) if s > 0 else lost
+    return lost
+
+
+def dup_map_bins(P: dict, cls: str, ft: Feat):
+    """Round 8: per-bin duplicate weight `dup.map.<class>.<stratum of the bin>`, or None."""
+    m = stratum_weights(P, f"dup.map.{cls}")
+    if m is None or ft.mapcls is None:
+        return None
+    return m[ft.mapcls]
+
+
+def stratum_weights(P: dict, prefix: str):
+    """Round 8: the N_MAP mappability-stratum weights `<prefix>.<s>`, or None when the priors do
+    not set all of them (then the output is that of round 7, bit-exact)."""
+    k = [f"{prefix}.{s}" for s in range(N_MAP)]
+    if not all(x in P for x in k):
+        return None
+    return np.array([float(P[x]) for x in k], np.float64)
 
 
 def q0_gc_weights(P: dict, cls: str):
@@ -1721,7 +1782,8 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
                           P["dedup.pe_position_mult"], P["depth.thin_after_dedup"] > 0.5,
                           size_fn, zi, access_pairs(P, cls) if paired else None,
                           float(P.get(f"dup.mix.{cls}", 1.0)),
-                          float(P.get(f"dup.cluster_size.{cls}", 0.0)))
+                          float(P.get(f"dup.cluster_size.{cls}", 0.0)),
+                          dup_map_bins(P, cls, ft), P.get("dup.same_strand", 0.0) > 0.5)
         for arm in ctx.arms:
             if ARMS[arm][0] == "crop" and crop_applies(st, arm):
                 mc = mappability(ft, int(ARMS[arm][1]), paired, P, cls, z)

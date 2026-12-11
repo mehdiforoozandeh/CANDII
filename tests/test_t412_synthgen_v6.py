@@ -673,3 +673,105 @@ def test_depth_pe_key_drops_only_paired_end_depth_arms(tmp_path, v6priors):
         assert f"{r['experiment']}.pooled.uniform.mapq0" in by
         seen.add((chip, r["run_type"]))
     assert (True, "paired-ended") in seen and (True, "single-ended") in seen
+
+
+# ----------------------------------------------------------------------------- round 8
+
+def _se_sim(**kw):
+    rng0 = np.random.default_rng(2)
+    lam = rng0.gamma(0.3, 0.3, 100_000).astype(np.float32)
+    return G.ViewSim("control", lam, (0.1 * lam).astype(np.float32), 5.0, False, 200.0, 50.0,
+                     200.0, np.random.default_rng(9), 0.3, 0.0, thin_after_dedup=True, **kw)
+
+
+def test_round8_same_strand_copies_add_no_read_where_the_parent_has_none():
+    """A single-end PCR copy keeps its strand: the nodedup coverage is the base coverage plus
+    copies, never above zero where the base is zero (real control and ATAC nodedup pairs have a
+    zero-fraction change of exactly 0). The old strand redraw breaks this; the base, depth and
+    mapq0 arms are unchanged by the key."""
+    out = {}
+    for name, kw in (("old", {}), ("new", {"dup_same_strand": True}),
+                     ("new_nb", {"dup_same_strand": True, "dup_k": 0.5})):
+        sim = _se_sim(**kw)
+        out[name] = {arm: sim.files(arm)[0] for arm in (None, "depth0.50", "mapq0", "nodedup")}
+    for arm in (None, "depth0.50", "mapq0"):
+        assert np.array_equal(out["old"][arm], out["new"][arm]), arm
+    for name in ("new", "new_nb"):
+        base, nd = out[name][None], out[name]["nodedup"]
+        assert (nd >= base).all() and (nd[base == 0] == 0).all() and nd.sum() > base.sum()
+    assert (out["old"]["nodedup"][out["old"][None] == 0] > 0).any()
+
+
+def test_round8_dup_map_weights_keep_the_rate_weighted_mean():
+    """dup.map weights per mappability stratum multiply the duplicate weight; the rate-weighted
+    mean stays 1 (same duplicate total), and the stratum ratio is the weight ratio."""
+    rng = np.random.default_rng(4)
+    lam = rng.gamma(0.5, 2.0, 60_000).astype(np.float32)
+    mc = rng.integers(0, G.N_MAP, lam.shape[0])
+    wm = np.linspace(2.0, 0.5, G.N_MAP)
+    for exp_, mix in ((0.0, 1.0), (0.8, 0.3)):
+        base = G.ViewSim("accessibility_atac", lam, np.zeros_like(lam), 5.0, False, 150.0,
+                         50.0, 150.0, np.random.default_rng(1), 0.1, exp_, dup_mix=mix)
+        sim = G.ViewSim("accessibility_atac", lam, np.zeros_like(lam), 5.0, False, 150.0,
+                        50.0, 150.0, np.random.default_rng(1), 0.1, exp_, dup_mix=mix,
+                        dup_map=wm[mc])
+        w = sim.dup_w.astype(np.float64)
+        assert abs((w * lam).sum() / lam.sum() - 1) < 1e-4
+        w0 = np.ones_like(w) if base.dup_w is None else base.dup_w.astype(np.float64)
+        r = w / w0
+        assert abs(r[mc == 0].mean() / r[mc == G.N_MAP - 1].mean() - 4.0) < 1e-3
+
+
+def test_round8_q0_map_weights_reshape_the_lost_reads_and_keep_the_total():
+    rng = np.random.default_rng(6)
+    n = 20_000
+    ft = G.Feat(gc=rng.random(n).astype(np.float32), cpg=np.zeros(n, np.float32),
+                uniq=np.ones(n, np.float32), valid=np.ones(n, bool),
+                mapcls=rng.integers(0, G.N_MAP, n).astype(np.int8))
+    cls = "control"
+    P = {"map.mapq_param_set": "calibrated"}
+    for i in range(G.N_MAP):
+        P[f"map.q0_local_cal.{cls}.{i}"] = 0.1
+        P[f"map.q0_uniform_cal.{cls}.{i}"] = 0.05
+    P.update({f"map.q0_gc.{cls}.{b}": 1.0 + 0.1 * b for b in range(10)})
+    lam = rng.gamma(1.0, 1.0, n).astype(np.float32)
+    old = G.mapq0_lost(P, cls, lam, lam, None, ft)
+    m = {f"map.q0_map.{cls}.{s}": (3.0 if s == 0 else 1.0) for s in range(G.N_MAP)}
+    new = G.mapq0_lost({**P, **m}, cls, lam, lam, None, ft)
+    assert abs(new.sum() / old.sum() - 1) < 1e-5
+    r0 = new[ft.mapcls == 0].sum() / old[ft.mapcls == 0].sum()
+    r8 = new[ft.mapcls == 8].sum() / old[ft.mapcls == 8].sum()
+    assert abs(r0 / r8 - 3.0) < 1e-3
+    assert G.stratum_weights(P, f"map.q0_map.{cls}") is None
+
+
+def test_round8_sharpen_is_a_power_of_eta_and_neutral_at_one():
+    eta = np.random.default_rng(7).gamma(0.5, 2.0, 1000).astype(np.float32)
+    assert G.sharpen(eta, {}, "DNase-seq") is eta
+    assert G.sharpen(eta, {"average.sharpen.DNase-seq": 1.0}, "DNase-seq") is eta
+    s = G.sharpen(eta, {"average.sharpen.DNase-seq": 1.5}, "DNase-seq")
+    assert np.allclose(s, eta.astype(np.float64) ** 1.5)
+    top = np.sort(s)[-10:].sum() / s.sum()
+    assert top > np.sort(eta)[-10:].sum() / eta.sum()
+
+
+def test_round8_keys_load_and_sharpen_changes_only_its_assay(tmp_path, v6priors):
+    """The round-8 keys load as known. average.sharpen.<assay> changes the base tracks of that
+    assay only (its own signal; every draw is shared)."""
+    keys = {"average.sharpen.H3K4me3": 1.4}
+    base = _file_digests(_v6_generate(tmp_path, "r8s0", v6priors, arms=R7_ARMS,
+                                      library_var="off"))
+    td = _v6_generate(tmp_path, "r8s1", v6priors, {**keys, "dup.same_strand": 1.0,
+                                                   **{f"dup.map.control.{s}": 1.0
+                                                      for s in range(G.N_MAP)},
+                                                   **{f"map.q0_map.control.{s}": 1.0
+                                                      for s in range(G.N_MAP)}},
+                      arms=R7_ARMS, library_var="off")
+    used = json.loads((td.parents[1] / "synthgen" / "priors_used.json").read_text())
+    assert used["unknown_keys_in_file"] == []
+    sh = _file_digests(_v6_generate(tmp_path, "r8s2", v6priors, keys, arms=R7_ARMS,
+                                    library_var="off"))
+    rows = {r["measurement_id"]: r for r in _rows(td)}
+    assert base.keys() == sh.keys()
+    changed = {rows[m]["assay"] for m in base if base[m] != sh[m]}
+    assert changed == {"H3K4me3"}, changed
