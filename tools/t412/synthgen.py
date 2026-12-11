@@ -326,7 +326,7 @@ def load_priors(path=None) -> tuple[dict, list]:
 #: per-assay and per-parameter version-6 keys (`priors_v6.py`); load_priors accepts them
 V6_PREFIXES = ("noise.a0.", "noise.a1.", "noise.zi.", "library.peak_logsd.",
                "library.peak_scale_bp.", "library.field_logsd.", "library.field_scale_bp.",
-               "nuisance.", "gc_resid.", "gc.average_residual")
+               "nuisance.", "gc_resid.", "gc.average_residual", "library.var_only.")
 #: view_effects draw -> nuisance parameter whose measured bounds clip it (version 6). The
 #: platform NB-size multiplier is not bounded: its platform spread was not above the
 #: permutation null (tools/t412/fits/nuisance_bounds.json), so it is not wired.
@@ -1023,7 +1023,17 @@ def draw_views(cls: str, n_views: int, vocab: dict, P: dict, rng, assay: str | N
 # ------------------------------------------------------------------ read simulation
 
 ARMS = {"depth0.50": ("depth", "0.50"), "depth0.25": ("depth", "0.25"),
-        "depth0.125": ("depth", "0.125"), "mapq0": ("mapq", "0"), "nodedup": ("nodedup", "")}
+        "depth0.125": ("depth", "0.125"), "mapq0": ("mapq", "0"), "nodedup": ("nodedup", ""),
+        # version 6, round 4: read-length crop of the same library (real arms crop36, crop50)
+        "crop36": ("crop", "36"), "crop50": ("crop", "50")}
+
+
+def crop_applies(st: dict, arm: str) -> bool:
+    """A crop arm exists for a single-end view longer than the crop length. The real crop arms
+    (the `readlen` reference of QC v2) are single-end only; a paired-end crop has no reference."""
+    knob, value = ARMS[arm]
+    return (knob == "crop" and st["run_type"] != "paired-ended"
+            and int(st["read_length"]) > int(value))
 
 
 def _len_classes(mean_bp: float, sd_bp: float, k: int = 4) -> np.ndarray:
@@ -1059,6 +1069,8 @@ class ViewSim:
         # first base call), so each depth arm is a nested subset of the base, as in real arms
         self.thin_after = bool(thin_after_dedup)
         self._base_dd = None
+        # round 4: crop arm -> per-bin kept share of the units at the shorter read length
+        self.crop = {}
         # deduplication cap (0 = off): a bin holds `dedup_positions` distinct 5' positions per
         # strand; n reads keep Binomial(P, 1 - exp(-n / P)) distinct ones
         self.dedup_P = float(dedup_positions)
@@ -1199,7 +1211,7 @@ class ViewSim:
         rng = self.rng
         units, plus = self.units, self.plus
         deduped = False
-        if self.thin_after and (arm is None or ARMS[arm][0] == "depth"):
+        if self.thin_after and (arm is None or ARMS[arm][0] in ("depth", "crop")):
             units, plus = self._base()
             deduped = True
         if arm is not None:
@@ -1220,6 +1232,16 @@ class ViewSim:
                              zip(plus, self.units, self.plus)]
                 else:
                     units = [rng.binomial(u, q) for u in units]
+            elif knob == "crop":
+                # reads that no longer map uniquely at the shorter length drop out: each unit is
+                # kept with m(crop length) / m(view length) of its start bin (map_table)
+                r = self.crop[arm]
+                if plus is not None:
+                    bu, bp = units, plus
+                    plus = [rng.binomial(p, r) for p in bp]
+                    units = [p + rng.binomial(u - p0, r) for p, u, p0 in zip(plus, bu, bp)]
+                else:
+                    units = [rng.binomial(u, r) for u in units]
             elif knob == "mapq":
                 add = self.lost
                 units = [u + a for u, a in zip(units, add)]
@@ -1441,12 +1463,24 @@ def _gen_cell_average(cell: Cell) -> list:
     return _cell_rows(cell, S, acc, cnv, rng)
 
 
+def libvar_on(P: dict, a: str) -> bool:
+    """Round 4 of version 6: `library.var_only.<assay>` = 1 restricts the fitted library field
+    to the listed assays (the rest get 1.0, the Average alone). No such key: every assay, as
+    before (bit-exact). The field keeps its own random stream, so the listed assays draw the same
+    field as under the unrestricted model."""
+    only = [k for k, v in P.items() if k.startswith("library.var_only.")
+            and isinstance(v, float) and v > 0.5]
+    return not only or f"library.var_only.{a}" in only
+
+
 def _libvar_field(cell: Cell, a: str, ci: int, eta_a: np.ndarray, valid: np.ndarray,
                   P: dict):
     """Version 6 library field of (cell, assay) on chromosome ci: `libvar.draw` with the
     assay's fitted parameters under library.var_model = "fitted", 1.0 under "off". Its own
     random stream ([cell.seed, 13, ci, track]), so "fitted" and "off" share every other draw."""
     if P["library.var_model"] == "off":
+        return 1.0
+    if not libvar_on(P, a):
         return 1.0
     from t412 import libvar as LV
     rng = np.random.default_rng([cell.seed, 13, ci, C.TRACK_INDEX[a]])
@@ -1577,6 +1611,10 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
                           ext, rng, dup_rate, dup_exp, P["dedup.positions_per_bin"],
                           P["dedup.pe_position_mult"], P["depth.thin_after_dedup"] > 0.5,
                           size_fn, zi)
+        for arm in ctx.arms:
+            if ARMS[arm][0] == "crop" and crop_applies(st, arm):
+                mc = mappability(ft, int(ARMS[arm][1]), paired, P, cls, z)
+                sims[c].crop[arm] = np.clip(mc / np.maximum(mp_, 1e-9), 0.0, 1.0)
         del lam0s[c], mps[c]
         sigs.pop(c, None)
     exp = f"SYN{cell.index:04d}{C.TRACK_INDEX[a]:02d}V{v}"
@@ -1585,6 +1623,8 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     out_rows, mids = [], []
     frip = signal_reads / max(total_reads, 1e-9)
     for arm in [None] + list(ctx.arms):
+        if arm is not None and ARMS[arm][0] == "crop" and not crop_applies(st, arm):
+            continue
         mid = base_mid if arm is None else f"{exp}.pooled.uniform.{arm}"
         arrs = {c: sims[c].files(arm) for c in chroms}
         reads_sub = sum(arrs[c][3] for c in chroms)
@@ -1607,7 +1647,8 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
             "arm_value": value, "parent_measurement_id": "" if arm is None else base_mid,
             "reads_subset_of": base_mid if knob == "depth" else "",
             "depth_reads": f"{d:.0f}", "depth_fragments": f"{frags:.0f}",
-            "run_type": st["run_type"], "read_length": str(st["read_length"]),
+            "run_type": st["run_type"],
+            "read_length": value if knob == "crop" else str(st["read_length"]),
             "platform": st["platform"], "lab": st["lab"], "pipeline": pipe,
             "pipeline_version": pver, "dedup": "0" if knob == "nodedup" else "1",
             "mapq_threshold": "0" if knob == "mapq" else str(mapq),
