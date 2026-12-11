@@ -1,0 +1,3443 @@
+{
+ "depth_train_pe": {
+  "accessibility_atac": 12,
+  "accessibility_dnase": 6,
+  "control": 6
+ },
+ "depth_train_se": {
+  "accessibility_dnase": 42,
+  "broad_histone": 198,
+  "control": 99,
+  "narrow_histone": 357
+ },
+ "nodedup_meta": {
+  "accessibility_atac": {
+   "nrf": {
+    "median": 0.913335,
+    "n": 4,
+    "q25": 0.8564802499999999,
+    "q75": 0.9558882500000001
+   },
+   "pbc1": {
+    "median": 0.924318,
+    "n": 4,
+    "q25": 0.8751297499999999,
+    "q75": 0.9674389999999999
+   },
+   "pbc2": {
+    "median": 19.4083145,
+    "n": 4,
+    "q25": 8.1845705,
+    "q75": 32.306926250000004
+   },
+   "r": {
+    "median": 0.10153962952848106,
+    "n": 4,
+    "q25": 0.051057703803505494,
+    "q75": 0.1714245451461383
+   }
+  },
+  "accessibility_dnase": {
+   "r": {
+    "median": 0.18848230626495732,
+    "n": 16,
+    "q25": 0.10177560816526676,
+    "q75": 0.38000318762601654
+   }
+  },
+  "broad_histone": {
+   "nrf": {
+    "median": 0.9296344999999999,
+    "n": 14,
+    "q25": 0.823712,
+    "q75": 0.943311
+   },
+   "pbc1": {
+    "median": 0.9303265000000001,
+    "n": 14,
+    "q25": 0.84977325,
+    "q75": 0.96066925
+   },
+   "pbc2": {
+    "median": 14.326112,
+    "n": 14,
+    "q25": 7.417023,
+    "q75": 28.135373
+   },
+   "r": {
+    "median": 0.08102126934284626,
+    "n": 66,
+    "q25": 0.058698859912163115,
+    "q75": 0.24295958506658843
+   }
+  },
+  "control": {
+   "nrf": {
+    "median": 0.9847,
+    "n": 25,
+    "q25": 0.971304,
+    "q75": 0.989768
+   },
+   "pbc1": {
+    "median": 0.985519,
+    "n": 25,
+    "q25": 0.975382,
+    "q75": 0.990925
+   },
+   "pbc2": {
+    "median": 69.708033,
+    "n": 25,
+    "q25": 41.015797,
+    "q75": 113.465852
+   },
+   "r": {
+    "median": 0.029766622302941137,
+    "n": 35,
+    "q25": 0.01474640735442112,
+    "q75": 0.05196230835395821
+   }
+  },
+  "narrow_histone": {
+   "nrf": {
+    "median": 0.719937,
+    "n": 25,
+    "q25": 0.540081,
+    "q75": 0.925736
+   },
+   "pbc1": {
+    "median": 0.746218,
+    "n": 25,
+    "q25": 0.656292,
+    "q75": 0.926589
+   },
+   "pbc2": {
+    "median": 4.449475,
+    "n": 25,
+    "q25": 3.982536,
+    "q75": 13.718564
+   },
+   "r": {
+    "median": 0.1413327374156006,
+    "n": 119,
+    "q25": 0.0673254641579315,
+    "q75": 0.44711624600886324
+   }
+  }
+ },
+ "q0_gc_share": {
+  "accessibility_atac": {
+   "n_real": 0,
+   "n_syn": 13,
+   "real": null,
+   "syn": [
+    0.9733315822859705,
+    0.8098933318414229,
+    0.7823973043921729,
+    0.8486925239710909,
+    0.9093231365825386,
+    0.9153072666799921,
+    0.9631939591679038,
+    1.1027979303837598,
+    1.2381269026462522,
+    1.135617270457085
+   ]
+  },
+  "accessibility_dnase": {
+   "n_real": 16,
+   "n_syn": 64,
+   "real": [
+    0.4354229103925019,
+    0.42216251341738587,
+    0.48552808160365085,
+    0.6498322361945144,
+    0.8110516733764294,
+    0.8631596320807341,
+    0.9864664894829706,
+    1.3290997779952314,
+    1.707606954714947,
+    1.1916408529514775
+   ],
+   "syn": [
+    1.212195746931904,
+    0.9700022554477982,
+    0.9006019008462454,
+    0.9478578871815132,
+    1.0071078544251306,
+    0.9582725278950155,
+    0.9867882452792033,
+    1.1907535246253933,
+    1.3239803122610683,
+    0.777515084644647
+   ]
+  },
+  "broad_histone": {
+   "n_real": 66,
+   "n_syn": 488,
+   "real": [
+    0.6356663591943033,
+    0.5579386796741235,
+    0.5933774788668635,
+    0.7049150906290924,
+    0.8476021358497619,
+    0.8587710763254317,
+    0.945638192966187,
+    1.1899365067627339,
+    1.4645244699075652,
+    1.2063377917819622
+   ],
+   "syn": [
+    1.34853961145023,
+    1.0224674834934542,
+    0.9101064947095909,
+    0.9416451898262366,
+    0.9923646109653895,
+    0.9362284846893045,
+    0.9375540307293576,
+    1.0372705618595763,
+    1.1224330154436593,
+    0.9792532986829761
+   ]
+  },
+  "control": {
+   "n_real": 35,
+   "n_syn": 108,
+   "real": [
+    0.6147990976160205,
+    0.5757490827142382,
+    0.6201074501843032,
+    0.8056971439276358,
+    0.957301741825762,
+    0.9741039084190654,
+    0.971078945569822,
+    1.2102333348789556,
+    1.4784902087193796,
+    1.5109542158456741
+   ],
+   "syn": [
+    0.9129429171460635,
+    0.7250191347075894,
+    0.682553502059106,
+    0.753949914486506,
+    0.8515120400740614,
+    0.8774343242577163,
+    0.9223332973519782,
+    1.1358093856950864,
+    1.4032331440577406,
+    1.858093510893617
+   ]
+  },
+  "narrow_histone": {
+   "n_real": 119,
+   "n_syn": 484,
+   "real": [
+    0.6867172496953943,
+    0.6254213692291992,
+    0.6393021946043698,
+    0.6939493775794235,
+    0.7807143855225623,
+    0.8135329044761438,
+    0.940777790805309,
+    1.2136287633832787,
+    1.4569643470149003,
+    1.0068983717702211
+   ],
+   "syn": [
+    1.7228749089535946,
+    1.2366977203269498,
+    1.037592712975536,
+    1.013771901828132,
+    1.0142250324704571,
+    0.9368496122092812,
+    0.9507371090136143,
+    1.12938420880932,
+    1.2674951379324517,
+    0.7934733314569242
+   ]
+  }
+ },
+ "readlen_zero_share": {
+  "accessibility_atac": {
+   "n_real": 6,
+   "n_syn": 0,
+   "real": 0.0037418914402121773,
+   "syn": null
+  },
+  "broad_histone": {
+   "n_real": 15,
+   "n_syn": 149,
+   "real": 0.0008550317723307011,
+   "syn": 0.0
+  },
+  "control": {
+   "n_real": 0,
+   "n_syn": 38,
+   "real": null,
+   "syn": 0.0
+  },
+  "narrow_histone": {
+   "n_real": 10,
+   "n_syn": 71,
+   "real": 0.0032352276431320075,
+   "syn": 0.0
+  }
+ },
+ "real_pairs": {
+  "depth0.125": [
+   {
+    "class": "accessibility_atac",
+    "n": 4,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "mixed",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 2,
+    "read_length": "36",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "27",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 12,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 54,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "41",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 9,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 11,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 3,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "28",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 23,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 9,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 10,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "32",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 91,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "37",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 13,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "32",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 15,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "depth0.25": [
+   {
+    "class": "accessibility_atac",
+    "n": 4,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "mixed",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 2,
+    "read_length": "36",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "27",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 12,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 54,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "41",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 9,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 11,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 3,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "28",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 23,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 9,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 10,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "32",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 91,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "37",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 13,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "32",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 15,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "depth0.50": [
+   {
+    "class": "accessibility_atac",
+    "n": 4,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "mixed",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 2,
+    "read_length": "36",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "27",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 12,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 54,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "41",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 9,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 11,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 3,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "28",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 23,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 9,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 10,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "32",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 91,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "37",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 13,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "32",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 15,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "mapq0": [
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "mixed",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 2,
+    "read_length": "36",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "27",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 12,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 54,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "41",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 9,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 11,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 3,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "28",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 23,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 9,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 10,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "32",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 91,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "37",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 13,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "32",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 15,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "nodedup": [
+   {
+    "class": "accessibility_atac",
+    "n": 4,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "mixed",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 2,
+    "read_length": "36",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "27",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 12,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 54,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "41",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 9,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 11,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 3,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "28",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 23,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 9,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "control",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 10,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "32",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 91,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "37",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 13,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "30",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "32",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 15,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "readlen": [
+   {
+    "class": "accessibility_atac",
+    "n": 6,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "41",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 13,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "broad_histone",
+    "n": 6,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "37",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 7,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "train"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "50",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 4,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "runtype": [
+   {
+    "class": "accessibility_atac",
+    "n": 4,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "mixed",
+    "split": "train"
+   },
+   {
+    "class": "accessibility_dnase",
+    "n": 2,
+    "read_length": "36",
+    "run_type": "paired-ended",
+    "split": "train"
+   }
+  ]
+ },
+ "real_pairs_pefold_excluded": {
+  "depth0.125": [
+   {
+    "class": "broad_histone",
+    "n": 5,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "depth0.25": [
+   {
+    "class": "broad_histone",
+    "n": 5,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "depth0.50": [
+   {
+    "class": "broad_histone",
+    "n": 5,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "mapq0": [
+   {
+    "class": "broad_histone",
+    "n": 5,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "nodedup": [
+   {
+    "class": "broad_histone",
+    "n": 5,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "36",
+    "run_type": "single-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "readlen": [
+   {
+    "class": "broad_histone",
+    "n": 10,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 3,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 4,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 4,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ],
+  "runtype": [
+   {
+    "class": "broad_histone",
+    "n": 5,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "broad_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "mixed",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "100",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 2,
+    "read_length": "76",
+    "run_type": "paired-ended",
+    "split": "val"
+   },
+   {
+    "class": "narrow_histone",
+    "n": 1,
+    "read_length": "76",
+    "run_type": "single-ended",
+    "split": "val"
+   }
+  ]
+ },
+ "runtype_score": {
+  "v6_r6": {
+   "all": {
+    "depth0.125|accessibility_atac": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.125|accessibility_dnase": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 20,
+     "status": "fail"
+    },
+    "depth0.125|broad_histone": {
+     "n_fail": 13,
+     "n_stats": 34,
+     "n_syn": 162,
+     "status": "fail"
+    },
+    "depth0.125|control": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "depth0.125|narrow_histone": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 162,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_atac": {
+     "n_fail": 7,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 20,
+     "status": "fail"
+    },
+    "depth0.25|broad_histone": {
+     "n_fail": 12,
+     "n_stats": 34,
+     "n_syn": 162,
+     "status": "fail"
+    },
+    "depth0.25|control": {
+     "n_fail": 10,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "depth0.25|narrow_histone": {
+     "n_fail": 9,
+     "n_stats": 34,
+     "n_syn": 162,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_atac": {
+     "n_fail": 9,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 20,
+     "status": "pass"
+    },
+    "depth0.50|broad_histone": {
+     "n_fail": 10,
+     "n_stats": 34,
+     "n_syn": 162,
+     "status": "fail"
+    },
+    "depth0.50|control": {
+     "n_fail": 12,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "depth0.50|narrow_histone": {
+     "n_fail": 10,
+     "n_stats": 34,
+     "n_syn": 162,
+     "status": "fail"
+    },
+    "mapq0|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 4,
+     "status": "not testable"
+    },
+    "mapq0|accessibility_dnase": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 20,
+     "status": "fail"
+    },
+    "mapq0|broad_histone": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 162,
+     "status": "fail"
+    },
+    "mapq0|control": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "mapq0|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 162,
+     "status": "pass"
+    },
+    "nodedup|accessibility_atac": {
+     "n_fail": 25,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "nodedup|accessibility_dnase": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 20,
+     "status": "fail"
+    },
+    "nodedup|broad_histone": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 162,
+     "status": "fail"
+    },
+    "nodedup|control": {
+     "n_fail": 6,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "nodedup|narrow_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 162,
+     "status": "fail"
+    },
+    "readlen|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "readlen|broad_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 47,
+     "status": "fail"
+    },
+    "readlen|control": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 6,
+     "status": "not testable"
+    },
+    "readlen|narrow_histone": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 24,
+     "status": "fail"
+    },
+    "runtype|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "runtype|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    }
+   },
+   "paired": {
+    "depth0.125|accessibility_atac": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.125|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 10,
+     "status": "fail"
+    },
+    "depth0.125|broad_histone": {
+     "n_fail": 16,
+     "n_stats": 34,
+     "n_syn": 84,
+     "status": "fail"
+    },
+    "depth0.125|control": {
+     "n_fail": 18,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "depth0.125|narrow_histone": {
+     "n_fail": 15,
+     "n_stats": 34,
+     "n_syn": 87,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_atac": {
+     "n_fail": 7,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 10,
+     "status": "fail"
+    },
+    "depth0.25|broad_histone": {
+     "n_fail": 17,
+     "n_stats": 34,
+     "n_syn": 84,
+     "status": "fail"
+    },
+    "depth0.25|control": {
+     "n_fail": 19,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "depth0.25|narrow_histone": {
+     "n_fail": 14,
+     "n_stats": 34,
+     "n_syn": 87,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_atac": {
+     "n_fail": 9,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 10,
+     "status": "pass"
+    },
+    "depth0.50|broad_histone": {
+     "n_fail": 16,
+     "n_stats": 34,
+     "n_syn": 84,
+     "status": "fail"
+    },
+    "depth0.50|control": {
+     "n_fail": 18,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "depth0.50|narrow_histone": {
+     "n_fail": 14,
+     "n_stats": 34,
+     "n_syn": 87,
+     "status": "fail"
+    },
+    "mapq0|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 4,
+     "status": "not testable"
+    },
+    "mapq0|accessibility_dnase": {
+     "n_fail": 4,
+     "n_stats": 34,
+     "n_syn": 10,
+     "status": "fail"
+    },
+    "mapq0|broad_histone": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 84,
+     "status": "fail"
+    },
+    "mapq0|control": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "mapq0|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 87,
+     "status": "pass"
+    },
+    "nodedup|accessibility_atac": {
+     "n_fail": 25,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "nodedup|accessibility_dnase": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 10,
+     "status": "fail"
+    },
+    "nodedup|broad_histone": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 84,
+     "status": "fail"
+    },
+    "nodedup|control": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "nodedup|narrow_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 87,
+     "status": "fail"
+    },
+    "readlen|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "readlen|broad_histone": {
+     "n_fail": 28,
+     "n_stats": 34,
+     "n_syn": 3,
+     "status": "fail"
+    },
+    "readlen|narrow_histone": {
+     "n_fail": 28,
+     "n_stats": 34,
+     "n_syn": 6,
+     "status": "fail"
+    },
+    "runtype|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "runtype|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    }
+   },
+   "single": {
+    "depth0.125|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "depth0.125|accessibility_dnase": {
+     "n_fail": 7,
+     "n_stats": 34,
+     "n_syn": 10,
+     "status": "fail"
+    },
+    "depth0.125|broad_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 78,
+     "status": "pass"
+    },
+    "depth0.125|control": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "pass"
+    },
+    "depth0.125|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 75,
+     "status": "pass"
+    },
+    "depth0.25|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "depth0.25|accessibility_dnase": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 10,
+     "status": "fail"
+    },
+    "depth0.25|broad_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 78,
+     "status": "pass"
+    },
+    "depth0.25|control": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "pass"
+    },
+    "depth0.25|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 75,
+     "status": "pass"
+    },
+    "depth0.50|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "depth0.50|accessibility_dnase": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 10,
+     "status": "fail"
+    },
+    "depth0.50|broad_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 78,
+     "status": "pass"
+    },
+    "depth0.50|control": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "pass"
+    },
+    "depth0.50|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 75,
+     "status": "pass"
+    },
+    "mapq0|accessibility_dnase": {
+     "n_fail": 10,
+     "n_stats": 34,
+     "n_syn": 10,
+     "status": "fail"
+    },
+    "mapq0|broad_histone": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 78,
+     "status": "fail"
+    },
+    "mapq0|control": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "mapq0|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 75,
+     "status": "pass"
+    },
+    "nodedup|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "nodedup|accessibility_dnase": {
+     "n_fail": 4,
+     "n_stats": 34,
+     "n_syn": 10,
+     "status": "fail"
+    },
+    "nodedup|broad_histone": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 78,
+     "status": "fail"
+    },
+    "nodedup|control": {
+     "n_fail": 13,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "nodedup|narrow_histone": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 75,
+     "status": "fail"
+    },
+    "readlen|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "readlen|broad_histone": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 44,
+     "status": "fail"
+    },
+    "readlen|control": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 6,
+     "status": "not testable"
+    },
+    "readlen|narrow_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "runtype|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "runtype|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    }
+   }
+  },
+  "v6_r6_s11": {
+   "all": {
+    "depth0.125|accessibility_atac": {
+     "n_fail": 9,
+     "n_stats": 34,
+     "n_syn": 5,
+     "status": "fail"
+    },
+    "depth0.125|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "depth0.125|broad_histone": {
+     "n_fail": 13,
+     "n_stats": 34,
+     "n_syn": 166,
+     "status": "fail"
+    },
+    "depth0.125|control": {
+     "n_fail": 9,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "depth0.125|narrow_histone": {
+     "n_fail": 10,
+     "n_stats": 34,
+     "n_syn": 158,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_atac": {
+     "n_fail": 8,
+     "n_stats": 34,
+     "n_syn": 5,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "depth0.25|broad_histone": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 166,
+     "status": "fail"
+    },
+    "depth0.25|control": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "depth0.25|narrow_histone": {
+     "n_fail": 9,
+     "n_stats": 34,
+     "n_syn": 158,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_atac": {
+     "n_fail": 8,
+     "n_stats": 34,
+     "n_syn": 5,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "pass"
+    },
+    "depth0.50|broad_histone": {
+     "n_fail": 9,
+     "n_stats": 34,
+     "n_syn": 166,
+     "status": "fail"
+    },
+    "depth0.50|control": {
+     "n_fail": 12,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "depth0.50|narrow_histone": {
+     "n_fail": 10,
+     "n_stats": 34,
+     "n_syn": 158,
+     "status": "fail"
+    },
+    "mapq0|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 5,
+     "status": "not testable"
+    },
+    "mapq0|accessibility_dnase": {
+     "n_fail": 4,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "mapq0|broad_histone": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 166,
+     "status": "fail"
+    },
+    "mapq0|control": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "mapq0|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 158,
+     "status": "pass"
+    },
+    "nodedup|accessibility_atac": {
+     "n_fail": 22,
+     "n_stats": 34,
+     "n_syn": 5,
+     "status": "fail"
+    },
+    "nodedup|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "nodedup|broad_histone": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 166,
+     "status": "fail"
+    },
+    "nodedup|control": {
+     "n_fail": 6,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "nodedup|narrow_histone": {
+     "n_fail": 4,
+     "n_stats": 34,
+     "n_syn": 158,
+     "status": "fail"
+    },
+    "readlen|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "readlen|broad_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 43,
+     "status": "pass"
+    },
+    "readlen|control": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 20,
+     "status": "not testable"
+    },
+    "readlen|narrow_histone": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 21,
+     "status": "fail"
+    },
+    "runtype|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "runtype|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    }
+   },
+   "paired": {
+    "depth0.125|accessibility_atac": {
+     "n_fail": 9,
+     "n_stats": 34,
+     "n_syn": 5,
+     "status": "fail"
+    },
+    "depth0.125|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 9,
+     "status": "fail"
+    },
+    "depth0.125|broad_histone": {
+     "n_fail": 16,
+     "n_stats": 34,
+     "n_syn": 88,
+     "status": "fail"
+    },
+    "depth0.125|control": {
+     "n_fail": 18,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "depth0.125|narrow_histone": {
+     "n_fail": 15,
+     "n_stats": 34,
+     "n_syn": 82,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_atac": {
+     "n_fail": 8,
+     "n_stats": 34,
+     "n_syn": 5,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 9,
+     "status": "fail"
+    },
+    "depth0.25|broad_histone": {
+     "n_fail": 16,
+     "n_stats": 34,
+     "n_syn": 88,
+     "status": "fail"
+    },
+    "depth0.25|control": {
+     "n_fail": 20,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "depth0.25|narrow_histone": {
+     "n_fail": 14,
+     "n_stats": 34,
+     "n_syn": 82,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_atac": {
+     "n_fail": 8,
+     "n_stats": 34,
+     "n_syn": 5,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 9,
+     "status": "pass"
+    },
+    "depth0.50|broad_histone": {
+     "n_fail": 16,
+     "n_stats": 34,
+     "n_syn": 88,
+     "status": "fail"
+    },
+    "depth0.50|control": {
+     "n_fail": 20,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "depth0.50|narrow_histone": {
+     "n_fail": 14,
+     "n_stats": 34,
+     "n_syn": 82,
+     "status": "fail"
+    },
+    "mapq0|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 5,
+     "status": "not testable"
+    },
+    "mapq0|accessibility_dnase": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 9,
+     "status": "fail"
+    },
+    "mapq0|broad_histone": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 88,
+     "status": "fail"
+    },
+    "mapq0|control": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "mapq0|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 82,
+     "status": "pass"
+    },
+    "nodedup|accessibility_atac": {
+     "n_fail": 22,
+     "n_stats": 34,
+     "n_syn": 5,
+     "status": "fail"
+    },
+    "nodedup|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 9,
+     "status": "fail"
+    },
+    "nodedup|broad_histone": {
+     "n_fail": 4,
+     "n_stats": 34,
+     "n_syn": 88,
+     "status": "fail"
+    },
+    "nodedup|control": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "nodedup|narrow_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 82,
+     "status": "fail"
+    },
+    "readlen|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "readlen|broad_histone": {
+     "n_fail": 28,
+     "n_stats": 34,
+     "n_syn": 5,
+     "status": "fail"
+    },
+    "readlen|narrow_histone": {
+     "n_fail": 24,
+     "n_stats": 34,
+     "n_syn": 3,
+     "status": "fail"
+    },
+    "runtype|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "runtype|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    }
+   },
+   "single": {
+    "depth0.125|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "depth0.125|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 9,
+     "status": "fail"
+    },
+    "depth0.125|broad_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 78,
+     "status": "pass"
+    },
+    "depth0.125|control": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "pass"
+    },
+    "depth0.125|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 76,
+     "status": "pass"
+    },
+    "depth0.25|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "depth0.25|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 9,
+     "status": "fail"
+    },
+    "depth0.25|broad_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 78,
+     "status": "pass"
+    },
+    "depth0.25|control": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "pass"
+    },
+    "depth0.25|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 76,
+     "status": "pass"
+    },
+    "depth0.50|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "depth0.50|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 9,
+     "status": "pass"
+    },
+    "depth0.50|broad_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 78,
+     "status": "pass"
+    },
+    "depth0.50|control": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "pass"
+    },
+    "depth0.50|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 76,
+     "status": "pass"
+    },
+    "mapq0|accessibility_dnase": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 9,
+     "status": "fail"
+    },
+    "mapq0|broad_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 78,
+     "status": "fail"
+    },
+    "mapq0|control": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "mapq0|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 76,
+     "status": "pass"
+    },
+    "nodedup|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "nodedup|accessibility_dnase": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 9,
+     "status": "fail"
+    },
+    "nodedup|broad_histone": {
+     "n_fail": 10,
+     "n_stats": 34,
+     "n_syn": 78,
+     "status": "fail"
+    },
+    "nodedup|control": {
+     "n_fail": 12,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "nodedup|narrow_histone": {
+     "n_fail": 12,
+     "n_stats": 34,
+     "n_syn": 76,
+     "status": "fail"
+    },
+    "readlen|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "readlen|broad_histone": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 38,
+     "status": "fail"
+    },
+    "readlen|control": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 20,
+     "status": "not testable"
+    },
+    "readlen|narrow_histone": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "runtype|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "runtype|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    }
+   }
+  },
+  "v6_r6_s6": {
+   "all": {
+    "depth0.125|accessibility_atac": {
+     "n_fail": 12,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.125|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 26,
+     "status": "fail"
+    },
+    "depth0.125|broad_histone": {
+     "n_fail": 13,
+     "n_stats": 34,
+     "n_syn": 160,
+     "status": "fail"
+    },
+    "depth0.125|control": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "depth0.125|narrow_histone": {
+     "n_fail": 8,
+     "n_stats": 34,
+     "n_syn": 164,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_atac": {
+     "n_fail": 4,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 26,
+     "status": "fail"
+    },
+    "depth0.25|broad_histone": {
+     "n_fail": 12,
+     "n_stats": 34,
+     "n_syn": 160,
+     "status": "fail"
+    },
+    "depth0.25|control": {
+     "n_fail": 12,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "depth0.25|narrow_histone": {
+     "n_fail": 8,
+     "n_stats": 34,
+     "n_syn": 164,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_atac": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 26,
+     "status": "pass"
+    },
+    "depth0.50|broad_histone": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 160,
+     "status": "fail"
+    },
+    "depth0.50|control": {
+     "n_fail": 14,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "depth0.50|narrow_histone": {
+     "n_fail": 9,
+     "n_stats": 34,
+     "n_syn": 164,
+     "status": "fail"
+    },
+    "mapq0|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 4,
+     "status": "not testable"
+    },
+    "mapq0|accessibility_dnase": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 26,
+     "status": "fail"
+    },
+    "mapq0|broad_histone": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 160,
+     "status": "fail"
+    },
+    "mapq0|control": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "mapq0|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 164,
+     "status": "pass"
+    },
+    "nodedup|accessibility_atac": {
+     "n_fail": 26,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "nodedup|accessibility_dnase": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 26,
+     "status": "fail"
+    },
+    "nodedup|broad_histone": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 160,
+     "status": "fail"
+    },
+    "nodedup|control": {
+     "n_fail": 6,
+     "n_stats": 34,
+     "n_syn": 36,
+     "status": "fail"
+    },
+    "nodedup|narrow_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 164,
+     "status": "fail"
+    },
+    "readlen|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "readlen|broad_histone": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 59,
+     "status": "fail"
+    },
+    "readlen|control": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 12,
+     "status": "not testable"
+    },
+    "readlen|narrow_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 26,
+     "status": "fail"
+    },
+    "runtype|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "runtype|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    }
+   },
+   "paired": {
+    "depth0.125|accessibility_atac": {
+     "n_fail": 12,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.125|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 13,
+     "status": "fail"
+    },
+    "depth0.125|broad_histone": {
+     "n_fail": 17,
+     "n_stats": 34,
+     "n_syn": 89,
+     "status": "fail"
+    },
+    "depth0.125|control": {
+     "n_fail": 18,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "depth0.125|narrow_histone": {
+     "n_fail": 15,
+     "n_stats": 34,
+     "n_syn": 84,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_atac": {
+     "n_fail": 4,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.25|accessibility_dnase": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 13,
+     "status": "fail"
+    },
+    "depth0.25|broad_histone": {
+     "n_fail": 16,
+     "n_stats": 34,
+     "n_syn": 89,
+     "status": "fail"
+    },
+    "depth0.25|control": {
+     "n_fail": 19,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "depth0.25|narrow_histone": {
+     "n_fail": 15,
+     "n_stats": 34,
+     "n_syn": 84,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_atac": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "depth0.50|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 13,
+     "status": "pass"
+    },
+    "depth0.50|broad_histone": {
+     "n_fail": 16,
+     "n_stats": 34,
+     "n_syn": 89,
+     "status": "fail"
+    },
+    "depth0.50|control": {
+     "n_fail": 19,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "depth0.50|narrow_histone": {
+     "n_fail": 13,
+     "n_stats": 34,
+     "n_syn": 84,
+     "status": "fail"
+    },
+    "mapq0|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 4,
+     "status": "not testable"
+    },
+    "mapq0|accessibility_dnase": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 13,
+     "status": "fail"
+    },
+    "mapq0|broad_histone": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 89,
+     "status": "fail"
+    },
+    "mapq0|control": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "mapq0|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 84,
+     "status": "pass"
+    },
+    "nodedup|accessibility_atac": {
+     "n_fail": 26,
+     "n_stats": 34,
+     "n_syn": 4,
+     "status": "fail"
+    },
+    "nodedup|accessibility_dnase": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 13,
+     "status": "fail"
+    },
+    "nodedup|broad_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 89,
+     "status": "fail"
+    },
+    "nodedup|control": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "nodedup|narrow_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 84,
+     "status": "fail"
+    },
+    "readlen|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "readlen|broad_histone": {
+     "n_fail": 28,
+     "n_stats": 34,
+     "n_syn": 9,
+     "status": "fail"
+    },
+    "readlen|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 2,
+     "status": "not testable"
+    },
+    "runtype|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "runtype|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    }
+   },
+   "single": {
+    "depth0.125|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "depth0.125|accessibility_dnase": {
+     "n_fail": 4,
+     "n_stats": 34,
+     "n_syn": 13,
+     "status": "fail"
+    },
+    "depth0.125|broad_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 71,
+     "status": "pass"
+    },
+    "depth0.125|control": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "pass"
+    },
+    "depth0.125|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 80,
+     "status": "pass"
+    },
+    "depth0.25|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "depth0.25|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 13,
+     "status": "fail"
+    },
+    "depth0.25|broad_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 71,
+     "status": "pass"
+    },
+    "depth0.25|control": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "pass"
+    },
+    "depth0.25|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 80,
+     "status": "pass"
+    },
+    "depth0.50|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "depth0.50|accessibility_dnase": {
+     "n_fail": 1,
+     "n_stats": 34,
+     "n_syn": 13,
+     "status": "fail"
+    },
+    "depth0.50|broad_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 71,
+     "status": "pass"
+    },
+    "depth0.50|control": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "pass"
+    },
+    "depth0.50|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 80,
+     "status": "pass"
+    },
+    "mapq0|accessibility_dnase": {
+     "n_fail": 5,
+     "n_stats": 34,
+     "n_syn": 13,
+     "status": "fail"
+    },
+    "mapq0|broad_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 71,
+     "status": "fail"
+    },
+    "mapq0|control": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "pass"
+    },
+    "mapq0|narrow_histone": {
+     "n_fail": 0,
+     "n_stats": 34,
+     "n_syn": 80,
+     "status": "pass"
+    },
+    "nodedup|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "nodedup|accessibility_dnase": {
+     "n_fail": 4,
+     "n_stats": 34,
+     "n_syn": 13,
+     "status": "fail"
+    },
+    "nodedup|broad_histone": {
+     "n_fail": 10,
+     "n_stats": 34,
+     "n_syn": 71,
+     "status": "fail"
+    },
+    "nodedup|control": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 18,
+     "status": "fail"
+    },
+    "nodedup|narrow_histone": {
+     "n_fail": 11,
+     "n_stats": 34,
+     "n_syn": 80,
+     "status": "fail"
+    },
+    "readlen|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "readlen|broad_histone": {
+     "n_fail": 2,
+     "n_stats": 34,
+     "n_syn": 50,
+     "status": "fail"
+    },
+    "readlen|control": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 12,
+     "status": "not testable"
+    },
+    "readlen|narrow_histone": {
+     "n_fail": 3,
+     "n_stats": 34,
+     "n_syn": 24,
+     "status": "fail"
+    },
+    "runtype|accessibility_atac": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    },
+    "runtype|accessibility_dnase": {
+     "n_fail": 0,
+     "n_stats": 0,
+     "n_syn": 0,
+     "status": "not testable"
+    }
+   }
+  }
+ }
+}

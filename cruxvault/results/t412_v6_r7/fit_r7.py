@@ -72,6 +72,7 @@ def dup_fit(cls):
     out["pbc2_median"], out["r_pairs_median"] = pbc2, rr
     inv = (pbc2 - 1.0 / rr) if (pbc2 and rr and rr > 0) else None
     out["inv_k"] = inv
+    out["weak"] = bool(best[1] >= 2.5 - 1e-9 or best[1] <= 1e-9)   # exponent at a grid edge
     out["cluster_size"] = round(1.0 / inv, 4) if (inv is not None and inv > 0) else None
     return out
 

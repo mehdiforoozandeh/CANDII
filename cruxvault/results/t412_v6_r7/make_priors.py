@@ -2,7 +2,7 @@
 the DNase-seq library field (library.var_only.DNase-seq removed; the H3K4me1 and control fields
 stay), plus the covariate-effect repairs of fits_r7.json (fit_r7.py, EIC real data):
 
-1. dedup (nodedup arm): dup.<class>.signal_exp refit with the depth-matched null, dup.mix.<class>
+1. dedup (nodedup arm; every class but the control, whose fit is weak): dup.<class>.signal_exp refit with the depth-matched null, dup.mix.<class>
    (share of the duplicates that follows the local rate), dup.cluster_size.<class> (NB copies
    per molecule from real PBC2) where measured. The base track is untouched (the dedup cap of
    C21 stays off), so the count model is unchanged by construction.
@@ -25,7 +25,12 @@ F = json.loads(fits_p.read_text())
 P.pop("library.var_only.DNase-seq")
 assert P["library.var_only.H3K4me1"] == 1.0 and P["library.var_only.chipseq-control"] == 1.0
 set_keys = {}
+# the control fit sits at the edge of the exponent grid (2.5): weak, so the control keeps its
+# round-6 duplicate keys (coordinator 2026-12-11)
+WEAK_DUP = ("control",)
 for cls, d in F["dup"].items():
+    if cls in WEAK_DUP:
+        continue
     set_keys[f"dup.{cls}.signal_exp"] = d["signal_exp"]
     set_keys[f"dup.mix.{cls}"] = d["mix"]
     if d["cluster_size"]:
