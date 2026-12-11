@@ -2,3 +2,5 @@ smoke	9904239
 train_s0	9904242
 train_s1	9904244
 train_s2	9904245
+smoke_state	FAILED (RoleError, average_h5 sources; 66 s x 2 CPU)
+train_state	9904242 9904244 9904245 CANCELLED by dependency, never ran

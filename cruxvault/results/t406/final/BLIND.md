@@ -1,6 +1,6 @@
 # Final EIC entry: train+val model, 3-seed average, truth-matched render (t406 E6)
 
-PI choice 2026-12-11 (`DECISIONS.md`, "PI: train the final EIC entry now"). Rebuild: `bash runall.sh`. Status: **training submitted; no blind score yet.** This file holds the setting, the checks and the pre-registration. The result section is written after the one score.
+PI choice 2026-12-11 (`DECISIONS.md`, "PI: train the final EIC entry now"). Rebuild: `bash runall.sh`. Status: **blocked at the pre-flight; no training ran; no blind score.** This file holds the setting, the checks and the pre-registration. The result section is written after the one score.
 
 ## Setting
 
@@ -29,6 +29,10 @@ PI choice 2026-12-11 (`DECISIONS.md`, "PI: train the final EIC entry now"). Rebu
 ## Cost
 
 Training: 3 jobs of 12 CPUs. The train-only seeds measured 40 to 62 CPU-h each (`run.json` wall_seconds x 12). The fair predict measured 483.8 CPU-h for one seed on Nibi (arrays 29905882 and 29953856, `sacct`). Three seeds are about 1,450 CPU-h. This is above the 100 CPU-h limit of the brief, so stage 2 of `runall.sh` waits for `BUDGET_OK=1`.
+
+## Pre-flight result (2026-12-11)
+
+The pre-flight (Fir 9904239) failed with `RoleError`: `eic_v1_3_average.h5` sums the control `ENCSR828HXJ.pooled.uniform.base` (cell C02, `train`), which the final dataset may not average over. Cell C02 has two control experiments: ENCSR828HXJ (`train`) and ENCSR815BDB (`val`). With `train_on_validation`, the dataset takes the smallest id, ENCSR815BDB, as the base view of the C02 control, so the train-only Average file no longer matches the training set. The check stopped at the first conflict, so other conflicts can exist. The 3 training jobs (9904242, 9904244, 9904245) were cancelled by the dependency and never ran. The kept-Average setting above is therefore not possible with this kit.
 
 ## Result
 
