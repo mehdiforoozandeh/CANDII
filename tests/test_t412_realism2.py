@@ -261,11 +261,13 @@ def test_gate_components():
 
 def test_calibration_in_band(fx):
     tc = fx["cal"]["tuning_cv"]
-    assert tc["n_assays"] == 12
+    assert tc["n_events"] == 2000              # resampled 16-track events (gate unit)
     lo, hi = R2.BAND
     assert lo <= tc["assay_pass_rate"] <= hi, tc
     ca = fx["cal"]["calibration"]
     assert ca["n_heldout_real"] == 48 and ca["status"] in ("calibrated", "too strict", "too lax")
+    assert ca["events"]["16"]["n_pool"] == ca["n_gated"] and ca["events"]["16"]["n_events"] > 0
+    assert fx["cal"]["interval"]["corr_resid"]["n"] >= 10
     assert all(0.5 <= v <= 1.0 for v in ca["per_stat_coverage"].values()), ca
     md = (fx["t"] / "cal" / "CALIBRATION.md").read_text()
     assert md.splitlines()[-1].startswith("Calibration: ")
@@ -290,13 +292,15 @@ def test_fresh_draw_passes(fx):
     q = _run(fx, "fresh")
     a = q["assays"][TARGET]
     assert a["n_syn_gated"] == 16 and a["high_weight"]
-    for layer in ("validity", "correlation"):
-        assert a["layers"][layer]["status"] == "pass", (layer, a["layers"][layer])
-    # a real-like set passes all 10 marginal statistics with probability near 0.9 by
-    # construction (calibrated rule), so allow one chance failure, never in W1 or short acf
-    st = a["layers"]["marginals"]["stats"]
-    fails = [k for k in R2.MARG_LAYER if st[k]["status"] != "pass"]
-    assert len(fails) <= 1, fails
+    assert a["layers"]["validity"]["status"] == "pass"
+    # a real-like set passes all 11 gate statistics with probability near 0.9 by construction
+    # (calibrated rule), so allow chance failures, never in W1 or short acf. Since C13r the
+    # per-track coverage is tuned so that a 16-track event passes at 0.90 (here 0.86 per
+    # track), and the 16 fresh tracks share one depth and one reference set, so their in/out
+    # counts are dependent: allow two
+    st = dict(a["layers"]["marginals"]["stats"], **{R2.CORR: a["layers"]["correlation"]})
+    fails = [k for k in R2.GATE_STATS if st[k]["status"] != "pass"]
+    assert len(fails) <= 2, fails
     assert not set(fails) & {"w1_log1p_cpm_25bp", "w1_log1p_cpm_1kb", "acf_25bp", "acf_100bp"}
     assert a["layers"]["count_model"]["status"] == "not run"
     # no count model / effects and 11 high-weight assays missing; "uncalibrated" when the
@@ -376,3 +380,115 @@ def test_run_cli(fx):
     for k in R2.MARG_GATE:                     # workers do not change the result
         assert math.isclose(a["layers"]["marginals"]["stats"][k]["value"],
                             b["layers"]["marginals"]["stats"][k]["value"])
+
+
+# ----------------------------------------------------------------------------- C13r repair
+
+def test_nan_rate_is_not_measurable():
+    assert R2._status(float("nan")) == "not measurable"
+    assert R2._status(None) == "not measurable"
+    assert R2._status(0.9) == "calibrated" and R2._status(0.5) == "too strict"
+    q, cm, ef = _stub()
+    q["calibration"]["qc2"] = "not measurable"
+    q = R2.apply_gate(q, cm, ef)
+    assert q["gate"]["status"] == "uncalibrated"
+    q.update(ungated_share=0.0)
+    assert R2.tail_lines(q)[1].startswith("Calibration: not measurable")
+
+
+def _entry_c(v, c=0.5, lo=0.4, hi=0.6, n=None):
+    e = R2._entry(v, c, lo, hi, "two", "depth_view")
+    if n:
+        e["n_ref"] = n
+    return e
+
+
+def _sc(v, gated=True):
+    st = {k: _entry_c(v) for k in R2.GATE_STATS}
+    return {"gated": gated, "stats": st}
+
+
+def test_resampled_events():
+    good = {"A": [_sc(0.5) for _ in range(10)], "B": [_sc(0.5) for _ in range(10)]}
+    ev = R2.resampled_events(good, {}, 16, 50)
+    assert ev["n_pool"] == 20 and ev["n_events"] == 50 and ev["pass_rate"] == 1.0
+    few = R2.resampled_events({"A": [_sc(0.5) for _ in range(5)]}, {}, 16, 50)
+    assert few["pass_rate"] is None and few["n_events"] == 0     # never a verdict
+    bad = {"A": [_sc(0.9) for _ in range(20)]}                    # every track outside
+    assert R2.resampled_events(bad, {}, 16, 20)["pass_rate"] == 0.0
+    assert R2.resampled_events(good, {}, 16, 30, seed=1) == R2.resampled_events(good, {}, 16, 30,
+                                                                               seed=1)
+
+
+def test_corr_model_coverage_flat_in_n():
+    # held-out deviation from the reference center shrinks like 1 / sqrt(N); the raw range of
+    # N reference medians under-covers at small N; the pooled N-scaled model does not
+    rng = np.random.default_rng(3)
+    ent = []
+    for _ in range(3000):
+        n = int(rng.choice([3, 4, 6, 10, 20]))
+        cz = 0.8
+        ent.append(_entry_c(math.tanh(cz + rng.normal(0, 0.4 / math.sqrt(n))), math.tanh(cz),
+                            n=n))
+    cr = R2.fit_corr_resid(ent[:1500])
+    assert cr["scale"][1] < -0.2                      # spread falls with N
+    for n in (3, 20):
+        sub = [R2.corr_interval(e, cr) for e in ent[1500:] if e["n_ref"] == n]
+        cov = np.mean([e["lo"] <= e["value"] <= e["hi"] for e in sub])
+        assert 0.84 <= cov <= 0.96, (n, cov)
+    assert R2.fit_corr_resid(ent[:5]) is None
+    assert R2.corr_interval(_entry_c(0.5), cr)["lo"] == 0.4      # no n_ref: unchanged
+
+
+def test_nearest_cov_relaxes_run_type_and_read_length():
+    sup = {"narrow_histone": {"run_types": {"single-ended": 10, "paired-ended": 1},
+                              "read_length": [36, 76], "log2_depth": [20.0, 26.0]}}
+    c = {"log2_depth": 24.0, "read_length": 150.0, "run_type": "paired-ended",
+         "run_type_pe": 1.0, "dedup": 1.0, "mapq0": 0.0}
+    cr, relaxed, reason = R2.nearest_cov("narrow_histone", c, sup)
+    assert reason == "" and relaxed == ["run type", "read length"]
+    assert cr["run_type"] == "single-ended" and cr["run_type_pe"] == 0.0
+    assert cr["read_length"] == 76.0 and c["read_length"] == 150.0   # input untouched
+    assert R2.nearest_cov("narrow_histone", dict(c, log2_depth=27.0), sup)[2] == "depth"
+    assert R2.nearest_cov("other", c, sup)[2] == "class"
+    ok = dict(c, run_type="single-ended", run_type_pe=0.0, read_length=36.0)
+    assert R2.nearest_cov("narrow_histone", ok, sup)[1:] == ([], "")
+
+
+def test_depth_match_thins_deep_tracks():
+    sup = {"narrow_histone": {"run_types": {"single-ended": 10}, "read_length": [36, 36],
+                              "log2_depth": [20.0, 25.0]}}
+    vers = {"A": {f"C{i}": [24.0, 23.0, 22.0, 21.0] for i in range(4)}}
+    P = dict(R2.DEFAULT_INTERVAL)
+    row = {"assay": "A", "assay_class": "narrow_histone", "cell": "S", "depth_reads": str(2 ** 24)}
+    assert R2.depth_match(row, {}, sup, vers, P) == (1.0, 24.0)
+    deep = dict(row, depth_reads=str(2 ** 26))
+    rate, d = R2.depth_match(deep, {}, sup, vers, P)
+    assert d == 24.5 and math.isclose(rate, 2.0 ** -1.5)   # versions within 0.5 log2, in range
+    lone = {"A": {"C0": [24.0]}}
+    assert R2.depth_match(deep, {}, sup, lone, P) == (1.0, 26.0)     # no match: unchanged
+
+
+def test_paired_end_track_gated_by_nearest_settings(fx, tmp_path):
+    rng = np.random.default_rng(5)
+    srows = []
+    for j in range(4):
+        x = rng.poisson(2.0 ** 23.3 / SCALE / N, N).astype(np.uint32)
+        mid = f"SYNPE{j:04d}V0.pooled.uniform.base"
+        p = tmp_path / "pe" / mid / "counts.h5"
+        _write(p, x)
+        srows.append(_row(mid, mid[:-20], TARGET, "narrow_histone", f"pe{j}", p, 2.0 ** 23.3,
+                          run_type="paired-ended", read_length="150"))
+    d = tmp_path / "pe" / "tables" / "synth"
+    _table(d, srows)
+    q = R2.run(fx["real"], d, fx["feat"], fx["excl"], fx["cal_path"], tmp_path / "out",
+               expect_high_weight=None)
+    a = q["assays"][TARGET]
+    assert a["n_syn_gated"] == 4 and a["n_syn_nearest"] == 4
+    assert q["ungated_share"] == 0.0 and q["nearest_share"] == 1.0
+    assert q["nearest_axes"] == {"run type": 4, "read length": 4}
+    assert all(c["nearest_settings"] for c in q["cells"])
+    md = (tmp_path / "out" / "QC2.md").read_text()
+    assert "Nearest settings (D27): 1.000" in md and "| nearest settings |" in md
+    with open(tmp_path / "out" / "qc2_tracks.tsv") as fh:
+        assert {r["nearest"] for r in csv.DictReader(fh, delimiter="\t")} == {"run type,read length"}
