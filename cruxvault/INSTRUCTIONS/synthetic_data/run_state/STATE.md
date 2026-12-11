@@ -9,12 +9,12 @@ G1/G12: a generator whose synthetic tracks pass the rebuilt covariate-aware real
 Open-ended (D10). First measured result: QC v2 calibration and baseline on v4_small/v5_small (chunk C13b, wave 2).
 
 ## In flight
-Plan: run_state/PLAN.md (copy of .orchestrate/plan_v6.md; its Log is the run memory). Wave 1 merged into exp/t412-synthetic-data at aaec9cf8 except the noise fit: C14 is on retry 1 (its count-model calibration scored single tracks, but the gate scores per-assay median curves; the old 0.750 is void). Worktree .claude/worktrees/.orchestrate-wt/jolly-agnesi-85fd07/C14.
+Plan: run_state/PLAN.md (copy of .orchestrate/plan_v6.md; its Log is the run memory). Waves 1 and 2 merged into exp/t412-synthetic-data (827f0000): noise fit, effects check, library variation, nuisance bounds, gap table, label-only test, QC v2 code, generator v6 (with the PE fix and D29). QC v2 per-track rule failed calibration twice (0.603 held-out real pass). PI ruling D30: compare per measurement the synthetic set with the real set; real must pass at 90%. Chunk C13s builds that set-level rule; worktree .claude/worktrees/.orchestrate-wt/jolly-agnesi-85fd07/C13s.
 
 ## Next
-1. Review and merge the C14 retry.
-2. Wave 2 from the merged branch: C13b, the realism check v2 baseline on v4_small and v5_small with calibration on untouched val tracks; C20, generator v6 wiring (NB noise from C14, library variation from C16 per D28, nuisance bounds from C17).
-3. If a calibration is not 'calibrated', run C13r; else wave 3, C21.
+1. Review and merge C13s. If not calibrated, repair again (D30: keep working until real passes 90%).
+2. Wave 3, C21: rescore the five ablation sets with the calibrated check.
+3. Wave 4, C22: generator v6 round 1, library variation vs the Average alone (D28), both with NB noise.
 
 ## Open asks to the PI
 none.

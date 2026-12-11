@@ -46,3 +46,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-11T00:27Z glossary: blocked reply with noisier
 - 2026-12-11T00:33Z C20 PE fix done; code review running
 - 2026-12-11T00:59Z C13r merged: QC v2 still too strict (0.603); asking PI how to calibrate
+- 2026-12-11T01:49Z PI D30: realism check = per-measurement distribution comparison, real must pass 90%; C13s spawned
