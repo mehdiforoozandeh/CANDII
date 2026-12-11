@@ -219,7 +219,8 @@ class Model(MiniCandi):
                                      "needs average_input = true and read_start off")
                 self.xcell_early = XC.CrossCellEarly(D_TRACK, k)
             else:
-                self.xcell_mid = XC.CrossCellMid(self.chans[-1], A, k, N_HEADS)
+                self.xcell_mid = XC.CrossCellMid(self.chans[-1], A, k, N_HEADS,
+                                                 cfg.get("cross_cell_mid_start", "gate"))
             self.xcell_fusion = fusion
 
     # ------------------------------------------------------------------ construction

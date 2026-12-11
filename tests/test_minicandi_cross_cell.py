@@ -87,6 +87,23 @@ def test_intermediate_starts_as_identity():
     assert torch.equal(out, seq)
 
 
+def test_intermediate_out_start_is_identity_and_trains_at_once():
+    torch.manual_seed(0)
+    B, L, A, K, d = 2, 64, 36, 3, 16
+    g = XC.CrossCellMid(d, A, K, 4)
+    torch.manual_seed(0)
+    o = XC.CrossCellMid(d, A, K, 4, start="out")
+    seq = torch.randn(B, L // 16, d)
+    x, m = torch.rand(B, L, A, K), torch.rand(B, A, K) > 0.2
+    assert torch.equal(o(seq, x, m, 16), seq)
+    for mod in (g, o):
+        mod(seq, x, m, 16).pow(2).sum().backward()
+    assert g.q.weight.grad.abs().max() == 0                      # zero gate: branch gets no gradient
+    assert o.out.weight.grad.abs().max() > 0                     # zero out: the branch trains
+    with pytest.raises(ValueError):
+        XC.CrossCellMid(d, A, K, 4, start="half")
+
+
 def _base_and_x(env, fusion):
     """A base model and a cross-cell model holding the base weights (init_from's load rule)."""
     torch.manual_seed(0)
@@ -239,4 +256,5 @@ def test_init_from_loads_the_base_and_refuses_other_keys(env, tmp_path):
 def test_config_keys_are_known():
     T.check_config_keys(_cfg(cross_cell="attention", cross_cell_fusion="early", cross_cell_k=8,
                              cross_cell_pool="ontology", cross_cell_corr="x",
-                             cross_cell_ontology="y", init_from="z"))
+                             cross_cell_ontology="y", init_from="z",
+                             cross_cell_mid_start="out"))

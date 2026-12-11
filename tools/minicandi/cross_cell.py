@@ -9,6 +9,11 @@ Config keys (all absent = today's model and today's batches, bit for bit; tests/
                        the cells' tracks; the result is added through a per-channel gate that starts
                        at 0, so at the start the model is the base model exactly. The Average
                        channel stays.
+  cross_cell_mid_start How "intermediate" starts as the base model: "gate" (default) zeroes the
+                       per-channel gate, so the attention branch gets no gradient until the gate
+                       grows (in the t409 first pass it stayed below 0.009); "out" sets the gate
+                       to 1 and zeroes the output projection instead, so the branch trains at once.
+                       Both start exactly at the base model.
   cross_cell_k         K (default 8).
   cross_cell_pool      "empirical" (default) or "ontology".
   cross_cell_corr      TSV `m1, m2, r`: Pearson r of log1p counts on chr21 between two training
@@ -39,6 +44,7 @@ import torch
 from torch import nn
 
 FUSIONS = ("early", "intermediate")
+MID_STARTS = ("gate", "out")
 POOLS = ("empirical", "ontology")
 K_DEFAULT = 8
 D_RANK = 4          # rank-slot embedding width of the early score MLP
@@ -191,8 +197,10 @@ class CrossCellMid(nn.Module):
     """Bottleneck tokens [B, Lb, d] cross-attend, per position, to K rank-slot tokens built from the
     neighbours' log1p rates pooled to the bottleneck stride; added through a zero-started gate."""
 
-    def __init__(self, d_model: int, n_tracks: int, k: int, n_heads: int):
+    def __init__(self, d_model: int, n_tracks: int, k: int, n_heads: int, start: str = "gate"):
         super().__init__()
+        if start not in MID_STARTS:
+            raise ValueError(f"cross_cell_mid_start {start!r}: one of {MID_STARTS}")
         self.k, self.h = k, n_heads
         self.kv_in = nn.Linear(2 * n_tracks, d_model)          # pooled values and slot masks
         self.rank = nn.Parameter(torch.randn(k, d_model) * 0.02)
@@ -201,7 +209,10 @@ class CrossCellMid(nn.Module):
         self.q = nn.Linear(d_model, d_model)
         self.kv = nn.Linear(d_model, 2 * d_model)
         self.out = nn.Linear(d_model, d_model)
-        self.gate = nn.Parameter(torch.zeros(d_model))
+        self.gate = nn.Parameter(torch.zeros(d_model) if start == "gate" else torch.ones(d_model))
+        if start == "out":
+            nn.init.zeros_(self.out.weight)
+            nn.init.zeros_(self.out.bias)
 
     def forward(self, seq: torch.Tensor, x_cross: torch.Tensor, x_mask: torch.Tensor,
                 stride: int) -> torch.Tensor:
