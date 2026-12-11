@@ -1,0 +1,52 @@
+cell	term_id	term_name	classification	organ_slims	system_slims	cell_slims	developmental_slims
+C01	UBERON:0001013	adipose tissue	tissue	connective tissue;adipose tissue			mesoderm
+C02	UBERON:0002369	adrenal gland	tissue	adrenal gland;endocrine gland	endocrine system		mesoderm;ectoderm
+C03	UBERON:0002369	adrenal gland	tissue	adrenal gland;endocrine gland	endocrine system		mesoderm;ectoderm
+C04	UBERON:0000305	amnion	tissue	placenta;extraembryonic component	reproductive system		mesoderm
+C05	EFO:0005725	BE2C	cell line	brain	central nervous system	neural cell;cancer cell;stem cell;neuroblastoma cell	ectoderm
+C06	CL:2000044	brain microvascular endothelial cell	primary cell	epithelium;vasculature;blood vessel;brain	circulatory system;central nervous system	epithelial cell;neural cell;endothelial cell	mesoderm;ectoderm
+C07	EFO:0001099	Caco-2	cell line	large intestine;colon;intestine	digestive system	cancer cell	endoderm
+C08	CL:0002548	cardiac fibroblast	primary cell	connective tissue;heart	circulatory system	connective tissue cell;cardiocyte;fibroblast	mesoderm
+C09	CL:0000897	CD4-positive, alpha-beta memory T cell	primary cell	bodily fluid;blood	immune system	CD4+ T cell;T cell;leukocyte;hematopoietic cell	
+C10	UBERON:0003124	chorion	tissue	extraembryonic component			mesoderm
+C11	CL:2000041	dermis microvascular lymphatic vessel endothelial cell	primary cell	skin of body;lymphatic vessel;vasculature;blood vessel;epithelium	circulatory system;integumental system;immune system	epithelial cell;endothelial cell	mesoderm;ectoderm
+C12	EFO:0007074	DND-41	cell line	bodily fluid;blood	immune system	T cell;leukocyte;hematopoietic cell	mesoderm
+C13	UBERON:0000016	endocrine pancreas	tissue	pancreas	endocrine system		endoderm
+C14	EFO:0007076	ES-I3	cell line	embryo		embryonic cell;stem cell	
+C15	EFO:0002179	G401	cell line	kidney	excretory system	cancer cell	mesoderm
+C16	EFO:0002783	GM06990	cell line	bodily fluid;blood	immune system	leukocyte;hematopoietic cell;B cell	mesoderm
+C17	EFO:0003042	H1	cell line	embryo		embryonic cell;stem cell	
+C18	EFO:0003045	H9	cell line	embryo		embryonic cell;stem cell	
+C19	EFO:0007598	HAP-1	cell line	bone marrow;bone element	skeletal system;immune system	cancer cell	mesoderm
+C20	UBERON:0002084	heart left ventricle	tissue	heart	circulatory system		mesoderm
+C21	CL:0000837	hematopoietic multipotent progenitor cell	in vitro differentiated cells	bodily fluid;blood		progenitor cell;hematopoietic cell	mesoderm
+C22	EFO:0002793	HL-60	cell line	bodily fluid;blood	immune system	cancer cell;leukocyte;hematopoietic cell	mesoderm
+C23	EFO:0001196	IMR-90	cell line	lung;connective tissue	respiratory system	connective tissue cell;fibroblast	endoderm
+C24	EFO:0002067	K562	cell line	bodily fluid;blood	immune system	cancer cell;leukocyte;hematopoietic cell	mesoderm
+C25	EFO:0005694	KMS-11	cell line	bone element	skeletal system	hematopoietic cell	mesoderm
+C26	UBERON:0004264	lower leg skin	tissue	skin of body;limb	integumental system		ectoderm
+C27	CL:0000134	mesenchymal stem cell	in vitro differentiated cells	connective tissue		connective tissue cell;stem cell	mesoderm
+C28	EFO:0002234	MG63	cell line	bone element	skeletal system	cancer cell	mesoderm
+C29	CL:0002324	myoepithelial cell of mammary gland	primary cell	mammary gland;epithelium;exocrine gland	integumental system;exocrine system	epithelial cell	mesoderm;ectoderm
+C30	EFO:0003044	NCI-H460	cell line	lung;epithelium	respiratory system	epithelial cell;cancer cell	endoderm
+C31	EFO:0001221	NCI-H929	cell line	bone marrow;bone element	skeletal system;immune system	cancer cell;leukocyte;hematopoietic cell;B cell	mesoderm
+C32	CL:0000047	neuronal stem cell	in vitro differentiated cells	embryo	central nervous system	neural cell;stem cell	ectoderm
+C33	UBERON:0002021	occipital lobe	tissue	brain	central nervous system		ectoderm
+C34	EFO:0006711	OCI-LY7	cell line	bodily fluid;blood	immune system	cancer cell;leukocyte;hematopoietic cell;B cell	mesoderm
+C35	UBERON:0010414	omental fat pad	tissue	connective tissue;adipose tissue			mesoderm
+C36	CL:2000001	peripheral blood mononuclear cell	primary cell	bodily fluid;blood	immune system	mononuclear cell;leukocyte;hematopoietic cell	mesoderm
+C37	UBERON:0002367	prostate gland	tissue	prostate gland	reproductive system		endoderm;mesoderm
+C38	EFO:0007610	RWPE2	cell line	epithelium;prostate gland	reproductive system	epithelial cell	endoderm;mesoderm
+C39	EFO:0005722	SJCRH30	cell line	connective tissue;musculature of body	musculature	connective tissue cell;cancer cell;fibroblast	mesoderm
+C40	EFO:0002330	SJSA1	cell line	bone element	skeletal system	cancer cell	mesoderm
+C41	EFO:0005720	SK-MEL-5	cell line	epithelium;skin of body	integumental system	epithelial cell;cancer cell	ectoderm
+C42	CL:0011022	fibroblast of skin of back	primary cell	connective tissue;skin of body	integumental system	connective tissue cell;fibroblast	ectoderm
+C43	UBERON:0002097	skin of body	tissue	skin of body	integumental system		ectoderm
+C44	EFO:0001247	T47D	cell line	mammary gland;epithelium;exocrine gland	integumental system;exocrine system	epithelial cell;cancer cell	ectoderm
+C45	UBERON:0000473	testis	tissue	testis;gonad	reproductive system		
+C46	CL:0000351	trophoblast cell	in vitro differentiated cells	extraembryonic component;embryo			
+C47	UBERON:0008952	upper lobe of left lung	tissue	lung	respiratory system		endoderm
+C48	UBERON:0001255	urinary bladder	tissue	urinary bladder	excretory system		mesoderm
+C49	UBERON:0000995	uterus	tissue	uterus	reproductive system		
+C50	UBERON:0000996	vagina	tissue	vagina	reproductive system		mesoderm
+C51	EFO:0005715	WERI-Rb-1	cell line	eye	sensory system	neural cell;cancer cell	ectoderm

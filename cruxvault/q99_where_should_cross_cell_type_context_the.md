@@ -35,9 +35,9 @@ names the architecture change for the scaled miniCANDI if any fusion point lifts
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-**3 children** · open 3, leaning 0, settled 0, parked 0
+**3 children** · open 1, leaning 2, settled 0, parked 0
 
-- `h104` [[h104_late_fusion_a_chromimpute_like_ridge_reg|Late fusion: a ChromImpute-like ridge regression that stacks miniCANDI's prediction with the same assay in nearest training cells raises sparse-set gwcorr over miniCANDI alone]] — *open*
-- `h105` [[h105_early_fusion_an_attention_over_the_same_|Early fusion: an attention over the same assay in K=8 training cells, replacing the Average input channel and fine-tuned from t401, raises sparse-set gwcorr over a matched fine-tune with no cross-cell input]] — *open*
+- `h104` [[h104_late_fusion_a_chromimpute_like_ridge_reg|Late fusion: a ChromImpute-like ridge regression that stacks miniCANDI's prediction with the same assay in nearest training cells raises sparse-set gwcorr over miniCANDI alone]] — *leaning · moderate*
+- `h105` [[h105_early_fusion_an_attention_over_the_same_|Early fusion: an attention over the same assay in K=8 training cells, replacing the Average input channel and fine-tuned from t401, raises sparse-set gwcorr over a matched fine-tune with no cross-cell input]] — *leaning · weak*
 - `h106` [[h106_intermediate_fusion_cross_attention_from|Intermediate fusion: cross-attention from the U-Net bottleneck or decoder features to the same assay in K=8 training cells, fine-tuned from t401 behind a zero gate, raises sparse-set gwcorr over the matched control and over early fusion]] — *open*
 <!-- crux:ledger:end -->
