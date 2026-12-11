@@ -54,3 +54,14 @@ def test_predict_n_nearest_sets_the_regression_constant(monkeypatch):
     monkeypatch.setattr(LT.XR, "main", lambda argv: seen.update(k=LT.XR.N_NEAREST, argv=argv) or 0)
     assert LT.cmd_predict(["--n-nearest", "10", "--task", "3"]) == 0
     assert seen == {"k": 10, "argv": ["predict", "--task", "3"]}
+
+
+def test_random_ranker_is_a_fixed_permutation():
+    base = lambda store, q, cands, chrom=None: sorted((c, 1.0 - int(c[1:]) / 10) for c in cands)  # noqa: E731
+    rank = LT.random_ranker(0, base)
+    cands = [f"c{i}" for i in range(8)]
+    a = rank(_Store(), {"x": "c9.x"}, cands)
+    assert sorted(a) == sorted(base(None, {}, cands))           # same cells, same similarities
+    assert a == rank(_Store(), {"x": "c9.x"}, cands[::-1])      # input order does not matter
+    assert [c for c, _ in a] != cands                           # not the similarity order
+    assert a != rank(_Store(), {"x": "c8.x"}, cands)            # another query, another order

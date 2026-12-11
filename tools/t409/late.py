@@ -1,12 +1,13 @@
 """t409 late fusion: the ChromImpute-like regression (tools/t406/xcell_regress.py) blended with
 miniCANDI's prediction after both are made.
 
-    python -m tools.t409.late predict <xcell_regress predict args> [--pool empirical|ontology
+    python -m tools.t409.late predict <xcell_regress predict args> [--pool empirical|ontology|random
         --ontology ontology.tsv]
         -> xcell_regress's outputs. `ontology` reorders every nearest-cell list (the target's
            and each fit cell's): the cells close to the query cell in ontology.tsv first, by score,
            ties by xcell_regress's own similarity order; then the rest in that order. `empirical`
-           is xcell_regress unchanged. --n-nearest sets xcell_regress's N_NEAREST (default 5).
+           is xcell_regress unchanged. `random` orders every list at random (fixed seed), a
+           control with the same feature count and no similarity. --n-nearest sets xcell_regress's N_NEAREST (default 5).
     python -m tools.t409.late blend --a DIR --b DIR --out DIR [--weight-a 0.5]
         [--rescale-b DEPTH --index tracks.tsv]
         -> DIR/counts/<track>.h5, group mu: expm1(w log1p(mu_a) + (1 - w) log1p(mu_b)) per bin,
@@ -59,9 +60,24 @@ def ontology_ranker(close: dict, base=XR.rank_cells):
     return rank
 
 
+def random_ranker(seed: int = 0, base=XR.rank_cells):
+    """A drop-in for XR.rank_cells that orders the candidates at random: a control for the
+    neighbour pools, with the same number of nearest-cell features but no similarity. The order
+    is fixed by the seed, the query cell and the candidate set, so a rerun is identical."""
+    import zlib
+
+    def rank(store, query: dict, candidates, chrom=XR.SIM_CHROM):
+        ranked = sorted(base(store, query, candidates, chrom), key=lambda cs: cs[0])
+        cells = sorted({store.cell(m) for m in query.values()})
+        key = zlib.crc32("|".join([str(seed), *cells, *(c for c, _ in ranked)]).encode())
+        order = np.random.default_rng(key).permutation(len(ranked))
+        return [ranked[i] for i in order]
+    return rank
+
+
 def cmd_predict(argv) -> int:
     ap = argparse.ArgumentParser(add_help=False)
-    ap.add_argument("--pool", choices=["empirical", "ontology"], default="empirical")
+    ap.add_argument("--pool", choices=["empirical", "ontology", "random"], default="empirical")
     ap.add_argument("--ontology")
     ap.add_argument("--n-nearest", type=int)
     a, rest = ap.parse_known_args(argv)
@@ -71,6 +87,8 @@ def cmd_predict(argv) -> int:
         if not a.ontology:
             raise SystemExit("--pool ontology needs --ontology")
         XR.rank_cells = ontology_ranker(read_ontology(a.ontology))
+    elif a.pool == "random":
+        XR.rank_cells = random_ranker()
     return XR.main(["predict", *rest])
 
 
