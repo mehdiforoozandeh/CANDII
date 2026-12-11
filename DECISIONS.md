@@ -266,3 +266,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice: rebuild the training Average and the blind Average from the train+val tracks before the final training (about 24 CPU-h).
 - Options: (a) rebuild; (b) keep the train-only Average and patch the conflicting control roles.
 - Reason: under train+val, one control (ENCSR815BDB, validation) becomes a base control, and the train-only Average fails the role check. An Average built from the actual training set is the fair input. Blind predict for 3 seeds (about 1,450 CPU-h, measured 483.8 CPU-h for one seed) goes to the PI, because it is far above the stated 100 CPU-h.
+
+## 2026-12-11 PI: predict all 3 seeds for the final blind entry
+- Choice (PI, AskUserQuestion): predict the blind targets with all 3 final-model seeds, about 1,450 CPU-h (483.8 CPU-h per seed, measured).
+- Options: (a) all 3 seeds; (b) 1 seed now and 2 later (two blind scores); (c) 1 seed only.
+- Reason: the fairness rules define the final entry as the 3-seed mean.
