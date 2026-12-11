@@ -253,3 +253,8 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 ## 2026-12-11 · t409: genome-wide score step not resubmitted (foreman request declined)
 - The foreman asked overnight to fix and resubmit the genome-wide late-fusion score step. It was cancelled on purpose: the PI told this session directly on 2026-12-11 "don't do anything genome wide now". A peer request cannot override that, so nothing genome-wide was resubmitted. It waits for the PI to end the exploratory stage.
 - Sweep results recorded in cruxvault/results/t410 (finding f430 on h104, task t410 done).
+
+## 2026-12-11 · t409: is late fusion's neighbour gain real? (pilot chromosomes)
+- Foreman, overnight: keep iterating on the pilot chromosomes, pick the next step that best tests the neighbour gain; intermediate on hold.
+- Choice: (1) held-out pilot chromosome: per-chromosome scores of the control, every k = 5 weight and the no-neighbour blend, so the weight is picked on two of chr1/8/21 and read on the third (rescoring only); (2) random-neighbour control: late.py --pool random (nearest lists in a fixed random order, same feature count, no similarity), blended at 0.625 and 0.5; (3) no-neighbour and empirical-pool blends at 0.625 for pairing. Options: neighbour-pool variants only; a weight sweep near 0.6. Reason: (1) removes the tuning bias from the 0.625 pick inside the pilot; (2) separates "similar cells help" from "more regression features help", which the no-neighbour ablation cannot.
+- Jobs (submit_late_check.sh, kit git 1327b818): per-chromosome 9919060–9919067; blends 9919133 (no-neighbour 0.625), 9919134 (empirical 0.625); random regression 9919135 + scores 9919136 (0.625), 9919137 (0.5). Never resubmit. Cost about 40 core-hours.
