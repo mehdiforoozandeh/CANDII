@@ -9,13 +9,12 @@ G1/G12: a generator whose synthetic tracks pass the rebuilt covariate-aware real
 Open-ended (D10). First measured result: QC v2 calibration and baseline on v4_small/v5_small (chunk C13b, wave 2).
 
 ## In flight
-Nothing running. HOLD (foreman 2026-12-11): no new round, training or genome-wide work until the PI rules on the gate bar. Round 6 merged: high-weight pass 3/2/3, failing pairs 17/18/14 (round 5: 11/12/8, spread 4). H3K4me1 fitted field fixed its failures; DNase fitted field added failures. Effects scorer back on v1 (v2 too lax by its own band; D35 suspended).
+C13f (gate bar with effect floor, D36): builder running in chunk/t412cfx-C13f; calibrates the floor on real tracks only (chr21), commits it, then rescores rounds 4-6 QC only. No generator round running.
 
 ## Next
-1. After the PI rules: round 7 default = round 6 without the DNase field (keep the H3K4me1 field); a QC chunk for the gate bar if option (a).
-2. Recalibrate the effects check change (D35) inside its band, or drop it.
+1. Review C13f; merge if the full gate passes real >= 0.90 and v5_small still fails.
+2. If a round passes the new bar: training test on pilot chromosomes (D36, D20 share sweep, D6 bar). If none passes: round 7 (round 6 without the DNase field).
 3. Version-6 figures (C23).
 
 ## Open asks to the PI
-(i) Gate bar: all 8 high-weight assays must pass, but real sets pass all 8 only ~0.40 (0.892^8). Recommend: bar where real passes 90% (at most 2 of 8 failing) plus an effect-size floor from real-vs-real differences.
-(ii) A round-5 builder reported a hook blocked Write/Edit in its worktree and wrote files with shell commands instead; round-6 builder told to stop and report instead.
+(ii) A round-5 builder reported a hook blocked Write/Edit in its worktree and wrote files with shell commands instead; round-6 builder told to stop and report instead. Recommend: look into it, report only.
