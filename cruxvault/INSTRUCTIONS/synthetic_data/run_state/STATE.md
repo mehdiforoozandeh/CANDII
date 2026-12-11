@@ -13,7 +13,7 @@ Round 6 of generator version 6 (builder running; worktree C24r6): default = Aver
 
 ## Next
 1. Review and merge round 6.
-2. PI answer on the gate bar (below), then a QC chunk if (a).
+2. HOLD after round 6 merges (foreman 2026-12-11): no new round until the PI rules on the gate bar; then a QC chunk if (a).
 3. Version-6 figures (C23).
 
 ## Open asks to the PI
