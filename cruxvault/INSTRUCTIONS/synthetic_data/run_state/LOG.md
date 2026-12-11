@@ -50,3 +50,8 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-11T02:22Z C13s set-level realism check calibrated 0.892 (SE 0.022); under review
 - 2026-12-11T02:24Z C13s merged (realism check calibrated 0.892); C21 ablation rescoring and C22 v6 round 1 spawned
 - 2026-12-11T02:41Z C21 merged: the dedup cap is the v5 transform that hurts realism most
+- 2026-12-11T03:39Z C22 v6 round 1: gate fail, 0/8; Average alone beats library variation; asking PI per D28
+- 2026-12-11T05:38Z glossary: blocked reply with correlate
+- 2026-12-11T09:23Z glossary: blocked reply with d3, d30, h3f3a
+- 2026-12-11T09:41Z glossary: blocked reply with wobble
+- 2026-12-11T09:43Z PI D31: round 2 builds on the Average alone; library variation later, smaller
