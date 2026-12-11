@@ -123,7 +123,7 @@ def bin_measures(real_rows, real_root, syn_sets, xids, workers) -> list:
 
 def _summ(scored: dict) -> dict:
     out = {}
-    for key, kv in scored.items():
+    for key, kv in scored["covariates"].items():
         for cls, cv in kv["classes"].items():
             st = cv.get("stats", {})
             fails = sorted(s for s, e in st.items() if e.get("status") == "fail")
