@@ -971,3 +971,13 @@ control arm contains (C19). The plan does not settle it.
 ## Log
 - 2026-12-10 plan review (cold, opus): amend; 13 must-fix items applied by planner. C10 closed, Solar 513178 cancelled. PI D25: label-only arm = planted-biology synthetic, own category, bar to beat.
 - 2026-12-10 wave 1 spawned from exp/t412-synthetic-data: C13a C14 C15 C16 C17 C18 C19.
+- 2026-12-10 C18 done (a54331b0): 7 of 8 blind cells have zero training rows; 35 allocation cells (33 extrapolation). Diff 4191 lines (code 497): held for a wave-1 batch review before merge.
+- 2026-12-10 C15 done (72d4bd49): Effects calibration: calibrated (0.917), 11/12 val cells; control/DNase/runtype untested (<3 val pairs). Held for batch review.
+- 2026-12-10 C13a done (74d7a1c6): realism2 code, 25 tests; fixture CV assay pass 0.917. Risk: val calibration has ~50 tracks, 'too lax' likely (C13b/C13r). Held for batch review.
+- 2026-12-10 C17 done (8f1cc3ef): 5/5 nuisance params measured; lab SDs below v4 (snr .167, gc 1.69, frag 17.9 bp), platform gc 1.10 (2.75x v4); nb_size_mult not above null. Only 3-4 labs. Held for batch review.
+- 2026-12-10 C14 done (a645c5e0): NB with dispersion trend fitted (158 pairs); Count-model calibration: too strict (0.750, 36 held-out tracks, SE 0.072) -> C13r must repair the count-model check; chipseq-control pr control 0.08 unexplained. Held for batch review.
+- 2026-12-10 C16 done (24dee9bc): fitted 16/23 inside range vs Average alone 18, null 7 (seed noise ~1). Bound binds; retry 1 with [1e4,1e6] (D26).
+- 2026-12-10 C19 done (c6848891): Verdict mixed; label-only arm responds to read length like original_aug (r .751 vs .752, diff -0.001 [-0.155,+0.169]); gain within base-arm seed noise; no arm diff on depth/nodedup/MAPQ0. 3.27 GPU-h. Held for batch review.
+- 2026-12-10 C16 retry 1 done (e1c54085): 13/23 vs Average 18, null 7; acf_10kb/100kb too high; hypothesis: Poisson-only noise. Wave 1 complete; code review next.
+- 2026-12-10 review (opus, read-only): 108 tests pass on merged tree; merged C13a C15 C16 C17 C18 C19. C16 note: real acf range built from train+val (plan says val); fit reads no val; accepted. C17 bounds near min/max of 3-6 groups: C20 clipping is expected.
+- 2026-12-10 C14 send back (retry 1): calibration scored per track, gate scores per-assay median curve; "too strict (0.750)" void until recomputed.
