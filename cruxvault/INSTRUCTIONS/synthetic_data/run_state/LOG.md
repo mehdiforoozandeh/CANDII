@@ -41,3 +41,7 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-10T23:59Z merged 6 of 7 wave-1 chunks; C14 sent back: count-model calibration used the wrong unit, 0.750 void
 - 2026-12-11T00:04Z C14 retry merged: count-model calibration calibrated 0.967 (weak); wave 2 spawned (C13b, C20)
 - 2026-12-11T00:15Z C13b merged: QC v2 calibration not measurable per assay (too strict by default); correlation interval covers 0.70; C13r repair spawned
+- 2026-12-11T00:15Z glossary: blocked reply with correlate
+- 2026-12-11T00:27Z C20 v6 wired; sent back for PE mate-overlap overdispersion
+- 2026-12-11T00:27Z glossary: blocked reply with noisier
+- 2026-12-11T00:33Z C20 PE fix done; code review running

@@ -929,6 +929,9 @@ def view_effects(st: dict, P: dict, rng) -> dict:
         if se > 0:
             e = float(rng.normal(0, se))
             fx[k] = fx[k] * math.exp(e) if k in ("snr", "nb_mult") else fx[k] + e
+    if any(k.startswith("nuisance.") for k in P):     # version 6 (D29): measured per-lab values
+        for k, param in NUISANCE_OF.items():          # and their SE perturbations stay in range
+            fx[k] = NU.bound(fx[k], param, P)
     fx["measured"] = ",".join(k for k in keys if keys[k] in P)
     for i, name in enumerate(("map_z_se", "map_z_pe", "map_z_sepe")):
         fx[name] = float(rng.standard_normal())

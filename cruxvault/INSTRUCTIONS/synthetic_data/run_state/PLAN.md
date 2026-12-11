@@ -985,3 +985,6 @@ control arm contains (C19). The plan does not settle it.
 - 2026-12-10 wave 2 spawned from ada4b13e: C13b, C20.
 - 2026-12-10 C13b accepted (30f59e7c), merged: Calibration too strict (n/a: no val assay has >=3 gated tracks; correlation coverage 0.704); v4_small 5/27, v5_small 3/27; ungated share 0.489; D27 not implemented. C13r spawned.
 - 2026-12-10 C13r spawned from 4fbdab1f (calibration unit, correlation interval 0.704, D27 nearest settings).
+- 2026-12-10 C20 done (8aed2883): v6 wired, v4/v5 digests bit-exact, smoke 513344 ok; Failed: PE ChIP 5-13x over-dispersed at mean<1 (mate overlap). Sent back (retry 1) to count PE like real tracks. Code review (685 lines) after retry.
+- 2026-12-10 C20 retry 1 done (e89a1175): real PE tracks count both mates (EXT_RULE); generator now adds the doubling once, phi from SE fits; dispersion within 25% of phi at mean 0.18-0.45; PE/SE ratio 1.65 synthetic vs ~2.3 real (n=2). Code review spawned.
+- 2026-12-10 C20 accepted after review, merged 777243a8. Foreman fix (<20 lines, D29): clip measured per-lab values to nuisance bounds in v6 mode.
