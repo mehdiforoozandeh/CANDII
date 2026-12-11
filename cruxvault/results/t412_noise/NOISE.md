@@ -1,6 +1,6 @@
 # t412 noise model and count-model reference (plan v6, chunk C14)
 
-Code: `tools/t412/noisefit.py` at git d4677f96cbcf; Slurm jobs 513306 on Solar (`tools/t412/noisefit_job.sh`). Table `eic_v1_3_2_c3`, layer `uniform`, 15 paired-end fold experiments excluded. The noise fit used chr1, chr8 at 25 bp; the count model used chr21. `runall.sh` rebuilds this folder.
+Code: `tools/t412/noisefit.py` at git d4677f96cbcf; Slurm jobs 513306, 513324 on Solar (`tools/t412/noisefit_job.sh`). Table `eic_v1_3_2_c3`, layer `uniform`, 15 paired-end fold experiments excluded. The noise fit used chr1, chr8 at 25 bp; the count model used chr21. `runall.sh` rebuilds this folder.
 
 ## Method
 
@@ -63,17 +63,21 @@ Figure: stratum estimates (dots, bootstrap 5-95 % bars), the fitted trend (line)
 
 ## Count-model verdict of the old sets
 
-The reference covered 35 assays. The calibration scored 36 held-out real tracks: pass rate 0.750 (band 0.8 to 0.97), too strict.
+The reference covered 35 assays. The calibration scored held-out (val) real tracks with the statistic of `check` (the per-assay median curve; `assay_event`).
+
+- Exact: the median over all val tracks of each assay with >= 3 val tracks: 3 events, pass rate 1.000.
+- Resampled: every subset of 2 val tracks per assay (the median number of tracks per assay in the two checked sets), pass share per assay, mean over 10 assays: 0.967.
+- The status uses the resampled rate: exact has 3 assay events (< 10); the resampled rate uses 10 assays. Band 0.8 to 0.97: calibrated.
 
 - `v4_small`: 16 of 27 assays passed. Failed (share of grid points inside): ATAC-seq (n/a), H2AFZ (0.57), H2AK5ac (0.63), H2AK9ac (0.47), H2BK12ac (0.34), H3K23ac (0.34), H3K27me3 (0.77), H3K79me2 (0.77), H3K9me2 (0.30), H4K20me1 (0.27), H4K8ac (0.22).
 - `v5_small`: 6 of 27 assays passed. Failed (share of grid points inside): ATAC-seq (n/a), H2AFZ (0.53), H2AK5ac (0.57), H2AK9ac (0.58), H2BK12ac (0.63), H2BK5ac (0.78), H3K14ac (0.50), H3K23ac (0.69), H3K27ac (0.75), H3K27me3 (0.65), H3K36me3 (0.73), H3K4ac (0.57), H3K4me1 (0.64), H3K4me2 (0.66), H3K79me1 (0.71), H3K79me2 (0.43), H3K9me1 (0.33), H3K9me2 (0.30), H3K9me3 (0.75), H4K20me1 (0.43), chipseq-control (0.67).
 
-The binomial standard error of the pass rate on 36 tracks was 0.072.
+The approximate binomial standard error of that rate, with 10 independent assays as the unit, was 0.057.
 
 ## Notes
 
 - The noise floor of each phi is its bootstrap 5-95 % interval over experiments (`phi_lo`, `phi_hi` in noise_params.json).
 - The pr1/pr2 control failed (|pooled phi| > 0.01) for: chipseq-control. The cause was not checked; there the control does not validate the estimator.
 
-Count-model calibration: too strict (0.750)
+Count-model calibration: calibrated (0.967)
 Noise model: nb

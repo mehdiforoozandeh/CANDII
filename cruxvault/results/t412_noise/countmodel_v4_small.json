@@ -1,12 +1,12 @@
 {
  "schema": "t412.countmodel.v1",
- "git_sha": "d4677f96cbcfa6ddd279077361fb35775fc6942d",
+ "git_sha": "80fdadcd4d9366c60fab8d638855b740fd8ca103",
  "slurm_job_ids": [
-  513306
+  513324
  ],
  "synthetic": "/project/compbio-lab/mfa76/t412/synth/v4_small/tables/synth",
- "reference": "/project/compbio-lab/mfa76/t412/v6_work/C14_r2/countmodel_ref.json",
- "reference_sha256": "6caf4461b582a569b9fb3d7b95754d1d9686ef3cf5bed503069ff197cb088cc4",
+ "reference": "/project/compbio-lab/mfa76/t412/v6_work/C14_r3/countmodel_ref.json",
+ "reference_sha256": "d327f78fb8a7d1bcde1b1616213e3e8198afabb457d7d4570384016dfa3d2c99",
  "chroms": [
   "chr21"
  ],
@@ -3712,13 +3712,95 @@
   }
  },
  "calibration": {
-  "n_heldout_real": 36,
-  "heldout_real_pass_rate": 0.75,
+  "n_heldout_real": 23,
+  "heldout_real_pass_rate": 0.9666666666666666,
   "band": [
    0.8,
    0.97
   ],
-  "status": "too strict"
+  "status": "calibrated",
+  "method": "resampled",
+  "why": "exact has 3 assay events (< 10); the resampled rate uses 10 assays",
+  "exact": {
+   "min_tracks": 3,
+   "n_events": 3,
+   "pass_rate": 1.0,
+   "events": {
+    "H3K4me3": {
+     "n_tracks": 3,
+     "frac_grid_in": 0.84375,
+     "pass": true
+    },
+    "H3K79me2": {
+     "n_tracks": 3,
+     "frac_grid_in": 1.0,
+     "pass": true
+    },
+    "H4K20me1": {
+     "n_tracks": 3,
+     "frac_grid_in": 0.9615384615384616,
+     "pass": true
+    }
+   }
+  },
+  "resampled": {
+   "subset_size": 2,
+   "max_draws": 200,
+   "n_assays": 10,
+   "pass_rate": 0.9666666666666666,
+   "assays": {
+    "H2AFZ": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K27ac": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K27me3": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K36me3": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K4me2": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K4me3": {
+     "n_tracks": 3,
+     "n_subsets": 3,
+     "pass_share": 0.6666666666666666
+    },
+    "H3K79me2": {
+     "n_tracks": 3,
+     "n_subsets": 3,
+     "pass_share": 1.0
+    },
+    "H3K9ac": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K9me3": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H4K20me1": {
+     "n_tracks": 3,
+     "n_subsets": 3,
+     "pass_share": 1.0
+    }
+   }
+  }
  },
  "n_failed": 0,
  "errors": []

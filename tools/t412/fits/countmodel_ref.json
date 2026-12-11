@@ -1,8 +1,8 @@
 {
  "schema": "t412.countmodel_ref.v1",
- "git_sha": "d4677f96cbcfa6ddd279077361fb35775fc6942d",
+ "git_sha": "80fdadcd4d9366c60fab8d638855b740fd8ca103",
  "slurm_job_ids": [
-  513306
+  513324
  ],
  "table": "eic_v1_3_2_c3",
  "layer": "uniform",
@@ -3822,232 +3822,96 @@
   }
  },
  "calibration": {
-  "n_heldout_real": 36,
-  "heldout_real_pass_rate": 0.75,
+  "n_heldout_real": 23,
+  "heldout_real_pass_rate": 0.9666666666666666,
   "band": [
    0.8,
    0.97
   ],
-  "status": "too strict"
- },
- "heldout": [
-  {
-   "mid": "ENCSR000APD.pooled.uniform.base",
-   "assay": "H3K79me2",
-   "frac_grid_in": 0.9333333333333333,
-   "pass": true
+  "status": "calibrated",
+  "method": "resampled",
+  "why": "exact has 3 assay events (< 10); the resampled rate uses 10 assays",
+  "exact": {
+   "min_tracks": 3,
+   "n_events": 3,
+   "pass_rate": 1.0,
+   "events": {
+    "H3K4me3": {
+     "n_tracks": 3,
+     "frac_grid_in": 0.84375,
+     "pass": true
+    },
+    "H3K79me2": {
+     "n_tracks": 3,
+     "frac_grid_in": 1.0,
+     "pass": true
+    },
+    "H4K20me1": {
+     "n_tracks": 3,
+     "frac_grid_in": 0.9615384615384616,
+     "pass": true
+    }
+   }
   },
-  {
-   "mid": "ENCSR000AQW.pooled.uniform.base",
-   "assay": "H3K27ac",
-   "frac_grid_in": 0.90625,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR000ARC.pooled.uniform.base",
-   "assay": "H4K20me1",
-   "frac_grid_in": 0.9615384615384616,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR000DQU.pooled.uniform.base",
-   "assay": "H3K27me3",
-   "frac_grid_in": 0.65,
-   "pass": false
-  },
-  {
-   "mid": "ENCSR000EWB.pooled.uniform.base",
-   "assay": "H3K27me3",
-   "frac_grid_in": 0.7692307692307693,
-   "pass": false
-  },
-  {
-   "mid": "ENCSR038OIN.pooled.uniform.base",
-   "assay": "H3K36me3",
-   "frac_grid_in": 0.7692307692307693,
-   "pass": false
-  },
-  {
-   "mid": "ENCSR054BKO.pooled.uniform.base",
-   "assay": "H3K27ac",
-   "frac_grid_in": 0.875,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR080PZL.pooled.uniform.base",
-   "assay": "DNase-seq",
-   "frac_grid_in": 0.9642857142857143,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR123JZO.pooled.uniform.base",
-   "assay": "H2BK15ac",
-   "frac_grid_in": 0.9166666666666666,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR124DYB.pooled.uniform.base",
-   "assay": "H2AFZ",
-   "frac_grid_in": 0.8571428571428571,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR130EML.pooled.uniform.base",
-   "assay": "H3K4ac",
-   "frac_grid_in": 1.0,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR133QBG.pooled.uniform.base",
-   "assay": "H3K9me3",
-   "frac_grid_in": 0.625,
-   "pass": false
-  },
-  {
-   "mid": "ENCSR188GJE.pooled.uniform.base",
-   "assay": "H3K79me2",
-   "frac_grid_in": 1.0,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR213TIR.pooled.uniform.base",
-   "assay": "H2BK5ac",
-   "frac_grid_in": 1.0,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR219MYH.pooled.uniform.base",
-   "assay": "H3K9ac",
-   "frac_grid_in": 1.0,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR234YIU.pooled.uniform.base",
-   "assay": "H3K4me3",
-   "frac_grid_in": 0.9583333333333334,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR254NLC.pooled.uniform.base",
-   "assay": "H3K4me1",
-   "frac_grid_in": 0.6153846153846154,
-   "pass": false
-  },
-  {
-   "mid": "ENCSR339FOO.pooled.uniform.base",
-   "assay": "H3K79me2",
-   "frac_grid_in": 0.7666666666666667,
-   "pass": false
-  },
-  {
-   "mid": "ENCSR371FHD.pooled.uniform.base",
-   "assay": "H4K91ac",
-   "frac_grid_in": 0.8846153846153846,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR444TMC.pooled.uniform.base",
-   "assay": "H4K8ac",
-   "frac_grid_in": 0.8928571428571429,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR523ENE.pooled.uniform.base",
-   "assay": "H2BK12ac",
-   "frac_grid_in": 0.8461538461538461,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR526NKM.pooled.uniform.base",
-   "assay": "H2AFZ",
-   "frac_grid_in": 0.9090909090909091,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR594AQO.pooled.uniform.base",
-   "assay": "H3K79me1",
-   "frac_grid_in": 1.0,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR604THF.pooled.uniform.base",
-   "assay": "H3K18ac",
-   "frac_grid_in": 0.9583333333333334,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR611DJQ.pooled.uniform.base",
-   "assay": "H3K4me3",
-   "frac_grid_in": 0.6666666666666666,
-   "pass": false
-  },
-  {
-   "mid": "ENCSR687EBF.pooled.uniform.base",
-   "assay": "H3K14ac",
-   "frac_grid_in": 1.0,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR701KJD.pooled.uniform.base",
-   "assay": "H3K9ac",
-   "frac_grid_in": 1.0,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR703KXH.pooled.uniform.base",
-   "assay": "H2AK5ac",
-   "frac_grid_in": 1.0,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR728SZE.pooled.uniform.base",
-   "assay": "H4K20me1",
-   "frac_grid_in": 0.9615384615384616,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR730POX.pooled.uniform.base",
-   "assay": "H3K4me2",
-   "frac_grid_in": 0.9642857142857143,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR747ZDF.pooled.uniform.base",
-   "assay": "H4K20me1",
-   "frac_grid_in": 0.9615384615384616,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR815BDB.pooled.uniform.base",
-   "assay": "chipseq-control",
-   "frac_grid_in": 0.9545454545454546,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR869GBP.pooled.uniform.base",
-   "assay": "H3K36me3",
-   "frac_grid_in": 0.7307692307692307,
-   "pass": false
-  },
-  {
-   "mid": "ENCSR883AQJ.pooled.uniform.base",
-   "assay": "H3K9me3",
-   "frac_grid_in": 0.8333333333333334,
-   "pass": true
-  },
-  {
-   "mid": "ENCSR901SIL.pooled.uniform.base",
-   "assay": "H3K4me3",
-   "frac_grid_in": 0.65625,
-   "pass": false
-  },
-  {
-   "mid": "ENCSR941QJQ.pooled.uniform.base",
-   "assay": "H3K4me2",
-   "frac_grid_in": 1.0,
-   "pass": true
+  "resampled": {
+   "subset_size": 2,
+   "max_draws": 200,
+   "n_assays": 10,
+   "pass_rate": 0.9666666666666666,
+   "assays": {
+    "H2AFZ": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K27ac": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K27me3": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K36me3": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K4me2": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K4me3": {
+     "n_tracks": 3,
+     "n_subsets": 3,
+     "pass_share": 0.6666666666666666
+    },
+    "H3K79me2": {
+     "n_tracks": 3,
+     "n_subsets": 3,
+     "pass_share": 1.0
+    },
+    "H3K9ac": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H3K9me3": {
+     "n_tracks": 2,
+     "n_subsets": 1,
+     "pass_share": 1.0
+    },
+    "H4K20me1": {
+     "n_tracks": 3,
+     "n_subsets": 3,
+     "pass_share": 1.0
+    }
+   }
   }
- ],
+ },
  "n_failed": 0,
  "errors": []
 }

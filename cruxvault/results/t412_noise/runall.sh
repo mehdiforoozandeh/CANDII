@@ -23,7 +23,7 @@ ROOT=$(cd ../../.. && pwd)
 PY=${PYTHON:-python3}
 
 H=solar
-SRC=/project/compbio-lab/mfa76/t412/v6_work/C14_r2
+SRC=/project/compbio-lab/mfa76/t412/v6_work/C14_r3
 PULL=(noise_params.json countmodel_ref.json countmodel_v4_small.json countmodel_v5_small.json)
 OUTS=("${PULL[@]}" fig_phi.svg NOISE.md)
 
