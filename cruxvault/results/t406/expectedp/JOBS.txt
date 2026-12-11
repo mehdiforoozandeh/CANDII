@@ -1,2 +1,4 @@
 smoke_cancelled_old_code	9911854
 smoke	9911867
+val	9911940
+progress_val	9911941

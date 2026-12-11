@@ -4,9 +4,9 @@
 # resubmitted). Rerun after each job ends; it prints PENDING while a job lives.
 #   0. Fir code: frozen copy of tools/t406, job.sh and the ../recipe target lists at $R/code
 #   1. smoke: task 0 (C02M22, all chromosomes) alone; its sacct time sets the projection
+#   1b. Fir val array (57 tasks, all chromosomes, afterok smoke) + a 30-minute progress check
 #   2. projection = 57 tasks x smoke CPU-h; wall = ceil(57 / 12) x smoke time. Over 80 CPU-h or 10 h:
-#      chr21 only (PREREG.md cost rule). Recorded as `chroms` in JOBS.txt.
-#   3. Fir val array (57 tasks) + a 30-minute progress check
+#      cancel that array and run chr21 only (PREREG.md cost rule). Recorded as `chroms` in JOBS.txt.
 #   4. pull rows, checks, calibration; `expectedp collect` writes val_*.tsv, calib_*.tsv
 #   5. gate pass: Nibi blind array (51 tasks: expected render into a NEW entry, score MOESM2 and
 #      MOESM4 raw) + progress check + collect (afterany; the fair entry's collect)
@@ -55,26 +55,33 @@ if [ -z "$(jobline smoke)" ]; then
   S=$(sb fir "$VAL_SB --array=0 --output=$R/logs/%x_smoke_%A_%a.out $CODE/job.sh val $CODE all")
   record smoke "$S"; echo "SUBMITTED smoke $S (Fir)"; exit 0
 fi
-# 2. projection
+# 1b. val array on all chromosomes, held behind the smoke (afterok), so that no time is lost
+if [ -z "$(jobline val)" ]; then
+  A=$(sb fir "$VAL_SB --array=0-$((NS + NP - 1))%12 --dependency=afterok:$(jobline smoke) \
+    --output=$R/logs/%x_%A_%a.out $CODE/job.sh val $CODE all")
+  record val "$A"
+  record progress_val "$(sb fir "--job-name=t406_e7_progress --time=0:40:00 --cpus-per-task=1 --mem=1000M \
+    --dependency=after:${A}_1 --output=$R/logs/%x_%j.out $CODE/job.sh progress $R/logs/t406_e7_val_${A}_1.out 'bins in' 1")"
+  echo "SUBMITTED val $A (Fir, all chromosomes, afterok smoke)"; exit 0
+fi
+# 2. projection from the smoke; over 80 CPU-h or 10 h wall: cancel the all-chromosome array, run chr21
 if [ -z "$(jobline chroms)" ]; then
   S=$(jobline smoke); s=$(states fir "$S")
-  if live "$s"; then echo "PENDING smoke $S"; exit 0; fi
+  if live "$s"; then echo "PENDING smoke $S (val $(jobline val) waits on it)"; exit 0; fi
   case "$s" in *COMPLETED*) ;; *) echo "smoke $S: $s; see fir:$R/logs" >&2; exit 1 ;; esac
   read -r SEC CPU <<< "$(remote fir "sacct -j $S -X -n -P -o ElapsedRaw,AllocCPUS" | head -1 | tr '|' ' ')"
   read -r CPUH WALLH CH <<< "$(awk -v s="$SEC" -v c="$CPU" -v n=$((NS + NP)) 'BEGIN{cpuh=n*s*c/3600; wall=int((n+11)/12)*s/3600;
     printf "%.1f %.2f %s", cpuh, wall, (cpuh > 80 || wall > 10) ? "chr21" : "all"}')"
   record smoke_seconds "$SEC"; record projected_cpu_h "$CPUH"; record projected_wall_h "$WALLH"; record chroms "$CH"
   echo "projection: $CPUH CPU-h, $WALLH h wall -> chroms $CH" >&2
+  if [ "$CH" = chr21 ]; then
+    remote fir "scancel $(jobline val) $(jobline progress_val)" || true
+    record val_all_cancelled "$(jobline val)"
+    A=$(sb fir "$VAL_SB --array=0-$((NS + NP - 1))%12 --output=$R/logs/%x_%A_%a.out $CODE/job.sh val $CODE chr21")
+    record val "$A"; echo "SUBMITTED val $A (Fir, chr21 only)"; exit 0
+  fi
 fi
 CH=$(jobline chroms)
-# 3. val array
-if [ -z "$(jobline val)" ]; then
-  A=$(sb fir "$VAL_SB --array=0-$((NS + NP - 1))%12 --output=$R/logs/%x_%A_%a.out $CODE/job.sh val $CODE $CH")
-  record val "$A"
-  record progress_val "$(sb fir "--job-name=t406_e7_progress --time=0:40:00 --cpus-per-task=1 --mem=1000M \
-    --dependency=after:${A}_1 --output=$R/logs/%x_%j.out $CODE/job.sh progress $R/logs/t406_e7_val_${A}_1.out 'bins in' 1")"
-  echo "SUBMITTED val $A (Fir, chroms $CH)"; exit 0
-fi
 # 4. pull and collect
 if [ ! -f val_summary.tsv ]; then
   NA=$(remote fir "ls $R/val_$CH/rows 2>/dev/null | grep -c '\.tsv$'" || true)
