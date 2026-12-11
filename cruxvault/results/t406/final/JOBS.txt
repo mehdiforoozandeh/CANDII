@@ -7,7 +7,17 @@ rolecheck_fir	9905260
 rolecheck_nibi	30092136
 avgbuild	9905868
 blindavg	9905870
-smoke	9905871
-train_s0	9905872
-train_s1	9905873
-train_s2	9905875
+r2_smoke	9905871
+r2_train_s0	9905872
+r2_train_s1	9905873
+r2_train_s2	9905875
+r2_state	smoke FAILED only on the C02 mixed-role control (handled by the train+val Average); 3 trains CANCELLED by dependency, never ran
+r3_smoke	9917349
+r3_train_s0	9917350
+r3_train_s1	9917351
+r3_train_s2	9917352
+r3_state	smoke FAILED on a name clash in final_smoke.py (loop variable shadowed args); 3 trains CANCELLED by dependency, never ran
+smoke	9917869
+train_s0	9917870
+train_s1	9917871
+train_s2	9917872

@@ -32,6 +32,10 @@ PI choice 2026-12-11 (`DECISIONS.md`, "PI: train the final EIC entry now"). Rebu
 
 Training: 3 jobs of 12 CPUs. The train-only seeds measured 40 to 62 CPU-h each (`run.json` wall_seconds x 12). The fair predict measured 483.8 CPU-h for one seed on Nibi (arrays 29905882 and 29953856, `sacct`). Three seeds are about 1,450 CPU-h. The PI approved about 1,450 CPU-h for the 3-seed predict on 2026-12-11 (stop limit about 1,500 CPU-h for predict, render and score). The two Average builds measured 0.5 CPU-h each for the train-only file (t401 job 7968902: 934 s x 2 CPUs).
 
+## Pre-flight, final (2026-12-11)
+
+Smoke 9917869 passed (`smoke.json`, ok true): 350 final training tracks = 305 train-only + 45 validation tracks; the one mixed-role track, the C02 control, is an allow-list of one in `final_smoke.py`. The train+val Average sums ENCSR815BDB for C02, which is also the final dataset's base view; no group of the Average sums an id outside the final base views; two batches drew. Earlier smokes: 9905871 failed on the then-unlisted C02 track; 9917349 failed on a name clash in the smoke code. Their training jobs were cancelled by the dependency and never ran.
+
 ## Pre-flight, round 1 (2026-12-11)
 
 The pre-flight (Fir 9904239) failed with `RoleError`: `eic_v1_3_average.h5` sums the control `ENCSR828HXJ.pooled.uniform.base` (cell C02, `train`), which the final dataset may not average over. Cell C02 has two control experiments: ENCSR828HXJ (`train`) and ENCSR815BDB (`val`). With `train_on_validation`, the dataset takes the smallest id, ENCSR815BDB, as the base view of the C02 control, so the train-only Average file no longer matches the training set. The check stopped at the first conflict, so other conflicts can exist. The 3 training jobs (9904242, 9904244, 9904245) were cancelled by the dependency and never ran. The kept-Average setting above is therefore not possible with this kit.
