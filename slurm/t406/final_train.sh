@@ -49,6 +49,22 @@ smoke_line() {  # smoke_line <avgbuild job id>
 train_line() {  # train_line <seed> <smoke job id>
   echo "sbatch $COMMON --job-name=t406_e6_s$1 --time=16:00:00 --cpus-per-task=12 --mem=48000M --dependency=afterok:$2 --kill-on-invalid-dep=yes --output=$RUNS/seed$1/train_%j.out $KIT/slurm/minicandi/train.sh $KIT $CFG $T13 $1 $RUNS/seed$1 cpu"
 }
+if [ "${RETRY:-}" = 1 ] && [ "${DRY_RUN:-0}" != 1 ]; then
+  # Retry 1 (foreman 2026-12-11): smoke 9905871 failed only on the C02 control (now an allow-list of one
+  # in final_smoke.py); trains 9905872/9905873/9905875 were cancelled. The built Averages are reused.
+  remote "grep -q '^smoke_retry1' $RUNS/jobs.tsv" && { echo "retry 1 already submitted; never resubmit" >&2; exit 1; }
+  st=$(remote "sacct -j \$(awk '\$1==\"avgbuild\"{print \$2}' $RUNS/jobs.tsv) -X -n -o State" | tr -d ' ')
+  [ "$st" = COMPLETED ] || { echo "avgbuild is $st, not COMPLETED" >&2; exit 1; }
+  rsync -a -e 'ssh -o BatchMode=yes' "$REPO/tools/t406/final_smoke.py" "$H:$RUNS/code/final_smoke.py"
+  remote "test -e $RUNS/smoke.json && mv $RUNS/smoke.json $RUNS/smoke_9905871_failed.json" || true
+  SM=$(remote "cd $RUNS && $(smoke_line $(remote "awk '\$1==\"avgbuild\"{print \$2}' $RUNS/jobs.tsv") | sed 's/--dependency=afterok:[0-9]* --kill-on-invalid-dep=yes //')" | cut -d';' -f1)
+  remote "printf 'smoke_retry1\t%s\n' $SM >> $RUNS/jobs.tsv"
+  for S in 0 1 2; do
+    T=$(remote "cd $RUNS && $(train_line $S $SM)" | cut -d';' -f1)
+    remote "printf 'train_s%s_retry1\t%s\n' $S $T >> $RUNS/jobs.tsv"
+  done
+  remote "cat $RUNS/jobs.tsv"; exit 0
+fi
 if [ "${DRY_RUN:-0}" = 1 ]; then printf 'DRY RUN\n  %s\n  %s\n  %s\n' "$AVGB" "$(smoke_line AVG_ID)" "$(train_line 0 SMOKE_ID)"; exit 0; fi
 
 remote "mkdir -p $RUNS/config $RUNS/code $LOGS $RUNS/seed0 $RUNS/seed1 $RUNS/seed2"

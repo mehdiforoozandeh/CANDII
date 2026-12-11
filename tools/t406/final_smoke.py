@@ -7,7 +7,13 @@ train-only config and of the final config from the same tables and checks:
       train+val Average of tools/t406/final_average.py build);
   (2) the tables hash equals the one in the train-only seed-0 run.json;
   (3) final training tracks = train-only training tracks + every in_eic == val track; no blind row;
-  (4) two batches of the final config draw (this reads the average_h5 sources check).
+  (4) two batches of the final config draw (this reads the average_h5 sources check);
+  (5) every group of the config's average_h5 sums only base views of the final dataset, and each
+      allow-listed track's summed id is its final base view.
+Allow-list (MIXED_OK): a track that holds both train and val rows is in the train-only training set
+already, so it is not "added" by train_on_validation. Exactly one such track is expected; any other
+mixed-role track fails the check.
+
 
     python final_smoke.py --kit K --base-config A.json --final-config B.json --tables T
                           --base-run R/seed0 --out check.json
@@ -18,6 +24,13 @@ import argparse
 import json
 import sys
 from pathlib import Path
+
+
+#: (cell, assay) -> expected base view under train_on_validation, with the reason
+MIXED_OK = {("C02", "chipseq-control"): ("ENCSR815BDB.pooled.uniform.base",
+            "C02 holds a train control (ENCSR828HXJ) and a val control (ENCSR815BDB); the final "
+            "dataset takes ENCSR815BDB as base view, and the train+val Average "
+            "(tools/t406/final_average.py build) sums it; role check Fir 9905260")}
 
 
 def main(argv=None):
@@ -40,6 +53,21 @@ def main(argv=None):
     val_all = {(r["cell"], r["assay"]) for m, r in f.rows.items() if r["in_eic"] == "val"}
     added = set(f.train_tracks) - set(b.train_tracks)
     blind_in = sorted(m for v in f.train_tracks.values() for m in v if f.rows[m]["in_eic"] == "blind")
+    mixed = {k for k, v in roles.items() if len(v) > 1}
+    import h5py
+    avg_bad, mixed_avg = {}, {}
+    with h5py.File(final["average_h5"], "r") as h:
+        src = set(f.train_base.values())
+        for t, g in h.items():
+            ids = [str(x) for x in np.atleast_1d(g.attrs["measurement_ids"])]
+            bad = sorted(set(ids) - src)
+            if bad:
+                avg_bad[t] = bad
+            for (c, a) in MIXED_OK:
+                if a == t:
+                    mixed_avg[f"{c}|{a}"] = {"summed": [m for m in ids if f.rows[m]["cell"] == c],
+                                             "final_base": f.train_base.get((c, a)),
+                                             "train_rows": sorted({m.split(".")[0] for m in f.train_tracks.get((c, a), [])})}
     rng = np.random.default_rng([0, 1])
     shapes = [len(f.batch(int(final["batch_size"]), rng)["meta"]) for _ in range(2)]
     res = {
@@ -50,10 +78,15 @@ def main(argv=None):
         "val_tracks_in_tables": len(val_all), "val_tracks_added": len(added & val_all),
         "added_not_val": sorted(map(str, added - val_all)), "base_dropped": sorted(map(str, set(b.train_tracks) - set(f.train_tracks))),
         "mixed_role_tracks": sorted(str(k) for k, v in roles.items() if len(v) > 1),
-        "blind_rows_in_training": blind_in, "final_train_roles": list(f.train_roles), "batches": shapes,
+        "blind_rows_in_training": blind_in,
+        "mixed_allowed": {f"{c}|{a}": r for (c, a), (_, r) in MIXED_OK.items()},
+        "average_h5": final["average_h5"], "average_bad_ids": avg_bad, "mixed_in_average": mixed_avg, "final_train_roles": list(f.train_roles), "batches": shapes,
     }
     ok = (diff == ["average_h5", "final_model", "train_on_validation"] and res["tables_match"]
-          and added == val_all and not res["base_dropped"] and not blind_in)
+          and added == val_all - set(MIXED_OK) and mixed == set(MIXED_OK)
+          and not res["base_dropped"] and not blind_in and not avg_bad
+          and all(mixed_avg.get(f"{c}|{a}", {}).get("summed") == [b] == [f.train_base.get((c, a))]
+                  for (c, a), (b, _) in MIXED_OK.items()))
     res["ok"] = bool(ok)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
