@@ -62,3 +62,9 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-11T10:18Z glossary: blocked reply with mapq
 - 2026-12-11T10:54Z C24r3 merged: high-weight pass 3/3 (was 1/0), failing pairs 14/10; D33 round 4 targets covariate effects
 - 2026-12-11T11:53Z C24r4 merged: HW 4/2, pairs 9/17, seed floor 8; D34, D35; round 5 and QC effects chunk next
+- 2026-12-11T11:53Z archived decision text D17: Signal arms: default = Average + library variation fitted to real between-cell spread (not cell-type specific); comparison = validated transforms applied to real EIC tracks
+- 2026-12-11T11:53Z archived decision text D28: Round 1 scores library variation (default) and the Average alone (control), both with NB noise; ask the PI if the Average alone wins
+- 2026-12-11T11:54Z archived source of D12: PI 2026-12-10: "we want a smarter way to do this ... follow conventions and published standards. if any decisions are to be made, let's alacarte them after your research"
+- 2026-12-11T11:54Z archived source of D23: alacarte 2026-12-10, RESEARCH_synthetic_data_practice.md decision 11; PI: "this is not considered a synthetic data generation based on our definition ... it should be registered as such, but not as a synthetic data generation"
+- 2026-12-11T11:54Z archived source of D30: PI 2026-12-10: "one of the requirements of a good realism check is that real data passes it and I think 90% is a good target ... we want to look at the distribution of synthetic and real tracks Along some measurement in the realism check, and we want the synthetic and the real data not to be meaningfully different"
+- 2026-12-11T11:54Z archived source of D32: PI 2026-12-11: "don't do anything genome wide now ... use pilot chromosomes and iterate faster"; "only move to gw when we are out of exploratory mode, we have some interesting leads and results, now we want to check if it holds up with scaling to gw or not"

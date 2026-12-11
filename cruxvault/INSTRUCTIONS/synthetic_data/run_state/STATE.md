@@ -9,7 +9,7 @@ G1/G12: a generator whose synthetic tracks pass the rebuilt covariate-aware real
 Open-ended (D10). First measured result: QC v2 calibration and baseline on v4_small/v5_small (chunk C13b, wave 2).
 
 ## In flight
-Round 4 of generator version 6 (builder running; worktree .orchestrate-wt/jolly-agnesi-85fd07/C24r4). Average alone (D31), chr21 (D32), seeds 1 and 6, plus a control-only library-variation test arm (D33). Round 3 merged: high-weight pass 3 and 3 (was 1 and 0), failing pairs 14 and 10, GC double count fixed. Round 4 repairs the failing covariate effects (depth first). Overnight: foreman session manages; status to it at each result.
+Two builders running, disjoint files. (1) Round 5 of generator version 6 (worktree C24r5): default = Average alone + library variation on the control only (D34), 3 seeds, chr21 (D32); up to two repairs (ATAC cut thinning, DNase 1 kb values, H3K36me3 mappability slope). (2) Effects-check testability (worktree C13t, D35): effects with no real pairs at their run type become "not testable"; recalibrate; rescore round 4. Round 4 merged: high-weight pass 4 and 2 (floor 2), failing pairs 9 and 17 (floor 8); read length fixed by crop arms. Overnight: foreman session manages; status to it at each result.
 
 ## Next
 1. Review and merge round 2; next round if the gate fails (stop rule: two rounds without gain -> report to PI).
