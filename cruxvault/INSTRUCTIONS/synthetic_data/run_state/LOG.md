@@ -45,3 +45,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-11T00:27Z C20 v6 wired; sent back for PE mate-overlap overdispersion
 - 2026-12-11T00:27Z glossary: blocked reply with noisier
 - 2026-12-11T00:33Z C20 PE fix done; code review running
+- 2026-12-11T00:59Z C13r merged: QC v2 still too strict (0.603); asking PI how to calibrate

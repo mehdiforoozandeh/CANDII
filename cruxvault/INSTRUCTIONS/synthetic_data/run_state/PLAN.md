@@ -988,3 +988,4 @@ control arm contains (C19). The plan does not settle it.
 - 2026-12-10 C20 done (8aed2883): v6 wired, v4/v5 digests bit-exact, smoke 513344 ok; Failed: PE ChIP 5-13x over-dispersed at mean<1 (mate overlap). Sent back (retry 1) to count PE like real tracks. Code review (685 lines) after retry.
 - 2026-12-10 C20 retry 1 done (e89a1175): real PE tracks count both mates (EXT_RULE); generator now adds the doubling once, phi from SE fits; dispersion within 25% of phi at mean 0.18-0.45; PE/SE ratio 1.65 synthetic vs ~2.3 real (n=2). Code review spawned.
 - 2026-12-10 C20 accepted after review, merged 777243a8. Foreman fix (<20 lines, D29): clip measured per-lab values to nuisance bounds in v6 mode.
+- 2026-12-10 C13r accepted (06df9e7d), merged: still too strict (event pass 0.603, size 16); corr cov 0.758, acf_25bp 0.697; ungated 0.045; cause: band width depends on reference cell count, val assays have few. Stop rule: ask PI.
