@@ -281,3 +281,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice: y = m + rho(x - m) below the class threshold t, y = x at or above t (an upward jump at t). The PI confirmed the two-piece render after the truth-matched explanation, with results wanted within 10 hours.
 - Options: (a) the jump map; (b) a continuous map through (t, t), which lifts every background bin toward t; (c) a slope-1 shift above t, which lowers every peak by (1 - rho)(t - m).
 - Reason: (b) repeats the mean-offset error of the broad-mark k=4 arm, and (c) gives back part of the truth-matched peak gain. The jump map keeps both and is still monotone because t >= m and rho < 1, so gwcorr order and gwspear are unaffected by the jump's order.
+
+## 2026-12-11 PI: expected p-value render replaces the two-piece render
+- Choice (PI, AskUserQuestion): render E[g(Y)], Y ~ the model's predicted NB, instead of g(mu); no threshold. Gates: NB calibration on validation (reported), the recipe gate on the paired-end fold, then one blind score vs the truth-matched entry.
+- Options: (a) expected p-value; (b) both methods, gated separately; (c) two-piece only.
+- Reason: E[g(Y)] is the squared-error-optimal point prediction (posterior mean) with no tuned parameter. Since g is about 0 below the control background lambda, E[g(Y)] = P(Y > lambda) x E[g(Y) | Y > lambda]: the probability that the locus is enriched times its enriched height, a soft two-state chromatin model with a boundary set by the control. The two-piece map is a hard, tuned version of it. Supersedes the map-form entry above.
