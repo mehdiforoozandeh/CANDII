@@ -404,3 +404,60 @@ MAPQ set, P = 40, pe_mult = 100 and the per-class library spread. On Solar, with
 Bit-exactness: `test_v4_priors_output_is_bit_exact` compares average-mode and planted-mode
 digests against the output of the synthgen.py of commit 9092514e. Not checked:
 the realism of the version-5 output on real-size data (the realism run does this).
+
+## Version 6: the wave-1 fits wired (`priors_v6.py`)
+
+Every version-6 change sits behind a priors key or a `generate` flag. With the keys absent (or
+`""`) and no flag, the output equals version 5 bit for bit (`tests/test_t412_synthgen_v6.py`,
+`test_v5_priors_output_is_bit_exact`; version 4: `test_v4_priors_output_is_bit_exact`).
+
+Build the priors file from the fits (each fit module's `to_priors`):
+
+    python tools/t412/priors_v6.py build --base tools/t412/priors_covfx_v5.json \
+        --noise tools/t412/fits/noise_params.json --libvar tools/t412/fits/libvar_params.json \
+        --nuisance tools/t412/fits/nuisance_bounds.json [--unwire mapq,readlen] --out P.json
+
+The output holds a `_v6` block: the sha256 of every input, the assays filled from a class
+entry, the parameters not wired, and the unwired components. `--unwire` takes the component
+names `depth`, `dedup`, `mapq`, `readlen`, `enrich` and restores their version-4 keys
+(`priors_calibrated_v3_anchored.json`, else the default). `mapq` also restores `map.base_log.*`:
+the version-5 file changed it as part of the MAPQ wiring (`_covfx.wired`).
+
+| key / flag | effect | source |
+|---|---|---|
+| `noise.model` = `"trend"`, `noise.a0.<assay>`, `noise.a1.<assay>`, `noise.zi.<assay>` | `ViewSim` draws the units with one NB size per bin, so the coverage count has dispersion `phi(mu) = a0 + a1 / mu` at its mean `mu`; replaces `nb_size.<assay>`; the platform NB multiplier is not applied | `fits/noise_params.json` (158 replicate pairs, chr1 and chr8; every assay `nb`, so `zi` = 0) |
+| `library.var_model` = `"fitted"`, `library.{peak,field}_{logsd,scale_bp}.<assay>` | `_gen_cell_average` multiplies `eta` by `libvar.draw` (peak-height spread and domain field, mean 1) in place of the version-4 jitter; the control's draw multiplies the cell's background | `fits/libvar_params.json` (232 training tracks, chr8; field scale in [1e4, 1e6] bp) |
+| `library.var_model` = `"off"`, or `generate --library-var off` | the Average alone: no library field; every other draw equals the `"fitted"` run with the same seed (the field has its own stream `[cell.seed, 13, chrom, track]`) | control arm of generator round 1 |
+| `nuisance.<param>.lo/hi` and the SDs `lab.snr_sd`, `lab.gc_lin_sd`, `lab.frag_sd_bp`, `platform.gc_lin_sd` | `view_effects` clips each drawn lab and platform effect to the measured range (`nuisance.bound`); a value the priors fix is not clipped | `fits/nuisance_bounds.json` (3 to 6 groups per parameter, so draws are often clipped) |
+| `generate --allocation <json>` | views after view 0 are allocation cells (`gaptable.draw_setup`), with the view depth drawn in the cell's log2 band; an assay without a cell keeps the version-5 rule | `fits/allocation.json` (35 cells, one per assay) |
+| `generate --chroms chr21` | only the listed chromosomes are generated | for QC rounds |
+
+Notes.
+- The NB size per bin follows the coverage kernel (`ViewSim._kernel_moments`, `_trend_size`).
+  A unit adds weight w_j to the coverage of the bin at offset j: 1 per DNase/ATAC cut window
+  and per paired-end mate, 1/2 per strand window of a single-end fragment (its read is on one
+  strand). With S1 = sum w_j and S2 = sum w_j^2: size = S2 / (S1^2 phi(S1 lam)). For DNase/ATAC
+  (all w_j = 1 over 6 bins) this is `noisefit.units_size(lam, 6, a0, a1)`. `units_size` itself
+  assumes w_j = 1, which misses the single-end strand split (coverage dispersion 25 % low in
+  a test).
+- Paired-end ChIP. Real tracks count every tagAlign line, so both mates of a fragment, each
+  extended by the fragment length (`tools/onion_data/extended_counts.py`, EXT_RULE); a fragment
+  adds 2 to the bins both mates cover. The noise fit used single-end pairs only (every histone
+  pair; 8 of 10 control pairs), so phi holds no mate doubling. The generator therefore sets the
+  unit size from the single-end moments of the same fragments, and the pileup adds the mate
+  doubling once, as real PE tracks have it. Real chr21 check (job 513348, train/val pooled base
+  rows, Fano = var / mean at local mean 0.40): control single-end 1.36 (median of 12 tracks),
+  control paired-end 3.15 (2 tracks); odd share of nonzero bins 0.62 against 0.50. Version 6
+  before this fix subtracted the doubling from the target instead, which left PE fragments with
+  no overdispersion at means below about 1.
+- The allocation depth is the drawn library depth before deduplication, as for every view;
+  the `depth_reads` of a deduplicated base row is lower.
+- ATAC-seq has no noise fit and no accessibility_atac noise class; it takes the
+  accessibility_dnase class. H3F3A takes its class entry in both fits.
+- Not wired: the platform NB-size multiplier (its platform spread, SD 0.075, was not above the
+  permutation null, 95th percentile 0.247; `_v6.not_wired`); run type (no transform passed).
+- A `--chroms chr21` set is for QC only. It is not a slice of a full set: the Average and the
+  library field are normalized over the listed chromosomes, and the random streams differ.
+
+`synthgen_job.sh`: `SET=v6` builds `$OUT/priors_v6.json` (unless `PRIORS` is given) and uses the
+fold-free (xpe) Average and features; `UNWIRE`, `LIBVAR`, `ALLOCATION`, `CHROMS` pass through.
