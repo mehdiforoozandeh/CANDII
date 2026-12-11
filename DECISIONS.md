@@ -297,3 +297,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Cross-cell-type: PI chose "stay pilot, next idea" over "run genome-wide now" and "pause". The genome-wide confirmation of late fusion waits for the end of exploration. Next: intermediate fusion on chr1/8/21.
 - Correction (same day): the "stay pilot, next idea" option understated intermediate fusion's cost ("small"; true cost ~300 core-h, ~1 day pilot retrain, on PI hold since 2026-12-10). Re-asked; PI chose "wait for blind score" over "run now" and "keep on hold". The cross-cell-type session prepares its gate fix with no compute; the retrain is re-asked when the EIC blind score lands.
 - Measured cost for the re-ask (xcell session, 2026-12-11): one arm (ontology pool) = ~16 core-h fine-tune + up to ~450 core-h predict of 43 sparse targets on chr1/8/21 = ~470 core-h, ~5 h wall. Gate fix ready: commit 13467c90 on PR 85, script slurm/t409/submit_mid_retrain.sh.
+
+## 2026-12-11 -- PI: test the NB-mode render on validation
+- Choice: render g(m) with the smooth NB mode m = mu * max(0, 1 - 1/n) in place of g(mu). PI answer: "Yes, test on validation".
+- Options: smooth mode (chosen; continuous) vs the exact mode floor((n-1) mu / n) (gives many exact zeros in low bins, which costs background correlation).
+- Gate: the same validation gate as the expected p-value test. Only if it passes, one blind score of the final 3-seed model (seed-mean of per-seed modes, truth-matched render) vs the E6 entry.
