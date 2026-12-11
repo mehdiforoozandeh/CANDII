@@ -9,11 +9,11 @@ G1/G12: a generator whose synthetic tracks pass the rebuilt covariate-aware real
 Open-ended (D10). First measured result: QC v2 calibration and baseline on v4_small/v5_small (chunk C13b, wave 2).
 
 ## In flight
-Round 6 of generator version 6 (builder running; worktree C24r6): default = Average alone + library variation on control (D34), 3 seeds, chr21 (D32). Repairs: control library-variation size; DNase enrichment. Round 5 merged: high-weight pass 3/2/4 (spread 2), failing pairs mean 10.3 (spread 4); ATAC fragment pairing and DNase 1 kb values fixed. Effects check (D35) merged: depth passes. Stop rule hit after round 5 (no high-weight gain two rounds running): routed to foreman for the PI.
+Nothing running. HOLD (foreman 2026-12-11): no new round, training or genome-wide work until the PI rules on the gate bar. Round 6 merged: high-weight pass 3/2/3, failing pairs 17/18/14 (round 5: 11/12/8, spread 4). H3K4me1 fitted field fixed its failures; DNase fitted field added failures. Effects scorer back on v1 (v2 too lax by its own band; D35 suspended).
 
 ## Next
-1. Review and merge round 6.
-2. HOLD after round 6 merges (foreman 2026-12-11): no new round until the PI rules on the gate bar; then a QC chunk if (a).
+1. After the PI rules: round 7 default = round 6 without the DNase field (keep the H3K4me1 field); a QC chunk for the gate bar if option (a).
+2. Recalibrate the effects check change (D35) inside its band, or drop it.
 3. Version-6 figures (C23).
 
 ## Open asks to the PI
