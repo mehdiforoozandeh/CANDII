@@ -7,7 +7,7 @@
 #SBATCH --output=/project/compbio-lab/mfa76/t412/v6_work/C24r5/%x-%j.out
 # Round-4 diagnosis (t412 plan v6, chunk C24r5): per-pair covariate-effect values of the round-3
 # set (seed 1) with the setup of each pair, and the setup of every real reference pair, chr21.
-#   cd /project/compbio-lab/mfa76/t412/code_v6_C24r5; export SETNAME=v6_r3; sbatch cruxvault/results/t412_v6_r5/diag_job.sh
+#   cd /project/compbio-lab/mfa76/t412/code_v6_C24r5; export SETNAME=v6_r5; sbatch cruxvault/results/t412_v6_r5/diag_job.sh
 set -euo pipefail
 T=/project/compbio-lab/mfa76/t412
 CODE=$T/code_v6_C24r5
