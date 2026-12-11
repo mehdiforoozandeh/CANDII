@@ -440,3 +440,93 @@ def test_crop_arms_are_single_end_subsets_of_the_base(tmp_path, v6priors):
                 h5py.File(p["counts_path"].split(":", 1)[1]) as b:
             for c in T.CHROMS:
                 assert (a[c][:] <= b[c][:]).all()
+
+
+# ------------------------------------------------------------------ round 5: ATAC fragments
+
+PAIRS = [(1, 0.125), (2, 0.25), (3, 0.125), (5, 0.125), (8, 0.125), (12, 0.125), (25, 0.125)]
+
+
+def _pair_keys(cls="accessibility_atac", pairs=PAIRS) -> dict:
+    k = {f"access.pair.{cls}.n": float(len(pairs))}
+    for j, (d, w) in enumerate(pairs):
+        k[f"access.pair.{cls}.d.{j}"] = float(d)
+        k[f"access.pair.{cls}.w.{j}"] = float(w)
+    return k
+
+
+def test_access_pairs_keys():
+    assert G.access_pairs({}, "accessibility_atac") is None
+    assert G.access_pairs({"access.pair.accessibility_atac.n": 0.0}, "accessibility_atac") is None
+    assert G.access_pairs(_pair_keys(), "accessibility_atac") == PAIRS
+    assert G.access_pairs(_pair_keys(), "accessibility_dnase") is None
+
+
+@pytest.mark.parametrize("pairs", [None, PAIRS])
+def test_atac_fragments_split_whole_and_keep_the_fitted_dispersion(pairs):
+    """With mate pairs the halves split whole fragments, so the lag-0 statistic of the halves,
+    sum (pr1 - pr2)^2 / sum counts, is 1 + sum_D w_D max(0, 6 - D) / 6 (the share of covered
+    bin-units whose mate covers the same bin; atac_pairs.py measures it on real halves); without
+    pairs it is 1. The coverage mean stays 6 lam per bin and a fragment is two read lines. The
+    coverage dispersion is the fitted phi(M) plus the mate-overlap Poisson term
+    (S2 - S1) / (S1 M), as for paired-end ChIP (zero without pairs): the ATAC noise fit holds no
+    paired-end pair (it is the DNase-like class fit), and the real halves show the overlap."""
+    n, lam, a0, a1 = 400_000, 0.15, 0.10, 0.05
+    sim = G.ViewSim("accessibility_atac", np.full(n, lam, np.float32), np.zeros(n, np.float32),
+                    5.0, True, 150.0, 0.0, 150.0, np.random.default_rng(7),
+                    size_fn=lambda mu: NF.phi_trend(mu, a0, a1), pairs=pairs)
+    y, p1, p2, reads = sim.files(None)
+    y, p1, p2 = (v[2000:-2000].astype(np.float64) for v in (y, p1, p2))
+    g0 = float(((p1 - p2) ** 2).sum() / y.sum())
+    want = 1.0 + (sum(w * max(0, 6 - d) for d, w in pairs) / 6 if pairs else 0.0)
+    assert abs(g0 - want) < 0.02, (g0, want)
+    assert abs(y.mean() / (6 * lam) - 1) < 0.02
+    assert abs(reads / (lam * n) - 1) < 0.02
+    if pairs:
+        assert reads % 2 == 0
+    m = y.mean()
+    phi = (y.var() - m) / m ** 2
+    s1, s2 = sim._kernel_moments()
+    target = float(NF.phi_trend(m, a0, a1)) + (s2 - s1) / (s1 * m)
+    assert (s2 > s1) == bool(pairs)
+    assert abs(phi / target - 1) < 0.25, (phi, target, m)
+
+
+def test_atac_thinning_drops_both_cuts_of_a_fragment():
+    """A depth arm thins fragments, as the real arms do (align_views.thin_nested). Cut by cut,
+    each bin of the arm is a binomial thinning of the base bin, so its non-zero share equals the
+    bin-level null's; with pairs a dropped fragment takes 2 from the bins both cuts cover, so the
+    arm has fewer non-zero bins than the null (real ATAC: lr_map_0 < 0, QC2.md of round 4)."""
+    n = 400_000
+    lr = {}
+    for name, pairs in (("cuts", None), ("pairs", PAIRS)):
+        sim = G.ViewSim("accessibility_atac", np.full(n, 0.05, np.float32),
+                        np.zeros(n, np.float32), 50.0, True, 150.0, 0.0, 150.0,
+                        np.random.default_rng(11), thin_after_dedup=True, pairs=pairs)
+        b, _, _, _ = sim.files(None)
+        d, _, _, _ = sim.files("depth0.50")
+        assert (d <= b).all()
+        null = np.random.default_rng(1).binomial(b, 0.5)
+        lr[name] = float(np.log((d > 0).mean() / (null > 0).mean()))
+    assert abs(lr["cuts"]) < 0.02 and lr["pairs"] < -0.05, lr
+
+
+def test_atac_pair_keys_change_only_paired_atac(tmp_path, v6priors):
+    """`access.pair.accessibility_atac.n` = 0 is the cut model bit for bit; the fitted classes
+    change the paired-end ATAC tracks; the keys load as known."""
+    td = {"base": _v6_generate(tmp_path, "pbase", v6priors, library_var="off"),
+          "zero": _v6_generate(tmp_path, "pzero", v6priors,
+                               {"access.pair.accessibility_atac.n": 0.0}, library_var="off"),
+          "pairs": _v6_generate(tmp_path, "ppairs", v6priors, _pair_keys(), library_var="off")}
+    d = {n: _count_digest(t) for n, t in td.items()}
+    assert d["zero"] == d["base"]
+    rows = {n: {r["measurement_id"]: r for r in _rows(t)} for n, t in td.items()}
+    atac_pe = [m for m, r in rows["pairs"].items()
+               if r["assay"] == "ATAC-seq" and r["run_type"] == "paired-ended"]
+    assert atac_pe
+    for m in atac_pe:
+        with h5py.File(rows["pairs"][m]["counts_path"].split(":", 1)[1]) as a, \
+                h5py.File(rows["base"][m]["counts_path"].split(":", 1)[1]) as b:
+            assert any((a[c][:] != b[c][:]).any() for c in T.CHROMS)
+    used = json.loads((td["pairs"].parents[1] / "synthgen" / "priors_used.json").read_text())
+    assert used["unknown_keys_in_file"] == []

@@ -326,7 +326,8 @@ def load_priors(path=None) -> tuple[dict, list]:
 #: per-assay and per-parameter version-6 keys (`priors_v6.py`); load_priors accepts them
 V6_PREFIXES = ("noise.a0.", "noise.a1.", "noise.zi.", "library.peak_logsd.",
                "library.peak_scale_bp.", "library.field_logsd.", "library.field_scale_bp.",
-               "nuisance.", "gc_resid.", "gc.average_residual", "library.var_only.")
+               "nuisance.", "gc_resid.", "gc.average_residual", "library.var_only.",
+               "access.pair.")
 #: view_effects draw -> nuisance parameter whose measured bounds clip it (version 6). The
 #: platform NB-size multiplier is not bounded: its platform spread was not above the
 #: permutation null (tools/t412/fits/nuisance_bounds.json), so it is not wired.
@@ -1058,12 +1059,23 @@ class ViewSim:
                  paired: bool, frag_mean: float, frag_sd: float, ext_bp: float, rng,
                  dup_rate: float | None = None, dup_exp: float = 0.0,
                  dedup_positions: float = 0.0, pe_mult: float = 100.0,
-                 thin_after_dedup: bool = False, size_fn=None, zi: float = 0.0):
+                 thin_after_dedup: bool = False, size_fn=None, zi: float = 0.0,
+                 pairs: list | None = None):
         """size_fn (version 6, noise.model = "trend"): coverage mean -> NB dispersion phi of the
         coverage counts (`noisefit.phi_trend`). The unit size per bin is then set so that the
         coverage, a weighted sum of units over the kernel (`_kernel_moments`), has that
         dispersion; it replaces the constant nb_size. zi > 0: each bin's units are zeroed with
-        probability zi (zero inflation)."""
+        probability zi (zero inflation).
+
+        pairs (round 5, paired-end accessibility views with `access.pair.<cls>.*` keys): a list
+        of (mate offset in bins, weight). The unit is then a fragment with two cuts D bins apart
+        (centred on the unit's bin), each covering 6 bins, so thinning, the halves and dedup act
+        on both cuts together, as in the real arms (`align_views.thin_nested`, spr in paired-end
+        mode). Fragments are drawn at half the cut rate, split over the offset classes by weight
+        with one NB p per bin; the size is set from the fragment kernel moments, so the NB part
+        of the coverage dispersion is the fitted phi(M), and the mates add the overlap Poisson
+        term (S2 - S1) / (S1 M), as for paired-end ChIP (the ATAC noise fit is the DNase-like
+        class fit, with no paired-end pair). None: independent cuts, as before (bit-exact)."""
         self.cls, self.paired, self.rng = cls, paired, rng
         # version 5 (covfx depth): depth arms thin the deduplicated base units (cached at the
         # first base call), so each depth arm is a nested subset of the base, as in real arms
@@ -1085,7 +1097,24 @@ class ViewSim:
                           ).astype(np.float32)
         self.access = cls.startswith("accessibility")
         self.idx = np.arange(lam.shape[0])
-        if self.access:
+        self.pairs = bool(pairs) and self.access and paired
+        self.kw = None                                  # class weights (None: equal)
+        if self.pairs:
+            wsum = float(sum(w for _, w in pairs))
+            self.kernels, self.kw = [], []
+            for d, w in pairs:
+                d = int(d)
+                h = d // 2
+                self.kernels.append(((-h - 3, -h + 2), (d - h - 3, d - h + 2)))
+                self.kw.append(float(w) / wsum)
+            lf = lam / 2.0                              # fragments: two cuts each
+            if size_fn is None:
+                self.units = [nb_draw(rng, lf * w, nb_size * w) for w in self.kw]
+            else:
+                size = self._trend_size(lf, size_fn)
+                self.units = [nb_draw_bins(rng, lf * w, size * w) for w in self.kw]
+            self.lost = [rng.poisson(lam_lost / 2.0 * w) for w in self.kw]
+        elif self.access:
             self.kernels = [((-3, 2), None)]
             if size_fn is None:
                 self.units = [nb_draw(rng, lam, nb_size)]
@@ -1121,18 +1150,26 @@ class ViewSim:
         overrides the view's run type (False: the same fragments read single-end)."""
         pe = self.paired if paired is None else paired
         s1 = s2 = 0.0
-        for kp, km in self.kernels:
+        kw = self.kw or [1.0 / len(self.kernels)] * len(self.kernels)
+        for (kp, km), q in zip(self.kernels, kw):
             w = {}
             for win, c in ((kp, 1.0 if (self.access or pe) else 0.5),
-                           (km, 0.0 if self.access else (1.0 if pe else 0.5))):
+                           (km, (1.0 if self.pairs else 0.0) if self.access
+                            else (1.0 if pe else 0.5))):
                 if win is None or c == 0:
                     continue
                 for j in range(win[0], win[1] + 1):
                     w[j] = w.get(j, 0.0) + c
-            s1 += sum(w.values())
-            s2 += sum(x * x for x in w.values())
-        k = len(self.kernels)
-        return s1 / k, s2 / k
+            if self.kw is None:
+                s1 += sum(w.values())
+                s2 += sum(x * x for x in w.values())
+            else:
+                s1 += q * sum(w.values())
+                s2 += q * sum(x * x for x in w.values())
+        if self.kw is None:
+            k = len(self.kernels)
+            return s1 / k, s2 / k
+        return s1, s2
 
     def _trend_size(self, lam: np.ndarray, phi_fn) -> np.ndarray:
         """Unit NB size per bin so that the coverage of these fragments, read single-end (mean
@@ -1157,6 +1194,8 @@ class ViewSim:
             u = units[j]
             if self.access:
                 y += shifted_box(u, kp[0], kp[1], self.idx)
+                if self.pairs:
+                    y += shifted_box(u, km[0], km[1], self.idx)
             elif self.paired:
                 y += shifted_box(u, kp[0], kp[1], self.idx) + shifted_box(u, km[0], km[1],
                                                                           self.idx)
@@ -1202,9 +1241,10 @@ class ViewSim:
         return self._base_dd
 
     def reads(self, units: list) -> int:
-        """Read lines of these units: a DNase/ATAC cut is one line; a PE ChIP fragment two."""
+        """Read lines of these units: a DNase/ATAC cut is one line; a PE ChIP fragment two; a
+        paired accessibility fragment (round 5) two."""
         s = int(sum(int(u.sum()) for u in units))
-        return 2 * s if (self.paired and not self.access) else s
+        return 2 * s if (self.paired and (not self.access or self.pairs)) else s
 
     def files(self, arm: str | None) -> tuple:
         """(counts, pr1, pr2, reads on this chromosome) of the base view or an arm."""
@@ -1504,6 +1544,18 @@ def mapq0_lost(P: dict, cls: str, lam, lam0, mp, ft: Feat) -> np.ndarray:
     return (q_loc[ft.mapcls] * lam + q_uni[ft.mapcls] * lbar) * ft.valid
 
 
+def access_pairs(P: dict, cls: str) -> list | None:
+    """Round 5 of version 6: the mate-offset classes of a paired-end accessibility class,
+    [(offset in bins, weight)], from `access.pair.<cls>.n` and `access.pair.<cls>.{d,w}.<j>`
+    (fitted from real pseudoreplicate halves: cruxvault/results/t412_v6_r5/atac_pairs.py). No
+    key (or n = 0): None, the independent cuts of before."""
+    n = int(P.get(f"access.pair.{cls}.n", 0.0))
+    if n <= 0 or not cls.startswith("accessibility"):
+        return None
+    return [(int(P[f"access.pair.{cls}.d.{j}"]), float(P[f"access.pair.{cls}.w.{j}"]))
+            for j in range(n)]
+
+
 def gc_assay_term(P: dict, a: str, avg: bool) -> float:
     """The assay's GC term added to every view's GC slope. Default: `gc_lin.<assay>`, calibrated
     on planted biology, which has no GC response of its own. Round 3 of version 6
@@ -1610,7 +1662,7 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
         sims[c] = ViewSim(cls, lam, lost, nb, paired, frag_mean, P["frag.sd_bp"],
                           ext, rng, dup_rate, dup_exp, P["dedup.positions_per_bin"],
                           P["dedup.pe_position_mult"], P["depth.thin_after_dedup"] > 0.5,
-                          size_fn, zi)
+                          size_fn, zi, access_pairs(P, cls) if paired else None)
         for arm in ctx.arms:
             if ARMS[arm][0] == "crop" and crop_applies(st, arm):
                 mc = mappability(ft, int(ARMS[arm][1]), paired, P, cls, z)
