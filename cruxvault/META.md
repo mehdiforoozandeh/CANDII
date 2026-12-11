@@ -48,6 +48,7 @@ Root: [[candii]]
         - ◐ `h110` [H] [[h110_rendering_the_fair_blind_predictions_at_|Rendering the fair blind predictions at the organizers' processing (60 M tags, class-typical fragment length, 73 bp window for DNase/ATAC) with a mixed control improves the blind board position]] — *leaning* · moderate · supports
         - ● `h111` [H] [[h111_rendering_the_expected_p_value_e_g_y_und|Rendering the expected p-value E[g(Y)] under the model's predicted NB, instead of g(mu), improves the EIC blind position without a tuned parameter]] — *settled* · strong · against
         - ● `h112` [H] [[h112_rendering_the_smooth_nb_mode_mu_max_0_1_|Rendering the smooth NB mode mu*max(0,1-1/n) in place of mu lowers the background level while sparing peaks, improving raw R^2 without losing gwcorr on validation]] — *settled* · strong · against
+        - ◐ `h113` [H] [[h113_the_validation_over_spread_of_the_mean_r|The validation over-spread of the mean render (s > 1) follows weak enrichment in the truth experiment, not the cell type]] — *leaning* · moderate · supports
         - ● `q99` [Q] [[q99_does_our_eic_comparison_use_only_what_an|**Does our EIC comparison use only what an EIC entrant had?**]] — *settled* · strong
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
     - ● `h18` [H] [[h18_the_1_pseudocount_in_x_log_1_counts_make|The +1 pseudocount in x = log(1 + counts) makes the g → f designs miss the depth law]] — *settled* · strong · against (`never-trained depth miss, rung A0 (no +1): 0.46 (NB) / 0.38 (Poisson-mean) median |log2 err| vs trained 0.12`)
@@ -168,6 +169,6 @@ Root: [[candii]]
 ## Dashboard
 
 - **Questions** (89): open 25 · leaning 51 · settled 13 · parked 0
-- **Hypotheses** (69): open 16 · leaning 34 · settled 13 · parked 6
-- **Confidence**: weak 26 · moderate 59 · strong 26
-- **Findings**: 195
+- **Hypotheses** (70): open 16 · leaning 35 · settled 13 · parked 6
+- **Confidence**: weak 26 · moderate 60 · strong 26
+- **Findings**: 196
