@@ -65,12 +65,15 @@ def _mapq_pair(seed, random_removal=False):
     return parent, _coverage(st)
 
 
-def _vals(pairs, key, cls=CLS):
-    return [(cls, key, QE.pair_values(p, v, F, seed=i)) for i, (p, v) in enumerate(pairs)]
+SE, PE = "single-ended", "paired-ended"
 
 
-def _ref(values):
-    return QE.build_reference(values, n_boot=200, seed=0)
+def _vals(pairs, key, cls=CLS, rt=SE):
+    return [(cls, key, rt, QE.pair_values(p, v, F, seed=i)) for i, (p, v) in enumerate(pairs)]
+
+
+def _ref(values, min_real=3):
+    return QE.build_reference(values, n_boot=200, seed=0, min_real=min_real)
 
 
 def test_fragment_thinning_passes_depth_and_identity_fails():
@@ -80,7 +83,7 @@ def test_fragment_thinning_passes_depth_and_identity_fails():
     bad = QE.score_values(ref, _vals([_depth_pair(200 + s, identity=True) for s in range(6)],
                                      "depth0.50"))
     assert bad["covariates"]["depth0.50"]["status"] == "fail"
-    st = bad["covariates"]["depth0.50"]["classes"][CLS]["stats"]
+    st = bad["covariates"]["depth0.50"]["classes"][CLS]["run_types"][SE]["stats"]
     assert st["d_zero_frac"]["status"] == "fail"
 
 
@@ -91,7 +94,7 @@ def test_random_removal_fails_mapq0_on_map_log_ratio():
     bad = QE.score_values(ref, _vals([_mapq_pair(200 + s, random_removal=True)
                                       for s in range(6)], "mapq0"))
     assert bad["covariates"]["mapq0"]["status"] == "fail"
-    st = bad["covariates"]["mapq0"]["classes"][CLS]["stats"]
+    st = bad["covariates"]["mapq0"]["classes"][CLS]["run_types"][SE]["stats"]
     assert any(st[k]["status"] == "fail" for k in QE.LR_MAP)
     # the null removes the depth part: a random thinning has a null-adjusted map log ratio near 0
     med = [st[k]["syn_median"] for k in QE.LR_MAP]
@@ -163,17 +166,54 @@ def test_reference_and_score_files(tmp_path):
         f["mapproxy"].attrs["cuts"] = np.arange(CM.N_MAP - 1) + 0.5
     xf = tmp_path / "fold.txt"
     xf.write_text("".join(f"ENCSR99{i:04d}\n" for i in range(15)))
-    real = _write_set(tmp_path / "real", [_depth_pair(s) for s in range(26)],
-                      lambda i: "train" if i < 20 else "val")
+    real = _write_set(tmp_path / "real", [_depth_pair(s) for s in range(max(26, QE.MIN_REAL + 6))],
+                      lambda i: "train" if i < max(20, QE.MIN_REAL) else "val")
     ref = QE.reference(real, tmp_path / "feat.h5", xf, tmp_path / "out", n_boot=100)
-    assert ref["schema"] == "t412.effects_ref.v1" and ref["n_excluded_experiments"] == 15
-    assert ref["covariates"]["depth0.50"]["classes"][CLS]["n_real_pairs"] == 20
+    assert ref["schema"] == "t412.effects_ref.v2" and ref["n_excluded_experiments"] == 15
+    assert ref["covariates"]["depth0.50"]["classes"][CLS]["run_types"][SE]["n_real_pairs"] == max(20, QE.MIN_REAL)
+    assert ref["min_real_pairs"] == QE.MIN_REAL
     assert ref["calibration"]["n_heldout_pairs"] == 6
     md = (tmp_path / "out" / "EFFECTS.md").read_text().splitlines()
     assert md[-1].startswith("Effects calibration: ")
     syn = _write_set(tmp_path / "syn", [_depth_pair(300 + s) for s in range(5)], lambda i: "train")
     doc = QE.score(tmp_path / "out" / "effects_ref.json", syn, tmp_path / "feat.h5", xf,
                    tmp_path / "sc")
-    assert doc["schema"] == "t412.effects.v1"
+    assert doc["schema"] == "t412.effects.v2"
     assert json.loads((tmp_path / "sc" / "effects.json").read_text())["covariates"][
         "depth0.50"]["status"] == "pass"
+
+
+def test_stratum_without_real_pairs_not_testable_and_coverage():
+    """D35: synthetic paired-end pairs, real reference single-end only -> those pairs are not
+    testable (never pass or fail); the key is scored over the single-end pairs alone."""
+    ref = _ref(_vals([_depth_pair(s) for s in range(30)], "depth0.50"))
+    good_se = _vals([_depth_pair(100 + s) for s in range(6)], "depth0.50")
+    bad_pe = _vals([_depth_pair(200 + s, identity=True) for s in range(6)], "depth0.50", rt=PE)
+    out = QE.score_values(ref, good_se + bad_pe)["covariates"]["depth0.50"]
+    assert out["status"] == "pass"
+    assert out["classes"][CLS]["run_types"][PE]["status"] == "not testable"
+    assert out["classes"][CLS]["run_types"][PE]["n_real_pairs"] == 0
+    assert out["coverage"] == "6/12" and out["n_syn_testable"] == 6
+    assert out["real_by_stratum"] == {f"{CLS}/{SE}": 30, f"{CLS}/{PE}": 0}
+    only_pe = QE.score_values(ref, bad_pe)["covariates"]["depth0.50"]
+    assert only_pe["status"] == "not testable" and only_pe["coverage"] == "0/6"
+
+
+def test_min_real_threshold():
+    """A stratum with fewer real training pairs than min_real_pairs is not testable."""
+    vals = _vals([_depth_pair(s) for s in range(30)], "depth0.50") + \
+        _vals([_depth_pair(50 + s) for s in range(5)], "depth0.50", rt=PE)
+    ref = _ref(vals, min_real=6)
+    syn = _vals([_depth_pair(100 + s) for s in range(6)], "depth0.50", rt=PE)
+    c = QE.score_values(ref, syn)["covariates"]["depth0.50"]
+    assert c["classes"][CLS]["run_types"][PE]["status"] == "not testable"
+    c5 = QE.score_values(ref, syn, min_real=5)["covariates"]["depth0.50"]
+    assert c5["classes"][CLS]["run_types"][PE]["status"] in ("pass", "fail")
+
+
+def test_run_stratum_and_old_reference_rejected():
+    assert QE.run_stratum({"run_type": "paired-ended"}, {"run_type": "single-ended"}) == PE
+    assert QE.run_stratum({"run_type": ""}) == "unknown"
+    import pytest
+    with pytest.raises(ValueError):
+        QE.score_values({"schema": "t412.effects_ref.v1", "covariates": {}}, [])

@@ -1,0 +1,607 @@
+{
+ "draws": 200,
+ "target": 0.9,
+ "seed": 0,
+ "strata": [
+  "depth0.125/broad_histone/single-ended (train 66, val 14)",
+  "depth0.125/narrow_histone/single-ended (train 119, val 20)",
+  "depth0.25/broad_histone/single-ended (train 66, val 14)",
+  "depth0.25/narrow_histone/single-ended (train 119, val 20)",
+  "depth0.50/broad_histone/single-ended (train 66, val 14)",
+  "depth0.50/narrow_histone/single-ended (train 119, val 20)",
+  "mapq0/broad_histone/single-ended (train 66, val 14)",
+  "mapq0/narrow_histone/single-ended (train 119, val 20)",
+  "nodedup/broad_histone/single-ended (train 66, val 14)",
+  "nodedup/narrow_histone/single-ended (train 119, val 20)",
+  "readlen/broad_histone/single-ended (train 15, val 6)",
+  "readlen/narrow_histone/single-ended (train 10, val 5)"
+ ],
+ "curve": [
+  {
+   "n": 3,
+   "n_strata": 12,
+   "pass_rate": 0.0004
+  },
+  {
+   "n": 4,
+   "n_strata": 12,
+   "pass_rate": 0.0154
+  },
+  {
+   "n": 5,
+   "n_strata": 12,
+   "pass_rate": 0.0813
+  },
+  {
+   "n": 6,
+   "n_strata": 12,
+   "pass_rate": 0.1867
+  },
+  {
+   "n": 7,
+   "n_strata": 12,
+   "pass_rate": 0.3054
+  },
+  {
+   "n": 8,
+   "n_strata": 12,
+   "pass_rate": 0.425
+  },
+  {
+   "n": 9,
+   "n_strata": 12,
+   "pass_rate": 0.5108
+  },
+  {
+   "n": 10,
+   "n_strata": 12,
+   "pass_rate": 0.6133
+  },
+  {
+   "n": 11,
+   "n_strata": 11,
+   "pass_rate": 0.7441
+  },
+  {
+   "n": 12,
+   "n_strata": 11,
+   "pass_rate": 0.8168
+  },
+  {
+   "n": 13,
+   "n_strata": 11,
+   "pass_rate": 0.8491
+  },
+  {
+   "n": 14,
+   "n_strata": 11,
+   "pass_rate": 0.8877
+  },
+  {
+   "n": 15,
+   "n_strata": 11,
+   "pass_rate": 0.9218
+  },
+  {
+   "n": 16,
+   "n_strata": 10,
+   "pass_rate": 0.9385
+  },
+  {
+   "n": 17,
+   "n_strata": 10,
+   "pass_rate": 0.9545
+  },
+  {
+   "n": 18,
+   "n_strata": 10,
+   "pass_rate": 0.9595
+  },
+  {
+   "n": 19,
+   "n_strata": 10,
+   "pass_rate": 0.971
+  },
+  {
+   "n": 20,
+   "n_strata": 10,
+   "pass_rate": 0.965
+  },
+  {
+   "n": 21,
+   "n_strata": 10,
+   "pass_rate": 0.9615
+  },
+  {
+   "n": 22,
+   "n_strata": 10,
+   "pass_rate": 0.9775
+  },
+  {
+   "n": 23,
+   "n_strata": 10,
+   "pass_rate": 0.9785
+  },
+  {
+   "n": 24,
+   "n_strata": 10,
+   "pass_rate": 0.9835
+  },
+  {
+   "n": 25,
+   "n_strata": 10,
+   "pass_rate": 0.9905
+  },
+  {
+   "n": 26,
+   "n_strata": 10,
+   "pass_rate": 0.9905
+  },
+  {
+   "n": 27,
+   "n_strata": 10,
+   "pass_rate": 0.994
+  },
+  {
+   "n": 28,
+   "n_strata": 10,
+   "pass_rate": 0.996
+  },
+  {
+   "n": 29,
+   "n_strata": 10,
+   "pass_rate": 0.998
+  },
+  {
+   "n": 30,
+   "n_strata": 10,
+   "pass_rate": 0.997
+  },
+  {
+   "n": 31,
+   "n_strata": 10,
+   "pass_rate": 0.998
+  },
+  {
+   "n": 32,
+   "n_strata": 10,
+   "pass_rate": 0.998
+  },
+  {
+   "n": 33,
+   "n_strata": 10,
+   "pass_rate": 0.999
+  },
+  {
+   "n": 34,
+   "n_strata": 10,
+   "pass_rate": 0.999
+  },
+  {
+   "n": 35,
+   "n_strata": 10,
+   "pass_rate": 0.9995
+  },
+  {
+   "n": 36,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 37,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 38,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 39,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 40,
+   "n_strata": 10,
+   "pass_rate": 0.9995
+  },
+  {
+   "n": 41,
+   "n_strata": 10,
+   "pass_rate": 0.9995
+  },
+  {
+   "n": 42,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 43,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 44,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 45,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 46,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 47,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 48,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 49,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 50,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 51,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 52,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 53,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 54,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 55,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 56,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 57,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 58,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 59,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 60,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 61,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 62,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 63,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 64,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 65,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 66,
+   "n_strata": 10,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 67,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 68,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 69,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 70,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 71,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 72,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 73,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 74,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 75,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 76,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 77,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 78,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 79,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 80,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 81,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 82,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 83,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 84,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 85,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 86,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 87,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 88,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 89,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 90,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 91,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 92,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 93,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 94,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 95,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 96,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 97,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 98,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 99,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 100,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 101,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 102,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 103,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 104,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 105,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 106,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 107,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 108,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 109,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 110,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 111,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 112,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 113,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 114,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 115,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 116,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 117,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 118,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  },
+  {
+   "n": 119,
+   "n_strata": 5,
+   "pass_rate": 1.0
+  }
+ ],
+ "min_real": 15
+}
