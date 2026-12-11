@@ -39,7 +39,7 @@ Root: [[candii]]
         - ○ `h101` [H] [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
         - ◐ `h102` [H] [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning* · moderate · against
         - ○ `h103` [H] [[h103_out_of_range_target_covariates_read_leng|Out-of-range target covariates (read length, lab, platform) cause miniCANDI's blind count-prediction gap]] — *open*
-      - ◐ `q103` [Q] [[q103_can_synthetic_training_data_generated_fr|**Can synthetic training data, generated from biology and covariate priors measured on the EIC training data, make miniCANDI rank first on the EIC blind board?**]] — *leaning* · moderate
+      - ◐ `q103` [Q] [[q103_can_synthetic_training_data_generated_fr|**Can synthetic training data, generated from biology and covariate priors measured on the EIC training data, make miniCANDI rank first on the EIC blind board?**]] — *leaning* · weak
         - ○ `h110` [H] [[h110_adding_synthetic_tracks_that_carry_the_b|Adding synthetic tracks that carry the blind sequencing setup (100 bp, paired-end, Snyder lab, platform OBI:0002049) in every assay class, with covariate effects measured on real EIC views, makes miniCANDI's validation prediction robust to that setup]] — *open*
         - ◐ `h111` [H] [[h111_a_minicandi_trained_only_on_fully_synthe|A miniCANDI trained only on fully synthetic tracks (no real experiment) transfers to real EIC validation targets]] — *leaning* · weak · supports
         - ◐ `h112` [H] [[h112_under_the_eic_fair_protocol_targets_pred|Under the EIC-fair protocol (targets predicted at their class's training-typical setup), adding synthetic tracks that span many sequencing setups raises miniCANDI's agreement with real targets whose true setup is paired-end 100 bp or Snyder lab]] — *leaning* · moderate · against
@@ -163,5 +163,5 @@ Root: [[candii]]
 
 - **Questions** (89): open 25 · leaning 53 · settled 11 · parked 0
 - **Hypotheses** (63): open 18 · leaning 30 · settled 9 · parked 6
-- **Confidence**: weak 27 · moderate 56 · strong 20
-- **Findings**: 181
+- **Confidence**: weak 28 · moderate 55 · strong 20
+- **Findings**: 182

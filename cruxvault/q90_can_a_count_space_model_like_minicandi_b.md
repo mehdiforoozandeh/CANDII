@@ -42,7 +42,7 @@ _(optional: the pre-registered rules — endpoints, thresholds, scope — locked
 - `q91` _(Q)_ [[q91_why_does_our_chip_reprocessing_of_the_bl|Why does our ChIP reprocessing of the blind set differ from Jacob Schreiber's SE tracks before the p-value step, when the DNase track is byte-identical?]] — *leaning · moderate*
 - `q96` _(Q)_ [[q96_why_do_our_observed_blind_reads_scored_a|Why do our observed blind reads, scored as an entry, place only 17 of 26 on the original-truth board while validation reads place 1 of 11?]] — *leaning · moderate*
 - `q97` _(Q)_ [[q97_why_does_minicandi_s_predicted_p_value_t|Why does miniCANDI's predicted p-value track correlate only 0.36 with the EIC blind truth when our observed reads, converted the same way, reach 0.72?]] — *leaning · moderate*
-- `q103` _(Q)_ [[q103_can_synthetic_training_data_generated_fr|Can synthetic training data, generated from biology and covariate priors measured on the EIC training data, make miniCANDI rank first on the EIC blind board?]] — *leaning · moderate*
+- `q103` _(Q)_ [[q103_can_synthetic_training_data_generated_fr|Can synthetic training data, generated from biology and covariate priors measured on the EIC training data, make miniCANDI rank first on the EIC blind board?]] — *leaning · weak*
 - `f391` finding (moderate) [[f391_3_experiments_only_one_per_assay_class_t|3 experiments only, one per assay class; the model-side test needs blind…]]
 - `f393` finding (moderate) [[f393_3_experiments_reproduction_exact_placeme|3 experiments; reproduction exact, placements are observed-read rungs, not…]]
 - `f395` finding (moderate) [[f395_3_experiments_observed_reads_how_to_make|3 experiments, observed reads; how to make two halves from a model's…]]
