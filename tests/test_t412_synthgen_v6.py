@@ -386,3 +386,57 @@ def test_gc_residual_key_changes_only_the_assay_gc_term(tmp_path, v6priors):
     assert d["zero"] != d["base"]
     used = json.loads((td["zero"].parents[1] / "synthgen" / "priors_used.json").read_text())
     assert used["unknown_keys_in_file"] == []
+
+
+def test_libvar_on_switch():
+    assert G.libvar_on({}, "H3K27ac")                                  # no key: every assay
+    P = {"library.var_only.chipseq-control": 1.0}
+    assert G.libvar_on(P, C.CONTROL) and not G.libvar_on(P, "H3K27ac")
+    assert G.libvar_on({"library.var_only.chipseq-control": 0.0}, "H3K27ac")
+
+
+def test_libvar_only_key_restricts_the_field(tmp_path, v6priors):
+    """Round 4: `library.var_only.<assay>` limits the fitted field to the listed assays. Listing
+    no generated assay gives the Average alone ("off") bit for bit; listing the control changes
+    the counts; the key loads as known."""
+    none = {"library.var_only.H3K9me2": 1.0}
+    ctrl = {"library.var_only.chipseq-control": 1.0}
+    td = {"off": _v6_generate(tmp_path, "off", v6priors, library_var="off"),
+          "none": _v6_generate(tmp_path, "none", v6priors, none, library_var="fitted"),
+          "ctrl": _v6_generate(tmp_path, "ctrl", v6priors, ctrl, library_var="fitted"),
+          "all": _v6_generate(tmp_path, "all", v6priors, library_var="fitted")}
+    assert "H3K9me2" not in T.AVG_ASSAYS and C.CONTROL in T.AVG_ASSAYS
+    d = {n: _count_digest(t) for n, t in td.items()}
+    assert d["none"] == d["off"]
+    assert d["ctrl"] != d["off"] and d["ctrl"] != d["all"]
+    used = json.loads((td["ctrl"].parents[1] / "synthgen" / "priors_used.json").read_text())
+    assert used["unknown_keys_in_file"] == []
+
+
+def test_crop_arms_are_single_end_subsets_of_the_base(tmp_path, v6priors):
+    """Round 4: a crop arm exists only for a single-end view longer than the crop length; it is a
+    subset of the deduplicated base units (every bin <= the base) and loses the most reads where
+    the shorter read maps worst; QC v2 keys it as `readlen`."""
+    from t412 import realism as RZ
+    arms = ("depth0.50", "crop36", "crop50")
+    td = _v6_generate(tmp_path, "crop", v6priors, arms=arms, library_var="off")
+    rows = _rows(td)
+    by = {r["measurement_id"]: r for r in rows}
+    crops = [r for r in rows if r["arm_knob"] == "crop"]
+    assert crops
+    for r in rows:
+        if r["arm_knob"]:
+            continue
+        for arm in ("crop36", "crop50"):
+            has = f"{r['experiment']}.pooled.uniform.{arm}" in by
+            want = (r["run_type"] != "paired-ended"
+                    and int(r["read_length"]) > int(G.ARMS[arm][1]))
+            assert has == want
+    for r in crops:
+        p = by[r["parent_measurement_id"]]
+        assert r["read_length"] == r["arm_value"]
+        assert RZ.contrast_key(p, r)[0] == "readlen"
+        with h5py.File(r["counts_path"].split(":", 1)[1]) as a, \
+                h5py.File(p["counts_path"].split(":", 1)[1]) as b:
+            for c in T.CHROMS:
+                assert (a[c][:] <= b[c][:]).all()
