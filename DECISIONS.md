@@ -261,3 +261,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Options: (a) train now; (b) wait for the genome-wide late-fusion result, then train once; (c) keep working on the background error first.
 - Reason: train+val data and seed averaging are independent of the other fixes, and this gives the true standing of the final protocol. If late fusion helps, a second final training follows. The train-only models stay for validation-based choices.
 - Budget (foreman): about the cost of the earlier 3-seed extended-counts retrain (~970 CPU-h measured then) plus at most 100 CPU-h for blind prediction, render and scoring.
+
+## 2026-12-11 Final model: rebuild the Average under train+val
+- Choice: rebuild the training Average and the blind Average from the train+val tracks before the final training (about 24 CPU-h).
+- Options: (a) rebuild; (b) keep the train-only Average and patch the conflicting control roles.
+- Reason: under train+val, one control (ENCSR815BDB, validation) becomes a base control, and the train-only Average fails the role check. An Average built from the actual training set is the fair input. Blind predict for 3 seeds (about 1,450 CPU-h, measured 483.8 CPU-h for one seed) goes to the PI, because it is far above the stated 100 CPU-h.
