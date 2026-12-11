@@ -45,7 +45,7 @@ record() { printf '%s\t%s\n' "$1" "$2" >> JOBS.txt; }
 sb() { local j; j=$(remote "$1" "sbatch --parsable --account=def-maxwl --gres=none $2"); echo "${j%%;*}"; }
 states() { { remote "$1" "squeue -h -j $2 -o %T" || true; remote "$1" "sacct -S 2026-12-11 -j $2 -X -n -o State%20" || true; } </dev/null | tr -s ' \n' ' '; }
 live() { case "$1" in *PENDING*|*RUNNING*|*REQUEUED*|*CONFIGURING*|*COMPLETING*) return 0 ;; esac; return 1; }
-VAL_SB="--job-name=t406_e8_val --time=2:00:00 --cpus-per-task=4 --mem=16000M"
+VAL_SB="--job-name=t406_e8_val --time=2:00:00 --cpus-per-task=8 --mem=32000M"   # 16000M: smoke 10004726 OOM
 
 # 0. Fir code
 if ! remote fir "test -f $CODE/tools/t406/moderender.py"; then
@@ -151,7 +151,7 @@ else
 fi
 # 6. cost and manifest
 if ! grep -q '^cost_cpu_h_fir' JOBS.txt; then
-  COST=$(remote fir "sacct -S 2026-12-11 -j $(jobline smoke),$(jobline val),$(jobline progress_val) -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s+=$1*$2} END{printf "%.1f", s/3600}')
+  COST=$(remote fir "sacct -S 2026-12-11 -j $(jobline smoke),$(jobline val),$(jobline progress_val),$(jobline smoke_oom_16G) -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s+=$1*$2} END{printf "%.1f", s/3600}')
   record cost_cpu_h_fir "$COST"
 fi
 if [ -n "$(jobline collect)" ] && ! grep -q '^cost_cpu_h_nibi' JOBS.txt; then
