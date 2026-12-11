@@ -218,6 +218,32 @@ def test_v6_keys_are_required_when_a_model_is_on(tmp_path):
         _v6_generate(tmp_path, "bad2", V5, library_var="fitted")
 
 
+# ------------------------------------------------------------------ plan_cells
+
+def test_plan_cells_draws_only_assays_with_an_average(v6priors):
+    """Seed 0 drew H3F3A (no fold-free Average) as an extra assay and generate stopped with
+    KeyError 'H3F3A' (round 1, jobs 513390, 513391). With `have`, a drawn assay without an
+    Average is replaced; a plan that drew none is unchanged."""
+    P, _ = G.load_priors(v6priors)
+    vocab = json.loads(T.COV.read_text())["vocab"]
+    alloc = json.loads((FITS / "allocation.json").read_text())
+    have = set(C.TRACKS) - {"H3F3A"}
+
+    def plan(seed, h):
+        cells = G.plan_cells(18, 2, 3, list(G.CORE), P, vocab, seed, None, "average", alloc, h)
+        return [(c.assays, c.seed, [[s["fx"] for s in c.views[a]] for a in c.assays])
+                for c in cells]
+    old0, new0 = plan(0, None), plan(0, have)
+    assert any("H3F3A" in a for a, _, _ in old0)               # the round-1 crash case
+    assert not any("H3F3A" in a for a, _, _ in new0)
+    for a, _, _ in new0:                                       # still n_extra = 3 extras
+        assert len([x for x in a if x not in G.CORE + ["DNase-seq", "ATAC-seq"]]) == 3
+    for seed in (1, 6):                                        # round-1 seeds: no H3F3A drawn
+        old = plan(seed, None)
+        assert not any("H3F3A" in a for a, _, _ in old)
+        assert plan(seed, have) == old
+
+
 # ------------------------------------------------------------------ bounded nuisance
 
 def test_bounded_draws_stay_in_the_measured_range(v6priors):

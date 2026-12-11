@@ -1622,7 +1622,10 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
 
 def plan_cells(n_cells: int, n_views: int, n_extra: int, core: list, P: dict, vocab: dict,
                seed: int, assay_list: list | None = None, biology: str = "planted",
-               alloc: dict | None = None) -> list:
+               alloc: dict | None = None, have: set | None = None) -> list:
+    """have: the assays with an Average (biology "average"). A drawn extra assay without one
+    (H3F3A has no fold-free Average) is replaced by one that has it, drawn from its own stream
+    ([seed, 7, 1, cell]), so every plan that drew no such assay is unchanged."""
     rng = np.random.default_rng([seed, 7])
     G = int(P["cells.n_groups"])
     extra_pool = [a for a in C.TRACKS if a not in core and a not in ("DNase-seq", "ATAC-seq")]
@@ -1637,7 +1640,15 @@ def plan_cells(n_cells: int, n_views: int, n_extra: int, core: list, P: dict, vo
             if rng.random() < 0.2:
                 assays.append("ATAC-seq")
             k = min(n_extra, len(extra_pool))
-            assays += list(rng.choice(extra_pool, size=k, replace=False))
+            drawn = [str(x) for x in rng.choice(extra_pool, size=k, replace=False)]
+            if have is not None and any(x not in have for x in drawn):
+                keep = [x for x in drawn if x in have]
+                pool = [x for x in extra_pool if x in have and x not in keep]
+                rr = np.random.default_rng([seed, 7, 1, i])
+                keep += [str(x) for x in rr.choice(pool, size=min(k - len(keep), len(pool)),
+                                                   replace=False)]
+                drawn = keep
+            assays += drawn
         if biology == "single":                 # one assay per cell: no cross-assay relation
             pool = [a for a in sorted(set(assays)) if a != C.CONTROL] or assays
             assays = [pool[i % len(pool)]]
@@ -1734,7 +1745,8 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
             annots[c].dom_seg = {a: domain_segments(ft.n, P, a, np.random.default_rng(
                 [seed, 5, i, C.TRACK_INDEX[a]])) for a in domain_assays(P)}
     cells = plan_cells(n_cells, n_views, n_extra, list(core or CORE), P, vocab, seed, assays,
-                       biology, alloc)
+                       biology, alloc, ({t for d in eta.values() for t in d} | {C.CONTROL})
+                       if eta is not None else None)
     _check_v6_keys(P, sorted({a for c in cells for a in c.assays}))
     _CTX = Ctx(root, feats, annots, P, list(arms), vocab, biology,
                str(counts_root).rstrip("/") if counts_root else "", eta)
