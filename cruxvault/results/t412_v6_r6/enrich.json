@@ -1,0 +1,422 @@
+{
+ "chr8": {
+  "DNase-seq": {
+   "enrichment": {
+    "n": 16,
+    "mean_logk": 0.0581,
+    "se": 0.0209,
+    "sd_logk": 0.0835,
+    "k": 1.0598,
+    "k_95": [
+     1.0174,
+     1.1041
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.7480273603494333,
+    "peak_scale_bp": 4212.058534714721,
+    "field_logsd": 0.3444960428169062,
+    "field_scale_bp": 177827.94100389228,
+    "noise_floor_logsd": 0.2574731921188605,
+    "resid_logsd_peak": 0.8785491327322802,
+    "noise_floor_logsd_10kb": 0.1001348168498829,
+    "resid_logsd_10kb": 0.418445246584494,
+    "enrich_logk_sd": 0.0814318877574996,
+    "n_cells": 16,
+    "source": "assay"
+   }
+  },
+  "H3K4me1": {
+   "enrichment": {
+    "n": 13,
+    "mean_logk": -0.0958,
+    "se": 0.2634,
+    "sd_logk": 0.9498,
+    "k": 0.9086,
+    "k_95": [
+     0.5422,
+     1.5227
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.8041732437600516,
+    "peak_scale_bp": 5352.747996214927,
+    "field_logsd": 0.517774442433763,
+    "field_scale_bp": 190546.07179632483,
+    "noise_floor_logsd": 0.33475805551036486,
+    "resid_logsd_peak": 1.0128665718332348,
+    "noise_floor_logsd_10kb": 0.13557085546886663,
+    "resid_logsd_10kb": 0.6105119344764277,
+    "enrich_logk_sd": 0.9128484582296822,
+    "n_cells": 13,
+    "source": "assay"
+   }
+  },
+  "chipseq-control": {
+   "enrichment": {
+    "n": 31,
+    "mean_logk": 0.1424,
+    "se": 0.0249,
+    "sd_logk": 0.1387,
+    "k": 1.153,
+    "k_95": [
+     1.098,
+     1.2107
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.15667162652660108,
+    "peak_scale_bp": 20000.0,
+    "field_logsd": 0.1778588232629893,
+    "field_scale_bp": 933254.3007969905,
+    "noise_floor_logsd": 0.3562924437896108,
+    "resid_logsd_peak": 0.3735690824390314,
+    "noise_floor_logsd_10kb": 0.09786946149362308,
+    "resid_logsd_10kb": 0.2232351325211859,
+    "enrich_logk_sd": 0.13614412850096103,
+    "n_cells": 31,
+    "source": "assay"
+   }
+  },
+  "H3K27ac": {
+   "enrichment": {
+    "n": 17,
+    "mean_logk": -0.0856,
+    "se": 0.2046,
+    "sd_logk": 0.8435,
+    "k": 0.918,
+    "k_95": [
+     0.6148,
+     1.3708
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.8626075349697812,
+    "peak_scale_bp": 7554.317730631348,
+    "field_logsd": 0.4517907432805553,
+    "field_scale_bp": 107151.9305237607,
+    "noise_floor_logsd": 0.34241236518748186,
+    "resid_logsd_peak": 1.0192163822968652,
+    "noise_floor_logsd_10kb": 0.13835673022917008,
+    "resid_logsd_10kb": 0.5325577451610151,
+    "enrich_logk_sd": 0.8182967160944338,
+    "n_cells": 17,
+    "source": "assay"
+   }
+  },
+  "H3K27me3": {
+   "enrichment": {
+    "n": 10,
+    "mean_logk": 0.0423,
+    "se": 0.2019,
+    "sd_logk": 0.6383,
+    "k": 1.0432,
+    "k_95": [
+     0.7023,
+     1.5495
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.5227865238646451,
+    "peak_scale_bp": 7442.007392564553,
+    "field_logsd": 0.4046771425852028,
+    "field_scale_bp": 354813.3892335753,
+    "noise_floor_logsd": 0.2569906743885106,
+    "resid_logsd_peak": 0.6940113901932713,
+    "noise_floor_logsd_10kb": 0.1147379450777628,
+    "resid_logsd_10kb": 0.46023586183371035,
+    "enrich_logk_sd": 0.6060868337127939,
+    "n_cells": 10,
+    "source": "assay"
+   }
+  },
+  "H3K36me3": {
+   "enrichment": {
+    "n": 15,
+    "mean_logk": 0.0187,
+    "se": 0.211,
+    "sd_logk": 0.8172,
+    "k": 1.0188,
+    "k_95": [
+     0.6738,
+     1.5407
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.3559606078418281,
+    "peak_scale_bp": 8141.810630738086,
+    "field_logsd": 0.3655825170082161,
+    "field_scale_bp": 165958.69074375596,
+    "noise_floor_logsd": 0.23062098964260824,
+    "resid_logsd_peak": 0.5758068364745667,
+    "noise_floor_logsd_10kb": 0.13912997280852127,
+    "resid_logsd_10kb": 0.4127401609992241,
+    "enrich_logk_sd": 0.7893006750000634,
+    "n_cells": 15,
+    "source": "assay"
+   }
+  },
+  "H3K4me3": {
+   "enrichment": {
+    "n": 23,
+    "mean_logk": 0.034,
+    "se": 0.2115,
+    "sd_logk": 1.0145,
+    "k": 1.0346,
+    "k_95": [
+     0.6835,
+     1.5661
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.9542340797381549,
+    "peak_scale_bp": 4892.669697815777,
+    "field_logsd": 0.38126678366645256,
+    "field_scale_bp": 165958.69074375596,
+    "noise_floor_logsd": 0.5896359838444952,
+    "resid_logsd_peak": 1.149577615450019,
+    "noise_floor_logsd_10kb": 0.18642431965793227,
+    "resid_logsd_10kb": 0.5004178190399249,
+    "enrich_logk_sd": 0.9921758183116257,
+    "n_cells": 23,
+    "source": "assay"
+   }
+  },
+  "H3K9me3": {
+   "enrichment": {
+    "n": 13,
+    "mean_logk": -0.3397,
+    "se": 0.2231,
+    "sd_logk": 0.8045,
+    "k": 0.712,
+    "k_95": [
+     0.4598,
+     1.1025
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.4307546162138633,
+    "peak_scale_bp": 20000.0,
+    "field_logsd": 0.30227982046968815,
+    "field_scale_bp": 707945.7843841374,
+    "noise_floor_logsd": 0.2562490318409514,
+    "resid_logsd_peak": 0.5848729364597653,
+    "noise_floor_logsd_10kb": 0.10091702286834073,
+    "resid_logsd_10kb": 0.3652365969680046,
+    "enrich_logk_sd": 0.7727883119897253,
+    "n_cells": 13,
+    "source": "assay"
+   }
+  }
+ },
+ "chr21": {
+  "DNase-seq": {
+   "enrichment": {
+    "n": 16,
+    "mean_logk": 0.0626,
+    "se": 0.0179,
+    "sd_logk": 0.0714,
+    "k": 1.0646,
+    "k_95": [
+     1.0279,
+     1.1025
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.7809292980979328,
+    "peak_scale_bp": 3029.570745140678,
+    "field_logsd": 0.352252833507102,
+    "field_scale_bp": 204173.79446695314,
+    "noise_floor_logsd": 0.23903101278122887,
+    "resid_logsd_peak": 0.8808355608457776,
+    "noise_floor_logsd_10kb": 0.1062098363553407,
+    "resid_logsd_10kb": 0.4341206351713271,
+    "enrich_logk_sd": 0.06984287611310128,
+    "n_cells": 16,
+    "source": "assay"
+   }
+  },
+  "H3K4me1": {
+   "enrichment": {
+    "n": 13,
+    "mean_logk": -0.2204,
+    "se": 0.3252,
+    "sd_logk": 1.1726,
+    "k": 0.8022,
+    "k_95": [
+     0.4241,
+     1.5174
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.809644369502372,
+    "peak_scale_bp": 5683.258334287619,
+    "field_logsd": 0.5412257954109877,
+    "field_scale_bp": 144543.9770745928,
+    "noise_floor_logsd": 0.312451466958839,
+    "resid_logsd_peak": 1.0240540565479335,
+    "noise_floor_logsd_10kb": 0.14316454862535544,
+    "resid_logsd_10kb": 0.6328880991054537,
+    "enrich_logk_sd": 1.1265772638221256,
+    "n_cells": 13,
+    "source": "assay"
+   }
+  },
+  "chipseq-control": {
+   "enrichment": {
+    "n": 31,
+    "mean_logk": 0.128,
+    "se": 0.0223,
+    "sd_logk": 0.1244,
+    "k": 1.1365,
+    "k_95": [
+     1.0878,
+     1.1874
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.0,
+    "peak_scale_bp": 1000.0,
+    "field_logsd": 0.19327715085428726,
+    "field_scale_bp": 891250.9381337458,
+    "noise_floor_logsd": 0.3443831223662314,
+    "resid_logsd_peak": 0.33542132086482934,
+    "noise_floor_logsd_10kb": 0.10901433721349514,
+    "resid_logsd_10kb": 0.24797182369409576,
+    "enrich_logk_sd": 0.12226912878694461,
+    "n_cells": 31,
+    "source": "assay"
+   }
+  },
+  "H3K27ac": {
+   "enrichment": {
+    "n": 17,
+    "mean_logk": -0.0956,
+    "se": 0.211,
+    "sd_logk": 0.8699,
+    "k": 0.9088,
+    "k_95": [
+     0.601,
+     1.3742
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.8729004214858396,
+    "peak_scale_bp": 6406.762092943933,
+    "field_logsd": 0.474629292943801,
+    "field_scale_bp": 107151.9305237607,
+    "noise_floor_logsd": 0.3399857837982811,
+    "resid_logsd_peak": 1.0342693200575965,
+    "noise_floor_logsd_10kb": 0.1427094428153647,
+    "resid_logsd_10kb": 0.5593518989663021,
+    "enrich_logk_sd": 0.8440056289682574,
+    "n_cells": 17,
+    "source": "assay"
+   }
+  },
+  "H3K27me3": {
+   "enrichment": {
+    "n": 10,
+    "mean_logk": 0.0423,
+    "se": 0.2224,
+    "sd_logk": 0.7033,
+    "k": 1.0432,
+    "k_95": [
+     0.6746,
+     1.6132
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.39935931804527053,
+    "peak_scale_bp": 2687.4469407249408,
+    "field_logsd": 0.40998825269753664,
+    "field_scale_bp": 309029.5432513592,
+    "noise_floor_logsd": 0.2353411764492465,
+    "resid_logsd_peak": 0.5958892889744224,
+    "noise_floor_logsd_10kb": 0.12843185798127021,
+    "resid_logsd_10kb": 0.46689849952454715,
+    "enrich_logk_sd": 0.6680426633082651,
+    "n_cells": 10,
+    "source": "assay"
+   }
+  },
+  "H3K36me3": {
+   "enrichment": {
+    "n": 15,
+    "mean_logk": -0.0207,
+    "se": 0.2411,
+    "sd_logk": 0.9339,
+    "k": 0.9795,
+    "k_95": [
+     0.6106,
+     1.5713
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.32503740222459354,
+    "peak_scale_bp": 3792.786077133716,
+    "field_logsd": 0.38479963633209674,
+    "field_scale_bp": 125892.54117941663,
+    "noise_floor_logsd": 0.20175783323854862,
+    "resid_logsd_peak": 0.5469111613014709,
+    "noise_floor_logsd_10kb": 0.1464867907247385,
+    "resid_logsd_10kb": 0.4317786197586373,
+    "enrich_logk_sd": 0.9017842806840718,
+    "n_cells": 15,
+    "source": "assay"
+   }
+  },
+  "H3K4me3": {
+   "enrichment": {
+    "n": 23,
+    "mean_logk": 0.0378,
+    "se": 0.1991,
+    "sd_logk": 0.9547,
+    "k": 1.0385,
+    "k_95": [
+     0.703,
+     1.5342
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.9819368219812927,
+    "peak_scale_bp": 4748.272094313283,
+    "field_logsd": 0.39664150410789456,
+    "field_scale_bp": 117489.75549395302,
+    "noise_floor_logsd": 0.5628110573415608,
+    "resid_logsd_peak": 1.152957733058907,
+    "noise_floor_logsd_10kb": 0.19081533833578096,
+    "resid_logsd_10kb": 0.5094279657408901,
+    "enrich_logk_sd": 0.9344630394096304,
+    "n_cells": 23,
+    "source": "assay"
+   }
+  },
+  "H3K9me3": {
+   "enrichment": {
+    "n": 13,
+    "mean_logk": -0.3605,
+    "se": 0.209,
+    "sd_logk": 0.7534,
+    "k": 0.6973,
+    "k_95": [
+     0.463,
+     1.0503
+    ]
+   },
+   "libvar": {
+    "peak_logsd": 0.3375979280721099,
+    "peak_scale_bp": 12953.30663145638,
+    "field_logsd": 0.3449215832552216,
+    "field_scale_bp": 851138.0382023759,
+    "noise_floor_logsd": 0.24461904266673778,
+    "resid_logsd_peak": 0.5691625719562003,
+    "noise_floor_logsd_10kb": 0.1025696201832386,
+    "resid_logsd_10kb": 0.4098209961035083,
+    "enrich_logk_sd": 0.7241665276463098,
+    "n_cells": 13,
+    "source": "assay"
+   }
+  }
+ }
+}
