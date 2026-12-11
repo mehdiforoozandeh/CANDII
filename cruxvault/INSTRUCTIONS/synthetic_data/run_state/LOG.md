@@ -71,3 +71,5 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-11T11:54Z archived decision text D24:  Correction of fact behind D23: the "label-only" arm (+0.032 hold-out) is real data plus v3 planted-biology synthetic tracks whose per-view shape variation is zeroed, so its views differ only in covariate labels and label-implied mappability (tools/t412/SYNTHGEN.md:305-308). It is NOT real tracks relabelled. D23's ruling on relabelling stands for true relabelling; the status of this arm awaits the PI 
 - 2026-12-11T11:54Z glossary: blocked reply with reversible, testable
 - 2026-12-11T12:48Z C13t merged: effects check scores only strata with >= 15 real pairs; calibrated 1.000 (per-pair 0.889); depth now passes
+- 2026-12-11T12:48Z glossary: blocked reply with finer
+- 2026-12-11T12:53Z C24r5 merged: no high-weight gain two rounds running; strategic: all-8 gate passes real sets only ~0.40; routed to foreman
