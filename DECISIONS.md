@@ -302,3 +302,7 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice: render g(m) with the smooth NB mode m = mu * max(0, 1 - 1/n) in place of g(mu). PI answer: "Yes, test on validation".
 - Options: smooth mode (chosen; continuous) vs the exact mode floor((n-1) mu / n) (gives many exact zeros in low bins, which costs background correlation).
 - Gate: the same validation gate as the expected p-value test. Only if it passes, one blind score of the final 3-seed model (seed-mean of per-seed modes, truth-matched render) vs the E6 entry.
+
+## 2026-12-11 -- PI rulings on synthetic data (second pair)
+- Recalibrate the realism floor to a 90% real pass rate (chosen over keeping q0.95, which passed real sets 0.990 but cut per-assay power from 0.92 to 0.63). The change after one scoring is disclosed in every report.
+- Start the chr21 training test now as exploratory (0/10/30% synthetic, 3 seeds, ~3-6 GPU-h Solar), chosen over holding until the covariate-effect check passes; it overrides the session's D3 for this test only.
