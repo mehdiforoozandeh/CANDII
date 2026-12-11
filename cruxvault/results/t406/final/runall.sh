@@ -12,6 +12,8 @@
 #      ids). Then 3 rundir jobs (checkpoint config average_h5 -> the blind Average).
 #   2. Nibi (PI yes 2026-12-11 to ~1,450 CPU-h; stop limit ~1,500 CPU-h for predict, render, score;
 #      fair predict measured 483.8 CPU-h per seed, FP_blind 29905882 + 29953856): 3 predict arrays, the seed-average array, the spread array, the render array, collect.
+#      Round 1 of step 2 (predict_s*, avg, spread, render, collect lines) failed: PredictRefused, the runs were not
+#      in FREEZE.md; cancelled, the runs added to FREEZE.md (2026-12-11, PI yes), resubmitted as *_r2. Never resubmit round 1.
 #   3. pull board_stats.tsv, board_moesm2.tsv, board_moesm4.tsv, nmse.tsv, covariates.tsv, spread;
 #      tables (tools/t406/final_report.py); cost; MANIFEST.tsv.
 # ssh exit 69/255: `hpc up fir` / `hpc up nibi`.
@@ -108,7 +110,7 @@ sys.exit(0 if d['tables_sha256']=='$TSHA' and c.get('train_on_validation') is Tr
 fi
 
 # 2. predict -> average -> render -> collect (budget gate)
-if [ -z "$(jobline predict_s0)" ]; then
+if [ -z "$(jobline predict_r2_s0)" ]; then
   for s in 0 1 2; do remote nibi "test -e $NR/seed${s}_blindavg/SOURCE.md" || { echo "rundir_s$s not done" >&2; exit 1; }; done
   if remote nibi "test -e $ENTRY/raw"; then echo "$ENTRY/raw exists: already built; never resubmit" >&2; exit 1; fi
   remote nibi "cd $O/code && python3 tools/t406/fair_protocol.py cov --tables $TABLES --stats-tables $STATS \
@@ -123,28 +125,28 @@ if [ -z "$(jobline predict_s0)" ]; then
       --output=$O/logs/%x_%A_%a.out $FP/submit_fair_val.sh predict $O/code $KIT --run $NR/seed${s}_blindavg \
       --tables $TABLES --stats-tables $STATS --evalset $EV --split blind --allow-blind --freeze $FREEZE \
       --out $O/pred_s$s --repeat-blind-reason \"$REASON\"")
-    record "predict_s$s" "$J"; P+=("$J")
+    record "predict_r2_s$s" "$J"; P+=("$J")
   done
   DEP=$(IFS=:; echo "${P[*]}")
   PS="$O/pred_s0 $O/pred_s1 $O/pred_s2"
   A=$(sub "--job-name=t406_e6_avg --time=1:00:00 --cpus-per-task=1 --mem=16G --array=0-$((N - 1))%12 \
     --dependency=afterok:$DEP --output=$O/logs/%x_%A_%a.out $O/final_job.sh avg $O/code $O/pred_avg $PS")
-  record avg "$A"
+  record avg_r2 "$A"
   SP=$(sub "--job-name=t406_e6_spread --time=1:00:00 --cpus-per-task=1 --mem=16G --array=0-$((N - 1))%12 \
     --dependency=afterok:$DEP --output=$O/logs/%x_%A_%a.out $O/final_job.sh spread $O/code $O/spread $PS")
-  record spread "$SP"
+  record spread_r2 "$SP"
   R=$(sub "--job-name=t406_e6_render --time=3:00:00 --cpus-per-task=2 --mem=48G --array=0-$((N - 1))%12 \
     --dependency=aftercorr:$A --output=$O/logs/%x_%A_%a.out \
     $O/final_job.sh render $O/code $O/cov_fair.tsv $O/pred_avg $SRC $ENTRY $AVGC $SCORER")
-  record render "$R"
+  record render_r2 "$R"
   C=$(sub "--job-name=t406_e6_collect --time=0:30:00 --cpus-per-task=2 --mem=8G --dependency=afterany:$R \
     --output=$O/logs/%x_%j.out $FP/submit_fair_val.sh collect $FP/code $SCORER blind $ENTRY")
-  record collect "$C"
+  record collect_r2 "$C"
   echo "SUBMITTED predict ${P[*]} avg $A spread $SP render $R collect $C (Nibi)"; exit 0
 fi
 
 # 3. progress, pull, tables
-C=$(jobline collect)
+C=$(jobline collect_r2)
 s=$(states nibi "$C")
 if live "$s"; then
   echo "PENDING collect $C; predicted $(remote nibi "ls $O/pred_s0/done $O/pred_s1/done $O/pred_s2/done 2>/dev/null | grep -c json" || echo 0) of $((3 * N)); scored $(remote nibi "ls $ENTRY/scores 2>/dev/null | grep -c moesm4_" || echo 0) of $N"; exit 0
