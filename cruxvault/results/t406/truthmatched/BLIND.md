@@ -32,4 +32,17 @@ The input is the fair entry's own predicted counts and predicted control (`/scra
 
 ## Result
 
-Pending (jobs in `JOBS.txt`).
+Verdict by the pre-registered rule: **helps** (verdict.txt). Cost 31.6 CPU-h on Nibi (render 30059309, collect 30059311 failed on a missing metadata key, collect2 30069116; never resubmit).
+
+| board | fair | fair + shrink | truth-matched | teams |
+|---|---|---|---|---|
+| MOESM2 position | 16 | 16 | **11** | 26 |
+| MOESM4 position | 15 | 15 | **9** | 26 |
+| MOESM2 median gwcorr | 0.427 | 0.427 | 0.440 | |
+| MOESM4 median gwcorr | 0.416 | 0.416 | 0.443 | |
+| MOESM2 median nMSE | 0.926 | 0.943 | 0.927 | |
+| MOESM4 median nMSE | 0.949 | 0.904 | 1.020 | |
+
+Median per-target rank, fair -> truth-matched (compare_measures.tsv): mse1obs 12 -> 8 (MOESM2) and 16 -> 7 (MOESM4); gwcorr 9 -> 7 and 6 -> 4; gwspear 3 -> 2 and 5 -> 3; msevar 17 -> 14 (MOESM4). The background squared errors (mse, mseprom, msegene, mseenh, mse1imp) stayed within one rank place. Combined rank 13.3 -> 11.2 (MOESM2), 15.1 -> 14.0 (MOESM4).
+
+Reading: the taller render fixed the peak error (top 1 % observed bins), as the depth diagnosis predicted, and the mixed control and longer fragments raised correlation by +0.013 and +0.027. Background error did not improve, so the shrink's background gain and this peak gain are separate levers. The setting was chosen from a diagnosis of the blind truth (blindtruth/REPORT.md); it uses class-level settings only and no per-target metadata.
