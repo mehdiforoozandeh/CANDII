@@ -436,15 +436,20 @@ Notes.
 - The NB size per bin follows the coverage kernel (`ViewSim._kernel_moments`, `_trend_size`).
   A unit adds weight w_j to the coverage of the bin at offset j: 1 per DNase/ATAC cut window
   and per paired-end mate, 1/2 per strand window of a single-end fragment (its read is on one
-  strand). With S1 = sum w_j and S2 = sum w_j^2: size = S2 / (S1^2 phi_u). For DNase/ATAC
+  strand). With S1 = sum w_j and S2 = sum w_j^2: size = S2 / (S1^2 phi(S1 lam)). For DNase/ATAC
   (all w_j = 1 over 6 bins) this is `noisefit.units_size(lam, 6, a0, a1)`. `units_size` itself
   assumes w_j = 1, which misses the single-end strand split (coverage dispersion 25 % low in
-  a test). Paired-end ChIP: the two mates of a short fragment overlap, so a fragment adds 2 to
-  some bins; that alone gives dispersion (S2 - S1) / (S1 mu), which is subtracted from the
-  target. At low means (mu below about 1) this mate-overlap term is larger than the fitted
-  target, so paired-end ChIP coverage is more dispersed than the fit there (5x to 13x at
-  mu = 0.6 in a flat-rate test). The fit comes from single-end replicate pairs, so this is not
-  measured either way.
+  a test).
+- Paired-end ChIP. Real tracks count every tagAlign line, so both mates of a fragment, each
+  extended by the fragment length (`tools/onion_data/extended_counts.py`, EXT_RULE); a fragment
+  adds 2 to the bins both mates cover. The noise fit used single-end pairs only (every histone
+  pair; 8 of 10 control pairs), so phi holds no mate doubling. The generator therefore sets the
+  unit size from the single-end moments of the same fragments, and the pileup adds the mate
+  doubling once, as real PE tracks have it. Real chr21 check (job 513348, train/val pooled base
+  rows, Fano = var / mean at local mean 0.40): control single-end 1.36 (median of 12 tracks),
+  control paired-end 3.15 (2 tracks); odd share of nonzero bins 0.62 against 0.50. Version 6
+  before this fix subtracted the doubling from the target instead, which left PE fragments with
+  no overdispersion at means below about 1.
 - The allocation depth is the drawn library depth before deduplication, as for every view;
   the `depth_reads` of a deduplicated base row is lower.
 - ATAC-seq has no noise fit and no accessibility_atac noise class; it takes the

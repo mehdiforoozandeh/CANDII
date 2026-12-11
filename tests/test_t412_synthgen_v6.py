@@ -62,7 +62,7 @@ def v6priors(tmp_path_factory):
 
 # ------------------------------------------------------------------ noise trend
 
-@pytest.mark.parametrize("cls,paired", [("narrow_histone", False), ("narrow_histone", True),
+@pytest.mark.parametrize("cls,paired", [("narrow_histone", False),
                                         ("accessibility_dnase", False)])
 def test_trend_noise_gives_the_target_coverage_dispersion(cls, paired):
     a0, a1 = 0.10, 0.05
@@ -79,6 +79,52 @@ def test_trend_noise_gives_the_target_coverage_dispersion(cls, paired):
     phi = (y.var() - m) / m ** 2
     target = float(NF.phi_trend(m, a0, a1))
     assert abs(phi / target - 1) < 0.25, (phi, target, m)
+
+
+def _pe_sim(lam, frag_sd, ext, n=1_000_000, a0=0.10, a1=0.05, seed=5):
+    rng = np.random.default_rng(seed)
+    return G.ViewSim("narrow_histone", np.full(n, lam, np.float32), np.zeros(n, np.float32), 5.0,
+                     True, 175.0, frag_sd, ext, rng,
+                     size_fn=lambda mu: NF.phi_trend(mu, a0, a1))
+
+
+def _disp(y):
+    y = y[2000:-2000].astype(np.float64)
+    m = y.mean()
+    return m, (y.var() - m) / m ** 2
+
+
+@pytest.mark.parametrize("lam", [0.02, 0.05])
+def test_pe_fragments_carry_the_fitted_dispersion_and_the_mates_double_them(lam):
+    """Real PE tracks count both mates, each extended by the fragment length (EXT_RULE in
+    tools/onion_data/extended_counts.py), so a fragment adds 2 where both mates cover a bin.
+    With the extension equal to the fragment span (175 bp fragments, 225 bp extension: both
+    mates cover the same 9 bins) every count is even and counts / 2 is the fragment coverage,
+    which must have the fitted dispersion phi at its mean (here 0.18 and 0.45 fragments per bin,
+    count mean 0.36 and 0.9)."""
+    sim = _pe_sim(lam, 0.0, 225.0)
+    y, _, _, _ = sim.files(None)
+    assert (y % 2 == 0).all()
+    m, phi = _disp(y // 2)
+    target = float(NF.phi_trend(m, 0.10, 0.05))
+    assert abs(phi / target - 1) < 0.25, (phi, target, m)
+
+
+@pytest.mark.parametrize("lam", [0.03, 0.08])
+def test_pe_count_dispersion_follows_the_single_end_library(lam):
+    """General PE kernel (4 length classes): the count dispersion is the fragment dispersion of
+    the same library read single-end, carried through the PE weights, plus the mate-overlap
+    Poisson term: (var - M) / M^2 = (S2 - S1) / (S1 M) + phi_u S2 / S1^2, with
+    phi_u = phi(M_SE) S1_SE^2 / S2_SE (count mean M = 0.3 to 1)."""
+    sim = _pe_sim(lam, 50.0, 150.0)
+    y, _, _, _ = sim.files(None)
+    m, phi = _disp(y)
+    s1, s2 = sim._kernel_moments()
+    t1, t2 = sim._kernel_moments(False)
+    phi_u = float(NF.phi_trend(t1 * lam, 0.10, 0.05)) * t1 * t1 / t2
+    pred = (s2 - s1) / (s1 * m) + phi_u * s2 / s1 ** 2
+    assert 0.3 <= m <= 1.2
+    assert abs(phi / pred - 1) < 0.25, (phi, pred, m)
 
 
 def test_trend_size_matches_units_size_for_cuts():

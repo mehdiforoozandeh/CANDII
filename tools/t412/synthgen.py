@@ -1098,16 +1098,18 @@ class ViewSim:
         self.plus = ([rng.binomial(u, 0.5) for u in self.units]
                      if not self.access and not paired else None)
 
-    def _kernel_moments(self) -> tuple:
+    def _kernel_moments(self, paired: bool | None = None) -> tuple:
         """(S1, S2): the mean over the length classes of the sum, and of the sum of squares, of
         the expected weight w_j of a unit at offset j in one bin's coverage. A DNase/ATAC cut
         and each PE mate add 1 over its window; an SE fragment adds its read to one strand
-        window, so 1/2 to each in expectation (both where the windows overlap)."""
+        window, so 1/2 to each in expectation (both where the windows overlap). `paired`
+        overrides the view's run type (False: the same fragments read single-end)."""
+        pe = self.paired if paired is None else paired
         s1 = s2 = 0.0
         for kp, km in self.kernels:
             w = {}
-            for win, c in ((kp, 1.0 if (self.access or self.paired) else 0.5),
-                           (km, 0.0 if self.access else (1.0 if self.paired else 0.5))):
+            for win, c in ((kp, 1.0 if (self.access or pe) else 0.5),
+                           (km, 0.0 if self.access else (1.0 if pe else 0.5))):
                 if win is None or c == 0:
                     continue
                 for j in range(win[0], win[1] + 1):
@@ -1118,19 +1120,21 @@ class ViewSim:
         return s1 / k, s2 / k
 
     def _trend_size(self, lam: np.ndarray, phi_fn) -> np.ndarray:
-        """Unit NB size per bin so that the coverage (mean M = S1 lam, locally flat rate) has
-        the dispersion phi_fn(M), i.e. (var - M) / M^2. Two parts make it up: the unit
-        overdispersion lam^2 / size enters as S2 lam^2 / size, and a PE fragment whose mates
-        overlap a bin adds 2 there (Poisson part S2 lam, not S1 lam), which gives
-        (S2 - S1) / (S1 M) even with Poisson units. So size = S2 / (S1^2 phi_u) with
-        phi_u = phi_fn(M) - [PE] (S2 - S1) / (S1 M), floored at 1e-8. With every w_j = 1 over c
-        bins (DNase/ATAC) this is `noisefit.units_size(lam, c, a0, a1)`."""
-        s1, s2 = self._kernel_moments()
+        """Unit NB size per bin so that the coverage of these fragments, read single-end (mean
+        M = S1 lam, locally flat rate), has the dispersion phi_fn(M), i.e. (var - M) / M^2: the
+        unit overdispersion lam^2 / size enters as S2 lam^2 / size, so
+        size = S2 / (S1^2 phi_fn(M)). With every w_j = 1 over c bins (DNase/ATAC) this is
+        `noisefit.units_size(lam, c, a0, a1)`.
+
+        Paired-end ChIP uses the single-end moments of the same fragments. Real tracks count
+        each tagAlign line, so both mates of a PE fragment, each extended by the fragment
+        length (`tools/onion_data/extended_counts.py`, EXT_RULE): a fragment adds 2 to the bins
+        both mates cover. The noise fit saw almost only single-end pairs (every histone pair;
+        8 of 10 control pairs), so phi holds no mate doubling. The pileup (`_cover`) adds the
+        doubling once, as in the real PE tracks."""
+        s1, s2 = self._kernel_moments(False if not self.access else None)
         mu = s1 * np.asarray(lam, np.float64)
-        phi = np.asarray(phi_fn(mu), np.float64)
-        if self.paired and not self.access:
-            phi = phi - (s2 - s1) / (s1 * np.maximum(mu, 1e-12))
-        return s2 / (s1 * s1 * np.maximum(phi, 1e-8))
+        return s2 / (s1 * s1 * np.maximum(np.asarray(phi_fn(mu), np.float64), 1e-8))
 
     def _cover(self, units: list, plus: list | None) -> np.ndarray:
         y = np.zeros(self.idx.shape[0], np.int64)

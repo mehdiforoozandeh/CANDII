@@ -144,10 +144,13 @@ Not wired:
    covers, as the ENCODE pipelines count it.
 4. Pseudoreplicates `pr1`, `pr2` are binomial halves of the units, so `pr1 + pr2 = counts`.
 
-Known limit of step 1. For paired-end ChIP-seq, the two reads of a short fragment overlap, and
-the pileup counts that fragment twice in some bins. At low counts (mean below about 1 per bin)
-this alone makes the counts more variable than the fit. The fit comes from single-end data,
-so the real value for paired-end data is not measured.
+Paired-end ChIP-seq in step 1. Real tracks count both reads of a paired-end fragment, and
+each read is extended by the fragment length, so most fragments count twice. The noise fit used
+single-end replicate pairs, so its dispersion holds no such doubling. The generator gives the
+fragments the fitted dispersion of the same library read single-end, and the coverage step then
+counts both reads, as the real tracks do. On real chr21 tracks, the variance-to-mean ratio at a
+local mean of 0.4 was 1.36 for single-end controls (12 tracks) and 3.15 for paired-end controls
+(2 tracks), so the real doubling is large.
 
 ### Not wired, and why
 
