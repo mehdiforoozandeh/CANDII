@@ -15,10 +15,11 @@
 #             /project/compbio-lab/mfa76/t412/code_v6_C24r6); libvar_chr8/* from v6_work/C16/out
 #             (the C16 fit); enrich.json missing -> `python3 enrich_summary.py > enrich.json`
 #   1. sets   <set>/qc2.json, QC2.md, qc2_tracks.tsv, countmodel.json, effects.json
-#             missing -> rsync from v6_work/C24r6/<set> (made by
-#             `export SETNAME=<set> LIBVAR=fitted SEED=<s>; sbatch arm_job.sh` from
-#             /project/compbio-lab/mfa76/t412/code_v6_C24r6; Slurm jobs in QC2.md; the sets stay
-#             on Solar under /project/compbio-lab/mfa76/t412/synth/<set>)
+#             missing -> rsync from v6_work/C24r6b/<set> (the set made by
+#             `export SETNAME=<set> LIBVAR=fitted SEED=<s>; sbatch arm_job.sh` from code_v6_C24r6;
+#             its QC rerun with the v1 effects scorer by `export SETNAME=<set>; sbatch qc_job.sh`
+#             from code_v6_C24r6b; Slurm jobs in QC2.md; the sets stay on Solar under
+#             /project/compbio-lab/mfa76/t412/synth/<set>)
 #   2. summary  qc2.json (the seed-1 default set's, with an "arms" block) and QC2.md: written by
 #             `python3 summarize.py` (the Analysis section by hand); only checked here.
 #   3. manifest MANIFEST.tsv      missing -> hash every output
@@ -30,8 +31,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 H=solar
 SRC=/project/compbio-lab/mfa76/t412/v6_work/C24r6
 C16=/project/compbio-lab/mfa76/t412/v6_work/C16/out
+QC=/project/compbio-lab/mfa76/t412/v6_work/C24r6b
 SETS=(v6_r6 v6_r6_s6 v6_r6_s11)
-OUTS=(arm_job.sh libvar_job.sh make_priors.py enrich_summary.py summarize.py
+OUTS=(arm_job.sh qc_job.sh libvar_job.sh make_priors.py enrich_summary.py summarize.py
       libvar_chr21/tracks.tsv libvar_chr21/libvar_params.json libvar_chr8/tracks.tsv
       libvar_chr8/libvar_params.json enrich.json QC2.md qc2.json)
 for s in "${SETS[@]}"; do
@@ -65,9 +67,9 @@ echo "0 measure: have libvar_chr21, libvar_chr8, enrich.json"
 
 # 1. sets
 for s in "${SETS[@]}"; do
-  for f in qc2.json QC2.md qc2_tracks.tsv; do pull "$SRC/$s/qc2/$f" "$s/$f"; done
-  pull "$SRC/$s/countmodel.json" "$s/countmodel.json"
-  pull "$SRC/$s/effects/effects.json" "$s/effects.json"
+  for f in qc2.json QC2.md qc2_tracks.tsv; do pull "$QC/$s/qc2/$f" "$s/$f"; done
+  pull "$QC/$s/countmodel.json" "$s/countmodel.json"
+  pull "$QC/$s/effects/effects.json" "$s/effects.json"
 done
 echo "1 sets: have ${SETS[*]}"
 
