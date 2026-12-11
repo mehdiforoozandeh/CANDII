@@ -107,7 +107,9 @@ REG_COVS = ("log2_depth", "inv_read_length", "run_type_pe", "dedup", "mapq0")
 COVER_GRID = (0.80, 0.82, 0.84, 0.86, 0.88, 0.90, 0.92, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99)
 DEFAULT_INTERVAL = {"level": NOMINAL, "inflate": {}, "marg_tol_log2": 0.25,
                     "corr_tol_log2": 0.5, "max_levels": 6, "min_cal_tracks": 3,
-                    "ref_unit": "pooled", "reg_covariates": list(REG_COVS), "folds": 5}
+                    "ref_unit": "pooled", "reg_covariates": list(REG_COVS), "folds": 5,
+                    "corr_model": "pooled_n",
+                    "event_size": MIN_GATED, "event_draws": 2000, "event_sizes_report": [3, 8]}
 COMPONENTS = {"depth": ("depth0.50", "depth0.25", "depth0.125"), "dedup": ("nodedup",),
               "mapq": ("mapq0",), "readlen": ("readlen",)}
 EFFECT_KEYS = ("depth0.50", "depth0.25", "depth0.125", "nodedup", "mapq0", "readlen", "runtype")
@@ -278,6 +280,74 @@ def in_support(cls: str, c: dict, sup: dict) -> str:
     return ""
 
 
+def nearest_cov(cls: str, c: dict, sup: dict) -> tuple:
+    """Nearest real settings of a track (D27): (covariates for the reference, relaxed axes,
+    reason it stays ungated or ''). A run type with fewer than MIN_SUPPORT_ROWS training rows in
+    the class is replaced by the class's most common run type; a read length outside the class
+    range is moved to the nearest end. Depth is never relaxed here: it is matched by thinning
+    the track before scoring (`depth_match`), so a depth outside the range stays ungated."""
+    s = sup.get(cls)
+    if not s:
+        return dict(c), [], "class"
+    cr, relaxed = dict(c), []
+    if s["run_types"].get(c["run_type"], 0) < MIN_SUPPORT_ROWS:
+        ok = sorted(((n, rt) for rt, n in s["run_types"].items()
+                     if rt in RUN_TYPES and n >= MIN_SUPPORT_ROWS), reverse=True)
+        if not ok:
+            return cr, relaxed, "run type"
+        cr.update(run_type=ok[0][1], run_type_pe=float(ok[0][1] == "paired-ended"))
+        relaxed.append("run type")
+    rl = s["read_length"]
+    if rl is None or not np.isfinite(c["read_length"]):
+        return cr, relaxed, "read length"
+    if not rl[0] <= c["read_length"] <= rl[1]:
+        cr["read_length"] = float(min(max(c["read_length"], rl[0]), rl[1]))
+        relaxed.append("read length")
+    ld = s["log2_depth"]
+    if ld is None or not ld[0] <= c["log2_depth"] <= ld[1]:
+        return cr, relaxed, "depth"
+    return cr, relaxed, ""
+
+
+def ref_versions(rows, by) -> dict:
+    """assay -> cell -> log2 depths of its correlation reference versions (pooled base rows and
+    their depth views), from metadata only."""
+    out = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        if _knob(r) in ("", "depth"):
+            out[r["assay"]][r.get("cell", "")].append(covs(r, by)["log2_depth"])
+    return out
+
+
+def depth_match(row, by, sup, versions, P, steps=16, step=0.25) -> tuple:
+    """(keep rate, matched log2 depth) of a scored track (D27). Rate 1 when the track's own depth
+    is inside the class depth range and at least MIN_REF reference cells of the assay have a
+    version within corr_tol_log2; else the highest depth d - k * step (k = 1..steps) that is,
+    reached by keeping each read at a fixed rate 2^(-k step) (Binomial thinning per bin).
+    (1.0, d) when no such depth exists (the track stays ungated)."""
+    c = covs(row, by)
+    d = c["log2_depth"]
+    s = sup.get(row.get("assay_class", ""))
+    if not np.isfinite(d) or not s or s["log2_depth"] is None:
+        return 1.0, d
+    lo, hi = s["log2_depth"]
+    cells = versions.get(row["assay"], {})
+    tol = P["corr_tol_log2"] + 1e-9
+
+    def ok(x):
+        n = sum(1 for cl, vs in cells.items() if cl != row.get("cell", "")
+                and any(abs(v - x) <= tol for v in vs if np.isfinite(v)))
+        return lo <= x <= hi and n >= MIN_REF
+
+    if ok(d):
+        return 1.0, d
+    for k in range(1, steps + 1):
+        x = d - k * step
+        if ok(x):
+            return 2.0 ** (-k * step), x
+    return 1.0, d
+
+
 # ----------------------------------------------------------------------------- loading
 
 load_features = RZ.load_features
@@ -306,12 +376,16 @@ def _marg(s: dict) -> dict:
 
 
 def _work(task):
-    key, path, thin = task
+    key, path, thin = task[:3]
+    match = task[3] if len(task) > 3 else 1.0
     x, len_ok = load_track(path, _F)
     finite = bool(np.isfinite(x).all())
     x = np.where(np.isfinite(x), x, 0.0)
     val = {"length": len_ok, "finite": finite, "nonneg": bool((x >= 0).all()),
            "integer": bool(np.all(x == np.round(x)))}
+    if match < 1.0:                                   # depth match (D27): keep reads at a rate
+        rng = np.random.default_rng([_SEED, zlib.crc32(key.encode()), 7])
+        x = rng.binomial(np.round(np.maximum(x, 0.0)).astype(np.int64), match).astype(np.float64)
     s = RZ.track_stats(np.maximum(x, 0.0), _F)
     rec = {"valid": val, "sha1": s["sha1"], "struct": {k: s[k] for k in STRUCT},
            "marg": _marg(s), "l1k": s["l1k"].astype(np.float32), "thin": {}}
@@ -325,21 +399,27 @@ def _work(task):
 
 
 def load_all(tasks: dict, workers: int, seed: int) -> dict:
-    """tasks: key -> (path, [(level, keep probability)]). Returns key -> loaded record."""
+    """tasks: key -> (path, [(level, keep probability)][, depth-match keep rate]). Returns
+    key -> loaded record."""
     global _SEED
     _SEED = seed
-    items = [(k, p, t) for k, (p, t) in sorted(tasks.items())]
+    items = [(k,) + tuple(v) for k, v in sorted(tasks.items())]
     if workers > 1 and len(items) > 1:
         with mp.get_context("fork").Pool(workers) as pool:
             return dict(pool.map(_work, items, chunksize=1))
     return dict(map(_work, items))
 
 
-def _rec(row, by, loaded, tag="") -> dict:
+def _rec(row, by, loaded, tag="", match=None) -> dict:
+    """match: measurement id -> (keep rate, matched log2 depth) of depth-matched tracks."""
     out = dict(loaded[tag + row["measurement_id"]])
     out.update(row=row, mid=row["measurement_id"], assay=row["assay"],
                cls=row.get("assay_class", ""), cell=row.get("cell", ""),
-               exp=row.get("experiment", ""), cov=covs(row, by))
+               exp=row.get("experiment", ""), cov=covs(row, by), nearest=[], match_rate=1.0)
+    m = (match or {}).get(row["measurement_id"])
+    if m and m[0] < 1.0:
+        out["cov"]["log2_depth"] = m[1]
+        out.update(nearest=["depth"], match_rate=m[0])
     return out
 
 
@@ -516,10 +596,11 @@ def score_track(t, ref, sup, levels, P) -> dict:
     """Raw (uninflated) interval entries of every statistic of one track, its gating, and the
     marginal depth level it used."""
     c, a = t["cov"], t["assay"]
-    reason = in_support(t["cls"], c, sup)
+    cr, relaxed, reason = nearest_cov(t["cls"], c, sup)
+    relaxed = list(t.get("nearest", [])) + relaxed
     st = {}
     reg = ref["reg"].get(t["cls"])
-    x = _xvec(reg["assays"], a, c) if reg else None
+    x = _xvec(reg["assays"], a, cr) if reg else None
     for k in STRUCT:
         s = reg["stats"].get(k) if reg else None
         if s is None or x is None or not np.isfinite(x).all():
@@ -546,11 +627,66 @@ def score_track(t, ref, sup, levels, P) -> dict:
     if len(ch) >= MIN_REF:
         v = float(np.median([_pear(ref, "T:" + t["mid"], m, t["l1k"], ref["l1k"][m])
                              for m in ch.values()]))
-        st[CORR] = _entry(v, *_corr_range(ref, ch, P), "two", "depth_view")
+        st[CORR] = dict(_entry(v, *_corr_range(ref, ch, P), "two", "depth_view"), n_ref=len(ch))
     else:
         st[CORR] = None
         reason = reason or "no depth level within 0.5 log2"
-    return {"gated": not reason, "reason": reason, "level_marg": L, "stats": st}
+    return {"gated": not reason, "reason": reason, "nearest": relaxed if not reason else [],
+            "level_marg": L, "stats": st}
+
+
+Z_CLIP = 0.999
+
+
+def _z(r):
+    return math.atanh(min(max(r, -Z_CLIP), Z_CLIP))
+
+
+def fit_corr_resid(entries, level=NOMINAL) -> dict | None:
+    """Pooled correlation residual model (C13r repair) from correlation entries of held-out
+    training tracks: d = atanh(value) - atanh(center), center = the median of the reference
+    cells' medians. The spread of d falls with the number N of reference cells (an empirical
+    5-95 % range of N medians covers a new cell far less than 90 % when N is 3 or 4), so d gets a
+    log-linear scale s(N) = exp(a + b log N) (least squares of log |d|) and the interval uses
+    the pooled quantiles of d / s(N). None with fewer than 10 entries."""
+    es = [e for e in entries if e is not None and e.get("n_ref")
+          and np.isfinite(e["value"]) and np.isfinite(e["center"])]
+    if len(es) < 10:
+        return None
+    d = np.array([_z(e["value"]) - _z(e.get("center_ref", e["center"])) for e in es])
+    ln = np.log([e["n_ref"] for e in es])
+    a = np.abs(d)
+    fl = 0.01 * float(np.median(a)) + 1e-12
+    D = np.column_stack([np.ones_like(ln), ln])
+    sc = np.linalg.lstsq(D, np.log(a + fl), rcond=None)[0] if np.ptp(ln) > 0 \
+        else np.array([float(np.log(a + fl).mean()), 0.0])
+    zz = d / np.exp(D @ sc)
+    lo_q, hi_q = (1 - level) / 2, 1 - (1 - level) / 2
+    return {"scale": [float(sc[0]), float(sc[1])], "q05": float(np.quantile(zz, lo_q)),
+            "q95": float(np.quantile(zz, hi_q)), "med": float(np.median(zz)), "n": len(es)}
+
+
+def corr_interval(e, cr) -> dict:
+    """The correlation entry e with its interval from the pooled residual model cr (keeps the
+    raw reference center as `center_ref`)."""
+    if e is None or cr is None or not e.get("n_ref") or not np.isfinite(e["center"]):
+        return e
+    cz = _z(e.get("center_ref", e["center"]))
+    w = math.exp(cr["scale"][0] + cr["scale"][1] * math.log(e["n_ref"]))
+    return dict(e, center_ref=e.get("center_ref", e["center"]),
+                center=math.tanh(cz + w * cr["med"]), lo=math.tanh(cz + w * cr["q05"]),
+                hi=math.tanh(cz + w * cr["q95"]))
+
+
+def finish_corr(by_assay, P) -> None:
+    """Apply the frozen pooled correlation model P["corr_resid"] to scores (in place); scores
+    stay on the raw reference range when the interval has no such model."""
+    cr = P.get("corr_resid")
+    if not cr:
+        return
+    for sc in by_assay.values():
+        for x in sc:
+            x["stats"][CORR] = corr_interval(x["stats"].get(CORR), cr)
 
 
 def u_score(e) -> float:
@@ -622,6 +758,17 @@ def assay_rule(scores, inflate, nominal=NOMINAL) -> dict:
     return res
 
 
+def coverage_n(scores) -> dict:
+    """Per gate statistic: number of gated tracks with a reference."""
+    return {k: sum(1 for s in scores if s["gated"] and u_score(s["stats"].get(k)) is not None)
+            for k in GATE_STATS}
+
+
+def coverage_se(p, n):
+    """Binomial standard error of a coverage share."""
+    return None if p is None or not n else math.sqrt(p * (1 - p) / n)
+
+
 def coverage(scores, inflate) -> dict:
     """Per gate statistic: share of gated tracks inside their interval."""
     out = {}
@@ -646,9 +793,34 @@ def pass_events(by_assay, inflate, min_tracks) -> dict:
 
 
 def _status(rate) -> str:
+    """Band verdict of a pass rate; "not measurable" when the rate could not be measured (a
+    missing rate is never read as a verdict)."""
     if rate is None or not np.isfinite(rate):
-        return "too strict"
+        return "not measurable"
     return "too strict" if rate < BAND[0] else ("too lax" if rate > BAND[1] else "calibrated")
+
+
+def resampled_events(by_assay, inflate, size, draws, seed=0) -> dict:
+    """Assay events built like the gate's own unit: `draws` random subsets of `size` gated tracks
+    (without replacement), pooled over assays, each judged by the statistic rule over all gate
+    statistics (pass = the marginals and correlation layers pass). The calibration rows are too
+    few per assay (at most 3 val tracks) to form a within-assay event of the gate's size, so
+    tracks are pooled; this drops the dependence between tracks of one cell (reported).
+    Returns {"size", "n_pool", "n_events", "pass_rate"}; pass_rate None when n_pool < size."""
+    pool = [s for v in by_assay.values() for s in v if s["gated"]]
+    out = {"size": int(size), "n_pool": len(pool), "n_events": 0, "pass_rate": None}
+    if size < 1 or len(pool) < size:
+        return out
+    rng = np.random.default_rng([seed, int(size)])
+    ok = []
+    for _ in range(int(draws)):
+        sub = [pool[i] for i in rng.choice(len(pool), int(size), replace=False)]
+        r = assay_rule(sub, inflate)
+        if "not run" in (r["_marginals"], r["_correlation"]):
+            continue
+        ok.append(r["_marginals"] == "pass" and r["_correlation"] == "pass")
+    out.update(n_events=len(ok), pass_rate=float(np.mean(ok)) if ok else None)
+    return out
 
 
 def tune(cv_by_assay, P) -> dict:
@@ -661,16 +833,17 @@ def tune(cv_by_assay, P) -> dict:
     for c in COVER_GRID:
         infl = {k: float(np.quantile(v, c, method="higher")) for k, v in u.items() if v.size}
         infl = {k: (x if np.isfinite(x) else 1e6) for k, x in infl.items()}
-        ev = pass_events(cv_by_assay, infl, P["min_cal_tracks"])
-        grid[c] = (float(np.mean(list(ev.values()))) if ev else float("nan"), len(ev), infl)
+        ev = resampled_events(cv_by_assay, infl, P["event_size"], P["event_draws"])
+        r = ev["pass_rate"]
+        grid[c] = (float("nan") if r is None else r, ev["n_events"], infl)
     ok = [c for c in COVER_GRID if np.isfinite(grid[c][0])]
     if not ok:
-        raise ValueError("calibrate: no assay with enough scored training tracks")
+        raise ValueError("calibrate: too few scored training tracks for one event")
     best = min(ok, key=lambda c: (round(abs(grid[c][0] - NOMINAL), 9), abs(c - NOMINAL)))
     return {"coverage_target": best, "inflate": grid[best][2],
-            "assay_pass_rate": grid[best][0], "n_assays": grid[best][1],
+            "assay_pass_rate": grid[best][0], "n_events": grid[best][1],
             "status": _status(grid[best][0]),
-            "grid": {str(c): {"assay_pass_rate": r, "n_assays": n} for c, (r, n, _) in
+            "grid": {str(c): {"assay_pass_rate": r, "n_events": n} for c, (r, n, _) in
                      grid.items()},
             "per_stat_coverage": coverage(allsc, grid[best][2])}
 
@@ -686,24 +859,28 @@ def _ref_rows(rows, P):
     return by, base, views
 
 
-def _thin_tasks(rows, by, root, levels, P, tag="", own=False):
+def _thin_tasks(rows, by, root, levels, P, tag="", own=False, match=None):
     """Load tasks that thin each row to every class level below its depth (reference rows) or,
-    with own=True, to its own level only (scored rows)."""
+    with own=True, to its own level only (scored rows). match: measurement id -> (keep rate,
+    matched log2 depth) of depth-matched scored rows (D27)."""
     tasks = {}
+    match = match or {}
     for r in rows:
-        ld = covs(r, by)["log2_depth"]
+        m = match.get(r["measurement_id"], (1.0, None))
+        ld = covs(r, by)["log2_depth"] if m[0] >= 1.0 else m[1]
         lv = levels.get(r.get("assay_class", ""), []) if np.isfinite(ld) else []
         if own:
             lv = [L for L in [level_below(lv, ld, P["marg_tol_log2"])] if L is not None]
         tasks[tag + r["measurement_id"]] = (
-            RZ.counts_path(r, root), [(L, 2.0 ** (L - ld)) for L in lv if L <= ld + 1e-9])
+            RZ.counts_path(r, root), [(L, 2.0 ** (L - ld)) for L in lv if L <= ld + 1e-9], m[0])
     return tasks
 
 
-def _levels(rows, by, P):
+def _levels(rows, by, P, match=None):
     g = defaultdict(list)
     for r in rows:
-        g[r.get("assay_class", "")].append(covs(r, by)["log2_depth"])
+        m = (match or {}).get(r["measurement_id"], (1.0, None))
+        g[r.get("assay_class", "")].append(covs(r, by)["log2_depth"] if m[0] >= 1.0 else m[1])
     return {c: depth_levels(v, P["max_levels"], P["marg_tol_log2"]) for c, v in g.items()}
 
 
@@ -740,25 +917,44 @@ def calibrate(real_dir, features, exclude, out, chroms=("chr21",), seed=0, worke
         sup = support([r for r in rows if fold.get(r.get("cell", "")) != f])
         for t in B:
             if fold[t["cell"]] == f:
-                cv[t["assay"]].append(score_track(t, ref, sup, lv_cv, P))
-    tuned = tune(dict(cv), P)
+                cv[t["assay"]].append(dict(score_track(t, ref, sup, lv_cv, P), fold=f))
+    cv = dict(cv)
+    allcv = [x for v in cv.values() for x in v]
+    if P.get("corr_model", "pooled_n") == "pooled_n":
+        # each CV track gets the model fitted on the other folds' tracks (honest CV coverage);
+        # the model frozen for val and `run` is fitted on every CV track
+        for f in range(P["folds"]):
+            cr = fit_corr_resid([x["stats"].get(CORR) for x in allcv if x["fold"] != f],
+                                P["level"])
+            for x in allcv:
+                if x["fold"] == f:
+                    x["stats"][CORR] = corr_interval(x["stats"].get(CORR), cr)
+        P["corr_resid"] = fit_corr_resid([x["stats"].get(CORR) for x in allcv], P["level"])
+    tuned = tune(cv, P)
     P["inflate"] = tuned["inflate"]
 
     # phase 2: val, once, against the full training reference
     val = [r for r in rows if r.get("in_eic") == "val" and r.get("unit") == P["ref_unit"]
            and not _knob(r)]
-    lv_val = _levels(val, by, P)
+    sup = support(rows)
+    vers = ref_versions(base + [r for r in views if _knob(r) == "depth"], by)
+    match = {r["measurement_id"]: depth_match(r, by, sup, vers, P) for r in val}
+    lv_val = _levels(val, by, P, match)
     t2 = _thin_tasks(base, by, real_dir, lv_val, P)
-    t2.update(_thin_tasks(val, by, real_dir, lv_val, P, "VAL:", own=True))
+    t2.update(_thin_tasks(val, by, real_dir, lv_val, P, "VAL:", own=True, match=match))
     l2 = load_all(t2, workers, seed)
     reg = fit_regression(B + V, P["level"])
     ref = build_reference([_rec(r, by, l2) for r in base], V, P, reg)
-    sup = support(rows)
     vs = defaultdict(list)
     for r in val:
-        vs[r["assay"]].append(score_track(_rec(r, by, l2, "VAL:"), ref, sup, lv_val, P))
-    ev = pass_events(vs, P["inflate"], P["min_cal_tracks"])
-    rate = float(np.mean(list(ev.values()))) if ev else float("nan")
+        vs[r["assay"]].append(score_track(_rec(r, by, l2, "VAL:", match), ref, sup, lv_val, P))
+    vs = dict(vs)
+    finish_corr(vs, P)
+    exact = pass_events(vs, P["inflate"], P["min_cal_tracks"])
+    events = {str(n): resampled_events(vs, P["inflate"], n, P["event_draws"], seed)
+              for n in sorted({P["event_size"], *P["event_sizes_report"]})}
+    rate = events[str(P["event_size"])]["pass_rate"]
+    val_scores = [x for v in vs.values() for x in v]
     res = {"schema": "t412.qc2cal.v1", "git_sha": CM._git_sha(), "real": str(real_dir),
            "table": real_dir.name, "layer": "uniform", "exclude": str(exclude),
            "n_excluded_experiments": len(xids), "chroms": list(chroms), "seed": seed,
@@ -766,10 +962,14 @@ def calibrate(real_dir, features, exclude, out, chroms=("chr21",), seed=0, worke
            "levels_cv": lv_cv, "levels_val": lv_val, "regression": reg_to_json(reg),
            "tuning_cv": {"folds": P["folds"], "n_scored": sum(len(v) for v in cv.values()),
                          **tuned},
-           "calibration": {"n_heldout_real": len(val), "n_assays": len(ev),
-                           "assay_pass_rate": rate, "assays": ev,
-                           "per_stat_coverage": coverage([s for v in vs.values() for s in v],
-                                                         P["inflate"]),
+           "calibration": {"n_heldout_real": len(val),
+                           "n_gated": sum(x["gated"] for x in val_scores),
+                           "n_nearest": sum(bool(x["nearest"]) for x in val_scores),
+                           "event_size": P["event_size"], "events": events,
+                           "assay_pass_rate": rate, "n_assays": len(exact),
+                           "assays_exact": exact,
+                           "per_stat_coverage": coverage(val_scores, P["inflate"]),
+                           "per_stat_n": coverage_n(val_scores),
                            "band": list(BAND), "status": _status(rate)},
            "seconds": round(time.time() - t0, 1)}
     res = CM._jsonable(res)
@@ -784,27 +984,35 @@ def _f(x, nd=3) -> str:
 
 def cal_markdown(res) -> str:
     tc, ca = res["tuning_cv"], res["calibration"]
+    n_ev = res["interval"]["event_size"]
     L = ["# QC v2 calibration", "",
          f"Real `{res['real']}`, uniform layer, fold of {res['n_excluded_experiments']} "
          f"experiments excluded, chromosomes {', '.join(res['chroms'])}, seed {res['seed']}. "
          f"High-weight assays ({len(res['high_weight'])}): {', '.join(res['high_weight'])}.", "",
+         f"An event is a random subset of {n_ev} gated tracks pooled over assays, judged by the "
+         f"statistic rule over all gate statistics ({res['interval']['event_draws']} subsets).", "",
          f"## Tuning ({tc['folds']} cell folds, training rows only)", "",
-         f"Chosen per-track coverage {tc['coverage_target']}: CV assay pass rate "
-         f"{_f(tc['assay_pass_rate'])} over {tc['n_assays']} assays ({tc['n_scored']} scored "
+         f"Chosen per-track coverage {tc['coverage_target']}: CV event pass rate "
+         f"{_f(tc['assay_pass_rate'])} over {tc['n_events']} events ({tc['n_scored']} scored "
          f"tracks).", "",
-         "| per-track coverage | CV assay pass rate | assays |", "|---|---|---|"]
-    L += [f"| {k} | {_f(v['assay_pass_rate'])} | {v['n_assays']} |" for k, v in tc["grid"].items()]
+         "| per-track coverage | CV event pass rate | events |", "|---|---|---|"]
+    L += [f"| {k} | {_f(v['assay_pass_rate'])} | {v['n_events']} |" for k, v in tc["grid"].items()]
     L += ["", "## Held-out val result (one pass, frozen interval)", "",
-          "| statistic | factor | CV coverage | val coverage |", "|---|---|---|---|"]
-    L += [f"| {k} | {_f(tc['inflate'].get(k))} | {_f(tc['per_stat_coverage'][k])} | "
-          f"{_f(ca['per_stat_coverage'][k])} |" for k in GATE_STATS]
-    L += ["", "| val assay | pass |", "|---|---|"]
-    L += [f"| {a} | {p} |" for a, p in ca["assays"].items()]
-    L += ["", f"Band {ca['band']} (nominal {NOMINAL}); a val assay counts with >= "
-          f"{res['interval']['min_cal_tracks']} pooled base tracks.", "",
-          f"Calibration: {ca['status']} (held-out real assay pass rate "
-          f"{_f(ca['assay_pass_rate'])}, n {ca['n_assays']} assays of "
-          f"{ca['n_heldout_real']} tracks)", ""]
+          f"{ca['n_heldout_real']} val tracks, {ca['n_gated']} gated ({ca['n_nearest']} at the "
+          "nearest settings).", "",
+          "| statistic | factor | CV coverage | val coverage | val n | val SE |",
+          "|---|---|---|---|---|---|"]
+    for k in GATE_STATS:
+        p, n = ca["per_stat_coverage"][k], ca["per_stat_n"][k]
+        L.append(f"| {k} | {_f(tc['inflate'].get(k))} | {_f(tc['per_stat_coverage'][k])} | "
+                 f"{_f(p)} | {n} | {_f(coverage_se(p, n))} |")
+    L += ["", "| event size | gated val tracks | events | pass rate |", "|---|---|---|---|"]
+    L += [f"| {k} | {e['n_pool']} | {e['n_events']} | {_f(e['pass_rate'])} |"
+          for k, e in ca["events"].items()]
+    L += ["", f"Band {ca['band']} (nominal {NOMINAL}); the verdict uses event size {n_ev}.", "",
+          f"Calibration: {ca['status']} (held-out real event pass rate "
+          f"{_f(ca['assay_pass_rate'])}, event size {n_ev}, {ca['n_gated']} gated val tracks of "
+          f"{ca['n_heldout_real']})", ""]
     return "\n".join(L)
 
 
@@ -857,6 +1065,7 @@ def _cells(tracks, alloc, sup):
             hit["_ld"].append(c["log2_depth"])
         hit["n_syn"] += 1
         hit["n_gated"] += int(t["score"]["gated"])
+        hit["n_nearest"] = hit.get("n_nearest", 0) + int(bool(t["score"]["nearest"]))
     for e in extra.values():
         ld = e.pop("_ld")
         e["depth_log2"] = [min(ld), max(ld)]
@@ -866,6 +1075,8 @@ def _cells(tracks, alloc, sup):
         out.append(e)
     for e in out:
         e["gated_share"] = e["n_gated"] / e["n_syn"] if e["n_syn"] else None
+        e.setdefault("n_nearest", 0)
+        e["nearest_settings"] = e["n_nearest"] > 0
     return out
 
 
@@ -926,21 +1137,24 @@ def run(real_dir, syn_dir, features, exclude, calibration, out, chroms=("chr21",
     base = [r for r in base if r["assay"] in g]
     bids = {r["measurement_id"] for r in base}
     views = [r for r in views if r.get("parent_measurement_id") in bids and _knob(r) == "depth"]
-    levels = _levels(srows, sby, P)
+    sup = support(rows)
+    vers = ref_versions(base + views, by)
+    match = {r["measurement_id"]: depth_match(r, sby, sup, vers, P) for r in srows}
+    levels = _levels(srows, sby, P, match)
     tasks = _thin_tasks(base, by, real_dir, levels, P)
     tasks.update({r["measurement_id"]: (RZ.counts_path(r, real_dir), []) for r in views})
-    tasks.update(_thin_tasks(srows, sby, syn_dir, levels, P, "S:", own=True))
+    tasks.update(_thin_tasks(srows, sby, syn_dir, levels, P, "S:", own=True, match=match))
     _F = load_features(features, chroms)
     loaded = load_all(tasks, workers, seed)
     ref = build_reference([_rec(r, by, loaded) for r in base],
                           [_rec(r, by, loaded) for r in views], P, reg_from_json(cal["regression"]))
-    sup = support(rows)
     vpath = real_dir / "covariates.json"
     vocab = json.loads(vpath.read_text(encoding="utf-8"))["vocab"] if vpath.exists() else {}
     tracks = []
     for r in srows:
-        t = _rec(r, sby, loaded, "S:")
+        t = _rec(r, sby, loaded, "S:", match)
         t["score"] = score_track(t, ref, sup, levels, P)
+        finish_corr({"_": [t["score"]]}, P)
         t["invalid"] = validity(t, vocab) + (["real_copy"] if t["sha1"] in ref["sha1"] else [])
         tracks.append(t)
     A = {}
@@ -955,6 +1169,7 @@ def run(real_dir, syn_dir, features, exclude, calibration, out, chroms=("chr21",
             corr["note"] = "below range: signal destroyed"
         A[a] = {"n_syn": len(ts), "n_syn_gated": len(gated),
                 "n_syn_extrapolated": len(ts) - len(gated),
+                "n_syn_nearest": sum(bool(t["score"]["nearest"]) for t in gated),
                 "n_real": len(ref["corr"].get(a, {})), "n_real_cells_train": ncell.get(a, 0),
                 "high_weight": a in hw,
                 "layers": {
@@ -977,6 +1192,9 @@ def run(real_dir, syn_dir, features, exclude, calibration, out, chroms=("chr21",
          "levels": levels, "high_weight": hw, "assays": A,
          "cells": _cells(tracks, alloc, sup),
          "ungated_share": 1 - n_gated / len(tracks) if tracks else None,
+         "nearest_share": (sum(bool(t["score"]["nearest"]) for t in tracks) / len(tracks)
+                           if tracks else None),
+         "nearest_axes": dict(Counter(x for t in tracks for x in t["score"]["nearest"])),
          "effects": {}, "calibration": {"qc2": cal["calibration"]["status"],
                                         "count_model": "not run", "effects": "not run"},
          "gate": {}}
@@ -993,7 +1211,7 @@ def run(real_dir, syn_dir, features, exclude, calibration, out, chroms=("chr21",
 
 def write_tracks(path, tracks, inflate):
     cols = ["measurement_id", "assay", "assay_class", "cell", "log2_depth", "read_length",
-            "run_type", "gated", "reason", "invalid"]
+            "run_type", "gated", "reason", "nearest", "match_rate", "invalid"]
     for k in GATE_STATS + REPORT_STATS:
         cols += [k, f"{k}_lo", f"{k}_hi", f"{k}_in"]
     with open(path, "w", newline="", encoding="utf-8") as fh:
@@ -1003,7 +1221,7 @@ def write_tracks(path, tracks, inflate):
             c, s = t["cov"], t["score"]
             row = [t["mid"], t["assay"], t["cls"], t["cell"], f"{c['log2_depth']:.4f}",
                    f"{c['read_length']:g}", c["run_type"], int(s["gated"]), s["reason"],
-                   ",".join(t["invalid"])]
+                   ",".join(s["nearest"]), f"{t.get('match_rate', 1.0):g}", ",".join(t["invalid"])]
             for k in GATE_STATS + REPORT_STATS:
                 e = s["stats"].get(k)
                 if e is None:
@@ -1057,7 +1275,7 @@ def apply_gate(q: dict, cm=None, ef=None, unwired=()) -> dict:
     failed = [c for c in wired if comp[c] == "fail"]
     untested = [c for c in wired if comp[c] == "not testable"]
     cal = q["calibration"]
-    if any(v in ("too strict", "too lax") for v in cal.values()):
+    if any(v in ("too strict", "too lax", "not measurable") for v in cal.values()):
         st = "uncalibrated"
     elif ("not run" in cal.values() or not_run or missing or short
           or any(comp[c] == "not run" for c in wired)):
@@ -1079,7 +1297,7 @@ def tail_lines(q) -> list:
     """The four last lines of QC2.md."""
     cal = q["calibration"]
     bad = [s for s in (cal["qc2"], cal["count_model"], cal["effects"])
-           if s in ("too strict", "too lax")]
+           if s in ("too strict", "too lax", "not measurable")]
     hw = q["high_weight"]
     n_ext = sum(1 for c in q["cells"] if not c.get("in_real_support"))
     return [f"Ungated share: {_f(q['ungated_share'])} ({n_ext} extrapolation cells)",
@@ -1121,17 +1339,21 @@ def qc2_markdown(q) -> str:
         L.append(f"| {a} | {_f(d['syn_logsd_peak'])} | {_f(d['real_logsd_peak'])} | "
                  f"{_f(d['syn_logsd_bg'])} | {_f(d['real_logsd_bg'])} |")
     L += ["", "| cell (assay, run type, read length, lab, platform) | support | syn | gated "
-          "share |", "|---|---|---|---|"]
+          "share | checked by nearest settings |", "|---|---|---|---|---|"]
     for c in q["cells"]:
         L.append(f"| {c['assay']}, {c['run_type']}, {c['read_length']}, {c['lab']}, "
                  f"{c['platform']} | {'in' if c.get('in_real_support') else 'extrapolation'} | "
-                 f"{c['n_syn']} | {_f(c['gated_share'])} |")
+                 f"{c['n_syn']} | {_f(c['gated_share'])} | "
+                 f"{'nearest settings' if c.get('nearest_settings') else 'exact'} |")
     g = q["gate"]
     L += ["", f"Effects: {', '.join(f'{k} {v}' for k, v in q['effects'].items())}.",
           f"Gate detail: failing assays {g['failing_assays'] or 'none'}; missing high-weight "
           f"{g['missing_high_weight'] or 'none'}; short cells {len(g['short_cells'])}; failed "
           f"components {g['failed_components'] or 'none'}; untested components "
-          f"{g['untested_components'] or 'none'}; unwired {g['unwired'] or 'none'}.", ""]
+          f"{g['untested_components'] or 'none'}; unwired {g['unwired'] or 'none'}.",
+          f"Nearest settings (D27): {_f(q.get('nearest_share'))} of tracks gated against real "
+          f"tracks at the nearest settings ({sum(1 for c in q['cells'] if c.get('nearest_settings'))}"
+          f" cells; relaxed axes {q.get('nearest_axes') or 'none'}).", ""]
     return "\n".join(L + tail_lines(q)) + "\n"
 
 
