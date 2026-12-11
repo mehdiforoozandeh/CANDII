@@ -1,23 +1,25 @@
 # Final EIC entry: train+val model, 3-seed average, truth-matched render (t406 E6)
 
-PI choice 2026-12-11 (`DECISIONS.md`, "PI: train the final EIC entry now"). Rebuild: `bash runall.sh`. Status: **blocked at the pre-flight; no training ran; no blind score.** This file holds the setting, the checks and the pre-registration. The result section is written after the one score.
+PI choice 2026-12-11 (`DECISIONS.md`, "PI: train the final EIC entry now"). Rebuild: `bash runall.sh`. Status: **round 2 training chain submitted on Fir; no blind score yet.** Round 1 failed at its pre-flight (below). This file holds the setting, the checks and the pre-registration. The result section is written after the one score.
 
 ## Setting
 
-- Model: the t401 extended-counts recipe (`rcp_combo_w2x_unet` on tables `eic_v1_3`, kit `RCP9`, the `train.sh` line of `slurm/t401/submit.sh` on `origin/implementation/t401-retrain-extended-counts`). Seeds 0, 1 and 2. Fir runs: `/project/def-maxwl/mforooz/ONION/runs_t406_final/combo_w2x_ext_trainval/seed{0,1,2}`.
-- Config: `tools/minicandi/configs/t406/final_combo_w2x_ext_trainval.json`. It is the t401 config (sha256 `d9c062ad…`, the same bytes as the Fir copy that trained seed 0) plus two keys, `train_on_validation: true` and `final_model: true`. Every other key is the same (`diff`), so steps (20,000), windows (160,000), learning rate, batch size and the `average_h5` file are the same.
+- Model: the t401 extended-counts recipe (`rcp_combo_w2x_unet` on tables `eic_v1_3`, kit `RCP9`, the `train.sh` line of `slurm/t401/submit.sh` on `origin/implementation/t401-retrain-extended-counts`). Seeds 0, 1 and 2. Fir runs: `/project/def-maxwl/mforooz/ONION/runs_t406_final/combo_w2x_ext_trainval_r2/seed{0,1,2}`.
+- Config: `tools/minicandi/configs/t406/final_combo_w2x_ext_trainval.json`. It is the t401 config (sha256 `d9c062ad…`, the same bytes as the Fir copy that trained seed 0) plus two keys, `train_on_validation: true` and `final_model: true`, and a new `average_h5` (below). Every other key is the same (`diff`), so steps (20,000), windows (160,000), learning rate and batch size are the same.
 - Split: column `in_eic` of `tables/eic_v1_3/measurements.tsv` on Fir. Train-only training set: 2,328 rows, 305 tracks, 52 cells. Validation: 334 rows, 46 tracks, 26 cells. Blind: 78 rows, 7 tracks. With `train_on_validation`, mode `train` reads the `train` and `val` rows (`tools/minicandi/dataset.py`, `train_roles`). Blind rows stay unreadable in mode `train`.
-- Average input: the train-only file `eic_v1_3_average.h5` is kept. The blind pass of the current entry also used a train-only Average (`eic_v1_3_blind_t399_average.h5`, the same file with the DNase-seq group replaced). So training and blind prediction read the same kind of Average as the current entry.
+- Average input (foreman decision 2026-12-11, after round 1 failed): the train-only file cannot be kept (see "Pre-flight, round 1"). The training Average is rebuilt under the final config with the kit's own `build_average_h5` (`tools/t406/final_average.py build`; Fir `/scratch/mforooz/t406/E6/aux/eic_v1_3_trainval_average.h5`), so it also sums the other cells' validation tracks, as the dataset documents for `train_on_validation`. The blind Average is the same build minus the 11 ids that the blind tables do not count as training base views under the final config (10 DNase-seq single-end views and 1 H3K9ac br1 view; the t399 blind pass dropped 9 DNase-seq cells for the same reason). This is a second change against the train-only recipe.
 - Blind prediction: per seed, the fair protocol of the current entry (`tools/t406/fair_protocol.py predict`; class-typical covariates from the training rows of `eic_v1_3`, 50 M reads, predicted control, class-median extsize), on a run copy whose checkpoint reads the blind Average (frozen `tools/t399/blind_run_dir.py`, as for `t401_seed0_blindavg`).
 - Seed average: the per-bin arithmetic mean of `mu` over the 3 seeds, for the counts and for the predicted control (`tools/t406/final_avg.py`). The render reads only `mu`.
 - Render and score: the truth-matched render with the mixed control of E5 (`tools/t406/truthmatched.py run`, the same class-level settings and the same class-average control `/scratch/mforooz/t406/E5/avg_sum.h5`), then MOESM2 and MOESM4 on the raw track and the E5 collect. Nibi entry: `/scratch/mforooz/t406/entry/blind_final_trainval_3seed_truthmatched`.
 
 ## Checks before the score
 
-1. Pre-flight on Fir (`tools/t406/final_smoke.py`, job `smoke`): the configs differ only in the two keys; the tables hash equals the hash in the train-only seed-0 `run.json` (`8a1b1b32…`); the final training tracks are the train-only tracks plus every validation track; no blind row is in the training set; two batches draw.
+0. Role check over all 36 Average groups (not stop-at-first; `tools/t406/final_average.py check`). Train mode, train-only Average against the final config (Fir 9905260): 1 conflict, chipseq-control ENCSR828HXJ (`rolecheck_fir_trainonly_avg_vs_final_train.tsv`). Blind mode, the train+val sums against the blind tables under the final config (Nibi 30092136): 11 conflicts in 2 groups, DNase-seq (10) and H3K9ac (1) (`rolecheck_nibi_final_avg_vs_final_blind.tsv`). Positive control: the current blind Average under the train-only config has 0 conflicts (`rolecheck_nibi_posctl_current_blindavg.tsv`).
+1. Pre-flight on Fir (`tools/t406/final_smoke.py`, job `smoke`, after the Average build): the configs differ only in `train_on_validation`, `final_model` and `average_h5`; the tables hash equals the hash in the train-only seed-0 `run.json` (`8a1b1b32…`); the final training tracks are the train-only tracks plus every validation track; no blind row is in the training set; two batches draw.
 2. Each seed's `run.json`: the same tables hash, `train_on_validation` true, 20,000 of 20,000 steps.
 3. Blind targets are absent from the training set. None of the 51 blind experiment accessions occurs in any `train` or `val` row of `eic_v1_3` (all columns searched; 7 rows hold them, all `blind`). Checked on Fir on 2026-12-11.
-4. The fair covariates of the final entry equal those of the current fair entry, except the path of the predicted control.
+4. The blind Average on Nibi has the Fir digest, and the blind role check of it gives 0 conflicts.
+5. The fair covariates of the final entry equal those of the current fair entry, except the path of the predicted control.
 
 ## Pre-registration (written before any score; not changed after)
 
@@ -28,9 +30,9 @@ PI choice 2026-12-11 (`DECISIONS.md`, "PI: train the final EIC entry now"). Rebu
 
 ## Cost
 
-Training: 3 jobs of 12 CPUs. The train-only seeds measured 40 to 62 CPU-h each (`run.json` wall_seconds x 12). The fair predict measured 483.8 CPU-h for one seed on Nibi (arrays 29905882 and 29953856, `sacct`). Three seeds are about 1,450 CPU-h. This is above the 100 CPU-h limit of the brief, so stage 2 of `runall.sh` waits for `BUDGET_OK=1`.
+Training: 3 jobs of 12 CPUs. The train-only seeds measured 40 to 62 CPU-h each (`run.json` wall_seconds x 12). The fair predict measured 483.8 CPU-h for one seed on Nibi (arrays 29905882 and 29953856, `sacct`). Three seeds are about 1,450 CPU-h. The PI approved about 1,450 CPU-h for the 3-seed predict on 2026-12-11 (stop limit about 1,500 CPU-h for predict, render and score). The two Average builds measured 0.5 CPU-h each for the train-only file (t401 job 7968902: 934 s x 2 CPUs).
 
-## Pre-flight result (2026-12-11)
+## Pre-flight, round 1 (2026-12-11)
 
 The pre-flight (Fir 9904239) failed with `RoleError`: `eic_v1_3_average.h5` sums the control `ENCSR828HXJ.pooled.uniform.base` (cell C02, `train`), which the final dataset may not average over. Cell C02 has two control experiments: ENCSR828HXJ (`train`) and ENCSR815BDB (`val`). With `train_on_validation`, the dataset takes the smallest id, ENCSR815BDB, as the base view of the C02 control, so the train-only Average file no longer matches the training set. The check stopped at the first conflict, so other conflicts can exist. The 3 training jobs (9904242, 9904244, 9904245) were cancelled by the dependency and never ran. The kept-Average setting above is therefore not possible with this kit.
 

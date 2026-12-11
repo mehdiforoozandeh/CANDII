@@ -24,7 +24,7 @@
   "every": 20
  },
  "train_halves": "pairs",
- "average_h5": "/scratch/mforooz/onion/aux/eic_v1_3_average.h5",
+ "average_h5": "/scratch/mforooz/t406/E6/aux/eic_v1_3_trainval_average.h5",
  "train_on_validation": true,
  "final_model": true
 }

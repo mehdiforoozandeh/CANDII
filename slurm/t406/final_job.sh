@@ -5,6 +5,7 @@
 #   final_job.sh rundir <code> <kit> <src run> <blind average.h5> <out run>
 #        (kit venv) the frozen tools/t399/blind_run_dir.py: ckpt config average_h5 -> the blind Average,
 #        weights checked tensor by tensor; as the current entry's run t401_seed0_blindavg
+#   final_job.sh avgtool <code> <kit> <final_average.py args...>   (kit venv; tools/t406/final_average.py)
 #   final_job.sh avg    <code> <out> <pred_s0> <pred_s1> <pred_s2>   (array task i = i-th track)
 #   final_job.sh spread <code> <out dir> <pred_s0> <pred_s1> <pred_s2>   (array task i; no truth read)
 #   final_job.sh render <code> <cov> <pred> <src> <out> <avg control> <scorer>   (array task i)
@@ -37,6 +38,17 @@ case "$MODE" in
     pip install -q --no-index -r "$KIT/requirements-fir.txt"
     pip install -q --no-index --find-links "$KIT/wheels" -r "$KIT/requirements-pypi.txt"
     python /scratch/mforooz/t399/entry/code/tools/t399/blind_run_dir.py --src "$SRC" --average "$AVG" --out "$OUT" ;;
+  avgtool)
+    KIT=${1:?kit}; shift
+    set +u; module load python/3.10.13; set -u
+    virtualenv -q --no-download "$SLURM_TMPDIR/venv"
+    source "$SLURM_TMPDIR/venv/bin/activate"
+    pip install -q --no-index --upgrade pip
+    pip install -q --no-index -r "$KIT/requirements-fir.txt"
+    pip install -q --no-index --find-links "$KIT/wheels" -r "$KIT/requirements-pypi.txt"
+    cd "$KIT"; source "$KIT/slurm/_kit_pin.sh"
+    export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}"
+    for step in "$@"; do eval "python $CODE/tools/t406/final_average.py $step --kit $KIT"; done ;;
   avg)
     OUT=${1:?out}; shift
     scorer_env; cd "$CODE"; export PYTHONPATH="$CODE"

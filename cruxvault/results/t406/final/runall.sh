@@ -4,11 +4,14 @@
 # predict per seed -> the per-bin mean of mu over seeds -> the truth-matched render + mixed control of
 # E5 -> one MOESM2 + MOESM4 score. Rebuilds this folder:
 #   bash runall.sh     (no arguments; skip-if-exists; every job is in JOBS.txt and never resubmitted)
-#   0. Fir: no `train_s0` line: slurm/t406/final_train.sh (pre-flight 1 job, then 3 training jobs).
+#   0. Fir: no `train_s0` line: slurm/t406/final_train.sh (train+val Average and blind Average builds,
+#      pre-flight, 3 training jobs). Round 1 (r1_* lines) failed at its pre-flight; never resubmit it.
 #   1. Fir -> Nibi: when smoke.json says ok and seed*/DONE exist: copy each seed's run files (ckpt 4 MB)
-#      through the laptop, check the tables hash and config, submit 3 rundir jobs (blind Average).
-#   2. Nibi, gated by BUDGET_OK=1 (fair predict measured 483.8 CPU-h per seed, FP_blind 29905882 +
-#      29953856): 3 predict arrays, the seed-average array, the spread array, the render array, collect.
+#      through the laptop, check the tables hash and config. Gate: the blind Average is on Nibi (Globus,
+#      by a person) with the Fir digest; a Nibi job recomputes the digest and the blind role check (0 bad
+#      ids). Then 3 rundir jobs (checkpoint config average_h5 -> the blind Average).
+#   2. Nibi (PI yes 2026-12-11 to ~1,450 CPU-h; stop limit ~1,500 CPU-h for predict, render, score;
+#      fair predict measured 483.8 CPU-h per seed, FP_blind 29905882 + 29953856): 3 predict arrays, the seed-average array, the spread array, the render array, collect.
 #   3. pull board_stats.tsv, board_moesm2.tsv, board_moesm4.tsv, nmse.tsv, covariates.tsv, spread;
 #      tables (tools/t406/final_report.py); cost; MANIFEST.tsv.
 # ssh exit 69/255: `hpc up fir` / `hpc up nibi`.
@@ -16,8 +19,8 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 REPO=$(cd ../../../.. && pwd)
 PY=${PY:-/Users/mforooz/miniforge3/envs/candii/bin/python}
-FR=/project/def-maxwl/mforooz/ONION/runs_t406_final/combo_w2x_ext_trainval      # Fir runs
-NR=/project/def-maxwl/mforooz/ONION/runs_t406_final/combo_w2x_ext_trainval      # Nibi copies
+FR=/project/def-maxwl/mforooz/ONION/runs_t406_final/combo_w2x_ext_trainval_r2   # Fir runs (round 2)
+NR=/project/def-maxwl/mforooz/ONION/runs_t406_final/combo_w2x_ext_trainval_r2   # Nibi copies
 O=/scratch/mforooz/t406/E6                                                       # Nibi work
 FP=/scratch/mforooz/t406/FP_blind
 KIT=/scratch/mforooz/t399/kit/T399
@@ -28,7 +31,8 @@ FREEZE=/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md
 SCORER=/scratch/mforooz/t399/entry/code
 SRC=/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair        # grid lengths only (read)
 ENTRY=/scratch/mforooz/t406/entry/blind_final_trainval_3seed_truthmatched
-BAVG=/scratch/mforooz/onion/aux/eic_v1_3_blind_t399_average.h5      # as t401_seed0_blindavg
+BAVG=$O/aux/eic_v1_3_trainval_blind_average.h5   # train+val blind Average, built on Fir (blindavg job), moved by Globus
+FBAVG=/scratch/mforooz/t406/E6/aux/eic_v1_3_trainval_blind_average.h5   # its Fir path
 AVGC=/scratch/mforooz/t406/E5/avg_sum.h5                             # E5 class-average control
 TSHA=8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068  # train-only seed-0 tables
 N=51
@@ -73,9 +77,28 @@ sys.exit(0 if d['tables_sha256']=='$TSHA' and c.get('train_on_validation') is Tr
     remote nibi "mkdir -p $NR/seed$s"
     rsync -a -e 'ssh -o BatchMode=yes' "$TMP/seed$s/" "nibi:$NR/seed$s/"
   done
-  remote nibi "mkdir -p $O/code/tools/t406 $O/logs"
+  remote nibi "mkdir -p $O/code/tools/t406 $O/logs $O/aux $O/check"
   rsync -a --delete --exclude __pycache__ -e 'ssh -o BatchMode=yes' "$REPO/tools/t406/" "nibi:$O/code/tools/t406/"
   rsync -a -e 'ssh -o BatchMode=yes' "$REPO/slurm/t406/final_job.sh" "nibi:$O/final_job.sh"
+  FD=$(remote fir "cat $FBAVG.digest.json" || true)
+  if [ -z "$FD" ] || ! remote nibi "test -e $BAVG"; then
+    echo "WAITING: Globus fir:$FBAVG -> nibi:$BAVG (alliancecan#fir-globus -> alliancecan#nibi), done by a person" >&2; exit 0
+  fi
+  if [ -z "$(jobline bavgcheck)" ]; then
+    printf '%s\n' "$FD" > fir_blind_average.digest.json
+    rsync -a -e 'ssh -o BatchMode=yes' fir_blind_average.digest.json "nibi:$O/check/fir_blind_average.digest.json"
+    rsync -a -e 'ssh -o BatchMode=yes' "$REPO/tools/minicandi/configs/t406/final_combo_w2x_ext_trainval.json" "nibi:$O/config/"
+    J=$(sub "--job-name=t406_e6_bavgcheck --time=1:00:00 --cpus-per-task=2 --mem=16G --output=$O/logs/%x_%j.out \
+      $O/final_job.sh avgtool $O/code $KIT 'digest --average $BAVG --out $O/check/nibi_blind_average.digest.json' \
+      'check --tables $TABLES --config $O/config/final_combo_w2x_ext_trainval.json --mode blind --average $BAVG --out $O/check/nibi_blindavg_vs_final_blind.tsv'")
+    record bavgcheck "$J"; echo "SUBMITTED bavgcheck $J (Nibi)"; exit 0
+  fi
+  s=$(states nibi "$(jobline bavgcheck)"); if live "$s"; then echo "PENDING bavgcheck"; exit 0; fi
+  remote nibi "cmp -s $O/check/fir_blind_average.digest.json $O/check/nibi_blind_average.digest.json" \
+    || { echo "blind Average digest on Nibi differs from Fir" >&2; exit 1; }
+  rsync -a -e 'ssh -o BatchMode=yes' "nibi:$O/check/nibi_blindavg_vs_final_blind.tsv" rolecheck_nibi_blindavg_vs_final_blind.tsv
+  awk -F'\t' 'NR>1{b+=$3} END{exit (b==0)?0:1}' rolecheck_nibi_blindavg_vs_final_blind.tsv \
+    || { echo "the blind Average fails the blind role check" >&2; exit 1; }
   for s in 0 1 2; do
     J=$(sub "--job-name=t406_e6_rundir --time=0:30:00 --cpus-per-task=1 --mem=8G --output=$O/logs/%x_%j.out \
       $O/final_job.sh rundir $O/code $KIT $NR/seed$s $BAVG $NR/seed${s}_blindavg")
@@ -86,9 +109,6 @@ fi
 
 # 2. predict -> average -> render -> collect (budget gate)
 if [ -z "$(jobline predict_s0)" ]; then
-  if [ "${BUDGET_OK:-0}" != 1 ]; then
-    echo "BLOCKED: the 3-seed fair predict costs ~1,450 CPU-h (483.8 measured for one seed); rerun with BUDGET_OK=1 after a yes" >&2; exit 0
-  fi
   for s in 0 1 2; do remote nibi "test -e $NR/seed${s}_blindavg/SOURCE.md" || { echo "rundir_s$s not done" >&2; exit 1; }; done
   if remote nibi "test -e $ENTRY/raw"; then echo "$ENTRY/raw exists: already built; never resubmit" >&2; exit 1; fi
   remote nibi "cd $O/code && python3 tools/t406/fair_protocol.py cov --tables $TABLES --stats-tables $STATS \
@@ -139,9 +159,9 @@ awk -F'\t' '$1=="moesm2"&&$2=="all_published"{n=$7} END{if (n!=51) {print "n_sco
   --current cruxvault/results/t406/truthmatched --final cruxvault/results/t406/final \
   --spread cruxvault/results/t406/final/spread --out cruxvault/results/t406/final)
 if ! grep -q '^cost_cpu_h_nibi' JOBS.txt; then
-  IDS=$(awk -F'\t' '$1 ~ /^(rundir_s|predict_s|avg|spread|render|collect)/{print $2}' JOBS.txt | paste -sd, -)
+  IDS=$(awk -F'\t' '$1 ~ /^(rolecheck_nibi|bavgcheck|rundir_s|predict_s|avg|spread|render|collect)/{print $2}' JOBS.txt | paste -sd, -)
   record cost_cpu_h_nibi "$(remote nibi "sacct -S 2026-12-11 -j $IDS -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s+=$1*$2} END{printf "%.1f", s/3600}')"
-  FIDS=$(awk -F'\t' '$1 ~ /^(smoke|train_s)/{print $2}' JOBS.txt | paste -sd, -)
+  FIDS=$(awk -F'\t' '$1 ~ /^(rolecheck_fir|avgbuild|blindavg|smoke|train_s|r1_smoke)/{print $2}' JOBS.txt | paste -sd, -)
   record cost_cpu_h_fir "$(remote fir "sacct -S 2026-12-11 -j $FIDS -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s+=$1*$2} END{printf "%.1f", s/3600}')"
 fi
 find . -type f ! -name MANIFEST.tsv ! -name BLIND.md ! -name runall.sh ! -name JOBS.txt | sort | \

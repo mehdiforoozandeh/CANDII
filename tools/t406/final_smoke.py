@@ -3,7 +3,8 @@
 The final model is the t401 extended-counts recipe (combo_w2x_ext) with the validation tracks joined
 to the training set (`train_on_validation`, `final_model`). This builds the training dataset of the
 train-only config and of the final config from the same tables and checks:
-  (1) the two configs differ only in the keys train_on_validation and final_model;
+  (1) the two configs differ only in the keys train_on_validation, final_model and average_h5 (the
+      train+val Average of tools/t406/final_average.py build);
   (2) the tables hash equals the one in the train-only seed-0 run.json;
   (3) final training tracks = train-only training tracks + every in_eic == val track; no blind row;
   (4) two batches of the final config draw (this reads the average_h5 sources check).
@@ -51,7 +52,7 @@ def main(argv=None):
         "mixed_role_tracks": sorted(str(k) for k, v in roles.items() if len(v) > 1),
         "blind_rows_in_training": blind_in, "final_train_roles": list(f.train_roles), "batches": shapes,
     }
-    ok = (diff == ["final_model", "train_on_validation"] and res["tables_match"]
+    ok = (diff == ["average_h5", "final_model", "train_on_validation"] and res["tables_match"]
           and added == val_all and not res["base_dropped"] and not blind_in)
     res["ok"] = bool(ok)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
