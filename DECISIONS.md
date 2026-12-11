@@ -98,6 +98,95 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Each average is a check job (old file + old tables must reproduce bit for bit) and a write job with afterok on it. Check 8494182 / write 8494183: onion/aux eic_v1_2_1_average.h5 (H3K4me3). Check 8494184 / write 8494185: eic_v1_3_1_average.h5 (H3K4me3, chipseq-control). Check 8494186 / write 8494187: rs392/aux eic_v1_2_1_read_start_average.h5 (H3K4me3; roots store_t403 then store). Logs /project/def-maxwl/mforooz/ONION/logs/t403_avg_<id>.out. Never resubmit.
 - Result (2026-12-04): all six jobs COMPLETED. Every check was bit-identical (H3K4me3 on eic_v1_average.h5; H3K4me3 and chipseq-control on eic_v1_3_average.h5; H3K4me3 on the read-start average). New files on Fir: /scratch/mforooz/onion/aux/eic_v1_2_1_average.h5 (H3K4me3: 48,615,597 bins changed), /scratch/mforooz/onion/aux/eic_v1_3_1_average.h5 (H3K4me3: 87,248,823; chipseq-control: 20,877,410), /scratch/mforooz/rs392/aux/eic_v1_2_1_read_start_average.h5 (H3K4me3: 27,619,784). Old files untouched.
 
+## 2026-12-07 -- t406 correlation-gap diagnosis (implementation/t406-corr-gap)
+
+| decision | options | reason |
+|---|---|---|
+| Orchestrated run on a new branch cut from origin/main, plan in the worktree's untracked .orchestrate/plan.md | extend exp/t399-average-anchor; new branch | PI asked to orchestrate the diagnosis and fix; it is a new issue, and the t399 branch is the anchor experiment |
+| Diagnosis first on existing outputs (no retraining), fixes behind a gate chosen on validation only | retrain immediately; diagnose first | blind truth may only measure (D2); the gap also shows on validation (0.60 vs 0.92), so fixes can be chosen there |
+| Planner on fable, builders on opus | per orchestrate and dispatch skills | the orchestrate skill names fable for the planner |
+| Plan review acted on: defer the 3-seed validation prediction (939 CPU-h per seed, Fir sacct 8248374); use a paired bootstrap over validation tracks for wave-1 and post-hoc-fix noise | run 2 more seeds now (~1,900 CPU-h); bootstrap | the diagnoses describe one fixed prediction; 3-seed sd has ~50 % relative error |
+| No candidate-fix variant or blend is scored on blind before the final comparison; one blind score for all of t406, after the PI's yes | blind descriptive tables of variants; blind only at the end | the cold review found three routes for blind truth to steer a choice (D2) |
+| Added checks: lag scan, per-chromosome r, window edges, no-same-class-input flag, training-Average self-leakage, reproduction of Max's training-fitted blend (0.2517 -> 0.4666 on his scores) | as listed | coverage gaps named by the cold review |
+| Final report format: a short deck, about 10 minutes | deck; PDF | PI prefers decks |
+
+## 2026-12-07 -- t406 R1 read-out and gate table (chunk/t406-R1)
+
+| decision | options | reason |
+|---|---|---|
+| Wave-1 chunks ran from frozen per-chunk code copies on scratch, not the shared folder that deploy.sh rsyncs with --delete (D1, D3, D4; D2 called deploy.sh once at submit) | shared code folder; per-chunk copy | deploy.sh --delete removes sibling chunks' modules under queued jobs |
+| D4 deltas are taken against `entry_recomputed` (the entry reconverted with the frozen SE.read_cov, ROUTE_CLASS and _control), with a 1e-3 flag; it equals the scored entry to 3.1e-12 | scored entry; recomputed entry | D4 retry 1: the hand-copied covariates of attempt 1 dropped read_length; attempt-1 outputs (attempt1_a622129d/) are not used |
+| D3 Avocado validation rows use MOESM6 Avocado_p0 and our train-only Avocado scores; no bigWig was rebinned | rebin bigWigs; published rows | Fir /scratch/mforooz/eicx/avocado holds 0 validation bigWigs (baselines/NOTES.txt) |
+| R1 reads "best of D4's variants 2 to 8" (gate F1) as the variant with the largest median delta (scale_4) | largest median; largest interval lower bound | the rule ranks by median_delta_vs_entry; scale_2 also passes, so the verdict does not depend on the choice |
+| R1 treats the F4 gap clause as not met when the gap to the best round-1 entry is not positive (validation: -0.0004) | met; not met | a non-positive gap leaves nothing to close; F4 passes on the acf clause alone |
+| R1 keeps the extra tables the chunk runall.sh files pull (conversion/checks_val.tsv, baselines/entrants_long_{fir,nibi}.tsv, baselines/leak_part_{fir,nibi}.tsv, conversion/variants_summary_blind.tsv) in the folder and MANIFEST.tsv | delete them; keep | runall.sh pulls them on every rebuild, so the manifest check needs them; each is under 1 MB |
+| D2's runall.sh was not edited: it calls deploy.sh only for a cluster with no JOBS.txt line, and both lines exist | remove the call; leave it | the call cannot run on a rebuild of this folder |
+
+### PI rulings, 2026-12-07 (after the R1 read-out)
+| decision | options | reason | date |
+|---|---|---|---|
+| Gate fixes on a sparse-input validation set: the 45 validation targets re-predicted with inputs thinned to the blind profile. First test whether sparse inputs cause the gap | sparse set; dense set; both | PI: "let's first make sure if the gap is actually due to sparse inputs" | 2026-12-07 |
+| If sparse inputs are the cause, try cross-cell-type context: an eDICE-like attention (or another function) over other assays of the same cell type and the same assay in other cell types at each position, training cells only; a simpler arm is a ChromImpute-like regression tree on the same inputs | as stated | PI: CANDI has never read other cell types at a position, only the training-set per-position Average | 2026-12-07 |
+| Retrain pilots approved: sparse-input dropout, bin-equal loss, longer training (4x windows) | any subset; none | PI selected all three | 2026-12-07 |
+| F1 and F3 on dense validation are held | run now; hold | their gains are at most +0.02 on a set that cannot see the blind gap | 2026-12-07 |
+| Start the training of the three approved retrain arms (F4 long, F4 bin-equal, P1 sparse-input dropout) before the sparse-input verdict, with prediction on the sparse eval set chained after training | wait for R2; start training now | the PI asked for parallel work; training does not depend on the selection set, and selection still happens on the sparse set after R2; at most ~375 CPU-h of training is at risk if the verdict refutes | 2026-12-07 |
+| Write X1's code now, submit no X1 job until R2 passes X1 and decision (v) is answered | wait; code now | code costs no compute and shortens the path if the hypothesis is supported | 2026-12-07 |
+| PI ruling: test Max's measurement model v2 as one arm only (his seed-0 checkpoint predicted and scored on the sparse validation set); no full regenerate and rescore | one arm; full rescore; not now | PI: the measurement model targets the counts-to-p-value step, which R1 found costs 0.07 of correlation, not the sparse-input loss | 2026-12-08 |
+| PI ruling: drop the one-arm check of Max's measurement model from t406; a fair arm needs his head trained on the same data (eic_v1_3), and the whole comparison is deferred to a separate session after the blind gap is addressed | keep one arm; retrain now; defer | PI: his checkpoints were trained on older EIC data, and the work is unrelated to the blind gap | 2026-12-08 |
+| P1 (sparse-input dropout) trains on eic_v1_3_1 tables and eic_v1_3_1_average.h5, not eic_v1_3 | old tables (refused by main's role check); patch the check; corrected tables | train 9097746 failed: main's dataset refuses the eic_v1_3 Average because it sums the defective ENCSR539TKY view; the corrected tables are main's data. Confound vs the t401 baseline and the F4 arms: the t403 rows of ENCSR539TKY and ENCSR806XIU only | 2026-12-08 |
+
+## 2026-12-08 -- Sparse-input dropout arm: evaluate on an eic_v1_3_1 copy of the sparse set
+- Choice: build the sparse validation set again on eic_v1_3_1 tables, with the same thinning rule and assignment, and predict the dropout model on it. Report the comparison on all 43 targets and on the 42 targets outside the t403 rows.
+- Options: (a) this; (b) retrain the dropout arm on eic_v1_3 (fails: the eic_v1_3 Average sums the defective t403 rows); (c) bypass the predictor's table check (breaks a fairness guard).
+- Reason: the predictor refuses a model trained on other tables than the eval set's. The two table versions differ only in the t403 rows.
+
+## 2026-12-08 -- Next blind-gap diagnostics after the sparse-input refutation
+- Choice: (1) run S2, the four wave-1 diagnostics on the sparse prediction; (2) a new covariate-shift audit of blind and validation targets and inputs against training ranges, from metadata only.
+- Options: these; the truth-shift test as first proposed; waiting for the three retrain arms.
+- Reason: the truth-shift premise was a misreading. The acf numbers compared prediction with truth, and the blind truth's acf (9 bins) equals the validation truth's (8 bins). Blind r_mu_obs is 0.511 against 0.718 on validation, which points at the conditioned count prediction itself. The eDICE/ChromImpute work moved to its own session (PI, 2026-12-08).
+
+## 2026-12-08 -- Covariate counterfactual on validation, on three chromosomes
+- Choice: test the out-of-range target covariates on validation. The 43 sparse targets are re-predicted with the blind setup (100 bp, paired-end, Snyder lab, platform OBI:0002049), and with a clamp rule. The test runs on chr1, chr8 and chr21 only.
+- Options: three chromosomes (at most 250 CPU-h); genome-wide (about 1,400 CPU-h for two arms); probe blind targets directly (that would choose on blind data, so it is unfair).
+- Reason: the covariate audit found 48 of 51 blind targets out of their class training range, against 1 of 43 on validation. The test is paired, so a chromosome subset keeps it fair at about 1/6 of the cost. The clamp rule is fixed before any result.
+
+## 2026-12-08 -- PI ruling: what training data is fair against the EIC entrants
+- Ruling (PI): miniCANDI trains on the original EIC dataset only. No new experiments, biosamples or donors may be added. Reprocessing, modification, augmentation and synthetic counterfactual generation of the EIC data are fair game. Inputs are counts, not signal p-values.
+- Consequence: the option of adding 100 bp paired-end source experiments is dropped.
+- Also ruled: (1) audit our protocol against the EIC paper and its supplements, step by step; (2) explore synthetic training data (built from scratch with biology and covariate priors), in its own session on Solar, with a fast loop from idea to result.
+
+## 2026-12-08 -- EIC-fair blind protocol
+- Choice: before any further blind score, rebuild the blind protocol to use only what an EIC entrant had: (1) target covariates = the assay class's training-typical setup (mode of categorical, median of numeric training rows), depth 50 M (the published cap); (2) count-to-p-value conversion with the model's predicted control, never the blind observed control; (3) fragment length = training class median; (4) MOESM4 scored on the raw submitted track, with no quantile normalization from blind-truth levels. Validate the same protocol on validation first, commit the gate table, then run one blind pass.
+- Options: this; keep the current protocol and note the departures (unfair: it uses blind-only information).
+- Reason: the EIC protocol audit (paper pp. 6-8, 15-18; Synapse wiki 2.4, 2.7, 3.3; ENCODE-DCC imputation_challenge code) shows entrants had no blind metadata, controls or reads, and their submissions were not quantile-normalized. PI asked for exact EIC steps (2026-12-08).
+
+## 2026-12-08 -- PI rulings: controls and validation tracks in training
+- Controls (PI): train only on ChIP controls that an EIC experiment cites. Drop the 8 uncited controls and any control without a cell. The predicted control stays for the fair p-value conversion.
+- Validation tracks (PI): the final blind model trains on training plus validation tracks (EIC wiki 2.3, 2.4). All design choices stay on the train-only model, judged on validation.
+
+## 2026-12-08 -- PI ruling: controls, amended
+- Ruling (PI): training keeps every ChIP control that an EIC row cites, with or without a cell label. Only the controls that no row cites are dropped.
+- Reason: the first build dropped cell-less controls too (21 experiments), and 340 kept rows lost their control (ENCSR001BSB alone was cited by 88 rows). A cited control is the organizers' processing input for an EIC experiment.
+- Consequence: eic_v1_3_2 is rebuilt under the amended rule. The first build is not used.
+
+## 2026-12-08 -- PI ruling: laptop relay for the Solar data move
+- Ruling (PI): the synthetic-data session may stream the v3 EIC data Fir -> laptop network -> Solar, without writing to the laptop disk. This is a one-time exception to "datasets never come to this laptop", for this move only.
+
+## 2026-12-08 -- PI alacarte: next round for the EIC blind gap
+Evidence: cruxvault/results/t406/ideas/{model_training,data_inputs,outputs_ensembles}.md, rankloss/RANKLOSS.md.
+| fork | choice | reason |
+|---|---|---|
+| selector | sparse validation AND a new paired-end hold-out fold (13 PE training + 2 PE validation experiments held out, retrain, score vs official EIC bigWigs); a fix must pass both | validation lacks the PE shift and orders methods opposite to blind |
+| cheap fixes (arms) | (1) per-assay Average stack a*model+b*Average+c in p-value space, out-of-fold on training, over Max's head; (2) input +-30 SD clamp diagnostic (20 CPU-h), retrain only if many peak bins clip; (3) dedup-off pre-test on validation | only the stack has blind evidence (CANDI 14th->1st); clamp and dedup are cheap, untested causes |
+| big bet | none now; decide after the cheap round (~3 days) | stack may suffice; fold must exist first |
+| final model | train+val, 3-seed mean, passing fixes, one blind score both truths | PI earlier ruling; seed mean is a free gain |
+Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, rank inputs, group DRO, sharpness covariates, peak-gain map, upper quantile, prediction clip.
+
+## 2026-12-08 -- PE fold round: planner's open items, decided by the foreman
+- (i) Measurement head in the stack: run the head arm (H1, ~1,370 CPU-h) only if the plain stack passes. Options: parallel now; drop. Reason: the stack refits scale, so the head can add little unless the stack works; halves the round's cost. Still honours the PI pick (head is tested, sequenced).
+- (ii) Pass rule: gain on the PE fold (CI lower bound > 0) AND no harm on the sparse set (upper bound >= 0, median >= -0.010) AND mse guard on both. Option: gain on both. Reason: the model already beats the Average on validation, so "gain on both" rejects the stack by construction.
+- (iii) Retrained arms compare against a plain fold-0 model on both sets (+482 CPU-h once). Reason: removes the table-version confound.
+- (iv) Accept the planner's four corrections: 14 scored targets (H3F3A has no training track left); DNase signature not testable in the fold; ENCSR987PNT reads its control only; ENCSR539TKY and ENCSR806XIU stay though their count rows are single-end.
 ## t408: Max's measurement-model v2 head against miniCANDI (2026-12-08)
 
 | Decision | Options | Reason | Date |
@@ -124,3 +213,101 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Deck headline rule: a sub-part (CRPS scale error) that clears 2× SD while no headline metric does is named in the axis title. Reason: the first build said "no metric moves" while the scale error fell 78%, which hid the main imputation effect. Options were: keep headline-only titles, or name the moved part. Chose the latter.
 - Finding confidence on q98 set to moderate, not strong. Reason: 3 seeds per arm, one confirmation set, no blind scoring.
 - Deck published as a private artifact: https://claude.ai/artifact/XWDU6ANsZHvD1JhpzbtQqx; mirrored in `cruxvault/results/t408/DELIVERABLE.md`.
+
+## 2026-12-08 -- PI ruling: pass rule and round focus
+- PI agreed with rule (a): gain on the PE fold, no harm on sparse validation, mse guard on both. PI: "don't worry about the pass or fail threshold now. focus on finding actionable insights and leads". The round reports effect sizes and leads per arm; thresholds are secondary. Only compute-saving gates stay.
+
+## 2026-12-09 -- Submit the one fair-protocol blind pass
+- Choice: submit the EIC-fair blind pass (Nibi 29905882-84) after the validation gate table was committed (a8dee5d7).
+- Options: submit now; wait for the paired-end fold verdict first.
+- Reason: the fair protocol is a fairness correction, not a candidate fix. Validation showed no loss (median gwcorr delta +0.006 [-0.018, +0.024], n 43). The PI approved one blind score for it on 2026-12-08. Its number becomes the honest baseline that every later fix is compared against.
+- 2026-12-09 -- After the paired-end fold rejected: PI chose 'diagnose the blind set' (options: diagnose blind set; stack on sparse val; wait for fair blind). Reason: gap sits in the blind set, no fold copies it.
+- 2026-12-09 -- Kept the PI's "diagnose the blind set" choice after correcting its premise (the blind Average margin is 0.04, not 0.36). Options: re-ask; proceed with the diagnosis refocused on the shrinking model-minus-Average lead and the DNase-seq MOESM2/MOESM4 flip. Reason: the diagnosis is cheap (at most 60 CPU-h) and stays useful under the corrected numbers; the PI can redirect.
+- 2026-12-10 -- PI chose "correlation, then recipe" after Max's sprint 27 deck (options: correlation then recipe; recipe first; correlation only; ask Max first). Next: round E1 re-scores three correlation leads (broad-mark mean-scale conversion fix, raw vs quantile-normalized scoring, training-fit peak recalibration) on sparse validation + paired-end fold; then round E2 ports Max's height steps (requested covariates, cap, shrink by validation correlation) with numbers fitted on our validation only, disclosing that the recipe's design was chosen with blind scores in sight.
+- 2026-12-10 -- Recipe port design (PI asked to run it in parallel with the correlation round): fit the cap ceilings and shrink factor on sparse validation, gate on the paired-end fold (mean raw R² gain CI above 0, gwcorr lower bound >= -0.005), plus a leave-one-cell-type-out cross-fit. Options: fit and evaluate on the same validation targets (circular); fit on validation, gate on the fold (chosen). Budget 300 CPU-h; no blind scoring.
+
+## 2026-12-10 Broad-mark conversion scale joins the recipe round as a combined arm
+- Choice: after the recipe jobs finish, add one arm to the recipe round: conversion scale 4 on broad histone marks, then the recipe's cap and shrink. Gate it on the paired-end fold with the recipe's pre-registered rule.
+- Options: (a) combined arm in the recipe round; (b) gate scale 4 alone on broad marks; (c) drop it.
+- Reason: the scale raised correlation on the fold (+0.020 [+0.011, +0.033], n 6) but inflated height; the shrink step corrects height. The scale was tuned on sparse validation, so only the fold counts as evidence.
+
+## 2026-12-10 Test the shrink on the fair protocol (added after the recipe result)
+- Choice: add one re-scoring arm, fair protocol + shrink by validation correlation (no requested processing, no cap), gated on the paired-end fold with the recipe's rule.
+- Options: (a) this arm; (b) stop the recipe line; (c) fair + cap + shrink (needs new conversion jobs).
+- Reason: in the recipe round the requested processing lost height and the cap did nothing, while the shrink alone gained +1.089 [+0.253, +2.236] raw R² on the fold. The arm was chosen after seeing fold results, so its fold pass is weaker evidence than a pre-registered one; the report says so.
+
+## 2026-12-10 One blind score for fair protocol + shrink
+- Choice: score the fair blind predictions, shrunk by the validation-fit rho per mark group (fit_rho_fair.tsv), once on both blind boards.
+- Options: (a) score it now; (b) wait for the PI.
+- Reason: it passed the gate on the paired-end fold and on the sparse cross-fit; the PI's standing rule is one blind score per passing fix, and the PI asked for overnight work without stops. Re-scoring only, at most 60 CPU-h. The arm was chosen after the recipe result; the report states it.
+
+## 2026-12-10 Next height fix: per-group calibration curve, fitted on validation
+- Choice: replace the linear shrink with a monotone calibration curve per mark group, i.e. isotonic regression of the validation truth on the fair prediction (an estimate of E[truth | prediction]). Gate it on the paired-end fold with the recipe rule, plus a pre-registered check that fold mse1obs does not get worse than fair. One blind score only if it passes.
+- Options: (a) isotonic calibration per group; (b) two-piece shrink (shrink below a quantile, keep above); (c) stop the height line and go to the final model.
+- Reason: the blind score of fair + shrink left both positions unchanged (16, 15): the linear shrink gained on background squared errors but lost 5-10 rank places on top-1% observed bins. The squared-error-optimal map is E[truth | prediction]; the linear shrink is only its straight-line case. Isotonic needs no new knob, and its monotonicity leaves gwspear unchanged. Re-scoring only, at most 150 CPU-h.
+
+## 2026-12-10 PI: find the depth behind the blind truth before more height fixes
+- Choice (PI directive): three parallel rounds. (1) Find the target depth and processing the EIC organizers used to make the blind truth p-values: paper, Synapse, ENCODE metadata; if not documented, infer it from the data. (2) Check whether validation has the same unknown-depth problem, and why miniCANDI still ranks first on validation. (3) Research the control side and the count-to-p-value conversion: how to predict a good control and which target and control covariates give the best p-value conversion.
+- Budgets set by foreman: (1) and (2) at most 50 CPU-h each; (3) at most 200 CPU-h and 20 GPU-h, inference only, no training.
+- Reason: the PI's reading of the depth offset showed the height error sits outside the count model (p-value conversion, unknown truth depth and control).
+
+## 2026-12-10 PI: one blind score of the truth-matched render
+- Choice (PI, AskUserQuestion): render the fair blind predictions at the organizers' processing (ChIP-seq 60 M tags with class-typical fragment length: narrow ~210 bp, broad ~180 bp; DNase-seq/ATAC-seq 100 M tags with a 73 bp window) plus the mixed control (half predicted, half class-average EIC training control), no shrink; score once on MOESM2 and MOESM4.
+- Options: (a) this; (b) the same plus shrink; (c) no blind score, final model at 50 M.
+- Reason: the blind truth is about 1.3-1.8x taller than the 50 M render (blindtruth/REPORT.md), so blind predictions are too short; validation cannot test it (ties 50 M, pconv/REPORT.md). The setting came from diagnosing the blind truth; the paper must say so. Class-level settings only; no per-target metadata.
+
+## 2026-12-11 PI: train the final EIC entry now
+- Choice (PI, AskUserQuestion): train the final miniCANDI on EIC train+val with 3 seeds (same recipe as the train-only seed-0 model behind the blind scores), predict the blind targets, average the 3 seeds, render with the truth-matched setting plus mixed control, and score once on MOESM2 and MOESM4.
+- Options: (a) train now; (b) wait for the genome-wide late-fusion result, then train once; (c) keep working on the background error first.
+- Reason: train+val data and seed averaging are independent of the other fixes, and this gives the true standing of the final protocol. If late fusion helps, a second final training follows. The train-only models stay for validation-based choices.
+- Budget (foreman): about the cost of the earlier 3-seed extended-counts retrain (~970 CPU-h measured then) plus at most 100 CPU-h for blind prediction, render and scoring.
+
+## 2026-12-11 Final model: rebuild the Average under train+val
+- Choice: rebuild the training Average and the blind Average from the train+val tracks before the final training (about 24 CPU-h).
+- Options: (a) rebuild; (b) keep the train-only Average and patch the conflicting control roles.
+- Reason: under train+val, one control (ENCSR815BDB, validation) becomes a base control, and the train-only Average fails the role check. An Average built from the actual training set is the fair input. Blind predict for 3 seeds (about 1,450 CPU-h, measured 483.8 CPU-h for one seed) goes to the PI, because it is far above the stated 100 CPU-h.
+
+## 2026-12-11 PI: predict all 3 seeds for the final blind entry
+- Choice (PI, AskUserQuestion): predict the blind targets with all 3 final-model seeds, about 1,450 CPU-h (483.8 CPU-h per seed, measured).
+- Options: (a) all 3 seeds; (b) 1 seed now and 2 later (two blind scores); (c) 1 seed only.
+- Reason: the fairness rules define the final entry as the 3-seed mean.
+
+## 2026-12-11 PI: next blind score is the two-piece render
+- Choice (PI, AskUserQuestion): a two-piece render per assay class. Shrink toward the mean below the peak range; keep the truth-matched heights above it. Gate on validation first, then one blind score of the current seed-0 entry. The same render then applies to the final 3-seed model.
+- Options: (a) two-piece render; (b) per-assay affine stack with the Average; (c) both in order; (d) wait for the final model.
+- Reason: on the truth-matched entry the background squared errors rank 18-23 of 25 for the broad marks and mse1imp ranks 15-26; the shrink fixed the background (MOESM4 mse rank 18->12) and the truth-matched render fixed the peaks, and the two were never combined. Re-scoring only.
+
+## 2026-12-11 Two-piece render: map form
+- Choice: y = m + rho(x - m) below the class threshold t, y = x at or above t (an upward jump at t). The PI confirmed the two-piece render after the truth-matched explanation, with results wanted within 10 hours.
+- Options: (a) the jump map; (b) a continuous map through (t, t), which lifts every background bin toward t; (c) a slope-1 shift above t, which lowers every peak by (1 - rho)(t - m).
+- Reason: (b) repeats the mean-offset error of the broad-mark k=4 arm, and (c) gives back part of the truth-matched peak gain. The jump map keeps both and is still monotone because t >= m and rho < 1, so gwcorr order and gwspear are unaffected by the jump's order.
+
+## 2026-12-11 PI: expected p-value render replaces the two-piece render
+- Choice (PI, AskUserQuestion): render E[g(Y)], Y ~ the model's predicted NB, instead of g(mu); no threshold. Gates: NB calibration on validation (reported), the recipe gate on the paired-end fold, then one blind score vs the truth-matched entry.
+- Options: (a) expected p-value; (b) both methods, gated separately; (c) two-piece only.
+- Reason: E[g(Y)] is the squared-error-optimal point prediction (posterior mean) with no tuned parameter. Since g is about 0 below the control background lambda, E[g(Y)] = P(Y > lambda) x E[g(Y) | Y > lambda]: the probability that the locus is enriched times its enriched height, a soft two-state chromatin model with a boundary set by the control. The two-piece map is a hard, tuned version of it. Supersedes the map-form entry above.
+
+## 2026-12-11 -- Add the final-model runs to the blind freeze file and resubmit the prediction chain
+- Choice: append the 3 final-model run paths (with their blind-Average checkpoint sha256) to /scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md, cancel the refused chain 30118095/30118107/30118108/30118110/30118119/30118121/30118124, and resubmit it as round 2 (30119855/30119859/30119861, avg 30119866, spread 30119868, render 30119869, collect 30119880).
+- Options: (a) append to the shared freeze file; (b) write a separate E6 freeze file and point the pipeline at it.
+- Reason: the guard refused every task at start-up (PredictRefused: run not named in the freeze file), so no blind data was read. The freeze file is the written record that a run may read blind data, and the PI approved this pass ("predict all 3 seeds"). Appending keeps one record of every run that read this eval set. The pre-change copy is at /scratch/mforooz/t406/E6/check/FREEZE.before_e6.md.
+
+## 2026-12-11 -- PI rulings relayed to the side sessions
+- Synthetic data: PI chose "≤2 fail + effect floor" over "keep repairing" and "both". The realism check passes when at most 2 of 8 main assays fail, each above an effect-size floor calibrated on real-vs-real pairs. Next: a training test on the pilot chromosomes.
+- Cross-cell-type: PI chose "stay pilot, next idea" over "run genome-wide now" and "pause". The genome-wide confirmation of late fusion waits for the end of exploration. Next: intermediate fusion on chr1/8/21.
+- Correction (same day): the "stay pilot, next idea" option understated intermediate fusion's cost ("small"; true cost ~300 core-h, ~1 day pilot retrain, on PI hold since 2026-12-10). Re-asked; PI chose "wait for blind score" over "run now" and "keep on hold". The cross-cell-type session prepares its gate fix with no compute; the retrain is re-asked when the EIC blind score lands.
+- Measured cost for the re-ask (xcell session, 2026-12-11): one arm (ontology pool) = ~16 core-h fine-tune + up to ~450 core-h predict of 43 sparse targets on chr1/8/21 = ~470 core-h, ~5 h wall. Gate fix ready: commit 13467c90 on PR 85, script slurm/t409/submit_mid_retrain.sh.
+
+## 2026-12-11 -- PI: test the NB-mode render on validation
+- Choice: render g(m) with the smooth NB mode m = mu * max(0, 1 - 1/n) in place of g(mu). PI answer: "Yes, test on validation".
+- Options: smooth mode (chosen; continuous) vs the exact mode floor((n-1) mu / n) (gives many exact zeros in low bins, which costs background correlation).
+- Gate: the same validation gate as the expected p-value test. Only if it passes, one blind score of the final 3-seed model (seed-mean of per-seed modes, truth-matched render) vs the E6 entry.
+
+## 2026-12-11 -- PI rulings on synthetic data (second pair)
+- Recalibrate the realism floor to a 90% real pass rate (chosen over keeping q0.95, which passed real sets 0.990 but cut per-assay power from 0.92 to 0.63). The change after one scoring is disclosed in every report.
+- Start the chr21 training test now as exploratory (0/10/30% synthetic, 3 seeds, ~3-6 GPU-h Solar), chosen over holding until the covariate-effect check passes; it overrides the session's D3 for this test only.
+
+## 2026-12-11 -- GitHub sync for outside review (Max's team)
+- Choice: merge chunk/t406-E6 (final-model pipeline, result pending) into the PR branch now; commit a snapshot of the git-ignored orchestration plan and log as `cruxvault/results/t406/ORCHESTRATE_PLAN_AND_LOG.md`; rewrite the PR 82 description as a reviewer guide.
+- Options: keep E6 unmerged until the blind score; leave the plan local.
+- Reason: PI asked that everything be on GitHub and correct so Max's team can find the source of the mismatch; the plan log holds every job id and ruling.

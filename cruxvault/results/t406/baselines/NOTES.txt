@@ -1,0 +1,2 @@
+Avocado validation bigWigs under /scratch/mforooz/eicx/avocado: 0 found (.bigwig or .bw).
+None, so no track was rebinned with eic_score.bin_bigwig. The validation rows use MOESM6's own Avocado entry (Avocado_p0) and our existing Avocado train-only validation entry (/scratch/mforooz/eicx/avocado/avocado_train_only/scores, all23 rows), named Avocado_train_only_ours.

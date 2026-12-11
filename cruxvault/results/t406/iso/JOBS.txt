@@ -1,0 +1,6 @@
+sample	9748749
+progress_sample	9748750
+fit	9748753
+apply	9748755
+progress_apply	9748757
+cost_cpu_h	12.5

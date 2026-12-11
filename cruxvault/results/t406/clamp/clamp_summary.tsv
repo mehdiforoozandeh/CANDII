@@ -1,0 +1,52 @@
+key	median	lo	hi	n
+n_targets	43			
+median_share_top1	1.31969e-05			43
+median_share_all	5.82311e-06			43
+delta_ratio	0.299219	0.0044967	0.491282	27
+G1	fail			
+G2	fail			
+gate_retrain	no			
+delta_ratio:assay_class:accessibility_dnase	0.327472			1
+delta_ratio:assay_class:broad_histone	0.354552	-0.0566343	0.72171	15
+delta_ratio:assay_class:narrow_histone	0.0600498	-0.0871191	0.662271	11
+delta_ratio:cell:C02	6.36946			1
+delta_ratio:cell:C03	0.327472			1
+delta_ratio:cell:C04	nan			0
+delta_ratio:cell:C09	0.304409			1
+delta_ratio:cell:C10	-0.241282			1
+delta_ratio:cell:C12	0.318576			2
+delta_ratio:cell:C13	0.491282			1
+delta_ratio:cell:C16	0.72171			1
+delta_ratio:cell:C17	0.367736			2
+delta_ratio:cell:C18	1.04347			1
+delta_ratio:cell:C20	0.662271			1
+delta_ratio:cell:C23	0.0725764			2
+delta_ratio:cell:C24	0.0525165			2
+delta_ratio:cell:C25	-0.0375566			2
+delta_ratio:cell:C27	1.95395			1
+delta_ratio:cell:C29	-0.163835			1
+delta_ratio:cell:C31	-0.0566343			1
+delta_ratio:cell:C32	nan			0
+delta_ratio:cell:C34	1.52849			1
+delta_ratio:cell:C36	0.354552			1
+delta_ratio:cell:C37	-0.170481			1
+delta_ratio:cell:C45	-0.437935			1
+delta_ratio:cell:C46	-0.139267			1
+delta_ratio:cell:C47	nan			0
+delta_ratio:cell:C48	2.75647			1
+delta_ratio:input_assay:ATAC-seq	0.662271			3
+delta_ratio:input_assay:DNase-seq	2.75647			1
+delta_ratio:input_assay:H2AFZ	-0.152162			1
+delta_ratio:input_assay:H2BK20ac	-0.218332			1
+delta_ratio:input_assay:H3K14ac	-0.190053			1
+delta_ratio:input_assay:H3K23me2	-0.218665			1
+delta_ratio:input_assay:H3K27ac	0.304409			3
+delta_ratio:input_assay:H3K36me3	0.00190644			2
+delta_ratio:input_assay:H3K4ac	-0.00384327			1
+delta_ratio:input_assay:H3K4me1	0.00646338	-0.0820335	0.215307	6
+delta_ratio:input_assay:H3K4me2	0.766687			1
+delta_ratio:input_assay:H3K4me3	0.313345	0.0044967	0.524591	16
+delta_ratio:input_assay:H3K79me1	-0.199673			1
+delta_ratio:input_assay:H3K79me2	0.0728889			4
+delta_ratio:input_assay:H3K9ac	-0.0711622			4
+delta_ratio:input_assay:H3K9me3	-1.42177			2

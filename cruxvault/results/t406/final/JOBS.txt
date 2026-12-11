@@ -1,0 +1,42 @@
+r1_smoke	9904239
+r1_train_s0	9904242
+r1_train_s1	9904244
+r1_train_s2	9904245
+r1_state	smoke FAILED (RoleError: train-only Average sums ENCSR828HXJ, C02 control); 3 train jobs CANCELLED by dependency, never ran
+rolecheck_fir	9905260
+rolecheck_nibi	30092136
+avgbuild	9905868
+blindavg	9905870
+r2_smoke	9905871
+r2_train_s0	9905872
+r2_train_s1	9905873
+r2_train_s2	9905875
+r2_state	smoke FAILED only on the C02 mixed-role control (handled by the train+val Average); 3 trains CANCELLED by dependency, never ran
+r3_smoke	9917349
+r3_train_s0	9917350
+r3_train_s1	9917351
+r3_train_s2	9917352
+r3_state	smoke FAILED on a name clash in final_smoke.py (loop variable shadowed args); 3 trains CANCELLED by dependency, never ran
+smoke	9917869
+train_s0	9917870
+train_s1	9917871
+train_s2	9917872
+bavgcheck	30117037
+rundir_s0	30117606
+rundir_s1	30117608
+rundir_s2	30117611
+predict_s0	30118095
+predict_s1	30118107
+predict_s2	30118108
+avg	30118110
+spread	30118119
+render	30118121
+collect	30118124
+note	round-1 predict chain 30118095 30118107 30118108 30118110 30118119 30118121 30118124 cancelled: PredictRefused (runs not in FREEZE.md); runs added to FREEZE.md 2026-12-11
+predict_r2_s0	30119855
+predict_r2_s1	30119859
+predict_r2_s2	30119861
+avg_r2	30119866
+spread_r2	30119868
+render_r2	30119869
+collect_r2	30119880

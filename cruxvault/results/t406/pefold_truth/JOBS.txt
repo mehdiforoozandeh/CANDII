@@ -1,0 +1,6 @@
+smoke	9373741
+pefold	9381875
+oof	9381879
+pavg	9381903
+norm	9381923
+final	9381927

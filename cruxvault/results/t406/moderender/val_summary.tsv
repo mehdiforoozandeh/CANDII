@@ -1,0 +1,11 @@
+key	value
+pefold_targets	14
+sparse_targets	43
+chroms	all
+check_plugin_vs_stored_max_abs	0
+check_plugin_ok	yes
+gate_a_pefold_r2_gain_lo_gt_0	yes
+gate_b_pefold_gwcorr_lo_ge_-0.005	no
+gate_c_pefold_mse1obs_not_higher	yes
+gate_d_sparse_not_worse	no
+gate	fail

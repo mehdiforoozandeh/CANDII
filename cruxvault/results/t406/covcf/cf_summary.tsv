@@ -1,0 +1,11 @@
+metric	contrast	n	median	lo95	hi95	n_negative
+r_mu_obs	A median	42	0.694544			
+r_mu_obs	B median	42	0.678431			
+r_mu_obs	C median	42	0.66173			
+r_mu_obs	B-A	42	-0.0107194	-0.0467839	-0.000910782	28
+r_mu_obs	C-A	42	-0.00629289	-0.030549	0.00180096	26
+gwcorr_sub	A median	42	0.549284			
+gwcorr_sub	B median	42	0.506753			
+gwcorr_sub	C median	42	0.544503			
+gwcorr_sub	B-A	42	-0.00929887	-0.0248332	-0.0017438	29
+gwcorr_sub	C-A	42	-0.00280756	-0.0105054	0.00505282	24

@@ -1,0 +1,9 @@
+board	assay	assay_name	assay_class	n_experiments	mean_combined_rank	mean_squashed_score	share_of_excess_score	geomean_rank_scale7	geomean_rank_shape2	position_now	position_if_scale_to_median_here	position_if_shape_to_median_here	position_if_rank1_all_measures_here
+moesm2	M01	ATAC-seq	accessibility	3	18.8	0.500	0.074	19.0	12.0	17	17	17	16
+moesm2	M02	DNase-seq	accessibility	3	18.0	0.500	0.074	22.3	4.7	17	17	17	16
+moesm2	M16	H3K27ac	narrow_histone	7	11.7	0.325	0.107	8.3	12.3	17	18	17	15
+moesm2	M17	H3K27me3	broad_histone	9	14.4	0.460	0.202	13.9	7.2	17	17	17	10
+moesm2	M18	H3K36me3	broad_histone	8	11.1	0.323	0.121	9.8	5.9	17	18	17	14
+moesm2	M20	H3K4me1	broad_histone	7	13.2	0.377	0.126	11.7	8.1	17	17	17	14
+moesm2	M22	H3K4me3	narrow_histone	5	18.8	0.500	0.123	20.6	6.1	17	17	17	14
+moesm2	M29	H3K9me3	broad_histone	9	15.6	0.403	0.175	16.1	4.2	17	17	17	11

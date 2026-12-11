@@ -1,0 +1,4 @@
+{"track": "C05M17", "assay_class": "broad_histone", "fair_reconvert_maxabs": 0.0}
+{"track": "C06M16", "assay_class": "narrow_histone", "fair_reconvert_maxabs": 0.0}
+{"track": "C12M01", "assay_class": "accessibility_atac", "fair_reconvert_maxabs": 0.0}
+{"track": "C12M02", "assay_class": "accessibility_dnase", "fair_reconvert_maxabs": 0.0}

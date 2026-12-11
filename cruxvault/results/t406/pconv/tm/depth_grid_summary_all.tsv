@@ -1,0 +1,2 @@
+variant	kind	n	mean_rank	median_gwcorr	median_mse	median_nmse	median_mse1obs	median_top1_ratio	median_s	d_gwcorr	d_gwcorr_lo	d_gwcorr_hi	d_mse	d_mse_lo	d_mse_hi	d_nmse	d_nmse_lo	d_nmse_hi	d_mse1obs	d_mse1obs_lo	d_mse1obs_hi
+pp_D50M_classext	fair	43	1	0.546351	1.15783	0.837528	69.459	0.291114	0.538625	0	0	0	0	0	0	0	0	0	0	0	0

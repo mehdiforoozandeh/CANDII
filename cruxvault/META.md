@@ -35,6 +35,21 @@ Root: [[candii]]
       - ◐ `q91` [Q] [[q91_why_does_our_chip_reprocessing_of_the_bl|**Why does our ChIP reprocessing of the blind set differ from Jacob Schreiber's SE tracks before the p-value step, when the DNase track is byte-identical?**]] — *leaning* · moderate
       - ◐ `q96` [Q] [[q96_why_do_our_observed_blind_reads_scored_a|**Why do our observed blind reads, scored as an entry, place only 17 of 26 on the original-truth board while validation reads place 1 of 11?**]] — *leaning* · moderate
         - ● `h100` [H] [[h100_the_2019_processing_capped_each_merged_d|The 2019 processing capped each merged dataset at 50 million reads; our blind store keeps every read (118-357 M), so our peaks run 2-6 times high, and capping at 50 M closes most of the gap]] — *settled* · strong · supports
+      - ● `q97` [Q] [[q97_why_does_minicandi_s_predicted_p_value_t|**Why does miniCANDI's predicted p-value track correlate only 0.36 with the EIC blind truth when our observed reads, converted the same way, reach 0.72?**]] — *settled* · strong
+        - ○ `h101` [H] [[h101_cross_cell_type_context_at_each_position|Cross-cell-type context at each position closes the sparse-input gap]] — *open*
+        - ◐ `h102` [H] [[h102_sparse_inputs_cause_minicandi_s_blind_co|Sparse inputs cause miniCANDI's blind correlation gap]] — *leaning* · moderate · against
+        - ● `h103` [H] [[h103_out_of_range_target_covariates_read_leng|Out-of-range target covariates (read length, lab, platform) cause miniCANDI's blind count-prediction gap]] — *settled* · strong · against
+        - ◐ `h104` [H] [[h104_switching_the_model_s_dedup_covariate_of|Switching the model's dedup covariate off makes its decode match paired-end-style no-dedup truth]] — *leaning* · moderate · against
+        - ● `h105` [H] [[h105_the_input_clamp_at_pearson_residual_30_h|The input clamp at Pearson residual 30 hides peak heights and makes the model under-predict the tallest truth bins]] — *settled* · strong · against
+        - ◐ `h106` [H] [[h106_re_scoring_only_corrections_a_per_class_|Re-scoring-only corrections (a per-class conversion scale, a quantile-normalized entry, a training-fit peak recalibration) raise miniCANDI's median gwcorr over the fair protocol on both validation selectors]] — *leaning* · moderate · against
+        - ◐ `h107` [H] [[h107_max_s_three_step_eic_recipe_cap_requeste|Max's three-step EIC recipe (cap, requested processing, shrink by validation correlation), fitted on sparse validation, raises miniCANDI's raw R² over the fair protocol without losing correlation]] — *leaning* · moderate · against
+        - ◐ `h108` [H] [[h108_shrinking_the_fair_protocol_rendering_to|Shrinking the fair-protocol rendering toward its own mean by the mark group's validation correlation raises raw R² without changing correlation]] — *leaning* · moderate · supports
+        - ◐ `h109` [H] [[h109_a_monotone_calibration_curve_per_mark_gr|A monotone calibration curve per mark group, fitted by isotonic regression on validation, raises raw R² over the fair rendering without losing peak error]] — *leaning* · moderate · against
+        - ◐ `h110` [H] [[h110_rendering_the_fair_blind_predictions_at_|Rendering the fair blind predictions at the organizers' processing (60 M tags, class-typical fragment length, 73 bp window for DNase/ATAC) with a mixed control improves the blind board position]] — *leaning* · moderate · supports
+        - ● `h111` [H] [[h111_rendering_the_expected_p_value_e_g_y_und|Rendering the expected p-value E[g(Y)] under the model's predicted NB, instead of g(mu), improves the EIC blind position without a tuned parameter]] — *settled* · strong · against
+        - ● `h112` [H] [[h112_rendering_the_smooth_nb_mode_mu_max_0_1_|Rendering the smooth NB mode mu*max(0,1-1/n) in place of mu lowers the background level while sparing peaks, improving raw R^2 without losing gwcorr on validation]] — *settled* · strong · against
+        - ◐ `h113` [H] [[h113_the_validation_over_spread_of_the_mean_r|The validation over-spread of the mean render (s > 1) follows weak enrichment in the truth experiment, not the cell type]] — *leaning* · moderate · supports
+        - ● `q99` [Q] [[q99_does_our_eic_comparison_use_only_what_an|**Does our EIC comparison use only what an EIC entrant had?**]] — *settled* · strong
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
     - ● `h18` [H] [[h18_the_1_pseudocount_in_x_log_1_counts_make|The +1 pseudocount in x = log(1 + counts) makes the g → f designs miss the depth law]] — *settled* · strong · against (`never-trained depth miss, rung A0 (no +1): 0.46 (NB) / 0.38 (Poisson-mean) median |log2 err| vs trained 0.12`)
     - ◐ `h19` [H] [[h19_g_fits_trained_base_arm_depth_pairs_but_|g fits trained base ↔ arm depth pairs but does not carry the fit over to never-trained arm → arm depth pairs]] — *leaning* · moderate · supports
@@ -153,7 +168,7 @@ Root: [[candii]]
 
 ## Dashboard
 
-- **Questions** (87): open 25 · leaning 51 · settled 11 · parked 0
-- **Hypotheses** (57): open 15 · leaning 27 · settled 9 · parked 6
-- **Confidence**: weak 26 · moderate 52 · strong 20
-- **Findings**: 175
+- **Questions** (89): open 25 · leaning 51 · settled 13 · parked 0
+- **Hypotheses** (70): open 16 · leaning 35 · settled 13 · parked 6
+- **Confidence**: weak 26 · moderate 60 · strong 26
+- **Findings**: 196

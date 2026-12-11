@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="prezit-arc" content="paper">
+<title>Closing the EIC blind gap: progress so far</title>
+
+<script type="application/json" id="deck-sources">__SOURCES__</script>
+
+<style>
+  :root{
+    /* --- chrome ------------------------------------------------------- */
+    --paper:#faf9f7;
+    --ink:#1a1a1a;
+    --muted:#77736c;
+    --faint:#a6a29a;
+    --hair:#e6e3dd;
+    --accent:#b5462e;
+
+    /* --- semantic series colours -------------------------------------- */
+    /* One colour per arm, reused identically in chart, legend and bullets.
+       Rename the tokens to your arms; never colour by chart. */
+    --baseline:#8d8f98;
+    --arm-a:#3f7d7a;
+    --arm-b:#b5462e;
+
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow:hidden;
+  }
+
+  #progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);
+    width:0;transition:width .5s ease;z-index:50}
+
+  #deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:5.5vh 8vw 8.5vh;   /* bottom pad clears the fixed foot / counter / nav */
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s ease;   /* fade only — no slide, no zoom */
+  }
+  .slide.active{opacity:1;visibility:visible;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+
+  .wrap{width:100%;max-width:1160px;margin:0 auto}
+
+  /* --- typography ----------------------------------------------------- */
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:22px}
+  h1{font-family:var(--serif);font-weight:400;line-height:1.12;
+    font-size:clamp(30px,4.6vw,58px);letter-spacing:-.01em}
+  h2{font-weight:600;line-height:1.14;font-size:clamp(24px,3.4vw,42px);
+    letter-spacing:-.015em;margin-bottom:26px}
+  .lead{font-family:var(--serif);font-weight:400;line-height:1.32;
+    font-size:clamp(22px,2.9vw,36px);letter-spacing:-.005em}
+  .sub{color:var(--muted);font-size:clamp(15px,1.5vw,19px);line-height:1.5;
+    margin-top:22px;max-width:56ch}
+  .note{color:var(--faint);font-size:13px;line-height:1.5;margin-top:26px}
+
+  ul.pts{list-style:none;margin-top:26px;max-width:70ch}
+  ul.pts li{position:relative;padding-left:26px;margin:14px 0;
+    font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:.62em;
+    width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  ul.pts li b{color:var(--ink);font-weight:600}
+  .em{color:var(--accent);font-weight:600}
+
+  ul.pts.lg li{font-size:clamp(16px,1.65vw,21px);margin:11px 0}
+  ul.pts.cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 48px;
+    max-width:none;margin-top:18px}
+  @media (max-width:900px){ul.pts.cols{grid-template-columns:1fr}}
+
+  /* numbers the vault owns render in tabular figures so a --refresh that
+     changes a digit does not reflow the sentence around it */
+  [data-src],[data-derived]{font-variant-numeric:tabular-nums;font-weight:600}
+
+  /* --- lineage chain -------------------------------------------------- */
+  .chain{display:flex;align-items:stretch;gap:0;margin-top:34px;flex-wrap:wrap}
+  .node{flex:1;min-width:180px;border:1px solid var(--hair);border-radius:10px;
+    padding:18px 20px;background:#fff}
+  .node .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:8px}
+  .node .txt{font-size:15px;line-height:1.4;color:#2a2a2a}
+  .node.now{border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+  .node.now .lab{color:var(--accent)}
+  .arrow{display:flex;align-items:center;padding:0 12px;color:var(--faint);font-size:20px}
+
+  /* --- method pipeline ------------------------------------------------ */
+  .pipe{display:flex;align-items:flex-start;gap:0;margin-top:22px;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;padding:14px 16px;text-align:left}
+  .step .n{font-family:var(--serif);font-size:22px;color:var(--accent);line-height:1}
+  .step .t{font-size:14.5px;line-height:1.4;color:#2a2a2a;margin-top:8px}
+  .psep{color:var(--faint);font-size:18px;padding:24px 4px 0}
+
+  /* --- target callout ------------------------------------------------- */
+  .target{border-left:3px solid var(--accent);background:#fff;border-radius:0 8px 8px 0;
+    padding:16px 22px;margin-top:6px}
+  .target .tlab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:8px}
+  .target .ttxt{font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  .target .ttxt b{color:var(--ink);font-weight:600}
+
+  .cols2{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;margin-top:26px;
+    align-items:start}
+  @media (max-width:900px){.cols2{grid-template-columns:1fr}}
+  .blk .blab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;margin-bottom:14px}
+
+  /* --- chips: a short fixed list, when a table would be overkill ------ */
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{border:1px solid var(--hair);background:#fff;border-radius:8px;padding:10px 14px;line-height:1.2}
+  .chip .cn{font-size:15px;font-weight:600;color:var(--ink)}
+  .chip .cc{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+
+  /* --- tables --------------------------------------------------------- */
+  table.dtable{border-collapse:collapse;width:100%;font-size:15px}
+  table.dtable th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;text-align:left;padding:0 14px 10px 0;
+    border-bottom:1px solid var(--hair)}
+  table.dtable td{padding:11px 14px 11px 0;border-bottom:1px solid var(--hair);
+    color:#333;line-height:1.35}
+  table.dtable td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  table.dtable td.num{font-variant-numeric:tabular-nums}
+  table.dtable td .role{color:var(--muted);font-size:13px}
+
+  /* --- chart ---------------------------------------------------------- */
+  .chartbox{margin:8px 0}
+  .fig{display:flex;justify-content:center}
+  /* Cap chart height so a tall figure can never crowd out its caption bullets.
+     A full-width chart + a legend + four two-line bullets + a footnote is the
+     ceiling for one slide — check the fit after every content edit. */
+  .fig svg{width:100%;height:auto;max-height:44vh;display:block}
+  .fig.wide svg{max-width:1160px}
+  .fig.mid svg{max-width:960px}
+  .legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px;justify-content:center;
+    font-size:15px;color:var(--muted)}
+  .legend.big{font-size:16px;gap:30px}
+  .legend .item{display:flex;align-items:center;gap:9px}
+  .legend .sw{width:16px;height:16px;border-radius:3px;flex:none}
+
+  /* SVG text lives in viewBox units and gets scaled DOWN when the svg is placed
+     in a column — so everything here is sized for a projector, ~1.5x what looks
+     right on a laptop. Do not shrink these to taste. */
+  .axlbl{font:500 17px var(--sans);fill:#3a3a3a}
+  .ptitle{font:600 22px var(--sans);fill:#1a1a1a;letter-spacing:.02em}
+  .psub{font:400 14px var(--sans);fill:#8a8a8a}
+  .tick{font:400 15px var(--sans);fill:#9a9a9a}
+  .val{font:600 16px var(--sans)}
+  .cap{font:400 14px var(--sans);fill:#9a9a9a}
+  .grid{stroke:#ececea;stroke-width:1}
+  .axis{stroke:#cfccc6;stroke-width:1.2}
+  .zero{stroke:#bbb;stroke-width:1.6;stroke-dasharray:5 4}
+  .sep{stroke:#e6e3dd;stroke-width:1}
+  .barval{font:600 20px var(--sans)}
+  .mult{font:600 19px var(--sans);fill:#1a1a1a}
+  .xlab{font:600 22px var(--sans);fill:#1a1a1a}
+  .xsub{font:400 15px var(--sans);fill:#8a8a8a}
+  .ylab{font:500 18px var(--sans);fill:#8a8a8a}
+
+  /* --- chrome --------------------------------------------------------- */
+  .foot{position:fixed;bottom:20px;left:8vw;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--faint)}
+  .count{position:fixed;bottom:20px;right:8vw;font-size:12px;color:var(--faint);
+    font-variant-numeric:tabular-nums}
+  .nav{position:fixed;bottom:16px;right:calc(8vw + 64px);display:flex;gap:6px}
+  .nav button{border:1px solid var(--hair);background:#fff;color:var(--muted);
+    width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;
+    transition:border-color .2s,color .2s}
+  .nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .hint{margin-top:40px;font-size:12px;color:var(--faint)}
+  kbd{font-family:var(--sans);border:1px solid var(--hair);border-bottom-width:2px;
+    border-radius:4px;padding:1px 6px;font-size:11px;color:var(--muted);background:#fff}
+
+  /* --- speaker notes ---------------------------------------------------
+     Optional: an <aside class="notes"> inside a slide, written in <p> (an <li>
+     there counts toward the slide's 7 units). Hidden; `n` overlays the active
+     slide's notes; print puts them under each slide. A deck without notes is
+     unaffected. */
+  aside.notes{display:none}
+  body.shownotes .slide.active aside.notes{display:block;position:fixed;left:7vw;right:7vw;
+    bottom:58px;max-height:52vh;overflow:auto;background:#fff;border:1px solid var(--hair);
+    border-left:4px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:16.5px;
+    line-height:1.55;color:#333;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  aside.notes::before{content:"Speaker notes · n to close";display:block;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  aside.notes p{margin:0 0 6px}
+
+  @media print{
+    body{overflow:visible}
+    #progress,.nav,.count,.hint{display:none}
+    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;
+      height:100vh;transition:none}
+    aside.notes{display:block;margin-top:18px;border-top:1px solid #bbb;padding-top:10px;
+      font-size:12.5px;line-height:1.5;color:#333}
+  }
+
+  /* --- paper arc ------------------------------------------------------ */
+  :root{--own:#3f7d7a;--eqc:#b5462e;--data:#3f7d7a;--model:#8d8f98;--noise:#a6a29a}
+  .kicker .sec{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;
+    border-radius:4px;margin-right:12px;letter-spacing:.14em}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+  @media (max-width:900px){.cards{grid-template-columns:1fr}}
+  .card{border:1px solid var(--hair);border-top:3px solid var(--c,var(--accent));background:#fff;
+    border-radius:8px;padding:16px 18px}
+  .card .rl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--accent));
+    font-weight:700;margin-bottom:8px}
+  .card p{font-size:clamp(14px,1.4vw,17px);line-height:1.45;color:#333}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panels>div{padding:0 14px}
+  .panels .fig svg{max-height:40vh}
+  .panels>div+div{border-left:1px solid var(--hair)}
+  @media (max-width:900px){.panels{grid-template-columns:1fr}.panels>div+div{border-left:0;border-top:1px solid var(--hair)}}
+  table.dtable td.run{color:var(--own);font-weight:600}
+  table.dtable td.off{color:var(--faint)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<!--
+  EIC blind-gap progress deck · PAPER ARC · built by build_deck.py into index.html.
+  numbers  every measured number comes from DATA (results/t406, results/t408, and copies of the
+           cross-cell-type and synthetic-data sessions' files under sources/, see sources/ORIGIN.md).
+           Names that contain digits (assay names, board names) are marked data-src="literal".
+  pending  the final model (train+val, three seeds) has no blind score yet; no number is shown for it.
+-->
+<style>
+  :root{--fair:#8d8f98;--tm:#3f7d7a;--shrink:#c79a3b;--bad:#b5462e;--good:#3f7d7a;--pend:#6b6fb5}
+  .tiny{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45;max-width:110ch}
+  .howto{border-left:3px solid var(--pend);padding:6px 12px;margin-top:10px;font-size:14px;color:#444;background:#fff;max-width:120ch}
+  .howto b{color:var(--pend)}
+  table.dtable.sm td,table.dtable.sm th{font-size:13.5px;padding:6px 10px 6px 0}
+</style>
+
+  <!-- 1 · TITLE
+       job      the goal as a headline; the scope in one line
+       source   DATA.nteams (results/t406/truthmatched/compare_board.tsv)
+       numbers  team count only
+       cut      none -->
+  <section class="slide active">
+    <div class="wrap">
+      <div class="kicker">miniCANDI · ENCODE Imputation Challenge · team meeting</div>
+      <h1>Can miniCANDI reach first place on the challenge's blind boards, fairly?</h1>
+      <p class="sub">Progress of the blind-gap work and its three side lines (cross-cell-type context, synthetic training data, head-to-head with Max's measurement model). Ranks are out of <span id="tTeams0"></span> entries.</p>
+      <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> &nbsp;·&nbsp; <kbd>n</kbd> shows the speaker notes</p>
+      <aside class="notes"><p>Three summary slides come first for a quick pass. Then the background, a map of every path we explored, one slide per path, and a backup with a glossary. Every number is read from a result file when the deck is built.</p></aside>
+    </div>
+  </section>
+
+  <!-- 2 · SUMMARY A · problem and where we stand
+       job      the problem and the current rank in one figure
+       source   DATA.first, DATA.pos
+       numbers  ranks from DATA
+       cut      detail of each step -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Summary</span>(A) the problem and where we stand</div>
+      <h2>We moved from rank <span id="sFirst"></span> to <span id="sTm2"></span> (original truth) and <span id="sTm4"></span> (normalized truth); the final model is still running</h2>
+      <div class="fig wide" id="figRankS"></div>
+      <div class="howto"><b>How to read:</b> board rank among <span id="tTeams1"></span> entries; <span data-src="literal">1</span> is best, the last place is worst. Lower on the chart is better.</div>
+      <aside class="notes"><p>The first entry was rank seventeen on both boards. Fair covariates moved it one or two places. Converting counts to p-values the way the organizers did moved it to eleven and nine. The final model, trained on training plus validation with three seeds, has no blind score yet.</p></aside>
+    </div>
+  </section>
+
+  <!-- 3 · SUMMARY B · what worked and what did not
+       job      one line per path with its outcome
+       source   DATA.gates, DATA.pos, DATA.xc, DATA.syn
+       numbers  none typed; outcomes from DATA
+       cut      the reasons -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Summary</span>(B) what worked and what did not</div>
+      <h2>Matching the organizers' conversion worked; every height fix failed its gate</h2>
+      <table class="dtable sm">
+        <thead><tr><th>path</th><th>outcome</th></tr></thead>
+        <tbody>
+          <tr><td>Fair covariates</td><td style="color:var(--good)">worked: a small gain, and the entry became fair</td></tr>
+          <tr><td>Organizers' conversion (render)</td><td style="color:var(--good)">worked: the largest gain so far</td></tr>
+          <tr><td>Height fixes (shrink, isotonic, expected p-value, NB mode)</td><td style="color:var(--bad)">did not work: no rank change or failed validation gate</td></tr>
+          <tr><td>Diagnosis</td><td>the remaining loss is level (height), mostly on broad marks</td></tr>
+          <tr><td>Head-to-head with Max's head</td><td>a tie on shape; Max's head fixes the count scale</td></tr>
+          <tr><td>Cross-cell-type context</td><td style="color:var(--good)">promising: similar cells beat random cells (pilot only)</td></tr>
+          <tr><td>Synthetic training data</td><td style="color:var(--bad)">not yet: the generator still fails the realism gate</td></tr>
+        </tbody>
+      </table>
+      <aside class="notes"><p>Green rows helped, red rows did not, black rows are diagnoses or ties. Each row has its own slide later.</p></aside>
+    </div>
+  </section>
+
+  <!-- 4 · SUMMARY C · running and next
+       job      what is running and what is next
+       source   STATE_2026-12-11.md (status only)
+       numbers  none
+       cut      job ids -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Summary</span>(C) running and next</div>
+      <h2>The final model is running; the next levers are heterochromatin marks and cross-cell context</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--pend)"><div class="rl">Running</div><p>Final model: train plus validation, three seeds averaged, organizers' conversion. Blind score pending. Synthetic-data training test on one chromosome: pending.</p></div>
+        <div class="card" style="--c:var(--tm)"><div class="rl">Next</div><p>A fix for the heterochromatin marks <span data-src="literal">(H3K27me3</span>, <span data-src="literal">H3K9me3)</span>. Intermediate fusion of neighbor cells, after the blind score.</p></div>
+        <div class="card" style="--c:var(--fair)"><div class="rl">Held</div><p>Synthetic training waits until the generator passes the realism gate. Genome-wide cross-cell runs wait for the PI.</p></div>
+      </div>
+      <aside class="notes"><p>Nothing on this slide has a number yet. The final model's blind score is the next result we will see.</p></aside>
+    </div>
+  </section>
+
+  <!-- 5 · BACKGROUND · what miniCANDI is
+       job      the model and the render pipeline as a schematic
+       source   design (no result file)
+       numbers  none
+       cut      architecture detail -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Background</span>the model and the pipeline</div>
+      <h2>miniCANDI predicts a count distribution per bin; a conversion turns it into the organizers' signal</h2>
+      <div class="fig wide" id="figPipe"></div>
+      <p class="tiny"><b>NB</b> = negative binomial, a count distribution with extra variance. <b>μ</b> = the NB mean. <b>n</b> = the NB size (small n = more extra variance). <b>Covariates</b> = experiment settings (depth, read length, lab). <b>g</b> = the counts-to-p-value conversion (render). <b>λ</b> = the background rate, from the control experiment.</p>
+      <aside class="notes"><p>The model sees other assays of the same cell and the experiment settings. It outputs a negative binomial per twenty-five base-pair bin. The organizers scored a p-value track, so we must convert counts to that track; that conversion step is called the render.</p></aside>
+    </div>
+  </section>
+
+  <!-- 6 · BACKGROUND · the boards and the fairness rules
+       job      what the blind boards are; the rules we hold ourselves to
+       source   STATE_2026-12-11.md (rules)
+       numbers  team count from DATA
+       cut      the list of measures -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Background</span>the challenge and our rules</div>
+      <h2>Two blind boards rank <span id="tTeams2"></span> entries; we play by fixed fairness rules</h2>
+      <div class="cols2">
+        <div class="blk"><div class="blab">The boards</div>
+          <ul class="pts">
+            <li><b><span data-src="literal">MOESM2</span></b> = scored against the original truth; <b><span data-src="literal">MOESM4</span></b> = against the normalized truth.</li>
+            <li>Each entry gets a rank per measure and target; the board orders entries by the median rank.</li>
+            <li>Measures: <b>gwcorr</b> = genome-wide Pearson correlation; <b>mse</b> = mean squared error; <b><span data-src="literal">mse1obs</span></b> = mse on the truth's top <span data-src="literal">1%</span> bins; <b><span data-src="literal">mse1imp</span></b> = mse on our top <span data-src="literal">1%</span> bins.</li>
+          </ul></div>
+        <div class="blk"><div class="blab">Our fairness rules</div>
+          <ul class="pts">
+            <li>Challenge data only; augmentation and synthetic data allowed.</li>
+            <li>Choose every setting on validation only; one blind score per fix that passes its gate.</li>
+            <li>Final entry: trained on train plus validation, mean of three seeds.</li>
+          </ul></div>
+      </div>
+      <aside class="notes"><p>The blind boards are the original ENCODE Imputation Challenge leaderboards. We may not tune on them. Each fix must first pass a pre-registered validation gate, written down before any score, and then gets exactly one blind score.</p></aside>
+    </div>
+  </section>
+
+  <!-- 7 · BACKGROUND · the map of paths
+       job      every path explored, grouped, with outcome colour
+       source   design
+       numbers  none
+       cut      sub-arms -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Background</span>the paths we explored</div>
+      <h2>Seven paths: three on the conversion and height, one diagnosis, three on the model and data</h2>
+      <div class="fig wide" id="figMap"></div>
+      <aside class="notes"><p>Green boxes helped, red boxes did not, grey boxes are diagnoses or ties, and violet boxes are still running. We present them in this order.</p></aside>
+    </div>
+  </section>
+
+  <!-- 8 · RESULTS · (a) the organizers' conversion
+       job      hypothesis, test, finding for the render path
+       claim    matching the organizers' conversion moved the entry to rank 11 and 9
+       source   truthmatched/compare_board.tsv, compare_measures.tsv
+       numbers  DATA.pos, DATA.gw
+       cut      class table of settings -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(a) the organizers' conversion (render)</div>
+      <h2>Converting counts the way the organizers did moved us <span id="tGain2"></span> places on one board and <span id="tGain4"></span> on the other</h2>
+      <div class="fig wide" id="figRank"></div>
+      <ul class="pts">
+        <li><b>Hypothesis:</b> our p-values were too short at peaks because our conversion used different depth and fragment length. <b>Test:</b> class-level settings (sequencing depth, fragment length, a mixed control), one blind score.</li>
+        <li>Median gwcorr rose from <span id="tGwF2"></span> to <span id="tGwT2"></span> (original truth) and <span id="tGwF4"></span> to <span id="tGwT4"></span> (normalized truth).</li>
+      </ul>
+      <div class="howto"><b>How to read:</b> rank <span data-src="literal">1</span> of all entries is best, the last rank is worst. gwcorr: <span data-src="literal">1</span> = perfect, <span data-src="literal">0</span> = no linear relation, <span data-src="literal">−1</span> = inverted.</div>
+      <aside class="notes"><p>The settings were found by diagnosing how the organizers processed the blind truth, and they are class-level only, with no per-target metadata. Validation cannot test them, so the paper must say that. The pre-registered rule was: better on at least one board and worse on neither. It passed.</p></aside>
+    </div>
+  </section>
+
+  <!-- 9 · RESULTS · (b) diagnosis
+       job      where the remaining loss is
+       claim    after the conversion fix, we rank well on correlation and peaks, badly on background squared error
+       source   truthmatched/compare_measures.tsv
+       numbers  DATA.ranks
+       cut      per-assay table (backup) -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(b) diagnosis of the remaining gap</div>
+      <h2>We now rank well on correlation and peak height; we lose on squared error in the background</h2>
+      <div class="chartbox panels"><div class="fig" id="figMeas2"></div><div class="fig" id="figMeas4"></div></div>
+      <div class="howto"><b>How to read:</b> median rank of our entry per measure across targets; <span data-src="literal">1</span> = best entry, last = worst; shorter bars are better. mseprom, msegene, mseenh = mse in promoters, gene bodies, enhancers.</div>
+      <aside class="notes"><p>Correlation measures and the peak measure now sit near the top. The background squared errors and mse on our own top bins sit in the bottom half: our predictions are too tall where the truth is low. This holds most for the broad marks and the heterochromatin marks.</p></aside>
+    </div>
+  </section>
+
+  <!-- 10 · RESULTS · (c) height fixes
+       job      the height fixes and their outcomes
+       claim    every height fix failed its gate or gave no rank change
+       source   shrink: compare_board.tsv; expectedp/val_effects.tsv; iso/iso_summary.tsv
+       numbers  DATA.pos.shrink, DATA.ep, DATA.gates
+       cut      isotonic details -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(c) height fixes</div>
+      <h2>Fixing the height directly has not worked: no rank change, or a failed validation gate</h2>
+      <div class="fig wide" id="figEp"></div>
+      <ul class="pts">
+        <li><b>Linear shrink</b> (scale predictions down): rank unchanged on both boards; background improved, peaks got worse. <b>Isotonic calibration</b> (a monotone fitted map): validation gate <span id="tIsoGate"></span>.</li>
+        <li><b>Expected p-value</b> (report the mean of g(Y), Y drawn from the NB): gate <span id="tEpGate"></span>; raw <span data-src="literal">R²</span> fell on both validation sets.</li>
+      </ul>
+      <div class="howto"><b>How to read:</b> change versus the fair entry, with <span data-src="literal">95%</span> bootstrap confidence interval. Raw <span data-src="literal">R²</span> = <span data-src="literal">1</span> − MSE / variance of the truth: <span data-src="literal">1</span> = perfect, <span data-src="literal">0</span> = as good as predicting the truth's mean, no lower bound. Above zero = the fix helped.</div>
+      <aside class="notes"><p>Two validation sets: the paired-end fold, which holds out whole experiments, and the sparse set, with thinned inputs. Both changes in raw R squared are negative with intervals clear of zero, so the expected p-value made the squared error worse even though correlation rose slightly.</p></aside>
+    </div>
+  </section>
+
+  <!-- 11 · RESULTS · (d) NB mode render and the spread
+       job      show the R² decomposition for the NB-mode render
+       claim    the mode render shrinks the spread so far that raw R² falls on the sparse set
+       source   moderender/val_decomp.tsv, val_summary.tsv
+       numbers  DATA.mode
+       cut      per-class tables -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(d) the most likely count (NB mode) instead of the mean</div>
+      <h2>Reporting the most likely count cut the spread too far; the gate <span id="tModeGate"></span></h2>
+      <div class="fig wide" id="figMode"></div>
+      <div class="howto"><b>How to read:</b> raw <span data-src="literal">R²</span> = <span data-src="literal">r²</span> − (s − <span data-src="literal">r)²</span> − offset. <b>r</b> = Pearson correlation of prediction and truth; <b>s</b> = spread ratio, sd(prediction) / sd(truth), ideal = r; <b>offset</b> = squared mean error / truth variance, ideal <span data-src="literal">0</span>. Values are medians over targets, so the parts do not add exactly.</div>
+      <aside class="notes"><p>The mode render shrinks every track, so the spread ratio drops far below the correlation. On the paired-end fold this helped a little, but on the sparse set raw R squared fell and the offset grew. The gate failed, so it was never scored blind.</p></aside>
+    </div>
+  </section>
+
+  <!-- 12 · RESULTS · (e) final model
+       job      say the final model is running; no number
+       source   STATE_2026-12-11.md
+       numbers  none
+       cut      job ids -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(e) the final model</div>
+      <h2>The final model is running; its blind score is pending</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--pend)"><div class="rl">What</div><p>Trained on train plus validation; three seeds; predictions averaged.</p></div>
+        <div class="card" style="--c:var(--pend)"><div class="rl">Render</div><p>The organizers' conversion, the winning render so far.</p></div>
+        <div class="card" style="--c:var(--pend)"><div class="rl">Result</div><p>Running. No number yet.</p></div>
+      </div>
+      <aside class="notes"><p>The seed average and the larger training set are standard. We expect them to help, but we show no number until the blind score is back.</p></aside>
+    </div>
+  </section>
+
+  <!-- 13 · RESULTS · (f) head-to-head with Max's measurement model
+       job      the head swap: shape tie, scale fixed
+       claim    Max's head fixes the count scale and the depth law; shape metrics tie
+       source   results/t408/summary.json
+       numbers  DATA.h2h
+       cut      the other eleven metrics -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(f) head-to-head with Max's measurement model</div>
+      <h2>Max's measurement head ties on shape and fixes the overall count scale</h2>
+      <div class="fig wide" id="figH2H"></div>
+      <ul class="pts">
+        <li><b>Hypothesis:</b> a head with no trained weight that maps depth to counts gives a better count model. <b>Test:</b> same network, data and steps; only the head differs; three seeds each.</li>
+      </ul>
+      <div class="howto"><b>How to read:</b> seed mean ± standard deviation. A difference counts when the gap exceeds twice the larger standard deviation. CRPS = continuous ranked probability score, a distribution's error: <span data-src="literal">0</span> = perfect, no upper bound; split into its shape part (oracle-scaled) and scale part. Specific correlation: <span data-src="literal">1</span> = perfect, <span data-src="literal">0</span> = no skill. Predicted over replicate variance: <span data-src="literal">1</span> ideal.</div>
+      <aside class="notes"><p>The scale part of the count error and the depth-law error dropped beyond the noise floor. The shape part did not move. This head is an option for the final model, but blind tracks were not scored with it.</p></aside>
+    </div>
+  </section>
+
+  <!-- 14 · RESULTS · (g) cross-cell-type context
+       job      late fusion of neighbor cells, similar vs random
+       claim    similar-cell neighbors beat random neighbors by about one hundredth of gwcorr on two seeds
+       source   sources/crosscell (t409..t412 compare files)
+       numbers  DATA.xc
+       cut      weight sweep, early fusion -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(g) cross-cell-type context</div>
+      <h2>Similar cells help where random cells do not: a gain of <span id="tXc0"></span> gwcorr, reproduced on a second seed</h2>
+      <div class="fig wide" id="figXC"></div>
+      <ul class="pts">
+        <li><b>Hypothesis:</b> the same assay in similar training cells carries cell-specific signal. <b>Test:</b> late fusion = a ridge regression on <span id="tK"></span>neighbor tracks, blended with miniCANDI; random cells as the control; pilot chromosomes only.</li>
+      </ul>
+      <div class="howto"><b>How to read:</b> median change in per-target gwcorr, with <span data-src="literal">95%</span> bootstrap confidence interval; zero = no change. The seed noise floor is the change between two seeds of the same model.</div>
+      <aside class="notes"><p>Similar cells are chosen by shared organ annotation. The blend weight was chosen on the same data, so the gain versus the base model is optimistic; the similar versus random comparison uses the same weight on both sides. Intermediate fusion, inside the network, is on hold until the final blind score.</p></aside>
+    </div>
+  </section>
+
+  <!-- 15 · RESULTS · (h) synthetic training data
+       job      the realism gate across generator rounds
+       claim    seven repair rounds cut failing assays but never reached the gate
+       source   sources/synthetic qc2.json per round
+       numbers  DATA.syn
+       cut      statistic list -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(h) synthetic training data</div>
+      <h2>Seven generator repairs cut the failing assays from <span id="tSyn1"></span> to <span id="tSynL"></span>, still above the gate</h2>
+      <div class="fig wide" id="figSyn"></div>
+      <ul class="pts">
+        <li><b>Hypothesis:</b> realistic synthetic tracks fill the sparse grid of cells, assays and experiment settings. <b>Test:</b> a realism gate first: per assay, synthetic tracks must match real ones on eleven track statistics (autocorrelation, peak share, GC and mappability slopes).</li>
+      </ul>
+      <div class="howto"><b>How to read:</b> number of the main assays whose synthetic set differs from real tracks; <span data-src="literal">0</span> = all real-like, the gate allows at most <span id="tSynBar"></span>; higher is worse. The pass threshold was recalibrated so that real-versus-real sets pass about nine times in ten.</div>
+      <aside class="notes"><p>Training on synthetic data waits until the generator passes. A one-chromosome training test is running, with no number yet. The stubborn assays are DNase-seq, <span data-src="literal">H3K36me3</span>, <span data-src="literal">H3K9me3</span> and the control.</p></aside>
+    </div>
+  </section>
+
+  <!-- 16 · DISCUSSION · where we stand
+       job      what is ruled in and out; next
+       source   restated
+       numbers  none new
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>where we stand</div>
+      <h2>The conversion was the big lever; height is the open problem</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--good)"><div class="rl">Ruled in</div><p>Matching the organizers' conversion; similar-cell context (pilot).</p></div>
+        <div class="card" style="--c:var(--bad)"><div class="rl">Ruled out</div><p>Target's own covariates; linear shrink; isotonic calibration; expected p-value; NB mode.</p></div>
+        <div class="card" style="--c:var(--fair)"><div class="rl">Limitations</div><p>The conversion settings came from a diagnosis of the blind truth; cross-cell results are pilot chromosomes only.</p></div>
+      </div>
+      <aside class="notes"><p>The open problem is level in the background, mostly for <span data-src="literal">H3K27me3</span>, <span data-src="literal">H3K9me3</span> and DNase-seq. The final model's blind score is the next data point.</p></aside>
+    </div>
+  </section>
+
+  <!-- 17 · BACKUP · glossary
+       job      every term and symbol, repeated
+       source   tools/t406/pconv.py (metric definitions), moderender/PREREG.md
+       numbers  none
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Backup</span>glossary</div>
+      <h2>Glossary of terms and symbols</h2>
+      <table class="dtable sm">
+        <tbody>
+          <tr><td>NB, μ, n</td><td>negative binomial count distribution; its mean; its size (small n = more extra variance)</td></tr>
+          <tr><td>g, render, λ</td><td>counts-to-p-value conversion; applying it; background rate from the control</td></tr>
+          <tr><td><span data-src="literal">MOESM2</span> / <span data-src="literal">MOESM4</span></td><td>blind board scored on original truth / on normalized truth</td></tr>
+          <tr><td>gwcorr, gwspear</td><td>genome-wide Pearson / Spearman correlation of prediction and truth</td></tr>
+          <tr><td>mse, nMSE</td><td>mean squared error; mse / truth variance (one minus raw <span data-src="literal">R²)</span></td></tr>
+          <tr><td><span data-src="literal">mse1obs</span>, <span data-src="literal">mse1imp</span></td><td>mse on the truth's top bins; mse on our prediction's top bins</td></tr>
+          <tr><td>raw <span data-src="literal">R²</span>, r, s, offset</td><td>one minus nMSE; Pearson correlation; sd(prediction) / sd(truth); squared mean error / truth variance</td></tr>
+          <tr><td>CRPS</td><td>continuous ranked probability score, the error of a predicted distribution</td></tr>
+          <tr><td>late / intermediate fusion</td><td>combine neighbor-cell tracks after / inside the network</td></tr>
+        </tbody>
+      </table>
+      <aside class="notes"><p>The metric definitions follow the conversion code and the pre-registration of the mode render.</p></aside>
+    </div>
+  </section>
+
+</div>
+
+<div class="foot">EIC blind gap · progress</div>
+<div class="nav"><button id="prev" aria-label="previous">&larr;</button><button id="next" aria-label="next">&rarr;</button></div>
+<div class="count"><span id="cur"></span> / <span id="tot"></span></div>
+
+<script>
+const DATA = __DATA__;
+const put=(id,html)=>{const e=document.getElementById(id); if(e) e.innerHTML=html;};
+const f3=v=>v.toFixed(3), sg=(v,d=3)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d);
+const sig=r=>!(r.lo<=0&&r.hi>=0);
+const P=DATA.pos, T=DATA.nteams;
+
+/* rank chart: entries over time, both boards */
+function rankChart(title, withPending){
+  const steps=[['first entry',DATA.first.pos,DATA.first.pos],['fair covariates',P.moesm2.fair,P.moesm4.fair],
+    ['+ shrink',P.moesm2.shrink,P.moesm4.shrink],["organizers' conversion",P.moesm2.tm,P.moesm4.tm]];
+  const W=1100,H=330,L=110,Rr=withPending?230:60,top=60,bot=60, xs=i=>L+i*(W-L-Rr)/(steps.length-1);
+  const yy=v=>top+(H-top-bot)*(v-1)/(T-1);
+  let s=`<svg viewBox="0 0 ${W} ${H}"><text x="10" y="30" class="ptitle">${title}</text>`;
+  [1,T].forEach(v=>{s+=`<line x1="${L}" y1="${yy(v)}" x2="${W-Rr+20}" y2="${yy(v)}" class="grid"/><text x="${L-12}" y="${yy(v)+5}" text-anchor="end" class="tick">rank ${v}</text>`;});
+  [['MOESM2 (original truth)',1,'var(--fair)'],['MOESM4 (normalized truth)',2,'var(--tm)']].forEach(([lab,k,c],j)=>{
+    const pts=steps.map((st,i)=>[xs(i),yy(st[k])]);
+    s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="3"/>`;
+    pts.forEach((p,i)=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="${c}"/><text x="${p[0]+(j?14:-14)}" y="${p[1]+6}" text-anchor="${j?'start':'end'}" class="val" fill="${c}">${steps[i][k]}</text>`;});
+    s+=`<text x="${L}" y="${H-8-j*0}" dx="${j*330}" class="cap" fill="${c}">● ${lab}</text>`;
+  });
+  steps.forEach((st,i)=>{s+=`<text x="${xs(i)}" y="${top-14}" text-anchor="middle" class="xsub">${st[0]}</text>`;});
+  if(withPending){s+=`<rect x="${W-Rr+40}" y="${yy(9)-30}" width="170" height="60" rx="8" fill="none" stroke="var(--pend)" stroke-dasharray="6 4" stroke-width="2"/><text x="${W-Rr+125}" y="${yy(9)-4}" text-anchor="middle" class="xsub" fill="var(--pend)">final model</text><text x="${W-Rr+125}" y="${yy(9)+18}" text-anchor="middle" class="xsub" fill="var(--pend)">running, pending</text>`;}
+  return s+`</svg>`;
+}
+put('figRankS', rankChart('Board rank of each entry (lower = better)', true));
+put('figRank', rankChart('(a) Board rank per entry · original vs normalized truth', false));
+
+/* measures: median rank per measure, fair vs organizers' conversion */
+function measChart(title,rows){
+  const W=600,L=130,top=50,rowH=34,H=top+rows.length*rowH+40,xx=v=>L+(W-L-50)*v/T;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><text x="10" y="28" class="ptitle">${title}</text>`;
+  rows.forEach((r,i)=>{const y=top+i*rowH;
+    s+=`<text x="${L-10}" y="${y+20}" text-anchor="end" class="axlbl">${r.m}</text>`;
+    s+=`<rect x="${L}" y="${y+4}" width="${xx(r.fair)-L}" height="11" fill="var(--fair)"/>`;
+    s+=`<rect x="${L}" y="${y+16}" width="${xx(r.tm)-L}" height="11" fill="var(--tm)"/>`;
+    s+=`<text x="${xx(r.tm)+6}" y="${y+27}" class="tick" fill="var(--tm)">${r.tm}</text>`;});
+  s+=`<line x1="${xx(T/2)}" y1="${top}" x2="${xx(T/2)}" y2="${H-40}" class="zero"/><text x="${xx(T/2)}" y="${H-20}" text-anchor="middle" class="cap">middle of the field</text>`;
+  s+=`<text x="${L}" y="${H-4}" class="cap">grey = fair entry · green = organizers' conversion</text>`;
+  return s+`</svg>`;
+}
+put('figMeas2', measChart('(a) Original truth', DATA.ranks.moesm2));
+put('figMeas4', measChart('(b) Normalized truth', DATA.ranks.moesm4));
+
+/* forest for expected p-value */
+function forest(title,rows,dmin,dmax,cap){
+  const W=1100,Lg=420,R=40,top=60,H=top+rows.length*60+50,pW=W-Lg-R,xx=v=>Lg+(v-dmin)/(dmax-dmin)*pW,y=i=>top+30+i*60;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><text x="10" y="30" class="ptitle">${title}</text>`;
+  s+=`<line x1="${xx(0)}" y1="${top}" x2="${xx(0)}" y2="${H-45}" class="zero"/>`;
+  rows.forEach((r,i)=>{const c=r.col||(sig(r)?(r.v>0?'var(--good)':'var(--bad)'):'var(--fair)');
+    s+=`<text x="${Lg-16}" y="${y(i)+6}" text-anchor="end" class="axlbl">${r.lab}</text>`;
+    s+=`<line x1="${xx(r.lo)}" y1="${y(i)}" x2="${xx(r.hi)}" y2="${y(i)}" stroke="${c}" stroke-width="3.4"/><circle cx="${xx(r.v)}" cy="${y(i)}" r="6" fill="${c}"/>`;
+    s+=`<text x="${xx(r.hi)+10}" y="${y(i)+6}" class="val" fill="${c}">${sg(r.v,r.d||3)} [${sg(r.lo,r.d||3)}, ${sg(r.hi,r.d||3)}]${sig(r)?'':' · not significant'}</text>`;});
+  s+=`<text x="${W-R}" y="${H-10}" text-anchor="end" class="cap">${cap}</text>`;
+  return s+`</svg>`;
+}
+const E=DATA.ep;
+put('figEp', forest('Expected p-value render minus fair entry (validation)', [
+  {lab:`raw R², paired-end fold (n = ${DATA.gates.pefold_n})`, ...E.pefold.r2_raw},
+  {lab:`raw R², sparse set (n = ${DATA.gates.sparse_n})`, ...E.sparse.r2_raw},
+  {lab:'gwcorr, paired-end fold', ...E.pefold.gwcorr},
+  {lab:'gwcorr, sparse set', ...E.sparse.gwcorr}], -1.3, 0.6, 'mean change (raw R²) or median change (gwcorr), 95% bootstrap interval'));
+put('tIsoGate', DATA.gates.iso==='fail'?'failed':'passed'); put('tEpGate', DATA.gates.ep==='fail'?'failed':'passed');
+put('tModeGate', DATA.gates.mode==='fail'?'failed':'passed');
+
+/* mode render decomposition: grouped bars */
+(function(){
+  const rows=DATA.mode, W=1100,H=340,L=70,top=60,bot=70, parts=[['r²',r=>r.r*r.r,'var(--tm)'],['(s − r)²',r=>(r.s-r.r)**2,'var(--shrink)'],['offset',r=>r.off,'var(--bad)'],['raw R²',r=>r.r2,'var(--pend)']];
+  const vmin=-0.1,vmax=0.35, yy=v=>top+(H-top-bot)*(vmax-v)/(vmax-vmin), gw=(W-L-40)/rows.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><text x="10" y="30" class="ptitle">Decomposition of raw R², fair render vs NB mode (validation medians)</text>`;
+  s+=`<line x1="${L}" y1="${yy(0)}" x2="${W-30}" y2="${yy(0)}" class="axis"/>`;
+  rows.forEach((r,i)=>{const x0=L+i*gw+20;
+    parts.forEach(([lab,fn,c],k)=>{const v=fn(r),x=x0+k*48,y=Math.min(yy(v),yy(0));
+      s+=`<rect x="${x}" y="${y}" width="40" height="${Math.abs(yy(v)-yy(0))}" fill="${c}"/><text x="${x+20}" y="${v>=0?yy(v)-6:yy(v)+16}" text-anchor="middle" class="tick">${v.toFixed(2)}</text>`;});
+    s+=`<text x="${x0+96}" y="${H-38}" text-anchor="middle" class="xlab" style="font-size:17px">${r.arm==='fair'?'fair':'NB mode'}</text><text x="${x0+96}" y="${H-16}" text-anchor="middle" class="xsub">${r.set==='pefold'?'paired-end fold':'sparse set'}, n = ${r.n}</text>`;});
+  s+=parts.map(([lab,,c],k)=>`<rect x="${640+k*115}" y="44" width="14" height="14" fill="${c}"/><text x="${660+k*115}" y="56" class="tick">${lab}</text>`).join('');
+  put('figMode', s+`</svg>`);
+})();
+
+/* head-to-head: dot pairs with sd bars, one row per metric, each on its own scale */
+(function(){
+  const H2=DATA.h2h, rows=[['specific correlation (up)','r_spec'],['count CRPS, shape part (down)','count_crps_oracle_scaled'],['count CRPS, scale part (down)','count_crps_scale_error'],['depth-law error, |log2| (down)','depth_law_abs_log2_error_never_trained'],['predicted / replicate variance (1 ideal)','predicted_over_replicate_variance']];
+  const W=1100,Lg=400,R=200,top=50,rh=52,H=top+rows.length*rh+30;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><text x="10" y="30" class="ptitle">miniCANDI head vs Max's head, seed mean ± sd</text>`;
+  rows.forEach(([lab,k],i)=>{const a=H2[k].minicandi,b=H2[k].mm_head,y=top+20+i*rh;
+    const lo=Math.min(a.m-a.sd,b.m-b.sd,0),hi=Math.max(a.m+a.sd,b.m+b.sd)*1.05,xx=v=>Lg+(v-lo)/(hi-lo)*(W-Lg-R);
+    const gap=Math.abs(a.m-b.m), noise=2*Math.max(a.sd,b.sd), verdict=gap>noise?'beyond noise floor':'below noise floor';
+    s+=`<text x="${Lg-14}" y="${y+6}" text-anchor="end" class="axlbl">${lab}</text><line x1="${Lg}" y1="${y}" x2="${W-R}" y2="${y}" class="grid"/>`;
+    [[a,'var(--fair)',-7],[b,'var(--tm)',7]].forEach(([q,c,d])=>{s+=`<line x1="${xx(q.m-q.sd)}" y1="${y+d}" x2="${xx(q.m+q.sd)}" y2="${y+d}" stroke="${c}" stroke-width="3"/><circle cx="${xx(q.m)}" cy="${y+d}" r="6" fill="${c}"/>`;});
+    s+=`<text x="${W-R+10}" y="${y+6}" class="tick" fill="${gap>noise?'var(--good)':'#999'}">${a.m.toFixed(3)} → ${b.m.toFixed(3)} · ${verdict}</text>`;});
+  s+=`<text x="${Lg}" y="${H-6}" class="cap">grey = miniCANDI head · green = Max's head · each row on its own scale from zero</text>`;
+  put('figH2H', s+`</svg>`);
+})();
+
+/* cross-cell */
+const X=DATA.xc;
+put('figXC', forest('Late fusion on pilot chromosomes, change in median gwcorr', [
+  {lab:'similar vs random cells, seed 0', ...X.sim_rand_s0, d:4},
+  {lab:'similar vs random cells, seed 1', ...X.sim_rand_s1, d:4},
+  {lab:'similar cells vs base model', ...X.sim_ctl, d:4},
+  {lab:'random cells vs base model', ...X.rand_ctl, d:4},
+  {lab:'seed noise floor (seed 1 vs seed 0)', ...X.noise, d:4, col:'var(--fair)'}], -0.03, 0.05, `${X.sim_rand_s0.n} validation targets; 95% bootstrap interval`));
+put('tXc0', sg(X.sim_rand_s0.v,3)); put('tK','');
+
+/* synthetic */
+(function(){
+  const R=DATA.syn.rounds, nhw=R[0].nhw, bar=DATA.syn.bar, W=1100,H=320,L=90,top=50,bot=60,xx=i=>L+i*(W-L-60)/(R.length-1),yy=v=>top+(H-top-bot)*(nhw-v)/nhw;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><text x="10" y="30" class="ptitle">Main assays failing the realism gate, per generator round (of ${nhw})</text>`;
+  s+=`<rect x="${L}" y="${yy(bar)}" width="${W-L-60}" height="${yy(0)-yy(bar)}" fill="#e7f1ef"/><text x="${W-70}" y="${yy(bar)+20}" text-anchor="end" class="xsub" fill="var(--good)">pass zone (at most ${bar})</text>`;
+  [0,nhw].forEach(v=>{s+=`<text x="${L-12}" y="${yy(v)+5}" text-anchor="end" class="tick">${v}</text>`;});
+  s+=`<polyline points="${R.map((r,i)=>xx(i)+','+yy(r.fail)).join(' ')}" fill="none" stroke="var(--bad)" stroke-width="3"/>`;
+  R.forEach((r,i)=>{s+=`<circle cx="${xx(i)}" cy="${yy(r.fail)}" r="7" fill="var(--bad)"/><text x="${xx(i)}" y="${yy(r.fail)-14}" text-anchor="middle" class="val" fill="var(--bad)">${r.fail}</text><text x="${xx(i)}" y="${H-30}" text-anchor="middle" class="xsub">round ${r.r}</text>`;});
+  put('figSyn', s+`</svg>`);
+  put('tSyn1', R[0].fail); put('tSynL', R[R.length-1].fail); put('tSynBar', bar);
+})();
+
+/* schematics */
+put('figPipe', `<svg viewBox="0 0 1100 230"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs>
+${[['observed assays','+ covariates',20],['miniCANDI','U-Net',245],['NB(μ, n)','per bin',470],['render g','counts → p-value',695],['scored','vs blind truth',920]].map(([a,b,x],i)=>`<rect x="${x}" y="60" width="170" height="100" rx="10" fill="#fff" stroke="${i==3?'var(--tm)':'#bbb'}" stroke-width="2.4"/><text x="${x+85}" y="105" text-anchor="middle" class="xlab" style="font-size:20px">${a}</text><text x="${x+85}" y="134" text-anchor="middle" class="xsub">${b}</text>`+(i<4?`<line x1="${x+172}" y1="110" x2="${x+243}" y2="110" stroke="#999" stroke-width="2" marker-end="url(#ar)"/>`:'')).join('')}
+<text x="780" y="200" text-anchor="middle" class="cap">control experiment gives λ (the background) to the render</text></svg>`);
+put('figMap', `<svg viewBox="0 0 1100 330">${[
+  ["(a) organizers' conversion",'render','var(--good)',20,40],['(b) diagnosis','where the loss is','var(--fair)',380,40],['(c) height fixes','shrink, isotonic, expected p','var(--bad)',740,40],
+  ['(d) NB mode','most likely count','var(--bad)',20,140],['(e) final model','train + val, three seeds','var(--pend)',380,140],['(f) head-to-head',"Max's measurement head",'var(--fair)',740,140],
+  ['(g) cross-cell context','late fusion','var(--good)',200,240],['(h) synthetic data','realism gate','var(--bad)',560,240]].map(([a,b,c,x,y])=>
+  `<rect x="${x}" y="${y}" width="330" height="80" rx="10" fill="#fff" stroke="${c}" stroke-width="3"/><text x="${x+165}" y="${y+35}" text-anchor="middle" class="xlab" style="font-size:20px">${a}</text><text x="${x+165}" y="${y+62}" text-anchor="middle" class="xsub">${b}</text>`).join('')}</svg>`);
+
+/* prose */
+['tTeams0','tTeams1','tTeams2'].forEach(i=>put(i,T));
+put('sFirst',DATA.first.pos); put('sTm2',P.moesm2.tm); put('sTm4',P.moesm4.tm);
+put('tGain2',P.moesm2.fair-P.moesm2.tm); put('tGain4',P.moesm4.fair-P.moesm4.tm);
+put('tGwF2',f3(DATA.gw.moesm2.fair)); put('tGwT2',f3(DATA.gw.moesm2.tm)); put('tGwF4',f3(DATA.gw.moesm4.fair)); put('tGwT4',f3(DATA.gw.moesm4.tm));
+
+/* navigation and speaker notes — as in assets/deck.html */
+const slides=[...document.querySelectorAll('.slide')];
+const tot=slides.length; let cur=0;
+document.getElementById('tot').textContent=tot;
+function show(i){
+  cur=Math.max(0,Math.min(tot-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('cur').textContent=cur+1;
+  document.getElementById('progress').style.width=((cur+1)/tot*100)+'%';
+}
+const next=()=>show(cur+1), prev=()=>show(cur-1);
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+window.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0);}
+  else if(e.key==='End'){show(tot-1);}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();document.body.classList.toggle('shownotes');}
+  else if(e.key==='Escape'){document.body.classList.remove('shownotes');}
+});
+show(0);
+</script>
+</body>
+</html>

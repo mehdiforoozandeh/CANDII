@@ -1,0 +1,584 @@
+entrant	board	experiment	assay	gwcorr	source
+Average	validation	C02M22	M22	0.715281	MOESM6 mean of 10 bootstraps
+Average	validation	C03M02	M02	0.62197	MOESM6 mean of 10 bootstraps
+Average	validation	C04M16	M16	0.347632	MOESM6 mean of 10 bootstraps
+Average	validation	C09M20	M20	0.486283	MOESM6 mean of 10 bootstraps
+Average	validation	C10M17	M17	0.281697	MOESM6 mean of 10 bootstraps
+Average	validation	C12M16	M16	0.383668	MOESM6 mean of 10 bootstraps
+Average	validation	C12M32	M32	0.511894	MOESM6 mean of 10 bootstraps
+Average	validation	C13M20	M20	0.214153	MOESM6 mean of 10 bootstraps
+Average	validation	C16M17	M17	0.293297	MOESM6 mean of 10 bootstraps
+Average	validation	C17M04	M04	0.337273	MOESM6 mean of 10 bootstraps
+Average	validation	C17M19	M19	0.355057	MOESM6 mean of 10 bootstraps
+Average	validation	C17M29	M29	0.369835	MOESM6 mean of 10 bootstraps
+Average	validation	C17M32	M32	0.379849	MOESM6 mean of 10 bootstraps
+Average	validation	C18M21	M21	0.690379	MOESM6 mean of 10 bootstraps
+Average	validation	C18M25	M25	0.535202	MOESM6 mean of 10 bootstraps
+Average	validation	C20M22	M22	0.90266	MOESM6 mean of 10 bootstraps
+Average	validation	C23M03	M03	0.694363	MOESM6 mean of 10 bootstraps
+Average	validation	C23M07	M07	0.361346	MOESM6 mean of 10 bootstraps
+Average	validation	C23M26	M26	0.643121	MOESM6 mean of 10 bootstraps
+Average	validation	C23M34	M34	0.493706	MOESM6 mean of 10 bootstraps
+Average	validation	C24M17	M17	0.362652	MOESM6 mean of 10 bootstraps
+Average	validation	C24M25	M25	0.697306	MOESM6 mean of 10 bootstraps
+Average	validation	C25M21	M21	0.469493	MOESM6 mean of 10 bootstraps
+Average	validation	C25M26	M26	0.67898	MOESM6 mean of 10 bootstraps
+Average	validation	C27M03	M03	0.481769	MOESM6 mean of 10 bootstraps
+Average	validation	C27M13	M13	0.638879	MOESM6 mean of 10 bootstraps
+Average	validation	C27M24	M24	0.384025	MOESM6 mean of 10 bootstraps
+Average	validation	C27M26	M26	0.719083	MOESM6 mean of 10 bootstraps
+Average	validation	C29M29	M29	0.438505	MOESM6 mean of 10 bootstraps
+Average	validation	C31M25	M25	0.585103	MOESM6 mean of 10 bootstraps
+Average	validation	C32M08	M08	0.294047	MOESM6 mean of 10 bootstraps
+Average	validation	C32M12	M12	0.421552	MOESM6 mean of 10 bootstraps
+Average	validation	C32M20	M20	0.320375	MOESM6 mean of 10 bootstraps
+Average	validation	C34M02	M02	0.522274	MOESM6 mean of 10 bootstraps
+Average	validation	C34M32	M32	0.300931	MOESM6 mean of 10 bootstraps
+Average	validation	C36M18	M18	0.658168	MOESM6 mean of 10 bootstraps
+Average	validation	C37M29	M29	0.092612	MOESM6 mean of 10 bootstraps
+Average	validation	C45M22	M22	0.876298	MOESM6 mean of 10 bootstraps
+Average	validation	C46M10	M10	0.441912	MOESM6 mean of 10 bootstraps
+Average	validation	C46M18	M18	0.713477	MOESM6 mean of 10 bootstraps
+Average	validation	C46M21	M21	0.704403	MOESM6 mean of 10 bootstraps
+Average	validation	C46M35	M35	0.421978	MOESM6 mean of 10 bootstraps
+Average	validation	C47M18	M18	0.773916	MOESM6 mean of 10 bootstraps
+Average	validation	C48M16	M16	0.587395	MOESM6 mean of 10 bootstraps
+Average	validation	C50M02	M02	0.677697	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C02M22	M22	0.648539	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C03M02	M02	0.668849	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C04M16	M16	0.398139	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C09M20	M20	0.559847	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C10M17	M17	0.256763	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C12M16	M16	0.607856	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C12M32	M32	0.573531	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C13M20	M20	0.289728	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C16M17	M17	0.232053	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C17M04	M04	0.520485	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C17M19	M19	0.537317	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C17M29	M29	0.257065	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C17M32	M32	0.417932	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C18M21	M21	0.777933	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C18M25	M25	0.481425	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C20M22	M22	0.829937	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C23M03	M03	0.665344	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C23M07	M07	0.781982	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C23M26	M26	0.788215	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C23M34	M34	0.809795	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C24M17	M17	0.277951	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C24M25	M25	0.639972	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C25M21	M21	0.60082	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C25M26	M26	0.720878	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C27M03	M03	0.544402	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C27M13	M13	0.739054	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C27M24	M24	0.385256	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C27M26	M26	0.715374	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C29M29	M29	0.369962	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C31M25	M25	0.598436	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C32M08	M08	0.595729	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C32M12	M12	0.642345	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C32M20	M20	0.446035	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C34M02	M02	0.723641	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C34M32	M32	0.319883	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C36M18	M18	0.553713	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C37M29	M29	0.0858048	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C45M22	M22	0.790765	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C46M10	M10	0.769153	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C46M18	M18	0.537646	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C46M21	M21	0.794674	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C46M35	M35	0.829961	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C47M18	M18	0.73251	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C48M16	M16	0.667345	MOESM6 mean of 10 bootstraps
+Avocado_p0	validation	C50M02	M02	0.651073	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C02M22	M22	0.717615	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C03M02	M02	0.686951	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C04M16	M16	0.374702	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C09M20	M20	0.488659	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C10M17	M17	0.286168	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C12M16	M16	0.452724	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C12M32	M32	0.513788	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C13M20	M20	0.206356	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C16M17	M17	0.298549	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C17M04	M04	0.342539	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C17M19	M19	0.361428	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C17M29	M29	0.379117	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C17M32	M32	0.389987	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C18M21	M21	0.726351	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C18M25	M25	0.554925	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C20M22	M22	0.907251	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C23M03	M03	0.720922	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C23M07	M07	0.375523	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C23M26	M26	0.642003	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C23M34	M34	0.509291	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C24M17	M17	0.363849	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C24M25	M25	0.690013	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C25M21	M21	0.491818	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C25M26	M26	0.684562	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C27M03	M03	0.507875	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C27M13	M13	0.646851	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C27M24	M24	0.342382	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C27M26	M26	0.72886	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C29M29	M29	0.428816	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C31M25	M25	0.598146	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C32M08	M08	0.322641	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C32M12	M12	0.420509	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C32M20	M20	0.346633	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C34M02	M02	0.588431	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C34M32	M32	0.310226	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C36M18	M18	0.666233	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C37M29	M29	0.0873061	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C45M22	M22	0.872897	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C46M10	M10	0.446112	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C46M18	M18	0.741932	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C46M21	M21	0.743867	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C46M35	M35	0.430766	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C47M18	M18	0.774461	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C48M16	M16	0.731815	MOESM6 mean of 10 bootstraps
+BrokenNodes	validation	C50M02	M02	0.705396	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C02M22	M22	0.40113	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C03M02	M02	0.62197	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C04M16	M16	0.347216	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C09M20	M20	0.486283	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C10M17	M17	0.281697	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C12M16	M16	0.383211	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C12M32	M32	0.511894	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C13M20	M20	0.214153	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C16M17	M17	0.293297	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C17M04	M04	0.337273	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C17M19	M19	0.355057	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C17M29	M29	0.369692	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C17M32	M32	0.379849	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C18M21	M21	0.690379	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C18M25	M25	0.535202	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C20M22	M22	0.902781	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C23M03	M03	0.694363	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C23M07	M07	0.361346	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C23M26	M26	0.643121	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C23M34	M34	0.493706	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C24M17	M17	0.362652	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C24M25	M25	0.697306	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C25M21	M21	0.469493	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C25M26	M26	0.67898	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C27M03	M03	0.481769	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C27M13	M13	0.638879	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C27M24	M24	0.384025	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C27M26	M26	0.719083	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C29M29	M29	0.438632	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C31M25	M25	0.585103	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C32M08	M08	0.294047	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C32M12	M12	0.421552	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C32M20	M20	0.320375	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C34M02	M02	0.522274	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C34M32	M32	0.300931	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C36M18	M18	0.658168	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C37M29	M29	0.0925194	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C45M22	M22	0.87644	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C46M10	M10	0.441912	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C46M18	M18	0.713477	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C46M21	M21	0.704403	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C46M35	M35	0.421978	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C47M18	M18	0.773916	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C48M16	M16	0.58699	MOESM6 mean of 10 bootstraps
+ENCODE_DCC_Imputes	validation	C50M02	M02	0.677697	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C02M22	M22	0.765637	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C03M02	M02	0.856696	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C04M16	M16	0.412579	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C09M20	M20	0.52196	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C10M17	M17	0.378868	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C12M16	M16	0.505599	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C12M32	M32	0.511894	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C13M20	M20	0.327904	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C16M17	M17	0.419585	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C17M04	M04	0.337273	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C17M19	M19	0.355057	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C17M29	M29	0.462404	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C17M32	M32	0.379849	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C18M21	M21	0.690379	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C18M25	M25	0.535202	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C20M22	M22	0.934066	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C23M03	M03	0.694363	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C23M07	M07	0.361346	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C23M26	M26	0.643121	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C23M34	M34	0.493706	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C24M17	M17	0.456996	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C24M25	M25	0.697306	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C25M21	M21	0.469493	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C25M26	M26	0.67898	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C27M03	M03	0.481769	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C27M13	M13	0.638879	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C27M24	M24	0.384025	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C27M26	M26	0.719083	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C29M29	M29	0.526936	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C31M25	M25	0.585103	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C32M08	M08	0.294047	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C32M12	M12	0.421552	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C32M20	M20	0.456107	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C34M02	M02	0.76681	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C34M32	M32	0.300931	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C36M18	M18	0.694429	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C37M29	M29	0.187559	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C45M22	M22	0.906534	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C46M10	M10	0.441912	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C46M18	M18	0.732989	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C46M21	M21	0.704403	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C46M35	M35	0.421978	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C47M18	M18	0.808517	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C48M16	M16	0.779425	MOESM6 mean of 10 bootstraps
+Hongyang_Li_and_Yuanfang_Guan	validation	C50M02	M02	0.718504	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C02M22	M22	0.53214	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C03M02	M02	0.416693	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C04M16	M16	0.325309	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C09M20	M20	0.198859	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C10M17	M17	0.229245	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C12M16	M16	0.285317	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C12M32	M32	0.215504	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C13M20	M20	0.16193	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C16M17	M17	0.242781	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C17M04	M04	0.260183	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C17M19	M19	0.348147	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C17M29	M29	0.109001	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C17M32	M32	0.176655	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C18M21	M21	0.428795	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C18M25	M25	0.194169	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C20M22	M22	0.66219	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C23M03	M03	0.496361	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C23M07	M07	0.161472	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C23M26	M26	0.398704	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C23M34	M34	0.268398	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C24M17	M17	0.347479	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C24M25	M25	0.185176	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C25M21	M21	0.243793	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C25M26	M26	0.369536	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C27M03	M03	0.366736	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C27M13	M13	0.372568	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C27M24	M24	0.221113	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C27M26	M26	0.451907	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C29M29	M29	0.136284	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C31M25	M25	0.207538	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C32M08	M08	0.425093	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C32M12	M12	0.421388	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C32M20	M20	0.310086	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C34M02	M02	0.390443	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C34M32	M32	0.17313	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C36M18	M18	0.229046	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C37M29	M29	0.128402	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C45M22	M22	0.65608	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C46M10	M10	0.262143	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C46M18	M18	0.216776	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C46M21	M21	0.567246	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C46M35	M35	0.281402	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C47M18	M18	0.225946	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C48M16	M16	0.379916	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_1	validation	C50M02	M02	0.268699	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C02M22	M22	0.231039	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C03M02	M02	0.0993471	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C04M16	M16	0.201553	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C09M20	M20	0.0794606	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C10M17	M17	0.165788	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C12M16	M16	0.0888946	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C12M32	M32	0.132494	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C13M20	M20	0.0736677	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C16M17	M17	0.120348	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C17M04	M04	0.131762	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C17M19	M19	0.179382	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C17M29	M29	0.0666017	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C17M32	M32	0.153114	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C18M21	M21	0.100822	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C18M25	M25	0.107745	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C20M22	M22	0.211165	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C23M03	M03	0.169599	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C23M07	M07	0.0590019	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C23M26	M26	0.0840025	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C23M34	M34	0.0849799	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C24M17	M17	0.159712	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C24M25	M25	0.0533864	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C25M21	M21	0.0862427	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C25M26	M26	0.107162	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C27M03	M03	0.177702	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C27M13	M13	0.160475	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C27M24	M24	0.118946	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C27M26	M26	0.16771	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C29M29	M29	0.0239262	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C31M25	M25	0.0709677	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C32M08	M08	0.203828	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C32M12	M12	0.221777	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C32M20	M20	0.144259	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C34M02	M02	0.0825491	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C34M32	M32	0.0937264	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C36M18	M18	0.122756	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C37M29	M29	0.0515029	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C45M22	M22	0.212412	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C46M10	M10	0.102368	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C46M18	M18	0.102219	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C46M21	M21	0.190512	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C46M35	M35	0.110109	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C47M18	M18	0.102556	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C48M16	M16	0.134741	MOESM6 mean of 10 bootstraps
+KKT-ENCODE-Impute-model_2	validation	C50M02	M02	0.156485	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C02M22	M22	0.556219	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C03M02	M02	0.3368	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C04M16	M16	0.292384	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C09M20	M20	0.367855	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C10M17	M17	0.168985	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C12M16	M16	0.381248	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C12M32	M32	0.430688	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C13M20	M20	0.193278	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C16M17	M17	0.182434	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C17M04	M04	0.17073	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C17M19	M19	0.239578	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C17M29	M29	0.222686	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C17M32	M32	0.334937	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C18M21	M21	0.478729	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C18M25	M25	0.339254	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C20M22	M22	0.701608	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C23M03	M03	0.538692	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C23M07	M07	0.191993	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C23M26	M26	0.526737	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C23M34	M34	0.387417	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C24M17	M17	0.164196	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C24M25	M25	0.437041	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C25M21	M21	0.374732	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C25M26	M26	0.463686	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C27M03	M03	0.369426	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C27M13	M13	0.396382	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C27M24	M24	0.294195	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C27M26	M26	0.542734	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C29M29	M29	0.306297	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C31M25	M25	0.491432	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C32M08	M08	0.228256	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C32M12	M12	0.229004	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C32M20	M20	0.215399	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C34M02	M02	0.324462	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C34M32	M32	0.279443	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C36M18	M18	0.568533	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C37M29	M29	0.0350017	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C45M22	M22	0.668943	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C46M10	M10	0.285596	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C46M18	M18	0.445719	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C46M21	M21	0.59675	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C46M35	M35	0.309323	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C47M18	M18	0.676113	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C48M16	M16	0.443803	MOESM6 mean of 10 bootstraps
+LiPingChun	validation	C50M02	M02	0.343008	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C02M22	M22	0.47803	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C03M02	M02	0.542532	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C04M16	M16	0.144303	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C09M20	M20	0.20378	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C10M17	M17	0.133228	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C12M16	M16	0.327358	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C12M32	M32	0.358528	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C13M20	M20	0.0983678	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C16M17	M17	0.118513	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C17M04	M04	0.239314	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C17M19	M19	0.217539	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C17M29	M29	0.182176	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C17M32	M32	0.27193	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C18M21	M21	0.592056	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C18M25	M25	0.350006	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C20M22	M22	0.560369	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C23M03	M03	0.470686	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C23M07	M07	0.317875	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C23M26	M26	0.312262	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C23M34	M34	0.386634	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C24M17	M17	0.173894	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C24M25	M25	0.404019	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C25M21	M21	0.412447	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C25M26	M26	0.415137	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C27M03	M03	0.356178	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C27M13	M13	0.448361	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C27M24	M24	0.242852	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C27M26	M26	0.246569	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C29M29	M29	0.220018	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C31M25	M25	0.463101	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C32M08	M08	0.221213	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C32M12	M12	0.316542	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C32M20	M20	0.147133	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C34M02	M02	0.465474	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C34M32	M32	0.195417	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C36M18	M18	0.462256	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C37M29	M29	0.0360897	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C45M22	M22	0.574626	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C46M10	M10	0.274099	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C46M18	M18	0.600105	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C46M21	M21	0.514453	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C46M35	M35	0.326913	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C47M18	M18	0.610275	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C48M16	M16	0.271355	MOESM6 mean of 10 bootstraps
+MLeipzig	validation	C50M02	M02	0.430292	MOESM6 mean of 10 bootstraps
+noml	validation	C02M22	M22	0.758746	MOESM6 mean of 10 bootstraps
+noml	validation	C03M02	M02	0.850072	MOESM6 mean of 10 bootstraps
+noml	validation	C04M16	M16	0.387846	MOESM6 mean of 10 bootstraps
+noml	validation	C09M20	M20	0.521903	MOESM6 mean of 10 bootstraps
+noml	validation	C10M17	M17	0.220256	MOESM6 mean of 10 bootstraps
+noml	validation	C12M16	M16	0.459958	MOESM6 mean of 10 bootstraps
+noml	validation	C12M32	M32	0.241325	MOESM6 mean of 10 bootstraps
+noml	validation	C13M20	M20	0.179807	MOESM6 mean of 10 bootstraps
+noml	validation	C16M17	M17	0.195769	MOESM6 mean of 10 bootstraps
+noml	validation	C17M04	M04	0.266143	MOESM6 mean of 10 bootstraps
+noml	validation	C17M19	M19	0.305196	MOESM6 mean of 10 bootstraps
+noml	validation	C17M29	M29	0.218245	MOESM6 mean of 10 bootstraps
+noml	validation	C17M32	M32	0.334522	MOESM6 mean of 10 bootstraps
+noml	validation	C18M21	M21	0.795923	MOESM6 mean of 10 bootstraps
+noml	validation	C18M25	M25	0.458771	MOESM6 mean of 10 bootstraps
+noml	validation	C20M22	M22	0.769316	MOESM6 mean of 10 bootstraps
+noml	validation	C23M03	M03	0.656352	MOESM6 mean of 10 bootstraps
+noml	validation	C23M07	M07	0.393911	MOESM6 mean of 10 bootstraps
+noml	validation	C23M26	M26	0.642523	MOESM6 mean of 10 bootstraps
+noml	validation	C23M34	M34	0.485544	MOESM6 mean of 10 bootstraps
+noml	validation	C24M17	M17	0.151	MOESM6 mean of 10 bootstraps
+noml	validation	C24M25	M25	0.277876	MOESM6 mean of 10 bootstraps
+noml	validation	C25M21	M21	0.511784	MOESM6 mean of 10 bootstraps
+noml	validation	C25M26	M26	0.586538	MOESM6 mean of 10 bootstraps
+noml	validation	C27M03	M03	0.498126	MOESM6 mean of 10 bootstraps
+noml	validation	C27M13	M13	0.47797	MOESM6 mean of 10 bootstraps
+noml	validation	C27M24	M24	0.39671	MOESM6 mean of 10 bootstraps
+noml	validation	C27M26	M26	0.369757	MOESM6 mean of 10 bootstraps
+noml	validation	C29M29	M29	0.173021	MOESM6 mean of 10 bootstraps
+noml	validation	C31M25	M25	0.597046	MOESM6 mean of 10 bootstraps
+noml	validation	C32M08	M08	0.292834	MOESM6 mean of 10 bootstraps
+noml	validation	C32M12	M12	0.302468	MOESM6 mean of 10 bootstraps
+noml	validation	C32M20	M20	0.368704	MOESM6 mean of 10 bootstraps
+noml	validation	C34M02	M02	0.760476	MOESM6 mean of 10 bootstraps
+noml	validation	C34M32	M32	0.230901	MOESM6 mean of 10 bootstraps
+noml	validation	C36M18	M18	0.455799	MOESM6 mean of 10 bootstraps
+noml	validation	C37M29	M29	0.0661222	MOESM6 mean of 10 bootstraps
+noml	validation	C45M22	M22	0.85279	MOESM6 mean of 10 bootstraps
+noml	validation	C46M10	M10	0.321214	MOESM6 mean of 10 bootstraps
+noml	validation	C46M18	M18	0.387536	MOESM6 mean of 10 bootstraps
+noml	validation	C46M21	M21	0.745499	MOESM6 mean of 10 bootstraps
+noml	validation	C46M35	M35	0.428526	MOESM6 mean of 10 bootstraps
+noml	validation	C47M18	M18	0.65066	MOESM6 mean of 10 bootstraps
+noml	validation	C48M16	M16	0.71976	MOESM6 mean of 10 bootstraps
+noml	validation	C50M02	M02	0.713156	MOESM6 mean of 10 bootstraps
+miniCANDI	validation	C02M22	M22	0.725023	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C02M22.tsv
+miniCANDI	validation	C03M02	M02	0.577062	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C03M02.tsv
+miniCANDI	validation	C04M16	M16	0.436928	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C04M16.tsv
+miniCANDI	validation	C09M20	M20	0.598807	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C09M20.tsv
+miniCANDI	validation	C10M17	M17	0.352021	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C10M17.tsv
+miniCANDI	validation	C12M16	M16	0.58176	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C12M16.tsv
+miniCANDI	validation	C12M32	M32	0.536684	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C12M32.tsv
+miniCANDI	validation	C13M20	M20	0.369462	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C13M20.tsv
+miniCANDI	validation	C16M17	M17	0.297577	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C16M17.tsv
+miniCANDI	validation	C17M04	M04	0.449096	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C17M04.tsv
+miniCANDI	validation	C17M19	M19	0.544908	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C17M19.tsv
+miniCANDI	validation	C17M29	M29	0.243188	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C17M29.tsv
+miniCANDI	validation	C17M32	M32	0.411959	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C17M32.tsv
+miniCANDI	validation	C18M21	M21	0.743224	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C18M21.tsv
+miniCANDI	validation	C18M25	M25	0.524567	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C18M25.tsv
+miniCANDI	validation	C20M22	M22	0.921777	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C20M22.tsv
+miniCANDI	validation	C23M03	M03	0.769425	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C23M03.tsv
+miniCANDI	validation	C23M07	M07	0.663677	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C23M07.tsv
+miniCANDI	validation	C23M26	M26	0.755282	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C23M26.tsv
+miniCANDI	validation	C23M34	M34	0.809935	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C23M34.tsv
+miniCANDI	validation	C24M17	M17	0.174763	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C24M17.tsv
+miniCANDI	validation	C24M25	M25	0.657183	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C24M25.tsv
+miniCANDI	validation	C25M21	M21	0.563291	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C25M21.tsv
+miniCANDI	validation	C25M26	M26	0.765143	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C25M26.tsv
+miniCANDI	validation	C27M03	M03	0.587147	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C27M03.tsv
+miniCANDI	validation	C27M13	M13	0.745528	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C27M13.tsv
+miniCANDI	validation	C27M24	M24	0.13896	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C27M24.tsv
+miniCANDI	validation	C27M26	M26	0.760064	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C27M26.tsv
+miniCANDI	validation	C29M29	M29	0.454002	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C29M29.tsv
+miniCANDI	validation	C31M25	M25	0.653942	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C31M25.tsv
+miniCANDI	validation	C32M08	M08	0.405177	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C32M08.tsv
+miniCANDI	validation	C32M12	M12	0.625574	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C32M12.tsv
+miniCANDI	validation	C32M20	M20	0.341463	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C32M20.tsv
+miniCANDI	validation	C34M32	M32	0.288665	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C34M32.tsv
+miniCANDI	validation	C36M18	M18	0.654551	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C36M18.tsv
+miniCANDI	validation	C37M29	M29	0.164549	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C37M29.tsv
+miniCANDI	validation	C45M22	M22	0.873999	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C45M22.tsv
+miniCANDI	validation	C46M10	M10	0.740402	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C46M10.tsv
+miniCANDI	validation	C46M18	M18	0.645673	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C46M18.tsv
+miniCANDI	validation	C46M21	M21	0.774117	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C46M21.tsv
+miniCANDI	validation	C46M35	M35	0.786428	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C46M35.tsv
+miniCANDI	validation	C47M18	M18	0.785669	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C47M18.tsv
+miniCANDI	validation	C48M16	M16	0.66488	/scratch/mforooz/t399/entry/val_t401_seed0/scores/validation_C48M16.tsv
+floor	validation	C02M22	M22	0.967506	/scratch/mforooz/t399/entry/val_floor/scores/validation_C02M22.tsv
+floor	validation	C03M02	M02	0.92285	/scratch/mforooz/t399/entry/val_floor/scores/validation_C03M02.tsv
+floor	validation	C04M16	M16	0.923123	/scratch/mforooz/t399/entry/val_floor/scores/validation_C04M16.tsv
+floor	validation	C09M20	M20	0.977895	/scratch/mforooz/t399/entry/val_floor/scores/validation_C09M20.tsv
+floor	validation	C10M17	M17	0.888646	/scratch/mforooz/t399/entry/val_floor/scores/validation_C10M17.tsv
+floor	validation	C12M16	M16	0.981229	/scratch/mforooz/t399/entry/val_floor/scores/validation_C12M16.tsv
+floor	validation	C12M32	M32	0.920975	/scratch/mforooz/t399/entry/val_floor/scores/validation_C12M32.tsv
+floor	validation	C13M20	M20	0.91278	/scratch/mforooz/t399/entry/val_floor/scores/validation_C13M20.tsv
+floor	validation	C16M17	M17	0.872941	/scratch/mforooz/t399/entry/val_floor/scores/validation_C16M17.tsv
+floor	validation	C17M04	M04	0.720389	/scratch/mforooz/t399/entry/val_floor/scores/validation_C17M04.tsv
+floor	validation	C17M19	M19	0.786627	/scratch/mforooz/t399/entry/val_floor/scores/validation_C17M19.tsv
+floor	validation	C17M29	M29	0.627473	/scratch/mforooz/t399/entry/val_floor/scores/validation_C17M29.tsv
+floor	validation	C17M32	M32	0.777483	/scratch/mforooz/t399/entry/val_floor/scores/validation_C17M32.tsv
+floor	validation	C18M21	M21	0.895467	/scratch/mforooz/t399/entry/val_floor/scores/validation_C18M21.tsv
+floor	validation	C18M25	M25	0.884187	/scratch/mforooz/t399/entry/val_floor/scores/validation_C18M25.tsv
+floor	validation	C20M22	M22	0.983486	/scratch/mforooz/t399/entry/val_floor/scores/validation_C20M22.tsv
+floor	validation	C23M03	M03	0.970133	/scratch/mforooz/t399/entry/val_floor/scores/validation_C23M03.tsv
+floor	validation	C23M07	M07	0.922128	/scratch/mforooz/t399/entry/val_floor/scores/validation_C23M07.tsv
+floor	validation	C23M26	M26	0.979987	/scratch/mforooz/t399/entry/val_floor/scores/validation_C23M26.tsv
+floor	validation	C23M34	M34	0.976332	/scratch/mforooz/t399/entry/val_floor/scores/validation_C23M34.tsv
+floor	validation	C24M17	M17	0.945287	/scratch/mforooz/t399/entry/val_floor/scores/validation_C24M17.tsv
+floor	validation	C24M25	M25	0.97193	/scratch/mforooz/t399/entry/val_floor/scores/validation_C24M25.tsv
+floor	validation	C25M21	M21	0.705332	/scratch/mforooz/t399/entry/val_floor/scores/validation_C25M21.tsv
+floor	validation	C25M26	M26	0.986864	/scratch/mforooz/t399/entry/val_floor/scores/validation_C25M26.tsv
+floor	validation	C27M03	M03	0.899453	/scratch/mforooz/t399/entry/val_floor/scores/validation_C27M03.tsv
+floor	validation	C27M13	M13	0.947933	/scratch/mforooz/t399/entry/val_floor/scores/validation_C27M13.tsv
+floor	validation	C27M24	M24	0.722413	/scratch/mforooz/t399/entry/val_floor/scores/validation_C27M24.tsv
+floor	validation	C27M26	M26	0.947347	/scratch/mforooz/t399/entry/val_floor/scores/validation_C27M26.tsv
+floor	validation	C29M29	M29	0.93071	/scratch/mforooz/t399/entry/val_floor/scores/validation_C29M29.tsv
+floor	validation	C31M25	M25	0.852635	/scratch/mforooz/t399/entry/val_floor/scores/validation_C31M25.tsv
+floor	validation	C32M08	M08	0.727235	/scratch/mforooz/t399/entry/val_floor/scores/validation_C32M08.tsv
+floor	validation	C32M12	M12	0.901267	/scratch/mforooz/t399/entry/val_floor/scores/validation_C32M12.tsv
+floor	validation	C32M20	M20	0.653825	/scratch/mforooz/t399/entry/val_floor/scores/validation_C32M20.tsv
+floor	validation	C34M02	M02	0.862021	/scratch/mforooz/t399/entry/val_floor/scores/validation_C34M02.tsv
+floor	validation	C34M32	M32	0.749103	/scratch/mforooz/t399/entry/val_floor/scores/validation_C34M32.tsv
+floor	validation	C36M18	M18	0.96295	/scratch/mforooz/t399/entry/val_floor/scores/validation_C36M18.tsv
+floor	validation	C37M29	M29	0.378549	/scratch/mforooz/t399/entry/val_floor/scores/validation_C37M29.tsv
+floor	validation	C45M22	M22	0.98217	/scratch/mforooz/t399/entry/val_floor/scores/validation_C45M22.tsv
+floor	validation	C46M10	M10	0.950138	/scratch/mforooz/t399/entry/val_floor/scores/validation_C46M10.tsv
+floor	validation	C46M18	M18	0.939361	/scratch/mforooz/t399/entry/val_floor/scores/validation_C46M18.tsv
+floor	validation	C46M21	M21	0.948763	/scratch/mforooz/t399/entry/val_floor/scores/validation_C46M21.tsv
+floor	validation	C46M35	M35	0.96884	/scratch/mforooz/t399/entry/val_floor/scores/validation_C46M35.tsv
+floor	validation	C47M18	M18	0.925245	/scratch/mforooz/t399/entry/val_floor/scores/validation_C47M18.tsv
+floor	validation	C48M16	M16	0.949045	/scratch/mforooz/t399/entry/val_floor/scores/validation_C48M16.tsv
+floor	validation	C50M02	M02	0.773473	/scratch/mforooz/t399/entry/val_floor/scores/validation_C50M02.tsv
+Avocado_train_only_ours	validation	C02M22	M22	0.64676	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C02M22.tsv
+Avocado_train_only_ours	validation	C03M02	M02	0.682929	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C03M02.tsv
+Avocado_train_only_ours	validation	C04M16	M16	0.279897	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C04M16.tsv
+Avocado_train_only_ours	validation	C09M20	M20	0.449464	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C09M20.tsv
+Avocado_train_only_ours	validation	C10M17	M17	0.177822	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C10M17.tsv
+Avocado_train_only_ours	validation	C12M16	M16	0.560669	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C12M16.tsv
+Avocado_train_only_ours	validation	C12M32	M32	0.426605	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C12M32.tsv
+Avocado_train_only_ours	validation	C13M20	M20	0.147491	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C13M20.tsv
+Avocado_train_only_ours	validation	C16M17	M17	0.141404	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C16M17.tsv
+Avocado_train_only_ours	validation	C17M04	M04	0.349421	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C17M04.tsv
+Avocado_train_only_ours	validation	C17M19	M19	0.346398	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C17M19.tsv
+Avocado_train_only_ours	validation	C17M29	M29	0.128387	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C17M29.tsv
+Avocado_train_only_ours	validation	C17M32	M32	0.355709	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C17M32.tsv
+Avocado_train_only_ours	validation	C18M21	M21	0.57362	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C18M21.tsv
+Avocado_train_only_ours	validation	C18M25	M25	0.355682	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C18M25.tsv
+Avocado_train_only_ours	validation	C20M22	M22	0.788428	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C20M22.tsv
+Avocado_train_only_ours	validation	C23M03	M03	0.581422	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C23M03.tsv
+Avocado_train_only_ours	validation	C23M07	M07	0.657326	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C23M07.tsv
+Avocado_train_only_ours	validation	C23M26	M26	0.706089	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C23M26.tsv
+Avocado_train_only_ours	validation	C23M34	M34	0.725301	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C23M34.tsv
+Avocado_train_only_ours	validation	C24M17	M17	0.171195	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C24M17.tsv
+Avocado_train_only_ours	validation	C24M25	M25	0.391686	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C24M25.tsv
+Avocado_train_only_ours	validation	C25M21	M21	0.518534	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C25M21.tsv
+Avocado_train_only_ours	validation	C25M26	M26	0.699827	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C25M26.tsv
+Avocado_train_only_ours	validation	C27M03	M03	0.284455	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C27M03.tsv
+Avocado_train_only_ours	validation	C27M13	M13	0.548255	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C27M13.tsv
+Avocado_train_only_ours	validation	C27M24	M24	0.288783	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C27M24.tsv
+Avocado_train_only_ours	validation	C27M26	M26	0.562641	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C27M26.tsv
+Avocado_train_only_ours	validation	C29M29	M29	0.263242	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C29M29.tsv
+Avocado_train_only_ours	validation	C31M25	M25	0.434852	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C31M25.tsv
+Avocado_train_only_ours	validation	C32M08	M08	0.418778	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C32M08.tsv
+Avocado_train_only_ours	validation	C32M12	M12	0.501238	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C32M12.tsv
+Avocado_train_only_ours	validation	C32M20	M20	0.334515	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C32M20.tsv
+Avocado_train_only_ours	validation	C34M02	M02	0.763152	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C34M02.tsv
+Avocado_train_only_ours	validation	C34M32	M32	0.204156	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C34M32.tsv
+Avocado_train_only_ours	validation	C36M18	M18	0.48254	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C36M18.tsv
+Avocado_train_only_ours	validation	C37M29	M29	0.0651901	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C37M29.tsv
+Avocado_train_only_ours	validation	C45M22	M22	0.435602	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C45M22.tsv
+Avocado_train_only_ours	validation	C46M10	M10	0.654585	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C46M10.tsv
+Avocado_train_only_ours	validation	C46M18	M18	0.374288	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C46M18.tsv
+Avocado_train_only_ours	validation	C46M21	M21	0.627791	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C46M21.tsv
+Avocado_train_only_ours	validation	C46M35	M35	0.701732	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C46M35.tsv
+Avocado_train_only_ours	validation	C47M18	M18	0.664162	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C47M18.tsv
+Avocado_train_only_ours	validation	C48M16	M16	0.44844	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C48M16.tsv
+Avocado_train_only_ours	validation	C50M02	M02	0.680095	/scratch/mforooz/eicx/avocado/avocado_train_only/scores/validation_C50M02.tsv

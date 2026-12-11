@@ -1,0 +1,9 @@
+board	stat	fair	shrink	n_teams
+moesm2	position_all_published	16	16	26
+moesm2	position_scored_only	16	16	26
+moesm2	median_nmse	0.9256112021677599	0.9433378137147403	
+moesm2	n_nmse_above_1	15	6	
+moesm4	position_all_published	15	15	26
+moesm4	position_scored_only	15	15	26
+moesm4	median_nmse	0.9485566715872674	0.9037724014994079	
+moesm4	n_nmse_above_1	25	13	
