@@ -271,3 +271,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice (PI, AskUserQuestion): predict the blind targets with all 3 final-model seeds, about 1,450 CPU-h (483.8 CPU-h per seed, measured).
 - Options: (a) all 3 seeds; (b) 1 seed now and 2 later (two blind scores); (c) 1 seed only.
 - Reason: the fairness rules define the final entry as the 3-seed mean.
+
+## 2026-12-11 PI: next blind score is the two-piece render
+- Choice (PI, AskUserQuestion): a two-piece render per assay class. Shrink toward the mean below the peak range; keep the truth-matched heights above it. Gate on validation first, then one blind score of the current seed-0 entry. The same render then applies to the final 3-seed model.
+- Options: (a) two-piece render; (b) per-assay affine stack with the Average; (c) both in order; (d) wait for the final model.
+- Reason: on the truth-matched entry the background squared errors rank 18-23 of 25 for the broad marks and mse1imp ranks 15-26; the shrink fixed the background (MOESM4 mse rank 18->12) and the truth-matched render fixed the peaks, and the two were never combined. Re-scoring only.
