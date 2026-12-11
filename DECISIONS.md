@@ -255,3 +255,9 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice (PI, AskUserQuestion): render the fair blind predictions at the organizers' processing (ChIP-seq 60 M tags with class-typical fragment length: narrow ~210 bp, broad ~180 bp; DNase-seq/ATAC-seq 100 M tags with a 73 bp window) plus the mixed control (half predicted, half class-average EIC training control), no shrink; score once on MOESM2 and MOESM4.
 - Options: (a) this; (b) the same plus shrink; (c) no blind score, final model at 50 M.
 - Reason: the blind truth is about 1.3-1.8x taller than the 50 M render (blindtruth/REPORT.md), so blind predictions are too short; validation cannot test it (ties 50 M, pconv/REPORT.md). The setting came from diagnosing the blind truth; the paper must say so. Class-level settings only; no per-target metadata.
+
+## 2026-12-11 PI: train the final EIC entry now
+- Choice (PI, AskUserQuestion): train the final miniCANDI on EIC train+val with 3 seeds (same recipe as the train-only seed-0 model behind the blind scores), predict the blind targets, average the 3 seeds, render with the truth-matched setting plus mixed control, and score once on MOESM2 and MOESM4.
+- Options: (a) train now; (b) wait for the genome-wide late-fusion result, then train once; (c) keep working on the background error first.
+- Reason: train+val data and seed averaging are independent of the other fixes, and this gives the true standing of the final protocol. If late fusion helps, a second final training follows. The train-only models stay for validation-based choices.
+- Budget (foreman): about the cost of the earlier 3-seed extended-counts retrain (~970 CPU-h measured then) plus at most 100 CPU-h for blind prediction, render and scoring.
