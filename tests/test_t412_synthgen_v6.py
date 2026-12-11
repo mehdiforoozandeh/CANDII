@@ -349,3 +349,40 @@ def test_priors_v6_build_and_unwire_mapq(tmp_path, v6priors):
     assert "platform.nb_size_mult" in full["_v6"]["not_wired"]
     with pytest.raises(ValueError):
         PV.build(V5, unwire_list=["labplat"])
+
+
+# ------------------------------------------------------------------ GC residual (round 3)
+
+def test_gc_assay_term_switch():
+    P = {"gc_lin.H3K27ac": 3.0, "gc_resid.H3K27ac": -0.5}
+    assert G.gc_assay_term(P, "H3K27ac", True) == 3.0
+    P["gc.average_residual"] = 1.0
+    assert G.gc_assay_term(P, "H3K27ac", True) == -0.5
+    assert G.gc_assay_term(P, "H3K27ac", False) == 3.0        # planted biology: calibrated term
+    assert G.gc_assay_term(P, "H3K4me3", True) == 0.0         # no residual measured: none
+
+
+def _count_digest(td: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    for r in sorted(_rows(td), key=lambda r: r["measurement_id"]):
+        with h5py.File(r["counts_path"].split(":", 1)[1]) as f:
+            for c in sorted(f):
+                h.update(np.ascontiguousarray(f[c][:]).tobytes())
+    return h.hexdigest()
+
+
+def test_gc_residual_key_changes_only_the_assay_gc_term(tmp_path, v6priors):
+    """`gc.average_residual` = 1 with gc_resid.<a> = gc_lin.<a> gives the same counts as the
+    key absent (no other draw moves); residuals of 0 change the counts; the keys load as known."""
+    P, _ = G.load_priors(v6priors)
+    same = {"gc.average_residual": 1.0,
+            **{f"gc_resid.{a}": P.get(f"gc_lin.{a}", 0.0) for a in C.TRACKS}}
+    zero = {"gc.average_residual": 1.0, **{f"gc_resid.{a}": 0.0 for a in C.TRACKS}}
+    td = {n: _v6_generate(tmp_path, n, v6priors, x, library_var="off")
+          for n, x in (("base", None), ("same", same), ("zero", zero))}
+    d = {n: _count_digest(t) for n, t in td.items()}
+    assert d["same"] == d["base"]
+    assert d["zero"] != d["base"]
+    used = json.loads((td["zero"].parents[1] / "synthgen" / "priors_used.json").read_text())
+    assert used["unknown_keys_in_file"] == []

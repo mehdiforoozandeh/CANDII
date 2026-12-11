@@ -326,7 +326,7 @@ def load_priors(path=None) -> tuple[dict, list]:
 #: per-assay and per-parameter version-6 keys (`priors_v6.py`); load_priors accepts them
 V6_PREFIXES = ("noise.a0.", "noise.a1.", "noise.zi.", "library.peak_logsd.",
                "library.peak_scale_bp.", "library.field_logsd.", "library.field_scale_bp.",
-               "nuisance.")
+               "nuisance.", "gc_resid.", "gc.average_residual")
 #: view_effects draw -> nuisance parameter whose measured bounds clip it (version 6). The
 #: platform NB-size multiplier is not bounded: its platform spread was not above the
 #: permutation null (tools/t412/fits/nuisance_bounds.json), so it is not wired.
@@ -1470,6 +1470,17 @@ def mapq0_lost(P: dict, cls: str, lam, lam0, mp, ft: Feat) -> np.ndarray:
     return (q_loc[ft.mapcls] * lam + q_uni[ft.mapcls] * lbar) * ft.valid
 
 
+def gc_assay_term(P: dict, a: str, avg: bool) -> float:
+    """The assay's GC term added to every view's GC slope. Default: `gc_lin.<assay>`, calibrated
+    on planted biology, which has no GC response of its own. Round 3 of version 6
+    (`gc.average_residual` = 1, average biology only): the Average already carries the mean GC
+    response of real tracks, so the term is only the measured residual `gc_resid.<assay>` = median
+    real gc_slope - the Average's own gc_slope (chr21; cruxvault/results/t412_v6_r3)."""
+    if avg and P.get("gc.average_residual", 0.0) > 0.5:
+        return float(P.get(f"gc_resid.{a}", 0.0))
+    return float(P.get(f"gc_lin.{a}", 0.0))
+
+
 def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     ctx = _CTX
     P, feats = ctx.P, ctx.feats
@@ -1496,7 +1507,7 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
         f = 0.0 if a == C.CONTROL else min(0.95, P[f"signal_frac.{a}"] * lab["snr"]
                                            * math.exp(rng.normal(0, P["view.snr_sd"])))
     gc_lin = (lab["gc_lin"] + plat["gc_lin"] + rng.normal(0, P["view.gc_lin_sd"])
-              + P.get(f"gc_lin.{a}", 0.0))       # the assay's calibrated GC term
+              + gc_assay_term(P, a, avg))
     gc_quad = lab["gc_quad"]
     nb = P[f"nb_size.{a}"] * plat["nb_mult"]
     size_fn, zi = None, 0.0
