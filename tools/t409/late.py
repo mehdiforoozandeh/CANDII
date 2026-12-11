@@ -6,7 +6,7 @@ miniCANDI's prediction after both are made.
         -> xcell_regress's outputs. `ontology` reorders every nearest-cell list (the target's
            and each fit cell's): the cells close to the query cell in ontology.tsv first, by score,
            ties by xcell_regress's own similarity order; then the rest in that order. `empirical`
-           is xcell_regress unchanged.
+           is xcell_regress unchanged. --n-nearest sets xcell_regress's N_NEAREST (default 5).
     python -m tools.t409.late blend --a DIR --b DIR --out DIR [--weight-a 0.5]
         [--rescale-b DEPTH --index tracks.tsv]
         -> DIR/counts/<track>.h5, group mu: expm1(w log1p(mu_a) + (1 - w) log1p(mu_b)) per bin,
@@ -63,7 +63,10 @@ def cmd_predict(argv) -> int:
     ap = argparse.ArgumentParser(add_help=False)
     ap.add_argument("--pool", choices=["empirical", "ontology"], default="empirical")
     ap.add_argument("--ontology")
+    ap.add_argument("--n-nearest", type=int)
     a, rest = ap.parse_known_args(argv)
+    if a.n_nearest:
+        XR.N_NEAREST = a.n_nearest   # read at run time by every xcell_regress plan and feature
     if a.pool == "ontology":
         if not a.ontology:
             raise SystemExit("--pool ontology needs --ontology")

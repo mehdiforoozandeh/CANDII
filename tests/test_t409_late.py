@@ -46,3 +46,11 @@ def test_depth_scales_read_the_validation_depth(tmp_path):
     ix = tmp_path / "tracks.tsv"
     ix.write_text("board\ttrack\tdepth_reads\nvalidation\tC1M1\t2e7\nblind\tC1M1\t1e7\n")
     assert LT.depth_scales(ix, 5e7) == {"C1M1": 2.5}
+
+
+def test_predict_n_nearest_sets_the_regression_constant(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(LT.XR, "N_NEAREST", 5)
+    monkeypatch.setattr(LT.XR, "main", lambda argv: seen.update(k=LT.XR.N_NEAREST, argv=argv) or 0)
+    assert LT.cmd_predict(["--n-nearest", "10", "--task", "3"]) == 0
+    assert seen == {"k": 10, "argv": ["predict", "--task", "3"]}
