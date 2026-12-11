@@ -63,11 +63,11 @@ def main(argv=None):
             bad = sorted(set(ids) - src)
             if bad:
                 avg_bad[t] = bad
-            for (c, a) in MIXED_OK:
-                if a == t:
-                    mixed_avg[f"{c}|{a}"] = {"summed": [m for m in ids if f.rows[m]["cell"] == c],
-                                             "final_base": f.train_base.get((c, a)),
-                                             "train_rows": sorted({m.split(".")[0] for m in f.train_tracks.get((c, a), [])})}
+            for (mc, ma) in MIXED_OK:
+                if ma == t:
+                    mixed_avg[f"{mc}|{ma}"] = {"summed": [m for m in ids if f.rows[m]["cell"] == mc],
+                                               "final_base": f.train_base.get((mc, ma)),
+                                               "train_rows": sorted({m.split(".")[0] for m in f.train_tracks.get((mc, ma), [])})}
     rng = np.random.default_rng([0, 1])
     shapes = [len(f.batch(int(final["batch_size"]), rng)["meta"]) for _ in range(2)]
     res = {
@@ -79,14 +79,14 @@ def main(argv=None):
         "added_not_val": sorted(map(str, added - val_all)), "base_dropped": sorted(map(str, set(b.train_tracks) - set(f.train_tracks))),
         "mixed_role_tracks": sorted(str(k) for k, v in roles.items() if len(v) > 1),
         "blind_rows_in_training": blind_in,
-        "mixed_allowed": {f"{c}|{a}": r for (c, a), (_, r) in MIXED_OK.items()},
+        "mixed_allowed": {f"{mc}|{ma}": r for (mc, ma), (_, r) in MIXED_OK.items()},
         "average_h5": final["average_h5"], "average_bad_ids": avg_bad, "mixed_in_average": mixed_avg, "final_train_roles": list(f.train_roles), "batches": shapes,
     }
     ok = (diff == ["average_h5", "final_model", "train_on_validation"] and res["tables_match"]
           and added == val_all - set(MIXED_OK) and mixed == set(MIXED_OK)
           and not res["base_dropped"] and not blind_in and not avg_bad
-          and all(mixed_avg.get(f"{c}|{a}", {}).get("summed") == [b] == [f.train_base.get((c, a))]
-                  for (c, a), (b, _) in MIXED_OK.items()))
+          and all(mixed_avg.get(f"{mc}|{ma}", {}).get("summed") == [mb] == [f.train_base.get((mc, ma))]
+                  for (mc, ma), (mb, _) in MIXED_OK.items()))
     res["ok"] = bool(ok)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
