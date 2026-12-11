@@ -981,3 +981,5 @@ control arm contains (C19). The plan does not settle it.
 - 2026-12-10 C16 retry 1 done (e1c54085): 13/23 vs Average 18, null 7; acf_10kb/100kb too high; hypothesis: Poisson-only noise. Wave 1 complete; code review next.
 - 2026-12-10 review (opus, read-only): 108 tests pass on merged tree; merged C13a C15 C16 C17 C18 C19. C16 note: real acf range built from train+val (plan says val); fit reads no val; accepted. C17 bounds near min/max of 3-6 groups: C20 clipping is expected.
 - 2026-12-10 C14 send back (retry 1): calibration scored per track, gate scores per-assay median curve; "too strict (0.750)" void until recomputed.
+- 2026-12-10 C14 retry 1 accepted (e8cd62b5): Count-model calibration: calibrated (0.967, resampled 2-track subsets; exact events 3/3; SE ~0.057, weak). Merged.
+- 2026-12-10 wave 2 spawned from ada4b13e: C13b, C20.

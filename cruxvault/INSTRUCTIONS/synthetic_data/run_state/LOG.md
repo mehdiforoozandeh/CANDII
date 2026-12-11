@@ -39,3 +39,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-10T23:55Z glossary: blocked reply with autocorrelation
 - 2026-12-10T23:55Z glossary: admitted 'autocorrelation' (English word, Zipf 2.1)
 - 2026-12-10T23:59Z merged 6 of 7 wave-1 chunks; C14 sent back: count-model calibration used the wrong unit, 0.750 void
+- 2026-12-11T00:04Z C14 retry merged: count-model calibration calibrated 0.967 (weak); wave 2 spawned (C13b, C20)
