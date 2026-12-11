@@ -61,3 +61,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-11T10:17Z C24r2 merged: count model 7/8 (was 1/8), failing pairs 31->21; gate still fail; round 3 spawned
 - 2026-12-11T10:18Z glossary: blocked reply with mapq
 - 2026-12-11T10:54Z C24r3 merged: high-weight pass 3/3 (was 1/0), failing pairs 14/10; D33 round 4 targets covariate effects
+- 2026-12-11T11:53Z C24r4 merged: HW 4/2, pairs 9/17, seed floor 8; D34, D35; round 5 and QC effects chunk next
