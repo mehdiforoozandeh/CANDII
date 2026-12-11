@@ -9,6 +9,9 @@
 #   cd /project/compbio-lab/mfa76/t412/code_v6_C25
 #   sbatch tools/t412/mix_job.sh eval   # chr21 eval dir (prep.py eval --chroms chr21)
 #   sbatch tools/t412/mix_job.sh gen    # synthetic set + the share 0.10 and 0.30 tables
+#   sbatch -c 12 --mem=64G tools/t412/mix_job.sh headline <tables> <arm> <seed>
+#                                       # CPU headline scores of a run trained by fastloop_job.sh
+#                                       # with --skip-headline (run.py skips train and fast scores)
 # eval: $DATA/eval/fastloop_chr21 from eic_v1_3_2_c3 and the PE hold-out fold, as fastloop_job.sh
 #       builds the 3-chromosome eval dir, with the sparse set's regions cut to chr21.
 # gen:  set $T/synth/v6_r5_c25 = the round-5 recipe of cruxvault/results/t412_v6_r5/arm_job.sh
@@ -18,7 +21,7 @@
 #       at --syn-frac 0.1 (first 6 cells) and 0.3 (22 cells) into $DATA/arms/v6r5c25__real_aug_syn_f<f>.
 # Each step skips when its output exists.
 set -euo pipefail
-STEP=${1:?eval or gen}
+STEP=${1:?eval, gen or headline}
 T=/project/compbio-lab/mfa76/t412
 CODE=${CODE:-$T/code_v6_C25}
 DATA=$T/data
@@ -53,6 +56,12 @@ gen)
       --out "$DATA/arms/$arm/tables" --name eic_v1_3_2_c3_real_aug_syn
     echo "built $arm"
   done ;;
+headline)
+  TABLES=${2:?}; NAME=${3:?}; SEED=${4:?}
+  export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-12} MKL_NUM_THREADS=${SLURM_CPUS_PER_TASK:-12}
+  $PY tools/t412/fastloop/run.py --tables "$TABLES" --name "$NAME" --seed "$SEED" --device cpu \
+    --workers "${SLURM_CPUS_PER_TASK:-12}" --chroms chr21 --eval-dir "$DATA/eval/fastloop_chr21" \
+    --out-root "$T/fastloop_chr21" ;;
 *) echo "unknown step $STEP"; exit 2 ;;
 esac
 echo "C25_MIX_DONE $STEP $(date -Is)"
