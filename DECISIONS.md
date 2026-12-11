@@ -291,3 +291,7 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice: append the 3 final-model run paths (with their blind-Average checkpoint sha256) to /scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md, cancel the refused chain 30118095/30118107/30118108/30118110/30118119/30118121/30118124, and resubmit it as round 2 (30119855/30119859/30119861, avg 30119866, spread 30119868, render 30119869, collect 30119880).
 - Options: (a) append to the shared freeze file; (b) write a separate E6 freeze file and point the pipeline at it.
 - Reason: the guard refused every task at start-up (PredictRefused: run not named in the freeze file), so no blind data was read. The freeze file is the written record that a run may read blind data, and the PI approved this pass ("predict all 3 seeds"). Appending keeps one record of every run that read this eval set. The pre-change copy is at /scratch/mforooz/t406/E6/check/FREEZE.before_e6.md.
+
+## 2026-12-11 -- PI rulings relayed to the side sessions
+- Synthetic data: PI chose "≤2 fail + effect floor" over "keep repairing" and "both". The realism check passes when at most 2 of 8 main assays fail, each above an effect-size floor calibrated on real-vs-real pairs. Next: a training test on the pilot chromosomes.
+- Cross-cell-type: PI chose "stay pilot, next idea" over "run genome-wide now" and "pause". The genome-wide confirmation of late fusion waits for the end of exploration. Next: intermediate fusion on chr1/8/21.
