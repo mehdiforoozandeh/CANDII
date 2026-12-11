@@ -58,3 +58,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-11T09:44Z PI D32: exploratory stage, pilot chromosomes only, no genome-wide work
 - 2026-12-11T09:45Z glossary: blocked reply with refit
 - 2026-12-11T09:45Z PI D32 refined: genome-wide only to test a pilot-chromosome result at scale
+- 2026-12-11T10:17Z C24r2 merged: count model 7/8 (was 1/8), failing pairs 31->21; gate still fail; round 3 spawned
