@@ -994,6 +994,12 @@ Owns: tools/t412/synthgen.py, tests/test_t412_synthgen_v6.py, tools/t412/priors_
 Serves: G4, G6, G12 (D38, D33)
 Test: PYTHONPATH=$PWD/src:$PWD/tools pytest -q tests/test_t412_synthgen_v6.py && grep -E "^Gate: " cruxvault/results/t412_v6_r7/QC2.md
 
+### C24r8 v6 round 8: remaining effects, DNase enrichment, held-out effect fits   wave R8
+Goal: start from priors_v6_r7.json. (1) Make the effect fits honest: fit the round-7 effect keys (dedup mix and copies, MAPQ-0 GC weights) on real pairs disjoint from those the v1 effects check scores, or show the check's pairs leave none, and report round-7 fits vs held-out fits. (2) Repair what still fails: control paired-end depth (reference gap like histone? then same arm rule), ATAC and control dedup, DNase and control MAPQ-0, DNase top1_share (too low without the field; a weaker DNase field or enrichment term, judged against acf and 1 kb Pearson). Do not change any QC scorer. chr21, 3 seeds (1, 6, 11), D40 gate.
+Owns: tools/t412/synthgen.py, tests/test_t412_synthgen_v6.py, tools/t412/priors_v6_r8.json, cruxvault/results/t412_v6_r8/**
+Serves: G4, G6, G7, G12 (D33, D38, D40)
+Test: PYTHONPATH=$PWD/src:$PWD/tools pytest -q tests/test_t412_synthgen_v6.py && grep -E "^Gate: " cruxvault/results/t412_v6_r8/QC2.md
+
 ## Log
 - 2026-12-10 plan review (cold, opus): amend; 13 must-fix items applied by planner. C10 closed, Solar 513178 cancelled. PI D25: label-only arm = planted-biology synthetic, own category, bar to beat.
 - 2026-12-10 wave 1 spawned from exp/t412-synthetic-data: C13a C14 C15 C16 C17 C18 C19.
@@ -1030,3 +1036,4 @@ Test: PYTHONPATH=$PWD/src:$PWD/tools pytest -q tests/test_t412_synthgen_v6.py &&
 - 2026-12-11 C24r6 accepted, merged: Gate fail 3 seeds; HW 3/2/3 (r5 3/2/4); pairs 17/18/14 (r5 11/12/8; spread 4). H3K4me1 fitted field fixed pearson+top1 3/3 seeds; DNase fitted field fixed top1 but broke acf and 1 kb pearson (+7-8 pairs); DNase enrichment k 1.065 measured, not raised; control fit already per assay. 19.5 CPU-h, jobs 513526-29, 513533-35. Proposed round-7 default (not started, HOLD): drop the DNase field, keep the H3K4me1 field. HOLD until PI rules on gate bar.
 - 2026-12-11 PI D36 (via foreman): gate = at most 2 of 8 HW fail + real-vs-real effect floor fixed before scoring; then training test on pilot chromosomes. C13f spawned.
 - 2026-12-11 C13f accepted (594a7f36, 89cef86b, c855e11e; job 513583): q0.95 floor; real 8-assay 0.990; power 0.625; r4-6 assay bar 9/9, gate fail 9/9 on effects. Hook = session-isolation guard; builders work in the session worktree. PI D37, D38; agent D39. Spawned C13g, C25, C24r7 in parallel (disjoint files, same worktree, commit by path).
+- 2026-12-11 C13g accepted (q 0.00, D40). C24r7 accepted (30b18394): HW fail 4/6/3, pairs 9/13/6 (r6 17/18/14). C24r8 spawned.
