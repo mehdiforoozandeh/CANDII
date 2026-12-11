@@ -306,3 +306,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 ## 2026-12-11 -- PI rulings on synthetic data (second pair)
 - Recalibrate the realism floor to a 90% real pass rate (chosen over keeping q0.95, which passed real sets 0.990 but cut per-assay power from 0.92 to 0.63). The change after one scoring is disclosed in every report.
 - Start the chr21 training test now as exploratory (0/10/30% synthetic, 3 seeds, ~3-6 GPU-h Solar), chosen over holding until the covariate-effect check passes; it overrides the session's D3 for this test only.
+
+## 2026-12-11 -- GitHub sync for outside review (Max's team)
+- Choice: merge chunk/t406-E6 (final-model pipeline, result pending) into the PR branch now; commit a snapshot of the git-ignored orchestration plan and log as `cruxvault/results/t406/ORCHESTRATE_PLAN_AND_LOG.md`; rewrite the PR 82 description as a reviewer guide.
+- Options: keep E6 unmerged until the blind score; leave the plan local.
+- Reason: PI asked that everything be on GitHub and correct so Max's team can find the source of the mismatch; the plan log holds every job id and ruling.
