@@ -530,3 +530,146 @@ def test_atac_pair_keys_change_only_paired_atac(tmp_path, v6priors):
             assert any((a[c][:] != b[c][:]).any() for c in T.CHROMS)
     used = json.loads((td["pairs"].parents[1] / "synthgen" / "priors_used.json").read_text())
     assert used["unknown_keys_in_file"] == []
+
+
+# ------------------------------------------------------------------ round 7: covariate effects
+
+R7_ARMS = ("depth0.50", "mapq0", "nodedup")
+
+
+def _file_digests(td: Path) -> dict:
+    import hashlib
+    out = {}
+    for r in _rows(td):
+        h = hashlib.sha256()
+        with h5py.File(r["counts_path"].split(":", 1)[1]) as f:
+            for c in sorted(f):
+                h.update(np.ascontiguousarray(f[c][:]).tobytes())
+        out[r["measurement_id"]] = h.hexdigest()
+    return out
+
+
+def _r7_keys(dup=True, gc=True) -> dict:
+    k = {}
+    for cls in G.CLASSES:
+        if dup:
+            k[f"dup.mix.{cls}"] = 0.3
+            k[f"dup.cluster_size.{cls}"] = 0.5
+        if gc:
+            for b in range(10):
+                k[f"map.q0_gc.{cls}.{b}"] = 0.5 + 0.1 * b
+    return k
+
+
+def test_round7_neutral_keys_are_bit_exact(tmp_path, v6priors):
+    """dup.mix = 1, dup.cluster_size = 0, flat map.q0_gc weights and arms.depth_pe = 1 give the
+    round-6 counts bit for bit; the keys load as known."""
+    neutral = {}
+    for cls in G.CLASSES:
+        neutral.update({f"dup.mix.{cls}": 1.0, f"dup.cluster_size.{cls}": 0.0,
+                        f"arms.depth_pe.{cls}": 1.0})
+    td = {"base": _v6_generate(tmp_path, "r7base", v6priors, arms=R7_ARMS, library_var="off"),
+          "neutral": _v6_generate(tmp_path, "r7neutral", v6priors, neutral, arms=R7_ARMS,
+                                  library_var="off")}
+    assert _count_digest(td["neutral"]) == _count_digest(td["base"])
+    used = json.loads((td["neutral"].parents[1] / "synthgen" / "priors_used.json").read_text())
+    assert used["unknown_keys_in_file"] == []
+
+
+def test_round7_dup_keys_change_only_the_nodedup_arm():
+    """With one seed, the duplicate mix and cluster keys leave the base and the depth and mapq0
+    arms of a view unchanged and change its nodedup arm (in a whole set the later draws of the
+    cell's stream then differ, so only this view-level check is exact)."""
+    rng0 = np.random.default_rng(2)
+    lam = rng0.gamma(0.5, 0.4, 100_000).astype(np.float32)
+    lost = (0.1 * lam).astype(np.float32)
+    out = {}
+    for name, kw in (("old", {}), ("new", {"dup_mix": 0.3, "dup_k": 0.5})):
+        sim = G.ViewSim("narrow_histone", lam, lost, 5.0, False, 200.0, 50.0, 200.0,
+                        np.random.default_rng(9), 0.13, 0.8, thin_after_dedup=True, **kw)
+        out[name] = {arm: sim.files(arm)[0] for arm in (None, "depth0.50", "mapq0", "nodedup")}
+    for arm in (None, "depth0.50", "mapq0"):
+        assert np.array_equal(out["old"][arm], out["new"][arm]), arm
+    assert not np.array_equal(out["old"]["nodedup"], out["new"]["nodedup"])
+    assert (out["new"]["nodedup"] >= out["new"][None]).all()
+
+
+def test_round7_gc_keys_change_the_mapq0_arm(tmp_path, v6priors):
+    """The GC weights of the lost reads change the mapq0 arms; the set has the same rows."""
+    base = _file_digests(_v6_generate(tmp_path, "r7g0", v6priors, arms=R7_ARMS,
+                                      library_var="off"))
+    gc = _file_digests(_v6_generate(tmp_path, "r7g1", v6priors, _r7_keys(dup=False),
+                                    arms=R7_ARMS, library_var="off"))
+    assert base.keys() == gc.keys()
+    mq = [m for m in base if m.endswith(".mapq0")]
+    assert mq and any(base[m] != gc[m] for m in mq)
+
+
+def test_dup_copies_is_nb_per_bin_and_zero_without_units():
+    """Copies of u units with mean r w per unit and cluster size k: NB(r w u, k u), so the mean is
+    r w u and the variance r w u + (r w)^2 u / k; a bin with no unit gets no copy."""
+    rng = np.random.default_rng(3)
+    u = np.full(400_000, 4, np.int64)
+    u[::2] = 0
+    r, k = 0.2, 0.5
+    a = G.dup_copies(rng, r * u, k * u)
+    assert (a[u == 0] == 0).all()
+    x = a[u > 0].astype(np.float64)
+    m, want_v = r * 4, r * 4 + (r * r) * 4 / k
+    assert abs(x.mean() / m - 1) < 0.02
+    assert abs(x.var() / want_v - 1) < 0.05
+
+
+def test_dup_mix_keeps_the_rate_weighted_mean():
+    """dup.mix a: w = (1 - a) + a w_signal; the rate-weighted mean of w stays 1, and the spread
+    shrinks toward the reads (a = 0: every weight 1)."""
+    lam = np.random.default_rng(0).gamma(0.5, 2.0, 50_000).astype(np.float32)
+    ws = {}
+    for a in (1.0, 0.3, 0.0):
+        sim = G.ViewSim("narrow_histone", lam, np.zeros_like(lam), 5.0, False, 200.0, 50.0,
+                        200.0, np.random.default_rng(1), 0.1, 1.0, dup_mix=a)
+        w = sim.dup_w.astype(np.float64)
+        assert abs((w * lam).sum() / lam.sum() - 1) < 1e-4
+        ws[a] = w
+    assert ws[1.0].std() > ws[0.3].std() > 0
+    assert np.allclose(ws[0.0], 1.0, atol=1e-5)
+
+
+def test_q0_gc_weights_reshape_the_lost_reads_and_keep_the_total():
+    rng = np.random.default_rng(5)
+    n = 20_000
+    ft = G.Feat(gc=rng.random(n).astype(np.float32), cpg=np.zeros(n, np.float32),
+                uniq=np.ones(n, np.float32), valid=np.ones(n, bool),
+                mapcls=rng.integers(0, G.N_MAP, n).astype(np.int8))
+    cls = "narrow_histone"
+    P = {"map.mapq_param_set": "calibrated"}
+    for i in range(G.N_MAP):
+        P[f"map.q0_local_cal.{cls}.{i}"] = 0.1
+        P[f"map.q0_uniform_cal.{cls}.{i}"] = 0.05
+    lam = rng.gamma(1.0, 1.0, n).astype(np.float32)
+    old = G.mapq0_lost(P, cls, lam, lam, None, ft)
+    g = {f"map.q0_gc.{cls}.{b}": 1.0 + b for b in range(10)}
+    new = G.mapq0_lost({**P, **g}, cls, lam, lam, None, ft)
+    assert abs(new.sum() / old.sum() - 1) < 1e-5
+    dec = G.gc_deciles(ft)
+    r = [new[dec == b].sum() / old[dec == b].sum() for b in (0, 9)]
+    assert abs(r[1] / r[0] - 10.0) < 1e-3
+    assert G.q0_gc_weights(P, cls) is None
+
+
+def test_depth_pe_key_drops_only_paired_end_depth_arms(tmp_path, v6priors):
+    keys = {f"arms.depth_pe.{cls}": 0.0 for cls in ("narrow_histone", "broad_histone")}
+    td = _v6_generate(tmp_path, "r7dpe", v6priors, keys, arms=R7_ARMS, library_var="off")
+    rows = _rows(td)
+    by = {r["measurement_id"]: r for r in rows}
+    seen = set()
+    for r in rows:
+        if r["arm_knob"]:
+            continue
+        has = f"{r['experiment']}.pooled.uniform.depth0.50" in by
+        chip = r["assay_class"] in ("narrow_histone", "broad_histone")
+        want = not (chip and r["run_type"] == "paired-ended")
+        assert has == want, (r["measurement_id"], r["run_type"])
+        assert f"{r['experiment']}.pooled.uniform.mapq0" in by
+        seen.add((chip, r["run_type"]))
+    assert (True, "paired-ended") in seen and (True, "single-ended") in seen

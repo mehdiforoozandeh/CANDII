@@ -327,7 +327,8 @@ def load_priors(path=None) -> tuple[dict, list]:
 V6_PREFIXES = ("noise.a0.", "noise.a1.", "noise.zi.", "library.peak_logsd.",
                "library.peak_scale_bp.", "library.field_logsd.", "library.field_scale_bp.",
                "nuisance.", "gc_resid.", "gc.average_residual", "library.var_only.",
-               "access.pair.")
+               "access.pair.", "dup.mix.", "dup.cluster_size.", "map.q0_gc.",
+               "arms.depth_pe.")
 #: view_effects draw -> nuisance parameter whose measured bounds clip it (version 6). The
 #: platform NB-size multiplier is not bounded: its platform spread was not above the
 #: permutation null (tools/t412/fits/nuisance_bounds.json), so it is not wired.
@@ -1037,6 +1038,14 @@ def crop_applies(st: dict, arm: str) -> bool:
             and int(st["read_length"]) > int(value))
 
 
+def depth_applies(st: dict, arm: str, P: dict, cls: str) -> bool:
+    """Round 7: `arms.depth_pe.<class>` = 0 drops the depth arms of the class's paired-end views
+    (the real depth arms of that class are single-end only, so a paired-end depth pair has no
+    real reference). No key: every view gets its depth arms, as before."""
+    return not (ARMS[arm][0] == "depth" and st["run_type"] == "paired-ended"
+                and float(P.get(f"arms.depth_pe.{cls}", 1.0)) < 0.5)
+
+
 def _len_classes(mean_bp: float, sd_bp: float, k: int = 4) -> np.ndarray:
     q = (np.arange(k) + 0.5) / k
     z = np.sqrt(2) * _erfinv(2 * q - 1)
@@ -1060,7 +1069,7 @@ class ViewSim:
                  dup_rate: float | None = None, dup_exp: float = 0.0,
                  dedup_positions: float = 0.0, pe_mult: float = 100.0,
                  thin_after_dedup: bool = False, size_fn=None, zi: float = 0.0,
-                 pairs: list | None = None):
+                 pairs: list | None = None, dup_mix: float = 1.0, dup_k: float = 0.0):
         """size_fn (version 6, noise.model = "trend"): coverage mean -> NB dispersion phi of the
         coverage counts (`noisefit.phi_trend`). The unit size per bin is then set so that the
         coverage, a weighted sum of units over the kernel (`_kernel_moments`), has that
@@ -1095,6 +1104,13 @@ class ViewSim:
             w = np.power(np.maximum(r, 1e-6), dup_exp)
             self.dup_w = (w / max(float((w * lam).sum() / max(lam.sum(), 1e-12)), 1e-12)
                           ).astype(np.float32)
+            # round 7 (`dup.mix.<class>` < 1): only a share of the duplicates follows the local
+            # rate, the rest follow the reads (weight 1); the rate-weighted mean stays 1
+            if dup_mix < 1.0:
+                self.dup_w = ((1.0 - dup_mix) + dup_mix * self.dup_w).astype(np.float32)
+        # round 7 (`dup.cluster_size.<class>` > 0): PCR copies per kept unit ~ NB(mean rate x w,
+        # size k), so a bin's copies are NB(rate w u, k u); 0: Poisson(rate w u), as before
+        self.dup_k = float(dup_k)
         self.access = cls.startswith("accessibility")
         self.idx = np.arange(lam.shape[0])
         self.pairs = bool(pairs) and self.access and paired
@@ -1289,7 +1305,10 @@ class ViewSim:
                     plus = [p + rng.binomial(a, 0.5) for p, a in zip(plus, add)]
             else:                                                   # nodedup
                 w = 1.0 if self.dup_w is None else self.dup_w
-                add = [rng.poisson(self.dup_rate * u * w) for u in units]
+                if self.dup_k > 0:
+                    add = [dup_copies(rng, self.dup_rate * u * w, self.dup_k * u) for u in units]
+                else:
+                    add = [rng.poisson(self.dup_rate * u * w) for u in units]
                 units = [u + a for u, a in zip(units, add)]
                 if plus is not None:
                     plus = [p + rng.binomial(a, 0.5) for p, a in zip(plus, add)]
@@ -1307,6 +1326,17 @@ class ViewSim:
 
 
 DUP_RATE = [0.1]
+
+
+def dup_copies(rng, mean: np.ndarray, size: np.ndarray) -> np.ndarray:
+    """PCR copies of a bin's units: NB(mean, size) where size > 0, else 0 (no unit, no copy)."""
+    mean = np.asarray(mean, np.float64) * np.ones_like(size, np.float64)
+    size = np.asarray(size, np.float64)
+    out = np.zeros(size.shape, np.int64)
+    m = (size > 0) & (mean > 0)
+    if m.any():
+        out[m] = rng.negative_binomial(size[m], size[m] / (size[m] + mean[m]))
+    return out
 
 
 # ------------------------------------------------------------------ generation
@@ -1541,7 +1571,34 @@ def mapq0_lost(P: dict, cls: str, lam, lam0, mp, ft: Feat) -> np.ndarray:
     q_loc = np.array([P[f"map.q0_local{sfx}.{cls}.{i}"] for i in range(N_MAP)], np.float32)
     q_uni = np.array([P[f"map.q0_uniform{sfx}.{cls}.{i}"] for i in range(N_MAP)], np.float32)
     lbar = float(lam[ft.valid].mean()) if ft.valid.any() else 0.0
-    return (q_loc[ft.mapcls] * lam + q_uni[ft.mapcls] * lbar) * ft.valid
+    lost = (q_loc[ft.mapcls] * lam + q_uni[ft.mapcls] * lbar) * ft.valid
+    g = q0_gc_weights(P, cls)
+    if g is None or not ft.valid.any():
+        return lost
+    # round 7: the lost reads of GC decile b (deciles of the chromosome's valid bins) scale by
+    # map.q0_gc.<class>.<b>, renormalized so the chromosome's lost total is unchanged
+    gcb = gc_deciles(ft)
+    tot = float(lost.sum())
+    new = lost * g[gcb]
+    s = float(new.sum())
+    return (new * (tot / s)).astype(lost.dtype) if s > 0 else lost
+
+
+def q0_gc_weights(P: dict, cls: str):
+    """Round 7: the 10 GC-decile weights `map.q0_gc.<class>.<b>` of the MAPQ-0 lost reads, or
+    None when the class has none (version-6 round-6 output)."""
+    k = [f"map.q0_gc.{cls}.{b}" for b in range(10)]
+    if not all(x in P for x in k):
+        return None
+    return np.array([float(P[x]) for x in k], np.float64)
+
+
+def gc_deciles(ft: Feat) -> np.ndarray:
+    """GC decile (0..9) of every bin, cut at the deciles of the valid bins' GC fraction, as QC v2
+    bins GC (`realism.load_features`, one chromosome)."""
+    gc = np.asarray(ft.gc, np.float64)
+    cuts = np.quantile(gc[ft.valid], np.arange(1, 10) / 10)
+    return np.searchsorted(cuts, gc, side="right").astype(np.int64)
 
 
 def access_pairs(P: dict, cls: str) -> list | None:
@@ -1662,7 +1719,9 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
         sims[c] = ViewSim(cls, lam, lost, nb, paired, frag_mean, P["frag.sd_bp"],
                           ext, rng, dup_rate, dup_exp, P["dedup.positions_per_bin"],
                           P["dedup.pe_position_mult"], P["depth.thin_after_dedup"] > 0.5,
-                          size_fn, zi, access_pairs(P, cls) if paired else None)
+                          size_fn, zi, access_pairs(P, cls) if paired else None,
+                          float(P.get(f"dup.mix.{cls}", 1.0)),
+                          float(P.get(f"dup.cluster_size.{cls}", 0.0)))
         for arm in ctx.arms:
             if ARMS[arm][0] == "crop" and crop_applies(st, arm):
                 mc = mappability(ft, int(ARMS[arm][1]), paired, P, cls, z)
@@ -1676,6 +1735,8 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     frip = signal_reads / max(total_reads, 1e-9)
     for arm in [None] + list(ctx.arms):
         if arm is not None and ARMS[arm][0] == "crop" and not crop_applies(st, arm):
+            continue
+        if arm is not None and not depth_applies(st, arm, P, cls):
             continue
         mid = base_mid if arm is None else f"{exp}.pooled.uniform.{arm}"
         arrs = {c: sims[c].files(arm) for c in chroms}
