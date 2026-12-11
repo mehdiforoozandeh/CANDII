@@ -276,3 +276,8 @@ Deferred: PE DNase rebuild (21 bases), p-value head, GBT member. Refuted: TTA, r
 - Choice (PI, AskUserQuestion): a two-piece render per assay class. Shrink toward the mean below the peak range; keep the truth-matched heights above it. Gate on validation first, then one blind score of the current seed-0 entry. The same render then applies to the final 3-seed model.
 - Options: (a) two-piece render; (b) per-assay affine stack with the Average; (c) both in order; (d) wait for the final model.
 - Reason: on the truth-matched entry the background squared errors rank 18-23 of 25 for the broad marks and mse1imp ranks 15-26; the shrink fixed the background (MOESM4 mse rank 18->12) and the truth-matched render fixed the peaks, and the two were never combined. Re-scoring only.
+
+## 2026-12-11 Two-piece render: map form
+- Choice: y = m + rho(x - m) below the class threshold t, y = x at or above t (an upward jump at t). The PI confirmed the two-piece render after the truth-matched explanation, with results wanted within 10 hours.
+- Options: (a) the jump map; (b) a continuous map through (t, t), which lifts every background bin toward t; (c) a slope-1 shift above t, which lowers every peak by (1 - rho)(t - m).
+- Reason: (b) repeats the mean-offset error of the broad-mark k=4 arm, and (c) gives back part of the truth-matched peak gain. The jump map keeps both and is still monotone because t >= m and rho < 1, so gwcorr order and gwspear are unaffected by the jump's order.
