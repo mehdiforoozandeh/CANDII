@@ -976,6 +976,24 @@ Depends on: C13s, C24r6
 Serves: G11, G12, G1 (D36, D30)
 Test: PYTHONPATH=$PWD/src:$PWD/tools pytest -q tests/test_t412_realism2.py && grep -E "^Calibration: |^Gate rounds: " cruxvault/results/t412_qc2_floor/FLOOR.md
 
+### C13g floor recalibrated to the 90% target (D37)   wave QC2
+Goal: choose the floor quantile by a real-only rule: on the floor batch (or a separate tuning batch of real draws), the quantile at which real 8-assay sets pass closest to 0.90; confirm on the held-out gate-test batch; report per-assay power against wrong-assay real sets beside the q0.95 values. Commit the new floor before rescoring. Then rescore once, QC only, all 9 sets of rounds 4-6 (and v4/v5_small). Every report states the bar changed after one scoring (q0.95 first, D36 -> D37).
+Owns: tools/t412/realism2.py, tests/test_t412_realism2.py, cruxvault/results/t412_qc2_floor2/**
+Serves: G11, G12 (D37)
+Test: PYTHONPATH=$PWD/src:$PWD/tools pytest -q tests/test_t412_realism2.py && grep -E "^Calibration: |^Gate rounds: " cruxvault/results/t412_qc2_floor2/FLOOR.md
+
+### C25 exploratory chr21 training test (D38)   wave T1
+Goal: does synthetic data help CANDI training on the pilot chromosome? Synthetic source round-5 priors (D39); allocation per D19 (gap table results/t412_gap); arms: synthetic share 0 (baseline), 0.10, 0.30, plus the relabelling bar (D6, results/t412_share01_control); 3 seeds each; chr21 only (D32). Metrics: imputation, correction (denoising), calibration on held-out real chr21 data, each with seed spread; never the blind board. Labelled exploratory everywhere (overrides D3 for this test only).
+Owns: tools/t412/fastloop/**, tools/t412/mix_job.sh, cruxvault/results/t412_mix_chr21/**
+Serves: G14, G13 (D38, D20, D6)
+Test: grep -E "^Verdict: " cruxvault/results/t412_mix_chr21/RESULT.md
+
+### C24r7 v6 round 7: repair the covariate effects   wave R7
+Goal: default = round 6 without the DNase field, keeping the H3K4me1 field. Repair the failing covariate-effect components of the v1 effects check (depth, dedup, MAPQ, read length) in the generator; dedup is unwired (C21): rewire it in a form that keeps the count model passing, or show why it cannot be. Do not change any QC scorer. chr21, 3 seeds; score with the committed checks; the foreman rescores under the D37 floor.
+Owns: tools/t412/synthgen.py, tests/test_t412_synthgen_v6.py, tools/t412/priors_v6_r7.json, cruxvault/results/t412_v6_r7/**
+Serves: G4, G6, G12 (D38, D33)
+Test: PYTHONPATH=$PWD/src:$PWD/tools pytest -q tests/test_t412_synthgen_v6.py && grep -E "^Gate: " cruxvault/results/t412_v6_r7/QC2.md
+
 ## Log
 - 2026-12-10 plan review (cold, opus): amend; 13 must-fix items applied by planner. C10 closed, Solar 513178 cancelled. PI D25: label-only arm = planted-biology synthetic, own category, bar to beat.
 - 2026-12-10 wave 1 spawned from exp/t412-synthetic-data: C13a C14 C15 C16 C17 C18 C19.
@@ -1011,3 +1029,4 @@ Test: PYTHONPATH=$PWD/src:$PWD/tools pytest -q tests/test_t412_realism2.py && gr
 - 2026-12-11 C24r6 blocked: gate uncalibrated because merged effects_ref v2 (C13t) stores 'too lax' (1.0 > band 0.97); foreman error at C13t review (accepted on D30 target, missed band A1). Foreman reverted qc2_effects.py, its test and fits/effects_ref.json to 669d4844 (v1, calibrated 0.917); D35 suspended; C13t results kept as evidence. Round-6 builder resumed to rescore v6_r6* with v1 and finish.
 - 2026-12-11 C24r6 accepted, merged: Gate fail 3 seeds; HW 3/2/3 (r5 3/2/4); pairs 17/18/14 (r5 11/12/8; spread 4). H3K4me1 fitted field fixed pearson+top1 3/3 seeds; DNase fitted field fixed top1 but broke acf and 1 kb pearson (+7-8 pairs); DNase enrichment k 1.065 measured, not raised; control fit already per assay. 19.5 CPU-h, jobs 513526-29, 513533-35. Proposed round-7 default (not started, HOLD): drop the DNase field, keep the H3K4me1 field. HOLD until PI rules on gate bar.
 - 2026-12-11 PI D36 (via foreman): gate = at most 2 of 8 HW fail + real-vs-real effect floor fixed before scoring; then training test on pilot chromosomes. C13f spawned.
+- 2026-12-11 C13f accepted (594a7f36, 89cef86b, c855e11e; job 513583): q0.95 floor; real 8-assay 0.990; power 0.625; r4-6 assay bar 9/9, gate fail 9/9 on effects. Hook = session-isolation guard; builders work in the session worktree. PI D37, D38; agent D39. Spawned C13g, C25, C24r7 in parallel (disjoint files, same worktree, commit by path).
