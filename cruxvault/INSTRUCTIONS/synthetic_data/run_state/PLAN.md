@@ -968,6 +968,14 @@ are in the Goal section; the PI can reverse any of them in the decisions log.
 Held by the foreman, outside this plan: the wording of D23 against what the label-only
 control arm contains (C19). The plan does not settle it.
 
+### C13f gate bar with an effect-size floor (D36)   wave QC
+Goal: implement the PI's gate bar D36 in the set-level realism check: a synthetic set passes when at most 2 of the 8 high-weight assays fail, and an assay fails only on a statistic that is significant (adjusted p <= alpha, unchanged) AND whose effect size exceeds a per-statistic floor. Effect size = set distance (W1 between per-track value sets) divided by a real-only scale (agent's choice, e.g. the real tracks' per-statistic spread); the floor per statistic = a high quantile (agent's choice, e.g. 95%) of that effect size over held-out real-vs-real calibration sets. Calibrate on real tracks only (no synthetic set may influence the floor); write the floor to the calibration json and COMMIT it before any synthetic set is scored (commit order is the proof). Report the full gate's real pass rate on held-out real 8-assay sets (target >= 0.90) and its power (wrong-assay real sets and v5_small must still fail). Then rescore, QC only, the merged rounds 4, 5 and 6 synthetic sets (all seeds) under the new bar.
+Owns: tools/t412/realism2.py, tests/test_t412_realism2.py, cruxvault/results/t412_qc2_floor/**
+Interfaces: `realism2.py gate` keeps its CLI; new verdict fields per assay: effect, floor, fail_sig_only (significant but under floor); set-level fields: n_hw_fail, gate_rule "<=2 of 8 + floor".
+Depends on: C13s, C24r6
+Serves: G11, G12, G1 (D36, D30)
+Test: PYTHONPATH=$PWD/src:$PWD/tools pytest -q tests/test_t412_realism2.py && grep -E "^Calibration: |^Gate rounds: " cruxvault/results/t412_qc2_floor/FLOOR.md
+
 ## Log
 - 2026-12-10 plan review (cold, opus): amend; 13 must-fix items applied by planner. C10 closed, Solar 513178 cancelled. PI D25: label-only arm = planted-biology synthetic, own category, bar to beat.
 - 2026-12-10 wave 1 spawned from exp/t412-synthetic-data: C13a C14 C15 C16 C17 C18 C19.
@@ -1002,3 +1010,4 @@ control arm contains (C19). The plan does not settle it.
 - 2026-12-11 C24r5 accepted, merged: Gate fail 3 seeds; HW 3/2/4 (r4 4/2/3, spread 2); pairs 11/12/8 (mean 10.3 vs 12.7, spread 4). ATAC fragment pairing fixed (depth fails 25->5-12 of 34); view.snr_sd 1.0->0.213 measured fixed DNase w1_1kb, DNase top1_share now too low. 16.8 CPU-h, jobs 513510-13,513515. STOP RULE HIT: rounds 4 and 5 did not raise HW passing -> report to PI (via foreman overnight). Found: gate = all 8 HW pass, calibration is per assay 0.892 -> real set passes all 8 only ~0.40 (0.892^8); several remaining fails are tiny (0.02-0.03 real widths) but significant with 36 syn vs ~13 real tracks. C24r6 spawned (control libvar size, DNase enrichment).
 - 2026-12-11 C24r6 blocked: gate uncalibrated because merged effects_ref v2 (C13t) stores 'too lax' (1.0 > band 0.97); foreman error at C13t review (accepted on D30 target, missed band A1). Foreman reverted qc2_effects.py, its test and fits/effects_ref.json to 669d4844 (v1, calibrated 0.917); D35 suspended; C13t results kept as evidence. Round-6 builder resumed to rescore v6_r6* with v1 and finish.
 - 2026-12-11 C24r6 accepted, merged: Gate fail 3 seeds; HW 3/2/3 (r5 3/2/4); pairs 17/18/14 (r5 11/12/8; spread 4). H3K4me1 fitted field fixed pearson+top1 3/3 seeds; DNase fitted field fixed top1 but broke acf and 1 kb pearson (+7-8 pairs); DNase enrichment k 1.065 measured, not raised; control fit already per assay. 19.5 CPU-h, jobs 513526-29, 513533-35. Proposed round-7 default (not started, HOLD): drop the DNase field, keep the H3K4me1 field. HOLD until PI rules on gate bar.
+- 2026-12-11 PI D36 (via foreman): gate = at most 2 of 8 HW fail + real-vs-real effect floor fixed before scoring; then training test on pilot chromosomes. C13f spawned.

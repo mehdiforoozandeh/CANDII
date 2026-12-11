@@ -76,3 +76,5 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-11T12:54Z foreman: let round 6 finish and merge, then hold (no new round, training or genome-wide) until the PI rules on the gate bar
 - 2026-12-11T13:25Z effects scorer reverted to v1: v2 was too lax by its own band; D35 suspended; round 6 rescoring
 - 2026-12-11T13:51Z C24r6 merged: H3K4me1 field fixed its failures, DNase field made more; holding for PI gate-bar ruling
+- 2026-12-11T17:45Z PI D36 (via foreman): gate bar = at most 2 of 8 HW assays fail, each failure must clear a real-vs-real effect floor fixed before scoring; then training test on pilot chromosomes. D24/D28 text archived.
+- 2026-12-11T17:45Z D35 full text (archived): A covariate effect is scored only where real pairs exist at its run type: synthetic PE depth pairs have no real reference (histone depth ref SE-only, 219/219 pairs) and are reported not testable, like run type; coverage listed per effect; scorer change in its own QC chunk with recalibration.
