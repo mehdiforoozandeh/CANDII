@@ -1,0 +1,3 @@
+set	n	median_arm	median_control	median_delta	lo95	hi95	n_up
+all	41	0.5528	0.5385	0.0107	0.0023	0.0232	28
+histone	40	0.5506	0.5373	0.0100	0.0020	0.0229	27

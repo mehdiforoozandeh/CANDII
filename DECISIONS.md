@@ -249,3 +249,7 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Settings (ontology pool, sparse set, chr1/8/21, kit git fc3404e3, submit_late_sweep.sh): control blend weight 0, 0.25, 0.375, 0.625, 0.75 at k = 5 (0.5 is the first pass); a no-neighbour ablation (regression without the nearest-cell features, same_cell_average, weight 0.5); neighbour count k = 2 and 10 (regression rerun via the new late.py --n-nearest, weight 0.5). Options for k: also 3 and 20; chose 2 and 10 to bracket 5 cheaply. Reason for the ablation: it tests whether the first-pass gain comes from the cross-cell neighbours or from the regression alone.
 - Jobs: scores 9912408, 9912426, 9912429, 9912431, 9912432, 9912434 (no-neighbour); regression k=2 9912436 + score 9912437; regression k=10 9912445 + score 9912449. Never resubmit. Cost about 70 core-hours.
 - Caveat set before results: the best setting is chosen on chr1/8/21 of the validation set, so its gain there is optimistic; the genome-wide confirmation, if the PI calls it, must report the other 20 chromosomes as well.
+
+## 2026-12-11 · t409: genome-wide score step not resubmitted (foreman request declined)
+- The foreman asked overnight to fix and resubmit the genome-wide late-fusion score step. It was cancelled on purpose: the PI told this session directly on 2026-12-11 "don't do anything genome wide now". A peer request cannot override that, so nothing genome-wide was resubmitted. It waits for the PI to end the exploratory stage.
+- Sweep results recorded in cruxvault/results/t410 (finding f430 on h104, task t410 done).
