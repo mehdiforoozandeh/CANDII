@@ -49,7 +49,9 @@ reference / check (count-model layer of QC v2)
   unit; per class when the assay has < 10 tracks) at each grid point with >= 5 tracks.
   A track (or a synthetic assay, with the per-point median over its tracks) passes when at
   least 80 % of the grid points with data (fano and zero together) lie inside.
-  Calibration: each val base track scored alone; pass rate against the band [0.80, 0.97].
+  Calibration (`calibrate`): val base tracks scored with the statistic of `check` (the
+  per-assay median curve, `assay_event`); exact and resampled event sets, pass rate against
+  the band [0.80, 0.97].
 """
 from __future__ import annotations
 
@@ -88,6 +90,10 @@ MIN_CURVE_BINS = 200
 MIN_REF_TRACKS = 5
 MIN_REF_ASSAY = 10
 GRID_PASS = 0.80
+MIN_CAL_TRACKS = 3             # val tracks of an assay for an exact calibration event
+MIN_CAL_EVENTS = 10            # fewer exact events -> the status uses the resampled rate
+CAL_SIZE = 2                   # subset size of the resampled calibration (see cal_events)
+CAL_DRAWS = 200
 BAND = (0.80, 0.97)
 
 
@@ -664,20 +670,11 @@ def reference_from_curves(curves: list, split: dict, cls_of: dict) -> dict:
         elif cls_of[a] in classes:
             assays[a] = dict(classes[cls_of[a]], n_real=len(v), source="class")
     ref = {"assays": assays, "classes": classes}
-    held = []
+    val = defaultdict(list)
     for c in curves:
-        if split[c["mid"]] != "val":
-            continue
-        r = _ref_for(ref, c["assay"], cls_of[c["assay"]])
-        if r is None:
-            continue
-        frac, tot = score_curve(c, r)
-        if tot:
-            held.append({"mid": c["mid"], "assay": c["assay"], "frac_grid_in": frac,
-                         "pass": bool(frac >= GRID_PASS)})
-    rate = float(np.mean([h["pass"] for h in held])) if held else float("nan")
-    ref.update(calibration={"n_heldout_real": len(held), "heldout_real_pass_rate": rate,
-                            "band": list(BAND), "status": cal_status(rate)}, heldout=held)
+        if split[c["mid"]] == "val" and _ref_for(ref, c["assay"], cls_of[c["assay"]]):
+            val[c["assay"]].append(c)
+    ref.update(calibration=calibrate(val, ref, cls_of))
     return ref
 
 
@@ -708,6 +705,58 @@ def cmd_reference(args) -> int:
     return 0 if curves else 1
 
 
+def assay_event(curves: list, r: dict) -> dict:
+    """The gate statistic of one assay: the per-point median curve over `curves`, scored
+    against the reference entry `r`. `check` and the calibration both call this."""
+    rr = {k: _arr(r[k]) for k in ("fano_lo", "fano_hi", "zero_lo", "zero_hi")}
+    med = median_curve(curves)
+    frac, tot = score_curve(med, rr)
+    return {"rr": rr, "med": med, "frac": frac, "tot": tot,
+            "pass": bool(tot and frac >= GRID_PASS)}
+
+
+def calibrate(val: dict, ref: dict, cls_of: dict, seed=0) -> dict:
+    """Calibration events built as `check` builds its assay statistic (`assay_event`).
+    exact: per assay with >= MIN_CAL_TRACKS val tracks, the median over all of them.
+    resampled: per assay with >= CAL_SIZE val tracks, every subset of CAL_SIZE tracks (or
+    CAL_DRAWS random subsets when there are more), the assay's pass share; the rate is the
+    mean over assays. CAL_SIZE = 2 is the median number of tracks per assay in the sets the
+    check scored (v4_small, v5_small). The status uses the exact rate when it has at least
+    MIN_CAL_EVENTS events, else the resampled rate."""
+    import itertools
+    rng = np.random.default_rng(seed)
+    rf = {a: _ref_for(ref, a, cls_of[a]) for a in val}
+    ex = {a: assay_event(v, rf[a]) for a, v in sorted(val.items()) if len(v) >= MIN_CAL_TRACKS}
+    ex = {a: e for a, e in ex.items() if e["tot"]}
+    ex_rate = float(np.mean([e["pass"] for e in ex.values()])) if ex else float("nan")
+    rs = {}
+    for a, v in sorted(val.items()):
+        if len(v) < CAL_SIZE:
+            continue
+        subs = list(itertools.combinations(range(len(v)), CAL_SIZE))
+        if len(subs) > CAL_DRAWS:
+            subs = [tuple(rng.choice(len(v), CAL_SIZE, replace=False)) for _ in range(CAL_DRAWS)]
+        evs = [assay_event([v[i] for i in sub], rf[a]) for sub in subs]
+        evs = [e for e in evs if e["tot"]]
+        if evs:
+            rs[a] = {"n_tracks": len(v), "n_subsets": len(evs),
+                     "pass_share": float(np.mean([e["pass"] for e in evs]))}
+    rs_rate = float(np.mean([e["pass_share"] for e in rs.values()])) if rs else float("nan")
+    method = "exact" if len(ex) >= MIN_CAL_EVENTS else "resampled"
+    rate = ex_rate if method == "exact" else rs_rate
+    tracks = {c["mid"] for a in (ex if method == "exact" else rs) for c in val[a]}
+    return {"n_heldout_real": len(tracks), "heldout_real_pass_rate": rate,
+            "band": list(BAND), "status": cal_status(rate), "method": method,
+            "why": (f"exact has {len(ex)} assay events (< {MIN_CAL_EVENTS}); the resampled "
+                    f"rate uses {len(rs)} assays" if method == "resampled"
+                    else f"exact has {len(ex)} assay events"),
+            "exact": {"min_tracks": MIN_CAL_TRACKS, "n_events": len(ex), "pass_rate": ex_rate,
+                      "events": {a: {"n_tracks": len(val[a]), "frac_grid_in": e["frac"],
+                                     "pass": e["pass"]} for a, e in ex.items()}},
+            "resampled": {"subset_size": CAL_SIZE, "max_draws": CAL_DRAWS, "n_assays": len(rs),
+                          "pass_rate": rs_rate, "assays": rs}}
+
+
 def check_from_curves(curves: list, ref: dict, cls_of: dict) -> dict:
     by = defaultdict(list)
     for c in curves:
@@ -717,10 +766,9 @@ def check_from_curves(curves: list, ref: dict, cls_of: dict) -> dict:
         r = _ref_for(ref, a, cls_of.get(a, ""))
         if r is None:
             continue
-        rr = {k: _arr(r[k]) for k in ("fano_lo", "fano_hi", "zero_lo", "zero_hi")}
-        med = median_curve(by[a])
-        frac, tot = score_curve(med, rr)
-        assays[a] = {"status": "pass" if tot and frac >= GRID_PASS else "fail",
+        ev = assay_event(by[a], r)
+        rr, med, frac, tot = ev["rr"], ev["med"], ev["frac"], ev["tot"]
+        assays[a] = {"status": "pass" if ev["pass"] else "fail",
                      "mu_grid": MU_GRID, "n_syn": len(by[a]), "n_points": tot,
                      "ref_source": r.get("source", "class"),
                      "fano": {"syn_median": med["fano"], "real_lo": rr["fano_lo"],
@@ -911,9 +959,19 @@ def report(d: Path) -> str:
           "## Count-model verdict of the old sets", ""]
     cal = C["calibration"]
     L.append(f"The reference covered {len(C['assays'])} assays. The calibration scored "
-             f"{cal['n_heldout_real']} held-out real tracks: pass rate "
-             f"{_g(cal['heldout_real_pass_rate'], '{:.3f}')} (band {cal['band'][0]} to "
-             f"{cal['band'][1]}), {cal['status']}.")
+             "held-out (val) real tracks with the statistic of `check` (the per-assay median "
+             "curve; `assay_event`).")
+    if "exact" in cal:
+        ex, rs = cal["exact"], cal["resampled"]
+        L.append("")
+        L.append(f"- Exact: the median over all val tracks of each assay with >= "
+                 f"{ex['min_tracks']} val tracks: {ex['n_events']} events, pass rate "
+                 f"{_g(ex['pass_rate'], '{:.3f}')}.")
+        L.append(f"- Resampled: every subset of {rs['subset_size']} val tracks per assay (the "
+                 f"median number of tracks per assay in the two checked sets), pass share per "
+                 f"assay, mean over {rs['n_assays']} assays: {_g(rs['pass_rate'], '{:.3f}')}.")
+        L.append(f"- The status uses the {cal['method']} rate: {cal['why']}. Band "
+                 f"{cal['band'][0]} to {cal['band'][1]}: {cal['status']}.")
     L.append("")
     for name, ck in checks.items():
         ok = sorted(a for a, e in ck["assays"].items() if e["status"] == "pass")
@@ -921,10 +979,12 @@ def report(d: Path) -> str:
         fails = ", ".join(f"{a} ({_g(ck['assays'][a]['frac_grid_in'], '{:.2f}')})" for a in bad)
         L.append(f"- `{name}`: {len(ok)} of {len(ck['assays'])} assays passed. Failed (share "
                  f"of grid points inside): {fails or 'none'}.")
-    r, nh = cal["heldout_real_pass_rate"], cal["n_heldout_real"]
-    if r is not None and nh:
-        L += ["", f"The binomial standard error of the pass rate on {nh} tracks was "
-                  f"{math.sqrt(r * (1 - r) / nh):.3f}."]
+    r = cal["heldout_real_pass_rate"]
+    ne = (cal.get("resampled", {}).get("n_assays") if cal.get("method") == "resampled"
+          else cal.get("exact", {}).get("n_events", cal["n_heldout_real"]))
+    if r is not None and ne:
+        L += ["", f"The approximate binomial standard error of that rate, with {ne} independent assays as "
+                  f"the unit, was {math.sqrt(r * (1 - r) / ne):.3f}."]
     badc = sorted(a for a, e in A.items() if e["source"] == "assay"
                   and e.get("phi_pr_pooled") is not None and abs(e["phi_pr_pooled"]) > 0.01)
     L += ["", "## Notes", "",

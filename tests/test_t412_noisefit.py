@@ -190,3 +190,35 @@ def test_svg_and_json_clean():
     s = NF.svg_phi({"mu_grid": list(NF.MU_GRID), "assays": {"H3K4me3": e}})
     assert s.startswith("<svg") and "H3K4me3" in s
     assert NF._clean({"a": np.array([1.0, np.nan])}) == {"a": [1.0, None]}
+
+
+def test_calibration_and_check_share_the_scoring_path(monkeypatch):
+    rng = np.random.default_rng(8)
+    n = 80_000
+    valid = np.ones(n, bool)
+    base = np.repeat(_signal(rng, n // 40, mean=2.0), 40)
+    curves, split, cls_of = [], {}, {"A": "cls"}
+    for i in range(24):
+        c = NF.track_curve(_nb(rng, base, 0.3 if i < 20 else 1.5), valid)
+        c.update(mid=f"r{i}", assay="A")
+        split[f"r{i}"] = "train" if i < 20 else "val"
+        curves.append(c)
+    calls = []
+    real = NF.assay_event
+
+    def spy(cs, r):
+        calls.append(len(cs))
+        return real(cs, r)
+    monkeypatch.setattr(NF, "assay_event", spy)
+    ref = NF.reference_from_curves(curves, split, cls_of)
+    n_cal = len(calls)
+    assert n_cal >= 2                         # the exact event and the resampled subsets
+    val = [c for c in curves if split[c["mid"]] == "val"]
+    chk = NF.check_from_curves(val, ref, cls_of)
+    assert len(calls) == n_cal + 1 and calls[-1] == 4
+    cal = ref["calibration"]
+    assert cal["exact"]["n_events"] == 1
+    # the exact event over the 4 val tracks is the check of the same 4 tracks
+    assert cal["exact"]["events"]["A"]["pass"] == (chk["A"]["status"] == "pass")
+    assert cal["exact"]["events"]["A"]["frac_grid_in"] == chk["A"]["frac_grid_in"]
+    assert cal["resampled"]["assays"]["A"]["n_subsets"] == 6 and cal["method"] == "resampled"
