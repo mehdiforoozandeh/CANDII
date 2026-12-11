@@ -54,6 +54,15 @@ cruxvault/results/*
 !cruxvault/results/t412_share01_control/
 !cruxvault/results/t412_v5_fastloop/
 !cruxvault/results/t412_figs/
+!cruxvault/results/t412_qc2_*/
+!cruxvault/results/t412_noise/
+!cruxvault/results/t412_libvar/
+!cruxvault/results/t412_nuisance/
+!cruxvault/results/t412_gap/
+!cruxvault/results/t412_relabel_response/
+!cruxvault/results/t412_v6_*/
+!cruxvault/results/t412_figs_v6/
+!cruxvault/results/t412_covfx_ablation/
 !cruxvault/results/t400/
 !cruxvault/results/t400_encsr806xiu/
 !cruxvault/results/t404/
