@@ -983,3 +983,5 @@ control arm contains (C19). The plan does not settle it.
 - 2026-12-10 C14 send back (retry 1): calibration scored per track, gate scores per-assay median curve; "too strict (0.750)" void until recomputed.
 - 2026-12-10 C14 retry 1 accepted (e8cd62b5): Count-model calibration: calibrated (0.967, resampled 2-track subsets; exact events 3/3; SE ~0.057, weak). Merged.
 - 2026-12-10 wave 2 spawned from ada4b13e: C13b, C20.
+- 2026-12-10 C13b accepted (30f59e7c), merged: Calibration too strict (n/a: no val assay has >=3 gated tracks; correlation coverage 0.704); v4_small 5/27, v5_small 3/27; ungated share 0.489; D27 not implemented. C13r spawned.
+- 2026-12-10 C13r spawned from 4fbdab1f (calibration unit, correlation interval 0.704, D27 nearest settings).
