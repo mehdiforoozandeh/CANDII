@@ -238,3 +238,8 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Scope: ontology-pool late fusion only, validation sparse set only (the regression is defined by the sparse kept inputs, so it has no dense form), all 23 chromosomes (chr1-22, chrX; common.CHROMS23, the board's set). Predictions only, no training.
 - Jobs (submit_gw_late.sh, kit git 3e269a41): control seed-0 fair predictions 9836653 (array 0-42%12, 12 h), ontology regression 9836654 (array 0-42%12, 128 GB), cov + control score + blend + blend score 9836655 (afterok control, afterany regression, because 2 targets fail by construction). Outputs /scratch/mforooz/t409/gw. Never resubmit.
 - Estimated cost about 1,200 core-hours (control: about 3 h per target × 43 × 8 CPUs; regression about 0.5 h per target).
+
+## 2026-12-11 · t409: genome-wide late fusion cancelled (PI)
+- PI, directly: "don't do anything genome wide now. we are in the exploratory stage now. use pilot chromosomes and iterate faster".
+- Action: scancel 9836653 (control fair predictions; 30 of 43 targets had finished, the rest were cancelled while running or pending) and 9836655 (score, never started). 9836654 (regression) had already finished, with 41 of 43 targets done. The partial outputs stay in /scratch/mforooz/t409/gw, unscored. No finding is recorded from them.
+- From now on: exploratory iterations run on the pilot chromosomes (chr1, chr8, chr21; score3 CHROMS3) only. Genome-wide runs wait for a PI request.
