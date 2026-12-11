@@ -161,7 +161,8 @@ def fx(tmp_path_factory):
     R2.load_track, R2.tune = spy_load, spy_tune
     try:
         cal = R2.calibrate(real, feat, excl, t / "cal", expect_high_weight=None,
-                          rule={"power_draws": 1})
+                          rule={"power_draws": 1, "floor_draws": 10, "gate_draws": 10,
+                                "wrong_sets": 50})
     finally:
         R2.load_track, R2.tune = orig_load, orig_tune
     return {"t": t, "feat": feat, "excl": excl, "real": real, "sets": sets, "avg": avg,
@@ -194,7 +195,8 @@ def test_w1_hand_case():
 def _stub():
     q = {"high_weight": ["A"], "cells": [{"assay": "A", "in_real_support": True, "n_syn": 20,
                                           "n_gated": 20, "gated_share": 1.0}],
-         "calibration": {"qc2": "calibrated"},
+         "calibration": {"qc2": "calibrated"}, "alpha": 0.10,
+         "floor": {"stats": {k: {"floor": 0.5} for k in R2.GATE_STATS}, "status": "calibrated"},
          "assays": {"A": {"n_syn_gated": 20, "pass": False, "layers": {
              "validity": {"status": "pass"}, "marginals": {"status": "pass"},
              "correlation": {"status": "pass"}, "count_model": {"status": "not run"}}}}}
@@ -215,7 +217,8 @@ def test_gate_statuses_on_stubs():
     bad = copy.deepcopy(cm)
     bad["assays"]["A"]["status"] = "fail"
     g = R2.apply_gate(copy.deepcopy(q), bad, ef)["gate"]
-    assert g["status"] == "fail" and g["failing_assays"] == ["A"]
+    # D36: one failing high-weight assay of one is within the "<= 2 fail" bar
+    assert g["status"] == "pass" and g["failing_assays"] == ["A"] and g["n_hw_fail"] == 1
     few = copy.deepcopy(q)
     few["assays"]["A"]["n_syn_gated"] = 15
     g = R2.apply_gate(few, cm, ef)["gate"]
@@ -415,6 +418,8 @@ def test_average_copy_fails(fx):
     st = _stats(a)
     assert a["layers"]["marginals"]["status"] == "fail"
     for k in ("acf_25bp", "acf_100bp", "top1_share", "w1_log1p_cpm_1kb"):
+        assert st[k]["sig"], (k, st[k])                   # significant (adjusted p <= alpha)
+    for k in ("acf_25bp", "acf_100bp"):                   # and far above the D36 floor
         assert st[k]["status"] == "fail", (k, st[k])
     c = a["layers"]["correlation"]
     assert c["syn_median"] > c["real_q95"], c
@@ -519,3 +524,117 @@ def test_paired_end_track_gated_by_nearest_settings(fx, tmp_path):
     assert "Nearest settings (D27): 1.000" in md and "| nearest settings |" in md
     with open(tmp_path / "out" / "qc2_tracks.tsv") as fh:
         assert {r["nearest"] for r in csv.DictReader(fh, delimiter="\t")} == {"run type,read length"}
+
+
+# ----------------------------------------------------------------------------- gate bar D36
+
+def _stat(p_adj, distance, q05=0.0, q95=1.0, status=None):
+    return {"n_syn": 20, "n_real": 15, "syn_median": 0.5, "real_median": 0.5, "real_q05": q05,
+            "real_q95": q95, "distance": distance, "p": p_adj, "p_adj": p_adj, "ref": "set depth",
+            "status": status or ("fail" if p_adj <= 0.10 else "pass")}
+
+
+def _assay(stats):
+    corr = stats.pop(R2.CORR)
+    return {"n_syn_gated": 20, "pass": False, "high_weight": True, "layers": {
+        "validity": {"status": "pass"},
+        "marginals": {"status": "fail" if any(v["status"] == "fail" for v in stats.values())
+                      else "pass", "stats": stats},
+        "correlation": corr, "count_model": {"status": "pass"}}}
+
+
+def _q8(n_fail, distance=0.9):
+    """A qc2 stub with 8 high-weight assays; the first n_fail have acf_25bp significant with the
+    given set distance (real 5-95 % range 1)."""
+    hw = [f"A{i}" for i in range(8)]
+    q = {"high_weight": hw, "alpha": 0.10, "cells": [],
+         "calibration": {"qc2": "calibrated"},
+         "floor": {"stats": {k: {"floor": 0.5} for k in R2.GATE_STATS}, "status": "calibrated"},
+         "assays": {}}
+    for i, a in enumerate(hw):
+        st = {k: _stat(0.8, 0.01) for k in R2.GATE_STATS}
+        if i < n_fail:
+            st["acf_25bp"] = _stat(0.01, distance)
+        q["assays"][a] = _assay(st)
+    cm = {"assays": {a: {"status": "pass"} for a in hw}, "calibration": {"status": "calibrated"}}
+    ef = {"covariates": {k: {"status": "pass"} for k in R2.EFFECT_KEYS},
+          "calibration": {"status": "calibrated"}}
+    return q, cm, ef
+
+
+def test_tiny_significant_difference_under_floor_does_not_fail():
+    q, cm, ef = _q8(8, distance=0.02)            # significant everywhere, effect 0.02 < 0.5
+    g = R2.apply_gate(q, cm, ef)["gate"]
+    assert g["status"] == "pass" and g["n_hw_fail"] == 0 and g["gate_rule"] == R2.GATE_RULE
+    a = q["assays"]["A0"]
+    assert a["pass"] and a["fail_sig_only"] == ["acf_25bp"]
+    assert a["effect"]["acf_25bp"] == pytest.approx(0.02) and a["floor"]["acf_25bp"] == 0.5
+    s = a["layers"]["marginals"]["stats"]["acf_25bp"]
+    assert s["sig"] and s["status"] == "pass"
+    # the same distance in units of a narrow real range clears the floor
+    q, cm, ef = _q8(1, distance=0.02)
+    q["assays"]["A0"]["layers"]["marginals"]["stats"]["acf_25bp"]["real_q95"] = 0.03
+    g = R2.apply_gate(q, cm, ef)["gate"]
+    assert g["failing_assays"] == ["A0"] and g["status"] == "pass"   # 1 of 8 fails: still pass
+    # idempotent: a second gate pass gives the same verdict
+    assert R2.apply_gate(q, cm, ef)["gate"]["failing_assays"] == ["A0"]
+
+
+def test_three_failing_assays_fail_the_gate():
+    for n, want in ((0, "pass"), (2, "pass"), (3, "fail"), (8, "fail")):
+        q, cm, ef = _q8(n)
+        g = R2.apply_gate(q, cm, ef)["gate"]
+        assert g["n_hw_fail"] == n and g["status"] == want, (n, g)
+        assert g["assay_bar"] == ("pass" if n <= R2.MAX_HW_FAIL else "fail")
+    q, cm, ef = _q8(2)
+    ef["covariates"]["nodedup"]["status"] = "fail"       # the effects verdict is unchanged
+    assert R2.apply_gate(q, cm, ef)["gate"]["status"] == "fail"
+    q, cm, ef = _q8(0)
+    del q["floor"]                                       # no floor: never a silent pass
+    assert R2.apply_gate(q, cm, ef)["gate"]["status"] == "incomplete"
+
+
+def test_floor_fail_and_effect_size():
+    floors = {k: 0.5 for k in R2.GATE_STATS}
+    pa = [0.5] * len(R2.GATE_STATS)
+    ef = [0.1] * len(R2.GATE_STATS)
+    assert not R2.floor_fail(pa, ef, 0.01, 0.10, floors)["fail"]
+    pa[0], ef[0] = 0.01, 0.4
+    x = R2.floor_fail(pa, ef, 0.01, 0.10, floors)
+    assert not x["fail"] and x["fail_sig_only"] == [R2.GATE_STATS[0]]
+    ef[0] = 0.6
+    assert R2.floor_fail(pa, ef, 0.01, 0.10, floors)["fail_stats"] == [R2.GATE_STATS[0]]
+    assert R2.floor_fail(pa, [0.1] * 11, 0.01, 0.10, None)["fail"]      # no floor: p alone
+    assert not R2.floor_fail(pa, ef, 0.5, 0.10, floors)["testable"]
+    assert R2.effect_size(None, 1.0) == math.inf and R2.effect_size(0.2, 0.0) == math.inf
+    assert R2.effect_size(0.0, 0.0) == 0.0 and R2.effect_size(0.3, 0.6) == pytest.approx(0.5)
+    assert R2._poisson_binom_pass([0.0] * 8, 2) == 1.0
+    assert R2._poisson_binom_pass([1.0] * 3 + [0.0] * 5, 2) == 0.0
+
+
+def test_floor_is_computed_from_real_sets_only(fx):
+    cal = fx["cal"]
+    fb = cal["floor"]
+    ev = fb["events"]
+    assert fb["n_floor_sets"] == len(ev["floor"]) == 12 * 10
+    assert all(e["kind"] == "floor" and e["from"] == e["assay"] for e in ev["floor"])
+    assert all(e["kind"] == "gate" for e in ev["gate"]) and len(ev["gate"]) == 12 * 10
+    # the floor is the 0.95 quantile over the floor batch alone (the gate batch is held out)
+    re = R2.compute_floor(ev["floor"], 0.95)
+    for k in R2.GATE_STATS:
+        assert fb["stats"][k]["floor"] == pytest.approx(re[k]["floor"]), k
+        assert fb["stats"][k]["floor"] > 0
+    assert R2.compute_floor(ev["gate"], 0.95) != re
+    gt = fb["gate_test"]
+    assert gt["n_sets"] == 10 and 0.0 <= gt["rate"] <= 1.0
+    assert gt["rate"] >= gt["no_floor"]["rate"]
+    assert fb["status"] in ("calibrated", "too strict")
+    assert fb["power"]["wrong_sets"] == 50
+    js = json.loads(fx["cal_path"].read_text())
+    assert js["floor"]["stats"] == fb["stats"] and fx["cal_path"].stat().st_size < 1 << 20
+    # scoring a synthetic set reads the floor; it never changes it
+    q = _run(fx, "fresh")
+    assert {k: v["floor"] for k, v in q["floor"]["stats"].items()} == \
+        {k: v["floor"] for k, v in fb["stats"].items()}
+    assert q["floor"]["sha256"] == q["calibration_sha256"]
+    assert "fail_sig_only" in q["assays"][TARGET] and q["gate"]["gate_rule"] == R2.GATE_RULE

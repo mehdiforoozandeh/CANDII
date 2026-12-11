@@ -46,6 +46,14 @@ compared with the SET of real training tracks:
               reference cells (the cause of the per-track rule's failure, C13r).
   testable    A set whose most extreme split still has adjusted p > alpha cannot fail (e.g. one
               track against 15); its statistics are "not run".
+  floor (D36) A statistic fails only when it is significant AND its effect size (set distance /
+              the 5-95 % range of the real per-track values) exceeds the statistic's floor: the
+              0.95 quantile of the effect over a batch of held-out real-vs-real sets. The floor
+              is fixed in `calibrate` from real sets only; `run` and `gate` only read it.
+  gate (D36)  A synthetic set passes when at most 2 high-weight assays fail (any layer) and no
+              wired covariate-effect component fails ("<=2 of 8 + floor"). `calibrate` reports
+              the bar's pass rate on a third batch of held-out real sets (one per assay per
+              draw), apart from the floor batch, and its power on wrong-assay real sets.
 
 Layers per assay: validity (integer, non-negative, finite counts; full chromosome length;
 vocabulary; run type, read length, depth, dedup, MAPQ well formed; no byte copy of a real track);
@@ -107,7 +115,11 @@ REPORT_STATS = MARG_SCALAR
 VALUE_STATS = GATE_STATS + REPORT_STATS
 DEFAULT_RULE = {"alpha": ALPHA, "alpha_grid": [0.05, 0.075, 0.10, 0.125, 0.15],
                 "perms": 2000, "depth_quantile": 0.10, "grid_log2": 0.25, "max_set": MIN_GATED,
-                "draws": 25, "power_draws": 3, "ref_unit": "pooled"}
+                "draws": 25, "power_draws": 3, "ref_unit": "pooled",
+                "floor_q": 0.95, "floor_draws": 50, "gate_draws": 100, "wrong_sets": 1000}
+MAX_HW_FAIL = 2                                      # D36: a set passes with <= 2 failing HW assays
+GATE_RULE = "<=2 of 8 + floor"
+SCALE_RULE = "real 5-95 % range"                     # effect = set distance / this real-only scale
 COMPONENTS = {"depth": ("depth0.50", "depth0.25", "depth0.125"), "dedup": ("nodedup",),
               "mapq": ("mapq0",), "readlen": ("readlen",)}
 EFFECT_KEYS = ("depth0.50", "depth0.25", "depth0.125", "nodedup", "mapq0", "readlen", "runtype")
@@ -528,6 +540,77 @@ def verdict(test: dict, alpha: float) -> dict:
                           for i, k in enumerate(GATE_STATS[:p.size])}}
 
 
+# ----------------------------------------------------------------------------- effect floor (D36)
+
+def real_scale(vr) -> float:
+    """The real-only scale of one statistic: the 5-95 % range of the real per-track values."""
+    return _q(vr, 0.95) - _q(vr, 0.05)
+
+
+def effect_size(d, scale) -> float:
+    """Set distance in units of the real scale. An undefined distance (an undefined synthetic
+    value) or a zero scale with a positive distance is +inf (it clears every floor); a finite
+    distance with an undefined scale is NaN (also treated as clearing the floor)."""
+    d = float("nan") if d is None else float(d)
+    sc = float("nan") if scale is None else float(scale)
+    if not np.isfinite(d):
+        return float("inf")
+    if not np.isfinite(sc):
+        return float("nan")
+    if sc <= 0:
+        return float("inf") if d > 0 else 0.0
+    return d / sc
+
+
+def set_effects(res) -> np.ndarray:
+    """Effect size of every gate statistic of an `evaluate` result (scale from its real side);
+    NaN for a statistic that was not run."""
+    t = res["test"]
+    out = np.full(len(GATE_STATS), np.nan)
+    for i in range(len(GATE_STATS)):
+        if np.isfinite(t["p_adj"][i]):
+            out[i] = effect_size(t["d"][i], real_scale(res["vr"][:, i]))
+    return out
+
+
+def floor_fail(p_adj, effect, set_floor, alpha, floors) -> dict:
+    """D36 verdict of one assay set: a statistic fails when its adjusted p <= alpha AND its effect
+    exceeds the floor of that statistic (an undefined effect counts as exceeding; floors None:
+    significance alone). The set fails when it is testable and any statistic fails. Returns
+    testable, fail, fail_stats, fail_sig_only (significant but under the floor)."""
+    pa = np.asarray([np.nan if x is None else x for x in p_adj], float)
+    ef = np.asarray([np.nan if x is None else x for x in effect], float)
+    run = np.isfinite(pa)
+    testable = bool(set_floor <= alpha + 1e-12) and bool(run.any())
+    fs, so = [], []
+    for i, k in enumerate(GATE_STATS):
+        if not (run[i] and pa[i] <= alpha + 1e-12):
+            continue
+        fl = None if floors is None else floors.get(k)
+        (fs if fl is None or not ef[i] <= fl else so).append(k)
+    return {"testable": testable, "fail": bool(testable and fs), "fail_stats": fs,
+            "fail_sig_only": so}
+
+
+def compute_floor(evs, q: float) -> dict:
+    """Per gate statistic: the q quantile of the effect size over real-vs-real sets (finite
+    effects only). evs: records with "effect" lists in GATE_STATS order."""
+    out = {}
+    for i, k in enumerate(GATE_STATS):
+        v = [e["effect"][i] for e in evs
+             if e["effect"][i] is not None and np.isfinite(e["effect"][i])]
+        out[k] = {"floor": float(np.quantile(v, q)) if v else None, "n": len(v),
+                  "median": float(np.median(v)) if v else None}
+    return out
+
+
+def floors_of(fb) -> dict | None:
+    """stat -> floor value of a floor block (None when there is no usable floor)."""
+    if not fb or not fb.get("stats"):
+        return None
+    return {k: v["floor"] for k, v in fb["stats"].items() if v.get("floor") is not None}
+
+
 # ----------------------------------------------------------------------------- calibrate
 
 def _ref_base(rows, P):
@@ -551,16 +634,33 @@ def binom_se(p, n):
 
 
 def _ev_record(ev, res) -> dict:
+    """Event record. Every kind carries `effect` (list in GATE_STATS order; inf -> 1e9). The
+    floor and gate-test kinds are compact (p_adj as a list, no unadjusted p) to keep the
+    calibration json under 1 MB."""
     t = res["test"]
 
     def rd(x):
+        if np.isposinf(x):
+            return 1e9
         return None if not np.isfinite(x) else round(float(x), 5)
 
-    return {"kind": ev["kind"], "assay": ev["assay"], "from": ev.get("from", ev["assay"]),
-            "m": t["m"], "n": t["n"], "L": ev["L"], "floor": round(float(t["floor"]), 5),
-            "n_splits": t["n_splits"],
-            "p": {k: rd(t["p"][i]) for i, k in enumerate(GATE_STATS)},
-            "p_adj": {k: rd(t["p_adj"][i]) for i, k in enumerate(GATE_STATS)}}
+    eff = [rd(x) for x in set_effects(res)]
+    base = {"kind": ev["kind"], "assay": ev["assay"], "from": ev.get("from", ev["assay"]),
+            "m": t["m"], "n": t["n"], "L": ev["L"], "floor": round(float(t["floor"]), 5)}
+    if ev["kind"] in ("floor", "gate"):
+        return dict(base, draw=ev.get("draw"), p_adj=[rd(x) for x in t["p_adj"]], effect=eff)
+    return dict(base, n_splits=t["n_splits"],
+                p={k: rd(t["p"][i]) for i, k in enumerate(GATE_STATS)},
+                p_adj={k: rd(t["p_adj"][i]) for i, k in enumerate(GATE_STATS)}, effect=eff)
+
+
+def _pa_list(e) -> list:
+    pa = e["p_adj"]
+    return [pa[k] for k in GATE_STATS] if isinstance(pa, dict) else list(pa)
+
+
+def _floor_rec(e, alpha, floors) -> dict:
+    return floor_fail(_pa_list(e), e["effect"], e["floor"], alpha, floors)
 
 
 def _verdict_rec(e, alpha) -> dict:
@@ -676,14 +776,33 @@ def calibrate(real_dir, features, exclude, out, chroms=("chr21",), seed=0, worke
                 if len(R) >= MIN_REF:
                     power_evs.append({"kind": "power", "assay": a, "from": b, "S": S, "R": R,
                                       "L": L})
+    # D36: two more batches of held-out real sets, from their own generator (the draws above are
+    # unchanged): "floor" sets fix the effect floor, "gate" sets measure the gate's real pass rate
+    rng2 = np.random.default_rng([seed, 36])
+    extra_evs = {"floor": [], "gate": []}
+    for kind, nd in (("floor", P["floor_draws"]), ("gate", P["gate_draws"])):
+        for a in hw:
+            n = len(refs[a])
+            k = min(P["max_set"], n // 2)
+            for d in range(nd):
+                S = [refs[a][i] for i in sorted(rng2.choice(n, k, replace=False))]
+                L = set_level(L0[a], [ld[x] for x, _ in S], g)
+                R = ref_set(a, L, {x for x, _ in S})
+                if len(R) >= MIN_REF:
+                    extra_evs[kind].append({"kind": kind, "assay": a, "S": S, "R": R, "L": L,
+                                            "draw": d})
     _F = load_features(features, chroms)
     bymid = {r["measurement_id"]: r for r in base}
-    recs = load_all(thin_tasks(_needs(train_evs + power_evs), bymid, by, real_dir), workers, seed)
+    recs = load_all(thin_tasks(_needs(train_evs + power_evs + extra_evs["floor"]
+                                      + extra_evs["gate"]), bymid, by, real_dir), workers, seed)
     cache = {}
     tr = _run_events(train_evs, recs, P, seed, cache)
     pw = _run_events(power_evs, recs, P, seed + 1, cache)
     tuned = tune(tr, P)
     P["alpha"] = tuned["alpha"]
+    fl_evs = _run_events(extra_evs["floor"], recs, P, seed + 3, cache)
+    floor_stats = compute_floor(fl_evs, P["floor_q"])          # fixed here, from real sets only
+    gt_evs = _run_events(extra_evs["gate"], recs, P, seed + 4, cache)
 
     # phase 2: val, once, against the full training set
     val = [r for r in rows if r.get("in_eic") == "val" and r.get("unit") == P["ref_unit"]
@@ -739,11 +858,98 @@ def calibrate(real_dir, features, exclude, out, chroms=("chr21",), seed=0, worke
            "calibration": {"rate": rate, "se": s_all["se"], "n_testable": s_all["n_testable"],
                            "per_stat": s_all["per_stat"], "alpha": alpha,
                            "band": list(BAND), "status": _status(rate)},
+           "floor": floor_block(floor_stats, fl_evs, gt_evs, pw, vr, hw, P, seed),
            "seconds": round(time.time() - t0, 1)}
     res = CM._jsonable(res)
-    (out / "qc2_calibration.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    # compact json: the event lists would pass 1 MB with indentation
+    (out / "qc2_calibration.json").write_text(json.dumps(res, separators=(",", ":")),
+                                              encoding="utf-8")
     (out / "CALIBRATION.md").write_text(cal_markdown(res), encoding="utf-8")
     return res
+
+
+def _poisson_binom_pass(rates, k_max) -> float:
+    """P(at most k_max of independent assays fail), from per-assay fail rates."""
+    pr = np.zeros(len(rates) + 1)
+    pr[0] = 1.0
+    for r in rates:
+        pr[1:] = pr[1:] * (1 - r) + pr[:-1] * r
+        pr[0] *= 1 - r
+    return float(pr[:k_max + 1].sum())
+
+
+def multi_assay_sets(evs, hw, alpha, floors) -> dict:
+    """Group held-out real events by draw index into one set per draw with every high-weight
+    assay; a set passes when at most MAX_HW_FAIL assays fail (untestable = not failing)."""
+    by = defaultdict(dict)
+    for e in evs:
+        by[e["draw"]][e["assay"]] = _floor_rec(e, alpha, floors)["fail"]
+    nf = [sum(d.values()) for d in by.values() if set(d) == set(hw)]
+    passed = [n <= MAX_HW_FAIL for n in nf]
+    r = float(np.mean(passed)) if passed else None
+    return {"n_sets": len(nf), "rate": r, "se": binom_se(r, len(nf)),
+            "n_hw_fail_hist": {str(k): v for k, v in sorted(Counter(nf).items())}}
+
+
+def floor_block(floor_stats, fl_evs, gt_evs, pw, vr, hw, P, seed) -> dict:
+    """The D36 floor, and the gate's real pass rate (gate-test batch, never used for the floor)
+    and power (wrong-assay real sets) under it."""
+    alpha, floors = P["alpha"], {k: v["floor"] for k, v in floor_stats.items()
+                                 if v["floor"] is not None}
+    full = multi_assay_sets(gt_evs, hw, alpha, floors)
+    nofl = multi_assay_sets(gt_evs, hw, alpha, None)
+    per_a = defaultdict(lambda: {"n": 0, "fail": 0, "fail_sig": 0})
+    so = Counter()
+    for e in gt_evs:
+        x, y = _floor_rec(e, alpha, floors), _floor_rec(e, alpha, None)
+        pa = per_a[e["assay"]]
+        pa["n"] += 1
+        pa["fail"] += x["fail"]
+        pa["fail_sig"] += y["fail"]
+        so.update(x["fail_sig_only"] if x["testable"] else [])
+    rates = [per_a[a]["fail"] / per_a[a]["n"] for a in hw if per_a[a]["n"]]
+    # power: per wrong pair, and random sets of one wrong-assay real set per target assay
+    pairs, by_t = defaultdict(list), defaultdict(list)
+    for e in pw:
+        f = _floor_rec(e, alpha, floors)["fail"]
+        pairs[f"{e['from']} as {e['assay']}"].append(f)
+        by_t[e["assay"]].append(f)
+    rng = np.random.default_rng([seed, 37])
+    wf = []
+    if all(by_t.get(a) for a in hw):
+        for _ in range(P["wrong_sets"]):
+            wf.append(sum(by_t[a][rng.integers(len(by_t[a]))] for a in hw) > MAX_HW_FAIL)
+    best = {}                                            # hardest impostor per target assay
+    for k, v in pairs.items():
+        b, a = k.split(" as ")
+        if a not in best or np.mean(v) < best[a][1]:
+            best[a] = (b, float(np.mean(v)))
+    hard_nf = sum(v[1] for v in best.values())
+    vf = [_floor_rec(e, alpha, floors) for e in vr]
+    vt = [x for x in vf if x["testable"]]
+    rate = full["rate"]
+    st = ("not measurable" if rate is None else
+          "calibrated" if rate >= NOMINAL else "too strict")
+    return {"rule": GATE_RULE, "max_hw_fail": MAX_HW_FAIL, "quantile": P["floor_q"],
+            "scale": SCALE_RULE, "effect": "set distance (Wasserstein-1) / scale",
+            "source": "held-out real-vs-real training sets (floor batch), no synthetic data",
+            "stats": floor_stats, "n_floor_sets": len(fl_evs),
+            "gate_test": dict(full, per_assay={a: dict(v, fail_rate=v["fail"] / v["n"])
+                                                for a, v in sorted(per_a.items())},
+                              expected_rate=_poisson_binom_pass(rates, MAX_HW_FAIL),
+                              no_floor=nofl, n_events=len(gt_evs),
+                              sig_only_stats=dict(so)),
+            "power": {"pair_fail": {k: float(np.mean(v)) for k, v in sorted(pairs.items())},
+                      "assay_fail_rate": (float(np.mean([f for v in pairs.values() for f in v]))
+                                          if pairs else None),
+                      "wrong_sets": len(wf),
+                      "wrong_set_fail_rate": float(np.mean(wf)) if wf else None,
+                      "hardest_impostor": {a: {"from": b, "fail_rate": r}
+                                           for a, (b, r) in sorted(best.items())},
+                      "hardest_expected_n_fail": hard_nf},
+            "val": {"n_sets": len(vr), "n_testable": len(vt),
+                    "fail": sum(x["fail"] for x in vt)},
+            "events": {"floor": fl_evs, "gate": gt_evs}, "status": st}
 
 
 def _f(x, nd=3) -> str:
@@ -788,6 +994,35 @@ def cal_markdown(res) -> str:
           f"{pw['n_testable']} testable wrong-assay sets; fail rate {_f(pw['fail_rate'])}.", "",
           "| wrong set | fail share |", "|---|---|"]
     L += [f"| {k} | {_f(v, 2)} |" for k, v in pw["pairs"].items()]
+    fb = res.get("floor")
+    if fb:
+        gt, po = fb["gate_test"], fb["power"]
+        L += ["", f"## Gate bar D36: {fb['rule']}", "",
+              f"Effect = set distance / {fb['scale']} of the real tracks. Floor per statistic = "
+              f"the {fb['quantile']} quantile of the effect over {fb['n_floor_sets']} held-out "
+              "real-vs-real sets (floor batch). A statistic fails when adjusted p <= alpha AND "
+              "effect > floor; a set of assays passes when at most "
+              f"{fb['max_hw_fail']} high-weight assays fail.", "",
+              "| statistic | floor | median effect (real) | n |", "|---|---|---|---|"]
+        L += [f"| {k} | {_f(v['floor'], 4)} | {_f(v['median'], 4)} | {v['n']} |"
+              for k, v in fb["stats"].items()]
+        L += ["", f"Gate-test batch ({gt['n_sets']} sets of {len(res['high_weight'])} assays, "
+              "drawn apart from the floor batch): pass rate "
+              f"{_f(gt['rate'])} (SE {_f(gt['se'])}; Poisson-binomial from per-assay rates "
+              f"{_f(gt['expected_rate'])}); without the floor {_f(gt['no_floor']['rate'])}. "
+              f"Failing assays per set: {gt['n_hw_fail_hist']}.", "",
+              "| assay | sets | fail (floor) | fail (significance only) |", "|---|---|---|---|"]
+        L += [f"| {a} | {v['n']} | {_f(v['fail_rate'])} | {_f(v['fail_sig'] / v['n'])} |"
+              for a, v in gt["per_assay"].items()]
+        L += ["", f"Power under the floor: wrong-assay assay sets fail at "
+              f"{_f(po['assay_fail_rate'])}; random wrong {len(res['high_weight'])}-assay sets "
+              f"fail at {_f(po['wrong_set_fail_rate'])} ({po['wrong_sets']} sets); hardest "
+              f"impostor per assay, expected failing assays {_f(po['hardest_expected_n_fail'], 2)}.",
+              "", "| target | hardest impostor | its fail rate |", "|---|---|---|"]
+        L += [f"| {a} | {v['from']} | {_f(v['fail_rate'], 2)} |"
+              for a, v in po["hardest_impostor"].items()]
+        L += ["", f"Floor: {fb['status']} (gate pass rate {_f(gt['rate'])}, SE {_f(gt['se'])}, "
+              f"{gt['n_sets']} held-out real sets)"]
     L += ["", f"Band {ca['band']} (nominal {NOMINAL}); the verdict uses the pooled rate.", "",
           f"Calibration: {ca['status']} ({_f(ca['rate'])}; held-out real set pass rate, SE "
           f"{_f(ca['se'])}, {ca['n_testable']} testable sets, alpha {ca['alpha']})", ""]
@@ -1031,6 +1266,7 @@ def run(real_dir, syn_dir, features, exclude, calibration, out, chroms=("chr21",
          "nearest_share": (sum(bool(t["score"]["nearest"]) for t in tracks) / len(tracks)
                            if tracks else None),
          "nearest_axes": dict(Counter(x for t in tracks for x in t["score"]["nearest"])),
+         "floor": floor_ref(cal, cal_path),
          "effects": {}, "calibration": {"qc2": cal["calibration"]["status"],
                                         "count_model": "not run", "effects": "not run"},
          "gate": {}}
@@ -1078,10 +1314,74 @@ def component_status(eff: dict, comp: str) -> str:
     return "pass"
 
 
-def apply_gate(q: dict, cm=None, ef=None, unwired=()) -> dict:
-    """Fill count_model, effects, calibration, assay `pass` and `gate` of a qc2 dict (in place)."""
+def floor_ref(cal, path) -> dict | None:
+    """The floor block of a calibration json without its event lists, with the file and hash."""
+    fb = cal.get("floor")
+    if not fb:
+        return None
+    out = {k: fb[k] for k in ("rule", "max_hw_fail", "quantile", "scale", "effect", "source",
+                              "stats", "n_floor_sets", "status") if k in fb}
+    gt = fb.get("gate_test", {})
+    out["gate_test"] = {k: gt.get(k) for k in ("n_sets", "rate", "se")}
+    out["file"] = str(path)
+    out["sha256"] = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return out
+
+
+def apply_floor(e: dict, alpha: float, floors) -> None:
+    """D36 statuses of one assay of a qc2 dict (in place), from each statistic's stored adjusted
+    p, set distance and real 5-95 % range: a run statistic fails when adjusted p <= alpha and its
+    effect exceeds the floor. Writes stat fields sig, effect, floor; assay fields effect, floor,
+    fail_sig_only; and the marginals and correlation layer statuses. Idempotent."""
+    ly = e["layers"]
+    st = dict(ly["marginals"].get("stats", {}))
+    if "p_adj" in ly["correlation"]:
+        st[CORR] = ly["correlation"]
+    if not st:
+        return
+    e["effect"], e["floor"], e["fail_sig_only"] = {}, {}, []
+    for k in GATE_STATS:
+        s = st.get(k)
+        if s is None or s.get("status") not in ("pass", "fail") or s.get("p_adj") is None:
+            continue
+        ef = effect_size(s.get("distance"),
+                         None if s.get("real_q05") is None or s.get("real_q95") is None
+                         else s["real_q95"] - s["real_q05"])
+        fl = None if floors is None else floors.get(k)
+        sig = s["p_adj"] <= alpha + 1e-12
+        big = fl is None or not ef <= fl
+        s.update(sig=bool(sig), effect=None if np.isnan(ef) else min(ef, 1e9), floor=fl,
+                 status="fail" if sig and big else "pass")
+        e["effect"][k], e["floor"][k] = s["effect"], fl
+        if sig and not big:
+            e["fail_sig_only"].append(k)
+    sts = [ly["marginals"]["stats"][k]["status"] for k in MARG_LAYER
+           if k in ly["marginals"].get("stats", {})]
+    if sts:
+        ly["marginals"]["status"] = ("not run" if "not run" in sts else
+                                     "fail" if "fail" in sts else "pass")
+    c = ly["correlation"]
+    if c.get("status") == "pass":
+        c.pop("note", None)
+    elif c.get("status") == "fail" and c.get("syn_median") is not None:
+        c["note"] = ("above the real values: too close to the Average"
+                     if c["syn_median"] > c["real_median"] else "below the real values: signal lost")
+
+
+def apply_gate(q: dict, cm=None, ef=None, unwired=(), floor=None) -> dict:
+    """Fill count_model, effects, calibration, assay `pass` and `gate` of a qc2 dict (in place).
+    D36: the 11 set statistics fail only above the effect floor (q["floor"], or `floor` when
+    given); the set passes when at most MAX_HW_FAIL high-weight assays fail and no wired
+    covariate-effect component fails. No floor: calibration "floor" is "not run" (incomplete)."""
     unwired = [u for u in unwired if u]
+    if floor is not None:
+        q["floor"] = floor
+    fb = q.get("floor")
+    floors = floors_of(fb)
+    q["calibration"]["floor"] = fb.get("status", "not measurable") if fb else "not run"
     for a, e in q["assays"].items():
+        if floors is not None and "alpha" in q:
+            apply_floor(e, q["alpha"], floors)
         L = e["layers"]
         L["count_model"]["status"] = (cm["assays"].get(a, {}).get("status", "not run")
                                       if cm else "not run")
@@ -1111,11 +1411,13 @@ def apply_gate(q: dict, cm=None, ef=None, unwired=()) -> dict:
     elif ("not run" in cal.values() or not_run or missing or short
           or any(comp[c] == "not run" for c in wired)):
         st = "incomplete"
-    elif not failing and not failed:
+    elif len(failing) <= MAX_HW_FAIL and not failed:
         st = "pass"
     else:
         st = "fail"
-    q["gate"] = {"status": st, "failing_assays": failing, "missing_high_weight": missing,
+    q["gate"] = {"status": st, "gate_rule": GATE_RULE, "n_hw_fail": len(failing),
+                 "assay_bar": "pass" if len(failing) <= MAX_HW_FAIL else "fail",
+                 "failing_assays": failing, "missing_high_weight": missing,
                  "short_cells": [{k: c.get(k) for k in ("assay", "run_type", "read_length", "lab",
                                                         "platform", "gated_share")}
                                  for c in short],
@@ -1127,16 +1429,17 @@ def apply_gate(q: dict, cm=None, ef=None, unwired=()) -> dict:
 def tail_lines(q) -> list:
     """The four last lines of QC2.md."""
     cal = q["calibration"]
-    bad = [s for s in (cal["qc2"], cal["count_model"], cal["effects"])
+    bad = [s for s in (cal["qc2"], cal["count_model"], cal["effects"], cal.get("floor"))
            if s in ("too strict", "too lax", "not measurable")]
     hw = q["high_weight"]
     n_ext = sum(1 for c in q["cells"] if not c.get("in_real_support"))
     return [f"Ungated share: {_f(q['ungated_share'])} ({n_ext} extrapolation cells)",
             f"Calibration: {bad[0] if bad else 'calibrated'} (qc2 {cal['qc2']}, count model "
-            f"{cal['count_model']}, effects {cal['effects']})",
+            f"{cal['count_model']}, effects {cal['effects']}, floor {cal.get('floor', 'not run')})",
             f"Assays passing: {sum(q['assays'].get(a, {}).get('pass', False) for a in hw)} of "
             f"{len(hw)} high-weight; {sum(e['pass'] for e in q['assays'].values())} of "
-            f"{len(q['assays'])} all",
+            f"{len(q['assays'])} all; high-weight failing {q['gate'].get('n_hw_fail', 'n/a')} "
+            f"(bar {q['gate'].get('gate_rule', GATE_RULE)})",
             f"Gate: {q['gate']['status']}"]
 
 
@@ -1158,14 +1461,16 @@ def qc2_markdown(q) -> str:
                  f"{ly['correlation']['status']} | {ly['count_model']['status']} | "
                  f"{'pass' if e['pass'] else 'fail'} |")
     L += ["", "| assay | statistic | n syn | n real | syn median | real median | real 5-95 % | "
-          "set distance | p | adjusted p | status |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+          "set distance | effect | floor | p | adjusted p | status |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for a, e in q["assays"].items():
         st = dict(e["layers"]["marginals"]["stats"], **{CORR: e["layers"]["correlation"]})
         for k in VALUE_STATS:
             s = st[k]
             L.append(f"| {a} | {k} | {s['n_syn']} | {s['n_real']} | {_f(s['syn_median'], 4)} | "
                      f"{_f(s['real_median'], 4)} | [{_f(s['real_q05'], 4)}, "
-                     f"{_f(s['real_q95'], 4)}] | {_f(s['distance'], 4)} | {_f(s['p'])} | "
+                     f"{_f(s['real_q95'], 4)}] | {_f(s['distance'], 4)} | "
+                     f"{_f(s.get('effect'), 4)} | {_f(s.get('floor'), 4)} | {_f(s['p'])} | "
                      f"{_f(s['p_adj'])} | {s['status']} |")
     L += ["", "| assay | syn peak log SD | real peak log SD | syn background log SD | "
           "real background log SD |", "|---|---|---|---|---|"]
@@ -1192,13 +1497,16 @@ def qc2_markdown(q) -> str:
     return "\n".join(L + tail_lines(q)) + "\n"
 
 
-def gate_cmd(qc2_path, count_model=None, effects=None, unwired=(), md=None) -> str:
-    """Recompute the gate of a qc2.json; rewrite it and the last three lines of QC2.md."""
+def gate_cmd(qc2_path, count_model=None, effects=None, unwired=(), md=None, floor=None) -> str:
+    """Recompute the gate of a qc2.json; rewrite it and the last three lines of QC2.md. `floor`:
+    a calibration json whose D36 floor replaces the one stored in the qc2.json."""
     qp = Path(qc2_path)
     q = json.loads(qp.read_text(encoding="utf-8"))
     cm = json.loads(Path(count_model).read_text(encoding="utf-8")) if count_model else None
     ef = json.loads(Path(effects).read_text(encoding="utf-8")) if effects else None
-    apply_gate(q, cm, ef, unwired)
+    fb = (floor_ref(json.loads(Path(floor).read_text(encoding="utf-8")), floor)
+          if floor else None)
+    apply_gate(q, cm, ef, unwired, fb)
     qp.write_text(json.dumps(CM._jsonable(q), indent=1), encoding="utf-8")
     mdp = Path(md) if md else qp.parent / "QC2.md"
     lines = mdp.read_text(encoding="utf-8").splitlines()[:-3] if mdp.exists() \
@@ -1238,9 +1546,10 @@ def main(argv=None) -> int:
     g.add_argument("--effects", default=None)
     g.add_argument("--unwired", default="")
     g.add_argument("--md", default=None)
+    g.add_argument("--floor", default=None, help="calibration json holding the D36 floor")
     a = ap.parse_args(argv)
     if a.cmd == "gate":
-        st = gate_cmd(a.qc2, a.count_model, a.effects, a.unwired.split(","), a.md)
+        st = gate_cmd(a.qc2, a.count_model, a.effects, a.unwired.split(","), a.md, a.floor)
         print(f"Gate: {st}")
         return 0 if st == "pass" else 1
     chroms = tuple(c for c in a.chroms.split(",") if c)
