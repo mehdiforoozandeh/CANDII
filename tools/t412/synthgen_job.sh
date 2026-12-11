@@ -33,6 +33,15 @@
 #                          aux/t412_covstudy_features_xpe.h5. Its version-4 counterpart:
 #                          SET=v3_anchored BIOLOGY=average with ANCHOR and FEATURES set to the
 #                          same xpe files (no ANCHOR default for it: average mode then stops)
+#   Version 6 (SYNTHGEN.md "Version 6"): SET=v6 builds $OUT/priors_v6.json with priors_v6.py
+#                          from tools/t412/fits (unless PRIORS is given), with BIOLOGY=average,
+#                          the xpe Average and features, and no old gate and no Average of the
+#                          set (GATE=0, AVERAGE=0; realism2.py is the version-6 QC). Its knobs:
+#   UNWIRE                 comma list of components to restore to version 4 (priors_v6.py)
+#   LIBVAR                 fitted | off (synthgen --library-var; off = the Average-alone arm)
+#   ALLOCATION             allocation.json (synthgen --allocation), e.g. tools/t412/fits/...
+#   CHROMS                 comma list (synthgen --chroms), e.g. chr21 for a QC set
+#   GATE                   1 (default; 0 under SET=v6): run synth_gate.py after generation
 #   EXCLUDE                held-out fold (tools/t412/pefold_exclude.txt): passed to priors_map.py
 #                          and synth_gate.py; COVPRIORS must come from covstudy with that fold
 set -euo pipefail
@@ -43,6 +52,17 @@ GENOME=${GENOME:-$DATA/genome}
 COV=${COV:-$DATA/tables/eic_v1_3_1_c3/covariates.json}
 WITHHELD=${WITHHELD:-$DATA/tables/eic_v1_3_1_c3/withheld.tsv}
 SET=${SET:-}
+BUILD_V6=0
+if [[ "$SET" == v6 ]]; then            # version 6: fold-free inputs, priors built from the fits
+    [[ -z "${PRIORS:-}" ]] && BUILD_V6=1
+    BIOLOGY=${BIOLOGY:-average}
+    ANCHOR=${ANCHOR:-$DATA/aux/eic_v1_3_1_c3_xpe_average.h5}
+    FEATURES=${FEATURES:-$DATA/aux/t412_covstudy_features_xpe.h5}
+    GATE=${GATE:-0}
+    AVERAGE=${AVERAGE:-0}
+    OUT=${OUT:-/project/compbio-lab/mfa76/t412/synth/v6}
+    PRIORS=${PRIORS:-$OUT/priors_v6.json}
+fi
 if [[ "$SET" == covfx_v5 ]]; then      # fold-free (xpe) anchor and features: the 15 fold
     PRIORS=${PRIORS:-$REPO/tools/t412/priors_covfx_v5.json}     # experiments never enter
     BIOLOGY=${BIOLOGY:-average}
@@ -78,6 +98,11 @@ GATE_VIEWS=${GATE_VIEWS:-0,1}
 LABELONLY=${LABELONLY:-0}
 EXCLUDE=${EXCLUDE:-}
 BIOLOGY=${BIOLOGY:-planted}
+GATE=${GATE:-1}
+UNWIRE=${UNWIRE:-}
+LIBVAR=${LIBVAR:-}
+ALLOCATION=${ALLOCATION:-}
+CHROMS=${CHROMS:-}
 XARG=()
 [[ -n "$EXCLUDE" ]] && XARG=(--exclude-experiments "$EXCLUDE")
 W=${SLURM_CPUS_PER_TASK:-1}
@@ -86,6 +111,11 @@ export PYTHONPATH=$REPO/src:$REPO/tools
 T=$REPO/tools/t412
 echo "host $(hostname) start $(date -Is) out $OUT"
 mkdir -p "$OUT"
+if [[ "$BUILD_V6" == 1 ]]; then
+    $PY "$T/priors_v6.py" build --base "$T/priors_covfx_v5.json" \
+        --noise "$T/fits/noise_params.json" --libvar "$T/fits/libvar_params.json" \
+        --nuisance "$T/fits/nuisance_bounds.json" --unwire "$UNWIRE" --out "$PRIORS"
+fi
 COMMON=(--genome "$GENOME" --covariates "$COV" --views "$VIEWS" --workers "$GW")
 [[ -f "$WITHHELD" ]] && COMMON+=(--withheld "$WITHHELD")
 [[ -n "$FEATURES" ]] && COMMON+=(--features "$FEATURES")
@@ -120,12 +150,16 @@ fi
 EXTRA=()
 [[ -n "$PRIORS" ]] && EXTRA+=(--priors "$PRIORS")
 [[ -n "$COUNTS_ROOT" ]] && EXTRA+=(--counts-root "$COUNTS_ROOT")
+[[ -n "$LIBVAR" ]] && EXTRA+=(--library-var "$LIBVAR")
+[[ -n "$ALLOCATION" ]] && EXTRA+=(--allocation "$ALLOCATION")
 $PY "$T/synthgen.py" generate --genome "$GENOME" --covariates "$COV" --out "$OUT" --name "$NAME" \
-    --n-cells "$N_CELLS" --views "$VIEWS" --n-extra "$N_EXTRA" --arms "$ARMS" --dry-run
+    --n-cells "$N_CELLS" --views "$VIEWS" --n-extra "$N_EXTRA" --arms "$ARMS" --chroms "$CHROMS" \
+    --dry-run
 echo "final generate $(date -Is)"
 $PY "$T/synthgen.py" generate "${COMMON[@]}" --out "$OUT" --name "$NAME" --n-cells "$N_CELLS" \
-    --n-extra "$N_EXTRA" --arms "$ARMS" --seed "$SEED" --biology "$BIOLOGY" "${EXTRA[@]}"
-if [[ -n "$FEATURES" && -f "$COVPRIORS" ]] && $PY -c "import scipy" 2>/dev/null; then
+    --n-extra "$N_EXTRA" --arms "$ARMS" --seed "$SEED" --biology "$BIOLOGY" --chroms "$CHROMS" \
+    "${EXTRA[@]}"
+if [[ "$GATE" == 1 && -n "$FEATURES" && -f "$COVPRIORS" ]] && $PY -c "import scipy" 2>/dev/null; then
     echo "final gate $(date -Is)"
     $PY "$T/synth_gate.py" --tables "$OUT/tables/$NAME" --features "$FEATURES" \
         --priors "$COVPRIORS" --out "$OUT/gate.json" --workers "$W" --views "$GATE_VIEWS" \

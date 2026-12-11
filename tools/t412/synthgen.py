@@ -227,6 +227,11 @@ def default_priors() -> dict:
         "map.mapq_param_set": "",               # "" = version-4 lost reads lam0 (1 - m);
                                                 # "calibrated" | "least_squares": covfx mapq
                                                 # (also picks map.base_log_cal | map.base_log)
+        # version 6 (SYNTHGEN.md "Version 6"); "" gives version-5 output bit for bit
+        "noise.model": "",                      # "trend": NB dispersion a0 + a1 / mu per assay
+                                                # (noise.a0.<assay>, noise.a1.<assay>, noise.zi.)
+        "library.var_model": "",                # "fitted": libvar.draw per (cell, assay);
+                                                # "off": the Average alone (no library field)
     }
     for a, fam in FAMILY_OF.items():
         emit, width, beta, sig, size = FAMILIES[fam]
@@ -308,13 +313,25 @@ def load_priors(path=None) -> tuple[dict, list]:
                 continue
             if k not in p and not (k.startswith("lab.") or k.startswith("platform.")
                                    or k.startswith("setup_weight.")
-                                   or k.startswith("library.enrich_logsd.")):
+                                   or k.startswith("library.enrich_logsd.")
+                                   or k.startswith(V6_PREFIXES)):
                 unknown.append(k)
             if isinstance(p.get(k), str):
                 p[k] = str(v)
             elif isinstance(v, (int, float)) and not isinstance(v, bool):
                 p[k] = float(v)
     return p, unknown
+
+
+#: per-assay and per-parameter version-6 keys (`priors_v6.py`); load_priors accepts them
+V6_PREFIXES = ("noise.a0.", "noise.a1.", "noise.zi.", "library.peak_logsd.",
+               "library.peak_scale_bp.", "library.field_logsd.", "library.field_scale_bp.",
+               "nuisance.")
+#: view_effects draw -> nuisance parameter whose measured bounds clip it (version 6). The
+#: platform NB-size multiplier is not bounded: its platform spread was not above the
+#: permutation null (tools/t412/fits/nuisance_bounds.json), so it is not wired.
+NUISANCE_OF = {"snr": "lab.snr", "gc_lin": "lab.gc_lin", "frag_shift_bp": "lab.frag_shift_bp",
+               "plat_gc_lin": "platform.gc_lin"}
 
 
 # ------------------------------------------------------------------ array helpers
@@ -365,6 +382,12 @@ def nb_draw(rng, mu: np.ndarray, size: float) -> np.ndarray:
     return rng.negative_binomial(size, size / (size + mu.astype(np.float64)))
 
 
+def nb_draw_bins(rng, mu: np.ndarray, size: np.ndarray) -> np.ndarray:
+    """NB draw with one size per bin (version-6 noise trend); sizes floored at 1e-3."""
+    size = np.maximum(np.asarray(size, np.float64), 1e-3)
+    return rng.negative_binomial(size, size / (size + mu.astype(np.float64)))
+
+
 # ------------------------------------------------------------------ genome features
 
 def kmer_unique(codes: np.ndarray, k: int) -> np.ndarray:
@@ -410,18 +433,26 @@ class Feat:
         return self.gc.shape[0]
 
 
-def chrom_list(genome_dir: Path) -> dict:
-    """chrom -> bins; chrom_sizes.json may be flat or the store layout ({"chrom_sizes": {...}})."""
+def chrom_list(genome_dir: Path, only=None) -> dict:
+    """chrom -> bins; chrom_sizes.json may be flat or the store layout ({"chrom_sizes": {...}}).
+    `only`: keep these chromosomes (version 6 `--chroms`); a name the genome lacks is an error."""
     sizes = json.loads((Path(genome_dir) / "chrom_sizes.json").read_text(encoding="utf-8"))
     if isinstance(sizes.get("chrom_sizes"), dict):
         sizes = sizes["chrom_sizes"]
-    return {c: int(s) // RES for c, s in sizes.items() if c not in EXCLUDE_CHROMS}
+    out = {c: int(s) // RES for c, s in sizes.items() if c not in EXCLUDE_CHROMS}
+    if only:
+        miss = [c for c in only if c not in out]
+        if miss:
+            raise ValueError(f"--chroms: {miss} not in {genome_dir}/chrom_sizes.json")
+        out = {c: n for c, n in out.items() if c in set(only)}
+    return out
 
 
-def genome_features(genome_dir, cache, k: int) -> dict:
-    """chrom -> Feat; computed from dna.h5 / mask.h5 once and cached in `cache` (an h5)."""
+def genome_features(genome_dir, cache, k: int, only=None) -> dict:
+    """chrom -> Feat; computed from dna.h5 / mask.h5 once and cached in `cache` (an h5).
+    `only`: these chromosomes only (`chrom_list`)."""
     genome_dir, cache = Path(genome_dir), Path(cache)
-    chroms = chrom_list(genome_dir)
+    chroms = chrom_list(genome_dir, only)
     out = {}
     if cache.is_file():
         with h5py.File(cache, "r") as f:
@@ -888,6 +919,10 @@ def view_effects(st: dict, P: dict, rng) -> dict:
     keys = {"snr": f"lab.{lab}.snr", "gc_lin": f"lab.{lab}.gc_lin",
             "gc_quad": f"lab.{lab}.gc_quad", "frag_shift_bp": f"lab.{lab}.frag_shift_bp",
             "plat_gc_lin": f"platform.{plat}.gc_lin", "nb_mult": f"platform.{plat}.nb_size_mult"}
+    if any(k.startswith("nuisance.") for k in P):     # version 6 (D18): clip each drawn effect
+        from t412 import nuisance as NU               # to the measured real lab/platform range
+        for k, param in NUISANCE_OF.items():
+            draws[k] = NU.bound(draws[k], param, P)
     fx = {k: float(P.get(keys[k], v)) if k in keys else v for k, v in draws.items()}
     for k, key in keys.items():
         se = P.get(key + "_se", 0.0) if key in P else 0.0
@@ -934,11 +969,20 @@ def _setup(cls, lab, plat, rl, rt, kind):
             "class": cls}
 
 
-def draw_views(cls: str, n_views: int, vocab: dict, P: dict, rng) -> list:
+def draw_views(cls: str, n_views: int, vocab: dict, P: dict, rng, assay: str | None = None,
+               alloc: dict | None = None) -> list:
     """Views of one track: view 0 a training-typical setup (count-weighted); then the blind setup
     with probability setup.blind_view_frac; the rest randomized (read length in READ_LENGTHS,
     both run types, any lab and single-term platform of the vocabulary) with probability
-    setup.random_view_frac, else typical again. Setups are distinct within a track."""
+    setup.random_view_frac, else typical again. Setups are distinct within a track.
+    Version 6 (`alloc`, an allocation.json dict): every view after view 0 is an allocation cell
+    of `assay` (`gaptable.draw_setup`, which also draws the view's log2 depth in the cell's
+    band); an assay with no allocation cell keeps the rule above."""
+    if alloc is not None and assay is not None and any(c["assay"] == assay
+                                                       for c in alloc["cells"]):
+        from t412 import gaptable as GT
+    else:
+        GT = None
     typ = TYPICAL[cls]
     wt = np.array([P.get("setup_weight.{}.{}".format(cls, i), t[4]) for i, t in enumerate(typ)],
                   float)
@@ -950,6 +994,11 @@ def draw_views(cls: str, n_views: int, vocab: dict, P: dict, rng) -> list:
             if v == 0:
                 t = typ[int(rng.choice(len(typ), p=wt / wt.sum()))]
                 s = _setup(cls, t[0], t[1], t[2], t[3], "typical")
+            elif GT is not None:
+                d = GT.draw_setup(alloc, assay, rng)
+                s = _setup(cls, d["lab"], d["platform"], d["read_length"], d["run_type"],
+                           d["kind"])
+                s["depth_log2"] = float(d["depth_log2"])
             elif v == 1 and rng.random() < P["setup.blind_view_frac"]:
                 s = _setup(cls, *BLIND[cls], "blind")
             elif rng.random() < P["setup.random_view_frac"]:
@@ -996,7 +1045,12 @@ class ViewSim:
                  paired: bool, frag_mean: float, frag_sd: float, ext_bp: float, rng,
                  dup_rate: float | None = None, dup_exp: float = 0.0,
                  dedup_positions: float = 0.0, pe_mult: float = 100.0,
-                 thin_after_dedup: bool = False):
+                 thin_after_dedup: bool = False, size_fn=None, zi: float = 0.0):
+        """size_fn (version 6, noise.model = "trend"): coverage mean -> NB dispersion phi of the
+        coverage counts (`noisefit.phi_trend`). The unit size per bin is then set so that the
+        coverage, a weighted sum of units over the kernel (`_kernel_moments`), has that
+        dispersion; it replaces the constant nb_size. zi > 0: each bin's units are zeroed with
+        probability zi (zero inflation)."""
         self.cls, self.paired, self.rng = cls, paired, rng
         # version 5 (covfx depth): depth arms thin the deduplicated base units (cached at the
         # first base call), so each depth arm is a nested subset of the base, as in real arms
@@ -1018,7 +1072,10 @@ class ViewSim:
         self.idx = np.arange(lam.shape[0])
         if self.access:
             self.kernels = [((-3, 2), None)]
-            self.units = [nb_draw(rng, lam, nb_size)]
+            if size_fn is None:
+                self.units = [nb_draw(rng, lam, nb_size)]
+            else:                                   # a cut covers 6 bins (kernel -3..2)
+                self.units = [nb_draw_bins(rng, lam, self._trend_size(lam, size_fn))]
             self.lost = [rng.poisson(lam_lost)]
         else:
             e = max(1, int(round(ext_bp / RES)))
@@ -1028,11 +1085,52 @@ class ViewSim:
                 h = int(round(Lk / 2 / RES))
                 self.kernels.append(((-h, -h + e - 1), (h - e + 1, h)))
             # size / K per class: the K classes then sum to NB(lam, nb_size) per bin
-            self.units = [nb_draw(rng, lam / K, nb_size / K) for _ in range(K)]
+            if size_fn is None:
+                self.units = [nb_draw(rng, lam / K, nb_size / K) for _ in range(K)]
+            else:       # one p per bin, so the K classes still sum to NB(lam, size) per bin
+                size = self._trend_size(lam, size_fn)
+                self.units = [nb_draw_bins(rng, lam / K, size / K) for _ in range(K)]
             self.lost = [rng.poisson(lam_lost / K) for _ in range(K)]
+        if zi > 0:
+            zero = rng.random(lam.shape[0]) < zi
+            self.units = [np.where(zero, 0, u) for u in self.units]
         # strand split for SE ChIP (each fragment gives one read, + or -)
         self.plus = ([rng.binomial(u, 0.5) for u in self.units]
                      if not self.access and not paired else None)
+
+    def _kernel_moments(self) -> tuple:
+        """(S1, S2): the mean over the length classes of the sum, and of the sum of squares, of
+        the expected weight w_j of a unit at offset j in one bin's coverage. A DNase/ATAC cut
+        and each PE mate add 1 over its window; an SE fragment adds its read to one strand
+        window, so 1/2 to each in expectation (both where the windows overlap)."""
+        s1 = s2 = 0.0
+        for kp, km in self.kernels:
+            w = {}
+            for win, c in ((kp, 1.0 if (self.access or self.paired) else 0.5),
+                           (km, 0.0 if self.access else (1.0 if self.paired else 0.5))):
+                if win is None or c == 0:
+                    continue
+                for j in range(win[0], win[1] + 1):
+                    w[j] = w.get(j, 0.0) + c
+            s1 += sum(w.values())
+            s2 += sum(x * x for x in w.values())
+        k = len(self.kernels)
+        return s1 / k, s2 / k
+
+    def _trend_size(self, lam: np.ndarray, phi_fn) -> np.ndarray:
+        """Unit NB size per bin so that the coverage (mean M = S1 lam, locally flat rate) has
+        the dispersion phi_fn(M), i.e. (var - M) / M^2. Two parts make it up: the unit
+        overdispersion lam^2 / size enters as S2 lam^2 / size, and a PE fragment whose mates
+        overlap a bin adds 2 there (Poisson part S2 lam, not S1 lam), which gives
+        (S2 - S1) / (S1 M) even with Poisson units. So size = S2 / (S1^2 phi_u) with
+        phi_u = phi_fn(M) - [PE] (S2 - S1) / (S1 M), floored at 1e-8. With every w_j = 1 over c
+        bins (DNase/ATAC) this is `noisefit.units_size(lam, c, a0, a1)`."""
+        s1, s2 = self._kernel_moments()
+        mu = s1 * np.asarray(lam, np.float64)
+        phi = np.asarray(phi_fn(mu), np.float64)
+        if self.paired and not self.access:
+            phi = phi - (s2 - s1) / (s1 * np.maximum(mu, 1e-12))
+        return s2 / (s1 * s1 * np.maximum(phi, 1e-8))
 
     def _cover(self, units: list, plus: list | None) -> np.ndarray:
         y = np.zeros(self.idx.shape[0], np.int64)
@@ -1304,7 +1402,8 @@ def _gen_cell_average(cell: Cell) -> list:
     cell.lib_s = {a: float(math.exp(rng.normal(0.0, enrich_logsd(P, a))))
                   for a in cell.assays if a != C.CONTROL}
     fl = P["average.map_typ_floor"]
-    for c in chroms:
+    var = P.get("library.var_model", "")
+    for ci, c in enumerate(chroms):
         ft = feats[c]
         S[c] = {}
         for a in cell.assays:
@@ -1312,13 +1411,20 @@ def _gen_cell_average(cell: Cell) -> list:
                 continue
             cls = C.assay_class(a)
             mt = mappability(ft, int(P[f"map.typ_len.{cls}"]), P[f"map.typ_pe.{cls}"] > 0.5, P, cls)
-            S[c][a] = (eta[c][a] / np.maximum(mt, fl)
-                       * _jitter(rng, ft.n, P["signal.assay_jitter_sd"], P)).astype(np.float32)
+            if var:     # version 6: fitted library field, or none (the Average alone)
+                field = _libvar_field(cell, a, ci, eta[c][a], ft.valid, P)
+            else:
+                field = _jitter(rng, ft.n, P["signal.assay_jitter_sd"], P)
+            S[c][a] = (eta[c][a] / np.maximum(mt, fl) * field).astype(np.float32)
         ctrl = eta[c].get(C.CONTROL)
         mt = mappability(ft, int(P["map.typ_len.narrow_histone"]),
                          P["map.typ_pe.narrow_histone"] > 0.5, P, "narrow_histone")
         cnv[c] = ((ctrl if ctrl is not None else ft.valid.astype(np.float32))
                   / np.maximum(mt, fl)).astype(np.float32)
+        if var == "fitted" and ctrl is not None and C.CONTROL in cell.assays:
+            # the cell's input library varies around the control Average as real inputs do
+            cnv[c] = (cnv[c] * _libvar_field(cell, C.CONTROL, ci, ctrl, ft.valid, P)
+                      ).astype(np.float32)
         acc[c] = np.zeros(ft.n, np.float32)
     vsum = sum(int(feats[c].valid.sum()) for c in chroms)
     for a in [a for a in cell.assays if a != C.CONTROL]:
@@ -1326,6 +1432,20 @@ def _gen_cell_average(cell: Cell) -> list:
         for c in chroms:
             S[c][a] /= max(m, 1e-9)
     return _cell_rows(cell, S, acc, cnv, rng)
+
+
+def _libvar_field(cell: Cell, a: str, ci: int, eta_a: np.ndarray, valid: np.ndarray,
+                  P: dict):
+    """Version 6 library field of (cell, assay) on chromosome ci: `libvar.draw` with the
+    assay's fitted parameters under library.var_model = "fitted", 1.0 under "off". Its own
+    random stream ([cell.seed, 13, ci, track]), so "fitted" and "off" share every other draw."""
+    if P["library.var_model"] == "off":
+        return 1.0
+    from t412 import libvar as LV
+    rng = np.random.default_rng([cell.seed, 13, ci, C.TRACK_INDEX[a]])
+    return LV.draw(rng, eta_a, valid, P[f"library.peak_logsd.{a}"],
+                   P[f"library.peak_scale_bp.{a}"], P[f"library.field_logsd.{a}"],
+                   P[f"library.field_scale_bp.{a}"], res=RES)
 
 
 def mapq0_lost(P: dict, cls: str, lam, lam0, mp, ft: Feat) -> np.ndarray:
@@ -1352,6 +1472,8 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
     plat = {"gc_lin": fx["plat_gc_lin"], "nb_mult": fx["nb_mult"]}
     paired = st["run_type"] == "paired-ended"
     depth = float(2 ** rng.normal(P[f"depth.{cls}.log2_mean"], P[f"depth.{cls}.log2_sd"]))
+    if "depth_log2" in st:                      # version 6: an allocation cell fixes the depth
+        depth = float(2 ** st["depth_log2"])
     if st["kind"] == "blind":
         depth = min(depth, 50e6)
     access = cls.startswith("accessibility")
@@ -1370,6 +1492,14 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
               + P.get(f"gc_lin.{a}", 0.0))       # the assay's calibrated GC term
     gc_quad = lab["gc_quad"]
     nb = P[f"nb_size.{a}"] * plat["nb_mult"]
+    size_fn, zi = None, 0.0
+    if P.get("noise.model", "") == "trend":     # version 6 (D16): fitted dispersion trend; the
+        from t412 import noisefit as NF        # platform NB multiplier is not applied
+        a0, a1 = P[f"noise.a0.{a}"], P[f"noise.a1.{a}"]
+        zi = float(P.get(f"noise.zi.{a}", 0.0))
+
+        def size_fn(mu, a0=a0, a1=a1):
+            return NF.phi_trend(mu, a0, a1)
     err = P["xcor.err_pe_bp"] if paired else P["xcor.err_se_bp"]
     if cls.startswith("accessibility"):
         frag_mean, ext = 150.0, 150.0
@@ -1427,7 +1557,8 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
         total_reads += float(lam.sum())
         sims[c] = ViewSim(cls, lam, lost, nb, paired, frag_mean, P["frag.sd_bp"],
                           ext, rng, dup_rate, dup_exp, P["dedup.positions_per_bin"],
-                          P["dedup.pe_position_mult"], P["depth.thin_after_dedup"] > 0.5)
+                          P["dedup.pe_position_mult"], P["depth.thin_after_dedup"] > 0.5,
+                          size_fn, zi)
         del lam0s[c], mps[c]
         sigs.pop(c, None)
     exp = f"SYN{cell.index:04d}{C.TRACK_INDEX[a]:02d}V{v}"
@@ -1483,7 +1614,8 @@ def _gen_view(cell, a, cls, v, st, S, acc, cnv, rng, ctrl_mid):
 
 
 def plan_cells(n_cells: int, n_views: int, n_extra: int, core: list, P: dict, vocab: dict,
-               seed: int, assay_list: list | None = None, biology: str = "planted") -> list:
+               seed: int, assay_list: list | None = None, biology: str = "planted",
+               alloc: dict | None = None) -> list:
     rng = np.random.default_rng([seed, 7])
     G = int(P["cells.n_groups"])
     extra_pool = [a for a in C.TRACKS if a not in core and a not in ("DNase-seq", "ATAC-seq")]
@@ -1505,7 +1637,7 @@ def plan_cells(n_cells: int, n_views: int, n_extra: int, core: list, P: dict, vo
         cell = Cell(i, f"syn_c{i:03d}", i % G, f"syn_d{i:03d}", sorted(set(assays)),
                     int(rng.integers(2 ** 31)))
         for a in cell.assays:
-            cell.views[a] = draw_views(C.assay_class(a), n_views, vocab, P, rng)
+            cell.views[a] = draw_views(C.assay_class(a), n_views, vocab, P, rng, a, alloc)
             for st in cell.views[a]:
                 st["fx"] = view_effects(st, P, rng)
         cells.append(cell)
@@ -1523,7 +1655,7 @@ CORE = ["H3K4me3", "H3K27ac", "H3K4me1", "H3K36me3", "H3K27me3", "H3K9me3", C.CO
 def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2, n_extra=3,
              core=None, assays=None, arms=(), seed=0, workers=1, name="synth",
              withheld=None, anchor_average=None, biology="planted", features=None,
-             counts_root=None) -> Path:
+             counts_root=None, allocation=None, chroms=None, library_var=None) -> Path:
     """Write a synthetic tables directory (module docstring) and return it.
 
     anchor_average: an Average h5 over in_eic = train rows; elements are then placed where real
@@ -1534,12 +1666,26 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
     features: a covstudy features h5 (`mapproxy/<chrom>`): mappability then follows the measured
     per-stratum effects (`map_table`; needs the map.* priors of priors_map.py). counts_root:
     write counts_path as h5:<counts_root>/measurements/<mid>/counts.h5 (the root the set will
-    have on another cluster) instead of the local path."""
+    have on another cluster) instead of the local path.
+    Version 6: allocation (an allocation.json path): views after view 0 are allocation cells
+    (`draw_views`). chroms: generate these chromosomes only (a QC set, not a slice of a full
+    set: the Average is renormalized over them). library_var ("fitted" | "off"): overrides
+    library.var_model; "off" is the Average-alone control arm (same seeds, no library field)."""
     if biology not in BIOLOGY:
         raise ValueError(f"biology {biology!r} not in {BIOLOGY}")
     global _CTX
     root, genome_dir = Path(root).resolve(), Path(genome_dir).resolve()
     P, unknown = load_priors(priors)
+    if library_var is not None:
+        P["library.var_model"] = str(library_var)
+    if P["noise.model"] not in ("", "trend"):
+        raise ValueError(f"noise.model {P['noise.model']!r}: use 'trend' (or '' for version 5)")
+    if P["library.var_model"] not in ("", "fitted", "off"):
+        raise ValueError(f"library.var_model {P['library.var_model']!r}: use 'fitted' or 'off' "
+                         "(or '' for version 5)")
+    if P["library.var_model"] and biology != "average":
+        raise ValueError("library.var_model needs biology 'average'")
+    alloc = json.loads(Path(allocation).read_text(encoding="utf-8")) if allocation else None
     DUP_RATE[0] = float(P["dup.rate"])
     for arm in arms:
         if arm not in ARMS:
@@ -1552,7 +1698,8 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
         gl.symlink_to(genome_dir, target_is_directory=True)
     sdir = root / "synthgen"
     sdir.mkdir(exist_ok=True)
-    feats = genome_features(genome_dir, sdir / "features.h5", int(P["genome.map_k"]))
+    feats = genome_features(genome_dir, sdir / "features.h5", int(P["genome.map_k"]),
+                            list(chroms) if chroms else None)
     if features:
         if P["map.empirical"] < 0.5:
             raise ValueError("--features needs priors with map.empirical = 1 (priors_map.py)")
@@ -1580,7 +1727,8 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
             annots[c].dom_seg = {a: domain_segments(ft.n, P, a, np.random.default_rng(
                 [seed, 5, i, C.TRACK_INDEX[a]])) for a in domain_assays(P)}
     cells = plan_cells(n_cells, n_views, n_extra, list(core or CORE), P, vocab, seed, assays,
-                       biology)
+                       biology, alloc)
+    _check_v6_keys(P, sorted({a for c in cells for a in c.assays}))
     _CTX = Ctx(root, feats, annots, P, list(arms), vocab, biology,
                str(counts_root).rstrip("/") if counts_root else "", eta)
     if workers > 1:
@@ -1609,7 +1757,9 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
          "biology": biology, "features": str(Path(features).resolve()) if features else "",
          "counts_root": str(counts_root or ""),
          "anchor_average": str(Path(anchor_average).resolve()) if anchor_average else "",
-         "anchor_tracks": sorted({t for d in anchor.values() for t in d})},
+         "anchor_tracks": sorted({t for d in anchor.values() for t in d}),
+         "allocation": str(Path(allocation).resolve()) if allocation else "",
+         "chroms": list(feats)},
         indent=1), encoding="utf-8")
     write_tsv(sdir / "cells.tsv", ("cell", "group", "donor", "assays"),
               [{"cell": c.name, "group": c.group, "donor": c.donor,
@@ -1632,6 +1782,20 @@ def generate(root, genome_dir, covariates, *, priors=None, n_cells=32, n_views=2
     write_tsv(sdir / "genes.tsv", ("chrom", "tss_bin", "start_bin", "end_bin", "strand",
                                    "class", "group"), grows)
     return tdir
+
+
+def _check_v6_keys(P: dict, assays: list) -> None:
+    """Every generated assay has its version-6 keys when the model that reads them is on."""
+    need = []
+    if P["noise.model"] == "trend":
+        need += [f"noise.{k}.{a}" for a in assays for k in ("a0", "a1")]
+    if P["library.var_model"] == "fitted":
+        need += [f"library.{k}.{a}" for a in assays for k in
+                 ("peak_logsd", "peak_scale_bp", "field_logsd", "field_scale_bp")]
+    miss = [k for k in need if k not in P]
+    if miss:
+        raise ValueError(f"priors lack version-6 keys {miss[:6]} ({len(miss)} in all); "
+                         "build them with tools/t412/priors_v6.py")
 
 
 def check_vocab(rows: list, vocab: dict) -> None:
@@ -1880,6 +2044,13 @@ def main(argv=None) -> int:
                                       "mappability strata (else the k-mer model)")
     g.add_argument("--counts-root", help="write counts_path under this root (e.g. the Solar "
                                          "path of the set) instead of --out")
+    g.add_argument("--allocation", help="version 6: allocation.json (gaptable.py); views after "
+                                        "view 0 are its covariate cells")
+    g.add_argument("--chroms", default="", help="version 6: comma list; generate only these "
+                                                "chromosomes (a QC set, not a slice of a full set)")
+    g.add_argument("--library-var", choices=("fitted", "off"),
+                   help="version 6: override library.var_model; 'off' = the Average-alone "
+                        "control arm (no library field, every other draw the same)")
     m = sub.add_parser("merge")
     m.add_argument("--real-tables", required=True)
     m.add_argument("--syn-tables", required=True)
@@ -1903,8 +2074,9 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     if args.cmd == "generate":
         arms = [x for x in args.arms.split(",") if x]
+        chroms = [x for x in args.chroms.split(",") if x] or None
         if args.dry_run:
-            nb = sum(chrom_list(Path(args.genome)).values())
+            nb = sum(chrom_list(Path(args.genome), chroms).values())
             print(json.dumps(estimate(args.n_cells, args.views, args.n_extra, arms, nb)))
             return 0
         t = generate(args.out, args.genome, args.covariates, priors=args.priors,
@@ -1912,7 +2084,8 @@ def main(argv=None) -> int:
                      seed=args.seed, workers=args.workers, name=args.name,
                      withheld=args.withheld, anchor_average=args.anchor_average,
                      biology=args.biology, features=args.features,
-                     counts_root=args.counts_root)
+                     counts_root=args.counts_root, allocation=args.allocation, chroms=chroms,
+                     library_var=args.library_var)
         print(t)
     elif args.cmd == "merge":
         rp = [tuple(x.split("=", 1)) for x in args.rewrite_real_prefix]

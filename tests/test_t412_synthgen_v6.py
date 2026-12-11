@@ -1,0 +1,279 @@
+"""t412 generator version 6 (tools/t412/synthgen.py, tools/t412/priors_v6.py) on tiny chromosomes.
+
+Checks: with the version-6 keys absent the version-5 output is unchanged bit for bit; the
+fitted NB dispersion trend reaches the coverage counts; the fitted library field has the
+requested spread and mean 1, and the Average-alone arm ("off") shares every other draw; the
+lab and platform draws stay inside the measured bounds; `--allocation`, `--chroms`, and
+`priors_v6.py build --unwire`.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import sys
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pytest
+
+_ROOT = Path(__file__).resolve().parents[1]
+for p in (_ROOT / "tools", _ROOT / "tools" / "t412", _ROOT / "src", _ROOT / "tests"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+from minicandi import contract as C  # noqa: E402
+import synthgen as G  # noqa: E402
+import test_t412_synthgen as T  # noqa: E402  (tiny genome, Average and features helpers)
+from t412 import noisefit as NF  # noqa: E402
+from t412 import priors_v6 as PV  # noqa: E402
+
+FITS = _ROOT / "tools" / "t412" / "fits"
+V5 = T.V5_PRIORS
+
+
+def _v5_configs() -> dict:
+    v5 = json.loads(V5.read_text())
+    return {"v5file": {**v5, **T.SMALL},
+            "v5file_ls": {**v5, **T.SMALL, "map.mapq_param_set": "least_squares"}}
+
+
+#: `T._avg_digest` under the version-5 priors, computed with the synthgen.py of commit ada4b13e
+#: (before the version-6 wiring); a change here is a defect of the version-6 code
+V5_DIGESTS = {
+    "v5file": "c057cdd7fd11d0cc5e31dd56187277f1a1ca4b886c90fd28ca962adef65309af",
+    "v5file_ls": "99647795018a2bd5f2f4fd316a51dd9d15bc0efe84530ac15b2bf0d57c807218",
+}
+
+
+def test_v5_priors_output_is_bit_exact(tmp_path):
+    for name, pri in _v5_configs().items():
+        assert T._avg_digest(tmp_path, name, pri) == V5_DIGESTS[name], name
+
+
+@pytest.fixture(scope="module")
+def v6priors(tmp_path_factory):
+    out = tmp_path_factory.mktemp("p6") / "p6.json"
+    PV.main(["build", "--base", str(V5), "--noise", str(FITS / "noise_params.json"),
+             "--libvar", str(FITS / "libvar_params.json"),
+             "--nuisance", str(FITS / "nuisance_bounds.json"), "--out", str(out)])
+    return out
+
+
+# ------------------------------------------------------------------ noise trend
+
+@pytest.mark.parametrize("cls,paired", [("narrow_histone", False), ("narrow_histone", True),
+                                        ("accessibility_dnase", False)])
+def test_trend_noise_gives_the_target_coverage_dispersion(cls, paired):
+    a0, a1 = 0.10, 0.05
+    n, lam = 400_000, 0.6
+    rng = np.random.default_rng(3)
+
+    def size_fn(mu):
+        return NF.phi_trend(mu, a0, a1)
+    sim = G.ViewSim(cls, np.full(n, lam, np.float32), np.zeros(n, np.float32), 5.0, paired,
+                    180.0, 50.0, 150.0, rng, size_fn=size_fn)
+    y, _, _, _ = sim.files(None)
+    y = y[2000:-2000].astype(np.float64)
+    m = y.mean()
+    phi = (y.var() - m) / m ** 2
+    target = float(NF.phi_trend(m, a0, a1))
+    assert abs(phi / target - 1) < 0.25, (phi, target, m)
+
+
+def test_trend_size_matches_units_size_for_cuts():
+    """A DNase cut adds 1 to 6 bins, so the size equals noisefit.units_size(lam, 6, a0, a1)."""
+    lam = np.linspace(0.01, 5, 50)
+    sim = G.ViewSim("accessibility_dnase", lam, np.zeros(50), 5.0, False, 150.0, 0.0, 150.0,
+                    np.random.default_rng(0))
+    got = sim._trend_size(lam, lambda mu: NF.phi_trend(mu, 0.1, 0.05))
+    assert np.allclose(got, NF.units_size(lam, 6, 0.1, 0.05))
+
+
+def test_trend_classes_sum_to_one_nb():
+    """The K fragment-length classes share one p per bin, so their sum is NB(lam, size)."""
+    rng = np.random.default_rng(0)
+    lam = np.full(300_000, 2.0)
+    size = np.full(lam.shape, 0.8)
+    tot = sum(G.nb_draw_bins(rng, lam / 4, size / 4) for _ in range(4)).astype(float)
+    assert abs(tot.mean() / 2.0 - 1) < 0.02
+    assert abs(tot.var() / (2.0 + 4.0 / 0.8) - 1) < 0.05
+
+
+# ------------------------------------------------------------------ library variation
+
+def test_fitted_library_field_spread_and_mean():
+    n = 2_000_000
+    valid = np.ones(n, bool)
+    eta = np.ones(n, np.float32)
+    P = {"library.var_model": "fitted", "library.peak_logsd.H3K4me3": 0.0,
+         "library.peak_scale_bp.H3K4me3": 5000.0, "library.field_logsd.H3K4me3": 0.4,
+         "library.field_scale_bp.H3K4me3": 1.0e5}
+    cells = [G.Cell(i, f"c{i}", 0, "d", ["H3K4me3"], 100 + i) for i in range(2)]
+    f = [G._libvar_field(c, "H3K4me3", 0, eta, valid, P) for c in cells]
+    for x in f:
+        assert abs(float(x.mean()) - 1) < 1e-4
+    # two independent libraries: their 10 kb log ratio has SD sqrt(2) x 0.4
+    b = [np.log(x[: n // 400 * 400].reshape(-1, 400).mean(1)) for x in f]
+    sd = float(np.std(b[0] - b[1]))
+    assert abs(sd / (np.sqrt(2) * 0.4) - 1) < 0.15, sd
+    assert G._libvar_field(cells[0], "H3K4me3", 0, eta, valid,
+                           {**P, "library.var_model": "off"}) == 1.0
+
+
+def _v6_generate(tmp: Path, name: str, priors: Path, extra: dict | None = None, **kw):
+    if not (tmp / "genome_src").exists():
+        T._genome(tmp / "genome_src")
+    feats = G.genome_features(tmp / "genome_src", tmp / "gf.h5", 24)
+    fh = T._features(tmp / "genome_src", tmp / "features.h5", feats)
+    avg = T._avg_h5(tmp / "avg.h5")
+    pri = tmp / f"{name}.json"
+    pri.write_text(json.dumps({**json.loads(Path(priors).read_text()),
+                               "genome.bins_total": 1.0e6, **(extra or {})}))
+    td = G.generate(tmp / name, tmp / "genome_src", T.COV, priors=pri, n_cells=2, n_views=2,
+                    assays=T.AVG_ASSAYS, seed=4, biology="average", anchor_average=avg,
+                    features=fh, **kw)
+    return td
+
+
+def _rows(td: Path) -> list:
+    return list(csv.DictReader(open(td / "measurements.tsv", encoding="utf-8"), delimiter="\t"))
+
+
+def test_v6_set_is_valid_and_average_alone_shares_the_draws(tmp_path, v6priors):
+    arms = ("depth0.50", "mapq0", "nodedup")
+    td = {v: _v6_generate(tmp_path, v, v6priors, arms=arms, library_var=v)
+          for v in ("fitted", "off")}
+    for v, d in td.items():
+        used = json.loads((d.parents[1] / "synthgen" / "priors_used.json").read_text())
+        assert used["priors"]["library.var_model"] == v
+        assert used["priors"]["noise.model"] == "trend"
+        assert used["unknown_keys_in_file"] == []
+        for r in _rows(d):
+            with h5py.File(r["counts_path"].split(":", 1)[1]) as f:
+                for c in T.CHROMS:
+                    x = f[c][:]
+                    assert x.shape == (T.CHROMS[c],) and np.isfinite(x).all()
+    # same cells, setups and view effects; different signal
+    s = {v: (d.parents[1] / "synthgen" / "setups.tsv").read_text() for v, d in td.items()}
+    assert s["fitted"] == s["off"]
+    ids = {v: [r["measurement_id"] for r in _rows(d)] for v, d in td.items()}
+    assert ids["fitted"] == ids["off"]
+    r0 = _rows(td["fitted"])[1]["counts_path"].split(":", 1)[1]
+    r1 = _rows(td["off"])[1]["counts_path"].split(":", 1)[1]
+    with h5py.File(r0) as a, h5py.File(r1) as b:
+        assert not np.array_equal(a["chr21"][:], b["chr21"][:])
+
+
+def test_v6_keys_are_required_when_a_model_is_on(tmp_path):
+    with pytest.raises(ValueError, match="version-6 keys"):
+        _v6_generate(tmp_path, "bad", V5, {"noise.model": "trend"})
+    with pytest.raises(ValueError, match="version-6 keys"):
+        _v6_generate(tmp_path, "bad2", V5, library_var="fitted")
+
+
+# ------------------------------------------------------------------ bounded nuisance
+
+def test_bounded_draws_stay_in_the_measured_range(v6priors):
+    P, unknown = G.load_priors(v6priors)
+    assert unknown == []
+    P = {**P, "lab.snr_sd": 2.0, "lab.gc_lin_sd": 10.0, "lab.frag_sd_bp": 200.0,
+         "platform.gc_lin_sd": 10.0}
+    rng = np.random.default_rng(1)
+    st = {"lab": "no such lab", "platform": "no such platform", "kind": "random",
+          "class": "narrow_histone", "read_length": 36, "run_type": "single-ended"}
+    fx = [G.view_effects(st, P, rng) for _ in range(500)]
+    for k, param in G.NUISANCE_OF.items():
+        lo, hi = P[f"nuisance.{param}.lo"], P[f"nuisance.{param}.hi"]
+        v = np.array([f[k] for f in fx])
+        assert v.min() >= lo and v.max() <= hi, k
+        assert (v == lo).any() and (v == hi).any(), k          # the wide draws were clipped
+    assert "nuisance.platform.nb_size_mult.lo" not in P      # not wired: below its null
+
+
+# ------------------------------------------------------------------ allocation and chroms
+
+def test_allocation_views_and_depth(tmp_path):
+    cells = [{"assay": "H3K4me3", "lab": G.SNYDER, "platform": "OBI:0002049",
+              "read_length": 100, "run_type": "paired-ended", "depth_log2": [22.0, 23.0],
+              "weight": 1.0},
+             {"assay": "H3K4me3", "lab": G.REN, "platform": "OBI:0002001", "read_length": 50,
+              "run_type": "single-ended", "depth_log2": [20.0, 21.0], "weight": 1.0}]
+    alloc = tmp_path / "alloc.json"
+    alloc.write_text(json.dumps({"cells": cells}))
+    if not (tmp_path / "genome_src").exists():
+        T._genome(tmp_path / "genome_src")
+    feats = G.genome_features(tmp_path / "genome_src", tmp_path / "gf.h5", 24)
+    fh = T._features(tmp_path / "genome_src", tmp_path / "features.h5", feats)
+    pri = tmp_path / "p.json"
+    pri.write_text(json.dumps({**json.loads(V5.read_text()), **T.SMALL,
+                               "dedup.positions_per_bin": 0.0}))   # depth_reads = drawn depth
+    td = G.generate(tmp_path / "al", tmp_path / "genome_src", T.COV, priors=pri, n_cells=3,
+                    n_views=3, assays=T.AVG_ASSAYS, seed=2, biology="average",
+                    anchor_average=T._avg_h5(tmp_path / "avg.h5"), features=fh,
+                    allocation=alloc)
+    setups = list(csv.DictReader(open(td.parents[1] / "synthgen" / "setups.tsv"),
+                                 delimiter="\t"))
+    keys = {(c["lab"], c["platform"], str(c["read_length"]), c["run_type"]): c for c in cells}
+    rows = {r["measurement_id"]: r for r in _rows(td)}
+    k4 = [s for s in setups if s["assay"] == "H3K4me3"]
+    assert k4 and all(s["kind"] == "typical" for s in k4 if s["view"] == "0")
+    later = [s for s in k4 if s["view"] != "0"]
+    assert len(later) == 6                                 # 3 cells x 2 distinct cells
+    for s in later:
+        key = (s["lab"], s["platform"], s["read_length"], s["run_type"])
+        assert s["kind"] == "alloc" and key in keys
+        ci = int(s["cell"][-3:])
+        mid = f"SYN{ci:04d}{C.TRACK_INDEX['H3K4me3']:02d}V{s['view']}.pooled.uniform.base"
+        lo, hi = keys[key]["depth_log2"]
+        assert lo <= np.log2(float(rows[mid]["depth_reads"])) <= hi + 1e-6
+    # an assay without an allocation cell keeps the version-5 rule
+    assert all(s["kind"] != "alloc" for s in setups if s["assay"] != "H3K4me3")
+
+
+def test_real_allocation_values_are_in_the_vocabulary():
+    alloc = json.loads((FITS / "allocation.json").read_text())
+    vocab = json.loads(T.COV.read_text())["vocab"]
+    for c in alloc["cells"]:
+        assert c["lab"] in vocab["lab"] and c["platform"] in vocab["platform"], c
+
+
+def test_chroms_writes_only_the_listed_chromosomes(tmp_path):
+    td = _v6_generate(tmp_path, "c21", V5, arms=("depth0.50",), chroms=["chr21"])
+    for r in _rows(td):
+        with h5py.File(r["counts_path"].split(":", 1)[1]) as f:
+            assert list(f) == ["chr21"]
+    with pytest.raises(ValueError, match="chroms"):
+        _v6_generate(tmp_path, "cX", V5, chroms=["chrX"])
+
+
+# ------------------------------------------------------------------ priors_v6.py
+
+def test_priors_v6_build_and_unwire_mapq(tmp_path, v6priors):
+    full = json.loads(Path(v6priors).read_text())
+    v4 = json.loads(PV.V4_PRIORS.read_text())
+    v5 = json.loads(V5.read_text())
+    out = tmp_path / "um.json"
+    PV.main(["build", "--base", str(V5), "--noise", str(FITS / "noise_params.json"),
+             "--libvar", str(FITS / "libvar_params.json"),
+             "--nuisance", str(FITS / "nuisance_bounds.json"), "--unwire", "mapq",
+             "--out", str(out)])
+    um = json.loads(out.read_text())
+    mk = set(PV.keys_of("mapq", full)) | set(PV.keys_of("mapq", v4))
+    assert len(mk) > 100
+    D = G.default_priors()
+    for k in mk:
+        assert um.get(k, None) == v4.get(k, D.get(k)), k
+    assert um["map.mapq_param_set"] == ""
+    assert any(v5[k] != v4.get(k, D.get(k)) for k in mk if k in v5)   # it did restore
+    for k, v in full.items():
+        if k not in mk and not k.startswith("_"):
+            assert um[k] == v, k
+    assert um["_v6"]["unwired"] == ["mapq"]
+    # every contract track has noise and library keys (ATAC-seq noise from DNase class)
+    for a in C.TRACKS:
+        assert f"noise.a0.{a}" in full and f"library.field_logsd.{a}" in full, a
+    assert full["_v6"]["filled_from_class"]["noise"]["ATAC-seq"] == "accessibility_dnase"
+    assert "platform.nb_size_mult" in full["_v6"]["not_wired"]
+    with pytest.raises(ValueError):
+        PV.build(V5, unwire_list=["labplat"])
