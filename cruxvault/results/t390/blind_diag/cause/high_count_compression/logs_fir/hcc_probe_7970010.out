@@ -1,0 +1,2 @@
+Please load a Python module before running virtualenv.
+/localscratch/spool/slurmd/job7970010/slurm_script: line 10: /localscratch/mforooz.7970010.0/venv/bin/activate: No such file or directory

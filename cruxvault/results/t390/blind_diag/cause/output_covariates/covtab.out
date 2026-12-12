@@ -1,0 +1,61 @@
+training target rows (all views, non-control): 1992; blind rows: 552; blind eval targets in tables: 46 of 46
+
+## TRAIN targets
+  accessibility_atac: depth_reads (M) n 30 p0 4.628 p10 12.88 p50 41.48 p90 133.5 p99 138.7 p100 140.8
+  accessibility_atac: effective depth under pr halves (x0.5) n 30 p0 2.314 p10 6.442 p50 20.74 p90 66.73 p99 69.36 p100 70.38
+  accessibility_atac: log2 depth z=(log2-24)/2 n 30 p0 -0.929 p10 -0.1943 p50 0.6492 p90 1.496 p99 1.524 p100 1.534
+  accessibility_atac: read_length n 30 p0 36 p10 48.6 p50 100 p90 100 p99 100 p100 100
+  accessibility_atac: frag_len n 0
+  accessibility_atac: run_type {'paired-ended': 26, 'single-ended': 4}
+  accessibility_atac: (run_type, read_length) {('paired-ended', '100'): 20, ('single-ended', '100'): 4, ('paired-ended', '36'): 3, ('paired-ended', '50'): 3}
+  accessibility_atac: counts per line ~1+rl/25 n 30 p0 2.44 p10 2.944 p50 5 p90 5 p99 5 p100 5
+  accessibility_atac: expected counts per bin at depth (depth*cpl/1.24e8 bins) n 30 p0 0.1866 p10 0.5195 p50 1.668 p90 4.351 p99 5.593 p100 5.675
+  accessibility_dnase: depth_reads (M) n 199 p0 3.434 p10 13.46 p50 61.22 p90 254.5 p99 364.6 p100 479.4
+  accessibility_dnase: effective depth under pr halves (x0.5) n 199 p0 1.717 p10 6.732 p50 30.61 p90 127.3 p99 182.3 p100 239.7
+  accessibility_dnase: log2 depth z=(log2-24)/2 n 199 p0 -1.144 p10 -0.1587 p50 0.9338 p90 1.962 p99 2.221 p100 2.418
+  accessibility_dnase: read_length n 199 p0 27 p10 36 p50 36 p90 36 p99 36 p100 36
+  accessibility_dnase: frag_len n 0
+  accessibility_dnase: run_type {'single-ended': 117, 'paired-ended': 58, 'mixed': 24}
+  accessibility_dnase: (run_type, read_length) {('single-ended', '36'): 110, ('paired-ended', '36'): 58, ('mixed', '36'): 24, ('single-ended', '27'): 7}
+  accessibility_dnase: counts per line ~1+rl/25 n 199 p0 2.08 p10 2.44 p50 2.44 p90 2.44 p99 2.44 p100 2.44
+  accessibility_dnase: expected counts per bin at depth (depth*cpl/1.24e8 bins) n 199 p0 0.06758 p10 0.2649 p50 1.196 p90 5.008 p99 7.175 p100 9.434
+  histone: depth_reads (M) n 1763 p0 0.6985 p10 4.816 p50 21.95 p90 65.42 p99 137.1 p100 225.9
+  histone: effective depth under pr halves (x0.5) n 1763 p0 0.3492 p10 2.408 p50 10.98 p90 32.71 p99 68.53 p100 112.9
+  histone: log2 depth z=(log2-24)/2 n 1763 p0 -2.293 p10 -0.9002 p50 0.194 p90 0.9816 p99 1.515 p100 1.876
+  histone: read_length n 1763 p0 30 p10 36 p50 36 p90 76 p99 76 p100 100
+  histone: frag_len n 377 p0 105 p10 110 p50 145 p90 250 p99 356 p100 755
+  histone: run_type {'single-ended': 1643, 'paired-ended': 64, 'mixed': 56}
+  histone: (run_type, read_length) {('single-ended', '36'): 1175, ('single-ended', '76'): 221, ('single-ended', '75'): 90, ('single-ended', '30'): 88, ('paired-ended', '76'): 45, ('mixed', '76'): 42, ('single-ended', '50'): 30, ('single-ended', '32'): 16, ('single-ended', '41'): 8, ('single-ended', '37'): 8, ('paired-ended', '100'): 8, ('mixed', '36'): 7, ('mixed', '50'): 7, ('paired-ended', '36'): 6, ('single-ended', '83'): 6, ('paired-ended', '50'): 5, ('single-ended', '100'): 1}
+  histone: counts per line ~1+rl/25 n 1763 p0 2.2 p10 2.44 p50 2.44 p90 4.04 p99 4.04 p100 5
+  histone: expected counts per bin at depth (depth*cpl/1.24e8 bins) n 1763 p0 0.01374 p10 0.09923 p50 0.474 p90 1.653 p99 3.563 p100 6.912
+
+## BLIND targets
+  accessibility_dnase: depth_reads (M) n 3 p0 280.6 p10 285.3 p50 304.2 p90 346.4 p99 355.9 p100 356.9
+  accessibility_dnase: log2 depth z=(log2-24)/2 n 3 p0 2.032 p10 2.044 p50 2.09 p90 2.182 p99 2.203 p100 2.206
+  accessibility_dnase: read_length n 3 p0 76 p10 76 p50 76 p90 76 p99 76 p100 76
+  accessibility_dnase: frag_len n 0
+  accessibility_dnase: run_type {'paired-ended': 3}
+  accessibility_dnase: (run_type, read_length) {('paired-ended', '76'): 3}
+  accessibility_dnase: counts per line ~1+rl/25 n 3 p0 4.04 p10 4.04 p50 4.04 p90 4.04 p99 4.04 p100 4.04
+  accessibility_dnase: expected counts per bin at depth (depth*cpl/1.24e8 bins) n 3 p0 9.141 p10 9.294 p50 9.91 p90 11.29 p99 11.6 p100 11.63
+  histone: depth_reads (M) n 43 p0 132.3 p10 161.4 p50 213.5 p90 251.2 p99 287.6 p100 296.4
+  histone: log2 depth z=(log2-24)/2 n 43 p0 1.49 p10 1.633 p50 1.835 p90 1.952 p99 2.049 p100 2.071
+  histone: read_length n 43 p0 100 p10 100 p50 100 p90 100 p99 100 p100 100
+  histone: frag_len n 0
+  histone: run_type {'paired-ended': 43}
+  histone: (run_type, read_length) {('paired-ended', '100'): 43}
+  histone: counts per line ~1+rl/25 n 43 p0 5 p10 5 p50 5 p90 5 p99 5 p100 5
+  histone: expected counts per bin at depth (depth*cpl/1.24e8 bins) n 43 p0 5.334 p10 6.509 p50 8.61 p90 10.13 p99 11.6 p100 11.95
+
+histone training target rows: 1763; PE & rl>=100: 8; depth>=150M: 15; PE&100&>=150M: 1
+   PE100: ENCSR987PNT.br1.uniform.base H3K27ac C38 48379114  
+   PE100: ENCSR987PNT.br2.uniform.base H3K27ac C38 55203982  
+   PE100: ENCSR987PNT.pooled.uniform.base H3K27ac C38 103583096  
+   PE100: ENCSR987PNT.pooled.uniform.depth0.125 H3K27ac C38 12947886 depth 0.125
+   PE100: ENCSR987PNT.pooled.uniform.depth0.25 H3K27ac C38 25895776 depth 0.25
+   PE100: ENCSR987PNT.pooled.uniform.depth0.50 H3K27ac C38 51791550 depth 0.50
+   PE100: ENCSR987PNT.pooled.uniform.mapq0 H3K27ac C38 111102710 mapq 0
+   PE100: ENCSR987PNT.pooled.uniform.nodedup H3K27ac C38 171417952 nodedup 
+blind histone targets: 43; PE&100: 43; depth>=150M: 41
+accessibility_dnase: blind targets 3; above training max depth 479 M: 0; above training p99 365 M: 0
+histone: blind targets 43; above training max depth 226 M: 16; above training p99 137 M: 42

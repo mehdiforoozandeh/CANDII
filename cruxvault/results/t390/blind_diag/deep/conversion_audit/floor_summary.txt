@@ -1,0 +1,4 @@
+n 46; pred nmse worse after the depth fix on 21
+pred nmse 1.075 -> 0.972; pred r 0.383 -> 0.438 (delta median 0.049, min -0.027, max 0.134); observed nmse 2.548 -> 0.337; pred spearman 0.527 -> 0.477
+chip 43: pred nmse 1.087 -> 0.996, r 0.373 -> 0.399, worse 18
+dnase 3: pred nmse 0.528 -> 0.910, r 0.692 -> 0.665, worse 3

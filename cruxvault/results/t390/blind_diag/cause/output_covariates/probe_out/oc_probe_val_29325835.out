@@ -1,0 +1,93 @@
+WARNING: Error parsing dependencies of pip: [Errno 2] No such file or directory: '/local/scratch/mforooz.29325835.0/venv/lib/python3.10/site-packages/pip-26.2.2+computecanada.dist-info/METADATA'
+WARNING: Error parsing dependencies of pip: [Errno 2] No such file or directory: '/local/scratch/mforooz.29325835.0/venv/lib/python3.10/site-packages/pip-26.2.2+computecanada.dist-info/METADATA'
+[kit-pin] candi from /scratch/mforooz/eicx_blind/kit/onion_kit/RCP9_i72/src/candi
+transform pearson
+  ATAC-seq: lam 0.6903 r 0.1164
+  DNase-seq: lam 0.3531 r 0.1089
+  H2AFZ: lam 0.454 r 0.1818
+  H2AK5ac: lam 0.4635 r 0.9207
+  H2AK9ac: lam 0.4574 r 0.1898
+  H2BK120ac: lam 0.3944 r 0.1
+  H2BK12ac: lam 0.4938 r 0.2109
+  H2BK15ac: lam 0.473 r 0.102
+  H2BK20ac: lam 0.2966 r 0.141
+  H2BK5ac: lam 0.3461 r 0.1371
+  H3F3A: lam 0.7166 r 6.073
+  H3K14ac: lam 0.432 r 0.1506
+  H3K18ac: lam 0.4012 r 0.2527
+  H3K23ac: lam 0.5637 r 0.1062
+  H3K23me2: lam 0.4219 r 0.2623
+  H3K27ac: lam 0.448 r 0.1466
+  H3K27me3: lam 0.4594 r 0.124
+  H3K36me3: lam 0.4179 r 0.1717
+  H3K4ac: lam 0.383 r 0.2077
+  H3K4me1: lam 0.4266 r 0.2019
+  H3K4me2: lam 0.3469 r 0.1
+  H3K4me3: lam 0.3819 r 0.1
+  H3K56ac: lam 0.3087 r 0.1
+  H3K79me1: lam 0.3036 r 0.1
+  H3K79me2: lam 0.3477 r 0.1571
+  H3K9ac: lam 0.3476 r 0.1
+  H3K9me1: lam 0.4472 r 0.1
+  H3K9me2: lam 0.4166 r 1.869
+  H3K9me3: lam 0.4744 r 0.1852
+  H3T11ph: lam 0.2795 r 0.1301
+  H4K12ac: lam 0.5079 r 0.287
+  H4K20me1: lam 0.3771 r 0.1
+  H4K5ac: lam 0.3857 r 0.1601
+  H4K8ac: lam 0.428 r 0.1
+  H4K91ac: lam 0.4947 r 0.106
+  chipseq-control: lam 0.4783 r 0.2072
+C02M22: 12 arms in 290 s
+   own            D    22.3M pe 0.0 rl 36.0 total 6.478e+05 pred/obs 0.975 q99 1.54 q999 18.2 max 30.97 eta999 10.1 r 0.495 r_vs_own 1.0000 top0.1%ratio 1.743
+   depth_x0.25    D     5.6M pe 0.0 rl 36.0 total 1.676e+05 pred/obs 0.252 q99 0.403 q999 4.72 max 7.952 eta999 8.56 r 0.490 r_vs_own 0.9995 top0.1%ratio 1.740
+   depth_x0.5     D    11.1M pe 0.0 rl 36.0 total 3.237e+05 pred/obs 0.487 q99 0.796 q999 9.49 max 16.03 eta999 9.75 r 0.490 r_vs_own 0.9997 top0.1%ratio 1.814
+   depth_x2       D    44.6M pe 0.0 rl 36.0 total 1.295e+06 pred/obs 1.950 q99 3.04 q999 34.8 max 59.36 eta999 10.1 r 0.501 r_vs_own 0.9997 top0.1%ratio 1.664
+   depth_x4       D    89.1M pe 0.0 rl 36.0 total 2.639e+06 pred/obs 3.974 q99 6.2 q999 67.5 max 115.2 eta999 9.96 r 0.506 r_vs_own 0.9988 top0.1%ratio 1.576
+   depth_x8       D   178.3M pe 0.0 rl 36.0 total 5.355e+06 pred/obs 8.063 q99 12.7 q999 133 max 231.8 eta999 9.92 r 0.508 r_vs_own 0.9978 top0.1%ratio 1.526
+   depth_x16      D   356.6M pe 0.0 rl 36.0 total 1.083e+07 pred/obs 16.307 q99 26.1 q999 265 max 475.2 eta999 9.94 r 0.509 r_vs_own 0.9970 top0.1%ratio 1.498
+   pe_only        D    22.3M pe 1.0 rl 36.0 total 6.847e+05 pred/obs 1.031 q99 1.47 q999 13.8 max 23.47 eta999 7.59 r 0.522 r_vs_own 0.9930 top0.1%ratio 1.249
+   rl100_only     D    22.3M pe 0.0 rl 100.0 total 1.113e+06 pred/obs 1.676 q99 2.42 q999 28.4 max 46.67 eta999 15.9 r 0.465 r_vs_own 0.9891 top0.1%ratio 1.582
+   pe_rl100       D    22.3M pe 1.0 rl 100.0 total 1.113e+06 pred/obs 1.676 q99 2.5 q999 25.9 max 42.76 eta999 14.5 r 0.471 r_vs_own 0.9901 top0.1%ratio 1.443
+   d214M_only     D   214.0M pe 0.0 rl 36.0 total 6.446e+06 pred/obs 9.707 q99 15.4 q999 159 max 280.2 eta999 9.92 r 0.508 r_vs_own 0.9976 top0.1%ratio 1.517
+   blind_like     D   214.0M pe 1.0 rl 100.0 total 1.037e+07 pred/obs 15.615 q99 22.5 q999 214 max 353.4 eta999 13.4 r 0.479 r_vs_own 0.9881 top0.1%ratio 1.276
+C12M16: 12 arms in 259 s
+   own            D    65.2M pe 0.0 rl 36.0 total 1.83e+06 pred/obs 0.789 q99 22.7 q999 77.4 max 192.5 eta999 16 r 0.698 r_vs_own 1.0000 top0.1%ratio 0.763
+   depth_x0.25    D    16.3M pe 0.0 rl 36.0 total 4.922e+05 pred/obs 0.212 q99 6.19 q999 21.8 max 54.75 eta999 16.2 r 0.695 r_vs_own 0.9995 top0.1%ratio 0.791
+   depth_x0.5     D    32.6M pe 0.0 rl 36.0 total 9.306e+05 pred/obs 0.401 q99 11.8 q999 40.6 max 101.1 eta999 16.2 r 0.698 r_vs_own 0.9999 top0.1%ratio 0.785
+   depth_x2       D   130.4M pe 0.0 rl 36.0 total 3.681e+06 pred/obs 1.587 q99 44.5 q999 151 max 375 eta999 15.9 r 0.698 r_vs_own 1.0000 top0.1%ratio 0.738
+   depth_x4       D   260.8M pe 0.0 rl 36.0 total 7.413e+06 pred/obs 3.195 q99 87.7 q999 297 max 738.5 eta999 15.8 r 0.697 r_vs_own 0.9999 top0.1%ratio 0.721
+   depth_x8       D   521.5M pe 0.0 rl 36.0 total 1.485e+07 pred/obs 6.402 q99 173 q999 588 max 1461 eta999 15.7 r 0.696 r_vs_own 0.9998 top0.1%ratio 0.710
+   depth_x16      D  1043.1M pe 0.0 rl 36.0 total 2.974e+07 pred/obs 12.820 q99 343 q999 1.16e+03 max 2896 eta999 15.6 r 0.696 r_vs_own 0.9997 top0.1%ratio 0.701
+   pe_only        D    65.2M pe 1.0 rl 36.0 total 1.827e+06 pred/obs 0.788 q99 21.8 q999 72.7 max 180.3 eta999 15 r 0.701 r_vs_own 0.9998 top0.1%ratio 0.721
+   rl100_only     D    65.2M pe 0.0 rl 100.0 total 2.419e+06 pred/obs 1.043 q99 23.4 q999 70.3 max 162.6 eta999 14.5 r 0.705 r_vs_own 0.9908 top0.1%ratio 0.530
+   pe_rl100       D    65.2M pe 1.0 rl 100.0 total 2.469e+06 pred/obs 1.064 q99 21.9 q999 65 max 149.5 eta999 13.4 r 0.705 r_vs_own 0.9875 top0.1%ratio 0.481
+   d214M_only     D   214.0M pe 0.0 rl 36.0 total 6.074e+06 pred/obs 2.618 q99 72.2 q999 245 max 608.3 eta999 15.8 r 0.697 r_vs_own 0.9999 top0.1%ratio 0.725
+   blind_like     D   214.0M pe 1.0 rl 100.0 total 8.164e+06 pred/obs 3.519 q99 68.6 q999 204 max 468.5 eta999 13.1 r 0.703 r_vs_own 0.9857 top0.1%ratio 0.454
+C46M18: 12 arms in 255 s
+   own            D    52.5M pe 0.0 rl 36.0 total 1.507e+06 pred/obs 0.951 q99 8.05 q999 15.8 max 128.4 eta999 4.33 r 0.716 r_vs_own 1.0000 top0.1%ratio 0.448
+   depth_x0.25    D    13.1M pe 0.0 rl 36.0 total 3.922e+05 pred/obs 0.247 q99 2.31 q999 4.7 max 37.34 eta999 4.49 r 0.709 r_vs_own 0.9979 top0.1%ratio 0.496
+   depth_x0.5     D    26.3M pe 0.0 rl 36.0 total 7.756e+05 pred/obs 0.489 q99 4.4 q999 8.84 max 70.52 eta999 4.61 r 0.712 r_vs_own 0.9992 top0.1%ratio 0.476
+   depth_x2       D   105.0M pe 0.0 rl 36.0 total 3.003e+06 pred/obs 1.894 q99 15.1 q999 29 max 239.5 eta999 4.05 r 0.722 r_vs_own 0.9992 top0.1%ratio 0.422
+   depth_x4       D   210.1M pe 0.0 rl 36.0 total 6.067e+06 pred/obs 3.826 q99 28.7 q999 53.4 max 452.1 eta999 3.75 r 0.730 r_vs_own 0.9968 top0.1%ratio 0.399
+   depth_x8       D   420.1M pe 0.0 rl 36.0 total 1.223e+07 pred/obs 7.711 q99 54.9 q999 99.2 max 860.4 eta999 3.49 r 0.736 r_vs_own 0.9932 top0.1%ratio 0.380
+   depth_x16      D   840.3M pe 0.0 rl 36.0 total 2.459e+07 pred/obs 15.507 q99 106 q999 188 max 1658 eta999 3.29 r 0.741 r_vs_own 0.9895 top0.1%ratio 0.366
+   pe_only        D    52.5M pe 1.0 rl 36.0 total 1.489e+06 pred/obs 0.939 q99 7.19 q999 14.2 max 111.3 eta999 3.83 r 0.709 r_vs_own 0.9975 top0.1%ratio 0.399
+   rl100_only     D    52.5M pe 0.0 rl 100.0 total 1.775e+06 pred/obs 1.119 q99 8.54 q999 17 max 130.1 eta999 4.68 r 0.715 r_vs_own 0.9928 top0.1%ratio 0.398
+   pe_rl100       D    52.5M pe 1.0 rl 100.0 total 1.765e+06 pred/obs 1.113 q99 7.75 q999 15.9 max 116.8 eta999 4.36 r 0.702 r_vs_own 0.9941 top0.1%ratio 0.359
+   d214M_only     D   214.0M pe 0.0 rl 36.0 total 6.183e+06 pred/obs 3.899 q99 29.2 q999 54.3 max 459.9 eta999 3.74 r 0.731 r_vs_own 0.9967 top0.1%ratio 0.398
+   blind_like     D   214.0M pe 1.0 rl 100.0 total 7.119e+06 pred/obs 4.489 q99 26.8 q999 52.5 max 403.6 eta999 3.61 r 0.712 r_vs_own 0.9911 top0.1%ratio 0.309
+C03M02: 12 arms in 240 s
+   own            D    43.6M pe 0.0 rl 36.0 total 9.46e+05 pred/obs 0.735 q99 4.8 q999 15.6 max 73.3 eta999 4.98 r 0.734 r_vs_own 1.0000 top0.1%ratio 0.887
+   depth_x0.25    D    10.9M pe 0.0 rl 36.0 total 2.784e+05 pred/obs 0.216 q99 1.43 q999 4.65 max 21.92 eta999 5.24 r 0.735 r_vs_own 0.9950 top0.1%ratio 0.860
+   depth_x0.5     D    21.8M pe 0.0 rl 36.0 total 5.002e+05 pred/obs 0.389 q99 2.51 q999 8.16 max 38.28 eta999 4.98 r 0.735 r_vs_own 0.9993 top0.1%ratio 0.866
+   depth_x2       D    87.2M pe 0.0 rl 36.0 total 1.872e+06 pred/obs 1.455 q99 9.7 q999 31.2 max 147.8 eta999 5.13 r 0.733 r_vs_own 0.9998 top0.1%ratio 0.905
+   depth_x4       D   174.3M pe 0.0 rl 36.0 total 3.748e+06 pred/obs 2.914 q99 20 q999 64.4 max 305.7 eta999 5.38 r 0.732 r_vs_own 0.9995 top0.1%ratio 0.935
+   depth_x8       D   348.7M pe 0.0 rl 36.0 total 7.511e+06 pred/obs 5.840 q99 41.4 q999 134 max 636.3 eta999 5.64 r 0.731 r_vs_own 0.9990 top0.1%ratio 0.971
+   depth_x16      D   697.3M pe 0.0 rl 36.0 total 1.506e+07 pred/obs 11.709 q99 85.6 q999 278 max 1327 eta999 5.9 r 0.730 r_vs_own 0.9984 top0.1%ratio 1.009
+   pe_only        D    43.6M pe 1.0 rl 36.0 total 1.016e+06 pred/obs 0.790 q99 5.14 q999 17.4 max 79.17 eta999 5.59 r 0.731 r_vs_own 0.9966 top0.1%ratio 0.909
+   rl100_only     D    43.6M pe 0.0 rl 100.0 total 1.045e+06 pred/obs 0.813 q99 5.07 q999 16.1 max 73.43 eta999 5.18 r 0.735 r_vs_own 0.9983 top0.1%ratio 0.823
+   pe_rl100       D    43.6M pe 1.0 rl 100.0 total 1.137e+06 pred/obs 0.884 q99 5.63 q999 18.3 max 80.37 eta999 5.9 r 0.730 r_vs_own 0.9942 top0.1%ratio 0.851
+   d300M_only     D   300.0M pe 0.0 rl 36.0 total 6.46e+06 pred/obs 5.022 q99 35.3 q999 114 max 542.6 eta999 5.59 r 0.731 r_vs_own 0.9991 top0.1%ratio 0.962
+   blind_like     D   300.0M pe 1.0 rl 76.0 total 7.224e+06 pred/obs 5.616 q99 38.3 q999 127 max 578.4 eta999 6.24 r 0.728 r_vs_own 0.9950 top0.1%ratio 0.954
+done

@@ -177,7 +177,7 @@ class Predictor:
     def __init__(self, run, tables, evalset, *, split="val", allow_blind=False, freeze=None,
                  out, model=None, config=None, device="cpu", stride_bins=512, chroms=None,
                  infer_batch=None, cell_index=None, repeat_blind_reason=None, fraglen_table=None,
-                 log=print):
+                 prompt_depth_reads=None, input_max_reads=None, log=print):
         if split not in ("val", "blind"):
             raise ValueError("split must be val or blind")
         if split == "blind" and not allow_blind:
@@ -215,6 +215,13 @@ class Predictor:
         cfg.pop("chroms", None)                       # genome-wide, whatever training used
         cfg["allow_blind"] = split == "blind"
         cfg.setdefault("batch_size", 8)
+        # issue 72 re-prompt arm: None keeps the default behaviour byte for byte.
+        self.prompt_depth_reads = float(prompt_depth_reads) if prompt_depth_reads else None
+        if input_max_reads:
+            import minicandi.dataset as DS
+            for k in DS.FIXED_BASE_LOG2_DEPTH:
+                DS.FIXED_BASE_LOG2_DEPTH[k] = float(np.log2(float(input_max_reads)))
+            cfg["input_depth"] = "fixed"
         self.ds = OnionDataset(self.tables, split, cfg, seed=0)
         self.L = self.ds.L
         self.stride = int(stride_bins)
@@ -308,10 +315,14 @@ class Predictor:
         mu = np.empty(nb, np.float64)
         ctl = np.empty(nb, np.float64) if want_ctl else None
         tl = tiles(nb, self.L, self.stride)
+        tds = None
+        if self.prompt_depth_reads and str(row.get("depth_reads") or "").strip():
+            tds = min(1.0, self.prompt_depth_reads / max(float(row["depth_reads"]), 1.0))
         for b0 in range(0, len(tl), self.bs):
             part = tl[b0:b0 + self.bs]
             with self._hidden_target(job):
-                batch = C.collate([self.ds.window(chrom, w, job["inputs"], [job["target"]])
+                batch = C.collate([self.ds.window(chrom, w, job["inputs"], [job["target"]],
+                                                  target_depth_scale=tds)
                                    for w, _, _ in part])
             p = self._forward(batch)
             if want_ctl:
@@ -486,6 +497,12 @@ def main(argv=None) -> int:
     ap.add_argument("--fraglen-table", default=None,
                     help="side table of estimated fragment lengths (qc_fill.py collect "
                          "--fraglen-out) for ChIP targets with an empty frag_len; default none")
+    ap.add_argument("--prompt-depth-reads", type=float, default=None,
+                    help="issue 72: decode each target at min(its depth, this many reads) "
+                         "(C' column 0); default: the target's own depth")
+    ap.add_argument("--input-max-reads", type=float, default=None,
+                    help="issue 72: binomially thin every input deeper than this many reads "
+                         "to it (dataset input_depth = fixed at this depth); default: no thinning")
     a = ap.parse_args(argv)
     if (Path(a.out) / DONE).is_file():
         print(f"skip: {a.out}/{DONE} exists")
@@ -500,7 +517,9 @@ def main(argv=None) -> int:
                       stride_bins=a.stride_bins,
                       chroms=a.chroms.split(",") if a.chroms else None,
                       infer_batch=a.infer_batch, cell_index=a.cell_index,
-                      repeat_blind_reason=a.repeat_blind_reason, fraglen_table=a.fraglen_table)
+                      repeat_blind_reason=a.repeat_blind_reason, fraglen_table=a.fraglen_table,
+                      prompt_depth_reads=a.prompt_depth_reads,
+                      input_max_reads=a.input_max_reads)
         if a.cell_index is not None and a.cell_index >= len(p.cells):
             print(f"skip: cell index {a.cell_index} >= {len(p.cells)} cells")
             return 0

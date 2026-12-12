@@ -1,0 +1,8 @@
+moesm2	raw	all n=51 mean=14.49	common n=46 mean=14.86
+moesm2	frag20m	all n=46 mean=17.81	common n=46 mean=17.81
+moesm2	selfdepth	all n=51 mean=12.79	common n=46 mean=12.96
+moesm2	selfdepth vs raw per experiment: better 31, equal 10, worse 10
+moesm4	raw	all n=51 mean=13.78	common n=43 mean=13.69
+moesm4	frag20m	all n=43 mean=12.57	common n=43 mean=12.57
+moesm4	selfdepth	all n=51 mean=14.44	common n=43 mean=14.23
+moesm4	selfdepth vs raw per experiment: better 16, equal 11, worse 24

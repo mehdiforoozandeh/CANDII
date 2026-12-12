@@ -1,0 +1,30 @@
+-------------------------------------------------------------------------------
+There are messages associated with the following module(s):
+-------------------------------------------------------------------------------
+
+nodejs/24.15.0:
+   This module is deprecated and contains known security vulnerabilities. We
+   recommend not using it and instead use a more recent version of it. Use
+   at your own risk.
+
+-------------------------------------------------------------------------------
+
+created virtual environment CPython3.10.13.final.0-64 in 11138ms
+  creator CPython3Posix(dest=/localscratch/mforooz.7972576.0/venv, clear=False, no_vcs_ignore=False, global=False)
+  seeder FromAppData(download=False, pip=bundle, setuptools=bundle, wheel=bundle, via=copy, app_data_dir=/home/mforooz/.local/share/virtualenv)
+    added seed packages: pip==26.2.2+computecanada, setuptools==84.2.1+computecanada, wheel==0.48.0+computecanada
+  activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator
+WARNING: Error parsing dependencies of pip: [Errno 2] No such file or directory: '/localscratch/mforooz.7972576.0/venv/lib/python3.10/site-packages/pip-26.2.2+computecanada.dist-info/METADATA'
+WARNING: Error parsing dependencies of pip: [Errno 2] No such file or directory: '/localscratch/mforooz.7972576.0/venv/lib/python3.10/site-packages/pip-26.2.2+computecanada.dist-info/METADATA'
+[kit-pin] candi from /project/6014832/mforooz/onion_kit/RCP9/src/candi
+ENCSR987PNT.pooled.uniform.base H3K27ac base k 0.777 A [0.511, 0.238, 0.087, 0.072] ceil [0.914, 0.987, 0.986, 1.002] B [1.199, 0.93, 0.713, 0.742]
+Traceback (most recent call last):
+  File "/scratch/mforooz/eicx_blind/cause/high_count_compression/train_fit_probe.py", line 57, in <module>
+    n, mu, _ = P.predict_chrom(job, "chr21")
+  File "/project/def-maxwl/mforooz/onion_kit/RCP9/tools/minicandi/predict.py", line 314, in predict_chrom
+    batch = C.collate([self.ds.window(chrom, w, job["inputs"], [job["target"]])
+  File "/project/def-maxwl/mforooz/onion_kit/RCP9/tools/minicandi/predict.py", line 314, in <listcomp>
+    batch = C.collate([self.ds.window(chrom, w, job["inputs"], [job["target"]])
+  File "/project/def-maxwl/mforooz/onion_kit/RCP9/tools/minicandi/dataset.py", line 1142, in window
+    raise ValueError(f"two inputs for track {r['assay']}")
+ValueError: two inputs for track chipseq-control

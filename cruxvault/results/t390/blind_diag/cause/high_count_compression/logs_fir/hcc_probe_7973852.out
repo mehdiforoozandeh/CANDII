@@ -1,0 +1,24 @@
+-------------------------------------------------------------------------------
+There are messages associated with the following module(s):
+-------------------------------------------------------------------------------
+
+nodejs/24.15.0:
+   This module is deprecated and contains known security vulnerabilities. We
+   recommend not using it and instead use a more recent version of it. Use
+   at your own risk.
+
+-------------------------------------------------------------------------------
+
+created virtual environment CPython3.10.13.final.0-64 in 6855ms
+  creator CPython3Posix(dest=/localscratch/mforooz.7973852.0/venv, clear=False, no_vcs_ignore=False, global=False)
+  seeder FromAppData(download=False, pip=bundle, setuptools=bundle, wheel=bundle, via=copy, app_data_dir=/home/mforooz/.local/share/virtualenv)
+    added seed packages: pip==26.2.2+computecanada, setuptools==84.2.1+computecanada, wheel==0.48.0+computecanada
+  activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator
+WARNING: Error parsing dependencies of pip: [Errno 2] No such file or directory: '/localscratch/mforooz.7973852.0/venv/lib/python3.10/site-packages/pip-26.2.2+computecanada.dist-info/METADATA'
+WARNING: Error parsing dependencies of pip: [Errno 2] No such file or directory: '/localscratch/mforooz.7973852.0/venv/lib/python3.10/site-packages/pip-26.2.2+computecanada.dist-info/METADATA'
+[kit-pin] candi from /project/6014832/mforooz/onion_kit/RCP9/src/candi
+ENCSR668LDD.pooled.uniform.base H3K4me3 base k 0.817 A [0.667, 0.745, 0.611, 0.554] ceil [0.672, 0.947, 0.972, 0.927] B [0.881, 1.081, 1.437, 1.477]
+ENCSR000DQB.pooled.uniform.base H3K4me3 base k 0.891 A [0.597, 0.682, 0.531, 0.464] ceil [0.629, 0.931, 0.951, 0.882] B [1.075, 1.172, 1.295, 1.347]
+ENCSR987PNT.pooled.uniform.base H3K27ac noclip k 0.777 A [0.511, 0.238, 0.087, 0.072] ceil [0.914, 0.987, 0.986, 1.002] B [1.2, 0.93, 0.712, 0.735]
+ENCSR668LDD.pooled.uniform.base H3K4me3 noclip k 0.817 A [0.667, 0.746, 0.613, 0.558] ceil [0.672, 0.947, 0.972, 0.927] B [0.881, 1.08, 1.432, 1.452]
+ENCSR000DQB.pooled.uniform.base H3K4me3 noclip k 0.891 A [0.598, 0.682, 0.531, 0.464] ceil [0.629, 0.931, 0.951, 0.882] B [1.075, 1.172, 1.294, 1.348]

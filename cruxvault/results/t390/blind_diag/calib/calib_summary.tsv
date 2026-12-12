@@ -1,0 +1,11 @@
+scoring	board	position	n_teams	mean_combined_rank	n_exp	median_nmse	nmse_note	combined_rank_le3	combined_rank_ge10
+raw	moesm2	17	26	14.49	51	1.034	nmse above 1: 27	6	39
+raw	moesm4	17	26	13.78	51	1.319	nmse above 1: 37	3	36
+avgq	moesm2	1	26	8.64	51	0.892	nmse above 1: 18	11	17
+avgq	moesm4	18	26	15.48	51	1.827	nmse above 1: 41	1	40
+valiso	moesm2	17	26	13.90	51	0.945	nmse above 1: 15	4	38
+valiso	moesm4	18	26	14.97	51	1.445	nmse above 1: 38	1	39
+frag20m	moesm2	21	26	17.55	51	0.975	nmse above 1: 22	0	48
+frag20m	moesm4	16	26	12.75	51	1.086	nmse above 1: 28	3	32
+avgq_frag20m	moesm2	8	26	10.61	51	0.902	nmse above 1: 19	7	21
+avgq_frag20m	moesm4	19	26	16.21	51	1.832	nmse above 1: 41	1	41

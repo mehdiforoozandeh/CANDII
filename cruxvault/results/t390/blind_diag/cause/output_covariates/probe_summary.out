@@ -1,0 +1,80 @@
+
+C02M22 H3K4me3 own: 22M pe 0.0 rl 36; pred/obs 0.975
+  own            depth x  1.00 total x  1.00 total/depth  1.00 total/(depth*cpl)  1.00 max x  1.00 q999 x  1.00 eta999 10.10 r_obs 0.495 top0.1% 1.74 top1% 0.80 nmse 1.431
+  depth_x0.25    depth x  0.25 total x  0.26 total/depth  1.03 total/(depth*cpl)  1.03 max x  0.26 q999 x  0.26 eta999  8.56 r_obs 0.490 top0.1% 1.74 top1% 0.79 nmse 1.441
+  depth_x0.5     depth x  0.50 total x  0.50 total/depth  1.00 total/(depth*cpl)  1.00 max x  0.52 q999 x  0.52 eta999  9.75 r_obs 0.490 top0.1% 1.81 top1% 0.82 nmse 1.531
+  depth_x2       depth x  2.00 total x  2.00 total/depth  1.00 total/(depth*cpl)  1.00 max x  1.92 q999 x  1.91 eta999 10.06 r_obs 0.501 top0.1% 1.66 top1% 0.77 nmse 1.332
+  depth_x4       depth x  4.00 total x  4.07 total/depth  1.02 total/(depth*cpl)  1.02 max x  3.72 q999 x  3.70 eta999  9.96 r_obs 0.506 top0.1% 1.58 top1% 0.74 nmse 1.237
+  depth_x8       depth x  8.00 total x  8.27 total/depth  1.03 total/(depth*cpl)  1.03 max x  7.49 q999 x  7.29 eta999  9.92 r_obs 0.508 top0.1% 1.53 top1% 0.73 nmse 1.191
+  depth_x16      depth x 16.00 total x 16.72 total/depth  1.04 total/(depth*cpl)  1.04 max x 15.35 q999 x 14.52 eta999  9.94 r_obs 0.509 top0.1% 1.50 top1% 0.72 nmse 1.171
+  pe_only        depth x  1.00 total x  1.06 total/depth  1.06 total/(depth*cpl)  1.06 max x  0.76 q999 x  0.76 eta999  7.59 r_obs 0.522 top0.1% 1.25 top1% 0.62 nmse 0.932
+  rl100_only     depth x  1.00 total x  1.72 total/depth  1.72 total/(depth*cpl)  0.84 max x  1.51 q999 x  1.56 eta999 15.89 r_obs 0.465 top0.1% 1.58 top1% 0.70 nmse 1.290
+  pe_rl100       depth x  1.00 total x  1.72 total/depth  1.72 total/(depth*cpl)  0.84 max x  1.38 q999 x  1.42 eta999 14.45 r_obs 0.471 top0.1% 1.44 top1% 0.65 nmse 1.154
+  d214M_only     depth x  9.60 total x  9.95 total/depth  1.04 total/(depth*cpl)  1.04 max x  9.05 q999 x  8.73 eta999  9.92 r_obs 0.508 top0.1% 1.52 top1% 0.72 nmse 1.184
+  blind_like     depth x  9.60 total x 16.01 total/depth  1.67 total/(depth*cpl)  0.81 max x 11.41 q999 x 11.72 eta999 13.41 r_obs 0.479 top0.1% 1.28 top1% 0.59 nmse 1.012
+
+C03M02 DNase-seq own: 44M pe 0.0 rl 36; pred/obs 0.735
+  own            depth x  1.00 total x  1.00 total/depth  1.00 total/(depth*cpl)  1.00 max x  1.00 q999 x  1.00 eta999  4.98 r_obs 0.734 top0.1% 0.89 top1% 0.81 nmse 0.530
+  depth_x0.25    depth x  0.25 total x  0.29 total/depth  1.18 total/(depth*cpl)  1.18 max x  0.30 q999 x  0.30 eta999  5.24 r_obs 0.735 top0.1% 0.86 top1% 0.82 nmse 0.519
+  depth_x0.5     depth x  0.50 total x  0.53 total/depth  1.06 total/(depth*cpl)  1.06 max x  0.52 q999 x  0.52 eta999  4.98 r_obs 0.735 top0.1% 0.87 top1% 0.80 nmse 0.518
+  depth_x2       depth x  2.00 total x  1.98 total/depth  0.99 total/(depth*cpl)  0.99 max x  2.02 q999 x  2.00 eta999  5.13 r_obs 0.733 top0.1% 0.91 top1% 0.82 nmse 0.542
+  depth_x4       depth x  4.00 total x  3.96 total/depth  0.99 total/(depth*cpl)  0.99 max x  4.17 q999 x  4.14 eta999  5.38 r_obs 0.732 top0.1% 0.93 top1% 0.84 nmse 0.561
+  depth_x8       depth x  8.00 total x  7.94 total/depth  0.99 total/(depth*cpl)  0.99 max x  8.68 q999 x  8.59 eta999  5.64 r_obs 0.731 top0.1% 0.97 top1% 0.87 nmse 0.587
+  depth_x16      depth x 16.00 total x 15.92 total/depth  1.00 total/(depth*cpl)  1.00 max x 18.10 q999 x 17.86 eta999  5.90 r_obs 0.730 top0.1% 1.01 top1% 0.90 nmse 0.617
+  pe_only        depth x  1.00 total x  1.07 total/depth  1.07 total/(depth*cpl)  1.07 max x  1.08 q999 x  1.12 eta999  5.59 r_obs 0.731 top0.1% 0.91 top1% 0.82 nmse 0.537
+  rl100_only     depth x  1.00 total x  1.10 total/depth  1.10 total/(depth*cpl)  0.54 max x  1.00 q999 x  1.04 eta999  5.18 r_obs 0.735 top0.1% 0.82 top1% 0.77 nmse 0.501
+  pe_rl100       depth x  1.00 total x  1.20 total/depth  1.20 total/(depth*cpl)  0.59 max x  1.10 q999 x  1.17 eta999  5.90 r_obs 0.730 top0.1% 0.85 top1% 0.79 nmse 0.515
+  d300M_only     depth x  6.88 total x  6.83 total/depth  0.99 total/(depth*cpl)  0.99 max x  7.40 q999 x  7.34 eta999  5.59 r_obs 0.731 top0.1% 0.96 top1% 0.86 nmse 0.581
+  blind_like     depth x  6.88 total x  7.64 total/depth  1.11 total/(depth*cpl)  0.67 max x  7.89 q999 x  8.14 eta999  6.24 r_obs 0.728 top0.1% 0.95 top1% 0.85 nmse 0.571
+
+C12M16 H3K27ac own: 65M pe 0.0 rl 36; pred/obs 0.789
+  own            depth x  1.00 total x  1.00 total/depth  1.00 total/(depth*cpl)  1.00 max x  1.00 q999 x  1.00 eta999 15.98 r_obs 0.698 top0.1% 0.76 top1% 1.34 nmse 1.281
+  depth_x0.25    depth x  0.25 total x  0.27 total/depth  1.08 total/(depth*cpl)  1.08 max x  0.28 q999 x  0.28 eta999 16.24 r_obs 0.695 top0.1% 0.79 top1% 1.38 nmse 1.387
+  depth_x0.5     depth x  0.50 total x  0.51 total/depth  1.02 total/(depth*cpl)  1.02 max x  0.53 q999 x  0.52 eta999 16.16 r_obs 0.698 top0.1% 0.79 top1% 1.38 nmse 1.360
+  depth_x2       depth x  2.00 total x  2.01 total/depth  1.01 total/(depth*cpl)  1.01 max x  1.95 q999 x  1.95 eta999 15.88 r_obs 0.698 top0.1% 0.74 top1% 1.30 nmse 1.202
+  depth_x4       depth x  4.00 total x  4.05 total/depth  1.01 total/(depth*cpl)  1.01 max x  3.84 q999 x  3.84 eta999 15.80 r_obs 0.697 top0.1% 0.72 top1% 1.27 nmse 1.151
+  depth_x8       depth x  8.00 total x  8.12 total/depth  1.01 total/(depth*cpl)  1.01 max x  7.59 q999 x  7.60 eta999 15.70 r_obs 0.696 top0.1% 0.71 top1% 1.25 nmse 1.122
+  depth_x16      depth x 16.00 total x 16.26 total/depth  1.02 total/(depth*cpl)  1.02 max x 15.04 q999 x 15.05 eta999 15.59 r_obs 0.696 top0.1% 0.70 top1% 1.24 nmse 1.101
+  pe_only        depth x  1.00 total x  1.00 total/depth  1.00 total/(depth*cpl)  1.00 max x  0.94 q999 x  0.94 eta999 14.98 r_obs 0.701 top0.1% 0.72 top1% 1.27 nmse 1.129
+  rl100_only     depth x  1.00 total x  1.32 total/depth  1.32 total/(depth*cpl)  0.65 max x  0.84 q999 x  0.91 eta999 14.47 r_obs 0.705 top0.1% 0.53 top1% 0.97 nmse 0.695
+  pe_rl100       depth x  1.00 total x  1.35 total/depth  1.35 total/(depth*cpl)  0.66 max x  0.78 q999 x  0.84 eta999 13.35 r_obs 0.705 top0.1% 0.48 top1% 0.89 nmse 0.617
+  d214M_only     depth x  3.28 total x  3.32 total/depth  1.01 total/(depth*cpl)  1.01 max x  3.16 q999 x  3.16 eta999 15.82 r_obs 0.697 top0.1% 0.73 top1% 1.28 nmse 1.163
+  blind_like     depth x  3.28 total x  4.46 total/depth  1.36 total/(depth*cpl)  0.66 max x  2.43 q999 x  2.63 eta999 13.09 r_obs 0.703 top0.1% 0.45 top1% 0.84 nmse 0.586
+
+C46M18 H3K36me3 own: 53M pe 0.0 rl 36; pred/obs 0.951
+  own            depth x  1.00 total x  1.00 total/depth  1.00 total/(depth*cpl)  1.00 max x  1.00 q999 x  1.00 eta999  4.33 r_obs 0.716 top0.1% 0.45 top1% 0.58 nmse 0.505
+  depth_x0.25    depth x  0.25 total x  0.26 total/depth  1.04 total/(depth*cpl)  1.04 max x  0.29 q999 x  0.30 eta999  4.49 r_obs 0.709 top0.1% 0.50 top1% 0.64 nmse 0.546
+  depth_x0.5     depth x  0.50 total x  0.51 total/depth  1.03 total/(depth*cpl)  1.03 max x  0.55 q999 x  0.56 eta999  4.61 r_obs 0.712 top0.1% 0.48 top1% 0.61 nmse 0.528
+  depth_x2       depth x  2.00 total x  1.99 total/depth  1.00 total/(depth*cpl)  1.00 max x  1.86 q999 x  1.83 eta999  4.05 r_obs 0.722 top0.1% 0.42 top1% 0.55 nmse 0.485
+  depth_x4       depth x  4.00 total x  4.03 total/depth  1.01 total/(depth*cpl)  1.01 max x  3.52 q999 x  3.37 eta999  3.75 r_obs 0.730 top0.1% 0.40 top1% 0.52 nmse 0.467
+  depth_x8       depth x  8.00 total x  8.11 total/depth  1.01 total/(depth*cpl)  1.01 max x  6.70 q999 x  6.26 eta999  3.49 r_obs 0.736 top0.1% 0.38 top1% 0.50 nmse 0.458
+  depth_x16      depth x 16.00 total x 16.31 total/depth  1.02 total/(depth*cpl)  1.02 max x 12.91 q999 x 11.85 eta999  3.29 r_obs 0.741 top0.1% 0.37 top1% 0.48 nmse 0.453
+  pe_only        depth x  1.00 total x  0.99 total/depth  0.99 total/(depth*cpl)  0.99 max x  0.87 q999 x  0.90 eta999  3.83 r_obs 0.709 top0.1% 0.40 top1% 0.52 nmse 0.504
+  rl100_only     depth x  1.00 total x  1.18 total/depth  1.18 total/(depth*cpl)  0.57 max x  1.01 q999 x  1.07 eta999  4.68 r_obs 0.715 top0.1% 0.40 top1% 0.52 nmse 0.490
+  pe_rl100       depth x  1.00 total x  1.17 total/depth  1.17 total/(depth*cpl)  0.57 max x  0.91 q999 x  1.01 eta999  4.36 r_obs 0.702 top0.1% 0.36 top1% 0.47 nmse 0.507
+  d214M_only     depth x  4.07 total x  4.10 total/depth  1.01 total/(depth*cpl)  1.01 max x  3.58 q999 x  3.43 eta999  3.74 r_obs 0.731 top0.1% 0.40 top1% 0.52 nmse 0.467
+  blind_like     depth x  4.07 total x  4.72 total/depth  1.16 total/(depth*cpl)  0.57 max x  3.14 q999 x  3.31 eta999  3.61 r_obs 0.712 top0.1% 0.31 top1% 0.41 nmse 0.504
+
+C05M18 H3K36me3 own: 242M pe 1.0 rl 100; pred/obs 0.584
+  own            depth x  1.00 total x  1.00 total/depth  1.00 total/(depth*cpl)  1.00 max x  1.00 q999 x  1.00 eta999  1.79 r_obs 0.819 top0.1% 0.65 top1% 0.72 nmse 0.336
+  se36_owndepth  depth x  1.00 total x  0.67 total/depth  0.67 total/(depth*cpl)  1.38 max x  1.34 q999 x  1.21 eta999  2.25 r_obs 0.760 top0.1% 1.24 top1% 1.33 nmse 0.865
+  d30M_only      depth x  0.12 total x  0.13 total/depth  1.03 total/(depth*cpl)  1.03 max x  0.10 q999 x  0.10 eta999  1.27 r_obs 0.791 top0.1% 0.51 top1% 0.59 nmse 0.377
+  train_typical  depth x  0.12 total x  0.08 total/depth  0.63 total/(depth*cpl)  1.30 max x  0.15 q999 x  0.13 eta999  1.74 r_obs 0.759 top0.1% 1.14 top1% 1.23 nmse 0.800
+  depth_x2       depth x  2.00 total x  1.98 total/depth  0.99 total/(depth*cpl)  0.99 max x  2.13 q999 x  2.10 eta999  1.91 r_obs 0.821 top0.1% 0.69 top1% 0.77 nmse 0.337
+  depth_x0.5     depth x  0.50 total x  0.51 total/depth  1.02 total/(depth*cpl)  1.02 max x  0.47 q999 x  0.47 eta999  1.65 r_obs 0.812 top0.1% 0.59 top1% 0.67 nmse 0.344
+
+C06M16 H3K27ac own: 217M pe 1.0 rl 100; pred/obs 0.587
+  own            depth x  1.00 total x  1.00 total/depth  1.00 total/(depth*cpl)  1.00 max x  1.00 q999 x  1.00 eta999  5.73 r_obs 0.704 top0.1% 0.22 top1% 0.42 nmse 0.571
+  se36_owndepth  depth x  1.00 total x  0.65 total/depth  0.65 total/(depth*cpl)  1.33 max x  1.63 q999 x  1.48 eta999  8.64 r_obs 0.705 top0.1% 0.47 top1% 0.83 nmse 0.538
+  d30M_only      depth x  0.14 total x  0.14 total/depth  1.03 total/(depth*cpl)  1.03 max x  0.12 q999 x  0.12 eta999  4.73 r_obs 0.688 top0.1% 0.19 top1% 0.36 nmse 0.618
+  train_typical  depth x  0.14 total x  0.09 total/depth  0.66 total/(depth*cpl)  1.36 max x  0.22 q999 x  0.19 eta999  7.58 r_obs 0.703 top0.1% 0.44 top1% 0.78 nmse 0.526
+  depth_x2       depth x  2.00 total x  1.98 total/depth  0.99 total/(depth*cpl)  0.99 max x  2.11 q999 x  2.09 eta999  6.04 r_obs 0.707 top0.1% 0.23 top1% 0.44 nmse 0.558
+  depth_x0.5     depth x  0.50 total x  0.50 total/depth  1.01 total/(depth*cpl)  1.01 max x  0.48 q999 x  0.48 eta999  5.40 r_obs 0.701 top0.1% 0.21 top1% 0.40 nmse 0.586
+
+C38M22 H3K4me3 own: 164M pe 1.0 rl 100; pred/obs 0.725
+  own            depth x  1.00 total x  1.00 total/depth  1.00 total/(depth*cpl)  1.00 max x  1.00 q999 x  1.00 eta999  7.87 r_obs 0.824 top0.1% 0.19 top1% 0.32 nmse 0.630
+  se36_owndepth  depth x  1.00 total x  0.77 total/depth  0.77 total/(depth*cpl)  1.59 max x  1.36 q999 x  1.18 eta999  9.35 r_obs 0.829 top0.1% 0.29 top1% 0.48 nmse 0.493
+  d30M_only      depth x  0.18 total x  0.19 total/depth  1.01 total/(depth*cpl)  1.01 max x  0.19 q999 x  0.19 eta999  7.54 r_obs 0.831 top0.1% 0.19 top1% 0.31 nmse 0.629
+  train_typical  depth x  0.18 total x  0.14 total/depth  0.75 total/(depth*cpl)  1.54 max x  0.20 q999 x  0.19 eta999  7.64 r_obs 0.829 top0.1% 0.26 top1% 0.42 nmse 0.531
+  depth_x2       depth x  2.00 total x  2.01 total/depth  1.00 total/(depth*cpl)  1.00 max x  2.09 q999 x  2.09 eta999  8.29 r_obs 0.819 top0.1% 0.20 top1% 0.34 nmse 0.617
+  depth_x0.5     depth x  0.50 total x  0.50 total/depth  1.00 total/(depth*cpl)  1.00 max x  0.49 q999 x  0.49 eta999  7.57 r_obs 0.827 top0.1% 0.19 top1% 0.31 nmse 0.638

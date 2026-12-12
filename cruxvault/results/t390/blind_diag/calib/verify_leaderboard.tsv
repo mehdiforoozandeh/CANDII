@@ -1,0 +1,89 @@
+scoring	board	position	team	rank_stat	score_mean
+score_raw	moesm2	1	Hongyang Li and Yuanfang Guan v1	1.0	0.285956
+score_raw	moesm2	2	Lavawizard	2.0	0.297344
+score_raw	moesm2	3	Guacamole	2.0	0.302413
+score_raw	moesm2	4	Average	3.0	0.303491
+score_raw	moesm2	5	BrokenNodes_v3	3.0	0.305178
+score_raw	moesm2	6	imp	4.0	0.307625
+score_raw	moesm2	7	Hongyang Li and Yuanfang Guan	7.0	0.318046
+score_raw	moesm2	8	CUWA	8.0	0.321605
+score_raw	moesm2	17	miniCANDI	17.0	0.402089
+score_raw	moesm4	1	BrokenNodes_v3	1.0	0.271915
+score_raw	moesm4	2	Hongyang Li and Yuanfang Guan v1	2.0	0.293894
+score_raw	moesm4	3	CUWA	3.0	0.298754
+score_raw	moesm4	4	Song Lab	4.0	0.315256
+score_raw	moesm4	5	imp	4.0	0.317756
+score_raw	moesm4	6	Hongyang Li and Yuanfang Guan	5.0	0.319977
+score_raw	moesm4	7	ICU	6.0	0.324136
+score_raw	moesm4	8	CUImpute1	8.0	0.329219
+score_raw	moesm4	17	miniCANDI	17.0	0.411656
+score_calib_avgq	moesm2	1	miniCANDI	1.0	0.280015
+score_calib_avgq	moesm2	2	Hongyang Li and Yuanfang Guan v1	2.0	0.298165
+score_calib_avgq	moesm2	3	Lavawizard	3.0	0.302321
+score_calib_avgq	moesm2	4	Guacamole	3.0	0.307483
+score_calib_avgq	moesm2	5	BrokenNodes_v3	4.0	0.308628
+score_calib_avgq	moesm2	6	Average	4.0	0.309326
+score_calib_avgq	moesm2	7	imp	5.0	0.312382
+score_calib_avgq	moesm2	8	Hongyang Li and Yuanfang Guan	8.0	0.327923
+score_calib_avgq	moesm4	1	BrokenNodes_v3	1.0	0.270753
+score_calib_avgq	moesm4	2	Hongyang Li and Yuanfang Guan v1	2.0	0.293970
+score_calib_avgq	moesm4	3	CUWA	3.0	0.298500
+score_calib_avgq	moesm4	4	Song Lab	4.0	0.312024
+score_calib_avgq	moesm4	5	imp	5.0	0.316812
+score_calib_avgq	moesm4	6	Hongyang Li and Yuanfang Guan	6.0	0.321976
+score_calib_avgq	moesm4	7	ICU	6.0	0.323228
+score_calib_avgq	moesm4	8	LiPingChun	7.0	0.332898
+score_calib_avgq	moesm4	18	miniCANDI	18.0	0.435294
+score_calib_valiso	moesm2	1	Hongyang Li and Yuanfang Guan v1	1.0	0.289886
+score_calib_valiso	moesm2	2	Lavawizard	2.0	0.297053
+score_calib_valiso	moesm2	3	Average	2.0	0.297553
+score_calib_valiso	moesm2	4	Guacamole	2.0	0.301327
+score_calib_valiso	moesm2	5	imp	4.0	0.305011
+score_calib_valiso	moesm2	6	BrokenNodes_v3	4.0	0.308086
+score_calib_valiso	moesm2	7	Hongyang Li and Yuanfang Guan	7.0	0.318588
+score_calib_valiso	moesm2	8	CUWA	7.0	0.321823
+score_calib_valiso	moesm2	17	miniCANDI	17.0	0.403556
+score_calib_valiso	moesm4	1	BrokenNodes_v3	1.0	0.271546
+score_calib_valiso	moesm4	2	Hongyang Li and Yuanfang Guan v1	2.0	0.293595
+score_calib_valiso	moesm4	3	CUWA	3.0	0.298693
+score_calib_valiso	moesm4	4	Song Lab	4.0	0.313346
+score_calib_valiso	moesm4	5	imp	4.0	0.316485
+score_calib_valiso	moesm4	6	Hongyang Li and Yuanfang Guan	5.0	0.319784
+score_calib_valiso	moesm4	7	ICU	7.0	0.323493
+score_calib_valiso	moesm4	8	CUImpute1	8.0	0.328649
+score_calib_valiso	moesm4	18	miniCANDI	18.0	0.430423
+frag20m_recollect	moesm2	1	Hongyang Li and Yuanfang Guan v1	1.0	0.286018
+frag20m_recollect	moesm2	2	Lavawizard	2.0	0.294729
+frag20m_recollect	moesm2	3	Average	2.0	0.295313
+frag20m_recollect	moesm2	4	Guacamole	2.0	0.298346
+frag20m_recollect	moesm2	5	imp	3.0	0.299419
+frag20m_recollect	moesm2	6	BrokenNodes_v3	4.0	0.304173
+frag20m_recollect	moesm2	7	Hongyang Li and Yuanfang Guan	7.0	0.315002
+frag20m_recollect	moesm2	8	imp1	7.0	0.315105
+frag20m_recollect	moesm2	21	miniCANDI	21.0	0.467711
+frag20m_recollect	moesm4	1	BrokenNodes_v3	1.0	0.273577
+frag20m_recollect	moesm4	2	Hongyang Li and Yuanfang Guan v1	2.0	0.293721
+frag20m_recollect	moesm4	3	CUWA	3.0	0.300520
+frag20m_recollect	moesm4	4	Song Lab	4.0	0.315683
+frag20m_recollect	moesm4	5	imp	4.0	0.318991
+frag20m_recollect	moesm4	6	Hongyang Li and Yuanfang Guan	5.0	0.320451
+frag20m_recollect	moesm4	7	ICU	7.0	0.325247
+frag20m_recollect	moesm4	8	CUImpute1	8.0	0.330331
+frag20m_recollect	moesm4	16	miniCANDI	16.0	0.389124
+score_calib_avgq_frag20m	moesm2	1	Hongyang Li and Yuanfang Guan v1	1.0	0.294171
+score_calib_avgq_frag20m	moesm2	2	Lavawizard	1.0	0.301341
+score_calib_avgq_frag20m	moesm2	3	Guacamole	2.0	0.307578
+score_calib_avgq_frag20m	moesm2	4	imp	3.0	0.304575
+score_calib_avgq_frag20m	moesm2	5	BrokenNodes_v3	3.0	0.308446
+score_calib_avgq_frag20m	moesm2	6	Average	4.0	0.306421
+score_calib_avgq_frag20m	moesm2	7	imp1	7.0	0.318627
+score_calib_avgq_frag20m	moesm2	8	miniCANDI	7.0	0.321786
+score_calib_avgq_frag20m	moesm4	1	BrokenNodes_v3	1.0	0.271479
+score_calib_avgq_frag20m	moesm4	2	Hongyang Li and Yuanfang Guan v1	2.0	0.292263
+score_calib_avgq_frag20m	moesm4	3	CUWA	3.0	0.298427
+score_calib_avgq_frag20m	moesm4	4	Song Lab	4.0	0.312061
+score_calib_avgq_frag20m	moesm4	5	imp	4.0	0.316521
+score_calib_avgq_frag20m	moesm4	6	Hongyang Li and Yuanfang Guan	6.0	0.318597
+score_calib_avgq_frag20m	moesm4	7	ICU	6.0	0.323300
+score_calib_avgq_frag20m	moesm4	8	BrokenNodes	7.0	0.330356
+score_calib_avgq_frag20m	moesm4	19	miniCANDI	18.0	0.444336

@@ -1,0 +1,51 @@
+## truth=pe published=25 experiments=50
+candi.repro.none       n=50  mse=12.6  gwcorr=17.3  gwspear=12.1  mseprom=14.0  msegene=13.0  mseenh=12.5  msevar=18.6  mse1obs=17.2  mse1imp=11.2
+candi.repro.tcfloor    n=50  mse=6.5  gwcorr=6.4  gwspear=3.8  mseprom=8.2  msegene=7.2  mseenh=8.1  msevar=7.3  mse1obs=4.0  mse1imp=14.7
+candi.true.none        n=50  mse=12.0  gwcorr=17.3  gwspear=12.0  mseprom=13.7  msegene=12.2  mseenh=11.7  msevar=18.5  mse1obs=16.9  mse1imp=10.7
+candi.true.tcfloor     n=50  mse=5.9  gwcorr=6.4  gwspear=3.8  mseprom=7.8  msegene=6.6  mseenh=7.3  msevar=7.2  mse1obs=4.6  mse1imp=14.5
+   candi.repro.none       gwcorr: candi median 0.2512; median-of-field median 0.3939; best-entrant median 0.4768
+   candi.repro.none       gwspear: candi median 0.2843; median-of-field median 0.2791; best-entrant median 0.3284
+   candi.repro.none       mse: candi median 1.3131; median-of-field median 1.1998; best-entrant median 1.0941
+   candi.repro.tcfloor    gwcorr: candi median 0.4615; median-of-field median 0.3939; best-entrant median 0.4768
+   candi.repro.tcfloor    gwspear: candi median 0.3181; median-of-field median 0.2791; best-entrant median 0.3284
+   candi.repro.tcfloor    mse: candi median 1.1111; median-of-field median 1.1998; best-entrant median 1.0941
+   candi.true.none        gwcorr: candi median 0.2514; median-of-field median 0.3939; best-entrant median 0.4768
+   candi.true.none        gwspear: candi median 0.2849; median-of-field median 0.2791; best-entrant median 0.3284
+   candi.true.none        mse: candi median 1.3120; median-of-field median 1.1998; best-entrant median 1.0941
+   candi.true.tcfloor     gwcorr: candi median 0.4626; median-of-field median 0.3939; best-entrant median 0.4768
+   candi.true.tcfloor     gwspear: candi median 0.3202; median-of-field median 0.2791; best-entrant median 0.3284
+   candi.true.tcfloor     mse: candi median 1.1153; median-of-field median 1.1998; best-entrant median 1.0941
+## truth=qn published=25 experiments=50
+candi.repro.none       n=50  mse=12.4  gwcorr=16.9  gwspear=14.0  mseprom=13.6  msegene=12.1  mseenh=12.7  msevar=14.1  mse1obs=16.8  mse1imp=10.7
+candi.repro.tcfloor    n=50  mse=10.9  gwcorr=6.4  gwspear=5.6  mseprom=12.6  msegene=11.9  mseenh=10.6  msevar=6.1  mse1obs=2.9  mse1imp=14.6
+candi.true.none        n=50  mse=12.6  gwcorr=17.0  gwspear=14.0  mseprom=13.8  msegene=12.1  mseenh=12.7  msevar=14.5  mse1obs=17.6  mse1imp=10.6
+candi.true.tcfloor     n=50  mse=10.2  gwcorr=6.2  gwspear=5.6  mseprom=12.3  msegene=11.1  mseenh=10.1  msevar=6.3  mse1obs=3.8  mse1imp=14.5
+   candi.repro.none       gwcorr: candi median 0.2560; median-of-field median 0.3994; best-entrant median 0.4451
+   candi.repro.none       gwspear: candi median 0.1560; median-of-field median 0.1676; best-entrant median 0.1925
+   candi.repro.none       mse: candi median 0.5510; median-of-field median 0.5694; best-entrant median 0.4868
+   candi.repro.tcfloor    gwcorr: candi median 0.4134; median-of-field median 0.3994; best-entrant median 0.4451
+   candi.repro.tcfloor    gwspear: candi median 0.1828; median-of-field median 0.1676; best-entrant median 0.1925
+   candi.repro.tcfloor    mse: candi median 0.5471; median-of-field median 0.5694; best-entrant median 0.4868
+   candi.true.none        gwcorr: candi median 0.2580; median-of-field median 0.3994; best-entrant median 0.4451
+   candi.true.none        gwspear: candi median 0.1563; median-of-field median 0.1676; best-entrant median 0.1925
+   candi.true.none        mse: candi median 0.5295; median-of-field median 0.5694; best-entrant median 0.4868
+   candi.true.tcfloor     gwcorr: candi median 0.4143; median-of-field median 0.3994; best-entrant median 0.4451
+   candi.true.tcfloor     gwspear: candi median 0.1836; median-of-field median 0.1676; best-entrant median 0.1925
+   candi.true.tcfloor     mse: candi median 0.5241; median-of-field median 0.5694; best-entrant median 0.4868
+## truth=se published=25 experiments=47
+candi.repro.none       n=47  mse=10.5  gwcorr=14.1  gwspear=12.8  mseprom=11.3  msegene=10.2  mseenh=10.8  msevar=10.1  mse1obs=15.0  mse1imp=7.7
+candi.repro.tcfloor    n=47  mse=15.2  gwcorr=4.9  gwspear=4.4  mseprom=16.1  msegene=15.5  mseenh=14.7  msevar=11.9  mse1obs=6.3  mse1imp=16.7
+candi.true.none        n=47  mse=10.3  gwcorr=14.2  gwspear=13.0  mseprom=11.8  msegene=10.3  mseenh=11.4  msevar=12.2  mse1obs=16.9  mse1imp=8.2
+candi.true.tcfloor     n=47  mse=14.3  gwcorr=4.8  gwspear=4.2  mseprom=15.8  msegene=14.8  mseenh=14.1  msevar=12.0  mse1obs=7.3  mse1imp=16.7
+   candi.repro.none       gwcorr: candi median 0.2504; median-of-field median 0.3891; best-entrant median 0.4414
+   candi.repro.none       gwspear: candi median 0.1695; median-of-field median 0.1803; best-entrant median 0.2137
+   candi.repro.none       mse: candi median 0.3452; median-of-field median 0.3435; best-entrant median 0.2847
+   candi.repro.tcfloor    gwcorr: candi median 0.4163; median-of-field median 0.3891; best-entrant median 0.4414
+   candi.repro.tcfloor    gwspear: candi median 0.1990; median-of-field median 0.1803; best-entrant median 0.2137
+   candi.repro.tcfloor    mse: candi median 0.3637; median-of-field median 0.3435; best-entrant median 0.2847
+   candi.true.none        gwcorr: candi median 0.2520; median-of-field median 0.3891; best-entrant median 0.4414
+   candi.true.none        gwspear: candi median 0.1744; median-of-field median 0.1803; best-entrant median 0.2137
+   candi.true.none        mse: candi median 0.3395; median-of-field median 0.3435; best-entrant median 0.2847
+   candi.true.tcfloor     gwcorr: candi median 0.4422; median-of-field median 0.3891; best-entrant median 0.4414
+   candi.true.tcfloor     gwspear: candi median 0.1996; median-of-field median 0.1803; best-entrant median 0.2137
+   candi.true.tcfloor     mse: candi median 0.3483; median-of-field median 0.3435; best-entrant median 0.2847
