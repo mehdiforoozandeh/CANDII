@@ -59,6 +59,11 @@ Root: [[candii]]
         - ● `h112` [H] [[h112_rendering_the_smooth_nb_mode_mu_max_0_1_|Rendering the smooth NB mode mu*max(0,1-1/n) in place of mu lowers the background level while sparing peaks, improving raw R^2 without losing gwcorr on validation]] — *settled* · strong · against
         - ◐ `h113` [H] [[h113_the_validation_over_spread_of_the_mean_r|The validation over-spread of the mean render (s > 1) follows weak enrichment in the truth experiment, not the cell type]] — *leaning* · moderate · supports
         - ● `q99` [Q] [[q99_does_our_eic_comparison_use_only_what_an|**Does our EIC comparison use only what an EIC entrant had?**]] — *settled* · strong
+      - ◐ `q103` [Q] [[q103_can_synthetic_training_data_generated_fr|**Can synthetic training data, generated from biology and covariate priors measured on the EIC training data, make miniCANDI rank first on the EIC blind board?**]] — *leaning* · weak
+        - ○ `h125` [H] [[h125_adding_synthetic_tracks_that_carry_the_b|Adding synthetic tracks that carry the blind sequencing setup (100 bp, paired-end, Snyder lab, platform OBI:0002049) in every assay class, with covariate effects measured on real EIC views, makes miniCANDI's validation prediction robust to that setup]] — *open*
+        - ◐ `h126` [H] [[h126_a_minicandi_trained_only_on_fully_synthe|A miniCANDI trained only on fully synthetic tracks (no real experiment) transfers to real EIC validation targets]] — *leaning* · weak · supports
+        - ◐ `h127` [H] [[h127_under_the_eic_fair_protocol_targets_pred|Under the EIC-fair protocol (targets predicted at their class's training-typical setup), adding synthetic tracks that span many sequencing setups raises miniCANDI's agreement with real targets whose true setup is paired-end 100 bp or Snyder lab]] — *leaning* · moderate · against
+        - ◐ `q104` [Q] [[q104_how_do_read_length_run_type_mapping_qual|**How do read length, run type, mapping-quality filter, duplicate removal, depth and lab change binned read counts in the EIC training data?**]] — *leaning* · moderate
   - ◐ `q7` [Q] [[q7_why_do_the_covariate_conditioned_g_f_des|**Why do the covariate-conditioned g → f designs miss the depth law on depth-only pairs?**]] — *leaning* · moderate
     - ● `h18` [H] [[h18_the_1_pseudocount_in_x_log_1_counts_make|The +1 pseudocount in x = log(1 + counts) makes the g → f designs miss the depth law]] — *settled* · strong · against (`never-trained depth miss, rung A0 (no +1): 0.46 (NB) / 0.38 (Poisson-mean) median |log2 err| vs trained 0.12`)
     - ◐ `h19` [H] [[h19_g_fits_trained_base_arm_depth_pairs_but_|g fits trained base ↔ arm depth pairs but does not carry the fit over to never-trained arm → arm depth pairs]] — *leaning* · moderate · supports
@@ -181,7 +186,7 @@ Root: [[candii]]
 
 ## Dashboard
 
-- **Questions** (91): open 25 · leaning 53 · settled 13 · parked 0
-- **Hypotheses** (81): open 18 · leaning 42 · settled 15 · parked 6
-- **Confidence**: weak 27 · moderate 68 · strong 28
-- **Findings**: 216
+- **Questions** (93): open 25 · leaning 55 · settled 13 · parked 0
+- **Hypotheses** (84): open 19 · leaning 44 · settled 15 · parked 6
+- **Confidence**: weak 29 · moderate 70 · strong 28
+- **Findings**: 222

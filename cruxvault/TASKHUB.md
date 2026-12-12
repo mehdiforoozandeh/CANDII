@@ -85,6 +85,8 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t405` [data-acquisition] Cap the blind store at 50 M reads and rescore the floor — refs [[q96_why_do_our_observed_blind_reads_scored_a\|q96]]
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]]
 - `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]]
+- `t412` [implementation] synthetic training data for the EIC blind board: covariate-effect study, generator, Solar fast loop, data ladder — refs [[h125_adding_synthetic_tracks_that_carry_the_b\|h125]], [[h126_a_minicandi_trained_only_on_fully_synthe\|h126]]
+- `t413` [implementation] t412 round 9: repair the 4 high-weight assays still failing the realism gate (DNase, H3K36me3, H3K9me3, control), then a 3-seed set scored on the gate — refs [[q103_can_synthetic_training_data_generated_fr\|q103]]
 - `t430` [implementation] score the final EIC entry (train+val, 3-seed mean, truth-matched render) on both blind boards — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]]
 - `t431` [implementation] intermediate-fusion retrain with the output-zero start (cross_cell_mid_start=out), pilot chr1/8/21 — refs [[h122_intermediate_fusion_cross_attention_from\|h122]]
 - `t432` [implementation] genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart) — refs [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]]
@@ -202,6 +204,8 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t399` [implementation] retrain miniCANDI with an Average-anchored NB mean and Average dropout on extension counts; score on validation and the blind board against the plain extension retrain — refs [[h99_anchoring_minicandi_s_nb_mean_on_the_ave\|h99]] — *open*
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]] — *open*
 - `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]] — *open*
+- `t412` [implementation] synthetic training data for the EIC blind board: covariate-effect study, generator, Solar fast loop, data ladder — refs [[h125_adding_synthetic_tracks_that_carry_the_b\|h125]], [[h126_a_minicandi_trained_only_on_fully_synthe\|h126]] — *open*
+- `t413` [implementation] t412 round 9: repair the 4 high-weight assays still failing the realism gate (DNase, H3K36me3, H3K9me3, control), then a 3-seed set scored on the gate — refs [[q103_can_synthetic_training_data_generated_fr\|q103]] — *open*
 - `t430` [implementation] score the final EIC entry (train+val, 3-seed mean, truth-matched render) on both blind boards — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]] — *open*
 - `t431` [implementation] intermediate-fusion retrain with the output-zero start (cross_cell_mid_start=out), pilot chr1/8/21 — refs [[h122_intermediate_fusion_cross_attention_from\|h122]] — *open*
 - `t432` [implementation] genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart) — refs [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]] — *open*

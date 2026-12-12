@@ -1,0 +1,3 @@
+{"_doc": "log2 read depth per assay that the real tracks are thinned to: the round-2 set log2 depth (cruxvault/results/t412_v6_r2/QC2.md, default set gate table); _default for the others",
+ "DNase-seq": 23.0, "H3K27ac": 22.5, "H3K27me3": 22.25, "H3K36me3": 22.25, "H3K4me1": 23.0,
+ "H3K4me3": 23.0, "H3K9me3": 22.5, "chipseq-control": 23.25, "_default": 23.0}

@@ -1,0 +1,1475 @@
+{
+ "assay_class": {
+  "ATAC-seq": "accessibility_atac",
+  "DNase-seq": "accessibility_dnase",
+  "H2AFZ": "narrow_histone",
+  "H2AK5ac": "narrow_histone",
+  "H2AK9ac": "narrow_histone",
+  "H2BK120ac": "narrow_histone",
+  "H2BK12ac": "narrow_histone",
+  "H2BK15ac": "narrow_histone",
+  "H2BK20ac": "narrow_histone",
+  "H2BK5ac": "narrow_histone",
+  "H3K14ac": "narrow_histone",
+  "H3K18ac": "narrow_histone",
+  "H3K23ac": "narrow_histone",
+  "H3K23me2": "narrow_histone",
+  "H3K27ac": "narrow_histone",
+  "H3K27me3": "broad_histone",
+  "H3K36me3": "broad_histone",
+  "H3K4ac": "narrow_histone",
+  "H3K4me1": "broad_histone",
+  "H3K4me2": "narrow_histone",
+  "H3K4me3": "narrow_histone",
+  "H3K56ac": "narrow_histone",
+  "H3K79me1": "broad_histone",
+  "H3K79me2": "broad_histone",
+  "H3K9ac": "narrow_histone",
+  "H3K9me1": "broad_histone",
+  "H3K9me2": "broad_histone",
+  "H3K9me3": "broad_histone",
+  "H3T11ph": "narrow_histone",
+  "H4K12ac": "narrow_histone",
+  "H4K20me1": "broad_histone",
+  "H4K5ac": "narrow_histone",
+  "H4K8ac": "narrow_histone",
+  "H4K91ac": "narrow_histone",
+  "chipseq-control": "control"
+ },
+ "assay_mix": {
+  "ATAC-seq": 0.016666666666666666,
+  "DNase-seq": 0.06666666666666667,
+  "H2AFZ": 0.025,
+  "H2AK5ac": 0.016666666666666666,
+  "H2AK9ac": 0.004166666666666667,
+  "H2BK120ac": 0.020833333333333332,
+  "H2BK12ac": 0.016666666666666666,
+  "H2BK15ac": 0.0125,
+  "H2BK20ac": 0.008333333333333333,
+  "H2BK5ac": 0.016666666666666666,
+  "H3K14ac": 0.016666666666666666,
+  "H3K18ac": 0.020833333333333332,
+  "H3K23ac": 0.0125,
+  "H3K23me2": 0.008333333333333333,
+  "H3K27ac": 0.07083333333333333,
+  "H3K27me3": 0.041666666666666664,
+  "H3K36me3": 0.0625,
+  "H3K4ac": 0.020833333333333332,
+  "H3K4me1": 0.05416666666666667,
+  "H3K4me2": 0.029166666666666667,
+  "H3K4me3": 0.09583333333333334,
+  "H3K56ac": 0.0125,
+  "H3K79me1": 0.020833333333333332,
+  "H3K79me2": 0.020833333333333332,
+  "H3K9ac": 0.029166666666666667,
+  "H3K9me1": 0.008333333333333333,
+  "H3K9me2": 0.004166666666666667,
+  "H3K9me3": 0.05416666666666667,
+  "H3T11ph": 0.004166666666666667,
+  "H4K12ac": 0.004166666666666667,
+  "H4K20me1": 0.008333333333333333,
+  "H4K5ac": 0.0125,
+  "H4K8ac": 0.020833333333333332,
+  "H4K91ac": 0.016666666666666666,
+  "chipseq-control": 0.14583333333333334
+ },
+ "blind_design": "cruxvault/results/t406/covshift/covshift_targets.tsv",
+ "cells": [
+  {
+   "assay": "ATAC-seq",
+   "assay_class": "accessibility_atac",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": true,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 3,
+   "n_blind_targets": 3,
+   "n_train_assay_band": 10,
+   "n_train_assay_lab": 30,
+   "n_train_assay_platform": 22,
+   "n_train_assay_rt_rl": 20,
+   "n_train_base": 1,
+   "n_train_knob": 3,
+   "n_train_rows": 4,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "target",
+   "support": {
+    "depth": true,
+    "read_length": true,
+    "run_type": true
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "DNase-seq",
+   "assay_class": "accessibility_dnase",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "John Stamatoyannopoulos, UW",
+   "n_blind_cells": 3,
+   "n_blind_targets": 3,
+   "n_train_assay_band": 30,
+   "n_train_assay_lab": 133,
+   "n_train_assay_platform": 3,
+   "n_train_assay_rt_rl": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 76,
+   "run_type": "paired-ended",
+   "source": "target",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": true
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K27ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 7,
+   "n_blind_targets": 7,
+   "n_train_assay_band": 30,
+   "n_train_assay_lab": 0,
+   "n_train_assay_platform": 0,
+   "n_train_assay_rt_rl": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "target",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K27me3",
+   "assay_class": "broad_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 9,
+   "n_blind_targets": 9,
+   "n_train_assay_band": 21,
+   "n_train_assay_lab": 0,
+   "n_train_assay_platform": 0,
+   "n_train_assay_rt_rl": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "target",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K36me3",
+   "assay_class": "broad_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 8,
+   "n_blind_targets": 8,
+   "n_train_assay_band": 15,
+   "n_train_assay_lab": 0,
+   "n_train_assay_platform": 0,
+   "n_train_assay_rt_rl": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "target",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K4me1",
+   "assay_class": "broad_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 7,
+   "n_blind_targets": 7,
+   "n_train_assay_band": 31,
+   "n_train_assay_lab": 0,
+   "n_train_assay_platform": 0,
+   "n_train_assay_rt_rl": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "target",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K4me3",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 5,
+   "n_blind_targets": 5,
+   "n_train_assay_band": 44,
+   "n_train_assay_lab": 0,
+   "n_train_assay_platform": 0,
+   "n_train_assay_rt_rl": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "target",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K9me3",
+   "assay_class": "broad_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 9,
+   "n_blind_targets": 9,
+   "n_train_assay_band": 28,
+   "n_train_assay_lab": 0,
+   "n_train_assay_platform": 0,
+   "n_train_assay_rt_rl": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "target",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H2AFZ",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H2AK5ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H2AK9ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H2BK120ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H2BK12ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H2BK15ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H2BK20ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H2BK5ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K14ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K18ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K23ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K23me2",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K4ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K4me2",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K56ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K79me1",
+   "assay_class": "broad_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K79me2",
+   "assay_class": "broad_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K9ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K9me1",
+   "assay_class": "broad_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3K9me2",
+   "assay_class": "broad_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H3T11ph",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H4K12ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H4K20me1",
+   "assay_class": "broad_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H4K5ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H4K8ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "H4K91ac",
+   "assay_class": "narrow_histone",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": false,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "class",
+   "support": {
+    "depth": true,
+    "read_length": false,
+    "run_type": false
+   },
+   "weight": 1.0
+  },
+  {
+   "assay": "chipseq-control",
+   "assay_class": "control",
+   "depth_log2": [
+    25.0,
+    26.0
+   ],
+   "in_real_support": true,
+   "lab": "Michael Snyder, Stanford",
+   "n_blind_cells": 0,
+   "n_blind_targets": 0,
+   "n_train_base": 0,
+   "n_train_knob": 0,
+   "n_train_rows": 0,
+   "platform": "OBI:0002049",
+   "read_length": 100,
+   "run_type": "paired-ended",
+   "source": "chip",
+   "support": {
+    "depth": true,
+    "read_length": true,
+    "run_type": true
+   },
+   "weight": 1.0
+  }
+ ],
+ "chroms": [],
+ "class_ranges": {
+  "accessibility_atac": {
+   "depth_log2": [
+    22.141994217659935,
+    27.068578807877593
+   ],
+   "read_length": [
+    36,
+    100
+   ],
+   "run_type": {
+    "paired-ended": 26,
+    "single-ended": 4
+   }
+  },
+  "accessibility_dnase": {
+   "depth_log2": [
+    21.711580018484646,
+    28.226005454773805
+   ],
+   "read_length": [
+    27,
+    36
+   ],
+   "run_type": {
+    "mixed": 6,
+    "paired-ended": 13,
+    "single-ended": 114
+   }
+  },
+  "broad_histone": {
+   "depth_log2": [
+    20.97129515398981,
+    27.51966467703097
+   ],
+   "read_length": [
+    30,
+    76
+   ],
+   "run_type": {
+    "single-ended": 516
+   }
+  },
+  "control": {
+   "depth_log2": [
+    20.534605907485215,
+    27.583946298719138
+   ],
+   "read_length": [
+    28,
+    100
+   ],
+   "run_type": {
+    "paired-ended": 16,
+    "single-ended": 214
+   }
+  },
+  "narrow_histone": {
+   "depth_log2": [
+    19.413842757185638,
+    27.751025320434163
+   ],
+   "read_length": [
+    30,
+    76
+   ],
+   "run_type": {
+    "single-ended": 915
+   }
+  }
+ },
+ "git_sha": "12240b34",
+ "layer": "uniform",
+ "n_excluded_experiments": 15,
+ "randomized": {
+  "antibody": [
+   "ENCAB000ADS",
+   "ENCAB000ADT",
+   "ENCAB000ADU",
+   "ENCAB000ADV",
+   "ENCAB000ADW",
+   "ENCAB000ADX",
+   "ENCAB000ADY",
+   "ENCAB000ANA",
+   "ENCAB000ANB",
+   "ENCAB000ANE",
+   "ENCAB000ANF",
+   "ENCAB000ANH",
+   "ENCAB000ANK",
+   "ENCAB000ANL",
+   "ENCAB000ANM",
+   "ENCAB000ANO",
+   "ENCAB000ANP",
+   "ENCAB000ANX",
+   "ENCAB000ANZ",
+   "ENCAB000AOK",
+   "ENCAB000AOL",
+   "ENCAB000AOM",
+   "ENCAB000AON",
+   "ENCAB000AOO",
+   "ENCAB000AOP",
+   "ENCAB000AOQ",
+   "ENCAB000AOS",
+   "ENCAB000AOT",
+   "ENCAB000AOU",
+   "ENCAB000AOY",
+   "ENCAB000AOZ",
+   "ENCAB000APA",
+   "ENCAB000APB",
+   "ENCAB000APC",
+   "ENCAB000APD",
+   "ENCAB000APG",
+   "ENCAB000APH",
+   "ENCAB000API",
+   "ENCAB000APJ",
+   "ENCAB000APR",
+   "ENCAB000APS",
+   "ENCAB000APT",
+   "ENCAB000APU",
+   "ENCAB000APV",
+   "ENCAB000APY",
+   "ENCAB000AQC",
+   "ENCAB000AQF",
+   "ENCAB000AQI",
+   "ENCAB000AQJ",
+   "ENCAB000AQK",
+   "ENCAB000AQM",
+   "ENCAB000AQN",
+   "ENCAB000AQP",
+   "ENCAB000AQQ",
+   "ENCAB000AQR",
+   "ENCAB000AQS",
+   "ENCAB000AQT",
+   "ENCAB000AQU",
+   "ENCAB000AQW",
+   "ENCAB000ARB",
+   "ENCAB000ARO",
+   "ENCAB000ARP",
+   "ENCAB000ARQ",
+   "ENCAB000ARR",
+   "ENCAB000ART",
+   "ENCAB000ARU",
+   "ENCAB000ARW",
+   "ENCAB000ARX",
+   "ENCAB000ARY",
+   "ENCAB000ASA",
+   "ENCAB000ASB",
+   "ENCAB000ASC",
+   "ENCAB000ASH",
+   "ENCAB000ASI",
+   "ENCAB000ASJ",
+   "ENCAB000ASN",
+   "ENCAB000ASY",
+   "ENCAB000ASZ",
+   "ENCAB000ATA",
+   "ENCAB000AUX",
+   "ENCAB000BKS",
+   "ENCAB000BKU",
+   "ENCAB000BLF",
+   "ENCAB000BLI",
+   "ENCAB036YAO",
+   "ENCAB369JSU",
+   "ENCAB472HKJ",
+   "ENCAB557LLB",
+   "ENCAB582RSV",
+   "ENCAB681ELK",
+   "ENCAB723WFC",
+   "ENCAB848NER",
+   "ENCAB902NZL",
+   "ENCAB913CFY",
+   "mixed"
+  ],
+  "dedup": [
+   "1"
+  ],
+  "donor": [
+   "ENCDO000AAD",
+   "ENCDO000AAM",
+   "ENCDO000AAW",
+   "ENCDO000AAX",
+   "ENCDO000ABG",
+   "ENCDO000ACQ",
+   "ENCDO000ACR",
+   "ENCDO000ADM",
+   "ENCDO000ADT",
+   "ENCDO058AAA",
+   "ENCDO133EXU",
+   "ENCDO183AAA",
+   "ENCDO220OYR",
+   "ENCDO222AAA",
+   "ENCDO227AAA",
+   "ENCDO230AAA",
+   "ENCDO242AAA",
+   "ENCDO267PTG",
+   "ENCDO271OUW",
+   "ENCDO339AAA",
+   "ENCDO351AAA",
+   "ENCDO449WOZ",
+   "ENCDO451RUA",
+   "ENCDO579CCQ",
+   "ENCDO647EYG",
+   "ENCDO793LXB",
+   "ENCDO826VAK",
+   "ENCDO840PTG",
+   "ENCDO845WKR"
+  ],
+  "mapq_threshold": [
+   "10",
+   "30"
+  ],
+  "pipeline": [
+   "atac-seq-pipeline",
+   "chip-seq-pipeline2",
+   "dnase-seq-pipeline"
+  ],
+  "pipeline_version": [
+   "v2.2.2",
+   "v2.2.3",
+   "v3.0.0"
+  ]
+ },
+ "randomized_by_class": {
+  "accessibility_atac": {
+   "antibody": [],
+   "dedup": [
+    "1"
+   ],
+   "donor": [
+    "ENCDO271OUW",
+    "ENCDO451RUA",
+    "ENCDO793LXB",
+    "ENCDO845WKR"
+   ],
+   "mapq_threshold": [
+    "30"
+   ],
+   "pipeline": [
+    "atac-seq-pipeline"
+   ],
+   "pipeline_version": [
+    "v2.2.3"
+   ]
+  },
+  "accessibility_dnase": {
+   "antibody": [],
+   "dedup": [
+    "1"
+   ],
+   "donor": [
+    "ENCDO000AAM",
+    "ENCDO000AAW",
+    "ENCDO000AAX",
+    "ENCDO000ABG",
+    "ENCDO000ACQ",
+    "ENCDO000ACR",
+    "ENCDO000ADT",
+    "ENCDO227AAA",
+    "ENCDO242AAA",
+    "ENCDO267PTG",
+    "ENCDO339AAA",
+    "ENCDO449WOZ",
+    "ENCDO579CCQ",
+    "ENCDO647EYG"
+   ],
+   "mapq_threshold": [
+    "10"
+   ],
+   "pipeline": [
+    "dnase-seq-pipeline"
+   ],
+   "pipeline_version": [
+    "v3.0.0"
+   ]
+  },
+  "broad_histone": {
+   "antibody": [
+    "ENCAB000ADT",
+    "ENCAB000ADU",
+    "ENCAB000ADV",
+    "ENCAB000ADW",
+    "ENCAB000ADX",
+    "ENCAB000ANB",
+    "ENCAB000ANE",
+    "ENCAB000ANH",
+    "ENCAB000ANP",
+    "ENCAB000ANX",
+    "ENCAB000ANZ",
+    "ENCAB000AOM",
+    "ENCAB000AON",
+    "ENCAB000AOO",
+    "ENCAB000AOQ",
+    "ENCAB000APR",
+    "ENCAB000APS",
+    "ENCAB000APT",
+    "ENCAB000APU",
+    "ENCAB000APV",
+    "ENCAB000APY",
+    "ENCAB000AQC",
+    "ENCAB000AQF",
+    "ENCAB000AQP",
+    "ENCAB000AQS",
+    "ENCAB000AQU",
+    "ENCAB000AQW",
+    "ENCAB000ASA",
+    "ENCAB000ASB",
+    "ENCAB000ASC",
+    "ENCAB000ASN",
+    "ENCAB036YAO",
+    "ENCAB369JSU",
+    "ENCAB472HKJ",
+    "ENCAB681ELK",
+    "ENCAB723WFC",
+    "ENCAB913CFY",
+    "mixed"
+   ],
+   "dedup": [
+    "1"
+   ],
+   "donor": [
+    "ENCDO000AAD",
+    "ENCDO000AAW",
+    "ENCDO000AAX",
+    "ENCDO000ABG",
+    "ENCDO000ACR",
+    "ENCDO058AAA",
+    "ENCDO133EXU",
+    "ENCDO183AAA",
+    "ENCDO222AAA",
+    "ENCDO351AAA",
+    "ENCDO451RUA",
+    "ENCDO793LXB",
+    "ENCDO826VAK",
+    "ENCDO840PTG",
+    "ENCDO845WKR"
+   ],
+   "mapq_threshold": [
+    "30"
+   ],
+   "pipeline": [
+    "chip-seq-pipeline2"
+   ],
+   "pipeline_version": [
+    "v2.2.2"
+   ]
+  },
+  "control": {
+   "antibody": [],
+   "dedup": [
+    "1"
+   ],
+   "donor": [
+    "ENCDO000AAD",
+    "ENCDO000AAM",
+    "ENCDO000AAW",
+    "ENCDO000AAX",
+    "ENCDO000ABG",
+    "ENCDO000ACQ",
+    "ENCDO000ACR",
+    "ENCDO000ADM",
+    "ENCDO000ADT",
+    "ENCDO058AAA",
+    "ENCDO133EXU",
+    "ENCDO183AAA",
+    "ENCDO220OYR",
+    "ENCDO222AAA",
+    "ENCDO227AAA",
+    "ENCDO230AAA",
+    "ENCDO351AAA",
+    "ENCDO451RUA",
+    "ENCDO793LXB",
+    "ENCDO826VAK",
+    "ENCDO840PTG",
+    "ENCDO845WKR"
+   ],
+   "mapq_threshold": [
+    "30"
+   ],
+   "pipeline": [
+    "chip-seq-pipeline2"
+   ],
+   "pipeline_version": [
+    "v2.2.2"
+   ]
+  },
+  "narrow_histone": {
+   "antibody": [
+    "ENCAB000ADS",
+    "ENCAB000ADY",
+    "ENCAB000ANA",
+    "ENCAB000ANF",
+    "ENCAB000ANK",
+    "ENCAB000ANL",
+    "ENCAB000ANM",
+    "ENCAB000ANO",
+    "ENCAB000AOK",
+    "ENCAB000AOL",
+    "ENCAB000AOP",
+    "ENCAB000AOS",
+    "ENCAB000AOT",
+    "ENCAB000AOU",
+    "ENCAB000AOY",
+    "ENCAB000AOZ",
+    "ENCAB000APA",
+    "ENCAB000APB",
+    "ENCAB000APC",
+    "ENCAB000APD",
+    "ENCAB000APG",
+    "ENCAB000APH",
+    "ENCAB000API",
+    "ENCAB000APJ",
+    "ENCAB000AQI",
+    "ENCAB000AQJ",
+    "ENCAB000AQK",
+    "ENCAB000AQM",
+    "ENCAB000AQN",
+    "ENCAB000AQQ",
+    "ENCAB000AQR",
+    "ENCAB000AQT",
+    "ENCAB000ARB",
+    "ENCAB000ARO",
+    "ENCAB000ARP",
+    "ENCAB000ARQ",
+    "ENCAB000ARR",
+    "ENCAB000ART",
+    "ENCAB000ARU",
+    "ENCAB000ARW",
+    "ENCAB000ARX",
+    "ENCAB000ARY",
+    "ENCAB000ASH",
+    "ENCAB000ASI",
+    "ENCAB000ASJ",
+    "ENCAB000ASY",
+    "ENCAB000ASZ",
+    "ENCAB000ATA",
+    "ENCAB000AUX",
+    "ENCAB000BKS",
+    "ENCAB000BKU",
+    "ENCAB000BLF",
+    "ENCAB000BLI",
+    "ENCAB557LLB",
+    "ENCAB582RSV",
+    "ENCAB848NER",
+    "ENCAB902NZL",
+    "mixed"
+   ],
+   "dedup": [
+    "1"
+   ],
+   "donor": [
+    "ENCDO000AAD",
+    "ENCDO000AAM",
+    "ENCDO000AAW",
+    "ENCDO000AAX",
+    "ENCDO000ABG",
+    "ENCDO000ACQ",
+    "ENCDO000ACR",
+    "ENCDO000ADT",
+    "ENCDO058AAA",
+    "ENCDO133EXU",
+    "ENCDO183AAA",
+    "ENCDO220OYR",
+    "ENCDO222AAA",
+    "ENCDO227AAA",
+    "ENCDO230AAA",
+    "ENCDO351AAA",
+    "ENCDO451RUA",
+    "ENCDO793LXB",
+    "ENCDO826VAK",
+    "ENCDO840PTG",
+    "ENCDO845WKR"
+   ],
+   "mapq_threshold": [
+    "30"
+   ],
+   "pipeline": [
+    "chip-seq-pipeline2"
+   ],
+   "pipeline_version": [
+    "v2.2.2"
+   ]
+  }
+ },
+ "real": "/project/compbio-lab/mfa76/t412/data/tables/eic_v1_3_2_c3/measurements.tsv",
+ "schema": "t412.allocation.v1",
+ "slurm_job_ids": [
+  "513292"
+ ],
+ "table": "eic_v1_3_2_c3"
+}
