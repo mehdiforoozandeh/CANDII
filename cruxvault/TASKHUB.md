@@ -84,7 +84,8 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t405` [data-acquisition] Cap the blind store at 50 M reads and rescore the floor — refs [[q96_why_do_our_observed_blind_reads_scored_a\|q96]]
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]]
 - `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]]
-- `t409` [implementation] cross-cell-type context for miniCANDI: late ridge stacking, early and intermediate attention, empirical and ontology pools — refs [[q99_where_should_cross_cell_type_context_the\|q99]], [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]], [[h105_early_fusion_an_attention_over_the_same_\|h105]], [[h106_intermediate_fusion_cross_attention_from\|h106]]
+- `t413` [implementation] intermediate-fusion retrain with the output-zero start (cross_cell_mid_start=out), pilot chr1/8/21 — refs [[h106_intermediate_fusion_cross_attention_from\|h106]]
+- `t414` [implementation] genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart) — refs [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]]
 
 ## Blocked
 
@@ -198,7 +199,8 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t398` [implementation] fix the testbed half-split nesting check in the onion build: depth-thinned and keep-duplicates views draw their own random read halves, so their halves exceed or fall below the base halves (7 blind-retest rows fail verify, base rows pass) — refs [[q17_what_is_the_dataset_and_what_did_it_cost\|q17]], [[q90_can_a_count_space_model_like_minicandi_b\|q90]] — *open*
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]] — *open*
 - `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]] — *open*
-- `t409` [implementation] cross-cell-type context for miniCANDI: late ridge stacking, early and intermediate attention, empirical and ontology pools — refs [[q99_where_should_cross_cell_type_context_the\|q99]], [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]], [[h105_early_fusion_an_attention_over_the_same_\|h105]], [[h106_intermediate_fusion_cross_attention_from\|h106]] — *open*
+- `t413` [implementation] intermediate-fusion retrain with the output-zero start (cross_cell_mid_start=out), pilot chr1/8/21 — refs [[h106_intermediate_fusion_cross_attention_from\|h106]] — *open*
+- `t414` [implementation] genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart) — refs [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]] — *open*
 
 ### visualization
 
@@ -499,6 +501,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t392` [implementation] miniCANDI on read-start counts: full combination trained on stranded/unstranded read starts, side by side with the read-count version; then transforms from predicted read starts to every signal format — refs [[q75_can_one_minicandi_recipe_match_or_beat_t\|q75]] — *done* → `results/t392/SIDE_BY_SIDE.md`
 - `t395` [implementation] smooth the read-start model's start-space means before conversion (seed 0) and measure its error-correlation length — refs [[h54_the_fixed_training_budget_80_000_windows\|h54]], [[h50_the_nb_moment_match_which_treats_neighbo\|h50]] — *done* → `results/t395/SMOOTHING.md`
 - `t400` [data-acquisition] check the store row of ENCSR806XIU: about 3x read density on chr1-chr10 against chr11-22 (extension mean count chr1 6.3 vs chr15 1.73), control even; find the cause and list the training and evaluation rows that use it — refs [[q94]] — *done* → `results/t400_encsr806xiu/REPORT.md`
+- `t409` [implementation] cross-cell-type context for miniCANDI: late ridge stacking, early and intermediate attention, empirical and ontology pools — refs [[q99_where_should_cross_cell_type_context_the\|q99]], [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]], [[h105_early_fusion_an_attention_over_the_same_\|h105]], [[h106_intermediate_fusion_cross_attention_from\|h106]] — *done* → `results/t409/CLOSEOUT.md`
 - `t410` [implementation] late-fusion tuning sweep on pilot chromosomes: blend weight, neighbour count, no-neighbour ablation — refs [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]] — *done* → `results/t410/RESULTS.md`
 - `t411` [implementation] late fusion neighbour-gain checks on pilot chromosomes: held-out chromosome weight pick, random-neighbour control — refs [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]] — *done* → `results/t411/RESULTS.md`
 - `t412` [implementation] late fusion seed replicate on pilot chromosomes: seed-1 control with ontology and random neighbours — refs [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]] — *done* → `results/t412/RESULTS.md`

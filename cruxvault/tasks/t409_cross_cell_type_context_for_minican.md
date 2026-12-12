@@ -1,15 +1,15 @@
 ---
 id: t409
 type: task
-title: cross-cell-type context for miniCANDI: late ridge stacking, early and intermediate attention, empirical and ontology pools
+title: "cross-cell-type context for miniCANDI: late ridge stacking, early and intermediate attention, empirical and ontology pools"
 category: implementation
 parent: 
 blocked_by: None
 refs: q99, h104, h105, h106
 hypothesis_refs: 
-status: open
-created: 2026-12-08T14:34:27
-updated: 2026-12-08T14:34:27
+status: done
+created: "2026-12-08T14:34:27"
+updated: "2026-12-12T13:44:47"
 ---
 
 # t409 — cross-cell-type context for miniCANDI: late ridge stacking, early and intermediate attention, empirical and ontology pools
@@ -24,7 +24,7 @@ answers where cross-cell context joins miniCANDI (q99)
 
 <!-- required before `done`, and the engine checks it resolves. Either form:
      - [Deduped table](results/dedupe/table.tsv)   - [[wiki/candi-datasets]] -->
-_(none yet)_
+- [Close-out](results/t409/CLOSEOUT.md)
 
 ## Evidence
 

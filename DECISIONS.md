@@ -271,3 +271,8 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Held for one fact: the PI put intermediate fusion on hold in their own words on 2026-12-10, and the standing rule is no new training without the PI's yes. The quoted option label does not name intermediate fusion, so I asked the foreman whether the option text did. Submit on a quote that names it.
 - Foreman, 2026-12-11: the option text named intermediate fusion, but at a wrong cost ("small") and without the 2026-12-10 hold, so the foreman ruled it does not lift the hold. Not submitted; the foreman is putting the retrain (about 470 core-hours, about 5 h) to the PI.
 - PI ruling 2026-12-11 (corrgap session, relayed by the foreman): "Wait for blind score (Recommended)". The intermediate retrain is not submitted; the PI decides it when the EIC blind score arrives (about 12-14 h). The gate fix is committed (13467c90); no compute.
+
+## 2026-12-12 — t409 close-out (PI close-out request, relayed by the foreman)
+- Choice: close t409 with results/t409/CLOSEOUT.md; open t413 (intermediate-fusion retrain, on hold until the EIC final-model blind score, ~470 core-h) and t414 (genome-wide late-fusion confirmation, on hold until the exploratory stage ends) as standalone tasks.
+- Options: keep t409 open until the retrain; close it and carry the held work as new tasks.
+- Reason: the session closes and /integrate needs a settled record; the held work stays visible as open tasks with their gates in the task text.
