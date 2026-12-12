@@ -83,6 +83,19 @@ byte-identical batches to the code before the arms (tested on the synthetic tabl
                                       (`mask_dirichlet_alpha`, default 1), round(s * n) visible
                            panel      the masked set is the set of this cell's training assays
                                       that another training cell (drawn uniformly) lacks
+                           profile    (crux t407) with probability `mask_profile_prob` the
+                                      visible set follows a draw from `mask_profile`, a list of
+                                      {"n_inputs": n, "n_same": k, "weight": w}: the anchor (the
+                                      first non-control track of the window's order) is masked,
+                                      and n tracks stay visible, k of the anchor's class
+                                      (accessibility = DNase-seq + ATAC-seq; the control is in
+                                      no class). The draw is by weight among the cells this
+                                      window can fill. Visible tracks are picked in the t406 S1
+                                      thinning order: the control first when n >= 2; same class
+                                      H3K4me3, H3K27ac, DNase-seq, ATAC-seq; other class
+                                      DNase-seq, ATAC-seq, H3K4me3, H3K27ac; then the window's
+                                      random order. No feasible cell, or the other branch of the
+                                      coin: the uniform scheme runs
                            Each keeps at least one input when the cell has two or more tracks.
   bin_mask_shape = span    the same-view bin mask of a training window is a union of spans of
                            `bin_mask_span_bins` bins (default 32) covering about `bin_mask_frac`
@@ -283,7 +296,10 @@ DEFAULTS = {"context_bins": 1024, "batch_size": 8, "mask_prob_range": (0.2, 0.8)
             "input_depth": "native", "mask_scheme": "uniform", "mask_dirichlet_alpha": 1.0,
             "bin_mask_shape": "random", "bin_mask_span_bins": 32, "train_on_validation": False,
             "final_model": False, "dna_shift_bp": 0}
-MASK_SCHEMES = ("uniform", "dirichlet", "panel")
+MASK_SCHEMES = ("uniform", "dirichlet", "panel", "profile")
+#: mask_scheme profile (crux t407): the t406 S1 thinning priority of kept inputs
+PROFILE_SAME_PRIORITY = ("H3K4me3", "H3K27ac", "DNase-seq", "ATAC-seq")
+PROFILE_OTHER_PRIORITY = ("DNase-seq", "ATAC-seq", "H3K4me3", "H3K27ac")
 BIN_MASK_SHAPES = ("random", "span")
 INPUT_DEPTHS = ("native", "fixed")
 QC_TABLE_COLUMNS = ("measurement_id",) + C.QC_COLUMNS
@@ -403,6 +419,8 @@ class OnionDataset(IterableDataset):
                              ("bin_mask_shape", BIN_MASK_SHAPES)):
             if self.config[key] not in allowed:
                 raise ValueError(f"{key} {self.config[key]!r} not in {allowed}")
+        if self.config["mask_scheme"] == "profile":
+            self._init_mask_profile()
         self.train_halves = self.config.get("train_halves")
         if self.train_halves not in (None, "pairs"):
             raise ValueError(f"train_halves {self.train_halves!r} not in (None, 'pairs')")
@@ -1027,6 +1045,12 @@ class OnionDataset(IterableDataset):
         """The tracks masked whole in one training window (`mask_scheme`). Only which of the
         cell's training tracks are inputs changes; the candidate views stay training views."""
         scheme = self.config["mask_scheme"]
+        if scheme == "profile":
+            if rng.random() < self.mask_profile_prob:
+                masked = self._profile_masked(order, rng)
+                if masked is not None:
+                    return masked
+            scheme = "uniform"
         if scheme == "uniform":
             lo, hi = self.config["mask_prob_range"]
             p_mask = float(rng.uniform(lo, hi))
@@ -1043,6 +1067,59 @@ class OnionDataset(IterableDataset):
             return set()
         donor = others[int(rng.integers(len(others)))]
         return {a for a in order if (donor, a) not in tracks}
+
+    def _init_mask_profile(self) -> None:
+        """`mask_scheme: profile` (module docstring): check and freeze the profile."""
+        prof, prob = self.config.get("mask_profile"), self.config.get("mask_profile_prob")
+        if not isinstance(prof, list) or not prof:
+            raise ValueError("mask_scheme profile needs a non-empty list mask_profile")
+        if prob is None or not 0.0 <= float(prob) <= 1.0:
+            raise ValueError(f"mask_profile_prob {prob!r} not in [0, 1]")
+        cells, weights = [], []
+        for e in prof:
+            n, k, w = int(e["n_inputs"]), int(e["n_same"]), float(e["weight"])
+            if n < 1 or not 0 <= k <= n or not w > 0:
+                raise ValueError(f"mask_profile entry {e!r}: want n_inputs >= 1, "
+                                 f"0 <= n_same <= n_inputs, weight > 0")
+            cells.append((n, k))
+            weights.append(w)
+        self.mask_profile_prob = float(prob)
+        self.mask_profile_cells = cells
+        self.mask_profile_weights = np.asarray(weights, dtype=np.float64)
+
+    @staticmethod
+    def _profile_class(track: str):
+        c = C.assay_class(track)
+        return "accessibility" if c.startswith("accessibility") else (
+            None if c == "control" else c)
+
+    def _profile_masked(self, order: list, rng):
+        """One profile draw for a window (module docstring, `profile`); None when the window's
+        tracks fill no cell of the profile."""
+        anchor = next((a for a in order if a != C.CONTROL), None)
+        if anchor is None:
+            return None
+        g = self._profile_class(anchor)
+        rest = [a for a in order if a != anchor]
+        same = [a for a in rest if self._profile_class(a) == g]
+        other = [a for a in rest if self._profile_class(a) != g]
+        ok = [i for i, (n, k) in enumerate(self.mask_profile_cells)
+              if k <= len(same) and n - k <= len(other)]
+        if not ok:
+            return None
+        w = self.mask_profile_weights[ok]
+        n, k = self.mask_profile_cells[ok[int(rng.choice(len(ok), p=w / w.sum()))]]
+
+        def ranked(pool, priority):
+            return ([a for a in priority if a in pool]
+                    + [a for a in pool if a not in priority])
+
+        visible = ranked(same, PROFILE_SAME_PRIORITY)[:k]
+        others = [a for a in ranked(other, PROFILE_OTHER_PRIORITY) if a != C.CONTROL]
+        if C.CONTROL in other:
+            others = [C.CONTROL] + others if n >= 2 else others + [C.CONTROL]
+        visible += others[:n - k]
+        return set(order) - set(visible)
 
     def _candidates(self, masked: bool, views: list, rng) -> list:
         vs = [views[i] for i in rng.permutation(len(views))]
