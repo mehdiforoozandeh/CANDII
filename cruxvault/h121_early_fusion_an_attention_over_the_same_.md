@@ -1,9 +1,9 @@
 ---
-id: h105
+id: h121
 type: idea
 schema: 3
 title: "Early fusion: an attention over the same assay in K=8 training cells, replacing the Average input channel and fine-tuned from t401, raises sparse-set gwcorr over a matched fine-tune with no cross-cell input"
-parent: q99
+parent: q105
 rule: 
 measurement: 
 replicates: 
@@ -11,9 +11,9 @@ created: "2026-12-08T14:34:26"
 updated: "2026-12-08T14:34:26"
 ---
 
-# h105 — Early fusion: an attention over the same assay in K=8 training cells, replacing the Average input channel and fine-tuned from t401, raises sparse-set gwcorr over a matched fine-tune with no cross-cell input
+# h121 — Early fusion: an attention over the same assay in K=8 training cells, replacing the Average input channel and fine-tuned from t401, raises sparse-set gwcorr over a matched fine-tune with no cross-cell input
 
-Parent:: [[q99_where_should_cross_cell_type_context_the]]
+Parent:: [[q105_where_should_cross_cell_type_context_the]]
 
 ## ELI5
 
@@ -61,6 +61,6 @@ _(none yet)_
 
 ## Artifacts
 
-<!-- what the run produced. Keep files under results/h105/ and link at least the report:
-     - [Report](results/h105/report.md)   - results/h105/curve.png -->
+<!-- what the run produced. Keep files under results/h121/ and link at least the report:
+     - [Report](results/h121/report.md)   - results/h121/curve.png -->
 _(none yet)_

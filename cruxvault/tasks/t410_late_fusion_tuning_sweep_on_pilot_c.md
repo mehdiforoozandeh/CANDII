@@ -5,7 +5,7 @@ title: "late-fusion tuning sweep on pilot chromosomes: blend weight, neighbour c
 category: implementation
 parent: t409
 blocked_by: None
-refs: h104
+refs: h120
 hypothesis_refs: 
 status: done
 created: "2026-12-11T03:42:00"
@@ -14,7 +14,7 @@ updated: "2026-12-11T03:43:12"
 
 # t410 — late-fusion tuning sweep on pilot chromosomes: blend weight, neighbour count, no-neighbour ablation
 
-Refs:: [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]]
+Refs:: [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]]
 
 ## Why
 

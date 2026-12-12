@@ -20,7 +20,7 @@ Where the same assay in other training cell types, at the same position, should 
 - **Early fusion: small, mostly inside noise.** The only interval clear of 0 was ontology on the dense set, +0.0035 (+0.0004, +0.0090). No further runs are planned.
 - **Intermediate fusion: not trained.** The zero-started gate got no gradient (absmax 0.0075 and 0.0086), so the arm equalled the control by construction. The fix (`cross_cell_mid_start = "out"`: zero output projection, gate at 1) is committed and tested.
 
-Findings: f427, f428, f429 (first pass); f430, f431, f432 (late fusion). All are on the h104, h105 and h106 hypotheses under q99.
+Findings: f450, f451, f452 (first pass); f453, f454, f455 (late fusion). All are on the h120, h121 and h122 hypotheses under q105.
 
 ## PI rulings
 
@@ -36,7 +36,7 @@ Nothing is running. No job from this task is queued on Fir or Nibi. Every job id
 
 ## Next step
 
-- Open task t431, on hold: the intermediate-fusion retrain. Script `slurm/t409/submit_mid_retrain.sh` (not submitted), about 470 core-hours and about 5 h wall time. On the PI's yes: push the kit (`bash tools/onion_kit/push_kit.sh --cluster fir T409`), run the script on Fir, then compare against the control and record a finding on h106.
+- Open task t431, on hold: the intermediate-fusion retrain. Script `slurm/t409/submit_mid_retrain.sh` (not submitted), about 470 core-hours and about 5 h wall time. On the PI's yes: push the kit (`bash tools/onion_kit/push_kit.sh --cluster fir T409`), run the script on Fir, then compare against the control and record a finding on h122.
 - Open task t432, on hold: genome-wide confirmation of late fusion at a frozen weight (0.5 to 0.625), after the PI ends the exploratory stage.
 
 Branch `exp/t409-cross-cell-context`, PR 85, stacked on PR 82 (`implementation/t406-corr-gap`).

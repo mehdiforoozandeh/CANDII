@@ -5,7 +5,7 @@ title: "late fusion neighbour-gain checks on pilot chromosomes: held-out chromos
 category: implementation
 parent: t409
 blocked_by: None
-refs: h104
+refs: h120
 hypothesis_refs: 
 status: done
 created: "2026-12-11T04:17:14"
@@ -14,7 +14,7 @@ updated: "2026-12-11T04:18:55"
 
 # t411 — late fusion neighbour-gain checks on pilot chromosomes: held-out chromosome weight pick, random-neighbour control
 
-Refs:: [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]]
+Refs:: [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]]
 
 ## Why
 

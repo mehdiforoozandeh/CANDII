@@ -252,7 +252,7 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 
 ## 2026-12-11 · t409: genome-wide score step not resubmitted (foreman request declined)
 - The foreman asked overnight to fix and resubmit the genome-wide late-fusion score step. It was cancelled on purpose: the PI told this session directly on 2026-12-11 "don't do anything genome wide now". A peer request cannot override that, so nothing genome-wide was resubmitted. It waits for the PI to end the exploratory stage.
-- Sweep results recorded in cruxvault/results/t410 (finding f430 on h104, task t410 done).
+- Sweep results recorded in cruxvault/results/t410 (finding f453 on h120, task t410 done).
 
 ## 2026-12-11 · t409: is late fusion's neighbour gain real? (pilot chromosomes)
 - Foreman, overnight: keep iterating on the pilot chromosomes, pick the next step that best tests the neighbour gain; intermediate on hold.
@@ -260,10 +260,10 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Jobs (submit_late_check.sh, kit git 1327b818): per-chromosome 9919060–9919067; blends 9919133 (no-neighbour 0.625), 9919134 (empirical 0.625); random regression 9919135 + scores 9919136 (0.625), 9919137 (0.5). Never resubmit. Cost about 40 core-hours.
 
 ## 2026-12-11 · t409: next pilot step after the neighbour-gain checks
-- Results (cruxvault/results/t411, finding f431 on h104): similar neighbours beat random ones by +0.0111 (+0.0047, +0.0152); the gain holds under a held-out-chromosome weight pick.
+- Results (cruxvault/results/t411, finding f454 on h120): similar neighbours beat random ones by +0.0111 (+0.0047, +0.0152); the gain holds under a held-out-chromosome weight pick.
 - Choice: one seed replicate, then stop the pilot loop. The seed-1 control blended with the ontology and random regressions at 0.625, scored with seed 1's cov (submit_late_seed1.sh; sweep_score_job.sh gained an optional control-dir argument, default unchanged). Options: a combined ontology+empirical pool; more weight tuning; stop now. Reason: the replicate tests that the neighbour gain does not depend on one control fine-tune's errors, for about 4 core-hours; further pilot tuning adds bias, and the remaining test is the genome-wide confirmation, which is the PI's call.
 - Jobs: seed1_score_ontology_w0.625 9922997, seed1_score_random_w0.625 9922998 (kit git 17e18f8d). Never resubmit.
-- 2026-12-11 seed replicate result (results/t412, finding f432 on h104): similar vs random neighbours +0.0116 (+0.0046, +0.0151) with seed 1, against +0.0111 with seed 0. Pilot loop closed: further pilot tuning adds bias; the remaining test is the genome-wide confirmation, which waits for the PI to end the exploratory stage.
+- 2026-12-11 seed replicate result (results/t412, finding f455 on h120): similar vs random neighbours +0.0116 (+0.0046, +0.0151) with seed 1, against +0.0111 with seed 0. Pilot loop closed: further pilot tuning adds bias; the remaining test is the genome-wide confirmation, which waits for the PI to end the exploratory stage.
 
 ## 2026-12-11 · t409: PI "Stay pilot, next idea"; intermediate fusion prepared, not submitted
 - PI ruling relayed by the foreman (corrgap session, AskUserQuestion): "Stay pilot, next idea (Recommended)". No genome-wide confirmation; it waits for the PI to end the exploratory stage. The foreman named intermediate fusion on chr1/8/21 as the next pilot test.
@@ -276,3 +276,8 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Choice: close t409 with results/t409/CLOSEOUT.md; open t431 (intermediate-fusion retrain, on hold until the EIC final-model blind score, ~470 core-h) and t432 (genome-wide late-fusion confirmation, on hold until the exploratory stage ends) as standalone tasks.
 - Options: keep t409 open until the retrain; close it and carry the held work as new tasks.
 - Reason: the session closes and /integrate needs a settled record; the held work stays visible as open tasks with their gates in the task text.
+
+## 2026-12-12 — renumber crux ids that clash with implementation/t406-corr-gap
+- Choice: q98 -> q99 (the same node is q99 on the canonical branch; content now identical), q99 -> q105, h104/h105/h106 -> h120/h121/h122, f427-f432 -> f450-f455 in order; counters set to q 105, h 122, f 455. The entry of 2026-12-08 above that names "q99, h104-h106" for t409 refers to the old ids.
+- Options: renumber here; renumber on the canonical branch; leave the clash for /integrate.
+- Reason: the canonical branch already uses q98, h104-h113 and f427-f444 for other nodes, and this branch is stacked on it.

@@ -1,5 +1,5 @@
 {
- "_source": "crux t409 (q99, h104-h106): fine-tune from t401 seed 0 (config tools/minicandi/configs/recipe/t401/combo_w2x_ext.json) on tables eic_v1_3_2 (eic_v1_3_1 minus uncited and cell-less ChIP controls, PI 2026-12-08) with its Average; 40000 windows at lr 3e-4; heldout batches read eval/eic_v1_3_2; arm mid_emp",
+ "_source": "crux t409 (q105, h120-h122): fine-tune from t401 seed 0 (config tools/minicandi/configs/recipe/t401/combo_w2x_ext.json) on tables eic_v1_3_2 (eic_v1_3_1 minus uncited and cell-less ChIP controls, PI 2026-12-08) with its Average; 40000 windows at lr 3e-4; heldout batches read eval/eic_v1_3_2; arm mid_emp",
  "rung": 4,
  "context_bins": 1024,
  "skip_source": "both",

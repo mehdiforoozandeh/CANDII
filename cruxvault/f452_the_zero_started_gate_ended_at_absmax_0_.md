@@ -1,9 +1,9 @@
 ---
-id: f429
+id: f452
 type: finding
 schema: 3
 title: The zero-started gate ended at absmax 0.0075 (empirical) and 0.0086…
-parent: h106
+parent: h122
 direction: no-answer-yet
 confidence: weak
 why: The zero-started gate ended at absmax 0.0075 (empirical) and 0.0086 (ontology) after 5,000 steps, so the intermediate arm stayed equal to the control by construction (median delta 0.0000) and the run cannot test the hypothesis
@@ -13,6 +13,6 @@ created: "2026-12-10T18:36:22"
 updated: "2026-12-10T18:36:22"
 ---
 
-# f429 — The zero-started gate ended at absmax 0.0075 (empirical) and 0.0086…
+# f452 — The zero-started gate ended at absmax 0.0075 (empirical) and 0.0086…
 
-Parent:: [[h106_intermediate_fusion_cross_attention_from]]
+Parent:: [[h122_intermediate_fusion_cross_attention_from]]

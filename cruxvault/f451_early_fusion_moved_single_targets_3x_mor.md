@@ -1,9 +1,9 @@
 ---
-id: f428
+id: f451
 type: finding
 schema: 3
 title: Early fusion moved single targets 3x more than seed noise but its sparse…
-parent: h105
+parent: h121
 direction: against
 confidence: weak
 null: not-ruled-out
@@ -14,6 +14,6 @@ created: "2026-12-10T18:36:22"
 updated: "2026-12-10T18:36:22"
 ---
 
-# f428 — Early fusion moved single targets 3x more than seed noise but its sparse…
+# f451 — Early fusion moved single targets 3x more than seed noise but its sparse…
 
-Parent:: [[h105_early_fusion_an_attention_over_the_same_]]
+Parent:: [[h121_early_fusion_an_attention_over_the_same_]]

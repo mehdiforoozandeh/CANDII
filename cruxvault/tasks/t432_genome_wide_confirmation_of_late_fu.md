@@ -5,7 +5,7 @@ title: genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot
 category: implementation
 parent: 
 blocked_by: None
-refs: h104
+refs: h120
 hypothesis_refs: 
 status: open
 created: 2026-12-12T13:44:34
@@ -14,11 +14,11 @@ updated: 2026-12-12T13:44:34
 
 # t432 — genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart)
 
-Refs:: [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]]
+Refs:: [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]]
 
 ## Why
 
-ON HOLD (PI 2026-12-11): only after the PI ends the exploratory stage; tests whether the pilot neighbour gain (f430-f432) holds genome-wide
+ON HOLD (PI 2026-12-11): only after the PI ends the exploratory stage; tests whether the pilot neighbour gain (f453-f455) holds genome-wide
 
 ## Output
 

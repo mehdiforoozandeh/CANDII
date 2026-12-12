@@ -3,7 +3,7 @@ id: f426
 type: finding
 schema: 3
 title: Partly. Model inputs, the Average, the 50 M depth and the MOESM2 scorer…
-parent: q98
+parent: q99
 confidence: strong
 evidence: results/t406/EIC_PROTOCOL_AUDIT.md
 created: "2026-12-08T15:24:38"
@@ -12,7 +12,7 @@ updated: "2026-12-08T15:24:38"
 
 # f426 — Partly. Model inputs, the Average, the 50 M depth and the MOESM2 scorer…
 
-Parent:: [[q98_does_our_eic_comparison_use_only_what_an]]
+Parent:: [[q99_does_our_eic_comparison_use_only_what_an]]
 
 ## Answer
 

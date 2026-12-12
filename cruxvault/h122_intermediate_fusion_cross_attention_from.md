@@ -1,9 +1,9 @@
 ---
-id: h106
+id: h122
 type: idea
 schema: 3
 title: "Intermediate fusion: cross-attention from the U-Net bottleneck or decoder features to the same assay in K=8 training cells, fine-tuned from t401 behind a zero gate, raises sparse-set gwcorr over the matched control and over early fusion"
-parent: q99
+parent: q105
 rule: 
 measurement: 
 replicates: 
@@ -11,9 +11,9 @@ created: "2026-12-08T14:34:27"
 updated: "2026-12-08T14:34:27"
 ---
 
-# h106 — Intermediate fusion: cross-attention from the U-Net bottleneck or decoder features to the same assay in K=8 training cells, fine-tuned from t401 behind a zero gate, raises sparse-set gwcorr over the matched control and over early fusion
+# h122 — Intermediate fusion: cross-attention from the U-Net bottleneck or decoder features to the same assay in K=8 training cells, fine-tuned from t401 behind a zero gate, raises sparse-set gwcorr over the matched control and over early fusion
 
-Parent:: [[q99_where_should_cross_cell_type_context_the]]
+Parent:: [[q105_where_should_cross_cell_type_context_the]]
 
 ## ELI5
 
@@ -61,6 +61,6 @@ _(none yet)_
 
 ## Artifacts
 
-<!-- what the run produced. Keep files under results/h106/ and link at least the report:
-     - [Report](results/h106/report.md)   - results/h106/curve.png -->
+<!-- what the run produced. Keep files under results/h122/ and link at least the report:
+     - [Report](results/h122/report.md)   - results/h122/curve.png -->
 _(none yet)_

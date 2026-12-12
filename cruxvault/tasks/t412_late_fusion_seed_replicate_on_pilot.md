@@ -5,7 +5,7 @@ title: "late fusion seed replicate on pilot chromosomes: seed-1 control with ont
 category: implementation
 parent: t409
 blocked_by: None
-refs: h104
+refs: h120
 hypothesis_refs: 
 status: done
 created: "2026-12-11T04:36:10"
@@ -14,7 +14,7 @@ updated: "2026-12-11T04:36:26"
 
 # t412 — late fusion seed replicate on pilot chromosomes: seed-1 control with ontology and random neighbours
 
-Refs:: [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]]
+Refs:: [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]]
 
 ## Why
 

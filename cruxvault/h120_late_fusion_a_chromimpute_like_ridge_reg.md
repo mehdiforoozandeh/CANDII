@@ -1,9 +1,9 @@
 ---
-id: h104
+id: h120
 type: idea
 schema: 3
 title: "Late fusion: a ChromImpute-like ridge regression that stacks miniCANDI's prediction with the same assay in nearest training cells raises sparse-set gwcorr over miniCANDI alone"
-parent: q99
+parent: q105
 rule: 
 measurement: 
 replicates: 
@@ -11,9 +11,9 @@ created: "2026-12-08T14:34:26"
 updated: "2026-12-08T14:34:26"
 ---
 
-# h104 — Late fusion: a ChromImpute-like ridge regression that stacks miniCANDI's prediction with the same assay in nearest training cells raises sparse-set gwcorr over miniCANDI alone
+# h120 — Late fusion: a ChromImpute-like ridge regression that stacks miniCANDI's prediction with the same assay in nearest training cells raises sparse-set gwcorr over miniCANDI alone
 
-Parent:: [[q99_where_should_cross_cell_type_context_the]]
+Parent:: [[q105_where_should_cross_cell_type_context_the]]
 
 ## ELI5
 
@@ -61,6 +61,6 @@ _(none yet)_
 
 ## Artifacts
 
-<!-- what the run produced. Keep files under results/h104/ and link at least the report:
-     - [Report](results/h104/report.md)   - results/h104/curve.png -->
+<!-- what the run produced. Keep files under results/h120/ and link at least the report:
+     - [Report](results/h120/report.md)   - results/h120/curve.png -->
 _(none yet)_

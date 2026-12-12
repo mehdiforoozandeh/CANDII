@@ -1,5 +1,5 @@
 ---
-id: q98
+id: q99
 type: question
 schema: 3
 title: Does our EIC comparison use only what an EIC entrant had?
@@ -8,7 +8,7 @@ created: "2026-12-08T15:24:30"
 updated: "2026-12-08T15:24:30"
 ---
 
-# q98 — Does our EIC comparison use only what an EIC entrant had?
+# q99 — Does our EIC comparison use only what an EIC entrant had?
 
 Parent:: [[q97_why_does_minicandi_s_predicted_p_value_t]]
 
