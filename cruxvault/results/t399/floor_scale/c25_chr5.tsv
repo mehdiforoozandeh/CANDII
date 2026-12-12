@@ -1,0 +1,8 @@
+track	chrom	series	mean	top1_on_truth	max	n_inf	nmse_vs_truth	nmse_vs_pipeline	r_vs_truth
+C25M21	chr5	truth	0.38947	6.8778	36.213	0	0	0.74369	1
+C25M21	chr5	pipeline_signal	0.93105	35.75	173.9	0	21.738	0	0.82271
+C25M21	chr5	ext_f64	1.0038	35.712	175.63	0	22.177	0.013007	0.81798
+C25M21	chr5	ext_f16_board	1.0038	35.712	175.63	0	22.177	0.013007	0.81798
+C25M21	chr5	overlap	0.90813	33.974	145.14	0	19.814	0.034507	0.81102
+C25M21	chr5	ext_counts_raw	5.4205	61.454	223	0	115.36	1.8663	0.80922
+C25M21	chr5	ext_counts_f16	5.4205	61.454	223	0	115.36	1.8663	0.80922

@@ -91,6 +91,15 @@ enters as `avg_sub` [B, L, A, 2] by `avg_in` = Linear(2, D_TRACK); the head emit
 channels pooled for a stranded track, channel 0 alone for ATAC-seq and DNase-seq).
 `read_start` with `res_in_sub` or `res_out_sub` above 1 raises ValueError.
 
+Average anchor (t399, h99; `avg_anchor`, default false = today's model, which builds nothing new):
+the NB mean is anchored on the leave-one-cell-out Average at the target, mu = s x anchor x
+exp(eta) with anchor = Average x 2**24 / 1e6 + 0.1 l_a (`components.average_anchor`), so at
+eta = 0 the prediction is the Average in the target's count units (depth / 1e6 x Average). The
+network's Average input is log1p of the same baseline. `avg_dropout` p (default 0; needs
+`avg_anchor`): in training each (window, track) loses its Average with probability p and falls
+back to the flat pearson rate l_a, as does a track no other training cell holds. Needs
+`average_input` and `count_transform = pearson`; refuses `read_start` and sub-bin resolution.
+
 A window whose length is not a multiple of 2**n_levels is zero-padded at its right end inside the
 network (features already masked) and the output is cropped back to L.
 """
@@ -111,7 +120,8 @@ for _p in (_TOOLS / "t118", _TOOLS):
 from ladder.model import G  # noqa: E402
 from minicandi.components import (ConvBlock, CountTransform, CovariateInjector,  # noqa: E402
                                   DnaTower, Downsample, MaskHandler, NBHead, NotApplicable,
-                                  Upsample, component_kwargs, fine_to_sub, res_subs_of,
+                                  Upsample, average_anchor, component_kwargs, fine_to_sub,
+                                  res_subs_of,
                                   sinusoidal_positions, sub_output, sub_to_fine)
 from minicandi.contract import (A, CONTROL_INDEX, K_META, LOG2_DEPTH_COL, MiniCandi,  # noqa: E402
                                 k_input)
@@ -242,6 +252,9 @@ class Model(MiniCandi):
         self.film_sites = sites_of(placement_of(cfg))
         self.skip_film = cfg.get("skip_film", "cprime")
         self.head_skip_mode = cfg.get("head_skip", "plain")
+        # t399 Average anchor (default off = today's model; builds no module)
+        self.avg_anchor = bool(cfg.get("avg_anchor", False))
+        self.avg_dropout = float(cfg.get("avg_dropout", 0.0) or 0.0)
 
         # per-track input path
         self.transform = CountTransform(cfg["count_transform"], **kw["transform"])
@@ -360,8 +373,13 @@ class Model(MiniCandi):
         if not tokens:
             h = self.in_inj(h, c_in[:, None])
         h, vis = self.mask(h, x_avail, x_bin_mask)
+        anchor = None
         if self.average_input and self.read_start:
             h = h + self.avg_in(torch.log1p(batch["avg_sub"].float().clamp_min(0)))
+        elif self.avg_anchor:                     # t399: the input states the anchored baseline
+            rate, anchor = average_anchor(batch["avg"], self.transform.lam, self.avg_dropout,
+                                          self.training)
+            h = h + self.avg_in(torch.log1p(rate)[..., None])
         elif self.average_input:
             h = h + self.avg_in(torch.log1p(batch["avg"].float().clamp_min(0))[..., None])
         h_track = torch.cat([h, vis[..., None].to(h.dtype)], dim=-1)      # [B, L, A, d+1]
@@ -471,9 +489,9 @@ class Model(MiniCandi):
             hd = hd + self.tok_to_head(tok_out)[:, None]
         else:
             hd = self.out_inj(hd, c_out[:, None])
-        out = self.nb(self.head_mlp(hd), c_out_t.float())
+        out = self.nb(self.head_mlp(hd), c_out_t.float(), anchor)
         if self.control_branch == "separate":                               # t370 C15
-            ctl, i = self.ctl_nb(self.ctl_mlp(hd), c_out_t.float()), CONTROL_INDEX
+            ctl, i = self.ctl_nb(self.ctl_mlp(hd), c_out_t.float(), anchor), CONTROL_INDEX
             out = {**out, **{k: torch.cat([out[k][..., :i], ctl[k][..., i:]], dim=-1)
                              for k in ("n", "mu")}}
         if self.read_start:
@@ -495,6 +513,18 @@ def _validate(cfg: dict) -> None:
     if cfg.get("read_start") and max(res_subs_of(cfg)) > 1:
         raise ValueError("rung 4: read_start sets 2 strand channels; res_in_sub / res_out_sub "
                          "above 1 cannot be combined with it")
+    p = float(cfg.get("avg_dropout", 0.0) or 0.0)
+    if cfg.get("avg_anchor"):
+        if not cfg.get("average_input") or cfg.get("count_transform") != "pearson":
+            raise ValueError("rung 4: avg_anchor needs average_input = true and count_transform "
+                             "= pearson (its fallback and floor are the pearson rate l_a)")
+        if cfg.get("read_start") or max(res_subs_of(cfg)) > 1:
+            raise ValueError("rung 4: avg_anchor is built for one 25 bp channel; read_start and "
+                             "res_in_sub / res_out_sub above 1 cannot be combined with it")
+        if not 0.0 <= p < 1.0:
+            raise ValueError(f"rung 4: avg_dropout {p} not in [0, 1)")
+    elif p:
+        raise ValueError("rung 4: avg_dropout needs avg_anchor = true")
     cb = cfg.get("control_branch", "shared")
     if cb not in CONTROL_BRANCHES:
         raise ValueError(f"control_branch {cb!r} not in {CONTROL_BRANCHES}")

@@ -150,6 +150,7 @@ __all__ = [
     "box_reach",
     "edge_keep",
     "box_d_of",
+    "COUNTING_RULES",
     "DEPENDENCE_FORMS",
     "DEPENDENCE_DEFAULT",
     "plug_in_neglog10p",
@@ -189,6 +190,14 @@ PILEUP_DEFAULT = "box_d"
 #: Under that condition the truth lies between them.
 DEPENDENCE_FORMS = ("comonotone", "independent")
 DEPENDENCE_DEFAULT = "comonotone"
+#: counting rule of the counts fed to `signal_track` (t399, cruxvault/results/t400/REPORT.md,
+#: "Where code still assumes overlap counts"). `overlap` (default, every route above): a read adds 1
+#: to every 25 bp bin it overlaps (tables up to eic_v1_2). `extended` (tables eic_v1_3): the bin
+#: value is MACS2's own treat_pileup (no --SPMR) at the bin centre, each read extended by the
+#: row's `extsize` (ChIP-seq: fraglen, shift 0; ATAC-seq and DNase-seq: shift -75, extsize 150).
+#: The count is then already the pipeline's pileup, so the routes use it at scale 1 with no box
+#: spread; see `signal_track`.
+COUNTING_RULES = ("overlap", "extended")
 
 _CHIP_CLASSES = ("broad_histone", "narrow_histone")
 _ATAC = ("accessibility_atac", "ATAC-seq")
@@ -491,8 +500,19 @@ def signal_track(mu, n, assay_class: str, control_counts, covariates: dict,
                  dnase_route: str = DNASE_ROUTE_DEFAULT,
                  mode: str = "expectation",
                  pileup: str = PILEUP_DEFAULT,
-                 dependence: str = DEPENDENCE_DEFAULT) -> tuple[np.ndarray, str]:
+                 dependence: str = DEPENDENCE_DEFAULT,
+                 counting: str = "overlap") -> tuple[np.ndarray, str]:
     """The assay's pipeline signal derived from the predicted NB, and its lambda source.
+
+    `counting` (COUNTING_RULES; t399): `overlap` (default) is every rule below, unchanged.
+    `extended` takes counts that are already the MACS2 pileup (tables eic_v1_3), so `pileup` and
+    `read_length` are not used: the treatment pileup is the count (scale 1, no box spread); the
+    ChIP-seq d is `covariates["extsize"]` (the treatment's own extension, i.e. the --extsize its
+    pileup was built with), lambda_bg = d x depth / gsize, and the control pileup is the control
+    count x d / `covariates["control_extsize"]` (the control store row was extended by its own
+    extsize, `ext.tsv`; MACS2 extends the control by the treatment's d); ATAC-seq and DNase-seq
+    (MACS2 route) use d = 150, their store extension; the hotspot2 density is count x 1e6 /
+    depth, since an extended DNase-seq count is already the cut count of the 150 bp window.
 
     `covariates` keys (the `measurements.tsv` names): all routes `depth_reads` (treatment tagAlign
     lines, or BAM reads for DNase) and `read_length`; ChIP also `frag_len`, `control_depth_reads`,
@@ -512,8 +532,12 @@ def signal_track(mu, n, assay_class: str, control_counts, covariates: dict,
         raise ValueError(f"pileup {pileup!r} not in {PILEUP_FORMS}")
     if dependence not in DEPENDENCE_FORMS:
         raise ValueError(f"dependence {dependence!r} not in {DEPENDENCE_FORMS}")
+    if counting not in COUNTING_RULES:
+        raise ValueError(f"counting {counting!r} not in {COUNTING_RULES}")
     route = route_of(assay_class)
     mu = np.asarray(mu, dtype=np.float64)
+    if counting == "extended":
+        return _signal_extended(mu, n, route, dnase_route, control_counts, covariates, gsize, mode)
     if route == "dnase" and dnase_route == "hotspot2_density":
         depth, rl = _need(covariates, "depth_reads", "read_length")
         sig = hotspot2_normalized_density(mu, read_length=rl, depth_reads=depth)
@@ -544,6 +568,40 @@ def signal_track(mu, n, assay_class: str, control_counts, covariates: dict,
                        ratio_treat2control=depth / cdepth)
     sig = _score_pileup(mu_s, n_s, d / (rl + SPAN_EXTRA), lam, mode, pileup)
     source = "predicted_control" if bool(covariates.get("control_is_predicted", False)) else "observed_control"
+    return sig.astype(np.float32), source
+
+
+def _signal_extended(mu, n, route, dnase_route, control_counts, covariates, gsize, mode):
+    """`signal_track` under `counting = extended` (its docstring): the count is the pileup."""
+    if route == "dnase" and dnase_route == "hotspot2_density":
+        (depth,) = _need(covariates, "depth_reads")
+        if not depth > 0:
+            raise ValueError(f"depth_reads must be > 0, got {depth}")
+        return (mu * HOTSPOT2_SCALE / depth).astype(np.float32), "hotspot2_density"
+    if route in ("atac", "dnase"):
+        if control_counts is not None:
+            raise ValueError("an ATAC-seq or DNase-seq track has no control; its MACS2 route runs "
+                             "without one")
+        (depth,) = _need(covariates, "depth_reads")
+        d = float(ATAC_SMOOTH_WIN)
+        lam = macs2_lambda(lambda_bg=d * depth / gsize, treat_pileup=mu)
+        return _score(mu, n, 1.0, lam, mode).astype(np.float32), "local_background"
+    if control_counts is None:
+        raise ValueError("ChIP-seq needs a control: the observed one, or a predicted one "
+                         "(set covariates['control_is_predicted'])")
+    depth, d, cdepth, cext = _need(covariates, "depth_reads", "extsize", "control_depth_reads",
+                                   "control_extsize")
+    control_counts = np.asarray(control_counts, dtype=np.float64)
+    if control_counts.shape != mu.shape:
+        raise ValueError(f"control and treatment must be binned the same: "
+                         f"{control_counts.shape} vs {mu.shape}")
+    if not (d > 0 and cext > 0):
+        raise ValueError(f"extsize and control_extsize must be > 0, got {d}, {cext}")
+    lam = macs2_lambda(lambda_bg=d * depth / gsize, control_pileup=control_counts * (d / cext),
+                       ratio_treat2control=depth / cdepth)
+    sig = _score(mu, n, 1.0, lam, mode)
+    source = ("predicted_control" if bool(covariates.get("control_is_predicted", False))
+              else "observed_control")
     return sig.astype(np.float32), source
 
 

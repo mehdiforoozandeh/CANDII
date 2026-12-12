@@ -35,7 +35,7 @@ an exact, tested conversion shows how much of the chain's p-value error is the m
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-**9 children** · open 1, leaning 6, settled 2, parked 0 · 17 finding(s) on this question
+**9 children** · open 1, leaning 6, settled 2, parked 0 · 18 finding(s) on this question
 
 - `h90` [[h90_max_s_quantile_normalization_rule_and_hi|Max's quantile-normalization rule and his 1 bp MACS2 formula together reproduce the organizers' signal p-value pipeline exactly, so a count route can be converted without a conversion error of its own]] — *settled · strong*
 - `h91` [[h91_peaks_kept_by_the_encode_naive_overlap_r|Peaks kept by the ENCODE naive-overlap rule across two halves of the reads (an entrant-side analogue of the pseudoreplicate-overlap set) bring the count route's normalized score close to the score it gets with the truth's own peaks]] — *leaning · moderate*
@@ -63,4 +63,5 @@ _(optional: the pre-registered rules — endpoints, thresholds, scope — locked
 - `f409` finding (moderate) [[f409_40_of_46_targets_chr9_chr21_one_model_se|40 of 46 targets, chr9 + chr21, one model seed; the model part is not yet…]]
 - `f413` finding (moderate) [[f413_deep_diagnosis_6_investigations_no_silen|Deep diagnosis (6 investigations): no silent error in the scorer, the…]]
 - `f415` finding (moderate) [[f415_self_consistent_conversion_each_blind_ro|Self-consistent conversion (each blind row's depth set to the predicted…]]
+- `f423` finding (moderate) [[f423_with_blind_reads_capped_at_50_m_as_in_20|With blind reads capped at 50 M as in 2019, miniCANDI (extension-count…]]
 <!-- crux:ledger:end -->
