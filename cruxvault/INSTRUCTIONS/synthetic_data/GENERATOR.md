@@ -178,4 +178,4 @@ covariate contrasts on the same ground truth.
   (only the labels vary). It tests whether the modeled effects matter, or only extra data.
 - Average-copy: `lambda = eta` with no transforms and Poisson noise only. It tests whether the
   gain is the Average itself.
-- Shuffled: bins permuted within each track. It tests model capacity (the null of h111).
+- Shuffled: bins permuted within each track. It tests model capacity (the null of h126).

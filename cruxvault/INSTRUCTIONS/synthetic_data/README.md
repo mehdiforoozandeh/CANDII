@@ -18,5 +18,5 @@ survive session compaction. Read in this order after any reset.
 | `HISTORY.md` | what was tried before 2026-12-10 and what it showed |
 
 `.longrun` at the repo root is a symlink to `run_state/`. Work record: crux task t412, questions
-q103 and q104, hypotheses h110, h111 and h112, branch `exp/t412-synthetic-data`. Code:
+q103 and q104, hypotheses h125, h126 and h127, branch `exp/t412-synthetic-data`. Code:
 `tools/t412/`. Evidence: `cruxvault/results/t412_*`. Repo-wide decisions: `DECISIONS.md`.

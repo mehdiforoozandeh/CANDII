@@ -1,9 +1,9 @@
 ---
-id: f443
+id: f462
 type: finding
 schema: 3
 title: The ratio clears 0.7 in all 3 seeds, but the bin-shuffled synthetic capacity…
-parent: h111
+parent: h126
 direction: supports
 confidence: weak
 null: not-ruled-out
@@ -14,6 +14,6 @@ created: "2026-12-09T17:59:19"
 updated: "2026-12-09T17:59:19"
 ---
 
-# f443 — The ratio clears 0.7 in all 3 seeds, but the bin-shuffled synthetic capacity…
+# f462 — The ratio clears 0.7 in all 3 seeds, but the bin-shuffled synthetic capacity…
 
-Parent:: [[h111_a_minicandi_trained_only_on_fully_synthe]]
+Parent:: [[h126_a_minicandi_trained_only_on_fully_synthe]]

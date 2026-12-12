@@ -1,9 +1,9 @@
 ---
-id: f444
+id: f463
 type: finding
 schema: 3
 title: With 6 seeds each at synthetic share 0.1, the label-only control (real…
-parent: h112
+parent: h127
 direction: against
 confidence: moderate
 null: not-ruled-out
@@ -14,6 +14,6 @@ created: "2026-12-10T05:20:11"
 updated: "2026-12-10T05:20:11"
 ---
 
-# f444 — With 6 seeds each at synthetic share 0.1, the label-only control (real…
+# f463 — With 6 seeds each at synthetic share 0.1, the label-only control (real…
 
-Parent:: [[h112_under_the_eic_fair_protocol_targets_pred]]
+Parent:: [[h127_under_the_eic_fair_protocol_targets_pred]]

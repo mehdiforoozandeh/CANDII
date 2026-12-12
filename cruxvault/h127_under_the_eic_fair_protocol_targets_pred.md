@@ -1,5 +1,5 @@
 ---
-id: h112
+id: h127
 type: idea
 schema: 3
 title: Under the EIC-fair protocol (targets predicted at their class's training-typical setup), adding synthetic tracks that span many sequencing setups raises miniCANDI's agreement with real targets whose true setup is paired-end 100 bp or Snyder lab
@@ -11,7 +11,7 @@ created: "2026-12-08T15:33:50"
 updated: "2026-12-08T15:33:50"
 ---
 
-# h112 — Under the EIC-fair protocol (targets predicted at their class's training-typical setup), adding synthetic tracks that span many sequencing setups raises miniCANDI's agreement with real targets whose true setup is paired-end 100 bp or Snyder lab
+# h127 — Under the EIC-fair protocol (targets predicted at their class's training-typical setup), adding synthetic tracks that span many sequencing setups raises miniCANDI's agreement with real targets whose true setup is paired-end 100 bp or Snyder lab
 
 Parent:: [[q103_can_synthetic_training_data_generated_fr]]
 
@@ -57,6 +57,6 @@ _(none yet)_
 
 ## Artifacts
 
-<!-- what the run produced. Keep files under results/h112/ and link at least the report:
-     - [Report](results/h112/report.md)   - results/h112/curve.png -->
+<!-- what the run produced. Keep files under results/h127/ and link at least the report:
+     - [Report](results/h127/report.md)   - results/h127/curve.png -->
 _(none yet)_

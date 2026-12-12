@@ -1,9 +1,9 @@
 ---
-id: f442
+id: f461
 type: finding
 schema: 3
 title: The hold-out gain cleared its null only for the anchored set, validation…
-parent: h112
+parent: h127
 direction: mixed
 confidence: weak
 null: ruled-out
@@ -14,6 +14,6 @@ created: "2026-12-09T17:59:18"
 updated: "2026-12-09T17:59:18"
 ---
 
-# f442 — The hold-out gain cleared its null only for the anchored set, validation…
+# f461 — The hold-out gain cleared its null only for the anchored set, validation…
 
-Parent:: [[h112_under_the_eic_fair_protocol_targets_pred]]
+Parent:: [[h127_under_the_eic_fair_protocol_targets_pred]]

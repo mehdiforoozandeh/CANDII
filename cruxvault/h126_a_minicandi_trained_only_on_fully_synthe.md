@@ -1,5 +1,5 @@
 ---
-id: h111
+id: h126
 type: idea
 schema: 3
 title: A miniCANDI trained only on fully synthetic tracks (no real experiment) transfers to real EIC validation targets
@@ -11,7 +11,7 @@ created: "2026-12-08T15:25:55"
 updated: "2026-12-08T15:25:55"
 ---
 
-# h111 — A miniCANDI trained only on fully synthetic tracks (no real experiment) transfers to real EIC validation targets
+# h126 — A miniCANDI trained only on fully synthetic tracks (no real experiment) transfers to real EIC validation targets
 
 Parent:: [[q103_can_synthetic_training_data_generated_fr]]
 
@@ -57,6 +57,6 @@ _(none yet)_
 
 ## Artifacts
 
-<!-- what the run produced. Keep files under results/h111/ and link at least the report:
-     - [Report](results/h111/report.md)   - results/h111/curve.png -->
+<!-- what the run produced. Keep files under results/h126/ and link at least the report:
+     - [Report](results/h126/report.md)   - results/h126/curve.png -->
 _(none yet)_

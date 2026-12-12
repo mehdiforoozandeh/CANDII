@@ -1,5 +1,5 @@
 ---
-id: f446
+id: f465
 type: finding
 schema: 3
 title: "Exploratory chr21 pilot (3 seeds, 4 regions): synthetic data from the…"
@@ -11,7 +11,7 @@ created: "2026-12-11T15:28:13"
 updated: "2026-12-11T15:28:13"
 ---
 
-# f446 — Exploratory chr21 pilot (3 seeds, 4 regions): synthetic data from the…
+# f465 — Exploratory chr21 pilot (3 seeds, 4 regions): synthetic data from the…
 
 Parent:: [[q103_can_synthetic_training_data_generated_fr]]
 

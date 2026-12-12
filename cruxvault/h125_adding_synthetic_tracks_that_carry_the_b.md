@@ -1,5 +1,5 @@
 ---
-id: h110
+id: h125
 type: idea
 schema: 3
 title: "Adding synthetic tracks that carry the blind sequencing setup (100 bp, paired-end, Snyder lab, platform OBI:0002049) in every assay class, with covariate effects measured on real EIC views, makes miniCANDI's validation prediction robust to that setup"
@@ -11,7 +11,7 @@ created: "2026-12-08T15:25:55"
 updated: "2026-12-08T15:25:55"
 ---
 
-# h110 — Adding synthetic tracks that carry the blind sequencing setup (100 bp, paired-end, Snyder lab, platform OBI:0002049) in every assay class, with covariate effects measured on real EIC views, makes miniCANDI's validation prediction robust to that setup
+# h125 — Adding synthetic tracks that carry the blind sequencing setup (100 bp, paired-end, Snyder lab, platform OBI:0002049) in every assay class, with covariate effects measured on real EIC views, makes miniCANDI's validation prediction robust to that setup
 
 Parent:: [[q103_can_synthetic_training_data_generated_fr]]
 
@@ -57,6 +57,6 @@ _(none yet)_
 
 ## Artifacts
 
-<!-- what the run produced. Keep files under results/h110/ and link at least the report:
-     - [Report](results/h110/report.md)   - results/h110/curve.png -->
+<!-- what the run produced. Keep files under results/h125/ and link at least the report:
+     - [Report](results/h125/report.md)   - results/h125/curve.png -->
 _(none yet)_

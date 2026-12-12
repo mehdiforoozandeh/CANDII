@@ -95,7 +95,7 @@ day).
   parameters from its assay class (`source` = `class`).
 - A6. Every fit and every real reference uses uniform-layer rows only.
 - A7. The foreman records each merged result in the crux tree and taskhub (task t412; q103,
-  q104; h110 to h112) at the merge, not at the end.
+  q104; h125 to h127) at the merge, not at the end.
 
 ### Ground truth (verified by the planner on 2026-12-10)
 

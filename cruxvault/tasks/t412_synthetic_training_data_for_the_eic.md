@@ -5,7 +5,7 @@ title: synthetic training data for the EIC blind board: covariate-effect study, 
 category: implementation
 parent: 
 blocked_by: None
-refs: h110, h111
+refs: h125, h126
 hypothesis_refs: 
 status: open
 created: 2026-12-08T15:25:59
@@ -14,7 +14,7 @@ updated: 2026-12-08T15:25:59
 
 # t412 — synthetic training data for the EIC blind board: covariate-effect study, generator, Solar fast loop, data ladder
 
-Refs:: [[h110_adding_synthetic_tracks_that_carry_the_b\|h110]], [[h111_a_minicandi_trained_only_on_fully_synthe\|h111]]
+Refs:: [[h125_adding_synthetic_tracks_that_carry_the_b\|h125]], [[h126_a_minicandi_trained_only_on_fully_synthe\|h126]]
 
 ## Why
 
