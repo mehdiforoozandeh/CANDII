@@ -36,7 +36,7 @@ Nothing is running. No job from this task is queued on Fir or Nibi. Every job id
 
 ## Next step
 
-- Open task t413, on hold: the intermediate-fusion retrain. Script `slurm/t409/submit_mid_retrain.sh` (not submitted), about 470 core-hours and about 5 h wall time. On the PI's yes: push the kit (`bash tools/onion_kit/push_kit.sh --cluster fir T409`), run the script on Fir, then compare against the control and record a finding on h106.
-- Open task t414, on hold: genome-wide confirmation of late fusion at a frozen weight (0.5 to 0.625), after the PI ends the exploratory stage.
+- Open task t431, on hold: the intermediate-fusion retrain. Script `slurm/t409/submit_mid_retrain.sh` (not submitted), about 470 core-hours and about 5 h wall time. On the PI's yes: push the kit (`bash tools/onion_kit/push_kit.sh --cluster fir T409`), run the script on Fir, then compare against the control and record a finding on h106.
+- Open task t432, on hold: genome-wide confirmation of late fusion at a frozen weight (0.5 to 0.625), after the PI ends the exploratory stage.
 
 Branch `exp/t409-cross-cell-context`, PR 85, stacked on PR 82 (`implementation/t406-corr-gap`).

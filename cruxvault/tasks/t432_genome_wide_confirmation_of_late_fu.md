@@ -1,5 +1,5 @@
 ---
-id: t414
+id: t432
 type: task
 title: genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart)
 category: implementation
@@ -12,7 +12,7 @@ created: 2026-12-12T13:44:34
 updated: 2026-12-12T13:44:34
 ---
 
-# t414 — genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart)
+# t432 — genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart)
 
 Refs:: [[h104_late_fusion_a_chromimpute_like_ridge_reg\|h104]]
 

@@ -1,5 +1,5 @@
 ---
-id: t413
+id: t431
 type: task
 title: intermediate-fusion retrain with the output-zero start (cross_cell_mid_start=out), pilot chr1/8/21
 category: implementation
@@ -12,7 +12,7 @@ created: 2026-12-12T13:44:33
 updated: 2026-12-12T13:44:33
 ---
 
-# t413 — intermediate-fusion retrain with the output-zero start (cross_cell_mid_start=out), pilot chr1/8/21
+# t431 — intermediate-fusion retrain with the output-zero start (cross_cell_mid_start=out), pilot chr1/8/21
 
 Refs:: [[h106_intermediate_fusion_cross_attention_from\|h106]]
 
