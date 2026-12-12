@@ -173,11 +173,15 @@ Root: [[candii]]
       - ○ `h54` [H] [[h54_the_fixed_training_budget_80_000_windows|The fixed training budget (80,000 windows, about 1M parameters) is too small for the noisier start target, so the read-start model is under-trained]] — *open*
       - ◐ `h55` [H] [[h55_the_read_start_model_s_h3k36me3_loss_is_|The read-start model's H3K36me3 loss is a broad level error: it misplaces the total starts over gene-body domains, not per-bin noise]] — *leaning* · weak · supports
   - ◐ `q98` [Q] [[q98_how_much_does_max_s_measurement_model_he|**How much does Max's measurement-model head (fixed rendering of a depth-free core) change miniCANDI's imputation, correction and calibration when trained on the same recipe and data (eic_v1_3)?**]] — *leaning* · moderate
+  - ◐ `q105` [Q] [[q105_where_should_cross_cell_type_context_the|**Where should cross-cell-type context, the same assay in other training cell types at the same position, join miniCANDI (early, intermediate or late fusion), and does it raise imputation on sparse-input cells?**]] — *leaning* · moderate
+    - ◐ `h120` [H] [[h120_late_fusion_a_chromimpute_like_ridge_reg|Late fusion: a ChromImpute-like ridge regression that stacks miniCANDI's prediction with the same assay in nearest training cells raises sparse-set gwcorr over miniCANDI alone]] — *leaning* · moderate · supports
+    - ◐ `h121` [H] [[h121_early_fusion_an_attention_over_the_same_|Early fusion: an attention over the same assay in K=8 training cells, replacing the Average input channel and fine-tuned from t401, raises sparse-set gwcorr over a matched fine-tune with no cross-cell input]] — *leaning* · weak · against
+    - ○ `h122` [H] [[h122_intermediate_fusion_cross_attention_from|Intermediate fusion: cross-attention from the U-Net bottleneck or decoder features to the same assay in K=8 training cells, fine-tuned from t401 behind a zero gate, raises sparse-set gwcorr over the matched control and over early fusion]] — *open*
 - ○ `q73` [Q] [[q73_how_does_the_final_minicandi_score_on_th|**How does the final miniCANDI score on the 51 EIC blind tracks, against the published EIC board and the baselines, once the blind rows are built?**]] — *open*
 
 ## Dashboard
 
-- **Questions** (90): open 25 · leaning 52 · settled 13 · parked 0
-- **Hypotheses** (78): open 17 · leaning 40 · settled 15 · parked 6
-- **Confidence**: weak 26 · moderate 66 · strong 28
-- **Findings**: 210
+- **Questions** (91): open 25 · leaning 53 · settled 13 · parked 0
+- **Hypotheses** (81): open 18 · leaning 42 · settled 15 · parked 6
+- **Confidence**: weak 27 · moderate 68 · strong 28
+- **Findings**: 216

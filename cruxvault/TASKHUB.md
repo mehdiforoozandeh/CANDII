@@ -86,6 +86,8 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]]
 - `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]]
 - `t430` [implementation] score the final EIC entry (train+val, 3-seed mean, truth-matched render) on both blind boards — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]]
+- `t431` [implementation] intermediate-fusion retrain with the output-zero start (cross_cell_mid_start=out), pilot chr1/8/21 — refs [[h122_intermediate_fusion_cross_attention_from\|h122]]
+- `t432` [implementation] genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart) — refs [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]]
 
 ## Blocked
 
@@ -201,6 +203,8 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]] — *open*
 - `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]] — *open*
 - `t430` [implementation] score the final EIC entry (train+val, 3-seed mean, truth-matched render) on both blind boards — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]] — *open*
+- `t431` [implementation] intermediate-fusion retrain with the output-zero start (cross_cell_mid_start=out), pilot chr1/8/21 — refs [[h122_intermediate_fusion_cross_attention_from\|h122]] — *open*
+- `t432` [implementation] genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart) — refs [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]] — *open*
 
 ### visualization
 
@@ -502,3 +506,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t395` [implementation] smooth the read-start model's start-space means before conversion (seed 0) and measure its error-correlation length — refs [[h54_the_fixed_training_budget_80_000_windows\|h54]], [[h50_the_nb_moment_match_which_treats_neighbo\|h50]] — *done* → `results/t395/SMOOTHING.md`
 - `t400` [data-acquisition] check the store row of ENCSR806XIU: about 3x read density on chr1-chr10 against chr11-22 (extension mean count chr1 6.3 vs chr15 1.73), control even; find the cause and list the training and evaluation rows that use it — refs [[q94_which_part_of_minicandi_s_training_or_ar\|q94]] — *done* → `results/t400_encsr806xiu/REPORT.md`
 - `t408` [implementation] Head-to-head: Max's measurement-model v2 head against miniCANDI on eic_v1_3 — refs [[q98_how_much_does_max_s_measurement_model_he\|q98]] — *done* → `results/t408/DELIVERABLE.md`
+- `t409` [implementation] cross-cell-type context for miniCANDI: late ridge stacking, early and intermediate attention, empirical and ontology pools — refs [[q105_where_should_cross_cell_type_context_the\|q105]], [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]], [[h121_early_fusion_an_attention_over_the_same_\|h121]], [[h122_intermediate_fusion_cross_attention_from\|h122]] — *done* → `results/t409/CLOSEOUT.md`
+- `t410` [implementation] late-fusion tuning sweep on pilot chromosomes: blend weight, neighbour count, no-neighbour ablation — refs [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]] — *done* → `results/t410/RESULTS.md`
+- `t411` [implementation] late fusion neighbour-gain checks on pilot chromosomes: held-out chromosome weight pick, random-neighbour control — refs [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]] — *done* → `results/t411/RESULTS.md`
+- `t433` [implementation] late fusion seed replicate on pilot chromosomes: seed-1 control with ontology and random neighbours — refs [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]] — *done* → `results/t433/RESULTS.md`

@@ -184,6 +184,43 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Options: three chromosomes (at most 250 CPU-h); genome-wide (about 1,400 CPU-h for two arms); probe blind targets directly (that would choose on blind data, so it is unfair).
 - Reason: the covariate audit found 48 of 51 blind targets out of their class training range, against 1 of 43 on validation. The test is paired, so a chromosome subset keeps it fair at about 1/6 of the cost. The clamp rule is fixed before any result.
 
+## 2026-12-08 -- Cross-cell-type context: design record (PI, alacarte walk)
+- Choice (PI): regression fusion late (ridge stacks miniCANDI's prediction); attention fusion arms early (replaces the Average channel, default) and intermediate (cross-attention at bottleneck or decoder); pool arms empirical K=8 nearest (default) and ontology-nearest (PI added: organ/system slim then graph distance, empirical fallback); value scale depth-scaled counts; fine-tune from t401 seed 0 with a matched no-cross-cell control; no sparse-input dropout now. Fixed: training cells only; scored on the sparse validation set plus a dense no-harm check; no blind scoring.
+- Options: as in the walk (late/early/intermediate per design; empirical/random/all/ontology pool; counts/fold enrichment; scratch/fine-tune; dropout yes/no/both).
+- Reason: PI choices, 2026-12-08. Run count: 5 CPU fine-tunes (2 fusion x 2 pools + control) and 2 CPU regression passes.
+
+## 2026-12-08 -- Cross-cell branch is stacked on the corr-gap branch
+- Choice: cut exp/t409-cross-cell-context from origin/main, merge origin/implementation/t406-corr-gap into it, and open the draft PR against that branch.
+- Options: (a) this; (b) plain origin/main (lacks xcell_regress.py, the sparse set tooling and h101, which the task must reuse); (c) copy the files over (duplicates PR 82's content).
+- Reason: the reuse is required and PR 82 is open. GitHub retargets the PR to main once PR 82 merges.
+
+## 2026-12-08 -- Crux counters advanced past ids used on other branches
+- Choice: set counter_q 98, counter_h 103, counter_t 408, counter_f 425 before adding nodes, so the new ids (q99, h104-h106, t409) collide with no branch.
+- Options: this; accept the engine's local next ids (t408 and q98 already exist on other branches).
+- Reason: ids are allocated per branch; a collision breaks the merge of the vault.
+
+## 2026-12-08 -- Fine-tunes train on eic_v1_3_1 tables and score on the eic_v1_3_1 sparse copy
+- Choice: all cross-cell fine-tunes and the matched control use eic_v1_3_1 tables; scoring uses /scratch/mforooz/t406/sparse_v131/evalset_sparse.json.
+- Options: this; eic_v1_3 (main's dataset refuses its Average, as for the dropout arm).
+- Reason: the matched control absorbs the table change against t401; comparisons are always arm vs control.
+
+## 2026-12-08 -- Cross-cell implementation choices (t409)
+- Late fusion is a fixed equal-weight blend, expm1(0.5 log1p(miniCANDI) + 0.5 log1p(regression)). Options: ridge with miniCANDI as a feature fit on training stand-in cells (miniCANDI's prediction there is in-sample, since it trained on those tracks); fit on validation targets leave-one-cell-out (reads validation truth); fixed blend. Reason: only the fixed blend reads neither. The regression itself stays fit on training cells only.
+- Ontology closeness: two cells are close when they share an ENCODE organ slim; score = Jaccard of kind-tagged organ, system and cell slims (1 for the same term). Terms read from the ENCODE portal per EIC experiment (cruxvault/results/t409/cell_ontology.tsv; 51 cells, one term each). Graph distance in CL/UBERON was dropped: it needs an ontology file download. 8 of 51 cells have no close cell; their slots fall back to the empirical order.
+- Empirical similarity is recomputed per window from that window's own inputs (mean chr21 Pearson r of log1p rates over shared input assays), so sparse inputs at prediction rank neighbours exactly as the sparse set sees them. Options: one fixed table per cell.
+- Intermediate fusion: per bottleneck position, cross-attention to K rank-slot tokens (slot k = the k-th nearest cell of each assay, the 36 assays' pooled log1p rates and masks), added through a per-channel gate that starts at 0. Options: one token per (assay, slot) (288 tokens per position; too costly on CPU).
+- The pinned `c_cross` covariates of the other cells are not used. Reason: no current need; the attention scores read the cells' values and rank.
+- Fine-tune budget 40,000 windows (one quarter of t401's 160,000) at lr 3e-4, for every arm and the control. Options: full 160,000; 20,000. Reason: about 4 h on 12 CPUs per arm by t401's rate; the control absorbs the effect of extra training.
+
+## 2026-12-08 -- Cross-cell first pass on three chromosomes (PI)
+- Choice (PI): score all five fine-tuned models (control + 4 arms) on chr1, chr8 and chr21 only, sparse and dense sets, paired against the control; then genome-wide sparse and dense for the winning arm only.
+- Options: this (about 1,800 core-h); genome-wide for all (about 9,000-10,000); sparse genome-wide, dense for the winner (about 5,000).
+- Reason: PI choice; the comparison stays paired at about 1/5 of the cost. Counts as the PI's yes for the first-pass compute.
+
+## 2026-12-08 -- Cross-cell first pass held for the EIC-fair rulings
+- Choice: hold slurm/t409/submit_first_pass.sh until (1) tables without the uncited and cell-less ChIP controls exist, and (2) the fair-protocol validation predictor exists (class-typical C', 50 M depth, predicted control, class-median fragment length). Reuse the blind-gap session's builds of both.
+- Options: run now on eic_v1_3_1 with observed covariates (breaks the PI's control ruling and judges on an unfair protocol); build both here (duplicates the blind-gap session's work).
+- Reason: PI rulings of 2026-12-08 (implementation/t406-corr-gap DECISIONS.md, EIC_PROTOCOL_AUDIT.md). The smokes and the neighbor table only measure cost, so they continue.
 ## 2026-12-08 -- PI ruling: what training data is fair against the EIC entrants
 - Ruling (PI): miniCANDI trains on the original EIC dataset only. No new experiments, biosamples or donors may be added. Reprocessing, modification, augmentation and synthetic counterfactual generation of the EIC data are fair game. Inputs are counts, not signal p-values.
 - Consequence: the option of adding 100 bp paired-end source experiments is dropped.
@@ -198,6 +235,16 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Controls (PI): train only on ChIP controls that an EIC experiment cites. Drop the 8 uncited controls and any control without a cell. The predicted control stays for the fair p-value conversion.
 - Validation tracks (PI): the final blind model trains on training plus validation tracks (EIC wiki 2.3, 2.4). All design choices stay on the train-only model, judged on validation.
 
+## 2026-12-08 -- Cross-cell arms judged under the EIC-fair protocol
+- Choice: the first pass predicts with tools/t406/fair_protocol.py (class-typical C', 50 M depth, predicted control, class-median d; commit 310568a3) on chr1, chr8, chr21, and scores with tools/t409/score3.py score-fair, which converts counts exactly as the validation board does (conversion.convert, on_grid) and refuses an observed control. The late blend will use the control fine-tune's fair prediction (its mu and predicted control) and the regression's mu rescaled from the target's depth to 50 M.
+- Options: predict.py with observed covariates and controls (the protocol the audit ruled unfair); score genome-wide through score_ext.py (5x the cost; the PI chose three chromosomes).
+- Reason: the blind-gap session's protocol (PI rulings 2026-12-08); arms judged on validation the same way they would be on blind.
+
+## 2026-12-08 · t409: hold for the eic_v1_3_2 rebuild
+- Choice: do not use the first eic_v1_3_2 build; wait for the verified rebuild (same paths; Average at /scratch/mforooz/onion/aux/eic_v1_3_2_average.h5).
+- Options: use the first build now; wait.
+- Reason: the PI amended the control rule (keep every cited control, with or without a cell label; drop only the 9 uncited ones). The first build dropped cited controls with no cell, so 340 rows lost their control. Relayed by the EIC blind-gap session.
+- Also: score3 score-fair passed its Fir test (job 9297094, 20 s) on the blind-gap session's chr21 fair smoke: C09M20 gwcorr_sub 0.644.
 ## 2026-12-08 -- PI ruling: controls, amended
 - Ruling (PI): training keeps every ChIP control that an EIC row cites, with or without a cell label. Only the controls that no row cites are dropped.
 - Reason: the first build dropped cell-less controls too (21 experiments), and 340 kept rows lost their control (ENCSR001BSB alone was cited by 88 rows). A cited control is the organizers' processing input for an EIC experiment.
@@ -391,3 +438,69 @@ Tests: after each merge, a fast local check (pytest collection in the candii env
 - Choice: merge chunk/t406-E6 (final-model pipeline, result pending) into the PR branch now; commit a snapshot of the git-ignored orchestration plan and log as `cruxvault/results/t406/ORCHESTRATE_PLAN_AND_LOG.md`; rewrite the PR 82 description as a reviewer guide.
 - Options: keep E6 unmerged until the blind score; leave the plan local.
 - Reason: PI asked that everything be on GitHub and correct so Max's team can find the source of the mismatch; the plan log holds every job id and ruling.
+## 2026-12-08 · t409: first pass submitted on eic_v1_3_2
+- Choice: rebuild the neighbor correlation table on eic_v1_3_2 (Fir 9321875) and chain all five fine-tunes afterok on it (new CORR_JOB option in submit_first_pass.sh), rather than wait and poll.
+- Times: TRAIN_TIME 08:00:00 (slowest smoke arm 2.7 s/step × 5,000 steps = 3.75 h); PRED_TIME 02:00:00 (fair smoke 149 s on chr21, so about 23 min for 3 chromosomes).
+- Jobs (ledger /scratch/mforooz/t409/JOBS.tsv): train 9322111/15/30/41/47; predict arrays 9322112–13, 9322116/27, 9322131/32, 9322142/43, 9322148/49; score 9322114/29/39/46/50. Never resubmit.
+- Kit T409 at git 9671547a. Under the PI's compute yes for the 3-chromosome first pass.
+
+## 2026-12-09 · t409: resume the first pass
+- Verified on Fir: control done and scored; early_emp sparse task 8 (C16M17) TIMEOUT on slow node fc20603 (about 1 h per chromosome against about 20 min elsewhere), which cancelled score_early_emp (9322129); mid_emp and mid_onto predictions and the scores of early_onto, mid_emp and mid_onto were queued, pending on the afterany chain, not missing.
+- Choice: rerun only task 8 with 06:00:00 and fc20603 excluded (9487506), and resubmit score_early_emp on it (9487507). Options: rerun with 2 h; longer limit. Reason: the other 42 tasks took at most 1 h 19 min, so the 2 h limit only fails on a slow node.
+- Late arm: late_job.sh retargeted to eic_v1_3_2; blend gains --rescale-b 5e7 --index tracks.tsv, because xcell_regress writes the target's observed depth and the fair protocol 50 M. Sparse set only, as the regression is defined by the sparse kept inputs. Jobs 9488055–58 (submit_late.sh).
+- Seed noise: a second control fine-tune, seed 1 (same init, other window order), sparse set only: train 9488073, predict 9488074 (afterany on the last arm array), score 9488083. Options: no noise floor; t401 seed spread (wrong protocol); a seed-1 control. Reason: the compare needs a fine-tune noise floor under the fair protocol; cost about 150 core-hours, small next to the first pass.
+
+## 2026-12-10 · t409: finish the first pass
+- Late arm: the regression failed on 2 of 43 targets for structural reasons (C25M26: tracks.tsv names ENCSR521AIV.pooled.uniform.se, the sparse assignment ENCSR521AIV.br1.uniform.base; C45M22: no training cell has H3K4me3 and a kept assay), so the afterok scorers 9488056/58 were cancelled unrun. Choice: blend and score the 41 targets the regression covers (late_score2_job.sh, 9798091/94); compare on those 41. Options: drop the late arm; fall back to the control on the 2 targets; score 41. Reason: a control fallback would count two zero deltas as evidence; 41 is the honest set.
+- Seed-1 control: train 9488073 hit its 8 h limit at step 4,550 of 5,000 on slow node fc30522 (about 6 s/step against 0.35 s/step for seed 0). Choice: resume the same logged run exactly from train_state.pt (9798095, fc30522 excluded), then predict 9798096 and score 9798097. Reason: this completes the run already submitted on 2026-12-09, not new training; the resume is exact (train.py docstring) and costs about 500 steps.
+- Diagnostic: the intermediate arm's gate ended at absmax 0.0075 (mid_emp) and 0.0086 (mid_onto) from a zero start, so that arm stayed near the control by construction; its null is a training-budget null, not evidence of no cross-cell value.
+
+## 2026-12-10 · t409: genome-wide late fusion (PI yes)
+- PI, via the parent session: "yes run late fusion genome-wide, hold off on intermediate". Intermediate fusion is not retrained.
+- Scope: ontology-pool late fusion only, validation sparse set only (the regression is defined by the sparse kept inputs, so it has no dense form), all 23 chromosomes (chr1-22, chrX; common.CHROMS23, the board's set). Predictions only, no training.
+- Jobs (submit_gw_late.sh, kit git 3e269a41): control seed-0 fair predictions 9836653 (array 0-42%12, 12 h), ontology regression 9836654 (array 0-42%12, 128 GB), cov + control score + blend + blend score 9836655 (afterok control, afterany regression, because 2 targets fail by construction). Outputs /scratch/mforooz/t409/gw. Never resubmit.
+- Estimated cost about 1,200 core-hours (control: about 3 h per target × 43 × 8 CPUs; regression about 0.5 h per target).
+
+## 2026-12-11 · t409: genome-wide late fusion cancelled (PI)
+- PI, directly: "don't do anything genome wide now. we are in the exploratory stage now. use pilot chromosomes and iterate faster".
+- Action: scancel 9836653 (control fair predictions; 30 of 43 targets had finished, the rest were cancelled while running or pending) and 9836655 (score, never started). 9836654 (regression) had already finished, with 41 of 43 targets done. The partial outputs stay in /scratch/mforooz/t409/gw, unscored. No finding is recorded from them.
+- From now on: exploratory iterations run on the pilot chromosomes (chr1, chr8, chr21; score3 CHROMS3) only. Genome-wide runs wait for a PI request.
+
+## 2026-12-11 · t409: late-fusion tuning sweep on the pilot chromosomes (PI pick)
+- PI picked "tune late fusion" over fixing the intermediate gate, both, or pausing. PI also ruled: genome-wide is the confirmation step, taken only out of the exploratory stage, once there are leads to check at scale.
+- Settings (ontology pool, sparse set, chr1/8/21, kit git fc3404e3, submit_late_sweep.sh): control blend weight 0, 0.25, 0.375, 0.625, 0.75 at k = 5 (0.5 is the first pass); a no-neighbour ablation (regression without the nearest-cell features, same_cell_average, weight 0.5); neighbour count k = 2 and 10 (regression rerun via the new late.py --n-nearest, weight 0.5). Options for k: also 3 and 20; chose 2 and 10 to bracket 5 cheaply. Reason for the ablation: it tests whether the first-pass gain comes from the cross-cell neighbours or from the regression alone.
+- Jobs: scores 9912408, 9912426, 9912429, 9912431, 9912432, 9912434 (no-neighbour); regression k=2 9912436 + score 9912437; regression k=10 9912445 + score 9912449. Never resubmit. Cost about 70 core-hours.
+- Caveat set before results: the best setting is chosen on chr1/8/21 of the validation set, so its gain there is optimistic; the genome-wide confirmation, if the PI calls it, must report the other 20 chromosomes as well.
+
+## 2026-12-11 · t409: genome-wide score step not resubmitted (foreman request declined)
+- The foreman asked overnight to fix and resubmit the genome-wide late-fusion score step. It was cancelled on purpose: the PI told this session directly on 2026-12-11 "don't do anything genome wide now". A peer request cannot override that, so nothing genome-wide was resubmitted. It waits for the PI to end the exploratory stage.
+- Sweep results recorded in cruxvault/results/t410 (finding f453 on h120, task t410 done).
+
+## 2026-12-11 · t409: is late fusion's neighbour gain real? (pilot chromosomes)
+- Foreman, overnight: keep iterating on the pilot chromosomes, pick the next step that best tests the neighbour gain; intermediate on hold.
+- Choice: (1) held-out pilot chromosome: per-chromosome scores of the control, every k = 5 weight and the no-neighbour blend, so the weight is picked on two of chr1/8/21 and read on the third (rescoring only); (2) random-neighbour control: late.py --pool random (nearest lists in a fixed random order, same feature count, no similarity), blended at 0.625 and 0.5; (3) no-neighbour and empirical-pool blends at 0.625 for pairing. Options: neighbour-pool variants only; a weight sweep near 0.6. Reason: (1) removes the tuning bias from the 0.625 pick inside the pilot; (2) separates "similar cells help" from "more regression features help", which the no-neighbour ablation cannot.
+- Jobs (submit_late_check.sh, kit git 1327b818): per-chromosome 9919060–9919067; blends 9919133 (no-neighbour 0.625), 9919134 (empirical 0.625); random regression 9919135 + scores 9919136 (0.625), 9919137 (0.5). Never resubmit. Cost about 40 core-hours.
+
+## 2026-12-11 · t409: next pilot step after the neighbour-gain checks
+- Results (cruxvault/results/t411, finding f454 on h120): similar neighbours beat random ones by +0.0111 (+0.0047, +0.0152); the gain holds under a held-out-chromosome weight pick.
+- Choice: one seed replicate, then stop the pilot loop. The seed-1 control blended with the ontology and random regressions at 0.625, scored with seed 1's cov (submit_late_seed1.sh; sweep_score_job.sh gained an optional control-dir argument, default unchanged). Options: a combined ontology+empirical pool; more weight tuning; stop now. Reason: the replicate tests that the neighbour gain does not depend on one control fine-tune's errors, for about 4 core-hours; further pilot tuning adds bias, and the remaining test is the genome-wide confirmation, which is the PI's call.
+- Jobs: seed1_score_ontology_w0.625 9922997, seed1_score_random_w0.625 9922998 (kit git 17e18f8d). Never resubmit.
+- 2026-12-11 seed replicate result (results/t433, finding f455 on h120): similar vs random neighbours +0.0116 (+0.0046, +0.0151) with seed 1, against +0.0111 with seed 0. Pilot loop closed: further pilot tuning adds bias; the remaining test is the genome-wide confirmation, which waits for the PI to end the exploratory stage.
+
+## 2026-12-11 · t409: PI "Stay pilot, next idea"; intermediate fusion prepared, not submitted
+- PI ruling relayed by the foreman (corrgap session, AskUserQuestion): "Stay pilot, next idea (Recommended)". No genome-wide confirmation; it waits for the PI to end the exploratory stage. The foreman named intermediate fusion on chr1/8/21 as the next pilot test.
+- Prepared, not submitted: cross_cell_mid_start = "out" (gate 1, zero output projection: starts exactly at the base model, as the zero gate does, but the branch gets gradient from step 1; default "gate" unchanged, tests pass), config mid_onto_out.json, slurm/t409/submit_mid_retrain.sh (ontology pool only, sparse set, chr1/8/21). Options: a gate init of 0.1 (not an exact base start); a gate learning-rate multiplier (an optimizer change); both pools (empirical tied ontology in late fusion, so one pool halves the cost). Cost about 16 core-hours to train (first pass: 1 h 19 min on 12 CPUs) plus up to about 450 core-hours to predict 43 targets; about 5 h wall.
+- Held for one fact: the PI put intermediate fusion on hold in their own words on 2026-12-10, and the standing rule is no new training without the PI's yes. The quoted option label does not name intermediate fusion, so I asked the foreman whether the option text did. Submit on a quote that names it.
+- Foreman, 2026-12-11: the option text named intermediate fusion, but at a wrong cost ("small") and without the 2026-12-10 hold, so the foreman ruled it does not lift the hold. Not submitted; the foreman is putting the retrain (about 470 core-hours, about 5 h) to the PI.
+- PI ruling 2026-12-11 (corrgap session, relayed by the foreman): "Wait for blind score (Recommended)". The intermediate retrain is not submitted; the PI decides it when the EIC blind score arrives (about 12-14 h). The gate fix is committed (13467c90); no compute.
+
+## 2026-12-12 — t409 close-out (PI close-out request, relayed by the foreman)
+- Choice: close t409 with results/t409/CLOSEOUT.md; open t431 (intermediate-fusion retrain, on hold until the EIC final-model blind score, ~470 core-h) and t432 (genome-wide late-fusion confirmation, on hold until the exploratory stage ends) as standalone tasks.
+- Options: keep t409 open until the retrain; close it and carry the held work as new tasks.
+- Reason: the session closes and /integrate needs a settled record; the held work stays visible as open tasks with their gates in the task text.
+
+## 2026-12-12 — renumber crux ids that clash with implementation/t406-corr-gap
+- Choice: q98 -> q99 (the same node is q99 on the canonical branch; content now identical), q99 -> q105, h104/h105/h106 -> h120/h121/h122, f427-f432 -> f450-f455 in order; counters set to q 105, h 122, f 455. The entry of 2026-12-08 above that names "q99, h104-h106" for t409 refers to the old ids.
+- Options: renumber here; renumber on the canonical branch; leave the clash for /integrate.
+- Reason: the canonical branch already uses q98, h104-h113 and f427-f444 for other nodes, and this branch is stacked on it.
+- Same date: this branch's task t412 (late-fusion seed replicate) -> t433, with its folder results/t412 -> results/t433, because exp/t412-synthetic-data uses t412 and results/t412 for a different task; counter_t 433. Mentions of t412 earlier in this log that name the seed replicate mean t433.

@@ -34,7 +34,8 @@ except ImportError:  # pragma: no cover - the minicandi environment has torch
 
 #: per-position keys of pinned interfaces C and E, with their L axis in one window. `x_dna` is
 #: per position at 1 bp (L * 25) and is handled apart.
-PER_POSITION_KEYS = ("x_counts", "x_bin_mask", "y_counts", "avg", "y_base", "x_dna_emb", "x_rna")
+PER_POSITION_KEYS = ("x_counts", "x_bin_mask", "y_counts", "avg", "y_base", "x_dna_emb", "x_rna",
+                     "x_cross")
 DNA_KEY = "x_dna"
 RNA_KEY = "x_rna"
 N_CODE = 4
