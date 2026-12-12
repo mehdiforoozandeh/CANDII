@@ -1,5 +1,5 @@
 #!/bin/bash
-# t412 (child of t409): seed replicate of the neighbour test. The seed-1 control fine-tune blended
+# t433 (child of t409): seed replicate of the neighbour test. The seed-1 control fine-tune blended
 # at weight 0.625 with the ontology and the random-neighbour regressions (k = 5); validation
 # sparse set, 41 of 43 targets, chr1, chr8, chr21, EIC-fair, scored with seed 1's cov.
 #

@@ -1,4 +1,4 @@
-# Late fusion seed replicate (t412, child of t409)
+# Late fusion seed replicate (t433, child of t409)
 
 Date: 2026-12-11. Exploratory stage, pilot chromosomes chr1, chr8 and chr21. Validation sparse set, 41 of 43 targets, EIC-fair, k = 5, control blend weight 0.625. The seed-1 control fine-tune replaces seed 0; each blend is scored with seed 1's cov. Median per-target gwcorr delta, paired-bootstrap 95% interval.
 

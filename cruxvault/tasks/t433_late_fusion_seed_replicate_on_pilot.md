@@ -1,5 +1,5 @@
 ---
-id: t412
+id: t433
 type: task
 title: "late fusion seed replicate on pilot chromosomes: seed-1 control with ontology and random neighbours"
 category: implementation
@@ -12,7 +12,7 @@ created: "2026-12-11T04:36:10"
 updated: "2026-12-11T04:36:26"
 ---
 
-# t412 — late fusion seed replicate on pilot chromosomes: seed-1 control with ontology and random neighbours
+# t433 — late fusion seed replicate on pilot chromosomes: seed-1 control with ontology and random neighbours
 
 Refs:: [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]]
 
@@ -24,7 +24,7 @@ tests that the neighbour gain does not depend on one control fine-tune
 
 <!-- required before `done`, and the engine checks it resolves. Either form:
      - [Deduped table](results/dedupe/table.tsv)   - [[wiki/candi-datasets]] -->
-- [seed replicate](results/t412/RESULTS.md)
+- [seed replicate](results/t433/RESULTS.md)
 
 ## Evidence
 

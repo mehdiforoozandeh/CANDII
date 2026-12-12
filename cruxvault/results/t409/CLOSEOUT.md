@@ -16,7 +16,7 @@ Where the same assay in other training cell types, at the same position, should 
   - The neighbors' own share was +0.0119 (+0.0048, +0.0176), 30/41 up (`../t410/`).
   - The best miniCANDI weight was 0.625: +0.0174 (+0.0046, +0.0261) in-sample. With the weight picked on the other two chromosomes, the held-out gain was +0.0117 to +0.0140 per chromosome; 2 of 3 intervals touch 0 (`../t411/loco/`).
   - Similar neighbors beat random ones by +0.0111 (+0.0047, +0.0152). Random neighbors add nothing over no neighbors (-0.0003). The ontology and empirical pools tie (`../t411/`).
-  - The neighbor test replicated on a seed-1 control: +0.0116 (+0.0046, +0.0151) (`../t412/`).
+  - The neighbor test replicated on a seed-1 control: +0.0116 (+0.0046, +0.0151) (`../t433/`).
 - **Early fusion: small, mostly inside noise.** The only interval clear of 0 was ontology on the dense set, +0.0035 (+0.0004, +0.0090). No further runs are planned.
 - **Intermediate fusion: not trained.** The zero-started gate got no gradient (absmax 0.0075 and 0.0086), so the arm equalled the control by construction. The fix (`cross_cell_mid_start = "out"`: zero output projection, gate at 1) is committed and tested.
 
