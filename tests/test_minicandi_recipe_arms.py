@@ -156,7 +156,9 @@ def test_files_on_disk_equal_write():
     for p, body in want.items():
         assert p.is_file() and p.read_text(encoding="utf-8") == body, p
     have = {p for p in RA.OUT.rglob("*") if p.is_file()}
-    assert have - set(want) == {RA.OUT / "submit_recipe.sh"}
+    # t401/ holds hand-made retrain configs (combo_w2x_ext.json), not written by RA.files()
+    hand = {p for p in have if (RA.OUT / "t401") in p.parents}
+    assert have - set(want) - hand == {RA.OUT / "submit_recipe.sh"}
 
 
 def test_list_cli():
