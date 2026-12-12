@@ -2,22 +2,15 @@
 
 Rewritten, never appended. Cap: 5 KB.
 
+## Session closed 2026-12-12 (PI request: integrate main)
+Read ../CLOSEOUT.md first. No t412 job is running on Solar; its never-resubmit list is there.
+
 ## Goal now
-G1/G12: a generator whose synthetic tracks pass the rebuilt covariate-aware realism QC (QC v2) on all 8 assays with >= 10 training cells, with defensible noise and covariate effects (G6, G7, G11). Training (G14) and sizing (G13) come after the gate passes (D3, D15).
-
-## Horizon
-Open-ended (D10). First measured result: QC v2 calibration and baseline on v4_small/v5_small (chunk C13b, wave 2).
-
-## In flight
-Three builders in the session worktree (hook allows only it), disjoint files, commit by path:
-- C13g: floor quantile by real-only rule (real 8-assay pass ~0.90, D37); rescore r4-6 once.
-- C25: exploratory chr21 training test (D38): share 0/0.10/0.30 + relabelling bar, 3 seeds, round-5 priors (D39), ~3-6 GPU-h Solar.
-- C24r7: round 7 = round 6 minus DNase field; repair effects (depth, dedup, MAPQ, read length).
+G1/G12: a generator that passes the realism gate (at most 2 of 8 high-weight assays fail). Round 8 seed-1 variants fail 4-5/8 (no better than round 7).
 
 ## Next
-1. Review each slip; rescore round 7 under the D37 floor.
-2. Report the training-test verdict (exploratory) to the PI with seed spread.
-3. Version-6 figures (C23).
+1. Round 9: repair DNase, H3K36me3, H3K9me3 and control; 3-seed set; score on the gate.
+2. After a pass: train at a 10% share on 3 pilot chromosomes against the relabelling bar.
 
 ## Open asks to the PI
 None.

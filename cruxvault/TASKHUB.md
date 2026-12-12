@@ -85,6 +85,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]]
 - `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]]
 - `t412` [implementation] synthetic training data for the EIC blind board: covariate-effect study, generator, Solar fast loop, data ladder — refs [[h110_adding_synthetic_tracks_that_carry_the_b\|h110]], [[h111_a_minicandi_trained_only_on_fully_synthe\|h111]]
+- `t413` [implementation] t412 round 9: repair the 4 high-weight assays still failing the realism gate (DNase, H3K36me3, H3K9me3, control), then a 3-seed set scored on the gate — refs [[q103_can_synthetic_training_data_generated_fr\|q103]]
 
 ## Blocked
 
@@ -199,6 +200,7 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t406` [implementation] diagnose and fix miniCANDI's low genome-wide correlation with the EIC truth — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]] — *open*
 - `t407` [implementation] sparse-input dropout: train miniCANDI with input masks drawn from the blind input profile — refs [[h102_sparse_inputs_cause_minicandi_s_blind_co\|h102]] — *open*
 - `t412` [implementation] synthetic training data for the EIC blind board: covariate-effect study, generator, Solar fast loop, data ladder — refs [[h110_adding_synthetic_tracks_that_carry_the_b\|h110]], [[h111_a_minicandi_trained_only_on_fully_synthe\|h111]] — *open*
+- `t413` [implementation] t412 round 9: repair the 4 high-weight assays still failing the realism gate (DNase, H3K36me3, H3K9me3, control), then a 3-seed set scored on the gate — refs [[q103_can_synthetic_training_data_generated_fr\|q103]] — *open*
 
 ### visualization
 

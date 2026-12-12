@@ -93,3 +93,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-11T21:20Z glossary: blocked reply with d39, d40, mapq
 - 2026-12-11T21:27Z glossary: blocked reply with sha
 - 2026-12-11T22:27Z C25 accepted (a6aabd23): Verdict helps, exploratory; calibration +0.113/+0.058 at share 0.10/0.30 (>2 SE), imputation -0.03 (flat), relabelling bar tied at 0.10, lost at 0.30; 6.33 GPU-h; jobs 513584-6, 513611-33 done, never resubmit
+- 2026-12-12T20:45Z Close-out 2026-12-12: round-8 seed-1 variants (513713-513716) fail 4-5/8 HW; QC2.md for r8 not written; CLOSEOUT.md written; round-9 task added; no job running
