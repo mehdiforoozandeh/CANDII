@@ -1,0 +1,20 @@
+key	value
+gate_pefold	fail
+gate_pefold_r2_gain_lo_gt_0	no
+gate_pefold_gwcorr_lo_ge_-0.005	yes
+same_rule_sparse_loco	fail
+gate_pefold_fair_shrink	pass
+gate_pefold_fair_shrink_r2_gain_lo_gt_0	yes
+gate_pefold_fair_shrink_gwcorr_lo_ge_-0.005	yes
+same_rule_sparse_loco_fair_shrink	pass
+gate_pefold_k4_arm	fail
+gate_pefold_k4_arm_r2_gain_lo_gt_0	no
+gate_pefold_k4_arm_gwcorr_lo_ge_-0.005	yes
+same_rule_sparse_loco_k4_arm_in_sample_k	fail
+fit_targets_sparse	41 (dropped PE fold tracks: C25M21,C25M26)
+check_fair_reconvert_maxabs	0
+check_shrink_mse_rel_max	1.223728113e-11
+check_shrink_gwcorr_abs_max	7.593925488e-14
+check_sparse_fair_gwcorr_vs_fair_board_maxabs	0.0002123938 over 43 tracks
+check_pefold_fair_gwcorr_vs_proxy_maxabs	0 over 14 tracks
+check_sparse_requested_cov_vs_s1_entry	differ: C25M26

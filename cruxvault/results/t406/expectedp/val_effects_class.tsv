@@ -1,0 +1,17 @@
+set	assay_class	candidate	reference	n	measure	stat	value	boot_lo	boot_hi
+pefold	narrow_histone	expectedp	fair	8	r2_raw	mean	-0.4238641796	-0.9920720856	0.009707633336
+pefold	narrow_histone	expectedp	fair	8	gwcorr	median	0.0079255341	0.0036341622	0.0242235151
+pefold	narrow_histone	expectedp	fair	8	mse	median	-0.1400035726	-0.52023686	0.943924834
+pefold	narrow_histone	expectedp	fair	8	mse1obs	median	-28.92819476	-81.203183	29.90105691
+pefold	broad_histone	expectedp	fair	6	r2_raw	mean	-1.14187089	-1.780994465	-0.4547151589
+pefold	broad_histone	expectedp	fair	6	gwcorr	median	0.01149136805	0.0061402887	0.0189228477
+pefold	broad_histone	expectedp	fair	6	mse	median	0.3593174265	0.1614510652	1.592101238
+pefold	broad_histone	expectedp	fair	6	mse1obs	median	0.607362999	-12.0765685	59.66986077
+sparse	narrow_histone	expectedp	fair	23	r2_raw	mean	-0.2041029897	-0.4537299366	-0.009144723386
+sparse	narrow_histone	expectedp	fair	23	gwcorr	median	-0.0023834025	-0.0078015375	-0.0002093252
+sparse	narrow_histone	expectedp	fair	23	mse	median	-0.0523622958	-0.147855793	0.03201348251
+sparse	narrow_histone	expectedp	fair	23	mse1obs	median	-7.39054024	-23.4777443	-2.04196052
+sparse	broad_histone	expectedp	fair	19	r2_raw	mean	-0.4344283827	-0.6714244872	-0.2178259461
+sparse	broad_histone	expectedp	fair	19	gwcorr	median	0.0084994623	0.002921617	0.0193417733
+sparse	broad_histone	expectedp	fair	19	mse	median	0.1051441194	-0.0362895554	0.288730891
+sparse	broad_histone	expectedp	fair	19	mse1obs	median	-1.67732567	-8.20127994	-0.24316233

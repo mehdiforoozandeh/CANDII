@@ -1,0 +1,16 @@
+board	scaled_measures	position_now	position_oracle_affine	score_mean_oracle_affine	median_factor_f
+moesm2	mse_only	17	15	0.369032	0.909
+moesm2	mse_prom_gene_enh	17	1	0.252528	0.909
+moesm2	all_scale	17	1	0.179901	0.909
+moesm2	all_scale_half_gain	17	1	0.292162	0.909
+moesm2	mse_prom_gene_enh_half_gain	17	14	0.353637	0.909
+moesm4	mse_only	17	16	0.369644	0.669
+moesm4	mse_prom_gene_enh	17	1	0.264427	0.669
+moesm4	all_scale	17	1	0.131336	0.669
+moesm4	all_scale_half_gain	17	11	0.33654	0.669
+moesm4	mse_prom_gene_enh_half_gain	17	17	0.402505	0.669
+validation	mse_only	2	1	0.259074	0.790
+validation	mse_prom_gene_enh	2	1	0.200093	0.790
+validation	all_scale	2	1	0.186852	0.790
+validation	all_scale_half_gain	2	1	0.253889	0.790
+validation	mse_prom_gene_enh_half_gain	2	1	0.262407	0.790

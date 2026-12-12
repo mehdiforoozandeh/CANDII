@@ -1,0 +1,13 @@
+board	measure	kind	median_rank_over_experiments	mean_log_rank_over_n_plus_1	share_of_log_rank_loss_vs_rank1	position_now	position_if_median_entrant	gain_median	position_if_median_where_better	gain_median_where_better	position_if_rank1	gain_rank1
+moesm2	mse	scale	18.7	-0.536	0.125	17	17	0	17	0	11	6
+moesm2	gwcorr	shape	18.0	-0.804	0.113	17	17	0	17	0	12	5
+moesm2	gwspear	shape	2.2	-1.932	0.062	17	19	-2	17	0	16	1
+moesm2	mseprom	scale	18.0	-0.734	0.116	17	17	0	17	0	11	6
+moesm2	msegene	scale	18.2	-0.549	0.125	17	17	0	17	0	11	6
+moesm2	mseenh	scale	18.1	-0.624	0.121	17	17	0	17	0	11	6
+moesm2	msevar	scale	18.5	-0.728	0.117	17	17	0	17	0	11	6
+moesm2	mse1obs	scale	20.8	-0.674	0.119	17	17	0	17	0	11	6
+moesm2	mse1imp	scale	11.2	-1.076	0.101	17	17	0	17	0	14	3
+moesm2	scale_all7	group			0.825	17	20	-3	15	2	1	16
+moesm2	shape_both	group			0.175	17	21	-4	17	0	1	16
+moesm2	all	group			1.000	17	26	-9	11	6	1	16

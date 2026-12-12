@@ -1,0 +1,13 @@
+smoke	9407697
+selfcheck	9407698
+progress_selfcheck	9407699
+smoke2	9408332
+smoke_cpu_h	3.53
+projection_train_cpu_h	34.5
+projection_total_cpu_h	231.3
+train_pf0	9415976
+progress_train_pf0	9415978
+predict	9416009
+progress_predict	9416011
+score	9416019
+cost_cpu_h	228.6

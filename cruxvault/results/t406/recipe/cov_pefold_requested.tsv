@@ -1,0 +1,15 @@
+track	route	depth_reads	read_length	frag_len	control	control_depth_reads	control_read_length	measurement_id	layer	assay_class	frag_len_source	observed_counts	observed_signal	extsize	control_extsize
+C25M03	chip	80673800	76	202	/scratch/mforooz/t406/pefold/PF2/pred/control/C25M03.h5	50000000	36	ENCSR499RMZ.pooled.uniform.base	uniform	narrow_histone	requested_own			202	154
+C25M17	chip	68791017	76	172	/scratch/mforooz/t406/pefold/PF2/pred/control/C25M17.h5	50000000	36	ENCSR474VGQ.pooled.uniform.base	uniform	broad_histone	requested_own			172	170
+C25M18	chip	60955585	76	192	/scratch/mforooz/t406/pefold/PF2/pred/control/C25M18.h5	50000000	36	ENCSR835YBD.pooled.uniform.base	uniform	broad_histone	requested_own			192	170
+C25M21	chip	55846233	76	202	/scratch/mforooz/t406/pefold/PF2/pred/control/C25M21.h5	50000000	36	ENCSR806XIU.pooled.uniform.base	uniform	narrow_histone	requested_own			202	154
+C25M22	chip	18110245	36	260	/scratch/mforooz/t406/pefold/PF2/pred/control/C25M22.h5	50000000	36	ENCSR539TKY.pooled.uniform.base	uniform	narrow_histone	requested_own			260	154
+C25M25	chip	84117584	76	232	/scratch/mforooz/t406/pefold/PF2/pred/control/C25M25.h5	50000000	36	ENCSR847UJW.pooled.uniform.base	uniform	broad_histone	requested_own			232	170
+C25M26	chip	48782386	76	230	/scratch/mforooz/t406/pefold/PF2/pred/control/C25M26.h5	50000000	36	ENCSR521AIV.br1.uniform.base	uniform	narrow_histone	requested_own			230	154
+C25M32	chip	64960403	76	202	/scratch/mforooz/t406/pefold/PF2/pred/control/C25M32.h5	50000000	36	ENCSR790QWJ.pooled.uniform.base	uniform	broad_histone	requested_own			202	170
+C31M03	chip	96769702	76	195	/scratch/mforooz/t406/pefold/PF2/pred/control/C31M03.h5	50000000	36	ENCSR559IFS.pooled.uniform.base	uniform	narrow_histone	requested_own			195	154
+C31M18	chip	105976072	76	202	/scratch/mforooz/t406/pefold/PF2/pred/control/C31M18.h5	50000000	36	ENCSR562JTY.pooled.uniform.base	uniform	broad_histone	requested_own			202	170
+C31M20	chip	80097996	76	210	/scratch/mforooz/t406/pefold/PF2/pred/control/C31M20.h5	50000000	36	ENCSR011CSR.pooled.uniform.base	uniform	broad_histone	requested_own			210	170
+C31M21	chip	100559554	76	218	/scratch/mforooz/t406/pefold/PF2/pred/control/C31M21.h5	50000000	36	ENCSR692HIO.pooled.uniform.base	uniform	narrow_histone	requested_own			218	154
+C31M26	chip	68351386	76	220	/scratch/mforooz/t406/pefold/PF2/pred/control/C31M26.h5	50000000	36	ENCSR327OGS.pooled.uniform.base	uniform	narrow_histone	requested_own			220	154
+C38M16	chip	103583096	100	402	/scratch/mforooz/t406/pefold/PF2/pred/control/C38M16.h5	50000000	36	ENCSR987PNT.pooled.uniform.base	uniform	narrow_histone	requested_own			402	154

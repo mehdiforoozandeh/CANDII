@@ -1,0 +1,41 @@
+board	quantity	n	median_or_rho	lo	hi	n_above_1_or_0
+validation	nmse_ours_all23	43	0.837528	0.79125	0.956877	14
+validation	nmse_ours_boot	43	0.837522	0.791249	0.956881	14
+validation	nmse_average_boot	43	1.0404	0.870343	1.35563	23
+validation	nmse_median_entrant_boot	43	1.01993	0.91876	1.21101	22
+validation	mse1obs_ratio_ours_over_average	43	0.965228	0.835713	1.0058	
+validation	gwcorr_ours	43	0.546332	0.44655	0.63634	
+validation	gwcorr_average	43	0.481769	0.384025	0.587395	
+validation	store_depth_reads	43	3.81384e+07	3.02969e+07	4.93722e+07	
+validation	abs_log2_50M_over_depth	43	0.722757	0.43826	0.919082	
+validation	log2_nmse_ours_over_average	43	-0.255404	-0.446073	0.00841193	16
+validation	spearman_log2ratio_vs_log10_depth	43	0.0732407	-0.255339	0.394882	
+validation	spearman_log10_nmse_ours_vs_log10_depth	43	-0.0146481	-0.34816	0.320165	
+moesm2	nmse_ours_all23	51	0.925611	0.89681	0.96641	15
+moesm2	nmse_ours_boot	51	0.925662	0.89676	0.966446	15
+moesm2	nmse_average_boot	51	0.916236	0.812352	1.00872	20
+moesm2	nmse_median_entrant_boot	51	0.908418	0.849863	0.948846	10
+moesm2	mse1obs_ratio_ours_over_average	51	1.07103	1.04281	1.09008	
+moesm2	gwcorr_ours	51	0.426686	0.360569	0.538603	
+moesm2	gwcorr_average	51	0.397217	0.248178	0.494714	
+moesm2	store_depth_reads	51	2.1354e+08	1.98171e+08	2.33222e+08	
+moesm2	abs_log2_50M_over_depth	51	2.09451	1.98675	2.22171	
+moesm2	log2_nmse_ours_over_average	51	0.0396948	-0.00782705	0.102024	31
+moesm2	spearman_log2ratio_vs_log10_depth	51	-0.0445249	-0.353672	0.261344	
+moesm2	spearman_log10_nmse_ours_vs_log10_depth	51	-0.018371	-0.289973	0.260281	
+moesm4	nmse_ours_all23	51	0.948557	0.833266	1.07319	25
+moesm4	nmse_ours_boot	51	0.948564	0.833264	1.07321	25
+moesm4	nmse_average_boot	51	1.0982	1.02615	1.17923	33
+moesm4	nmse_median_entrant_boot	51	0.911385	0.846661	0.99925	18
+moesm4	mse1obs_ratio_ours_over_average	51	1.11205	1.05263	1.1505	
+moesm4	gwcorr_ours	51	0.415929	0.287151	0.510334	
+moesm4	gwcorr_average	51	0.38461	0.242362	0.432308	
+moesm4	store_depth_reads	51	2.1354e+08	1.98171e+08	2.33222e+08	
+moesm4	abs_log2_50M_over_depth	51	2.09451	1.98675	2.22171	
+moesm4	log2_nmse_ours_over_average	51	-0.0916738	-0.210931	0.0325181	19
+moesm4	spearman_log2ratio_vs_log10_depth	51	-0.00742081	-0.248789	0.236228	
+moesm4	spearman_log10_nmse_ours_vs_log10_depth	51	0.111222	-0.150015	0.364562	
+moesm2_minus_validation	log2_nmse_ours_over_average	51,43	0.295099	-0.000866526	0.501161	
+moesm4_minus_validation	log2_nmse_ours_over_average	51,43	0.16373	-0.155774	0.407476	
+moesm2_minus_validation	log2_mse1obs_ours_over_average	51,43	0.150058	0.0748832	0.361927	
+moesm4_minus_validation	log2_mse1obs_ours_over_average	51,43	0.204278	0.0924168	0.424503	

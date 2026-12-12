@@ -1,0 +1,16 @@
+experiment	track	cell	assay	assay_class	in_eic_v132	scored	n_inputs	n_same	kept_inputs	kept_assays	target_measurement_id	has_pe_row_v132	se_view
+ENCSR474VGQ	C25M17	C25	H3K27me3	broad_histone	train	1	2	0	ENCSR955IXZ.pooled.uniform.base,ENCSR720GSE.pooled.uniform.base	H3K27ac,chipseq-control	ENCSR474VGQ.pooled.uniform.base	1	ENCSR474VGQ.pooled.uniform.se
+ENCSR499RMZ	C25M03	C25	H2AFZ	narrow_histone	train	1	2	0	ENCSR976JHS.pooled.uniform.base,ENCSR720GSE.pooled.uniform.base	H3K4me1,chipseq-control	ENCSR499RMZ.pooled.uniform.base	1	ENCSR499RMZ.pooled.uniform.se
+ENCSR539TKY	C25M22	C25	H3K4me3	narrow_histone	train	1	2	0	ENCSR976JHS.pooled.uniform.base,ENCSR720GSE.pooled.uniform.base	H3K4me1,chipseq-control	ENCSR539TKY.pooled.uniform.base	0	ENCSR539TKY.pooled.uniform.base
+ENCSR790QWJ	C25M32	C25	H4K20me1	broad_histone	train	1	2	0	ENCSR955IXZ.pooled.uniform.base,ENCSR720GSE.pooled.uniform.base	H3K27ac,chipseq-control	ENCSR790QWJ.pooled.uniform.base	1	ENCSR790QWJ.pooled.uniform.se
+ENCSR835YBD	C25M18	C25	H3K36me3	broad_histone	train	1	2	0	ENCSR955IXZ.pooled.uniform.base,ENCSR720GSE.pooled.uniform.base	H3K27ac,chipseq-control	ENCSR835YBD.pooled.uniform.base	1	ENCSR835YBD.pooled.uniform.se
+ENCSR847UJW	C25M25	C25	H3K79me2	broad_histone	train	1	2	0	ENCSR955IXZ.pooled.uniform.base,ENCSR720GSE.pooled.uniform.base	H3K27ac,chipseq-control	ENCSR847UJW.pooled.uniform.base	1	ENCSR847UJW.pooled.uniform.se
+ENCSR011CSR	C31M20	C31	H3K4me1	broad_histone	train	1	2	0	ENCSR082NQB.pooled.uniform.base,ENCSR409FGC.pooled.uniform.base	H3K4me3,chipseq-control	ENCSR011CSR.pooled.uniform.base	1	ENCSR011CSR.pooled.uniform.se
+ENCSR327OGS	C31M26	C31	H3K9ac	narrow_histone	train	1	2	1	ENCSR082NQB.pooled.uniform.base,ENCSR409FGC.pooled.uniform.base	H3K4me3,chipseq-control	ENCSR327OGS.pooled.uniform.base	1	ENCSR327OGS.pooled.uniform.se
+ENCSR536SZD	C31M11	C31	H3F3A	broad_histone	train	0	2	0	ENCSR082NQB.pooled.uniform.base,ENCSR409FGC.pooled.uniform.base	H3K4me3,chipseq-control	ENCSR536SZD.pooled.uniform.base	1	ENCSR536SZD.pooled.uniform.se
+ENCSR559IFS	C31M03	C31	H2AFZ	narrow_histone	train	1	2	1	ENCSR082NQB.pooled.uniform.base,ENCSR409FGC.pooled.uniform.base	H3K4me3,chipseq-control	ENCSR559IFS.pooled.uniform.base	1	ENCSR559IFS.pooled.uniform.se
+ENCSR562JTY	C31M18	C31	H3K36me3	broad_histone	train	1	2	0	ENCSR082NQB.pooled.uniform.base,ENCSR409FGC.pooled.uniform.base	H3K4me3,chipseq-control	ENCSR562JTY.pooled.uniform.base	1	ENCSR562JTY.pooled.uniform.se
+ENCSR692HIO	C31M21	C31	H3K4me2	narrow_histone	train	1	2	1	ENCSR082NQB.pooled.uniform.base,ENCSR409FGC.pooled.uniform.base	H3K4me3,chipseq-control	ENCSR692HIO.pooled.uniform.base	1	ENCSR692HIO.pooled.uniform.se
+ENCSR987PNT	C38M16	C38	H3K27ac	narrow_histone	train	1	1	0	ENCSR394DWD.pooled.uniform.base	chipseq-control	ENCSR987PNT.pooled.uniform.base	1	ENCSR987PNT.pooled.uniform.se
+ENCSR521AIV	C25M26	C25	H3K9ac	narrow_histone	val	1	2	0	ENCSR976JHS.pooled.uniform.base,ENCSR720GSE.pooled.uniform.base	H3K4me1,chipseq-control	ENCSR521AIV.br1.uniform.base	1	ENCSR521AIV.pooled.uniform.se
+ENCSR806XIU	C25M21	C25	H3K4me2	narrow_histone	val	1	2	0	ENCSR976JHS.pooled.uniform.base,ENCSR720GSE.pooled.uniform.base	H3K4me1,chipseq-control	ENCSR806XIU.pooled.uniform.base	0	ENCSR806XIU.pooled.uniform.se

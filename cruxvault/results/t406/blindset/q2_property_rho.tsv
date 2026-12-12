@@ -1,0 +1,85 @@
+set	property	n	rho_with_diff	boot_lo	boot_hi	rho_within_set	within_lo	within_hi
+validation	n_inputs	43	0.319066	0.0125593	0.568199			
+validation	n_same_class_inputs	43	0.443007	0.165058	0.648574			
+validation	log10_depth_reads	43	-0.230595	-0.483926	0.0613587			
+validation	frip	0	nan	nan	nan			
+validation	nsc	9	0.2	-0.596491	0.824561			
+validation	rsc	9	0.55	-0.210526	0.947368			
+validation	truth_top1_share	43	-0.0181214	-0.321837	0.296401			
+validation	truth_top1_peak	43	-0.0181214	-0.321837	0.296401			
+validation	truth_var_share_top001	43	0.10148	-0.213918	0.402713			
+validation	truth_mean	43	-0.0869828	-0.401377	0.239331			
+validation	average_gwcorr	43	-0.251737	-0.497889	0.0241489			
+validation	n_cov_out_of_range	42	-0.295168	-0.482349	-0.17414			
+validation	broad_histone	43	-0.566042	-0.754681	-0.327451			
+validation	accessibility	43	-0.21138	-0.400462	-0.161894			
+validation_sparse	n_inputs	43	0.240983	-0.104249	0.569477			
+validation_sparse	n_same_class_inputs	43	0.203175	-0.112405	0.46569			
+validation_sparse	log10_depth_reads	43	-0.0237088	-0.335658	0.293931			
+validation_sparse	frip	0	nan	nan	nan			
+validation_sparse	nsc	9	-0.266667	-0.892857	0.547826			
+validation_sparse	rsc	9	0.0833333	-0.724154	0.807018			
+validation_sparse	truth_top1_share	43	-0.128209	-0.412266	0.183957			
+validation_sparse	truth_top1_peak	43	-0.128209	-0.412266	0.183957			
+validation_sparse	truth_var_share_top001	43	-0.173966	-0.473001	0.148631			
+validation_sparse	truth_mean	43	0.0321655	-0.289723	0.340815			
+validation_sparse	average_gwcorr	43	-0.253247	-0.490206	0.0108976			
+validation_sparse	n_cov_out_of_range	42	-0.09224	-0.32148	0.135429			
+validation_sparse	broad_histone	43	-0.31321	-0.566963	-0.0196873			
+validation_sparse	accessibility	43	0.0621706	-0.0220898	0.187151			
+pefold	n_inputs	14	0.378412	0.242681	0.719679			
+pefold	n_same_class_inputs	14	0.064775	-0.369709	0.478634			
+pefold	log10_depth_reads	14	0.0593407	-0.477679	0.633495			
+pefold	frip	0	nan	nan	nan			
+pefold	nsc	2	nan	nan	nan			
+pefold	rsc	2	nan	nan	nan			
+pefold	truth_top1_share	14	-0.27033	-0.716886	0.305133			
+pefold	truth_top1_peak	14	-0.27033	-0.716886	0.305133			
+pefold	truth_var_share_top001	14	-0.67033	-0.896635	-0.226244			
+pefold	truth_mean	14	-0.107692	-0.65843	0.497758			
+pefold	average_gwcorr	14	-0.406593	-0.844444	0.217783			
+pefold	n_cov_out_of_range	0	nan	nan	nan			
+pefold	broad_histone	14	0.50128	0	0.8318			
+pefold	accessibility	14	nan	nan	nan			
+blind_moesm2	n_inputs	51	-0.0938266	-0.364696	0.215121			
+blind_moesm2	n_same_class_inputs	51	0.098924	-0.244226	0.422814			
+blind_moesm2	log10_depth_reads	51	-0.117376	-0.399158	0.17557			
+blind_moesm2	frip	0	nan	nan	nan			
+blind_moesm2	nsc	0	nan	nan	nan			
+blind_moesm2	rsc	0	nan	nan	nan			
+blind_moesm2	truth_top1_share	51	-0.206516	-0.463075	0.0669759			
+blind_moesm2	truth_top1_peak	51	-0.206516	-0.463075	0.0669759			
+blind_moesm2	truth_var_share_top001	51	-0.186968	-0.477349	0.115526			
+blind_moesm2	truth_mean	51	-0.209955	-0.467176	0.0616673			
+blind_moesm2	average_gwcorr	51	-0.502353	-0.686627	-0.270098			
+blind_moesm2	n_cov_out_of_range	51	0.132516	-0.172355	0.431045			
+blind_moesm2	broad_histone	51	0.156099	-0.143748	0.446385			
+blind_moesm2	accessibility	51	-0.334894	-0.538563	-0.0694443			
+blind_moesm4	n_inputs	51	0.154529	-0.145539	0.439122			
+blind_moesm4	n_same_class_inputs	51	0.0674514	-0.26635	0.385702			
+blind_moesm4	log10_depth_reads	51	0.16543	-0.142435	0.445498			
+blind_moesm4	frip	0	nan	nan	nan			
+blind_moesm4	nsc	0	nan	nan	nan			
+blind_moesm4	rsc	0	nan	nan	nan			
+blind_moesm4	truth_top1_share	51	0.270679	-0.0372807	0.528429			
+blind_moesm4	truth_top1_peak	51	0.270679	-0.0372807	0.528429			
+blind_moesm4	truth_var_share_top001	51	0.374118	0.0464854	0.622995			
+blind_moesm4	truth_mean	51	0.21638	-0.0974253	0.487391			
+blind_moesm4	average_gwcorr	51	-0.15267	-0.412405	0.106845			
+blind_moesm4	n_cov_out_of_range	51	-0.275305	-0.509392	0.0203673			
+blind_moesm4	broad_histone	51	-0.312197	-0.557084	-0.014141			
+blind_moesm4	accessibility	51	0.326625	0.0247878	0.55394			
+pooled	n_inputs	108	0.0655475	-0.140904	0.273343	0.079007	-0.129343	0.285633
+pooled	n_same_class_inputs	108	0.151524	-0.0575089	0.341294	0.139917	-0.0649451	0.333715
+pooled	log10_depth_reads	108	-0.283771	-0.458542	-0.0933494	-0.0357352	-0.233153	0.160989
+pooled	frip	0	nan	nan	nan	nan	nan	nan
+pooled	nsc	11	-0.2	-0.786047	0.478673	-0.2	-0.786047	0.478673
+pooled	rsc	11	0	-0.765854	0.638889	0	-0.765854	0.638889
+pooled	truth_top1_share	108	-0.191542	-0.369493	-0.00643545	-0.19632	-0.372554	-0.0137927
+pooled	truth_top1_peak	108	-0.191542	-0.369493	-0.00643545	-0.19632	-0.372554	-0.0137927
+pooled	truth_var_share_top001	108	-0.297719	-0.471871	-0.111641	-0.214578	-0.40245	-0.020682
+pooled	truth_mean	108	-0.133047	-0.313924	0.0550219	-0.0975311	-0.283521	0.092643
+pooled	average_gwcorr	108	-0.295293	-0.449395	-0.126348	-0.397408	-0.540132	-0.234954
+pooled	n_cov_out_of_range	93	-0.264254	-0.446377	-0.0660559	0.121942	-0.0988118	0.342417
+pooled	broad_histone	108	-0.0810075	-0.273258	0.11306	0.00774426	-0.195137	0.205613
+pooled	accessibility	108	-0.218954	-0.384288	-0.0193884	-0.192414	-0.359574	-0.00176845

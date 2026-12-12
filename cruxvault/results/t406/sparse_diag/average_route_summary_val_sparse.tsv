@@ -1,0 +1,9 @@
+contrast	n_tracks	median_delta	ci_lo	ci_hi	effect	n_positive
+r_avg_truth - r_pred_truth	43	-0.020579	-0.070035	-0.004737	yes	13
+r_mean_blend - r_pred_truth	43	0.005426	-0.010752	0.010799	no	23
+r_partial - r_pred_truth (oracle)	43	-0.248649	-0.335548	-0.152252	yes	0
+median r_pred_truth	43	0.556436				
+median r_avg_truth	43	0.438336				
+median r_mean_blend	43	0.549972				
+median r_partial	43	0.232187				
+median r_pred_avg	43	0.844544				

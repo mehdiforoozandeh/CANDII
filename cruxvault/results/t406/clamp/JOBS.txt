@@ -1,0 +1,6 @@
+smoke	9374164
+projection_cpu_h	5.5
+array	9430236
+array_mem	9449998
+rerun_tasks	3,6,11,16,19,26,29,40
+cost_cpu_h	1.8

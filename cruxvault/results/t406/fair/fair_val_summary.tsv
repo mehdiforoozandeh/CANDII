@@ -1,0 +1,18 @@
+key	value	boot_lo	boot_hi	n
+median_gwcorr_s1	0.556437			43
+median_gwcorr_fair	0.546332			43
+median_delta_fair_minus_s1	0.00602729	-0.0184151	0.0242475	43
+n_delta_negative	20			43
+n_targets_covariates_changed_excl_depth	43			43
+n_targets_depth_changed	43			43
+n_targets_changed_antibody_id	32			43
+n_targets_changed_donor_id	28			43
+n_targets_changed_lab_id	18			43
+n_targets_changed_pipeline_id	6			43
+n_targets_changed_pipeline_version_id	6			43
+n_targets_changed_platform_id	24			43
+n_targets_changed_read_length	15			43
+n_targets_changed_run_type_pe	1			43
+median_delta_accessibility_dnase	0.0727408			1
+median_delta_broad_histone	-0.000398765			19
+median_delta_narrow_histone	0.00752498			23

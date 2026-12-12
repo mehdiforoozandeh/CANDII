@@ -1,0 +1,4 @@
+board	position	rank_stat	score_mean	n_teams	n_per_experiment	n_experiments	cells_saturated_at_0.5	n_cells	signatures	oracle_affine_mse
+moesm2	17	17.0	0.407413	26	26	51	293	510	{'both_good': 15, 'scale_only': 20, 'shape_only': 3, 'both_bad': 13}	{'<=best': 19, '<=median': 22, '>median': 10}
+moesm4	17	17.0	0.411656	26	26	51	319	510	{'both_good': 13, 'scale_only': 27, 'shape_only': 0, 'both_bad': 11}	{'<=best': 20, '<=median': 24, '>median': 7}
+validation	2	2.0	0.295185	11	11	43	128	430	{'both_good': 28, 'scale_only': 10, 'shape_only': 1, 'both_bad': 4}	{'<=best': 27, '<=median': 14, '>median': 2}

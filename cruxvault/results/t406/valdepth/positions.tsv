@@ -1,0 +1,30 @@
+entry	board	field	measures	position	n_teams	score_mean	average_position	average_score_mean	n_scored_experiments	protocol
+val_t390_depthcap	validation	full	all	1	11	0.240556	6	0.425278	45	t390 final model, dense inputs, own covariates, own depth capped at 20 M, observed control
+val_t390_depthcap	validation	shared	all	1	7	0.296528	6	0.459861	45	t390 final model, dense inputs, own covariates, own depth capped at 20 M, observed control
+val_floor	validation	full	all	1	11	0.173519	9	0.438333	45	observed target reads (no model), own depth uncapped, observed control
+val_floor	validation	shared	all	1	7	0.225	7	0.479167	45	observed target reads (no model), own depth uncapped, observed control
+val_t401_dense_own	validation	full	all	2	11	0.325185	6	0.419604	43	t401 seed 0, dense inputs, own covariates, own depth, observed control
+val_t401_dense_own	validation	shared	all	2	7	0.369722	6	0.450635	43	t401 seed 0, dense inputs, own covariates, own depth, observed control
+val_t401_sparse_own	validation	full	all	2	11	0.295185	6	0.422475	43	t401 seed 0, sparse inputs, own covariates, own depth, observed control
+val_t401_sparse_own	validation	shared	all	2	7	0.339722	6	0.461052	43	t401 seed 0, sparse inputs, own covariates, own depth, observed control
+val_t401_sparse_fair	validation	full	all	2	11	0.32963	6	0.420345	43	t401 seed 0, sparse inputs, fair protocol (class-typical covariates, 50 M, predicted control)
+val_t401_sparse_fair	validation	shared	all	2	7	0.361667	6	0.454107	43	t401 seed 0, sparse inputs, fair protocol (class-typical covariates, 50 M, predicted control)
+blind_t401_own_cap50M	moesm2	full	all	17	26	0.407413	3	0.30033	51	t401 seed 0, own covariates with depth capped at 50 M, observed control
+blind_t401_own_cap50M	moesm2	full	no_msevar	17	26	0.407706	8	0.314164	51	t401 seed 0, own covariates with depth capped at 50 M, observed control
+blind_t401_own_cap50M	moesm2	shared	all	5	7	0.427206	4	0.347549	51	t401 seed 0, own covariates with depth capped at 50 M, observed control
+blind_t401_own_cap50M	moesm2	shared	no_msevar	5	7	0.425368	4	0.356127	51	t401 seed 0, own covariates with depth capped at 50 M, observed control
+blind_t401_own_cap50M	moesm4	full	all	17	26	0.411656	18	0.413798	51	t401 seed 0, own covariates with depth capped at 50 M, observed control
+blind_t401_own_cap50M	moesm4	full	no_msevar	17	26	0.404648	18	0.429775	51	t401 seed 0, own covariates with depth capped at 50 M, observed control
+blind_t401_own_cap50M	moesm4	shared	all	5	7	0.441912	4	0.428676	51	t401 seed 0, own covariates with depth capped at 50 M, observed control
+blind_t401_own_cap50M	moesm4	shared	no_msevar	6	7	0.444853	5	0.438971	51	t401 seed 0, own covariates with depth capped at 50 M, observed control
+blind_t401_fair	moesm2	full	all	16	26	0.375462	4	0.304005	51	t401 seed 0, fair protocol (class-typical covariates, 50 M, predicted control)
+blind_t401_fair	moesm2	full	no_msevar	16	26	0.371306	7	0.314714	51	t401 seed 0, fair protocol (class-typical covariates, 50 M, predicted control)
+blind_t401_fair	moesm2	shared	all	5	7	0.411029	3	0.348775	51	t401 seed 0, fair protocol (class-typical covariates, 50 M, predicted control)
+blind_t401_fair	moesm2	shared	no_msevar	5	7	0.412132	4	0.35674	51	t401 seed 0, fair protocol (class-typical covariates, 50 M, predicted control)
+blind_t401_fair	moesm4	full	all	15	26	0.360837	18	0.413362	51	t401 seed 0, fair protocol (class-typical covariates, 50 M, predicted control)
+blind_t401_fair	moesm4	full	no_msevar	15	26	0.369127	18	0.429484	51	t401 seed 0, fair protocol (class-typical covariates, 50 M, predicted control)
+blind_t401_fair	moesm4	shared	all	4	7	0.390686	5	0.436275	51	t401 seed 0, fair protocol (class-typical covariates, 50 M, predicted control)
+blind_t401_fair	moesm4	shared	no_msevar	4	7	0.403186	6	0.444853	51	t401 seed 0, fair protocol (class-typical covariates, 50 M, predicted control)
+(published field only)	validation	full	all		10		7	0.419596		Average's position among the published entrants
+(published field only)	moesm2	full	all		25		3	0.30062		Average's position among the published entrants
+(published field only)	moesm4	full	all		25		17	0.414706		Average's position among the published entrants

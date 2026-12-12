@@ -1,0 +1,12 @@
+key	value
+pefold_targets	14
+sparse_loco_targets	43
+check_maxabs_vs_recipe_fair_r	1e-10
+check_maxabs_vs_recipe_fair_r2_raw	2e-09
+check_maxabs_vs_recipe_fair_shrink_r	1e-10
+check_maxabs_vs_recipe_fair_shrink_r2_raw	3.8e-10
+gate_pefold_fair_iso	fail
+gate_r2_gain_lo_gt_0	no
+gate_gwcorr_lo_ge_-0.005	no
+gate_median_mse1obs_not_higher	yes
+same_rule_sparse_loco	fail

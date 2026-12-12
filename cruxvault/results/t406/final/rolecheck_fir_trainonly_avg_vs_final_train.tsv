@@ -1,0 +1,37 @@
+track	n_summed	n_bad	bad	n_base_not_summed	base_not_summed
+ATAC-seq	4	0		0	
+DNase-seq	34	0		3	ENCSR080PZL.pooled.uniform.base,ENCSR437AYW.pooled.uniform.se,ENCSR489NAM.pooled.uniform.se
+H2AFZ	8	0		2	ENCSR124DYB.pooled.uniform.base,ENCSR526NKM.pooled.uniform.base
+H2AK5ac	4	0		1	ENCSR703KXH.pooled.uniform.base
+H2AK9ac	1	0		0	
+H2BK120ac	5	0		0	
+H2BK12ac	4	0		1	ENCSR523ENE.pooled.uniform.base
+H2BK15ac	3	0		1	ENCSR123JZO.pooled.uniform.base
+H2BK20ac	2	0		0	
+H2BK5ac	4	0		1	ENCSR213TIR.pooled.uniform.base
+H3F3A	1	0		0	
+H3K14ac	4	0		1	ENCSR687EBF.pooled.uniform.base
+H3K18ac	5	0		1	ENCSR604THF.pooled.uniform.base
+H3K23ac	3	0		0	
+H3K23me2	2	0		0	
+H3K27ac	22	0		3	ENCSR000AQW.pooled.uniform.base,ENCSR054BKO.pooled.uniform.base,ENCSR430RVP.pooled.native.base
+H3K27me3	16	0		3	ENCSR000DQU.pooled.uniform.base,ENCSR000EWB.pooled.uniform.base,ENCSR241JLU.pooled.native.base
+H3K36me3	22	0		3	ENCSR038OIN.pooled.uniform.base,ENCSR162MGR.pooled.native.base,ENCSR869GBP.pooled.uniform.base
+H3K4ac	5	0		1	ENCSR130EML.pooled.uniform.base
+H3K4me1	18	0		3	ENCSR254NLC.pooled.uniform.base,ENCSR817QHX.pooled.native.base,ENCSR887ESB.pooled.native.base
+H3K4me2	8	0		3	ENCSR730POX.pooled.uniform.base,ENCSR806XIU.pooled.uniform.base,ENCSR941QJQ.pooled.uniform.base
+H3K4me3	30	0		3	ENCSR234YIU.pooled.uniform.base,ENCSR611DJQ.pooled.uniform.base,ENCSR901SIL.pooled.uniform.base
+H3K56ac	3	0		0	
+H3K79me1	5	0		1	ENCSR594AQO.pooled.uniform.base
+H3K79me2	6	0		3	ENCSR000APD.pooled.uniform.base,ENCSR188GJE.pooled.uniform.base,ENCSR339FOO.pooled.uniform.base
+H3K9ac	11	0		3	ENCSR219MYH.pooled.uniform.base,ENCSR521AIV.br1.uniform.base,ENCSR701KJD.pooled.uniform.base
+H3K9me1	2	0		0	
+H3K9me2	1	0		0	
+H3K9me3	17	0		3	ENCSR133QBG.pooled.uniform.base,ENCSR241PXI.pooled.native.base,ENCSR883AQJ.pooled.uniform.base
+H3T11ph	1	0		0	
+H4K12ac	1	0		0	
+H4K20me1	3	0		3	ENCSR000ARC.pooled.uniform.base,ENCSR728SZE.pooled.uniform.base,ENCSR747ZDF.pooled.uniform.base
+H4K5ac	3	0		0	
+H4K8ac	5	0		1	ENCSR444TMC.pooled.uniform.base
+H4K91ac	4	0		1	ENCSR371FHD.pooled.uniform.base
+chipseq-control	38	1	ENCSR828HXJ.pooled.uniform.base	1	ENCSR815BDB.pooled.uniform.base

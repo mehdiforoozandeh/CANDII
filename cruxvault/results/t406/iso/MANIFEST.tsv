@@ -1,0 +1,10 @@
+path	bytes	sha256	where
+ISO.md	3107	4799b011b6cd3cca6772dbc80f696d34c35c260e36c382d21946a0d546ea5b1c	git
+iso_summary.tsv	361	41861a945b9ea0442f48570d7313060da4461c552a6edd3409cfc939b9367cfb	git
+iso_effects.tsv	1966	d28553a727a4666993e0792cb8a3facd0b62c5c7e8317d62722c9f464d79093f	git
+iso_arms.tsv	492	b856f47b95ab7ee335ac09264e4b01127ad0d895d6933c2bf403d3b35db43015	git
+iso_per_target.tsv	30010	b370a38818c60b02c99da80ce41579245281ec59f3c3ef92f7d6f8a1cb7bffa5	git
+fit_iso.tsv	4977	cb0cce0dff285e7c6466bb50a908389667b52420f73ba0708d0b03e32d1f278b	git
+JOBS.txt	104	a23ca7122cefb949406aba363fc16850e0bad5b7a5d2c61d1f95ab4db8b7381d	git
+maps			fir:/scratch/mforooz/t406/iso/maps
+sub			fir:/scratch/mforooz/t406/iso/sub
