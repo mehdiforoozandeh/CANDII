@@ -124,3 +124,33 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 - Deck headline rule: a sub-part (CRPS scale error) that clears 2× SD while no headline metric does is named in the axis title. Reason: the first build said "no metric moves" while the scale error fell 78%, which hid the main imputation effect. Options were: keep headline-only titles, or name the moved part. Chose the latter.
 - Finding confidence on q98 set to moderate, not strong. Reason: 3 seeds per arm, one confirmation set, no blind scoring.
 - Deck published as a private artifact: https://claude.ai/artifact/XWDU6ANsZHvD1JhpzbtQqx; mirrored in `cruxvault/results/t408/DELIVERABLE.md`.
+
+## 2026-12-12 -- integration round (branch integrate/2026-12-12)
+
+Base: origin/main 91898d90. Survey: 19 leaves, 10 open draft PRs.
+
+| leaf | verdict | reason | date |
+|---|---|---|---|
+| implementation/t401-retrain-extended-counts | merge | retrain on ENCODE-convention counts done and scored (PR 76) | 2026-12-12 |
+| implementation/t390-eic-blind-scoring | merge | blind scoring and Avocado board done, findings recorded (PR 70). Worktree is dirty only in longrun hook counters (term_counts, vocab, LOG), so the work is not active | 2026-12-12 |
+| exp/t399-average-anchor | merge | anchor verdict and capped blind boards done, finding recorded (PR 77) | 2026-12-12 |
+| exp/t407-sparse-input-dropout | merge | sparse-input dropout arm scored, profile is default off (PR 83) | 2026-12-12 |
+| implementation/t406-corr-gap | merge | blind-gap diagnosis closed out on 2026-12-12; its session is idle (PR 82). Commits in the last 48 h are close-out commits, so the 48 h hold rule does not apply | 2026-12-12 |
+| exp/t409-cross-cell-context | merge | first pass closed out 2026-12-12, genome-wide run cancelled by the PI, ids renumbered for this merge (PR 85, stacked on PR 82) | 2026-12-12 |
+| exp/t412-synthetic-data | merge | closed out 2026-12-12, ids renumbered for this merge (PR 86, stacked on PR 82). Worktree dirty only in a hook counter | 2026-12-12 |
+| implementation/t392-read-start-minicandi | cherry-pick b4ba7a78 | one plan-log line, finished. The worktree's untracked investigation outputs stay where they are | 2026-12-12 |
+| data-acquisition/t405-epi4d-build (and the spec branch it subsumes) | hold | Epi4D build is unfinished (canary and wave not run); the spec branch is the main checkout's branch, with uncommitted edits | 2026-12-12 |
+| chunk/t405-C14 | hold | parity smoke half submitted; belongs to the Epi4D build | 2026-12-12 |
+| exp/start-vs-count-dedup | hold | iteration 2 of the read-start study is in flight (training arrays pending on Fir); worktree dirty | 2026-12-12 |
+| implementation/t400-eic-encode-counts | drop | code is in main through PR 75 (merged); the leftover decisions are already in main; the Epi4D vault commits travel with the held Epi4D line | 2026-12-12 |
+| origin/implementation/t148-runall-pilot | drop | real = 0, a merge commit only | 2026-12-12 |
+| claude/cool-almeida-494c2a | drop | rescue of a t57 task file; main has the t57 task | 2026-12-12 |
+| claude/vibrant-curie-c0e381 | drop | August rescue of an AGENTS.md and RECIPE.md rewrite, 2,386 commits behind; main's docs have moved on | 2026-12-12 |
+| docs/t3-golden-gate-cmd | drop | the golden-gate command fix is in main's CLAUDE.md | 2026-12-12 |
+| worktree-agent-a78d490e6e79b8e04 | drop | t83 re-scope plan; main has its own plan/T83_PREDICTION_WRITER.md | 2026-12-12 |
+| implementation/t28-store-eval-units | drop | main has tests/test_store_eval_units.py and the store-backed scorer | 2026-12-12 |
+| implementation/t23-train-from-store | drop | main's train.py opens a CANDI_STORE (t23 block) | 2026-12-12 |
+
+PR verdicts: carried 70, 76, 77, 82, 83, 85, 86. Keep 68, 73, 81 (their branches are on hold). Close none.
+
+Tests: after each merge, a fast local check (pytest collection in the candii env and `crux validate --check=tree,tasks`); the full suite runs once on Nibi at the end (memory rule: suites run on Nibi). Options were full suite per merge locally, or on Nibi per merge. Chose this for laptop cost and turnaround.
