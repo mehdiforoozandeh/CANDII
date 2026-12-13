@@ -29,3 +29,7 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 
 ## 2026-12-04 -- Epi4D replan: decision record moved to the spec folder
 - The PI walked 17 forks of the 2-week Epi4D build (scope, cap, views, sources, gates, clusters, rollout, groups, split). The full record, with options and reasons, is `cruxvault/INSTRUCTIONS/BigDataSet-Dec01/DECISIONS.md`. Agent decisions A1-A3 are logged there too.
+
+## 2026-12-13 -- EIC blind entries may use each blind experiment's recorded processing (PI ruling)
+- PI ruling, agreed with Max: an EIC blind entry may use each blind experiment's recorded processing metadata (run type, depth, fragment length, deduplication, read length). Reason: the organizers would have released these covariates to any entrant who asked; they were unpublished only because no one thought them important.
+- This replaces the t406 fair-protocol rule "no target's own metadata" (`tools/t406/fair_protocol.py`, class-typical covariates). The other fairness rules stand: EIC data only (plus augmentation and synthetic data), choose on validation, one blind score per passing fix.
