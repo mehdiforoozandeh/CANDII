@@ -8,3 +8,7 @@
 | D4 | Horizon: open-ended ("keep trying"); first measured result within 24 h on a cheap proxy: the t408 Max-head seeds (train-only, already trained) rendered with Max's recipe on the EIC validation board | "we want to keep trying until we get what we want" | agent | |
 | D5 | Solar may be used for any stage when Fir/Nibi queues stall | "feel free to use solar for maximum parallelisation" | PI | |
 | D6 | Umbrella branch exp/t434-final-recipe off origin/main; .longrun -> cruxvault/INSTRUCTIONS/t434_final_recipe/run_state/longrun (skip-worktree symlink) | orchestrate-umbrella-branch rule | agent | |
+| D7 | ENCODE blacklist v2 masking allowed as an ablation row only; registered fork-6 arm is the cap-free geometric-mean seed ensemble | planner question; supplement-level choice | agent | |
+| D8 | Fork-5 arm, blind strength value: default the assay's training median; the blind library's own recorded NSC is a PI question at wave 5 | planner question | agent (placeholder) | |
+| D9 | Budget for a second blind entry from a new model: decide after blind entry 1 | planner question | agent | |
+| D10 | Validation choices and ICC scores use a train-only twin of the base (6 seeds: 3 train-only, 3 train+val) | planner: train+val has seen validation | agent | |
