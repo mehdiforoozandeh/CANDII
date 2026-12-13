@@ -6,15 +6,19 @@ sha256, reference, reading rule) is appended to `R/prereg/PREREG.md` and a row t
 
     python -m tools.t434.prereg register --look ID --board B --entry E --recipe FILE|SHA \
         --reference TEXT --rule TEXT        # appends, then commits the two files (no push)
-    python -m tools.t434.prereg gate --look ID   # exit 0 only if the registration is on origin
+    python -m tools.t434.prereg gate --look ID   # exit 0 only if the registration is on origin;
+                                                 # writes gate_open_utc into the row (first gate)
     python -m tools.t434.prereg update --look ID [--job-ids ..] [--result-path ..] [--status ..]
-    python -m tools.t434.prereg check            # every row: commit on origin, older than its jobs
+    python -m tools.t434.prereg check            # commit on origin < gate open < every sacct Submit
     python -m tools.t434.prereg count            # looks spent (status submitted or reported)
 
 Rows with `prereg_commit = legacy` are looks spent before this registry existed (t406). They
 count, and `check` requires only that they are `reported`.
-Job submit times come from the `JOBS.tsv` ledgers under `R` (interface I6); a job id in
-`job_ids` is `<id>` or `<cluster>:<id>`, comma-separated.
+A registration commit is valid only when it adds the look's marker to PREREG.md (`git log -S`)
+and is reachable from `origin/exp/t434-final-recipe`. `gate_open_utc` is the time the gate saw
+the commit on origin: the best measurable upper bound on the push time. `check` reads each job's
+`Submit` from sacct (UTC), never from a ledger; a job id in `job_ids` is `<cluster>:<id>`,
+comma-separated.
 """
 from __future__ import annotations
 
@@ -26,6 +30,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from tools.t434 import budget
+
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS_REL = "cruxvault/results/t434"
 PREREG_REL = f"{RESULTS_REL}/prereg/PREREG.md"
@@ -33,7 +39,7 @@ LOOKS_REL = f"{RESULTS_REL}/prereg/LOOKS.tsv"
 REMOTE = "origin"
 BRANCH = "exp/t434-final-recipe"
 COLS = ["look_id", "date_utc", "board", "entry", "recipe_sha256", "prereg_commit", "job_ids",
-        "result_path", "status"]
+        "result_path", "status", "gate_open_utc"]
 STATUSES = ("registered", "submitted", "reported")
 SPENT = ("submitted", "reported")
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
@@ -109,7 +115,8 @@ def register(repo: Path, look_id: str, board: str, entry: str, recipe: str, refe
     with open(repo / PREREG_REL, "a") as fh:
         fh.write(section)
     row = dict(look_id=look_id, date_utc=date, board=board, entry=entry, recipe_sha256=sha,
-               prereg_commit="pending", job_ids="", result_path="", status="registered")
+               prereg_commit="pending", job_ids="", result_path="", status="registered",
+               gate_open_utc="")
     write_looks(repo, rows + [row])
     if commit:
         _git(repo, "add", "--", PREREG_REL, LOOKS_REL)
@@ -118,16 +125,28 @@ def register(repo: Path, look_id: str, board: str, entry: str, recipe: str, refe
     return row
 
 
-def resolve_commit(repo: Path, row: dict) -> str:
-    """The commit that added the look's marker to PREREG.md (the registration commit)."""
-    c = row["prereg_commit"]
-    if HEX40.match(c):
-        return c
-    out = _git(repo, "log", "--format=%H", "--reverse", "-S", marker(row["look_id"]),
-               "--", PREREG_REL).stdout.split()
-    if not out:
-        raise PreregError(f"look {row['look_id']}: no commit adds its section to PREREG.md")
-    return out[0]
+def marker_commits(repo: Path, look_id: str) -> list[str]:
+    """Commits that change the count of the look's marker in PREREG.md, oldest first."""
+    return _git(repo, "log", "--format=%H", "--reverse", "-S", marker(look_id),
+                "--", PREREG_REL).stdout.split()
+
+
+def resolve_commit(repo: Path, row: dict, commit: str | None = None) -> str:
+    """The registration commit: it adds the look's marker and is on origin, else refuse."""
+    lid = row["look_id"]
+    adds = marker_commits(repo, lid)
+    if not adds:
+        raise PreregError(f"look {lid}: no commit adds its section to PREREG.md")
+    c = commit if commit is not None else row["prereg_commit"]
+    if c in ("", "pending", "auto"):
+        c = adds[0]
+    full = _git(repo, "rev-parse", "--verify", "-q", f"{c}^{{commit}}", check=False).stdout.strip()
+    if full not in adds:
+        raise PreregError(f"look {lid}: commit {c[:10]} does not add the look's marker to PREREG.md")
+    if not on_remote(repo, full):
+        raise PreregError(f"look {lid}: registration commit {full[:10]} is not on "
+                          f"{REMOTE}/{BRANCH}; push it first")
+    return full
 
 
 def _fetch(repo: Path) -> None:
@@ -141,43 +160,42 @@ def on_remote(repo: Path, commit: str) -> bool:
     return _git(repo, "merge-base", "--is-ancestor", commit, ref, check=False).returncode == 0
 
 
-def gate(repo: Path, look_id: str, fetch: bool = True) -> str:
-    row = _row(read_looks(repo), look_id)
+def _utc(t: dt.datetime) -> str:
+    return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def gate(repo: Path, look_id: str, fetch: bool = True, now: dt.datetime | None = None) -> str:
+    rows = read_looks(repo)
+    row = _row(rows, look_id)
     if row is None:
         raise PreregError(f"look {look_id} is not registered in {LOOKS_REL}")
     if row["status"] not in ("registered", "submitted"):
         raise PreregError(f"look {look_id} has status {row['status']}; a look is scored once")
     if not HEX64.match(row["recipe_sha256"]):
         raise PreregError(f"look {look_id}: recipe_sha256 is not a sha256")
-    commit = resolve_commit(repo, row)
     if fetch:
         _fetch(repo)
-    if not on_remote(repo, commit):
-        raise PreregError(f"look {look_id}: registration commit {commit[:10]} is not on "
-                          f"{REMOTE}/{BRANCH}; push it first")
+    commit = resolve_commit(repo, row)
+    if row["gate_open_utc"] in ("", "-"):
+        row["gate_open_utc"] = _utc(now or dt.datetime.now(dt.timezone.utc))
+        write_looks(repo, rows)
     return commit
 
 
 def _parse_utc(s: str) -> dt.datetime:
     t = dt.datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
-    if t.tzinfo is None:
-        raise PreregError(f"submitted_utc has no time zone: {s}")
-    return t
+    return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
 
 
-def job_times(repo: Path) -> dict[str, list[tuple[str, dt.datetime]]]:
-    """job_id -> [(cluster, submitted_utc)] from every JOBS.tsv under R."""
-    out: dict[str, list[tuple[str, dt.datetime]]] = {}
-    for led in sorted((repo / RESULTS_REL).rglob("JOBS.tsv")):
-        lines = led.read_text().splitlines()
-        if not lines:
+def sacct_submit(cluster: str, ids: list[str]) -> dict[str, list[dt.datetime]]:
+    """job id -> Submit times (UTC) of its allocations (array tasks), read from sacct."""
+    out: dict[str, list[dt.datetime]] = {}
+    text = budget.sacct(cluster, ["-j", ",".join(ids), "--format=JobID,Submit"])
+    for ln in text.splitlines():
+        f = ln.strip().split("|")
+        if len(f) < 2 or not f[0] or "." in f[0] or f[1] in ("", "Unknown", "None"):
             continue
-        head = lines[0].split("\t")
-        for ln in lines[1:]:
-            if not ln.strip():
-                continue
-            r = dict(zip(head, ln.split("\t")))
-            out.setdefault(r["job_id"], []).append((r["cluster"], _parse_utc(r["submitted_utc"])))
+        out.setdefault(f[0].split("_")[0], []).append(_parse_utc(f[1]))
     return out
 
 
@@ -185,10 +203,9 @@ def check(repo: Path, fetch: bool = True) -> list[str]:
     rows = read_looks(repo)
     problems: list[str] = []
     seen: set[str] = set()
-    live = [r for r in rows if r["prereg_commit"] != "legacy"]
-    if live and fetch:
+    if fetch and any(r["prereg_commit"] != "legacy" for r in rows):
         _fetch(repo)
-    jobs = job_times(repo) if live else {}
+    todo: list[tuple[dict, str, dt.datetime, list[tuple[str, str]]]] = []
     for r in rows:
         lid = r["look_id"]
         if lid in seen:
@@ -203,27 +220,53 @@ def check(repo: Path, fetch: bool = True) -> list[str]:
             continue
         try:
             commit = resolve_commit(repo, r)
-        except PreregError as e:
+        except (PreregError, budget.BudgetError) as e:
             problems.append(str(e))
-            continue
-        if not on_remote(repo, commit):
-            problems.append(f"{lid}: registration commit {commit[:10]} is not on {REMOTE}/{BRANCH}")
             continue
         t_reg = dt.datetime.fromtimestamp(
             int(_git(repo, "show", "-s", "--format=%ct", commit).stdout.strip()), dt.timezone.utc)
         ids = [j.strip() for j in r["job_ids"].split(",") if j.strip()]
         if r["status"] in SPENT and not ids:
             problems.append(f"{lid}: status {r['status']} but no job_ids")
+        if not ids:
+            continue
+        if r["gate_open_utc"] in ("", "-"):
+            problems.append(f"{lid}: has jobs but no gate_open_utc; the gate never opened")
+            continue
+        t_gate = _parse_utc(r["gate_open_utc"])
+        if t_gate < t_reg:
+            problems.append(f"{lid}: gate open {_utc(t_gate)} precedes the push of registration "
+                            f"commit {commit[:10]} ({_utc(t_reg)})")
+            continue
+        pairs = []
         for j in ids:
-            cluster, _, jid = j.rpartition(":")
-            hits = [(c, t) for c, t in jobs.get(jid, []) if not cluster or c == cluster]
-            if not hits:
-                problems.append(f"{lid}: job {j} is in no JOBS.tsv under {RESULTS_REL}")
+            cluster, sep, jid = j.partition(":")
+            if not sep or cluster not in budget.CLUSTERS:
+                problems.append(f"{lid}: job {j} must be <cluster>:<id>, cluster in {budget.CLUSTERS}")
                 continue
-            for c, t in hits:
-                if t <= t_reg:
-                    problems.append(f"{lid}: job {c}:{jid} submitted {t.isoformat()} is not after "
-                                    f"its registration commit {commit[:10]} ({t_reg.isoformat()})")
+            pairs.append((cluster, jid))
+        todo.append((r, commit, t_gate, pairs))
+    by_cluster: dict[str, set[str]] = {}
+    for _, _, _, pairs in todo:
+        for c, j in pairs:
+            by_cluster.setdefault(c, set()).add(j)
+    submits: dict[tuple[str, str], list[dt.datetime]] = {}
+    for c, ids in sorted(by_cluster.items()):
+        try:
+            for jid, ts in sacct_submit(c, sorted(ids)).items():
+                submits[(c, jid)] = ts
+        except budget.BudgetError as e:
+            problems.append(f"cannot read Submit times: {e}")
+    for r, commit, t_gate, pairs in todo:
+        for c, jid in pairs:
+            ts = submits.get((c, jid))
+            if not ts:
+                problems.append(f"{r['look_id']}: job {c}:{jid} has no sacct record")
+                continue
+            early = min(ts)
+            if early < t_gate:
+                problems.append(f"{r['look_id']}: job {c}:{jid} Submit {_utc(early)} precedes "
+                                f"gate open {_utc(t_gate)}")
     return problems
 
 
@@ -232,7 +275,7 @@ def count(repo: Path) -> int:
 
 
 def update(repo: Path, look_id: str, job_ids: str | None, result_path: str | None,
-           status: str | None, prereg_commit: str | None) -> dict:
+           status: str | None, prereg_commit: str | None, fetch: bool = True) -> dict:
     rows = read_looks(repo)
     row = _row(rows, look_id)
     if row is None:
@@ -245,10 +288,10 @@ def update(repo: Path, look_id: str, job_ids: str | None, result_path: str | Non
         row["job_ids"] = job_ids
     if result_path is not None:
         row["result_path"] = result_path
-    if prereg_commit == "auto":
-        row["prereg_commit"] = resolve_commit(repo, dict(row, prereg_commit="pending"))
-    elif prereg_commit is not None:
-        row["prereg_commit"] = prereg_commit
+    if prereg_commit is not None:
+        if fetch:
+            _fetch(repo)
+        row["prereg_commit"] = resolve_commit(repo, row, prereg_commit)
     write_looks(repo, rows)
     return row
 
@@ -279,9 +322,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"registered {row['look_id']} and committed; now push {BRANCH}, then run gate")
         elif a.cmd == "gate":
             c = gate(repo, a.look, fetch=not a.no_fetch)
-            print(f"gate open: look {a.look}, registration {c[:10]} is on {REMOTE}/{BRANCH}")
+            print(f"gate open: look {a.look}, registration {c[:10]} is on {REMOTE}/{BRANCH}; "
+                  f"commit the gate_open_utc of {LOOKS_REL} with the look's jobs")
         elif a.cmd == "update":
-            row = update(repo, a.look, a.job_ids, a.result_path, a.status, a.prereg_commit)
+            row = update(repo, a.look, a.job_ids, a.result_path, a.status, a.prereg_commit,
+                         fetch=not a.no_fetch)
             print("\t".join(row[c] for c in COLS))
         elif a.cmd == "check":
             problems = check(repo, fetch=not a.no_fetch)
@@ -292,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1 if problems else 0
         elif a.cmd == "count":
             print(count(repo))
-    except PreregError as e:
+    except (PreregError, budget.BudgetError) as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 2
     return 0

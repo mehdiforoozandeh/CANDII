@@ -2,7 +2,10 @@
 
 Written 2026-12-13, before any arm is scored (plan interface I7). An arm is an alternative to the
 default choice of one fork of `cruxvault/INSTRUCTIONS/final_recipe/RECIPE_DECISIONS.md`. This file
-is frozen once the first arm is scored. A change is a dated amendment at the end, with its reason.
+is frozen once the first arm is scored. After that, a change is a dated amendment at the end of
+this file, with its reason. Each amendment is also logged in `.longrun/DECISIONS.md` and reported
+to the PI at the next milestone. No rule changes silently. An amendment does not wait for PI
+sign-off.
 
 ## Validation arms (forks 4, 5, 6, 7, 8)
 

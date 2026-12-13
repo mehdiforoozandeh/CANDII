@@ -1,18 +1,19 @@
 """t434 registration gate (plan interface I5) and the runall tree of cruxvault/results/t434."""
 from __future__ import annotations
 
+import datetime as dt
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
+from tools.t434 import budget as B
 from tools.t434 import prereg as P
 
 ROOT = Path(__file__).resolve().parent.parent
 R = ROOT / "cruxvault/results/t434"
 RECIPE = "a" * 64
-JOB_HEAD = "name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n"
 
 
 def git(repo: Path, *args: str) -> str:
@@ -39,14 +40,27 @@ def repo(tmp_path, monkeypatch):
     return work
 
 
-def _register(repo: Path, look: str = "blind1_moesm2") -> None:
-    P.register(repo, look, "moesm2", "entry", RECIPE, "t406 truth-matched 11 of 26", "position")
+def _register(repo: Path, look: str = "blind1_moesm2", now: dt.datetime | None = None) -> None:
+    P.register(repo, look, "moesm2", "entry", RECIPE, "t406 truth-matched 11 of 26", "position",
+               now=now)
 
 
-def _jobs(repo: Path, rows: list[str]) -> None:
-    p = repo / P.RESULTS_REL / "blind1" / "JOBS.tsv"
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(JOB_HEAD + "".join(r + "\n" for r in rows))
+def _sacct(monkeypatch, submits: dict[str, str]):
+    """Mock sacct: job id -> Submit (UTC). Adds .batch/.extern step rows that must be ignored."""
+    calls = []
+
+    def fake(cluster, args):
+        calls.append((cluster, list(args)))
+        lines = []
+        for jid, t in submits.items():
+            lines += [f"{jid}|{t}", f"{jid}.batch|1999-01-01T00:00:00", f"{jid}.extern|1999-01-01T00:00:00"]
+        return "\n".join(lines) + "\n"
+    monkeypatch.setattr(B, "sacct", fake)
+    return calls
+
+
+def _row(repo: Path, look: str) -> dict:
+    return next(r for r in P.read_looks(repo) if r["look_id"] == look)
 
 
 def test_gate_refuses_unregistered_look(repo):
@@ -73,30 +87,71 @@ def test_register_refuses_duplicate(repo):
         _register(repo)
 
 
-def test_check_fails_when_job_submitted_before_registration(repo):
+def test_gate_writes_gate_open_once(repo):
     _register(repo)
     git(repo, "push", "-q", "origin", P.BRANCH)
+    t0 = dt.datetime(2030, 1, 1, tzinfo=dt.timezone.utc)
+    P.gate(repo, "blind1_moesm2", now=t0)
+    P.gate(repo, "blind1_moesm2", now=t0 + dt.timedelta(days=1))
+    assert _row(repo, "blind1_moesm2")["gate_open_utc"] == "2030-01-01T00:00:00Z"
+
+
+def test_check_fails_when_submit_precedes_gate_open_even_if_after_date_utc(repo, monkeypatch):
+    # registered (date_utc) in 2001; commit and gate are now; Submit in 2010 lies between
+    _register(repo, now=dt.datetime(2001, 1, 1, tzinfo=dt.timezone.utc))
+    git(repo, "push", "-q", "origin", P.BRANCH)
+    P.gate(repo, "blind1_moesm2")
     P.update(repo, "blind1_moesm2", "nibi:111", None, "submitted", "auto")
-    _jobs(repo, ["t434_blind\tnibi\t111\t\t8\t01:00:00\t10\t2000-01-01T00:00:00Z"])
+    calls = _sacct(monkeypatch, {"111": "2010-01-01T00:00:00"})
     problems = P.check(repo)
-    assert any("not after its registration commit" in p for p in problems)
+    assert any("precedes gate open" in p for p in problems), problems
+    assert calls and calls[0][0] == "nibi" and "-j" in calls[0][1] and "111" in calls[0][1]
+    assert any(a.startswith("--format=") and "Submit" in a for a in calls[0][1])
     assert P.main(["--repo", str(repo), "check"]) == 1
 
 
-def test_check_passes_when_jobs_follow_registration(repo):
+def test_check_passes_when_jobs_follow_gate_open(repo, monkeypatch):
     _register(repo)
     git(repo, "push", "-q", "origin", P.BRANCH)
+    P.gate(repo, "blind1_moesm2")
     P.update(repo, "blind1_moesm2", "nibi:111", None, "submitted", None)
-    _jobs(repo, ["t434_blind\tnibi\t111\t\t8\t01:00:00\t10\t2100-01-01T00:00:00Z"])
+    _sacct(monkeypatch, {"111": "2100-01-01T00:00:00"})
     assert P.check(repo) == []
     assert P.count(repo) == 1
 
 
-def test_check_fails_on_job_missing_from_every_ledger(repo):
+def test_check_fails_when_gate_open_precedes_registration_commit(repo, monkeypatch):
     _register(repo)
     git(repo, "push", "-q", "origin", P.BRANCH)
+    P.gate(repo, "blind1_moesm2", now=dt.datetime(2000, 1, 1, tzinfo=dt.timezone.utc))
+    P.update(repo, "blind1_moesm2", "nibi:111", None, "submitted", None)
+    _sacct(monkeypatch, {"111": "2100-01-01T00:00:00"})
+    assert any("precedes the push" in p for p in P.check(repo))
+
+
+def test_check_fails_on_job_without_sacct_record(repo, monkeypatch):
+    _register(repo)
+    git(repo, "push", "-q", "origin", P.BRANCH)
+    P.gate(repo, "blind1_moesm2")
     P.update(repo, "blind1_moesm2", "nibi:222", None, "submitted", None)
-    assert any("in no JOBS.tsv" in p for p in P.check(repo))
+    _sacct(monkeypatch, {})
+    assert any("no sacct record" in p for p in P.check(repo))
+
+
+def test_update_refuses_a_commit_that_does_not_add_the_marker(repo):
+    _register(repo)
+    git(repo, "push", "-q", "origin", P.BRANCH)
+    init = git(repo, "rev-list", "--max-parents=0", "HEAD").strip()
+    with pytest.raises(P.PreregError, match="does not add"):
+        P.update(repo, "blind1_moesm2", None, None, None, init)
+    P.update(repo, "blind1_moesm2", None, None, None, "auto")
+    assert _row(repo, "blind1_moesm2")["prereg_commit"] == git(repo, "rev-parse", "HEAD").strip()
+
+
+def test_update_refuses_an_unpushed_registration_commit(repo):
+    _register(repo)
+    with pytest.raises(P.PreregError, match="not on origin"):
+        P.update(repo, "blind1_moesm2", None, None, None, "auto")
 
 
 def test_status_cannot_go_back(repo):
@@ -106,21 +161,21 @@ def test_status_cannot_go_back(repo):
         P.update(repo, "blind1_moesm2", None, None, "submitted", None)
 
 
-def test_seeded_looks_are_the_t406_blind_looks():
+def test_seeded_looks_are_every_earlier_blind_look():
     rows = P.read_looks(ROOT)
-    assert len(rows) == 6 and all(r["prereg_commit"] == "legacy" for r in rows)
-    assert P.count(ROOT) == 6
+    assert len(rows) == 30 and all(r["prereg_commit"] == "legacy" for r in rows)
+    assert P.count(ROOT) == 30
     assert P.check(ROOT, fetch=False) == []
+    pos = {}
     for r in rows:
-        board = (ROOT / r["result_path"]).read_text().splitlines()
-        hit = [ln.split("\t") for ln in board if ln.startswith(f"{r['board']}\tall_published\t")]
+        hit = [ln.split("\t")[2] for ln in (ROOT / r["result_path"]).read_text().splitlines()
+               if ln.startswith(f"{r['board']}\tall_published\t")]
         assert len(hit) == 1, r["look_id"]
-    pos = {r["look_id"]: next(ln.split("\t")[2] for ln in (ROOT / r["result_path"]).read_text()
-                              .splitlines() if ln.startswith(f"{r['board']}\tall_published\t"))
-           for r in rows}
-    assert pos == {"t406_fair_moesm2": "16", "t406_fair_moesm4": "15",
-                   "t406_fair_shrink_moesm2": "16", "t406_fair_shrink_moesm4": "15",
-                   "t406_truthmatched_moesm2": "11", "t406_truthmatched_moesm4": "9"}
+        pos[r["look_id"]] = hit[0]
+    assert pos["t399_t401_seed0_cap50M_moesm2"] == pos["t399_t401_seed0_cap50M_moesm4"] == "17"
+    assert (pos["t399_floor_moesm2"], pos["t404_floor_cap50M_moesm2"]) == ("17", "1")
+    assert (pos["t399_floor_moesm4"], pos["t404_floor_cap50M_moesm4"]) == ("2", "1")
+    assert (pos["t406_truthmatched_moesm2"], pos["t406_truthmatched_moesm4"]) == ("11", "9")
 
 
 def test_runall_reaches_a_script_two_levels_down(tmp_path):

@@ -31,10 +31,10 @@ def results(tmp_path):
 def _mock(monkeypatch, table: dict[str, str]):
     calls = []
 
-    def fake(cluster, ids):
-        calls.append((cluster, tuple(ids)))
-        return table[cluster]
-    monkeypatch.setattr(B, "run_sacct", fake)
+    def fake(cluster, args):
+        calls.append((cluster, list(args)))
+        return table.get(cluster, "")
+    monkeypatch.setattr(B, "sacct", fake)
     return calls
 
 
@@ -44,37 +44,101 @@ def test_planned_sums_every_ledger_at_any_depth(results):
 
 def test_used_reads_sacct_once_per_cluster_and_sums_array_tasks(results, monkeypatch):
     calls = _mock(monkeypatch, {
-        "fir": "100_0|COMPLETED|36000\n100_1|COMPLETED|36000\n101|FAILED|7200\n",
-        "nibi": "200|COMPLETED|3600\n"})
+        "fir": "100_0|t434_train|COMPLETED|36000\n100_1|t434_train|COMPLETED|36000\n"
+               "101|t434_pred|FAILED|7200\n",
+        "nibi": "200|t434_arm|COMPLETED|3600\n"})
     assert B.used(results) == pytest.approx(10 + 10 + 2 + 1)
     assert sorted(c for c, _ in calls) == ["fir", "nibi"]
 
 
+def test_step_rows_are_not_double_counted(results, monkeypatch):
+    _mock(monkeypatch, {
+        "fir": "100|t434_train|COMPLETED|3600\n100.batch|batch|COMPLETED|3600\n"
+               "100.extern|extern|COMPLETED|3600\n100.0|python|COMPLETED|3600\n",
+        "nibi": ""})
+    assert B.used(results) == pytest.approx(1)
+
+
+def test_unrecorded_t434_jobs_count_and_others_do_not(results, monkeypatch):
+    _mock(monkeypatch, {
+        "fir": "100|t434_train|COMPLETED|3600\n555|t434_stray|COMPLETED|7200\n"
+               "556|other_task|COMPLETED|360000\n",
+        "nibi": "200|t434_arm|COMPLETED|3600\n777|t434_x|PENDING|0\n"})
+    rows = B.measure(results)
+    assert B.used(results) == pytest.approx(1 + 2 + 1)
+    assert {r["job_id"] for r in rows if r["ledger"] == "unrecorded"} == {"555", "777"}
+
+
 def test_gate_refuses_at_the_limit(results, monkeypatch):
     # measured 2,000 + 2,000 + 1,000 = 5,000 CPU-h, all finished
-    _mock(monkeypatch, {"fir": "100|COMPLETED|7200000\n101|COMPLETED|7200000\n",
-                        "nibi": "200|COMPLETED|3600000\n"})
+    _mock(monkeypatch, {"fir": "100|t434_a|COMPLETED|7200000\n101|t434_b|COMPLETED|7200000\n",
+                        "nibi": "200|t434_c|COMPLETED|3600000\n"})
     assert B.gate(results, 999.0)[0] is True
     assert B.gate(results, 1000.0)[0] is False          # 6,000 reached
     assert B.main(["--results", str(results), "gate", "--add", "1000"]) != 0
     assert B.main(["--results", str(results), "gate", "--add", "10"]) == 0
 
 
+def test_unrecorded_job_reaching_the_limit_stops_the_gate(results, monkeypatch):
+    _mock(monkeypatch, {"fir": "999|t434_stray|COMPLETED|21600000\n", "nibi": ""})
+    assert B.gate(results, 0.0)[0] is False             # 6,000 CPU-h on an unrecorded job
+
+
 def test_pending_job_holds_its_cap(results, monkeypatch):
-    _mock(monkeypatch, {"fir": "100|COMPLETED|0\n101|PENDING|0\n", "nibi": "200|RUNNING|360\n"})
+    _mock(monkeypatch, {"fir": "100|t434_a|COMPLETED|0\n101|t434_b|PENDING|0\n",
+                        "nibi": "200|t434_c|RUNNING|360\n"})
     assert B.committed(results) == pytest.approx(0 + 200 + 300)
     assert B.used(results) == pytest.approx(0.1)
 
 
 def test_unmeasurable_cluster_refuses(results, monkeypatch):
-    def down(cluster, ids):
+    def down(cluster, args):
         raise B.BudgetError("sacct on fir exited 255")
-    monkeypatch.setattr(B, "run_sacct", down)
+    monkeypatch.setattr(B, "sacct", down)
     assert B.main(["--results", str(results), "gate", "--add", "1"]) != 0
 
 
+def test_ledger_with_unknown_cluster_refuses(results, monkeypatch):
+    _ledger(results, "x", [_row("t434_q", "cedar", "9", 1)])
+    _mock(monkeypatch, {})
+    with pytest.raises(B.BudgetError, match="not one of"):
+        B.used(results)
+
+
+class _Done:
+    returncode, stdout, stderr = 0, "", ""
+
+
+def test_sacct_argv_over_ssh(results, monkeypatch):
+    seen = []
+    monkeypatch.setattr(B.subprocess, "run", lambda argv, **kw: seen.append((argv, kw)) or _Done())
+    monkeypatch.setattr(B, "local_cluster", lambda: None)
+    monkeypatch.setattr(B.getpass, "getuser", lambda: "someone")
+    B.used(results)
+    assert [a[3] for a, _ in seen] == ["fir", "nibi"]
+    for argv, _ in seen:
+        assert argv[:5] == ["ssh", "-o", "BatchMode=yes", argv[3], "TZ=UTC"]
+        rest = argv[5:]
+        assert rest[0] == "sacct" and "-X" in rest and "-P" in rest and "-n" in rest
+        assert rest[rest.index("-u") + 1] == "someone"
+        assert rest[rest.index("-S") + 1] == "2026-12-13"
+        assert "--format=JobID,JobName,State,CPUTimeRAW" in rest
+
+
+def test_sacct_runs_directly_on_its_own_cluster(monkeypatch):
+    seen = []
+    monkeypatch.setattr(B.subprocess, "run", lambda argv, **kw: seen.append((argv, kw)) or _Done())
+    monkeypatch.setenv("CC_CLUSTER", "nibi")
+    B.sacct("nibi", ["-j", "1"])
+    B.sacct("fir", ["-j", "1"])
+    assert seen[0][0][:4] == ["sacct", "-n", "-P", "-X"] and seen[0][1]["env"]["TZ"] == "UTC"
+    assert seen[1][0][0] == "ssh"
+    with pytest.raises(B.BudgetError):
+        B.sacct("cedar", [])
+
+
 def test_project_adds_caps_of_chunks_without_ledger(results, monkeypatch, tmp_path):
-    _mock(monkeypatch, {"fir": "100|COMPLETED|3600\n", "nibi": "200|COMPLETED|3600\n"})
+    _mock(monkeypatch, {"fir": "100|t434_a|COMPLETED|3600\n", "nibi": "200|t434_b|COMPLETED|3600\n"})
     caps = tmp_path / "caps.tsv"
     caps.write_text("# c\nchunk\tfolder\tcap_cpu_h\tstage\tarithmetic\n"
                     "C7\tbase\t560\tbase\tx\nC15\tarms/default\t80\tarms\tx\n"

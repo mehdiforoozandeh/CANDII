@@ -1,7 +1,31 @@
-look_id	date_utc	board	entry	recipe_sha256	prereg_commit	job_ids	result_path	status
-t406_fair_moesm2	2026-12-10T10:22:58Z	moesm2	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair	-	legacy	nibi:29905882,nibi:29905883,nibi:29905884,nibi:29953856,nibi:29953857,nibi:29953858,nibi:30001209,nibi:30001210	cruxvault/results/t406/fair/blind/board_stats.tsv	reported
-t406_fair_moesm4	2026-12-10T10:22:58Z	moesm4	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair	-	legacy	nibi:29905882,nibi:29905883,nibi:29905884,nibi:29953856,nibi:29953857,nibi:29953858,nibi:30001209,nibi:30001210	cruxvault/results/t406/fair/blind/board_stats.tsv	reported
-t406_fair_shrink_moesm2	2026-12-10T17:46:38Z	moesm2	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair_shrink	-	legacy	nibi:30021979,nibi:30021989	cruxvault/results/t406/shrink_blind/board_stats.tsv	reported
-t406_fair_shrink_moesm4	2026-12-10T17:46:38Z	moesm4	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair_shrink	-	legacy	nibi:30021979,nibi:30021989	cruxvault/results/t406/shrink_blind/board_stats.tsv	reported
-t406_truthmatched_moesm2	2026-12-10T23:32:20Z	moesm2	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_truthmatched	-	legacy	nibi:30059309,nibi:30059311,nibi:30069116	cruxvault/results/t406/truthmatched/board_stats.tsv	reported
-t406_truthmatched_moesm4	2026-12-10T23:32:20Z	moesm4	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_truthmatched	-	legacy	nibi:30059309,nibi:30059311,nibi:30069116	cruxvault/results/t406/truthmatched/board_stats.tsv	reported
+look_id	date_utc	board	entry	recipe_sha256	prereg_commit	job_ids	result_path	status	gate_open_utc
+t390_raw_moesm2	2026-12-01T23:12:48Z	moesm2	nibi:/scratch/mforooz/eicx_blind/score_raw	-	legacy	-	cruxvault/results/t390/blind_boards/raw/board_stats.tsv	reported	-
+t390_raw_moesm4	2026-12-01T23:12:48Z	moesm4	nibi:/scratch/mforooz/eicx_blind/score_raw	-	legacy	-	cruxvault/results/t390/blind_boards/raw/board_stats.tsv	reported	-
+t390_depthcap20m_moesm2	2026-12-01T23:12:48Z	moesm2	nibi:/scratch/mforooz/eicx_blind/score_depthcap20m	-	legacy	-	cruxvault/results/t390/blind_boards/depthcap20m/board_stats.tsv	reported	-
+t390_depthcap20m_moesm4	2026-12-01T23:12:48Z	moesm4	nibi:/scratch/mforooz/eicx_blind/score_depthcap20m	-	legacy	-	cruxvault/results/t390/blind_boards/depthcap20m/board_stats.tsv	reported	-
+t390_frag20m_moesm2	2026-12-02T08:34:25Z	moesm2	nibi:/scratch/mforooz/eicx_blind/score_frag20m	-	legacy	-	cruxvault/results/t390/blind_diag/frag20m/board_stats.tsv	reported	-
+t390_frag20m_moesm4	2026-12-02T08:34:25Z	moesm4	nibi:/scratch/mforooz/eicx_blind/score_frag20m	-	legacy	-	cruxvault/results/t390/blind_diag/frag20m/board_stats.tsv	reported	-
+t390_selfdepth_moesm2	2026-12-02T13:25:30Z	moesm2	nibi:/scratch/mforooz/eicx_blind/score_selfdepth	-	legacy	-	cruxvault/results/t390/blind_diag/selfdepth/board_stats.tsv	reported	-
+t390_selfdepth_moesm4	2026-12-02T13:25:30Z	moesm4	nibi:/scratch/mforooz/eicx_blind/score_selfdepth	-	legacy	-	cruxvault/results/t390/blind_diag/selfdepth/board_stats.tsv	reported	-
+t390_calib_avgq_moesm2	2026-12-02T13:25:30Z	moesm2	nibi:/scratch/mforooz/eicx_blind/score_calib_avgq	-	legacy	-	cruxvault/results/t390/blind_diag/calib/boards/avgq/board_stats.tsv	reported	-
+t390_calib_avgq_moesm4	2026-12-02T13:25:30Z	moesm4	nibi:/scratch/mforooz/eicx_blind/score_calib_avgq	-	legacy	-	cruxvault/results/t390/blind_diag/calib/boards/avgq/board_stats.tsv	reported	-
+t390_calib_valiso_moesm2	2026-12-02T13:25:30Z	moesm2	nibi:/scratch/mforooz/eicx_blind/score_calib_valiso	-	legacy	-	cruxvault/results/t390/blind_diag/calib/boards/valiso/board_stats.tsv	reported	-
+t390_calib_valiso_moesm4	2026-12-02T13:25:30Z	moesm4	nibi:/scratch/mforooz/eicx_blind/score_calib_valiso	-	legacy	-	cruxvault/results/t390/blind_diag/calib/boards/valiso/board_stats.tsv	reported	-
+t390_calib_avgq_frag20m_moesm2	2026-12-02T13:25:30Z	moesm2	nibi:/scratch/mforooz/eicx_blind/score_calib_avgq_frag20m	-	legacy	-	cruxvault/results/t390/blind_diag/calib/boards/avgq_frag20m/board_stats.tsv	reported	-
+t390_calib_avgq_frag20m_moesm4	2026-12-02T13:25:30Z	moesm4	nibi:/scratch/mforooz/eicx_blind/score_calib_avgq_frag20m	-	legacy	-	cruxvault/results/t390/blind_diag/calib/boards/avgq_frag20m/board_stats.tsv	reported	-
+t399_floor_moesm2	2026-12-03T07:52:33Z	moesm2	nibi:/scratch/mforooz/t399/entry/blind_floor	-	legacy	-	cruxvault/results/t399/blind_floor/board_stats.tsv	reported	-
+t399_floor_moesm4	2026-12-03T07:52:33Z	moesm4	nibi:/scratch/mforooz/t399/entry/blind_floor	-	legacy	-	cruxvault/results/t399/blind_floor/board_stats.tsv	reported	-
+t399_anchor_seed0_moesm2	2026-12-04T05:37:07Z	moesm2	nibi:/scratch/mforooz/t399/entry/blind_anchor_seed0	-	legacy	-	cruxvault/results/t399/blind_anchor_seed0/board_stats.tsv	reported	-
+t399_anchor_seed0_moesm4	2026-12-04T05:37:07Z	moesm4	nibi:/scratch/mforooz/t399/entry/blind_anchor_seed0	-	legacy	-	cruxvault/results/t399/blind_anchor_seed0/board_stats.tsv	reported	-
+t399_t401_seed0_moesm2	2026-12-04T05:37:07Z	moesm2	nibi:/scratch/mforooz/t399/entry/blind_t401_seed0	-	legacy	-	cruxvault/results/t399/blind_t401_seed0/board_stats.tsv	reported	-
+t399_t401_seed0_moesm4	2026-12-04T05:37:07Z	moesm4	nibi:/scratch/mforooz/t399/entry/blind_t401_seed0	-	legacy	-	cruxvault/results/t399/blind_t401_seed0/board_stats.tsv	reported	-
+t404_floor_cap50M_moesm2	2026-12-04T13:45:11Z	moesm2	nibi:/scratch/mforooz/t404/entry/blind_cap	-	legacy	-	cruxvault/results/t404/blind_cap/board_stats.tsv	reported	-
+t404_floor_cap50M_moesm4	2026-12-04T13:45:11Z	moesm4	nibi:/scratch/mforooz/t404/entry/blind_cap	-	legacy	-	cruxvault/results/t404/blind_cap/board_stats.tsv	reported	-
+t399_t401_seed0_cap50M_moesm2	2026-12-07T09:47:59Z	moesm2	nibi:/scratch/mforooz/t399/entry/blind_t401_seed0_cap50M	-	legacy	-	cruxvault/results/t399/blind_t401_seed0_cap50M/board_stats.tsv	reported	-
+t399_t401_seed0_cap50M_moesm4	2026-12-07T09:47:59Z	moesm4	nibi:/scratch/mforooz/t399/entry/blind_t401_seed0_cap50M	-	legacy	-	cruxvault/results/t399/blind_t401_seed0_cap50M/board_stats.tsv	reported	-
+t406_fair_moesm2	2026-12-10T10:22:58Z	moesm2	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair	-	legacy	-	cruxvault/results/t406/fair/blind/board_stats.tsv	reported	-
+t406_fair_moesm4	2026-12-10T10:22:58Z	moesm4	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair	-	legacy	-	cruxvault/results/t406/fair/blind/board_stats.tsv	reported	-
+t406_fair_shrink_moesm2	2026-12-10T17:46:38Z	moesm2	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair_shrink	-	legacy	-	cruxvault/results/t406/shrink_blind/board_stats.tsv	reported	-
+t406_fair_shrink_moesm4	2026-12-10T17:46:38Z	moesm4	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair_shrink	-	legacy	-	cruxvault/results/t406/shrink_blind/board_stats.tsv	reported	-
+t406_truthmatched_moesm2	2026-12-10T23:32:20Z	moesm2	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_truthmatched	-	legacy	-	cruxvault/results/t406/truthmatched/board_stats.tsv	reported	-
+t406_truthmatched_moesm4	2026-12-10T23:32:20Z	moesm4	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_truthmatched	-	legacy	-	cruxvault/results/t406/truthmatched/board_stats.tsv	reported	-

@@ -9,18 +9,36 @@ of looks. `LOOKS.tsv` holds one row per look. `python -m tools.t434.prereg gate 
 exit 0 before any blind job is submitted. `python -m tools.t434.prereg count` gives the number of
 looks spent.
 
-## 2026-12-13 looks spent before this registry (t406)
+## 2026-12-13 looks spent before this registry (t390, t399, t404, t406)
 
-The blind-gap task t406 spent 6 looks (3 entries, each scored on both boards). They predate this
-registry, so their `prereg_commit` is `legacy`. Their `date_utc` is the time of the commit that first
-recorded the result (`git log --diff-filter=A` of each `BLIND.md`), not the scoring time. Model:
-t401 seed 0, Nibi. Positions are of 26 entries, scope `all_published`, from each `board_stats.tsv`.
+Before this registry, 15 entries were scored on both blind boards: 30 looks. Their
+`prereg_commit` is `legacy`, and `check` requires only that they are `reported`. Their `date_utc`
+is the time of the commit that first added the entry's `board_stats.tsv`
+(`git log --diff-filter=A`), not the scoring time. Positions are of 26 entries, scope
+`all_published`, from each `board_stats.tsv` (the `result_path` of the row). The search covered
+every `board_stats.tsv` and `BLIND.md` under `cruxvault/results/{t390,t399,t404,t406}`. Two files
+with identical `all_published` rows count as one look: `t390/blind_diag/calib/boards/raw` repeats
+`t390/blind_boards/raw`, and `t390/blind_diag/calib/boards/frag20m` repeats
+`t390/blind_diag/frag20m`. Looks scored only on Nibi and never pulled into `cruxvault/results` are
+not covered.
 
-| look | entry | MOESM2 | MOESM4 | record |
-|---|---|---|---|---|
-| `t406_fair_moesm2`, `t406_fair_moesm4` | fair protocol | 16 | 15 | `cruxvault/results/t406/fair/blind/BLIND.md` |
-| `t406_fair_shrink_moesm2`, `t406_fair_shrink_moesm4` | fair protocol plus shrink | 16 | 15 | `cruxvault/results/t406/shrink_blind/BLIND.md` |
-| `t406_truthmatched_moesm2`, `t406_truthmatched_moesm4` | truth-matched render | 11 | 9 | `cruxvault/results/t406/truthmatched/BLIND.md` |
+| look id stem (`_moesm2`, `_moesm4`) | entry | MOESM2 | MOESM4 |
+|---|---|---|---|
+| `t390_raw` | first miniCANDI blind entry, raw scoring | 17 | 17 |
+| `t390_depthcap20m` | same predictions, 20 M read depth cap | 21 | 16 |
+| `t390_frag20m` | same predictions, 40 M read (20 M fragment) cap | 21 | 16 |
+| `t390_selfdepth` | conversion at the prediction's own library size | 15 | 18 |
+| `t390_calib_avgq` | Average quantile map of the raw tracks | 1 | 18 |
+| `t390_calib_valiso` | validation isotonic map | 17 | 18 |
+| `t390_calib_avgq_frag20m` | Average quantile map of the 40 M capped tracks | 8 | 19 |
+| `t399_floor` | observed-read floor, uncapped blind reads | 17 | 2 |
+| `t399_anchor_seed0` | anchored model, seed 0 | 17 | 20 |
+| `t399_t401_seed0` | plain retrain (t401), seed 0 | 17 | 18 |
+| `t404_floor_cap50M` | observed-read floor, 50 M read cap | 1 | 1 |
+| `t399_t401_seed0_cap50M` | t401 seed 0 on 50 M capped inputs | 17 | 17 |
+| `t406_fair` | fair protocol | 16 | 15 |
+| `t406_fair_shrink` | fair protocol plus shrink | 16 | 15 |
+| `t406_truthmatched` | truth-matched render | 11 | 9 |
 
-Looks spent before t406 are not in this registry. `cruxvault/results/t406/fair/blind/BLIND.md`
-cites an earlier t399 entry with own covariates (position 17 on both boards).
+The two observed-read floor entries (`t399_floor`, `t404_floor_cap50M`) score observed reads, not
+a model. They are listed because each scored a blind board.

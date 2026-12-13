@@ -4,12 +4,15 @@ Every cluster job of t434 is a row of a `JOBS.tsv` ledger somewhere under `R`:
     name  cluster  job_id  array  cpus  time_limit  cpu_h_cap  submitted_utc
 
     python -m tools.t434.budget planned        # sum of cpu_h_cap over every ledger
-    python -m tools.t434.budget used           # sacct CPU time of every recorded job, all clusters
+    python -m tools.t434.budget used           # sacct CPU time of every t434 job, all clusters
     python -m tools.t434.budget project        # used + caps of the chunks with no ledger yet
     python -m tools.t434.budget gate --add X   # the STOP: refuses when committed + X >= 6000
 
-`used` reads `sacct` once per cluster (CPUTimeRAW = elapsed x allocated CPUs, summed over the
-array tasks of a job). `gate` counts a job that has not reached a terminal state at
+`used` reads `sacct -X` once per cluster: every job of this user since START_DATE whose name
+starts with `t434_` or whose id is in a ledger, recorded or not (CPUTimeRAW = elapsed x allocated
+CPUs, summed over the array tasks of a job; step rows `.batch`/`.extern` are never counted). Fir
+and Nibi are always queried, Solar only when a ledger names it. On a cluster's own login node
+sacct runs directly, elsewhere through `ssh -o BatchMode=yes <cluster>`. `gate` counts a job that has not reached a terminal state at
 max(measured, its cpu_h_cap), so jobs still pending hold their cap. A cluster that cannot be
 measured makes `gate` refuse. Raising the limit is a PI decision: edit LIMIT_CPU_H and log it
 in `.longrun/DECISIONS.md`.
@@ -17,6 +20,9 @@ in `.longrun/DECISIONS.md`.
 from __future__ import annotations
 
 import argparse
+import getpass
+import os
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -26,6 +32,11 @@ RESULTS_REL = "cruxvault/results/t434"
 CAPS = Path(__file__).resolve().parent / "budget_caps.tsv"
 LIMIT_CPU_H = 6000.0
 COLS = ["name", "cluster", "job_id", "array", "cpus", "time_limit", "cpu_h_cap", "submitted_utc"]
+CLUSTERS = ("fir", "nibi", "solar")
+ALWAYS = ("fir", "nibi")
+START_DATE = "2026-12-13"
+NAME_PREFIX = "t434_"
+ACCT_FORMAT = "--format=JobID,JobName,State,CPUTimeRAW"
 TERMINAL = ("COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY", "NODE_FAIL",
             "PREEMPTED", "BOOT_FAIL", "DEADLINE", "REVOKED")
 
@@ -66,46 +77,69 @@ def planned(results: Path) -> float:
     return sum(r["cpu_h_cap"] for r in jobs(results))
 
 
-def run_sacct(cluster: str, ids: list[str]) -> str:
-    """Raw `sacct -n -P -X --format=JobID,State,CPUTimeRAW` output for these ids on a cluster."""
-    cmd = ["ssh", "-o", "BatchMode=yes", cluster, "sacct", "-n", "-P", "-X",
-           "--format=JobID,State,CPUTimeRAW", "-j", ",".join(ids)]
-    p = subprocess.run(cmd, capture_output=True, text=True)
+def local_cluster() -> str | None:
+    """The cluster this process runs on, or None (CC_CLUSTER on Alliance hosts, else host name)."""
+    cc = os.environ.get("CC_CLUSTER", "")
+    if cc in CLUSTERS:
+        return cc
+    fq = socket.getfqdn().lower()
+    for c in CLUSTERS:
+        if fq.split(".")[0].startswith(c) or f".{c}." in f".{fq}.":
+            return c
+    return None
+
+
+def sacct(cluster: str, args: list[str]) -> str:
+    """Raw `sacct -n -P -X <args>` output on a cluster, times in UTC."""
+    if cluster not in CLUSTERS:
+        raise BudgetError(f"cluster {cluster!r} is not one of {CLUSTERS}")
+    base = ["sacct", "-n", "-P", "-X", *args]
+    if local_cluster() == cluster:
+        p = subprocess.run(base, capture_output=True, text=True, env={**os.environ, "TZ": "UTC"})
+    else:
+        p = subprocess.run(["ssh", "-o", "BatchMode=yes", cluster, "TZ=UTC", *base],
+                           capture_output=True, text=True)
     if p.returncode != 0:
         hint = "; the tunnel is down, run `hpc up " + cluster + "`" if p.returncode in (69, 255) else ""
         raise BudgetError(f"sacct on {cluster} exited {p.returncode}{hint}: {p.stderr.strip()[:200]}")
     return p.stdout
 
 
-def parse_sacct(text: str) -> dict[str, tuple[float, bool]]:
-    """job id -> (CPU hours summed over its array tasks, every task in a terminal state)."""
-    acc: dict[str, list] = {}
+def parse_sacct(text: str) -> dict[str, dict]:
+    """job id -> {cpu_h summed over array tasks, terminal (every task), name}. Steps are skipped."""
+    acc: dict[str, dict] = {}
     for ln in text.splitlines():
         f = ln.strip().split("|")
-        if len(f) < 3 or not f[0]:
+        if len(f) < 4 or not f[0] or "." in f[0]:
             continue
-        base = f[0].split("_")[0].split(".")[0]
-        state = f[1].split()[0] if f[1] else ""
-        sec = float(f[2]) if f[2] else 0.0
-        a = acc.setdefault(base, [0.0, True])
-        a[0] += sec / 3600.0
-        a[1] = a[1] and state in TERMINAL
-    return {k: (v[0], v[1]) for k, v in acc.items()}
+        base = f[0].split("_")[0]
+        state = f[2].split()[0] if f[2] else ""
+        a = acc.setdefault(base, {"cpu_h": 0.0, "terminal": True, "name": f[1]})
+        a["cpu_h"] += (float(f[3]) if f[3] else 0.0) / 3600.0
+        a["terminal"] = a["terminal"] and state in TERMINAL
+    return acc
 
 
 def measure(results: Path) -> list[dict]:
-    """Every ledger row with `used_cpu_h` and `terminal` from sacct (one call per cluster)."""
+    """Ledger rows plus unrecorded `t434_` jobs, each with `used_cpu_h` and `terminal`."""
     rows = jobs(results)
-    by_cluster: dict[str, list[str]] = {}
     for r in rows:
-        by_cluster.setdefault(r["cluster"], []).append(r["job_id"])
-    acct: dict[tuple[str, str], tuple[float, bool]] = {}
-    for cluster, ids in sorted(by_cluster.items()):
-        for jid, v in parse_sacct(run_sacct(cluster, sorted(set(ids)))).items():
-            acct[(cluster, jid)] = v
-    for r in rows:
-        used, term = acct.get((r["cluster"], r["job_id"]), (0.0, False))
-        r["used_cpu_h"], r["terminal"] = used, term
+        if r["cluster"] not in CLUSTERS:
+            raise BudgetError(f"{r['ledger']}: cluster {r['cluster']!r} is not one of {CLUSTERS}")
+    clusters = sorted(set(ALWAYS) | {r["cluster"] for r in rows})
+    user = getpass.getuser()
+    for cluster in clusters:
+        acct = parse_sacct(sacct(cluster, ["-u", user, "-S", START_DATE, ACCT_FORMAT]))
+        mine = [r for r in rows if r["cluster"] == cluster]
+        for r in mine:
+            a = acct.get(r["job_id"], {"cpu_h": 0.0, "terminal": False})
+            r["used_cpu_h"], r["terminal"] = a["cpu_h"], a["terminal"]
+        known = {r["job_id"] for r in mine}
+        for jid, a in sorted(acct.items()):
+            if jid not in known and a["name"].startswith(NAME_PREFIX):
+                rows.append(dict(name=a["name"], cluster=cluster, job_id=jid, cpu_h_cap=0.0,
+                                 ledger="unrecorded", used_cpu_h=a["cpu_h"],
+                                 terminal=a["terminal"]))
     return rows
 
 
