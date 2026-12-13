@@ -1,0 +1,7 @@
+look_id	date_utc	board	entry	recipe_sha256	prereg_commit	job_ids	result_path	status
+t406_fair_moesm2	2026-12-10T10:22:58Z	moesm2	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair	-	legacy	nibi:29905882,nibi:29905883,nibi:29905884,nibi:29953856,nibi:29953857,nibi:29953858,nibi:30001209,nibi:30001210	cruxvault/results/t406/fair/blind/board_stats.tsv	reported
+t406_fair_moesm4	2026-12-10T10:22:58Z	moesm4	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair	-	legacy	nibi:29905882,nibi:29905883,nibi:29905884,nibi:29953856,nibi:29953857,nibi:29953858,nibi:30001209,nibi:30001210	cruxvault/results/t406/fair/blind/board_stats.tsv	reported
+t406_fair_shrink_moesm2	2026-12-10T17:46:38Z	moesm2	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair_shrink	-	legacy	nibi:30021979,nibi:30021989	cruxvault/results/t406/shrink_blind/board_stats.tsv	reported
+t406_fair_shrink_moesm4	2026-12-10T17:46:38Z	moesm4	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_fair_shrink	-	legacy	nibi:30021979,nibi:30021989	cruxvault/results/t406/shrink_blind/board_stats.tsv	reported
+t406_truthmatched_moesm2	2026-12-10T23:32:20Z	moesm2	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_truthmatched	-	legacy	nibi:30059309,nibi:30059311,nibi:30069116	cruxvault/results/t406/truthmatched/board_stats.tsv	reported
+t406_truthmatched_moesm4	2026-12-10T23:32:20Z	moesm4	nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_truthmatched	-	legacy	nibi:30059309,nibi:30059311,nibi:30069116	cruxvault/results/t406/truthmatched/board_stats.tsv	reported

@@ -1,0 +1,22 @@
+# Plan caps per chunk (CPU-h), from the Budget table of the t434 plan (2026-12-13); sum 5,890.
+# `folder` is relative to cruxvault/results/t434; a chunk counts in `budget project` until a
+# JOBS.tsv exists under its folder. The rival row of the plan (350) is split in proportion to
+# its arithmetic (130+28.5, 80+28.5, 60+28.5 = 355.5, scaled to 350). Conditional items (C20
+# about 880; extra ICC seeds of an arm) are outside the sum and are not listed here.
+chunk	folder	cap_cpu_h	stage	arithmetic
+C6	proxy	80	base	61 + render and score
+C7	base	560	base	4 x 45 + 2 x 131 = 442, plus 3 Average builds
+C8	valpilot	190	base	3 x 61 + probe
+C9	icc	780	base	3 x 254
+C10	rivals/average	30	base	one metrics pass, 28.5
+C14	arms/fork13	150	base	probe 30 + 2 x 28.5 + fits
+C11	rivals/avocado	156	arms	(130 + 28.5) x 350 / 355.5
+C12	rivals/edice	107	arms	(80 + 28.5) x 350 / 355.5
+C13	rivals/chromimpute	87	arms	(60 + 28.5) x 350 / 355.5
+C15	arms/default	80	arms	re-render and score
+C16	arms/fork8	80	arms	ridge fit and blend
+C18	arms/fork6_smooth	20	arms	from stored cores
+C19	arms/fork5_strength	280	arms	3 x 73, one slow seed
+C21	arms/fork5_strength_scores	500	arms	cores 4 x 61 = 244; ICC seed 0 254
+C22	valboard	1200	final	45 x 3 x 9.5 x 0.86 = 1,103, fusion 60, score
+C23	blind1	1590	final	51 x 3 x 9.5 = 1,454, fusion 70, render and score 60
