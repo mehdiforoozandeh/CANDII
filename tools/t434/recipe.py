@@ -16,7 +16,8 @@ deduplication is mu0 = v T d / G_BP. Render:
   control  ChIP-seq: "predicted" = the predicted control core at control_tags and extension AVG_EXT;
            "mixed" = 0.5 x predicted + 0.5 x the class-average training control (`tools/t406/pconv.py`
            mixC, its avgctl h5 in units of FAIR_DEPTH reads at AVG_EXT, rescaled to control_tags).
-           "none" (DNase-seq, ATAC-seq): MACS2 without control, lambda = max(lambda_bg, llocal mean).
+           "none" (DNase-seq, ATAC-seq): MACS2 without control, lambda = max(lambda_bg, llocal mean),
+           at extension frag_len (150 bp; the MOESM2 "recorded" window is PIPELINE_2019's, 73 bp).
 
 Fits (reimplemented from `tools/t406/recipe.py`, which ports Max's ceiling_cal.py and fit_val.py):
 `fit_cap` is the ceiling rule (CEILS, TOL, MIN_FIT); `fit_rho` is the mean of max(r, 0) per mark
@@ -64,11 +65,39 @@ CONTROLS = ("mixed", "predicted", "none")
 #: "corrected" processing (MOESM4; Zenodo 14736608, cruxvault/results/t406/blindtruth/REPORT.md):
 #: single-end, deduplicated, 30 M tags for ChIP-seq, 50 M for DNase-seq and ATAC-seq.
 CORRECTED_TAGS = {"chip": 30_000_000, "dnase": 50_000_000, "atac": 50_000_000}
-#: Depth cap of the 2019 pipeline behind the MOESM2 truth, per route, in tags. Citation: chip-seq-
-#: pipeline2 through v1.3.6 `subsample_ta_pe` keeps `subsample` PAIRS, so "50 M" meant 30 M pairs =
-#: 60 M tags; the ATAC/DNase run kept 50 M pairs = 100 M tags (cruxvault/results/t406/blindtruth/
-#: REPORT.md, Methods 2 and Answer). A pipeline constant, not read from the truth.
-PIPELINE_2019_CAP_TAGS = {"chip": 60_000_000, "dnase": 100_000_000, "atac": 100_000_000}
+#: Settings of the 2019 pipeline behind the MOESM2 truth ("recorded" processing of a blind row).
+#: Two alternatives; the foreman picks one after the PI rules (PIPELINE_2019_DEFAULT, or the
+#: `pipeline_2019` argument of processing_for / `--pipeline-2019` of materialize).
+#:   cap_tags        depth cap per route, in tags (both mates counted)
+#:   acc_window_bp   MACS2 extension (smoothing window) of DNase-seq and ATAC-seq
+_P2019_REPORT = "cruxvault/results/t406/blindtruth/REPORT.md"
+PIPELINE_2019 = {
+    "inferred": {
+        "cap_tags": {"chip": 60_000_000, "dnase": 100_000_000, "atac": 100_000_000},
+        "acc_window_bp": 73.0,
+        "provenance": ("inferred from the blind truth's read counts, pipeline-level constant, "
+                       "admissibility: PI ruling pending 2026-12-13. "
+                       f"{_P2019_REPORT} lines 7-8 (ChIP-seq truth at 60 M tags = 30 M pairs; "
+                       "DNase-seq/ATAC-seq at ~100 M tags = 50 M pairs, window 73 bp) and line 26 "
+                       "(chip-seq-pipeline2 <= v1.3.6 subsample_ta_pe keeps `subsample` pairs; "
+                       "atac-seq-pipeline v1.4.2 / v1.5.4 default smooth_win = 73)"),
+    },
+    "docs": {
+        "cap_tags": {"chip": 50_000_000, "dnase": 50_000_000, "atac": 50_000_000},
+        "acc_window_bp": 150.0,
+        "provenance": ("code and documents only: the paper (Genome Biology 24:79, pp. 18-19) and "
+                       "wiki pages 588650/588653 state a maximum of 50 million reads and a 150 bp "
+                       "window; chip-seq-pipeline2 from v1.4.0 subsample_ta_pe keeps subsample/2 "
+                       f"pairs = 50 M tags ({_P2019_REPORT} lines 25-26)"),
+    },
+}
+PIPELINE_2019_DEFAULT = "inferred"
+#: The removal depth of a blind row is an approximation: treatment_reads_reported /
+#: treatment_fragments_reported count raw reads (pairs) before filtering, which is more than the
+#: reads kept by deduplication, so the single-end kept share is too small (it over-deduplicates).
+#: Its check against the 48 single-end reprocessed tracks (EIC_REPRO) is a later validation step.
+REMOVAL_PROXY_NOTE = ("approximation: removal_reads from the portal's raw read (pair) count before "
+                      "filtering; over-deduplicates; unchecked against the 48 EIC_REPRO SE tracks")
 #: Recorded metadata columns of truth_depth.tsv (I3); portal fields are allowed under PORTAL_PREFIX.
 ALLOWED_BLIND = ("target", "assay", "class", "experiment", "lab", "run_type", "read_length",
                  "treatment_files", "treatment_reads_reported", "treatment_fragments_reported",
@@ -131,11 +160,17 @@ def _f(v) -> float | None:
     return float(s) if s not in ("", "NA", "nan") else None
 
 
-def processing_for(row: dict, mode: str) -> Processing:
+def processing_for(row: dict, mode: str, pipeline_2019: str | None = None) -> Processing:
     """The Processing of one target. `row` is a blind row of `load_blind_rows` (row_kind "blind") or
-    a validation row of `validation_rows` (row_kind "validation"). mode "recorded" | "corrected"."""
+    a validation row of `validation_rows` (row_kind "validation"). mode "recorded" | "corrected".
+
+    A blind "recorded" row takes the depth cap and the DNase-seq/ATAC-seq window of
+    PIPELINE_2019[pipeline_2019] (default PIPELINE_2019_DEFAULT). A blind row's removal_reads (single-
+    end "recorded", every "corrected") is the approximation of REMOVAL_PROXY_NOTE: the raw read count
+    (pairs for paired-end) before filtering, so it over-deduplicates."""
     if mode not in ("recorded", "corrected"):
         raise ValueError(f"mode {mode!r}")
+    p19 = PIPELINE_2019[pipeline_2019 or PIPELINE_2019_DEFAULT]
     bad = [k for k in row if k in FORBIDDEN_BLIND]
     if bad:
         raise ValueError(f"row carries truth-derived columns {bad}; load it with load_blind_rows")
@@ -145,17 +180,18 @@ def processing_for(row: dict, mode: str) -> Processing:
     if kind == "blind":
         tags_rec = float(row["treatment_reads_reported"])
         pe = str(row["run_type"]).strip().lower() in _PE
-        d = ACC_D if route != "chip" else float(row["d_xcor_encode"])
+        d_cor = ACC_D if route != "chip" else float(row["d_xcor_encode"])
+        d = p19["acc_window_bp"] if route != "chip" else d_cor
         frags = _f(row.get("treatment_fragments_reported"))
         library = (frags if (pe and frags) else tags_rec)      # SE reads of the library
         ctl_tags = _f(row.get("control_reads_reported"))
         rec = dict(run_type="paired" if pe else "single",
-                   tags=min(tags_rec, PIPELINE_2019_CAP_TAGS[route]), dedup=True,
+                   tags=min(tags_rec, p19["cap_tags"][route]), dedup=True,
                    removal_reads=None if pe else tags_rec)
     elif kind == "validation":
         tags_rec = float(row["depth_reads"])
         pe = str(row["run_type"]).strip().lower() in _PE
-        d = ACC_D if route != "chip" else float(row["extsize"])
+        d = d_cor = ACC_D if route != "chip" else float(row["extsize"])
         dedup = str(row.get("dedup", "1")).strip() in ("1", "true", "True")
         removal = _f(row.get("removal_reads")) or tags_rec
         frags = _f(row.get("depth_fragments"))
@@ -169,8 +205,8 @@ def processing_for(row: dict, mode: str) -> Processing:
     ctl_tags = (ctl_tags or float(FAIR_DEPTH)) if route == "chip" else None
     if mode == "recorded":
         return Processing(frag_len=d, read_length=rl, control=control, control_tags=ctl_tags, **rec)
-    return Processing(run_type="single", tags=float(CORRECTED_TAGS[route]), frag_len=d, dedup=True,
-                      read_length=rl, removal_reads=float(library), control=control,
+    return Processing(run_type="single", tags=float(CORRECTED_TAGS[route]), frag_len=d_cor,
+                      dedup=True, read_length=rl, removal_reads=float(library), control=control,
                       control_tags=ctl_tags)
 
 
@@ -523,7 +559,7 @@ def cmd_materialize(a):
         row = load_blind_rows(a.truth_depth)[tgt]
     else:
         row = validation_rows(a.tables, {tgt})[tgt]
-    proc = processing_for(row, recipe["processing"][a.truth])
+    proc = processing_for(row, recipe["processing"][a.truth], a.pipeline_2019)
     if proc.control != "none":
         proc = dataclasses.replace(proc, control=recipe["control"])
     assay, cls, cell = row["assay"], row["assay_class"], attrs.get("cell", row.get("cell", ""))
@@ -553,7 +589,10 @@ def cmd_materialize(a):
     info = {"track": tgt, "assay": assay, "assay_class": cls, "cell": cell, "truth": a.truth,
             "recipe": str(a.recipe), "recipe_sha256": sha256_file(a.recipe),
             "core": str(core_path(store, run, recipe["ensemble"], split, tgt)),
-            "processing": dataclasses.asdict(proc), "cap": cap, "rho": rho, "shrink_mean": m,
+            "processing": dataclasses.asdict(proc), "pipeline_2019": (
+                {"choice": a.pipeline_2019, **PIPELINE_2019[a.pipeline_2019]} if blind else None),
+            "removal_reads_note": (REMOVAL_PROXY_NOTE if blind and proc.removal_reads else None),
+            "cap": cap, "rho": rho, "shrink_mean": m,
             "shrink_mean_bins": "blacklist-deleted" if bl is not None else "all (no blacklist here)",
             "chroms": chroms, "conversion": sfc()[1], "eps": EPS}
     Path(str(out) + ".json").write_text(json.dumps(info, indent=1, default=str) + "\n")
@@ -602,6 +641,7 @@ def main(argv=None) -> int:
     p.add_argument("--tables", default="")
     p.add_argument("--truth-depth", default=str(REPO / "cruxvault/results/t406/blindtruth/truth_depth.tsv"))
     p.add_argument("--avg-ctl", default="")
+    p.add_argument("--pipeline-2019", choices=tuple(PIPELINE_2019), default=PIPELINE_2019_DEFAULT)
     p.add_argument("--loco-fits", default="")
     p.add_argument("--chroms", default="all")
     p.add_argument("--out", required=True)

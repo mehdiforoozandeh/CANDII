@@ -86,8 +86,38 @@ def test_recorded_blind_processing_follows_the_pipeline_record():
     for t, r in rows.items():
         rec, cor = R.processing_for(r, "recorded"), R.processing_for(r, "corrected")
         route = R.route_of(r["assay_class"])
-        assert rec.tags == min(float(r["treatment_reads_reported"]), R.PIPELINE_2019_CAP_TAGS[route])
+        cap = {"chip": 60_000_000, "dnase": 100_000_000, "atac": 100_000_000}[route]
+        assert rec.tags == min(float(r["treatment_reads_reported"]), cap)
         assert rec.run_type == "paired" and rec.removal_reads is None   # PE: no single-end dedup
-        assert rec.frag_len == (float(r["d_xcor_encode"]) if route == "chip" else R.ACC_D)
+        assert rec.frag_len == (float(r["d_xcor_encode"]) if route == "chip" else 73.0)
         assert cor.run_type == "single" and cor.dedup and cor.tags == R.CORRECTED_TAGS[route]
+        assert cor.frag_len == (float(r["d_xcor_encode"]) if route == "chip" else 150.0)
         assert (rec.control == "mixed") == (route == "chip")
+        doc = R.processing_for(r, "recorded", "docs")
+        assert doc.tags == min(float(r["treatment_reads_reported"]), 50_000_000)
+        assert doc.frag_len == (float(r["d_xcor_encode"]) if route == "chip" else 150.0)
+
+
+def test_pipeline_2019_table_is_pinned():
+    T = R.PIPELINE_2019
+    assert R.PIPELINE_2019_DEFAULT == "inferred" and set(T) == {"inferred", "docs"}
+    assert T["inferred"]["cap_tags"] == {"chip": 60_000_000, "dnase": 100_000_000, "atac": 100_000_000}
+    assert T["inferred"]["acc_window_bp"] == 73.0
+    assert T["docs"]["cap_tags"] == {"chip": 50_000_000, "dnase": 50_000_000, "atac": 50_000_000}
+    assert T["docs"]["acc_window_bp"] == 150.0
+    assert "PI ruling pending 2026-12-13" in T["inferred"]["provenance"]
+    for v in T.values():
+        assert "REPORT.md lines" in v["provenance"]
+
+
+def test_moesm2_accessibility_renders_with_the_73_bp_window():
+    S, _ = R.sfc()
+    rows = R.load_blind_rows(TRUTH_DEPTH)
+    r = next(r for r in rows.values() if r["assay_class"] == "accessibility_dnase")
+    p = R.processing_for(r, "recorded")
+    assert p.frag_len == 73.0 and p.control == "none"
+    v = np.random.default_rng(0).gamma(0.4, 2.5, 3000)
+    mu = v * p.tags * 73.0 / R.G_BP + R.EPS
+    lam = S.macs2_lambda(lambda_bg=73.0 * p.tags / S.MACS2_GSIZE_HS, treat_pileup=mu)
+    np.testing.assert_array_equal(R.render(v, None, None, p),
+                                  S.plug_in_neglog10p(mu, 1.0, lam).astype(np.float32))
