@@ -183,10 +183,14 @@ Root: [[candii]]
     - ◐ `h121` [H] [[h121_early_fusion_an_attention_over_the_same_|Early fusion: an attention over the same assay in K=8 training cells, replacing the Average input channel and fine-tuned from t401, raises sparse-set gwcorr over a matched fine-tune with no cross-cell input]] — *leaning* · weak · against
     - ○ `h122` [H] [[h122_intermediate_fusion_cross_attention_from|Intermediate fusion: cross-attention from the U-Net bottleneck or decoder features to the same assay in K=8 training cells, fine-tuned from t401 behind a zero gate, raises sparse-set gwcorr over the matched control and over early fusion]] — *open*
 - ○ `q73` [Q] [[q73_how_does_the_final_minicandi_score_on_th|**How does the final miniCANDI score on the 51 EIC blind tracks, against the published EIC board and the baselines, once the blind rows are built?**]] — *open*
+  - ○ `q106` [Q] [[q106_which_final_minicandi_recipe_ranks_first|**Which final miniCANDI recipe ranks first on the EIC validation board, the two EIC blind boards (MOESM2 original truth, MOESM4 normalized truth) and the imputation-correction-calibration board?**]] — *open*
+    - ○ `h128` [H] [[h128_max_s_formula_head_on_our_u_net_with_ext|Max's formula head on our U-Net with extended counts, trained on train+val (undeduplicated DNase-seq core), rendered at each blind experiment's recorded processing, then shrunk by the validation correlation rho, capped per assay, with the mixed control, cross-cell late fusion and a 3-seed average, ranks first on MOESM2]] — *open*
+    - ○ `h129` [H] [[h129_rendering_the_same_cores_at_the_correcte|Rendering the same cores at the corrected processing (single-end, deduplicated, 30 M reads, 50 M DNase-seq) ranks miniCANDI first on MOESM4, raw or after the organizers' quantile normalization]] — *open*
+    - ○ `h130` [H] [[h130_the_final_recipe_ranks_first_on_the_impu|The final recipe ranks first on the imputation-correction-calibration board against our ablations, eDICE, ChromImpute, Avocado and the Average]] — *open*
 
 ## Dashboard
 
-- **Questions** (93): open 25 · leaning 55 · settled 13 · parked 0
-- **Hypotheses** (84): open 19 · leaning 44 · settled 15 · parked 6
+- **Questions** (94): open 26 · leaning 55 · settled 13 · parked 0
+- **Hypotheses** (87): open 22 · leaning 44 · settled 15 · parked 6
 - **Confidence**: weak 29 · moderate 70 · strong 28
 - **Findings**: 223
