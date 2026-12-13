@@ -218,6 +218,21 @@ Held-out controls (t370 chunk C15, decision D9). Train mode only; off by default
                    unchanged (the average of a window already leaves its own cell out). A string,
                    or a listed cell with no row in `measurements.tsv`, raises ValueError.
 
+Undeduplicated DNase-seq base view (t434 chunk C7). Off by default.
+  nodedup_base_view  absent or null = today's dataset, bit for bit. A list of assays (e.g.
+                   ["DNase-seq"]): every pooled unit of a listed assay (same cell, assay,
+                   experiment, layer; `unit` = pooled) of the run's training
+                   roles (`train_roles`) that holds both a base row and a `nodedup` row gives the
+                   base role to the `nodedup` row: it is the track's `train_base` (so the Average
+                   member) and the base view of the track's targets (`_base_view`, the base leg).
+                   The unit's deduplicated base row stays an input but is never a training target
+                   (`nd_not_target`; the sampler skips every candidate pair whose target it is).
+                   Knobs are unchanged, so `withheld.tsv` refuses the same combinations as before
+                   (nodedup <-> mapq0 stays never trained). Replicate units and units without a
+                   `nodedup` row, and every assay not listed, are unchanged. Validation and
+                   blind items are unchanged. A string, an empty list or an assay outside the
+                   panel raises ValueError.
+
 Leave-one-cell-out average (`average_input`): with `config["average_h5"]` (built once by
 `build_average_h5`) it reads one per-track sum of training-cell rates and subtracts the window's
 own cell; without it, it reads every other training cell directly (small tables only). The
@@ -486,9 +501,17 @@ class OnionDataset(IterableDataset):
         self.train_tracks = self.group_tracks(self.train_roles)
         self.train_cells = sorted({c for c, _ in self.train_tracks})
         #: the training-track base view of each (cell, assay), for the average
-        self.train_base = {k: min(v, key=lambda m: (view_of(self.rows[m])[0] != "base",
-                                                     _base_rank(self.rows[m])))
-                           for k, v in self.train_tracks.items()}
+        self._init_nodedup_base_view()
+        if self.nd_base:
+            nd_ids = set(self.nd_base.values())
+            self.train_base = {k: min(v, key=lambda m: (m not in nd_ids,
+                                                         view_of(self.rows[m])[0] != "base",
+                                                         _base_rank(self.rows[m])))
+                               for k, v in self.train_tracks.items()}
+        else:
+            self.train_base = {k: min(v, key=lambda m: (view_of(self.rows[m])[0] != "base",
+                                                         _base_rank(self.rows[m])))
+                               for k, v in self.train_tracks.items()}
         self._init_control_holdout()
         self._init_train_views()
 
@@ -534,6 +557,46 @@ class OnionDataset(IterableDataset):
         if not self._sampled()[0]:
             raise ValueError(f"train_views {sorted(self.train_views)}: no training track "
                              f"keeps a view of these kinds")
+
+    def _init_nodedup_base_view(self) -> None:
+        """`nodedup_base_view` (module docstring): `nd_base` maps the deduplicated pooled base id
+        of each converted unit to its `nodedup` id; `nd_not_target` holds the former ids;
+        `nd_track_base` maps (cell, assay) to the sorted converted `nodedup` ids."""
+        self.nd_base: dict = {}
+        self.nd_not_target = frozenset()
+        self.nd_track_base: dict = {}
+        assays = self.config.get("nodedup_base_view")
+        if assays is None:
+            return
+        if isinstance(assays, str) or not list(assays):
+            raise ValueError(f"nodedup_base_view {assays!r}: want a non-empty list of assays")
+        bad = sorted({str(a) for a in assays} - set(C.TRACK_INDEX))
+        if bad:
+            raise ValueError(f"nodedup_base_view names {bad}, which are not panel assays")
+        assays = {str(a) for a in assays}
+        units: dict = {}
+        for m in sorted(self.rows):
+            r = self.rows[m]
+            if (r["in_eic"] not in self.train_roles or r["assay"] not in assays
+                    or (r.get("unit") or "").strip() != "pooled"):
+                continue
+            v = view_of(r)
+            if v not in (("base", ""), ("nodedup", "")):
+                continue
+            key = (r["cell"], r["assay"], (r.get("experiment") or "").strip(), r.get("layer", ""))
+            slot = units.setdefault(key, {})
+            if v[0] in slot:
+                raise ValueError(f"nodedup_base_view: unit {key} holds two {v[0]} rows "
+                                 f"({slot[v[0]]}, {m})")
+            slot[v[0]] = m
+        for (cell, assay, _, _), u in sorted(units.items()):
+            if "base" in u and "nodedup" in u:
+                self.nd_base[u["base"]] = u["nodedup"]
+                self.nd_track_base.setdefault((cell, assay), []).append(u["nodedup"])
+        self.nd_not_target = frozenset(self.nd_base)
+        for k in self.nd_track_base:
+            self.nd_track_base[k] = sorted(self.nd_track_base[k],
+                                           key=lambda m: _base_rank(self.rows[m]))
 
     def _init_control_holdout(self) -> None:
         """`control_holdout_cells` (module docstring, Held-out controls); train mode only."""
@@ -1030,6 +1093,8 @@ class OnionDataset(IterableDataset):
         for a in order:
             views = tracks[(cell, a)]
             for v_in, v_out in self._candidates(a in masked, views, rng):
+                if v_out in getattr(self, "nd_not_target", ()):
+                    continue
                 if self._compatible(v_in, v_out, accepted):
                     accepted.append((v_in, v_out))
                     kind = (C.KIND_IMPUTE if v_in is None
@@ -1148,6 +1213,10 @@ class OnionDataset(IterableDataset):
         row is never a candidate; an `evalonly` target is its own base view."""
         if row["in_eic"] == EVALONLY:
             return row["measurement_id"]
+        nd = [m for m in getattr(self, "nd_track_base", {}).get((row["cell"], row["assay"]), ())
+              if m in self.allowed]
+        if nd:
+            return nd[0]
         cands = [m for m in self.allowed
                  if self.rows[m]["cell"] == row["cell"] and self.rows[m]["assay"] == row["assay"]
                  and view_of(self.rows[m])[0] == "base" and self.rows[m]["in_eic"] != EVALONLY]
