@@ -150,7 +150,9 @@ def test_all_six_rung_modules_pass_the_module_check_except_unet_ladder_import():
     for r, name in registry.RUNGS.items():
         probs = AP.check_module((REPO / f"tools/minicandi/rungs/{name}.py").read_text())
         if name == "unet":   # imports ladder.model.G directly; minicandi.components exports G
-            assert probs and all("ladder.model" in p for p in probs), probs
+            # and minicandi.cross_cell (t409 cross-cell context)
+            assert probs and all("ladder.model" in p or "minicandi import cross_cell" in p
+                                 for p in probs), probs
         else:
             assert probs == [], (name, probs)
 

@@ -1,0 +1,17 @@
+measure	part	n	median	lo	hi
+gwcorr	total	0	NA	NA	NA
+gwcorr	treatment	0	NA	NA	NA
+gwcorr	control	0	NA	NA	NA
+gwcorr	interaction	0	NA	NA	NA
+mse	total	0	NA	NA	NA
+mse	treatment	0	NA	NA	NA
+mse	control	0	NA	NA	NA
+mse	interaction	0	NA	NA	NA
+nmse	total	0	NA	NA	NA
+nmse	treatment	0	NA	NA	NA
+nmse	control	0	NA	NA	NA
+nmse	interaction	0	NA	NA	NA
+mse1obs	total	0	NA	NA	NA
+mse1obs	treatment	0	NA	NA	NA
+mse1obs	control	0	NA	NA	NA
+mse1obs	interaction	0	NA	NA	NA

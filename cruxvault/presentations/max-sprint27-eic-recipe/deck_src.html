@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="prezit-arc" content="paper">
+<title>Max's EIC Recipe Sprint</title>
+<meta name="claude:search" content="A fifteen-slide lab deck that walks through a research sprint on the ENCODE Imputation Challenge: a recipe that caps, renders and shrinks imputed epigenome tracks, how it ranks against published entries, and why peak height limits the score. Arrow keys move between slides; n shows speaker notes. A paper-style talk with embedded figures.">
+<!--
+  prezit PAPER ARC · a walkthrough of Max's sprint 27 report (EIC recipe), plus two slides linking it to our blind-gap work.
+  build    python build_deck.py  ->  index.html beside this file
+  numbers  every number comes from DATA: numbers.json (Max's numbers, transcribed per report section from
+           source/report.md) and results/t406/blindset/set_summary.tsv (ours). Max's figures are embedded unchanged
+           as base64 SVG from source/figures/. Typed: panel letters, years, the sprint number and entry count 26 (literal).
+  notes    every slide carries speaker notes (press n).
+-->
+<script type="application/json" id="deck-sources">__SOURCES__</script>
+<style>
+  :root{
+    /* --- chrome ------------------------------------------------------- */
+    --paper:#faf9f7;
+    --ink:#1a1a1a;
+    --muted:#77736c;
+    --faint:#a6a29a;
+    --hair:#e6e3dd;
+    --accent:#b5462e;
+
+    /* --- semantic series colours -------------------------------------- */
+    /* One colour per arm, reused identically in chart, legend and bullets.
+       Rename the tokens to your arms; never colour by chart. */
+    --baseline:#8d8f98;
+    --arm-a:#3f7d7a;
+    --arm-b:#b5462e;
+
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow:hidden;
+  }
+
+  #progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);
+    width:0;transition:width .5s ease;z-index:50}
+
+  #deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:5.5vh 8vw 8.5vh;   /* bottom pad clears the fixed foot / counter / nav */
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s ease;   /* fade only — no slide, no zoom */
+  }
+  .slide.active{opacity:1;visibility:visible;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+
+  .wrap{width:100%;max-width:1160px;margin:0 auto}
+
+  /* --- typography ----------------------------------------------------- */
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:22px}
+  h1{font-family:var(--serif);font-weight:400;line-height:1.12;
+    font-size:clamp(30px,4.6vw,58px);letter-spacing:-.01em}
+  h2{font-weight:600;line-height:1.14;font-size:clamp(24px,3.4vw,42px);
+    letter-spacing:-.015em;margin-bottom:26px}
+  .lead{font-family:var(--serif);font-weight:400;line-height:1.32;
+    font-size:clamp(22px,2.9vw,36px);letter-spacing:-.005em}
+  .sub{color:var(--muted);font-size:clamp(15px,1.5vw,19px);line-height:1.5;
+    margin-top:22px;max-width:56ch}
+  .note{color:var(--faint);font-size:13px;line-height:1.5;margin-top:26px}
+
+  ul.pts{list-style:none;margin-top:26px;max-width:70ch}
+  ul.pts li{position:relative;padding-left:26px;margin:14px 0;
+    font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:.62em;
+    width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  ul.pts li b{color:var(--ink);font-weight:600}
+  .em{color:var(--accent);font-weight:600}
+
+  ul.pts.lg li{font-size:clamp(16px,1.65vw,21px);margin:11px 0}
+  ul.pts.cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 48px;
+    max-width:none;margin-top:18px}
+  @media (max-width:900px){ul.pts.cols{grid-template-columns:1fr}}
+
+  /* numbers the vault owns render in tabular figures so a --refresh that
+     changes a digit does not reflow the sentence around it */
+  [data-src],[data-derived]{font-variant-numeric:tabular-nums;font-weight:600}
+
+  /* --- lineage chain -------------------------------------------------- */
+  .chain{display:flex;align-items:stretch;gap:0;margin-top:34px;flex-wrap:wrap}
+  .node{flex:1;min-width:180px;border:1px solid var(--hair);border-radius:10px;
+    padding:18px 20px;background:#fff}
+  .node .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:8px}
+  .node .txt{font-size:15px;line-height:1.4;color:#2a2a2a}
+  .node.now{border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+  .node.now .lab{color:var(--accent)}
+  .arrow{display:flex;align-items:center;padding:0 12px;color:var(--faint);font-size:20px}
+
+  /* --- method pipeline ------------------------------------------------ */
+  .pipe{display:flex;align-items:flex-start;gap:0;margin-top:22px;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;padding:14px 16px;text-align:left}
+  .step .n{font-family:var(--serif);font-size:22px;color:var(--accent);line-height:1}
+  .step .t{font-size:14.5px;line-height:1.4;color:#2a2a2a;margin-top:8px}
+  .psep{color:var(--faint);font-size:18px;padding:24px 4px 0}
+
+  /* --- target callout ------------------------------------------------- */
+  .target{border-left:3px solid var(--accent);background:#fff;border-radius:0 8px 8px 0;
+    padding:16px 22px;margin-top:6px}
+  .target .tlab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:8px}
+  .target .ttxt{font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  .target .ttxt b{color:var(--ink);font-weight:600}
+
+  .cols2{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;margin-top:26px;
+    align-items:start}
+  @media (max-width:900px){.cols2{grid-template-columns:1fr}}
+  .blk .blab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;margin-bottom:14px}
+
+  /* --- chips: a short fixed list, when a table would be overkill ------ */
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{border:1px solid var(--hair);background:#fff;border-radius:8px;padding:10px 14px;line-height:1.2}
+  .chip .cn{font-size:15px;font-weight:600;color:var(--ink)}
+  .chip .cc{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+
+  /* --- tables --------------------------------------------------------- */
+  table.dtable{border-collapse:collapse;width:100%;font-size:15px}
+  table.dtable th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;text-align:left;padding:0 14px 10px 0;
+    border-bottom:1px solid var(--hair)}
+  table.dtable td{padding:11px 14px 11px 0;border-bottom:1px solid var(--hair);
+    color:#333;line-height:1.35}
+  table.dtable td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  table.dtable td.num{font-variant-numeric:tabular-nums}
+  table.dtable td .role{color:var(--muted);font-size:13px}
+
+  /* --- chart ---------------------------------------------------------- */
+  .chartbox{margin:8px 0}
+  .fig{display:flex;justify-content:center}
+  /* Cap chart height so a tall figure can never crowd out its caption bullets.
+     A full-width chart + a legend + four two-line bullets + a footnote is the
+     ceiling for one slide — check the fit after every content edit. */
+  .fig svg{width:100%;height:auto;max-height:44vh;display:block}
+  .fig.wide svg{max-width:1160px}
+  .fig.mid svg{max-width:960px}
+  .legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px;justify-content:center;
+    font-size:15px;color:var(--muted)}
+  .legend.big{font-size:16px;gap:30px}
+  .legend .item{display:flex;align-items:center;gap:9px}
+  .legend .sw{width:16px;height:16px;border-radius:3px;flex:none}
+
+  /* SVG text lives in viewBox units and gets scaled DOWN when the svg is placed
+     in a column — so everything here is sized for a projector, ~1.5x what looks
+     right on a laptop. Do not shrink these to taste. */
+  .axlbl{font:500 17px var(--sans);fill:#3a3a3a}
+  .ptitle{font:600 22px var(--sans);fill:#1a1a1a;letter-spacing:.02em}
+  .psub{font:400 14px var(--sans);fill:#8a8a8a}
+  .tick{font:400 15px var(--sans);fill:#9a9a9a}
+  .val{font:600 16px var(--sans)}
+  .cap{font:400 14px var(--sans);fill:#9a9a9a}
+  .grid{stroke:#ececea;stroke-width:1}
+  .axis{stroke:#cfccc6;stroke-width:1.2}
+  .zero{stroke:#bbb;stroke-width:1.6;stroke-dasharray:5 4}
+  .sep{stroke:#e6e3dd;stroke-width:1}
+  .barval{font:600 20px var(--sans)}
+  .mult{font:600 19px var(--sans);fill:#1a1a1a}
+  .xlab{font:600 22px var(--sans);fill:#1a1a1a}
+  .xsub{font:400 15px var(--sans);fill:#8a8a8a}
+  .ylab{font:500 18px var(--sans);fill:#8a8a8a}
+
+  /* --- chrome --------------------------------------------------------- */
+  .foot{position:fixed;bottom:20px;left:8vw;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--faint)}
+  .count{position:fixed;bottom:20px;right:8vw;font-size:12px;color:var(--faint);
+    font-variant-numeric:tabular-nums}
+  .nav{position:fixed;bottom:16px;right:calc(8vw + 64px);display:flex;gap:6px}
+  .nav button{border:1px solid var(--hair);background:#fff;color:var(--muted);
+    width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;
+    transition:border-color .2s,color .2s}
+  .nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .hint{margin-top:40px;font-size:12px;color:var(--faint)}
+  kbd{font-family:var(--sans);border:1px solid var(--hair);border-bottom-width:2px;
+    border-radius:4px;padding:1px 6px;font-size:11px;color:var(--muted);background:#fff}
+
+  /* --- speaker notes ---------------------------------------------------
+     Optional: an <aside class="notes"> inside a slide, written in <p> (an <li>
+     there counts toward the slide's 7 units). Hidden; `n` overlays the active
+     slide's notes; print puts them under each slide. A deck without notes is
+     unaffected. */
+  aside.notes{display:none}
+  body.shownotes .slide.active aside.notes{display:block;position:fixed;left:7vw;right:7vw;
+    bottom:58px;max-height:52vh;overflow:auto;background:#fff;border:1px solid var(--hair);
+    border-left:4px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:16.5px;
+    line-height:1.55;color:#333;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  aside.notes::before{content:"Speaker notes · n to close";display:block;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  aside.notes p{margin:0 0 6px}
+
+  @media print{
+    body{overflow:visible}
+    #progress,.nav,.count,.hint{display:none}
+    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;
+      height:100vh;transition:none}
+    aside.notes{display:block;margin-top:18px;border-top:1px solid #bbb;padding-top:10px;
+      font-size:12.5px;line-height:1.5;color:#333}
+  }
+
+  /* --- paper arc ------------------------------------------------------ */
+  :root{--own:#3f7d7a;--eqc:#b5462e;--data:#3f7d7a;--model:#8d8f98;--noise:#a6a29a}
+  .kicker .sec{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;
+    border-radius:4px;margin-right:12px;letter-spacing:.14em}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+  @media (max-width:900px){.cards{grid-template-columns:1fr}}
+  .card{border:1px solid var(--hair);border-top:3px solid var(--c,var(--accent));background:#fff;
+    border-radius:8px;padding:16px 18px}
+  .card .rl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--accent));
+    font-weight:700;margin-bottom:8px}
+  .card p{font-size:clamp(14px,1.4vw,17px);line-height:1.45;color:#333}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panels>div{padding:0 14px}
+  .panels .fig svg{max-height:40vh}
+  .panels>div+div{border-left:1px solid var(--hair)}
+  @media (max-width:900px){.panels{grid-template-columns:1fr}.panels>div+div{border-left:0;border-top:1px solid var(--hair)}}
+  table.dtable td.run{color:var(--own);font-weight:600}
+  table.dtable td.off{color:var(--faint)}
+</style>
+<style>
+  .fig img{max-width:100%;max-height:46vh;display:block;margin:0 auto}
+  .fig.wide img{max-height:44vh}
+  [data-src="literal"]{font-weight:inherit}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+  <!-- 1 · TITLE
+       job      the question as a headline; scope in one line
+       source   numbers.json design
+       numbers  counts from DATA
+       cut      nav hint -->
+  <section class="slide active">
+    <div class="wrap">
+      <div class="kicker">Max's EIC recipe sprint · walkthrough for the lab</div>
+      <h1>Could a recipe fixed in advance have handled the Imputation Challenge's processing difference?</h1>
+      <p class="sub">Max's sprint <span data-src="literal">27</span> (<span data-src="literal">2026-12-05</span>). Scored on the <span data-src="literal">2019</span> truth: <span id="tTracks"></span> blind tracks, <span id="tCells"></span> cell types, against <span id="tEntries"></span> published entries. Every number is Max's; the last two slides link it to our blind-gap work.</p>
+      <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> &nbsp;·&nbsp; <kbd>n</kbd> shows the speaker notes</p>
+      <aside class="notes"><p>This deck retells Max's report in the order of a paper. Figures are Max's own, embedded unchanged. The final slides are ours: what the report means for closing miniCANDI's blind gap.</p></aside>
+    </div>
+  </section>
+
+  <!-- 2 · MOTIVATION · the train/test difference
+       job      why: blind tracks were processed differently from training tracks
+       source   report section 1
+       numbers  design constants from DATA
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Motivation</span>the train/test difference</div>
+      <h2>The blind tracks were processed differently from every training track</h2>
+      <div class="cards" style="grid-template-columns:1fr 1fr">
+        <div class="card" style="--c:var(--baseline)"><div class="rl">Typical training track</div><p>Single-end reads, <span id="tTrLo"></span> to <span id="tTrHi"></span> million tags, <b>deduplicated</b> (reads sharing a start position and strand collapse to one). Deduplication caps how tall a peak can get.</p></div>
+        <div class="card" style="--c:var(--accent)"><div class="rl">Blind track (<span data-src="literal">2019</span> truth)</div><p>Paired-end reads, about <span id="tBlTags"></span> million tags, <b>no single-end deduplication</b>. Peaks are as tall as the library's actual enrichment.</p></div>
+      </div>
+      <p class="note">The organizers later re-scored on a corrected truth (single-end reprocessing, quantile-normalized: our normalized board). Max scores only the uncorrected <span data-src="literal">2019</span> truth, because the question is whether the difference could be handled in advance.</p>
+      <aside class="notes"><p>Each track is the peak caller's minus log ten p-value in twenty-five base-pair bins. The same library processed two ways gives two different tracks, with very different peak heights for strong libraries.</p></aside>
+    </div>
+  </section>
+
+  <!-- 3 · METHOD · the scoring identity
+       job      raw R squared splits into where (r) and how tall (s)
+       source   report section 1, "the raw scale: one identity"
+       numbers  the worked example from DATA
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>one identity drives the whole sprint</div>
+      <h2><span data-src="literal">Raw R² = r² − (s − r)²</span>: one part for where the signal is, one for how tall</h2>
+      <div class="fig mid" id="figIdentity"></div>
+      <ul class="pts">
+        <li><b>Raw <span data-src="literal">R²</span></b> = <span data-src="literal">1</span> − squared error ÷ variance of the truth, on raw <span data-src="literal">−log10</span> p (the challenge's squared error, normalized per track).</li>
+        <li><b>r</b> = genome-wide correlation with the truth (our gwcorr). <b>s</b> = height ratio, the prediction's standard deviation over the truth's.</li>
+        <li>The best height is <b>s = r</b>: a prediction should be shorter than the truth by its own correlation. Overshooting is expensive.</li>
+      </ul>
+      <aside class="notes"><p>The first term, r squared, is attainable: what the prediction would score at its best height. The second term is the loss from having the wrong height. The chart shows the score for a prediction with a fixed correlation as its height changes.</p></aside>
+    </div>
+  </section>
+
+  <!-- 4 · METHOD · the recipe
+       job      the three steps, all fixed from training and validation data
+       source   report section 2, Figure 1
+       numbers  rho range from DATA
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>the final recipe</div>
+      <h2>Cap the core value, render it at the requested processing, shrink by the validation correlation</h2>
+      <div class="fig mid"><img id="fRecipe" alt="Max's Figure 1: the recipe"></div>
+      <ul class="pts">
+        <li><b>Core value</b>: fold enrichment before deduplication; fixed formulas <b>render</b> it into the <span data-src="literal">−log10</span> p track a given processing (depth, read length, fragment length, deduplication) would report.</li>
+        <li><b>Shrink</b>: prediction = mean + ρ·(rendering − mean), with ρ the validation correlation of the mark group (<span id="tRhoLo"></span> to <span id="tRhoHi"></span>). Applied to the Average and to an ensemble of <span id="tTrain"></span> miniCANDI trainings.</li>
+      </ul>
+      <p class="note">Figure: Max's report, Figure <span data-src="literal">1</span>, embedded unchanged. Max's miniCANDI carries his formula head; it is not our blind entry.</p>
+      <aside class="notes"><p>Everything in the top row of the figure is known in advance. The truth also depends on two things no processing record holds: how strongly the individual library is enriched, and where the imputer is wrong.</p></aside>
+    </div>
+  </section>
+
+  <!-- 5 · METHOD · design and pre-registration
+       job      the grid of arms (the deck's one table) and the registration tally
+       source   report sections 2 and Summary
+       numbers  counts from DATA
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>arms and pre-registration</div>
+      <h2>Two imputers, two processings, two scores; every line registered before its own result</h2>
+      <table class="dtable">
+        <thead><tr><th>imputer</th><th>rendered at typical processing</th><th>rendered at requested processing</th><th>scored by</th></tr></thead>
+        <tbody>
+          <tr><td>The Average (training libraries, own cell type left out)</td><td class="run">run</td><td class="run">run</td><td>board rank and mean raw <span data-src="literal">R²</span></td></tr>
+          <tr><td>miniCANDI, each training alone</td><td class="off">not run</td><td class="run">run</td><td>board rank and mean raw <span data-src="literal">R²</span></td></tr>
+          <tr><td>miniCANDI ensemble (mean of the core values)</td><td class="run">run</td><td class="run">run</td><td>board rank and mean raw <span data-src="literal">R²</span></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Pre-registered (fixed in writing before the result): <span id="tLines"></span> pass/fail lines (<span id="tRows"></span> rows): <span id="tPass"></span> pass, <span id="tFail"></span> fail, <span id="tMixed"></span> mixed. But the design grew over <span id="tAmend"></span> dated amendments, each written after seeing the blind scores of the earlier ones. No number is fitted on a blind track; the design is not blind.</p>
+      <aside class="notes"><p>The board is the challenge's own ranking: nine metrics per track, ranks combined, repeated on ten chromosome resamples; lower is better. Mean raw R squared is averaged over the blind tracks, with a bootstrap over cell types.</p></aside>
+    </div>
+  </section>
+
+  <!-- 6 · RESULTS · (a) the registered recipe failed; shrinking repaired it
+       job      keep the negative: the first registered recipe failed
+       source   report 3.1
+       numbers  DATA.registered_first
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(a) the recipe registered first</div>
+      <h2>The recipe registered first failed, because its broad-mark peaks were too tall</h2>
+      <div class="fig mid" id="figFirst"></div>
+      <ul class="pts">
+        <li>Rendering at the requested processing changed mean raw <span data-src="literal">R²</span> by <span id="tFirst"></span> against typical processing (the Average as imputer): broad domains came out taller than the truth, while their correlation was only about a quarter.</li>
+        <li>Shrinking by the validation correlation repaired it: <span id="tShrunk"></span> above the previous best guess, still rank <span id="tShrunkRank"></span> of <span data-src="literal">26</span> on mean raw <span data-src="literal">R²</span>.</li>
+      </ul>
+      <aside class="notes"><p>This is the identity at work. With a correlation near a quarter, the best height is a quarter of the truth's, so a rendering taller than the truth scores far below zero.</p></aside>
+    </div>
+  </section>
+
+  <!-- 7 · RESULTS · (b) first on the board
+       job      headline: first of 26 on the challenge's own ranking
+       source   report 3.3, Figure 3
+       numbers  DATA.board
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(b) the challenge's own ranking</div>
+      <h2>On the board the recipe places first, by a wide margin with the miniCANDI ensemble</h2>
+      <div class="fig wide"><img id="fBoard" alt="Max's Figure 3: board placements"></div>
+      <ul class="pts">
+        <li>Ensemble, requested processing: <span id="tBoardEns"></span> against <span id="tBoardBest"></span> for the best published entry (lower is better), first in all ten resamples. The Average under the same recipe is also first (<span id="tBoardAvg"></span>).</li>
+        <li>Each training alone: <span id="tSingle"></span>. One training in three misses first place; the trainings differ mainly in peak height.</li>
+      </ul>
+      <p class="note">Figure: Max's report, Figure <span data-src="literal">3</span>. The ensemble's first place was not a registered line; the Average's (without the cap) was, and passed.</p>
+      <aside class="notes"><p>The board caps the cost of a bad track and two of its nine metrics are correlations, so it is kinder to the recipe than mean raw R squared. Even the earlier best guess at typical processing placed first by a small margin.</p></aside>
+    </div>
+  </section>
+
+  <!-- 8 · RESULTS · (c) mean raw R2: a tie with the best entry
+       job      the squared-error score: tie overall, first on histones, weak on accessibility
+       source   report 3.2, Figure 2
+       numbers  DATA.raw_r2
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(c) mean raw <span data-src="literal">R²</span></div>
+      <h2>On mean raw <span data-src="literal">R²</span> the ensemble ties the best entry; the requested processing is worth a clear gain</h2>
+      <div class="fig wide"><img id="fFinal" alt="Max's Figure 2: raw R squared by assay group"></div>
+      <ul class="pts">
+        <li>Ensemble <span id="tR2Ens"></span> (rank <span id="tR2Rank"></span>) against <span id="tR2Best"></span>: difference <span id="tR2Diff"></span>. Requested minus typical processing: <span id="tR2Req"></span>.</li>
+        <li>First on the histone-mark tracks (subset chosen afterwards); DNase-seq and ATAC-seq rank <span id="tAccLo"></span> to <span id="tAccHi"></span> of <span data-src="literal">26</span>.</li>
+      </ul>
+      <aside class="notes"><p>Square brackets are ninety-five percent confidence intervals from a bootstrap over the blind cell types. The tie with the best entry is a statistical tie in both directions. The requested-processing gain is the comparison that failed in the previous sprint.</p></aside>
+    </div>
+  </section>
+
+  <!-- 9 · RESULTS · (d) the recipe loses to height what the best entries lost
+       job      decomposition: attainable vs lost to height
+       source   report 3.4, Figure 4
+       numbers  DATA.height
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(d) attainable against lost to height</div>
+      <h2>The recipe sets height as well as the best <span data-src="literal">2019</span> entries did, and no better</h2>
+      <div class="fig mid"><img id="fDecomp" alt="Max's Figure 4: attainable against achieved"></div>
+      <ul class="pts">
+        <li>Ensemble: attainable <span id="tAttE"></span>, lost to height <span id="tLostE"></span>. Best entry: <span id="tAttB"></span> and <span id="tLostB"></span>.</li>
+        <li>No published entry keeps more than about <span id="tKeepMax"></span>% of its attainable score; the median keeps <span id="tKeepMed"></span>%.</li>
+      </ul>
+      <aside class="notes"><p>Attainable is r squared: what a prediction would score at its best height. The vertical gap to the diagonal is the loss from height alone. Every entry, ours included, loses a large share to height.</p></aside>
+    </div>
+  </section>
+
+  <!-- 10 · RESULTS · (e) height belongs to the library
+       job      deduplication caps strong libraries; enrichment varies between libraries
+       source   report 3.5, Figure 5
+       numbers  DATA.height
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(e) where the height error comes from</div>
+      <h2>Height is a property of the library, and deduplicated training tracks understate strong libraries</h2>
+      <div class="fig mid"><img id="fDedup" alt="Max's Figure 5: height ratio against the two truths"></div>
+      <ul class="pts">
+        <li>Against the <span data-src="literal">2019</span> truth the rendering is too short: height ratio <span id="tRatioK4"></span> for <span data-src="literal">H3K4me3</span> and <span id="tRatioDn"></span> for DNase-seq. Against our single-end tracks of the same libraries it is right.</li>
+        <li>An Average rebuilt without deduplication fixes DNase-seq height (<span id="tNodedupDn"></span>). Enrichment still differs about <span id="tSpread"></span>-fold between libraries of one assay, and nothing known in advance says where a blind library falls.</li>
+      </ul>
+      <aside class="notes"><p>Deduplication keeps at most one read per position and strand, so every strong library's peaks stop at the same cap. The uncapped two thousand nineteen processing shows the library's true enrichment instead. The rebuilt Average is not a fix by itself: duplicated reads ruin ATAC-seq and <span data-src="literal">H3K9me3</span>.</p></aside>
+    </div>
+  </section>
+
+  <!-- 11 · RESULTS · (f) the foresight ladder
+       job      how much extra knowledge would be enough
+       source   report section 4, Figure 6
+       numbers  DATA.foresight
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(f) what foresight would be enough</div>
+      <h2>One height per assay lifts the ensemble above the best entry, clearly only when the heights are exact</h2>
+      <div class="fig mid"><img id="fLadder" alt="Max's Figure 6: the foresight ladder"></div>
+      <ul class="pts">
+        <li><span id="tNAssay"></span> numbers (one per assay): <span id="tEst"></span> when estimated from the other blind cell types (vs best entry <span id="tEstD"></span>), <span id="tExact"></span> when exact (<span id="tExactD"></span>).</li>
+        <li>DNase-seq is a pure height error: one number takes it from <span id="tDnFrom"></span> to <span id="tDnLo"></span>–<span id="tDnHi"></span>. These rungs use the blind tracks: a measurement of value, not a method.</li>
+      </ul>
+      <aside class="notes"><p>Left of the vertical line everything is known in advance; right of it each rung uses more knowledge of the blind libraries. The per-library rungs are upper bounds, fitted on each library's own blind track.</p></aside>
+    </div>
+  </section>
+
+  <!-- 12 · RESULTS · (g) the caveat on other batches
+       job      keep the negative: on training libraries the frozen recipe's mean is negative
+       source   report section 4, Figure 7
+       numbers  DATA.frozen
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(g) the frozen recipe on other libraries</div>
+      <h2>On the training batch's own libraries the frozen recipe overshoots weak libraries</h2>
+      <div class="fig mid"><img id="fFrozen" alt="Max's Figure 7: recipe height on training and blind batches"></div>
+      <ul class="pts">
+        <li>Average, <span id="tFzN"></span> training and validation libraries: median raw <span data-src="literal">R²</span> <span id="tFzMed"></span>, mean <span id="tFzMean"></span>; <span id="tFzBelow"></span>% score below zero.</li>
+        <li>miniCANDI on its <span id="tMcN"></span> validation libraries: median <span id="tMcMed"></span>, mean <span id="tMcMean"></span>. The blind batch happened to hold almost no weak sharp-assay libraries.</li>
+      </ul>
+      <aside class="notes"><p>The truth in this check is a formula p-value from each library's own reads, not a <span data-src="literal">MACS2</span> track, so the levels are not comparable with blind scores. The point is the spread: the recipe's raw R squared on a new batch depends on how strong that batch's libraries are. This check was exploratory and run last.</p></aside>
+    </div>
+  </section>
+
+  <!-- 13 · DISCUSSION · ruled in, ruled out, limitations
+       job      what the report establishes and does not
+       source   report Summary and section 6
+       numbers  restated
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>what it rules in and out</div>
+      <h2>Processing-aware rendering plus shrinkage wins the board; library strength is the missing input</h2>
+      <div class="cols2">
+        <div class="blk"><div class="blab">Ruled in</div><ul class="pts">
+          <li>Rendering at the requested processing beats typical processing for miniCANDI.</li>
+          <li>Shrinking toward the mean by the validation correlation fixes the broad-mark overshoot.</li>
+          <li>Averaging trainings stabilizes height: <span id="tEnsGain"></span> on raw <span data-src="literal">R²</span>.</li>
+        </ul></div>
+        <div class="blk"><div class="blab">Limitations</div><ul class="pts">
+          <li>The design was assembled while seeing blind scores (<span id="tAmend2"></span> amendments).</li>
+          <li>One benchmark of <span id="tTracks2"></span> tracks; DNase-seq and ATAC-seq unsolved.</li>
+          <li>The mean raw <span data-src="literal">R²</span> does not carry to batches with weak libraries.</li>
+        </ul></div>
+      </div>
+      <aside class="notes"><p>Max's own next steps are a prospective test on libraries outside the challenge, a library-strength input to the formula head, and a deduplication-free core for DNase-seq. The first needs data outside the challenge, which our fairness rule forbids for our entry.</p></aside>
+    </div>
+  </section>
+
+  <!-- 14 · DISCUSSION · what it means for our blind gap
+       job      link Max's findings to our correlation-gap diagnosis
+       source   numbers.json; results/t406/blindset/set_summary.tsv
+       numbers  ours from DATA.ours, restated
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>what it means for our blind gap</div>
+      <h2>Our gap is in correlation (r); Max's recipe works on height (s), so the two attack different terms</h2>
+      <div class="fig mid" id="figOurs"></div>
+      <ul class="pts">
+        <li>Shrinking does not change r, and <span data-src="literal">r²</span> is the ceiling of raw <span data-src="literal">R²</span>: our correlation work raises the ceiling Max's recipe then reaches.</li>
+        <li>Max confirms our DNase-seq reading: its <span data-src="literal">2019</span> truth deficit is height from deduplication, not position. It does not move our median.</li>
+      </ul>
+      <aside class="notes"><p>The chart shows our own blind-set diagnosis: miniCANDI minus the p-value Average in genome-wide correlation, per target median, with ninety-five percent confidence intervals. On both blind truths the difference is a statistical tie. The board ranks nine metrics, seven of them squared errors, so a height recipe can move our board rank even where correlation is tied.</p></aside>
+    </div>
+  </section>
+
+  <!-- 15 · DISCUSSION · options
+       job      options for the PI to pick the next phase; no ranking
+       source   restated
+       numbers  none
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>options for the next phase</div>
+      <h2>Options for closing the blind gap, now that Max's recipe exists</h2>
+      <div class="cards" style="grid-template-columns:1fr 1fr">
+        <div class="card"><div class="rl">Option A · adopt the recipe for our entry</div><p>Render our miniCANDI at the requested processing, cap and shrink by our validation correlation; validate on the paired-end fold and sparse validation. Re-scoring plus a formula-head port. Teaches whether height alone lifts our board rank.</p></div>
+        <div class="card"><div class="rl">Option B · keep improving correlation</div><p>The broad-histone deficit and the raw-versus-normalized scoring lead, on validation only. Re-scoring, about a day. Raises r, the ceiling for any height recipe.</p></div>
+        <div class="card"><div class="rl">Option C · both, in sequence</div><p>B first, then A on the improved model, then one blind score with a three-seed ensemble. A few days. Teaches whether the gains add.</p></div>
+        <div class="card"><div class="rl">Option D · a deduplication-free core for DNase-seq</div><p>Train on cores built without deduplication, as Max proposes. A retrain. Fixes DNase-seq height on the original truth only.</p></div>
+      </div>
+      <aside class="notes"><p>These options carry no ranking on the slide; the choice is the PI's. Every option keeps our fairness rules: challenge data only, choices on validation only, one blind score per passing fix.</p></aside>
+    </div>
+  </section>
+
+</div>
+<div class="foot">Max's EIC recipe sprint · walkthrough</div>
+<div class="nav"><button id="prev" aria-label="previous">&larr;</button><button id="next" aria-label="next">&rarr;</button></div>
+<div class="count"><span id="cur"></span> / <span id="tot"></span></div>
+
+<script>
+/* Every number comes from DATA (Max's numbers.json and our blind-set table), embedded by build_deck.py. */
+const DATA = __DATA__;
+const put=(id,html)=>{const e=document.getElementById(id); if(e) e.innerHTML=html;};
+const f3=v=>v.toFixed(3), f2=v=>v.toFixed(2);
+const s3=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3);
+const ci=x=>`${s3(x.v)} [${s3(x.lo)}, ${s3(x.hi)}]${x.lo<=0&&x.hi>=0?' · not significant (CI includes zero)':''}`;
+const nth=n=>n+(n%10==1&&n!=11?'st':n%10==2&&n!=12?'nd':n%10==3&&n!=13?'rd':'th');
+const d=DATA.design, b=DATA.board, r=DATA.raw_r2, h=DATA.height, fs=DATA.foresight, fz=DATA.frozen, rf=DATA.registered_first;
+for(const [id,f] of [['fRecipe','recipe'],['fBoard','board'],['fFinal','final'],['fDecomp','decompose'],['fDedup','dedup'],['fLadder','ladder'],['fFrozen','frozen_cal']]){
+  const e=document.getElementById(id); e.src=DATA.fig[f]; }
+
+/* prose numbers */
+put('tTracks',d.blind_tracks); put('tTracks2',d.blind_tracks); put('tCells',d.blind_cells); put('tEntries',d.entries);
+put('tTrLo',d.train_tags_lo_M); put('tTrHi',d.train_tags_hi_M); put('tBlTags',d.blind_tags_M);
+put('tRhoLo',f2(d.rho_lo)); put('tRhoHi',f2(d.rho_hi)); put('tTrain',d.trainings);
+put('tLines',d.lines); put('tRows',d.line_rows); put('tPass',d.rows_pass); put('tFail',d.rows_fail); put('tMixed',d.rows_mixed);
+put('tAmend',d.amendments); put('tAmend2',d.amendments);
+put('tFirst',ci(rf)); put('tShrunk',ci(rf.shrunk_gain)); put('tShrunkRank',rf.shrunk_rank);
+put('tBoardEns',f3(b.ens_requested)); put('tBoardBest',f3(b.best_entry)); put('tBoardAvg',f3(b.avg_shrunk_requested));
+put('tSingle',b.single.map((v,i)=>`${f3(v)} (${nth(b.single_rank[i])})`).join(', '));
+put('tR2Ens',f3(r.ens)); put('tR2Rank',r.ens_rank); put('tR2Best',f3(r.best_entry)); put('tR2Diff',ci(r.diff_best)); put('tR2Req',ci(r.req_minus_typ));
+put('tAccLo',r.acc_rank_lo); put('tAccHi',r.acc_rank_hi); put('tEnsGain',ci(r.ensemble_gain));
+put('tAttE',f3(h.ens_attainable)); put('tLostE',f3(h.ens_lost)); put('tAttB',f3(h.best_attainable)); put('tLostB',f3(h.best_lost));
+put('tKeepMax',h.keep_max_pct); put('tKeepMed',h.keep_median_pct);
+put('tRatioK4',f2(h.ratio_h3k4me3)); put('tRatioDn',f2(h.ratio_dnase)); put('tNodedupDn',f2(h.nodedup_dnase)); put('tSpread',h.lib_fold_spread);
+put('tNAssay',fs.n_assay); put('tEst',f3(fs.assay_est_ens)); put('tEstD',ci(fs.assay_est_diff)); put('tExact',f3(fs.assay_exact_ens)); put('tExactD',ci(fs.assay_exact_diff));
+put('tDnFrom',f3(fs.dnase_from)); put('tDnLo',f2(fs.dnase_lo)); put('tDnHi',f2(fs.dnase_hi));
+put('tFzN',fz.n_libs); put('tFzMed',s3(fz.avg_median)); put('tFzMean',`${s3(fz.avg_mean)} [${s3(fz.avg_mean_lo)}, ${s3(fz.avg_mean_hi)}]`); put('tFzBelow',fz.below_zero_pct);
+put('tMcN',fz.mc_n); put('tMcMed',s3(fz.mc_median)); put('tMcMean',s3(fz.mc_mean));
+
+/* (a) forest: the registered recipe and the shrink repair, the Average as imputer */
+function forest(title, rows, dmin, dmax, step, W=980, Lg=380){
+  const H=110+rows.length*86,R=40,top=78,bottom=56, pW=W-Lg-R, pB=H-bottom, xx=v=>Lg+(v-dmin)/(dmax-dmin)*pW;
+  const y=i=>top+(pB-top)*((i+0.5)/rows.length);
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><text x="16" y="34" class="ptitle">${title}</text>`;
+  for(let t=dmin;t<=dmax+1e-9;t+=step){ s+=`<line x1="${xx(t)}" y1="${top-8}" x2="${xx(t)}" y2="${pB}" class="grid"/><text x="${xx(t)}" y="${pB+26}" text-anchor="middle" class="tick">${s3(t).replace(/0+$/,'').replace(/\.$/,'')||'0'}</text>`; }
+  s+=`<line x1="${xx(0)}" y1="${top-12}" x2="${xx(0)}" y2="${pB}" class="zero"/>`;
+  rows.forEach((r,i)=>{ s+=`<text x="${Lg-20}" y="${y(i)+6}" text-anchor="end" class="axlbl">${r.lab}</text>
+    <line x1="${xx(r.lo)}" y1="${y(i)}" x2="${xx(r.hi)}" y2="${y(i)}" stroke="${r.col}" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="${xx(r.v)}" cy="${y(i)}" r="6" fill="${r.col}"/>
+    <text x="${xx(r.v)}" y="${y(i)-14}" text-anchor="middle" class="val" fill="${r.col}">${s3(r.v)}${r.lo<=0&&r.hi>=0?' · not significant':''}</text>`; });
+  return s+`<text x="${Lg+pW}" y="${H-8}" text-anchor="end" class="cap">${rows.cap}</text></svg>`;
+}
+const fr=[{lab:'Registered recipe: requested − typical',...rf,col:'var(--arm-b)'},{lab:'Shrunk rendering − earlier best guess',...rf.shrunk_gain,col:'var(--arm-a)'}];
+fr.cap='difference in mean raw R², the Average as imputer, 95% CI (bootstrap over cell types)';
+put('figFirst', forest('(a) Mean raw R² differences, 2019 truth', fr, -0.5, 0.25, 0.25));
+const ou=[{lab:'Sparse validation',...DATA.ours.sparse,col:'var(--arm-a)'},{lab:'Blind, original truth',...DATA.ours.moesm2,col:'var(--arm-b)'},{lab:'Blind, normalized truth',...DATA.ours.moesm4,col:'var(--arm-b)'}];
+ou.cap='our miniCANDI − p-value Average, median per-target genome-wide correlation, 95% CI';
+put('figOurs', forest('Our blind-set diagnosis: the correlation term r', ou, -0.05, 0.1, 0.05));
+
+/* method schematic: raw R2 against height ratio s for a fixed r */
+(function(){
+  const ex=DATA.identity_example, rr=ex.r, W=900,H=330,L=90,R=40,T=56,B=60, smax=2.2, ymin=-2.2, ymax=0.5;
+  const xx=s=>L+s/smax*(W-L-R), yy=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
+  let p=''; for(let s=0;s<=smax+1e-9;s+=0.02){ const v=rr*rr-(s-rr)*(s-rr); p+=(p?'L':'M')+xx(s).toFixed(1)+','+yy(v).toFixed(1); }
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><text x="16" y="30" class="ptitle">Raw R² for a prediction with correlation r = ${rr}</text>`;
+  s+=`<line x1="${L}" y1="${yy(0)}" x2="${W-R}" y2="${yy(0)}" class="zero"/><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" class="axis"/>`;
+  [0,0.5,1,1.5,2].forEach(t=>{s+=`<text x="${xx(t)}" y="${H-B+26}" text-anchor="middle" class="tick">${t}</text>`;});
+  s+=`<path d="${p}" fill="none" stroke="var(--arm-a)" stroke-width="3.4"/>`;
+  [[rr,ex.best,'best height (s = r)'],[1,ex.at_truth,"truth's height"],[2,ex.at_twice,'twice the truth']].forEach(([sv,v,l])=>{
+    s+=`<circle cx="${xx(sv)}" cy="${yy(v)}" r="7" fill="var(--arm-b)"/><text x="${sv>1.5?xx(sv)-14:xx(sv)+12}" text-anchor="${sv>1.5?'end':'start'}" y="${yy(v)-12}" class="val" fill="var(--arm-b)">${l}: ${s3(v).replace('+0.000','0')}</text>`;});
+  s+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" class="axlbl">height ratio s (prediction SD ÷ truth SD)</text>`;
+  put('figIdentity', s+'</svg>');
+})();
+
+/* navigation and speaker notes, as in the prezit template */
+/* navigation and speaker notes — as in assets/deck.html */
+const slides=[...document.querySelectorAll('.slide')];
+const tot=slides.length; let cur=0;
+document.getElementById('tot').textContent=tot;
+function show(i){
+  cur=Math.max(0,Math.min(tot-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('cur').textContent=cur+1;
+  document.getElementById('progress').style.width=((cur+1)/tot*100)+'%';
+}
+const next=()=>show(cur+1), prev=()=>show(cur-1);
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+window.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0);}
+  else if(e.key==='End'){show(tot-1);}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();document.body.classList.toggle('shownotes');}
+  else if(e.key==='Escape'){document.body.classList.remove('shownotes');}
+});
+show(0);
+</script>
+</body>
+</html>

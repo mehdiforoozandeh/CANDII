@@ -1,0 +1,13 @@
+board	experiment	track	measure	value	rank_among_entrants	n_entrants	best_entrant	median_entrant	worst_entrant	note
+validation	C02M22	raw	nmse	0						mse(all23) / var(truth), blacklist bins deleted
+validation	C02M22	raw	mse	0	1	10	0.6241527016	13.08135954	52.30664721	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	gwcorr	1	1	10	0.765636794	0.6023793963	0.2310388649	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	gwspear	1	1	10	0.1894674888	0.04085120969	-0.1025570649	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	mseprom	0	1	10	5.994568593	152.2460453	559.0474334	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	msegene	0	1	10	1.036015149	23.33730827	92.85566844	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	mseenh	0	1	10	2.05527552	53.20220682	263.5026216	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	msevar	0		10		3884.215056		not ranked: MOESM6's msevar weights are not reproduced
+validation	C02M22	raw	mse1obs	0	1	10	52.08668234	1133.773016	4175.507588	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	mse1imp	0	1	10	51.0422707	1254.691244	5209.30315	mean over bootstraps 0-9 (MOESM6 has no all23)
+validation	C02M22	raw	combined_rank	1		11				min 1 max 1 over bootstraps 0-9
+validation	all	raw	leaderboard_position	10		11				rank_stat 10 score_mean 0.490741; 1 of 45 scored, unscored count as worst: C03M02 C04M16 C09M20 C10M17 C12M16 C12M32 C13M20 C16M17 C17M04 C17M19 C17M29 C17M32 C18M21 C18M25 C20M22 C23M03 C23M07 C23M26 C23M34 C24M17 C24M25 C25M21 C25M26 C27M03 C27M13 C27M24 C27M26 C29M29 C31M25 C32M08 C32M12 C32M20 C34M02 C34M32 C36M18 C37M29 C45M22 C46M10 C46M18 C46M21 C46M35 C47M18 C48M16 C50M02

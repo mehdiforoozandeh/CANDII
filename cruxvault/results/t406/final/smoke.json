@@ -1,0 +1,48 @@
+{
+ "config_keys_changed": [
+  "average_h5",
+  "final_model",
+  "train_on_validation"
+ ],
+ "tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+ "tables_sha256_base_run": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+ "tables_match": true,
+ "base_train_tracks": 305,
+ "base_train_cells": 52,
+ "final_train_tracks": 350,
+ "final_train_cells": 52,
+ "val_tracks_in_tables": 46,
+ "val_tracks_added": 45,
+ "added_not_val": [],
+ "base_dropped": [],
+ "mixed_role_tracks": [
+  "('C02', 'chipseq-control')"
+ ],
+ "blind_rows_in_training": [],
+ "mixed_allowed": {
+  "C02|chipseq-control": "C02 holds a train control (ENCSR828HXJ) and a val control (ENCSR815BDB); the final dataset takes ENCSR815BDB as base view, and the train+val Average (tools/t406/final_average.py build) sums it; role check Fir 9905260"
+ },
+ "average_h5": "/scratch/mforooz/t406/E6/aux/eic_v1_3_trainval_average.h5",
+ "average_bad_ids": {},
+ "mixed_in_average": {
+  "C02|chipseq-control": {
+   "summed": [
+    "ENCSR815BDB.pooled.uniform.base"
+   ],
+   "final_base": "ENCSR815BDB.pooled.uniform.base",
+   "train_rows": [
+    "ENCSR815BDB",
+    "ENCSR828HXJ"
+   ]
+  }
+ },
+ "final_train_roles": [
+  "train",
+  "val"
+ ],
+ "batches": [
+  8,
+  8
+ ],
+ "ok": true
+}

@@ -125,3 +125,59 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-11-29T11:42Z blind array 28973115 ended: 11 of 12 tasks COMPLETED (2:41-11:11 h, peak 20.3 GB); task 4 (cell 19) TIMEOUT at 14 h with 4 of 6 targets done, 5th at chr14
 - 2026-12-01T19:53Z SUBMITTED cell 19 resume 29236714 on Nibi (--array=4, --exclude=c485); PI yes via foreman; never resubmit
 - 2026-12-01T19:55Z Avocado chain done (91 COMPLETED, 45 bigwigs); blind and Avocado scoring dispatched to two agents (D26)
+- 2026-12-01T19:55Z glossary: blocked reply with c485
+- 2026-12-01T20:37Z PI merged PR 63 and PR 64 (foreman); new branch implementation/t390-eic-blind-scoring from origin/main for scoring and run state
+- 2026-12-01T21:13Z Avocado (training-only) validation board DONE: 5 of 11, mean combined rank 5.54 vs miniCANDI 3.22; jointly 6 of 12 vs 1 of 12; 17.98 CPU-h; results/t390/val_avocado, commit 1479d1df
+- 2026-12-01T21:13Z glossary: blocked reply with nmse
+- 2026-12-01T23:13Z Blind boards DONE (46 of 51): MOESM2 raw 17 of 26, capped 21 of 26; MOESM4 raw 18, capped 17; commit 9532844c; PI asked about ATAC route and the cap
+- 2026-12-02T00:18Z PI: issue 72 opened on the blind gap; ATAC route approved (D28)
+- 2026-12-02T00:19Z glossary: blocked reply with skew
+- 2026-12-02T00:23Z glossary: blocked reply with optimizer, outweigh
+- 2026-12-02T00:23Z glossary: blocked reply with adamw
+- 2026-12-02T00:23Z glossary: admitted 'AdamW' (field: Papers with Code)
+- 2026-12-02T00:23Z glossary: blocked reply with gradient
+- 2026-12-02T01:26Z ATAC route verified (b7d331ea): blind boards 49 of 51; MOESM2 raw 17 of 26 unchanged, mean rank 14.75; capped MOESM4 16; 2.06 CPU-h. Observed-count test on 4 training ATAC tracks nMSE 0.10-0.33. Cell 19 resume 29236714 COMPLETED; cell 19 scoring dispatched to an agent (10 CPU-h cap).
+- 2026-12-02T01:26Z glossary: blocked reply with c12m01, c19m22, c19m29, c31m01, c38m01, ddf, macs2, moesm2, moesm4, nmse
+- 2026-12-02T01:27Z glossary: rejected 'C12M01' (coinage: 0 titles in Europe PMC and OpenAlex)
+- 2026-12-02T01:27Z glossary: rejected 'C31M01' (coinage: 0 titles in Europe PMC and OpenAlex)
+- 2026-12-02T01:27Z glossary: rejected 'C38M01' (coinage: 0 titles in Europe PMC and OpenAlex)
+- 2026-12-02T01:27Z glossary: rejected 'C19M29' (coinage: 0 titles in Europe PMC and OpenAlex)
+- 2026-12-02T02:07Z Cell 19 scoring submitted on Nibi: cap build 29260968 done; raw 29260969-71,29260993; capped 29261413-16. Nibi tunnel down (exit 69) before collection; nothing committed. Never resubmit these.
+- 2026-12-02T02:38Z Blind boards 51 of 51 (696bf204): raw MOESM2 17 of 26 mean 14.49; raw MOESM4 17, 13.78; capped MOESM2 21, 20.15; capped MOESM4 16, 13.88. Cell 19: 2.66 CPU-h. Cap worse than raw on 33 of 51 MOESM2.
+- 2026-12-02T02:38Z glossary: blocked reply with nmse
+- 2026-12-02T06:19Z glossary: blocked reply with c40m16, c40m17, c40m18
+- 2026-12-02T06:20Z glossary: rejected 'C40M16' (coinage: 0 titles in Europe PMC and OpenAlex)
+- 2026-12-02T06:20Z glossary: rejected 'C40M18' (coinage: 0 titles in Europe PMC and OpenAlex)
+- 2026-12-02T06:53Z glossary: blocked reply with c19
+- 2026-12-02T07:06Z glossary: blocked reply with hotspots
+- 2026-12-02T07:06Z glossary: blocked reply with recur
+- 2026-12-02T07:08Z glossary: blocked reply with moesm2, moesm4, nmse
+- 2026-12-02T07:53Z glossary: blocked reply with b0, b1, b2, sharpness
+- 2026-12-02T08:06Z glossary: blocked reply with enlarges
+- 2026-12-02T08:07Z glossary: blocked reply with nmse
+- 2026-12-02T08:11Z glossary: blocked reply with centromeres
+- 2026-12-02T08:11Z glossary: admitted 'centromere' (field: MeSH)
+- 2026-12-02T08:14Z glossary: blocked reply with nmse
+- 2026-12-02T08:49Z glossary: blocked reply with d37
+- 2026-12-02T12:08Z glossary: blocked reply with lambda, moesm2, moesm4
+- 2026-12-02T12:08Z glossary: blocked reply with macs2
+- 2026-12-02T18:53Z glossary: blocked reply with d39, extrapolate, extrapolation, saturate, saturation
+- 2026-12-02T19:37Z glossary: blocked reply with multiplicative, sharper, sharpness
+- 2026-12-02T21:26Z glossary: blocked reply with d40, flattens
+- 2026-12-02T21:56Z glossary: blocked reply with shards
+- 2026-12-02T22:11Z glossary: blocked reply with c20m22, c25m21, c31m25, outliers
+- 2026-12-02T23:41Z glossary: blocked reply with local_d4503362
+- 2026-12-02T23:54Z glossary: blocked reply with d43
+- 2026-12-02T23:54Z glossary: blocked reply with local_d4503362
+- 2026-12-03T03:00Z glossary: blocked reply with d45, sha256, shard
+- 2026-12-03T03:00Z glossary: blocked reply with checksum
+- 2026-12-03T04:52Z glossary: blocked reply with imbalance
+- 2026-12-03T10:40Z glossary: blocked reply with local_d4503362
+- 2026-12-03T13:25Z glossary: blocked reply with h99, nmse
+- 2026-12-03T21:11Z glossary: blocked reply with local_d4503362, md5
+- 2026-12-04T08:21Z glossary: blocked reply with nearline
+- 2026-12-04T09:21Z glossary: blocked reply with ccea, local_833a805d
+- 2026-12-04T10:43Z glossary: blocked reply with ccea, local_833a805d
+- 2026-12-04T13:46Z glossary: blocked reply with moesm2, moesm4, nmse
+- 2026-12-04T17:01Z glossary: blocked reply with outage, reachable
+- 2026-12-04T18:26Z glossary: blocked reply with d51, d52, outage

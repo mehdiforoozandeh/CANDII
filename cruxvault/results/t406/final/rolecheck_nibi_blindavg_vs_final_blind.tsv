@@ -1,0 +1,37 @@
+track	n_summed	n_bad	bad	n_base_not_summed	base_not_summed
+ATAC-seq	4	0		0	
+DNase-seq	27	0		10	ENCSR000ENI.pooled.uniform.base,ENCSR000EQB.pooled.uniform.base,ENCSR000FEK.pooled.uniform.base,ENCSR083STA.pooled.uniform.base,ENCSR184LMY.pooled.uniform.base,ENCSR237WJY.pooled.uniform.base,ENCSR489NAM.pooled.uniform.base,ENCSR620QNS.pooled.uniform.base,ENCSR620WAR.pooled.uniform.base,ENCSR731QLJ.pooled.uniform.base
+H2AFZ	10	0		0	
+H2AK5ac	5	0		0	
+H2AK9ac	1	0		0	
+H2BK120ac	5	0		0	
+H2BK12ac	5	0		0	
+H2BK15ac	4	0		0	
+H2BK20ac	2	0		0	
+H2BK5ac	5	0		0	
+H3F3A	1	0		0	
+H3K14ac	5	0		0	
+H3K18ac	6	0		0	
+H3K23ac	3	0		0	
+H3K23me2	2	0		0	
+H3K27ac	25	0		0	
+H3K27me3	19	0		0	
+H3K36me3	25	0		0	
+H3K4ac	6	0		0	
+H3K4me1	21	0		0	
+H3K4me2	11	0		0	
+H3K4me3	33	0		0	
+H3K56ac	3	0		0	
+H3K79me1	6	0		0	
+H3K79me2	9	0		0	
+H3K9ac	13	0		1	ENCSR521AIV.pooled.uniform.base
+H3K9me1	2	0		0	
+H3K9me2	1	0		0	
+H3K9me3	20	0		0	
+H3T11ph	1	0		0	
+H4K12ac	1	0		0	
+H4K20me1	6	0		0	
+H4K5ac	3	0		0	
+H4K8ac	6	0		0	
+H4K91ac	5	0		0	
+chipseq-control	38	0		0	

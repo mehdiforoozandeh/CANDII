@@ -1,0 +1,3 @@
+track	route	previous_code_npy	this_code_npy	byte_identical
+C12M02	dnase	/scratch/mforooz/eicx_blind/score_raw/raw/C12M02/C12M02.npy	/scratch/mforooz/eicx_blind/entry_atac/identity/raw/C12M02/C12M02.npy	True
+C05M17	chip	/scratch/mforooz/eicx_blind/score_raw/raw/C05M17/C05M17.npy	/scratch/mforooz/eicx_blind/entry_atac/identity/raw/C05M17/C05M17.npy	True

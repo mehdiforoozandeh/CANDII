@@ -1,0 +1,9 @@
+#!/bin/bash
+#SBATCH --account=def-maxwl --gres=none --cpus-per-task=2 --mem=16G --time=1:00:00
+#SBATCH --job-name=diag2_inputs_countrange
+#SBATCH --output=/scratch/mforooz/eicx_blind/diag2/inputs_shift/%x_%j.out
+module load StdEnv/2023 python/3.11 scipy-stack
+virtualenv -q --no-download --system-site-packages $SLURM_TMPDIR/venv; source $SLURM_TMPDIR/venv/bin/activate
+pip install -q --no-index h5py
+cd /scratch/mforooz/eicx_blind/diag2/inputs_shift
+python countrange.py /project/def-maxwl/mforooz/ONION/tables/eic_v1_2 /scratch/mforooz/eicx_blind/entry/cov_blind.tsv countrange.json

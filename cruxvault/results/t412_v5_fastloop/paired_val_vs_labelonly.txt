@@ -1,0 +1,4 @@
+set=val mode=F baseline=v3_anchored_labelonly__real_aug_syn_f0.1 (seeds averaged per target)
+original_aug                             seeds=6 n=43 median_diff=+0.0027 CI95=[-0.0015,+0.0086] wins=22/43
+v4avg__real_aug_syn_f0.1                 seeds=3 n=43 median_diff=-0.0137 CI95=[-0.0292,-0.0099] wins=12/43
+v5avg__real_aug_syn_f0.1                 seeds=3 n=43 median_diff=-0.0041 CI95=[-0.0113,+0.0097] wins=21/43

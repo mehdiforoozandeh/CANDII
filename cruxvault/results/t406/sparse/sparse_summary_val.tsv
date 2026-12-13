@@ -1,0 +1,15 @@
+key	value	boot_lo	boot_hi	n
+median_gwcorr_dense	0.598808			43
+median_gwcorr_sparse	0.556437			43
+median_delta	-0.00315037	-0.0085225	0.00148886	43
+drop	0.0423633			43
+gap_best_round1	0.0419633			43
+gap_average_eic	-0.0746367			43
+gap_average_counts	-0.118437			43
+median_gwcorr_sparse_inputs_1	0.605761			18
+median_gwcorr_sparse_inputs_2-3	0.445733			17
+median_gwcorr_sparse_inputs_4+	0.63038			8
+median_gwcorr_sparse_same0	0.575043			36
+mean_combined	4.00698			43
+position	2			
+verdict_h102	refutes			43

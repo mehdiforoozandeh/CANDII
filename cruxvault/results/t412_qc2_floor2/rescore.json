@@ -1,0 +1,979 @@
+{
+ "floor_sha256": "de6e630f7da47624f18d19627b62c21fab26719988cfb35fbc82913d3f1a8860",
+ "quantile": 0.0,
+ "d36_rescore": "cruxvault/results/t412_qc2_floor/rescore.json",
+ "floors": {
+  "acf_25bp": 0.04653,
+  "acf_100bp": 0.06237,
+  "acf_1kb": 0.04835,
+  "acf_10kb": 0.06094,
+  "acf_100kb": 0.06169,
+  "top1_share": 0.04215,
+  "gc_slope": 0.0652,
+  "map_slope": 0.04014,
+  "w1_log1p_cpm_25bp": 0.06053,
+  "w1_log1p_cpm_1kb": 0.05412,
+  "pearson_log1p_cpm_1kb": 0.06741
+ },
+ "sets": {
+  "v4_small": {
+   "source": "cruxvault/results/t412_qc2_sets/v4_small/qc2.json",
+   "old_status": "incomplete",
+   "old_failing": [
+    "DNase-seq",
+    "H3K27me3",
+    "H3K36me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "status": "incomplete",
+   "assay_bar": "fail",
+   "n_hw_fail": 5,
+   "failing": [
+    "DNase-seq",
+    "H3K27me3",
+    "H3K36me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "fail_layers": {
+    "DNase-seq": [
+     "marginals"
+    ],
+    "H3K27me3": [
+     "marginals",
+     "count_model"
+    ],
+    "H3K36me3": [
+     "marginals"
+    ],
+    "H3K9me3": [
+     "marginals"
+    ],
+    "chipseq-control": [
+     "marginals"
+    ]
+   },
+   "fail_stats": {
+    "DNase-seq": [
+     "acf_25bp",
+     "acf_100bp",
+     "acf_100kb",
+     "gc_slope",
+     "w1_log1p_cpm_1kb"
+    ],
+    "H3K27me3": [
+     "acf_25bp",
+     "acf_100bp"
+    ],
+    "H3K36me3": [
+     "w1_log1p_cpm_1kb"
+    ],
+    "H3K9me3": [
+     "gc_slope",
+     "map_slope"
+    ],
+    "chipseq-control": [
+     "acf_1kb",
+     "acf_10kb"
+    ]
+   },
+   "old_fail_stats_hw": 12,
+   "sig_under_floor_stats_hw": 0,
+   "sig_under_floor": {},
+   "failed_components": [
+    "readlen"
+   ],
+   "missing_high_weight": [
+    "DNase-seq"
+   ],
+   "d36": {
+    "status": "incomplete",
+    "assay_bar": "pass",
+    "n_hw_fail": 2,
+    "failing": [
+     "DNase-seq",
+     "H3K27me3"
+    ]
+   }
+  },
+  "v5_small": {
+   "source": "cruxvault/results/t412_qc2_sets/v5_small/qc2.json",
+   "old_status": "incomplete",
+   "old_failing": [
+    "DNase-seq",
+    "H3K27ac",
+    "H3K27me3",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "status": "incomplete",
+   "assay_bar": "fail",
+   "n_hw_fail": 8,
+   "failing": [
+    "DNase-seq",
+    "H3K27ac",
+    "H3K27me3",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "fail_layers": {
+    "DNase-seq": [
+     "marginals"
+    ],
+    "H3K27ac": [
+     "marginals",
+     "count_model"
+    ],
+    "H3K27me3": [
+     "marginals",
+     "count_model"
+    ],
+    "H3K36me3": [
+     "count_model"
+    ],
+    "H3K4me1": [
+     "marginals",
+     "count_model"
+    ],
+    "H3K4me3": [
+     "marginals",
+     "correlation"
+    ],
+    "H3K9me3": [
+     "marginals",
+     "count_model"
+    ],
+    "chipseq-control": [
+     "marginals",
+     "correlation",
+     "count_model"
+    ]
+   },
+   "fail_stats": {
+    "DNase-seq": [
+     "acf_25bp",
+     "acf_100kb",
+     "gc_slope",
+     "w1_log1p_cpm_1kb"
+    ],
+    "H3K27ac": [
+     "acf_25bp"
+    ],
+    "H3K27me3": [
+     "acf_25bp",
+     "acf_100bp",
+     "w1_log1p_cpm_1kb"
+    ],
+    "H3K36me3": [],
+    "H3K4me1": [
+     "acf_25bp"
+    ],
+    "H3K4me3": [
+     "acf_25bp",
+     "acf_100bp",
+     "pearson_log1p_cpm_1kb"
+    ],
+    "H3K9me3": [
+     "top1_share",
+     "gc_slope",
+     "w1_log1p_cpm_1kb"
+    ],
+    "chipseq-control": [
+     "acf_25bp",
+     "acf_100bp",
+     "acf_1kb",
+     "acf_10kb",
+     "acf_100kb",
+     "top1_share",
+     "pearson_log1p_cpm_1kb"
+    ]
+   },
+   "old_fail_stats_hw": 22,
+   "sig_under_floor_stats_hw": 0,
+   "sig_under_floor": {},
+   "failed_components": [
+    "readlen"
+   ],
+   "missing_high_weight": [
+    "DNase-seq"
+   ],
+   "d36": {
+    "status": "incomplete",
+    "assay_bar": "fail",
+    "n_hw_fail": 7,
+    "failing": [
+     "DNase-seq",
+     "H3K27ac",
+     "H3K27me3",
+     "H3K36me3",
+     "H3K4me1",
+     "H3K9me3",
+     "chipseq-control"
+    ]
+   }
+  },
+  "v6_r4": {
+   "source": "cruxvault/results/t412_v6_r4/v6_r4/qc2.json",
+   "old_status": "fail",
+   "old_failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "status": "fail",
+   "assay_bar": "fail",
+   "n_hw_fail": 4,
+   "failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "fail_layers": {
+    "DNase-seq": [
+     "marginals"
+    ],
+    "H3K36me3": [
+     "marginals"
+    ],
+    "H3K9me3": [
+     "marginals"
+    ],
+    "chipseq-control": [
+     "marginals",
+     "correlation",
+     "count_model"
+    ]
+   },
+   "fail_stats": {
+    "DNase-seq": [
+     "w1_log1p_cpm_1kb"
+    ],
+    "H3K36me3": [
+     "map_slope"
+    ],
+    "H3K9me3": [
+     "gc_slope"
+    ],
+    "chipseq-control": [
+     "acf_1kb",
+     "acf_10kb",
+     "acf_100kb",
+     "gc_slope",
+     "w1_log1p_cpm_1kb",
+     "pearson_log1p_cpm_1kb"
+    ]
+   },
+   "old_fail_stats_hw": 9,
+   "sig_under_floor_stats_hw": 0,
+   "sig_under_floor": {},
+   "failed_components": [
+    "depth",
+    "dedup",
+    "mapq",
+    "readlen"
+   ],
+   "missing_high_weight": [],
+   "d36": {
+    "status": "fail",
+    "assay_bar": "pass",
+    "n_hw_fail": 2,
+    "failing": [
+     "DNase-seq",
+     "chipseq-control"
+    ]
+   }
+  },
+  "v6_r4_s6": {
+   "source": "cruxvault/results/t412_v6_r4/v6_r4_s6/qc2.json",
+   "old_status": "fail",
+   "old_failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "status": "fail",
+   "assay_bar": "fail",
+   "n_hw_fail": 6,
+   "failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "fail_layers": {
+    "DNase-seq": [
+     "marginals"
+    ],
+    "H3K36me3": [
+     "marginals"
+    ],
+    "H3K4me1": [
+     "marginals"
+    ],
+    "H3K4me3": [
+     "marginals"
+    ],
+    "H3K9me3": [
+     "marginals"
+    ],
+    "chipseq-control": [
+     "marginals",
+     "correlation",
+     "count_model"
+    ]
+   },
+   "fail_stats": {
+    "DNase-seq": [
+     "w1_log1p_cpm_1kb"
+    ],
+    "H3K36me3": [
+     "acf_25bp",
+     "acf_100bp",
+     "acf_100kb",
+     "map_slope",
+     "w1_log1p_cpm_1kb"
+    ],
+    "H3K4me1": [
+     "map_slope"
+    ],
+    "H3K4me3": [
+     "acf_25bp",
+     "gc_slope",
+     "w1_log1p_cpm_1kb"
+    ],
+    "H3K9me3": [
+     "acf_100kb",
+     "gc_slope"
+    ],
+    "chipseq-control": [
+     "acf_1kb",
+     "acf_10kb",
+     "acf_100kb",
+     "map_slope",
+     "pearson_log1p_cpm_1kb"
+    ]
+   },
+   "old_fail_stats_hw": 17,
+   "sig_under_floor_stats_hw": 0,
+   "sig_under_floor": {},
+   "failed_components": [
+    "depth",
+    "dedup",
+    "mapq",
+    "readlen"
+   ],
+   "missing_high_weight": [],
+   "d36": {
+    "status": "fail",
+    "assay_bar": "pass",
+    "n_hw_fail": 1,
+    "failing": [
+     "chipseq-control"
+    ]
+   }
+  },
+  "v6_r4_ctrllv": {
+   "source": "cruxvault/results/t412_v6_r4/v6_r4_ctrllv/qc2.json",
+   "old_status": "fail",
+   "old_failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "status": "fail",
+   "assay_bar": "fail",
+   "n_hw_fail": 5,
+   "failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "fail_layers": {
+    "DNase-seq": [
+     "marginals"
+    ],
+    "H3K36me3": [
+     "marginals"
+    ],
+    "H3K4me1": [
+     "marginals",
+     "correlation"
+    ],
+    "H3K9me3": [
+     "marginals"
+    ],
+    "chipseq-control": [
+     "marginals",
+     "correlation",
+     "count_model"
+    ]
+   },
+   "fail_stats": {
+    "DNase-seq": [
+     "acf_25bp",
+     "w1_log1p_cpm_1kb"
+    ],
+    "H3K36me3": [
+     "map_slope"
+    ],
+    "H3K4me1": [
+     "map_slope",
+     "pearson_log1p_cpm_1kb"
+    ],
+    "H3K9me3": [
+     "gc_slope"
+    ],
+    "chipseq-control": [
+     "acf_1kb",
+     "acf_100kb",
+     "top1_share",
+     "gc_slope",
+     "w1_log1p_cpm_1kb",
+     "pearson_log1p_cpm_1kb"
+    ]
+   },
+   "old_fail_stats_hw": 12,
+   "sig_under_floor_stats_hw": 0,
+   "sig_under_floor": {},
+   "failed_components": [
+    "depth",
+    "dedup",
+    "mapq",
+    "readlen"
+   ],
+   "missing_high_weight": [],
+   "d36": {
+    "status": "fail",
+    "assay_bar": "pass",
+    "n_hw_fail": 1,
+    "failing": [
+     "chipseq-control"
+    ]
+   }
+  },
+  "v6_r5": {
+   "source": "cruxvault/results/t412_v6_r5/v6_r5/qc2.json",
+   "old_status": "fail",
+   "old_failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "status": "fail",
+   "assay_bar": "fail",
+   "n_hw_fail": 5,
+   "failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "fail_layers": {
+    "DNase-seq": [
+     "marginals"
+    ],
+    "H3K36me3": [
+     "marginals"
+    ],
+    "H3K4me1": [
+     "marginals",
+     "correlation"
+    ],
+    "H3K9me3": [
+     "marginals"
+    ],
+    "chipseq-control": [
+     "marginals",
+     "correlation",
+     "count_model"
+    ]
+   },
+   "fail_stats": {
+    "DNase-seq": [
+     "top1_share"
+    ],
+    "H3K36me3": [
+     "map_slope"
+    ],
+    "H3K4me1": [
+     "top1_share",
+     "pearson_log1p_cpm_1kb"
+    ],
+    "H3K9me3": [
+     "gc_slope"
+    ],
+    "chipseq-control": [
+     "acf_1kb",
+     "acf_100kb",
+     "top1_share",
+     "gc_slope",
+     "w1_log1p_cpm_1kb",
+     "pearson_log1p_cpm_1kb"
+    ]
+   },
+   "old_fail_stats_hw": 11,
+   "sig_under_floor_stats_hw": 0,
+   "sig_under_floor": {},
+   "failed_components": [
+    "depth",
+    "dedup",
+    "mapq",
+    "readlen"
+   ],
+   "missing_high_weight": [],
+   "d36": {
+    "status": "fail",
+    "assay_bar": "pass",
+    "n_hw_fail": 1,
+    "failing": [
+     "chipseq-control"
+    ]
+   }
+  },
+  "v6_r5_s6": {
+   "source": "cruxvault/results/t412_v6_r5/v6_r5_s6/qc2.json",
+   "old_status": "fail",
+   "old_failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "status": "fail",
+   "assay_bar": "fail",
+   "n_hw_fail": 6,
+   "failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "fail_layers": {
+    "DNase-seq": [
+     "marginals"
+    ],
+    "H3K36me3": [
+     "marginals"
+    ],
+    "H3K4me1": [
+     "marginals",
+     "correlation"
+    ],
+    "H3K4me3": [
+     "marginals"
+    ],
+    "H3K9me3": [
+     "marginals"
+    ],
+    "chipseq-control": [
+     "marginals",
+     "correlation",
+     "count_model"
+    ]
+   },
+   "fail_stats": {
+    "DNase-seq": [
+     "top1_share"
+    ],
+    "H3K36me3": [
+     "map_slope"
+    ],
+    "H3K4me1": [
+     "top1_share",
+     "map_slope",
+     "pearson_log1p_cpm_1kb"
+    ],
+    "H3K4me3": [
+     "acf_25bp",
+     "gc_slope"
+    ],
+    "H3K9me3": [
+     "acf_10kb",
+     "acf_100kb",
+     "gc_slope"
+    ],
+    "chipseq-control": [
+     "map_slope",
+     "pearson_log1p_cpm_1kb"
+    ]
+   },
+   "old_fail_stats_hw": 12,
+   "sig_under_floor_stats_hw": 0,
+   "sig_under_floor": {},
+   "failed_components": [
+    "depth",
+    "dedup",
+    "mapq",
+    "readlen"
+   ],
+   "missing_high_weight": [],
+   "d36": {
+    "status": "fail",
+    "assay_bar": "pass",
+    "n_hw_fail": 1,
+    "failing": [
+     "chipseq-control"
+    ]
+   }
+  },
+  "v6_r5_s11": {
+   "source": "cruxvault/results/t412_v6_r5/v6_r5_s11/qc2.json",
+   "old_status": "fail",
+   "old_failing": [
+    "DNase-seq",
+    "H3K4me1",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "status": "fail",
+   "assay_bar": "fail",
+   "n_hw_fail": 4,
+   "failing": [
+    "DNase-seq",
+    "H3K4me1",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "fail_layers": {
+    "DNase-seq": [
+     "marginals"
+    ],
+    "H3K4me1": [
+     "marginals"
+    ],
+    "H3K9me3": [
+     "marginals"
+    ],
+    "chipseq-control": [
+     "marginals",
+     "correlation"
+    ]
+   },
+   "fail_stats": {
+    "DNase-seq": [
+     "top1_share"
+    ],
+    "H3K4me1": [
+     "top1_share",
+     "map_slope"
+    ],
+    "H3K9me3": [
+     "acf_10kb",
+     "acf_100kb",
+     "gc_slope"
+    ],
+    "chipseq-control": [
+     "w1_log1p_cpm_1kb",
+     "pearson_log1p_cpm_1kb"
+    ]
+   },
+   "old_fail_stats_hw": 8,
+   "sig_under_floor_stats_hw": 0,
+   "sig_under_floor": {},
+   "failed_components": [
+    "depth",
+    "dedup",
+    "mapq",
+    "readlen"
+   ],
+   "missing_high_weight": [],
+   "d36": {
+    "status": "fail",
+    "assay_bar": "pass",
+    "n_hw_fail": 0,
+    "failing": []
+   }
+  },
+  "v6_r6": {
+   "source": "cruxvault/results/t412_v6_r6/v6_r6/qc2.json",
+   "old_status": "fail",
+   "old_failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "status": "fail",
+   "assay_bar": "fail",
+   "n_hw_fail": 5,
+   "failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "fail_layers": {
+    "DNase-seq": [
+     "marginals",
+     "correlation"
+    ],
+    "H3K36me3": [
+     "marginals"
+    ],
+    "H3K4me1": [
+     "marginals"
+    ],
+    "H3K9me3": [
+     "marginals"
+    ],
+    "chipseq-control": [
+     "marginals",
+     "correlation",
+     "count_model"
+    ]
+   },
+   "fail_stats": {
+    "DNase-seq": [
+     "acf_25bp",
+     "acf_100bp",
+     "acf_1kb",
+     "acf_10kb",
+     "acf_100kb",
+     "gc_slope",
+     "w1_log1p_cpm_1kb",
+     "pearson_log1p_cpm_1kb"
+    ],
+    "H3K36me3": [
+     "map_slope"
+    ],
+    "H3K4me1": [
+     "map_slope"
+    ],
+    "H3K9me3": [
+     "gc_slope"
+    ],
+    "chipseq-control": [
+     "acf_1kb",
+     "acf_100kb",
+     "top1_share",
+     "gc_slope",
+     "w1_log1p_cpm_1kb",
+     "pearson_log1p_cpm_1kb"
+    ]
+   },
+   "old_fail_stats_hw": 17,
+   "sig_under_floor_stats_hw": 0,
+   "sig_under_floor": {},
+   "failed_components": [
+    "depth",
+    "dedup",
+    "mapq",
+    "readlen"
+   ],
+   "missing_high_weight": [],
+   "d36": {
+    "status": "fail",
+    "assay_bar": "pass",
+    "n_hw_fail": 1,
+    "failing": [
+     "chipseq-control"
+    ]
+   }
+  },
+  "v6_r6_s6": {
+   "source": "cruxvault/results/t412_v6_r6/v6_r6_s6/qc2.json",
+   "old_status": "fail",
+   "old_failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "status": "fail",
+   "assay_bar": "fail",
+   "n_hw_fail": 6,
+   "failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "fail_layers": {
+    "DNase-seq": [
+     "marginals",
+     "correlation"
+    ],
+    "H3K36me3": [
+     "marginals"
+    ],
+    "H3K4me1": [
+     "marginals"
+    ],
+    "H3K4me3": [
+     "marginals"
+    ],
+    "H3K9me3": [
+     "marginals"
+    ],
+    "chipseq-control": [
+     "marginals",
+     "correlation",
+     "count_model"
+    ]
+   },
+   "fail_stats": {
+    "DNase-seq": [
+     "acf_25bp",
+     "acf_100bp",
+     "acf_1kb",
+     "acf_10kb",
+     "acf_100kb",
+     "gc_slope",
+     "map_slope",
+     "w1_log1p_cpm_1kb",
+     "pearson_log1p_cpm_1kb"
+    ],
+    "H3K36me3": [
+     "map_slope"
+    ],
+    "H3K4me1": [
+     "map_slope"
+    ],
+    "H3K4me3": [
+     "acf_25bp",
+     "gc_slope"
+    ],
+    "H3K9me3": [
+     "acf_10kb",
+     "acf_100kb",
+     "gc_slope"
+    ],
+    "chipseq-control": [
+     "map_slope",
+     "pearson_log1p_cpm_1kb"
+    ]
+   },
+   "old_fail_stats_hw": 18,
+   "sig_under_floor_stats_hw": 0,
+   "sig_under_floor": {},
+   "failed_components": [
+    "depth",
+    "dedup",
+    "mapq",
+    "readlen"
+   ],
+   "missing_high_weight": [],
+   "d36": {
+    "status": "fail",
+    "assay_bar": "pass",
+    "n_hw_fail": 1,
+    "failing": [
+     "chipseq-control"
+    ]
+   }
+  },
+  "v6_r6_s11": {
+   "source": "cruxvault/results/t412_v6_r6/v6_r6_s11/qc2.json",
+   "old_status": "fail",
+   "old_failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "status": "fail",
+   "assay_bar": "fail",
+   "n_hw_fail": 5,
+   "failing": [
+    "DNase-seq",
+    "H3K36me3",
+    "H3K4me3",
+    "H3K9me3",
+    "chipseq-control"
+   ],
+   "fail_layers": {
+    "DNase-seq": [
+     "marginals",
+     "correlation"
+    ],
+    "H3K36me3": [
+     "marginals"
+    ],
+    "H3K4me3": [
+     "marginals"
+    ],
+    "H3K9me3": [
+     "marginals"
+    ],
+    "chipseq-control": [
+     "marginals",
+     "correlation"
+    ]
+   },
+   "fail_stats": {
+    "DNase-seq": [
+     "acf_25bp",
+     "acf_100bp",
+     "acf_1kb",
+     "acf_10kb",
+     "acf_100kb",
+     "w1_log1p_cpm_1kb",
+     "pearson_log1p_cpm_1kb"
+    ],
+    "H3K36me3": [
+     "map_slope"
+    ],
+    "H3K4me3": [
+     "w1_log1p_cpm_1kb"
+    ],
+    "H3K9me3": [
+     "acf_10kb",
+     "acf_100kb",
+     "gc_slope"
+    ],
+    "chipseq-control": [
+     "w1_log1p_cpm_1kb",
+     "pearson_log1p_cpm_1kb"
+    ]
+   },
+   "old_fail_stats_hw": 14,
+   "sig_under_floor_stats_hw": 0,
+   "sig_under_floor": {},
+   "failed_components": [
+    "depth",
+    "dedup",
+    "mapq",
+    "readlen"
+   ],
+   "missing_high_weight": [],
+   "d36": {
+    "status": "fail",
+    "assay_bar": "pass",
+    "n_hw_fail": 0,
+    "failing": []
+   }
+  }
+ }
+}

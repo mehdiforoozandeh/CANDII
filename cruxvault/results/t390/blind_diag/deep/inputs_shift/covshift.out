@@ -1,0 +1,79 @@
+covariates.json vocab identical train vs blind tables: True
+
+# training rows (eic_v1_2, in_eic=train, all views) by class x run_type x read_length
+  ('atac', 'paired-ended', '100') 20
+  ('atac', 'paired-ended', '36') 3
+  ('atac', 'paired-ended', '50') 3
+  ('atac', 'single-ended', '100') 4
+  ('control', 'paired-ended', '100') 8
+  ('control', 'paired-ended', '76') 8
+  ('control', 'single-ended', '28') 6
+  ('control', 'single-ended', '30') 12
+  ('control', 'single-ended', '36') 266
+  ('control', 'single-ended', '50') 6
+  ('control', 'single-ended', '75') 18
+  ('control', 'single-ended', '76') 72
+  ('control', 'single-ended', '83') 6
+  ('dnase', 'mixed', '36') 6
+  ('dnase', 'paired-ended', '36') 13
+  ('dnase', 'single-ended', '27') 7
+  ('dnase', 'single-ended', '36') 107
+  ('histone', 'mixed', '36') 7
+  ('histone', 'mixed', '50') 7
+  ('histone', 'mixed', '76') 42
+  ('histone', 'paired-ended', '100') 8
+  ('histone', 'paired-ended', '36') 6
+  ('histone', 'paired-ended', '50') 5
+  ('histone', 'paired-ended', '76') 45
+  ('histone', 'single-ended', '100') 1
+  ('histone', 'single-ended', '30') 88
+  ('histone', 'single-ended', '32') 16
+  ('histone', 'single-ended', '36') 1175
+  ('histone', 'single-ended', '37') 8
+  ('histone', 'single-ended', '41') 8
+  ('histone', 'single-ended', '50') 30
+  ('histone', 'single-ended', '75') 90
+  ('histone', 'single-ended', '76') 221
+  ('histone', 'single-ended', '83') 6
+
+# training base views (pooled uniform base): depth M quantiles by class x run_type
+  ('atac', 'paired-ended'): n 4 p10 37 p50 106 p90 134 max 134
+  ('control', 'paired-ended'): n 2 p10 148 p50 175 p90 175 max 175
+  ('control', 'single-ended'): n 52 p10 11 p50 26 p90 108 max 271
+  ('dnase', 'mixed'): n 1 p10 59 p50 59 p90 59 max 59
+  ('dnase', 'paired-ended'): n 2 p10 56 p50 61 p90 61 max 61
+  ('dnase', 'single-ended'): n 13 p10 29 p50 62 p90 155 max 190
+  ('histone', 'mixed'): n 7 p10 61 p50 69 p90 87 max 87
+  ('histone', 'paired-ended'): n 6 p10 15 p50 101 p90 106 max 106
+  ('histone', 'single-ended'): n 185 p10 19 p50 37 p90 83 max 172
+  max depth over ALL training views (M): {'histone': 226, 'control': 319, 'dnase': 314, 'atac': 141}
+
+# val targets: categorical value in training vocab (known / total)
+  lab: 43/43 []
+  pipeline: 43/43 []
+  log2 depth: median 25.18 max 27.17; z=(x-24)/2 median 0.59 max 1.59
+  read_length: median 36.0; z median -0.78
+
+# val inputs: categorical value in training vocab (known / total)
+  lab: 589/589 []
+  pipeline: 589/589 []
+  log2 depth: median 25.15 max 27.50; z=(x-24)/2 median 0.57 max 1.75
+  read_length: median 36.0; z median -0.78
+
+# blind targets: categorical value in training vocab (known / total)
+  lab: 51/51 []
+  pipeline: 51/51 []
+  log2 depth: median 27.67 max 28.41; z=(x-24)/2 median 1.83 max 2.21
+  read_length: median 100.0; z median 0.50
+
+# blind inputs: categorical value in training vocab (known / total)
+  lab: 148/148 []
+  pipeline: 148/148 []
+  log2 depth: median 25.86 max 27.99; z=(x-24)/2 median 0.93 max 1.99
+  read_length: median 36.0; z median -0.78
+
+# blind targets: antibody/donor/platform/pipeline_version known in vocab
+  antibody: 15/51
+  donor: 44/51
+  platform: 51/51
+  pipeline_version: 51/51

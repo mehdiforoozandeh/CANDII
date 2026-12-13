@@ -1,0 +1,56 @@
+#!/bin/bash
+#SBATCH --job-name=t412-C22-arm
+#SBATCH --account=compbio-lab
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=96G
+#SBATCH --time=04:00:00
+#SBATCH --output=/project/compbio-lab/mfa76/t412/v6_work/C22/%x-%j.out
+# One arm of generator round 1 (t412 plan v6, chunk C22): generate a chr21 version-6 set, then
+# QC v2 on it (count model, covariate effects, set-level realism check, gate).
+#   cd /project/compbio-lab/mfa76/t412/code_v6_C22
+#   export SETNAME=v6_r1 LIBVAR=fitted SEED=1; sbatch cruxvault/results/t412_v6_r1/arm_job.sh
+#   export SETNAME=v6_r1_avg LIBVAR=off SEED=1; sbatch cruxvault/results/t412_v6_r1/arm_job.sh
+#   export SETNAME=v6_r1_s6 LIBVAR=<winning arm> SEED=6; sbatch ...   (seed-noise replicate)
+# Seeds 1 and 6 with N_CELLS=18: seed 0 draws H3F3A as an extra assay, which has no fold-free
+# Average, and synthgen.py stops with KeyError 'H3F3A' (jobs 513390, 513391); seeds 1 and 6 draw
+# no H3F3A and give every high-weight assay >= 20 base tracks (DNase-seq 20 and 26).
+# Each step skips when its output exists.
+set -euo pipefail
+T=/project/compbio-lab/mfa76/t412
+CODE=$T/code_v6_C22
+DATA=$T/data
+PY=/project/compbio-lab/mfa76/envs/t412/bin/python
+SETNAME=${SETNAME:?}; LIBVAR=${LIBVAR:?}; SEED=${SEED:-0}
+N_CELLS=${N_CELLS:-18}; N_EXTRA=${N_EXTRA:-3}
+SYN=$T/synth/$SETNAME; OUT=$T/v6_work/C22/$SETNAME
+FITS=$CODE/tools/t412/fits; X=$CODE/tools/t412/pefold_exclude.txt
+FEAT=$DATA/aux/t412_covstudy_features_xpe.h5
+W=${SLURM_CPUS_PER_TASK:-16}; J=${SLURM_JOB_ID:-0}
+export PYTHONPATH=$CODE/src:$CODE/tools
+export T412_GIT_SHA=$(cat "$CODE/VERSION")
+mkdir -p "$OUT"; cd "$CODE"
+echo "C22 arm $SETNAME libvar $LIBVAR seed $SEED job $J host $(hostname) $(date -Is)"
+if [ ! -s "$SYN/TABLES_SHA256" ]; then
+  REPO=$CODE SET=v6 PRIORS=$CODE/tools/t412/priors_v6_r1.json OUT=$SYN CHROMS=chr21 \
+    N_CELLS=$N_CELLS N_EXTRA=$N_EXTRA VIEWS=2 ARMS=depth0.50,depth0.25,depth0.125,mapq0,nodedup \
+    ALLOCATION=$FITS/allocation.json LIBVAR=$LIBVAR SEED=$SEED \
+    bash $CODE/tools/t412/synthgen_job.sh
+fi
+echo "generated $(date -Is)"
+[ -s "$OUT/countmodel.json" ] || $PY tools/t412/noisefit.py check --data "$DATA" \
+  --synthetic "$SYN/tables/synth" --reference "$FITS/countmodel_ref.json" \
+  --out "$OUT/countmodel.json" --workers "$W" --git-sha "$T412_GIT_SHA" --job-ids "$J"
+echo "count model $(date -Is)"
+[ -s "$OUT/effects/effects.json" ] || $PY tools/t412/qc2_effects.py score \
+  --reference "$FITS/effects_ref.json" --synthetic "$SYN/tables/synth" --features "$FEAT" \
+  --exclude "$X" --out "$OUT/effects" --chroms chr21 --workers "$W"
+echo "effects $(date -Is)"
+[ -s "$OUT/qc2/qc2.json" ] || $PY tools/t412/realism2.py run --real "$DATA/tables/eic_v1_3_2_c3" \
+  --synthetic "$SYN/tables/synth" --features "$FEAT" --exclude "$X" \
+  --calibration "$FITS/qc2_calibration.json" --out "$OUT/qc2" \
+  --average "$DATA/aux/eic_v1_3_1_c3_xpe_average.h5" --allocation "$FITS/allocation.json" \
+  --count-model "$OUT/countmodel.json" --effects "$OUT/effects/effects.json" \
+  --chroms chr21 --seed 0 --workers "$W"
+$PY tools/t412/realism2.py gate --qc2 "$OUT/qc2/qc2.json" --count-model "$OUT/countmodel.json" \
+  --effects "$OUT/effects/effects.json" || true
+echo "C22_ARM_DONE $SETNAME $(date -Is)"

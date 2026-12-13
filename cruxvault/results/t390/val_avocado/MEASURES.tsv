@@ -1,0 +1,11 @@
+measure	avocado_mean	minicandi_mean	avocado_median	minicandi_median	avocado_mean_rank_among_10	minicandi_mean_rank_among_10	avocado_better	avocado_worse	tied
+combined_rank	5.537	3.218	6	2			7	32	6
+nmse	1.474	1.119	0.9498	0.8271			12	33	0
+mse	15.11	12.63	1.53	0.9772	5.51	3.84	12	33	0
+gwcorr	0.4578	0.5907	0.4484	0.6123	5.96	2.69	3	42	0
+gwspear	0.2018	0.407	0.2	0.4238	4.62	1.69	5	40	0
+mseprom	218.2	178.5	5.34	4.523	5.69	4.36	15	30	0
+msegene	20.7	16.79	2.034	1.642	5.38	4.09	12	33	0
+mseenh	120.7	102.4	7.125	4.249	5.76	4.13	15	30	0
+mse1obs	1452	1186	84.9	49.31	5.62	3.89	8	37	0
+mse1imp	1350	1097	92.11	78.16	6.49	6.16	18	27	0

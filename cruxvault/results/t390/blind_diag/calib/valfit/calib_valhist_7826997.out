@@ -1,0 +1,18 @@
+-------------------------------------------------------------------------------
+There are messages associated with the following module(s):
+-------------------------------------------------------------------------------
+
+nodejs/24.15.0:
+   This module is deprecated and contains known security vulnerabilities. We
+   recommend not using it and instead use a more recent version of it. Use
+   at your own risk.
+
+-------------------------------------------------------------------------------
+
+C03M02	pearson_all23	0.831251	bins	121240998	max_pred	117.2
+C34M02	pearson_all23	0.696555	bins	121240998	max_pred	751.9
+C50M02	pearson_all23	0.594619	bins	121240998	max_pred	205.9
+C04M16	pearson_all23	0.462282	bins	121240998	max_pred	89.38
+C12M16	pearson_all23	0.574627	bins	121240998	max_pred	840.4
+C48M16	pearson_all23	0.741630	bins	121240998	max_pred	19.27
+C10M17	pearson_all23	0.366566	bins	121240998	max_pred	60.81

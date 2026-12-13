@@ -1,0 +1,106 @@
+key	median	lo95	hi95	n	n_positive
+n_targets				42	
+D1	0.00465512	0.00131309	0.0108576	42	28
+D2	1.07346	1.06609	1.12842	42	41
+D1_base	0.00511842	0.00124525	0.0109855	42	30
+verdict_dedup	not_responsive			42	
+D1:assay:DNase-seq	0.000607834			1	1
+D2:assay:DNase-seq	1.04809			1	1
+D1:assay:H2AFZ	0.0157306			2	2
+D2:assay:H2AFZ	1.16621			2	2
+D1:assay:H2AK5ac	-0.00607028			1	0
+D2:assay:H2AK5ac	1.06741			1	1
+D1:assay:H2BK12ac	0.0112797			1	1
+D2:assay:H2BK12ac	1.03841			1	1
+D1:assay:H2BK15ac	0.00453806			1	1
+D2:assay:H2BK15ac	1.05016			1	1
+D1:assay:H2BK5ac	0.0255301			1	1
+D2:assay:H2BK5ac	1.08993			1	1
+D1:assay:H3K14ac	0.0125986			1	1
+D2:assay:H3K14ac	1.11535			1	1
+D1:assay:H3K18ac	0.0226878			1	1
+D2:assay:H3K18ac	1.11562			1	1
+D1:assay:H3K27ac	-0.00368222			3	1
+D2:assay:H3K27ac	1.19635			3	3
+D1:assay:H3K27me3	0.00981211			3	3
+D2:assay:H3K27me3	1.03213			3	3
+D1:assay:H3K36me3	0.0114598			3	3
+D2:assay:H3K36me3	1.07279			3	3
+D1:assay:H3K4ac	-0.0105775			1	0
+D2:assay:H3K4ac	1.06865			1	1
+D1:assay:H3K4me1	0.00457588			3	3
+D2:assay:H3K4me1	1.00876			3	2
+D1:assay:H3K4me2	-0.00377613			3	0
+D2:assay:H3K4me2	1.23082			3	3
+D1:assay:H3K4me3	-0.0289306			3	0
+D2:assay:H3K4me3	1.24114			3	3
+D1:assay:H3K79me1	0.00201834			1	1
+D2:assay:H3K79me1	1.03501			1	1
+D1:assay:H3K79me2	0.00379488			3	2
+D2:assay:H3K79me2	1.06868			3	3
+D1:assay:H3K9ac	0.010571			2	1
+D2:assay:H3K9ac	1.21125			2	2
+D1:assay:H3K9me3	0.00997064			3	2
+D2:assay:H3K9me3	1.02224			3	3
+D1:assay:H4K20me1	0.00845148			3	2
+D2:assay:H4K20me1	1.07412			3	3
+D1:assay:H4K8ac	0.0249167			1	1
+D2:assay:H4K8ac	1.15928			1	1
+D1:assay:H4K91ac	0.0327031			1	1
+D2:assay:H4K91ac	1.21355			1	1
+D1:assay_class:accessibility	0.000607834			1	1
+D2:assay_class:accessibility	1.04809			1	1
+D1:assay_class:broad_histone	0.00842756	0.00322039	0.0104356	19	16
+D2:assay_class:broad_histone	1.03635	1.02689	1.06868	19	18
+D1:assay_class:narrow_histone	0.00206068	-0.00607028	0.0144605	22	11
+D2:assay_class:narrow_histone	1.19092	1.12829	1.21738	22	22
+D1:cell:C02	-0.0325338			1	0
+D2:cell:C02	1.22913			1	1
+D1:cell:C03	0.000607834			1	1
+D2:cell:C03	1.04809			1	1
+D1:cell:C04	-0.00861808			1	0
+D2:cell:C04	1.15795			1	1
+D1:cell:C09	0.00457588			1	1
+D2:cell:C09	1.02684			1	1
+D1:cell:C10	0.00473435			1	1
+D2:cell:C10	1.03213			1	1
+D1:cell:C12	0.00238463			2	1
+D2:cell:C12	1.14766			2	2
+D1:cell:C13	0.00322039			1	1
+D2:cell:C13	0.998453			1	0
+D1:cell:C16	0.00981211			1	1
+D2:cell:C16	1.02689			1	1
+D1:cell:C17	0.00218267			4	2
+D2:cell:C17	1.06803			4	4
+D1:cell:C18	9.37804e-06			2	1
+D2:cell:C18	1.14975			2	2
+D1:cell:C20	-0.0289306			1	0
+D2:cell:C20	1.24114			1	1
+D1:cell:C23	0.0200278			4	4
+D2:cell:C23	1.17524			4	4
+D1:cell:C24	0.0153118			2	2
+D2:cell:C24	1.05395			2	2
+D1:cell:C25	-0.000416693			1	0
+D2:cell:C25	1.20339			1	1
+D1:cell:C27	0.00917033			4	3
+D2:cell:C27	1.12842			4	4
+D1:cell:C29	0.00997064			1	1
+D2:cell:C29	1.02224			1	1
+D1:cell:C31	-0.00616754			1	0
+D2:cell:C31	1.06569			1	1
+D1:cell:C32	0.00842756			3	3
+D2:cell:C32	1.05016			3	3
+D1:cell:C34	-0.00823892			1	0
+D2:cell:C34	1.05975			1	1
+D1:cell:C36	0.0114598			1	1
+D2:cell:C36	1.06649			1	1
+D1:cell:C37	-0.0131412			1	0
+D2:cell:C37	1.01028			1	1
+D1:cell:C45	-0.0252979			1	0
+D2:cell:C45	1.24355			1	1
+D1:cell:C46	0.0207761			4	3
+D2:cell:C46	1.15174			4	4
+D1:cell:C47	0.00203562			1	1
+D2:cell:C47	1.07279			1	1
+D1:cell:C48	0.0116957			1	1
+D2:cell:C48	1.19635			1	1

@@ -1,0 +1,12 @@
+board	measure	kind	median_rank_over_experiments	mean_log_rank_over_n_plus_1	share_of_log_rank_loss_vs_rank1	position_now	position_if_median_entrant	gain_median	position_if_median_where_better	gain_median_where_better	position_if_rank1	gain_rank1
+validation	mse	scale	3.0	-1.258	0.131	2	2	0	2	0	1	1
+validation	gwcorr	shape	2.0	-1.483	0.107	2	2	0	2	0	2	0
+validation	gwspear	shape	1.0	-2.089	0.042	2	2	0	2	0	2	0
+validation	mseprom	scale	4.0	-1.173	0.141	2	2	0	2	0	1	1
+validation	msegene	scale	3.0	-1.252	0.132	2	2	0	2	0	1	1
+validation	mseenh	scale	4.0	-1.160	0.142	2	2	0	2	0	1	1
+validation	mse1obs	scale	4.0	-1.170	0.141	2	2	0	2	0	1	1
+validation	mse1imp	scale	5.0	-0.962	0.163	2	2	0	2	0	1	1
+validation	scale_all7	group			0.850	2	5	-3	1	1	1	1
+validation	shape_both	group			0.150	2	4	-2	2	0	1	1
+validation	all	group			1.000	2	11	-9	1	1	1	1

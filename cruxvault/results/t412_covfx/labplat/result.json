@@ -1,0 +1,493 @@
+{
+ "name": "labplat",
+ "git_sha": "d60a3e39",
+ "slurm_job_ids": [
+  "513137"
+ ],
+ "primary_metric": "m_gc_curve",
+ "identity": "the assay Average unchanged",
+ "parts": {
+  "signal": {
+   "mode": "val",
+   "per_pair_fit": false,
+   "n_fit": 214,
+   "n_held": 39,
+   "transform": 0.3929692742869225,
+   "identity": 0.4563266521493763,
+   "random": 0.5075614196814332,
+   "gain_vs_identity": [
+    0.0633573778624535,
+    -0.00855070887186167,
+    0.13340479572513272
+   ],
+   "gain_vs_random": [
+    0.11459214539451058,
+    0.048901612287142855,
+    0.1777945963518679
+   ],
+   "metrics": {
+    "transform": {
+     "lr_rmse": 0.10201731077740445,
+     "lr_by_stratum": [
+      0.10990513744506125,
+      0.06774597654484382,
+      0.0839823591554027,
+      0.07310208483720534,
+      0.03514158228582141,
+      0.009540084086030095,
+      0.005294748543912373,
+      0.006663736113232181,
+      0.005397695030489474
+     ],
+     "ks25": 0.3608928671434808,
+     "ks1k": 0.21254696572924972,
+     "r25": 0.5824066480354764,
+     "r1k": 0.711495239498873,
+     "zero_frac_err": 0.30349377148130696,
+     "top1_err": 0.5456358005298563
+    },
+    "identity": {
+     "lr_rmse": 0.10518049748770583,
+     "lr_by_stratum": [
+      0.1201910049978169,
+      0.09388769787326016,
+      0.08069713108597573,
+      0.06299973133319142,
+      0.03221958289332123,
+      0.009141230450970383,
+      0.005137622910124835,
+      0.006629057569983306,
+      0.005980291767281542
+     ],
+     "ks25": 0.36299448666596973,
+     "ks1k": 0.2289184817990465,
+     "r25": 0.5641029118653156,
+     "r1k": 0.6808750861266362,
+     "zero_frac_err": 0.30349377148130696,
+     "top1_err": 0.5573236355877956
+    },
+    "random": {
+     "lr_rmse": 0.10799502392276089,
+     "lr_by_stratum": [
+      0.1174860534933554,
+      0.08387570214318799,
+      0.08274968756700311,
+      0.06578428115210572,
+      0.03285551245967246,
+      0.009196977028535848,
+      0.005243919628405191,
+      0.006743204292205558,
+      0.005905950728142476
+     ],
+     "ks25": 0.35682247494938246,
+     "ks1k": 0.21682008075040068,
+     "r25": 0.5529648316940357,
+     "r1k": 0.6760088551539954,
+     "zero_frac_err": 0.30349377148130696,
+     "top1_err": 0.5409574327199055
+    }
+   },
+   "verdict": "fail",
+   "per_experiment": [
+    {
+     "experiment": "ENCSR000APD",
+     "n_pairs": 1,
+     "transform": 0.19781056229954588,
+     "identity": 0.33197709368611233,
+     "random": 0.4100371113711979
+    },
+    {
+     "experiment": "ENCSR000AQW",
+     "n_pairs": 1,
+     "transform": 0.25055406758512916,
+     "identity": 0.12413855754014802,
+     "random": 0.23103038447286148
+    },
+    {
+     "experiment": "ENCSR000ARC",
+     "n_pairs": 1,
+     "transform": 0.060426066836981526,
+     "identity": 0.03738570003581716,
+     "random": 0.21181357161845069
+    },
+    {
+     "experiment": "ENCSR000DQU",
+     "n_pairs": 1,
+     "transform": 0.21613389397846863,
+     "identity": 0.15660013786054164,
+     "random": 0.2476544019356946
+    },
+    {
+     "experiment": "ENCSR038OIN",
+     "n_pairs": 1,
+     "transform": 0.45283090806376525,
+     "identity": 0.8189559645696468,
+     "random": 0.8554183400794297
+    },
+    {
+     "experiment": "ENCSR054BKO",
+     "n_pairs": 1,
+     "transform": 0.2290742577218588,
+     "identity": 0.16769654452507463,
+     "random": 0.2370062866600923
+    },
+    {
+     "experiment": "ENCSR123JZO",
+     "n_pairs": 1,
+     "transform": 0.4227512679299689,
+     "identity": 0.09749468544130598,
+     "random": 0.24633482427736228
+    },
+    {
+     "experiment": "ENCSR124DYB",
+     "n_pairs": 1,
+     "transform": 1.1274758078727585,
+     "identity": 1.5175278991141776,
+     "random": 1.5129395166247175
+    },
+    {
+     "experiment": "ENCSR130EML",
+     "n_pairs": 1,
+     "transform": 0.6560939740363481,
+     "identity": 0.2517422986147489,
+     "random": 0.26538534532963964
+    },
+    {
+     "experiment": "ENCSR133QBG",
+     "n_pairs": 1,
+     "transform": 0.09117479326698578,
+     "identity": 0.20958595480190234,
+     "random": 0.307588096342912
+    },
+    {
+     "experiment": "ENCSR162MGR",
+     "n_pairs": 1,
+     "transform": 0.17310466773375044,
+     "identity": 0.1387694745751901,
+     "random": 0.2539003273386066
+    },
+    {
+     "experiment": "ENCSR188GJE",
+     "n_pairs": 1,
+     "transform": 0.32137691871351765,
+     "identity": 0.42590788551082714,
+     "random": 0.4253880738484871
+    },
+    {
+     "experiment": "ENCSR213TIR",
+     "n_pairs": 1,
+     "transform": 0.9584697767889803,
+     "identity": 1.3841713414193118,
+     "random": 1.387026150340509
+    },
+    {
+     "experiment": "ENCSR219MYH",
+     "n_pairs": 1,
+     "transform": 0.32238510889829386,
+     "identity": 0.31028177804700985,
+     "random": 0.2991906076754881
+    },
+    {
+     "experiment": "ENCSR234YIU",
+     "n_pairs": 1,
+     "transform": 0.3408879926825793,
+     "identity": 0.5088669034890283,
+     "random": 0.5177789772207064
+    },
+    {
+     "experiment": "ENCSR241JLU",
+     "n_pairs": 1,
+     "transform": 0.10141598247195258,
+     "identity": 0.12265149801376735,
+     "random": 0.2565585170180803
+    },
+    {
+     "experiment": "ENCSR241PXI",
+     "n_pairs": 1,
+     "transform": 0.12167227906114562,
+     "identity": 0.12380655185953192,
+     "random": 0.22837652947207993
+    },
+    {
+     "experiment": "ENCSR254NLC",
+     "n_pairs": 1,
+     "transform": 0.4800064460478523,
+     "identity": 0.8284118592914782,
+     "random": 0.8461156583916282
+    },
+    {
+     "experiment": "ENCSR339FOO",
+     "n_pairs": 1,
+     "transform": 0.21618233410760215,
+     "identity": 0.4835671373261548,
+     "random": 0.4255738863796883
+    },
+    {
+     "experiment": "ENCSR371FHD",
+     "n_pairs": 1,
+     "transform": 1.138104004585512,
+     "identity": 1.5771704589740503,
+     "random": 1.5946748370874388
+    },
+    {
+     "experiment": "ENCSR430RVP",
+     "n_pairs": 1,
+     "transform": 0.11289850682882765,
+     "identity": 0.10164556229352827,
+     "random": 0.17999521497149962
+    },
+    {
+     "experiment": "ENCSR444TMC",
+     "n_pairs": 1,
+     "transform": 0.5437461469608227,
+     "identity": 0.49445399798565337,
+     "random": 0.4383479000816184
+    },
+    {
+     "experiment": "ENCSR523ENE",
+     "n_pairs": 1,
+     "transform": 0.6010600971359685,
+     "identity": 0.535906697982515,
+     "random": 0.452310468140216
+    },
+    {
+     "experiment": "ENCSR526NKM",
+     "n_pairs": 1,
+     "transform": 1.410252989519059,
+     "identity": 1.797224773488953,
+     "random": 1.8798084112839966
+    },
+    {
+     "experiment": "ENCSR594AQO",
+     "n_pairs": 1,
+     "transform": 0.4940335978263887,
+     "identity": 0.12307054728945607,
+     "random": 0.27203759122636123
+    },
+    {
+     "experiment": "ENCSR604THF",
+     "n_pairs": 1,
+     "transform": 1.0374509751581584,
+     "identity": 1.4810258629601423,
+     "random": 1.512354334771962
+    },
+    {
+     "experiment": "ENCSR611DJQ",
+     "n_pairs": 1,
+     "transform": 0.05296040330130884,
+     "identity": 0.3037683087903457,
+     "random": 0.2869831537491134
+    },
+    {
+     "experiment": "ENCSR687EBF",
+     "n_pairs": 1,
+     "transform": 0.1454683714351513,
+     "identity": 0.4069479749227803,
+     "random": 0.39021396539358844
+    },
+    {
+     "experiment": "ENCSR701KJD",
+     "n_pairs": 1,
+     "transform": 0.5636566592681537,
+     "identity": 0.17972894273924483,
+     "random": 0.2565583279581776
+    },
+    {
+     "experiment": "ENCSR703KXH",
+     "n_pairs": 1,
+     "transform": 0.4943039387970948,
+     "identity": 0.43460819910062176,
+     "random": 0.47300795141283053
+    },
+    {
+     "experiment": "ENCSR728SZE",
+     "n_pairs": 1,
+     "transform": 0.3423633199420151,
+     "identity": 0.1326087909973302,
+     "random": 0.2600476243622353
+    },
+    {
+     "experiment": "ENCSR730POX",
+     "n_pairs": 1,
+     "transform": 0.38181478107693884,
+     "identity": 0.13319073786794175,
+     "random": 0.27063494357951134
+    },
+    {
+     "experiment": "ENCSR747ZDF",
+     "n_pairs": 1,
+     "transform": 0.31960464909401054,
+     "identity": 0.4693848063005213,
+     "random": 0.5019736309671725
+    },
+    {
+     "experiment": "ENCSR817QHX",
+     "n_pairs": 1,
+     "transform": 0.24121340534747016,
+     "identity": 0.2789066801183591,
+     "random": 0.36567023274495647
+    },
+    {
+     "experiment": "ENCSR869GBP",
+     "n_pairs": 1,
+     "transform": 0.11899912100747204,
+     "identity": 0.23034294616736928,
+     "random": 0.2843783844908483
+    },
+    {
+     "experiment": "ENCSR883AQJ",
+     "n_pairs": 1,
+     "transform": 0.18532254206019705,
+     "identity": 0.18398936637031493,
+     "random": 0.29134299345711556
+    },
+    {
+     "experiment": "ENCSR887ESB",
+     "n_pairs": 1,
+     "transform": 0.12979658137975883,
+     "identity": 0.19239583612714928,
+     "random": 0.20527575434451864
+    },
+    {
+     "experiment": "ENCSR901SIL",
+     "n_pairs": 1,
+     "transform": 0.08578867935839851,
+     "identity": 0.31534852188891027,
+     "random": 0.35021972005430285
+    },
+    {
+     "experiment": "ENCSR941QJQ",
+     "n_pairs": 1,
+     "transform": 0.1871358210097892,
+     "identity": 0.38548115573870495,
+     "random": 0.36394332110079775
+    }
+   ],
+   "n_random": 20,
+   "random_kind": "swap",
+   "metric": "m_gc_curve",
+   "seconds_fit": 0.0002474784851074219,
+   "seconds_per_pair": 21.34564798917526,
+   "fitted_params": {
+    "use_snr": 0.0,
+    "lab.Bradley Bernstein, Broad.gc_lin": -1.6630334723760603,
+    "lab.Bradley Bernstein, Broad.gc_lin_se": 0.3167306377219826,
+    "lab.Bradley Bernstein, Broad.gc_quad": 0.09974253844958444,
+    "lab.Bradley Bernstein, Broad.gc_quad_se": 1.2539478513480327,
+    "lab.Bradley Bernstein, Broad.n": 62.0,
+    "lab.John Stamatoyannopoulos, UW.gc_lin": 2.063245144748149,
+    "lab.John Stamatoyannopoulos, UW.gc_lin_se": 0.6549081120148013,
+    "lab.John Stamatoyannopoulos, UW.gc_quad": -2.4231993665117533,
+    "lab.John Stamatoyannopoulos, UW.gc_quad_se": 2.9332740107143858,
+    "lab.John Stamatoyannopoulos, UW.n": 17.0,
+    "lab.Bing Ren, UCSD.gc_lin": 3.085737851218332,
+    "lab.Bing Ren, UCSD.gc_lin_se": 0.5125375747264934,
+    "lab.Bing Ren, UCSD.gc_quad": -11.84432315435064,
+    "lab.Bing Ren, UCSD.gc_quad_se": 2.3635092504267314,
+    "lab.Bing Ren, UCSD.n": 112.0,
+    "lab.Joseph Costello, UCSF.gc_lin": -1.291014218246582,
+    "lab.Joseph Costello, UCSF.gc_lin_se": 0.3572275225410146,
+    "lab.Joseph Costello, UCSF.gc_quad": -0.9198251952992725,
+    "lab.Joseph Costello, UCSF.gc_quad_se": 1.7540929713756288,
+    "lab.Joseph Costello, UCSF.n": 23.0,
+    "platform.OBI:0000703.gc_lin": -2.6223446790203164,
+    "platform.OBI:0000703.gc_lin_se": 0.7393148963759223,
+    "platform.OBI:0000703.n": 36.0,
+    "platform.OBI:0002000.gc_lin": 1.1673480268039769,
+    "platform.OBI:0002000.gc_lin_se": 0.7652029657922914,
+    "platform.OBI:0002000.n": 28.0,
+    "platform.NTR:0004974.gc_lin": 1.0149266139789068,
+    "platform.NTR:0004974.gc_lin_se": 0.5970328901573086,
+    "platform.NTR:0004974.n": 13.0,
+    "platform.OBI:0002002.gc_lin": -1.3652752161381818,
+    "platform.OBI:0002002.gc_lin_se": 0.48031099669819854,
+    "platform.OBI:0002002.n": 27.0,
+    "platform.OBI:0002001.gc_lin": 0.9083728568960122,
+    "platform.OBI:0002001.gc_lin_se": 0.5214159320619923,
+    "platform.OBI:0002001.n": 94.0
+   },
+   "direct_checks": {
+    "C18": {
+     "a": {
+      "experiment": "ENCSR174MHI",
+      "lab": "Bing Ren, UCSD",
+      "platform": "OBI:0002000",
+      "donor": "ENCDO222AAA",
+      "in_eic": "train"
+     },
+     "b": {
+      "experiment": "ENCSR214MNL",
+      "lab": "Bing Ren, UCSD",
+      "platform": "OBI:0002001",
+      "donor": "ENCDO222AAA",
+      "in_eic": "train"
+     },
+     "a_to_b": {
+      "identity": 0.7475873048827434,
+      "transform": 0.7685890024185991,
+      "top1_err_identity": 0.26483934011900917
+     },
+     "b_to_a": {
+      "identity": 0.7475873048827436,
+      "transform": 0.7728412634507612,
+      "top1_err_identity": 0.26483934011900917
+     }
+    },
+    "C32": {
+     "a": {
+      "experiment": "ENCSR300BKE",
+      "lab": "Bing Ren, UCSD",
+      "platform": "OBI:0002000",
+      "donor": "ENCDO000AAW",
+      "in_eic": "train"
+     },
+     "b": {
+      "experiment": "ENCSR339WBT",
+      "lab": "Bing Ren, UCSD",
+      "platform": "OBI:0002000",
+      "donor": "ENCDO000AAW",
+      "in_eic": "train"
+     },
+     "a_to_b": {
+      "identity": 0.16678629959401028,
+      "transform": 0.16678629959401028,
+      "top1_err_identity": 0.0358841920296007
+     },
+     "b_to_a": {
+      "identity": 0.16678629959401023,
+      "transform": 0.16678629959401023,
+      "top1_err_identity": 0.035884192029600796
+     }
+    },
+    "C46": {
+     "a": {
+      "experiment": "ENCSR648VOG",
+      "lab": "Bing Ren, UCSD",
+      "platform": "OBI:0002001",
+      "donor": "ENCDO000AAW",
+      "in_eic": "train"
+     },
+     "b": {
+      "experiment": "ENCSR890MJO",
+      "lab": "Bing Ren, UCSD",
+      "platform": "OBI:0002001",
+      "donor": "ENCDO000AAW",
+      "in_eic": "train"
+     },
+     "a_to_b": {
+      "identity": 1.029919366671426,
+      "transform": 1.029919366671426,
+      "top1_err_identity": 0.5201683984143688
+     },
+     "b_to_a": {
+      "identity": 1.029919366671426,
+      "transform": 1.029919366671426,
+      "top1_err_identity": 0.5201683984143688
+     }
+    }
+   }
+  }
+ },
+ "verdict": "fail",
+ "seconds_per_pair": 21.34564798917526
+}

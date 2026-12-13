@@ -1,0 +1,4 @@
+protected=cruxvault/INSTRUCTIONS/synthetic_data/pi
+job_prefix=t412
+cluster_exec=hpc run solar
+pi_files=

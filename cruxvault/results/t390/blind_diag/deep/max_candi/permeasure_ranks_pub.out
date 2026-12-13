@@ -1,0 +1,5 @@
+teams 25
+candi.repro.none mse=12.6(n=50) gwcorr=17.3(n=50) gwspear=12.1(n=50)
+candi.repro.tcfloor mse=6.5(n=50) gwcorr=6.4(n=50) gwspear=3.8(n=50)
+candi.true.none mse=12.0(n=50) gwcorr=17.3(n=50) gwspear=12.0(n=50)
+candi.true.tcfloor mse=5.9(n=50) gwcorr=6.4(n=50) gwspear=3.8(n=50)

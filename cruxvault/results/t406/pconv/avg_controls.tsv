@@ -1,0 +1,55 @@
+measurement_id	cell	depth	extsize	path
+ENCSR000AKY.pooled.uniform.base	C24	3.24974e+07	173	/scratch/mforooz/onion/measurements_ext/ENCSR000AKY.pooled.uniform.base/counts.h5
+ENCSR000AMI.pooled.uniform.base		2.70549e+08	173	/scratch/mforooz/onion/measurements_ext/ENCSR000AMI.pooled.uniform.base/counts.h5
+ENCSR000ASA.pooled.uniform.base	C12	5.12468e+07	169	/scratch/mforooz/onion/measurements_ext/ENCSR000ASA.pooled.uniform.base/counts.h5
+ENCSR000DQC.pooled.uniform.base	C05	2.34232e+07	188	/scratch/mforooz/onion/measurements_ext/ENCSR000DQC.pooled.uniform.base/counts.h5
+ENCSR000DQJ.pooled.uniform.base	C07	1.33168e+07	126	/scratch/mforooz/onion/measurements_ext/ENCSR000DQJ.pooled.uniform.base/counts.h5
+ENCSR000DQS.pooled.uniform.base	C16	1.21513e+07	127	/scratch/mforooz/onion/measurements_ext/ENCSR000DQS.pooled.uniform.base/counts.h5
+ENCSR000DTB.pooled.uniform.base	C06	2.0426e+07	135	/scratch/mforooz/onion/measurements_ext/ENCSR000DTB.pooled.uniform.base/counts.h5
+ENCSR000DTG.pooled.uniform.base	C08	2.28113e+07	130	/scratch/mforooz/onion/measurements_ext/ENCSR000DTG.pooled.uniform.base/counts.h5
+ENCSR000DUN.pooled.uniform.base	C22	1.31256e+07	160	/scratch/mforooz/onion/measurements_ext/ENCSR000DUN.pooled.uniform.base/counts.h5
+ENCSR000DWA.pooled.uniform.base		1.41427e+07	120	/scratch/mforooz/onion/measurements_ext/ENCSR000DWA.pooled.uniform.base/counts.h5
+ENCSR000DXV.pooled.uniform.base	C51	1.46421e+07	188	/scratch/mforooz/onion/measurements_ext/ENCSR000DXV.pooled.uniform.base/counts.h5
+ENCSR000EWK.pooled.uniform.base	C24	2.60711e+07	216	/scratch/mforooz/onion/measurements_ext/ENCSR000EWK.pooled.uniform.base/counts.h5
+ENCSR001BSB.pooled.uniform.base		1.14661e+07	132	/scratch/mforooz/onion/measurements_ext/ENCSR001BSB.pooled.uniform.base/counts.h5
+ENCSR010HMS.pooled.uniform.base	C26	1.19836e+08	200	/scratch/mforooz/onion/measurements_ext/ENCSR010HMS.pooled.uniform.base/counts.h5
+ENCSR055YMD.pooled.native.base	C04	2.62801e+07	220	/scratch/mforooz/onion/measurements_ext/ENCSR055YMD.pooled.native.base/counts.h5
+ENCSR063AUO.pooled.uniform.base	C34	1.07901e+08	216	/scratch/mforooz/onion/measurements_ext/ENCSR063AUO.pooled.uniform.base/counts.h5
+ENCSR064SPB.pooled.uniform.base		3.48461e+07	122	/scratch/mforooz/onion/measurements_ext/ENCSR064SPB.pooled.uniform.base/counts.h5
+ENCSR103RGM.pooled.uniform.base	C14	3.71451e+07	178	/scratch/mforooz/onion/measurements_ext/ENCSR103RGM.pooled.uniform.base/counts.h5
+ENCSR113QDZ.pooled.uniform.base	C37	1.02268e+08	220	/scratch/mforooz/onion/measurements_ext/ENCSR113QDZ.pooled.uniform.base/counts.h5
+ENCSR131IUA.pooled.uniform.base	C17	4.69478e+07	148	/scratch/mforooz/onion/measurements_ext/ENCSR131IUA.pooled.uniform.base/counts.h5
+ENCSR163VJS.pooled.uniform.base	C01	3.32088e+07	175	/scratch/mforooz/onion/measurements_ext/ENCSR163VJS.pooled.uniform.base/counts.h5
+ENCSR170FFQ.pooled.uniform.base		1.10571e+07	238	/scratch/mforooz/onion/measurements_ext/ENCSR170FFQ.pooled.uniform.base/counts.h5
+ENCSR174MHI.pooled.uniform.base	C18	2.39591e+07	126	/scratch/mforooz/onion/measurements_ext/ENCSR174MHI.pooled.uniform.base/counts.h5
+ENCSR214MNL.pooled.uniform.base	C18	1.50725e+07	200	/scratch/mforooz/onion/measurements_ext/ENCSR214MNL.pooled.uniform.base/counts.h5
+ENCSR215WNN.pooled.uniform.base	C45	5.94972e+07	252	/scratch/mforooz/onion/measurements_ext/ENCSR215WNN.pooled.uniform.base/counts.h5
+ENCSR264DYL.pooled.uniform.base	C48	5.96009e+07	138	/scratch/mforooz/onion/measurements_ext/ENCSR264DYL.pooled.uniform.base/counts.h5
+ENCSR300BKE.pooled.uniform.base	C32	3.55806e+07	154	/scratch/mforooz/onion/measurements_ext/ENCSR300BKE.pooled.uniform.base/counts.h5
+ENCSR339WBT.pooled.uniform.base	C32	3.69249e+07	138	/scratch/mforooz/onion/measurements_ext/ENCSR339WBT.pooled.uniform.base/counts.h5
+ENCSR366WUE.pooled.uniform.base	C23	3.99989e+07	134	/scratch/mforooz/onion/measurements_ext/ENCSR366WUE.pooled.uniform.base/counts.h5
+ENCSR394DWD.pooled.uniform.base	C38	1.48347e+08	402	/scratch/mforooz/onion/measurements_ext/ENCSR394DWD.pooled.uniform.base/counts.h5
+ENCSR405VDU.pooled.native.base	C09	3.21481e+07	225	/scratch/mforooz/onion/measurements_ext/ENCSR405VDU.pooled.native.base/counts.h5
+ENCSR407ZAC.pooled.uniform.base		1.10696e+07	160	/scratch/mforooz/onion/measurements_ext/ENCSR407ZAC.pooled.uniform.base/counts.h5
+ENCSR409FGC.pooled.uniform.base	C31	1.74658e+08	206	/scratch/mforooz/onion/measurements_ext/ENCSR409FGC.pooled.uniform.base/counts.h5
+ENCSR422TGJ.pooled.uniform.base	C47	4.67071e+07	208	/scratch/mforooz/onion/measurements_ext/ENCSR422TGJ.pooled.uniform.base/counts.h5
+ENCSR503UNI.pooled.uniform.base		1.28991e+07	182	/scratch/mforooz/onion/measurements_ext/ENCSR503UNI.pooled.uniform.base/counts.h5
+ENCSR526EXI.pooled.uniform.base	C20	1.22793e+08	226	/scratch/mforooz/onion/measurements_ext/ENCSR526EXI.pooled.uniform.base/counts.h5
+ENCSR569NEE.pooled.uniform.base		1.04257e+07	235	/scratch/mforooz/onion/measurements_ext/ENCSR569NEE.pooled.uniform.base/counts.h5
+ENCSR585UEE.pooled.native.base	C36	2.3299e+07	205	/scratch/mforooz/onion/measurements_ext/ENCSR585UEE.pooled.native.base/counts.h5
+ENCSR620XWM.pooled.uniform.base	C50	5.03281e+07	216	/scratch/mforooz/onion/measurements_ext/ENCSR620XWM.pooled.uniform.base/counts.h5
+ENCSR633OJL.pooled.uniform.base		2.07755e+07	132	/scratch/mforooz/onion/measurements_ext/ENCSR633OJL.pooled.uniform.base/counts.h5
+ENCSR648VOG.pooled.uniform.base	C46	4.80587e+07	119	/scratch/mforooz/onion/measurements_ext/ENCSR648VOG.pooled.uniform.base/counts.h5
+ENCSR674ANR.pooled.native.base	C29	1.97616e+07	120	/scratch/mforooz/onion/measurements_ext/ENCSR674ANR.pooled.native.base/counts.h5
+ENCSR687UKL.pooled.uniform.base		4.10633e+07	135	/scratch/mforooz/onion/measurements_ext/ENCSR687UKL.pooled.uniform.base/counts.h5
+ENCSR697DAD.pooled.uniform.base		2.66628e+07	121	/scratch/mforooz/onion/measurements_ext/ENCSR697DAD.pooled.uniform.base/counts.h5
+ENCSR720GSE.pooled.uniform.base	C25	1.17997e+08	205	/scratch/mforooz/onion/measurements_ext/ENCSR720GSE.pooled.uniform.base/counts.h5
+ENCSR749PIF.pooled.native.base	C10	2.75046e+07	170	/scratch/mforooz/onion/measurements_ext/ENCSR749PIF.pooled.native.base/counts.h5
+ENCSR770VVH.pooled.native.base	C13	7.47624e+06	130	/scratch/mforooz/onion/measurements_ext/ENCSR770VVH.pooled.native.base/counts.h5
+ENCSR828HXJ.pooled.uniform.base	C02	5.38643e+07	246	/scratch/mforooz/onion/measurements_ext/ENCSR828HXJ.pooled.uniform.base/counts.h5
+ENCSR837ART.pooled.native.base		1.78197e+07	158	/scratch/mforooz/onion/measurements_ext/ENCSR837ART.pooled.native.base/counts.h5
+ENCSR843OBM.pooled.uniform.base	C27	2.30053e+07	121	/scratch/mforooz/onion/measurements_ext/ENCSR843OBM.pooled.uniform.base/counts.h5
+ENCSR890MJO.pooled.uniform.base	C46	2.25621e+07	133	/scratch/mforooz/onion/measurements_ext/ENCSR890MJO.pooled.uniform.base/counts.h5
+ENCSR928GAG.pooled.native.base	C13	7.91808e+06	158	/scratch/mforooz/onion/measurements_ext/ENCSR928GAG.pooled.native.base/counts.h5
+ENCSR960VLF.pooled.uniform.base	C03	2.49777e+07	185	/scratch/mforooz/onion/measurements_ext/ENCSR960VLF.pooled.uniform.base/counts.h5
+ENCSR979XBX.pooled.uniform.base	C49	1.42894e+08	192	/scratch/mforooz/onion/measurements_ext/ENCSR979XBX.pooled.uniform.base/counts.h5

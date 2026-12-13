@@ -158,6 +158,22 @@ def code_keys(extra_files=()) -> set:
     return keys
 
 
+def init_from_checkpoint(model, path, dev) -> None:
+    """`init_from` (t409, default absent): start a new run from the weights of another run's
+    ckpt.pt. Every parameter and buffer of the checkpoint must load; the only parameters it may
+    lack are the cross-cell modules (`xcell_*`), which keep their own start (uniform attention,
+    zero gate). A resume ignores this key: ckpt.pt of the run itself wins."""
+    ck = torch.load(Path(path), map_location=dev, weights_only=False)
+    C.check_ckpt(ck)
+    missing, unexpected = model.load_state_dict(ck["state_dict"], strict=False)
+    bad = [k for k in missing if not k.startswith("xcell_")]
+    if unexpected or bad:
+        raise ValueError(f"init_from {path}: keys the model lacks {sorted(unexpected)}; keys the "
+                         f"checkpoint lacks {sorted(bad)}")
+    print(f"init_from: {path} ({len(ck['state_dict'])} tensors; new: {sorted(missing)})",
+          flush=True)
+
+
 def check_config_keys(cfg: dict) -> None:
     """Refuse a config key that no code reads (keys starting with "_" are comments)."""
     extra = []
@@ -626,6 +642,8 @@ def train(config: dict, tables, seed: int, out, device: str = "cpu",
             prng = np.random.default_rng([seed, 3])
             set_pearson_stats(model, [ds.batch(bs, prng) for _ in range(PEARSON_BATCHES)],
                               bool(cfg.get("read_start")))
+        if cfg.get("init_from"):       # t409 fine-tune: after the Pearson stats, so the loaded
+            init_from_checkpoint(model, cfg["init_from"], dev)   # run's own stats are kept
     sha = git_sha()
 
     val = None

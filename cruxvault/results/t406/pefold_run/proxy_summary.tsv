@@ -1,0 +1,7 @@
+key	value	boot_lo	boot_hi	n	holds
+S1_top1_ratio	0.3394236818			14	no
+S2_model_minus_average	0.02350524665	0.0007921792	0.04044919982	14	no
+S3_dnase_pe_truth	not_testable			0	
+verdict_proxy	rejected			14	
+norm_S1_top1_ratio	0.2965020286			14	no
+norm_S2_model_minus_average	0.02956950945	-0.0048336276	0.04769380822	14	yes

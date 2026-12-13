@@ -1,0 +1,19 @@
+{
+ "track": "C19M22",
+ "peak_bins_board": 1878967,
+ "peak_bins_se_truth": 1311376,
+ "peak_bins_overlap": 1099304,
+ "jaccard": 0.5257214236558955,
+ "scores_vs_qnorm_truth": {
+  "qn_ownmask_board": {
+   "mse": 20.076980073474843,
+   "gwcorr": 0.8398789727541861,
+   "nmse": 0.430673078636709
+  },
+  "qn_truthanalogue_mask": {
+   "mse": 15.469544917952938,
+   "gwcorr": 0.8357786619910152,
+   "nmse": 0.33183857883714885
+  }
+ }
+}

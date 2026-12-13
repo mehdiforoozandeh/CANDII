@@ -1,0 +1,7 @@
+set=holdout mode=F baseline=v3_anchored_labelonly__real_aug_syn (seeds averaged per target)
+original                                 seeds=3 n=14 median_diff=-0.0072 CI95=[-0.0374,+0.0152] wins=5/14
+original_aug                             seeds=3 n=14 median_diff=-0.0230 CI95=[-0.0603,+0.0061] wins=4/14
+v3_anchored__real_aug_syn                seeds=3 n=14 median_diff=+0.0126 CI95=[-0.0220,+0.0265] wins=9/14
+v3_anchored__synthetic                   seeds=3 n=14 median_diff=-0.1056 CI95=[-0.1619,-0.0644] wins=0/14
+v3_unanchored__real_aug_syn              seeds=3 n=14 median_diff=-0.0227 CI95=[-0.0306,+0.0120] wins=5/14
+v3_unanchored_labelonly__real_aug_syn    seeds=3 n=14 median_diff=-0.0005 CI95=[-0.0166,+0.0183] wins=7/14

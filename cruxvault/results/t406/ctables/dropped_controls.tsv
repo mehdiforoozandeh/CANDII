@@ -1,0 +1,55 @@
+measurement_id	experiment	cell	in_eic	reason	n_citing_rows
+ENCSR110LEG.pooled.uniform.base	ENCSR110LEG		train	cited by no row	0
+ENCSR110LEG.pooled.uniform.depth0.125	ENCSR110LEG		train	cited by no row	0
+ENCSR110LEG.pooled.uniform.depth0.25	ENCSR110LEG		train	cited by no row	0
+ENCSR110LEG.pooled.uniform.depth0.50	ENCSR110LEG		train	cited by no row	0
+ENCSR110LEG.pooled.uniform.mapq0	ENCSR110LEG		train	cited by no row	0
+ENCSR110LEG.pooled.uniform.nodedup	ENCSR110LEG		train	cited by no row	0
+ENCSR456XCT.pooled.native.base	ENCSR456XCT		train	cited by no row	0
+ENCSR456XCT.pooled.native.depth0.125	ENCSR456XCT		train	cited by no row	0
+ENCSR456XCT.pooled.native.depth0.25	ENCSR456XCT		train	cited by no row	0
+ENCSR456XCT.pooled.native.depth0.50	ENCSR456XCT		train	cited by no row	0
+ENCSR456XCT.pooled.native.mapq0	ENCSR456XCT		train	cited by no row	0
+ENCSR456XCT.pooled.native.nodedup	ENCSR456XCT		train	cited by no row	0
+ENCSR529SWW.pooled.uniform.base	ENCSR529SWW		train	cited by no row	0
+ENCSR529SWW.pooled.uniform.depth0.125	ENCSR529SWW		train	cited by no row	0
+ENCSR529SWW.pooled.uniform.depth0.25	ENCSR529SWW		train	cited by no row	0
+ENCSR529SWW.pooled.uniform.depth0.50	ENCSR529SWW		train	cited by no row	0
+ENCSR529SWW.pooled.uniform.mapq0	ENCSR529SWW		train	cited by no row	0
+ENCSR529SWW.pooled.uniform.nodedup	ENCSR529SWW		train	cited by no row	0
+ENCSR572KLD.pooled.uniform.base	ENCSR572KLD		train	cited by no row	0
+ENCSR572KLD.pooled.uniform.depth0.125	ENCSR572KLD		train	cited by no row	0
+ENCSR572KLD.pooled.uniform.depth0.25	ENCSR572KLD		train	cited by no row	0
+ENCSR572KLD.pooled.uniform.depth0.50	ENCSR572KLD		train	cited by no row	0
+ENCSR572KLD.pooled.uniform.mapq0	ENCSR572KLD		train	cited by no row	0
+ENCSR572KLD.pooled.uniform.nodedup	ENCSR572KLD		train	cited by no row	0
+ENCSR645QVG.pooled.uniform.base	ENCSR645QVG		train	cited by no row	0
+ENCSR645QVG.pooled.uniform.depth0.125	ENCSR645QVG		train	cited by no row	0
+ENCSR645QVG.pooled.uniform.depth0.25	ENCSR645QVG		train	cited by no row	0
+ENCSR645QVG.pooled.uniform.depth0.50	ENCSR645QVG		train	cited by no row	0
+ENCSR645QVG.pooled.uniform.mapq0	ENCSR645QVG		train	cited by no row	0
+ENCSR645QVG.pooled.uniform.nodedup	ENCSR645QVG		train	cited by no row	0
+ENCSR664SHQ.pooled.uniform.base	ENCSR664SHQ		train	cited by no row	0
+ENCSR664SHQ.pooled.uniform.depth0.125	ENCSR664SHQ		train	cited by no row	0
+ENCSR664SHQ.pooled.uniform.depth0.25	ENCSR664SHQ		train	cited by no row	0
+ENCSR664SHQ.pooled.uniform.depth0.50	ENCSR664SHQ		train	cited by no row	0
+ENCSR664SHQ.pooled.uniform.mapq0	ENCSR664SHQ		train	cited by no row	0
+ENCSR664SHQ.pooled.uniform.nodedup	ENCSR664SHQ		train	cited by no row	0
+ENCSR704GTT.pooled.uniform.base	ENCSR704GTT		train	cited by no row	0
+ENCSR704GTT.pooled.uniform.depth0.125	ENCSR704GTT		train	cited by no row	0
+ENCSR704GTT.pooled.uniform.depth0.25	ENCSR704GTT		train	cited by no row	0
+ENCSR704GTT.pooled.uniform.depth0.50	ENCSR704GTT		train	cited by no row	0
+ENCSR704GTT.pooled.uniform.mapq0	ENCSR704GTT		train	cited by no row	0
+ENCSR704GTT.pooled.uniform.nodedup	ENCSR704GTT		train	cited by no row	0
+ENCSR814EAU.pooled.uniform.base	ENCSR814EAU	C17	train	cited by no row	0
+ENCSR814EAU.pooled.uniform.depth0.125	ENCSR814EAU	C17	train	cited by no row	0
+ENCSR814EAU.pooled.uniform.depth0.25	ENCSR814EAU	C17	train	cited by no row	0
+ENCSR814EAU.pooled.uniform.depth0.50	ENCSR814EAU	C17	train	cited by no row	0
+ENCSR814EAU.pooled.uniform.mapq0	ENCSR814EAU	C17	train	cited by no row	0
+ENCSR814EAU.pooled.uniform.nodedup	ENCSR814EAU	C17	train	cited by no row	0
+ENCSR985CHJ.pooled.uniform.base	ENCSR985CHJ		train	cited by no row	0
+ENCSR985CHJ.pooled.uniform.depth0.125	ENCSR985CHJ		train	cited by no row	0
+ENCSR985CHJ.pooled.uniform.depth0.25	ENCSR985CHJ		train	cited by no row	0
+ENCSR985CHJ.pooled.uniform.depth0.50	ENCSR985CHJ		train	cited by no row	0
+ENCSR985CHJ.pooled.uniform.mapq0	ENCSR985CHJ		train	cited by no row	0
+ENCSR985CHJ.pooled.uniform.nodedup	ENCSR985CHJ		train	cited by no row	0

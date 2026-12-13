@@ -1,0 +1,5 @@
+board	variant	median_r_truth	median_delta_vs_entry	boot_lo	boot_hi	n_better	n	n_flagged	reference	median_delta_M01	n_M01	median_delta_M02	n_M02	median_delta_M16	n_M16	median_delta_M17	n_M17	median_delta_M18	n_M18	median_delta_M20	n_M20	median_delta_M22	n_M22	median_delta_M29	n_M29
+moesm2	entry	0.35678	0	0	0	0	51	0	entry	0	3	0	3	0	7	0	9	0	8	0	7	0	5	0	9
+moesm2	uncapped	0.357868	5.55183e-05	-0.0113649	0.00313795	26	51	0	entry	0.00701019	3	0.014346	3	0.00155397	7	-0.016131	9	-0.0127513	8	0.00323911	7	0.00446933	5	-0.0181949	9
+moesm4	entry	0.366548	0	0	0	0	51	0	entry	0	3	0	3	0	7	0	9	0	8	0	7	0	5	0	9
+moesm4	uncapped	0.384027	0.0186831	0.012976	0.0237889	39	51	0	entry	0.0258218	3	-0.00444383	3	0.00574757	7	0.0224418	9	0.0229487	8	0.0160833	7	0.0353746	5	0.000408895	9

@@ -1,0 +1,52 @@
+track	assay	assay_class	group	rho	rho_n
+C05M17	H3K27me3	broad_histone	repressive	0.285938009	6
+C05M18	H3K36me3	broad_histone	broad active	0.5282169345	13
+C05M20	H3K4me1	broad_histone	broad active	0.5282169345	13
+C05M29	H3K9me3	broad_histone	repressive	0.285938009	6
+C06M16	H3K27ac	narrow_histone	sharp active	0.6213939568	21
+C06M17	H3K27me3	broad_histone	repressive	0.285938009	6
+C06M18	H3K36me3	broad_histone	broad active	0.5282169345	13
+C07M20	H3K4me1	broad_histone	broad active	0.5282169345	13
+C07M29	H3K9me3	broad_histone	repressive	0.285938009	6
+C12M01	ATAC-seq	accessibility	accessibility	0.7229701155	11
+C12M02	DNase-seq	accessibility	accessibility	0.7229701155	11
+C19M16	H3K27ac	narrow_histone	sharp active	0.6213939568	21
+C19M17	H3K27me3	broad_histone	repressive	0.285938009	6
+C19M18	H3K36me3	broad_histone	broad active	0.5282169345	13
+C19M20	H3K4me1	broad_histone	broad active	0.5282169345	13
+C19M22	H3K4me3	narrow_histone	sharp active	0.6213939568	21
+C19M29	H3K9me3	broad_histone	repressive	0.285938009	6
+C22M16	H3K27ac	narrow_histone	sharp active	0.6213939568	21
+C22M17	H3K27me3	broad_histone	repressive	0.285938009	6
+C28M17	H3K27me3	broad_histone	repressive	0.285938009	6
+C28M18	H3K36me3	broad_histone	broad active	0.5282169345	13
+C28M22	H3K4me3	narrow_histone	sharp active	0.6213939568	21
+C28M29	H3K9me3	broad_histone	repressive	0.285938009	6
+C31M01	ATAC-seq	accessibility	accessibility	0.7229701155	11
+C31M02	DNase-seq	accessibility	accessibility	0.7229701155	11
+C31M16	H3K27ac	narrow_histone	sharp active	0.6213939568	21
+C31M29	H3K9me3	broad_histone	repressive	0.285938009	6
+C38M01	ATAC-seq	accessibility	accessibility	0.7229701155	11
+C38M02	DNase-seq	accessibility	accessibility	0.7229701155	11
+C38M17	H3K27me3	broad_histone	repressive	0.285938009	6
+C38M18	H3K36me3	broad_histone	broad active	0.5282169345	13
+C38M20	H3K4me1	broad_histone	broad active	0.5282169345	13
+C38M22	H3K4me3	narrow_histone	sharp active	0.6213939568	21
+C38M29	H3K9me3	broad_histone	repressive	0.285938009	6
+C39M16	H3K27ac	narrow_histone	sharp active	0.6213939568	21
+C39M17	H3K27me3	broad_histone	repressive	0.285938009	6
+C39M18	H3K36me3	broad_histone	broad active	0.5282169345	13
+C39M20	H3K4me1	broad_histone	broad active	0.5282169345	13
+C39M22	H3K4me3	narrow_histone	sharp active	0.6213939568	21
+C39M29	H3K9me3	broad_histone	repressive	0.285938009	6
+C40M16	H3K27ac	narrow_histone	sharp active	0.6213939568	21
+C40M17	H3K27me3	broad_histone	repressive	0.285938009	6
+C40M18	H3K36me3	broad_histone	broad active	0.5282169345	13
+C40M20	H3K4me1	broad_histone	broad active	0.5282169345	13
+C40M22	H3K4me3	narrow_histone	sharp active	0.6213939568	21
+C40M29	H3K9me3	broad_histone	repressive	0.285938009	6
+C51M16	H3K27ac	narrow_histone	sharp active	0.6213939568	21
+C51M17	H3K27me3	broad_histone	repressive	0.285938009	6
+C51M18	H3K36me3	broad_histone	broad active	0.5282169345	13
+C51M20	H3K4me1	broad_histone	broad active	0.5282169345	13
+C51M29	H3K9me3	broad_histone	repressive	0.285938009	6

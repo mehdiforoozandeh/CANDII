@@ -1,0 +1,21 @@
+cluster	column	existing
+nibi	pred_counts	51 of 51
+nibi	pred_raw	51 of 51
+nibi	pred_signal_exp	51 of 51
+nibi	pred_signal_plug	51 of 51
+nibi	uncapped_raw	51 of 51
+nibi	floor_raw	51 of 51
+nibi	obs_counts	51 of 51
+nibi	control	45 of 45
+nibi	truth_cache	51 of 51
+nibi	average_h5	51 of 51
+fir	pred_counts	43 of 45
+fir	pred_raw	43 of 45
+fir	pred_signal_exp	43 of 45
+fir	pred_signal_plug	43 of 45
+fir	uncapped_raw	0 of 0
+fir	floor_raw	45 of 45
+fir	obs_counts	45 of 45
+fir	control	42 of 42
+fir	truth_cache	45 of 45
+fir	average_h5	45 of 45

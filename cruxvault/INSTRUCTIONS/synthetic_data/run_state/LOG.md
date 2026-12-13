@@ -1,0 +1,96 @@
+# Log
+
+Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
+- 2026-12-10T21:38Z longrun initialized (protected=cruxvault/INSTRUCTIONS/synthetic_data/pi, job_prefix=t412)
+- 2026-12-10T21:40Z longrun kickoff: ledger G1-G18, decisions D1-D9, state written; asking PI tiers/horizon/QC
+- 2026-12-10T21:44Z PI: horizon open-ended, pass bar all assays >=10 cells; QC design -> deep research then alacarte
+- 2026-12-10T21:45Z deep research launched: 5 researchers
+- 2026-12-10T21:52Z deep research report done: RESEARCH_synthetic_data_practice.md, 11 decisions
+- 2026-12-10T22:11Z alacarte: 11 decisions recorded D13-D23
+- 2026-12-10T22:11Z glossary: blocked reply with cpm, d13, d23, log1p, statistic, thinned, wasserstein
+- 2026-12-10T22:12Z glossary: admitted 'CPM' (English word, Zipf 2.8)
+- 2026-12-10T22:12Z glossary: rejected 'binomial thinning' (coinage: 3 titles in Europe PMC)
+- 2026-12-10T22:12Z glossary: admitted 'statistic' (field: MeSH)
+- 2026-12-10T22:12Z glossary: admitted 'Wasserstein' (English word, Zipf 1.7)
+- 2026-12-10T22:12Z glossary: blocked reply with mover's
+- 2026-12-10T22:13Z PI confirmed decision record D13-D23
+- 2026-12-10T22:13Z planner launched for plan_v6
+- 2026-12-10T22:29Z cancel-own.sh cancel on solar: 513178
+- 2026-12-10T22:29Z C10 closed (TaskStop); Solar 513178 cancelled (513177 had failed); C21 QC2 rescoring supersedes
+- 2026-12-10T22:29Z D24: label-only arm is planted-biology synthetic with zeroed shape variation, not relabelled real; asked PI
+- 2026-12-10T22:39Z plan_v6 accepted after amend; wave 1 spawned (C13a,C14-C19)
+- 2026-12-10T22:40Z wave 1 running; PLAN.md snapshot in run_state
+- 2026-12-10T22:49Z C18 gap table done: 7 of 8 blind covariate cells have zero training rows; held for batch review
+- 2026-12-10T22:49Z glossary: blocked reply with extrapolation
+- 2026-12-10T22:52Z C15 effects check: calibrated 0.917 (11/12 val cells)
+- 2026-12-10T22:52Z glossary: blocked reply with testable, vouch
+- 2026-12-10T22:59Z C13a realism2 code done, held for review
+- 2026-12-10T23:02Z C17 nuisance bounds done
+- 2026-12-10T23:47Z C14 noise fit done; count-model check too strict (0.75), C13r repair needed
+- 2026-12-10T23:47Z glossary: blocked reply with bootstrap
+- 2026-12-10T23:47Z glossary: admitted 'bootstrap' (English word, Zipf 2.9)
+- 2026-12-10T23:49Z C16 libvar 16/23 vs Average 18; retry 1 with wider field scale (D26)
+- 2026-12-10T23:49Z glossary: blocked reply with refit
+- 2026-12-10T23:49Z C19 label-only response: mixed, no difference from base arm beyond seed noise
+- 2026-12-10T23:49Z glossary: blocked reply with mapq
+- 2026-12-10T23:50Z glossary: rejected 'MAPQ' (coinage: 4 titles in Europe PMC and OpenAlex)
+- 2026-12-10T23:50Z audit: first audit; 7 rows have wave-1 evidence on unmerged branches; D13 term fixed; D27 nearest-settings QC for cells without real tracks; D17 default arm waits on library-variation retry
+- 2026-12-10T23:55Z wave 1 complete; C16 libvar 13/23 vs Average 18; D28 round 1 scores Average-alone control with NB noise
+- 2026-12-10T23:55Z glossary: blocked reply with autocorrelation
+- 2026-12-10T23:55Z glossary: admitted 'autocorrelation' (English word, Zipf 2.1)
+- 2026-12-10T23:59Z merged 6 of 7 wave-1 chunks; C14 sent back: count-model calibration used the wrong unit, 0.750 void
+- 2026-12-11T00:04Z C14 retry merged: count-model calibration calibrated 0.967 (weak); wave 2 spawned (C13b, C20)
+- 2026-12-11T00:15Z C13b merged: QC v2 calibration not measurable per assay (too strict by default); correlation interval covers 0.70; C13r repair spawned
+- 2026-12-11T00:15Z glossary: blocked reply with correlate
+- 2026-12-11T00:27Z C20 v6 wired; sent back for PE mate-overlap overdispersion
+- 2026-12-11T00:27Z glossary: blocked reply with noisier
+- 2026-12-11T00:33Z C20 PE fix done; code review running
+- 2026-12-11T00:59Z C13r merged: QC v2 still too strict (0.603); asking PI how to calibrate
+- 2026-12-11T01:49Z PI D30: realism check = per-measurement distribution comparison, real must pass 90%; C13s spawned
+- 2026-12-11T02:22Z C13s set-level realism check calibrated 0.892 (SE 0.022); under review
+- 2026-12-11T02:24Z C13s merged (realism check calibrated 0.892); C21 ablation rescoring and C22 v6 round 1 spawned
+- 2026-12-11T02:41Z C21 merged: the dedup cap is the v5 transform that hurts realism most
+- 2026-12-11T03:39Z C22 v6 round 1: gate fail, 0/8; Average alone beats library variation; asking PI per D28
+- 2026-12-11T05:38Z glossary: blocked reply with correlate
+- 2026-12-11T09:23Z glossary: blocked reply with d3, d30, h3f3a
+- 2026-12-11T09:41Z glossary: blocked reply with wobble
+- 2026-12-11T09:43Z PI D31: round 2 builds on the Average alone; library variation later, smaller
+- 2026-12-11T09:44Z PI D32: exploratory stage, pilot chromosomes only, no genome-wide work
+- 2026-12-11T09:45Z glossary: blocked reply with refit
+- 2026-12-11T09:45Z PI D32 refined: genome-wide only to test a pilot-chromosome result at scale
+- 2026-12-11T10:17Z C24r2 merged: count model 7/8 (was 1/8), failing pairs 31->21; gate still fail; round 3 spawned
+- 2026-12-11T10:18Z glossary: blocked reply with mapq
+- 2026-12-11T10:54Z C24r3 merged: high-weight pass 3/3 (was 1/0), failing pairs 14/10; D33 round 4 targets covariate effects
+- 2026-12-11T11:53Z C24r4 merged: HW 4/2, pairs 9/17, seed floor 8; D34, D35; round 5 and QC effects chunk next
+- 2026-12-11T11:53Z archived decision text D17: Signal arms: default = Average + library variation fitted to real between-cell spread (not cell-type specific); comparison = validated transforms applied to real EIC tracks
+- 2026-12-11T11:53Z archived decision text D28: Round 1 scores library variation (default) and the Average alone (control), both with NB noise; ask the PI if the Average alone wins
+- 2026-12-11T11:54Z archived source of D12: PI 2026-12-10: "we want a smarter way to do this ... follow conventions and published standards. if any decisions are to be made, let's alacarte them after your research"
+- 2026-12-11T11:54Z archived source of D23: alacarte 2026-12-10, RESEARCH_synthetic_data_practice.md decision 11; PI: "this is not considered a synthetic data generation based on our definition ... it should be registered as such, but not as a synthetic data generation"
+- 2026-12-11T11:54Z archived source of D30: PI 2026-12-10: "one of the requirements of a good realism check is that real data passes it and I think 90% is a good target ... we want to look at the distribution of synthetic and real tracks Along some measurement in the realism check, and we want the synthetic and the real data not to be meaningfully different"
+- 2026-12-11T11:54Z archived source of D32: PI 2026-12-11: "don't do anything genome wide now ... use pilot chromosomes and iterate faster"; "only move to gw when we are out of exploratory mode, we have some interesting leads and results, now we want to check if it holds up with scaling to gw or not"
+- 2026-12-11T11:54Z archived decision text D24:  Correction of fact behind D23: the "label-only" arm (+0.032 hold-out) is real data plus v3 planted-biology synthetic tracks whose per-view shape variation is zeroed, so its views differ only in covariate labels and label-implied mappability (tools/t412/SYNTHGEN.md:305-308). It is NOT real tracks relabelled. D23's ruling on relabelling stands for true relabelling; the status of this arm awaits the PI 
+- 2026-12-11T11:54Z glossary: blocked reply with reversible, testable
+- 2026-12-11T12:48Z C13t merged: effects check scores only strata with >= 15 real pairs; calibrated 1.000 (per-pair 0.889); depth now passes
+- 2026-12-11T12:48Z glossary: blocked reply with finer
+- 2026-12-11T12:53Z C24r5 merged: no high-weight gain two rounds running; strategic: all-8 gate passes real sets only ~0.40; routed to foreman
+- 2026-12-11T12:54Z foreman: let round 6 finish and merge, then hold (no new round, training or genome-wide) until the PI rules on the gate bar
+- 2026-12-11T13:25Z effects scorer reverted to v1: v2 was too lax by its own band; D35 suspended; round 6 rescoring
+- 2026-12-11T13:51Z C24r6 merged: H3K4me1 field fixed its failures, DNase field made more; holding for PI gate-bar ruling
+- 2026-12-11T17:45Z PI D36 (via foreman): gate bar = at most 2 of 8 HW assays fail, each failure must clear a real-vs-real effect floor fixed before scoring; then training test on pilot chromosomes. D24/D28 text archived.
+- 2026-12-11T17:45Z D35 full text (archived): A covariate effect is scored only where real pairs exist at its run type: synthetic PE depth pairs have no real reference (histone depth ref SE-only, 219/219 pairs) and are reported not testable, like run type; coverage listed per effect; scorer change in its own QC chunk with recalibration.
+- 2026-12-11T17:46Z glossary: blocked reply with acbbc, d11, d36, fcdb, v5_small
+- 2026-12-11T17:46Z glossary: blocked reply with hex
+- 2026-12-11T17:50Z C13f blocked: PreToolUse:Edit hook denies writes to other worktrees from this session (session-isolation guard; explains round-5 report, open ask ii). Builder resumed in the session worktree on exp/t412-synthetic-data; C13f worktree abandoned with one uncommitted partial edit (cleanup is PI's). Design accepted: effect = W1/(real q95-q05), floor = 95% quantile of real-vs-real draws.
+- 2026-12-11T18:05Z C13f done (594a7f36 code, 89cef86b floor, c855e11e rescore; job 513583, 1.3 CPU-h): floor q0.95 of real-vs-real effect (W1/real 5-95% range); real 8-assay pass 0.990 (SE 0.010; target 0.90); per-assay power 0.625 (was 0.923; 17 wrong-assay pairs now pass, e.g. control as H3K27ac); rounds 4-6: 9/9 pass assay bar (0-2 HW fail), full gate fails 9/9 on effects v1 only (depth, dedup, mapq, readlen). Floor lenient: calibrated at 5-16 cells/side vs 36 synthetic tracks. Ask foreman/PI: recalibrate floor (post-score change) and training while effects fail.
+- 2026-12-11T18:06Z glossary: blocked reply with lenient
+- 2026-12-11T18:07Z PI D37 (recalibrate floor to real 8-assay pass ~0.90, rescore r4-6 once, disclose) and D38 (exploratory chr21 training test now, 0/10/30%, 3 seeds, vs relabelling bar; overrides D3 for this test only; effects repair round in parallel). Agent D39: training source = round-5 priors. D13/D23/D30/D32 full texts already archived here earlier; shortened in register.
+- 2026-12-11T18:08Z glossary: blocked reply with fewest
+- 2026-12-11T18:14Z C13g accepted (880b2c8b, 0ced9f5c floor first, b7b6a5b3 rescore; 0 CPU-h): D37 rule gives floor q 0.00; real 8-assay pass 0.950 (SE 0.022), power 0.923; rounds 4-6 fail the assay bar 9/9 (n_hw_fail 4-6); full gate fail 9/9. D40 logged. Not run on real sets: count model, effects.
+- 2026-12-11T18:20Z C24r7 partial: diagnosis from r6 effects - dedup arm overshoots real log ratio ~3x (exponent fitted without depth-matched null; refit), MAPQ-0 lost reads lack GC dependence, readlen 1-3/34 (crop cannot add reads), depth split pending job 513587 (Solar, running). Uncommitted WIP; builder resumed from 513587, scoring under D40 gate.
+- 2026-12-11T18:20Z glossary: blocked reply with exponent
+- 2026-12-11T18:22Z C24r7 retry 2: 513587 failed (builder bug in run-type summary), resubmitted as 513588 (running). WIP 36f6076c. Dedup refit with depth-matched null: narrow 0.95/0.21, broad 0.60/0.35, ATAC 0.75/0.15, DNase 1.35/0.99, control 2.5/0.16 (grid edge, weak). Builder resumed to wait and finish.
+- 2026-12-11T19:10Z C24r7 accepted (36f6076c..30b18394; jobs 513587 failed, 513588, 513590-92; 17.6 CPU-h): Gate fail 3 seeds (D40 bar). HW failing 4/6/3 (r6 5/6/5, within spread 3); pairs 9/13/6 (r6 17/18/14, beyond spread 4). Histone depth fails 9-13 -> 0 (PE arms dropped: no real PE reference); nodedup ATAC 22-26 -> 7-11, broad/narrow -> 0; mapq0 DNase 3-5 -> 1-2. Still failing: control PE depth, ATAC+control dedup, DNase+control MAPQ, readlen 0-3; DNase top1_share low without field. Caveats: effects fits and check use the same real train pairs (no independent test); dropping PE depth arms removes those views rather than repairing them.
+- 2026-12-11T21:20Z glossary: blocked reply with d39, d40, mapq
+- 2026-12-11T21:27Z glossary: blocked reply with sha
+- 2026-12-11T22:27Z C25 accepted (a6aabd23): Verdict helps, exploratory; calibration +0.113/+0.058 at share 0.10/0.30 (>2 SE), imputation -0.03 (flat), relabelling bar tied at 0.10, lost at 0.30; 6.33 GPU-h; jobs 513584-6, 513611-33 done, never resubmit
+- 2026-12-12T20:45Z Close-out 2026-12-12: round-8 seed-1 variants (513713-513716) fail 4-5/8 HW; QC2.md for r8 not written; CLOSEOUT.md written; round-9 task added; no job running

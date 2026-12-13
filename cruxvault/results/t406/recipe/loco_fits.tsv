@@ -1,0 +1,44 @@
+cell	track	assay	ceiling	group	rho
+C02	C02M22	H3K4me3	inf	sharp active	0.6089319477
+C03	C03M02	DNase-seq	inf	accessibility	0.683941454
+C04	C04M16	H3K27ac	inf	sharp active	0.6244682608
+C09	C09M20	H3K4me1	5	broad active	0.5192292904
+C10	C10M17	H3K27me3	5	repressive	0.2923689579
+C12	C12M16	H3K27ac	inf	sharp active	0.6156635404
+C12	C12M32	H4K20me1	10	broad active	0.5288403267
+C13	C13M20	H3K4me1	10	broad active	0.5471750291
+C16	C16M17	H3K27me3	5	repressive	0.3028475262
+C17	C17M04	H2AK5ac	inf	sharp active	0.6336946396
+C17	C17M19	H3K4ac	inf	sharp active	0.6336946396
+C17	C17M29	H3K9me3	inf	repressive	0.2945799422
+C17	C17M32	H4K20me1	inf	broad active	0.5330941828
+C18	C18M21	H3K4me2	inf	sharp active	0.6103505758
+C18	C18M25	H3K79me2	inf	broad active	0.5273638424
+C20	C20M22	H3K4me3	inf	sharp active	0.6006469632
+C23	C23M03	H2AFZ	inf	sharp active	0.6060214039
+C23	C23M07	H2BK12ac	inf	sharp active	0.6060214039
+C23	C23M26	H3K9ac	inf	sharp active	0.6060214039
+C23	C23M34	H4K8ac	inf	sharp active	0.6060214039
+C24	C24M17	H3K27me3	5	repressive	0.3158442688
+C24	C24M25	H3K79me2	inf	broad active	0.5142442375
+C25	C25M21	H3K4me2	inf	sharp active	0.6135952444
+C25	C25M26	H3K9ac	inf	sharp active	0.6135952444
+C27	C27M03	H2AFZ	inf	sharp active	0.6215067244
+C27	C27M13	H3K18ac	inf	sharp active	0.6215067244
+C27	C27M24	H3K79me1	inf	broad active	0.555800253
+C27	C27M26	H3K9ac	inf	sharp active	0.6215067244
+C29	C29M29	H3K9me3	inf	repressive	0.2775495634
+C31	C31M25	H3K79me2	inf	broad active	0.5180340397
+C32	C32M08	H2BK15ac	inf	sharp active	0.6249254053
+C32	C32M12	H3K14ac	inf	sharp active	0.6249254053
+C32	C32M20	H3K4me1	inf	broad active	0.5447787793
+C34	C34M32	H4K20me1	inf	broad active	0.5490373608
+C36	C36M18	H3K36me3	inf	broad active	0.5163262328
+C37	C37M29	H3K9me3	inf	repressive	0.3317421631
+C45	C45M22	H3K4me3	inf	sharp active	0.6022825067
+C46	C46M10	H2BK5ac	inf	sharp active	0.6109186282
+C46	C46M18	H3K36me3	inf	broad active	0.5139944219
+C46	C46M21	H3K4me2	inf	sharp active	0.6109186282
+C46	C46M35	H4K91ac	inf	sharp active	0.6109186282
+C47	C47M18	H3K36me3	inf	broad active	0.5056370788
+C48	C48M16	H3K27ac	inf	sharp active	0.6128202224

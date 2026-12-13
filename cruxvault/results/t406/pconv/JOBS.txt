@@ -1,0 +1,8 @@
+avgctl	9785822
+smoke_ladder	9785824
+ladder	9785825
+infer	9785826
+iscore	9785828
+ladder_mem	9799874
+ladder_tm	9803160
+cost_cpu_h	56.2

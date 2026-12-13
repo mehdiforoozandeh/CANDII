@@ -1,0 +1,19 @@
+{
+ "track": "C05M17",
+ "peak_bins_board": 235222,
+ "peak_bins_se_truth": 943808,
+ "peak_bins_overlap": 106570,
+ "jaccard": 0.09936967346101486,
+ "scores_vs_qnorm_truth": {
+  "qn_ownmask_board": {
+   "mse": 0.536149045328906,
+   "gwcorr": 0.28168029152640717,
+   "nmse": 1.2031210237775132
+  },
+  "qn_truthanalogue_mask": {
+   "mse": 0.48329560359703816,
+   "gwcorr": 0.548024060316858,
+   "nmse": 1.0845176475696892
+  }
+ }
+}
