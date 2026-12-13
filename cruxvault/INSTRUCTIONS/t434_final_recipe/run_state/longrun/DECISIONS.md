@@ -12,3 +12,7 @@
 | D8 | Fork-5 arm, blind strength value: default the assay's training median; the blind library's own recorded NSC is a PI question at wave 5 | planner question | agent (placeholder) | |
 | D9 | Budget for a second blind entry from a new model: decide after blind entry 1 | planner question | agent | |
 | D10 | Validation choices and ICC scores use a train-only twin of the base (6 seeds: 3 train-only, 3 train+val) | planner: train+val has seen validation | agent | |
+| D11 | Budget stop: no new submission once measured CPU-h reaches 6,000; base-stage milestone report to the PI with projected total before the arms | plan review; RD "staged" | agent | |
+| D12 | Cuts: proxy on pilot chromosomes; eDICE-like attention gated until after blind entry 1 and budget; arm ICC seed 0 first | plan review | agent | |
+| D13 | MOESM4 skip rule: pursued while a validation-chosen arm beats 9/26; skipped if both arms place worse than 9/26 after blind entry 1 | PI "we can skip that" | agent | |
+| D14 | Fairness whitelist: only recorded metadata columns of blindtruth/truth_depth.tsv; every truth-derived column forbidden, with a test | PI fairness ruling | agent | |
