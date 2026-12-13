@@ -95,5 +95,36 @@
      "companions": ["biokeep"], "decimals": 4, "label": "depthblind",
      "note": "Never renders without biokeep (D13)."},
     {"key": "biokeep", "arm": null, "category": "covariate_diagnostics", "direction": "higher", "role": "diagnostic", "floor": null, "decimals": 4, "label": "biokeep"}
-  ]
+  ],
+  "schema_metrics": {
+    "doc": "t434 (plan I8) — the metrics of the two row schemas that are not `candi_bench`. Kept apart from `metrics` so the two candi_bench regimes, their compiled payload and the site's help cards are unchanged. `direction` ge1 is a lower-bound check: a value at or above 1 passes, and below 1 the value nearer 1 is better (compared as min(x, 1)). `role` headline metrics enter the composite and the --strict guard of `position`; companion metrics travel with the metric that names them.",
+    "icc_v1": [
+      {"key": "specific_variance_recovered_above_noise", "axis": "imputation", "direction": "higher", "role": "headline", "decimals": 4},
+      {"key": "r_spec", "axis": "imputation", "direction": "higher", "role": "headline", "decimals": 4},
+      {"key": "count_crps", "axis": "imputation", "direction": "lower", "role": "headline", "decimals": 4,
+       "companions": ["count_crps_oracle_scaled", "count_crps_scale_error"]},
+      {"key": "count_crps_oracle_scaled", "axis": "imputation", "direction": "lower", "role": "companion", "decimals": 4},
+      {"key": "count_crps_scale_error", "axis": "imputation", "direction": "lower", "role": "companion", "decimals": 4},
+      {"key": "count_crps_skill_vs_position_average", "axis": "imputation", "direction": "higher", "role": "headline", "decimals": 4},
+      {"key": "correction_gap_closed_vs_depth_only_never_trained", "axis": "correction", "direction": "higher", "role": "headline", "decimals": 4},
+      {"key": "correction_crps_model", "axis": "correction", "direction": "lower", "role": "headline", "decimals": 4,
+       "companions": ["correction_crps_model_oracle_scaled", "correction_crps_model_scale_error"]},
+      {"key": "correction_crps_model_oracle_scaled", "axis": "correction", "direction": "lower", "role": "companion", "decimals": 4},
+      {"key": "correction_crps_model_scale_error", "axis": "correction", "direction": "lower", "role": "companion", "decimals": 4},
+      {"key": "subset_pairs_gap_closed", "axis": "correction", "direction": "higher", "role": "headline", "decimals": 4},
+      {"key": "depth_law_abs_log2_error_never_trained", "axis": "correction", "direction": "lower", "role": "headline", "decimals": 4},
+      {"key": "pit_deviation_pooled", "axis": "calibration", "direction": "lower", "role": "headline", "decimals": 4},
+      {"key": "pit_deviation_worst_stratum", "axis": "calibration", "direction": "lower", "role": "headline", "decimals": 4},
+      {"key": "predicted_over_replicate_variance", "axis": "calibration", "direction": "ge1", "role": "headline", "decimals": 3}
+    ],
+    "eic_position_v1": [
+      {"key": "position", "direction": "lower", "role": "headline", "integer": true, "companions": ["n_entries", "combined_rank"]},
+      {"key": "n_entries", "direction": null, "role": "companion", "integer": true},
+      {"key": "combined_rank", "direction": "lower", "role": "companion"},
+      {"key": "median_gwcorr", "direction": "higher", "role": "reported", "nullable": true},
+      {"key": "median_nmse", "direction": "lower", "role": "reported", "nullable": true},
+      {"key": "mse1obs_median_rank", "direction": "lower", "role": "reported", "nullable": true},
+      {"key": "floored_mean_raw_r2", "direction": "higher", "role": "reported", "nullable": true}
+    ]
+  }
 }
