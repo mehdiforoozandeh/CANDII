@@ -1,0 +1,10 @@
+source: github.com/mlibbrecht/01_2026-10-19_research
+path: projects/03_2026-10-20_epi_imputation/sprints/27_2026-12-05_eic_recipe/scripts/lib/mmlib/
+commit: a031d7acca8097df5cc41d573e8c9cff66c80515 (fetched 2026-12-13 with gh api .../contents/<path>?ref=<commit>)
+copied unchanged except import lines (only _mmlib.py: mmlib -> tools.t434.mmlib).
+not copied: README.md, test_mmlib.py (ported to tests/test_t434_mm_port.py)
+sha256 of the source files:
+047703aa74ddf549d6257bba548d21a9ce5bd39280a267551c81416995a437ad  __init__.py
+846fb33c139190a30635d7fef3cd09d7be605685dab45f179fab6df17b82774d  formula.py
+48bd373ed213a2232039e9413a9dfbb062e1afd0d3138cebba884d87304e7b5f  mixture.py
+15dafbf66c51954f103237bfb34c36ff7c4d58dc68af7fc54c864cb477a8b276  score.py
