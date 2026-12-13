@@ -109,6 +109,7 @@ def test_predict_mean_round_trip_and_more_chroms(env, capsys):
     with h5py.File(f, "r") as h:
         assert set(h) == {"v", "n", "ctl_v"} and list(h["v"]) == ["chr1"]
         v1 = h["v/chr1"][:]
+        h0n, c0 = h["n/chr1"][:].astype(np.float64), h["ctl_v/chr1"][:]
         assert h["v/chr1"].dtype == np.float32 and np.isfinite(v1).all() and (v1 > 0).all()
         assert h.attrs["run"] == "tiny_mm" and int(h.attrs["seed"]) == 0
         assert len(h.attrs["ckpt_sha256"]) == 64
@@ -137,8 +138,15 @@ def test_predict_mean_round_trip_and_more_chroms(env, capsys):
             a, b = v1.astype(np.float64), h1["v/chr1"][:].astype(np.float64)
             want = (a + b) / 2 if rule == "arithmetic" else np.sqrt(a * b)
             assert np.allclose(h["v/chr1"][:], want, rtol=1e-6)
-            assert [m["seed"] for m in json.loads(h.attrs["members"])] == [0, 1]
-            assert "ctl_v" in h and h.attrs["seed"] == f"ens_{rule}"
+            mem = json.loads(h.attrs["members"])
+            assert [m["seed"] for m in mem["members"]] == [0, 1]
+            assert mem["v_rule"] == rule and "spread" in mem["n_rule"]
+            assert h.attrs["seed"] == f"ens_{rule}"
+            na, nb = h0n, h1["n/chr1"][:].astype(np.float64)      # n: arithmetic, both rules
+            assert np.allclose(h["n/chr1"][:], (na + nb) / 2, rtol=1e-6)
+            ca, cb = c0.astype(np.float64), h1["ctl_v/chr1"][:].astype(np.float64)
+            cw = (ca + cb) / 2 if rule == "arithmetic" else np.sqrt(ca * cb)
+            assert np.allclose(h["ctl_v/chr1"][:], cw, rtol=1e-6)
     assert _predict(env, 1, "chr1,chr2") == 0
     assert CORE.main(["mean", "--store", str(env["store"]), "--run", "tiny_mm", "--seeds", "0,1",
                       "--split", "val", "--rule", "arithmetic"]) == 0
@@ -146,18 +154,34 @@ def test_predict_mean_round_trip_and_more_chroms(env, capsys):
     assert CORE.done_chroms(e) == ["chr1", "chr2"]
 
 
-def test_store_core_matches_a_direct_forward(env):
-    """The first window's stored core equals the model's own core at the request C'."""
+def test_request_is_own_four_columns_and_class_typical_rest(env):
+    """Independent of core.request_values: the stored request C' equals the encoder's c_out of
+    the target row on the four own columns and fair_protocol's class-typical value elsewhere."""
+    from tools.t406 import fair_protocol as FP
     if not (CORE.store_dir(env["store"], "tiny_mm", 0, "val") / "C03M02.h5.done").is_file():
         assert _predict(env, 0, "chr1") == 0
-    P = CORE.core_predictor(None)(env["runs"][0], env["tables"], env["val"], out=env["root"] / "x",
-                                  stride_bins=32, log=lambda *a: None)
-    job = next(j for j in P.jobs if j["track"] == "C03M02")
-    values, fed = CORE.request_values(P, P.ds.rows[job["target"]], env["tables"], None)
-    v, n, ctl = P.predict_core(job, "chr1", values, False)
-    with h5py.File(CORE.store_dir(env["store"], "tiny_mm", 0, "val") / "C03M02.h5", "r") as h:
-        assert np.array_equal(h["v/chr1"][:], v.astype(np.float32)) and ctl is None
-        assert json.loads(h.attrs["request_json"])["c_out"]["log2_depth"] == fed[0]
+    ds = OnionDataset(env["tables"], "val", env["cfg"], 0)
+    typ, _ = FP.class_typical(env["tables"], None)
+    by_track = {r["eic_track"]: r for r in ds.rows.values() if r["measurement_id"].endswith(".base")}
+    n_other = 0
+    for track in VAL_TRACKS:
+        path = CORE.store_dir(env["store"], "tiny_mm", 0, "val") / f"{track}.h5"
+        with h5py.File(path, "r") as h:
+            req = json.loads(h.attrs["request_json"])
+        row = ds.rows[req["measurement_id"]]
+        assert row is by_track[track] or row["eic_track"] == track
+        own = [float(x) for x in ds.encoder.c_out(row)]
+        cls = typ[row["assay_class"]]
+        for i, col in enumerate(C.META_COLUMNS):
+            want = own[i] if col in CORE.OWN else float(cls[i])
+            assert req["c_out"][col] == pytest.approx(want, abs=1e-12), (track, col)
+            n_other += col not in CORE.OWN and abs(own[i] - float(cls[i])) > 1e-9
+    assert n_other > 0                         # the override changed at least one column
+
+
+def _git(repo, *a):
+    import subprocess
+    subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
 
 
 def test_blind_refused_without_flags_freeze_and_look(env, tmp_path, monkeypatch, capsys):
@@ -173,14 +197,31 @@ def test_blind_refused_without_flags_freeze_and_look(env, tmp_path, monkeypatch,
                     look="nope") == 2
     err = capsys.readouterr().err
     assert err.count("refused:") == 4 and "--allow-blind" in err and "--look" in err
-    repo = tmp_path / "repo"
-    lt = repo / CORE.LOOKS_REL
-    lt.parent.mkdir(parents=True)
-    cols = ["look_id", "date_utc", "board", "entry", "recipe_sha256", "prereg_commit", "job_ids",
-            "result_path", "status", "gate_open_utc"]
-    rows = [["L1", "d", "b", "e", "s", "c", "", "", "registered", ""],
-            ["L2", "d", "b", "e", "s", "c", "", "", "registered", "2026-12-13T00:00:00Z"]]
-    lt.write_text("\n".join("\t".join(r) for r in [cols] + rows) + "\n")
+    from tools.t434 import prereg as PR
+    origin, repo = tmp_path / "origin.git", tmp_path / "repo"
+    _git(tmp_path, "init", "-q", "--bare", str(origin))
+    _git(tmp_path, "init", "-q", "-b", PR.BRANCH, str(repo))
+    _git(repo, "config", "user.email", "t@t"); _git(repo, "config", "user.name", "t")
+    _git(repo, "remote", "add", "origin", str(origin))
+    (repo / PR.PREREG_REL).parent.mkdir(parents=True)
+    (repo / PR.PREREG_REL).write_text("".join(f"## {x}\n{PR.marker(x)}\n" for x in
+                                              ("L1", "L2", "L3")))
+    sha = "a" * 64
+    rows = [{**dict.fromkeys(PR.COLS, ""), "look_id": x, "date_utc": "d", "board": "b",
+             "entry": "e", "recipe_sha256": sha, "prereg_commit": "auto", "status": st}
+            for x, st in (("L1", "registered"), ("L2", "registered"), ("L3", "submitted"))]
+    PR.write_looks(repo, rows)
+    _git(repo, "add", "-A"); _git(repo, "commit", "-q", "-m", "register")
+    _git(repo, "push", "-q", "origin", PR.BRANCH)
     with pytest.raises(CORE.CoreRefused, match="gate has not opened"):
         CORE.check_look("L1", repo)
+    rows[1]["gate_open_utc"] = rows[2]["gate_open_utc"] = "2026-12-13T00:00:00Z"
+    PR.write_looks(repo, rows)
+    with pytest.raises(CORE.CoreRefused, match="not on origin"):   # gate row not pushed yet
+        CORE.check_look("L2", repo)
+    _git(repo, "commit", "-q", "-am", "gate"); _git(repo, "push", "-q", "origin", PR.BRANCH)
     assert CORE.check_look("L2", repo)["look_id"] == "L2"
+    with pytest.raises(CORE.CoreRefused, match="status submitted"):
+        CORE.check_look("L3", repo)
+    with pytest.raises(CORE.CoreRefused, match="not registered"):
+        CORE.check_look("L9", repo)

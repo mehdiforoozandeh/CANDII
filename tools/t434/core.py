@@ -30,16 +30,19 @@ the in_eic == train rows of `--stats-tables` (default `--tables`).
 
 Blind (`--split blind`): refused before any read unless `--allow-blind`, `--freeze F` (must name
 the run; minicandi/predict.py `check_freeze`) and `--look ID`, a row of the repository's
-`cruxvault/results/t434/prereg/LOOKS.tsv` whose gate has opened (`gate_open_utc` set by
-`python -m tools.t434.prereg gate`). Each call is ledgered in the eval set's BLIND_PASSES.tsv as
+`cruxvault/results/t434/prereg/LOOKS.tsv` with status `registered` whose gate has opened
+(`gate_open_utc` set by `python -m tools.t434.prereg gate`); that row and the registration commit
+must be on origin/exp/t434-final-recipe (fetched; the job needs a git checkout with origin access). Each call is ledgered in the eval set's BLIND_PASSES.tsv as
 predict.py does (key `predict:<run dir>`); the pass is closed once every listed target holds every
 challenge chromosome.
 
 mean. For each track finished in every seed, writes `STORE/<run>/ens_<rule>/<split>/<track>.h5`
 over the chromosomes common to all members (kept ones are not recomputed), attribute `members`
-(JSON: seed, ckpt_sha256, path). `arithmetic` averages v and ctl_v; `geometric` takes
-exp(mean log) of v and ctl_v. n is the arithmetic mean under both rules (the rule is about the
-core's level; the size is a shape). Members must share one request_json.
+(JSON: members [seed, ckpt_sha256, path], v_rule, n_rule). `arithmetic` averages v and ctl_v; `geometric` takes
+exp(mean log) of v and ctl_v. n is the plain arithmetic mean of the members' sizes under both
+rules; this ignores the between-seed spread of v (a mixture of the seeds would be wider than the
+pooled NB). The same statement is in each ensemble file's `members` attribute (key `n_rule`).
+Members must share one request_json.
 """
 from __future__ import annotations
 
@@ -59,6 +62,8 @@ ROOT = Path(__file__).resolve().parents[2]
 LOOKS_REL = "cruxvault/results/t434/prereg/LOOKS.tsv"
 OWN = ("log2_depth", "run_type_pe", "read_length", "dedup_on")
 RULES = ("arithmetic", "geometric")
+N_RULE = ("arithmetic mean of the members' n under every rule; ignores the between-seed spread "
+          "of v")
 SEED_DIR = re.compile(r"^seed(\d+)$")
 ATTRS = ("track", "assay", "assay_class", "cell", "run", "seed", "ckpt_sha256", "request_json")
 
@@ -94,21 +99,37 @@ def read_targets(path) -> list[str]:
     return [r["track"].strip() for r in rows]
 
 
-def check_look(look, repo: Path | None = None) -> dict:
-    """The LOOKS.tsv row of `look`, whose gate has opened; else CoreRefused."""
+def check_look(look, repo: Path | None = None, fetch: bool = True) -> dict:
+    """The look's LOOKS.tsv row: status `registered`, gate open, and the same row (gate_open_utc
+    included) on origin/exp/t434-final-recipe, whose registration commit
+    `tools.t434.prereg.resolve_commit` finds on origin. Else CoreRefused. Never writes."""
+    from tools.t434 import prereg as PR
     if not look:
         raise CoreRefused("--split blind needs --look ID (a registered look, gate open)")
-    path = (repo or ROOT) / LOOKS_REL
-    if not path.is_file():
-        raise CoreRefused(f"{path}: no registration ledger")
-    with open(path, newline="", encoding="utf-8") as fh:
-        rows = [r for r in csv.DictReader(fh, delimiter="\t") if r.get("look_id") == look]
-    if len(rows) != 1:
-        raise CoreRefused(f"look {look}: {len(rows)} rows in {LOOKS_REL}; want 1 (register it)")
-    if (rows[0].get("gate_open_utc") or "").strip() in ("", "-"):
-        raise CoreRefused(f"look {look}: the gate has not opened (`python -m tools.t434.prereg "
-                          f"gate --look {look}`)")
-    return rows[0]
+    repo = Path(repo or ROOT)
+    try:
+        row = PR._row(PR.read_looks(repo), look)
+        if row is None:
+            raise CoreRefused(f"look {look} is not registered in {LOOKS_REL}")
+        if row["status"] != "registered":
+            raise CoreRefused(f"look {look} has status {row['status']}; want `registered`")
+        if row["gate_open_utc"].strip() in ("", "-"):
+            raise CoreRefused(f"look {look}: the gate has not opened (`python -m tools.t434."
+                              f"prereg gate --look {look}`, then commit and push LOOKS.tsv)")
+        if fetch:
+            PR._fetch(repo)
+        PR.resolve_commit(repo, row)
+        shown = PR._git(repo, "show", f"{PR.REMOTE}/{PR.BRANCH}:{LOOKS_REL}", check=False)
+        if shown.returncode != 0:
+            raise CoreRefused(f"{LOOKS_REL} is not on {PR.REMOTE}/{PR.BRANCH}")
+        lines = shown.stdout.splitlines()
+        remote = [dict(zip(PR.COLS, ln.split("\t"))) for ln in lines[1:] if ln.strip()]
+        if PR._row(remote, look) != row:
+            raise CoreRefused(f"look {look}: the row with its gate_open_utc is not on "
+                              f"{PR.REMOTE}/{PR.BRANCH}; commit and push LOOKS.tsv")
+    except PR.PreregError as e:
+        raise CoreRefused(str(e)) from e
+    return row
 
 
 def store_dir(store, run, seed_or_ens, split) -> Path:
@@ -342,8 +363,9 @@ def cmd_mean(a) -> int:
             if len(reqs) != 1:
                 raise CoreRefused(f"{track}: seeds {seeds} were predicted at different requests")
             f0 = fs[seeds[0]]
-            members = [{"seed": s, "ckpt_sha256": str(fs[s].attrs["ckpt_sha256"]),
-                        "path": str(paths[s])} for s in seeds]
+            members = {"members": [{"seed": s, "ckpt_sha256": str(fs[s].attrs["ckpt_sha256"]),
+                                    "path": str(paths[s])} for s in seeds],
+                       "v_rule": a.rule, "n_rule": N_RULE}
             attrs = {k: f0.attrs[k] for k in ("track", "assay", "assay_class", "cell",
                                               "request_json")}
             attrs.update(run=a.run, seed=f"ens_{a.rule}", ckpt_sha256="",
