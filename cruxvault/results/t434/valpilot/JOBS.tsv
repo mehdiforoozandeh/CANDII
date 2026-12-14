@@ -1,0 +1,5 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_core_rcp_combo_w2x_unet_ext_mm_s0_val_probe8	fir	10528171	0	8	3:00:00	24	2026-12-14T08:01:41Z
+t434_coreprogress_rcp_combo_w2x_unet_ext_mm_val_probe8	fir	10528176	-	1	0:40:00	1	2026-12-14T08:01:44Z
+t434_core_rcp_combo_w2x_unet_ext_mm_s0_val_probe4	fir	10528277	0	4	3:00:00	12	2026-12-14T08:01:49Z
+t434_core_rcp_combo_w2x_unet_ext_mm_s0_val_probe2	fir	10528296	0	2	4:00:00	8	2026-12-14T08:01:53Z
