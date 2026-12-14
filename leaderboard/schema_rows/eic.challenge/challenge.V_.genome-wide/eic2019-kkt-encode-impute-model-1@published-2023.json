@@ -1,0 +1,49 @@
+{
+ "address": {
+  "panel": "V_",
+  "regime": "eic.challenge",
+  "scope": "genome-wide",
+  "truth": "challenge"
+ },
+ "board": "eic.challenge",
+ "combined_rank": 4.0,
+ "date": "2026-12-14",
+ "floored_mean_raw_r2": null,
+ "kind": "entrant",
+ "label": "KKT-ENCODE-Impute-model_1",
+ "look_id": null,
+ "median_gwcorr": 0.26869863761,
+ "median_nmse": null,
+ "method": "eic2019-kkt-encode-impute-model-1",
+ "mse1obs_median_rank": 8.0,
+ "n_entries": 10,
+ "position": 4,
+ "position_range": [
+  4,
+  4
+ ],
+ "provenance": {
+  "board_stats_py_sha256": "71953efb619f7b08e8066da140ee56851e424542176ef2ba1fc61cec124e8cfc",
+  "bootstrap_ranks": [
+   4.0,
+   4.0,
+   4.0,
+   4.0,
+   4.0,
+   4.0,
+   4.0,
+   4.0,
+   4.0,
+   4.0
+  ],
+  "builder": "tools/t434/board_rows.py entrants",
+  "n_experiments": 45,
+  "position_rule": "eic_score.global_ranks over the published entrants alone (measures: mse gwcorr gwspear mseprom msegene mseenh mse1obs mse1imp); position_range = [best, worst] bootstrap rank, a tie spanning its whole tie group",
+  "published": "fir:/project/def-maxwl/mforooz/ONION/eic/published/13059_2023_2915_MOESM6_ESM.csv",
+  "published_sha256": "151a5c3c5f18d371bc50d33cf6af1ba4b0b795602c52d10d6936c235dc53c1cf"
+ },
+ "row_schema": "eic_position_v1",
+ "team_id": "KKT-ENCODE-Impute-model_1",
+ "version": "published-2023",
+ "view": "validation"
+}
