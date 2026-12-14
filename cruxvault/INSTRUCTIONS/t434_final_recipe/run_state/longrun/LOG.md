@@ -15,3 +15,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-14T08:43Z glossary: blocked reply with float16
 - 2026-12-14T08:51Z glossary: blocked reply with h100
 - 2026-12-14T10:44Z status: validation cores 3x43 COMPLETED; means 10531021/73 PENDING. GPU probes done: Avocado 0.19 s/step -> 60 epochs ~17 h (train 10546654, predict 10546655); eDICE 0.082 s/step -> 50 epochs ~20 h (train 10546656, predict 10546662). ICC base shards running 2h45; ICC fit probe COMPLETED; Avocado CPU probe COMPLETED (moot under D25).
+- 2026-12-14T18:01Z base ICC pulled: count_crps 1.169+-0.022 better than both earlier heads; specific_variance_recovered 0.434 worse (0.504/0.508); rest ties. Average metrics 10617037; eDICE CPU store 10616986; C15, C13 builders spawned.

@@ -7,12 +7,12 @@ Final miniCANDI recipe first on EIC validation, MOESM2, ICC (P0) and MOESM4 (P1)
 Branch exp/t434-final-recipe (PR 88), head 95620dc3+. Waves 0-2 merged (C0-C4b, C6 probe only, C7-C10, C14). Base trained (6 seeds DONE). Boards built; they reproduce our earlier entries (validation 1/11, MOESM2 11/26, MOESM4 9/26). Measured about 307 CPU-h; projected total about 5,840 (D23).
 
 ## In flight (Fir)
-- ICC of base: 24 shards + keep-store metrics 10528668/71/76; rerun cruxvault/results/t434/icc/runall.sh after (~5 h from 08:09Z).
-- Average on ICC: store 10528556; then `T434_C10_CAP=55 bash cruxvault/results/t434/rivals/average/runall.sh` submits metrics.
-- ICC distribution fit probe 10528612; base arms wait on the seed-0 ICC store.
-- Rivals: CPU eDICE train 10530992 / predict 10530994 (reduced, labelled). GPU full recipes: Avocado train 10546654 / predict 10546655 (~17 h); eDICE train 10546656 / predict 10546662 (~20 h); then rivals/gpu/runall.sh.
-- Strength retrain 10529387/90/91 running (~6 h).
-- Validation cores done (3x43); means 10531021/73 pending: then valpilot runall --status, then C15.
+- Base ICC scored (results/t434/icc/ICC.md): vs earlier heads, better on count CRPS (imputation), worse on specific variance recovered (0.434 vs 0.504/0.508), ties on the rest.
+- Builders running: C15 (validation arms, chunk/t434-C15), C13 (ChromImpute, chunk/t434-C13). Review slips, merge.
+- Average metrics 10617037 (cap 65, D26); then rivals/average/runall.sh.
+- eDICE CPU store 10616986 (reduced, labelled); then rivals/edice/runall.sh.
+- GPU full recipes: Avocado 10546654/55, eDICE 10546656/62 (~17-20 h from 10:45Z); then rivals/gpu/runall.sh.
+- Strength retraining DONE (3 runs pulled); scored in C21.
 
 ## Next 3
 1. Run the follow-up runall.sh of each Fir batch once (no loops).
