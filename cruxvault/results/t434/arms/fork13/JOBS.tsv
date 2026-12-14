@@ -1,2 +1,7 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_icc_fit_probe	fir	10528612	-	8	1:00:00	8	2026-12-14T08:07:13Z
+t434_icc_fit_base_s0	fir	10662633	-	8	1:15:00	10	2026-12-14T21:38:05Z
+t434_icc_write_base_s0_calibrated_nb	fir	10662641	-	4	2:00:00	8	2026-12-14T21:38:11Z
+t434_icc_metrics_base_s0_calibrated_nb	fir	10662726	-	24	2:30:00	60	2026-12-14T21:38:15Z
+t434_icc_write_base_s0_shrink_mu_keep_n	fir	10662773	-	2	1:00:00	2	2026-12-14T21:38:19Z
+t434_icc_metrics_base_s0_shrink_mu_keep_n	fir	10662779	-	24	2:30:00	60	2026-12-14T21:38:24Z
