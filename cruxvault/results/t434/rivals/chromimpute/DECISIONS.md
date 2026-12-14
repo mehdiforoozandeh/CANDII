@@ -40,9 +40,15 @@ kit T434C13.
    Apply is called with `-printonefile` (one output file per target instead of 272).
 7. **Probe: one target at real scale**, the target whose assay has the most compendium tracks
    (the costliest GenerateTrainData, Train and Apply), after the full Convert and
-   ComputeGlobalDist. The projection of the rest is (G - 1) GenerateTrainData + (N - 1) (Train +
-   Apply) at the probe's item seconds x 1.3. The full job resumes the probe's work directory, so
-   the probe's work is not repeated.
+   ComputeGlobalDist. The projection of the rest counts allocated CPU-h (foreman review,
+   2026-12-14): 16 x sum over GenerateTrainData (G - 1 items), Train and Apply (N - 1 items each)
+   of ceil(items / 16) x the probe's item seconds, x 1.3, so CPUs idle at a stage barrier are
+   counted. `runall.sh` computes it on the laptop (`icc.py project`) from probe.json's item
+   seconds; the same figure, rounded up, is the full job's ledger cap. The full job resumes the
+   probe's work directory, so the probe's work is not repeated.
+11. **A TIMEOUT of the full job gets one resume, `t434_chromimpute_full2`**, with twice the
+    walltime (at most 24 h), after the same cap check with the measured CPU-h of probe and full.
+    Any other failure stops `runall.sh`.
 8. **Cap: 80 CPU-h** (the brief), not 87 (`tools/t434/budget_caps.tsv`). `runall.sh` stops before
    the full job when the probe's measured CPU-h + the projection + 52 (store 16 + metrics 36,
    the ledger caps of `rival_score.sh`) is above 80.

@@ -228,12 +228,23 @@ def test_the_jar_gets_its_defaults_only(tmp_path):
 def test_probe_target_and_projection(tmp_path, ev, monkeypatch):
     _, W = _prepare(tmp_path, ev, monkeypatch)
     t = I.probe_target(W)
-    assert t[0] == "V_C01_chipseq-control" or t[2] == "H3K27ac"
+    # both targets' assays have one compendium track (chipseq-control: NOCELL; H3K27ac: C01), so
+    # the tie goes to the smaller target id
+    assert t == ("V_C01_chipseq-control", "C01", "chipseq-control", pytest.approx(2.0 ** 22.5))
     timing = [("convert", "H3K27ac", 10.0, 0), ("gtd", "H3K27ac", 100.0, 0),
               ("train", "V_C02_H3K27ac", 50.0, 0), ("apply", "V_C02_H3K27ac", 200.0, 0),
               ("apply", "V_C02_H3K27ac", 999.0, 1)]
     p = I.projection(timing, n_gtd_marks=21, n_targets=45, probe_target="V_C02_H3K27ac",
-                     probe_mark="H3K27ac")
-    assert p["rest_cpu_h"] == pytest.approx(round((20 * 100 + 44 * 250) * 1.3 / 3600, 2))
+                     probe_mark="H3K27ac", cpus=16)
+    # gtd 20 items: 2 rounds x 100 s; train 44: 3 x 50 s; apply 44: 3 x 200 s -> 950 s wall;
+    # 16 x 950 x 1.3 = 19,760 CPU-s = 5.49 CPU-h
+    assert p["rest_cpu_h"] == pytest.approx(5.49) and p["apply_s"] == 200.0
+    # items < cpus: G = 5 (4 gtd items), N = 3 (2 train, 2 apply) on 16 CPUs: one round each,
+    # 100 + 50 + 200 = 350 s wall; 16 x 350 x 1.3 = 7,280 CPU-s = 2.02 CPU-h (not 0.48 summed)
+    assert I.rest_cpu_h(100.0, 50.0, 200.0, 5, 3, 16) == pytest.approx(2.02)
+    pj = tmp_path / "probe.json"
+    pj.write_text(json.dumps({"gtd_s": 100.0, "train_s": 50.0, "apply_s": 200.0,
+                              "n_gtd_marks": 5, "n_targets": 3}))
+    assert I.project(["--probe-json", str(pj), "--cpus", "16"]) == 0
     with pytest.raises(ValueError):
         I.projection(timing[:2], 21, 45, "V_C02_H3K27ac", "H3K27ac")

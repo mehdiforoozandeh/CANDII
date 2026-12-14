@@ -11,10 +11,11 @@
 #       GenerateTrainData, Train, Apply and collect for ONE target (the target whose assay has the
 #       most compendium tracks); writes $R/work/probe.json (seconds per stage, projected CPU-h of
 #       the rest). 8 CPUs, 32000M, 3 h; ledger cap 24 (the limit).
-#   rival_chromimpute.sh full <cpus> <hours> <cap>
-#       job t434_chromimpute_full: icc.py run on every target, resuming the probe's work dir (every
+#   rival_chromimpute.sh full <cpus> <hours> <cap> [full|full2]
+#       job t434_chromimpute_<full|full2>: icc.py run on every target, resuming the work dir (every
 #       finished item is skipped), then collect -> $R/pred/<target>.npz (the rival store's input).
-#       <cpus> CPUs at 4000M each; one java process per CPU at -mx3000M.
+#       <cpus> CPUs at 4000M each; one java process per CPU at -mx3000M. full2 is the resume after
+#       a full job that ended TIMEOUT (runall.sh decides).
 # The store and metric jobs are slurm/t434/rival_score.sh (store|metrics chromimpute), kit T434C13.
 #
 # Fir paths: R=/scratch/mforooz/t434/rivals/chromimpute/{work,pred,fit.json,store,score,logs}. Jar:
@@ -76,8 +77,9 @@ case "$MODE" in
   probe)
     submit t434_chromimpute_probe 8 32000M 3:00:00 24 "$ICC --workers 8 --probe" ;;
   full)
-    CPUS=${1:?cpus}; HRS=${2:?hours}; CAP=${3:?cap}
+    CPUS=${1:?cpus}; HRS=${2:?hours}; CAP=${3:?cap}; NM=${4:-full}
+    case "$NM" in full|full2) ;; *) echo "name must be full or full2" >&2; exit 2 ;; esac
     [[ "$CPUS" =~ ^[0-9]+$ && "$HRS" =~ ^[0-9]+$ && "$CAP" =~ ^[0-9]+$ ]] || { echo "cpus, hours, cap: integers" >&2; exit 2; }
-    submit t434_chromimpute_full "$CPUS" "$((CPUS * 4000))M" "$HRS:00:00" "$CAP" "$ICC --workers $CPUS" ;;
+    submit "t434_chromimpute_$NM" "$CPUS" "$((CPUS * 4000))M" "$HRS:00:00" "$CAP" "$ICC --workers $CPUS" ;;
   *) echo "mode must be probe or full" >&2; exit 2 ;;
 esac

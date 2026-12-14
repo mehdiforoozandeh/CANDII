@@ -218,10 +218,27 @@ def item_key(stage: str, item) -> str:
     return item if isinstance(item, str) else item[0]
 
 
-def projection(timing: list, n_gtd_marks: int, n_targets: int, probe_target, probe_mark) -> dict:
-    """CPU-h of the rest after a one-target probe: (G - 1) GenerateTrainData like the probe's mark
-    and (N - 1) Train + Apply like the probe's target (the probe target's assay has the most
-    compendium tracks, so the rate is an upper bound per item), x PROJECTION_SLACK."""
+def rest_cpu_h(gtd_s: float, train_s: float, apply_s: float, n_gtd_marks: int, n_targets: int,
+               cpus: int) -> float:
+    """Allocated CPU-h of the rest after a one-target probe, on a job of `cpus` CPUs with one item
+    per CPU and a barrier between stages: cpus x sum over the stages GenerateTrainData (G - 1
+    items), Train and Apply (N - 1 items each) of ceil(items / cpus) x the probe's item seconds,
+    x PROJECTION_SLACK. The probe target's assay has the most compendium tracks, so its item
+    seconds are the per-item maximum; CPUs idle at a barrier are counted."""
+    import math
+    cpus = int(cpus)
+    if cpus < 1:
+        raise ValueError("cpus must be >= 1")
+    wall = 0.0
+    for items, sec in ((n_gtd_marks - 1, gtd_s), (n_targets - 1, train_s),
+                       (n_targets - 1, apply_s)):
+        wall += math.ceil(max(int(items), 0) / cpus) * float(sec)
+    return round(cpus * wall * PROJECTION_SLACK / 3600.0, 2)
+
+
+def projection(timing: list, n_gtd_marks: int, n_targets: int, probe_target, probe_mark,
+               cpus: int = 16) -> dict:
+    """The probe's item seconds and `rest_cpu_h` on a full job of `cpus` CPUs."""
     sec = {}
     for stage, key, s, rc in timing:
         if rc == 0:
@@ -231,12 +248,25 @@ def projection(timing: list, n_gtd_marks: int, n_targets: int, probe_target, pro
     if miss:
         raise ValueError(f"probe timing lacks {miss}")
     g, tr, ap = sec["gtd"][probe_mark], sec["train"][probe_target], sec["apply"][probe_target]
-    rest_s = (n_gtd_marks - 1) * g + (n_targets - 1) * (tr + ap)
     return {"gtd_s": g, "train_s": tr, "apply_s": ap,
             "convert_s_sum": sum(sec.get("convert", {}).values()),
             "dist_s_sum": sum(sec.get("dist", {}).values()),
             "n_gtd_marks": n_gtd_marks, "n_targets": n_targets, "slack": PROJECTION_SLACK,
-            "rest_cpu_h": round(rest_s * PROJECTION_SLACK / 3600.0, 2)}
+            "cpus": int(cpus),
+            "rest_cpu_h": rest_cpu_h(g, tr, ap, n_gtd_marks, n_targets, cpus)}
+
+
+def project(argv=None) -> int:
+    """`project --probe-json probe.json --cpus N`: print rest_cpu_h for a full job of N CPUs from
+    the probe's item seconds (stdlib only; runs on the laptop)."""
+    ap = argparse.ArgumentParser(prog="icc project")
+    ap.add_argument("--probe-json", required=True)
+    ap.add_argument("--cpus", type=int, required=True)
+    a = ap.parse_args(argv)
+    d = json.loads(Path(a.probe_json).read_text(encoding="utf-8"))
+    print(rest_cpu_h(d["gtd_s"], d["train_s"], d["apply_s"], d["n_gtd_marks"], d["n_targets"],
+                     a.cpus))
+    return 0
 
 
 # ------------------------------------------------------------------------------------ files
@@ -543,7 +573,8 @@ def run(argv=None) -> int:
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    cmds = {"prepare": prepare, "stages": stages, "collect": collect, "run": run}
+    cmds = {"prepare": prepare, "stages": stages, "collect": collect, "run": run,
+            "project": project}
     if not argv or argv[0] not in cmds:
         print(f"usage: icc.py {{{','.join(cmds)}}} ...", file=sys.stderr)
         return 2

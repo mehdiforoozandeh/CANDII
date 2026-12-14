@@ -12,11 +12,16 @@
 #   1. probe     job t434_chromimpute_probe: compendium, Convert and ComputeGlobalDist of every
 #                mark, GenerateTrainData + Train + Apply of one target (the costliest assay);
 #                writes work/probe.json
-#   2. full      after the probe COMPLETED: rest = probe.json rest_cpu_h (summed item seconds x
-#                1.3). STOP (nothing more submitted) when rest + the probe's measured CPU-h +
-#                REST_EST (store 16 + metrics 36, the ledger caps of rival_score.sh) is above CAP
-#                (80, the brief). Else job t434_chromimpute_full (16 CPUs, walltime from the
-#                projection x 1.5 + 2 h), which resumes the probe's work dir.
+#   2. full      after the probe COMPLETED: rest = allocated CPU-h of a 16-CPU job, computed here
+#                from probe.json's item seconds (`icc.py project`: 16 x sum over GenerateTrainData,
+#                Train, Apply of ceil(items / 16) x item seconds x 1.3). STOP (nothing more
+#                submitted) when rest + the probe's measured CPU-h + REST_EST (store 16 + metrics
+#                36, the ledger caps of rival_score.sh) is above CAP (80, the brief). Else job
+#                t434_chromimpute_full (16 CPUs, walltime rest / 16 x 1.5 + 2 h, ledger cap =
+#                ceil(rest)), which resumes the probe's work dir.
+#   2b. full2    only when full ended TIMEOUT: the same check with the measured CPU-h of probe and
+#                full, then job t434_chromimpute_full2 (16 CPUs, twice full's walltime up to 24 h,
+#                ledger cap ceil(rest)), which resumes the work dir. Any other failure stops.
 #   3. store     after full COMPLETED: rival_score.sh store chromimpute (kit T434C13), its pair
 #                files copied from the Average's finished store (--pairs-from) when there is one
 #   4. metrics   after the store COMPLETED: rival_score.sh metrics chromimpute
@@ -84,7 +89,7 @@ P=$(jobid t434_chromimpute_probe)
 if [ -z "$(jobid t434_chromimpute_full)" ]; then
   need_done "$P" probe
   remote "cat $R/work/probe.json" > probe.json || { echo "probe $P: no $R/work/probe.json" >&2; exit 1; }
-  REST=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['rest_cpu_h'])" probe.json)
+  REST=$(python3 "$REPO/competitors/chromimpute/icc/icc.py" project --probe-json probe.json --cpus $FULL_CPUS)
   PC=$(cpu_h "$P")
   TOT=$(awk -v a="$REST" -v b="$PC" -v c=$REST_EST 'BEGIN{printf "%.1f", a + b + c}')
   printf 'probe_job\tprobe_cpu_h\trest_cpu_h_projected\tstore_metrics_est\ttotal_cpu_h_projected\tcap\n%s\t%s\t%s\t%s\t%s\t%s\n' \
@@ -93,10 +98,33 @@ if [ -z "$(jobid t434_chromimpute_full)" ]; then
   awk -v a="$TOT" -v c="$CAP" 'BEGIN{exit !(a <= c)}' \
     || { echo "STOP: projection above the cap; nothing more submitted (projection.tsv)" >&2; exit 1; }
   HRS=$(awk -v t="$REST" -v c=$FULL_CPUS 'BEGIN{h = int(t / c * 1.5) + 2; print (h > 24 ? 24 : h)}')
-  CAPF=$(awk -v t="$REST" 'BEGIN{printf "%.0f", t + 1.5}')
+  CAPF=$(awk -v t="$REST" 'BEGIN{c = int(t); if (c < t) c++; print c}')
   J=$(bash "$CI" full $FULL_CPUS "$HRS" "$CAPF"); echo "PENDING $J"; exit 0
 fi
 F=$(jobid t434_chromimpute_full)
+# 2b. full2: the resume after a TIMEOUT of full
+if [ -z "$(jobid t434_chromimpute_full2)" ]; then
+  s=$(state "$F")
+  if live "$s"; then echo "PENDING $F"; exit 0; fi
+  case "$s" in
+    *COMPLETED*) ;;
+    *TIMEOUT*)
+      REST=$(python3 "$REPO/competitors/chromimpute/icc/icc.py" project --probe-json probe.json --cpus $FULL_CPUS)
+      PC=$(cpu_h "$P,$F")
+      TOT=$(awk -v a="$REST" -v b="$PC" -v c=$REST_EST 'BEGIN{printf "%.1f", a + b + c}')
+      printf 'full2\t%s\t%s\t%s\t%s\t%s\n' "$P,$F" "$PC" "$REST" "$TOT" "$CAP" >> projection.tsv
+      echo "full $F TIMEOUT: probe+full $PC CPU-h; rest at most $REST; total $TOT (cap $CAP)" >&2
+      awk -v a="$TOT" -v c="$CAP" 'BEGIN{exit !(a <= c)}' \
+        || { echo "STOP: full2 projection above the cap; nothing more submitted (projection.tsv)" >&2; exit 1; }
+      H1=$(awk -F'\t' 'NR>1 && $1=="t434_chromimpute_full"{split($6, t, ":"); print t[1]}' JOBS.tsv)
+      HRS=$(awk -v h="$H1" 'BEGIN{h = 2 * h; print (h > 24 ? 24 : h)}')
+      CAPF=$(awk -v t="$REST" 'BEGIN{c = int(t); if (c < t) c++; print c}')
+      J=$(bash "$CI" full $FULL_CPUS "$HRS" "$CAPF" full2); echo "PENDING $J"; exit 0 ;;
+    *) echo "full job $F failed: $s (fir:$R/logs)" >&2; exit 1 ;;
+  esac
+else
+  F=$(jobid t434_chromimpute_full2)
+fi
 # 3. store
 if [ -z "$(jobid t434_chromimpute_store)" ]; then
   need_done "$F" full
