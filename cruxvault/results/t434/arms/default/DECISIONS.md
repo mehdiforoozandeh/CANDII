@@ -35,3 +35,9 @@ Builder decisions, 2026-12-14. Each entry gives the choice, the options, and the
 8. **CPUs.** 2 CPUs and 8000 MB per task (rendering is single-threaded numpy; C8 chose 2 CPUs for
    the same data). The probe measures MaxRSS.
 9. **Bad nodes.** The array excludes the node list of `arms/fork13/runall.sh`.
+10. **Rerun after the foreman review (retry 1, 2026-12-14).** The top 1 % threshold of mse1obs is
+    now taken on the truth cut to the render's scorer bins (as `pefold_score`), so every grid was
+    recomputed (kit T434C15b, Fir `grid2/`). The first rerun array, `t434_arms2_batch` (10626357),
+    ran the T434C15 job body by a runall.sh bug: every task found its grid and skipped, at near-zero
+    cost. `t434_arms3_batch` is the real rerun. The gwcorr "not lower" test now allows 1e-12 (fork
+    5's median delta was -2.2e-16 from float noise).

@@ -43,7 +43,7 @@ EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc3
 SB="--account=def-maxwl --gres=none --export=ALL --exclude=$EXCL --parsable"
 PROBE=t434_arms_probe
 BATCH=t434_arms_batch
-BATCH2=t434_arms2_batch
+BATCH2=t434_arms3_batch   # t434_arms2_batch (10626357) ran the T434C15 job body by mistake: every task skipped
 
 remote() {
   local rc=0
@@ -72,7 +72,7 @@ submit() {  # name array cpus mem time cap [extra sbatch args] -- job args
   (cd "$REPO" && PYTHONPATH="$REPO/src:$REPO" "$PY" -m tools.t434.budget gate --add "$cap") >&2 \
     || { echo "budget gate refused $name (+$cap CPU-h); nothing more submitted" >&2; exit 1; }
   local j
-  j=$(remote "mkdir -p $W/logs && sbatch $SB --job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl ${extra[*]:-} --output=$out $KIT/slurm/t434/arms_job.sh $*" </dev/null)
+  j=$(remote "mkdir -p $W/logs && sbatch $SB --job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl ${extra[*]:-} --output=$out ${JOBKIT:-$KIT}/slurm/t434/arms_job.sh $*" </dev/null)
   j=${j%%;*}
   [[ "$j" =~ ^[0-9]+$ ]] || { echo "sbatch gave no job id for $name: $j" >&2; exit 1; }
   record "$name" "$j" "$arr" "$cpus" "$tl" "$cap"
@@ -152,9 +152,9 @@ if [ -z "$(jobid $BATCH2)" ]; then
   FRAC=$(awk -F'\t' '$1=="ens_share_of_render_s"{print $2}' plan.tsv)
   BCAP=$(awk -v p="$PCH" -v f="$FRAC" -v n="$NT" -v s="$SEEDS" 'BEGIN{x = 1.2 * p * n * (s == "" ? f : 1); printf "%d", x + 0.999}')
   remote "mkdir -p $W/$GRID2" </dev/null
-  submit $BATCH2 "0-$((NT - 1))%12" 2 8000M "$T" "$BCAP" -- task "$KIT2" $GRID2 ${SEEDS:+$SEEDS}
+  JOBKIT=$KIT2 submit $BATCH2 "0-$((NT - 1))%12" 2 8000M "$T" "$BCAP" -- task "$KIT2" $GRID2 ${SEEDS:+$SEEDS}
   B2=$(jobid $BATCH2)
-  submit t434_arms2progress_batch - 1 1000M 0:40:00 1 --dependency=after:${B2}_0 -- \
+  JOBKIT=$KIT2 submit t434_arms3progress_batch - 1 1000M 0:40:00 1 --dependency=after:${B2}_0 -- \
     progress "$W/logs/${BATCH2}_${B2}_0.out" 3
 fi
 # 3. pull
