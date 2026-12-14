@@ -1,0 +1,3 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_smooth_probe	fir	10643559	0	2	1:00:00	2	2026-12-14T20:33:39Z
+t434_smoothprogress_probe	fir	10643564	-	1	0:30:00	1	2026-12-14T20:33:43Z
