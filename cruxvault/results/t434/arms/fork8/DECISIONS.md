@@ -50,3 +50,19 @@ Builder decisions of chunk C16. Each entry: the choice, the options, the reason,
     Fir `/scratch/mforooz/t434/cores_late`.
 12. **Probe at 8 CPUs, 32,000 MB** (t409 ridge MaxRSS 15.7 GB on the sparse set, job 9488057);
     the batch takes max(2, ceil(1.5 x probe MaxRSS / 4000 MB)) CPUs.
+
+## 2026-12-14, retry 1 (foreman review: the blind path)
+
+13. **Blind targets file = `fusion targets --split blind`**, built by `recipe.load_blind_rows` (recorded
+    metadata columns only). measurement_id = `blind:<track>`; cell = the track's cell prefix. Checked
+    on Fir: 7 of the 51 blind experiments have rows in tables `eic_v1_3` (78 rows, all in_eic blind,
+    layer testbed); the other 44 have none. The ridge therefore takes cell, assay and experiment
+    from the targets row and never needs the target's tables row. Options: map each blind target
+    to a tables row. Reason: 44 have none, and the ridge needs only the cell's training tracks.
+14. **The ridge of the blind entry runs on Fir; the blend runs where the blind core is** (STEPS
+    env of `fusion_job.sh`). Checked on Nibi (login node, ls only): the tables file is identical
+    (md5) and the Average exists, but 38 of 2328 training counts_path files exist there. Options:
+    copy the training counts to Nibi. Reason: the ridge reads training rows only, so running it
+    on Fir needs no blind gate and moves no dataset; only the small ridge outputs move.
+15. **Every cluster path of the job body is an environment override** (O, TABLES, AVERAGE,
+    TRUTH_CACHE, AVG_CTL, PAVG, KIT, FUSED). The Fir values are the defaults.
