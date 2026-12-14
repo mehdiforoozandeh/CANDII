@@ -1,0 +1,5 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_fusion_probe	fir	10645024	0	8	2:00:00	16	2026-12-14T20:39:26Z
+t434_fusionprogress_probe	fir	10645032	-	1	0:40:00	1	2026-12-14T20:39:30Z
+t434_fusion_batch	fir	10647530	1-42%12	6	0:28:58	44	2026-12-14T20:49:08Z
+t434_fusionprogress_batch	fir	10647634	-	1	0:40:00	1	2026-12-14T20:49:13Z
