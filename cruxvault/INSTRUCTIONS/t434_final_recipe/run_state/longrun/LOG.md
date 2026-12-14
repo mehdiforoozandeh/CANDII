@@ -10,3 +10,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-13T21:48Z plan accepted (amended once); wave 0 C0 launched
 - 2026-12-13T21:54Z glossary: blocked reply with t399
 - 2026-12-13T22:01Z C0 merged (8658e43c); wave 1 launched: C1 C2 C3 C4a C6 C7
+- 2026-12-14T07:50Z PI ruling D15: 2019 pipeline constants inferred from the truth admissible (pipeline-level only)

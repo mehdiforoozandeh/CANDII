@@ -16,3 +16,4 @@
 | D12 | Cuts: proxy on pilot chromosomes; eDICE-like attention gated until after blind entry 1 and budget; arm ICC seed 0 first | plan review | agent | |
 | D13 | MOESM4 skip rule: pursued while a validation-chosen arm beats 9/26; skipped if both arms place worse than 9/26 after blind entry 1 | PI "we can skip that" | agent | |
 | D14 | Fairness whitelist: only recorded metadata columns of blindtruth/truth_depth.tsv; every truth-derived column forbidden, with a test | PI fairness ruling | agent | |
+| D15 | Blind renders may use 2019 pipeline-level constants inferred from the blind truth (ChIP 60 M tag cap, 73 bp DNase/ATAC window), never a per-track truth-inferred value; PIPELINE_2019 "inferred" entry is the default | PI chose "Pipeline constants yes (Recommended)" 2026-12-13 | PI | D14 (narrows) |
