@@ -1,2 +1,4 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_edice_probe	fir	10529407		8	4:00:00	32	2026-12-14T08:20:06Z
+t434_edice_train	fir	10530992		8	3:00:00	24	2026-12-14T08:41:34Z
+t434_edice_predict	fir	10530994		8	3:00:00	24	2026-12-14T08:41:37Z
