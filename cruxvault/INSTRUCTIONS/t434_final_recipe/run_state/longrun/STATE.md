@@ -9,14 +9,15 @@ Base trained: Fir /project/def-maxwl/mforooz/ONION/runs_t434/base_mm_nd_{trainon
 C6 projection 140 CPU-h > cap 80, so its 43-task array did not run; the first measured result now comes from C8 + C15 on the real base.
 
 ## In flight
-- C4a board regimes: reviewer running (opus).
+- Board formats: reviewer running (opus).
 - Wave 2 builders (cut at dd5a60aa): C8 validation cores (Fir), C9 ICC of base (Fir), C10 rival adapter + Average (Fir), C14 ICC distribution arms (Fir).
 - Longrun audit (first).
 
 ## Next 3
 1. Merge C4a after review; launch C4b.
-2. Review/merge wave-2 slips; one watch per Fir batch.
+2. Review and merge the wave-2 builder reports; one status check per Fir batch.
 3. Base-stage milestone report to the PI with projected total (D11).
 
 ## Open asks to the PI
-none (D15 answered 2026-12-13: 2019 pipeline constants inferred from truth are admissible, pipeline-level only)
+- Fork-5 blind strength value (D8): due at wave 5, not yet asked.
+- D15 answered 2026-12-13.

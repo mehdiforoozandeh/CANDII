@@ -5,7 +5,7 @@
 | D1 | The 14-fork record in RECIPE_DECISIONS.md is the requirements source | "yes to both" | PI | |
 | D2 | Tiers in GOALS.md as set by the agent; MOESM4 is P1 because the PI allowed skipping it | "if being #1 of MOESM4 doesn't make sense ... we can skip that" | agent | |
 | D3 | Blind metadata allowed | "it's perfectly fair to use the blind metadata" | PI | t406 fair protocol class-typical rule |
-| D4 | Horizon: open-ended ("keep trying"); first measured result within 24 h on a cheap proxy: the t408 Max-head seeds (train-only, already trained) rendered with Max's recipe on the EIC validation board | "we want to keep trying until we get what we want" | agent | |
+| D4 (first-result route superseded by D16) | Horizon: open-ended ("keep trying"); first measured result within 24 h on a cheap proxy: the t408 Max-head seeds (train-only, already trained) rendered with Max's recipe on the EIC validation board | "we want to keep trying until we get what we want" | agent | |
 | D5 | Solar may be used for any stage when Fir/Nibi queues stall | "feel free to use solar for maximum parallelisation" | PI | |
 | D6 | Umbrella branch exp/t434-final-recipe off origin/main; .longrun -> cruxvault/INSTRUCTIONS/t434_final_recipe/run_state/longrun (skip-worktree symlink) | orchestrate-umbrella-branch rule | agent | |
 | D7 | ENCODE blacklist v2 masking allowed as an ablation row only; registered fork-6 arm is the cap-free geometric-mean seed ensemble | planner question; supplement-level choice | agent | |
@@ -17,3 +17,7 @@
 | D13 | MOESM4 skip rule: pursued while a validation-chosen arm beats 9/26; skipped if both arms place worse than 9/26 after blind entry 1 | PI "we can skip that" | agent | |
 | D14 | Fairness whitelist: only recorded metadata columns of blindtruth/truth_depth.tsv; every truth-derived column forbidden, with a test | PI fairness ruling | agent | |
 | D15 | Blind renders may use 2019 pipeline-level constants inferred from the blind truth (ChIP 60 M tag cap, 73 bp DNase/ATAC window), never a per-track truth-inferred value; PIPELINE_2019 "inferred" entry is the default | PI chose "Pipeline constants yes (Recommended)" 2026-12-13 | PI | D14 (narrows) |
+| D16 | First measured result comes from the new base (validation cores + Max recipe on pilot chromosomes), not the old-seed proxy, whose projection was 140 CPU-h > cap 80 | measured probe 2026-12-13 | agent | D4 route |
+| D17 | Chunk tests are held to the 4 failures test_results_folders.py already had on the base, not to zero | measured on base 18766142 | agent | none |
+| D18 | Undeduplicated DNase-seq base view applies to every pooled unit with such a view in the run's own training split; train+val therefore also converts validation unit ENCSR080PZL (17 vs 16 units); implemented as dataset.py key nodedup_base_view, golden 0 ULP when absent | agent, 2026-12-13; reported to PI | agent | none |
+| D19 | Plan housekeeping: cap folders pinned per arm (arms/default, arms/fork13, arms/fork5_strength_scores); the blind-entry chunk also owns core.py to make the registered-look check work on compute nodes | agent | agent | none |

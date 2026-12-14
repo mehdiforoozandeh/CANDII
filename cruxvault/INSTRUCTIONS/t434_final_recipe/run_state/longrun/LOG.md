@@ -11,3 +11,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-13T21:54Z glossary: blocked reply with t399
 - 2026-12-13T22:01Z C0 merged (8658e43c); wave 1 launched: C1 C2 C3 C4a C6 C7
 - 2026-12-14T07:50Z PI ruling D15: 2019 pipeline constants inferred from the truth admissible (pipeline-level only)
+- 2026-12-14T07:53Z audit: first audit; 21 P0/P1 open, none measured; fixed: D4 superseded by D16, D17-D19 recorded, G6/G20 text completed, D8 listed as due ask; term_counts.json empty (termcheck inert)
