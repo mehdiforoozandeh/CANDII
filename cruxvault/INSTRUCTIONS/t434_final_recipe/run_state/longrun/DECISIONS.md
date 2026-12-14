@@ -30,3 +30,6 @@
 | D26 | Average-on-ICC cap raised 55 -> 65 CPU-h: the store measured 27.64 CPU-h and the projection with metrics is 63.3 | agent, 2026-12-14 | agent | D22 cap |
 | D27 | Blind entry 1 is built and dry-run now, but registered and launched only after the genome-wide validation board lands, so a blind look is not spent on a recipe that validation shows is worse than our earlier entry | agent, 2026-12-14 | agent | plan C23 order |
 | D28 | ChromImpute-on-ICC cap raised 80 -> 90 CPU-h: probe measured 5.0 CPU-h; projected total 80.9 | agent, 2026-12-14 | agent | plan C13 cap |
+| D29 | Blind cores use the class-typical covariates of tables eic_v1_3 (2,328 training rows), as the validation board did, through a STATS_TABLES pass-through added to submit_core.sh and core_job.sh (default unchanged); C23 owns that change | agent, 2026-12-14 | agent | C23 builder option (a) |
+| D30 | Fork 4 skip rule on blind entry 1 is read over the MOESM4 arm actually scored (raw); the QN arm lost on validation and is not entered | agent, 2026-12-14 | agent | RULES.md fork 4 wording |
+| D31 | Blind entry 1 cap raised 1,590 -> 1,750 CPU-h (build-phase projection 1,690); run projection about 4,900 of 6,000 | agent, 2026-12-14 | agent | plan C23 cap |
