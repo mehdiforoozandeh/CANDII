@@ -63,7 +63,9 @@ def icc_row(means: dict | float, sd: float | None = 0.01, n: int = 3, *,
         if m["key"] in drop:
             continue
         mu = means if isinstance(means, float) else means.get(m["key"], 0.5)
-        metrics[m["key"]] = {"mean": mu, "sd": sd if n > 1 else None, "values": [mu] * n}
+        # n = 3 values mu - sd, mu, mu + sd have mean mu and sample SD sd (the gate checks both)
+        vals = [mu - sd, mu, mu + sd] if n == 3 else [mu] * n
+        metrics[m["key"]] = {"mean": sum(vals) / n, "sd": sd if n > 1 else None, "values": vals}
     return {"row_schema": "icc_v1", "kind": "model", "n_seeds": n, "metrics": metrics,
             "missing_metrics": [], "provenance": {
                 "score_jsons": [f"s{i}.json" for i in range(n)],
@@ -72,7 +74,7 @@ def icc_row(means: dict | float, sd: float | None = 0.01, n: int = 3, *,
 
 
 def eic_row(view: str, position: int, *, look: str | None = None, kind: str = "model",
-            rng: list | None = None) -> dict:
+            rng: list | None = None, team: str | None = None) -> dict:
     row = {"row_schema": "eic_position_v1", "kind": kind, "view": view, "position": position,
            "n_entries": 26, "combined_rank": float(position), "median_gwcorr": 0.6,
            "median_nmse": 0.5, "mse1obs_median_rank": 3.0, "floored_mean_raw_r2": None,
@@ -82,6 +84,8 @@ def eic_row(view: str, position: int, *, look: str | None = None, kind: str = "m
                "board_stats_py_sha256": EIC["frozen"]["regime_sha256"]}}
     if rng:
         row["position_range"] = rng
+    if team:
+        row["team_id"] = team
     return row
 
 
@@ -223,7 +227,8 @@ def test_blind_row_without_a_registered_look_is_refused(root: Path) -> None:
         add(root, "eic.challenge", eic_row("moesm4", 3, look="look1"), "miniCANDI")
     add(root, "eic.challenge", eic_row("moesm2", 3, look="look1"), "miniCANDI")
     # a published entrant is not our look, and a validation row is not blind
-    add(root, "eic.challenge", eic_row("moesm2", 1, kind="entrant"), "Lavawizard")
+    add(root, "eic.challenge", eic_row("moesm2", 1, kind="entrant", team="3393574"),
+        "Lavawizard")
     add(root, "eic.challenge", eic_row("validation", 2), "miniCANDI")
     assert lb.main(["--root", str(root), "check"]) == 0
 
@@ -236,11 +241,17 @@ def test_eic_row_with_a_wrong_published_table_hash_is_refused(root: Path) -> Non
 
 
 def test_eic_position_waits_for_the_floor_then_prints_the_best(root: Path, capsys) -> None:
+    """The floor of a view is measured once every entrant row there carries position_range."""
     add(root, "eic.challenge", eic_row("validation", 3, rng=[2, 5]), "miniCANDI")
-    with pytest.raises(SystemExit, match="does not rank yet"):
-        lb.main(["--root", str(root), "position", "--board", "eic.challenge",
-                 "--view", "validation", "--method", "miniCANDI"])
-    edit(root, lambda b: b["schema_boards"]["eic.challenge"]["noise_floor"].update(measured=True))
+    argv = ["--root", str(root), "position", "--board", "eic.challenge", "--view", "validation",
+            "--method", "miniCANDI"]
+    with pytest.raises(SystemExit, match="does not rank yet"):      # no entrant row yet
+        lb.main(argv)
+    add(root, "eic.challenge", eic_row("validation", 1, kind="entrant"), "Average")
+    with pytest.raises(SystemExit, match="does not rank yet"):      # an entrant without a range
+        lb.main(argv)
+    add(root, "eic.challenge", eic_row("validation", 1, kind="entrant", rng=[1, 2]), "Average",
+        "v1", "--force")
     code, out = position(root, capsys, "--board", "eic.challenge", "--view", "validation",
                          "--method", "miniCANDI")
     assert (code, out[0]) == (0, "2")
@@ -277,3 +288,77 @@ def test_the_bench_path_still_requires_its_address_flags(root: Path) -> None:
         lb.main(["--root", str(root), "add", str(p), "--board", "eic.19", "--method", "m",
                  "--version", "v1", "--date", "2026-12-13"])
     assert e.value.code == 2
+
+
+# ---------------------------------------------------------------- send-back 1 fixtures ---
+
+def test_blind_entrant_row_names_a_team_of_the_published_table(root: Path) -> None:
+    with pytest.raises(SystemExit, match="team_id"):
+        add(root, "eic.challenge", eic_row("moesm2", 1, kind="entrant"), "Lavawizard")
+    with pytest.raises(SystemExit, match="team_id"):
+        add(root, "eic.challenge", eic_row("moesm4", 1, kind="entrant", team="999"), "Nobody")
+    add(root, "eic.challenge", eic_row("moesm4", 1, kind="entrant", team="0"), "Avocado")
+
+
+def test_a_look_that_is_neither_registered_nor_reported_is_refused(root: Path) -> None:
+    looks = Path(json.loads((root / "boards.json").read_text())["schema_boards"]
+                 ["eic.challenge"]["looks_tsv"])
+    looks.write_text(looks.read_text() + "look2\t2026-12-14T00:00:00Z\tmoesm2\te\tx\tabc\t-\t-\t"
+                     "planned\t-\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="status `planned`"):
+        add(root, "eic.challenge", eic_row("moesm2", 3, look="look2"), "miniCANDI")
+
+
+def test_mean_and_sd_must_be_those_of_the_seed_values(root: Path) -> None:
+    row = icc_row(0.5, sd=0.01)
+    row["metrics"]["r_spec"]["mean"] = 0.5 + 1e-9
+    with pytest.raises(SystemExit, match="is not the mean"):
+        add(root, "icc.p256", row, "miniCANDI")
+    row = icc_row(0.5, sd=0.01)
+    row["metrics"]["r_spec"]["sd"] = 0.02
+    with pytest.raises(SystemExit, match="sample SD"):
+        add(root, "icc.p256", row, "miniCANDI")
+
+
+def test_a_row_missing_score_jsons_is_refused(root: Path) -> None:
+    row = icc_row(0.5)
+    del row["provenance"]["score_jsons"]
+    with pytest.raises(SystemExit, match="score_jsons"):
+        add(root, "icc.p256", row, "miniCANDI")
+    row = icc_row(0.5)
+    row["provenance"]["score_jsons"] = ["s0.json"]               # 3 seeds, 1 file
+    with pytest.raises(SystemExit, match="score_jsons"):
+        add(root, "icc.p256", row, "miniCANDI")
+
+
+def test_strict_ranks_against_the_best_other_method(root: Path, capsys) -> None:
+    """An ablation of miniCANDI that beats it, and another miniCANDI version, leave the view under
+    --strict; rank and guard are then against the best other method (here the Average)."""
+    good = {m["key"]: (0.9 if _higher_is_better(m["key"]) else 0.1) for m in ICC_SPECS}
+    better = {m["key"]: (0.95 if _higher_is_better(m["key"]) else 0.05) for m in ICC_SPECS}
+    add(root, "icc.p256", icc_row(good), "miniCANDI", "v1")
+    add(root, "icc.p256", icc_row(better), "miniCANDI", "v0")
+    abl = icc_row(better)
+    abl["kind"] = "ablation"
+    with pytest.raises(SystemExit, match="family"):
+        add(root, "icc.p256", abl, "miniCANDI-nocap")
+    abl["family"] = "miniCANDI"
+    add(root, "icc.p256", abl, "miniCANDI-nocap")
+    add(root, "icc.p256", icc_row(0.5), "Average")
+    code, out = position(root, capsys, "--board", "icc.p256", "--method", "miniCANDI")
+    assert (code, out[0]) == (0, "1")            # v0 is the method's best row
+    # drop v0, so v1 is the only miniCANDI row:
+    (root / "schema_rows" / "icc.p256" / ICC_VIEW / "miniCANDI@v0.json").unlink()
+    code, out = position(root, capsys, "--board", "icc.p256", "--method", "miniCANDI")
+    assert (code, out[0]) == (0, "2")            # the ablation beats it on the full board
+    code, out = position(root, capsys, "--board", "icc.p256", "--method", "miniCANDI", "--strict")
+    assert (code, out[0]) == (0, "1")
+    assert "over Average@v1" in out[1]
+
+
+def test_build_writes_the_schema_payload_apart_from_the_site(root: Path, tmp_path: Path) -> None:
+    add(root, "icc.p256", icc_row(0.5), "miniCANDI")
+    lb.main(["--root", str(root), "build", "--out", str(tmp_path / "site_out")])
+    payload = json.loads((root / "build" / "schema_boards.json").read_text(encoding="utf-8"))
+    assert payload["boards"]["icc.p256"]["views"][ICC_VIEW]["rows"][0]["method"] == "miniCANDI"
+    assert not (tmp_path / "site_out" / "schema_boards.json").exists()

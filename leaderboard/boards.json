@@ -363,6 +363,11 @@
                    "skip_file": "cruxvault/results/t434/arms/fork4/SKIP.md"}
       },
       "kinds": ["model", "ablation", "entrant"],
+      "published_entrants_note": "The entrants of each blind published table, keyed by the table's sha256, as team_id: name. Read from TEAMS in tools/onion_eval/eic_score.py (25 teams; MOESM2 and MOESM4 rank the same 25). A blind entrant row names one of these team_ids.",
+      "published_entrants": {
+        "48ad2e8da394034eab61e6c40e4e96e4fa2ee9ebb1295711f3423f211dbff7b1": {"3393457": "imp", "3393574": "Lavawizard", "3393756": "imp1", "3393417": "Hongyang Li and Yuanfang Guan v1", "3393847": "Guacamole", "3393817": "BrokenNodes_v3", "100": "Average", "3393458": "CUWA", "3330254": "Hongyang Li and Yuanfang Guan", "3388185": "LiPingChun", "3393860": "CUImpute1", "3393861": "ICU", "3379072": "BrokenNodes", "3393580": "Song Lab 3", "3389318": "Song Lab", "3393606": "BrokenNodes_v2", "3379312": "CostaLab", "3393418": "Hongyang Li and Yuanfang Guan v2", "3393851": "NittanyLions2", "3391272": "UIOWA Michaelson Lab", "3386902": "KKT-ENCODE-Impute", "3344979": "NittanyLions", "3393128": "Aug2019Imputation", "3393579": "Song Lab 2", "0": "Avocado"},
+        "96e4164af6ecb11de72228af82bd6b2f7fa0f94b95e6d4f2d2948e02ce5a944d": {"3393457": "imp", "3393574": "Lavawizard", "3393756": "imp1", "3393417": "Hongyang Li and Yuanfang Guan v1", "3393847": "Guacamole", "3393817": "BrokenNodes_v3", "100": "Average", "3393458": "CUWA", "3330254": "Hongyang Li and Yuanfang Guan", "3388185": "LiPingChun", "3393860": "CUImpute1", "3393861": "ICU", "3379072": "BrokenNodes", "3393580": "Song Lab 3", "3389318": "Song Lab", "3393606": "BrokenNodes_v2", "3379312": "CostaLab", "3393418": "Hongyang Li and Yuanfang Guan v2", "3393851": "NittanyLions2", "3391272": "UIOWA Michaelson Lab", "3386902": "KKT-ENCODE-Impute", "3344979": "NittanyLions", "3393128": "Aug2019Imputation", "3393579": "Song Lab 2", "0": "Avocado"}
+      },
       "looks_tsv": "cruxvault/results/t434/prereg/LOOKS.tsv",
       "eval_set": {"id": "EIC 2019 boards", "scorer": "tools/t399/board_stats.py (scope all_published)", "tables": "the published bootstrap tables MOESM6, MOESM2, MOESM4 of the challenge paper"},
       "frozen": {
@@ -375,9 +380,8 @@
         "frozen_note": "2026-12-13 (t434-C4a): store_manifest_hash is, per view, the sha256 of the published bootstrap table (MOESM6_SHA256 in tools/eic_entry/score_entry.py; MOESM2_SHA256 and MOESM4_SHA256 in tools/onion_eval/eic_score.py). regime_sha256 is the sha256 of tools/t399/board_stats.py at 8658e43c."
       },
       "noise_floor": {
-        "measured": false,
         "rule": "bootstrap_position_range",
-        "note": "The position's range over the published bootstrap resamples. Set `measured` once the entrant rows are stamped; `position` refuses this board until then."
+        "note": "The position's range over the published bootstrap resamples. Measured per view, derived and never set by hand: a view ranks once it has entrant rows and every entrant row carries `position_range`; `position` refuses the view until then."
       },
       "caveats": [
         "Every blind row names a look registered in cruxvault/results/t434/prereg/LOOKS.tsv before its score; a blind row without one is refused.",

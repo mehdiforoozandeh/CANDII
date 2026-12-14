@@ -97,7 +97,7 @@
     {"key": "biokeep", "arm": null, "category": "covariate_diagnostics", "direction": "higher", "role": "diagnostic", "floor": null, "decimals": 4, "label": "biokeep"}
   ],
   "schema_metrics": {
-    "doc": "t434 (plan I8) — the metrics of the two row schemas that are not `candi_bench`. Kept apart from `metrics` so the two candi_bench regimes, their compiled payload and the site's help cards are unchanged. `direction` ge1 is a lower-bound check: a value at or above 1 passes, and below 1 the value nearer 1 is better (compared as min(x, 1)). `role` headline metrics enter the composite and the --strict guard of `position`; companion metrics travel with the metric that names them.",
+    "doc": "t434 (plan I8) — the metrics of the two row schemas that are not `candi_bench`. Kept apart from `metrics` so the two candi_bench regimes, their compiled payload and the site's help cards are unchanged. `direction` ge1 is a lower-bound check: a value at or above 1 passes, and below 1 the value nearer 1 is better (compared as min(x, 1)). icc_v1 has 11 headline metrics + 4 CRPS companions (the oracle-scaled part and scale error of count_crps and of correction_crps_model). `role` headline metrics enter the composite and the --strict guard of `position`; companion metrics travel with the metric that names them.",
     "icc_v1": [
       {"key": "specific_variance_recovered_above_noise", "axis": "imputation", "direction": "higher", "role": "headline", "decimals": 4},
       {"key": "r_spec", "axis": "imputation", "direction": "higher", "role": "headline", "decimals": 4},
@@ -115,7 +115,8 @@
       {"key": "depth_law_abs_log2_error_never_trained", "axis": "correction", "direction": "lower", "role": "headline", "decimals": 4},
       {"key": "pit_deviation_pooled", "axis": "calibration", "direction": "lower", "role": "headline", "decimals": 4},
       {"key": "pit_deviation_worst_stratum", "axis": "calibration", "direction": "lower", "role": "headline", "decimals": 4},
-      {"key": "predicted_over_replicate_variance", "axis": "calibration", "direction": "ge1", "role": "headline", "decimals": 3}
+      {"key": "predicted_over_replicate_variance", "axis": "calibration", "direction": "ge1", "role": "headline", "decimals": 3,
+       "doc": "ge1 = lower-bound check, as in cruxvault/results/t408/summarize.py: compared as min(x, 1), so every value at or above 1 ties at 1 and below 1 the value nearer 1 is better."}
     ],
     "eic_position_v1": [
       {"key": "position", "direction": "lower", "role": "headline", "integer": true, "companions": ["n_entries", "combined_rank"]},
