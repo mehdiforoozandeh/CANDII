@@ -1,7 +1,7 @@
 #!/bin/bash
-# t434 C15 validation-arms job body. Runs ON Fir from the frozen kit T434C15; submitted only by
+# t434 C15 validation-arms job body. Runs ON Fir from a frozen kit (T434C15: first grid; T434C15b: grid2); submitted only by
 # cruxvault/results/t434/arms/default/runall.sh.
-#   arms_job.sh task <kit> [seeds]           array task i (0 when not an array): score the i-th
+#   arms_job.sh task <kit> <grid dir> [seeds] array task i (0 when not an array): score the i-th
 #                                            validation target of targets.tsv (tools/t434/arms.py
 #                                            score); seeds e.g. 0,1,2 adds each seed's core
 #   arms_job.sh progress <log> <min lines>   sleeps 25 min, then fails unless the log holds at least
@@ -24,8 +24,8 @@ CHROMS=chr1,chr8,chr21
 echo "=== t434 C15 arms $MODE job ${SLURM_JOB_ID:-local} task $TASK host=$(hostname) $(date -u)"
 case "$MODE" in
   task)
-    KIT=${2:?kit}; SEEDS=${3:-}
-    mkdir -p "$W/grid"
+    KIT=${2:?kit}; GD=${3:?grid dir under $W}; SEEDS=${4:-}
+    mkdir -p "$W/$GD"
     set +eu
     source /etc/profile >/dev/null 2>&1
     module load StdEnv/2023 python/3.11 scipy-stack || exit 3
@@ -38,7 +38,7 @@ case "$MODE" in
     cd "$KIT"
     python -m tools.t434.arms score --task-id "$TASK" --targets "$W/targets.tsv" --store "$STORE" \
       --run "$RUN" --ensemble arithmetic --seeds "$SEEDS" --tables "$TABLES" --truth-cache "$TC" \
-      --avg-ctl "$AVGCTL" --pavg-root "$PAVG" --chroms "$CHROMS" --out "$W/grid" ;;
+      --avg-ctl "$AVGCTL" --pavg-root "$PAVG" --chroms "$CHROMS" --out "$W/$GD" ;;
   progress)
     F=${2:?log}; MIN=${3:?min lines}
     sleep 1500

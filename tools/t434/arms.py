@@ -135,9 +135,13 @@ def interval(draws) -> tuple[float, float]:
     return float(lo), float(hi)
 
 
+GW_TOL = 1e-12                     # "not lower": float noise of a median of identical values
+
+
 def decide(delta_lo: float, gw_arm: float, gw_default: float) -> str:
-    """I7: replace only when the primary's delta interval is above 0 and gwcorr median not lower."""
-    return "replace" if (delta_lo > 0 and gw_arm >= gw_default) else "keep"
+    """I7: replace only when the primary's delta interval is above 0 and gwcorr median not lower
+    (within GW_TOL)."""
+    return "replace" if (delta_lo > 0 and gw_arm >= gw_default - GW_TOL) else "keep"
 
 
 def compare(default_pt: list[dict], arm_pt: list[dict], fork: str, arm: str, set_: str = SET_LABEL,
@@ -308,9 +312,7 @@ def cmd_score(a):
     if chip:
         with h5py.File(a.avg_ctl, "r") as f:
             avg = {c: R._avg_ctl(f, c, cell) for c in chroms}
-    _, y_off = align({"z": {c: np.zeros(len(truth[c]) + 1, np.float32) for c in chroms}}, truth,
-                     {}, chroms)
-    thr_off = PX.top1_threshold(y_off)
+    thr_cache = {}          # top 1 % threshold of the truth cut to the render's scorer bins
     # normalized truth of fork 4 (qnorm'd on the bins it shares with the first corrected render)
     floor, qref, sv = None, None, se_view(rows_all, rows_by[t["measurement_id"]])
     if sv is not None:
@@ -354,7 +356,9 @@ def cmd_score(a):
                 else:
                     xs, y = align({"x": raw}, truth, bl, chroms)
                     variants = ((fam, xs["x"]),)
-                    thr, tk = thr_off, "official"
+                    if y.shape not in thr_cache:     # pefold_score: truth cut by kept_lengths
+                        thr_cache[y.shape] = PX.top1_threshold(y)
+                    thr, tk = thr_cache[y.shape], "official"
                 dt = (time.time() - t0) / len(variants)
                 for name, x in variants:
                     acc = PX.new_sums()
@@ -547,7 +551,10 @@ FORK4_NOTE = ("Truth: the normalized-truth analog of MOESM4 on validation. Each 
               "single-end deduplicated store counts (pooled `se` view, else the single-end "
               "deduplicated target row) through the floor conversion with the observed control, "
               "blacklist deleted, quantile-normalized to the assay reference of t406 PF1b "
-              "(`pavg/<assay>/qref.npy`, genome-wide). The prediction is rendered at the corrected "
+              "(`pavg/<assay>/qref.npy`, genome-wide). The quantile normalization (of the truth "
+              "and of the arm) runs on the chr1, chr8 and chr21 bins only, while the organizers "
+              "normalize the genome-wide track; the rank of a bin within 3 chromosomes is not its "
+              "genome-wide rank. The prediction is rendered at the corrected "
               "processing (single-end, deduplicated, 30 M reads; 50 M DNase-seq); the arm applies "
               "the same quantile normalization (`tools.t406.pe_truth.qnorm`, the scorer's qn route) "
               "to the capped render; no shrink after it. The fork 4 skip rule is a blind-board rule "

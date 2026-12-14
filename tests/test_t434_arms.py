@@ -141,3 +141,33 @@ def test_entry_shrink_matches_moments():
     offset = 2 * r * s - s * s - e1["r2_raw"]
     assert e5["r2_raw"] == pytest.approx(2 * 0.5 * r * s - 0.25 * s * s - offset, abs=1e-9)
     assert e5["s"] == pytest.approx(0.5 * s)
+
+
+def test_gwcorr_not_lower_tolerates_float_noise():
+    assert A.decide(0.01, 0.6322 - 1e-16, 0.6322) == "replace"
+    assert A.decide(0.01, 0.6322 - 2.2e-16, 0.6322) == "replace"
+    assert A.decide(0.01, 0.6322 - 1e-6, 0.6322) == "keep"
+    assert A.decide(0.0, 0.7, 0.6) == "keep"
+
+
+def test_measures_match_the_scorer_after_cap_and_shrink():
+    """Sums -> measures(sums, rho) equal the scorer's numbers on the shrunk capped track:
+    pefold_score.frozen_measures (mse, mse1obs) and tools/t406/recipe.moments (r, s, raw R^2)."""
+    from tools.t406 import pefold_score as PS
+    from tools.t406 import recipe as T6
+    rng = np.random.default_rng(3)
+    y = rng.gamma(0.4, 3.0, 50_000)                          # heavy-tailed truth, -log10 p shaped
+    core = 1.7 * y + rng.gamma(0.5, 2.0, y.size)
+    x = np.minimum(core, np.quantile(core, 0.995))           # capped prediction
+    rho = 0.62
+    acc = PX.new_sums()
+    PX.add_sums(acc, x, y, y >= PX.top1_threshold(y))
+    got = PX.measures(acc, rho)
+    xs = R.shrink(x, float(x.mean()), rho)
+    fm = PS.frozen_measures(xs, y)
+    mo = T6.moments(xs, y)
+    assert got["mse"] == pytest.approx(fm["mse"], rel=1e-9)
+    assert got["mse1obs"] == pytest.approx(fm["mse1obs"], rel=1e-9)
+    assert got["r"] == pytest.approx(mo["r"], rel=1e-9)
+    assert got["s"] == pytest.approx(mo["s"], rel=1e-9)
+    assert got["r2_raw"] == pytest.approx(mo["r2_raw"], rel=1e-9)
