@@ -1,0 +1,86 @@
+{
+ "assay_median_log_nsc": {
+  "H2AFZ": 0.13275860636019124,
+  "H2AK5ac": 0.08659582919654488,
+  "H2AK9ac": 0.12219971741308391,
+  "H2BK120ac": 0.0779189155612407,
+  "H2BK12ac": 0.09359587441969161,
+  "H2BK15ac": 0.057282433835214516,
+  "H2BK20ac": 0.09951224422549163,
+  "H2BK5ac": 0.14149522198650277,
+  "H3F3A": 0.014844753875817126,
+  "H3K14ac": 0.13302538962659574,
+  "H3K18ac": 0.10779748821161136,
+  "H3K23ac": 0.11926460425807013,
+  "H3K23me2": 0.0910675427137917,
+  "H3K27ac": 0.21820969435980325,
+  "H3K27me3": 0.03869771289150553,
+  "H3K36me3": 0.043204140296025956,
+  "H3K4ac": 0.08638134522796034,
+  "H3K4me1": 0.13028145604764568,
+  "H3K4me2": 0.4235296244570893,
+  "H3K4me3": 0.49974870054588866,
+  "H3K56ac": 0.046640802328179104,
+  "H3K79me1": 0.04516837530779862,
+  "H3K79me2": 0.06550351582999031,
+  "H3K9ac": 0.2205377591849336,
+  "H3K9me1": 0.026870726581803728,
+  "H3K9me2": 0.010465642518031856,
+  "H3K9me3": 0.050359477716601944,
+  "H3T11ph": 0.06444414168397056,
+  "H4K12ac": 0.14366850449211488,
+  "H4K20me1": 0.03165287909091835,
+  "H4K5ac": 0.1948233591488015,
+  "H4K8ac": 0.14369602698399292,
+  "H4K91ac": 0.09875762589030618
+ },
+ "assays_without_train_nsc": [
+  "ATAC-seq",
+  "DNase-seq",
+  "chipseq-control"
+ ],
+ "counts": {
+  "blind": {
+   "base_rows": 7,
+   "imputed": 7
+  },
+  "train": {
+   "base_rows": 678,
+   "imputed": 319
+  },
+  "val": {
+   "base_rows": 100,
+   "imputed": 37
+  }
+ },
+ "derived_without_parent_row": [
+  "ENCSR000ENI.pooled.uniform.se",
+  "ENCSR000EQB.pooled.uniform.se",
+  "ENCSR000FEK.pooled.uniform.se",
+  "ENCSR070CMW.pooled.uniform.se",
+  "ENCSR083STA.pooled.uniform.se",
+  "ENCSR184LMY.pooled.uniform.se",
+  "ENCSR191FOV.pooled.uniform.se",
+  "ENCSR237WJY.pooled.uniform.se",
+  "ENCSR244ZEJ.pooled.uniform.se",
+  "ENCSR269SIA.pooled.uniform.se",
+  "ENCSR275ICP.pooled.uniform.se",
+  "ENCSR437AYW.pooled.uniform.se",
+  "ENCSR489NAM.pooled.uniform.se",
+  "ENCSR490JVQ.pooled.uniform.se",
+  "ENCSR521AIV.pooled.uniform.crop36",
+  "ENCSR521AIV.pooled.uniform.crop50",
+  "ENCSR521AIV.pooled.uniform.se",
+  "ENCSR620QNS.pooled.uniform.se",
+  "ENCSR620WAR.pooled.uniform.se",
+  "ENCSR731QLJ.pooled.uniform.se",
+  "ENCSR859CZM.pooled.uniform.se",
+  "ENCSR921NMD.pooled.uniform.se",
+  "ENCSR978QUT.pooled.uniform.se"
+ ],
+ "log_nsc_mean": 0.20896256263852153,
+ "log_nsc_sd": 0.2879006572951236,
+ "n_train_with_nsc": 359,
+ "sd_rule": "sample (n - 1)",
+ "tables": "/project/def-maxwl/mforooz/ONION/tables/eic_v1_3"
+}

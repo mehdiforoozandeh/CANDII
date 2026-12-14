@@ -1,0 +1,5 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_strength_smoke	fir	10529386		2	1:00:00	2	2026-12-14T08:19:04Z
+t434_strength_to_s0	fir	10529387		12	16:00:00	88	2026-12-14T08:19:08Z
+t434_strength_to_s1	fir	10529390		12	16:00:00	88	2026-12-14T08:19:12Z
+t434_strength_to_s2	fir	10529391		12	16:00:00	88	2026-12-14T08:19:15Z
