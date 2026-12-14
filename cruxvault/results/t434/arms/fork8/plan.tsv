@@ -1,0 +1,5 @@
+probe_cpu_h	0.931
+probe_max_rss	14166580K
+batch_cpus	6
+projection_cpu_h	29.3
+available_cpu_h	75.1
