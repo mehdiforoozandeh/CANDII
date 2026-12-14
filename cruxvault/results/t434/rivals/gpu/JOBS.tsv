@@ -1,3 +1,7 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_gpu_avocado_probe	fir	10531832		1	2:00:00	2	2026-12-14T08:50:15Z
 t434_gpu_edice_probe	fir	10531833		1	2:00:00	2	2026-12-14T08:50:19Z
+t434_gpu_avocado_train	fir	10546654		1	17:00:00	17	2026-12-14T10:44:15Z
+t434_gpu_avocado_predict	fir	10546655		16	4:00:00	24	2026-12-14T10:44:18Z
+t434_gpu_edice_train	fir	10546656		1	24:00:00	24	2026-12-14T10:44:23Z
+t434_gpu_edice_predict	fir	10546662		8	3:00:00	24	2026-12-14T10:44:26Z

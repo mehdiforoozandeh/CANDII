@@ -1,3 +1,5 @@
 name	job_id	gres	time_limit_h	gpu_h_cap
 t434_gpu_avocado_probe	10531832	gpu:nvidia_h100_80gb_hbm3_1g.10gb:1	2	2
 t434_gpu_edice_probe	10531833	gpu:nvidia_h100_80gb_hbm3_1g.10gb:1	2	2
+t434_gpu_avocado_train	10546654	gpu:nvidia_h100_80gb_hbm3_1g.10gb:1	17	17
+t434_gpu_edice_train	10546656	gpu:nvidia_h100_80gb_hbm3_1g.10gb:1	24	24
