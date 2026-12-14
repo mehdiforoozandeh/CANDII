@@ -1,0 +1,7 @@
+store	done
+rcp_combo_w2x_unet_ext_mm/seed0/val	1
+base_mm_nd_trainonly/seed0/val	0
+base_mm_nd_trainonly/seed1/val	0
+base_mm_nd_trainonly/seed2/val	0
+base_mm_nd_trainonly/ens_arithmetic/val	0
+base_mm_nd_trainonly/ens_geometric/val	0
