@@ -1,0 +1,74 @@
+{
+ "assays_without_train_nsc": [
+  "ATAC-seq",
+  "DNase-seq",
+  "chipseq-control"
+ ],
+ "batch_strength": [
+  0.0321,
+  -0.5914,
+  -0.5757,
+  1.01,
+  0.0402,
+  -0.5509
+ ],
+ "config_diff_keys": [
+  "model_file",
+  "strength_mode",
+  "strength_table"
+ ],
+ "counts": {
+  "blind": {
+   "base_rows": 7,
+   "imputed": 7
+  },
+  "train": {
+   "base_rows": 678,
+   "imputed": 319
+  },
+  "val": {
+   "base_rows": 100,
+   "imputed": 37
+  }
+ },
+ "derived_take_root": true,
+ "derived_without_parent_row": [
+  "ENCSR000ENI.pooled.uniform.se",
+  "ENCSR000EQB.pooled.uniform.se",
+  "ENCSR000FEK.pooled.uniform.se",
+  "ENCSR070CMW.pooled.uniform.se",
+  "ENCSR083STA.pooled.uniform.se",
+  "ENCSR184LMY.pooled.uniform.se",
+  "ENCSR191FOV.pooled.uniform.se",
+  "ENCSR237WJY.pooled.uniform.se",
+  "ENCSR244ZEJ.pooled.uniform.se",
+  "ENCSR269SIA.pooled.uniform.se",
+  "ENCSR275ICP.pooled.uniform.se",
+  "ENCSR437AYW.pooled.uniform.se",
+  "ENCSR489NAM.pooled.uniform.se",
+  "ENCSR490JVQ.pooled.uniform.se",
+  "ENCSR521AIV.pooled.uniform.crop36",
+  "ENCSR521AIV.pooled.uniform.crop50",
+  "ENCSR521AIV.pooled.uniform.se",
+  "ENCSR620QNS.pooled.uniform.se",
+  "ENCSR620WAR.pooled.uniform.se",
+  "ENCSR731QLJ.pooled.uniform.se",
+  "ENCSR859CZM.pooled.uniform.se",
+  "ENCSR921NMD.pooled.uniform.se",
+  "ENCSR978QUT.pooled.uniform.se"
+ ],
+ "extra_keys": [
+  "strength_w"
+ ],
+ "loss": 1.0172369480133057,
+ "nokey_outputs_equal": true,
+ "nokey_state_dict_equal": true,
+ "nonzero_w_changes_mu": true,
+ "ok": true,
+ "shared_weights_equal": true,
+ "strength_w_grad_norm": 0.0005506633315235376,
+ "table": "/project/def-maxwl/mforooz/ONION/runs_t434/strength_eic_v1_3.tsv",
+ "table_equals_fresh_build": true,
+ "targets_missing_in_table": [],
+ "zero_w_outputs_equal": true
+}
