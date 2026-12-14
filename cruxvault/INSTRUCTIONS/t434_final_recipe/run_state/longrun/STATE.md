@@ -9,12 +9,12 @@ Base trained: Fir /project/def-maxwl/mforooz/ONION/runs_t434/base_mm_nd_{trainon
 C6 projection 140 CPU-h > cap 80, so its 43-task array did not run; the first measured result now comes from C8 + C15 on the real base.
 
 ## In flight
-- Board formats: reviewer running (opus).
+- Board rows: C4b builder running.
 - Wave 2 builders (cut at dd5a60aa): C8 validation cores (Fir), C9 ICC of base (Fir), C10 rival adapter + Average (Fir), C14 ICC distribution arms (Fir).
-- Longrun audit (first).
+- Validation-core probes on Fir 10528171, 10528176, 10528277, 10528296: check once at the next event, then run cruxvault/results/t434/valpilot/runall.sh (submits the 3 arrays + means if the projection fits cap 450).
 
 ## Next 3
-1. Merge C4a after review; launch C4b.
+1. Probe check, then valpilot runall.sh; then C15 (recipe on validation) when cores land.
 2. Review and merge the wave-2 builder reports; one status check per Fir batch.
 3. Base-stage milestone report to the PI with projected total (D11).
 
