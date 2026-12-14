@@ -8,7 +8,7 @@ C6	proxy	80	base	61 + render and score
 C7	base	560	base	4 x 45 + 2 x 131 = 442, plus 3 Average builds
 C8	valpilot	450	base	3 x 61 + probe
 C9	icc	780	base	3 x 254
-C10	rivals/average	30	base	one metrics pass, 28.5
+C10	rivals/average	55	base	one metrics pass, 28.5
 C14	arms/fork13	150	base	probe 30 + 2 x 28.5 + fits
 C11	rivals/avocado	156	arms	(130 + 28.5) x 350 / 355.5
 C12	rivals/edice	107	arms	(80 + 28.5) x 350 / 355.5
