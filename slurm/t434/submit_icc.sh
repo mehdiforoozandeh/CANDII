@@ -11,8 +11,8 @@
 #   DRY_RUN=1 ...                                       print the sbatch lines, submit nothing
 #
 # <run> is a folder of O/runs_t434 (plan I10), e.g. base_mm_nd_trainonly. Outputs on Fir:
-#   store   /scratch/mforooz/onion/pred_store/runs_t434/<run>/same_view/seed<k> (removed by the
-#           metrics job after SCORED, as in t408)
+#   store   /scratch/mforooz/onion/pred_store/runs_t434/<run>/same_view/seed<k> (kept after scoring:
+#           ONION_KEEP_PRED_STORE=1; t408 removed it)
 #   scores  O/runs_t434/<run>/seed<k>/p256_sv/scores.json
 # Differences from t408 (R/icc/DECISIONS.md): the metrics job runs on 20 CPUs x 4000 MB with 16
 # score workers (t408: 16 CPUs, 125G, i.e. above 4000 MB per core); job names start with t434_;
@@ -106,6 +106,9 @@ for i in "${SHARDS[@]}"; do
 done
 [ "$MODE" = probe ] && exit 0
 DEPS=$(dep ${TAG}_p0 ${TAG}_p1 ${TAG}_p2 ${TAG}_p3 ${TAG}_p4 ${TAG}_p5 ${TAG}_p6 ${TAG}_p7)
-submit ${TAG}_metrics 20 4:00:00 80000M $CAP_METRICS \
-  "ONION_SCORE_PHASE=metrics ONION_PRED_STORE=$STORE ONION_REFS_FROM=$BASE ONION_SCORE_WORKERS=16" \
+# The store is kept (ONION_KEEP_PRED_STORE=1): the ICC distribution arms (C14) read it. The first
+# metrics names (${TAG}_metrics, 2026-12-14) were cancelled while pending because they lacked the
+# flag; the name below is their replacement.
+submit ${TAG}_metrics_keep 20 4:00:00 80000M $CAP_METRICS \
+  "ONION_SCORE_PHASE=metrics ONION_PRED_STORE=$STORE ONION_REFS_FROM=$BASE ONION_SCORE_WORKERS=16 ONION_KEEP_PRED_STORE=1" \
   "$DEPS" "$SUB/metrics_%j.out" "$KIT/slurm/onion_eval/score.sh $KIT $EV13 $SUB run $OUT"
