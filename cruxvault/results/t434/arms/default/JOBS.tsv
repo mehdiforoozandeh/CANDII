@@ -1,0 +1,9 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_arms_probe	fir	10618677	0	2	3:00:00	6	2026-12-14T18:12:14Z
+t434_armsprogress_probe	fir	10618680	-	1	0:40:00	1	2026-12-14T18:12:17Z
+t434_arms_batch	fir	10619529	1-42%12	2	0:24:04	11	2026-12-14T18:19:57Z
+t434_armsprogress_batch	fir	10619530	-	1	0:40:00	1	2026-12-14T18:20:01Z
+t434_arms2_batch	fir	10626357	0-42%12	2	0:24:04	11	2026-12-14T18:58:14Z
+t434_arms2progress_batch	fir	10626358	-	1	0:40:00	1	2026-12-14T18:58:18Z
+t434_arms3_batch	fir	10635916	0-42%12	2	0:24:04	11	2026-12-14T19:56:46Z
+t434_arms3progress_batch	fir	10635917	-	1	0:40:00	1	2026-12-14T19:56:49Z

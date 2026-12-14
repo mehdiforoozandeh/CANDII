@@ -1,0 +1,23 @@
+assay	ceiling	n	best_ceiling	best_mean_r2	mean_r2	reason
+DNase-seq	inf	1				fewer than 2 fit targets
+H2AFZ	inf	2	inf	0.44696918731237667	0.44696918731237667	no ceiling helps
+H2AK5ac	inf	1				fewer than 2 fit targets
+H2BK12ac	inf	1				fewer than 2 fit targets
+H2BK15ac	inf	1				fewer than 2 fit targets
+H2BK5ac	inf	1				fewer than 2 fit targets
+H3K14ac	inf	1				fewer than 2 fit targets
+H3K18ac	inf	1				fewer than 2 fit targets
+H3K27ac	inf	3	inf	0.35830602435103504	0.35830602435103504	no ceiling helps
+H3K27me3	5.0	3	5.0	0.10647177346574092	0.10647177346574092	rule
+H3K36me3	inf	3	10.0	0.5200468643558104	0.5200121723394188	no ceiling helps
+H3K4ac	inf	1				fewer than 2 fit targets
+H3K4me1	inf	3	10.0	0.23713863260158938	0.2362306779919836	no ceiling helps
+H3K4me2	inf	3	inf	0.4870752056884647	0.4870752056884647	no ceiling helps
+H3K4me3	inf	3	inf	0.725210917043798	0.725210917043798	no ceiling helps
+H3K79me1	inf	1				fewer than 2 fit targets
+H3K79me2	inf	3	40.0	0.44127298641821583	0.4412729864181875	no ceiling helps
+H3K9ac	inf	3	inf	0.5631899265492243	0.5631899265492243	no ceiling helps
+H3K9me3	inf	3	inf	0.08455319310893955	0.08455319310893955	no ceiling helps
+H4K20me1	5.0	3	5.0	0.18822369717146184	0.18822369717146184	rule
+H4K8ac	inf	1				fewer than 2 fit targets
+H4K91ac	inf	1				fewer than 2 fit targets
