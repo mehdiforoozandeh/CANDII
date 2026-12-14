@@ -5,6 +5,12 @@ neighbor cell types (tools/t409/late.py predict -> tools/t406/xcell_regress.py, 
 
     v = expm1(w log1p(v_model) + (1 - w) log1p(v_ridge))      w = 0.625 (t409/t411)
 
+    python -m tools.t434.fusion targets --split blind [--truth-depth TSV] --out targets_blind.tsv
+        The blind targets file from recipe.load_blind_rows (the fairness loader: recorded metadata
+        columns of blindtruth/truth_depth.tsv only): track, measurement_id = "blind:<track>"
+        (7 of the 51 blind experiments have rows in tables eic_v1_3, all in_eic blind, layer
+        testbed; the ridge never needs the target's row), cell, assay, assay_class, experiment,
+        d_xcor_encode. Validation targets: cruxvault/results/t434/arms/default/targets.tsv.
     python -m tools.t434.fusion ridge --targets T --task-id i --tables M --average H5 \
         --ontology O --chroms chr1,chr8,chr21|all --out RIDGE
         One target: kept inputs = every training track of the target's cell that is an Average
@@ -98,7 +104,7 @@ def kept_inputs(meas: dict, average_h5, target: dict) -> list[str]:
     target's assay and the target's experiment are left out."""
     import h5py
     cell, assay = target["cell"], target["assay"]
-    exp = target["measurement_id"].split(".")[0]
+    exp = target.get("experiment") or target["measurement_id"].split(".")[0]
     out = []
     with h5py.File(average_h5, "r") as f:
         for a in sorted(f.keys()):
@@ -112,6 +118,53 @@ def kept_inputs(meas: dict, average_h5, target: dict) -> list[str]:
                         and m.split(".")[0] != exp):
                     out.append(m)
     return out
+
+
+def target_of(t: dict, meas: dict, tables) -> dict:
+    """{track, cell, assay, measurement_id, experiment} of one targets-file row. A validation row
+    names its measurement_id in the tables. A blind row (`fusion targets --split blind`) carries
+    cell, assay and experiment from the recorded metadata; its measurement_id ("blind:<target>")
+    is in no table. A target that is a training row is refused."""
+    mid = t["measurement_id"]
+    m = meas.get(mid)
+    if m is not None:
+        if m["in_eic"] == "train":
+            raise SystemExit(f"{t['track']}: target {mid} is a training row")
+        for k in ("cell", "assay"):
+            if t.get(k) and t[k] != m[k]:
+                raise SystemExit(f"{t['track']}: targets {k} {t[k]!r} != tables {m[k]!r}")
+        return {"track": t["track"], "cell": m["cell"], "assay": m["assay"], "measurement_id": mid,
+                "experiment": m.get("experiment") or mid.split(".")[0]}
+    if not (t.get("cell") and t.get("assay") and t.get("experiment")):
+        raise SystemExit(f"{t['track']}: {mid} is not in {tables}, and the row has no "
+                         "cell, assay and experiment")
+    return {"track": t["track"], "cell": t["cell"], "assay": t["assay"], "measurement_id": mid,
+            "experiment": t["experiment"]}
+
+
+TARGET_COLS = ("track", "measurement_id", "cell", "assay", "assay_class", "experiment",
+               "d_xcor_encode")
+
+
+def cmd_targets(a) -> int:
+    """targets_blind.tsv from the fairness loader (recipe.load_blind_rows: recorded metadata
+    columns only). cell = the EIC track's cell prefix (C05 of C05M17)."""
+    from tools.t434 import recipe as R
+    if a.split != "blind":
+        raise SystemExit("--split blind only; the validation targets are ../default/targets.tsv")
+    rows = R.load_blind_rows(a.truth_depth)
+    out = []
+    for t in sorted(rows):
+        r = rows[t]
+        cell = t.split("M")[0]
+        if not (cell.startswith("C") and cell[1:].isdigit()):
+            raise SystemExit(f"{t}: not an EIC track id C<nn>M<nn>")
+        out.append({"track": t, "measurement_id": f"blind:{t}", "cell": cell, "assay": r["assay"],
+                    "assay_class": r["assay_class"], "experiment": r["experiment"],
+                    "d_xcor_encode": r["d_xcor_encode"]})
+    write_tsv(a.out, list(TARGET_COLS), out)
+    log(f"wrote {a.out}: {len(out)} blind targets")
+    return 0
 
 
 def cmd_ridge(a) -> int:
@@ -131,13 +184,8 @@ def cmd_ridge(a) -> int:
         log(f"skip: {track} ridge exists")
         return 0
     meas = {r["measurement_id"]: r for r in XR.read_tsv(a.tables)}
-    m = meas.get(t["measurement_id"])
-    if m is None:
-        raise SystemExit(f"{track}: {t['measurement_id']} is not in {a.tables}")
-    if m["in_eic"] == "train":
-        raise SystemExit(f"{track}: target {t['measurement_id']} is a training row")
-    tgt = {"track": track, "cell": m["cell"], "assay": m["assay"],
-           "measurement_id": t["measurement_id"]}
+    tgt = target_of(t, meas, a.tables)
+    m = {"cell": tgt["cell"], "assay": tgt["assay"]}
     kept = kept_inputs(meas, a.average, tgt)
     if not kept:
         fail.parent.mkdir(parents=True, exist_ok=True)
@@ -366,6 +414,11 @@ def fork8_md(rows, verdict, noise, n_all, fails) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="tools.t434.fusion", description=__doc__.split("\n")[0])
     sp = ap.add_subparsers(dest="cmd", required=True)
+    p = sp.add_parser("targets")
+    p.add_argument("--split", required=True)
+    p.add_argument("--truth-depth", default=str(ROOT / "cruxvault/results/t406/blindtruth/truth_depth.tsv"))
+    p.add_argument("--out", required=True)
+    p.set_defaults(fn=cmd_targets)
     p = sp.add_parser("ridge")
     p.add_argument("--targets", required=True)
     p.add_argument("--task-id", type=int, required=True)

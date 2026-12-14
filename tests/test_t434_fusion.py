@@ -49,6 +49,15 @@ def _fixture(tmp_path):
                     ("E0A.br1.uniform.base", "A", "blind")):
         rows.append(dict(measurement_id=m, cell="c0", assay=a, in_eic=k,
                          counts_path=f"h5:{tmp_path}/absent/{m}.h5", depth_reads="1e7"))
+    # cell c5: B train, A validation (the target assay in another cell): never a fit cell
+    m = "E5B.pooled.uniform.base"
+    p = tmp_path / "counts" / f"{m}.h5"
+    _counts(p, rng, 5.0)
+    rows.append(dict(measurement_id=m, cell="c5", assay="B", in_eic="train",
+                     counts_path=f"h5:{p}", depth_reads="1e7"))
+    avg["B"].append(m)
+    rows.append(dict(measurement_id="E5A.pooled.uniform.base", cell="c5", assay="A", in_eic="val",
+                     counts_path=f"h5:{tmp_path}/absent/E5A.h5", depth_reads="1e7"))
     tab = tmp_path / "measurements.tsv"
     FU.write_tsv(tab, list(rows[0]), rows)
     ah5 = tmp_path / "average.h5"
@@ -99,6 +108,10 @@ def test_ridge_reads_only_training_rows_and_never_the_target(tmp_path, monkeypat
     assert reads and all(meas[m]["in_eic"] == "train" for m in reads)
     assert not any(m.startswith("E0A") or m.startswith("E0C") for m in reads)
     assert not any("absent" in p for p in opened)                  # no non-training file opened
+    fits = FU.read_tsv(out / "rows" / "fit_C00M01.tsv")
+    fit_cells = {r["cell"] for r in fits if r["role"] == "fit"}
+    assert fit_cells and "c5" not in fit_cells and "c0" not in fit_cells
+    assert not any("c5" in r["nearest_cells"].split(",") for r in fits)
     # a training row of the target's own experiment is never a kept input
     assert FU.kept_inputs(meas, ah5, dict(cell="c0", assay="A",
                                           measurement_id="E0B.x.y.z")) == []
@@ -195,3 +208,43 @@ def test_target_d():
     assert FU.target_d({"track": "t", "assay_class": "broad_histone", "d_xcor_encode": "210"}) == 210.0
     with pytest.raises(SystemExit):
         FU.target_d({"track": "t", "assay_class": "broad_histone"})
+
+
+def test_blind_target_reads_no_validation_or_blind_track(tmp_path, monkeypatch):
+    """A blind target (no tables row) in cell c0, which also has a validation track (C) and a
+    blind replicate row (A): neither is a ridge input, a fit cell or a read."""
+    tab, ah5, onto, _ = _fixture(tmp_path)
+    td = tmp_path / "truth_depth.tsv"
+    td.write_text("target\tassay\tclass\texperiment\td_xcor_encode\tlambda_bg_truth\n"
+                  "C00M01\tA\tnarrow\tENCSRBLIND\t210\t9.9\n")
+    from tools.t434 import recipe as R
+    tg = tmp_path / "targets_blind.tsv"
+    assert FU.main(["targets", "--split", "blind", "--truth-depth", str(td), "--out", str(tg)]) == 0
+    row = FU.read_tsv(tg)[0]
+    assert row["measurement_id"] == "blind:C00M01" and row["cell"] == "C00"
+    assert "lambda_bg_truth" not in row and R.load_blind_rows(td)["C00M01"].get("lambda_bg_truth") is None
+    # the fixture's cell is c0; point the row at it
+    row["cell"] = "c0"
+    FU.write_tsv(tg, list(row), [row])
+    stores = []
+
+    class Spy(XR.Store):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            stores.append(self)
+
+    monkeypatch.setattr(XR, "Store", Spy)
+    out = tmp_path / "ridge_b"
+    assert FU.main(["ridge", "--targets", str(tg), "--task-id", "0", "--tables", str(tab),
+                    "--average", str(ah5), "--ontology", str(onto), "--chroms", "chr1,chr21",
+                    "--n-sample", "200", "--out", str(out)]) == 0
+    asg = FU.read_tsv(out / "inputs" / "C00M01" / "assignment.tsv")[0]
+    assert asg["kept_inputs"] == "E0B.pooled.uniform.base"
+    meas = {r["measurement_id"]: r for r in FU.read_tsv(tab)}
+    reads = [m for s in stores for m in s.reads]
+    assert reads and all(meas[m]["in_eic"] == "train" for m in reads)
+    fits = FU.read_tsv(out / "rows" / "fit_C00M01.tsv")
+    assert not {r["cell"] for r in fits if r["role"] == "fit"} & {"c0", "c5"}
+    assert FU.target_d({**row, "track": "C00M01"}) == 210.0
+    with pytest.raises(SystemExit):              # a blind row without cell/assay/experiment
+        FU.target_of({"track": "X", "measurement_id": "blind:X"}, meas, tab)
