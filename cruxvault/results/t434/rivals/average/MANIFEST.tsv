@@ -1,0 +1,8 @@
+path	bytes	sha256	where
+scores/average.json	303880	53217283f2e558b0d52aa675661a391c343fef35fc90cbdf4f2be40ec2270727	git
+fit.json	4697	103992f042b19ad921ba595e3d8f527c9339d49773a3b41f62cc064d46d0faf1	git
+STORE.json	1748	8a213b984c57554de0c1abf728a48e2d498e606c0deb8109b4e5b427d5e25c5a	git
+cost.tsv	17	4de9e317f3033763be221ff6075e3e90e770c30265d8d577a3c76d822af597af	git
+JOBS.tsv	203	8e055b32710c4d63eab58fa0384a60f68acc54dcc06652e5be251a36bc08ebaa	git
+store			fir:/scratch/mforooz/t434/rivals/average/store
+pred			fir:/scratch/mforooz/t434/rivals/average/pred

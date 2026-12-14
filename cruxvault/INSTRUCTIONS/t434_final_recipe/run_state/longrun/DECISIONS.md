@@ -29,3 +29,4 @@
 | D25 | Rivals on the ICC board (Avocado, eDICE) are trained to their published recipe (Avocado 60 epochs, eDICE 50 epochs) on Fir GPUs, a follow-up chunk after the CPU probes; any reduced-training row is labelled with its epochs and never counts as the next row for the ICC first-place claim | agent, 2026-12-14 | agent | D24 |
 | D26 | Average-on-ICC cap raised 55 -> 65 CPU-h: the store measured 27.64 CPU-h and the projection with metrics is 63.3 | agent, 2026-12-14 | agent | D22 cap |
 | D27 | Blind entry 1 is built and dry-run now, but registered and launched only after the genome-wide validation board lands, so a blind look is not spent on a recipe that validation shows is worse than our earlier entry | agent, 2026-12-14 | agent | plan C23 order |
+| D28 | ChromImpute-on-ICC cap raised 80 -> 90 CPU-h: probe measured 5.0 CPU-h; projected total 80.9 | agent, 2026-12-14 | agent | plan C13 cap |

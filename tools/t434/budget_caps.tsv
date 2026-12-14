@@ -12,7 +12,7 @@ C10	rivals/average	65	base	one metrics pass, 28.5
 C14	arms/fork13	150	base	probe 30 + 2 x 28.5 + fits
 C11	rivals/avocado	156	arms	(130 + 28.5) x 350 / 355.5
 C12	rivals/edice	107	arms	(80 + 28.5) x 350 / 355.5
-C13	rivals/chromimpute	87	arms	(60 + 28.5) x 350 / 355.5
+C13	rivals/chromimpute	90	arms	(60 + 28.5) x 350 / 355.5
 C15	arms/default	80	arms	re-render and score
 C16	arms/fork8	80	arms	ridge fit and blend
 C18	arms/fork6_smooth	20	arms	from stored cores

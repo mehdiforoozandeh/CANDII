@@ -18,3 +18,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-14T18:01Z base ICC pulled: count_crps 1.169+-0.022 better than both earlier heads; specific_variance_recovered 0.434 worse (0.504/0.508); rest ties. Average metrics 10617037; eDICE CPU store 10616986; C15, C13 builders spawned.
 - 2026-12-14T20:30Z C15 merged (44658ee9): validation default recipe floored_mean_raw_r2 0.197, gwcorr median 0.632, 43 targets; forks 4-7 keep default. C13 merged; probe 10619034. C16, C18 spawned.
 - 2026-12-14T21:39Z C16 merged (late fusion keep, 0.2075 vs 0.1967); C18 merged (geometric no-cap keep); C16 retry for blind path; ICC distribution arms submitted; C22 spawned.
+- 2026-12-14T22:07Z Average on ICC scored: count_crps 1.456, pit_deviation_pooled 0.0465 (n=41) vs base 1.169/0.030. eDICE CPU metrics 10671047; ChromImpute full 10671208 at cap 90 (D28). Valboard probe 10666468 running; ICC distribution arms running; GPU rivals 11 h in.
