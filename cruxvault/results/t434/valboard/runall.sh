@@ -9,15 +9,18 @@
 #   bash runall.sh --status   one line per JOBS.tsv job (name, id, state); exits 0
 #
 # Steps:
-#   0. fits    fits/ from ../arms/fork8/grid (make_fits.py) when absent; kit T434C22 pushed when
+#   0. fits    fits/ from ../arms/fork8/grid (make_fits.py) when absent; kit T434C22b pushed when
 #              absent on Fir (never refreshed)
 #   1. probe   core of seed 0, C02M22, every chromosome (kit T434C8), 2 CPUs; a 25-min check
-#   2. chain   once the probe is finished: probe.tsv (sacct), plan.tsv. Projection = probe CPU-h x
-#              128 core tasks + fusion and entry estimates from the pilot (FUSION_EST, ENTRY_EST)
-#              + OTHER_EST + the probe. If above CAP, STOP (nothing more submitted). Else the chain
-#              (submit_valboard.sh chain): cores, arithmetic mean, fusion, entry, collect.
-#   3. pull    once t434_vb_collect is COMPLETED: board files of entry_v1 and entry_v1_43 ->
-#              board/, ridge fail records -> board/fusion_fails.txt
+#   2. stage A once the probe is finished: probe.tsv (sacct), plan.tsv. CPUs 2, or more when the
+#              probe MaxRSS is above 0.75 x 8000 MB (STOP above 4 CPUs). Core time = 1.25 x the
+#              probe elapsed + 10 min. STOP if the expected total (probe CPU-h x 128 + estimates)
+#              or the measured use plus the worst case of stage A (tasks x CPUs x time) is above
+#              CAP. Else `submit_valboard.sh cores`: seeds 0, 1, 2 one after another, then the mean.
+#   2b. stage B once the mean is COMPLETED: STOP if the measured use plus the worst case of stage B
+#              (B_WORST_FIXED) is above CAP; else `submit_valboard.sh board`: fusion, entry, collect.
+#   3. pull    once t434_vb_collect is COMPLETED: board files of entry_v1, entry_v1_43 and
+#              earlier_avgfill (the t390 1-of-11 entry with the same 2 Average fills) -> board/, ridge fail records -> board/fusion_fails.txt
 #   4. board   valboard.py -> row_validation.json, VALBOARD.md (MOESM6 pulled to ~/.cache)
 #   5. cost    sacct over every JOBS.tsv id once none lives -> cost.tsv; MANIFEST.tsv
 # ssh exit 69/255: the tunnel is down; run `hpc up fir`.
@@ -26,15 +29,20 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 REPO=$(cd ../../../.. && pwd)
 PY=${PY:-/Users/mforooz/miniforge3/envs/candii/bin/python}
 H=fir
-KITID=T434C22
+KITID=T434C22b   # retry 1; T434C22 holds the first job bodies, unused
 KIT=/project/def-maxwl/mforooz/onion_kit/$KITID
 W=/scratch/mforooz/t434/valboard
 ENTRY=$W/entry_v1
 FUSED=$W/cores_late
 CAP=1200
-FUSION_EST=130   # pilot: ridge 160-280 s at 6 CPUs on 14 % of the genome (fork8 logs) -> ~3 CPU-h x 43
-ENTRY_EST=70     # t390 validation convert+score 4.5 min at 13 CPUs; render ~1 min -> ~1.5 CPU-h x 45
-OTHER_EST=20     # mean (2 CPUs, <= 6 h), collect, progress checks
+FUSION_EST=130   # expected: pilot ridge 160-280 s at 6 CPUs on 14 % of the genome (fork8 logs) -> ~3 CPU-h x 43
+ENTRY_EST=70     # expected: t390 validation convert+score 4.5 min at 13 CPUs; render ~1 min -> ~1.5 CPU-h x 45
+OTHER_EST=12     # expected: mean (2 CPUs, < 4 h), collect, progress checks
+FUSION_TIME=1:15:00   # 1.5 x the ~50 min a genome-wide task takes (fork 8 probe 419 s on 14 % of the genome)
+ENTRY_TIME=0:45:00    # materialize ~1 min + score ~5 min (t390), with room for I/O
+# stage B worst case = tasks x CPUs x time: fusion 43 x 6 x 1.25 h (323) + entry 45 x 5 x 0.75 h (169)
+# + 2 progress checks (1 each) + collect 2 x 0.5 h (1)
+B_WORST_FIXED=495
 PUB=$HOME/.cache/candii/t434_valboard/13059_2023_2915_MOESM6_ESM.csv
 PUB_FIR=/project/def-maxwl/mforooz/ONION/eic/published/13059_2023_2915_MOESM6_ESM.csv
 export PYTHONPATH="$REPO/src:$REPO"
@@ -74,7 +82,13 @@ if [ -z "$(jobid t434_vb_core_s0_probe)" ]; then
   echo "PENDING $(jobid t434_vb_core_s0_probe) (probe submitted)"; exit 0
 fi
 PID=$(jobid t434_vb_core_s0_probe)
-# 2. chain
+# measured CPU-h of every recorded job (elapsed x CPUs; a running job counts its time so far)
+used() {
+  local ids; ids=$(awk -F'\t' 'NR>1{printf "%s%s", s, $3; s=","}' JOBS.tsv)
+  remote "sacct -j $ids -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{t += $1 * $2 / 3600} END {printf "%.1f", t}'
+}
+fits_cap() { awk -v a="$1" -v c=$CAP 'BEGIN{exit !(a <= c)}'; }
+# 2. stage A: cores and mean
 if [ -z "$(jobid t434_vb_core_s0)" ]; then
   s="$(states "$PID")"
   if live "$s"; then echo "PENDING $PID (probe)"; exit 0; fi
@@ -84,23 +98,55 @@ if [ -z "$(jobid t434_vb_core_s0)" ]; then
         $1 == id"_0" {st = $2; e = $3; a = $4} $1 == id"_0.batch" {m = $5}
         END {printf "%s_0\t%s\t%d\t%d\t%.3f\t%s\n", id, st, e, a, e * a / 3600, m}'; } > probe.tsv
   fi
-  read -r PST PE PCH <<< "$(awk -F'\t' 'NR==2{print $2, $3, $5}' probe.tsv)"
+  read -r PST PE PCH PRSS <<< "$(awk -F'\t' 'NR==2{print $2, $3, $5, $6}' probe.tsv)"
   case "$PST" in COMPLETED*) ;; *) echo "probe $PID ended $PST (fir:$W/logs); nothing more submitted" >&2; exit 1 ;; esac
-  read -r CORE PROJ <<< "$(awk -v p="$PCH" -v f=$FUSION_EST -v e=$ENTRY_EST -v o=$OTHER_EST \
-    'BEGIN{c = p * 128; printf "%.1f %.1f", c, p + 1 + c + f + e + o}')"
-  { printf 'probe_cpu_h\t%s\nprobe_elapsed_s\t%s\ncore_projection_cpu_h\t%s\n' "$PCH" "$PE" "$CORE"
-    printf 'fusion_est_cpu_h\t%s\nentry_est_cpu_h\t%s\nother_est_cpu_h\t%s\n' $FUSION_EST $ENTRY_EST $OTHER_EST
-    printf 'projection_cpu_h\t%s\ncap_cpu_h\t%s\n' "$PROJ" $CAP
-    printf 'core_time\t%s\n' "$(hms "$(awk -v e="$PE" 'BEGIN{printf "%d", 1.5 * e + 1800}')")"
-    printf 'core_cap_per_array\t%s\n' "$(awk -v p="$PCH" 'BEGIN{printf "%d", 1.3 * p * 43 + 0.999}')"
-    printf 'fusion_time\t3:00:00\nfusion_cap\t%s\nentry_time\t3:00:00\nentry_cap\t%s\n' \
-      $((FUSION_EST * 3 / 2)) $((ENTRY_EST * 3 / 2)); } > plan.tsv
-  if ! awk -v p="$PROJ" -v c=$CAP 'BEGIN{exit !(p <= c)}'; then
-    echo "STOP: projection $PROJ CPU-h > cap $CAP CPU-h (probe $PCH CPU-h per core task); nothing more submitted" >&2
-    exit 1
+  # memory: the probe ran at 2 CPUs x 4000 MB. MaxRSS above 0.75 x 8000 MB raises the CPUs (4000 MB
+  # each) to hold MaxRSS / 0.75; above 4 CPUs, STOP.
+  read -r RSSMB CC <<< "$(awk -v r="$PRSS" 'BEGIN{u = substr(r, length(r)); v = r + 0;
+    mb = (u == "K") ? v / 1024 : (u == "G") ? v * 1024 : (u == "M") ? v : v / 1048576;
+    c = (mb <= 6000) ? 2 : int(mb / 0.75 / 4000) + 1; printf "%d %d", mb, c}')"
+  if [ "$CC" -gt 4 ]; then
+    echo "STOP: probe MaxRSS $RSSMB MB needs $CC CPUs at 4000 MB (> 4); nothing more submitted" >&2; exit 1
   fi
-  bash "$REPO/slurm/t434/submit_valboard.sh" chain
-  echo "PENDING chain submitted ($(awk -F'\t' 'NR>1{printf "%s ", $3}' JOBS.tsv))"; exit 0
+  CT=$(hms "$(awk -v e="$PE" 'BEGIN{x = 1.25 * e + 600; printf "%d", int((x + 299) / 300) * 300}')")
+  SPENT=$(used)
+  read -r A_WORST B_WORST PROJ <<< "$(awk -v p="$PCH" -v e="$PE" -v c="$CC" -v sp="$SPENT" \
+    -v f=$FUSION_EST -v n=$ENTRY_EST -v o=$OTHER_EST -v bw=$B_WORST_FIXED 'BEGIN{
+      split("'"$CT"'", t, ":"); h = t[1] + t[2] / 60 + t[3] / 3600
+      aw = 128 * c * h + 1 + 2 * 4; printf "%.1f %.1f %.1f", aw, bw, sp + p * 128 * c / 2 + f + n + o}')"
+  A_CHECK=$(awk -v s="$SPENT" -v a="$A_WORST" 'BEGIN{printf "%.1f", s + a}')
+  ALL_WORST=$(awk -v s="$A_CHECK" -v b="$B_WORST" 'BEGIN{printf "%.1f", s + b}')
+  { printf 'probe_cpu_h\t%s\nprobe_elapsed_s\t%s\nprobe_max_rss_mb\t%s\n' "$PCH" "$PE" "$RSSMB"
+    printf 'core_cpus\t%s\ncore_mem\t%sM\ncore_time\t%s\nmean_time\t4:00:00\n' "$CC" $((CC * 4000)) "$CT"
+    printf 'fusion_time\t%s\nentry_time\t%s\n' "$FUSION_TIME" "$ENTRY_TIME"
+    printf 'spent_cpu_h\t%s\nstage_a_worst_cpu_h\t%s\nstage_b_worst_cpu_h\t%s\n' "$SPENT" "$A_WORST" "$B_WORST"
+    printf 'spent_plus_stage_a_worst\t%s\nspent_plus_all_worst\t%s\n' "$A_CHECK" "$ALL_WORST"
+    printf 'expected_total_cpu_h\t%s\ncap_cpu_h\t%s\n' "$PROJ" $CAP; } > plan.tsv
+  if ! fits_cap "$PROJ"; then
+    echo "STOP: expected total $PROJ CPU-h > cap $CAP (probe $PCH CPU-h per core task); nothing more submitted" >&2; exit 1
+  fi
+  if ! fits_cap "$A_CHECK"; then
+    echo "STOP: spent + stage A worst case $A_CHECK CPU-h > cap $CAP; nothing more submitted" >&2; exit 1
+  fi
+  fits_cap "$ALL_WORST" || echo "WARNING: spent + every worst case = $ALL_WORST CPU-h > $CAP; stage B is checked again on measured use" >&2
+  bash "$REPO/slurm/t434/submit_valboard.sh" cores
+  echo "PENDING stage A submitted"; exit 0
+fi
+# 2b. stage B: fusion, entry, collect, once the mean has finished
+if [ -z "$(jobid t434_vb_fusion)" ]; then
+  ms="$(states "$(jobid t434_vb_coremean)")"
+  if live "$ms"; then
+    echo "PENDING stage A ($(awk -F'\t' 'NR>1{printf "%s ", $3}' JOBS.tsv))"; exit 0
+  fi
+  case "$ms" in *COMPLETED*) ;; *) echo "core mean ended '$ms' (fir:$W/logs); nothing more submitted" >&2; exit 1 ;; esac
+  SPENT=$(used)
+  B_CHECK=$(awk -v s="$SPENT" -v b="$B_WORST_FIXED" 'BEGIN{printf "%.1f", s + b}')
+  printf 'stage_b_spent_cpu_h\t%s\nstage_b_spent_plus_worst\t%s\n' "$SPENT" "$B_CHECK" >> plan.tsv
+  if ! fits_cap "$B_CHECK"; then
+    echo "STOP: spent $SPENT + stage B worst case $B_WORST_FIXED = $B_CHECK CPU-h > cap $CAP; nothing more submitted" >&2; exit 1
+  fi
+  bash "$REPO/slurm/t434/submit_valboard.sh" board
+  echo "PENDING stage B submitted"; exit 0
 fi
 # 3. pull
 ALL=$(awk -F'\t' 'NR>1{printf "%s%s", s, $3; s=","}' JOBS.tsv)
@@ -116,6 +162,8 @@ if [ ! -s board/board_validation.tsv ]; then
   rsync -a -e 'ssh -o BatchMode=yes' "$H:$ENTRY/board_validation.tsv" "$H:$ENTRY/SUMMARY.md" board/
   rsync -a -e 'ssh -o BatchMode=yes' "$H:${ENTRY}_43/board_validation.tsv" board/board_validation_43.tsv
   rsync -a -e 'ssh -o BatchMode=yes' "$H:${ENTRY}_43/SUMMARY.md" board/SUMMARY_43.md
+  rsync -a -e 'ssh -o BatchMode=yes' "$H:$W/earlier_avgfill/board_validation.tsv" board/board_validation_earlier_avgfill.tsv
+  rsync -a -e 'ssh -o BatchMode=yes' "$H:$W/earlier_avgfill/SUMMARY.md" board/SUMMARY_earlier_avgfill.md
   remote "ls $FUSED/_ridge/base_mm_nd_trainonly/val/rows/ 2>/dev/null | grep '^fail_' || true" > board/fusion_fails.txt
 fi
 # 4. board

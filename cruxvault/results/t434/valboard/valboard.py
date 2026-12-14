@@ -8,7 +8,9 @@ for C34M02 and C50M02) and board/board_validation_43.tsv (the 43 recipe tracks a
 unscored and counted as the worst, the organizers' rule), both written by score_entry
 collect_validation on Fir; and the earlier 1-of-11 entry, t390 `rcp_s0_depthcap`
 (cruxvault/results/t390/val_boards_final45/rcp_s0_depthcap/board_validation.tsv, leaderboard row
-minicandi-seed0-chip-depthcap-20m). Writes row_validation.json (tools.t434.board_rows.build_eic)
+minicandi-seed0-chip-depthcap-20m), as published and rescored with the same 2 Average fills
+(board/board_validation_earlier_avgfill.tsv: its 43 own score files plus this board's Average
+scores of C34M02 and C50M02; the headline matched pair). Writes row_validation.json (tools.t434.board_rows.build_eic)
 and VALBOARD.md. Paired differences per experiment: 95 % bootstrap over experiments (10,000).
 """
 import argparse
@@ -80,6 +82,7 @@ def main() -> int:
                              "w 0.625, LOCO ceiling and rho), 43 tracks + Average for C34M02, C50M02",
                        kind="model")
     (HERE / "row_validation.json").write_text(json.dumps(row, indent=1, sort_keys=True) + "\n")
+    ea = summary(HERE / "board/board_validation_earlier_avgfill.tsv")
     v, v43, e = summary(b45), summary(b43), summary(EARLIER)
     model = sorted(set(v["combined"]) - set(FILLS))
     vm = {k: v["combined"][k] for k in model}
@@ -87,6 +90,11 @@ def main() -> int:
     d_nm = paired({k: v["nmse"][k] for k in model}, e["nmse"])
     d_gw = paired({k: v["gwcorr"][k] for k in model}, e["gwcorr"])
     f = lambda x: f"{x:.4g}"
+    hdr = ["| entry | position of 11 | rank statistic | mean combined rank | median nMSE | median gwcorr | experiments scored |",
+           "|---|---|---|---|---|---|---|"]
+    line = lambda name, s, bold=False: (
+        f"| {name} | {'**%d**' % s['position'] if bold else s['position']} | {f(s['rank_stat'])} | "
+        f"{f(s['mean_combined'])} | {f(s['median_nmse'])} | {f(s['median_gwcorr'])} | {s['n_scored']} of 45 |")
     L = ["# t434 C22: recipe v1 on the genome-wide EIC validation board", "",
          "Written by `valboard.py` (from `runall.sh`). Board: the 45 EIC validation experiments, "
          "the organizers' 2019 truth, the 10 round-1 entries of MOESM6 (field of 11 with ours), "
@@ -95,19 +103,18 @@ def main() -> int:
          "`base_mm_nd_trainonly` (D10), ceiling and rho fitted leaving the target's cell type out "
          "(`fits/loco_late.json`). C34M02 and C50M02 have no core; their rows are the round-1 "
          "Average (`DECISIONS.md`).", "",
-         "| entry | position of 11 | rank statistic | mean combined rank | median nMSE | median gwcorr | experiments scored |",
-         "|---|---|---|---|---|---|---|",
-         f"| recipe v1, 43 tracks + Average for 2 (this board) | **{v['position']}** | {f(v['rank_stat'])} | "
-         f"{f(v['mean_combined'])} | {f(v['median_nmse'])} | {f(v['median_gwcorr'])} | {v['n_scored']} of 45 |",
-         f"| recipe v1, 43 tracks, 2 unscored (worst rule) | {v43['position']} | {f(v43['rank_stat'])} | "
-         f"{f(v43['mean_combined'])} | {f(v43['median_nmse'])} | {f(v43['median_gwcorr'])} | {v43['n_scored']} of 45 |",
-         f"| earlier entry: t390 `rcp_s0_depthcap` (seed 0, 20 M ChIP cap, own depth, observed control) | "
-         f"{e['position']} | {f(e['rank_stat'])} | {f(e['mean_combined'])} | {f(e['median_nmse'])} | "
-         f"{f(e['median_gwcorr'])} | {e['n_scored']} of 45 |", "",
-         "Which row is compared with which: the first row (the complete board) against the earlier "
-         "1-of-11 entry, leaderboard row `minicandi-seed0-chip-depthcap-20m` (eic.challenge, view "
-         "validation). The earlier entry scored all 45 with its own model, fed each target's own "
-         "depth (capped at 20 M for ChIP-seq) and its observed control "
+         "## Headline: matched pair", "",
+         "Both rows hold the same 2 Average rows for C34M02 and C50M02 and their own model on the "
+         "other 43 experiments, so the two positions differ only by the 43 model tracks.", "",
+         *hdr,
+         line("recipe v1, 43 tracks + Average for C34M02, C50M02", v, True),
+         line("earlier 1-of-11 entry (t390 `rcp_s0_depthcap`), 43 tracks + the same 2 Average rows", ea, True), "",
+         "## Secondary boards", "", *hdr,
+         line("recipe v1, 43 tracks, 2 unscored (worst rule)", v43),
+         line("earlier entry as published on our leaderboard: its own model on all 45", e), "",
+         "The earlier entry (leaderboard row `minicandi-seed0-chip-depthcap-20m`, eic.challenge, view "
+         "validation, position 1) scored all 45 with its own model, fed each target's own depth "
+         "(capped at 20 M for ChIP-seq) and its observed control "
          "(`cruxvault/results/t406/valdepth/REPORT.md`); recipe v1 feeds the recorded processing with "
          "the mixed control.", "",
          f"Paired per experiment (recipe v1 minus earlier, the {d_cr[3]} experiments with a recipe "

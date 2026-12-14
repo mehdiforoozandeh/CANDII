@@ -31,7 +31,7 @@ Builder decisions, 2026-12-14. Each entry gives the choice, the options, and the
    remaining chromosomes are added by the same kit, so one file has one code provenance.
    `tools/t434/core.py`, `slurm/t434/core_job.sh`, `tools/minicandi/mm_head.py` and
    `tools/minicandi/predict.py` are byte-identical in T434C8 and at ae16eed7 (md5 checked).
-   Fusion, render and scoring use kit T434C22 (the merged fusion.py, as instructed).
+   Fusion, render and scoring use kit T434C22b (the merged fusion.py, as instructed; retry 1 replaced T434C22, whose job bodies are superseded and unused).
 5. **Own submitter, not `submit_core.sh`.** `submit_core.sh` has no `--exclude` for the bad-node
    list and always adds a geometric mean, which this board does not use (about 60 GB of extra writes).
    `slurm/t434/submit_valboard.sh` calls the same job body (`core_job.sh predict`, `mean
@@ -49,6 +49,22 @@ Builder decisions, 2026-12-14. Each entry gives the choice, the options, and the
    default `calibrated_nb`. It does not touch this board.
 9. **Seed noise.** No per-seed genome-wide board is scored (3 x the fusion and entry cost). The
    noise reference is the pilot per-seed SD of the same recipe (`../arms/fork8/FORK8.md`).
-10. **Projection.** Cores: probe CPU-h x 128 tasks. Fusion 130 CPU-h (pilot ridge 160 to 280 s at
-    6 CPUs on 14 % of the genome, fork 8 logs, scaled x 7), entry 70 CPU-h (t390 validation
-    convert and score 4.5 min at 13 CPUs), other 20. STOP above 1,200 CPU-h.
+10. **Budget: worst-case gate requests, two stages (foreman review, retry 1).** Every gate request
+    is tasks x CPUs x time limit, so a hung job cannot spend more than the gate reserved. Under
+    that rule one chain does not fit 1,200 CPU-h (cores at about 1,030 worst case plus fusion and
+    entry at 495), so the chain is split. Stage A (cores, mean) is submitted when the expected
+    total (probe CPU-h x 128 + fusion 130 + entry 70 + 12) and the measured use plus stage A's
+    worst case are both within 1,200. Stage B (fusion, entry, collect) is submitted after the
+    mean finishes, only if the measured use plus stage B's worst case (495) is within 1,200.
+    Otherwise runall.sh STOPs and reports. Time limits: core 1.25 x the probe elapsed + 10 min;
+    fusion 1:15:00 (1.5 x the ~50 min a genome-wide task takes, from the fork 8 probe, 419 s on
+    14 % of the genome); entry 0:45:00 at 5 CPUs and 20,000 MB (t390 score peak 16 GB).
+11. **Core memory from the probe.** If the probe's MaxRSS is above 0.75 x 8,000 MB, the batch uses
+    more CPUs at 4,000 MB each, enough to hold MaxRSS / 0.75; above 4 CPUs, STOP.
+12. **One core array at a time.** Seeds 0, 1, 2 run one after another (afterany), each %12, so at
+    most 12 torch imports run at once on Fir (the import failure above about 12). The wall time is
+    about 3 x longer.
+13. **Matched headline.** The earlier 1-of-11 entry is also collected with the same 2 Average
+    rows for C34M02 and C50M02 (its 43 own score files plus this board's 2 Average score files; no
+    new scoring). That matched pair is the headline of VALBOARD.md; the earlier entry as published
+    and the 43-track board are secondary.

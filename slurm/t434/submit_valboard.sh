@@ -5,19 +5,22 @@
 #   bash slurm/t434/submit_valboard.sh probe
 #       core probe: seed 0, target 0 (C02M22), every chromosome (the pilot chromosomes are already
 #       in the file and are kept), kit T434C8 (the kit of the pilot cores); a 25-min progress check
-#   bash slurm/t434/submit_valboard.sh chain
-#       after the probe, as one dependency chain on live jobs:
-#         cores    seed 0 tasks 1-42, seeds 1 and 2 tasks 0-42, every chromosome, %12 (kit T434C8)
-#         mean     `core mean --rule arithmetic` genome-wide (afterany on the 3 core arrays)
-#         fusion   slurm/t434/fusion_job.sh genome-wide, 43 tasks, %12 (afterok on the mean), on a
-#                  view of the store that holds only ens_arithmetic; fused store $W/cores_late
+#   bash slurm/t434/submit_valboard.sh cores        (stage A, after the probe)
+#         cores    seed 0 tasks 1-42, then seed 1 tasks 0-42 (afterany on seed 0), then seed 2
+#                  (afterany on seed 1): one seed array at a time, %12, so at most 12 torch
+#                  imports run at once (Fir fails above ~12); every chromosome; kit T434C8
+#         mean     `core mean --rule arithmetic` genome-wide (afterany on seed 2)
+#   bash slurm/t434/submit_valboard.sh board        (stage B, after the mean has finished)
+#         fusion   slurm/t434/fusion_job.sh genome-wide, 43 tasks, %12, on a view of the store
+#                  that holds only ens_arithmetic; fused store $W/cores_late
 #         entry    valboard_job.sh entry, 45 tasks, %12 (afterany on the fusion array)
 #         collect  valboard_job.sh collect (afterany on the entry array)
-#       plus a 25-min progress check of the first task of each array.
-#       Reads plan.tsv (written by runall.sh from the probe) for the time limits and CPU-h caps.
+#   Each array gets a 25-min progress check of its first task. Time limits come from plan.tsv
+#   (runall.sh writes them from the probe).
 #
 # Every sbatch: name refused if already in valboard/JOBS.tsv; `tools.t434.budget gate --add <cap>`
-# first; --account=def-maxwl --gres=none --export=ALL, the bad-node exclude list of
+# first, with cap = tasks x CPUs x time limit (the worst case: a hang cannot spend more than the
+# gate reserved); --account=def-maxwl --gres=none --export=ALL, the bad-node exclude list of
 # arms/fork13/runall.sh, <= 4000 MB per CPU. Not slurm/t434/submit_core.sh: it has no --exclude
 # and submits a geometric mean this board does not use (valboard/DECISIONS.md).
 # ssh exit 69 or 255: the tunnel is down; run `hpc up fir`.
@@ -30,7 +33,7 @@ H=fir
 O=/project/def-maxwl/mforooz/ONION
 KITS=/project/def-maxwl/mforooz/onion_kit
 KIT_CORE=$KITS/T434C8
-KIT=$KITS/T434C22
+KIT=$KITS/T434C22b   # retry 1 (T434C22 holds the first job bodies; unused)
 RUN=base_mm_nd_trainonly
 RUNDIR=$O/runs_t434/$RUN
 STORE=/scratch/mforooz/t434/cores
@@ -56,14 +59,23 @@ record() {  # name job_id array cpus time cap
   [ -f "$LEDGER" ] || printf 'name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n' > "$LEDGER"
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$H" "$2" "$3" "$4" "$5" "$6" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$LEDGER"
 }
-submit() {  # name array cpus mem time cap env script [extra sbatch args] -- job args
-  local name=$1 arr=$2 cpus=$3 mem=$4 tl=$5 cap=$6 envs=$7 script=$8; shift 8
+# worst-case CPU-h of one submission: tasks x CPUs x time limit (array "a-b%n", "k" or "-")
+worst() {
+  awk -v arr="$1" -v c="$2" -v t="$3" 'BEGIN{
+    n = 1; s = arr; sub(/%.*/, "", s)
+    if (s ~ /-/) { split(s, q, "-"); n = q[2] - q[1] + 1 }
+    k = split(t, p, ":"); h = (k == 3) ? p[1] + p[2] / 60 + p[3] / 3600 : p[1] / 60 + p[2] / 3600
+    x = n * c * h; printf "%d", (x == int(x)) ? x : int(x) + 1 }'
+}
+submit() {  # name array cpus mem time env script [extra sbatch args] -- job args
+  local name=$1 arr=$2 cpus=$3 mem=$4 tl=$5 envs=$6 script=$7; shift 7
   local extra=()
   while [ $# -gt 0 ] && [ "$1" != -- ]; do extra+=("$1"); shift; done
   shift
   [ -z "$(jobid "$name")" ] || die "refused: $name is already in $LEDGER"
   local mb=${mem%M}
   [[ "$mb" =~ ^[0-9]+$ ]] && [ "$mb" -le $((cpus * 4000)) ] || die "$name: MEM $mem > 4000M x $cpus CPUs"
+  local cap; cap=$(worst "$arr" "$cpus" "$tl")
   local a="" out="$W/logs/%x_%j.out"
   [ "$arr" != - ] && { a="--array=$arr"; out="$W/logs/%x_%A_%a.out"; }
   (cd "$REPO" && PYTHONPATH="$REPO/src:$REPO" "$PY" -m tools.t434.budget gate --add "$cap") >&2 \
@@ -78,49 +90,49 @@ submit() {  # name array cpus mem time cap env script [extra sbatch args] -- job
   echo "$name $j"
 }
 plan() { awk -F'\t' -v k="$1" '$1==k{print $2}' "$D/plan.tsv"; }
+need() { local v; v=$(plan "$1"); [ -n "$v" ] || die "plan.tsv has no $1"; echo "$v"; }
+VB=$KIT/cruxvault/results/t434/valboard/valboard_job.sh
+CJ=$KIT_CORE/slurm/t434/core_job.sh
 
 case "${1:-}" in
   probe)
+    # recorded before this retry with the cap 16 (= 1 x 2 CPUs x 8 h, the same rule)
     remote "mkdir -p $W/logs" >/dev/null
     rsync -a -e 'ssh -o BatchMode=yes' "$D/targets.tsv" "$D/entry.tsv" "$H:$W/"
-    submit t434_vb_core_s0_probe 0 2 8000M 8:00:00 16 "" "$KIT_CORE/slurm/t434/core_job.sh" -- \
+    submit t434_vb_core_s0_probe 0 2 8000M 8:00:00 "" "$CJ" -- \
       predict "$KIT_CORE" "$RUNDIR/seed0" val all "$W/targets.tsv" "$STORE" "$TABLES" "$EV"
     p=$(jobid t434_vb_core_s0_probe)
-    submit t434_vb_progress_core_probe - 1 1000M 0:40:00 1 "" "$KIT_CORE/slurm/t434/core_job.sh" \
+    submit t434_vb_progress_core_probe - 1 1000M 0:40:00 "" "$CJ" \
       --dependency=after:${p}_0 -- progress "$W/logs/t434_vb_core_s0_probe_${p}_0.out" ;;
-  chain)
-    [ -s "$D/plan.tsv" ] || die "plan.tsv is missing (runall.sh writes it from the probe)"
-    CT=$(plan core_time); CC=$(plan core_cap_per_array)
-    FT=$(plan fusion_time); FC=$(plan fusion_cap)
-    ET=$(plan entry_time); EC=$(plan entry_cap)
+  cores)
+    CT=$(need core_time); CM=$(need core_mem); CC=$(need core_cpus); MT=$(need mean_time)
+    rsync -a -e 'ssh -o BatchMode=yes' "$D/targets.tsv" "$D/entry.tsv" "$H:$W/"
+    dep=""
+    for s in 0 1 2; do
+      arr=0-42%12; [ "$s" = 0 ] && arr=1-42%12
+      submit t434_vb_core_s$s "$arr" "$CC" "$CM" "$CT" "" "$CJ" ${dep:+--dependency=afterany:$dep} -- \
+        predict "$KIT_CORE" "$RUNDIR/seed$s" val all "$W/targets.tsv" "$STORE" "$TABLES" "$EV"
+      dep=$(jobid t434_vb_core_s$s)
+    done
+    s0=$(jobid t434_vb_core_s0)
+    submit t434_vb_progress_core - 1 1000M 0:40:00 "" "$CJ" \
+      --dependency=after:${s0}_1 -- progress "$W/logs/t434_vb_core_s0_${s0}_1.out"
+    submit t434_vb_coremean - 2 8000M "$MT" "" "$CJ" \
+      --dependency=afterany:$dep -- mean "$KIT_CORE" "$STORE" "$RUN" 0,1,2 val arithmetic ;;
+  board)
+    FT=$(need fusion_time); ET=$(need entry_time)
     rsync -a -e 'ssh -o BatchMode=yes' "$D/targets.tsv" "$D/entry.tsv" "$H:$W/"
     # the fusion reads only the arithmetic ensemble: a store view with that one source
     remote "mkdir -p $VIEW/$RUN && ln -sfn $STORE/$RUN/ens_arithmetic $VIEW/$RUN/ens_arithmetic" >/dev/null
-    submit t434_vb_core_s0 1-42%12 2 8000M "$CT" "$CC" "" "$KIT_CORE/slurm/t434/core_job.sh" -- \
-      predict "$KIT_CORE" "$RUNDIR/seed0" val all "$W/targets.tsv" "$STORE" "$TABLES" "$EV"
-    s0=$(jobid t434_vb_core_s0)
-    submit t434_vb_core_s1 0-42%12 2 8000M "$CT" "$CC" "" "$KIT_CORE/slurm/t434/core_job.sh" -- \
-      predict "$KIT_CORE" "$RUNDIR/seed1" val all "$W/targets.tsv" "$STORE" "$TABLES" "$EV"
-    s1=$(jobid t434_vb_core_s1)
-    submit t434_vb_core_s2 0-42%12 2 8000M "$CT" "$CC" "" "$KIT_CORE/slurm/t434/core_job.sh" -- \
-      predict "$KIT_CORE" "$RUNDIR/seed2" val all "$W/targets.tsv" "$STORE" "$TABLES" "$EV"
-    s2=$(jobid t434_vb_core_s2)
-    submit t434_vb_progress_core - 1 1000M 0:40:00 1 "" "$KIT_CORE/slurm/t434/core_job.sh" \
-      --dependency=after:${s1}_0 -- progress "$W/logs/t434_vb_core_s1_${s1}_0.out"
-    submit t434_vb_coremean - 2 8000M 6:00:00 12 "" "$KIT_CORE/slurm/t434/core_job.sh" \
-      --dependency=afterany:$s0:$s1:$s2 -- mean "$KIT_CORE" "$STORE" "$RUN" 0,1,2 val arithmetic
-    m=$(jobid t434_vb_coremean)
-    submit t434_vb_fusion 0-42%12 6 24000M "$FT" "$FC" "KIT=$KIT FUSED=$FUSED" \
-      "$KIT/slurm/t434/fusion_job.sh" --dependency=afterok:$m -- "$VIEW" "$RUN" val all "$W/targets.tsv"
+    submit t434_vb_fusion 0-42%12 6 24000M "$FT" "KIT=$KIT FUSED=$FUSED" \
+      "$KIT/slurm/t434/fusion_job.sh" -- "$VIEW" "$RUN" val all "$W/targets.tsv"
     f=$(jobid t434_vb_fusion)
-    submit t434_vb_progress_fusion - 1 1000M 0:40:00 1 "" "$KIT/cruxvault/results/t434/valboard/valboard_job.sh" \
+    submit t434_vb_progress_fusion - 1 1000M 0:40:00 "" "$VB" \
       --dependency=after:${f}_0 -- progress "$W/logs/t434_vb_fusion_${f}_0.out" "kept inputs" 1
-    submit t434_vb_entry 0-44%12 6 24000M "$ET" "$EC" "" "$KIT/cruxvault/results/t434/valboard/valboard_job.sh" \
-      --dependency=afterany:$f -- entry "$KIT" "$ENTRY"
+    submit t434_vb_entry 0-44%12 5 20000M "$ET" "" "$VB" --dependency=afterany:$f -- entry "$KIT" "$ENTRY"
     e=$(jobid t434_vb_entry)
-    submit t434_vb_progress_entry - 1 1000M 0:40:00 1 "" "$KIT/cruxvault/results/t434/valboard/valboard_job.sh" \
+    submit t434_vb_progress_entry - 1 1000M 0:40:00 "" "$VB" \
       --dependency=after:${e}_0 -- progress "$W/logs/t434_vb_entry_${e}_0.out" "valboard entry job" 1
-    submit t434_vb_collect - 2 8000M 1:00:00 2 "" "$KIT/cruxvault/results/t434/valboard/valboard_job.sh" \
-      --dependency=afterany:$e -- collect "$KIT" "$ENTRY" ;;
-  *) die "usage: submit_valboard.sh probe|chain" ;;
+    submit t434_vb_collect - 2 8000M 0:30:00 "" "$VB" --dependency=afterany:$e -- collect "$KIT" "$ENTRY" ;;
+  *) die "usage: submit_valboard.sh probe|cores|board" ;;
 esac
