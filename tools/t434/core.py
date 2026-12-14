@@ -32,7 +32,14 @@ Blind (`--split blind`): refused before any read unless `--allow-blind`, `--free
 the run; minicandi/predict.py `check_freeze`) and `--look ID`, a row of the repository's
 `cruxvault/results/t434/prereg/LOOKS.tsv` with status `registered` whose gate has opened
 (`gate_open_utc` set by `python -m tools.t434.prereg gate`); that row and the registration commit
-must be on origin/exp/t434-final-recipe (fetched; the job needs a git checkout with origin access). Each call is ledgered in the eval set's BLIND_PASSES.tsv as
+must be on origin/exp/t434-final-recipe (fetched; needs a git checkout with origin access).
+A compute node has neither, so the check also accepts a gate stamp (C23): `core stamp --look ID`
+runs that git check where origin is reachable (laptop or login node, after `prereg gate` and the
+push of LOOKS.tsv) and writes `$T434_GATE_DIR/<look>.json` (default /scratch/mforooz/t434/gate),
+which the job reads instead (`check_look`: a stamp, when present, replaces the git check; it is
+checked for its own sha256, the look id, status `registered`, an open gate, the registration commit
+and a verification time not before the gate opened). `core check-look --look ID` runs the same
+check for a job body that reads blind data without core.py. Each call is ledgered in the eval set's BLIND_PASSES.tsv as
 predict.py does (key `predict:<run dir>`); the pass is closed once every listed target holds every
 challenge chromosome.
 
@@ -49,7 +56,9 @@ from __future__ import annotations
 import argparse
 import contextlib
 import csv
+import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -99,14 +108,94 @@ def read_targets(path) -> list[str]:
     return [r["track"].strip() for r in rows]
 
 
+GATE_DIR_ENV = "T434_GATE_DIR"
+GATE_DIR_DEFAULT = "/scratch/mforooz/t434/gate"
+STAMP_KEYS = ("look_id", "row", "registration_commit", "verified_utc", "verified_on", "sha256")
+HEX40 = re.compile(r"^[0-9a-f]{40}$")
+
+
+def stamp_path(look) -> Path:
+    """Where a job looks for the look's gate stamp: $T434_GATE_DIR/<look>.json."""
+    return Path(os.environ.get(GATE_DIR_ENV) or GATE_DIR_DEFAULT) / f"{look}.json"
+
+
+def _stamp_sha(d: dict) -> str:
+    body = {k: d[k] for k in STAMP_KEYS if k != "sha256"}
+    return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+
+def write_stamp(look, out, repo: Path | None = None, fetch: bool = True) -> dict:
+    """Run the git form of check_look (origin reachable) and write the look's gate stamp to
+    `out`. Refuses (CoreRefused) exactly when check_look refuses; never writes LOOKS.tsv."""
+    from tools.t434 import prereg as PR
+    repo = Path(repo or ROOT)
+    row = _check_look_git(look, repo, fetch)
+    try:
+        commit = PR.resolve_commit(repo, row)
+    except PR.PreregError as e:
+        raise CoreRefused(str(e)) from e
+    d = {"look_id": look, "row": row, "registration_commit": commit,
+         "verified_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+         "verified_on": os.uname().nodename}
+    d["sha256"] = _stamp_sha(d)
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_name(out.name + ".tmp")
+    tmp.write_text(json.dumps(d, indent=1, sort_keys=True) + "\n")
+    tmp.replace(out)
+    return d
+
+
+def read_stamp(look, path: Path) -> dict:
+    """The LOOKS.tsv row held by a gate stamp, after every check of the stamp; else CoreRefused."""
+    from tools.t434 import prereg as PR
+    try:
+        d = json.loads(Path(path).read_text())
+    except (OSError, ValueError) as e:
+        raise CoreRefused(f"gate stamp {path}: unreadable ({e})") from e
+    if not isinstance(d, dict) or set(d) != set(STAMP_KEYS):
+        raise CoreRefused(f"gate stamp {path}: keys must be {sorted(STAMP_KEYS)}")
+    if d["sha256"] != _stamp_sha(d):
+        raise CoreRefused(f"gate stamp {path}: sha256 does not match its content")
+    row = d["row"]
+    if not isinstance(row, dict) or sorted(row) != sorted(PR.COLS):
+        raise CoreRefused(f"gate stamp {path}: row must have the LOOKS.tsv columns")
+    if d["look_id"] != look or row["look_id"] != look:
+        raise CoreRefused(f"gate stamp {path} is for look {d['look_id']}, not {look}")
+    if row["status"] != "registered":
+        raise CoreRefused(f"gate stamp {path}: look {look} had status {row['status']}")
+    gate = str(row["gate_open_utc"]).strip()
+    if gate in ("", "-"):
+        raise CoreRefused(f"gate stamp {path}: look {look}: the gate had not opened")
+    if not HEX40.match(str(d["registration_commit"])):
+        raise CoreRefused(f"gate stamp {path}: registration_commit is not a commit sha")
+    try:
+        if PR._parse_utc(d["verified_utc"]) < PR._parse_utc(gate):
+            raise CoreRefused(f"gate stamp {path}: verified {d['verified_utc']} before the gate "
+                              f"opened {gate}")
+    except ValueError as e:
+        raise CoreRefused(f"gate stamp {path}: bad time ({e})") from e
+    return row
+
+
 def check_look(look, repo: Path | None = None, fetch: bool = True) -> dict:
     """The look's LOOKS.tsv row: status `registered`, gate open, and the same row (gate_open_utc
     included) on origin/exp/t434-final-recipe, whose registration commit
-    `tools.t434.prereg.resolve_commit` finds on origin. Else CoreRefused. Never writes."""
+    `tools.t434.prereg.resolve_commit` finds on origin. On a compute node (no origin), the gate
+    stamp `stamp_path(look)` replaces that git check when it exists (read_stamp). Else
+    CoreRefused. Never writes."""
+    if not look:
+        raise CoreRefused("--split blind needs --look ID (a registered look, gate open)")
+    sp = stamp_path(look)
+    if sp.is_file():
+        return read_stamp(look, sp)
+    return _check_look_git(look, Path(repo or ROOT), fetch)
+
+
+def _check_look_git(look, repo: Path, fetch: bool) -> dict:
     from tools.t434 import prereg as PR
     if not look:
         raise CoreRefused("--split blind needs --look ID (a registered look, gate open)")
-    repo = Path(repo or ROOT)
     try:
         row = PR._row(PR.read_looks(repo), look)
         if row is None:
@@ -406,6 +495,17 @@ def main(argv=None) -> int:
         p.add_argument(f"--{k}", required=True)
     p.add_argument("--rule", required=True, choices=RULES)
     p.set_defaults(fn=cmd_mean)
+    p = sp.add_parser("stamp", help="write the look's gate stamp (origin must be reachable)")
+    p.add_argument("--look", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--no-fetch", action="store_true")
+    p.set_defaults(fn=lambda a: (print(json.dumps(write_stamp(a.look, a.out, fetch=not a.no_fetch)
+                                                  ["row"]["gate_open_utc"])), 0)[1])
+    p = sp.add_parser("check-look", help="exit 0 only if check_look accepts the look")
+    p.add_argument("--look", required=True)
+    p.add_argument("--no-fetch", action="store_true")
+    p.set_defaults(fn=lambda a: (log(f"look {check_look(a.look, fetch=not a.no_fetch)['look_id']}"
+                                     f" accepted"), 0)[1])
     a = ap.parse_args(argv)
     try:
         return a.fn(a)
