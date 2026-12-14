@@ -11,7 +11,9 @@ Branch exp/t434-final-recipe (PR 88), head 95620dc3+. Waves 0-2 merged (C0-C4b, 
 - ICC of base: 24 shards + keep-store metrics 10528668/71/76; rerun cruxvault/results/t434/icc/runall.sh after (~5 h from 08:09Z).
 - Average on ICC: store 10528556; then `T434_C10_CAP=55 bash cruxvault/results/t434/rivals/average/runall.sh` submits metrics.
 - ICC distribution fit probe 10528612; base arms wait on the seed-0 ICC store.
-- Builders: C11 Avocado, C12 eDICE, C19 strength-input retrain.
+- Rivals: CPU eDICE train 10530992 / predict 10530994 (reduced, labelled); GPU probes 10531832/33 then rivals/gpu/runall.sh; Avocado CPU probe 10529395.
+- Strength retrain 10529387/90/91 running (~6 h).
+- Validation cores 10531016/18/19 + means 10531021/73: then C15.
 
 ## Next 3
 1. Run the follow-up runall.sh of each Fir batch once (no loops).
