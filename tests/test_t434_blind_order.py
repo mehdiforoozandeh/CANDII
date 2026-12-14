@@ -255,3 +255,78 @@ def test_blind_targets_file_is_the_fusion_builder_output():
                     "d_xcor_encode"]
     assert len(rows) == 52 and rows[1].startswith("C05M17\t")
     assert len({r.split("\t")[0] for r in rows[1:]}) == 51
+
+
+# ---------------------------------------------------------------------------- D29: STATS_TABLES, EXCLUDE
+def submit_core_dry(**env):
+    e = {k: v for k, v in os.environ.items()
+         if k not in ("LOOK", "FREEZE", "EVALSET", "CAP_PER_SEED", "TASKS", "NO_MEAN", "NO_PROGRESS",
+                      "NAME_SUFFIX", "STATS_TABLES", "EXCLUDE", "CHECK_COUNTS", "CHECK_OUT")}
+    e.update(DRY_RUN="1", NAME_SUFFIX="unittest", **env)    # a suffix no ledger holds
+    r = subprocess.run(["bash", str(ROOT / "slurm/t434/submit_core.sh"), "base_mm_nd_trainonly",
+                        "0,1", "val", "chr1,chr8,chr21", "fir", "valpilot"],
+                       capture_output=True, text=True, env=e, timeout=120)
+    assert r.returncode == 0, r.stderr
+    return [ln for ln in r.stderr.splitlines() if "sbatch" in ln]
+
+
+def test_submit_core_without_the_new_variables_passes_neither():
+    lines = submit_core_dry()
+    assert len(lines) == 5                                    # 2 arrays, 2 means, 1 progress
+    assert not any("STATS_TABLES" in ln or "--exclude" in ln for ln in lines)
+
+
+def test_submit_core_passes_stats_tables_and_exclude_to_every_job():
+    lines = submit_core_dry(STATS_TABLES="/project/x/tables/eic_v1_3", EXCLUDE="c321,m4")
+    assert len(lines) == 5
+    assert all("STATS_TABLES=/project/x/tables/eic_v1_3 sbatch" in ln for ln in lines)
+    assert all(" --exclude=c321,m4 --job-name=" in ln for ln in lines)
+
+
+@pytest.mark.parametrize("env", [{"STATS_TABLES": "relative/path"}, {"EXCLUDE": "c1;rm"}])
+def test_submit_core_refuses_a_malformed_value(env):
+    e = {**os.environ, "DRY_RUN": "1", "NAME_SUFFIX": "unittest", **env}
+    r = subprocess.run(["bash", str(ROOT / "slurm/t434/submit_core.sh"), "base_mm_nd_trainonly",
+                        "0", "val", "chr1", "fir", "valpilot"], capture_output=True, text=True, env=e)
+    assert r.returncode != 0 and "sbatch" not in r.stderr
+
+
+@pytest.mark.parametrize("stats", ["", "/project/x/tables/eic_v1_3"])
+def test_core_job_passes_stats_tables_only_when_set(tmp_path, stats):
+    """core_job.sh predict on a blind split with stubbed module/virtualenv/pip/python: the
+    `core predict` line gets --stats-tables exactly when STATS_TABLES is set."""
+    bin_, kit, log = tmp_path / "bin", tmp_path / "kit", tmp_path / "py.log"
+    bin_.mkdir()
+    (kit / "slurm").mkdir(parents=True)
+    (kit / "slurm/_kit_pin.sh").write_text("")
+    stubs = {"module": "exit 0", "pip": "exit 0",
+             "virtualenv": 'mkdir -p "${@: -1}/bin"; echo "" > "${@: -1}/bin/activate"',
+             "python": f'echo "$*" >> {log}'}
+    for name, body in stubs.items():
+        (bin_ / name).write_text(f"#!/bin/bash\n{body}\n")
+        (bin_ / name).chmod(0o755)
+    env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "SLURM_TMPDIR": str(tmp_path),
+           "SLURM_ARRAY_TASK_ID": "0"}
+    env.pop("CHECK_COUNTS", None)
+    env.pop("STATS_TABLES", None)
+    if stats:
+        env["STATS_TABLES"] = stats
+    r = subprocess.run(["bash", str(ROOT / "slurm/t434/core_job.sh"), "predict", str(kit), "/r/run/seed0",
+                        "blind", "all", "/w/targets.tsv", "/s", "/t/blind", "/e.json", "/f/FREEZE.md",
+                        "blind1_moesm2"], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stderr
+    line = log.read_text().strip()
+    assert line.startswith("-m tools.t434.core predict") and "--tables /t/blind" in line
+    assert "--allow-blind --freeze /f/FREEZE.md --look blind1_moesm2" in line
+    if stats:
+        assert f"--out /s --stats-tables {stats} --allow-blind" in line
+    else:
+        assert "--stats-tables" not in line
+
+
+def test_blind_plan_passes_eic_v1_3_stats_and_the_slow_nodes(box):
+    p = run(box, "probe", DRY_RUN="1")
+    assert p.returncode == 0
+    line = next(ln for ln in p.stdout.splitlines() if "submit_core.sh" in ln)
+    assert "STATS_TABLES=/project/def-maxwl/mforooz/ONION/tables/eic_v1_3" in line
+    assert "EXCLUDE=c321,c156,m4," in line and "BLOCKER" not in p.stdout

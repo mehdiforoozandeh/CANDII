@@ -29,6 +29,9 @@
 #   EVALSET [ONION/eval/eic_v1_3/evalset.json for val; required for blind]
 #   LOOK, FREEZE (blind only)  NAME_SUFFIX (appended to job names)  NO_MEAN=1  NO_PROGRESS=1
 #   CHECK_COUNTS, CHECK_OUT (passed to the job: the units check of core_job.sh)
+#   STATS_TABLES (passed to the job: `core predict --stats-tables`, the class-typical C' source;
+#                 unset = --tables, as before; C23, D29)
+#   EXCLUDE      (a comma list of nodes: `sbatch --exclude` on every job; unset = no exclude)
 #   DRY_RUN=1: run the blind refusal, print each sbatch command, and submit, gate and record
 #              nothing.
 # ssh exit 69 or 255: the tunnel is down; run `hpc up <cluster>`.
@@ -109,6 +112,15 @@ record() {  # name job_id array cpus time cap
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$H" "$2" "$3" "$4" "$5" "$6" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$LEDGER"
 }
 ENVS="CHECK_COUNTS=${CHECK_COUNTS:-} CHECK_OUT=${CHECK_OUT:-}"
+if [ -n "${STATS_TABLES:-}" ]; then
+  [[ "$STATS_TABLES" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "bad STATS_TABLES '$STATS_TABLES' (an absolute path)"
+  ENVS="$ENVS STATS_TABLES=$STATS_TABLES"
+fi
+EXCL=""
+if [ -n "${EXCLUDE:-}" ]; then
+  [[ "$EXCLUDE" =~ ^[A-Za-z0-9]+(,[A-Za-z0-9]+)*$ ]] || die "bad EXCLUDE '$EXCLUDE' (comma list of nodes)"
+  EXCL="--exclude=$EXCLUDE "
+fi
 submit() {  # name array cpus mem time cap [extra sbatch args] -- job args
   local name=$1 arr=$2 cpus=$3 mem=$4 tl=$5 cap=$6; shift 6
   local extra=()
@@ -118,7 +130,7 @@ submit() {  # name array cpus mem time cap [extra sbatch args] -- job args
   local a="" out="$WORK/logs/%x_%j.out"
   [ "$arr" != - ] && { a="--array=$arr"; out="$WORK/logs/%x_%A_%a.out"; }
   local cmd="mkdir -p $WORK/logs && $ENVS sbatch --parsable --account=def-maxwl --gres=none --export=ALL \
---job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl ${extra[*]:-} --output=$out \
+${EXCL}--job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl ${extra[*]:-} --output=$out \
 $KIT/slurm/t434/core_job.sh $*"
   if [ -n "${DRY_RUN:-}" ]; then
     echo "DRY_RUN gate --add $cap; ssh $H $cmd" >&2

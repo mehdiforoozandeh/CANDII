@@ -2,8 +2,7 @@
 
 This file is the staged text of the two registrations of blind entry 1. It is a draft. No row of
 `../prereg/LOOKS.tsv` and no section of `../prereg/PREREG.md` exists for these looks yet, and
-`order.py check` refuses every blind job until both
-are registered and pushed. The foreman's go step runs the two commands below on the umbrella
+`order.py check` refuses every blind job until both are registered and pushed. The foreman's go step runs the two commands below on the umbrella
 branch `exp/t434-final-recipe`. Each command appends one dated section with the look's marker to
 `PREREG.md`, appends one row (status `registered`) to `LOOKS.tsv`, and commits both files. Then
 the foreman pushes the branch.
@@ -22,6 +21,10 @@ Average, the arithmetic mean of the seed cores, late fusion at weight 0.625, the
 of `recipe_v1.json` (the all-validation fits on the fused renders, `valboard/fits/fit_cap_late.tsv`
 and `fit_rho_late.tsv`), the mixed control, 51 targets.
 
+The fork 4 skip rule is read over the MOESM4 arm actually scored, the raw track (D30, 2026-12-14):
+recipe v1 has `moesm4_qn` false because the quantile-normalized arm lost on validation, so that
+arm is not entered and does not enter the rule.
+
 ## Commands (go step, umbrella checkout, after C23 is merged)
 
 ```bash
@@ -36,7 +39,7 @@ $P -m tools.t434.prereg register --look blind1_moesm2 --board "eic.challenge moe
 $P -m tools.t434.prereg register --look blind1_moesm4 --board "eic.challenge moesm4 (MOESM4, normalized truth)" \
   --entry "$ENTRY; processing corrected (single-end, deduplicated, 30 M ChIP-seq, 50 M DNase-seq), raw track, no quantile normalization (moesm4_qn false)" --recipe $R \
   --reference "our earlier entry t406_truthmatched_moesm4: 9 of 26 (all_published)" \
-  --rule "One score of this entry, never rescored with changed settings; reported either way. Measures: $MEAS. Fork 4 skip rule (arms/RULES.md, D13): MOESM4 is pursued while a validation-chosen MOESM4 arm improves on 9 of 26; if after this entry both MOESM4 arms place worse than 9 of 26, MOESM4 is reported and no longer optimized (arms/fork4/SKIP.md)."
+  --rule "One score of this entry, never rescored with changed settings; reported either way. Measures: $MEAS. Fork 4 skip rule (arms/RULES.md, D13), read over the MOESM4 arm this entry scores (D30): the raw track at corrected processing; the quantile-normalized arm lost on validation and is not entered. If this entry places worse than 9 of 26 on MOESM4, MOESM4 is reported and no longer optimized (arms/fork4/SKIP.md); at 9 of 26 or better it is pursued."
 git push origin HEAD:exp/t434-final-recipe
 $P cruxvault/results/t434/blind1/order.py check     # must print two `ok` lines
 ```

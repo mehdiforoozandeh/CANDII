@@ -6,6 +6,8 @@
 #               [<freeze> <look>]
 #       array task i (0 when not an array): `core predict` of the i-th target. A blind split needs
 #       <freeze> and <look>; core.py refuses it again before any read.
+#       If $STATS_TABLES is set, `core predict` gets `--stats-tables $STATS_TABLES` (the class-typical
+#       C' source; unset = --tables). C23, D29.
 #       If $CHECK_COUNTS names a direct count prediction (an h5 with groups mu/<chrom>, n/<chrom>
 #       of the same run, track and request), the job then compares it with the core it just wrote
 #       through mu == render(core * T * d / G_BP) (cruxvault/results/t434/valpilot/check_counts.py)
@@ -43,7 +45,7 @@ case "$MODE" in
     kit_env
     python -m tools.t434.core predict --kit "$KIT" --run "$RUN" --tables "$TABLES" \
       --evalset "$EV" --split "$SPLIT" --targets "$TG" --task-id "$TASK" --chroms "$CHROMS" \
-      --out "$STORE" "${BL[@]}"
+      --out "$STORE" ${STATS_TABLES:+--stats-tables "$STATS_TABLES"} "${BL[@]}"
     if [ -n "${CHECK_COUNTS:-}" ]; then
       TRACK=$(awk -F'\t' -v i="$TASK" 'NR==1{for(k=1;k<=NF;k++) if($k=="track") c=k} NR==i+2{print $c}' "$TG")
       python cruxvault/results/t434/valpilot/check_counts.py --kit "$KIT" --run "$RUN" \

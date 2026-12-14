@@ -17,7 +17,7 @@
 #   stamp    [order] `core stamp` of both looks (the git check, origin reachable) -> Nibi $GATE_DIR
 #   probe    [blind] core of seed 0, target 0 (C05M17), every chromosome, 24 h, via submit_core.sh
 #   cores    [blind] submit_core.sh seed 0 tasks 1-50, then seeds 1,2 tasks 0-50 (THROTTLE 4 per
-#            seed: at most 12 torch imports at once); then `scontrol update ExcNodeList` (slow nodes)
+#            seed: at most 12 torch imports at once); STATS_TABLES=eic_v1_3 (D29), EXCLUDE (slow nodes)
 #   mean     [blind] core_job.sh mean --rule arithmetic, afterany on every core array
 #   blend    [blind] fusion_job.sh STEPS=blend LOOK=blind1_moesm2 on a store view holding only
 #            ens_arithmetic of the blindavg run, named base_mm_nd_trainval (the recipe's run)
@@ -32,8 +32,7 @@
 # first, cap = tasks x CPUs x time limit; --account=def-maxwl --gres=none --export=ALL; <= 4000 MB
 # per CPU; the 21 slow Nibi nodes of Max's sprint 27 handoff are excluded (EXCL_NIBI).
 # Environment: DRY_RUN=1 = plan for the given mode (no gate, no ssh, no ledger row);
-# ALLOW_BLIND_STATS=1 lets the cores run while submit_core.sh cannot pass --stats-tables (blind
-# <folder>/DECISIONS.md 4); NO_FETCH=1 (tests) uses the local origin ref.
+# NO_FETCH=1 (tests) uses the local origin ref.
 # ssh exit 69 or 255: the tunnel is down; run `hpc up <cluster>`.
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -142,37 +141,18 @@ looks_update() {  # every blind job id of the ledger -> both looks, status submi
   done
   echo "LOOKS.tsv: both looks list $(echo "$ids" | tr ',' '\n' | wc -l | tr -d ' ') blind jobs; commit LOOKS.tsv and $LEDGER" >&2
 }
-stats_blocker() {
-  if ! grep -q STATS_TABLES "$REPO/slurm/t434/submit_core.sh" "$REPO/slurm/t434/core_job.sh" 2>/dev/null; then
-    echo "BLOCKER: submit_core.sh/core_job.sh pass no --stats-tables, so the class-typical C' of a blind core would come from the training rows of $TABLES_BLIND (2,394 rows), not of $STATS_TABLES (2,328, the validation board's); set ALLOW_BLIND_STATS=1 to accept"
-  fi
-}
-core_args() {  # environment of submit_core.sh for a blind call
-  echo "KIT=$KITID STORE=$STORE TABLES=$TABLES_BLIND EVALSET=$EVALSET FREEZE=$FREEZE LOOK=$LOOK STATS_TABLES=$STATS_TABLES"
-}
 run_core() {  # seeds tasks suffix cap_per_seed time cpus mem (calls submit_core.sh)
-  local seeds=$1 tasks=$2 sfx=$3 cap=$4 tl=$5 cpus=$6 mem=$7 b
-  b=$(stats_blocker)
-  if [ -n "$b" ] && [ -z "${ALLOW_BLIND_STATS:-}" ]; then
-    [ -n "${DRY_RUN:-}" ] && echo "  $b" || die "$b"
-  fi
+  local seeds=$1 tasks=$2 sfx=$3 cap=$4 tl=$5 cpus=$6 mem=$7
+  # STATS_TABLES: the class-typical C' of tables eic_v1_3, as the validation board (D29)
   local envs=(KIT="$KITID" STORE="$STORE" TABLES="$TABLES_BLIND" EVALSET="$EVALSET" FREEZE="$FREEZE"
-              LOOK="$LOOK" STATS_TABLES="$STATS_TABLES" TASKS="$tasks" THROTTLE=4 CPUS="$cpus"
-              MEM="$mem" TIME="$tl" CAP_PER_SEED="$cap" NO_MEAN=1 NO_PROGRESS=1
-              ${sfx:+NAME_SUFFIX=$sfx})
+              LOOK="$LOOK" STATS_TABLES="$STATS_TABLES" EXCLUDE="$EXCL_NIBI" TASKS="$tasks"
+              THROTTLE=4 CPUS="$cpus" MEM="$mem" TIME="$tl" CAP_PER_SEED="$cap" NO_MEAN=1
+              NO_PROGRESS=1 ${sfx:+NAME_SUFFIX=$sfx})
   if [ -n "${DRY_RUN:-}" ]; then
     echo "  would: ${envs[*]} bash slurm/t434/submit_core.sh $RUN $seeds blind all nibi $FOLDER"
-    echo "  would: ssh nibi scontrol update JobId=<each new array> ExcNodeList=$EXCL_NIBI"
     return 0
   fi
-  local out
-  out=$(env "${envs[@]}" bash "$REPO/slurm/t434/submit_core.sh" "$RUN" "$seeds" blind all nibi "$FOLDER")
-  echo "$out"
-  # submit_core.sh has no --exclude: exclude the slow nodes from the tasks still pending
-  echo "$out" | awk '{print $2}' | while read -r j; do
-    [[ "$j" =~ ^[0-9]+$ ]] && remote nibi "scontrol update JobId=$j ExcNodeList=$EXCL_NIBI" \
-      || echo "WARNING: scontrol update of $j failed; its tasks may land on a slow node" >&2
-  done
+  env "${envs[@]}" bash "$REPO/slurm/t434/submit_core.sh" "$RUN" "$seeds" blind all nibi "$FOLDER"
 }
 CJ=$KIT/slurm/t434/core_job.sh
 FJ=$KIT/slurm/t434/fusion_job.sh
@@ -248,7 +228,6 @@ do_mode() {
 if [ "$MODE" = plan ] || [ -n "${DRY_RUN:-}" ]; then
   DRY_RUN=1
   echo "== submit_blind $FOLDER: plan (nothing is submitted, gated or recorded)"
-  b=$(stats_blocker); [ -n "$b" ] && echo "-- $b"
   ms=(order ridge gate stamp probe cores mean blend entry collect)
   [ "$MODE" != plan ] && ms=("$MODE")
   for m in "${ms[@]}"; do

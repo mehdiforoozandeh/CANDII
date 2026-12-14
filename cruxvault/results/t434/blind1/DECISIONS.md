@@ -21,18 +21,18 @@ row was read and no job was submitted in this phase.
    before any ssh. Rows named `t434_b1_ridge*` and `t434_b1_prep*` are exempt from the
    "registration older than the ledger" rule: they read training rows, the Average and the blind
    tables' metadata only, never a blind signal or truth (D3, D14).
-4. **Blocker: class-typical C' of the blind cores.** `core_job.sh` passes no `--stats-tables`, so
-   `core predict` would take the class-typical covariates from the training rows of the blind
-   tables `eic_v1_3_blind_t399_cap50M` (2,394 rows) instead of `eic_v1_3` (2,328 rows, as the
-   validation board; t406 E6 passed `--stats-tables eic_v1_3`). The blind tables have 66 more
-   training rows (first: ENCSR000ENI), measured on Nibi 2026-12-14. Options: (a) a STATS_TABLES
-   pass-through in `submit_core.sh` and `core_job.sh` (owned by C8); (b) accept the difference;
-   (c) an own core submitter. `submit_blind.sh` refuses the cores until (a) lands, or until
-   `ALLOW_BLIND_STATS=1` records choice (b). Recommended: (a).
+4. **Class-typical C' of the blind cores = tables `eic_v1_3`** (D29, option a). `core_job.sh`
+   passed no `--stats-tables`, so `core predict` would have taken the class-typical covariates
+   from the training rows of the blind tables `eic_v1_3_blind_t399_cap50M` (2,394 rows; 66 more
+   than `eic_v1_3`'s 2,328, first ENCSR000ENI; measured on Nibi 2026-12-14). Retry 1 adds a
+   STATS_TABLES pass-through to `submit_core.sh` and `core_job.sh` (unset = unchanged; the
+   dry-run output of three existing command lines is byte-identical, and a test checks the job's
+   `core predict` line with and without it). `submit_blind.sh` passes `STATS_TABLES=eic_v1_3`, as
+   the validation board and t406 E6 did.
 5. **Slow Nibi nodes.** The 21 nodes of Max's sprint 27 handoff (section 4; all present in
-   `sinfo` on 2026-12-14) are `--exclude`d on every sbatch of this folder. `submit_core.sh` has no
-   exclude, so after it returns `submit_blind.sh` runs `scontrol update ExcNodeList` on each core
-   array. Tasks that start in the seconds before that update can land on a slow node.
+   `sinfo` on 2026-12-14) are `--exclude`d on every sbatch of this folder. Retry 1 gives
+   `submit_core.sh` an EXCLUDE pass-through (unset = no exclude, as before), so the cores get
+   `--exclude` at submission; the `scontrol update` workaround of the first build is removed.
 6. **Run copies `runs_t434/base_mm_nd_trainval_blindavg/seed<k>`** (`tools/t399/blind_run_dir.py`,
    the t406 E6 route): the checkpoint reads the blind Average, weights checked unchanged. A new run
    name because `submit_core.sh` needs `<run>/seed<k>`. The fusion and `recipe materialize` read a
@@ -55,11 +55,12 @@ row was read and no job was submitted in this phase.
     jobs name `blind1_moesm2` and both LOOKS.tsv rows list every blind job id.
 12. **Cores: 3 arrays at a throttle of 4** (at most 12 torch imports at once), seed 0 from task 1
     (task 0 is the probe). CPUs, memory and time come from the probe as in C22. STOP when the
-    expected total is above the cap of 1,590 CPU-h.
+    expected total is above the cap (1,750 CPU-h, entry 15).
 13. **Checkpoints go Fir -> laptop -> Nibi** (4 MB each, as t406 E6 did); the Averages, the
     control file and the ridge outputs go by Globus.
-14. **Fork 4 skip rule note.** `../arms/RULES.md` reads the skip rule over both MOESM4 arms (raw,
-    and quantile-normalized). Recipe v1 has `moesm4_qn` false, so this entry scores only the raw
-    arm. The rule cannot be applied to the QN arm from this look alone.
+14. **Fork 4 skip rule** (D30): read over the MOESM4 arm actually scored, the raw track. The
+    quantile-normalized arm lost on validation and is not entered (`moesm4_qn` false).
+15. **Cap 1,750 CPU-h** (D31; the build projection was about 1,690). `runall.sh` stops when the
+    probe's projection is above it.
 
 Blind looks so far: 30
