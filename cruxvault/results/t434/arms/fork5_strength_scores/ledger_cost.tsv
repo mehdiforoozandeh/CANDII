@@ -1,6 +1,6 @@
 name	job_id	state	measured_cpu_h	charged_cpu_h
 t434_core_strength_trainonly_s0_val_probe	10802236	finished	1.20	1.20
-t434_c21_icc_s0_p0	10802263	RUNNING	32.74	48.00
+t434_c21_icc_s0_p0	10802263	RUNNING	32.92	48.00
 t434_c21_iccprogress_probe	10802885	finished	0.42	0.42
 t434_core_strength_trainonly_s0_val_own	10806999	finished	41.66	41.66
 t434_core_strength_trainonly_s1_val_own	10807006	finished	43.27	43.27
@@ -17,3 +17,5 @@ t434_c21_grid_own_batch	10822516	finished	7.64	7.64
 t434_c21_grid_median_probe	10822517	finished	0.10	0.10
 t434_c21_gridprogress_median	10822536	finished	0.42	0.42
 t434_c21_grid_median_batch	10825856	finished	4.71	4.71
+t434_core_strength_trainonly_assaymedian_s0_val_med2	10830672	PENDING	0.00	61.00
+t434_coreprogress_strength_trainonly_assaymedian_val_med2	10830676	PENDING	0.00	1.00
