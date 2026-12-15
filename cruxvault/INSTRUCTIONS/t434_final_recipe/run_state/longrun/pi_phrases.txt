@@ -12555,3 +12555,7 @@ superseded rows
 access globus
 transfer yourself
 watching yourself
+comparison table
+please diagnose
+short comparison
+table comparing
