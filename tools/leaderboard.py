@@ -1561,6 +1561,15 @@ def _gate_icc_shape(row: Mapping[str, Any], spec: Mapping[str, Any], bid: str,
         raise GateError(f"{rid}: `n_seeds` must be a positive integer, got {n!r}")
     specs = schema_metric_specs(registry, ROW_SCHEMA_ICC)
     keys = [m["key"] for m in specs]
+    caps = row.get("capabilities")
+    if caps is not None:
+        known = {m["counts_when"] for m in specs if m.get("counts_when")}
+        if not isinstance(caps, dict) or not all(isinstance(v, bool) for v in caps.values()):
+            raise GateError(f"{rid}: `capabilities` must be a dict of booleans, got {caps!r}")
+        stray = sorted(set(caps) - known)
+        if stray:
+            raise GateError(f"{rid}: capabilities {stray} are named by no metric's `counts_when` "
+                            f"({sorted(known)})")
     metrics = row.get("metrics")
     missing = row.get("missing_metrics")
     if not isinstance(metrics, dict) or not isinstance(missing, list):
@@ -1816,6 +1825,20 @@ def _icc_beats(m: Mapping[str, Any], cj: Mapping[str, Any], ci: Mapping[str, Any
     return gap > pair_floor(ci.get("sd"), cj.get("sd"))
 
 
+def metric_counts_for(m: Mapping[str, Any], row: Mapping[str, Any]) -> bool:
+    """Does headline metric `m` count for this row, or is it reported only?
+
+    A metric may carry `counts_when`, the name of a capability (PI ruling 2026-12-15). A row that
+    declares that capability false has the metric reported but left out of its metric ranks, its
+    composite and the `--strict` guard, for that row only. A row that declares nothing keeps
+    today's behaviour, and among rows that declare the capability true the metric gates as before.
+    """
+    cap = m.get("counts_when")
+    if not cap:
+        return True
+    return (row.get("capabilities") or {}).get(cap) is not False
+
+
 def compile_icc_view(rows: Sequence[Mapping[str, Any]], specs: Sequence[Mapping[str, Any]],
                      ranked_here: bool, reason: str) -> Dict[str, Any]:
     """Per headline metric a rank spread under the pairwise floor; per axis the mean spread; the
@@ -1825,7 +1848,8 @@ def compile_icc_view(rows: Sequence[Mapping[str, Any]], specs: Sequence[Mapping[
     heads = [m for m in specs if m["role"] == "headline"]
     metric_ranks: Dict[str, Dict[str, Tuple[int, int]]] = {}
     for m in heads:
-        have = {rid: r["metrics"][m["key"]] for rid, r in by_id.items() if m["key"] in r["metrics"]}
+        have = {rid: r["metrics"][m["key"]] for rid, r in by_id.items()
+                if m["key"] in r["metrics"] and metric_counts_for(m, r)}
         out: Dict[str, Tuple[int, int]] = {}
         for i, ci in have.items():
             beat_me = sum(1 for j, cj in have.items() if j != i and _icc_beats(m, cj, ci))
@@ -1836,7 +1860,7 @@ def compile_icc_view(rows: Sequence[Mapping[str, Any]], specs: Sequence[Mapping[
     intervals: Dict[str, Tuple[float, float]] = {}
     out_rows = []
     for rid, r in sorted(by_id.items()):
-        complete = all(m["key"] in r["metrics"] for m in heads)
+        complete = all(m["key"] in r["metrics"] for m in heads if metric_counts_for(m, r))
         subs: Dict[str, Tuple[float, float]] = {}
         for ax in axes:
             spreads = [metric_ranks[m["key"]][rid] for m in heads
@@ -1854,6 +1878,9 @@ def compile_icc_view(rows: Sequence[Mapping[str, Any]], specs: Sequence[Mapping[
                          "date": r["date"], "n_seeds": r["n_seeds"],
                          "metrics": r["metrics"], "missing_metrics": r["missing_metrics"],
                          "provenance": r["provenance"],
+                         # only a row that declares a capability carries the key, so every row
+                         # stamped before this mechanism compiles byte-identically
+                         **({"capabilities": r["capabilities"]} if r.get("capabilities") else {}),
                          "metric_ranks": {k: list(v[rid]) for k, v in metric_ranks.items()
                                           if rid in v},
                          "axis_subscores": {a: list(s) for a, s in subs.items()},
@@ -1944,7 +1971,9 @@ def cmd_position(args: argparse.Namespace) -> int:
     headline metric the method is not worse than the next row by more than the pairwise floor. Under
     --strict the method's other versions and its own ablations (rows whose `family` is the method)
     leave the view first, so rank and next row are against the best OTHER method; otherwise line 1 is max(best rank, 2) and the exit code is
-    1. Line 2 counts the headline metrics it leads the next row on by more than the floor.
+    1. Line 2 counts the headline metrics it leads the next row on by more than the floor. A
+    headline metric that carries `counts_when` is compared only when it counts for both rows of
+    the pair (see `metric_counts_for`), so line 2's denominator is the metrics actually compared.
     """
     root = Path(args.root)
     registry = load_registry(root)
@@ -1992,10 +2021,13 @@ def cmd_position(args: argparse.Namespace) -> int:
     best = me["rank"][0]
     others = [r for r in compiled["rows"] if r["id"] != me["id"] and r["composite"] is not None]
     specs = [m for m in schema_metric_specs(registry, ROW_SCHEMA_ICC) if m["role"] == "headline"]
-    worse, lead = [], 0
+    worse, lead, n_cmp = [], 0, len(specs)
     nxt = min(others, key=lambda r: (r["composite"][0], r["composite"][1], r["id"])) \
         if others else None
     if nxt is not None:
+        # a `counts_when` metric is compared only when it counts for BOTH rows of the pair
+        specs = [m for m in specs if metric_counts_for(m, me) and metric_counts_for(m, nxt)]
+        n_cmp = len(specs)
         for m in specs:
             mi, mn = me["metrics"][m["key"]], nxt["metrics"][m["key"]]
             if _icc_beats(m, mn, mi):
@@ -2004,7 +2036,7 @@ def cmd_position(args: argparse.Namespace) -> int:
                 lead += 1
     strict = best if best == 1 and not worse else max(best, 2)
     print(strict)
-    print(f"leads {lead} of {len(specs)} headline metrics by more than the floor"
+    print(f"leads {lead} of {n_cmp} headline metrics by more than the floor"
           + (f" over {nxt['id']}" if nxt else " (no other complete row)"))
     if worse:
         print(f"leaderboard: --strict: worse than {nxt['id']} by more than the floor on "
