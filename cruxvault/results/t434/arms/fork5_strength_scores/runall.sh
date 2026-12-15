@@ -324,7 +324,7 @@ mkdir -p grid_own grid_median scores
 for g in own median; do
   n=$(remote "ls $W/grid_$g/*.tsv 2>/dev/null | wc -l" | tr -d ' ')
   if [ "${n:-0}" -gt 0 ]; then
-    rsync -q -e 'ssh -o BatchMode=yes' "$H:$W/grid_$g/" "grid_$g/" --include='*.tsv' --exclude='*'
+    rsync -rq -e 'ssh -o BatchMode=yes' --include='*.tsv' --exclude='*' "$H:$W/grid_$g/" "grid_$g/"
   fi
   have=$(find "grid_$g" -maxdepth 1 -name '*.tsv' | wc -l | tr -d ' ')
   if [ "$have" -ne "$NT" ]; then BLOCKED+=("PENDING grid_$g: $have of $NT target files"); fi
