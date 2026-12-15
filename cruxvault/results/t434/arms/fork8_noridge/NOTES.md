@@ -46,3 +46,42 @@ written and left for a human to run. It also waits on stage A.
 ## Status
 
 Set up, not run. No number on this arm yet.
+
+## Held on 2026-12-15: the genome-wide mean core does not exist yet
+
+The entry stage materializes from `<store>/<run>/ens_arithmetic/val/<track>.h5`, written by
+`t434_vb_coremean`. That job is PENDING, and the `ens_arithmetic` folder already on `/scratch`
+is the **pilot** mean of fork 8, not the genome-wide one. Measured, not assumed:
+
+| core | C02M22.h5 | mtime | folder |
+|---|---|---|---|
+| `ens_arithmetic` | 211,604,832 B | 2026-12-14T03:45 | 8.5 G |
+| `seed0` (genome-wide, 42/42 done) | 1,454,982,128 B | 2026-12-14T18:09 | 58 G |
+
+The ratio is 6.88. chr1 + chr8 + chr21 is about 441 Mb of about 3,100 Mb, i.e. 7.0x. So the file
+holds the three pilot chromosomes. Submitting the entry array with `--chroms all` against it would
+either fail or, worse, produce genome-wide numbers from pilot cores.
+
+Stage A on 2026-12-15T18:5x UTC: seed0 42/42 COMPLETED; seed1 12 COMPLETED, 12 RUNNING, 19 not
+started; seed2 43 not started; `t434_vb_coremean` PENDING. A task takes 3:32 to 4:05 at `%12`, so
+roughly 12 h for seed1, 16 h for seed2 and up to 4 h for the mean: about 32 h before the entry
+array can run.
+
+## Which ceiling and rho the arm uses: a choice worth naming
+
+`recipe.cmd_materialize` takes its cap and rho from `--loco-fits` when given, overriding the
+recipe's own values. The board's default entry passes `valboard/fits/loco_late.json`, which
+`valboard/make_fits.py` fits **on the fused renderings** (C16 decision 9: "Recipe v1 renders the
+fused core, so its ceiling and rho are fitted on the fused renderings"). recipe_v1.json's own
+`cap.values` and `height.rho` are those same late-fusion fits.
+
+This job body passes the same `loco_late.json`, so the arm changes exactly one thing, the blend,
+and holds the fits fixed. That is the brief's "nothing else changed".
+
+Fork 8 made the other choice on the pilot chromosomes: "each side's ceiling and rho are fitted on
+its own renderings" (`fork8/FORK8.md`). Under that choice the arm would need its own genome-wide
+LOCO fit from an unfused grid, which does not exist and would cost a grid stage.
+
+The two answer different questions. Holding the fits fixed isolates the blend. Refitting each side
+asks what the recipe would be worth had the blend never been chosen. The arm as built is the first.
+Flagged for the PI rather than decided here.
