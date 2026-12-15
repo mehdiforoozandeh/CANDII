@@ -1,0 +1,16 @@
+fork	arm	set	n_targets	metric	value	lo	hi	delta_vs_default	delta_lo	delta_hi	verdict
+13	shrink_mu_keep_n	icc.p256_same_view	41	specific_variance_recovered_above_noise	0.406062			0.0100374	-0.0377909	0.0578658	
+13	shrink_mu_keep_n	icc.p256_same_view	41	r_spec	0.359758			-0.00144601	-0.0120752	0.0091832	
+13	shrink_mu_keep_n	icc.p256_same_view	41	count_crps	1.20639			-0.0702939	-0.114897	-0.0256911	
+13	shrink_mu_keep_n	icc.p256_same_view	41	count_crps_oracle_scaled	1.17775			-0.0459501	-0.0763836	-0.0155167	
+13	shrink_mu_keep_n	icc.p256_same_view	41	count_crps_scale_error	0.0286348			-0.0243438	-0.0418456	-0.00684201	
+13	shrink_mu_keep_n	icc.p256_same_view	41	count_crps_skill_vs_position_average	0.253952			-0.0702939	-0.114897	-0.0256911	
+13	shrink_mu_keep_n	icc.p256_same_view	41	correction_gap_closed_vs_depth_only_never_trained	3.0592			0	-0.114722	0.114722	
+13	shrink_mu_keep_n	icc.p256_same_view	41	correction_crps_model	0.795913			-0	-0.014442	0.014442	
+13	shrink_mu_keep_n	icc.p256_same_view	41	correction_crps_model_oracle_scaled	0.784765			-0	-0.00487969	0.00487969	
+13	shrink_mu_keep_n	icc.p256_same_view	41	correction_crps_model_scale_error	0.0111484			-0	-0.0104621	0.0104621	
+13	shrink_mu_keep_n	icc.p256_same_view	41	subset_pairs_gap_closed	1.67883			0	-0.0374617	0.0374617	
+13	shrink_mu_keep_n	icc.p256_same_view	41	depth_law_abs_log2_error_never_trained	0.134374			-0	-0.0340713	0.0340713	
+13	shrink_mu_keep_n	icc.p256_same_view	41	pit_deviation_pooled	0.057108			-0.0357471	-0.0564489	-0.0150452	keep
+13	shrink_mu_keep_n	icc.p256_same_view	41	pit_deviation_worst_stratum	0.111679			-0.0288788	-0.0369205	-0.0208371	
+13	shrink_mu_keep_n	icc.p256_same_view	41	predicted_over_replicate_variance	2.10832			-0.639119	-1.28226	0.00402714	

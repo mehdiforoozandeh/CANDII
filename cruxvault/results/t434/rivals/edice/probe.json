@@ -1,0 +1,20 @@
+{
+ "steps_run": 1000,
+ "step": 1000,
+ "seconds": 836.5,
+ "s_per_step": 0.8365,
+ "threads": 8,
+ "n_targets": 35,
+ "n_tracks": 305,
+ "params": 5952769,
+ "panel_seconds": 19.8,
+ "n_bins": 4456448,
+ "n_positions": 272,
+ "n_pred_targets": 44,
+ "n_cells": 52,
+ "n_assays": 36,
+ "predict_s_per_position": 12.5,
+ "predict_seconds_projected": 3390.0,
+ "nonfinite": 0,
+ "ref_depth": 37804091.064896084
+}

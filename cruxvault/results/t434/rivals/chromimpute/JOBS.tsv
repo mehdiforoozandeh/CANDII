@@ -1,3 +1,4 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_chromimpute_probe	fir	10619034		8	3:00:00	24	2026-12-14T18:15:27Z
 t434_chromimpute_full	fir	10671208		16	4:00:00	24	2026-12-14T22:07:15Z
+t434_chromimpute_store	fir	10719699		8	4:00:00	16	2026-12-15T01:42:23Z

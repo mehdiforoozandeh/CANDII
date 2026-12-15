@@ -1,3 +1,8 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_vb_core_s0_probe	fir	10666468	0	2	8:00:00	16	2026-12-14T21:52:18Z
 t434_vb_progress_core_probe	fir	10666473	-	1	0:40:00	1	2026-12-14T21:52:22Z
+t434_vb_core_s0	fir	10719617	1-42%12	2	4:20:00	364	2026-12-15T01:41:37Z
+t434_vb_core_s1	fir	10719621	0-42%12	2	4:20:00	373	2026-12-15T01:41:40Z
+t434_vb_core_s2	fir	10719622	0-42%12	2	4:20:00	373	2026-12-15T01:41:43Z
+t434_vb_progress_core	fir	10719623	-	1	0:40:00	1	2026-12-15T01:41:46Z
+t434_vb_coremean	fir	10719625	-	2	4:00:00	8	2026-12-15T01:41:49Z
