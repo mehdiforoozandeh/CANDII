@@ -6,6 +6,9 @@
   "truth": "store"
  },
  "board": "icc.p256",
+ "capabilities": {
+  "corrects_depth": false
+ },
  "date": "2026-12-15",
  "kind": "rival",
  "label": "ChromImpute at its published defaults",

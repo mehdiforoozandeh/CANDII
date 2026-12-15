@@ -6,6 +6,9 @@
   "truth": "store"
  },
  "board": "icc.p256",
+ "capabilities": {
+  "corrects_depth": false
+ },
  "date": "2026-12-14",
  "kind": "rival",
  "label": "The scorer's position average at the target's depth",

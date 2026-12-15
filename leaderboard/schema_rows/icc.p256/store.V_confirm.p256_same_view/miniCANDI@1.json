@@ -9,7 +9,7 @@
  "date": "2026-12-14",
  "family": "miniCANDI",
  "kind": "model",
- "label": "miniCANDI recipe v1 (base_mm_nd_trainonly, 3 seeds)",
+ "label": "miniCANDI base checkpoint, mean of seeds 0-2. NOT the frozen recipe: the ceiling, the shrinkage and the neighbour-cell blend are not applied to these predictions",
  "method": "miniCANDI",
  "metrics": {
   "correction_crps_model": {

@@ -164,7 +164,9 @@ def test_stamped_rows_match_frozen_hashes():
     boards = LB.load_json(LB.DEFAULT_ROOT / "boards.json")
     sb = LB.schema_boards(boards)
     icc = _stamped("icc.p256")
-    assert {r["method"] for r in icc} == {m for m, *_ in BR.FIRST_ICC}
+    # the first two stamped methods must still be present; later chunks add rows, so this is a
+    # superset check and the frozen-hash loop below is what covers every stamped row
+    assert {m for m, *_ in BR.FIRST_ICC} <= {r["method"] for r in icc}
     for r in icc:
         assert r["provenance"]["evalset_sha256"] == sb["icc.p256"]["frozen"]["regime_sha256"]
         assert r["provenance"]["tables_sha256"] == sb["icc.p256"]["frozen"]["store_manifest_hash"]
