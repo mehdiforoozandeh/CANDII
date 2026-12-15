@@ -48,4 +48,10 @@ A result that would overturn a fork the PI chose (fork 9, the arithmetic mean of
 
 ## Amendments
 
-None.
+1. **The set is 43 validation targets, not the 45 this file froze (line 12).** Recorded
+   2026-12-15, after the audit found that every arm report since the first one scored 43 while
+   this file still said 45. The reason was decided and written down in `default/DECISIONS.md`
+   item 1 at the time, but never carried here, which this file's own amendment rule requires.
+   Two of the 45, C34M02 and C50M02, have no target row in the `eic_v1_3` tables, so they have
+   no predicted core and no processing row (`valpilot/VALPILOT.md`); the truth cache still holds
+   all 45. No arm was scored on a different set from any other, and no verdict changes.
