@@ -128,6 +128,8 @@ fi
 # P4 blind Average check (non-blind: the Average and the blind tables' metadata)
 if [ -z "$(jobid t434_b1_prep_bavgcheck)" ]; then
   remote fir "cat $BAVG.digest.json" > fir_blind_average.digest.json
+  # $W is made by the first submitted job; this copy runs before any of them, so make it here too
+  remote nibi "mkdir -p $W/logs" >/dev/null
   rsync -a -e 'ssh -o BatchMode=yes' fir_blind_average.digest.json "nibi:$W/fir_blind_average.digest.json"
   sub_prep t434_b1_prep_bavgcheck 2 8000M 1:00:00 -- avgtool "$KIT" "$KIT" \
     "'digest --average $BAVG --out $W/nibi_blind_average.digest.json'" \
