@@ -37,17 +37,20 @@ remote() {
 }
 recorded() { [ -f "$JOBS" ] && awk -F'\t' -v n="$1" 'NR>1 && $1==n{print $3}' "$JOBS" | tail -1 || true; }
 
-submit() {  # submit <name> <cpus> <time> <mem> <cap> <out> <command...>
+submit() {  # submit <name> <cpus> <time> <mem> <cap> <out> [--env "K=V K=V"] <command...>
   local name=$1 cpus=$2 tl=$3 mem=$4 cap=$5 out=$6; shift 6
+  local envs=""
+  if [ "${1:-}" = --env ]; then envs=$2; shift 2; fi
   [ -z "$(recorded "$name")" ] || { echo "$name: recorded $(recorded "$name"), skip"; return; }
   local mb=${mem%M}
   [ "$mb" -le $((cpus * 4000)) ] || die "$name: mem $mem above 4000M x $cpus CPUs"
   local line="sbatch $COMMON --job-name=$name --cpus-per-task=$cpus --time=$tl --mem=$mem --output=$out $*"
-  if [ "$DRY" = 1 ]; then echo "DRY budget gate --add $cap; $line"; return; fi
+  if [ "$DRY" = 1 ]; then echo "DRY budget gate --add $cap; ${envs:+export $envs; }$line"; return; fi
   (cd "$REPO" && "${PY[@]}" -m tools.t434.budget gate --add "$cap") \
     || die "budget gate refused $name (+$cap CPU-h); nothing more submitted"
   local id
-  id=$(remote "mkdir -p $W/logs && cd $O/runs_t434 && $line" | tail -1 | cut -d';' -f1)
+  # env values hold no comma (sbatch-export-comma-split); --export=ALL carries them to the job
+  id=$(remote "mkdir -p $W/logs && cd $O/runs_t434 && ${envs:+export $envs && }$line" | tail -1 | cut -d';' -f1)
   [[ "$id" =~ ^[0-9]+$ ]] || die "$name: sbatch gave '$id'"
   [ -f "$JOBS" ] || printf 'name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n' > "$JOBS"
   printf '%s\tfir\t%s\t\t%s\t%s\t%s\t%s\n' "$name" "$id" "$cpus" "$tl" "$cap" \
@@ -76,5 +79,16 @@ case "${1:-}" in
     submit "t434_iccrcp_cap_$tag" 2 1:00:00 8000M 2 "$W/logs/cap_${tag}_%j.out" \
       "$KIT/slurm/t434/icc_recipe_job.sh" cap "$KIT" "$W/ens3" \
       "$KIT/$RECIPE" "$KIT/cruxvault/results/t434/valboard/targets.tsv" "$W/cap_$tag" ;;
-  *) die "usage: submit_icc_recipe.sh ensemble|cap <recipe.json>" ;;
+  metrics)
+    # The unchanged metric phase on a written store, exactly as fork 13 scored its arms
+    # (arms/fork13/runall.sh: 24 CPUs, 96000M = 4000M a core, 2:30:00, cap 60; t408 job 9165867
+    # measured 6420 s on 16 CPUs with MaxRSS 74 GB).
+    STORE_NAME=${2:?usage: submit_icc_recipe.sh metrics <store name under $W>}
+    [ "$DRY" = 1 ] || remote "test -s $W/$STORE_NAME/STORE.json" || die "no store at $W/$STORE_NAME"
+    submit "t434_iccrcp_metrics_$STORE_NAME" 24 2:30:00 96000M 60 \
+      "$W/logs/metrics_${STORE_NAME}_%j.out" \
+      --env "ONION_SCORE_PHASE=metrics ONION_PRED_STORE=$W/$STORE_NAME ONION_REFS_FROM=$O/eval/eic_v1_3/baselines ONION_SCORE_WORKERS=16" \
+      "$KIT/slurm/onion_eval/score.sh" "$KIT" "$O/eval/eic_v1_3/evalset.json" \
+      "$W/scores/$STORE_NAME" run "$O/runs_t434/$RUN/seed0" ;;
+  *) die "usage: submit_icc_recipe.sh ensemble|cap <recipe.json>|metrics <store name>" ;;
 esac

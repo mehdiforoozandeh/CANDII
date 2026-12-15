@@ -31,3 +31,4 @@ t434_icc_base_mm_nd_trainonly_s1_metrics_keep	fir	10528671		20	4:00:00	36	2026-1
 t434_icc_base_mm_nd_trainonly_s2_metrics_keep	fir	10528676		20	4:00:00	36	2026-12-14T08:09:09Z
 t434_iccrcp_ensemble	fir	10895442		4	3:00:00	12	2026-12-15T18:46:53Z
 t434_iccrcp_progress	fir	10895635		1	0:40:00	1	2026-12-15T18:47:16Z
+t434_iccrcp_metrics_ens3	fir	10937665		24	2:30:00	60	2026-12-15T21:02:02Z

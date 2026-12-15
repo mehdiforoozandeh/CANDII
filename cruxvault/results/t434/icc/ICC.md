@@ -105,3 +105,34 @@ The board's 43 `leave_one_assay_out` targets are the same 43 validation targets 
 board (`valboard/targets.tsv`); the first is `ENCSR234YIU.pooled.uniform.base` = C02M22 in both.
 There are also 20 `accessibility_only` targets, which the cap step treats the same way, the ceiling
 being a property of the assay.
+
+### The averaging step does not need the folder cleared (checked 2026-12-15, by reading the code)
+
+`tools/t434/core.py:429` `cmd_mean` neither refuses a non-empty output directory nor overwrites
+in place. It is additive: `have = set(file_chroms(dst))`, `todo = sorted(common - have)`, and
+`write_chrom` opens the file with h5py mode `"a"`. So `t434_vb_coremean` will add the 20 missing
+chromosomes to the existing pilot file and keep chr1, chr8 and chr21. **The valboard owner does
+not need to clear `ens_arithmetic`.**
+
+One guard could still refuse: `write_chrom` raises `CoreRefused` if any attribute it writes
+differs from the one already in the file, and the attributes include `request_json` and `members`.
+Both were read and both match:
+
+| attribute | pilot `ens_arithmetic/val/C02M22.h5` | genome-wide `seed0/val/C02M22.h5` |
+|---|---|---|
+| `chroms` | `chr1, chr21, chr8` (3) | 23 |
+| `request_json` sha256 (first 16) | `157fa1a0405e8f67` | `157fa1a0405e8f67` |
+| seed-0 `ckpt_sha256` | `e2f702499fa9d865a841cf32673f01c1...` (in `members`) | `e2f702499fa9d865a841cf3...` |
+
+`request_json` holds `c_out`, `own`, `stats_tables`, `measurement_id`, `inputs`, `evalset` and
+`look` (`core.py:396-399`) -- no chromosome list -- which is why it is identical for a pilot and a
+genome-wide prediction of the same track. The seed cores themselves were already extended from
+pilot to genome-wide in place by this same code path, and seed 0 finished 42 of 42.
+
+### Measured: the seed ensemble step
+
+Fir 10895442, `ensemble_store.py combine` over the three kept seed stores: **25:31 elapsed on 4
+CPUs = 1.70 CPU-h**, against the 12 CPU-h reserved at the 3 h limit. 1574 requests from 3 members,
+0 recalibrated, to `/scratch/mforooz/t434/icc_recipe/ens3`. The store carries
+`evalset_sha256 4ece1ab3...` and `tables_sha256 8a1b1b32...`, so it is comparable with the three
+C9 base rows. Scored by Fir 10937665 (24 CPUs, 2:30:00, 60 CPU-h reserved).
