@@ -473,13 +473,15 @@ class OnionDataset(IterableDataset):
         #: t403: mode train never reads a listed defective file (tools/onion_eval/defective_rows.tsv,
         #: matched by id and counts sha256, so a rebuilt row is read); other modes leave the drop to
         #: score.py
+        #: t434: `defective` is read in every mode, because `train_base` (the Average's source
+        #: set) must name the same views the Average was built from, which is a train-mode build.
+        from onion_eval import defective as D
+        self.defective = frozenset(D.defective_ids(
+            D.load(), {m: (r.get("sha256") or "").strip() for m, r in self.rows.items()}))
         self.dropped_defective = []
         if mode == "train":
-            from onion_eval import defective as D
-            bad = D.defective_ids(D.load(), {m: (r.get("sha256") or "").strip()
-                                             for m, r in self.rows.items()})
-            self.dropped_defective = sorted(bad)
-            for m in bad:
+            self.dropped_defective = sorted(self.defective)
+            for m in self.defective:
                 del self.rows[m]
         #: A4: measurement id -> QC cells of the `qc_table` side table (inputs only)
         self.qc_override: dict = {}
@@ -500,18 +502,24 @@ class OnionDataset(IterableDataset):
         #: under train_on_validation)
         self.train_tracks = self.group_tracks(self.train_roles)
         self.train_cells = sorted({c for c, _ in self.train_tracks})
-        #: the training-track base view of each (cell, assay), for the average
+        #: the training-track base view of each (cell, assay), for the average. t434: a listed
+        #: defective row is never a base view, in any mode. In mode train it is already out of
+        #: `rows`; in the other modes `rows` keeps it (score.py drops it), so it is filtered here.
+        #: A track whose every row is defective holds no base view, as in mode train.
+        base_pool = {k: [m for m in v if m not in self.defective]
+                     for k, v in self.train_tracks.items()}
+        base_pool = {k: v for k, v in base_pool.items() if v}
         self._init_nodedup_base_view()
         if self.nd_base:
             nd_ids = set(self.nd_base.values())
             self.train_base = {k: min(v, key=lambda m: (m not in nd_ids,
                                                          view_of(self.rows[m])[0] != "base",
                                                          _base_rank(self.rows[m])))
-                               for k, v in self.train_tracks.items()}
+                               for k, v in base_pool.items()}
         else:
             self.train_base = {k: min(v, key=lambda m: (view_of(self.rows[m])[0] != "base",
                                                          _base_rank(self.rows[m])))
-                               for k, v in self.train_tracks.items()}
+                               for k, v in base_pool.items()}
         self._init_control_holdout()
         self._init_train_views()
 
