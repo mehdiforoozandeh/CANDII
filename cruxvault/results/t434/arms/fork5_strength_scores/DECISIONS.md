@@ -5,15 +5,30 @@ The arm is the trained model of `../fork5_strength/` (`tools/minicandi/strength_
 the training base rows, fed as an output covariate. This chunk scores it; it trains nothing.
 
 D1, 2026-12-15. The assay-median mode is predicted from a copy of the run directory, not from the
-environment variable. Options: (a) set `T434_STRENGTH=assay_median` in the job environment, (b) copy
-`O/runs_t434/strength_trainonly/seed0` to `O/runs_t434/strength_trainonly_median/seed0` with the same
-`ckpt.pt` and a `run.json` whose `config.strength_mode` is `assay_median`. Reason: the one submitter
-of core stores is `slurm/t434/submit_core.sh` (plan interface I2), which this chunk does not own, and
-it passes only `CHECK_COUNTS`, `CHECK_OUT` and `STATS_TABLES` to the job. `strength_mode` is a
-documented config key that `strength_input.py` reads at model build (line 163), so option (b) changes
-no repository file outside this folder and needs no environment plumbing. The two run directories
-share one checkpoint, so the two modes differ in the fed z and in nothing else. The separate run name
-also keeps the two core stores apart, which `core predict` requires.
+environment variable, and the mode is written into the CHECKPOINT, not into `run.json`. Options: (a)
+set `T434_STRENGTH=assay_median` in the job environment, (b) copy the run directory and set
+`config.strength_mode` to `assay_median` in its `run.json`, (c) copy the run directory and set that
+key inside its `ckpt.pt`, keeping `state_dict` and every other key unchanged. Reason: the one
+submitter of core stores is `slurm/t434/submit_core.sh` (plan interface I2), which this chunk does
+not own, and it passes only `CHECK_COUNTS`, `CHECK_OUT` and `STATS_TABLES` to the job, so (a) needs
+plumbing outside the owned set. Option (c) is the one that works. Option (b) does not: `load_run` of
+`tools/minicandi/registry.py` builds the model from `config = dict(ck["config"])`, the checkpoint's
+own config, and never opens `run.json`, so a run directory whose `run.json` says `assay_median`
+still predicts in `own` mode. `tools/minicandi/strength_input.py` line 163 is right in itself; the
+config it receives comes from the checkpoint. The rewritten checkpoint keeps all 204 state-dict
+tensors equal tensor for tensor, the same `param_count` of 993,647, and the same `git_sha`,
+`tables_sha256` and `windows_seen`, so `contract.check_ckpt` and the parameter-count check of
+`load_run` both pass; only `config.strength_mode` differs. `run.json` is kept in step for a reader.
+The fixed directory is `O/runs_t434/strength_trainonly_assaymedian/seed0`, a new name, so that the
+first try's core store cannot be mistaken for it and `core predict` recomputes every track.
+
+D1a, 2026-12-15, the record of the first try. `O/runs_t434/strength_trainonly_median/seed0`, its
+43 cores under `/scratch/mforooz/t434/cores/strength_trainonly_median`, and the grid
+`/scratch/mforooz/t434/fork5_strength_scores/grid_median` were produced under option (b) and are
+therefore the `own` mode under another name. They are superseded, not deleted; `MANIFEST.tsv` names
+them. The review caught it: the two per-target tables agreed on every column but `seconds`, and 10
+of the 43 targets have a recorded strength of their own and should have differed. `report.py` now
+refuses that output outright (D11).
 
 D2, 2026-12-15. The ICC board is submitted by this folder's `runall.sh`, not by
 `slurm/t434/submit_icc.sh`. Options: (a) the plan's interface `submit_icc.sh`, (b) this folder's own
@@ -102,3 +117,32 @@ push leaves a kit that is not the reviewed body. Every run now copies the kit's 
 push time, and the push time) into `kit_stamp.txt`, which `MANIFEST.tsv` hashes; `MANIFEST.tsv` also
 carries a `kit` row whose sha256 column holds that commit sha. A reader can therefore name the code
 that produced every number in this folder.
+
+D11, 2026-12-15. `report.py` refuses to write a verdict it cannot have earned. Two guards, both
+from the first try of the assay-median mode (D1a). First, if the two per-target tables it is about
+to compare agree on every numeric column of every target, it stops: a comparison of a thing with
+itself is not a result, and the first try wrote one with every delta exactly 0.0000 and identical
+bootstrap intervals. Second, `mode_targets.tsv` records, for each of the 43 targets, whether its
+library has a recorded normalized strand cross-correlation (`modes_differ` 1, ten targets) or takes
+its assay's training median under both modes (`modes_differ` 0, thirty-three targets, which must
+agree because both modes feed them the same z). The mode pair is written only when all ten of the
+first group give a different raw R2; fewer means the mode is not reaching the model. The count of
+differing targets goes into `FORK5S.md` beside the table, so a reader sees how much of the table is
+a real contrast.
+
+D12, 2026-12-15. The cap counts a finished job at its measurement and every other job at its
+worst case. Options: (a) charge every job its worst-case reservation forever, (b) charge the
+measurement once the job has finished. Reason: (a) is right at the moment of the gate, which is why
+`JOBS.tsv` records the worst case and D6 keeps it, but it is wrong afterwards. The jobs of this
+chunk finished at about 40 % of their time limits, so (a) charged 339 CPU-h for 188 CPU-h of work
+and would have refused the ICC board under a 700 cap that the real work fits easily. `runall.sh`
+writes `ledger_cost.tsv` each run, one row a job with its state, its measured CPU-h and what it
+charges, and the guard sums the charge column. No gate request is ever an expected cost; only the
+accounting of work already done is a measurement.
+
+D13, 2026-12-15. `JOBS.tsv` was rebuilt from `sacct` on 2026-12-15, because the run that produced
+the cores and the grids wrote its ledger in a checkout that never reached this branch. The 18 rows
+carry the job names, ids, array shapes, CPU counts and time limits that `sacct` reports, and a
+`cpu_h_cap` that is the worst case of each (tasks x CPUs x time limit) under D6. The ledger is
+therefore a reconstruction, not a contemporaneous record; `ledger_cost.tsv` holds the measured cost
+beside it.

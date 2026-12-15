@@ -1,0 +1,8 @@
+probe_cpu_h	1.201
+probe_elapsed_s	2161
+targets	43
+array_time_limit_s	2553
+worst_case_per_seed_cpu_h	61
+core_arrays	4
+core_slice_cpu_h	250
+worst_case_cores_cpu_h	250.0

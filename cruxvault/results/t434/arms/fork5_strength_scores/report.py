@@ -144,6 +144,47 @@ def icc_md(arm_scores: Path, base_scores: list[Path], t408_summary: Path) -> str
     ])
 
 
+# ---------------------------------------------------------------------------- guards
+NUMERIC = ("slope", "r2_raw", "gwcorr", "mse1obs", "s", "n", "ceiling")
+MODE_TARGETS = "mode_targets.tsv"
+
+
+def check_pair(a_pt: list[dict], b_pt: list[dict]) -> int:
+    """Refuse a comparison of a table with itself, and refuse the strength-mode pair unless the two
+    modes differ where they must. Returns the count of targets whose `r2_raw` differs.
+
+    Two guards, both learned from the first try of this chunk, which predicted the assay-median mode
+    from a copied `run.json` that `registry.load_run` never reads, so both tables held the same
+    numbers and every delta was exactly zero:
+      1. If the two tables agree on every numeric column of every target, there is no comparison to
+         report. Stop; a thing compared with itself is not a result.
+      2. `mode_targets.tsv` lists the targets whose library has a recorded strength (`modes_differ`
+         1) and those that take the assay median in both modes (0). The two modes must differ on
+         every target of the first group. Fewer is a wiring fault, not a finding.
+    """
+    a = {r["track"]: r for r in a_pt}
+    b = {r["track"]: r for r in b_pt}
+    tracks = sorted(set(a) & set(b))
+    diff = [t for t in tracks
+            if any(str(a[t][c]) != str(b[t][c]) for c in NUMERIC if c in a[t] and c in b[t])]
+    if not diff:
+        raise SystemExit(
+            f"report.py refuses to write a verdict: the two per-target tables are equal on every "
+            f"column of {NUMERIC} for all {len(tracks)} targets. A comparison of a thing with "
+            f"itself is not a result. Check that the assay-median run's ckpt.pt carries "
+            f"config.strength_mode = assay_median; registry.load_run reads the checkpoint, never "
+            f"run.json.")
+    want = [r["track"] for r in read_tsv(HERE / MODE_TARGETS) if r["modes_differ"] == "1"]
+    r2 = [t for t in tracks if str(a[t]["r2_raw"]) != str(b[t]["r2_raw"])]
+    missed = sorted(set(want) - set(r2))
+    if missed:
+        raise SystemExit(
+            f"report.py refuses to write the mode pair: {len(missed)} of the {len(want)} targets "
+            f"that have their own recorded strength ({MODE_TARGETS}, modes_differ 1) give the same "
+            f"r2_raw under both modes: {missed}. The mode is not reaching the model.")
+    return len(r2)
+
+
 # ---------------------------------------------------------------------------- report
 def main() -> int:
     own_grid, med_grid = HERE / "grid_own", HERE / "grid_median"
@@ -151,6 +192,7 @@ def main() -> int:
     wrote = []
     rows_all: list[dict] = []
     verdicts = {}
+    n_diff = None
 
     if own_grid.is_dir() and any(own_grid.glob("*.tsv")):
         own_ens = pt_of(own_grid, "ens")
@@ -165,6 +207,7 @@ def main() -> int:
             med_s0 = pt_of(med_grid, "seed0")
             write_tsv(HERE / "pt_strength_median_seed0.tsv", PT_COLS, med_s0)
             wrote.append("pt_strength_median_seed0.tsv")
+            n_diff = check_pair(own_s0, med_s0)
             rows, v = compare(own_s0, med_s0, FORK, ARM_MED, SET_S0)
             # `compare` names the reference side "default", which it is not in this pair: the
             # reference is the arm's own-strength mode at seed 0. Rename it, so that the column a
@@ -178,7 +221,7 @@ def main() -> int:
         write_tsv(HERE / "ARM.tsv", ARM_COLS, rows_all)
         wrote.append("ARM.tsv")
         noise = seed_noise(own_grid, HERE / "../default/grid")
-        (HERE / "FORK5S.md").write_text(fork_md(rows_all, verdicts, noise, len(own_ens)))
+        (HERE / "FORK5S.md").write_text(fork_md(rows_all, verdicts, noise, len(own_ens), n_diff))
         wrote.append("FORK5S.md")
 
     arm_icc = HERE / f"scores/{ARM_RUN}_seed0.json"
@@ -191,7 +234,8 @@ def main() -> int:
     return 0
 
 
-def fork_md(rows: list[dict], verdicts: dict, noise: dict, n_targets: int) -> str:
+def fork_md(rows: list[dict], verdicts: dict, noise: dict, n_targets: int,
+            n_diff: int | None = None) -> str:
     by = {(r["set"], r["arm"], r["metric"]): r for r in rows}
     out = [
         "# Fork 5 arm: each library's enrichment strength as an output covariate",
@@ -246,7 +290,14 @@ def fork_md(rows: list[dict], verdicts: dict, noise: dict, n_targets: int) -> st
             out.append(f"| {m} | {_n(d['value'])} [{_n(d['lo'])}, {_n(d['hi'])}] | {_n(a['value'])} "
                        f"[{_n(a['lo'])}, {_n(a['hi'])}] | {_n(a['delta_vs_default'])} "
                        f"[{_n(a['delta_lo'])}, {_n(a['delta_hi'])}] |")
-        out += ["", f"Verdict of that pair under the same rule: {verdicts.get(ARM_MED, 'not scored')} "
+        want = sum(1 for r in read_tsv(HERE / MODE_TARGETS) if r["modes_differ"] == "1")
+        out += ["", f"The two modes give a different raw R\u00b2 on {n_diff} of {n_targets} targets. "
+                    f"{want} targets have a recorded strength of their own (`{MODE_TARGETS}`, "
+                    f"`modes_differ` 1); the other {n_targets - want} take their assay's training "
+                    "median under both modes, so the two modes feed them the same z and must agree. "
+                    "`report.py` refuses to write this table unless every one of those "
+                    f"{want} differs.",
+                "", f"Verdict of that pair under the same rule: {verdicts.get(ARM_MED, 'not scored')} "
                     "(it reads `keep` when the assay median does not beat the library's own value)."]
     icc = HERE / "ICC_STRENGTH.md"
     out += ["", "The ICC board at seed 0 is in `ICC_STRENGTH.md`."
