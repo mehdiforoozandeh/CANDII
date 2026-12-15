@@ -23,3 +23,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-15T08:31Z PI rulings D32-D34: launch blind entry 1 now in parallel; freeze-list addition approved; strength arm scored with assay-median blind strength
 - 2026-12-15T08:42Z blind entry 1 launched: both looks registered and pushed, ckpts on Nibi, ridge array Fir 10800186; waiting on the PI's two Globus transfers. C21 builder spawned.
 - 2026-12-15T08:55Z Globus transfers started in the PI's browser at his instruction: blind average 9.3 GB and class-average control 12.6 GB, Fir -> Nibi, same paths; both report transfer started
+- 2026-12-15T09:03Z C21 slip partial: cap 500->560 (D35); rho-times-strength height rule deferred (D36); 781-line diff to a reviewer
