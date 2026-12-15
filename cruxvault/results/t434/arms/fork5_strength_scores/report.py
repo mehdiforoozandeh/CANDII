@@ -16,8 +16,10 @@ It reads this folder's two grids and writes, in this folder only:
 Two comparisons, both in ARM.tsv, told apart by the `set` column:
   1. `strength_own` against the default `../default/pt_default.tsv`, 3-seed arithmetic ensemble,
      the I7 set. This is the verdict that can replace the default.
-  2. `strength_assay_median` against `strength_own` at seed 0 (DECISIONS.md D3). It says whether the
-     two strength modes differ; it never replaces the default on its own.
+  2. `strength_assay_median` against `strength_own_seed0` at seed 0 (DECISIONS.md D3). It says
+     whether the two strength modes differ; it never replaces the default on its own. The reference
+     side of that pair is named `strength_own_seed0`, never `default`, so that no row of this fork
+     claims to be about the recipe default; `delta_vs_default` in those rows is median minus own.
 
 Rule: ../RULES.md (plan interface I7). Nothing here reads the blind split.
 """
@@ -41,6 +43,7 @@ FORK = "5s"
 SET_ENS = SET_LABEL
 SET_S0 = "val43_pilot_chr1_8_21_trainonly_seed0"
 ARM_OWN = "strength_own"
+ARM_OWN_REF = "strength_own_seed0"   # the reference side of the mode pair
 ARM_MED = "strength_assay_median"
 ICC_PRIMARY = "pit_deviation_pooled"
 ICC_GUARD = "count_crps"
@@ -163,6 +166,13 @@ def main() -> int:
             write_tsv(HERE / "pt_strength_median_seed0.tsv", PT_COLS, med_s0)
             wrote.append("pt_strength_median_seed0.tsv")
             rows, v = compare(own_s0, med_s0, FORK, ARM_MED, SET_S0)
+            # `compare` names the reference side "default", which it is not in this pair: the
+            # reference is the arm's own-strength mode at seed 0. Rename it, so that the column a
+            # later step reads says which model each row is, and no row of this fork claims to
+            # carry a verdict about the recipe default.
+            for r in rows:
+                if r["arm"] == "default":
+                    r["arm"] = ARM_OWN_REF
             rows_all += rows
             verdicts[ARM_MED] = v
         write_tsv(HERE / "ARM.tsv", ARM_COLS, rows_all)
@@ -230,7 +240,7 @@ def fork_md(rows: list[dict], verdicts: dict, noise: dict, n_targets: int) -> st
                 "verdict against the default.", "",
                 "| metric | own strength | assay median | median - own [95 % CI] |", "|---|---|---|---|"]
         for m in METRICS:
-            d, a = by.get((SET_S0, "default", m)), by.get((SET_S0, ARM_MED, m))
+            d, a = by.get((SET_S0, ARM_OWN_REF, m)), by.get((SET_S0, ARM_MED, m))
             if not (d and a):
                 continue
             out.append(f"| {m} | {_n(d['value'])} [{_n(d['lo'])}, {_n(d['hi'])}] | {_n(a['value'])} "

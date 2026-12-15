@@ -28,7 +28,8 @@ with the same environment that `submit_icc.sh` sets, so the scores stay comparab
 D3, 2026-12-15. The assay-median arm is compared at seed 0 against the strength arm's own seed 0, not
 at the 3-seed ensemble of I7. Options: (a) train-free prediction of all 3 seeds under the median mode
 (2 more core arrays, about 92 CPU-h of reservation), (b) seed 0 only. Reason: the chunk's scope is
-seed 0 for the median mode, and the C21 cap of 500 CPU-h does not hold (a) beside the ICC board. The
+seed 0 for the median mode, and the C21 cap of 700 CPU-h does not hold (a) beside the ICC board: two
+more core arrays would add about 120 CPU-h of worst case to a plan that already reserves 695. The
 seed-0 pair is the exact contrast anyway: one checkpoint, two fed values of z. `ARM.tsv` labels the
 median rows with their own set string, so they are never read as an I7 ensemble verdict.
 
@@ -44,23 +45,60 @@ default's per-seed entries, and `../default/grid/` already holds the default's s
 grid step costs about 18 CPU-h for 43 targets with 3 seeds (measured: `../default/cost.tsv`), so the
 per-seed renders are cheap next to the cores.
 
-D6, 2026-12-15. Caps are reserved from measurement, not from the plan's table. Core arrays: the base
-core probe measured 1.022 CPU-h per target on 2 CPUs (`../../valpilot/probe.tsv`, job 10528296_0,
-MaxRSS 5.10 GB), so 43 targets cost about 44 CPU-h per seed; this chunk reserves 46. ICC: the base's
-seed-0 ICC measured 261.6 CPU-h (Fir jobs 10527932, 10528557-87, 10528668; shards 25.9 to 36.7 CPU-h,
-mean 29.1; metrics 29.0), so the 8 shards are reserved at 31 each and the metrics job at 31. This
-folder's `runall.sh` stops before any submission whose cap would push the sum of this folder's
-`JOBS.tsv` `cpu_h_cap` column above 500, the C21 row of `tools/t434/budget_caps.tsv`.
+D6, 2026-12-15, rewritten after the C21 review. Every gate request is the honest worst case, tasks x
+CPUs x the job's own time limit, never the expected cost. This is the run-wide rule recorded the same
+day as longrun decision D37. The first version of this folder reserved the expected cost (a core
+array at 1.02 x the probe's measured CPU-h x 43) while giving the array a time limit of 1.5 x the
+measured elapsed, so one hung array could have spent 87 CPU-h against a 45 CPU-h reservation; the
+review measured the whole chunk's worst case at about 860 CPU-h against the 500 cap of the time (the
+C21 row has since gone 500 to 560 to 700). The fix is not a
+larger reservation. It is a tighter time limit: each step computes its limit as about 1.2 x its own
+measurement, clamps that limit until the worst case fits the step's slice of the cap, and stops
+rather than shrink the limit below 1.15 x the measurement.
 
-The reservation is tight. Measured, the chunk needs about 498 CPU-h of caps: ICC 279 (8 x 31 plus
-31), cores 189 (4 arrays x 45, two core means, one progress check, one probe), grid 29, ICC progress
-check 1. Expected actual spend is about 456 CPU-h (ICC 262, cores 176, grid 18), so the overflow risk
-is in the safety margin, not in the work. Step 2 of `runall.sh` stops the chunk if the core probe
-measures more than about 1.03 CPU-h a target, because then 4 core arrays no longer fit beside the ICC
-board. If that stop fires, the C21 row of `budget_caps.tsv` has to rise or a core array has to go;
-this folder changes neither on its own.
+The slices, and the arithmetic of each (also in the header of `runall.sh`): sunk 52 (core probe 1 x 2
+CPUs x 1:30 = 3; ICC probe shard 8 x 6:00 = 48; log check 1 x 0:40 = 0.67); cores 246 (4 arrays x 43
+tasks x 2 CPUs x a limit of at most 2,511 s, plus 2 core means at 2 x 1:00 and 2 checks); ICC 359 (14
+shards x 8 CPUs x a limit of at most 10,350 s, plus the metrics job at 20 x 1:49:29 = 36.5); grid 38
+(2 probes at 2 x 0:45, 2 batches of 42 tasks x 2 CPUs x a limit of at most 643 s, 2 checks, 1 mean).
+The sum is 695 of the 700 CPU-h of the C21 row of `tools/t434/budget_caps.tsv`. `runall.sh` refuses
+any submission that would take the sum of this folder's `JOBS.tsv` `cpu_h_cap` column above 700.
+
+The measurements the limits come from. Core arrays: the base core probe ran 1,839 s on 2 CPUs,
+MaxRSS 5.10 GB (`../../valpilot/probe.tsv`, Fir job 10528296_0), so 43 targets cost about 44 CPU-h a
+seed and a limit of 1.2 x 1,839 + 300 = 2,507 s makes the worst case 60. ICC: the base's seed-0 board
+measured 261.6 CPU-h over 8 shards and one metrics job (Fir jobs 10527932, 10528557 to 10528587,
+10528668). Shards ran 25.9 to 36.7 CPU-h; the reservation uses the measured maximum, 36.7, not the
+mean of 29.1, which is why a 16-way shard (half the work) is reserved at 23 and not at 15. The
+metrics job ran 5,224 s on 20 CPUs (29.0 CPU-h); its limit of 1:49:29 is 1.2 x that plus 300 s.
+
+D8, 2026-12-15. The ICC board runs in 16 shards, not 8. Options: (a) 8 shards at 8 CPUs and 32,000 MB,
+as `submit_icc.sh` does, (b) 8 shards on more cores and more memory, (c) 16 shards at the same 8
+cores. Reason: the base's 8-way shards peaked at 99.97 % of their 32,000 MB, and the strength arm adds
+a covariate path, so (a) invites an out-of-memory kill. Fir allows 4,000 MB a core, so (b) would mean
+more cores a shard and a worse worst case. Each 16-way shard holds about half the working set at the
+same 8 cores, and its worst case under D6 is 23 CPU-h, so the board fits its slice. The split nests:
+`slurm/onion_eval/predict.sh` gives request j to shard `j mod N`, so shard 0 of 8 is exactly shards 0
+and 8 of 16. The probe shard already submitted under the 8-way split therefore covers 2 of the 16, and
+`runall.sh` submits only the other 14. No request is predicted twice.
+
+D9, 2026-12-15, a foreman ruling I am recording, not a choice of mine. `runall.sh` writes the
+assay-median run directory (`O/runs_t434/strength_trainonly_median/seed0`) outside this results
+folder. That is allowed, because a checkpoint and the prediction store it feeds cannot live inside a
+tracked results folder: the vault contract caps a tracked file at 1 MB and `ckpt.pt` is 4 MB, and the
+core store it produces is far larger. `MANIFEST.tsv` names both cluster paths in its `where` column,
+so the folder still says where every byte it depends on lives.
 
 D7, 2026-12-15. No step of this chunk touches the blind split. The core jobs run `--split val`, and
 the ICC board's eval set `eval/eic_v1_3/evalset.json` has `include_blind` false (read on Fir,
 2026-12-15). The PI ruling of 2026-12-15, that a blind library takes its assay's training median
 strength, therefore binds no step here; it is a rule for the blind entry of a later chunk.
+
+D10, 2026-12-15. `MANIFEST.tsv` names the software kit that ran every job. Options: (a) trust that
+the kit on Fir matches this branch, (b) record the kit's commit sha. Reason: step 0 of `runall.sh`
+pushes kit `T434C21` only when Fir lacks it and never refreshes it, so an edit here after the first
+push leaves a kit that is not the reviewed body. Every run now copies the kit's own `.kit_stamp`
+(written by `tools/onion_kit/push_kit.sh`: kit id, the commit sha, the count of uncommitted files at
+push time, and the push time) into `kit_stamp.txt`, which `MANIFEST.tsv` hashes; `MANIFEST.tsv` also
+carries a `kit` row whose sha256 column holds that commit sha. A reader can therefore name the code
+that produced every number in this folder.
