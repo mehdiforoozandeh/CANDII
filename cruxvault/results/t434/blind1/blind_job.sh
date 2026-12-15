@@ -1,5 +1,5 @@
 #!/bin/bash
-# t434 C23 blind-entry job body (render, score, collect). Runs ON Nibi from a frozen kit (T434C23);
+# t434 C23 blind-entry job body (render, score, collect). Runs ON Nibi from a frozen kit (T434C23b);
 # submitted only by slurm/t434/submit_blind.sh. Every mode reads the blind truth or a blind core,
 # so each first runs `python -m tools.t434.core check-look --look $LOOK` (the gate stamp of the
 # look, written on the laptop after `prereg gate`), and the entry also checks that the recipe it

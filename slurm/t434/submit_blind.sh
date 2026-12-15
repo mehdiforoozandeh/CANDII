@@ -51,7 +51,7 @@ LOOKS=(blind1_moesm2 blind1_moesm4)
 LOOK=${LOOKS[0]}                     # the look the jobs name; both looks list every blind job
 
 O=/project/def-maxwl/mforooz/ONION
-KITID=${KITID:-T434C23}
+KITID=${KITID:-T434C23b}
 KIT=/project/def-maxwl/mforooz/onion_kit/$KITID
 RUN=base_mm_nd_trainval_blindavg     # run dir copies whose checkpoint reads the blind Average
 RECIPE_RUN=base_mm_nd_trainval       # recipe_v1.json trainval_run

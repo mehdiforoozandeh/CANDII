@@ -10,7 +10,9 @@
 #   bash runall.sh --status   the step reached, then one line per JOBS.tsv job; exits 0
 #
 # Order (each step runs only after the one before it is done):
-#   P1 kit     T434C23 on Nibi and Fir (tools/onion_kit/push_kit.sh when absent; never refreshed)
+#   P1 kit     T434C23b on Nibi, T434C23 on Fir (tools/onion_kit/push_kit.sh when absent). A kit
+#              is never refreshed in place; T434C23b is a new kit, pushed 2026-12-15 before any
+#              blind prediction existed, to carry the Average base-view fix (D44, D49)
 #   R  ridge   Fir t434_b1_ridge (training rows only; no look): submitted right after the kit,
 #              before the registration, so it overlaps the waits below
 #   P2 ckpts   train+val ckpt.pt, run.json, DONE of seeds 0-2: Fir -> laptop -> Nibi (4 MB each;
@@ -39,7 +41,7 @@ HERE=$(pwd)
 REPO=$(cd ../../../.. && pwd)
 PY=${PY:-/Users/mforooz/miniforge3/envs/candii/bin/python}
 SB="bash $REPO/slurm/t434/submit_blind.sh blind1"
-KITID=T434C23
+KITID=T434C23b
 KIT=/project/def-maxwl/mforooz/onion_kit/$KITID
 O=/project/def-maxwl/mforooz/ONION
 TV=$O/runs_t434/base_mm_nd_trainval
