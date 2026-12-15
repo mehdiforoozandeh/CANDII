@@ -20,8 +20,11 @@
 #   2. cores    once the core probe is COMPLETED: probe.tsv and plan.tsv from sacct; the array time
 #               limit is 1.2 x the measured elapsed plus 300 s, clamped so that the worst case fits
 #               the core slice; then the own-strength array of seeds 0, 1, 2, its two core-mean jobs
-#               and its progress check; then the assay-median run directory on Fir (DECISIONS.md D1)
-#               and its seed-0 array.
+#               and its progress check; then the assay-median run directory on Fir and its seed-0
+#               array. The assay-median mode lives in the CHECKPOINT, not in run.json: `load_run`
+#               of tools/minicandi/registry.py builds the model from `ck["config"]` and never reads
+#               run.json, so the directory gets a ckpt.pt whose `config.strength_mode` is
+#               `assay_median` and whose `state_dict` is identical, tensor for tensor (D1).
 #   3. icc      once the ICC probe is COMPLETED: the 14 remaining shards of a 16-way split and the
 #               metrics job. predict.sh assigns request j to shard `j mod N`, so shard 0 of 8 is
 #               exactly shards 0 and 8 of 16 (DECISIONS.md D8); the probe therefore covers 2 of the
@@ -29,20 +32,25 @@
 #               stops the run, so the metrics job never scores a store built from the survivors.
 #   4. grid     once a run's cores are finished: a scoring probe (task 0), then the batch of the
 #               rest (strength_arms_job.sh, tools.t434.arms score), own run with seeds 0,1,2 and
-#               the median run with seed 0; the median run first gets its one-member core mean (D4).
+#               the assay-median run with seed 0; that run first gets its one-member core mean (D4).
 #   5. pull     grid_own/, grid_median/ (< 100 kB a file) and scores/strength_trainonly_seed0.json
 #   6. report   report.py: pt_*.tsv, ARM.tsv, FORK5S.md, ICC_STRENGTH.md; then cost.tsv and
-#               MANIFEST.tsv once no job lives, and the MANIFEST check.
+#               MANIFEST.tsv once no job lives, and the MANIFEST check. report.py refuses to write
+#               a verdict for two per-target tables that are equal on every numeric column, and
+#               refuses the mode pair unless the two modes differ on the targets that have their
+#               own recorded strength (mode_targets.tsv).
 #
 # Budget. Cap 700 CPU-h, the C21 row of tools/t434/budget_caps.tsv. Every gate request is the honest
 # worst case, tasks x CPUs x the job's own time limit, never the expected cost (longrun decision D37,
 # 2026-12-15). Time limits are tightened until that worst case fits, and a step stops rather than
-# shrink a limit below 1.15 x its measurement. The slices, and the arithmetic behind each:
-#   sunk      52   core probe 1 x 2 x 1:30 = 3; ICC probe 8 x 6:00 = 48; log check 1 x 0:40 = 0.67
-#   cores    246   4 arrays x 43 x 2 x TL + 2 means x 2 x 1:00 + 2 checks x 1 x 0:40; TL <= 2511 s
-#   icc      359   14 shards x 8 x TL + metrics 20 x 1:49:29 = 36.5; shard TL <= 10350 s
-#   grid      38   2 probes x 2 x 0:45 + 2 batches x 42 x 2 x TL + 2 checks + 1 mean; TL <= 643 s
-# 52 + 246 + 359 + 38 = 695 of 700.
+# shrink a limit below 1.15 x its measurement. What the cap counts: a job that has finished counts
+# its measured cost (sacct ElapsedRaw x AllocCPUS), and every other job counts its worst case, so a
+# generous limit reserves the cap only while the job can still use it (ledger_cost.tsv per run).
+#   measured  188.4   the 17 jobs finished by 2026-12-15, cores and grids included
+#   live       48.0   the ICC probe shard, 8 x 6:00, still running
+#   redo       80.0   the assay-median array 61, its check 1, its core mean 2, its grid 2 + 1 + 13
+#   icc       359.0   14 shards x 8 x a limit of at most 10,350 s, plus metrics 20 x 1:49:29 = 36.5
+# 188.4 + 48 + 80 + 359 = 675 of 700.
 # ssh exit 69 or 255: the tunnel is down; run `hpc up fir`, then rerun.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -59,13 +67,16 @@ EV13=$O/eval/eic_v1_3/evalset.json
 EV_SHA=4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb
 REFS=$O/eval/eic_v1_3/baselines
 CAP=700
-CORES_SLICE=246
+CORES_SLICE=250
 ICC_SLICE=359
 GRID_SLICE=38
 MET_TIME=1:49:29; MET_CPUS=20; CAP_METRICS=37   # 20 x 1.8247 h = 36.5, rounded up
 N_SHARD=16; ICC_SHARDS=(1 2 3 4 5 6 7 9 10 11 12 13 14 15)   # 0 and 8 are the probe's two halves
 OWN_RUN=strength_trainonly
-MED_RUN=strength_trainonly_median
+MED_RUN=strength_trainonly_assaymedian
+MED_SFX=med2
+MED_TAG=median2
+BAD_MED_RUN=strength_trainonly_median   # the first try; its ckpt carried strength_mode = own (D1)
 CHROMS=chr1,chr8,chr21
 EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238
 SB="--account=def-maxwl --gres=none --export=ALL --exclude=$EXCL --parsable"
@@ -74,6 +85,7 @@ ISTORE=/scratch/mforooz/onion/pred_store/runs_t434/$OWN_RUN/same_view/seed0
 ISUB=$O/runs_t434/$OWN_RUN/seed0/p256_sv
 IPROBE=t434_c21_icc_s0_p0
 JB=$KIT/cruxvault/results/t434/arms/fork5_strength_scores/strength_arms_job.sh
+TERMINAL='COMPLETED|FAILED|CANCELLED|TIMEOUT|OUT_OF_MEMORY|NODE_FAIL|BOOT_FAIL|DEADLINE|PREEMPTED|REVOKED'
 
 remote() {
   local rc=0
@@ -88,15 +100,50 @@ states() { [ -n "$1" ] || { echo ""; return; }
   { remote "squeue -h -j $1 -o %T" || true; remote "sacct -S 2026-12-14 -j $1 -X -n -o State%20" || true; } | tr -s ' \n' ' '; }
 live() { case "$1" in *PENDING*|*RUNNING*|*REQUEUED*|*CONFIGURING*|*COMPLETING*|*SUSPENDED*) return 0 ;; esac; return 1; }
 hms() { awk -v s="$1" 'BEGIN{printf "%d:%02d:%02d", s/3600, (s%3600)/60, s%60}'; }
-spent() { [ -f JOBS.tsv ] && awk -F'\t' 'NR>1{s += $7} END{printf "%.1f", s + 0}' JOBS.tsv || echo 0; }
+
+# ledger_cost.tsv: one row a recorded job with its state, its measured CPU-h and what it charges the
+# cap -- the measurement once it has finished, its worst-case reservation while it can still run.
+ledger_cost() {
+  [ -s JOBS.tsv ] || { printf 'name\tjob_id\tstate\tmeasured_cpu_h\tcharged_cpu_h\n' > ledger_cost.tsv; return; }
+  local ids
+  ids=$(tail -n +2 JOBS.tsv | cut -f3 | paste -sd, -)
+  remote "sacct -S 2026-12-14 -j $ids -X -n -P -o JobID,State,ElapsedRaw,AllocCPUS" > .sacct.tmp
+  "$PY" - .sacct.tmp JOBS.tsv "$TERMINAL" > ledger_cost.tsv <<'EOF'
+import csv, re, sys
+sacct, jobs, term = sys.argv[1], sys.argv[2], sys.argv[3]
+cost, livejob = {}, {}
+for line in open(sacct):
+    f = line.rstrip("\n").split("|")
+    if len(f) < 4 or not f[0]:
+        continue
+    jid = f[0].split("_")[0].split(".")[0]
+    try:
+        cost[jid] = cost.get(jid, 0.0) + float(f[2]) * float(f[3]) / 3600
+    except ValueError:
+        pass
+    if not re.match(f"^({term})", f[1]):
+        livejob[jid] = f[1]
+w = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
+w.writerow(["name", "job_id", "state", "measured_cpu_h", "charged_cpu_h"])
+for r in csv.DictReader(open(jobs), delimiter="\t"):
+    jid, cap = r["job_id"], float(r["cpu_h_cap"])
+    m = cost.get(jid, 0.0)
+    st = livejob.get(jid, "finished")
+    w.writerow([r["name"], jid, st, f"{m:.2f}", f"{m:.2f}" if st == "finished" else f"{cap:.2f}"])
+EOF
+  rm -f .sacct.tmp
+}
+reserved() { [ -s ledger_cost.tsv ] && awk -F'\t' 'NR>1{s += $5} END{printf "%.1f", s + 0}' ledger_cost.tsv || echo 0; }
+RESERVED=0
 # the folder's own hard stop, beside the global `budget gate`
 guard() {  # guard <worst case cpu-h> <what>
-  awk -v s="$(spent)" -v a="$1" -v c=$CAP 'BEGIN{exit !(s + a <= c)}' \
-    || { echo "STOP: $2 (+$1 CPU-h worst case) would take this folder to $(awk -v s="$(spent)" -v a="$1" 'BEGIN{printf "%.1f", s + a}') CPU-h, above the C21 cap of $CAP; nothing submitted. Raise the C21 row of tools/t434/budget_caps.tsv or drop a step." >&2; exit 1; }
+  awk -v s="$RESERVED" -v a="$1" -v c=$CAP 'BEGIN{exit !(s + a <= c)}' \
+    || { echo "STOP: $2 (+$1 CPU-h worst case) would take this folder to $(awk -v s="$RESERVED" -v a="$1" 'BEGIN{printf "%.1f", s + a}') CPU-h, above the C21 cap of $CAP; nothing submitted. Raise the C21 row of tools/t434/budget_caps.tsv or drop a step." >&2; exit 1; }
 }
 record() {  # name job_id array cpus time cap
   [ -f JOBS.tsv ] || printf 'name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n' > JOBS.tsv
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$H" "$2" "$3" "$4" "$5" "$6" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> JOBS.tsv
+  RESERVED=$(awk -v s="$RESERVED" -v a="$6" 'BEGIN{printf "%.1f", s + a}')
 }
 # submit a job of this folder (the grid and ICC jobs). submit_core.sh submits the core jobs itself;
 # its own reservations are already worst cases (a mean is 2 x 1:00 = 2, a check 1 x 0:40 = 0.67).
@@ -125,6 +172,7 @@ core() {  # core <run> <seeds> <suffix> <worst case per seed> <time> [extra env 
      CAP_PER_SEED="$cap" NAME_SUFFIX="$sfx" "$@" \
      bash slurm/t434/submit_core.sh "$run" "$seeds" val "$CHROMS" fir \
        arms/fork5_strength_scores) >&2
+  RESERVED=$(awk -v s="$RESERVED" -v a="$((cap * n + extra))" 'BEGIN{printf "%.1f", s + a}')
 }
 # the step reached: 0 nothing, 1 kit and probes, 2 core probe measured, 3 cores submitted,
 # 4 ICC submitted, 5 grids submitted, 6 report written, 7 cost and manifest written
@@ -132,21 +180,21 @@ step_now() {
   local s=0
   if [ -f JOBS.tsv ]; then s=1; fi
   if [ -s probe.tsv ]; then s=2; fi
-  if [ -n "$(jobid t434_core_${MED_RUN}_s0_val_med)" ]; then s=3; fi
+  if [ -n "$(jobid t434_core_${MED_RUN}_s0_val_${MED_SFX})" ]; then s=3; fi
   if [ -n "$(jobid t434_c21_icc_s0_metrics)" ]; then s=4; fi
-  if [ -n "$(jobid t434_c21_grid_median_batch)" ]; then s=5; fi
+  if [ -n "$(jobid t434_c21_grid_${MED_TAG}_batch)" ]; then s=5; fi
   if [ -s ARM.tsv ]; then s=6; fi
   if [ -s MANIFEST.tsv ]; then s=7; fi
   echo "$s"
 }
 
 if [ "${1:-}" = --status ]; then
-  echo "fork5_strength_scores: step $(step_now) of 7 reached ($(spent) of $CAP CPU-h reserved)"
+  if [ -s JOBS.tsv ]; then ledger_cost; fi
+  RESERVED=$(reserved)
+  echo "fork5_strength_scores: step $(step_now) of 7 reached ($RESERVED of $CAP CPU-h charged)"
   if [ ! -s JOBS.tsv ]; then echo "fork5_strength_scores: no job recorded"; exit 0; fi
-  tail -n +2 JOBS.tsv | while IFS=$'\t' read -r name cl id arr _c _t cap sub; do
-    st=$(ssh -o BatchMode=yes "$cl" "sacct -S 2026-12-14 -j $id -X -n -o State%20 | sort | uniq -c | tr -s ' ' | paste -sd' ' -" </dev/null 2>/dev/null) \
-      || st="UNKNOWN (ssh to $cl failed: run 'hpc up $cl')"
-    echo "fork5_strength_scores $name $cl $id array=$arr cap=$cap submitted=$sub: ${st:-not in sacct yet}"
+  tail -n +2 ledger_cost.tsv | while IFS=$'\t' read -r name id st meas chg; do
+    echo "fork5_strength_scores $name fir $id $st: measured $meas CPU-h, charged $chg"
   done
   exit 0
 elif [ -n "${1:-}" ]; then
@@ -166,6 +214,8 @@ got=$(remote "sha256sum $EV13" | awk '{print $1}')
 [ "$got" = "$EV_SHA" ] || { echo "eval set $EV13 has sha256 $got, want $EV_SHA" >&2; exit 1; }
 remote "test -f $O/runs_t434/$OWN_RUN/seed0/DONE" \
   || { echo "$O/runs_t434/$OWN_RUN/seed0/DONE is missing (C19 training)" >&2; exit 1; }
+if [ -s JOBS.tsv ]; then ledger_cost; fi
+RESERVED=$(reserved)
 
 # 1. probes: one core task and one ICC shard, both at real scale
 PNAME=t434_core_${OWN_RUN}_s0_val_probe
@@ -199,7 +249,9 @@ if [ ! -s probe.tsv ]; then
     esac
   fi
 fi
-if [ -s probe.tsv ] && [ -z "$(jobid t434_core_${OWN_RUN}_s0_val_own)" ]; then
+# plan.tsv is written from the probe whether or not the arrays still need submitting, because
+# the assay-median step reads its time limit and its worst case from it.
+if [ -s probe.tsv ] && [ ! -s plan.tsv ]; then
   read -r PE PCH <<< "$(awk -F'\t' 'NR==2{print $3, $5}' probe.tsv)"
   # The array's time limit is 1.2 x the measurement plus 300 s, clamped so that 4 arrays of NT tasks
   # on 2 CPUs, plus 2 means and 2 checks, stay inside the core slice. The gate request below is that
@@ -213,32 +265,47 @@ if [ -s probe.tsv ] && [ -z "$(jobid t434_core_${OWN_RUN}_s0_val_own)" ]; then
       "$(awk -v p="$PERSEED" 'BEGIN{printf "%.1f", 4 * p + 6}')"; } > plan.tsv
   awk -v t="$TLS" -v e="$PE" 'BEGIN{exit !(t >= 1.15 * e)}' \
     || { echo "STOP: the core slice of $CORES_SLICE CPU-h allows a time limit of only $TLS s against a measured $PE s, below the 1.15 safety factor; nothing more submitted. Raise the C21 row of tools/t434/budget_caps.tsv or drop a core array." >&2; exit 1; }
-  core "$OWN_RUN" 0,1,2 own "$PERSEED" "$(hms "$TLS")"
 fi
-# the assay-median run directory, then its seed-0 array (DECISIONS.md D1)
-if [ -s plan.tsv ] && [ -z "$(jobid t434_core_${MED_RUN}_s0_val_med)" ]; then
-  if ! remote "test -f $O/runs_t434/$MED_RUN/seed0/run.json"; then
+if [ -s plan.tsv ] && [ -z "$(jobid t434_core_${OWN_RUN}_s0_val_own)" ]; then
+  core "$OWN_RUN" 0,1,2 own "$(awk -F'\t' '$1=="worst_case_per_seed_cpu_h"{print $2}' plan.tsv)" \
+    "$(hms "$(awk -F'\t' '$1=="array_time_limit_s"{print $2}' plan.tsv)")"
+fi
+# the assay-median run directory, then its seed-0 array. The mode has to be in the checkpoint: D1.
+if [ -s plan.tsv ] && [ -z "$(jobid t434_core_${MED_RUN}_s0_val_${MED_SFX})" ]; then
+  if ! remote "test -f $O/runs_t434/$MED_RUN/seed0/ckpt.pt"; then
     SRC=$O/runs_t434/$OWN_RUN/seed0; DST=$O/runs_t434/$MED_RUN/seed0
     TMP=$(mktemp -d)
-    rsync -q -e 'ssh -o BatchMode=yes' "$H:$SRC/run.json" "$TMP/run.json"
-    "$PY" - "$TMP/run.json" <<'EOF'
+    rsync -q -e 'ssh -o BatchMode=yes' "$H:$SRC/ckpt.pt" "$H:$SRC/run.json" "$TMP/"
+    "$PY" - "$TMP/ckpt.pt" "$TMP/run.json" <<'EOF'
 import json, sys
-p = sys.argv[1]
-d = json.load(open(p))
-assert d["config"]["strength_mode"] == "own", d["config"]["strength_mode"]
+import torch
+ckp, runp = sys.argv[1], sys.argv[2]
+ck = torch.load(ckp, map_location="cpu", weights_only=False)
+assert ck["config"]["strength_mode"] == "own", ck["config"]["strength_mode"]
+before = {k: v for k, v in ck["state_dict"].items()}
+ck["config"] = dict(ck["config"])
+ck["config"]["strength_mode"] = "assay_median"
+torch.save(ck, ckp)
+back = torch.load(ckp, map_location="cpu", weights_only=False)
+assert back["config"]["strength_mode"] == "assay_median"
+assert back["state_dict"].keys() == before.keys()
+assert all(torch.equal(back["state_dict"][k], before[k]) for k in before), "state_dict changed"
+assert back["param_count"] == ck["param_count"]
+d = json.load(open(runp))
 d["config"]["strength_mode"] = "assay_median"
-d["c21_note"] = ("copy of strength_trainonly/seed0 with strength_mode = assay_median; same ckpt.pt; "
-                 "written by cruxvault/results/t434/arms/fork5_strength_scores/runall.sh")
-json.dump(d, open(p, "w"), indent=1)
+d["c21_note"] = ("copy of strength_trainonly/seed0; the mode lives in ckpt.pt config, which "
+                 "registry.load_run reads; state_dict identical tensor for tensor")
+json.dump(d, open(runp, "w"), indent=1)
+print(f"rewrote the checkpoint config, {len(before)} tensors unchanged", file=sys.stderr)
 EOF
-    remote "mkdir -p $DST && cp -n $SRC/ckpt.pt $SRC/DONE $DST/" >/dev/null
-    rsync -q -e 'ssh -o BatchMode=yes' "$TMP/run.json" "$H:$DST/run.json"
+    remote "mkdir -p $DST && cp -n $SRC/DONE $DST/" >/dev/null
+    rsync -q -e 'ssh -o BatchMode=yes' "$TMP/ckpt.pt" "$TMP/run.json" "$H:$DST/"
     rm -rf "$TMP"
-    echo "wrote fir:$DST (assay_median mode, same checkpoint)" >&2
+    echo "wrote fir:$DST (assay_median in the checkpoint's own config)" >&2
   fi
   PERSEED=$(awk -F'\t' '$1=="worst_case_per_seed_cpu_h"{print $2}' plan.tsv)
   T=$(awk -F'\t' -v k="t434_core_${OWN_RUN}_s0_val_own" 'NR>1 && $1==k{print $6}' JOBS.tsv)
-  core "$MED_RUN" 0 med "$PERSEED" "$T" NO_MEAN=1
+  core "$MED_RUN" 0 "$MED_SFX" "$PERSEED" "$T" NO_MEAN=1
 fi
 
 # 3. ICC: the 14 remaining shards of the 16-way split, then the metrics job
@@ -277,7 +344,7 @@ fi
 
 # 4. grid scoring, per run, once that run's cores are finished
 rsync -q -e 'ssh -o BatchMode=yes' targets.tsv "$H:$W/targets.tsv"
-grid_for() {  # grid_for <run> <grid dir> <seeds> <tag> <n finished cores needed> [mean seeds]
+grid_for() {  # grid_for <run> <remote grid dir> <seeds> <tag> <n cores needed> [mean seeds]
   local run=$1 gd=$2 seeds=$3 tag=$4 want=$5 meanseeds=${6:-}
   local done_n
   done_n=$(remote "ls $STORE/$run/ens_arithmetic/val/*.h5.done 2>/dev/null | wc -l" | tr -d ' ')
@@ -317,18 +384,23 @@ grid_for() {  # grid_for <run> <grid dir> <seeds> <tag> <n finished cores needed
   fi
 }
 grid_for "$OWN_RUN" grid_own 0,1,2 own "$NT"
-grid_for "$MED_RUN" grid_median 0 median "$NT" 0
+grid_for "$MED_RUN" "grid_$MED_TAG" 0 "$MED_TAG" "$NT" 0
 
-# 5. pull
+# 5. pull. Local grid_median always holds the current assay-median grid, whatever remote directory
+# produced it; the first try's remote grid_median is left on scratch, superseded.
 mkdir -p grid_own grid_median scores
-for g in own median; do
-  n=$(remote "ls $W/grid_$g/*.tsv 2>/dev/null | wc -l" | tr -d ' ')
+pull_grid() {  # pull_grid <remote dir> <local dir>
+  local n
+  n=$(remote "ls $W/$1/*.tsv 2>/dev/null | wc -l" | tr -d ' ')
   if [ "${n:-0}" -gt 0 ]; then
-    rsync -q -e 'ssh -o BatchMode=yes' "$H:$W/grid_$g/" "grid_$g/" --include='*.tsv' --exclude='*'
+    rsync -rq -e 'ssh -o BatchMode=yes' --include='*.tsv' --exclude='*' "$H:$W/$1/" "$2/"
   fi
-  have=$(find "grid_$g" -maxdepth 1 -name '*.tsv' | wc -l | tr -d ' ')
-  if [ "$have" -ne "$NT" ]; then BLOCKED+=("PENDING grid_$g: $have of $NT target files"); fi
-done
+  local have
+  have=$(find "$2" -maxdepth 1 -name '*.tsv' | wc -l | tr -d ' ')
+  if [ "$have" -ne "$NT" ]; then BLOCKED+=("PENDING $2: $have of $NT target files"); fi
+}
+pull_grid grid_own grid_own
+pull_grid "grid_$MED_TAG" grid_median
 if [ ! -s scores/${OWN_RUN}_seed0.json ]; then
   if remote "test -s $ISUB/SCORED"; then
     rsync -q -e 'ssh -o BatchMode=yes' "$H:$ISUB/scores.json" scores/${OWN_RUN}_seed0.json.tmp
@@ -346,15 +418,17 @@ fi
 # 6. report
 OWN_N=$(find grid_own -maxdepth 1 -name '*.tsv' | wc -l | tr -d ' ')
 MED_N=$(find grid_median -maxdepth 1 -name '*.tsv' | wc -l | tr -d ' ')
-if [ "$OWN_N" -eq "$NT" ] && [ "$MED_N" -eq "$NT" ]; then
+if [ "$OWN_N" -eq "$NT" ]; then
   (cd "$REPO" && PYTHONPATH="$REPO/src:$REPO" "$PY" "$HERE/report.py") >&2
 fi
 ALL=$(awk -F'\t' 'NR>1{printf "%s%s", s, $3; s=","}' JOBS.tsv)
-if [ -s ARM.tsv ] && ! live "$(states "$ALL")"; then
-  C=$(remote "sacct -S 2026-12-14 -j $ALL -X -n -P -o ElapsedRaw,AllocCPUS" | awk -F'|' '{s += $1 * $2} END{printf "%.2f", s / 3600}')
-  { printf 'cost_cpu_h\t%s\nworst_case_reserved_cpu_h\t%s\ncap_cpu_h\t%s\n' "$C" "$(spent)" "$CAP"; } > cost.tsv
-  OUTS=(targets.tsv probe.tsv plan.tsv icc_plan.tsv JOBS.tsv cost.tsv kit_stamp.txt ARM.tsv
-        FORK5S.md pt_strength_own.tsv pt_strength_own_seed0.tsv pt_strength_median_seed0.tsv)
+if [ -s ARM.tsv ] && [ "$MED_N" -eq "$NT" ] && ! live "$(states "$ALL")"; then
+  ledger_cost
+  { printf 'cost_cpu_h\t%s\ncharged_cpu_h\t%s\ncap_cpu_h\t%s\n' \
+      "$(awk -F'\t' 'NR>1{s += $4} END{printf "%.2f", s}' ledger_cost.tsv)" "$(reserved)" "$CAP"; } > cost.tsv
+  OUTS=(targets.tsv mode_targets.tsv probe.tsv plan.tsv icc_plan.tsv JOBS.tsv ledger_cost.tsv
+        cost.tsv kit_stamp.txt ARM.tsv FORK5S.md pt_strength_own.tsv pt_strength_own_seed0.tsv
+        pt_strength_median_seed0.tsv)
   if [ -s ICC_STRENGTH.md ]; then OUTS+=(ICC_STRENGTH.md scores/${OWN_RUN}_seed0.json); fi
   while IFS= read -r f; do OUTS+=("$f"); done < <(find grid_own grid_median -maxdepth 1 -name '*.tsv' | sort)
   { printf 'path\tbytes\tsha256\twhere\n'
@@ -362,7 +436,9 @@ if [ -s ARM.tsv ] && ! live "$(states "$ALL")"; then
     printf 'kit\t\t%s\tfir:%s (git sha of the kit that ran every job)\n' \
       "$(awk '{for (i = 1; i <= NF; i++) if ($i ~ /^git=/) {sub(/^git=/, "", $i); print $i}}' kit_stamp.txt)" "$KIT"
     printf 'pred_store\t\t\tfir:%s\n' "$ISTORE"
-    printf 'cores\t\t\tfir:%s/{%s,%s}\n' "$STORE" "$OWN_RUN" "$MED_RUN"; } > MANIFEST.tsv
+    printf 'cores\t\t\tfir:%s/{%s,%s}\n' "$STORE" "$OWN_RUN" "$MED_RUN"
+    printf 'runs\t\t\tfir:%s/runs_t434/{%s,%s}/seed0 (and the superseded %s)\n' \
+      "$O" "$OWN_RUN" "$MED_RUN" "$BAD_MED_RUN"; } > MANIFEST.tsv
 fi
 if [ -s MANIFEST.tsv ]; then
   bad=0; nrow=0
@@ -374,6 +450,6 @@ if [ -s MANIFEST.tsv ]; then
   echo "check: $((nrow - bad)) of $nrow outputs match MANIFEST.tsv"
   [ "$bad" = 0 ]
 fi
-echo "fork5_strength_scores: step $(step_now) of 7, $(spent) of $CAP CPU-h reserved"
+echo "fork5_strength_scores: step $(step_now) of 7, $RESERVED of $CAP CPU-h charged"
 for b in ${BLOCKED[@]+"${BLOCKED[@]}"}; do echo "$b"; done
 exit 0
