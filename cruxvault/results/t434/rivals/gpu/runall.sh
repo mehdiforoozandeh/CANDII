@@ -106,7 +106,7 @@ trained() {
     awk -v s="$step" -v e="$spe" 'BEGIN{printf "%s\t%s\t%.3f\n", s, e, s / e}'
   else
     printf '%s\n' "$log" | sed -n 's/.*train: \({"steps_run".*}\)$/\1/p' | tail -1 \
-      | python3 -c 'import json,sys; d=json.load(sys.stdin); print(f"{d[\"step\"]}\t{d[\"steps_per_epoch\"]}\t{d[\"epochs\"]:.3f}")'
+      | python3 -c 'import json,sys; d=json.load(sys.stdin); print("%s\t%s\t%.3f" % (d["step"], d["steps_per_epoch"], d["epochs"]))'
   fi
 }
 
