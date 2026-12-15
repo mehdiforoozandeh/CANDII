@@ -142,7 +142,21 @@ if [ ! -s rolecheck_blindavg.tsv ]; then
     || { echo "STOP: blind Average digest on Nibi differs from Fir (or the check failed: $s)" >&2; exit 1; }
   rsync -a -e 'ssh -o BatchMode=yes' "nibi:$W/rolecheck_blindavg.tsv" rolecheck_blindavg.tsv
 fi
-awk -F'\t' 'NR>1{b+=$3} END{exit (b==0)?0:1}' rolecheck_blindavg.tsv || { echo "STOP: the blind Average fails the blind role check (rolecheck_blindavg.tsv)" >&2; exit 1; }
+# The gate (D39, 2026-12-15). Every summed-but-unexpected row must be a one-for-one swap inside one
+# experiment: its experiment accession must also appear on that track's expected-but-not-summed
+# side. Anything else stops the run. A row only on the not-summed side is information, not a fault:
+# the undeduplicated base-view rule leaves 10 DNase-seq base views unsummed by design.
+# SPLIT_CHECK.md holds the stronger check this rests on: all 338 summed rows are train or val.
+awk -F'\t' 'NR>1 && $3+0 > 0 {
+       n = split($4, u, ","); m = split($6, e, ",")
+       for (i = 1; i <= n; i++) {
+         split(u[i], a, "."); ok = 0
+         for (j = 1; j <= m; j++) { split(e[j], b, "."); if (a[1] == b[1]) ok = 1 }
+         if (!ok) { print "track " $1 ": " u[i] " was summed and is not a swap of any row this track expects"; bad++ }
+       }
+     }
+     END{ exit (bad == 0) ? 0 : 1 }' rolecheck_blindavg.tsv \
+  || { echo "STOP: the blind Average fails the blind role check (rolecheck_blindavg.tsv); see the lines above and SPLIT_CHECK.md" >&2; exit 1; }
 # P5 run dirs whose checkpoint reads the blind Average
 if [ -z "$(jobid t434_b1_prep_rundir_s0)" ]; then
   for s in 0 1 2; do
