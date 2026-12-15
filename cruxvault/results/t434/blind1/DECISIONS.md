@@ -64,3 +64,20 @@ row was read and no job was submitted in this phase.
     probe's projection is above it.
 
 Blind looks so far: 30
+
+## 2026-12-15, foreman: the first blind probe failed and was retried
+
+Probe job 30424898 on Nibi ended FAILED after 48 s with
+`FileNotFoundError: /project/def-maxwl/mforooz/ONION/runs_t434/mm_tracks_eic_v1_3_nd.tsv`.
+The checkpoints' config names that measurement-model track table, 129,289 bytes, and step P2
+copied only `ckpt.pt`, `run.json` and `DONE`, so the table was never on Nibi. Nothing was
+predicted and no blind data was read: the job died while building the model.
+
+Fixed by adding step P2b, which copies the table the same way as the checkpoints and checks its
+md5 on both sides (Fir and Nibi now both read `39a359cabc385b409bfe2b4ec177f8c2`). The failed row
+keeps its place in `JOBS.tsv` under the name
+`..._blind_probe_attempt1_failed_missing_track_table`, so its reservation stays counted and the
+canonical name is free for the retry.
+
+The look is not spent twice. `prereg` counts a look, not a job, and both looks were already
+`submitted` before this probe ran.

@@ -118,6 +118,20 @@ for s in 0 1 2; do
     echo "copied ckpt seed $s to Nibi (md5 $a)"
   fi
 done
+# P2b the measurement-model track table the checkpoints' config names (129 kB; never a dataset).
+# The seed copies above do not carry it, and without it every blind core dies on a missing file.
+MMT=$O/runs_t434/mm_tracks_eic_v1_3_nd.tsv
+a=$(remote fir "md5sum $MMT" | awk '{print $1}')
+b=$(remote nibi "md5sum $MMT 2>/dev/null" | awk '{print $1}' || true)
+if [ -z "$a" ]; then echo "STOP: fir:$MMT missing" >&2; exit 1; fi
+if [ "$a" != "$b" ]; then
+  t=$(mktemp -d); rsync -a -e 'ssh -o BatchMode=yes' "fir:$MMT" "$t/"
+  remote nibi "mkdir -p $(dirname $MMT)" >/dev/null
+  rsync -a -e 'ssh -o BatchMode=yes' "$t/$(basename $MMT)" "nibi:$MMT"; rm -rf "$t"
+  b=$(remote nibi "md5sum $MMT" | awk '{print $1}')
+  [ "$a" = "$b" ] || { echo "STOP: the track table md5 differs after the copy" >&2; exit 1; }
+  echo "copied the measurement-model track table to Nibi (md5 $a)"
+fi
 # P3 Globus (a person)
 miss=""
 remote nibi "test -s $BAVG" || miss="$miss fir:$BAVG (9.3 GB)"

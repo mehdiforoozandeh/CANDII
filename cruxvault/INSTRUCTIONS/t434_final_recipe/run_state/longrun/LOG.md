@@ -30,3 +30,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-15T09:45Z Blind role check stopped the entry on 1 of 338 rows. Verified on Fir: 294 train, 44 val, 0 blind. The mismatch is a within-experiment replicate swap (ENCSR806XIU, C25, H3K4me2, val). Gate narrowed (D39); entry advanced to the run directories, Nibi 30419081/86/91.
 - 2026-12-15T09:45Z glossary: blocked reply with c25
 - 2026-12-15T11:48Z Freeze list appended on Nibi (D40, backup kept). Blind entry gates open, both looks committed, first blind probe submitted. ChromImpute complete: count CRPS 1.2935, oracle-scaled 1.1824, pooled PIT deviation 0.0536, worst stratum 0.1118, n=41.
+- 2026-12-15T11:58Z Blind probe 30424898 FAILED in 48 s: missing measurement-model track table on Nibi. Copied it (md5 matches both sides), added step P2b to the script (D41), resubmitted as 30425141.

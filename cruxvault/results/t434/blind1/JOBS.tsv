@@ -4,4 +4,5 @@ t434_b1_prep_bavgcheck	nibi	30418295		2	1:00:00	2	2026-12-15T09:32:13Z
 t434_b1_prep_rundir_s0	nibi	30419081		1	0:30:00	1	2026-12-15T09:44:47Z
 t434_b1_prep_rundir_s1	nibi	30419086		1	0:30:00	1	2026-12-15T09:44:51Z
 t434_b1_prep_rundir_s2	nibi	30419091		1	0:30:00	1	2026-12-15T09:44:55Z
-t434_core_base_mm_nd_trainval_blindavg_s0_blind_probe	nibi	30424898	0	2	24:00:00	48	2026-12-15T11:48:06Z
+t434_core_base_mm_nd_trainval_blindavg_s0_blind_probe_attempt1_failed_missing_track_table	nibi	30424898	0	2	24:00:00	48	2026-12-15T11:48:06Z
+t434_core_base_mm_nd_trainval_blindavg_s0_blind_probe	nibi	30425141	0	2	24:00:00	48	2026-12-15T11:58:26Z
