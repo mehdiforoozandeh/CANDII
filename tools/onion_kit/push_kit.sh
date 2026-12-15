@@ -74,7 +74,14 @@ fi
 ssh -O check "$CLUSTER" >/dev/null 2>&1 || {
   echo "push_kit: no live connection to $CLUSTER. Run: hpc up $CLUSTER" >&2; exit 69; }
 "${SSH[@]}" "$CLUSTER" "mkdir -p '$DEST'" 2>/dev/null || { echo "push_kit: cannot create $DEST on $CLUSTER" >&2; exit 1; }
-"${RSYNC[@]}"
+# rsync runs --delete --delete-excluded, and `wheels` and .kit_stamp exist only on the
+# destination, so a push that dies inside rsync can leave the kit stripped of them. The kit
+# then looks complete but installs nothing (blind probe attempt 4, 2026-12-15). Report it.
+if ! "${RSYNC[@]}"; then
+  echo "push_kit: rsync FAILED. $CLUSTER:$DEST may now be missing wheels and .kit_stamp;"
+  echo "push_kit: the kit is NOT usable. Re-run this push until it succeeds." >&2
+  exit 1
+fi
 "${SSH[@]}" "$CLUSTER" "set -e; cd '$DEST'; ln -sfn '$KITS/wheels' wheels; printf '%s\n' '$STAMP' > .kit_stamp;
   n=\$(ls '$KITS/wheels' 2>/dev/null | wc -l); [ \"\$n\" -gt 0 ] || echo 'push_kit: WARNING $KITS/wheels is empty on $CLUSTER'" 2>/dev/null
 echo "pushed $NFILES files to $CLUSTER:$DEST ($STAMP)"
