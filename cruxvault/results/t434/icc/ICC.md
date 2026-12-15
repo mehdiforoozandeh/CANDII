@@ -43,3 +43,65 @@ Per-seed values (seeds 0, 1, 2):
 - subset_pairs_gap_closed: 1.67883, 1.6933, 1.65614
 
 Blind looks so far: 30
+
+## C27 (2026-12-15): scoring the frozen recipe on this board
+
+PI ruling: score the frozen recipe here, and carry a second arm without the neighbour-cell ridge.
+Worst case was put at 672 CPU-h (8 shards x 28 CPU-h cap x 3 seeds, from `JOBS.tsv`).
+
+**That worst case does not apply.** C9 kept the prediction stores
+(`ONION_KEEP_PRED_STORE=1`, `DECISIONS.md`), and all three survive:
+`/scratch/mforooz/onion/pred_store/runs_t434/base_mm_nd_trainonly/same_view/seed{0,1,2}`, 50 GB and
+1584 files each. A recipe arm is therefore a store-to-store transform plus one metrics job, which
+C14 already measured (`sacct`, Fir): `icc_dist fit` 11:25 x 8 CPUs = 1.5 CPU-h, `write` 10:45 x 4 =
+0.7 CPU-h, `metrics` 1:23:01 x 24 = 33.2 CPU-h. About 38 CPU-h an arm, measured, not 224 + 36.
+
+### Three of the recipe's five steps carry over to this board; two do not
+
+The recipe was frozen against the EIC validation and blind boards, which score a **-log10 p signal
+track**. This board scores a **count distribution**, a Negative Binomial `(n, mu)` per bin. The
+steps do not all survive the change of space.
+
+| recipe step | carries over | why |
+|---|---|---|
+| `ensemble: arithmetic` over seeds 0-2 | yes | `onion_eval/ensemble_store.py combine` with no dispersion factors already does it (moment matching). No new code. |
+| `cap: ceiling` per assay | yes | `recipe.counts` clips the core `v` at the ceiling *before* converting to counts (`mu0 = v T d / G_BP`, then single-end deduplication), so here it is a clip of `mu` at that ceiling's count value. `tools/t434/icc_recipe.py cap`, which calls `recipe.counts` itself rather than copying the conversion. Only H3K27me3 (5.0), H3K4me1 (10.0) and H4K20me1 (10.0) carry a ceiling; every other assay is `null`. |
+| `cross_cell: {late, 0.625}` | in principle | the blend `v = expm1(w log1p(v_model) + (1-w) log1p(v_ridge))` is a per-bin map of the core, and `mu` is proportional to the core for a fixed track. But it needs a ridge at **this board's bins**, and no genome-wide ridge exists yet (below). |
+| `height: rho` per class | **no** | `recipe.cmd_materialize` applies `shrink(render(...), m, rho)`, and `render` returns -log10 p, not counts. Shrinking a -log10 p track toward its mean is not a map of the count mean, so the recipe's rho values (0.7339 accessibility, 0.5602 broad active, 0.3123 repressive, 0.7010 sharp active), fitted on the validation grid in signal space, have no meaning for a count NB. |
+| `icc_distribution: calibrated_nb` | n/a | this board's own step, already measured on seed 0 by C14 (fork 13). |
+
+The count-space analogue of the rho step is not new either: it is fork 13's **measured and
+rejected** arm `shrink_mu_keep_n` (`arms/fork13/ICC_DIST.md`), whose rho is a different rule
+(per-assay mean of `max(Pearson(mu, y), 0)`) with different values. It lost to `calibrated_nb` on
+`count_crps` (1.206 against 1.136) and on `pit_deviation_pooled` (0.0571 against 0.0214).
+
+`tools/t434/icc_recipe.py` therefore **refuses** a recipe whose rho is not 1, and refuses late
+fusion while no ridge exists, instead of inventing a count-space rho. Scoring "the frozen recipe"
+here needs the PI to say which of two things the arm is: the recipe minus its rho step, or the
+recipe with fork 13's count-space rho substituted. The second is a different method, not the
+frozen recipe.
+
+### `cross_cell.store` is not unresolved
+
+The empty string is read as "take the store named on the command line":
+`recipe.cmd_materialize` does `store = recipe["cross_cell"].get("store") or a.fused_store`. The
+validation board passes `--fused-store /scratch/mforooz/t434/valboard/cores_late`, built by its own
+`t434_vb_fusion` array, which has not been submitted -- stage A was still running on 2026-12-15
+(54 of 129 core tasks COMPLETED, 12 RUNNING, 3 PENDING). The only ridge that exists is fork 8's, on
+chr1, chr8 and chr21 only, and this board's 256 regions span all 23 chromosomes (chr1 22 regions,
+chr2 21, chr3 24, ... chrX 11). A ridge for this board has to be built, and that cost is not in the
+672 CPU-h figure either.
+
+### Identity of anything produced here
+
+The three C9 score files carry `evalset_sha256 4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafff
+afe45be4005ab7cb` and `tables /project/def-maxwl/mforooz/ONION/tables/eic_v1_3`
+(`tables_sha256 8a1b1b32...`, the eval set's own `tables_sha256`). Every store written by C27
+descends from those same stores and is scored against the same `evalset.json`, so the pair is
+carried unchanged; `icc_recipe.write_store` copies `STORE.json`'s identity keys and rewrites
+`PREDICTED_0of1.json` from them, as `icc_dist.write_store` does.
+
+The board's 43 `leave_one_assay_out` targets are the same 43 validation targets as the genome-wide
+board (`valboard/targets.tsv`); the first is `ENCSR234YIU.pooled.uniform.base` = C02M22 in both.
+There are also 20 `accessibility_only` targets, which the cap step treats the same way, the ceiling
+being a property of the assay.

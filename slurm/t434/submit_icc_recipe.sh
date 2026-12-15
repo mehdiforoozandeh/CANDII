@@ -1,0 +1,80 @@
+#!/bin/bash
+# t434 C27: score the frozen recipe's transferable steps on the imputation-correction-calibration
+# board, reusing the KEPT prediction stores of C9 (ONION_KEEP_PRED_STORE=1) instead of predicting
+# again. The PI's worst case of 672 CPU-h assumed a fresh predict (8 shards x 28 CPU-h x 3 seeds);
+# the stores survive, so each arm costs one metrics job instead.
+#
+#   bash slurm/t434/submit_icc_recipe.sh ensemble    the recipe's 3-seed arithmetic ensemble of
+#                                                    the kept seed stores (THE PROBE: one job at
+#                                                    real scale, measured before anything else)
+#   bash slurm/t434/submit_icc_recipe.sh cap <recipe.json>   the recipe's ceiling, on the ensemble
+#   DRY_RUN=1 ...                                    print the sbatch lines, submit nothing
+#
+# A gate request is tasks x CPUs x the TIME LIMIT, never the expected cost.
+# ssh exit 69 or 255: the tunnel is down; run `hpc up fir` and rerun. Never authenticate in a job.
+set -euo pipefail
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+H=fir
+KIT=/project/def-maxwl/mforooz/onion_kit/T434C27
+O=/project/def-maxwl/mforooz/ONION
+RUN=base_mm_nd_trainonly
+SRC=/scratch/mforooz/onion/pred_store/runs_t434/$RUN/same_view
+W=/scratch/mforooz/t434/icc_recipe
+EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238
+COMMON="--account=def-maxwl --parsable --exclude=$EXCL --nice=100 --gres=none --export=ALL"
+JOBS=$REPO/cruxvault/results/t434/icc/JOBS.tsv
+PY=(env PYTHONPATH="$REPO/src:$REPO" /Users/mforooz/miniforge3/envs/candii/bin/python)
+DRY=${DRY_RUN:-0}
+die() { echo "submit_icc_recipe: $*" >&2; exit 2; }
+
+remote() {
+  local rc=0
+  ssh -o BatchMode=yes "$H" "$1" </dev/null 2>/dev/null || rc=$?
+  if [ "$rc" = 69 ] || [ "$rc" = 255 ]; then
+    echo "ssh $H exited $rc: the tunnel is down. Run 'hpc up $H', then rerun." >&2; exit 69
+  fi
+  return "$rc"
+}
+recorded() { [ -f "$JOBS" ] && awk -F'\t' -v n="$1" 'NR>1 && $1==n{print $3}' "$JOBS" | tail -1 || true; }
+
+submit() {  # submit <name> <cpus> <time> <mem> <cap> <out> <command...>
+  local name=$1 cpus=$2 tl=$3 mem=$4 cap=$5 out=$6; shift 6
+  [ -z "$(recorded "$name")" ] || { echo "$name: recorded $(recorded "$name"), skip"; return; }
+  local mb=${mem%M}
+  [ "$mb" -le $((cpus * 4000)) ] || die "$name: mem $mem above 4000M x $cpus CPUs"
+  local line="sbatch $COMMON --job-name=$name --cpus-per-task=$cpus --time=$tl --mem=$mem --output=$out $*"
+  if [ "$DRY" = 1 ]; then echo "DRY budget gate --add $cap; $line"; return; fi
+  (cd "$REPO" && "${PY[@]}" -m tools.t434.budget gate --add "$cap") \
+    || die "budget gate refused $name (+$cap CPU-h); nothing more submitted"
+  local id
+  id=$(remote "mkdir -p $W/logs && cd $O/runs_t434 && $line" | tail -1 | cut -d';' -f1)
+  [[ "$id" =~ ^[0-9]+$ ]] || die "$name: sbatch gave '$id'"
+  [ -f "$JOBS" ] || printf 'name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n' > "$JOBS"
+  printf '%s\tfir\t%s\t\t%s\t%s\t%s\t%s\n' "$name" "$id" "$cpus" "$tl" "$cap" \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$JOBS"
+  echo "$name: $id"
+}
+
+[ "$DRY" = 1 ] || remote "test -d $KIT/tools/t434 && test -e $KIT/tools/t434/icc_recipe.py" \
+  || die "kit $KIT is missing or has no icc_recipe.py (run tools/onion_kit/push_kit.sh T434C27)"
+
+case "${1:-}" in
+  ensemble)
+    for s in 0 1 2; do
+      [ "$DRY" = 1 ] || remote "test -s $SRC/seed$s/STORE.json" || die "no kept store at $SRC/seed$s"
+    done
+    # 4 CPUs x 3 h = 12 CPU-h worst case. Reference: icc_dist write (4 CPUs, 1584 requests read and
+    # written) measured 10:45 elapsed, Fir 10662641; this reads 3 stores and writes one.
+    submit t434_iccrcp_ensemble 4 3:00:00 16000M 12 "$W/logs/ensemble_%j.out" \
+      "$KIT/slurm/t434/icc_recipe_job.sh" ensemble "$KIT" "$W/ens3" \
+      "$SRC/seed0" "$SRC/seed1" "$SRC/seed2" ;;
+  cap)
+    RECIPE=${2:?usage: submit_icc_recipe.sh cap <recipe.json>}
+    [ -s "$REPO/$RECIPE" ] || [ -s "$RECIPE" ] || die "no recipe at $RECIPE"
+    tag=$(basename "$RECIPE" .json)
+    # Nearly every request is hard-linked (only 3 assays carry a ceiling), so 2 CPUs x 1 h = 2.
+    submit "t434_iccrcp_cap_$tag" 2 1:00:00 8000M 2 "$W/logs/cap_${tag}_%j.out" \
+      "$KIT/slurm/t434/icc_recipe_job.sh" cap "$KIT" "$W/ens3" \
+      "$KIT/$RECIPE" "$KIT/cruxvault/results/t434/valboard/targets.tsv" "$W/cap_$tag" ;;
+  *) die "usage: submit_icc_recipe.sh ensemble|cap <recipe.json>" ;;
+esac
