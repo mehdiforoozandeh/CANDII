@@ -170,3 +170,28 @@ board has 1,380 of its 1,574 requests left, so 15 shards at 16 CPUs cost 15 x 16
 (s a request) / 3600 CPU-h, which is 348 at 40 s a request, 522 at 60, and 696 at 80, against a
 slice of 385 less the probe's 32 and the metrics job's 37. Only a rate near 40 s a request fits,
 which is what the probe measures.
+
+D15, 2026-12-15. The calibration split stays 8 and the memory comes from the CPU count. The 16-way
+probe of D14 (10850787) died after 112 s, exit 2, on a guard of the prediction store: "a prediction
+store of another scoring (n_shards differ); use another --pred-store". The store was written under
+n_shards 8, so no 16-way job may touch it, and a 16-way run would have discarded the 194 requests
+the timed-out job stored. D14 treated the shard count as the way to relieve the ceiling. It is not.
+On Fir memory follows the CPU count at 4000 MB a core, and the shard count only says how the 1,574
+requests are divided. They are separate knobs, so a job can be shard 1 of 8 and still ask for 16
+CPUs, which gives 64000M and 16 threads against the same shard of work and leaves the store valid.
+That failed job also settled the memory reading. It peaked at 35,452,780 K, 33.8 GiB, during
+staging alone, before it ran a single request. The 32000M those earlier shards were given is
+31.25 GiB, below what this work touches at rest, so the three peaks within 112 K of that figure
+were the cgroup ceiling and not a measurement of need. What the ceiling cost in rate is still
+unmeasured; that is what the window probe reads.
+The window probe is therefore shard 1 of 8, not shard 0. Shard 0 has about 3 of its 197 requests
+left, so it would finish in minutes and report no rate; it gets a short limit of its own in the
+batch instead. Shard 1 is untouched and gives a clean rate at 16 threads.
+The threshold the rate must clear: the 7 full shards have 385 CPU-h less the probe's 32, shard 0's
+8 and the metrics job's 37, which is 308. Seven shards of 197 requests at 16 CPUs, gated at 1.2 x
+the measured shard under D37, cost 7 x 16 x 1.2 x 197 x r / 3600 = 7.355 r CPU-h, so r must be
+41.9 s a request or better. The 8-thread job gave 103 to 131 s a request, so the board fits only if
+16 threads and the lifted ceiling together buy a factor of 2.5 to 3.1. The equivalent threshold at
+8 CPUs and 32000M is 83.8 s a request, which is where the base shards ran before this arm hit the
+ceiling. If the measurement does not clear 41.9, step 3 stops and prints the number; the scope is
+not trimmed to make it fit.

@@ -25,11 +25,12 @@
 #               of tools/minicandi/registry.py builds the model from `ck["config"]` and never reads
 #               run.json, so the directory gets a ckpt.pt whose `config.strength_mode` is
 #               `assay_median` and whose `state_dict` is identical, tensor for tensor (D1).
-#   3. icc      once the 16-CPU ICC probe has reported: the 15 remaining shards of a 16-way split,
-#               metrics job. predict.sh assigns request j to shard `j mod N`, so shard 0 of 8 is
-#               exactly shards 0 and 8 of 16 (DECISIONS.md D8); the probe therefore covers 2 of the
-#               16 and no work is repeated. A recorded shard that is neither live nor COMPLETED
-#               stops the run, so the metrics job never scores a store built from the survivors.
+#   3. icc      once the 16-CPU ICC probe has reported: shard 0's short finish, the 7 full shards
+#               of the 8-way split at a limit the probe's rate sets, then the metrics job. The split
+#               stays 8 because the store refuses any other shard count (D15); the memory comes from
+#               the CPU count instead, 16 CPUs for 64000M at Fir's 4000 MB a core. A recorded shard
+#               that is neither live nor COMPLETED stops the run, so the metrics job never scores a
+#               store built from the survivors.
 #   4. grid     once a run's cores are finished: a scoring probe (task 0), then the batch of the
 #               rest (strength_arms_job.sh, tools.t434.arms score), own run with seeds 0,1,2 and
 #               the assay-median run with seed 0; that run first gets its one-member core mean (D4).
@@ -46,9 +47,11 @@
 # shrink a limit below 1.15 x its measurement. What the cap counts: a job that has finished counts
 # its measured cost (sacct ElapsedRaw x AllocCPUS), and every other job counts its worst case, so a
 # generous limit reserves the cap only while the job can still use it (ledger_cost.tsv per run).
-#   measured  252.8   the 19 jobs finished by 2026-12-15 16:00Z, the timed-out ICC probe included
+#   measured  253.3   the 20 jobs finished by 2026-12-15 16:30Z, the timed-out ICC probe included
 #   redo       62.0   the assay-median array 45, its core mean 2, its grid 2 + 1 + 13
-#   icc       385.0   the 16-CPU probe 32, 15 shards x 16 x the limit the probe allows, metrics 37
+#   icc       385.0   the 16-CPU probe 32, shard 0's finish 8, 7 shards x 16 x the limit the probe
+#                     allows, metrics 37. The 7 shards therefore have 308 CPU-h, which at 1.2 x the
+#                     measured shard is 42 s a request; a slower rate stops the step.
 # 252.8 + 62 + 385 = 700 of 700, so the ICC slice is the whole remainder and step 3 stops rather
 # than overrun it.
 # ssh exit 69 or 255: the tunnel is down; run `hpc up fir`, then rerun.
@@ -71,8 +74,13 @@ CORES_SLICE=250
 ICC_SLICE=385
 GRID_SLICE=38
 MET_TIME=1:49:29; MET_CPUS=20; CAP_METRICS=37   # 20 x 1.8247 h = 36.5, rounded up
-N_SHARD=16; ICC_SHARDS=(0 2 3 4 5 6 7 8 9 10 11 12 13 14 15)  # 1 is the 16-CPU probe's own shard
-REQ_TOTAL=1574; REQ_SHARD=99   # the request count the 8-CPU probe log reported, 1574 / 16 rounded up
+# The store was written under n_shards 8 and refuses any job with another shard count, so the split
+# stays 8 (D15). Shard 0 is the timed-out probe's and has about 3 requests left, so it gets a short
+# limit of its own; shard 1 is the 16-CPU probe's window and is resumed at the full limit with the
+# other six.
+N_SHARD=8; ICC_SHARDS=(1 2 3 4 5 6 7)
+SHORT_TIME=0:30:00; SHORT_CAP=8   # shard 0, 194 of its 197 requests already stored
+REQ_TOTAL=1574; REQ_SHARD=197  # the counts the 8-CPU probe log reported for the whole set and 0 of 8
 I2_CPUS=16; I2_MEM=64000M; I2_TIME=2:00:00; I2_CAP=32; I2_SHARD=1
 OWN_RUN=strength_trainonly
 MED_RUN=strength_trainonly_assaymedian
@@ -86,7 +94,7 @@ NT=$(($(wc -l < targets.tsv) - 1))
 ISTORE=/scratch/mforooz/onion/pred_store/runs_t434/$OWN_RUN/same_view/seed0
 ISUB=$O/runs_t434/$OWN_RUN/seed0/p256_sv
 IPROBE=t434_c21_icc_s0_p0
-IPROBE2=t434_c21_icc_s0_m16probe
+IPROBE2=t434_c21_icc_s0_m16probe2   # m16probe (10850787) died on the store's shard-count guard
 JB=$KIT/cruxvault/results/t434/arms/fork5_strength_scores/strength_arms_job.sh
 TERMINAL='COMPLETED|FAILED|CANCELLED|TIMEOUT|OUT_OF_MEMORY|NODE_FAIL|BOOT_FAIL|DEADLINE|PREEMPTED|REVOKED'
 
@@ -240,16 +248,18 @@ if [ -z "$(jobid t434_c21_iccprogress_probe)" ]; then
 fi
 # the 16-CPU probe shard. The 8-CPU probe above timed out at 194 of its 197 requests with MaxRSS at
 # 99.97 % of its 32000M, so this one reads whether the ceiling, not the work, set the rate (D14). It
-# is a window, not a whole shard: 2:00:00 buys the first progress line of a clean, untouched shard,
-# and predict.sh resumes request by request, so nothing it computes is thrown away.
+# is a window, not a whole shard: 2:00:00 buys the first progress lines of a clean, untouched shard,
+# and predict.sh resumes request by request, so nothing it computes is thrown away. The CPU count,
+# not the shard count, is what lifts the ceiling: Fir gives 4000 MB a core, so 16 CPUs is 64000M
+# against the same shard of work, and the store stays valid (D15).
 if [ -z "$(jobid $IPROBE2)" ]; then
   remote "mkdir -p $ISUB" >/dev/null
   submit $IPROBE2 - $I2_CPUS $I2_MEM $I2_TIME $I2_CAP "ONION_SHARD=$I2_SHARD/$N_SHARD" "" \
     "$KIT/slurm/onion_eval/predict.sh" "$KIT" "$O/runs_t434/$OWN_RUN/seed0" "$EV13" "$ISTORE"
 fi
-if [ -z "$(jobid t434_c21_iccprogress_m16)" ]; then
+if [ -z "$(jobid t434_c21_iccprogress_m16b)" ]; then
   IP2=$(jobid $IPROBE2)
-  submit t434_c21_iccprogress_m16 - 1 1000M 0:40:00 1 "" "--dependency=after:$IP2" \
+  submit t434_c21_iccprogress_m16b - 1 1000M 0:40:00 1 "" "--dependency=after:$IP2" \
     "$JB" tail "$W/logs/${IPROBE2}_$IP2.out"
 fi
 
@@ -327,7 +337,8 @@ EOF
   core "$MED_RUN" 0 "$MED_SFX" "$PERSEED" "$T" NO_MEAN=1
 fi
 
-# 3. ICC: the 15 remaining shards of the 16-way split, sized from the 16-CPU probe, then metrics
+# 3. ICC: shard 0's short finish, the 7 full shards of the 8-way split sized from the 16-CPU probe,
+# then the metrics job
 if [ -n "$(jobid $IPROBE2)" ] && [ -z "$(jobid t434_c21_icc_s0_metrics)" ]; then
   IJ=$(jobid $IPROBE2)
   IS=$(states "$IJ")
@@ -347,8 +358,8 @@ if [ -n "$(jobid $IPROBE2)" ] && [ -z "$(jobid t434_c21_icc_s0_metrics)" ]; then
       && { echo "STOP: the 16-CPU probe peaked at ${I2RSS}K, $(awk -v r="$I2RSS" 'BEGIN{printf "%.2f", 100 * r / 65536000}') % of its 64000M, as the 8-CPU shard did of its 32000M. The job grows to fill whatever memory it is given, so a larger request buys nothing; nothing more submitted." >&2; exit 1; } || true
     # reading 2, rate: seconds a request at 16 CPUs, against 103-131 s at 8 (job 10802263)
     SHS=$(awk -v n="$I2N" -v t="$I2S" -v r=$REQ_SHARD 'BEGIN{printf "%d", r * t / n}')
-    STLMAX=$(awk -v sl=$ICC_SLICE -v m=$CAP_METRICS -v q=$I2_CAP -v n=${#ICC_SHARDS[@]} -v c=$I2_CPUS \
-      'BEGIN{printf "%d", (sl - m - q) / n * 3600 / c}')
+    STLMAX=$(awk -v sl=$ICC_SLICE -v m=$CAP_METRICS -v q=$I2_CAP -v h=$SHORT_CAP \
+      -v n=${#ICC_SHARDS[@]} -v c=$I2_CPUS 'BEGIN{printf "%d", (sl - m - q - h) / n * 3600 / c}')
     STL=$(awk -v e="$SHS" -v m="$STLMAX" 'BEGIN{t = 1.2 * e + 900; if (t > m) t = m; printf "%d", t}')
     SCAP=$(awk -v t="$STL" -v c=$I2_CPUS 'BEGIN{printf "%d", c * t / 3600 + 0.999}')
     printf 'probe_job\t%s\nprobe_requests\t%s\nprobe_seconds\t%s\nprobe_maxrss_k\t%s\nseconds_per_request\t%s\nshard_requests\t%s\nshard_seconds\t%s\nshard_time_limit_s\t%s\nworst_case_per_shard_cpu_h\t%s\nshards\t%s\nbatch_worst_case_cpu_h\t%s\n' \
@@ -356,8 +367,19 @@ if [ -n "$(jobid $IPROBE2)" ] && [ -z "$(jobid t434_c21_icc_s0_metrics)" ]; then
       "$REQ_SHARD" "$SHS" "$STL" "$SCAP" "${#ICC_SHARDS[@]}" \
       "$(awk -v c="$SCAP" -v n=${#ICC_SHARDS[@]} 'BEGIN{printf "%d", c * n}')" > icc_plan.tsv
     awk -v t="$STL" -v e="$SHS" 'BEGIN{exit !(t >= 1.15 * e)}' \
-      || { echo "STOP: a 16-way shard measures $SHS s at $I2_CPUS CPUs, so the 15 shards and the metrics job need $(awk -v e="$SHS" -v n=${#ICC_SHARDS[@]} -v c=$I2_CPUS -v m=$CAP_METRICS -v q=$I2_CAP 'BEGIN{printf "%.0f", n * c * 1.2 * e / 3600 + m + q}') CPU-h worst case against an ICC slice of $ICC_SLICE. The slice allows a limit of only $STL s, below 1.15 x $SHS. Nothing more submitted; icc_plan.tsv holds the reading." >&2; exit 1; }
-    DEP=""
+      || { echo "STOP: a shard of $REQ_SHARD requests measures $SHS s at $I2_CPUS CPUs, $(awk -v n="$I2N" -v t="$I2S" 'BEGIN{printf "%.1f", t / n}') s a request, so the ${#ICC_SHARDS[@]} full shards, shard 0's finish, the probe and the metrics job need $(awk -v e="$SHS" -v n=${#ICC_SHARDS[@]} -v c=$I2_CPUS -v m=$CAP_METRICS -v q=$I2_CAP -v h=$SHORT_CAP 'BEGIN{printf "%.0f", n * c * 1.2 * e / 3600 + m + q + h}') CPU-h worst case against an ICC slice of $ICC_SLICE. The slice allows a limit of only $STL s, below 1.15 x $SHS. Nothing more submitted; icc_plan.tsv holds the reading." >&2; exit 1; }
+    # shard 0 of 8 holds 194 of its 197 requests already; it finishes on a short limit of its own.
+    [ -n "$(jobid t434_c21_icc_s0_q0)" ] || submit t434_c21_icc_s0_q0 - $I2_CPUS $I2_MEM \
+      "$SHORT_TIME" "$SHORT_CAP" "ONION_SHARD=0/$N_SHARD" "" \
+      "$KIT/slurm/onion_eval/predict.sh" "$KIT" \
+      "$O/runs_t434/$OWN_RUN/seed0" "$EV13" "$ISTORE"
+    j0=$(jobid t434_c21_icc_s0_q0); js0=$(states "$j0")
+    DEP0=""
+    if live "$js0"; then DEP0=":$j0"
+    else case "$js0" in *COMPLETED*) ;;
+      *) echo "ICC shard 0 ($j0) is $js0; the metrics job is not submitted." >&2; exit 1 ;; esac
+    fi
+    DEP="$DEP0"
     for i in "${ICC_SHARDS[@]}"; do
       [ -n "$(jobid t434_c21_icc_s0_q$i)" ] || submit t434_c21_icc_s0_q$i - $I2_CPUS $I2_MEM \
         "$(hms "$STL")" "$SCAP" "ONION_SHARD=$i/$N_SHARD" "" \
