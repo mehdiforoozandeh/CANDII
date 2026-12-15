@@ -28,6 +28,13 @@ Budget: 2,584.6 CPU-h measured of 6,000.
 - The depth-law measure made reported-only for methods that cannot correct (PI ruling): builder.
 - Board rows for our board are stamped but must be restamped once the recipe is scored.
 
+## Do not clear the ensemble folder
+The averaging step is additive: it reads the chromosomes already present, writes only the
+missing ones, and opens the file in append mode. The pilot copy already there is extended
+to genome-wide, not replaced, and the identity attributes match (the request hash and the
+seed-0 checkpoint hash are identical in the pilot and in the live core). Clearing it to
+'make room' or to 'start clean' would throw away finished work for no reason.
+
 ## Next 3
 1. Review and merge the three builders, then restamp the board and rerun the strict test.
 2. Land the genome-wide validation board and read its headline pair.
