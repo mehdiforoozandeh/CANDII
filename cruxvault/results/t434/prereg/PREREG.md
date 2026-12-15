@@ -42,3 +42,14 @@ not covered.
 
 The two observed-read floor entries (`t399_floor`, `t404_floor_cap50M`) score observed reads, not
 a model. They are listed because each scored a blind board.
+
+## 2026-12-15 look blind1_moesm2
+
+<!-- look: blind1_moesm2 -->
+
+- Registered (UTC): 2026-12-15T08:31:59Z
+- Board: eic.challenge moesm2 (MOESM2, 2019 truth)
+- Entry: miniCANDI recipe v1: base_mm_nd_trainval seeds 0-2 (blind-Average run copies), arithmetic core mean, late fusion w=0.625, recipe_v1 ceiling and rho (all-validation fits on fused renders), mixed control, 51 targets; processing recorded (PIPELINE_2019 constants, D15)
+- Recipe sha256: 96a2e3d0dfc8901864bd0f7604fafc6be1163679a00ac4d760b844e4fd7feda5 (cruxvault/results/t434/recipe/recipe_v1.json)
+- Reference: our earlier entry t406_truthmatched_moesm2: 11 of 26 (all_published)
+- Reading rule: One score of this entry, never rescored with changed settings; reported either way. Measures: position of 26 under the organizers' ranking statistic (tools/t399/board_stats.py, scope all_published; scored_only also reported), mean combined rank, median gwcorr, median nMSE, median rank of mse1obs, median ranks of mse, mseprom, msegene, mseenh, mse1imp. Better than the reference means a position above 11 of 26.
