@@ -12,7 +12,11 @@
 # Order (each step runs only after the one before it is done):
 #   P1 kit     T434C23b on Nibi, T434C23 on Fir (tools/onion_kit/push_kit.sh when absent). A kit
 #              is never refreshed in place; T434C23b is a new kit, pushed 2026-12-15 before any
-#              blind prediction existed, to carry the Average base-view fix (D44, D49)
+#              blind prediction existed, to carry the Average base-view fix (D44, D49).
+#              push_kit.sh makes `wheels` and `.kit_stamp` AFTER rsync, and rsync deletes
+#              both when it runs again, so a push that fails mid-rsync leaves the kit
+#              without them and the job dies in pip (Nibi 30447688). Check the kit's top
+#              level against a working kit after any push, not just the files you expect.
 #   R  ridge   Fir t434_b1_ridge (training rows only; no look): submitted right after the kit,
 #              before the registration, so it overlaps the waits below
 #   P2 ckpts   train+val ckpt.pt, run.json, DONE of seeds 0-2: Fir -> laptop -> Nibi (4 MB each;
