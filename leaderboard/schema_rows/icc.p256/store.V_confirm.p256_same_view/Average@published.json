@@ -1,0 +1,142 @@
+{
+ "address": {
+  "panel": "V_confirm",
+  "regime": "icc.p256",
+  "scope": "p256_same_view",
+  "truth": "store"
+ },
+ "board": "icc.p256",
+ "date": "2026-12-14",
+ "kind": "rival",
+ "label": "The scorer's position average at the target's depth",
+ "method": "Average",
+ "metrics": {
+  "correction_crps_model": {
+   "mean": 1.0250817293267158,
+   "sd": null,
+   "values": [
+    1.0250817293267158
+   ]
+  },
+  "correction_crps_model_oracle_scaled": {
+   "mean": 1.012443138750289,
+   "sd": null,
+   "values": [
+    1.012443138750289
+   ]
+  },
+  "correction_crps_model_scale_error": {
+   "mean": 0.0126385905764268,
+   "sd": null,
+   "values": [
+    0.0126385905764268
+   ]
+  },
+  "correction_gap_closed_vs_depth_only_never_trained": {
+   "mean": 0.0,
+   "sd": null,
+   "values": [
+    0.0
+   ]
+  },
+  "count_crps": {
+   "mean": 1.4561778431317733,
+   "sd": null,
+   "values": [
+    1.4561778431317733
+   ]
+  },
+  "count_crps_oracle_scaled": {
+   "mean": 1.3692475029385915,
+   "sd": null,
+   "values": [
+    1.3692475029385915
+   ]
+  },
+  "count_crps_scale_error": {
+   "mean": 0.08693034019318163,
+   "sd": null,
+   "values": [
+    0.08693034019318163
+   ]
+  },
+  "count_crps_skill_vs_position_average": {
+   "mean": 0.0041597211345607765,
+   "sd": null,
+   "values": [
+    0.0041597211345607765
+   ]
+  },
+  "depth_law_abs_log2_error_never_trained": {
+   "mean": 0.000363061607886868,
+   "sd": null,
+   "values": [
+    0.000363061607886868
+   ]
+  },
+  "pit_deviation_pooled": {
+   "mean": 0.04647455136564988,
+   "sd": null,
+   "values": [
+    0.04647455136564988
+   ]
+  },
+  "pit_deviation_worst_stratum": {
+   "mean": 0.10285076889058488,
+   "sd": null,
+   "values": [
+    0.10285076889058488
+   ]
+  },
+  "predicted_over_replicate_variance": {
+   "mean": 5.99252624239672,
+   "sd": null,
+   "values": [
+    5.99252624239672
+   ]
+  },
+  "r_spec": {
+   "mean": 0.0,
+   "sd": null,
+   "values": [
+    0.0
+   ]
+  },
+  "specific_variance_recovered_above_noise": {
+   "mean": 0.12851275086084277,
+   "sd": null,
+   "values": [
+    0.12851275086084277
+   ]
+  },
+  "subset_pairs_gap_closed": {
+   "mean": 0.0,
+   "sd": null,
+   "values": [
+    0.0
+   ]
+  }
+ },
+ "missing_metrics": [],
+ "n_seeds": 1,
+ "provenance": {
+  "builder": "tools/t434/board_rows.py icc",
+  "ckpt_sha256": [
+   null
+  ],
+  "evalset_sha256": "4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb",
+  "runs": [
+   "/project/6014832/mforooz/ONION/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0"
+  ],
+  "score_jsons": [
+   "cruxvault/results/t434/rivals/average/scores/average.json"
+  ],
+  "score_jsons_sha256": [
+   "53217283f2e558b0d52aa675661a391c343fef35fc90cbdf4f2be40ec2270727"
+  ],
+  "tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+  "value_rule": "cruxvault/results/t408/summarize.py macro(); seed mean and sample SD"
+ },
+ "row_schema": "icc_v1",
+ "version": "published"
+}
