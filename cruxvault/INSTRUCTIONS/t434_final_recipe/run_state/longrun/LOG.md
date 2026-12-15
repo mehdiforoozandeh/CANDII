@@ -25,3 +25,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-15T08:55Z Globus transfers started in the PI's browser at his instruction: blind average 9.3 GB and class-average control 12.6 GB, Fir -> Nibi, same paths; both report transfer started
 - 2026-12-15T09:03Z C21 slip partial: cap 500->560 (D35); rho-times-strength height rule deferred (D36); 781-line diff to a reviewer
 - 2026-12-15T09:11Z C21 review: SEND BACK, 7 defects (worst-case gating, wrong cap constant, under-reserved shards, no memory headroom, dropped failed shard, mislabelled arm column, unhashed kit). Cap 560->700 (D37); retry 1.
+- 2026-12-15T09:24Z C21 accepted after retry 1 and merged; gating arithmetic re-derived and correct; 695 of 700 CPU-h reserved
