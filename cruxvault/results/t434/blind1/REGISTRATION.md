@@ -49,3 +49,26 @@ change at registration; it rises when `submit_blind.sh` sets the status `submitt
 first blind job.
 
 Blind looks so far: 30
+
+## Code change inside the open look, disclosed (2026-12-15)
+
+The code kit this entry runs was replaced after the looks opened and before any prediction
+existed. Kit `T434C23b` replaces `T434C23` on Nibi. It carries one change,
+`tools/minicandi/dataset.py` (commit 949eaac3): the base-view set the leave-one-cell-out Average
+is read against now ignores rows listed in `tools/onion_eval/defective_rows.tsv` in every mode,
+not in training mode alone. Without it the blind pass stops with a `RoleError` on
+`ENCSR806XIU.br2.uniform.base` and predicts nothing.
+
+What the disclosure rests on, each checked rather than assumed:
+
+- No blind prediction existed. `BLIND_PASSES.tsv` beside the eval set holds one `started` row for
+  `predict:.../runs_t434/base_mm_nd_trainval_blindavg/seed0` (2026-12-15T11:59:52Z) and no
+  `predicted` row. The prediction store `/scratch/mforooz/t434/cores` did not exist.
+- Three probe attempts (Nibi 30424898, 30425141, 30444134) all died before predicting, on a
+  missing track table, missing measurement folders, and this role error.
+- The change cannot have moved a number already recorded. In training mode the base-view set is
+  unchanged, so every Average built so far and every model trained on one is bit-identical.
+- The gate for both looks was already open (2026-12-15T11:47:02Z), so this is a change inside an
+  open look. That is why it is written here instead of being treated as a pre-registration edit.
+
+The looks are not rescored and the registered entry is unchanged.
