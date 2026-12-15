@@ -1,23 +1,23 @@
 # State (t434). Rewritten, never appended. Cap 5 KB.
 
 ## Goal now
-Final miniCANDI recipe first on EIC validation, MOESM2, ICC (P0) and MOESM4 (P1). Record: cruxvault/INSTRUCTIONS/final_recipe/RECIPE_DECISIONS.md. Plan: .orchestrate/plan.md (Log holds every verdict and amendment).
+Final miniCANDI recipe first on EIC validation, MOESM2, the imputation-correction-calibration board (P0) and MOESM4 (P1). Record: cruxvault/INSTRUCTIONS/final_recipe/RECIPE_DECISIONS.md. Plan: .orchestrate/plan.md (Log holds every verdict and amendment).
 
 ## Where
-Branch exp/t434-final-recipe (PR 88), head 95620dc3+. Waves 0-2 merged (C0-C4b, C6 probe only, C7-C10, C14). Base trained (6 seeds DONE). Boards built; they reproduce our earlier entries (validation 1/11, MOESM2 11/26, MOESM4 9/26). Measured about 307 CPU-h; projected total about 5,840 (D23).
+Branch exp/t434-final-recipe (PR 88), head 8e348969. Waves 0-4 merged (C0-C16, C18, C19, C22, C23). Recipe frozen: cruxvault/results/t434/recipe/recipe_v1.json (sha256 96a2e3d0...). Every validation arm kept the default except late fusion (0.2075 vs 0.1967, per-seed delta SD 0.0021), which is in the recipe at weight 0.625. Measured 1,910.6 CPU-h; projection 4,160.7 of 6,000.
 
-## In flight (Fir)
-- Base ICC scored (results/t434/icc/ICC.md): vs earlier heads, better on count CRPS (imputation), worse on specific variance recovered (0.434 vs 0.504/0.508), ties on the rest.
-- Builders running: C15 (validation arms, chunk/t434-C15), C13 (ChromImpute, chunk/t434-C13). Review slips, merge.
-- Average metrics 10617037 (cap 65, D26); then rivals/average/runall.sh.
-- eDICE CPU store 10616986 (reduced, labelled); then rivals/edice/runall.sh.
-- GPU full recipes: Avocado 10546654/55, eDICE 10546656/62 (~17-20 h from 10:45Z); then rivals/gpu/runall.sh.
-- Strength retraining DONE (3 runs pulled); scored in C21.
+## In flight
+- Validation board genome-wide (Fir): seed-0 core array running, seeds 1-2 and the core mean queued; then stage B (fusion, entry, collect) by rerunning valboard/runall.sh.
+- Blind entry 1 (MOESM2 + MOESM4): both looks registered and pushed (commits 7a208383, 8e348969); order.py check passes; checkpoints seeds 0-2 copied to Nibi; ridge array Fir 10800186 PENDING. Blocked at the Globus wait.
+- Rivals at published recipes (Fir GPU): Avocado 10546654/55, eDICE 10546656/62; store 10719693; then rivals/gpu/runall.sh.
+- ChromImpute full 10719699 (cap 90); then rivals/chromimpute/runall.sh.
+- Builder running: C21 (strength arm scoring, chunk/t434-C21, cap 500 CPU-h). Review the slip, merge.
+- Distribution arm (fork 13): verdict keep, report written.
 
 ## Next 3
-1. Run the follow-up runall.sh of each Fir batch once (no loops).
-2. C15 (recipe arms on validation) once validation cores land.
-3. Milestone report to the PI when the base ICC scores land.
+1. Run the follow-up runall.sh of each Fir batch once per event (no loops): valboard, rivals/gpu, rivals/chromimpute, blind1.
+2. Review and merge the C21 slip.
+3. When the validation board lands, read valboard/VALBOARD.md and report the matched headline pair to the PI.
 
 ## Open asks to the PI
-- Fork-5 blind strength value (D8): due at wave 5, not yet asked.
+- None. The two Globus transfers were started in the PI's browser on 2026-12-15 (both "transfer started", same paths on Nibi); the blind entry resumes when they land.
