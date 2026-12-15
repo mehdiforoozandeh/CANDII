@@ -17,6 +17,6 @@ C15	arms/default	80	arms	re-render and score
 C16	arms/fork8	80	arms	ridge fit and blend
 C18	arms/fork6_smooth	20	arms	from stored cores
 C19	arms/fork5_strength	280	arms	3 x 73, one slow seed
-C21	arms/fork5_strength_scores	560	arms	cores 4 x 61 = 244; ICC seed 0 254
+C21	arms/fork5_strength_scores	700	arms	cores 4 x 61 = 244; ICC seed 0 254
 C22	valboard	1200	final	45 x 3 x 9.5 x 0.86 = 1,103, fusion 60, score
 C23	blind1	1750	final	51 x 3 x 9.5 = 1,454, fusion 70, render and score 60
