@@ -53,3 +53,14 @@ a model. They are listed because each scored a blind board.
 - Recipe sha256: 96a2e3d0dfc8901864bd0f7604fafc6be1163679a00ac4d760b844e4fd7feda5 (cruxvault/results/t434/recipe/recipe_v1.json)
 - Reference: our earlier entry t406_truthmatched_moesm2: 11 of 26 (all_published)
 - Reading rule: One score of this entry, never rescored with changed settings; reported either way. Measures: position of 26 under the organizers' ranking statistic (tools/t399/board_stats.py, scope all_published; scored_only also reported), mean combined rank, median gwcorr, median nMSE, median rank of mse1obs, median ranks of mse, mseprom, msegene, mseenh, mse1imp. Better than the reference means a position above 11 of 26.
+
+## 2026-12-15 look blind1_moesm4
+
+<!-- look: blind1_moesm4 -->
+
+- Registered (UTC): 2026-12-15T08:31:59Z
+- Board: eic.challenge moesm4 (MOESM4, normalized truth)
+- Entry: miniCANDI recipe v1: base_mm_nd_trainval seeds 0-2 (blind-Average run copies), arithmetic core mean, late fusion w=0.625, recipe_v1 ceiling and rho (all-validation fits on fused renders), mixed control, 51 targets; processing corrected (single-end, deduplicated, 30 M ChIP-seq, 50 M DNase-seq), raw track, no quantile normalization (moesm4_qn false)
+- Recipe sha256: 96a2e3d0dfc8901864bd0f7604fafc6be1163679a00ac4d760b844e4fd7feda5 (cruxvault/results/t434/recipe/recipe_v1.json)
+- Reference: our earlier entry t406_truthmatched_moesm4: 9 of 26 (all_published)
+- Reading rule: One score of this entry, never rescored with changed settings; reported either way. Measures: position of 26 under the organizers' ranking statistic (tools/t399/board_stats.py, scope all_published; scored_only also reported), mean combined rank, median gwcorr, median nMSE, median rank of mse1obs, median ranks of mse, mseprom, msegene, mseenh, mse1imp. Fork 4 skip rule (arms/RULES.md, D13), read over the MOESM4 arm this entry scores (D30): the raw track at corrected processing; the quantile-normalized arm lost on validation and is not entered. If this entry places worse than 9 of 26 on MOESM4, MOESM4 is reported and no longer optimized (arms/fork4/SKIP.md); at 9 of 26 or better it is pursued.
