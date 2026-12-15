@@ -20,4 +20,4 @@ Branch exp/t434-final-recipe (PR 88), head 8e348969. Waves 0-4 merged (C0-C16, C
 3. When the validation board lands, read valboard/VALBOARD.md and report the matched headline pair to the PI.
 
 ## Open asks to the PI
-- Start two Globus transfers, Fir -> Nibi, same paths: /scratch/mforooz/t434/aux/eic_v1_3_nd_trainval_blind_average.h5 (9.3 GB) and /scratch/mforooz/t406/F3/avg_control.h5 (12.6 GB). The blind entry is stopped until both land.
+- None. The two Globus transfers were started in the PI's browser on 2026-12-15 (both "transfer started", same paths on Nibi); the blind entry resumes when they land.
