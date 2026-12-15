@@ -1,0 +1,8 @@
+{
+ "method": "ChromImpute 1.0.5 (jar unchanged, every option at its default)",
+ "work": "/scratch/mforooz/t434/rivals/chromimpute/work",
+ "n_targets": 44,
+ "ref_depth": 37804091.064896084,
+ "rule": "max(Apply output, 0) x depth(C' of the target) / ref_depth",
+ "utc": "2026-12-14T23:19:24Z"
+}

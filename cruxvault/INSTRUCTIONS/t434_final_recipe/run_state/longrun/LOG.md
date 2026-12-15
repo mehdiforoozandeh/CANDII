@@ -28,3 +28,5 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-15T09:24Z C21 accepted after retry 1 and merged; gating arithmetic re-derived and correct; 695 of 700 CPU-h reserved
 - 2026-12-15T09:32Z Globus files landed on Nibi, sizes match Fir exactly. Blind entry advanced: check job 30418295 on Nibi. GPU rivals advanced: metrics 10805981, store 10805985. ChromImpute advanced: 10805988. Fixed a missing mkdir in blind1/runall.sh (D38). Committed 3150.8 CPU-h.
 - 2026-12-15T09:45Z Blind role check stopped the entry on 1 of 338 rows. Verified on Fir: 294 train, 44 val, 0 blind. The mismatch is a within-experiment replicate swap (ENCSR806XIU, C25, H3K4me2, val). Gate narrowed (D39); entry advanced to the run directories, Nibi 30419081/86/91.
+- 2026-12-15T09:45Z glossary: blocked reply with c25
+- 2026-12-15T11:48Z Freeze list appended on Nibi (D40, backup kept). Blind entry gates open, both looks committed, first blind probe submitted. ChromImpute complete: count CRPS 1.2935, oracle-scaled 1.1824, pooled PIT deviation 0.0536, worst stratum 0.1118, n=41.
