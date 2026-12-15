@@ -146,3 +146,27 @@ carry the job names, ids, array shapes, CPU counts and time limits that `sacct` 
 `cpu_h_cap` that is the worst case of each (tasks x CPUs x time limit) under D6. The ledger is
 therefore a reconstruction, not a contemporaneous record; `ledger_cost.tsv` holds the measured cost
 beside it.
+
+D14, 2026-12-15. The calibration probe shard is rerun at 16 CPUs and 64000M on shard 1 of 16, a
+shard no earlier job touched, for 2:00:00 rather than for a whole shard. The 8-CPU probe
+(10802263, shard 0 of 8) ended TIMEOUT at 21,627 s of its 6:00 limit with MaxRSS 32,758,332 K,
+99.97 % of its 32000M request, having stored 194 of its 197 requests. Its own log gives the rate:
+50 requests at 5,237 s, 100 at 10,388 s, 150 at 16,934 s, so 104.7, 103.0 and 130.9 s a request
+over the three windows. The rate got worse as the job ran, and two base shards of the same shape
+(10527932, 10528587) peaked within 112 K of the same ceiling at 64 to 84 s a request. A ceiling the
+job spends wall clock reclaiming against explains both readings; work that simply grew does not
+explain the slowdown inside one job. Three choices of this rerun, with the reason for each.
+First, shard 1 of 16 rather than 0 or 8, because `predict.sh` resumes request by request and the
+timed-out job already stored almost all of shards 0 and 8 of 16, so those two would measure the
+remainder and not a shard. Second, a 2:00:00 window rather than a whole shard, because the reading
+wanted is MaxRSS and seconds a request, and the log prints a progress line every 50 requests, so a
+window gives both for 32 CPU-h instead of the 72 that a full shard at 1.2 x its worst observed rate
+would reserve. Nothing the window computes is thrown away: the store keeps it and the batch shard
+skips it. Third, the batch is sized from that rate and stops rather than overrun the slice.
+`runall.sh` step 3 refuses to submit if the peak again exceeds 99.9 % of the request, because a job
+that grows into whatever memory it is given is not fixed by a larger node, and refuses if the slice
+of 385 CPU-h allows a shard limit below 1.15 x the measured shard. The arithmetic to beat: the
+board has 1,380 of its 1,574 requests left, so 15 shards at 16 CPUs cost 15 x 16 x 1.2 x 99 x
+(s a request) / 3600 CPU-h, which is 348 at 40 s a request, 522 at 60, and 696 at 80, against a
+slice of 385 less the probe's 32 and the metrics job's 37. Only a rate near 40 s a request fits,
+which is what the probe measures.
