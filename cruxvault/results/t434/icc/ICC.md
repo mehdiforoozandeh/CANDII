@@ -182,3 +182,44 @@ so `score.sh` deleted the store after scoring it ("removed the prediction store 
 (KEEP_PRED_STORE unset)", `metrics_ens3_10937665.out`). The scores survived and are committed, so
 no measurement was lost; the store costs 1.70 CPU-h to rebuild. The flag is now in the submitter
 with that reason beside it.
+
+### C27 (2026-12-16): the blend-to-board route, scoped before building
+
+**The blocker is correctness, not cost.** The frozen blend is defined on the **core**
+(`fusion.blend_v`: `v = expm1(w log1p(v_model) + (1-w) log1p(v_ridge))`). This board's prediction
+store does not hold a core, and its `mu` cannot be converted into one, because the two come from
+**forward passes at different output covariates**:
+
+| artefact | what the model is asked | where |
+|---|---|---|
+| core store `v` | request C': the target's own `log2_depth`, `run_type_pe`, `read_length`, `dedup_on`; **every other covariate the class-typical training value** | `core.py:327` `fed = [own[i] if c in OWN else float(typ[cls][i]) ...]`, `OWN` at `core.py:72` |
+| this board's store `mu` | the eval set's own request, i.e. the target's full recorded view | `predict_store.py:206` `scorer.ds.window(c, s, job["inputs"], [job["target"]])`, then `p["mu"]` |
+
+So `mu_store != counts(v_core, n, proc)`, and no inverse of `recipe.counts` recovers the core:
+the deduplication wrinkle I flagged earlier is the smaller problem, and this is the larger one.
+Blending the ridge into `mu` directly would be a different operation from the frozen recipe's,
+with an unquantified difference -- the same objection that stopped the rho step.
+
+**The shortest correct route, and why it is not worth it.** Render the blended and unblended
+genome-wide cores to NB `(n, mu)` at the board's 256 regions, writing two prediction stores, and
+score both as a matched pair:
+
+| step | worst-case CPU-h |
+|---|---|
+| rebuild `ens3` (deleted; needed for the pair and control requests the cores cannot render) | 12 |
+| new code: core -> board-store renderer, x2 stores | 16 |
+| metrics on each of the two stores | 120 |
+| **total** | **148** of the 178.5 that remain after the ridge |
+
+It fits, but the result would not be comparable with the base or `ens3` rows already on the board,
+because those came from the model's direct same-view pass while these would come from a rendered
+C' core. Only the blended-against-unblended pair would be internally valid. That is a new
+rendering path, a new store shape and a new control row, to answer one question.
+
+**Recommendation: take the blend's answer from the genome-wide validation board**, as offered.
+One thing the coordinator should weigh: that board does not carry the two measures the eDICE gaps
+live on. It scores `floored_mean_raw_r2`, `gwcorr_median`, `mse1obs_median`, `s_median` and
+`raw_r2_mean`; the gaps are on `specific_variance_recovered_above_noise` and `r_spec`, which are
+this board's. So the validation board can show whether the blend raises correlation-type measures
+-- fork 8 measured +0.0108 on `floored_mean_raw_r2` against a seed SD of 0.0021, real but small,
+on the pilot chromosomes -- and cannot show whether it closes the -0.0555 and -0.0304 gaps.
