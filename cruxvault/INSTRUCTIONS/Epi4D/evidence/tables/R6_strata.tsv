@@ -1,0 +1,9 @@
+split	source	non_control	new_cell_type	new_cell_type_names	new_cell_type_units	new_assay_in_known	repeat_of_training_pair	own_sources_only_new/new_assay/repeat	known_name_but_state_not_in_train
+validation	ENCODE	455	69	16	16	74	312	69 / 74 / 312	
+validation	EpiATLAS	71	6	1	1	1	64	6 / 1 / 64	
+validation	ChIP-Atlas	1220	488	52	95	168	564	535 / 169 / 516	732.0
+validation	all three	1746	563	69	112	243	940		
+test	ENCODE	1057	452	38	38	163	442	460 / 166 / 431	
+test	EpiATLAS	56	3	1	1	15	38	3 / 15 / 38	
+test	ChIP-Atlas	5660	3080	218	631	675	1905	3403 / 672 / 1585	2580.0
+test	all three	6773	3535	257	670	853	2385		

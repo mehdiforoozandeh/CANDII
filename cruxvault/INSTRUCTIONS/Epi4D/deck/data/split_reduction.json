@@ -1,604 +1,461 @@
 {
- "capped": {
-  "assay": {
-   "ATAC-seq": [
-    47,
-    45,
-    66
+ "assay": {
+  "ATAC-seq": {
+   "test": [
+    66,
+    0,
+    179
    ],
-   "CTCF": [
-    187,
-    14,
-    60
+   "test_units": [
+    39,
+    103
    ],
-   "DNase-seq": [
-    215,
-    92,
-    91
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    73,
+    64,
+    245
    ],
-   "H2AFZ": [
+   "train": [
     51,
+    0,
+    22
+   ],
+   "validation": [
+    51,
+    0,
+    13
+   ]
+  },
+  "CTCF": {
+   "test": [
+    68,
+    0,
+    179
+   ],
+   "test_units": [
+    47,
+    130
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    273,
+    72,
+    247
+   ],
+   "train": [
+    198,
+    0,
+    75
+   ],
+   "validation": [
+    26,
+    0,
+    46
+   ]
+  },
+  "DNase-seq": {
+   "test": [
+    114,
     0,
     0
    ],
-   "H3K27ac": [
-    373,
-    36,
-    109
+   "test_units": [
+    56,
+    0
    ],
-   "H3K27me3": [
-    394,
-    31,
-    111
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    248,
+    127,
+    114
    ],
-   "H3K36me3": [
-    423,
-    35,
-    102
+   "train": [
+    241,
+    0,
+    7
    ],
-   "H3K4me1": [
-    393,
-    35,
-    106
+   "validation": [
+    123,
+    0,
+    4
+   ]
+  },
+  "H2AFZ": {
+   "test": [
+    0,
+    0,
+    9
    ],
-   "H3K4me2": [
+   "test_units": [
+    0,
+    7
+   ],
+   "testable": false,
+   "testable_bam": false,
+   "total": [
+    85,
+    0,
+    9
+   ],
+   "train": [
     51,
     0,
-    3
+    34
    ],
-   "H3K4me3": [
-    465,
-    33,
-    106
+   "validation": [
+    0,
+    0,
+    0
+   ]
+  },
+  "H3K27ac": {
+   "test": [
+    137,
+    12,
+    1301
    ],
-   "H3K79me2": [
+   "test_units": [
+    82,
+    951
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    1021,
+    335,
+    1450
+   ],
+   "train": [
+    209,
+    192,
+    620
+   ],
+   "validation": [
+    47,
+    12,
+    276
+   ]
+  },
+  "H3K27me3": {
+   "test": [
+    136,
+    9,
+    841
+   ],
+   "test_units": [
+    83,
+    640
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    861,
+    280,
+    986
+   ],
+   "train": [
+    236,
+    184,
+    441
+   ],
+   "validation": [
+    36,
+    11,
+    233
+   ]
+  },
+  "H3K36me3": {
+   "test": [
+    130,
+    9,
+    234
+   ],
+   "test_units": [
+    79,
+    163
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    634,
+    109,
+    373
+   ],
+   "train": [
+    251,
+    198,
+    185
+   ],
+   "validation": [
+    44,
+    13,
+    52
+   ]
+  },
+  "H3K4me1": {
+   "test": [
+    132,
+    9,
+    718
+   ],
+   "test_units": [
+    78,
+    515
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    946,
+    192,
+    859
+   ],
+   "train": [
+    233,
+    191,
+    522
+   ],
+   "validation": [
+    45,
+    12,
+    135
+   ]
+  },
+  "H3K4me2": {
+   "test": [
+    3,
+    0,
+    158
+   ],
+   "test_units": [
+    1,
+    119
+   ],
+   "testable": true,
+   "testable_bam": false,
+   "total": [
+    178,
+    17,
+    161
+   ],
+   "train": [
+    51,
+    0,
+    127
+   ],
+   "validation": [
+    0,
+    0,
+    17
+   ]
+  },
+  "H3K4me3": {
+   "test": [
+    134,
+    9,
+    1250
+   ],
+   "test_units": [
+    78,
+    925
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    1125,
+    345,
+    1393
+   ],
+   "train": [
+    297,
+    205,
+    623
+   ],
+   "validation": [
+    46,
+    11,
+    288
+   ]
+  },
+  "H3K79me2": {
+   "test": [
+    0,
+    0,
+    57
+   ],
+   "test_units": [
+    0,
+    45
+   ],
+   "testable": true,
+   "testable_bam": false,
+   "total": [
+    84,
+    8,
+    57
+   ],
+   "train": [
     49,
     0,
-    0
+    35
    ],
-   "H3K9ac": [
+   "validation": [
+    0,
+    0,
+    8
+   ]
+  },
+  "H3K9ac": {
+   "test": [
+    3,
+    0,
+    142
+   ],
+   "test_units": [
+    1,
+    115
+   ],
+   "testable": true,
+   "testable_bam": false,
+   "total": [
+    174,
+    33,
+    145
+   ],
+   "train": [
     98,
     0,
+    76
+   ],
+   "validation": [
+    0,
+    0,
+    33
+   ]
+  },
+  "H3K9me3": {
+   "test": [
+    131,
+    8,
+    472
+   ],
+   "test_units": [
+    79,
+    307
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    543,
+    136,
+    611
+   ],
+   "train": [
+    226,
+    187,
+    130
+   ],
+   "validation": [
+    37,
+    12,
+    87
+   ]
+  },
+  "H4K20me1": {
+   "test": [
+    3,
+    0,
+    5
+   ],
+   "test_units": [
+    1,
     3
    ],
-   "H3K9me3": [
-    391,
-    27,
-    105
+   "testable": false,
+   "testable_bam": false,
+   "total": [
+    47,
+    2,
+    8
    ],
-   "H4K20me1": [
+   "train": [
     42,
     0,
-    3
+    5
    ],
-   "POLR2A": [
+   "validation": [
+    0,
+    0,
+    2
+   ]
+  },
+  "POLR2A": {
+   "test": [
+    0,
+    0,
+    115
+   ],
+   "test_units": [
+    0,
+    79
+   ],
+   "testable": true,
+   "testable_bam": false,
+   "total": [
+    202,
+    26,
+    115
+   ],
+   "train": [
     99,
     0,
-    0
+    103
    ],
-   "control": [
-    495,
-    25,
-    129
+   "validation": [
+    0,
+    0,
+    26
    ]
   },
-  "boundary": {
-   "t1": {
-    "after_only": 41,
-    "before_only": 180,
-    "both": 103,
-    "both_meas_after": 767,
-    "meas_after": 1367
-   },
-   "t2": {
-    "after_only": 25,
-    "before_only": 218,
-    "both": 81,
-    "both_meas_after": 641,
-    "meas_after": 994
-   }
-  },
-  "by_year": [
-   {
-    "encode": 3,
-    "epiatlas": 0,
-    "y": 2009
-   },
-   {
-    "encode": 425,
-    "epiatlas": 64,
-    "y": 2010
-   },
-   {
-    "encode": 640,
-    "epiatlas": 44,
-    "y": 2011
-   },
-   {
-    "encode": 222,
-    "epiatlas": 3,
-    "y": 2012
-   },
-   {
-    "encode": 262,
-    "epiatlas": 5,
-    "y": 2013
-   },
-   {
-    "encode": 187,
-    "epiatlas": 48,
-    "y": 2014
-   },
-   {
-    "encode": 116,
-    "epiatlas": 47,
-    "y": 2015
-   },
-   {
-    "encode": 349,
-    "epiatlas": 921,
-    "y": 2016
-   },
-   {
-    "encode": 232,
-    "epiatlas": 31,
-    "y": 2017
-   },
-   {
-    "encode": 63,
-    "epiatlas": 138,
-    "y": 2018
-   },
-   {
-    "encode": 306,
-    "epiatlas": 40,
-    "y": 2019
-   },
-   {
-    "encode": 406,
-    "epiatlas": 22,
-    "y": 2020
-   },
-   {
-    "encode": 261,
-    "epiatlas": 0,
-    "y": 2021
-   },
-   {
-    "encode": 305,
-    "epiatlas": 0,
-    "y": 2022
-   }
-  ],
-  "cell_types": 324,
-  "membership": {
-   "001": 25,
-   "010": 1,
-   "011": 15,
-   "100": 180,
-   "101": 31,
-   "110": 37,
-   "111": 35
-  },
-  "n": 5140,
-  "shift": {
-   "test": {
-    "depth": 81.8,
-    "encode": 972,
-    "epiatlas": 22,
-    "pe": 74.5,
-    "short": 0.3
-   },
-   "train": {
-    "depth": 38.7,
-    "encode": 2472,
-    "epiatlas": 1301,
-    "pe": 18.8,
-    "short": 40.9
-   },
-   "validation": {
-    "depth": 105.2,
-    "encode": 333,
-    "epiatlas": 40,
-    "pe": 63.8,
-    "short": 0.5
-   }
-  },
-  "size": {
-   "test": {
-    "a": 12,
-    "c": 106,
-    "m": 994
-   },
-   "train": {
-    "a": 15,
-    "c": 283,
-    "m": 3773
-   },
-   "validation": {
-    "a": 9,
-    "c": 88,
-    "m": 373
-   }
-  },
-  "strata": {
-   "test": {
-    "controls": 129,
-    "new_assay": 194,
-    "new_cell": 455,
-    "new_cell_types": 40,
-    "repeat": 216,
-    "tracks": 865
-   },
-   "validation": {
-    "controls": 25,
-    "new_assay": 78,
-    "new_cell": 61,
-    "new_cell_types": 16,
-    "repeat": 209,
-    "tracks": 348
-   }
-  },
-  "y2018_after": 27,
-  "y2018_before": 174
- },
- "capped_dated": 5140,
- "capped_flagged": 5371,
- "chipatlas": {
-  "assay_2020": {
-   "ATAC-seq": {
-    "exp": 15772,
-    "states": 257
-   },
-   "CTCF": {
-    "exp": 796,
-    "states": 219
-   },
-   "DNase-seq": {
-    "exp": 31,
-    "states": 0
-   },
-   "H2AFZ": {
-    "exp": 48,
-    "states": 13
-   },
-   "H3K27ac": {
-    "exp": 6225,
-    "states": 1759
-   },
-   "H3K27me3": {
-    "exp": 2022,
-    "states": 922
-   },
-   "H3K36me3": {
-    "exp": 428,
-    "states": 195
-   },
-   "H3K4me1": {
-    "exp": 1212,
-    "states": 687
-   },
-   "H3K4me2": {
-    "exp": 389,
-    "states": 165
-   },
-   "H3K4me3": {
-    "exp": 2939,
-    "states": 1361
-   },
-   "H3K79me2": {
-    "exp": 113,
-    "states": 49
-   },
-   "H3K9ac": {
-    "exp": 346,
-    "states": 145
-   },
-   "H3K9me3": {
-    "exp": 1031,
-    "states": 415
-   },
-   "H4K20me1": {
-    "exp": 26,
-    "states": 3
-   },
-   "POLR2A": {
-    "exp": 2134,
-    "states": 152
-   },
-   "control": {
-    "exp": 8954,
-    "states": 1046
-   }
-  },
-  "bands": {
-   "test": {
-    "experiments": 5829,
-    "states": 1082
-   },
-   "train": {
-    "experiments": 3352,
-    "states": 627
-   },
-   "validation": {
-    "experiments": 1227,
-    "states": 257
-   }
-  },
-  "by_year": [
-   {
-    "experiments": 8,
-    "states": 1,
-    "y": 2009
-   },
-   {
-    "experiments": 67,
-    "states": 14,
-    "y": 2010
-   },
-   {
-    "experiments": 33,
-    "states": 7,
-    "y": 2011
-   },
-   {
-    "experiments": 83,
-    "states": 25,
-    "y": 2012
-   },
-   {
-    "experiments": 430,
-    "states": 58,
-    "y": 2013
-   },
-   {
-    "experiments": 214,
-    "states": 52,
-    "y": 2014
-   },
-   {
-    "experiments": 406,
-    "states": 107,
-    "y": 2015
-   },
-   {
-    "experiments": 621,
-    "states": 138,
-    "y": 2016
-   },
-   {
-    "experiments": 1214,
-    "states": 163,
-    "y": 2017
-   },
-   {
-    "experiments": 790,
-    "states": 185,
-    "y": 2018
-   },
-   {
-    "experiments": 713,
-    "states": 134,
-    "y": 2019
-   },
-   {
-    "experiments": 1361,
-    "states": 299,
-    "y": 2020
-   },
-   {
-    "experiments": 1636,
-    "states": 286,
-    "y": 2021
-   },
-   {
-    "experiments": 1051,
-    "states": 203,
-    "y": 2022
-   },
-   {
-    "experiments": 892,
-    "states": 151,
-    "y": 2023
-   },
-   {
-    "experiments": 787,
-    "states": 127,
-    "y": 2024
-   },
-   {
-    "experiments": 80,
-    "states": 11,
-    "y": 2025
-   },
-   {
-    "experiments": 22,
-    "states": 5,
-    "y": 2026
-   }
-  ],
-  "states3_total": 2014,
-  "states3_undated": 48,
-  "y2018_after": 123,
-  "y2018_before": 62
- },
- "last_date": {
-  "ENCODE": "2022-11-23",
-  "EpiATLAS": "2020-09-01"
- },
- "pool": {
-  "assay": {
-   "ATAC-seq": [
-    88,
-    85,
-    155
+  "control": {
+   "test": [
+    195,
+    12,
+    786
    ],
-   "CTCF": [
-    256,
-    26,
-    156
+   "test_units": [
+    100,
+    577
    ],
-   "DNase-seq": [
-    412,
-    180,
-    348
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    882,
+    250,
+    993
    ],
-   "H2AFZ": [
-    51,
-    0,
-    0
+   "train": [
+    356,
+    206,
+    320
    ],
-   "H3K27ac": [
-    1343,
-    68,
-    300
-   ],
-   "H3K27me3": [
-    741,
-    56,
-    272
-   ],
-   "H3K36me3": [
-    759,
-    66,
-    215
-   ],
-   "H3K4me1": [
-    1023,
-    66,
-    225
-   ],
-   "H3K4me2": [
-    62,
-    0,
-    12
-   ],
-   "H3K4me3": [
-    905,
-    65,
-    283
-   ],
-   "H3K79me2": [
-    49,
-    0,
-    0
-   ],
-   "H3K9ac": [
-    101,
-    0,
-    12
-   ],
-   "H3K9me3": [
-    726,
-    58,
-    219
-   ],
-   "H4K20me1": [
-    42,
-    0,
-    12
-   ],
-   "POLR2A": [
-    150,
-    0,
-    0
-   ],
-   "control": [
-    1524,
-    192,
-    493
+   "validation": [
+    64,
+    11,
+    175
    ]
-  },
-  "boundary": {
-   "t1": {
-    "after_only": 41,
-    "before_only": 178,
-    "both": 105,
-    "both_meas_after": 2633,
-    "meas_after": 3564
-   },
-   "t2": {
-    "after_only": 24,
-    "before_only": 214,
-    "both": 86,
-    "both_meas_after": 2203,
-    "meas_after": 2702
-   }
-  },
-  "by_year": [
-   {
-    "encode": 6,
-    "epiatlas": 0,
-    "y": 2009
-   },
-   {
-    "encode": 549,
-    "epiatlas": 80,
-    "y": 2010
-   },
-   {
-    "encode": 912,
-    "epiatlas": 45,
-    "y": 2011
-   },
-   {
-    "encode": 325,
-    "epiatlas": 3,
-    "y": 2012
-   },
-   {
-    "encode": 323,
-    "epiatlas": 6,
-    "y": 2013
-   },
-   {
-    "encode": 231,
-    "epiatlas": 48,
-    "y": 2014
-   },
-   {
-    "encode": 182,
-    "epiatlas": 285,
-    "y": 2015
-   },
-   {
-    "encode": 779,
-    "epiatlas": 3441,
-    "y": 2016
-   },
-   {
-    "encode": 433,
-    "epiatlas": 127,
-    "y": 2017
-   },
-   {
-    "encode": 269,
-    "epiatlas": 348,
-    "y": 2018
-   },
-   {
-    "encode": 572,
-    "epiatlas": 130,
-    "y": 2019
-   },
-   {
-    "encode": 1116,
-    "epiatlas": 98,
-    "y": 2020
-   },
-   {
-    "encode": 732,
-    "epiatlas": 0,
-    "y": 2021
-   },
-   {
-    "encode": 756,
-    "epiatlas": 0,
-    "y": 2022
-   }
-  ],
-  "cell_types": 324,
-  "membership": {
+  }
+ },
+ "kept": {
+  "all": 17138,
+  "bam": 5972,
+  "chipatlas": 11166
+ },
+ "membership": {
+  "bam": {
    "001": 24,
    "010": 1,
    "011": 16,
@@ -607,69 +464,470 @@
    "110": 35,
    "111": 44
   },
-  "n": 11796,
-  "shift": {
-   "test": {
-    "depth": 81.8,
-    "encode": 2604,
-    "epiatlas": 98,
-    "pe": 66.0,
-    "short": 2.4
-   },
-   "train": {
-    "depth": 38.7,
-    "encode": 3849,
-    "epiatlas": 4383,
-    "pe": 24.3,
-    "short": 24.2
-   },
-   "validation": {
-    "depth": 105.2,
-    "encode": 732,
-    "epiatlas": 130,
-    "pe": 75.8,
-    "short": 0.5
-   }
-  },
-  "size": {
-   "test": {
-    "a": 12,
-    "c": 110,
-    "m": 2702
-   },
-   "train": {
-    "a": 15,
-    "c": 283,
-    "m": 8232
-   },
-   "validation": {
-    "a": 9,
-    "c": 96,
-    "m": 862
-   }
-  },
-  "strata": {
-   "test": {
-    "controls": 493,
-    "new_assay": 380,
-    "new_cell": 705,
-    "new_cell_types": 40,
-    "repeat": 1124,
-    "tracks": 2209
-   },
-   "validation": {
-    "controls": 192,
-    "new_assay": 95,
-    "new_cell": 78,
-    "new_cell_types": 17,
-    "repeat": 497,
-    "tracks": 670
-   }
-  },
-  "y2018_after": 160,
-  "y2018_before": 457
+  "chipatlas": {
+   "001": 1082,
+   "010": 257,
+   "100": 625
+  }
  },
- "pool_dated": 11796,
- "pool_rows": 12140,
- "pool_undated": 344
+ "names": {
+  "match": 39,
+  "pool": 330
+ },
+ "red": {
+  "accession": 11804,
+  "accession_only": 427,
+  "blueprint": 3445,
+  "both": 11377,
+  "epi_controlled": 6148,
+  "epi_records": 7764,
+  "in_pool": 10742,
+  "no_link": 673,
+  "out_pool": 967,
+  "panel": 115504,
+  "removed": 12382,
+  "study": 11955,
+  "study_only": 578
+ },
+ "scope": {
+  "bulk_kept": 68804,
+  "control_states": 995,
+  "controls": 1457,
+  "experiments": 12255,
+  "names": 510,
+  "non_control": 10798,
+  "states": 2012,
+  "studies": 590
+ },
+ "shift": {
+  "test": {
+   "ChIP-Atlas": {
+    "depth": 31.9,
+    "depth_known": 100.0,
+    "n": 6446,
+    "pe": 41.5,
+    "short": 3.8,
+    "unknown": 0.0
+   },
+   "ENCODE": {
+    "depth": 81.4,
+    "depth_known": 77.3,
+    "n": 1252,
+    "pe": 72.0,
+    "short": 0.4,
+    "unknown": 0.0
+   },
+   "EpiATLAS": {
+    "depth": 90.3,
+    "depth_known": 32.4,
+    "n": 68,
+    "pe": 100.0,
+    "short": 0.0,
+    "unknown": 0.0
+   },
+   "all three": {
+    "depth": 35.5,
+    "depth_known": 95.8,
+    "n": 7766,
+    "pe": 46.9,
+    "short": 3.2,
+    "unknown": 0.0
+   }
+  },
+  "train": {
+   "ChIP-Atlas": {
+    "depth": 32.0,
+    "depth_known": 100.0,
+    "n": 3325,
+    "pe": 25.1,
+    "short": 21.4,
+    "unknown": 0.0
+   },
+   "ENCODE": {
+    "depth": 45.5,
+    "depth_known": 73.2,
+    "n": 2688,
+    "pe": 12.4,
+    "short": 57.6,
+    "unknown": 23.6
+   },
+   "EpiATLAS": {
+    "depth": 31.0,
+    "depth_known": 93.2,
+    "n": 1363,
+    "pe": 31.7,
+    "short": 12.7,
+    "unknown": 0.0
+   },
+   "all three": {
+    "depth": 34.1,
+    "depth_known": 89.0,
+    "n": 7376,
+    "pe": 21.7,
+    "short": 31.2,
+    "unknown": 8.6
+   }
+  },
+  "validation": {
+   "ChIP-Atlas": {
+    "depth": 28.5,
+    "depth_known": 100.0,
+    "n": 1395,
+    "pe": 23.9,
+    "short": 4.2,
+    "unknown": 0.0
+   },
+   "ENCODE": {
+    "depth": 138.9,
+    "depth_known": 64.2,
+    "n": 519,
+    "pe": 62.6,
+    "short": 0.8,
+    "unknown": 0.0
+   },
+   "EpiATLAS": {
+    "depth": 66.6,
+    "depth_known": 48.8,
+    "n": 82,
+    "pe": 91.5,
+    "short": 0.0,
+    "unknown": 0.0
+   },
+   "all three": {
+    "depth": 34.1,
+    "depth_known": 88.6,
+    "n": 1996,
+    "pe": 36.8,
+    "short": 3.1,
+    "unknown": 0.0
+   }
+  }
+ },
+ "size": {
+  "test": {
+   "ChIP-Atlas": {
+    "a": 14,
+    "controls": 786,
+    "cs": 1082,
+    "ct": 0,
+    "m": 6446,
+    "merged": 299,
+    "names": 299,
+    "units": 1082
+   },
+   "ENCODE": {
+    "a": 12,
+    "controls": 195,
+    "cs": 0,
+    "ct": 106,
+    "m": 1252,
+    "merged": 106,
+    "names": 0,
+    "units": 106
+   },
+   "ENCODE + EpiATLAS": {
+    "a": 12,
+    "controls": 207,
+    "cs": 0,
+    "ct": 110,
+    "m": 1320,
+    "merged": 110,
+    "names": 0,
+    "units": 110
+   },
+   "EpiATLAS": {
+    "a": 6,
+    "controls": 12,
+    "cs": 0,
+    "ct": 4,
+    "m": 68,
+    "merged": 4,
+    "names": 0,
+    "units": 4
+   },
+   "all three": {
+    "a": 15,
+    "controls": 993,
+    "cs": 1082,
+    "ct": 110,
+    "m": 7766,
+    "merged": 392,
+    "names": 299,
+    "units": 1192
+   }
+  },
+  "train": {
+   "ChIP-Atlas": {
+    "a": 15,
+    "controls": 320,
+    "cs": 625,
+    "ct": 0,
+    "m": 3325,
+    "merged": 208,
+    "names": 208,
+    "units": 625
+   },
+   "ENCODE": {
+    "a": 15,
+    "controls": 356,
+    "cs": 0,
+    "ct": 216,
+    "m": 2688,
+    "merged": 216,
+    "names": 0,
+    "units": 216
+   },
+   "ENCODE + EpiATLAS": {
+    "a": 15,
+    "controls": 562,
+    "cs": 0,
+    "ct": 283,
+    "m": 4051,
+    "merged": 283,
+    "names": 0,
+    "units": 283
+   },
+   "EpiATLAS": {
+    "a": 6,
+    "controls": 206,
+    "cs": 0,
+    "ct": 117,
+    "m": 1363,
+    "merged": 117,
+    "names": 0,
+    "units": 117
+   },
+   "all three": {
+    "a": 15,
+    "controls": 882,
+    "cs": 625,
+    "ct": 283,
+    "m": 7376,
+    "merged": 469,
+    "names": 208,
+    "units": 908
+   }
+  },
+  "validation": {
+   "ChIP-Atlas": {
+    "a": 14,
+    "controls": 175,
+    "cs": 257,
+    "ct": 0,
+    "m": 1395,
+    "merged": 91,
+    "names": 91,
+    "units": 257
+   },
+   "ENCODE": {
+    "a": 9,
+    "controls": 64,
+    "cs": 0,
+    "ct": 88,
+    "m": 519,
+    "merged": 88,
+    "names": 0,
+    "units": 88
+   },
+   "ENCODE + EpiATLAS": {
+    "a": 9,
+    "controls": 75,
+    "cs": 0,
+    "ct": 96,
+    "m": 601,
+    "merged": 96,
+    "names": 0,
+    "units": 96
+   },
+   "EpiATLAS": {
+    "a": 6,
+    "controls": 11,
+    "cs": 0,
+    "ct": 9,
+    "m": 82,
+    "merged": 9,
+    "names": 0,
+    "units": 9
+   },
+   "all three": {
+    "a": 14,
+    "controls": 250,
+    "cs": 257,
+    "ct": 96,
+    "m": 1996,
+    "merged": 182,
+    "names": 91,
+    "units": 353
+   }
+  }
+ },
+ "strata": {
+  "test": {
+   "ChIP-Atlas": {
+    "n": 5660,
+    "names": 218,
+    "new": 3080,
+    "new_assay": 675,
+    "repeat": 1905
+   },
+   "ENCODE": {
+    "n": 1057,
+    "names": 38,
+    "new": 452,
+    "new_assay": 163,
+    "repeat": 442
+   },
+   "EpiATLAS": {
+    "n": 56,
+    "names": 1,
+    "new": 3,
+    "new_assay": 15,
+    "repeat": 38
+   },
+   "all three": {
+    "n": 6773,
+    "names": 257,
+    "new": 3535,
+    "new_assay": 853,
+    "repeat": 2385
+   }
+  },
+  "validation": {
+   "ChIP-Atlas": {
+    "n": 1220,
+    "names": 52,
+    "new": 488,
+    "new_assay": 168,
+    "repeat": 564
+   },
+   "ENCODE": {
+    "n": 455,
+    "names": 16,
+    "new": 69,
+    "new_assay": 74,
+    "repeat": 312
+   },
+   "EpiATLAS": {
+    "n": 71,
+    "names": 1,
+    "new": 6,
+    "new_assay": 1,
+    "repeat": 64
+   },
+   "all three": {
+    "n": 1746,
+    "names": 69,
+    "new": 563,
+    "new_assay": 243,
+    "repeat": 940
+   }
+  }
+ },
+ "undated": {
+  "C": 777,
+  "E": 92,
+  "P": 252,
+  "late": [
+   78,
+   25
+  ]
+ },
+ "year": [
+  {
+   "C": 8,
+   "E": 5,
+   "P": 0,
+   "y": 2009
+  },
+  {
+   "C": 69,
+   "E": 443,
+   "P": 63,
+   "y": 2010
+  },
+  {
+   "C": 36,
+   "E": 688,
+   "P": 42,
+   "y": 2011
+  },
+  {
+   "C": 97,
+   "E": 243,
+   "P": 3,
+   "y": 2012
+  },
+  {
+   "C": 463,
+   "E": 282,
+   "P": 5,
+   "y": 2013
+  },
+  {
+   "C": 242,
+   "E": 189,
+   "P": 48,
+   "y": 2014
+  },
+  {
+   "C": 417,
+   "E": 122,
+   "P": 49,
+   "y": 2015
+  },
+  {
+   "C": 673,
+   "E": 388,
+   "P": 982,
+   "y": 2016
+  },
+  {
+   "C": 1008,
+   "E": 272,
+   "P": 31,
+   "y": 2017
+  },
+  {
+   "C": 860,
+   "E": 118,
+   "P": 140,
+   "y": 2018
+  },
+  {
+   "C": 847,
+   "E": 457,
+   "P": 82,
+   "y": 2019
+  },
+  {
+   "C": 1602,
+   "E": 560,
+   "P": 68,
+   "y": 2020
+  },
+  {
+   "C": 1718,
+   "E": 309,
+   "P": 0,
+   "y": 2021
+  },
+  {
+   "C": 1184,
+   "E": 383,
+   "P": 0,
+   "y": 2022
+  },
+  {
+   "C": 1011,
+   "E": 0,
+   "P": 0,
+   "y": 2023
+  },
+  {
+   "C": 828,
+   "E": 0,
+   "P": 0,
+   "y": 2024
+  }
+ ]
 }

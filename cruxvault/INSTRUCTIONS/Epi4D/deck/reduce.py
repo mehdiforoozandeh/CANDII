@@ -1,131 +1,136 @@
-"""Reduce Max's per-experiment date tables to the small counts the deck draws.
+"""Reduce the three-source split tables to the small counts the deck draws.
 
-Reads (outside the repo; never copied in):
-  <R3DATA>/dates_measurement_dates.tsv      one row per experiment of the pool before the cap
-  <R3DATA>/chipatlas_states.tsv             one row per ChIP-Atlas cell state
-  <R3DATA>/time_by_assay_year.tsv           ChIP-Atlas experiments per assay and year
-  <R3DATA>/time_by_assay_year_states.tsv    ChIP-Atlas states (2+ marks) per assay and year
+Reads (all in the repository, under ../evidence/tables/):
+  R6_headline.tsv           sizes per split and source
+  R6_per_assay.tsv          kept measurements per assay, split and source
+  R6_per_year.tsv           kept measurements per year and source
+  R6_strata.tsv             the three reporting strata per split and source
+  R6_processing_shift.tsv   layout, read length and depth per split and source
+  R6_summary.json           the redundancy, scope, name, undated and membership counts
 Writes:
-  data/split_reduction.json                 every count the split figures use (under 200 KB)
+  data/split_reduction.json every count the split figures use
 
-The logic repeats evidence/scripts/vision_check.py (ENCODE + EpiATLAS) and
-evidence/scripts/time_split_chipatlas.py (ChIP-Atlas). build_deck.py asserts that this
-reduction reproduces the VISION.md tables.
+Only the standard library is used. build_deck.py asserts that this reduction reproduces
+the tables of ../VISION.md and of ../evidence/R6_three_source_split.md.
 
-    python reduce.py [R3DATA]
+    python reduce.py
 """
-import json, pathlib, sys
-import pandas as pd
+import csv, json, pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
-D = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else
-                 "/private/tmp/claude-501/s/873877945596/scratchpad/findings/R3/data")
-T1, T2 = pd.Timestamp("2018-07-12"), pd.Timestamp("2020-01-01")
-ASSAYS = ["DNase-seq", "ATAC-seq", "H3K4me1", "H3K4me3", "H3K27ac", "H3K27me3", "H3K36me3",
-          "H3K9me3", "CTCF", "H3K4me2", "H3K9ac", "H4K20me1", "H3K79me2", "H2AFZ", "POLR2A",
-          "control"]
+TAB = HERE.parent / "evidence" / "tables"
 BANDS = ["train", "validation", "test"]
-
-m = pd.read_csv(D / "dates_measurement_dates.tsv", sep="\t", low_memory=False)
-assert set(m.assay) == set(ASSAYS)
-out = {"pool_rows": int(len(m)), "pool_dated": int(m.date.notna().sum()),
-       "pool_undated": int(m.date.isna().sum()),
-       "capped_flagged": int(m.in_epi4d.sum()),
-       "capped_dated": int((m.in_epi4d & m.date.notna()).sum())}
-m["depth_reads"] = pd.to_numeric(m.depth_reads, errors="coerce")
-m["read_length"] = pd.to_numeric(m.read_length, errors="coerce")
-d = m[m.date.notna()].copy()
-d["date"] = pd.to_datetime(d.date)
-d["band"] = "train"
-d.loc[d.date >= T1, "band"] = "validation"
-d.loc[d.date >= T2, "band"] = "test"
-out["last_date"] = {s: str(x.date.max().date()) for s, x in d.groupby("source")}
+SRC = ["ENCODE", "EpiATLAS", "ChIP-Atlas"]
 
 
-def cam(x):
-    return {"c": int(x.cell_key.nunique()), "a": int(x[x.assay != "control"].assay.nunique()),
-            "m": int(len(x))}
+def rows(name):
+    with open(TAB / name, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, delimiter="\t"))
 
 
-def reduce_set(s):
-    r = {"n": int(len(s)), "size": {}, "assay": {}, "shift": {}, "strata": {}}
-    parts = {b: s[s.band == b] for b in BANDS}
-    for b, x in parts.items():
-        r["size"][b] = cam(x)
-        r["shift"][b] = {
-            "pe": round(100 * float((x.layout == "PE").mean()), 1),
-            "short": round(100 * float((x.read_length.dropna() <= 36).mean()), 1),
-            "depth": round(float(x.depth_reads.median()) / 1e6, 1),
-            "encode": int((x.source == "ENCODE").sum()),
-            "epiatlas": int((x.source == "EpiATLAS").sum())}
-    r["assay"] = {a: [int((parts[b].assay == a).sum()) for b in BANDS] for a in ASSAYS}
-    tr = parts["train"]
-    trc, trp = set(tr.cell_key), set(zip(tr.cell_key, tr.assay))
-    for b in ("validation", "test"):
-        nc = parts[b][parts[b].assay != "control"]
-        new = nc[~nc.cell_key.isin(trc)]
-        kn = nc[nc.cell_key.isin(trc)]
-        rep = kn[[p in trp for p in zip(kn.cell_key, kn.assay)]]
-        r["strata"][b] = {"tracks": int(len(nc)), "new_cell": int(len(new)),
-                          "new_cell_types": int(new.cell_key.nunique()),
-                          "new_assay": int(len(kn) - len(rep)), "repeat": int(len(rep)),
-                          "controls": int(len(parts[b]) - len(nc))}
-    # cell types on each side of each boundary
-    r["boundary"] = {}
-    for name, t in (("t1", T1), ("t2", T2)):
-        pre, post = set(s[s.date < t].cell_key), set(s[s.date >= t].cell_key)
-        both = pre & post
-        r["boundary"][name] = {"before_only": len(pre - post), "both": len(both),
-                               "after_only": len(post - pre),
-                               "both_meas_after": int(((s.date >= t) & s.cell_key.isin(both)).sum()),
-                               "meas_after": int((s.date >= t).sum())}
-    # which bands each cell type has tracks in
-    pat = s.groupby("cell_key").band.agg(lambda v: "".join(
-        "1" if b in set(v) else "0" for b in BANDS)).value_counts()
-    r["membership"] = {k: int(v) for k, v in pat.items()}
-    r["cell_types"] = int(s.cell_key.nunique())
-    # measurements per year and source
-    yr = s.assign(y=s.date.dt.year).groupby(["y", "source"]).size().unstack(fill_value=0)
-    r["by_year"] = [{"y": int(y), "encode": int(row.get("ENCODE", 0)),
-                     "epiatlas": int(row.get("EpiATLAS", 0))} for y, row in yr.iterrows()]
-    # the two partial years, cut at the boundary
-    y18 = s[s.date.dt.year == 2018]
-    r["y2018_before"] = int((y18.date < T1).sum())
-    r["y2018_after"] = int((y18.date >= T1).sum())
-    return r
+out = {}
 
+# ---- sizes ------------------------------------------------------------------------
+out["size"] = {b: {} for b in BANDS}
+for r in rows("R6_headline.tsv"):
+    out["size"][r["split"]][r["source"]] = {
+        "ct": int(r["cell_types_encode_epiatlas"]), "cs": int(r["cell_states_chipatlas"]),
+        "names": int(r["chipatlas_cell_type_names"]), "units": int(r["units_plain_sum"]),
+        "merged": int(r["cell_type_names_merged"]), "a": int(r["assay_types"]),
+        "m": int(r["measurements"]), "controls": int(r["controls"])}
 
-out["pool"] = reduce_set(d)
-out["capped"] = reduce_set(d[d.in_epi4d])
+# ---- per assay --------------------------------------------------------------------
+out["assay"] = {}
+for r in rows("R6_per_assay.tsv"):
+    out["assay"][r["assay"]] = {
+        **{b: [int(r[f"{b}_{s}"]) for s in SRC] for b in BANDS},
+        "total": [int(r[f"{b}_total"]) for b in BANDS],
+        "test_units": [int(r["test_units_encode_epiatlas"]), int(r["test_units_chipatlas"])],
+        "testable_bam": r["testable_bam_sources_only"] == "True",
+        "testable": r["testable_three_sources"] == "True"}
+for a, x in out["assay"].items():
+    assert x["total"] == [sum(x[b]) for b in BANDS], a
 
-# ---- ChIP-Atlas ------------------------------------------------------------------
-OL = "ChIP-Atlas: other labs (GEO, ENA/DDBJ)"
-ca = {"assay_2020": {}}
-for f, key in (("time_by_assay_year.tsv", "exp"), ("time_by_assay_year_states.tsv", "states")):
-    b = pd.read_csv(D / f, sep="\t")
-    g = b[b.year >= 2020].groupby("assay")[OL].sum()
-    for a in ASSAYS:
-        ca["assay_2020"].setdefault(a, {})[key] = int(g.get(a, 0))
-s = pd.read_csv(D / "chipatlas_states.tsv", sep="\t", low_memory=False)
-enc = {"PRJNA63443", "PRJNA34535", "PRJNA63447", "PRJNA30709", "PRJNA63441"}
-s["first"] = pd.to_datetime(s["first"])
-nb = s[(~s.single_cell) & (~s.study.isin(enc)) & (s.assays >= 3)]
-ca["states3_total"] = int(len(nb))
-ca["states3_undated"] = int(nb["first"].isna().sum())
-x = nb[nb["first"].notna()]
-band = pd.Series("train", index=x.index)
-band[x["first"] >= T1] = "validation"
-band[x["first"] >= T2] = "test"
-ca["bands"] = {b: {"states": int((band == b).sum()),
-                   "experiments": int(x[band == b].experiments.sum())} for b in BANDS}
-yr = x.assign(y=x["first"].dt.year).groupby("y").agg(states=("state", "size"),
-                                                     experiments=("experiments", "sum"))
-ca["by_year"] = [{"y": int(y), "states": int(r.states), "experiments": int(r.experiments)}
-                 for y, r in yr.iterrows()]
-y18 = x[x["first"].dt.year == 2018]
-ca["y2018_before"] = int((y18["first"] < T1).sum())
-ca["y2018_after"] = int((y18["first"] >= T1).sum())
-out["chipatlas"] = ca
+# ---- per year ---------------------------------------------------------------------
+out["year"] = [{"y": int(r["year"]), "E": int(r["ENCODE"]), "P": int(r["EpiATLAS"]),
+                "C": int(r["ChIP-Atlas"])} for r in rows("R6_per_year.tsv")]
+for r, y in zip(rows("R6_per_year.tsv"), out["year"]):
+    assert int(r["total"]) == y["E"] + y["P"] + y["C"]
+
+# ---- strata -----------------------------------------------------------------------
+out["strata"] = {"validation": {}, "test": {}}
+for r in rows("R6_strata.tsv"):
+    out["strata"][r["split"]][r["source"]] = {
+        "n": int(r["non_control"]), "new": int(r["new_cell_type"]),
+        "names": int(r["new_cell_type_names"]), "new_assay": int(r["new_assay_in_known"]),
+        "repeat": int(r["repeat_of_training_pair"])}
+for b in out["strata"].values():
+    for s in b.values():
+        assert s["n"] == s["new"] + s["new_assay"] + s["repeat"]
+
+# ---- processing shift -------------------------------------------------------------
+out["shift"] = {b: {} for b in BANDS}
+for r in rows("R6_processing_shift.tsv"):
+    out["shift"][r["split"]][r["source"]] = {
+        "n": int(r["n"]), "pe": float(r["paired_end_pct"]),
+        "unknown": float(r["layout_unknown_pct"]), "short": float(r["read_length_le36_pct"]),
+        "depth": float(r["median_reads_million"]), "depth_known": float(r["reads_known_pct"])}
+
+# ---- the summary: redundancy, scope, names, undated, membership -------------------
+S = json.loads((TAB / "R6_summary.json").read_text(encoding="utf-8"))
+R, SC = S["redundancy"], S["scope"]
+out["red"] = {
+    "panel": R["ChIP-Atlas panel experiments"],
+    "study": R["flagged by study (ENCODE or Roadmap deposit)"],
+    "accession": R["flagged by accession (ENCODE accession in text, or read-set link)"],
+    "both": R["both methods"], "study_only": R["study only (no accession evidence)"],
+    "accession_only": R["accession only (outside the 5 studies)"],
+    "removed": R["removed by the redundancy rule (union)"],
+    "in_pool": R["removed, with a read-set link to a record of the 12,140 pool"],
+    "out_pool": R["removed, with a read-set link to ENCODE or EpiATLAS outside the pool"],
+    "no_link": R["removed, with no read-set link (no verified BAM-backed copy)"]}
+r = out["red"]
+assert r["both"] + r["study_only"] + r["accession_only"] == r["removed"]
+assert r["in_pool"] + r["out_pool"] + r["no_link"] == r["removed"]
+assert r["both"] + r["study_only"] == r["study"] and r["both"] + r["accession_only"] == r["accession"]
+epi = R["EpiATLAS records in the survey / with public SRA or ENCODE read accessions"].split(" / ")
+out["red"]["epi_records"], out["red"]["epi_controlled"] = int(epi[0]), int(epi[0]) - int(epi[1])
+out["red"]["blueprint"] = int(R["EpiATLAS BLUEPRINT records / with a public read accession"].split(" / ")[0])
+out["scope"] = {
+    "bulk_kept": SC["bulk, named, not redundant experiments"],
+    "states": SC["cell states with 3+ panel assays, after the redundancy rule"],
+    "non_control": SC["experiments of those states, non-control"],
+    "controls": SC["controls with the same (name, study, condition) as an in-scope state"],
+    "control_states": SC["in-scope states with such a control"],
+    "names": SC["cell-type names in scope"],
+    "studies": int(SC["in-scope studies / with any ChIP-Atlas control in the study"].split(" / ")[0])}
+out["scope"]["experiments"] = out["scope"]["non_control"] + out["scope"]["controls"]
+out["names"] = {"pool": S["names"]["ENCODE + EpiATLAS cell types (pool)"],
+                "match": S["names"]["exact matches after normalization"]}
+U = S["undated"]
+late = json.loads(U["kept measurements outside 2009 to 2024"])
+out["undated"] = {"E": U["ENCODE, undated in the pool"], "P": U["EpiATLAS, undated in the pool"],
+                  "C": U["ChIP-Atlas, undated in scope"],
+                  "late": [late["ChIP-Atlas 2025"], late["ChIP-Atlas 2026"]]}
+key = {"train": "100", "train + validation": "110", "train + test": "101",
+       "train + validation + test": "111", "validation": "010", "validation + test": "011",
+       "test": "001"}
+out["membership"] = {
+    "bam": {key[k]: v for k, v in S["straddling"]["ENCODE + EpiATLAS"].items()},
+    "chipatlas": {key[k]: v for k, v in S["straddling"]["ChIP-Atlas"].items()}}
+
+# ---- cross-checks inside the tables -----------------------------------------------
+for i, b in enumerate(BANDS):
+    z = out["size"][b]
+    assert z["all three"]["m"] == sum(x["total"][i] for x in out["assay"].values())
+    for j, s in enumerate(SRC):
+        assert z[s]["m"] == sum(x[b][j] for x in out["assay"].values()) == out["shift"][b][s]["n"]
+    assert z["ChIP-Atlas"]["cs"] == out["membership"]["chipatlas"][key[b]]
+kept = sum(out["size"][b]["all three"]["m"] for b in BANDS)
+assert kept == sum(y["E"] + y["P"] + y["C"] for y in out["year"]) + sum(out["undated"]["late"])
+out["kept"] = {"all": kept,
+               "bam": sum(out["size"][b]["ENCODE + EpiATLAS"]["m"] for b in BANDS),
+               "chipatlas": sum(out["size"][b]["ChIP-Atlas"]["m"] for b in BANDS)}
 
 (HERE / "data").mkdir(exist_ok=True)
 p = HERE / "data" / "split_reduction.json"

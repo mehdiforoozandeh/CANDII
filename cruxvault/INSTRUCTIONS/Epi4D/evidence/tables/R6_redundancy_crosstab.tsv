@@ -1,0 +1,7 @@
+link_ENCODE		False	True	True
+link_EpiATLAS		False	False	True
+study_flag	accession_evidence			
+False	False	103122	0	0
+False	True	0	419	8
+True	False	578	0	0
+True	True	95	9532	1750

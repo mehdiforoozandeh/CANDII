@@ -1,0 +1,13 @@
+split	source	n	paired_end_pct	layout_unknown_pct	read_length_le36_pct	read_length_median	read_length_known_pct	median_reads_million	reads_known_pct
+train	ENCODE	2688	12.4	23.6	57.6	36.0	81.7	45.5	73.2
+train	EpiATLAS	1363	31.7	0.0	12.7	42.0	100.0	31.0	93.2
+train	ChIP-Atlas	3325	25.1	0.0	21.4	50.0	100.0	32.0	100.0
+train	all three	7376	21.7	8.6	31.2	50.0	93.3	34.1	89.0
+validation	ENCODE	519	62.6	0.0	0.8	76.0	100.0	138.9	64.2
+validation	EpiATLAS	82	91.5	0.0	0.0	75.0	100.0	66.6	48.8
+validation	ChIP-Atlas	1395	23.9	0.0	4.2	65.0	100.0	28.5	100.0
+validation	all three	1996	36.8	0.0	3.1	71.0	100.0	34.1	88.6
+test	ENCODE	1252	72.0	0.0	0.4	67.0	100.0	81.4	77.3
+test	EpiATLAS	68	100.0	0.0	0.0	75.0	100.0	90.3	32.4
+test	ChIP-Atlas	6446	41.5	0.0	3.8	68.0	99.9	31.9	100.0
+test	all three	7766	46.9	0.0	3.2	67.0	99.9	35.5	95.8

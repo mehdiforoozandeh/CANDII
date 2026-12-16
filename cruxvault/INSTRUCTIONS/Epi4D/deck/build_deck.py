@@ -6,22 +6,29 @@ manifest so `crux deck --verify` can prove the deck is current.
 
 Inputs (vault-relative):
   INSTRUCTIONS/Epi4D/deck/data/split_reduction.json   counts reduced by reduce.py from the
-                                                      per-experiment date tables
+                                                      three-source split tables
+  INSTRUCTIONS/Epi4D/deck/data/matrix_panels.json     the two data-matrix panels, drawn by
+                                                      build_matrix.py from the matrix tables
   INSTRUCTIONS/Epi4D/deck/data/vision_constants.tsv   every other number: key, value, and
                                                       the exact sentence that holds it
-  INSTRUCTIONS/Epi4D/VISION.md                        the source of truth for the constants
-  INSTRUCTIONS/Epi4D/evidence/R3_time_split.md        source of two constants
+  INSTRUCTIONS/Epi4D/VISION.md                        the source of truth
+  INSTRUCTIONS/Epi4D/evidence/R6_three_source_split.md   numbers that VISION.md lacks
+  INSTRUCTIONS/Epi4D/evidence/A3_covariate_value_ttc.md  three points of one chart
+  INSTRUCTIONS/Epi4D/evidence/tables/*                the tables behind the two reductions
 
-Two checks fail the build:
+Three checks fail the build:
   1. each constant's quote must occur in its source file, and hold the value;
-  2. each count of the reduction that VISION.md also states must equal it.
+  2. each count of the reduction must equal the VISION.md table row that states it (or
+     the row of the three-source split report, for the per-year counts);
+  3. the totals of the data matrix must equal the reduction.
 
 Two source shorthands are expanded here (the deck source stays readable):
   @@name@@   a name or label that holds a digit (H3K4me3)  -> a data-src="literal" span
   ##key##    a number                                      -> a span the render code fills
-             from DATA (c.<key> for a constant, r.<path> for the reduction)
+             from DATA (c.<key> for a constant, r.<path> for the reduction, m.<path> for
+             the matrix counts)
 
-    python build_deck.py
+    python reduce.py && python build_matrix.py && python build_deck.py
 """
 import csv, hashlib, json, pathlib, re
 
@@ -47,8 +54,15 @@ def n(v):
 
 
 r = json.loads(load(EPI + "deck/data/split_reduction.json"))
-texts = {"V": norm(load(EPI + "VISION.md")), "R3": norm(load(EPI + "evidence/R3_time_split.md"))}
+mx = json.loads(load(EPI + "deck/data/matrix_panels.json"))
+texts = {"V": norm(load(EPI + "VISION.md")),
+         "R6": norm(load(EPI + "evidence/R6_three_source_split.md")),
+         "A3": norm(load(EPI + "evidence/A3_covariate_value_ttc.md"))}
 V = texts["V"]
+for t in ("R6_headline.tsv", "R6_per_assay.tsv", "R6_per_year.tsv", "R6_strata.tsv",
+          "R6_processing_shift.tsv", "R6_summary.json", "data_matrix.tsv.gz",
+          "data_matrix_units.tsv"):                       # the tables behind the reductions
+    read.append(VAULT / (EPI + "evidence/tables/" + t))
 
 # ---- check 1: every constant is quoted from its source ----------------------------
 c = {}
@@ -62,51 +76,106 @@ for row in rows:
     c[k] = v
 
 # ---- check 2: the reduction reproduces VISION.md ----------------------------------
-def must(s):
-    assert norm(s) in V, f"reduction does not match VISION.md: {s!r}"
+def must(s, where="V"):
+    assert norm(s) in texts[where], f"reduction does not match {where}: {s!r}"
 
 
-def cam(x):
-    return f"{x['c']} / {x['a']} / {n(x['m'])}"
+def num(k):
+    return float(c[k].replace(",", "").rstrip("%"))
 
 
 B = ("train", "validation", "test")
-cap, pool, ca = r["capped"], r["pool"], r["chipatlas"]
-must(f"pool before the cap ({n(r['pool_rows'])}; {n(r['pool_dated'])} dated) | "
-     + " | ".join(cam(pool["size"][b]) for b in B) + " |")
-must(f"; {n(cap['n'])} dated) | " + " | ".join(cam(cap["size"][b]) for b in B) + " |")
-sv, st = cap["strata"]["validation"], cap["strata"]["test"]
-must(f"| capped, non-control tracks | -- | {sv['tracks']} | {st['tracks']} |")
-must(f"| ... in new cell types | -- | {sv['new_cell']} ({sv['new_cell_types']} cell types) | "
-     f"{st['new_cell']} ({st['new_cell_types']} cell types) |")
-must(f"| ... new assay in a known cell type | -- | {sv['new_assay']} | {st['new_assay']} |")
-must(f"| ... repeat of a training pair | -- | {sv['repeat']} | {st['repeat']} |")
-must(f"({ca['states3_undated']} more undated) | "
-     + " | ".join(n(ca["bands"][b]["states"]) for b in B) + " |")
-must("controls not counted | " + " | ".join(n(ca["bands"][b]["experiments"]) for b in B) + " |")
-for a, (tr, va, te) in cap["assay"].items():
-    e = ca["assay_2020"][a]
-    tail = "not counted" if a == "control" else n(e["states"])
-    must(f"| {a} | {tr} | {va} | {te} | {n(e['exp'])} | {tail} |")
-sh = cap["shift"]
-must("| paired-end | " + " | ".join(f"{sh[b]['pe']}%" for b in B) + " |")
-must("| read length 36 bp or less | " + " | ".join(f"{sh[b]['short']}%" for b in B) + " |")
-must("| median depth, million reads | " + " | ".join(f"{sh[b]['depth']}" for b in B) + " |")
-must("| ENCODE / EpiATLAS measurements | "
-     + " | ".join(f"{n(sh[b]['encode'])} / {n(sh[b]['epiatlas'])}" for b in B) + " |")
-b1 = cap["boundary"]["t1"]
-must(f"{b1['both']} cell types of the capped set are on both sides, and they hold "
-     f"{b1['both_meas_after']} of the {n(b1['meas_after'])} later measurements")
-must(f"{r['pool_undated']} experiments of the pool have no date")
-must(f"ENCODE ends on {r['last_date']['ENCODE']} and EpiATLAS on {r['last_date']['EpiATLAS']}")
-assert c["capped_dated"] == n(cap["n"]) and c["pool_all"] == n(r["pool_rows"])
-assert c["t1"] == "2018-07-12" and c["t2"] == "2020-01-01"      # the dates reduce.py cut at
+SRC = ("ENCODE", "EpiATLAS", "ChIP-Atlas")
+size, assay, red = r["size"], r["assay"], r["red"]
+# the panel table (section 3)
+for a, x in assay.items():
+    must(f"| {a} | " + " | ".join(" / ".join(n(v) for v in x[b]) for b in B)
+         + f" | {n(x['total'][2])} | {x['test_units'][0]} / {x['test_units'][1]} | "
+         + ("yes" if x["testable"] else "no") + " |")
+assert sum(x["testable"] for a, x in assay.items() if a != "control") == num("testable_n")
+assert sum(x["testable_bam"] for a, x in assay.items() if a != "control") == num("testable_bam")
+for a, x in assay.items():                               # the definition of "testable"
+    assert x["testable"] == (x["total"][2] >= num("test_min_m") and sum(x["test_units"]) >= num("test_min_u")), a
+only_ca = [a for a, x in assay.items() if x["testable"] and not x["testable_bam"]]
+assert all(x[2] / sum(x) >= num("ca_share4") / 100 for x in (assay[a]["test"] for a in only_ca))
+# the redundancy table (section 4a)
+must(f"| in an ENCODE or Roadmap GEO study (study method) | {n(red['study'])} |")
+must(f"(accession method) | {n(red['accession'])} |")
+must(f"| found by both methods / study only / accession only | {n(red['both'])} / {red['study_only']} / {red['accession_only']} |")
+must(f"| **removed** | **{n(red['removed'])}** |")
+must(f"| ... with a BAM-backed copy in the pool of {c['pool_bam']} | {n(red['in_pool'])} |")
+must(f"| ... linked to an ENCODE or EpiATLAS record outside the pool | {red['out_pool']} |")
+must(f"| ... with no read-set link | {red['no_link']} |")
+assert red["panel"] == num("red_panel") and red["in_pool"] == num("calib")
+assert red["out_pool"] + red["no_link"] == num("red_nocopy")
+assert red["study_only"] + red["accession_only"] == num("red_disagree")
+assert red["epi_controlled"] == num("red_epi_ctrl") and red["blueprint"] == num("red_blueprint")
+sc = r["scope"]
+assert (sc["experiments"], sc["states"], sc["names"], sc["studies"], sc["controls"], sc["control_states"], sc["bulk_kept"]) == tuple(
+    num(k) for k in ("pool_ca", "states_ca", "names_ca", "studies_ca", "ca_controls", "ca_control_states", "scope_bulk"))
+assert (r["kept"]["bam"], r["kept"]["chipatlas"], r["kept"]["all"]) == (num("kept_bam"), num("kept_ca"), num("kept_all"))
+assert num("pool_bam") + num("pool_ca") == num("pool_all") and num("units_bam") + num("states_ca") == num("units_all")
+# the sizes (section 5)
+z = lambda b, s: size[b][s]
+must("| ENCODE | " + " | ".join(f"{z(b, 'ENCODE')['ct']}{' cell types' if b == 'train' else ''} / {z(b, 'ENCODE')['a']} / {n(z(b, 'ENCODE')['m'])}" for b in B) + " |")
+must("| EpiATLAS | " + " | ".join(f"{z(b, 'EpiATLAS')['ct']}{' cell types' if b == 'train' else ''} / {z(b, 'EpiATLAS')['a']} / {n(z(b, 'EpiATLAS')['m'])}" for b in B) + " |")
+must("| ChIP-Atlas | " + " | ".join(
+    f"{n(z(b, 'ChIP-Atlas')['cs'])}{' cell states' if b == 'train' else ''} ({z(b, 'ChIP-Atlas')['names']} names) / {z(b, 'ChIP-Atlas')['a']} / {n(z(b, 'ChIP-Atlas')['m'])}" for b in B) + " |")
+must("| **all three, plain sum of units** | " + " | ".join(
+    f"**{n(z(b, 'all three')['units'])} / {z(b, 'all three')['a']} / {n(z(b, 'all three')['m'])}**" for b in B) + " |")
+must("| all three, distinct cell-type names | " + " | ".join(str(z(b, "all three")["merged"]) for b in B) + " |")
+must("ENCODE + EpiATLAS together hold " + " / ".join(str(z(b, "ENCODE + EpiATLAS")["ct"]) for b in B)
+     + " cell types and " + " / ".join(n(z(b, "ENCODE + EpiATLAS")["m"]) for b in B) + " measurements")
+for b, k in zip(B, ("share_train", "share_val", "share_test")):
+    assert round(100 * z(b, "ChIP-Atlas")["m"] / z(b, "all three")["m"]) == num(k), k
+assert (z("validation", "ChIP-Atlas")["m"], z("test", "ChIP-Atlas")["m"]) == (num("fail_val"), num("fail_test"))
+assert r["names"] == {"pool": num("names_all"), "match": num("names_match")}
+mem = r["membership"]["bam"]
+assert sum(mem.values()) == num("dated_ct") and sum(v for k, v in mem.items() if k.count("1") > 1) == num("multi_band")
+must(f"train only {mem['100']}; train + validation + test {mem['111']}; train + validation {mem['110']}; "
+     f"train + test {mem['101']}; test only {mem['001']}; validation + test {mem['011']}; validation only {mem['010']}", "R6")
+# the strata (section 5)
+for b in ("validation", "test"):
+    for s in SRC + ("all three",):
+        x = r["strata"][b][s]
+        must(f"| {b} | {s} | {n(x['new'])} ({x['names']}) | {n(x['new_assay'])} | {n(x['repeat'])} |")
+# undated and the years (section 5; the per-year table is in the three-source split report)
+u = r["undated"]
+assert (u["E"], u["P"], u["C"]) == (num("und_e"), num("und_p"), num("und_c"))
+assert u["late"] == [num("late_a"), num("late_b")]
+for y in r["year"]:
+    must(f"| {y['y']} | {n(y['E'])} | {n(y['P'])} | {n(y['C'])} | {n(y['E'] + y['P'] + y['C'])} |", "R6")
+assert min(y["y"] for y in r["year"] if y["E"] + y["P"] == 0 and y["y"] > 2015) == num("only_ca_year")
+# the processing shift (section 8) and the covariate table (section 9)
+sh = r["shift"]
+for b in B:
+    for s in SRC + ("all three",):
+        x = sh[b][s]
+        unk = f" ({x['unknown']:.1f}% unknown)" if x["unknown"] and s != "all three" else ""
+        must(f"| {b} | {s} | {n(x['n'])} | {x['pe']:.1f}%{unk} | {x['short']:.1f}% | {x['depth']:.1f} |")
+a3, en = lambda b: sh[b]["all three"], lambda b: sh[b]["ENCODE"]
+must(f"three sources: median {a3('train')['depth']} to {a3('test')['depth']} million reads; ENCODE: {en('train')['depth']} to {en('test')['depth']}")
+must(f"paired-end {a3('train')['pe']}% to {a3('test')['pe']}%; ENCODE: {en('train')['pe']}% to {en('test')['pe']}%")
+must(f"36 bp or less: {a3('train')['short']}% to {a3('test')['short']}%")
+must(f"ChIP-Atlas pipeline share: {c['share_train']} of train, {c['share_test']} of test")
+assert c["t1"] == "2018-07-12" and c["t2"] == "2020-01-01"      # the dates the split was cut at
 
-data = {"c": c, "r": r}
+# ---- check 3: the data matrix equals the reduction --------------------------------
+ms = mx["stats"]
+assert ms["total"] == r["kept"]["all"] and ms["rows"] == num("panel_all")
+for k, s, f in (("A", "ENCODE + EpiATLAS", "ct"), ("B", "ChIP-Atlas", "cs")):
+    for b in B:
+        assert ms[k]["by"][b] == z(b, s)["m"] and ms[k]["n_units"][b] == z(b, s)[f], (k, b)
+assert ms["A"]["units"] == num("dated_ct") and ms["B"]["units"] == sum(r["membership"]["chipatlas"].values())
+r["sum"] = {"red_kept": red["panel"] - red["removed"],         # computed here, shown on slides
+            "pool_kept_bam_pct": None}
+del r["sum"]["pool_kept_bam_pct"]
+
+data = {"c": c, "r": r, "m": ms, "mx": {"A": mx["A"], "B": mx["B"]}}
 
 # ---- the manifest: every file read, plus this script and the source page ----------
 src_path = HERE / "deck_src.html"
-read += [pathlib.Path(__file__).resolve(), HERE / "reduce.py", src_path]
+read += [pathlib.Path(__file__).resolve(), HERE / "reduce.py", HERE / "build_matrix.py", src_path]
 sources = {p.relative_to(VAULT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
            for p in read}
 
@@ -119,7 +188,7 @@ for k in re.findall(r"\b[CV]\('([A-Za-z0-9_]+)'\)", src):     # constants the re
 
 def data_span(m):
     k = m.group(1)
-    path = k if k.startswith("r.") else "c." + k
+    path = k if k.startswith(("r.", "m.")) else "c." + k
     node = data
     for part in path.split("."):
         assert part in node, f"##{k}##: no such DATA path"
@@ -127,7 +196,7 @@ def data_span(m):
     return f'<span data-k="{path}"></span>'
 
 
-src = re.sub(r"##([A-Za-z0-9_.]+)##", data_span, src)
+src = re.sub(r"##([A-Za-z0-9_. +]+)##", data_span, src)
 src = re.sub(r"@@(.+?)@@", r'<span class="nm" data-src="literal">\1</span>', src)
 out = src.replace("__SOURCES__", json.dumps(sources, sort_keys=True))
 out = out.replace("__DATA__", json.dumps(data, separators=(",", ":"), sort_keys=True))

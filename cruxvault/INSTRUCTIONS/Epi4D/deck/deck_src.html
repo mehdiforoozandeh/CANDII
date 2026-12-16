@@ -10,14 +10,18 @@
   Epi4D vision deck · the PAPER ARC (prezit) · for the approval of the dataset decisions.
 
   arc      motivation -> method -> results -> discussion (prezit references/paper-arc.md)
-  build    python reduce.py [R3DATA]   ->  data/split_reduction.json (only when the date tables change)
-           python build_deck.py        ->  index.html beside this file
+  build    python reduce.py            ->  data/split_reduction.json (from ../evidence/tables/)
+           python build_matrix.py      ->  data/matrix_panels.json and data_matrix.html (the data matrix)
+           python build_deck.py        ->  index.html beside this file          (build.sh runs all three)
   numbers  every number comes from DATA, which build_deck.py embeds from
-             data/split_reduction.json   counts reduced from the per-experiment date tables
-             data/vision_constants.tsv   constants, each checked against the sentence of
-                                         ../VISION.md (or ../evidence/R3_time_split.md) that holds it
-           The build fails when the reduction and VISION.md disagree. The deck-sources manifest
-           records the sha256 of every file the build read; `crux deck --verify` re-reads each one.
+             data/split_reduction.json   counts reduced from the tables of the three-source split
+             data/matrix_panels.json     the two data-matrix panels and their counts
+             data/vision_constants.tsv   constants, each checked against the sentence of ../VISION.md
+                                         (or of an evidence report beside it) that holds it
+           The build fails when the reduction and VISION.md disagree, or when the totals of the data
+           matrix differ from the sizes. The deck-sources manifest records the sha256 of every file the
+           build read; `crux deck --verify` re-reads each one.
+  sources  ENCODE, EpiATLAS and ChIP-Atlas are equal sources: every split view shows all three.
   typed    panel letters; names that hold a digit (source shorthand: the name between two pairs of
            at-signs, built into a literal span); option labels of the decision record; the toy reads and
            the geometry of the schematics. A number in prose is written as its DATA key between two pairs of hash signs.
@@ -281,6 +285,10 @@
   .cards.six .card{padding:11px 14px}
   .cards.six .card .rl{margin-bottom:5px}
   .cards.six .card p{font-size:clamp(12.5px,1.15vw,14.5px);line-height:1.38}
+  .fig.full svg{max-height:70vh}
+  .flag{display:inline-block;background:var(--accent);color:#fff;border-radius:4px;padding:1px 8px;
+    font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+  .cards.eight{grid-template-columns:repeat(4,1fr)}
   .pn{display:none}
   @page{size:1280px 720px;margin:0}
   @media print{
@@ -292,6 +300,7 @@
     aside.notes{display:none}
     .foot{display:none}
     .cards{grid-template-columns:repeat(3,1fr) !important}
+    .cards.eight{grid-template-columns:repeat(4,1fr) !important}
     .panels,.cols2{grid-template-columns:1fr 1fr !important}
     .pn{display:block;position:absolute;left:102px;right:102px;bottom:18px;font-size:11px;
       letter-spacing:.14em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between}
@@ -305,21 +314,21 @@
   <!-- 1 · TITLE
        job      the claim as a headline, and what the deck asks for
        source   VISION.md section 1; DECISIONS.md
-       numbers  the count of decisions (computed) and the date of the rulings, from DATA
+       numbers  the count of decisions (computed), the total size and the date of the rulings, from DATA
        cut      the nav hint -->
   <section class="slide active">
     <div class="wrap">
       <div class="kicker">dataset vision · for approval</div>
       <h1>@@Epi4D@@: train on all data that existed at a date, test on the data that came after</h1>
-      <p class="sub">A corpus of genome-wide count tracks from ENCODE, EpiATLAS and ChIP-Atlas, for the large CANDI model and its competitors. This deck asks you to approve <span id="nDec"></span> decisions of ##rulings_date##.</p>
+      <p class="sub">A corpus of genome-wide count tracks from three equal sources, ENCODE, EpiATLAS and ChIP-Atlas, for the large CANDI model and its competitors. This deck asks you to approve <span id="nDec"></span> decisions of ##rulings_date##.</p>
       <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> &nbsp;·&nbsp; <kbd>n</kbd> shows the speaker notes</p>
-      <aside class="notes"><p>The deck is the short form of the vision file. Every number is read from that file, from its evidence reports, or from the per-experiment date table.</p></aside>
+      <aside class="notes"><p>The deck is the short form of the vision file. Every number is read from that file, from its evidence reports, or from the tables of the three-source split.</p></aside>
     </div>
   </section>
 
   <!-- 2 · MOTIVATION · what we ask you to approve
-       job      the decisions on one slide, as a checklist
-       source   DECISIONS.md rows one to ten (deferred row merged into the last)
+       job      the decisions on one slide, as a checklist; the new ones are marked
+       source   DECISIONS.md, the rulings of the first and second round (the deferred row is merged into the last)
        numbers  design constants from DATA
        cut      the note -->
   <section class="slide">
@@ -328,7 +337,7 @@
       <h2>We ask you to approve these decisions</h2>
       <div class="fig wide tall" id="figAsk"></div>
       <p class="note">Each decision has its own slide, with the options that were on the table and the reason.</p>
-      <aside class="notes"><p>These are the rulings that Mehdi made on one day. Each box maps to one slide marked "decision" in its top line.</p></aside>
+      <aside class="notes"><p>These are the rulings that Mehdi made on one day, in two rounds. The second round made the three sources equal, removed redundant data, and put the conversion check first.</p></aside>
     </div>
   </section>
 
@@ -343,13 +352,13 @@
       <h2>The claim: a model trained on all data that existed at a date imputes the data that came after</h2>
       <div class="fig wide tall" id="figAxes"></div>
       <p class="note">The test is prospective, i.e. the model never sees data from after the cutoff.</p>
-      <aside class="notes"><p>The dataset has four axes: cell type, assay, measurement and genomic position. A measurement is one genome-wide track. Sizes are always given as cell types, assay types and measurements.</p></aside>
+      <aside class="notes"><p>The dataset has four axes: unit, assay, measurement and genomic position. A unit is a cell type of ENCODE or EpiATLAS, or a cell state of ChIP-Atlas. Sizes are always given as units, assay types and measurements.</p></aside>
     </div>
   </section>
 
   <!-- 4 · METHOD · decision: two versions
        job      what is built now and what waits
-       source   VISION.md section 2; DECISIONS.md row one
+       source   VISION.md section 2; DECISIONS.md, the ruling on versions
        numbers  the ChIP-Atlas target pool, from DATA
        cut      the reason cell -->
   <section class="slide">
@@ -366,30 +375,50 @@
     </div>
   </section>
 
-  <!-- 5 · METHOD · decision: sources, inclusion rule, cap
-       job      the data flow from three sources into one count space, as a schematic
-       source   VISION.md sections 4 and 7; DECISIONS.md rows five and six
-       numbers  the inclusion threshold, the cap and the linked-experiment count, from DATA
+  <!-- 5 · METHOD · decision: three equal sources, one inclusion rule
+       job      the data flow from three sources into one count space, and the size of each source
+       source   VISION.md sections 4 and 7; DECISIONS.md, the rulings on the standing of the sources, the ChIP-Atlas route and its scope
+       numbers  the pool, units and kept counts per source, the inclusion threshold and the cap, from DATA
        cut      the options cell -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Method</span>decision · sources and inclusion</div>
-      <h2>Three sources enter one count space, under one inclusion rule</h2>
-      <div class="fig wide" id="figSources"></div>
+      <div class="kicker"><span class="sec">Method</span>decision · three equal sources</div>
+      <h2>ENCODE, EpiATLAS and ChIP-Atlas are planned as equals, under one inclusion rule</h2>
+      <div class="fig wide tall" id="figSources"></div>
       <div class="dec">
-        <div><b>Decided</b>ChIP-Atlas enters train, validation and test through its bigWig files (coverage tracks), on condition of a recipe check.</div>
-        <div><b>Options on the table</b>Align the test set and use bigWig files for train; bigWig files everywhere (chosen); align everything; defer. For the scope: ##scope_min## or more panel assays (chosen); two or more; a mix; a capped set.</div>
-        <div><b>Reason</b>One processing for all of ChIP-Atlas, at a small cost, if the recipe is shown to be a close approximation. The scope rule is the same for every source.</div>
+        <div><b>Decided</b>The three sources are equals: every size, table and figure shows all three. ChIP-Atlas enters train, validation and test through its bigWig files (coverage tracks), on condition of the conversion check.</div>
+        <div><b>Options on the table</b>Standing: none; it was a requirement. Route: align the test set and use bigWig files for train; bigWig files everywhere (chosen); align everything; defer. Scope: ##scope_min## or more panel assays (chosen); two or more; a mix; a capped set.</div>
+        <div><b>Reason</b>A plan that counts two sources gives wrong sizes and a wrong testable panel. One processing for all of ChIP-Atlas costs little, if the recipe is shown to be a close approximation.</div>
       </div>
-      <aside class="notes"><p>ENCODE and EpiATLAS are counted exactly from the reads. ChIP-Atlas serves no reads, so its coverage is converted, and each of its tracks carries a pipeline covariate.</p></aside>
+      <aside class="notes"><p>ENCODE and EpiATLAS are counted exactly from the reads. ChIP-Atlas serves no reads, so its coverage is converted, and each of its tracks carries a pipeline covariate. The first version of this deck showed ChIP-Atlas on separate slides. That is corrected here.</p></aside>
     </div>
   </section>
 
-  <!-- 6 · METHOD · decision: the split, view (a) by date
-       job      the two boundaries on a timeline of the data
+  <!-- 6 · METHOD · decision: no redundant data
+       job      the redundancy rule as a funnel: what is removed, by which method, and where it goes
+       claim    one measurement is kept per set of reads, and the copy with a BAM file wins
+       source   VISION.md section 4a; the three-source split report, sections 1 and 2; DECISIONS.md, the ruling on redundant data
+       numbers  DATA.r.red, DATA.r.scope and constants
+       cut      the box on what cannot be detected -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>decision · no redundant data</div>
+      <h2>One measurement is kept per set of reads: ##r.red.removed## ChIP-Atlas copies of ENCODE and EpiATLAS experiments are removed</h2>
+      <div class="fig wide tall" id="figRedundancy"></div>
+      <div class="dec">
+        <div><b>Decided</b>One measurement per set of reads. The copy with a BAM file (aligned reads) wins: ENCODE, then EpiATLAS, then ChIP-Atlas. A removed ChIP-Atlas copy stays in the calibration set.</div>
+        <div><b>Options on the table</b>For the rule: none; it was a requirement. For the detection: remove on either method (chosen); remove only with a verified copy in the pool; the study method only.</div>
+        <div><b>Reason</b>A set of reads that is counted twice inflates the sizes, and it can put the same data on both sides of the split.</div>
+      </div>
+      <aside class="notes"><p>The rule is applied before anything is counted. The removed copies are useful: the same reads exist in both processings, so they calibrate the conversion check. A test at the level of the sample was not run.</p></aside>
+    </div>
+  </section>
+
+  <!-- 7 · METHOD · decision: the split, view (a) by date
+       job      the two boundaries on a timeline of the three sources
        claim    the split is by date, with boundaries at the two dates
-       source   deck/data/split_reduction.json (capped set by year); VISION.md sections 5 and 11
-       numbers  DATA.r.capped.by_year, DATA.r.capped.size, the two dates
+       source   deck/data/split_reduction.json (per year and source; sizes); VISION.md sections 5 and 11
+       numbers  DATA.r.year, DATA.r.size, the two dates, the undated counts
        cut      the note on what the dates mean -->
   <section class="slide">
     <div class="wrap">
@@ -401,143 +430,156 @@
         <div><b>Options on the table</b>##t1## then @@2020@@ (chosen); ##t1## then @@2021@@; ##t1## with validation drawn from the past; a single @@2020@@ cutoff.</div>
         <div><b>Reason</b>The claim is prospective. ##t1## is also the newest ChIP-seq or DNase-seq release in the training targets of Enformer, Borzoi and Flashzoi (sequence-to-track models).</div>
       </div>
-      <aside class="notes"><p>The bars are the capped set of ENCODE and EpiATLAS. ChIP-Atlas is on a later slide. After the end of EpiATLAS the test side is almost all ENCODE.</p></aside>
+      <aside class="notes"><p>The bars are the kept measurements of the three sources. ENCODE and EpiATLAS end early in the test window. After that the test set is ChIP-Atlas only.</p></aside>
     </div>
   </section>
 
-  <!-- 7 · RESULTS · the split, view (b) sizes
-       job      the size of each split as cell types, assay types, measurements
-       claim    before ChIP-Atlas, validation and test are small against train
+  <!-- 8 · RESULTS · the split, view (b) sizes
+       job      the size of each split as units, assay types, measurements, per source and in total
+       claim    over the three sources, the test set is as large as the train set
        source   deck/data/split_reduction.json; equal to VISION.md section 5 (build asserts)
-       numbers  DATA.r.capped.size, DATA.r.pool.size
+       numbers  DATA.r.size and constants
        cut      the second bullet -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Results</span>the split, view (b): sizes</div>
-      <h2>Before ChIP-Atlas, validation holds ##r.capped.size.validation.m## measurements and test holds ##r.capped.size.test.m##</h2>
+      <h2>Over the three sources, train holds ##r.size.train.all three.m## measurements, validation ##r.size.validation.all three.m## and test ##r.size.test.all three.m##</h2>
       <div class="chartbox fig wide tall" id="figSizes"></div>
-      <ul class="pts">
-        <li>The capped set was capped over all dates. The decision applies the cap inside each time band; those sizes were not measured, and they lie between the two bars.</li>
-        <li>##undated## experiments of the pool have no date. They stay out of validation and test.</li>
+      <ul class="pts sm">
+        <li><b>The units differ.</b> A cell type (ENCODE, EpiATLAS) and a cell state (ChIP-Atlas: a name, a study and a condition) are different units, and the plain sum adds them. The merged count joins exact name matches: ##names_match## of the ##names_all## ENCODE and EpiATLAS cell types equal a ChIP-Atlas name in scope. The names are not harmonized.</li>
+        <li>ChIP-Atlas is ##share_train## of train, ##share_val## of validation and ##share_test## of test. The cap of ##cap## measurements per unit and assay is applied inside each split.</li>
       </ul>
-      <aside class="notes"><p>Assay counts leave out the control. Measurement counts include it. Validation has fewer assay types because several assays have no data in that window.</p></aside>
+      <aside class="notes"><p>Assay counts leave out the control. Measurement counts include it. ENCODE and EpiATLAS share cell types, so their cell-type counts do not add.</p></aside>
     </div>
   </section>
 
-  <!-- 8 · RESULTS · decision: the panel; the split, view (c) by assay
-       job      measurements per assay and split, with the train-only assays marked
-       claim    all assays stay; six have no usable data after the cutoff
+  <!-- 9 · RESULTS · decision: the panel; the split, view (c) by assay and source
+       job      measurements per assay, split and source, with the testable and train-only assays marked
+       claim    all assays stay; most are testable with the three sources
        source   deck/data/split_reduction.json; equal to VISION.md section 3 (build asserts)
-       numbers  DATA.r.capped.assay
+       numbers  DATA.r.assay and constants
        cut      the options cell -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Results</span>decision · the panel; the split, view (c): by assay</div>
-      <h2>All ##panel_n## assays and the control stay; <span id="nTrainOnly"></span> of them have no usable data after the cutoff</h2>
+      <h2>All ##panel_n## assays and the control stay; <span id="nTestable"></span> are testable with the three sources, and <span id="nTrainOnly"></span> are train-only</h2>
       <div class="chartbox fig wide tall" id="figAssay"></div>
       <div class="dec">
-        <div><b>Decided</b>Keep ##panel_n## assays plus the ChIP input control (the background library with no antibody). Each of the marked assays is tested only if ChIP-Atlas supplies later tracks.</div>
-        <div><b>Options on the table</b>##panel_n## plus control (chosen); the same with a commitment to fill from ChIP-Atlas; ##testable## plus control; drop @@H4K20me1@@ only.</div>
-        <div><b>Reason</b>The marked assays still teach the model in training, and a train-only label is honest.</div>
+        <div><b>Decided</b>Keep ##panel_n## assays plus the ChIP input control (the background library with no antibody). <span class="trainonly"></span> are reported as train-only.</div>
+        <div><b>Options on the table</b>##panel_n## plus control (chosen); the same with a commitment to fill from ChIP-Atlas; ##testable_bam## plus control; drop @@H4K20me1@@ only.</div>
+        <div><b>Reason</b>A train-only assay still teaches the model in training, and a train-only label is honest.</div>
       </div>
-      <aside class="notes"><p>Counts are measurements of the capped set from ENCODE and EpiATLAS. ATAC-seq is on both sides of both boundaries.</p></aside>
+      <aside class="notes"><p>Each cell is the number of kept measurements of one source. For the four assays that only ChIP-Atlas makes testable, the test depends on the conversion check.</p></aside>
     </div>
   </section>
 
-  <!-- 9 · METHOD · decision: the split, view (d) by cell type
-       job      what happens to a cell type with tracks on both sides of a boundary
-       claim    such a cell type is split by track date
-       source   deck/data/split_reduction.json (membership, boundary); R3_time_split.md for the alternative
-       numbers  DATA.r.capped.membership, DATA.r.capped.boundary, two constants
+  <!-- 10 · METHOD · decision: the split, view (d) by unit
+       job      which splits hold the tracks of a unit, for cell types and for cell states
+       claim    a unit with tracks on both sides of a boundary is split by track date
+       source   deck/data/split_reduction.json (membership); VISION.md section 5
+       numbers  DATA.r.membership and constants
        cut      the options cell -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Method</span>decision · the split, view (d): by cell type</div>
-      <h2>A cell type with tracks on both sides of a boundary is split by track date</h2>
+      <div class="kicker"><span class="sec">Method</span>decision · the split, view (d): by unit</div>
+      <h2>A unit with tracks on both sides of a boundary is split by track date</h2>
       <div class="chartbox fig wide tall" id="figCells"></div>
       <div class="dec">
         <div><b>Decided</b>Each track goes to the split of its own date. Results are reported in three strata (next slide).</div>
-        <div><b>Options on the table</b>By track date (chosen); the whole cell type goes to test; new cell types only, which leaves ##alt_val## validation and ##alt_test## test measurements.</div>
-        <div><b>Reason</b>Most later data is in cell types that training holds: ##r.capped.boundary.t1.both## cell types on both sides hold ##r.capped.boundary.t1.both_meas_after## of the ##r.capped.boundary.t1.meas_after## measurements after ##t1##.</div>
+        <div><b>Options on the table</b>By track date (chosen); the whole cell type goes to test; new cell types only.</div>
+        <div><b>Reason</b>##multi_band## of the ##dated_ct## dated ENCODE and EpiATLAS cell types hold tracks in more than one split. The strata keep the result on new cell types visible.</div>
       </div>
-      <aside class="notes"><p>Panel b counts each cell type once, by the set of splits that hold at least one of its dated tracks.</p></aside>
+      <aside class="notes"><p>The two bar panels count each unit once, by the set of splits that hold at least one of its dated tracks. A ChIP-Atlas cell state is always in one split.</p></aside>
     </div>
   </section>
 
-  <!-- 10 · RESULTS · the split, view (e) three reporting strata
-       job      how validation and test tracks divide over the three strata
+  <!-- 11 · RESULTS · the split, view (e) three reporting strata
+       job      how validation and test tracks divide over the three strata, per source and in total
        claim    the strata keep the result on new cell types visible
        source   deck/data/split_reduction.json; equal to VISION.md section 5 (build asserts)
-       numbers  DATA.r.capped.strata
-       cut      the note -->
+       numbers  DATA.r.strata
+       cut      the second sentence of the note -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Results</span>the split, view (e): three reporting strata</div>
       <h2>Every result is reported in three strata, so the zero-shot result (on a cell type absent from training) stays visible</h2>
       <div class="chartbox fig wide tall" id="figStrata"></div>
-      <p class="note">Non-control tracks of the capped set, ENCODE and EpiATLAS. "Known" means present in train.</p>
-      <aside class="notes"><p>In validation most tracks repeat a pair that training holds. In test about half of the tracks are in new cell types.</p></aside>
+      <p class="note">"Known" means that the normalized cell-type name is in the train set of any source. Two limits: a synonym counts as a new cell type, and a treated sample of a known cell line counts as known. Every ChIP-Atlas "repeat" is in a new study and a new cell state.</p>
+      <aside class="notes"><p>About half of the test tracks are in new cell types. The name rule stays until the names of the three sources are harmonized.</p></aside>
     </div>
   </section>
 
-  <!-- 11 · RESULTS · the split, view (f) what ChIP-Atlas adds per band
-       job      ChIP-Atlas cell states and experiments beside ENCODE and EpiATLAS, per band
-       claim    ChIP-Atlas holds more cell states after the cutoff than the other sources hold cell types
-       source   deck/data/split_reduction.json (chipatlas.bands); equal to VISION.md section 5 (build asserts)
-       numbers  DATA.r.chipatlas.bands, DATA.r.capped.size
+  <!-- 12 · RESULTS · the data matrix, panel one
+       job      the data matrix of the ENCODE and EpiATLAS cell types: assay by unit, colored by split
+       claim    the cell types with the most measurements hold all three splits; most cell types hold train only
+       source   deck/data/matrix_panels.json, drawn by build_matrix.py from evidence/tables/data_matrix.tsv.gz
+       numbers  DATA.m (the build asserts that the marginal totals equal the sizes)
+       cut      nothing; the figure carries its own legend -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>the data matrix (a): ENCODE and EpiATLAS</div>
+      <h2>The data matrix of the ##m.A.units## ENCODE and EpiATLAS cell types: ##m.A.measurements## measurements</h2>
+      <div class="chartbox fig wide full" id="figMatrixA"></div>
+      <aside class="notes"><p>This is our version of the data matrix figure of the ENCODE Imputation Challenge paper. Each cell has three stripes, one per split, because a cell type can hold measurements on several dates. The standalone file beside the deck holds every column, with the names.</p></aside>
+    </div>
+  </section>
+
+  <!-- 13 · RESULTS · the data matrix, panel two
+       job      the data matrix of the ChIP-Atlas cell states
+       claim    a cell state is in one split, and it holds few assays
+       source   deck/data/matrix_panels.json, drawn by build_matrix.py from evidence/tables/data_matrix.tsv.gz
+       numbers  DATA.m (the build asserts that the marginal totals equal the sizes)
+       cut      nothing; the figure carries its own legend -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>the data matrix (b): ChIP-Atlas</div>
+      <h2>The data matrix of the ##m.B.units## ChIP-Atlas cell states: ##m.B.measurements## measurements</h2>
+      <div class="chartbox fig wide full" id="figMatrixB"></div>
+      <aside class="notes"><p>A ChIP-Atlas column has one color, because a cell state lies inside one study and one split. Most states hold a few histone marks. The standalone file beside the deck holds every column.</p></aside>
+    </div>
+  </section>
+
+  <!-- 14 · RESULTS · the processing shift, per split and source (a flagged fact)
+       job      how sequencing differs between the three splits, per source and in total; what ChIP-Atlas lacks
+       claim    with the three sources the depth does not shift and the paired-end shift is smaller; the pipeline is the largest shift
+       source   deck/data/split_reduction.json (shift); equal to VISION.md section 8 (build asserts)
+       numbers  DATA.r.shift and constants
        cut      the second bullet -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Results</span>the split, view (f): what ChIP-Atlas adds</div>
-      <h2>After the cutoff, ChIP-Atlas holds more cell states than ENCODE and EpiATLAS hold cell types</h2>
-      <div class="chartbox fig wide tall" id="figCaBands"></div>
-      <ul class="pts">
-        <li>A ChIP-Atlas cell state is a (cell-type name, study, condition) triple parsed from free text. ##names_match## of our ##names_all## cell types match a ChIP-Atlas name exactly.</li>
-        <li>The size of the first version after the join is open. ##r.chipatlas.states3_undated## more states are undated, and the split by track date will move some experiments to a later band.</li>
+      <div class="kicker"><span class="sec">Results</span>the processing shift · a fact that we flag</div>
+      <h2>Over the three sources, the median depth does not shift between train and test, and the paired-end shift is smaller than inside ENCODE</h2>
+      <div class="chartbox fig wide tall" id="figShift"></div>
+      <ul class="pts sm">
+        <li><span class="flag">Flagged for you</span> This changes the earlier account of the shift. No decision changes. <span id="shiftText"></span></li>
+        <li>The pipeline is now the largest shift: ##share_train## of train and ##share_test## of test pass through the ChIP-Atlas pipeline and the recipe. The risk stays: in the ENCODE Imputation Challenge, a shift of this kind let the per-assay average (the mean training track of an assay) beat ##eic_beat## of ##eic_n## entrants. Every headline number is therefore reported with that baseline, per stratum and per source.</li>
       </ul>
-      <aside class="notes"><p>ENCODE and Roadmap studies are removed from the ChIP-Atlas counts. Each state is dated by its first experiment.</p></aside>
+      <aside class="notes"><p>The shift is the point of the benchmark, and it is a risk. A model that learns the old processing can lose to a simple average on the new processing. The depth of ChIP-Atlas is flat over the years, and ChIP-Atlas is most of the data.</p></aside>
     </div>
   </section>
 
-  <!-- 12 · RESULTS · the split, view (g) ChIP-Atlas per assay after the test boundary
-       job      ChIP-Atlas availability per assay from the test boundary on
-       claim    ChIP-Atlas holds later experiments for every assay of the panel
-       source   deck/data/split_reduction.json (chipatlas.assay_2020); equal to VISION.md section 3 (build asserts)
-       numbers  DATA.r.chipatlas.assay_2020, DATA.r.capped.assay
-       cut      the note -->
+  <!-- 15 · RESULTS · the ChIP-Atlas share of the test set (a flagged fact)
+       job      the share of each split that is ChIP-Atlas, and the same per assay in the test set
+       claim    most test targets are recipe approximations, which raises the stakes of the conversion check
+       source   deck/data/split_reduction.json (sizes, per assay); VISION.md sections 3 and 5
+       numbers  DATA.r.size, DATA.r.assay and constants
+       cut      the second bullet -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Results</span>the split, view (g): ChIP-Atlas by assay</div>
-      <h2>From ##t2## on, ChIP-Atlas holds experiments for every assay of the panel</h2>
-      <div class="chartbox fig wide xtall" id="figCaAssay"></div>
-      <p class="note">ChIP-Atlas: bulk experiments of other labs with a public date. The count per assay inside the scope of ##scope_min## or more panel assays was not measured.</p>
-      <aside class="notes"><p>The shaded rows are the assays with no usable later data in ENCODE and EpiATLAS. ChIP-Atlas has little DNase-seq.</p></aside>
-    </div>
-  </section>
-
-  <!-- 13 · RESULTS · the processing shift
-       job      how sequencing and source differ between the three splits
-       claim    the shift is the point of the benchmark, and it is a risk
-       source   deck/data/split_reduction.json (shift); equal to VISION.md section 8 (build asserts)
-       numbers  DATA.r.capped.shift and constants
-       cut      the third bullet -->
-  <section class="slide">
-    <div class="wrap">
-      <div class="kicker"><span class="sec">Results</span>the processing shift</div>
-      <h2>Processing differs between train and test: this shift is the point of the benchmark, and it is a risk</h2>
-      <div class="chartbox fig wide" id="figShift"></div>
-      <ul class="pts">
-        <li>Risk: in the ENCODE Imputation Challenge, the same kind of shift let the per-assay average (the mean training track of an assay) beat ##eic_beat## of ##eic_n## entrants.</li>
-        <li>Every headline number is therefore reported with the per-assay average as a baseline, and per stratum.</li>
-        <li>ChIP-Atlas will change the mix: its median depth is flat at ##ca_depth_lo## to ##ca_depth_hi## million reads, and its paired-end share rose from about ##ca_pe_then## in ##ca_pe_then_y## to ##ca_pe_now## in ##ca_pe_now_y##.</li>
+      <div class="kicker"><span class="sec">Results</span>the test set · a fact that we flag</div>
+      <h2>ChIP-Atlas is ##share_test## of the test measurements, so most test targets are approximations made by the conversion recipe</h2>
+      <div class="chartbox fig wide tall" id="figCaShare"></div>
+      <ul class="pts sm">
+        <li><span class="flag">Flagged for you</span> This is a risk, and no decision changes. An ENCODE or EpiATLAS track is counted exactly from the reads. A ChIP-Atlas track is an approximation of the same count space. The conversion check therefore decides whether most of the test set is usable.</li>
+        <li>For <span class="caonly"></span>, ##ca_share4## or more of the test measurements are ChIP-Atlas tracks. No DNase-seq test measurement comes from ChIP-Atlas.</li>
       </ul>
-      <aside class="notes"><p>The four panels are the capped set of ENCODE and EpiATLAS. A model that learns the old processing can lose to a simple average on the new processing.</p></aside>
+      <aside class="notes"><p>This is the reason for the order of work. The conversion check is settled before any large ChIP-Atlas download or processing.</p></aside>
     </div>
   </section>
 
-  <!-- 14 · METHOD · count space: the four candidates
+  <!-- 16 · METHOD · count space: the four candidates
        job      the four candidate count spaces on one toy locus
-       source   VISION.md section 6; B2_count_space.md sections 1 to 3
+       source   VISION.md section 6; the count-space study, sections 1 to 3
        numbers  toy geometry only; the bin size and the cut window from DATA
        cut      the note -->
   <section class="slide">
@@ -550,9 +592,9 @@
     </div>
   </section>
 
-  <!-- 15 · METHOD · decision: count space
+  <!-- 17 · METHOD · decision: count space
        job      source by space as exact, approximate or not attainable; the chosen space
-       source   VISION.md section 6 table; DECISIONS.md row eight
+       source   VISION.md section 6 table; DECISIONS.md, the ruling on the count space
        numbers  constants from DATA
        cut      the confound column -->
   <section class="slide">
@@ -562,69 +604,108 @@
       <div id="tblSpaces"></div>
       <div class="dec">
         <div><b>Decided</b>The fragment-extended pileup of the ENCODE convention. The same scan also stores read starts per strand and unextended coverage for ENCODE and EpiATLAS.</div>
-        <div><b>Options on the table</b>Extended, with ChIP-Atlas converted (chosen); extended, with ChIP-Atlas kept in unextended coverage; unextended coverage everywhere; decide after the recipe check.</div>
+        <div><b>Options on the table</b>Extended, with ChIP-Atlas converted (chosen); extended, with ChIP-Atlas kept in unextended coverage; unextended coverage everywhere; decide after the conversion check.</div>
         <div><b>Reason</b>The model output is then the @@MACS2@@ pileup, so every p-value comparison with other methods is direct. The approximation stays in one flagged source.</div>
       </div>
       <aside class="notes"><p>The pileup is exact for the two read-level sources. For ChIP-Atlas it is an approximation, and the next slides give the recipe and its check.</p></aside>
     </div>
   </section>
 
-  <!-- 16 · METHOD · ChIP-Atlas: what it serves and the conversion recipe
+  <!-- 18 · METHOD · ChIP-Atlas: what it serves and the conversion recipe
        job      what ChIP-Atlas serves, and the recipe as a schematic of three steps
-       source   VISION.md sections 6 and 7; B2_count_space.md section 2; R1_chipatlas.md
+       source   VISION.md sections 6 and 7; the count-space study, section 2; the ChIP-Atlas format report
        numbers  simulation constants from DATA
-       cut      the archive bullet -->
+       cut      the second bullet -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Method</span>ChIP-Atlas: the conversion recipe</div>
       <h2>ChIP-Atlas serves coverage and no reads; three steps convert it to our count space</h2>
       <div class="fig wide tall" id="figRecipe"></div>
       <ul class="pts sm">
-        <li><b>Known limit, from one simulation</b> (single-end ##sim_read## bp reads, ##sim_frag## bp fragments; no real data): the recipe keeps the mass and the background distribution, and it blurs narrow peaks by about ##blur## bins. Summit ratio ##summit##; normalized error ##nerr## against a replicate floor of ##nfloor##. For peaks ##wide_kb## kb wide: error ##wide_err## against a floor of ##wide_floor##.</li>
-        <li><b>Archive risk:</b> ChIP-Atlas is reprocessing all experiments and plans to archive the current files after about ##archive_months## months. Every bigWig in scope must be mirrored now.</li>
+        <li><b>Known limit, from one simulation</b> (single-end ##sim_read## bp reads, ##sim_frag## bp fragments; no real data): the recipe keeps the mass and the background distribution, and it blurs narrow peaks by about ##blur## bins. Summit ratio ##summit##; normalized error ##nerr## against a replicate floor of ##nfloor##.</li>
+        <li>The recipe is not yet tested on real data. The conversion check (next slides) is that test, and it comes before any large ChIP-Atlas download.</li>
       </ul>
       <aside class="notes"><p>The bigWig has no strand, so the recipe uses one fixed fragment length per assay, taken from the ENCODE distribution of that assay. The cut-centered window was not simulated.</p></aside>
     </div>
   </section>
 
-  <!-- 17 · METHOD · decision: the recipe check, design
+  <!-- 19 · METHOD · decision: the conversion check is the first gate
+       job      the order of work on ChIP-Atlas as a flow with one gate, and the archive window
+       claim    nothing large is downloaded or processed from ChIP-Atlas before the check passes
+       source   VISION.md section 7; DECISIONS.md, the ruling on the order of work
+       numbers  constants from DATA
+       cut      the options cell -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>decision · the conversion check is the first gate</div>
+      <h2>Nothing large is downloaded or processed from ChIP-Atlas before the conversion check passes</h2>
+      <div class="fig wide tall" id="figGate"></div>
+      <div class="dec">
+        <div><b>Decided</b>The conversion check is the first gate. It fetches only its own experiments and a small sample of the linked experiments. The mirror of the bigWig files in scope comes after a pass.</div>
+        <div><b>Options on the table</b>None. This was a requirement. The earlier order had the mirror first.</div>
+        <div><b>Reason</b>ChIP-Atlas is ##share_test## of the test set, so a recipe that is not good enough must be found before the volume is committed.</div>
+      </div>
+      <aside class="notes"><p>There is a tension. ChIP-Atlas reprocesses all experiments and plans to archive the current files. The mirror must finish before the archive, and the mirror waits for the check. So the check runs first and soon.</p></aside>
+    </div>
+  </section>
+
+  <!-- 20 · METHOD · decision: the conversion check, design
        job      the three tracks that are compared, and the experiments
-       source   VISION.md section 7; DECISIONS.md rows five and nine
+       source   VISION.md section 7; DECISIONS.md, the rulings on the ChIP-Atlas route and on the check design
        numbers  design constants from DATA
        cut      the options cell -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Method</span>decision · the recipe check</div>
-      <h2>The recipe check compares three tracks per experiment, on ##chk_n## experiments</h2>
+      <div class="kicker"><span class="sec">Method</span>decision · the conversion check, design</div>
+      <h2>The conversion check compares three tracks per experiment, on ##chk_lo## to ##chk_n## experiments</h2>
       <div class="fig wide tall" id="figCheck"></div>
       <div class="dec">
         <div><b>Decided</b>ChIP-Atlas enters only if this check passes. The pass rule is frozen before any result is seen (next slide).</div>
-        <div><b>Options on the table</b>None for the design: it specifies the ChIP-Atlas decision. The request was ##chk_lo## to ##chk_n## experiments from FASTQ.</div>
+        <div><b>Options on the table</b>None for the design: it specifies the decision on the ChIP-Atlas route.</div>
         <div><b>Reason</b>The second track against the first isolates the count-space loss. The third track against the second isolates the pipeline.</div>
       </div>
-      <aside class="notes"><p>The linked experiments are ENCODE and Roadmap deposits inside ChIP-Atlas. They hold the same reads in both processings, so they give a wide check with no new alignment.</p></aside>
+      <aside class="notes"><p>The calibration set is the ChIP-Atlas copies that the redundancy rule removed. They hold the same reads in both processings, so they give a wide check with no new alignment.</p></aside>
     </div>
   </section>
 
-  <!-- 18 · METHOD · the recipe check: proposed pass rule
-       job      the proposed thresholds, as the one grid of the recipe check
+  <!-- 21 · METHOD · the conversion check: proposed pass rule
+       job      the proposed thresholds, as the one grid of the conversion check
        source   VISION.md section 7 (pass-rule table)
        numbers  thresholds from DATA
        cut      the note -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Method</span>the recipe check: the pass rule</div>
+      <div class="kicker"><span class="sec">Method</span>the conversion check: the pass rule</div>
       <h2>The pass rule is proposed, and it will be frozen before any result is seen</h2>
       <div id="tblPass"></div>
-      <p class="note">All rows must hold for the second track against the first, and for the third against the first outside low-mappability bins. The narrow assays (CTCF, @@POLR2A@@, @@H3K4me3@@) are reported separately. A failure there reopens the count-space decision for those assays.</p>
+      <p class="note">All rows must hold for the second track against the first, and for the third against the first outside low-mappability bins. The narrow assays (CTCF, @@POLR2A@@, @@H3K4me3@@) are reported separately.</p>
       <aside class="notes"><p>Strata are peak bins, flank bins near a peak, background, low-mappability bins, read layout and read length. Please object to any threshold now, before the runs.</p></aside>
     </div>
   </section>
 
-  <!-- 19 · RESULTS · run type against duplicate removal
+  <!-- 22 · METHOD · on a failure of the conversion check: three options
+       job      the options after a failure, each with its cost; no recommendation and no ranking
+       source   VISION.md section 7 (on a failure) and section 3
+       numbers  DATA.r.assay and constants
+       cut      the figure -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>the conversion check: the options on a failure</div>
+      <h2>If the conversion check fails, three options go to Mehdi; none is chosen now</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--val)"><div class="rl">Option A</div><p><b>The count-space decision reopens</b> for the failing assays. Cost: the model space is no longer one space for every source.</p></div>
+        <div class="card" style="--c:var(--val)"><div class="rl">Option B</div><p><b>Align from FASTQ</b> the ChIP-Atlas experiments of validation and test: ##fail_val## + ##fail_test## measurements. Cost: not measured; one run has a median of ##co_fq_med## hours of pipeline-leader wall time.</p></div>
+        <div class="card" style="--c:var(--val)"><div class="rl">Option C</div><p><b>Drop ChIP-Atlas</b> for the failing assays. Cost: the test set shrinks to the filled bars below. If all assays fail, <span class="caonly"></span> lose their test.</p></div>
+      </div>
+      <div class="chartbox fig wide" id="figFail" style="margin-top:18px"></div>
+      <aside class="notes"><p>The options carry no recommendation. A failure can be for some assays only, for example the narrow ones. Then each option applies to those assays.</p></aside>
+    </div>
+  </section>
+
+  <!-- 23 · RESULTS · run type against duplicate removal
        job      the two by two design with the measured cells and the missing cell
        claim    for histone marks the earlier run-type effect is a duplicate-removal effect
-       source   VISION.md section 8 (correction); B1_runtype_vs_dedup.md sections 0 to 2
+       source   VISION.md section 8 (correction); the run-type study, sections 0 to 2
        numbers  constants from DATA
        cut      the bullet -->
   <section class="slide">
@@ -640,7 +721,7 @@
     </div>
   </section>
 
-  <!-- 20 · METHOD · the decisive experiment
+  <!-- 24 · METHOD · the decisive experiment
        job      the missing arm, its pass rule and its cost
        source   VISION.md section 9 (the two by two table)
        numbers  constants from DATA
@@ -655,11 +736,11 @@
     </div>
   </section>
 
-  <!-- 21 · RESULTS · covariates
+  <!-- 25 · RESULTS · covariates
        job      each covariate, its shift, and how the first version handles it (a grid)
        claim    three covariates get a fixed rule; no view can teach library strength
-       source   VISION.md section 9 (covariate table); A3_covariate_value_ttc.md
-       numbers  DATA.r.capped.shift and constants
+       source   VISION.md section 9 (covariate table); the covariate-value study
+       numbers  DATA.r.shift and constants
        cut      the note -->
   <section class="slide">
     <div class="wrap">
@@ -671,9 +752,9 @@
     </div>
   </section>
 
-  <!-- 22 · METHOD · decision: augmentation, rules first and views on proof
+  <!-- 26 · METHOD · decision: augmentation, rules first and views on proof
        job      which views are built, which wait for proof, which are not built, with cost
-       source   VISION.md section 9 (views table); DECISIONS.md row ten
+       source   VISION.md section 9 (views table); DECISIONS.md, the ruling on augmentation
        numbers  view costs from DATA
        cut      the options cell -->
   <section class="slide">
@@ -682,18 +763,18 @@
       <h2>Augmentation: fixed rules first, and a view is built only on proof</h2>
       <div class="chartbox fig wide tall" id="figViews"></div>
       <div class="dec">
-        <div><b>Decided</b>Three fixed rules. Three views on every ENCODE and EpiATLAS measurement, plus the natural pairs. The paired-end to single-end view waits for the experiment.</div>
+        <div><b>Decided</b>Three fixed rules. Three views on every measurement that has reads (ENCODE, EpiATLAS), plus the natural pairs. The paired-end to single-end view waits for the experiment.</div>
         <div><b>Options on the table</b>Rules first, views on proof (chosen); a targeted package with the paired-end to single-end view on all paired-end measurements; halves and depth only; the full list of ##old_plan_date##.</div>
         <div><b>Reason</b>For histone marks the earlier run-type effect is duplicate removal, which a formula covers. Views that share reads made the model copy.</div>
       </div>
-      <aside class="notes"><p>A job-hour is one wall hour of a job with four processor cores. Each cost is marked as measured, derived or assumed in the vision file.</p></aside>
+      <aside class="notes"><p>A job-hour is one wall hour of a job with four processor cores. Each cost is marked as measured, derived or assumed in the vision file. The natural pairs are built only after the conversion check passes.</p></aside>
     </div>
   </section>
 
-  <!-- 23 · RESULTS · the training rule and the copy failure
+  <!-- 27 · RESULTS · the training rule and the copy failure
        job      the disjoint-halves rule and the result that motivates it
        claim    views that share reads with their source made the model copy its input
-       source   VISION.md section 9 (training rule; evidence gaps)
+       source   VISION.md section 9 (training rule; evidence gaps); the covariate-value study for the middle point
        numbers  constants from DATA
        cut      the note -->
   <section class="slide">
@@ -706,7 +787,7 @@
     </div>
   </section>
 
-  <!-- 24 · RESULTS · costs
+  <!-- 28 · RESULTS · costs
        job      the build cost per measurement before and after the augmentation decision
        claim    the decision lowers the build cost per measurement
        source   VISION.md section 10
@@ -717,15 +798,15 @@
       <div class="kicker"><span class="sec">Results</span>costs</div>
       <h2>The augmentation decision lowers the build cost from ##co_old_lo## to ##co_new## job-hours per measurement</h2>
       <div class="chartbox fig wide tall" id="figCost"></div>
-      <p class="note">A job-hour is one wall hour of a ##jobhour_cpu##-CPU job. ENCODE and EpiATLAS only; the lower end of the earlier range is used.</p>
+      <p class="note">A job-hour is one wall hour of a ##jobhour_cpu##-CPU job. Panels a and b are for the measurements with reads (ENCODE, EpiATLAS); the lower end of the earlier range is used. The ChIP-Atlas costs are in the box.</p>
       <aside class="notes"><p>The saving comes from the views that are not built. Several costs are not measured, and the right box lists them.</p></aside>
     </div>
   </section>
 
-  <!-- 25 · RESULTS · leak checks
+  <!-- 29 · RESULTS · leak checks
        job      whether a sequence model saw the test tracks in its own training
        claim    the settled encoder saw no tracks; one check is open
-       source   VISION.md section 12; R2_seq_encoder.md
+       source   VISION.md section 12; the sequence-encoder report
        numbers  constants from DATA
        cut      the third card -->
   <section class="slide">
@@ -741,9 +822,9 @@
     </div>
   </section>
 
-  <!-- 26 · DISCUSSION · against the earlier plan
+  <!-- 30 · DISCUSSION · against the earlier plan
        job      what this vision supersedes and what stays
-       source   VISION.md sections 5 and 13
+       source   VISION.md sections 5 and 13; DECISIONS.md, the second round
        numbers  constants from DATA; none new
        cut      the line on the similarity groups -->
   <section class="slide">
@@ -751,50 +832,52 @@
       <div class="kicker"><span class="sec">Discussion</span>against the plan of ##old_plan_date##</div>
       <h2>The split, the view list and the ChIP-Atlas exclusion are superseded; the counting and scope rules stay</h2>
       <div class="fig wide tall" id="figChanges"></div>
-      <p class="note">Why the similarity groups (sets of related cell types) stop being the split unit: ##groups_with## of the ##groups_all## groups had data by the end of ##groups_year##, so a time split by group gives a test set of ##groups_test## groups and ##groups_meas## measurements.</p>
-      <aside class="notes"><p>The earlier plan split by similarity group and had no ChIP-Atlas data. The groups stay as reporting strata and as sampling weights.</p></aside>
+      <p class="note">Why the similarity groups (sets of related cell types) stop being the split unit: ##groups_with## of the ##groups_all## groups had data by the end of ##groups_year##, so a time split by group has almost no test set. The groups cover ENCODE and EpiATLAS only.</p>
+      <aside class="notes"><p>The earlier plan split by similarity group and had no ChIP-Atlas data. The first version of this deck still showed ChIP-Atlas apart from the other two sources. The top row records that correction.</p></aside>
     </div>
   </section>
 
-  <!-- 27 · DISCUSSION · open items
+  <!-- 31 · DISCUSSION · open items
        job      the limitations and open questions, each stated flatly
-       source   VISION.md sections 5, 9, 10 and 12
+       source   VISION.md sections 4a, 5, 9, 10 and 12
        numbers  restated constants from DATA; none new
-       cut      the sixth card -->
+       cut      the eighth card -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Discussion</span>open items and limitations</div>
-      <h2>Six items are open</h2>
-      <div class="cards six">
-        <div class="card"><div class="rl">Your question</div><p><b>Does the weight of a view matter, or only its presence?</b> No experiment has tested it. A synthetic-data share sweep was flat from ##sw_lo## to ##sw_hi##; the copy harm grew with the share. The cheapest test: ##wt_shares## shares by ##wt_seeds## seeds, ##wt_runs## small trainings.</p></div>
+      <h2>These items are open</h2>
+      <div class="cards six eight">
+        <div class="card"><div class="rl">Your question</div><p><b>Does the weight of a view matter, or only its presence?</b> No experiment has tested it. A synthetic-data share sweep was flat from ##sw_lo## to ##sw_hi##; the copy harm grew with the share. The cheapest test: ##wt_runs## small trainings.</p></div>
         <div class="card"><div class="rl">Library strength</div><p>The dominant unpredictable factor: a ##cv_strength##-fold spread inside an assay. No recorded covariate predicts it, so no view can teach it.</p></div>
-        <div class="card"><div class="rl">Size after the join</div><p>ChIP-Atlas cell-state names are not harmonized with our cell types. The size of the first version is open until the join.</p></div>
-        <div class="card"><div class="rl">Two pass rules</div><p>The rules of the recipe check and of the run-type experiment are proposals. Mehdi will freeze them before any result is read.</p></div>
+        <div class="card"><div class="rl">Names</div><p>The cell-state names are not harmonized across the three sources. The merged-name totals and the strata will change when they are.</p></div>
+        <div class="card"><div class="rl">Copies not detected</div><p>##red_epi_ctrl## EpiATLAS records have controlled-access accessions only, so a ChIP-Atlas copy of them cannot be found by accession. A test at the level of the sample was not run.</p></div>
+        <div class="card"><div class="rl">Undated</div><p>##und_c## ChIP-Atlas experiments in scope have no date in the GEO archive. Dates from the European archive were not fetched. They stay out of validation and test.</p></div>
+        <div class="card"><div class="rl">Two pass rules</div><p>The rules of the conversion check and of the run-type experiment are proposals. Mehdi will freeze them before any result is read.</p></div>
         <div class="card"><div class="rl">Evidence is thin</div><p>The recipe limit comes from one simulation. The run-type verdict comes from ##rt_tracks## tracks. The mappability input is untested in the model.</p></div>
-        <div class="card"><div class="rl">Not measured</div><p>The recipe cost at scale; the core-hours of a run from FASTQ; the cost of each competitor on the full corpus; the AlphaGenome track lists.</p></div>
+        <div class="card"><div class="rl">Not measured</div><p>The recipe cost for ##kept_ca## ChIP-Atlas measurements; the core-hours of a run from FASTQ; the cost of each competitor; the AlphaGenome track lists.</p></div>
       </div>
       <aside class="notes"><p>The first card is the question you asked. The evidence points both ways, so it needs its own small experiment.</p></aside>
     </div>
   </section>
 
-  <!-- 28 · DISCUSSION · next steps
-       job      the order of work after approval
+  <!-- 32 · DISCUSSION · next steps
+       job      the order of work after approval, with the gate and the archive window
        source   VISION.md section 14
        numbers  design constants from DATA
        cut      nothing -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Discussion</span>next steps</div>
-      <h2>Next steps, in order</h2>
-      <div class="fig wide" id="figNext"></div>
+      <h2>Next steps, in order: the conversion check is first</h2>
+      <div class="fig wide tall" id="figNext"></div>
       <p class="note">No build plan exists yet. The build starts only after both checks and the redraw of the split.</p>
-      <aside class="notes"><p>The mirror is first because ChIP-Atlas plans to archive the current files. Both pass rules are frozen before their runs.</p></aside>
+      <aside class="notes"><p>The conversion check is first because ChIP-Atlas is most of the test set. The mirror follows a pass at once, because ChIP-Atlas plans to archive the current files. Both pass rules are frozen before their runs.</p></aside>
     </div>
   </section>
 
-  <!-- 29 · DISCUSSION · the approvals asked, repeated
+  <!-- 33 · DISCUSSION · the approvals asked, repeated
        job      close on the ask
-       source   DECISIONS.md; restated from slide two
+       source   DECISIONS.md; restated from the second slide
        numbers  none new
        cut      the note -->
   <section class="slide">
@@ -802,7 +885,7 @@
       <div class="kicker"><span class="sec">Discussion</span>the approvals asked</div>
       <h2>We ask you to approve each decision, or to object to it</h2>
       <div class="fig wide tall" id="figAsk2"></div>
-      <p class="note">The decision record beside the vision file holds each decision with its options and its reason.</p>
+      <p class="note">The decision record beside the vision file holds each decision with its options and its reason. The two flagged facts are for you to weigh: the ChIP-Atlas share of the test set, and the smaller processing shift.</p>
       <aside class="notes"><p>Please approve each box, or tell us which one you object to and why.</p></aside>
     </div>
   </section>
@@ -814,21 +897,25 @@
 <div class="count"><span id="cur"></span> / <span id="tot"></span></div>
 <script>
 /* Every number below comes from DATA, which build_deck.py embeds:
-   DATA.c  constants, each checked against the sentence of VISION.md that holds it;
-   DATA.r  counts reduced from the per-experiment date tables (reduce.py).
-   Comparisons (shares, counts of marked assays) are computed here, never typed.
+   DATA.c   constants, each checked against the sentence of VISION.md (or of an evidence report) that holds it;
+   DATA.r   counts reduced from the three-source split tables (reduce.py), each checked against VISION.md;
+   DATA.m   counts of the data matrix; DATA.mx the two matrix panels, drawn by build_matrix.py.
+   Comparisons (shares, sums, counts of marked assays) are computed here, never typed.
    Geometry and the toy reads of the count-space schematic are the only typed numbers. */
 const DATA = __DATA__;
-const R=DATA.r, CAP=R.capped, POOL=R.pool, CA=R.chipatlas;
+const R=DATA.r, SZ=R.size, AS=R.assay, RED=R.red, MS=DATA.m;
 const C=k=>{const v=DATA.c[k]; if(v===undefined) throw new Error('no constant '+k); return v;};
 const V=k=>parseFloat(C(k).replace(/,/g,''));
 const N=v=>typeof v==='number'?v.toLocaleString('en-US'):v;
+const P1=v=>v.toFixed(1)+'%';
 const put=(id,html)=>{const e=document.getElementById(id); if(e) e.innerHTML=html;};
 
 /* palette: one colour per split and per source, reused in every figure */
-const TR='#3f7d7a',VA='#c98a2b',TE='#b5462e',ENC='#4a6fa5',EPI='#8a6fb0',CHA='#6b8f3a',
+const TR='#3f7d7a',VA='#c98a2b',TE='#b5462e',ENC='#4a6fa5',EPI='#8a6fb0',CHA='#6b8f3a',BAM='#6a6fab',
       MUT='#77736c',FAINT='#a6a29a',HAIR='#e6e3dd',INK='#1a1a1a',ACC='#b5462e';
 const BANDS=['train','validation','test'], BC={train:TR,validation:VA,test:TE};
+const SRC=['ENCODE','EpiATLAS','ChIP-Atlas'], SC={'ENCODE':ENC,'EpiATLAS':EPI,'ChIP-Atlas':CHA,'all three':INK};
+const ALL3='all three', EP='ENCODE + EpiATLAS';
 
 /* svg helpers */
 const DEFS=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a867e"/></marker>
@@ -844,36 +931,44 @@ const pct=(a,b)=>Math.round(100*a/b)+'%';
 const yearFrac=s=>{const d=new Date(s+'T00:00:00Z'),y=d.getUTCFullYear();
   return y+(d-Date.UTC(y,0,1))/(Date.UTC(y+1,0,1)-Date.UTC(y,0,1));};
 
-/* assay order: testable assays, the control, then the assays with no usable later data */
-const ALL=Object.keys(CAP.assay);
-const NOLATER=ALL.filter(a=>a!=='control' && CAP.assay[a][1]===0 && CAP.assay[a][2]===0);
-const ONELINE=ALL.filter(a=>a!=='control' && CAP.assay[a][1]===0 && CAP.assay[a][2]>0);
-const TESTABLE=['DNase-seq','ATAC-seq','H3K4me1','H3K4me3','H3K27ac','H3K27me3','H3K36me3','H3K9me3','CTCF'];
-const ORDER=[...TESTABLE,'control',...['H3K4me2','H3K9ac','H4K20me1'].filter(a=>ONELINE.includes(a)),
-             ...['H3K79me2','H2AFZ','POLR2A'].filter(a=>NOLATER.includes(a))];
-const NTO=NOLATER.length+ONELINE.length;
-if(ORDER.length!==ALL.length || TESTABLE.length!==V('testable')) throw new Error('assay classes changed');
-put('nTrainOnly', NTO);
+/* assay order: the assays that ENCODE and EpiATLAS data can test, the control, the assays that
+   are testable only with ChIP-Atlas, then the train-only assays. The classes come from DATA. */
+const PANEL=['DNase-seq','ATAC-seq','H3K4me1','H3K4me3','H3K27ac','H3K27me3','H3K36me3','H3K9me3','CTCF',
+             'H3K4me2','H3K9ac','H3K79me2','POLR2A','H2AFZ','H4K20me1'];
+const BAMT=PANEL.filter(a=>AS[a].testable_bam), CAONLY=PANEL.filter(a=>AS[a].testable&&!AS[a].testable_bam),
+      TRAINONLY=PANEL.filter(a=>!AS[a].testable);
+const ORDER=[...BAMT,'control',...CAONLY,...TRAINONLY];
+const NTO=TRAINONLY.length;
+if(ORDER.length!==Object.keys(AS).length || BAMT.length!==V('testable_bam') || BAMT.length+CAONLY.length!==V('testable_n')) throw new Error('assay classes changed');
+put('nTrainOnly', NTO); put('nTestable', BAMT.length+CAONLY.length);
+const NAMES4=CAONLY.join(', ').replace(/, ([^,]*)$/,' and $1');
+document.querySelectorAll('.caonly').forEach(e=>{e.textContent=NAMES4;});
+document.querySelectorAll('.trainonly').forEach(e=>{e.textContent=TRAINONLY.join(' and ');});
 
-/* ---- the checklist of decisions (slides 2 and 29) ---------------------------------- */
+/* ---- the checklist of decisions (the second slide and the last) --------------------- */
 const ASK=[
-  ['Two versions',['The first version is the core panel,','built now. The second adds more','factors and histone marks later.']],
-  ['The panel',[`${C('panel_n')} assays plus the input control.`,`${NTO} have no usable later data: they`,'are train-only unless ChIP-Atlas','supplies later tracks.']],
-  ['A split by date',[`Train: before ${C('t1')}.`,`Validation: to ${C('t2')}.`,'Test: after.']],
-  ['Cell types on both sides',['A cell type with tracks on both','sides of a boundary is split by','track date. Three reporting strata.']],
-  ['ChIP-Atlas',['bigWig files in train, validation','and test, if the recipe check passes.',`Scope: ${C('scope_min')} or more panel assays.`]],
-  ['Count space',['The fragment-extended pileup, for','every source. ChIP-Atlas coverage','is converted by a recipe.']],
-  ['The recipe check',[`${C('chk_tracks')} tracks per experiment, on`,`${C('chk_n')} experiments. The pass rule is`,'frozen before any result is seen.']],
-  ['Augmentation',['Fixed rules first. A view is built','only on proof. A view and its','source share no reads.']],
+  ['Two versions',['The first version is the core panel,','built now. The second adds more','factors and histone marks later.'],0],
+  ['The panel',[`${C('panel_n')} assays plus the input control.`,`${C('testable_n')} are testable with the three`,`sources. ${NTO} are train-only.`],0],
+  ['Three equal sources',['ENCODE, EpiATLAS and ChIP-Atlas','are planned as equals. Every size','and figure shows all three.'],1],
+  ['No redundant data',['One measurement per set of reads.','The copy with a BAM file wins;','the ChIP-Atlas copy is removed.'],1],
+  ['A split by date',[`Train: before ${C('t1')}.`,`Validation: to ${C('t2')}.`,'Test: after.'],0],
+  ['Units on both sides',['A unit with tracks on both sides','of a boundary is split by track','date. Three reporting strata.'],0],
+  ['The ChIP-Atlas route',['bigWig files in train, validation','and test, if the conversion check',`passes. Scope: ${C('scope_min')} or more assays.`],0],
+  ['Count space',['The fragment-extended pileup, for','every source. ChIP-Atlas coverage','is converted by a recipe.'],0],
+  ['The conversion check',[`${C('chk_tracks')} tracks per experiment, on`,`${C('chk_lo')} to ${C('chk_n')} experiments. The pass rule`,'is frozen before any result is seen.'],0],
+  ['The check comes first',['Nothing large is downloaded or','processed from ChIP-Atlas before','the check passes.'],1],
+  ['Augmentation',['Fixed rules first. A view is built','only on proof. A view and its','source share no reads.'],0],
 ];
 put('nDec', ASK.length);
 function figAsk(){
-  const w=272,h=150,g=24; let s='';
-  ASK.forEach(([t,l],i)=>{const x=(i%4)*(w+g), y=6+Math.floor(i/4)*(h+22);
+  const w=272,h=112,g=24; let s='';
+  ASK.forEach(([t,l,nw],i)=>{const x=(i%4)*(w+g), y=6+Math.floor(i/4)*(h+14);
     s+=BX(x,y,w,h)+RC(x,y,w,5,ACC,'rx="2"');
-    s+=RC(x+16,y+20,20,20,'#fff',`rx="3" stroke="${ACC}" stroke-width="2"`);
-    s+=T(x+46,y+37,t,'f17b')+ML(x+16,y+68,l,'f14','start','#3a3a3a',20);});
-  return svg(1160,6+2*(h+22),s);
+    s+=RC(x+16,y+17,18,18,'#fff',`rx="3" stroke="${ACC}" stroke-width="2"`);
+    s+=T(x+44,y+32,t,'f17b')+(nw?T(x+w-12,y+31,'NEW','f13b','end',ACC):'')+ML(x+16,y+57,l,'f14','start','#3a3a3a',19);});
+  const y=6+2*(h+14);
+  s+=T(3*(w+g),y+40,'NEW: added after the first version','f13b','start',ACC)+T(3*(w+g),y+60,`of this deck (${C('rulings_date')}).`,'f13','start',MUT);
+  return svg(1160,6+3*(h+14),s);
 }
 put('figAsk',figAsk()); put('figAsk2',figAsk());
 
@@ -882,11 +977,11 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
   let s=''; const x0=150,y0=66,cw=44,ch=38,nc=6,nr=5;
   const on=[[1,1,0,1,1,0],[1,0,1,1,0,1],[1,1,1,1,1,1],[0,1,0,1,0,0],[1,1,1,0,1,0]];
   s+=T(x0+nc*cw/2,30,'assay','f17b','middle')+T(x0+nc*cw/2,50,'DNase-seq, ATAC-seq, histone marks, factors','f13','middle',MUT);
-  s+=T(40,y0+nr*ch/2,'cell type','f17b','middle','#2a2a2a',`transform="rotate(-90 40 ${y0+nr*ch/2})"`);
+  s+=T(40,y0+nr*ch/2,'unit (cell type or cell state)','f17b','middle','#2a2a2a',`transform="rotate(-90 40 ${y0+nr*ch/2})"`);
   for(let r=0;r<nr;r++) for(let c=0;c<nc;c++)
     s+=RC(x0+c*cw+2,y0+r*ch+2,cw-4,ch-4,on[r][c]?'#cfe1df':'#fff',`rx="4" stroke="${on[r][c]?TR:HAIR}" stroke-width="1.2"`);
   s+=RC(x0+3*cw+1,y0+2*ch+1,cw-2,ch-2,'none',`rx="4" stroke="${ACC}" stroke-width="3"`);
-  s+=ML(x0,y0+nr*ch+24,['a filled cell: this assay was measured','in this cell type at least once'],'f13','start',MUT,17);
+  s+=ML(x0,y0+nr*ch+24,['a filled cell: this assay was measured','in this unit at least once'],'f13','start',MUT,17);
   s+=AR(x0+4*cw+4,y0+2.5*ch,560,y0+2.5*ch);
   const sig=k=>{let p='';for(let i=0;i<64;i++){const pk=Math.exp(-Math.pow((i-(14+k*13))/2.6,2))*30+Math.exp(-Math.pow((i-(44-k*9))/3.4,2))*20;
       const h=3+((i*7+k*5)%5)+pk; p+=`<rect x="${745+i*6.1}" y="${0-h}" width="5" height="${h}"/>`;} return p;};
@@ -894,10 +989,10 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
     s+=BX(580,y,560,70,HAIR)+T(594,y+22,`measurement ${k+1}`,'f15b')+T(594,y+42,'one experiment,','f13','start',MUT)+T(594,y+58,'with its covariates','f13','start',MUT);
     s+=`<g transform="translate(0 ${y+60})" fill="${TR}">${sig(k)}</g>`;});
   s+=AR(745,296,1136,296)+T(940,316,`genomic position, in ${C('bin')} bp bins`,'f15b','middle');
-  s+=T(860,26,`measurement: at most ${C('cap')} kept per cell type and assay`,'f15b','middle');
-  const d=[['measurement','one genome-wide track: one experiment of','one assay in one cell type'],
-           ['cell state','a cell type under one condition in one','study (ChIP-Atlas: name, study, condition)'],
-           ['size of a dataset','cell types / assay types / measurements;','assay counts leave out the control']];
+  s+=T(860,26,`measurement: at most ${C('cap')} kept per unit and assay, inside each split`,'f15b','middle');
+  const d=[['measurement','one genome-wide track: one experiment of','one assay in one unit'],
+           ['unit','a cell type of ENCODE or EpiATLAS, or a cell','state of ChIP-Atlas (name, study, condition)'],
+           ['size of a dataset','units / assay types / measurements;','assay counts leave out the control']];
   d.forEach(([t,a,b],i)=>{const x=i*392; s+=BX(x,336,376,78,HAIR,'#fff')+T(x+14,358,t,'f15b','start',ACC)+T(x+14,380,a,'f14')+T(x+14,399,b,'f14');});
   put('figAxes',svg(1160,420,s));
 })();
@@ -924,176 +1019,226 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
   let s='';
   const b=(x,y,w,h,t,sub,col)=>BX(x,y,w,h,col)+T(x+w/2,y+(sub.length?h/2-6-(sub.length-1)*8:h/2+6),t,'f17b','middle',col===HAIR?INK:col)
       +sub.map((l,i)=>T(x+w/2,y+h/2+14+i*17-(sub.length-1)*8,l,'f13','middle',MUT)).join('');
-  s+=b(0,10,220,56,'ENCODE',[],ENC)+b(0,78,220,56,'EpiATLAS',['public part'],EPI)+b(0,176,220,64,'ChIP-Atlas',['bulk libraries only'],CHA);
-  s+=b(290,22,250,100,'released BAM files',['aligned reads,','as each project filtered them'],HAIR);
-  s+=b(290,176,250,64,'bigWig files',['coverage in reads per million'],HAIR);
-  s+=b(610,22,250,100,'exact count',['every read is extended','and counted'],TR);
-  s+=b(610,176,250,64,'conversion recipe',['approximate; pipeline covariate'],VA);
-  s+=BX(930,22,230,218,ACC)+T(1045,104,'one count space','f20b','middle',ACC)+ML(1045,132,['the fragment-extended',`pileup, per ${C('bin')} bp bin`],'f15','middle');
-  s+=AR(222,38,286,56)+AR(222,106,286,88)+AR(222,208,286,208)+AR(542,72,606,72)+AR(542,208,606,208)+AR(862,72,926,100)+AR(862,208,926,170);
-  const r=[['Inclusion rule',`a cell state enters with ${C('scope_min')} or more`,'panel assays, in every source'],
-           ['Cap',`at most ${C('cap')} measurements per cell type`,'and assay, inside each time band'],
-           ['Not counted twice','ENCODE and Roadmap deposits in ChIP-Atlas:',`${C('linked')} linked experiments, the calibration set`]];
-  r.forEach(([t,a,c],i)=>{const x=i*392; s+=BX(x,262,376,78,HAIR)+T(x+14,284,t,'f15b','start',ACC)+T(x+14,306,a,'f14')+T(x+14,325,c,'f14');});
-  put('figSources',svg(1160,346,s));
+  s+=b(0,6,220,50,'ENCODE',[],ENC)+b(0,66,220,50,'EpiATLAS',['public part'],EPI)+b(0,148,220,56,'ChIP-Atlas',['bulk libraries only'],CHA);
+  s+=b(290,14,250,94,'released BAM files',['aligned reads,','as each project filtered them'],HAIR);
+  s+=b(290,148,250,56,'bigWig files',['coverage in reads per million'],HAIR);
+  s+=b(610,14,250,94,'exact count',['every read is extended','and counted'],TR);
+  s+=b(610,148,250,56,'conversion recipe',['approximate; pipeline covariate'],VA);
+  s+=BX(930,14,230,190,ACC)+T(1045,90,'one count space','f20b','middle',ACC)+ML(1045,118,['the fragment-extended',`pileup, per ${C('bin')} bp bin`],'f15','middle');
+  s+=AR(222,31,286,48)+AR(222,91,286,74)+AR(222,176,286,176)+AR(542,61,606,61)+AR(542,176,606,176)+AR(862,61,926,86)+AR(862,176,926,146);
+  /* the sizes per source: one grid */
+  const y=226, cols=[210,360,560], rows=[[EP,BAM,C('pool_bam'),`${C('units_bam')} cell types`,C('kept_bam')],
+        ['ChIP-Atlas',CHA,C('pool_ca'),`${C('states_ca')} cell states`,C('kept_ca')],[ALL3,INK,C('pool_all'),`${C('units_all')} units`,C('kept_all')]];
+  s+=BX(0,y,640,118,HAIR)+T(14,y+22,'source','f13','start',MUT)+T(cols[0],y+22,'experiments in scope','f13','start',MUT)+T(cols[1],y+22,'units','f13','start',MUT)+T(cols[2]+66,y+22,'kept','f13','end',MUT);
+  rows.forEach(([nm,col,a,u,k],i)=>{const yy=y+48+i*26; s+=(i===2?LN(14,yy-18,626,yy-18,HAIR):'')+T(14,yy,nm,'f15b','start',col)+T(cols[0],yy,a,i===2?'f15b':'f15')+T(cols[1],yy,u,i===2?'f15b':'f15')+T(cols[2]+66,yy,k,'f15b','end');});
+  const r=[['Inclusion rule',`a cell state enters with ${C('scope_min')} or more panel assays;`,`the cap: at most ${C('cap')} measurements per unit and assay`],
+           ['One measurement per set of reads','a ChIP-Atlas copy of an ENCODE or EpiATLAS','experiment is removed (next slide)']];
+  r.forEach(([t,a,c],i)=>{const yy=y+i*62; s+=BX(660,yy,500,56,HAIR)+T(674,yy+19,t,'f14b','start',ACC)+T(674,yy+36,a,'f13')+T(674,yy+51,c,'f13');});
+  put('figSources',svg(1160,350,s));
+})();
+
+/* ---- the redundancy rule: the funnel -------------------------------------------------- */
+(function(){
+  let s='';
+  s+=BX(0,56,180,100,CHA)+T(90,98,N(RED.panel),'f26b','middle',CHA)+T(90,120,'ChIP-Atlas experiments','f13','middle')+T(90,137,'of the panel','f13','middle');
+  s+=AR(182,92,226,56)+AR(182,120,226,160);
+  const m=(y,t,v,l)=>BX(230,y,330,84,HAIR)+T(244,y+24,t,'f15b')+T(546,y+24,N(v),'f17b','end')+ML(244,y+45,l,'f13','start','#3a3a3a',16);
+  s+=m(8,'Study method',RED.study,['the experiment is in an ENCODE','or Roadmap study of the GEO archive']);
+  s+=m(118,'Accession method',RED.accession,['a read-set link to ENCODE or EpiATLAS,','or an ENCODE accession in its text']);
+  s+=AR(562,56,606,92)+AR(562,160,606,120);
+  s+=BX(610,34,230,146,ACC)+T(725,62,'removed as copies','f15b','middle',ACC)+T(725,94,N(RED.removed),'f26b','middle');
+  const bx=626,bw=198; let x=bx;
+  [[RED.both,'#6f6b64'],[RED.study_only,VA],[RED.accession_only,TE]].forEach(([v,c])=>{const w=Math.max(6,bw*v/RED.removed); s+=RC(x,106,w-1.5,12,c); x+=w;});
+  s+=T(626,136,`both ${N(RED.both)}`,'f13','start','#6f6b64')+T(824,136,`one only ${N(RED.study_only)} + ${N(RED.accession_only)}`,'f13','end',TE);
+  s+=ML(725,158,[`The methods disagree on ${C('red_disagree')}.`,'The rule removes all of them.'],'f13','middle','#3a3a3a',15);
+  s+=AR(842,80,886,38)+AR(842,107,886,107)+AR(842,134,886,170);
+  const d=(y,v,l,c)=>BX(890,y,270,56,c)+T(904,y+24,N(v),'f17b','start',c===HAIR?INK:c)+ML(978,y+21,l,'f13','start','#3a3a3a',16);
+  s+=d(8,RED.in_pool,['the same reads are in a BAM','file of the dataset'],TR)+d(78,RED.out_pool,['linked to a record outside','the pool'],HAIR)+d(148,RED.no_link,['no read-set link'],HAIR);
+  s+=T(1160,226,`The ${N(RED.in_pool)} become the calibration set of the conversion check.`,'f13','end',TR);
+  s+=T(1160,244,`${C('red_nocopy')} (the lower two boxes) have no copy in the dataset. To keep them is an open option.`,'f13','end',MUT);
+  /* what stays, down to the scope */
+  s+=T(0,212,'What stays','f15b');
+  const k=[[N(RED.panel-RED.removed),['experiments','not removed']],[C('scope_bulk'),['bulk libraries','with a name']],[C('states_ca'),[`cell states with ${C('scope_min')}`,'or more panel assays']],[C('pool_ca'),['experiments in','scope, with controls']]];
+  k.forEach(([v,l],i)=>{const xx=i*150; s+=BX(xx,224,136,74,i===3?CHA:HAIR)+T(xx+68,248,v,'f17b','middle',i===3?CHA:INK)+ML(xx+68,267,l,'f13','middle','#3a3a3a',15)+(i<3?AR(xx+137,261,xx+149,261):'');});
+  s+=BX(620,254,540,100,VA,'#fff','stroke-dasharray="7 5"')+T(634,274,'What the two methods cannot detect','f14b','start',VA);
+  s+=ML(634,292,[`${C('red_epi_ctrl')} of ${C('red_epi_all')} EpiATLAS records have controlled-access accessions only`,
+    `(all ${C('red_blueprint')} of BLUEPRINT). Re-uploads inside ChIP-Atlas: at most ${C('red_reup')}`,
+    `experiments, not collapsed. ${C('red_pairs')} probable duplicate pairs between ENCODE`,'and the Roadmap part of EpiATLAS cannot be linked, and they stay.'],'f13','start','#3a3a3a',15.5);
+  put('figRedundancy',svg(1160,358,s));
 })();
 
 /* ---- the timeline --------------------------------------------------------------------- */
 (function(){
-  const W=1160,H=418,x0=70,x1=1140,top=118,bot=350,ya=2009,yb=2023.2,yMax=1400;
+  const W=1160,H=424,x0=70,x1=1140,top=118,bot=350,ya=2009,yb=2025.15,yMax=2400;
   const xx=t=>x0+(t-ya)/(yb-ya)*(x1-x0), yy=v=>bot-(bot-top)*v/yMax;
   const f1=yearFrac(C('t1')), f2=yearFrac(C('t2'));
   const edges={train:[ya,f1],validation:[f1,f2],test:[f2,yb]};
-  const hb={train:[x0,520],validation:[535,865],test:[880,x1]};
+  const hb={train:[x0,520],validation:[535,845],test:[860,x1]};
   const win={train:`before ${C('t1')}`,validation:`${C('t1')} to ${C('t2')}`,test:`from ${C('t2')}`};
   let s='';
-  BANDS.forEach(b=>{const [a,e]=edges[b],[h0,h1]=hb[b],z=CAP.size[b],c=BC[b];
+  BANDS.forEach(b=>{const [a,e]=edges[b],[h0,h1]=hb[b],z=SZ[b][ALL3],c=BC[b];
     s+=RC(xx(a),top,xx(e)-xx(a),bot-top,c,'opacity=".10"');
     s+=`<polygon points="${h0},78 ${h1},78 ${xx(e)},${top} ${xx(a)},${top}" fill="${c}" opacity=".18"/>`;
     s+=BX(h0,4,h1-h0,74,c)+T(h0+14,28,b.toUpperCase(),'f17b','start',c)+T(h1-14,28,win[b],'f14','end');
-    s+=T(h0+14,56,`${z.c} / ${z.a} / ${N(z.m)}`,'f20b')+(b==='train'?T(h0+200,56,'cell types / assays / measurements','f13','start',MUT):'');});
-  [0,400,800,1200].forEach(v=>{s+=LN(x0,yy(v),x1,yy(v),'#ececea')+T(x0-8,yy(v)+5,N(v),'f13','end',MUT);});
+    s+=T(h0+14,56,`${N(z.units)} / ${z.a} / ${N(z.m)}`,'f20b')+(b==='train'?T(h0+200,56,'units / assays / measurements','f13','start',MUT):'');});
+  [0,600,1200,1800,2400].forEach(v=>{s+=LN(x0,yy(v),x1,yy(v),'#ececea')+T(x0-8,yy(v)+5,N(v),'f13','end',MUT);});
   [f1,f2].forEach(f=>{s+=LN(xx(f),top,xx(f),bot+4,INK,2,'stroke-dasharray="6 4"');});
-  CAP.by_year.forEach(d=>{const bx=xx(d.y+0.1),bw=xx(d.y+0.9)-bx;
-    s+=RC(bx,yy(d.encode),bw,bot-yy(d.encode),ENC)+RC(bx,yy(d.encode+d.epiatlas),bw,yy(d.encode)-yy(d.encode+d.epiatlas),EPI);
-    s+=T(bx+bw/2,yy(d.encode+d.epiatlas)-6,N(d.encode+d.epiatlas),'f13','middle','#3a3a3a','stroke="#f3ebe2" stroke-width="5" paint-order="stroke" stroke-linejoin="round"');
+  R.year.forEach(d=>{const bx=xx(d.y+0.1),bw=xx(d.y+0.9)-bx; let v=0;
+    [['E',ENC],['P',EPI],['C',CHA]].forEach(([k,c])=>{s+=RC(bx,yy(v+d[k]),bw,yy(v)-yy(v+d[k]),c); v+=d[k];});
+    s+=T(bx+bw/2,yy(v)-6,N(v),'f13','middle','#3a3a3a','stroke="#f3ebe2" stroke-width="5" paint-order="stroke" stroke-linejoin="round"');
     s+=T(bx+bw/2,bot+20,d.y,'f14','middle',MUT);});
   s+=LN(x0,bot,x1,bot,'#cfccc6');
   s+=T(22,(top+bot)/2,'measurements per year','f14','middle',MUT,`transform="rotate(-90 22 ${(top+bot)/2})"`);
-  s+=RC(x0+6,bot+32,14,14,ENC)+T(x0+26,bot+44,'ENCODE','f14')+RC(x0+110,bot+32,14,14,EPI)+T(x0+130,bot+44,'EpiATLAS','f14');
-  const Y1=parseInt(C('t1')), d1=CAP.by_year.find(d=>d.y===Y1);
-  s+=T(x0+240,bot+44,`Capped set, ${C('capped_dated')} dated measurements. ${N(CAP.y2018_before)} of the ${N(d1.encode+d1.epiatlas)} measurements of ${Y1} are before the first boundary.`,'f13','start',MUT);
-  s+=T(x0+240,bot+62,`EpiATLAS ends on ${R.last_date.EpiATLAS}, and ENCODE on ${R.last_date.ENCODE}.`,'f13','start',MUT);
+  let lx=x0+6; SRC.forEach(n=>{s+=RC(lx,bot+32,14,14,SC[n])+T(lx+20,bot+44,n,'f14'); lx+=n.length*8.6+44;});
+  s+=T(x0+340,bot+44,`Kept measurements. Undated and left out: ${C('und_e')} ENCODE, ${C('und_p')} EpiATLAS and ${C('und_c')} ChIP-Atlas experiments.`,'f13','start',MUT);
+  s+=T(x0+340,bot+62,`Not drawn: ${C('late_a')} ChIP-Atlas measurements of ${C('late_ya')} and ${C('late_b')} of ${C('late_yb')} (test). From ${C('only_ca_year')} on, every measurement is a ChIP-Atlas track.`,'f13','start',MUT);
   put('figTimeline',svg(W,H,s));
 })();
 
 /* ---- sizes per split ------------------------------------------------------------------ */
 (function(){
-  let s=''; const cx=b=>250+BANDS.indexOf(b)*305, bw=250;
-  const rows=[['cell types','c',''],['assay types','a','the control is not counted'],['measurements','m','the control is counted']];
-  BANDS.forEach(b=>{s+=T(cx(b),26,b.toUpperCase(),'f17b','start',BC[b]);});
-  rows.forEach(([lab,k,sub],i)=>{const y=52+i*92, mx=Math.max(...BANDS.map(b=>POOL.size[b][k]));
-    s+=T(0,y+30,lab,'f17b')+(sub?T(0,y+50,sub,'f13','start',MUT):'')+LN(0,y-10,1160,y-10,HAIR);
-    BANDS.forEach(b=>{const c=CAP.size[b][k],p=POOL.size[b][k];
-      s+=T(cx(b),y+26,N(c),'f26b','start',BC[b]);
-      s+=RC(cx(b),y+38,bw*p/mx,16,'#fff',`stroke="${BC[b]}" stroke-width="1.4" stroke-dasharray="4 3"`)+RC(cx(b),y+38,bw*c/mx,16,BC[b]);
-      s+=T(cx(b),y+72,p===c?'pool before the cap: the same':`pool before the cap: ${N(p)}`,'f13','start',MUT);});});
-  s+=RC(250,322,26,12,MUT)+T(284,333,`capped set: at most ${C('cap')} measurements per cell type and assay (${C('capped_dated')} dated)`,'f13','start',MUT);
-  s+=RC(840,322,26,12,'#fff',`stroke="${MUT}" stroke-dasharray="4 3"`)+T(874,333,`pool before the cap (${C('pool_dated')} dated)`,'f13','start',MUT);
-  put('figSizes',svg(1160,340,s));
+  let s=''; const cx=b=>236+BANDS.indexOf(b)*312, bw=272;
+  BANDS.forEach(b=>{s+=T(cx(b),24,b.toUpperCase(),'f17b','start',BC[b]);});
+  const mxU=Math.max(...BANDS.map(b=>SZ[b][ALL3].units)), mxM=Math.max(...BANDS.map(b=>SZ[b][ALL3].m));
+  /* units */
+  let y=44; s+=LN(0,y-8,1160,y-8,HAIR)+T(0,y+26,'units','f17b')+ML(0,y+46,['cell types (ENCODE, EpiATLAS)','plus cell states (ChIP-Atlas)'],'f13','start',MUT,16);
+  BANDS.forEach(b=>{const z=SZ[b], ct=z[EP].ct, cs=z['ChIP-Atlas'].cs, x=cx(b);
+    s+=T(x,y+24,N(z[ALL3].units),'f26b','start',BC[b])+T(x+88,y+24,'plain sum','f13','start',MUT);
+    s+=RC(x,y+34,bw*ct/mxU,16,BAM)+RC(x+bw*ct/mxU+1.5,y+34,bw*cs/mxU,16,CHA);
+    s+=T(x,y+68,`${N(ct)} cell types + ${N(cs)} cell states`,'f13','start','#3a3a3a')+T(x,y+85,`${N(z[ALL3].merged)} distinct names, exact matches merged`,'f13','start','#3a3a3a');});
+  /* assay types */
+  y=150; s+=LN(0,y-8,1160,y-8,HAIR)+T(0,y+26,'assay types','f17b')+T(0,y+46,'the control is not counted','f13','start',MUT);
+  BANDS.forEach(b=>{const z=SZ[b], x=cx(b);
+    s+=T(x,y+24,z[ALL3].a,'f26b','start',BC[b])+T(x,y+48,SRC.map(n=>`${n} ${z[n].a}`).join(' · '),'f13','start','#3a3a3a');});
+  /* measurements */
+  y=222; s+=LN(0,y-8,1160,y-8,HAIR)+T(0,y+26,'measurements','f17b')+T(0,y+46,'the control is counted','f13','start',MUT);
+  BANDS.forEach(b=>{const z=SZ[b], x=cx(b); let xx=x;
+    s+=T(x,y+24,N(z[ALL3].m),'f26b','start',BC[b]);
+    SRC.forEach(n=>{const w=bw*z[n].m/mxM; s+=RC(xx,y+34,Math.max(1,w-1.5),16,SC[n]); xx+=w;});
+    s+=T(x,y+68,SRC.slice(0,2).map(n=>`${n} ${N(z[n].m)}`).join(' · '),'f13','start','#3a3a3a')+T(x,y+85,`ChIP-Atlas ${N(z['ChIP-Atlas'].m)}`,'f13','start','#3a3a3a');});
+  y=330; let lx=236; [[BAM,'ENCODE + EpiATLAS cell types'],[ENC,'ENCODE'],[EPI,'EpiATLAS'],[CHA,'ChIP-Atlas']].forEach(([c,l])=>{s+=RC(lx,y,14,12,c)+T(lx+20,y+11,l,'f13','start',MUT); lx+=l.length*7+46;});
+  put('figSizes',svg(1160,348,s));
 })();
 
-/* ---- assay by split ------------------------------------------------------------------- */
+/* ---- assay by split and source ----------------------------------------------------------- */
 (function(){
-  let s=''; const x0=150,cw=59,gap=24,y0=104,rh=56;
-  const cx=i=>x0+i*cw+(i>=10?gap:0), mx=Math.log(1+Math.max(...ALL.map(a=>CAP.assay[a][0])));
-  ORDER.forEach((a,i)=>{const lx=cx(i)+cw/2-6;
-    s+=T(lx,y0-12,a,'f14b','start','#2a2a2a',`transform="rotate(-32 ${lx} ${y0-12})"`);
-    BANDS.forEach((b,r)=>{const v=CAP.assay[a][r],y=y0+r*rh,op=0.14+0.86*Math.log(1+v)/mx;
-      if(v===0) s+=RC(cx(i)+3,y+3,cw-6,rh-6,'#fff',`rx="5" stroke="${FAINT}" stroke-dasharray="4 3"`)+T(cx(i)+cw/2,y+rh/2+6,'0','f17b','middle',FAINT);
-      else s+=RC(cx(i)+3,y+3,cw-6,rh-6,BC[b],`rx="5" opacity="${op.toFixed(2)}"`)+T(cx(i)+cw/2,y+rh/2+6,N(v),'f17b','middle',op>0.5?'#fff':INK);});});
-  BANDS.forEach((b,r)=>{s+=T(x0-14,y0+r*rh+rh/2+6,b,'f17b','end',BC[b]);});
-  const xa=cx(10),xb=cx(10+ONELINE.length),xe=cx(ORDER.length-1)+cw,yb=y0+3*rh+10;
-  s+=LN(xa+3,yb,xb-5,yb,VA,3)+ML((xa+xb)/2,yb+20,['later data in one','cell line only',`(BLaER1, ${C('blaer_year')})`],'f13','middle','#3a3a3a',17);
-  s+=LN(xb+3,yb,xe-3,yb,TE,3)+ML((xb+xe)/2,yb+20,['no data after','the first boundary'],'f13','middle','#3a3a3a',17);
-  s+=T(x0,yb+20,`${TESTABLE.length} assays are testable from ENCODE and EpiATLAS alone.`,'f14b','start','#2a2a2a');
-  s+=T(x0,yb+40,`The ${NTO} assays at the right are train-only unless ChIP-Atlas supplies later tracks.`,'f14b','start','#2a2a2a');
-  s+=T(x0,yb+58,'Counts are measurements of the capped set, ENCODE and EpiATLAS.','f13','start',MUT);
-  put('figAssay',svg(1160,yb+64,s));
+  let s=''; const x0=178,cw=57,gap=16,y0=78,rh=21,bg=7;
+  const gi=i=>i<BAMT.length+1?0:i<BAMT.length+1+CAONLY.length?1:2, cx=i=>x0+i*cw+gi(i)*gap;
+  const mx=Math.log(1+Math.max(...ORDER.flatMap(a=>BANDS.flatMap(b=>AS[a][b]))));
+  ORDER.forEach((a,i)=>{const lx=cx(i)+cw/2-8; s+=T(lx,y0-10,a,'f14b','start','#2a2a2a',`transform="rotate(-30 ${lx} ${y0-10})"`);});
+  BANDS.forEach((b,r)=>{const yb=y0+r*(3*rh+bg);
+    s+=T(0,yb+1.5*rh+5,b,'f17b','start',BC[b]);
+    SRC.forEach((n,k)=>{const y=yb+k*rh; s+=T(x0-10,y+rh/2+5,n,'f13','end',SC[n]);
+      ORDER.forEach((a,i)=>{const v=AS[a][b][k],op=0.16+0.84*Math.log(1+v)/mx;
+        if(v===0) s+=T(cx(i)+cw/2,y+rh/2+5,'0','f14','middle','#c9c5bd');
+        else s+=RC(cx(i)+2,y+1.5,cw-4,rh-3,BC[b],`rx="3" opacity="${op.toFixed(2)}"`)+T(cx(i)+cw/2,y+rh/2+5,N(v),'f14b','middle',op>0.55?'#fff':INK);});});});
+  const yt=y0+3*(3*rh+bg)+2;
+  s+=T(x0-10,yt+rh/2+5,'test, all three','f14b','end',TE);
+  ORDER.forEach((a,i)=>{const v=AS[a].total[2]; s+=RC(cx(i)+2,yt+1,cw-4,rh,'#fff',`rx="3" stroke="${AS[a].testable?TE:FAINT}" stroke-width="1.6" ${AS[a].testable?'':'stroke-dasharray="4 3"'}`)+T(cx(i)+cw/2,yt+rh/2+6,N(v),'f14b','middle',AS[a].testable?INK:MUT);});
+  const yb=yt+rh+12, n1=BAMT.length+1, n2=n1+CAONLY.length;
+  const br=(i0,i1,col,l)=>LN(cx(i0)+3,yb,cx(i1-1)+cw-3,yb,col,3)+ML((cx(i0)+cx(i1-1)+cw)/2,yb+17,l,'f13','middle','#3a3a3a',15);
+  s+=br(0,n1,TR,[`${BAMT.length} assays and the control: testable from the ENCODE and EpiATLAS tracks`,`Testable: ${C('test_min_m')} or more test measurements in ${C('test_min_u')} or more units.`]);
+  s+=br(n1,n2,CHA,['testable only with ChIP-Atlas:',`${C('ca_share4')} or more of the test tracks`]);
+  s+=br(n2,ORDER.length,FAINT,['train-only']);
+  put('figAssay',svg(1160,yb+38,s));
 })();
 
-/* ---- cell types on both sides ---------------------------------------------------------- */
+/* ---- units on both sides of a boundary ---------------------------------------------------- */
 (function(){
-  let s=T(0,22,'(a) The rule: each track goes to the split of its own date','f15b');
-  const ax0=30,ax1=500,b1=300,b2=385,yt=62,yb=262;
+  let s=T(0,22,'(a) The rule: each track goes to its own split','f15b');
+  const ax0=10,ax1=390,b1=240,b2=310,yt=62,yb=262;
   s+=RC(ax0,yt,b1-ax0,yb-yt,TR,'opacity=".10"')+RC(b1,yt,b2-b1,yb-yt,VA,'opacity=".12"')+RC(b2,yt,ax1-b2,yb-yt,TE,'opacity=".10"');
   s+=LN(b1,yt,b1,yb,INK,2,'stroke-dasharray="6 4"')+LN(b2,yt,b2,yb,INK,2,'stroke-dasharray="6 4"');
   s+=T((ax0+b1)/2,yb+20,'train','f14b','middle',TR)+T((b1+b2)/2,yb+20,'validation','f14b','middle',VA)+T((b2+ax1)/2,yb+20,'test','f14b','middle',TE);
-  s+=T(b1,yt-8,C('t1'),'f13','middle',MUT)+T(b2+8,yt-8,C('t2'),'f13','start',MUT);
+  s+=T(b1-4,yt-8,C('t1'),'f13','end',MUT)+T(b2+4,yt-8,C('t2'),'f13','start',MUT);
   const col=x=>x<b1?TR:x<b2?VA:TE;
-  [['a cell type with tracks only before',[70,120,150,215,250]],['a cell type with tracks on both sides',[90,180,240,330,355,420,470]],['a cell type first seen after a boundary',[410,440,475]]].forEach(([lab,xs],i)=>{
+  [['a unit with tracks only before',[50,90,120,170,205]],['a unit with tracks on both sides',[70,140,195,265,290,335,372]],['a unit first seen after a boundary',[330,352,376]]].forEach(([lab,xs],i)=>{
     const y=yt+44+i*62; s+=T(ax0+8,y-18,lab,'f13','start','#3a3a3a')+LN(ax0+8,y,ax1-8,y,'#cfccc6');
     xs.forEach(x=>{s+=`<circle cx="${x}" cy="${y}" r="8" fill="${col(x)}" stroke="#fff" stroke-width="1.5"/>`;});});
   s+=T(ax0,yb+44,'one dot = one track; its color is its split','f13','start',MUT);
-  s+=LN(560,0,560,320,HAIR);
-  s+=T(600,22,`(b) ${N(CAP.cell_types)} cell types, by the splits that hold their tracks`,'f15b');
-  const pats=['100','110','101','111','010','011','001'], px=i=>700+i*66, base=206, mh=150, mx=Math.max(...pats.map(p=>CAP.membership[p]||0));
-  pats.forEach((p,i)=>{const v=CAP.membership[p]||0,h=mh*v/mx, n=[...p].filter(c=>c==='1').length;
-    s+=RC(px(i)-20,base-h,40,h,n>1?'#6f6b64':BC[BANDS[p.indexOf('1')]])+T(px(i),base-h-8,N(v),'f17b','middle');
-    [...p].forEach((c,r)=>{s+=`<circle cx="${px(i)}" cy="${232+r*26}" r="8" fill="${c==='1'?BC[BANDS[r]]:'#fff'}" stroke="${c==='1'?BC[BANDS[r]]:'#d5d1c9'}" stroke-width="1.5"/>`;});
-    if(n>1){const rr=[...p].map((c,r)=>c==='1'?r:-1).filter(r=>r>=0); s+=LN(px(i),232+rr[0]*26,px(i),232+rr[rr.length-1]*26,'#6f6b64',2.5,'opacity=".45"');}});
-  BANDS.forEach((b,r)=>{s+=T(676,237+r*26,b,'f14b','end',BC[b]);});
-  s+=LN(676,base,px(6)+34,base,'#cfccc6');
-  const multi=pats.filter(p=>[...p].filter(c=>c==='1').length>1).reduce((a,p)=>a+(CAP.membership[p]||0),0);
-  s+=T(600,318,`${N(multi)} cell types (gray bars) have tracks in more than one split.`,'f13','start',MUT);
-  put('figCells',svg(1160,326,s));
+  const base=206, mh=140;
+  const upset=(x0,dx,pats,mem,title,note)=>{const px=i=>x0+86+i*dx, mx=Math.max(...pats.map(p=>mem[p]||0)); let o=T(x0,22,title,'f15b');
+    pats.forEach((p,i)=>{const v=mem[p]||0,h=mh*v/mx, n=[...p].filter(c=>c==='1').length;
+      o+=RC(px(i)-17,base-h,34,h,n>1?'#6f6b64':BC[BANDS[p.indexOf('1')]])+T(px(i),base-h-8,N(v),'f15b','middle');
+      [...p].forEach((c,r)=>{o+=`<circle cx="${px(i)}" cy="${232+r*26}" r="8" fill="${c==='1'?BC[BANDS[r]]:'#fff'}" stroke="${c==='1'?BC[BANDS[r]]:'#d5d1c9'}" stroke-width="1.5"/>`;});
+      if(n>1){const rr=[...p].map((c,r)=>c==='1'?r:-1).filter(r=>r>=0); o+=LN(px(i),232+rr[0]*26,px(i),232+rr[rr.length-1]*26,'#6f6b64',2.5,'opacity=".45"');}});
+    BANDS.forEach((b,r)=>{o+=T(x0+58,237+r*26,b,'f13','end',BC[b]);});
+    return o+LN(x0+60,base,px(pats.length-1)+26,base,'#cfccc6')+ML(x0,318,note,'f13','start',MUT,16);};
+  s+=LN(410,0,410,340,HAIR)+LN(872,0,872,340,HAIR);
+  const mb=R.membership.bam, mc=R.membership.chipatlas;
+  s+=upset(408+22,52,['100','110','101','111','010','011','001'],mb,`(b) ${C('dated_ct')} ENCODE + EpiATLAS cell types`,
+     [`${C('multi_band')} cell types (gray bars) have tracks in more than one split.`]);
+  s+=upset(872+22,62,['100','010','001'],mc,`(c) ${N(MS.B.units)} ChIP-Atlas cell states`,['No cell state is in more than one split:','a state lies inside one study.']);
+  put('figCells',svg(1160,340,s));
 })();
 
 /* ---- three reporting strata -------------------------------------------------------------- */
 (function(){
   const S1='#7a3b69',S2='#4a6fa5',S3='#8d8f98'; let s='';
-  const defs=[['new cell type',S1,['the cell type has','no track in train'],[[1,1,0,1],[1,0,1,1],[0,0,0,0]],[2,1]],
-              ['new assay in a known cell type',S2,['train holds the cell type,','with other assays'],[[1,1,0,1],[1,0,1,1],[1,1,0,0]],[2,2]],
-              ['repeat of a training pair',S3,['train holds this cell type','with this assay'],[[1,1,0,1],[1,0,1,1],[1,1,1,0]],[2,2]]];
+  const defs=[['new cell type',S1,['the cell-type name has','no track in train'],[[1,1,0,1],[1,0,1,1],[0,0,0,0]],[2,1]],
+              ['new assay in a known cell type',S2,['train holds the name,','with other assays'],[[1,1,0,1],[1,0,1,1],[1,1,0,0]],[2,2]],
+              ['repeat of a training pair',S3,['train holds this name','with this assay'],[[1,1,0,1],[1,0,1,1],[1,1,1,0]],[2,2]]];
   defs.forEach(([t,c,l,g,[tr,tc]],i)=>{const x=[200,500,860][i];
-    g.forEach((row,r)=>row.forEach((v,k)=>{s+=RC(x+k*22,8+r*22,19,19,v?'#cfe1df':'#fff',`rx="3" stroke="${v?TR:HAIR}"`);}));
-    s+=RC(x+tc*22-1,8+tr*22-1,21,21,c,'rx="3"')+T(x+100,24,t,'f15b','start',c)+ML(x+100,44,l,'f13','start',MUT,17);});
-  s+=T(0,24,'the scored track','f13','start',MUT)+T(0,42,'against train','f13','start',MUT)+T(0,60,'(rows: cell types)','f13','start',MUT);
-  const x0=200,w=940;
-  ['validation','test'].forEach((b,i)=>{const z=CAP.strata[b],y=118+i*112; let x=x0;
-    s+=T(0,y+26,b,'f20b','start',BC[b])+T(0,y+48,`${N(z.tracks)} tracks`,'f14','start',MUT);
-    [[z.new_cell,S1,`${z.new_cell_types} cell types`],[z.new_assay,S2,''],[z.repeat,S3,'']].forEach(([v,c,extra])=>{const sw=w*v/z.tracks;
-      s+=RC(x,y,sw-3,58,c,'rx="4"')+T(x+sw/2,y+36,N(v),'f20b','middle','#fff')+T(x+sw/2,y+78,pct(v,z.tracks)+(extra?` · ${extra}`:''),'f14','middle','#3a3a3a'); x+=sw;});});
-  put('figStrata',svg(1160,326,s));
+    g.forEach((row,r)=>row.forEach((v,k)=>{s+=RC(x+k*22,4+r*22,19,19,v?'#cfe1df':'#fff',`rx="3" stroke="${v?TR:HAIR}"`);}));
+    s+=RC(x+tc*22-1,4+tr*22-1,21,21,c,'rx="3"')+T(x+100,20,t,'f15b','start',c)+ML(x+100,40,l,'f13','start',MUT,17);});
+  s+=T(0,20,'the scored track','f13','start',MUT)+T(0,38,'against train','f13','start',MUT)+T(0,56,'(rows: cell-type names)','f13','start',MUT);
+  const x0=300,w=400,cols=[760,930,1060];
+  s+=T(cols[0],96,'new cell type (names)','f13b','start',S1)+T(cols[1],96,'new assay','f13b','start',S2)+T(cols[2],96,'repeat','f13b','start',S3)+T(x0-12,96,'tracks','f13','end',MUT);
+  ['validation','test'].forEach((b,i)=>{const y=106+i*122;
+    s+=T(0,y+22,b,'f20b','start',BC[b])+T(0,y+42,'non-control','f13','start',MUT)+LN(0,y-4,1160,y-4,HAIR);
+    [...SRC,ALL3].forEach((n,k)=>{const z=R.strata[b][n],yy=y+k*27+(k===3?6:0),all=k===3,h=all?24:19; let x=x0;
+      s+=T(130,yy+h/2+5,n,all?'f15b':'f14','start',SC[n])+T(x0-12,yy+h/2+5,N(z.n),all?'f15b':'f14','end');
+      [[z.new,S1],[z.new_assay,S2],[z.repeat,S3]].forEach(([v,c])=>{const sw=w*v/z.n; s+=RC(x,yy,Math.max(0,sw-2),h,c,'rx="3"'); x+=sw;});
+      s+=T(cols[0],yy+h/2+5,`${N(z.new)} (${z.names})`,all?'f15b':'f14')+T(cols[1],yy+h/2+5,N(z.new_assay),all?'f15b':'f14')+T(cols[2],yy+h/2+5,N(z.repeat),all?'f15b':'f14');
+      s+=T(x0+w+10,yy+h/2+5,pct(z.new,z.n),'f13','start',S1);});});
+  put('figStrata',svg(1160,350,s));
 })();
 
-/* ---- ChIP-Atlas per band ------------------------------------------------------------------- */
-(function(){
-  let s=''; const base=282,top=64;
-  const panel=(px,title,own,ca,ownLab,caLab)=>{const mx=Math.max(...own,...ca); let o=T(px,24,title,'f15b');
-    BANDS.forEach((b,i)=>{const gx=px+40+i*170;
-      [[own[i],ENC],[ca[i],CHA]].forEach(([v,c],k)=>{const h=(base-top)*v/mx; o+=RC(gx+k*64,base-h,56,h,c)+T(gx+k*64+28,base-h-7,N(v),'f15b','middle');});
-      o+=T(gx+60,base+22,b,'f15b','middle',BC[b]);});
-    o+=LN(px,base,px+530,base,'#cfccc6')+RC(px,base+38,14,14,ENC)+T(px+20,base+50,ownLab,'f13')+RC(px+240,base+38,14,14,CHA)+T(px+260,base+50,caLab,'f13'); return o;};
-  s+=panel(0,`(a) Cell types, and ChIP-Atlas cell states with ${C('scope_min')} or more panel assays`,BANDS.map(b=>CAP.size[b].c),BANDS.map(b=>CA.bands[b].states),'ENCODE + EpiATLAS cell types','ChIP-Atlas cell states');
-  s+=LN(580,0,580,336,HAIR);
-  s+=panel(620,'(b) Measurements, and ChIP-Atlas experiments in those states',BANDS.map(b=>CAP.size[b].m),BANDS.map(b=>CA.bands[b].experiments),'ENCODE + EpiATLAS (capped)','ChIP-Atlas (controls not counted)');
-  put('figCaBands',svg(1160,340,s));
-})();
+/* ---- the data matrix: the two panels, drawn by build_matrix.py ----------------------------- */
+put('figMatrixA',DATA.mx.A); put('figMatrixB',DATA.mx.B);
 
-/* ---- ChIP-Atlas per assay, from the test boundary on ------------------------------------------ */
+/* ---- the processing shift, per split and source -------------------------------------------- */
 (function(){
-  let s=''; const x0=170,x1=880,y0=58,rh=21.5,mx=Math.log10(20000);
-  const xx=v=>x0+(v<1?0:Math.log10(v)/mx)*(x1-x0);
-  [1,10,100,1000,10000].forEach(v=>{s+=LN(xx(v),y0-6,xx(v),y0+ORDER.length*rh,'#ececea')+T(xx(v),y0-12,N(v),'f13','middle',MUT);});
-  s+=T(x0,18,'experiments or measurements (log scale)','f13','start',MUT);
-  s+=T(1000,30,'ChIP-Atlas','f14b','end',CHA)+T(1000,46,'experiments','f13','end',MUT)+T(1150,30,'ENCODE + EpiATLAS','f14b','end',TE)+T(1150,46,'test measurements','f13','end',MUT);
-  ORDER.forEach((a,i)=>{const y=y0+i*rh,e=CA.assay_2020[a].exp,t=CAP.assay[a][2],mark=NOLATER.includes(a)||ONELINE.includes(a);
-    if(mark) s+=RC(0,y,1160,rh,VA,'opacity=".13"');
-    s+=T(x0-12,y+15,a,'f14b','end')+RC(x0,y+3,xx(e)-x0,7.5,CHA)+RC(x0,y+11.5,xx(t)-x0,7.5,TE);
-    s+=T(1000,y+15,N(e),'f14b','end')+T(1150,y+15,N(t),'f14b','end',t===0?FAINT:'#2a2a2a');});
-  const yl=y0+ORDER.length*rh+20;
-  s+=RC(x0,yl-11,14,12,VA,'opacity=".3"')+T(x0+22,yl,'no usable data after the cutoff in ENCODE and EpiATLAS','f13','start',MUT);
-  put('figCaAssay',svg(1160,yl+8,s));
+  let s=''; const y0=50,rh=66,fx=[150,395,640],sh=R.shift,rowsN=[ALL3,...SRC];
+  const F=[['pe','(a) Paired-end share','of the measurements',P1],['short',`(b) Reads of ${C('rl_lo')} bp or less`,'share of the measurements',P1],['depth','(c) Median reads, million','see the note on the two depth columns',v=>v.toFixed(1)]];
+  s+=RC(0,y0,1160,rh,ACC,'opacity=".07" rx="6"');
+  F.forEach(([k,t,sub,fmt],j)=>{s+=T(fx[j],18,t,'f15b')+T(fx[j],36,sub,'f13','start',MUT);
+    const mx=Math.max(...rowsN.flatMap(n=>BANDS.map(b=>sh[b][n][k])));
+    rowsN.forEach((n,i)=>{const base=y0+i*rh+rh-8;
+      BANDS.forEach((b,q)=>{const v=sh[b][n][k],h=Math.max(1.5,(rh-30)*v/mx),x=fx[j]+q*74;
+        s+=RC(x,base-h,58,h,BC[b])+T(x+29,base-h-5,fmt(v),i===0?'f14b':'f13','middle');});
+      s+=LN(fx[j]-6,base,fx[j]+212,base,'#cfccc6');});
+    BANDS.forEach((b,q)=>{s+=T(fx[j]+q*74+29,y0+4*rh+12,b,'f13','middle',BC[b]);});});
+  rowsN.forEach((n,i)=>{const y=y0+i*rh; s+=T(8,y+rh/2+5,n,'f17b','start',SC[n])+(i?LN(0,y,1160,y,HAIR):'');});
+  s+=T(900,18,'(d) Other covariates','f15b')+T(900,36,'the record of each source','f13','start',MUT);
+  const rec=['recorded: fragment length, read','count after the mapping-quality','filter, lab, platform'];
+  s+=ML(900,y0+rh+22,rec,'f13','start','#3a3a3a',15)+ML(900,y0+2*rh+22,rec,'f13','start','#3a3a3a',15);
+  s+=T(900,y0+3*rh+17,'NOT AVAILABLE','f13b','start',ACC)+ML(900,y0+3*rh+32,['fragment length, filtered read count,','lab (the study is a proxy), platform'],'f13','start','#3a3a3a',15);
+  s+=ML(900,y0+26,['ChIP-Atlas lacks these fields,','so no total exists'],'f13','start',MUT,15);
+  s+=T(0,y0+4*rh+34,`The two depth columns: for ENCODE and EpiATLAS the catalog read count, known for ${C('depth_known_lo')} to ${C('depth_known_hi')} of the rows; for ChIP-Atlas the read count before mapping,`,'f13','start',MUT);
+  s+=T(0,y0+4*rh+50,`a different quantity. ENCODE train: the layout is unknown for ${P1(sh.train.ENCODE.unknown)} of the measurements.`,'f13','start',MUT);
+  put('figShift',svg(1160,y0+4*rh+58,s));
 })();
+put('shiftText',`Inside ENCODE, the median depth moves from ${R.shift.train.ENCODE.depth} to ${R.shift.test.ENCODE.depth} million reads, and the paired-end share from ${P1(R.shift.train.ENCODE.pe)} to ${P1(R.shift.test.ENCODE.pe)} (${(R.shift.test.ENCODE.pe-R.shift.train.ENCODE.pe).toFixed(1)} points). Over the three sources, the depth moves from ${R.shift.train[ALL3].depth} to ${R.shift.test[ALL3].depth}, and the paired-end share from ${P1(R.shift.train[ALL3].pe)} to ${P1(R.shift.test[ALL3].pe)} (${(R.shift.test[ALL3].pe-R.shift.train[ALL3].pe).toFixed(1)} points). The read-length shift stays: ${P1(R.shift.train[ALL3].short)} to ${P1(R.shift.test[ALL3].short)} at ${C('rl_lo')} bp or less.`);
 
-/* ---- the processing shift ----------------------------------------------------------------------- */
+/* ---- the ChIP-Atlas share of each split, and of the test set per assay ------------------------ */
 (function(){
-  let s=''; const base=212,top=74,pw=275;
-  const sh=CAP.shift;
-  const bars=(px,title,sub,key,suf)=>{const mx=Math.max(...BANDS.map(b=>sh[b][key])); let o=T(px,22,title,'f15b')+T(px,42,sub,'f13','start',MUT);
-    BANDS.forEach((b,i)=>{const v=sh[b][key],h=Math.max(2,(base-top)*v/mx),x=px+14+i*82;
-      o+=RC(x,base-h,62,h,BC[b])+T(x+31,base-h-8,v+suf,'f17b','middle')+T(x+31,base+20,b,'f13','middle',BC[b]);});
-    return o+LN(px,base,px+pw-25,base,'#cfccc6');};
-  s+=bars(0,'(a) Paired-end share','of the measurements','pe','%');
-  s+=bars(295,'(b) Short-read share',`read length of ${C('rl_lo')} bp or less`,'short','%');
-  s+=bars(590,'(c) Median depth','million reads','depth','');
-  s+=T(885,22,'(d) Source','f15b')+T(885,42,'measurements','f13','start',MUT);
-  BANDS.forEach((b,i)=>{const e=sh[b].encode,p=sh[b].epiatlas,x=899+i*82,hh=base-top,he=hh*e/(e+p);
-    s+=RC(x,base-he,62,he,ENC)+RC(x,top,62,hh-he,EPI)+T(x+31,base-he/2+5,N(e),'f14b','middle','#fff')+T(x+31,top-8,N(p),'f14b','middle',EPI)+T(x+31,base+20,b,'f13','middle',BC[b]);});
-  s+=LN(885,base,1135,base,'#cfccc6')+RC(885,base+34,14,14,ENC)+T(905,base+46,'ENCODE','f13')+RC(985,base+34,14,14,EPI)+T(1005,base+46,'EpiATLAS','f13');
-  [285,580,875].forEach(x=>{s+=LN(x,0,x,base+50,HAIR);});
-  put('figShift',svg(1160,base+54,s));
+  let s=T(0,20,'(a) Share of the measurements, per split','f15b');
+  const shr={train:C('share_train'),validation:C('share_val'),test:C('share_test')}, x0=96,w=370;
+  BANDS.forEach((b,i)=>{const z=SZ[b],y=46+i*84; let x=x0;
+    s+=T(0,y+26,b,'f17b','start',BC[b])+T(0,y+46,N(z[ALL3].m),'f13','start',MUT);
+    SRC.forEach(n=>{const sw=w*z[n].m/z[ALL3].m; s+=RC(x,y,Math.max(1,sw-1.5),40,SC[n]); if(n==='ChIP-Atlas') s+=T(x+sw/2,y+27,shr[b],'f20b','middle','#fff'); x+=sw;});
+    s+=T(x0,y+58,`ChIP-Atlas ${N(z['ChIP-Atlas'].m)} · ENCODE ${N(z.ENCODE.m)} · EpiATLAS ${N(z.EpiATLAS.m)}`,'f13','start','#3a3a3a');});
+  let lx=x0; SRC.forEach(n=>{s+=RC(lx,302,14,12,SC[n])+T(lx+20,313,n,'f13','start',MUT); lx+=n.length*7.4+44;});
+  s+=LN(506,0,506,330,HAIR);
+  s+=T(540,20,'(b) Test set: share of ChIP-Atlas tracks, per assay','f15b');
+  const xa=660,wa=330,rh=18.2,ord=[...ORDER].sort((p,q)=>AS[q].test[2]/Math.max(1,AS[q].total[2])-AS[p].test[2]/Math.max(1,AS[p].total[2]));
+  ord.forEach((a,i)=>{const y=36+i*rh,c=AS[a].test[2],t=AS[a].total[2],f=t?c/t:0,mk=CAONLY.includes(a);
+    if(mk) s+=RC(540,y,620,rh,VA,'opacity=".14"');
+    s+=T(xa-10,y+13.5,a,'f14b','end',AS[a].testable?'#2a2a2a':MUT)+RC(xa,y+3,wa,rh-6,'#eceae5')+RC(xa,y+3,wa*f,rh-6,CHA);
+    s+=T(xa+wa+10,y+13.5,`${pct(c,t)} · ${N(c)} of ${N(t)}`,'f13','start','#3a3a3a');});
+  s+=RC(540,36+16*rh+8,14,12,VA,'opacity=".3"')+T(562,36+16*rh+19,'testable only with ChIP-Atlas tracks','f13','start',MUT);
+  put('figCaShare',svg(1160,36+16*rh+26,s));
 })();
 
 /* ---- four count spaces on one toy locus --------------------------------------------------------- */
@@ -1170,7 +1315,33 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
   put('figRecipe',svg(1160,308,s));
 })();
 
-/* ---- the recipe check: three tracks ------------------------------------------------------------------ */
+/* ---- the conversion check is the first gate ----------------------------------------------------- */
+(function(){
+  let s='';
+  const b=(x,y,w,h,t,sub,col,extra='')=>BX(x,y,w,h,col,'#fff',extra)+T(x+w/2,y+26,t,'f17b','middle',col===HAIR?INK:col)+ML(x+w/2,y+48,sub,'f13','middle','#3a3a3a',16);
+  s+=b(0,30,210,92,'Freeze the pass rule',['before any result','is seen'],HAIR);
+  s+=AR(212,76,246,76);
+  s+=b(250,30,290,92,'Run the conversion check',[`it fetches ${C('chk_lo')} to ${C('chk_n')} experiments and a`,'small sample of the linked experiments'],ACC);
+  s+=AR(542,76,588,76);
+  s+=RC(592,6,12,140,ACC,'rx="4"')+T(598,166,'GATE','f13b','middle',ACC);
+  s+=T(640,60,'pass','f14b','start',TR)+AR(606,76,686,76);
+  s+=b(690,30,470,92,`Mirror the ${C('pool_ca')} bigWig files in scope`,[`about ${C('mirror_tb')} TB; then convert them by the recipe:`,`${C('kept_ca')} measurements after the cap`],CHA);
+  s+=T(925,20,'nothing large before a pass','f13b','middle',CHA);
+  s+=`<path d="M598,146 v0" fill="none"/>`+LN(430,124,430,186,'#8a867e',1.8,'marker-end="url(#ar)"')+T(440,160,'failure','f14b','start',ACC);
+  s+=BX(250,190,360,52,VA,'#fff','stroke-dasharray="7 5"')+T(430,212,'Three options go to Mehdi','f15b','middle',VA)+T(430,231,'(the slide after the pass rule)','f13','middle',MUT);
+  /* the archive window */
+  const y=274,xa=0,xb=930;
+  s+=T(0,y-10,'The archive window','f15b')+T(160,y-10,'(not to scale)','f13','start',MUT);
+  s+=RC(xa,y,xb-xa,30,'#eceae5','rx="5"')+T((xa+xb)/2,y+52,`ChIP-Atlas serves the current files and the reprocessed files together for about ${C('archive_months')} months`,'f13','middle','#3a3a3a');
+  s+=RC(xa+20,y+5,150,20,ACC,'rx="4"')+T(xa+95,y+20,'the check','f13b','middle','#fff');
+  s+=RC(xa+176,y+5,12,20,ACC,'rx="2"');
+  s+=RC(xa+194,y+5,330,20,CHA,'rx="4"')+T(xa+359,y+20,'the mirror','f13b','middle','#fff');
+  s+=LN(xb,y-8,xb,y+38,INK,2.5)+ML(xb+12,y+6,['then ChIP-Atlas archives','the current files'],'f14b','start','#2a2a2a',18);
+  s+=T(0,y+76,'The mirror must finish before the archive, and the mirror waits for the check. The check therefore runs first and soon.','f14b');
+  put('figGate',svg(1160,y+84,s));
+})();
+
+/* ---- the conversion check: three tracks -------------------------------------------------------------- */
 (function(){
   let s=''; const h=52, ly=[8,92,176];
   const b=(x,y,w,t,sub,col=HAIR)=>BX(x,y,w,h,col)+T(x+w/2,y+(sub?23:31),t,'f15b','middle',col===HAIR?INK:col)+(sub?T(x+w/2,y+41,sub,'f13','middle',MUT):'');
@@ -1184,11 +1355,12 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
   const ex=[`single-end ${C('chk_e1')} bp broad mark`,`single-end ${C('chk_e2')} bp H3K4me3`,`single-end ${C('chk_e3')} bp H3K27ac`,'paired-end histone mark','paired-end ATAC-seq'];
   let x=0; const y=252; s+=T(0,y-8,`The ${C('chk_n')} experiments from FASTQ`,'f14b');
   ex.forEach(e=>{const w=e.length*7.7+22; s+=RC(x,y,w,30,'#fff',`rx="6" stroke="${FAINT}" stroke-width="1.3"`)+T(x+w/2,y+20,e,'f14','middle'); x+=w+8;});
-  s+=T(0,y+52,`If only ${C('chk_fastq_only')} run: the H3K4me3 and the ATAC-seq. CTCF and POLR2A are checked on the ${C('linked')} linked experiments, with no FASTQ.`,'f14','start','#3a3a3a');
-  put('figCheck',svg(1160,y+60,s));
+  s+=T(0,y+52,`If only ${C('chk_fastq_only')} run: the H3K4me3 and the ATAC-seq. CTCF and POLR2A are checked on the calibration set, with no FASTQ:`,'f14','start','#3a3a3a');
+  s+=T(0,y+71,`the ${C('calib')} removed ChIP-Atlas copies whose reads are also in a BAM file of the dataset.`,'f14','start','#3a3a3a');
+  put('figCheck',svg(1160,y+80,s));
 })();
 
-/* ---- the recipe check: proposed pass rule -------------------------------------------------------------- */
+/* ---- the conversion check: proposed pass rule -------------------------------------------------------------- */
 (function(){
   const rows=[
     ['the bigWig is integer coverage',`nonzero bases where coverage x N / 1e6 is within ${C('p_int_tol')} of an integer`,`${C('p_int')} or more`],
@@ -1201,6 +1373,18 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
     ['downstream use',`MACS2 p-value: Pearson correlation, and peak overlap F1 at -log10 p of ${C('p_logp')} or more`,`${C('p_pearson')} or more, and ${C('p_f1')} or more`]];
   put('tblPass',`<table class="dtable grid tight"><thead><tr><th>what the row protects</th><th>metric</th><th>proposed threshold</th></tr></thead><tbody>`
     +rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="thr">${r[2]}</td></tr>`).join('')+`</tbody></table>`);
+})();
+
+/* ---- on a failure: what the test set keeps without ChIP-Atlas ------------------------------------------ */
+(function(){
+  let s=''; const x0=120,cw=64,base=150,top=34,mx=Math.log10(2000), yy=v=>v<1?base:base-(base-top)*Math.max(0.08,Math.log10(v)/mx);
+  s+=T(0,16,'Test measurements per assay: with the three sources (outline), and from ENCODE and EpiATLAS only (filled). Log scale.','f13','start',MUT);
+  ORDER.forEach((a,i)=>{const x=x0+i*cw,t=AS[a].total[2],e=AS[a].test[0]+AS[a].test[1],lost=AS[a].testable&&!AS[a].testable_bam;
+    s+=RC(x+6,yy(t),cw-22,base-yy(t),'#fff',`stroke="${CHA}" stroke-width="1.6"`)+RC(x+6,yy(e),cw-22,base-yy(e),BAM);
+    s+=T(x+cw/2-5,yy(t)-5,N(t),'f13','middle',CHA)+T(x+cw/2-5,base+16,N(e),'f13b','middle',e?BAM:FAINT);
+    s+=T(x+cw/2-5,base+36+(i%2)*16,a,'f13','middle',lost?ACC:'#3a3a3a');});
+  s+=LN(x0,base,x0+16*cw,base,'#cfccc6')+T(x0-10,base+16,'kept','f13','end',BAM)+T(x0-10,base+36,'assay','f13','end',MUT);
+  put('figFail',svg(1160,base+60,s));
 })();
 
 /* ---- run type against duplicate removal: the two-by-two ------------------------------------------------- */
@@ -1242,12 +1426,12 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
 /* ---- covariates: shift and handling (the one grid of this section) ---------------------------------------- */
 (function(){
   const bd=(t,c)=>`<span class="badge" style="background:${c}">${t}</span>`;
-  const RULE=c=>bd('fixed rule',TR), sh=CAP.shift;
+  const RULE=c=>bd('fixed rule',TR), a3=b=>R.shift[b][ALL3], en=b=>R.shift[b].ENCODE;
   const rows=[
-    ['depth',`median ${sh.train.depth} to ${sh.test.depth} million reads`,`${RULE()} built: an offset on the input and on the predicted mean`,`the model followed a depth change on ${C('cv_depth_ok')} of ${C('cv_depth_ok')} targets; thinning cannot make deeper libraries`],
-    ['duplicate removal by the single-end rule',`paired-end share ${sh.train.pe}% to ${sh.test.pe}%`,`${RULE()} histone marks: the collision formula, kept fraction (1 - e<sup>-&rho;</sup>) / &rho;, with &rho; the read density. ${bd('experiment first',VA)} DNase-seq, ATAC-seq`,`${C('cv_true')} of the H3K4me3 effect from true counts; inside the small model ${C('cv_model')} for H3K4me3 and ${C('cv_dnase')} for DNase-seq; it needs a PCR duplication factor per library`],
-    ['read length',`${C('rl_lo')} bp or less: ${sh.train.short}% to ${sh.test.short}%`,`${RULE()} the counting convention, plus a mappability input`,`a crop left coverage per read unchanged (ratio ${C('cv_crop_lo')} to ${C('cv_crop_hi')}); the mappability input is untested in the model`],
-    ['mapping-quality filter, extension, aligner','none inside ENCODE and EpiATLAS; all of ChIP-Atlas',`${bd('recipe + natural pairs',CHA)} and the pipeline covariate`,'no formula exists for the mapping-quality filter'],
+    ['depth',`three sources: median ${a3('train').depth} to ${a3('test').depth} million reads; ENCODE: ${en('train').depth} to ${en('test').depth}`,`${RULE()} built: an offset on the input and on the predicted mean`,`the model followed a depth change on ${C('cv_depth_ok')} of ${C('cv_depth_ok')} targets; thinning cannot make deeper libraries`],
+    ['duplicate removal by the single-end rule',`paired-end share ${P1(a3('train').pe)} to ${P1(a3('test').pe)}; ENCODE: ${P1(en('train').pe)} to ${P1(en('test').pe)}`,`${RULE()} histone marks: the collision formula, kept fraction (1 - e<sup>-&rho;</sup>) / &rho;, with &rho; the read density. ${bd('experiment first',VA)} DNase-seq, ATAC-seq`,`${C('cv_true')} of the H3K4me3 effect from true counts; inside the small model ${C('cv_model')} for H3K4me3 and ${C('cv_dnase')} for DNase-seq; it needs a PCR duplication factor per library`],
+    ['read length',`${C('rl_lo')} bp or less: ${P1(a3('train').short)} to ${P1(a3('test').short)}`,`${RULE()} the counting convention, plus a mappability input`,`a crop left coverage per read unchanged (ratio ${C('cv_crop_lo')} to ${C('cv_crop_hi')}); the mappability input is untested in the model`],
+    ['mapping-quality filter, extension, aligner',`the ChIP-Atlas pipeline share: ${C('share_train')} of train, ${C('share_test')} of test`,`${bd('recipe + natural pairs',CHA)} and the pipeline covariate`,'no formula exists for the mapping-quality filter'],
     ['library strength','not measured',`${bd('nothing','#8d8f98')}`,`a ${C('cv_strength')}-fold spread inside an assay; no recorded covariate predicts it`],
     ['lab, platform','new labs map to "unknown"',`${bd('recorded only','#8d8f98')}`,'no data can teach an unseen lab']];
   put('tblCov',`<table class="dtable grid tight"><thead><tr><th>covariate</th><th>shift, train to test</th><th>handling in the first version</th><th>evidence and limit</th></tr></thead><tbody>`
@@ -1261,7 +1445,7 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
     ['built','pseudoreplicate halves',`${L} measurements`,'vw_half','',''],
     ['built',`depth thinning to ${C('vw_thin_a')}, ${C('vw_thin_b')}, ${C('vw_thin_c')}`,`${L} measurements`,'vw_thin','',''],
     ['built',`control mixing ${C('vw_mix_a')}, ${C('vw_mix_b')} (ChIP-seq only)`,`${C('vw_mix_n')} measurements`,'vw_mix','',''],
-    ['built','ChIP-Atlas and ENCODE natural pairs',`up to ${C('linked')}`,'vw_pairs','under ',`${C('vw_pairs_dl')} TB download`],
+    ['built','ChIP-Atlas and ENCODE natural pairs',`${C('calib')} removed copies`,'vw_pairs','under ',`${C('vw_pairs_dl')} TB download; after the conversion check passes`],
     ['on proof','paired-end to single-end',`${C('vw_pe_n')} over all assays`,'vw_pe','',`at least ${C('vw_pe_dl')} TB; built for DNase-seq, ATAC-seq only`],
     ['not built',`crop to ${C('vw_crop_a')} bp, ${C('vw_crop_b')} bp`,`${C('vw_crop')} builds`,'vw_crop','bound ','assumed'],
     ['not built','no duplicate removal',`${C('vw_nodup_n')} measurements`,'vw_nodup','','needs unfiltered BAMs'],
@@ -1272,8 +1456,9 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
     s+=RC(0,y+4,86,22,c,'rx="4"')+T(43,y+20,st,'f13b','middle','#fff')+T(96,y+21,name,'f14b')+T(410,y+21,n,'f13','start','#3a3a3a');
     s+=(k==='vw_crop'?RC(x0,y+5,w,20,'url(#hatch)',`stroke="${c}"`):RC(x0,y+5,w,20,c))+T(x0+w+8,y+21,pre+C(k),'f14b')+(note?T(x0+w+8+(pre+C(k)).length*8.4+10,y+21,note,'f13','start',MUT):'');});
   s+=LN(0,y0+4*rh+1,1160,y0+4*rh+1,HAIR)+LN(0,y0+5*rh+1,1160,y0+5*rh+1,HAIR);
-  s+=T(0,y0+8*rh+22,`Sum of the built rows: under ${C('vw_built_sum')} job-hours and ${C('vw_pairs_dl')} TB. A job-hour is one wall hour of a ${C('jobhour_cpu')}-CPU job.`,'f14b');
-  put('figViews',svg(1160,y0+8*rh+30,s));
+  s+=T(0,y0+8*rh+22,`Sum of the built rows: under ${C('vw_built_sum')} job-hours and ${C('vw_pairs_dl')} TB. The read-level views need reads: ENCODE and EpiATLAS only.`,'f14b');
+  s+=T(0,y0+8*rh+42,`The counts are for the ${L} measurements of the earlier build list; they were not recomputed for the ${C('kept_bam')} of the new split. A ChIP-Atlas bigWig allows depth thinning only.`,'f13','start',MUT);
+  put('figViews',svg(1160,y0+8*rh+50,s));
 })();
 
 /* ---- the training rule and the copy failure ------------------------------------------------------------------ */
@@ -1306,13 +1491,13 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
   const xa=x0+w*V('co_new')/tot, xb=xa+w*V('co_cut_a')/tot;
   s+=ML(xa-90,y+64,['the views with no duplicate removal','and with mapping quality 0: not built'],'f13','end','#3a3a3a',16)+LN(xa+20,y+46,xa-80,y+56,'#8d8f98');
   s+=ML(xb+10,y+64,['the paired-end to single-end','view: not built until proof'],'f13','start','#3a3a3a',16);
-  s+=T(0,170,`(b) Job-hours for the build (${C('co_n')} measurements)`,'f15b');
+  s+=T(0,170,`(b) Job-hours for the build (${C('co_n')} ENCODE and EpiATLAS measurements)`,'f15b');
   const mx=V('co_old_tot_hi'),bw=560;
   s+=RC(0,186,bw*V('co_old_tot_hi')/mx,34,'#8d8f98','opacity=".4"')+RC(0,186,bw*V('co_old_tot_lo')/mx,34,'#8d8f98')+T(bw+10,202,`${C('co_old_tot_lo')} to ${C('co_old_tot_hi')}`,'f17b')+T(bw+10,219,`the view list of ${C('old_plan_date')}`,'f13','start',MUT);
   s+=RC(0,232,bw*V('co_new_tot')/mx,34,TR)+T(bw*V('co_new_tot')/mx+10,248,`about ${C('co_new_tot')}`,'f17b')+T(bw*V('co_new_tot')/mx+10,265,'this decision (derived)','f13','start',MUT);
-  s+=T(0,296,`Download for the earlier list: ${C('co_dl')} TB. It was not recomputed for this decision.`,'f13','start',MUT);
+  s+=T(0,296,`Download for the earlier list: ${C('co_dl')} TB. Neither cost was recomputed for the ${C('kept_bam')} measurements of the new split.`,'f13','start',MUT);
   s+=BX(800,6,360,296,ACC)+T(818,34,'Other costs, and what is not measured','f15b','start',ACC);
-  s+=ML(818,60,['ChIP-Atlas bigWig:',`about ${C('co_bw_mb')} MB per experiment;`,`under ${C('co_bw_read')} core-hour to read.`,'Recipe cost at scale: not measured.'],'f14','start','#2a2a2a',19);
+  s+=ML(818,60,['ChIP-Atlas bigWig files, after the check passes:',`${C('pool_ca')} x about ${C('co_bw_mb')} MB = about ${C('mirror_tb')} TB;`,`under ${C('co_bw_read')} core-hour each to read.`,'The recipe cost at scale: not measured.'],'f14','start','#2a2a2a',19);
   s+=ML(818,150,['A full ENCODE pipeline run from FASTQ:',`median ${C('co_fq_med')} hours, maximum ${C('co_fq_max')} hours`,'of pipeline-leader wall time;',`about ${C('co_fq_gb')} GB of FASTQ.`,'Its core-hours: not measured.'],'f14','start','#2a2a2a',19);
   s+=ML(818,260,['Each competitor on the full corpus:','not measured.'],'f14','start','#2a2a2a',19);
   put('figCost',svg(1160,308,s));
@@ -1321,30 +1506,33 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
 /* ---- against the earlier plan ------------------------------------------------------------------------------------ */
 (function(){
   let s=T(0,20,'Superseded','f15b','start',ACC)+T(380,20,'Replaced by','f15b','start',TR)+T(800,20,'Unchanged','f15b');
-  const rows=[[['the split by similarity group, with two','test sets and a balance rule'],['the split by date; the groups stay as','reporting strata and sampling weights']],
+  const rows=[[['the first version of this deck: sizes from','ENCODE and EpiATLAS, ChIP-Atlas apart'],['three equal sources in every size, table','and figure; no redundant data']],
+              [['the split by similarity group, with two','test sets and a balance rule'],['the split by date; the groups stay as','reporting strata and sampling weights']],
               [[`the view list of ${C('old_plan_date')}`],['fixed rules first, views on proof']],
               [['"ChIP-Atlas: none in this build"'],['ChIP-Atlas bigWig files in all three splits']],
               [['"ChIP-Atlas holds p-values only"'],['wrong: it holds reads-per-million coverage']]];
-  rows.forEach(([o,nw],i)=>{const y=34+i*70;
-    s+=BX(0,y,330,58,FAINT,'#faf9f7','stroke-dasharray="6 4"')+ML(16,y+(o.length>1?24:34),o,'f14','start',MUT,19);
-    s+=AR(334,y+29,374,y+29)+BX(380,y,370,58,TR)+ML(396,y+(nw.length>1?24:34),nw,'f14b','start','#2a2a2a',19);});
-  const keep=['the count convention','released BAM files as the base for','ENCODE and EpiATLAS',`the cap of ${C('cap')} per cell type and assay`,`the scope rule: ${C('scope_min')} or more panel assays`,'the constraints on views','the reproducibility design'];
-  s+=BX(800,34,360,268,HAIR); let y=62;
-  keep.forEach((l,i)=>{const cont=i===2; if(!cont) s+=T(818,y,'✓','f15b','start',TR); s+=T(842,y,l,'f14'); y+=cont?30:(i===1?19:30);});
-  put('figChanges',svg(1160,312,s));
+  rows.forEach(([o,nw],i)=>{const y=32+i*62;
+    s+=BX(0,y,330,54,FAINT,'#faf9f7','stroke-dasharray="6 4"')+ML(16,y+(o.length>1?22:32),o,'f14','start',MUT,19);
+    s+=AR(334,y+27,374,y+27)+BX(380,y,370,54,TR)+ML(396,y+(nw.length>1?22:32),nw,'f14b','start','#2a2a2a',19);});
+  const keep=['the count convention','released BAM files as the base for','ENCODE and EpiATLAS',`the cap of ${C('cap')} per unit and assay`,`the scope rule: ${C('scope_min')} or more panel assays`,'the constraints on views','the reproducibility design'];
+  s+=BX(800,32,360,302,HAIR); let y=64;
+  keep.forEach((l,i)=>{const cont=i===2; if(!cont) s+=T(818,y,'✓','f15b','start',TR); s+=T(842,y,l,'f14'); y+=cont?34:(i===1?19:34);});
+  put('figChanges',svg(1160,342,s));
 })();
 
 /* ---- next steps ------------------------------------------------------------------------------------------------------ */
 (function(){
-  const st=[['Mirror the ChIP-Atlas','bigWig files in scope.'],['Freeze the pass rule.','Run the recipe check',`on ${C('chk_lo')} to ${C('chk_n')} experiments.`],
-            ['Freeze the pass rule.','Run the run-type','experiment.'],['Join the dates into our','catalog. Harmonize','ChIP-Atlas cell-state','names with ours.'],
-            ['Redraw the split by','date, with the cap','inside each band. Run','both leak joins.'],['Build.']];
-  let s=''; const w=178,g=18.4;
-  st.forEach((l,i)=>{const x=i*(w+g); s+=BX(x,8,w,170,i===5?ACC:HAIR)+`<circle cx="${x+26}" cy="36" r="15" fill="${ACC}"/>`+T(x+26,42,i+1,'f17b','middle','#fff')+ML(x+14,82,l,'f14b','start','#2a2a2a',21);
-    if(i<5) s+=AR(x+w+1,93,x+w+g-1,93);});
-  put('figNext',svg(1160,186,s));
+  const st=[['Freeze the pass rule.','Run the conversion','check. On a failure,','Mehdi chooses among','the three options.'],[`On a pass, mirror the`,`${C('pool_ca')} ChIP-Atlas`,'bigWig files in scope,','before ChIP-Atlas','archives them.'],
+            ['Freeze the pass rule.','Run the run-type','experiment.'],['Join the dates into','our catalog. Harmonize','the cell-state names','across the three','sources. Apply the','redundancy rule.'],
+            ['Redraw the split by','date, with the cap','inside each split. Run','both leak joins.'],['Build.']];
+  let s=''; const w=176,g=20.8,y0=40;
+  st.forEach((l,i)=>{const x=i*(w+g); s+=BX(x,y0,w,204,i===0?ACC:i===1?CHA:HAIR)+`<circle cx="${x+26}" cy="${y0+28}" r="15" fill="${ACC}"/>`+T(x+26,y0+34,i+1,'f17b','middle','#fff')+ML(x+14,y0+72,l,'f14b','start','#2a2a2a',21);
+    if(i<5) s+=AR(x+w+1,y0+102,x+w+g-1,y0+102);});
+  const xg=w+g/2; s+=RC(xg-4,y0-34,8,248,ACC,'rx="3"')+T(xg+12,y0-18,'GATE: nothing large is downloaded or processed from ChIP-Atlas before the check passes','f14b','start',ACC);
+  const yb=y0+222; s+=`<path d="M0,${yb} v10 h${2*w+g} v-10" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
+  s+=T(0,yb+30,`Steps ${1} and ${2} must end inside the archive window: ChIP-Atlas plans to archive the current files after about ${C('archive_months')} months.`,'f14','start','#3a3a3a');
+  put('figNext',svg(1160,yb+38,s));
 })();
-
 /* print: a footer with the slide number on each page */
 document.querySelectorAll('.slide').forEach((e,i,a)=>{const d=document.createElement('div'); d.className='pn';
   d.innerHTML=`<span>Epi4D vision · decisions for approval</span><span>${i+1} / ${a.length}</span>`; e.appendChild(d);});

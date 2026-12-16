@@ -1,0 +1,94 @@
+{
+ "checks": {
+  "panel experiments (Max 115,504)": 115504,
+  "states rebuilt / in Max table / same key": "31008 / 31008 / 31008",
+  "states with the same assay count and experiment count": 31008,
+  "states with the same first date": 31008,
+  "R3: bulk states with 3+ assays, ENCODE/Roadmap studies removed (2,014)": 2014,
+  "R3: those states by band of first experiment (627 / 257 / 1,082; 48 undated)": "627 / 257 / 1082; 48 undated",
+  "R3: experiments in those states, controls not counted (3,352 / 1,227 / 5,829)": "3352 / 1227 / 5829",
+  "R3: ENCODE + EpiATLAS pool rows / dated (12,140 / 11,796)": "12140 / 11796",
+  "R3: pool per band (8,232 / 862 / 2,702)": "8232 / 862 / 2702",
+  "R3: set capped over all dates, per band (3,773 / 373 / 994)": "3773 / 373 / 994",
+  "ENCODE + EpiATLAS capped inside each band": "4051 / 601 / 1320",
+  "change from the cap over all dates": "{\"train\": 278, \"validation\": 228, \"test\": 326}",
+  "second method (csv recount, min(n, 3) per unit x assay x band) equals the headline": "True {\"ENCODE + EpiATLAS train\": 4051, \"ENCODE + EpiATLAS validation\": 601, \"ENCODE + EpiATLAS test\": 1320, \"ChIP-Atlas train\": 3325, \"ChIP-Atlas validation\": 1395, \"ChIP-Atlas test\": 6446}"
+ },
+ "redundancy": {
+  "ChIP-Atlas panel experiments": 115504,
+  "flagged by study (ENCODE or Roadmap deposit)": 11955,
+  "flagged by accession (ENCODE accession in text, or read-set link)": 11804,
+  "... read-set link to ENCODE": 11709,
+  "... read-set link to EpiATLAS": 1758,
+  "... read-set link to EpiATLAS and not to ENCODE": 0,
+  "... ENCODE accession in title or attributes, no read-set link": 95,
+  "both methods": 11377,
+  "study only (no accession evidence)": 578,
+  "accession only (outside the 5 studies)": 427,
+  "removed by the redundancy rule (union)": 12382,
+  "removed, with a read-set link to a record of the 12,140 pool": 10742,
+  "removed, with a read-set link to ENCODE or EpiATLAS outside the pool": 967,
+  "removed, with no read-set link (no verified BAM-backed copy)": 673,
+  "removed and single-cell": 291,
+  "kept experiments with a consortium keyword (BLUEPRINT, Roadmap, IHEC, CEEHRC, EpiHK)": 5,
+  "kept, in scope, with a consortium keyword": 0,
+  "EpiATLAS records in the survey / with public SRA or ENCODE read accessions": "7764 / 1616",
+  "EpiATLAS BLUEPRINT records / with a public read accession": "3445 / 0"
+ },
+ "scope": {
+  "bulk, named, not redundant experiments": 68804,
+  "their cell states (non-control)": 29559,
+  "cell states with 3+ panel assays, before the redundancy rule (Max: 2,286)": 2286,
+  "cell states with 3+ panel assays, study flag only (R3: 2,014)": 2014,
+  "cell states with 3+ panel assays, after the redundancy rule": 2012,
+  "experiments of those states, non-control": 10798,
+  "controls with the same (name, study, condition) as an in-scope state": 1457,
+  "in-scope states with such a control": 995,
+  "controls of the same (name, study) with another condition text (not counted)": 1021,
+  "in-scope studies / with any ChIP-Atlas control in the study": "590 / 432",
+  "cell-type names in scope": 510,
+  "in-scope experiments by date band (pre-cap)": "{\"test\": 6684, \"train\": 3375, \"validation\": 1419, \"undated\": 777}",
+  "in-scope states with an undated experiment / all experiments undated": "48 / 48"
+ },
+ "names": {
+  "ENCODE + EpiATLAS cell types (pool)": 330,
+  "ChIP-Atlas cell-type names in scope": 510,
+  "exact matches after normalization": 39,
+  "ChIP-Atlas in-scope states under a matching name": 320,
+  "ChIP-Atlas kept measurements under a matching name": 1710
+ },
+ "undated": {
+  "ENCODE, undated in the pool": 92,
+  "EpiATLAS, undated in the pool": 252,
+  "ChIP-Atlas, undated in scope": 777,
+  "ChIP-Atlas, undated in scope, non-control": 699,
+  "ChIP-Atlas panel experiments with no GEO date (all)": 15014,
+  "ChIP-Atlas panel experiments with no GEO sample": 14969,
+  "kept measurements outside 2009 to 2024": "{\"ChIP-Atlas 2025\": 78, \"ChIP-Atlas 2026\": 25}"
+ },
+ "straddling": {
+  "ChIP-Atlas": {
+   "test": 1082,
+   "train": 625,
+   "validation": 257
+  },
+  "ENCODE + EpiATLAS": {
+   "train": 178,
+   "train + validation + test": 44,
+   "train + validation": 35,
+   "train + test": 26,
+   "test": 24,
+   "validation + test": 16,
+   "validation": 1
+  },
+  "ChIP-Atlas (state, band) cells with fewer than 3 assays in the band": "0 of 1964",
+  "ENCODE + EpiATLAS (cell type, band) cells with fewer than 3 assays in the band": "85 of 484"
+ },
+ "cutoffs": [
+  "2018-07-12",
+  "2020-01-01"
+ ],
+ "log": [
+  "experimentList hg38 rows with a read count: 247224 ; panel experiments matched: 115473 of 115504"
+ ]
+}

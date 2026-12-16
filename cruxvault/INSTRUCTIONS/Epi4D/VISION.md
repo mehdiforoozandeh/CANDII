@@ -2,7 +2,7 @@
 title: Epi4D vision
 kind: vision
 created: 2026-12-16
-status: PI rulings 1 to 10 of 2026-12-16 are in force; no build plan yet
+status: PI rulings 1 to 13 of 2026-12-16 are in force; no build plan yet
 decisions: "[[DECISIONS]]"
 request: "[[zero]]"
 earlier_record: "[[BigDataSet-Dec01/SPEC]]"
@@ -10,7 +10,9 @@ earlier_record: "[[BigDataSet-Dec01/SPEC]]"
 
 # Epi4D vision
 
-This file fixes the direction of the Epi4D dataset. The rulings are logged in `DECISIONS.md` in this folder. Sources are cited by short name (R1 to R5, A1 to A3, B1, B2, Max 28, SPEC, DESIGN, BACKGROUND). Section 16 gives each path.
+This file fixes the direction of the Epi4D dataset. The rulings are logged in `DECISIONS.md` in this folder. Sources are cited by short name (R1 to R6, A1 to A3, B1, B2, Max 28, SPEC, DESIGN, BACKGROUND). Section 16 gives each path.
+
+ENCODE, EpiATLAS and ChIP-Atlas are planned as equal sources (ruling 11). Every size, table and figure shows all three. The split counts are from R6, which applied one set of rules to all three.
 
 ## 1. The claim and the units
 
@@ -22,8 +24,9 @@ The claim (PI): a model trained on all data that existed at a date imputes the d
 |---|---|
 | measurement | one genome-wide track: one experiment of one assay in one cell type, with its covariates (SPEC, section 1) |
 | cell type | all biosamples with the same normalized name |
-| cell state | a cell type under one condition in one study. In ENCODE and EpiATLAS it is the cell type. In ChIP-Atlas it is a (cell-type name, study, condition) triple that Max parsed from free text (Max 28, section 6) |
-| size | cell types / assay types / measurements. Assay counts exclude the control; measurement counts include it |
+| cell state | a cell type under one condition in one study. In ENCODE and EpiATLAS it is the cell type. In ChIP-Atlas it is a (cell-type name, study, condition) triple that Max parsed from free text (Max 28, section 6). The two units are different, and the names are not harmonized |
+| unit | a cell type of ENCODE or EpiATLAS, or a cell state of ChIP-Atlas |
+| size | units / assay types / measurements. Assay counts exclude the control; measurement counts include it |
 | job-hour | one wall hour of a 4-CPU job |
 
 ## 2. Two versions (ruling 1)
@@ -35,34 +38,62 @@ The claim (PI): a model trained on all data that existed at a date imputes the d
 
 The panel is 15 assays plus the ChIP input control. All 16 stay.
 
-Six assays have no usable ENCODE or EpiATLAS data after the cutoff. H3K79me2, H2AFZ and POLR2A have none. H3K4me2, H3K9ac and H4K20me1 have later data in one cell line only (BLaER1, one 2022 ENCODE deposit). Each of the six is tested only if ChIP-Atlas supplies later tracks. Otherwise it is reported as train-only.
+The table counts measurements after the redundancy rule, the scope rule and the cap (R6, section 5). E is ENCODE, P is EpiATLAS, C is ChIP-Atlas. An assay is **testable** with 10 or more test measurements in 5 or more units.
 
-The table counts measurements for ENCODE + EpiATLAS, capped at 3 per cell type x assay (R3, tables "A" of the capped set), and ChIP-Atlas bulk data of other labs from 2020 on (R3, tables "D"). The ChIP-Atlas count per assay inside the scope of section 4 was not measured.
+| assay | train E / P / C | validation E / P / C | test E / P / C | test total | test units, E+P / C | testable |
+|---|---|---|---|---|---|---|
+| DNase-seq | 241 / 0 / 7 | 123 / 0 / 4 | 114 / 0 / 0 | 114 | 56 / 0 | yes |
+| ATAC-seq | 51 / 0 / 22 | 51 / 0 / 13 | 66 / 0 / 179 | 245 | 39 / 103 | yes |
+| H3K4me1 | 233 / 191 / 522 | 45 / 12 / 135 | 132 / 9 / 718 | 859 | 78 / 515 | yes |
+| H3K4me3 | 297 / 205 / 623 | 46 / 11 / 288 | 134 / 9 / 1,250 | 1,393 | 78 / 925 | yes |
+| H3K27ac | 209 / 192 / 620 | 47 / 12 / 276 | 137 / 12 / 1,301 | 1,450 | 82 / 951 | yes |
+| H3K27me3 | 236 / 184 / 441 | 36 / 11 / 233 | 136 / 9 / 841 | 986 | 83 / 640 | yes |
+| H3K36me3 | 251 / 198 / 185 | 44 / 13 / 52 | 130 / 9 / 234 | 373 | 79 / 163 | yes |
+| H3K9me3 | 226 / 187 / 130 | 37 / 12 / 87 | 131 / 8 / 472 | 611 | 79 / 307 | yes |
+| CTCF | 198 / 0 / 75 | 26 / 0 / 46 | 68 / 0 / 179 | 247 | 47 / 130 | yes |
+| H3K4me2 | 51 / 0 / 127 | 0 / 0 / 17 | 3 / 0 / 158 | 161 | 1 / 119 | yes |
+| H3K9ac | 98 / 0 / 76 | 0 / 0 / 33 | 3 / 0 / 142 | 145 | 1 / 115 | yes |
+| H3K79me2 | 49 / 0 / 35 | 0 / 0 / 8 | 0 / 0 / 57 | 57 | 0 / 45 | yes |
+| POLR2A | 99 / 0 / 103 | 0 / 0 / 26 | 0 / 0 / 115 | 115 | 0 / 79 | yes |
+| H2AFZ | 51 / 0 / 34 | 0 / 0 / 0 | 0 / 0 / 9 | 9 | 0 / 7 | no |
+| H4K20me1 | 42 / 0 / 5 | 0 / 0 / 2 | 3 / 0 / 5 | 8 | 1 / 3 | no |
+| control | 356 / 206 / 320 | 64 / 11 / 175 | 195 / 12 / 786 | 993 | 100 / 577 | yes |
 
-| assay | train | validation | test | ChIP-Atlas experiments, 2020+ | ChIP-Atlas states (2+ marks), 2020+ |
-|---|---|---|---|---|---|
-| DNase-seq | 215 | 92 | 91 | 31 | 0 |
-| ATAC-seq | 47 | 45 | 66 | 15,772 | 257 |
-| H3K4me1 | 393 | 35 | 106 | 1,212 | 687 |
-| H3K4me3 | 465 | 33 | 106 | 2,939 | 1,361 |
-| H3K27ac | 373 | 36 | 109 | 6,225 | 1,759 |
-| H3K27me3 | 394 | 31 | 111 | 2,022 | 922 |
-| H3K36me3 | 423 | 35 | 102 | 428 | 195 |
-| H3K9me3 | 391 | 27 | 105 | 1,031 | 415 |
-| CTCF | 187 | 14 | 60 | 796 | 219 |
-| H3K4me2 | 51 | 0 | 3 | 389 | 165 |
-| H3K9ac | 98 | 0 | 3 | 346 | 145 |
-| H4K20me1 | 42 | 0 | 3 | 26 | 3 |
-| H3K79me2 | 49 | 0 | 0 | 113 | 49 |
-| H2AFZ | 51 | 0 | 0 | 48 | 13 |
-| POLR2A | 99 | 0 | 0 | 2,134 | 152 |
-| control | 495 | 25 | 129 | 8,954 | not counted |
+- **13 of 15 assays are testable.** H2AFZ and H4K20me1 are reported as train-only.
+- For H3K4me2, H3K9ac, H3K79me2 and POLR2A, 97% or more of the test measurements are ChIP-Atlas tracks. Their test depends on the conversion check of section 7.
 
-## 4. Sources and inclusion rule (rulings 5 and 6)
+## 4. Sources and inclusion rule (rulings 5, 6 and 11)
 
 - **Sources.** ENCODE and public EpiATLAS through released BAMs, and ChIP-Atlas through its bigWig files.
 - **Inclusion rule.** A cell state enters if it has 3 or more panel assays, in every source. ChIP-Atlas single-cell libraries are out.
-- **Cap.** At most 3 measurements are kept per cell type x assay. The cap is applied inside each time band (agent decision).
+- **Cap.** At most 3 measurements are kept per cell state x assay. The cap is applied inside each time band (agent decision).
+
+| source | pool in scope | units | after the cap inside each band |
+|---|---|---|---|
+| ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
+| ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+| all three | 24,395 (23,274 dated) | 2,342 | 17,138 |
+
+A ChIP-Atlas control enters when its parsed name, study and condition equal an in-scope state: 1,457 controls in 995 states (R6, section 2).
+
+## 4a. Redundancy rule (ruling 12)
+
+One measurement is kept per set of reads. The BAM-backed copy wins: ENCODE, then EpiATLAS, then ChIP-Atlas (agent decision on the order). The rule is applied before anything is counted (R6, section 1).
+
+| ChIP-Atlas panel experiments (115,504) | count |
+|---|---|
+| in an ENCODE or Roadmap GEO study (study method) | 11,955 |
+| with a read-set link to ENCODE or EpiATLAS, or an ENCODE accession in the text (accession method) | 11,804 |
+| found by both methods / study only / accession only | 11,377 / 578 / 427 |
+| **removed** | **12,382** |
+| ... with a BAM-backed copy in the pool of 12,140 | 10,742 |
+| ... linked to an ENCODE or EpiATLAS record outside the pool | 967 |
+| ... with no read-set link | 673 |
+
+- The last two rows, 1,640 experiments, have no copy in the pool. Keeping them is an option for the PI.
+- **Not detectable by accession.** 6,148 of 7,764 EpiATLAS records, including all 3,445 of BLUEPRINT, carry controlled-access accessions only. A keyword search found 5 ChIP-Atlas experiments of BLUEPRINT, none in scope. A sample-level test was not run.
+- **Not collapsed.** Re-uploads inside ChIP-Atlas: at most 1,658 experiments over all of ChIP-Atlas.
+- **ENCODE against EpiATLAS.** Records that share reads count once, and ENCODE is kept. 59 probable duplicate pairs between ENCODE and the Roadmap part of EpiATLAS cannot be linked and are still in the pool (R5).
 
 ## 5. The split (rulings 3 and 4)
 
@@ -74,28 +105,40 @@ The table counts measurements for ENCODE + EpiATLAS, capped at 3 per cell type x
 
 2018-07-12 is also the release date of the newest ChIP-seq or DNase-seq experiment in the training targets of Enformer, Borzoi and Flashzoi (R2, section 2b).
 
-**Cell types on both sides.** A cell type with tracks on both sides of a boundary is split by track date. At 2018-07-12, 103 cell types of the capped set are on both sides, and they hold 767 of the 1,367 later measurements (R3, capped table "B").
+**Units on both sides.** A unit with tracks on both sides of a boundary is split by track date. 121 of the 324 dated ENCODE + EpiATLAS cell types hold more than one band. No ChIP-Atlas cell state does, because a state lies inside one study (R6, section 3).
 
-**Three reporting strata.** Every result is reported for (1) tracks in new cell types, (2) new assays in known cell types, and (3) repeats of a (cell type, assay) pair that training holds. "Known" means present in train.
+**Sizes** (R6, section 4). Each cell is units / assay types / measurements.
 
-**Sizes.** ENCODE + EpiATLAS rows are from R3, tables "E"; the stratum rows are from the check script of section 16. ChIP-Atlas rows are from R3, last table "D", with ENCODE and Roadmap studies removed and each state dated by its first experiment.
-
-| | train | validation | test |
+| source | train | validation | test |
 |---|---|---|---|
-| pool before the cap (12,140; 11,796 dated) | 283 / 15 / 8,232 | 96 / 9 / 862 | 110 / 12 / 2,702 |
-| capped set (5,421; 5,140 dated) | 283 / 15 / 3,773 | 88 / 9 / 373 | 106 / 12 / 994 |
-| capped, non-control tracks | -- | 348 | 865 |
-| ... in new cell types | -- | 61 (16 cell types) | 455 (40 cell types) |
-| ... new assay in a known cell type | -- | 78 | 194 |
-| ... repeat of a training pair | -- | 209 | 216 |
-| ChIP-Atlas cell states with 3+ panel assays (48 more undated) | 627 | 257 | 1,082 |
-| ChIP-Atlas experiments in those states, controls not counted | 3,352 | 1,227 | 5,829 |
+| ENCODE | 216 cell types / 15 / 2,688 | 88 / 9 / 519 | 106 / 12 / 1,252 |
+| EpiATLAS | 117 cell types / 6 / 1,363 | 9 / 6 / 82 | 4 / 6 / 68 |
+| ChIP-Atlas | 625 cell states (208 names) / 15 / 3,325 | 257 (91 names) / 14 / 1,395 | 1,082 (299 names) / 14 / 6,446 |
+| **all three, plain sum of units** | **908 / 15 / 7,376** | **353 / 14 / 1,996** | **1,192 / 15 / 7,766** |
+| all three, distinct cell-type names | 469 | 182 | 392 |
 
-The capped set was capped over all dates. Its sizes with the cap inside each band were not measured; they lie between the first two rows. The split by track date will move some ChIP-Atlas experiments to a later band. The ChIP-Atlas state names are not harmonized with our cell types: 95 of our 330 cell types match a ChIP-Atlas name exactly (Max 28, section 2). The size of version 1 after the join is open.
+- ENCODE + EpiATLAS together hold 283 / 96 / 110 cell types and 4,051 / 601 / 1,320 measurements. The cap over all dates gave 3,773 / 373 / 994 (R3).
+- The plain sum adds cell types and cell states, which are different units. The last row merges exact name matches: 39 of the 330 ENCODE + EpiATLAS cell types equal an in-scope ChIP-Atlas name.
+- ChIP-Atlas is 45% of train, 70% of validation and 83% of test.
 
-**Undated experiments** stay out of validation and test (agent decision). 344 experiments of the pool have no date (R3).
+**Three reporting strata.** Every result is reported for (1) tracks in new cell types, (2) new assays in known cell types, and (3) repeats of a (cell type, assay) pair that training holds. "Known" means that the normalized cell-type name is in the train set of any source (agent decision, until the names are harmonized). Non-control measurements (R6, section 7):
 
-**Similarity groups**, i.e. sets of related cell types from the cell and tissue ontologies, stop being the split unit. They stay as reporting strata and as training sampling weights (agent decision). 102 of the 106 groups had data by the end of 2016, so a time split by group gives a test set of 4 groups and 69 measurements (Max 28, section 4).
+| split | source | new cell type (names) | new assay in a known cell type | repeat of a training pair |
+|---|---|---|---|---|
+| validation | ENCODE | 69 (16) | 74 | 312 |
+| validation | EpiATLAS | 6 (1) | 1 | 64 |
+| validation | ChIP-Atlas | 488 (52) | 168 | 564 |
+| validation | all three | 563 (69) | 243 | 940 |
+| test | ENCODE | 452 (38) | 163 | 442 |
+| test | EpiATLAS | 3 (1) | 15 | 38 |
+| test | ChIP-Atlas | 3,080 (218) | 675 | 1,905 |
+| test | all three | 3,535 (257) | 853 | 2,385 |
+
+The name rule has two limits. Synonyms count as new cell types. A treated sample of a known cell line counts as known: every ChIP-Atlas "repeat" is in a new study and state.
+
+**Undated experiments** stay out of validation and test (agent decision). Undated in scope: 92 ENCODE, 252 EpiATLAS and 777 ChIP-Atlas experiments (48 states). ENA dates were not fetched for ChIP-Atlas.
+
+**Similarity groups**, i.e. sets of related cell types from the cell and tissue ontologies, stop being the split unit. They stay as reporting strata and as sampling weights (agent decision). They cover ENCODE and EpiATLAS only; ChIP-Atlas states have no ontology term yet. 102 of the 106 groups had data by the end of 2016 (Max 28, section 4).
 
 ## 6. Count space (ruling 8)
 
@@ -115,15 +158,26 @@ Reason (B2, section 4): the model output is already the MACS2 pileup, so every p
 - **ENCODE and EpiATLAS** are counted exactly from reads. The same scan also stores stranded read starts and unextended coverage.
 - **ChIP-Atlas.** A bigWig is de-normalized to integer coverage: coverage x N / 1e6, where N = 1e6 / the smallest nonzero value. The **symmetric-extension recipe** then converts it: recover the read positions by differencing the coverage along the genome, place a box of a fixed per-assay fragment length on each read center, and sample at the bin center. The fragment length will come from the ENCODE distribution of the assay (agent decision; the ENCODE medians are 150 to 179 bp, B2). Every ChIP-Atlas track carries a pipeline covariate.
 
-**Known limit** (B2, section 2: one simulation with single-end 50 bp reads and 200 bp fragments; no real data). The recipe keeps the mass and the background distribution. It blurs narrow peaks by about 3 bins: the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006. For peaks 2.4 kb wide the error was 0.017, against a floor of 0.033. The recipe check therefore reports the narrow assays (CTCF, POLR2A, H3K4me3) separately. A failure there reopens this ruling for those assays. The cut-centered window was not simulated.
+**Known limit** (B2, section 2: one simulation with single-end 50 bp reads and 200 bp fragments; no real data). The recipe keeps the mass and the background distribution. It blurs narrow peaks by about 3 bins: the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006. The conversion check therefore reports the narrow assays (CTCF, POLR2A, H3K4me3) separately. The cut-centered window was not simulated.
 
-## 7. ChIP-Atlas (rulings 5, 6 and 9)
+## 7. ChIP-Atlas and the conversion check, the first gate (rulings 5, 9 and 13)
 
 **What it serves.** One bigWig, peak files and metadata per experiment. It serves no BAM, no p-value track and no count file. The bigWig is reads-per-million coverage of full reads at base resolution, from Bowtie2 with no MAPQ filter, `samtools rmdup` and no fragment extension (R1, sections 1 and 2).
 
-**Ruling 5.** ChIP-Atlas bigWigs enter train, validation and test, on condition of the recipe check. ENCODE and Roadmap deposits in ChIP-Atlas are not counted twice. They are the calibration set: 9,980 linked experiments hold the same reads in both processings (R1, section 4).
+**Ruling 5.** ChIP-Atlas bigWigs enter train, validation and test, on condition of the **conversion check**, i.e. the test that the recipe of section 6 gives tracks compatible with the other two sources.
 
-**The recipe check (ruling 9; B2, section 4).** Three tracks are compared per experiment.
+**Ruling 13: the conversion check is the first gate.** Nothing large is downloaded or processed from ChIP-Atlas before it passes. The check fetches its 2 to 5 experiments and a small sample of the linked experiments. The mirror of the 12,255 in-scope bigWig files comes after a pass.
+
+**The tension.** ChIP-Atlas is reprocessing all experiments with a new pipeline, and plans to archive the current files after a dual-serving window of about 6 months (R1, section 2). The mirror must finish before the archive, and the mirror waits for the check. The check must therefore run first and soon.
+
+**On a failure,** the options go to the PI. No option is chosen here.
+1. Ruling 8 (the count space) reopens for the failing assays.
+2. The ChIP-Atlas experiments of validation and test are aligned from FASTQ: 1,395 + 6,446 measurements. The core-hours of a FASTQ run were not measured.
+3. ChIP-Atlas is dropped for the failing assays. Section 3 gives the test set that each assay then keeps.
+
+**The calibration set** is the 10,742 removed experiments with a BAM-backed copy in the pool (section 4a): the same reads in both processings.
+
+**The conversion check design (ruling 9; B2, section 4).** Three tracks are compared per experiment.
 
 | | track | comparison |
 |---|---|---|
@@ -151,20 +205,30 @@ The pass rule is **proposed, to be frozen before any result is seen.** All rows 
 | background variance over mean | within 10% of the reference |
 | MACS2 p-value: Pearson, and peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more |
 
-**Archive risk.** ChIP-Atlas is reprocessing all experiments with a new pipeline and plans to archive the current files after a dual-serving window of about 6 months (R1, section 2). Every bigWig in scope must be mirrored now.
-
 ## 8. The processing shift between train and test
 
-Capped set, ENCODE + EpiATLAS (R3, capped table "C"; the validation column is from the check script):
+Kept measurements (R6, section 8). The ENCODE and EpiATLAS depth is the catalogue read count, known for 32% to 93% of the rows. The ChIP-Atlas depth is the read count before mapping, a different quantity.
 
-| | train | validation | test |
-|---|---|---|---|
-| paired-end | 18.8% | 63.8% | 74.5% |
-| read length 36 bp or less | 40.9% | 0.5% | 0.3% |
-| median depth, million reads | 38.7 | 105.2 | 81.8 |
-| ENCODE / EpiATLAS measurements | 2,472 / 1,301 | 333 / 40 | 972 / 22 |
+| split | source | measurements | paired-end | read length 36 bp or less | median reads, million |
+|---|---|---|---|---|---|
+| train | ENCODE | 2,688 | 12.4% (23.6% unknown) | 57.6% | 45.5 |
+| train | EpiATLAS | 1,363 | 31.7% | 12.7% | 31.0 |
+| train | ChIP-Atlas | 3,325 | 25.1% | 21.4% | 32.0 |
+| train | all three | 7,376 | 21.7% | 31.2% | 34.1 |
+| validation | ENCODE | 519 | 62.6% | 0.8% | 138.9 |
+| validation | EpiATLAS | 82 | 91.5% | 0.0% | 66.6 |
+| validation | ChIP-Atlas | 1,395 | 23.9% | 4.2% | 28.5 |
+| validation | all three | 1,996 | 36.8% | 3.1% | 34.1 |
+| test | ENCODE | 1,252 | 72.0% | 0.4% | 81.4 |
+| test | EpiATLAS | 68 | 100.0% | 0.0% | 90.3 |
+| test | ChIP-Atlas | 6,446 | 41.5% | 3.8% | 31.9 |
+| test | all three | 7,766 | 46.9% | 3.2% | 35.5 |
 
-The shift is the point of the benchmark, and it is a risk. In the ENCODE Imputation Challenge, the same kind of shift let the per-assay average beat 21 of 23 entrants (Max 28, section 4). Every headline number is therefore reported with the per-assay average baseline and per stratum. ChIP-Atlas will change the mix: its median depth is flat at 32 to 39 million reads, and its paired-end share rose from about 25% in 2015 to 73% in 2024 (Max 28, section 6b).
+- Over the three sources, the depth does not shift, and the paired-end shift is smaller than inside ENCODE.
+- The pipeline is the largest shift: 45% of train and 83% of test pass through the ChIP-Atlas pipeline and the recipe.
+- Not available for ChIP-Atlas: the fragment length (the bigWig has no strand), the read count after a MAPQ filter, the lab (the study is a proxy), and the platform (not parsed).
+
+The shift is the point of the benchmark, and it is a risk. In the ENCODE Imputation Challenge, the same kind of shift let the per-assay average beat 21 of 23 entrants (Max 28, section 4). Every headline number is therefore reported with the per-assay average baseline, per stratum and per source.
 
 **Correction.** The earlier "run type" effect sizes are duplicate-removal effects for histone marks. Single-end duplicate removal keys on strand and 5' position, so it saturates in dense peaks. Paired-end removal keys on both mate positions. On 6 histone tracks, paired-end data with its own rule equaled single-end data with removal off within 0.04 log2 of peak height. Switching the single-end rule off moved H3K4me3 by 1.33 log2. For the one DNase-seq track, 0.70 log2 is unassigned. No ATAC-seq track has the arms (B1, sections 0 to 2).
 
@@ -174,30 +238,30 @@ A **view** is an extra measurement made from the same reads with one covariate c
 
 | covariate | shift, train to test | handling in version 1 | evidence and limit (A3, sections 1 and 2) |
 |---|---|---|---|
-| depth | median 38.7 to 81.8 million reads | fixed rule, built: an offset on the input and on the predicted mean | the model followed a depth change on 16 of 16 targets; thinning cannot make deeper libraries |
-| duplicate removal by the single-end rule | paired-end 18.8% to 74.5% | histone marks: fixed rule, the collision formula, kept fraction (1 - e^-rho) / rho, with rho the read density at removal. DNase-seq and ATAC-seq: decided by the 2 x 2 experiment | the formula gave 98% of the H3K4me3 effect from true counts; inside the small model it gave 51% for H3K4me3 and 0% for DNase-seq; it needs a PCR duplication factor per library |
-| read length | 36 bp or less: 40.9% to 0.3% | fixed rule: the counting convention, plus a mappability input | a crop left coverage per read unchanged (ratio 0.997 to 1.007); the mappability input is untested in the model |
-| MAPQ filter, extension, aligner | none inside ENCODE and EpiATLAS; all of ChIP-Atlas | the recipe, the pipeline covariate, and the natural pairs | no formula exists for the MAPQ filter |
+| depth | three sources: median 34.1 to 35.5 million reads; ENCODE: 45.5 to 81.4 | fixed rule, built: an offset on the input and on the predicted mean | the model followed a depth change on 16 of 16 targets; thinning cannot make deeper libraries |
+| duplicate removal by the single-end rule | paired-end 21.7% to 46.9%; ENCODE: 12.4% to 72.0% | histone marks: fixed rule, the collision formula, kept fraction (1 - e^-rho) / rho, with rho the read density at removal. DNase-seq and ATAC-seq: decided by the 2 x 2 experiment | the formula gave 98% of the H3K4me3 effect from true counts; inside the small model it gave 51% for H3K4me3 and 0% for DNase-seq; it needs a PCR duplication factor per library |
+| read length | 36 bp or less: 31.2% to 3.2% | fixed rule: the counting convention, plus a mappability input | a crop left coverage per read unchanged (ratio 0.997 to 1.007); the mappability input is untested in the model |
+| MAPQ filter, extension, aligner | ChIP-Atlas pipeline share: 45% of train, 83% of test | the recipe, the pipeline covariate, and the natural pairs | no formula exists for the MAPQ filter |
 | library strength | not measured | none | a 2.5-fold spread inside an assay; no recorded covariate predicts it |
 | lab, platform | new labs map to "unknown" | recorded only | no data can teach an unseen lab |
 
 **Covariates to record**, beside run type: the duplicate-removal rule (single-end position, paired-end fragment, `samtools rmdup`, off) and the read count before removal (B1, section 5).
 
-**Views and their cost** (A3, section 3; the counts are for the 5,392 measurements of the 2026-12-04 build list). [m] is measured, [d] derived, [a] assumed.
+**Views and their cost** (A3, section 3). The read-level views need reads, so they are built on ENCODE and EpiATLAS measurements. The counts are for the 5,392 measurements of the 2026-12-04 build list; they were not recomputed for the 5,972 of section 5. A ChIP-Atlas bigWig allows depth thinning only; its cost was not measured. [m] is measured, [d] derived, [a] assumed.
 
 | view | status in version 1 | applies to | job-hours each | total job-hours | extra download |
 |---|---|---|---|---|---|
 | pseudoreplicate halves | built on every ENCODE and EpiATLAS measurement | 5,392 | 0.075 [m] | 404 [d] | 0 |
 | depth thinning to 50%, 25%, 10% | built on every one | 5,392 | 0.052 for all three [m] | 280 [d] | 0 |
 | control mixing 25%, 50% | built, ChIP-seq only | 4,097 [m] | 0.07 [m, 16 units] | 287 [d] | 0 |
-| ChIP-Atlas and ENCODE natural pairs | built, as pipeline counterfactuals | up to 9,980; in scope not measured | under 0.1 core-hour [m, one file] | under 250 [d] | 1.2 TB [d] |
+| ChIP-Atlas and ENCODE natural pairs | built after the conversion check passes, as pipeline counterfactuals | 10,742 with a BAM-backed copy in the pool | under 0.1 core-hour [m, one file] | under 270 [d] | 1.3 TB [d] |
 | paired-end to single-end | DNase-seq and ATAC-seq only, and only on proof | 1,787 over all assays [m]; the accessibility subset not measured | 0.84 per replicate [m, 2 replicates] | 1,501 over all assays [d] | at least 7.7 TB [d] |
 | crop to 36 bp, 50 bp | not built | 6,660 builds [m] | not measured | bound 6,660 [a] | 0 |
 | no duplicate removal | not built | 1,041 [m] | 0.912 [m] | 949 [d] | unfiltered BAMs |
 | MAPQ 0 | not built | 539 [m] | 1.108 [m] | 597 [d] | unfiltered BAMs |
-| sum of the four built rows | | | | under 404 + 280 + 287 + 250 = 1,221 [d] | 1.2 TB [d] |
+| sum of the four built rows | | | | under 404 + 280 + 287 + 270 = 1,241 [d] | 1.3 TB [d] |
 
-**Training rule.** A view and its source come from disjoint halves of the reads. Views that share reads made the model copy its input. With the two alignment-level views at 48% of the training rows and about 96% shared reads, the gap-closed score, a measure of covariate correction, fell from 0.377 to 0.018 (A3, section 0).
+**Training rule.** A view and its source come from disjoint halves of the reads. Views that share reads made the model copy its input. With two views at 48% of the training rows, the gap-closed score, a measure of covariate correction, fell from 0.377 to 0.018 (A3, section 0).
 
 **The 2 x 2 experiment runs first** (B1, section 4). Its pass rule is proposed, to be frozen by the PI before any result is seen.
 
@@ -215,27 +279,28 @@ A **view** is an extra measurement made from the same reads with one covariate c
 The paired-end to single-end view is built for DNase-seq and ATAC-seq only on a "run type" verdict. A "duplicate removal" verdict for DNase-seq leaves that assay with a formula that failed for it (0% in the table above).
 
 **Two evidence gaps.**
-1. No experiment has tested whether the weight of a view matters or only its presence. The PI's supervisor asked this. The evidence points both ways: a synthetic-data share sweep was flat from 0.10 to 0.39, and the copy harm grew with the share (0.377, 0.272, 0.018 at 0%, 27%, 48%). The cheapest test changes one sampling share on existing data: 3 shares x 3 seeds = 9 small-model trainings (A3, section 4). Open.
+1. No experiment has tested whether the weight of a view matters or only its presence. The evidence points both ways: a synthetic-data share sweep was flat from 0.10 to 0.39, and the copy harm grew with the share. The cheapest test is 3 shares x 3 seeds = 9 small-model trainings (A3, section 4). Open.
 2. Library strength, i.e. how far the peaks of a library rise above its background, is the dominant unpredictable factor. Views cannot teach it, because no recorded covariate carries it at test time.
 
 ## 10. Costs
 
 | item | cost | source |
 |---|---|---|
-| ENCODE + EpiATLAS, view list of 2026-12-04 | 1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB | R4, section 2 |
+| ENCODE + EpiATLAS, view list of 2026-12-04 | 1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB. For the 5,972 measurements of section 5: not recomputed | R4, section 2 |
 | the same under ruling 10 | 1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]. Download: not recomputed | R4, section 2 |
-| ChIP-Atlas bigWig | about 120 MB per experiment; under 0.1 core-hour to read. Recipe cost at scale: not measured | R1, section 4 |
+| ChIP-Atlas bigWig, after the conversion check passes | about 120 MB per experiment [one file measured]; 12,255 in-scope experiments x 120 MB = about 1.5 TB [d]; under 0.1 core-hour each to read. Recipe cost at scale: not measured | R1, section 4; R6, section 2 |
+| the conversion check | 2 to 5 FASTQ runs at a median of 13.4 hours of leader wall time each; core-hours not measured | R1, section 4 |
 | full ENCODE pipeline from FASTQ | median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall time per experiment; about 22 GB of FASTQ | `cruxvault/tasks/t111_re_run_the_48_eic_blind_tracks_pair.md`, lines 56 to 57 |
 
-The 13.4 hour median was measured on the 50 leader jobs of the single-end reprocessing campaign. The 42 in R1 is the count of later runs that were planned with that figure (`cruxvault/tasks/t112_build_the_counterfactual_arms_for_t.md`, lines 65 to 68). The figure is wall time. Max 28 multiplies 17,735 x 13.4 and calls the product, about 240,000, "core-hours" in error (R1, section 4).
+The 13.4 hour median was measured on 50 leader jobs and is wall time. Max 28 multiplies 17,735 x 13.4 and calls the product "core-hours" in error (R1, section 4).
 
-Three counts name nearly the same set: 5,421 is the capped scope, 5,392 is the build list after 29 measurements were set aside, and 5,420 is the basis of the 2026-12-04 budget (R4, sections 2 and 5).
+5,421 (the scope capped over all dates), 5,392 (its build list) and 5,420 (the budget basis) name nearly the same set (R4, sections 2 and 5).
 
-Open: (1) the core-hours of a FASTQ run; (2) the cost of each competitor on the full corpus.
+Open: (1) the core-hours of a FASTQ run; (2) the cost of each competitor on the full corpus; (3) the recipe cost for 11,166 ChIP-Atlas measurements.
 
 ## 11. What the dates mean
 
-ENCODE dates are submission dates. All other dates are public-release dates, which lag production by months to more than a year (R3; Max 28, section 3). The dates order data by year and not by month. 15,014 ChIP-Atlas panel experiments have no GEO date (R3). ENCODE ends on 2022-11-23 and EpiATLAS on 2020-09-01, so the test set is almost all ENCODE until ChIP-Atlas joins.
+ENCODE dates are submission dates. All other dates are public-release dates, which lag production by months to more than a year (R3; Max 28, section 3). The dates order data by year and not by month. 15,014 ChIP-Atlas panel experiments have no GEO date (R3); 777 of them are in scope (R6). ENCODE ends on 2022-11-23 and EpiATLAS on 2020-09-01. From 2023 on, every measurement is a ChIP-Atlas track (R6, section 6).
 
 ## 12. Leak checks
 
@@ -257,10 +322,10 @@ ENCODE dates are submission dates. All other dates are public-release dates, whi
 
 ## 14. Next steps, in order
 
-1. Mirror the ChIP-Atlas bigWigs in scope.
-2. Run the recipe check on 2 to 5 experiments, with the pass rule frozen first.
+1. Freeze the pass rule, then run the conversion check (ruling 13). On a failure, the PI chooses among the options of section 7.
+2. On a pass, mirror the 12,255 in-scope ChIP-Atlas bigWig files, before ChIP-Atlas archives them.
 3. Run the 2 x 2 run-type experiment, with the pass rule frozen first.
-4. Join the dates into our catalogue, and harmonize the ChIP-Atlas cell-state names with our cell types.
+4. Join the dates into our catalogue, harmonize the cell-state names across the three sources, and apply the redundancy rule.
 5. Redraw the split by date, with the cap inside each band, and run both leak joins.
 6. Build.
 
@@ -268,20 +333,21 @@ ENCODE dates are submission dates. All other dates are public-release dates, whi
 
 | question | answer | section |
 |---|---|---|
-| How many assay types? | 15 plus control. 9 are testable from ENCODE and EpiATLAS alone. | 3 |
+| How many assay types? | 15 plus control. 13 are testable with the three sources; H2AFZ and H4K20me1 are train-only. | 3 |
 | What cutoff? | Train before 2018-07-12; validation to 2020-01-01; test after. | 5 |
-| ATAC-seq on both sides? | Yes: 47 train, 45 validation, 66 test measurements. | 3 |
-| H4K20me1: leave it out? | It stays. It is train-only unless ChIP-Atlas supplies later tracks. | 3 |
+| ATAC-seq on both sides? | Yes: 73 train, 64 validation, 245 test measurements over the three sources. | 3 |
+| H4K20me1: leave it out? | It stays. It is train-only: the three sources hold 8 test measurements in 4 units. | 3 |
 | Cell states that cross the cutoff? | Split by track date, with three reporting strata. | 5 |
-| How big are train, validation and test? | 283 / 15 / 3,773, 88 / 9 / 373, 106 / 12 / 994 before ChIP-Atlas. Sizes after the ChIP-Atlas join: open. | 5 |
-| Do we augment, and how much? | Rules first, views on proof: 3 fixed rules, 3 views on every ENCODE and EpiATLAS measurement, and the natural pairs. | 9 |
+| How big are train, validation and test? | 908 / 15 / 7,376, 353 / 14 / 1,996 and 1,192 / 15 / 7,766 units / assay types / measurements over the three sources. Units are 283, 96, 110 cell types plus 625, 257, 1,082 ChIP-Atlas cell states. | 5 |
+| Is the same experiment counted twice? | No. One measurement per set of reads; 12,382 ChIP-Atlas experiments were removed. | 4a |
+| Do we augment, and how much? | Rules first, views on proof: 3 fixed rules, 3 read-level views on every measurement that has reads (ENCODE, EpiATLAS), and the natural pairs. | 9 |
 | Does the weight of a view matter, or only its presence? | Open. No experiment has tested it; 9 small trainings would. | 9 |
 | Does ChIP-Atlas have p-values or counts? | Neither. It has reads-per-million coverage, which de-normalizes to integer coverage. | 6, 7 |
 | Cost of measurements and augmentations? | About 1.04 job-hours per measurement under ruling 10; views in section 9. FASTQ core-hours and competitor cost: open. | 9, 10 |
 | A test set the sequence encoder did not see? | The settled encoder saw no tracks. The Borzoi family is checked by accession join. AlphaGenome track lists: open. | 12 |
 | Final assay list, two iterations? | Version 1 is the core panel. Version 2 adds low-coverage targets later. | 2, 3 |
 | A chronological train, validation, test split? | Yes, with no exception so far. | 5 |
-| ChIP-Atlas format and compatibility? | bigWig everywhere, converted to the fragment-extended pileup by the recipe, on condition of the recipe check. | 6, 7 |
+| ChIP-Atlas format and compatibility? | bigWig everywhere, converted to the fragment-extended pileup by the recipe. The conversion check is the first gate, before any large ChIP-Atlas download. | 6, 7 |
 
 ## 16. Evidence
 
@@ -291,13 +357,14 @@ The reports and scripts are in `cruxvault/INSTRUCTIONS/Epi4D/evidence/`. They we
 |---|---|---|
 | R1 | `evidence/R1_chipatlas.md` | ChIP-Atlas format, pipeline, links to ENCODE, archive plan |
 | R2 | `evidence/R2_seq_encoder.md` | training targets of the sequence models |
-| R3 | `evidence/R3_time_split.md` | every split count, the processing shift, the dates |
+| R3 | `evidence/R3_time_split.md` | the candidate cutoffs, the dates, the counts before the redundancy rule and with the cap over all dates |
 | R4 | `evidence/R4_costs.md` | pilot view costs, the build budget, storage and download rates (sections 2 and 6), the view-emulation gates that never ran (section 4) |
 | R5 | `evidence/R5_panel_split_aug.md` | panel counts, the superseded split, earlier view results |
+| R6 | `evidence/R6_three_source_split.md`; script `evidence/scripts/three_source_split.py`; tables in `evidence/tables/` | the split of the three sources under one set of rules: redundancy, scope, cap, sizes, strata, processing shift, and the tables for the data-matrix figure |
 | A1, A2 | `evidence/A1_covariates_repo.md`, `evidence/A2_covariates_max.md` | sources for the covariate evidence, ours and Max's |
 | A3 | `evidence/A3_covariate_value_ttc.md` | covariate value, handling class, view costs, the packages not chosen (section 4) |
 | B1 | `evidence/B1_runtype_vs_dedup.md` | run type against duplicate removal; the arms and file names (section 1.1); the 2 x 2 design and the Nibi cache risk for its re-runs (section 4) |
 | B2 | `evidence/B2_count_space.md`; simulation in `evidence/scripts/count_space_sim.py` | count-space definitions; the recipe, its decoder for reads of another span and its failure cases (section 2); the recipe-check design |
-| check script | `evidence/scripts/vision_check.py` | recomputed the size table of section 5 and the validation column of section 8 from Max's `output/dates/measurement_dates.tsv` |
+| check script | `evidence/scripts/vision_check.py` | recomputed the ENCODE + EpiATLAS sizes with the cap over all dates (superseded by R6) |
 | Max 28 | `report.md` of sprint `28_2026-12-09_epi4d_split`, repo `mlibbrecht/01_2026-10-19_research`, `projects/03_2026-10-20_epi_imputation/sprints/` | the time-split proposal and the ChIP-Atlas survey |
 | SPEC, DESIGN, BACKGROUND, old DECISIONS | `cruxvault/INSTRUCTIONS/BigDataSet-Dec01/` | the record of 2026-12-01 to 2026-12-04 |

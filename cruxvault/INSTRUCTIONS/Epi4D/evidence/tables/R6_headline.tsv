@@ -1,0 +1,16 @@
+split	source	cell_types_encode_epiatlas	cell_states_chipatlas	chipatlas_cell_type_names	units_plain_sum	cell_type_names_merged	assay_types	measurements	controls
+train	ENCODE	216	0	0	216	216	15	2688	356
+train	EpiATLAS	117	0	0	117	117	6	1363	206
+train	ENCODE + EpiATLAS	283	0	0	283	283	15	4051	562
+train	ChIP-Atlas	0	625	208	625	208	15	3325	320
+train	all three	283	625	208	908	469	15	7376	882
+validation	ENCODE	88	0	0	88	88	9	519	64
+validation	EpiATLAS	9	0	0	9	9	6	82	11
+validation	ENCODE + EpiATLAS	96	0	0	96	96	9	601	75
+validation	ChIP-Atlas	0	257	91	257	91	14	1395	175
+validation	all three	96	257	91	353	182	14	1996	250
+test	ENCODE	106	0	0	106	106	12	1252	195
+test	EpiATLAS	4	0	0	4	4	6	68	12
+test	ENCODE + EpiATLAS	110	0	0	110	110	12	1320	207
+test	ChIP-Atlas	0	1082	299	1082	299	14	6446	786
+test	all three	110	1082	299	1192	392	15	7766	993

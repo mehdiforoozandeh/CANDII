@@ -3,36 +3,18 @@ panel_n	15	V	The panel is 15 assays plus the ChIP input control
 panel_all	16	V	All 16 stay
 t1	2018-07-12	V	| train | before 2018-07-12 |
 t2	2020-01-01	V	| test | from 2020-01-01 |
-rulings_date	2026-12-16	V	PI rulings 1 to 10 of 2026-12-16 are in force
 old_plan_date	2026-12-04	V	the view list of 2026-12-04
 v2_targets	802	V	ChIP-Atlas holds 802 targets with more than 5 experiments
 v2_min_exp	5	V	802 targets with more than 5 experiments
 v2_exps	33,906	V	33,906 experiments in all
 scope_min	3	V	A cell state enters if it has 3 or more panel assays
-cap	3	V	At most 3 measurements are kept per cell type x assay
 bin	25	V	value of a 25 bp bin
-linked	9,980	V	9,980 linked experiments hold the same reads in both processings
-names_match	95	V	95 of our 330 cell types match a ChIP-Atlas name exactly
-names_all	330	V	95 of our 330 cell types match a ChIP-Atlas name exactly
-undated	344	V	344 experiments of the pool have no date
-capped_all	5,421	V	capped set (5,421; 5,140 dated)
-capped_dated	5,140	V	capped set (5,421; 5,140 dated)
-pool_all	12,140	V	pool before the cap (12,140; 11,796 dated)
-pool_dated	11,796	V	pool before the cap (12,140; 11,796 dated)
 groups_with	102	V	102 of the 106 groups had data by the end of 2016
 groups_all	106	V	102 of the 106 groups had data by the end of 2016
 groups_year	2016	V	102 of the 106 groups had data by the end of 2016
-groups_test	4	V	a test set of 4 groups and 69 measurements
-groups_meas	69	V	a test set of 4 groups and 69 measurements
 ca_nodate	15,014	V	15,014 ChIP-Atlas panel experiments have no GEO date
 eic_beat	21	V	beat 21 of 23 entrants
 eic_n	23	V	beat 21 of 23 entrants
-ca_depth_lo	32	V	its median depth is flat at 32 to 39 million reads
-ca_depth_hi	39	V	its median depth is flat at 32 to 39 million reads
-ca_pe_then	25%	V	rose from about 25% in 2015 to 73% in 2024
-ca_pe_then_y	2015	V	rose from about 25% in 2015 to 73% in 2024
-ca_pe_now	73%	V	rose from about 25% in 2015 to 73% in 2024
-ca_pe_now_y	2024	V	rose from about 25% in 2015 to 73% in 2024
 macs_diff	0	V	exact: 0 of 123,530,780 bins differ from MACS2
 macs_bins	123,530,780	V	exact: 0 of 123,530,780 bins differ from MACS2
 cut_window	150	V	a 150 bp window centered on the cut replaces the read
@@ -47,15 +29,11 @@ blur	3	V	It blurs narrow peaks by about 3 bins
 summit	0.80	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
 nerr	0.27	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
 nfloor	0.006	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
-wide_kb	2.4	V	For peaks 2.4 kb wide the error was 0.017, against a floor of 0.033
-wide_err	0.017	V	For peaks 2.4 kb wide the error was 0.017, against a floor of 0.033
-wide_floor	0.033	V	For peaks 2.4 kb wide the error was 0.017, against a floor of 0.033
 sim_read	50	V	one simulation with single-end 50 bp reads and 200 bp fragments
 sim_frag	200	V	one simulation with single-end 50 bp reads and 200 bp fragments
 archive_months	6	V	a dual-serving window of about 6 months
 chk_tracks	Three	V	Three tracks are compared per experiment
 chk_n	5	V	| 5 experiments |
-chk_lo	2	V	Run the recipe check on 2 to 5 experiments
 chk_fastq_only	2	V	| 2 experiments only | the H3K4me3 and the ATAC-seq |
 chk_e1	36	V	single-end 36 bp broad mark
 chk_e2	50	V	single-end 50 bp H3K4me3
@@ -94,7 +72,6 @@ cv_dnase	0%	V	inside the small model it gave 51% for H3K4me3 and 0% for DNase-se
 cv_crop_lo	0.997	V	a crop left coverage per read unchanged (ratio 0.997 to 1.007)
 cv_crop_hi	1.007	V	a crop left coverage per read unchanged (ratio 0.997 to 1.007)
 cv_strength	2.5	V	a 2.5-fold spread inside an assay
-vw_list	5,392	V	the counts are for the 5,392 measurements of the 2026-12-04 build list
 vw_half_each	0.075	V	| 5,392 | 0.075 [m] | 404 [d] | 0 |
 vw_half	404	V	| 5,392 | 0.075 [m] | 404 [d] | 0 |
 vw_thin_each	0.052	V	| 5,392 | 0.052 for all three [m] | 280 [d] | 0 |
@@ -107,8 +84,6 @@ vw_mix_b	50%	V	control mixing 25%, 50%
 vw_mix_n	4,097	V	| 4,097 [m] | 0.07 [m, 16 units] | 287 [d] | 0 |
 vw_mix_each	0.07	V	| 4,097 [m] | 0.07 [m, 16 units] | 287 [d] | 0 |
 vw_mix	287	V	| 4,097 [m] | 0.07 [m, 16 units] | 287 [d] | 0 |
-vw_pairs	250	V	| under 250 [d] | 1.2 TB [d] |
-vw_pairs_dl	1.2	V	| under 250 [d] | 1.2 TB [d] |
 vw_pe_n	1,787	V	| 1,787 over all assays [m]; the accessibility subset not measured |
 vw_pe_each	0.84	V	| 0.84 per replicate [m, 2 replicates] | 1,501 over all assays [d] | at least 7.7 TB [d] |
 vw_pe	1,501	V	| 0.84 per replicate [m, 2 replicates] | 1,501 over all assays [d] | at least 7.7 TB [d] |
@@ -122,15 +97,6 @@ vw_nodup	949	V	| 1,041 [m] | 0.912 [m] | 949 [d] | unfiltered BAMs |
 vw_mapq_n	539	V	| 539 [m] | 1.108 [m] | 597 [d] | unfiltered BAMs |
 vw_mapq_each	1.108	V	| 539 [m] | 1.108 [m] | 597 [d] | unfiltered BAMs |
 vw_mapq	597	V	| 539 [m] | 1.108 [m] | 597 [d] | unfiltered BAMs |
-vw_built_sum	1,221	V	under 404 + 280 + 287 + 250 = 1,221 [d]
-cp_share	48%	V	at 48% of the training rows and about 96% shared reads
-cp_shared	96%	V	at 48% of the training rows and about 96% shared reads
-cp_s0	0.377	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
-cp_s1	0.272	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
-cp_s2	0.018	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
-cp_x0	0%	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
-cp_x1	27%	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
-cp_x2	48%	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
 sw_lo	0.10	V	a synthetic-data share sweep was flat from 0.10 to 0.39
 sw_hi	0.39	V	a synthetic-data share sweep was flat from 0.10 to 0.39
 wt_shares	3	V	3 shares x 3 seeds = 9 small-model trainings
@@ -146,15 +112,80 @@ co_cut_a	0.179	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end
 co_cut_b	0.271	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]
 co_new	1.04	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]
 co_new_tot	5,640	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]
-co_bw_mb	120	V	about 120 MB per experiment; under 0.1 core-hour to read
-co_bw_read	0.1	V	about 120 MB per experiment; under 0.1 core-hour to read
 co_fq_med	13.4	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall time per experiment; about 22 GB of FASTQ
 co_fq_max	30.6	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall time per experiment; about 22 GB of FASTQ
 co_fq_gb	22	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall time per experiment; about 22 GB of FASTQ
 lk_chip	159	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_atac	10	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_sn	222	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
-testable	9	V	9 are testable from ENCODE and EpiATLAS alone
-blaer_year	2022	V	(BLaER1, one 2022 ENCODE deposit)
-alt_val	67	R3	tracks in window) | 16 / 8 / 67 |
-alt_test	353	R3	| P3 test (first seen >=T2) | 25 / 12 / 353 |
+rulings_date	2026-12-16	V	PI rulings 1 to 13 of 2026-12-16 are in force
+cap	3	V	At most 3 measurements are kept per cell state x assay
+pool_bam	12,140	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
+pool_bam_dated	11,796	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
+units_bam	330	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
+kept_bam	5,972	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
+pool_ca	12,255	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+pool_ca_dated	11,478	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+states_ca	2,012	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+names_ca	510	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+studies_ca	590	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+kept_ca	11,166	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+pool_all	24,395	V	| all three | 24,395 (23,274 dated) | 2,342 | 17,138 |
+pool_all_dated	23,274	V	| all three | 24,395 (23,274 dated) | 2,342 | 17,138 |
+units_all	2,342	V	| all three | 24,395 (23,274 dated) | 2,342 | 17,138 |
+kept_all	17,138	V	| all three | 24,395 (23,274 dated) | 2,342 | 17,138 |
+ca_controls	1,457	V	1,457 controls in 995 states
+ca_control_states	995	V	1,457 controls in 995 states
+red_panel	115,504	V	| ChIP-Atlas panel experiments (115,504) | count |
+red_nocopy	1,640	V	The last two rows, 1,640 experiments, have no copy in the pool
+red_epi_ctrl	6,148	V	6,148 of 7,764 EpiATLAS records, including all 3,445 of BLUEPRINT, carry controlled-access accessions only
+red_epi_all	7,764	V	6,148 of 7,764 EpiATLAS records, including all 3,445 of BLUEPRINT, carry controlled-access accessions only
+red_blueprint	3,445	V	6,148 of 7,764 EpiATLAS records, including all 3,445 of BLUEPRINT, carry controlled-access accessions only
+red_reup	1,658	V	at most 1,658 experiments over all of ChIP-Atlas
+red_pairs	59	V	59 probable duplicate pairs between ENCODE and the Roadmap part of EpiATLAS
+red_disagree	1,005	R6	The two methods disagreed on 578 + 427 = 1,005 experiments
+scope_bulk	68,804	R6	| bulk, named, not redundant panel experiments | 68,804 |
+multi_band	121	V	121 of the 324 dated ENCODE + EpiATLAS cell types hold more than one band
+dated_ct	324	V	121 of the 324 dated ENCODE + EpiATLAS cell types hold more than one band
+names_match	39	V	39 of the 330 ENCODE + EpiATLAS cell types equal an in-scope ChIP-Atlas name
+names_all	330	V	39 of the 330 ENCODE + EpiATLAS cell types equal an in-scope ChIP-Atlas name
+share_train	45%	V	ChIP-Atlas is 45% of train, 70% of validation and 83% of test
+share_val	70%	V	ChIP-Atlas is 45% of train, 70% of validation and 83% of test
+share_test	83%	V	ChIP-Atlas is 45% of train, 70% of validation and 83% of test
+und_e	92	V	Undated in scope: 92 ENCODE, 252 EpiATLAS and 777 ChIP-Atlas experiments (48 states)
+und_p	252	V	Undated in scope: 92 ENCODE, 252 EpiATLAS and 777 ChIP-Atlas experiments (48 states)
+und_c	777	V	Undated in scope: 92 ENCODE, 252 EpiATLAS and 777 ChIP-Atlas experiments (48 states)
+late_a	78	R6	ChIP-Atlas holds 78 more kept measurements in 2025 and 25 in 2026
+late_b	25	R6	ChIP-Atlas holds 78 more kept measurements in 2025 and 25 in 2026
+late_ya	2025	R6	ChIP-Atlas holds 78 more kept measurements in 2025 and 25 in 2026
+late_yb	2026	R6	ChIP-Atlas holds 78 more kept measurements in 2025 and 25 in 2026
+only_ca_year	2023	V	From 2023 on, every measurement is a ChIP-Atlas track
+last_enc	2022-11-23	V	ENCODE ends on 2022-11-23 and EpiATLAS on 2020-09-01
+last_epi	2020-09-01	V	ENCODE ends on 2022-11-23 and EpiATLAS on 2020-09-01
+testable_n	13	V	**13 of 15 assays are testable.**
+test_min_m	10	V	with 10 or more test measurements in 5 or more units
+test_min_u	5	V	with 10 or more test measurements in 5 or more units
+testable_bam	9	R6	9 are testable from ENCODE + EpiATLAS alone
+ca_share4	97%	V	97% or more of the test measurements are ChIP-Atlas tracks
+depth_known_lo	32%	V	known for 32% to 93% of the rows
+depth_known_hi	93%	V	known for 32% to 93% of the rows
+fail_val	1,395	V	1,395 + 6,446 measurements
+fail_test	6,446	V	1,395 + 6,446 measurements
+chk_lo	2	V	The check fetches its 2 to 5 experiments
+calib	10,742	V	is the 10,742 removed experiments with a BAM-backed copy in the pool
+mirror_tb	1.5	V	12,255 in-scope experiments x 120 MB = about 1.5 TB
+co_bw_mb	120	V	about 120 MB per experiment [one file measured]
+co_bw_read	0.1	V	under 0.1 core-hour each to read
+vw_list	5,392	V	The counts are for the 5,392 measurements of the 2026-12-04 build list
+vw_pairs	270	V	| under 0.1 core-hour [m, one file] | under 270 [d] | 1.3 TB [d] |
+vw_pairs_dl	1.3	V	| under 0.1 core-hour [m, one file] | under 270 [d] | 1.3 TB [d] |
+vw_built_sum	1,241	V	under 404 + 280 + 287 + 270 = 1,241 [d]
+cp_share	48%	V	With two views at 48% of the training rows
+cp_s0	0.377	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_s1	0.272	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_s2	0.018	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_x0	0%	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_x1	27%	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_x2	48%	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_fall	0.018	V	fell from 0.377 to 0.018
+cp_shared	96%	A3	about 96% shared reads
