@@ -30,13 +30,28 @@ to 12.48), which projects about 1383 for the 152 remaining target-jobs. That rel
 1960 of reservation as the arrays finish, leaving ample room for the validation board's
 remaining blend and no-ridge work, about 580.
 
-## In flight
+## In flight — BOTH CLUSTERS ARE OUT (2026-12-16)
+Fir and Nibi are both unreachable. Nothing can be submitted anywhere, and that is correct rather
+than a defect: every submitter runs `budget gate --add`, the gate reads job records on both
+clusters, and it refuses instead of treating an unreadable cluster as zero spend. Do NOT bypass
+the gate or feed it a stale figure.
+
 - Blind entry, Nibi, all three seeds: 30483922 (seed 0, tasks 1-50), 30484630 and 30484632
-  (seeds 1 and 2, tasks 0-50). 3 CPUs, 12000M, 7:20:00, 4 at a time an array. 10 done, 0 failed.
-  RISK: 12 concurrent is exactly the cap for parallel torch imports off a shared wheelhouse.
-  If tasks start dying in the environment step, lower the per-array throttle first.
-- Validation board genome-wide (Fir): stage A, seed-1 array running, seed 2 and the mean queued.
-  A background waiter notifies when no t434_vb job is left in the queue.
+  (seeds 1 and 2, tasks 0-50). Last reading before the outage: 67 of 152 done, 0 failed, plus
+  ONE TIMEOUT to resubmit, seed 2 task 2, target C31M01, 26425 s against a 26400 s limit. It
+  resumes from what is on disk, so it needs a resubmit with a longer limit, not a rerun. Not
+  systemic: of 67 finished tasks the slowest took 20474 s and none came within 20 percent.
+- Validation board, Fir: COMPLETE. Cores for all three seeds, the core mean, and the ridge
+  (85.0 CPU-h measured against 323 reserved, 43 of 43 tasks). 43 fused cores exist at
+  /scratch/mforooz/t434/valboard/cores_late/base_mm_nd_trainonly/ens_arithmetic/val/.
+- NOT yet done: scoring the fused cores against the unfused ones. That is the next submission.
+  WARNING: `submit_valboard.sh board` will DIE, not skip, because t434_vb_fusion is already in
+  its ledger. Use a submitter for the entry and collect stages only.
+
+## Budget while blind
+Committed is at most 6582.5 of 7000, so at least 417.5 is free. Arithmetic: 6497.5 before the
+ridge, plus its 324 reservation, less that reservation, plus its 85.0 measured. Blind jobs
+finishing under their reservations only lower committed further.
 
 ## Do not clear the ensemble folder
 The averaging step is additive: it reads the chromosomes already present, writes only the
