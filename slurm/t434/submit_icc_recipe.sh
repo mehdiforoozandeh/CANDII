@@ -80,14 +80,18 @@ case "${1:-}" in
       "$KIT/slurm/t434/icc_recipe_job.sh" cap "$KIT" "$W/ens3" \
       "$KIT/$RECIPE" "$KIT/cruxvault/results/t434/valboard/targets.tsv" "$W/cap_$tag" ;;
   metrics)
-    # The unchanged metric phase on a written store, exactly as fork 13 scored its arms
+    # The unchanged metric phase on a written store, exactly as fork 13 scored its arms.
+    # ONION_KEEP_PRED_STORE=1 is NOT optional: score.sh deletes the store it scored without it,
+    # which is how the first ens3 store was lost on 2026-12-15 ("removed the prediction store
+    # ... (KEEP_PRED_STORE unset)" in metrics_ens3_10937665.out). The scores survived; the store
+    # had to be rebuilt. submit_icc.sh carries the same flag for the same reason.
     # (arms/fork13/runall.sh: 24 CPUs, 96000M = 4000M a core, 2:30:00, cap 60; t408 job 9165867
     # measured 6420 s on 16 CPUs with MaxRSS 74 GB).
     STORE_NAME=${2:?usage: submit_icc_recipe.sh metrics <store name under $W>}
     [ "$DRY" = 1 ] || remote "test -s $W/$STORE_NAME/STORE.json" || die "no store at $W/$STORE_NAME"
     submit "t434_iccrcp_metrics_$STORE_NAME" 24 2:30:00 96000M 60 \
       "$W/logs/metrics_${STORE_NAME}_%j.out" \
-      --env "ONION_SCORE_PHASE=metrics ONION_PRED_STORE=$W/$STORE_NAME ONION_REFS_FROM=$O/eval/eic_v1_3/baselines ONION_SCORE_WORKERS=16" \
+      --env "ONION_SCORE_PHASE=metrics ONION_PRED_STORE=$W/$STORE_NAME ONION_REFS_FROM=$O/eval/eic_v1_3/baselines ONION_SCORE_WORKERS=16 ONION_KEEP_PRED_STORE=1" \
       "$KIT/slurm/onion_eval/score.sh" "$KIT" "$O/eval/eic_v1_3/evalset.json" \
       "$W/scores/$STORE_NAME" run "$O/runs_t434/$RUN/seed0" ;;
   *) die "usage: submit_icc_recipe.sh ensemble|cap <recipe.json>|metrics <store name>" ;;
