@@ -1,9 +1,11 @@
-# Plan caps per chunk (CPU-h), from the Budget table of the t434 plan (2026-12-13); sum 7,000,
-# 2026-12-15: C19 280->266 and C21 700->467, cut to what was actually submitted under the
-# fork-5 arm the PI stopped. No live work loses anything; this only releases reservations
-# held for jobs that will never be submitted. Frees 247 CPU-h of headroom.
-# which is LIMIT_CPU_H exactly. C23 rose 1,750 -> 2,202 on 2026-12-15, the most the total
-# allows; see its arithmetic. A higher C23 needs the PI to reallocate or raise the limit.
+# Plan caps per chunk (CPU-h), from the Budget table of the t434 plan (2026-12-13).
+# The limit is LIMIT_CPU_H in budget.py, raised 6,000 -> 7,000 on 2026-12-15 by the PI.
+# C23 rose 1,750 -> 2,202 the same day, the most the total then allowed; its arithmetic
+# records the measured 11.4 CPU-h a target and the 17.1 pessimistic case.
+# C19 280 -> 266 and C21 700 -> 467: cut to what was actually submitted under the fork-5
+# arm the PI stopped, releasing 247 CPU-h held for jobs that will never run.
+# The caps now sum to 6,753 of 7,000. Do not hand-edit the sum into this comment; read it
+# with `python -c "import tools.t434.budget as B; print(sum(c['cap_cpu_h'] for c in B.read_caps()))"`.
 # `folder` is relative to cruxvault/results/t434; a chunk counts in `budget project` until a
 # JOBS.tsv exists under its folder. The rival row of the plan (350) is split in proportion to
 # its arithmetic (130+28.5, 80+28.5, 60+28.5 = 355.5, scaled to 350). Conditional items (C20
