@@ -163,11 +163,15 @@ def test_status_cannot_go_back(repo):
 
 def test_seeded_looks_are_every_earlier_blind_look():
     rows = P.read_looks(ROOT)
-    assert len(rows) == 30 and all(r["prereg_commit"] == "legacy" for r in rows)
-    assert P.count(ROOT) == 30
+    # The frozen seed is the 30 legacy looks. Later work registers further looks, so pinning the
+    # total made every legitimate registration a failure. What must hold is that the seed is
+    # intact and that NO new look can claim "legacy", which is the integrity the seed protects.
+    legacy = [r for r in rows if r["prereg_commit"] == "legacy"]
+    assert len(legacy) == 30, f"the legacy seed is {len(legacy)} looks, not 30"
+    assert P.count(ROOT) >= 30
     assert P.check(ROOT, fetch=False) == []
     pos = {}
-    for r in rows:
+    for r in legacy:
         hit = [ln.split("\t")[2] for ln in (ROOT / r["result_path"]).read_text().splitlines()
                if ln.startswith(f"{r['board']}\tall_published\t")]
         assert len(hit) == 1, r["look_id"]

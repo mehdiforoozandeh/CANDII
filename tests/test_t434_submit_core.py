@@ -5,6 +5,8 @@ validation call must print one throttled array per seed with the cluster rules, 
 from __future__ import annotations
 
 import os
+import shutil
+import tempfile
 import re
 import subprocess
 from pathlib import Path
@@ -17,17 +19,40 @@ LEDGER = ROOT / "cruxvault/results/t434/valpilot/JOBS.tsv"
 NT = sum(1 for _ in open(ROOT / "cruxvault/results/t434/valpilot/targets.tsv")) - 1
 
 
-def run(*args, **env):
+def run(*args, keep_ledger=False, **env):
+    """Dry-run the submitter against a COPY of the result folder.
+
+    The submitter refuses a job name already in the folder's ledger. Running against the repo's
+    live ledger made these tests pass only until the real job was submitted, which is a property
+    of the run history and not of the code under test. The copy carries the folder's inputs and
+    an empty ledger, so the test checks the sbatch lines the submitter prints.
+    """
     e = {k: v for k, v in os.environ.items()
          if k not in ("LOOK", "FREEZE", "EVALSET", "CAP_PER_SEED", "TASKS", "NO_MEAN",
                       "NO_PROGRESS", "NAME_SUFFIX")}
     e.update(DRY_RUN="1", **env)
-    before = LEDGER.read_bytes() if LEDGER.exists() else None
-    r = subprocess.run(["bash", str(SUB), *args], capture_output=True, text=True, env=e,
-                       timeout=120)
-    after = LEDGER.read_bytes() if LEDGER.exists() else None
-    assert before == after, "DRY_RUN wrote the ledger"
-    return r
+    args = list(args)
+    with tempfile.TemporaryDirectory() as td:
+        if args and args[-1] == "valpilot" and not keep_ledger:
+            dst = Path(td) / "valpilot_copy"
+            shutil.copytree(LEDGER.parent, dst)
+            (dst / "JOBS.tsv").unlink(missing_ok=True)
+            rel = dst.relative_to(ROOT) if dst.is_relative_to(ROOT) else None
+            if rel is None:                       # outside the repo: stage it inside instead
+                dst = ROOT / "cruxvault/results/t434" / f"_dryrun_{os.getpid()}"
+                shutil.copytree(LEDGER.parent, dst)
+                (dst / "JOBS.tsv").unlink(missing_ok=True)
+            args[-1] = dst.name
+        before = LEDGER.read_bytes() if LEDGER.exists() else None
+        try:
+            r = subprocess.run(["bash", str(SUB), *args], capture_output=True, text=True, env=e,
+                               timeout=120)
+        finally:
+            if args and args[-1].startswith("_dryrun_"):
+                shutil.rmtree(ROOT / "cruxvault/results/t434" / args[-1], ignore_errors=True)
+        after = LEDGER.read_bytes() if LEDGER.exists() else None
+        assert before == after, "DRY_RUN wrote the ledger"
+        return r
 
 
 BLIND = ("base_mm_nd_trainval", "0,1,2", "blind", "all", "nibi", "valpilot")
@@ -110,9 +135,11 @@ def test_a_real_call_needs_a_cap():
 
 
 def test_a_name_already_in_the_ledger_is_refused():
+    # This test is ABOUT the ledger, so it runs against the real one (keep_ledger) instead of the
+    # copy the other dry runs use. It still skips when the probe was never recorded.
     if not LEDGER.exists() or "t434_core_rcp_combo_w2x_unet_ext_mm_s0_val_probe8" not in \
             LEDGER.read_text():
         pytest.skip("probe not recorded")
     r = run("runs_t408/rcp_combo_w2x_unet_ext_mm", "0", "val", "chr1,chr8,chr21", "fir",
-            "valpilot", TASKS="0", NAME_SUFFIX="probe8", NO_PROGRESS="1")
+            "valpilot", keep_ledger=True, TASKS="0", NAME_SUFFIX="probe8", NO_PROGRESS="1")
     assert r.returncode != 0 and "already in" in r.stderr
