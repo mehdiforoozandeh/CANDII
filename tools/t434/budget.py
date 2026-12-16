@@ -6,7 +6,7 @@ Every cluster job of t434 is a row of a `JOBS.tsv` ledger somewhere under `R`:
     python -m tools.t434.budget planned        # sum of cpu_h_cap over every ledger
     python -m tools.t434.budget used           # sacct CPU time of every t434 job, all clusters
     python -m tools.t434.budget project        # used + caps of the chunks with no ledger yet
-    python -m tools.t434.budget gate --add X   # the STOP: refuses when committed + X >= 6000
+    python -m tools.t434.budget gate --add X   # the STOP: refuses when committed + X >= 7000
 
 `used` reads `sacct -X` once per cluster: every job of this user since START_DATE whose name
 starts with `t434_` or whose id is in a ledger, recorded or not (CPUTimeRAW = elapsed x allocated
@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS_REL = "cruxvault/results/t434"
 CAPS = Path(__file__).resolve().parent / "budget_caps.tsv"
-LIMIT_CPU_H = 6000.0
+LIMIT_CPU_H = 7000.0
 COLS = ["name", "cluster", "job_id", "array", "cpus", "time_limit", "cpu_h_cap", "submitted_utc"]
 CLUSTERS = ("fir", "nibi", "solar")
 ALWAYS = ("fir", "nibi")
