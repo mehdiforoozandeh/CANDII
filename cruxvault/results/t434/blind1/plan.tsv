@@ -1,0 +1,10 @@
+probe_cpu_h	11.407
+probe_elapsed_s	20533
+probe_max_rss_mb	7975
+core_cpus	3
+core_mem	12000M
+core_time	7:20:00
+mean_time	4:00:00
+blend_time	1:00:00
+entry_time	1:30:00
+ridge_time	1:15:00
