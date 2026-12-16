@@ -118,7 +118,7 @@ co_fq_gb	22	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall tim
 lk_chip	159	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_atac	10	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_sn	222	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
-rulings_date	2026-12-16	V	PI rulings 1 to 13 of 2026-12-16 are in force
+rulings_date	2026-12-16	V	PI rulings 1 to 15 of 2026-12-16 are in force
 cap	3	V	At most 3 measurements are kept per cell state x assay
 pool_bam	12,140	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
 pool_bam_dated	11,796	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
@@ -167,8 +167,8 @@ test_min_m	10	V	with 10 or more test measurements in 5 or more units
 test_min_u	5	V	with 10 or more test measurements in 5 or more units
 testable_bam	9	R6	9 are testable from ENCODE + EpiATLAS alone
 ca_share4	97%	V	97% or more of the test measurements are ChIP-Atlas tracks
-depth_known_lo	32%	V	known for 32% to 93% of the rows
-depth_known_hi	93%	V	known for 32% to 93% of the rows
+depth_known_lo	32%	V	known for 32% to 86% of the rows
+depth_known_hi	86%	V	known for 32% to 86% of the rows
 fail_val	1,395	V	1,395 + 6,446 measurements
 fail_test	6,446	V	1,395 + 6,446 measurements
 chk_lo	2	V	The check fetches its 2 to 5 experiments
@@ -189,3 +189,5 @@ cp_x1	27%	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
 cp_x2	48%	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
 cp_fall	0.018	V	fell from 0.377 to 0.018
 cp_shared	96%	A3	about 96% shared reads
+cap_drop	4,181	V	In train, the cap drops 4,181 of the 8,232 ENCODE and EpiATLAS measurements
+cap_pool	8,232	V	In train, the cap drops 4,181 of the 8,232 ENCODE and EpiATLAS measurements

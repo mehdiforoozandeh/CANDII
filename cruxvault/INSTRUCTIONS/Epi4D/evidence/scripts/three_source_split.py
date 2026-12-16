@@ -18,12 +18,13 @@ Rules (the same for the three sources):
   redundancy  one measurement per set of reads; the BAM-backed copy wins (ENCODE, then EpiATLAS, then ChIP-Atlas)
   scope       a cell state with 3 or more non-control panel assays (counted over all dates)
   split       by the date of each experiment; undated experiments are left out
-  cap         at most 3 measurements per cell state x assay, inside each time band
+  cap         at most 3 measurements per cell state x assay, inside each time band. Which 3: contrast_cap (PI row 14,
+              "same donor, technical contrast"); the earlier greedy_cap is run for the comparison only
 
 The ChIP-Atlas cell state is Max's (cell-type name, study, condition) triple; the parsing code below is copied
 from his chipatlas_states.py so that his state table is reproduced.
 """
-import argparse, collections, csv, gzip, json, os, re
+import argparse, collections, csv, gzip, itertools, json, os, re
 import numpy as np, pandas as pd
 
 ap = argparse.ArgumentParser()
@@ -56,8 +57,96 @@ def rl_bin(x):
     return '>150'
 
 
+TECH = ['layout', 'rl_bin', 'depth_bin']                # the technical covariates of the cap (PI row 14)
+UNKNOWN = {'unknown', '', 'nan', 'None', 'NA'}
+
+
+def depth_bin(x):
+    """depth bin by factors of 2: floor(log2(reads)); unknown when the read count is missing or 0."""
+    return 'unknown' if pd.isna(x) or x <= 0 else str(int(np.floor(np.log2(x))))
+
+
+def tvals(r):
+    """the known technical values of one measurement, as (covariate, value) pairs; an unknown value is no value."""
+    return {(k, r[k]) for k in TECH if str(r[k]) not in UNKNOWN and not pd.isna(r[k])}
+
+
+def tech_diff(a, b):
+    """technical covariates in which two measurements differ: run type, read-length bin (both known), depth by 2x or more."""
+    d = [k for k in ('layout', 'rl_bin') if str(a[k]) not in UNKNOWN and str(b[k]) not in UNKNOWN and a[k] != b[k]]
+    x, y = a['reads'], b['reads']
+    if x > 0 and y > 0 and max(x, y) / min(x, y) >= 2: d.append('depth')
+    return d
+
+
+def known_donor(r):
+    return 'donor' in r and str(r['donor']) not in UNKNOWN and not pd.isna(r['donor'])
+
+
+def clean_pair(a, b):
+    """same known donor (a pooled donor string counts as its own donor) and at least one technical difference."""
+    return known_donor(a) and known_donor(b) and a['donor'] == b['donor'] and bool(tech_diff(a, b))
+
+
+def depth_ratio(rows):
+    v = [r['reads'] for r in rows if r['reads'] > 0]
+    return max(v) / min(v) if len(v) > 1 else 1.0
+
+
+def contrast_cap(df, unit, cap=3, use_donor=True):
+    """The cap rule of PI row 14, "same donor, technical contrast". At most `cap` rows per (unit, assay, band).
+    A group at or under the cap keeps all rows. For a group over the cap:
+      (a) if a clean pair exists (two rows of one known donor that differ in run type, read-length bin, or depth
+          by 2x or more), take the same-donor set of min(cap, rows of that donor) rows that holds a clean pair and has
+          the most distinct technical values (run type, read-length bin, depth bin by factors of 2); ties go to the
+          larger depth ratio, then to the smallest sorted ids;
+      (b) fill the remaining picks one at a time with the row that adds the most technical values not yet picked;
+          ties go to a row whose donor is already picked, then to the smallest id;
+      (c) if no clean pair exists and no two rows differ in a technical covariate, take up to `cap` rows of the known
+          donor with the most rows (2 or more; ties by smallest id), which are noise-floor pairs, then fill by (b);
+          with no such donor, take the smallest ids. If rows differ technically but never inside one donor, use (b).
+    With use_donor=False (ChIP-Atlas: no donor is recorded, and a cell state lies inside one study) the whole cell
+    state takes the place of one donor in (a): a pair qualifies by its technical difference alone; (c) is not used.
+    Lab and source are not keys. An unknown value never makes a difference."""
+    keep = []
+    for _, g in df.sort_values('id').groupby([unit, 'assay', 'band'], sort=True):
+        if len(g) <= cap:
+            keep += list(g.id); continue
+        rows = g.to_dict('records'); picked = []
+        ok = clean_pair if use_donor else (lambda a, b: bool(tech_diff(a, b)))
+        by_d = collections.defaultdict(list)
+        for r in rows:
+            if not use_donor: by_d['the whole cell state'].append(r)
+            elif known_donor(r): by_d[r['donor']].append(r)
+        best = None
+        for d, rs in by_d.items():
+            if not any(ok(a, b) for a, b in itertools.combinations(rs, 2)): continue
+            for sub in itertools.combinations(rs, min(cap, len(rs))):
+                if not any(ok(a, b) for a, b in itertools.combinations(sub, 2)): continue
+                sc = (-len(set().union(*(tvals(r) for r in sub))), -depth_ratio(sub), tuple(sorted(r['id'] for r in sub)))
+                if best is None or sc < best[0]: best = (sc, list(sub))
+        if best is not None:
+            picked = best[1]
+        elif use_donor and not any(tech_diff(a, b) for a, b in itertools.combinations(rows, 2)):
+            big = [(-len(rs), min(r['id'] for r in rs), d) for d, rs in by_d.items() if len(rs) >= 2]
+            if big:
+                d = min(big)[2]; picked = sorted(by_d[d], key=lambda r: r['id'])[:cap]
+            else:
+                picked = sorted(rows, key=lambda r: r['id'])[:cap]
+        while len(picked) < cap:
+            have = set().union(*(tvals(r) for r in picked)) if picked else set()
+            donors = {r['donor'] for r in picked if use_donor and known_donor(r)}
+            pid = {r['id'] for r in picked}
+            nxt = min((r for r in rows if r['id'] not in pid),
+                      key=lambda r: (-len(tvals(r) - have), not (use_donor and known_donor(r) and r['donor'] in donors), r['id']))
+            picked.append(nxt)
+        keep += [r['id'] for r in picked]
+    return set(keep)
+
+
 def greedy_cap(df, unit, keys, cap=3):
-    """tools/epi4d/scope.py greedy_cap: at most `cap` rows per (unit, assay, band), spread over `keys`, ties by id."""
+    """The earlier cap rule, kept for the comparison only (tools/epi4d/scope.py greedy_cap): at most `cap` rows per
+    (unit, assay, band), spread over `keys` in priority order, ties by id."""
     keep = []
     for _, g in df.sort_values('id').groupby([unit, 'assay', 'band'], sort=True):
         if len(g) <= cap:
@@ -224,8 +313,11 @@ SCOPE['in-scope experiments by date band (pre-cap)'] = json.dumps(cs.band.value_
 SCOPE['in-scope states with an undated experiment / all experiments undated'] = f"{int(cs[cs.band=='undated'].state.nunique())} / {int((cs.groupby('state').band.agg(lambda b: set(b)=={'undated'})).sum())}"
 
 cs['id'] = cs.exp_id; cs['rl_bin'] = cs.read_length.map(rl_bin)
+cs['depth_bin'] = cs.reads.map(depth_bin)
 csd = cs[cs.band != 'undated'].copy()
-csd['kept'] = csd.id.isin(greedy_cap(csd, 'state', ['layout', 'rl_bin']))
+# ChIP-Atlas records no donor, and a cell state lies inside one study: technical spread only (rule (b) of contrast_cap)
+csd['kept'] = csd.id.isin(contrast_cap(csd, 'state', use_donor=False))
+csd['kept_old'] = csd.id.isin(greedy_cap(csd, 'state', ['layout', 'rl_bin']))
 cs['kept'] = cs.id.isin(set(csd[csd.kept].id))
 
 # ====================================================================== 2. ENCODE + EpiATLAS
@@ -233,8 +325,16 @@ pool['date'] = pd.to_datetime(pool.date); pool['band'] = band(pool.date)
 pool['id'] = pool.source + '|' + pool.exp_id
 pool['depth_reads'] = pd.to_numeric(pool.depth_reads, errors='coerce'); pool['read_length'] = pd.to_numeric(pool.read_length, errors='coerce')
 for c in ['lab', 'layout', 'rl_bin', 'donor']: pool[c] = pool[c].fillna('unknown')
+pool['reads'] = pool.depth_reads; pool['depth_bin'] = pool.reads.map(depth_bin)
 pd_ = pool[pool.band != 'undated'].copy()
-pd_['kept'] = pd_.id.isin(greedy_cap(pd_, 'cell_key', ['lab', 'layout', 'rl_bin', 'donor', 'source']))
+pd_['kept'] = pd_.id.isin(contrast_cap(pd_, 'cell_key'))                      # PI row 14: same donor, technical contrast
+pd_['kept_old'] = pd_.id.isin(greedy_cap(pd_, 'cell_key', ['lab', 'layout', 'rl_bin', 'donor', 'source']))  # earlier rule
+# the rule changes which measurements are kept, never how many: min(n, 3) per (unit, assay, band) under both rules
+for df_, u in [(pd_, 'cell_key'), (csd, 'state')]:
+    gk = df_.groupby([u, 'assay', 'band'])
+    assert (gk.kept.sum() == gk.kept_old.sum()).all() and (gk.kept.sum() == gk.size().clip(upper=3)).all()
+pd_[['id', 'source', 'cell_key', 'assay', 'band', 'donor', 'lab', 'layout', 'rl_bin', 'read_length', 'reads', 'depth_bin',
+     'kept', 'kept_old']].to_csv(os.path.join(A.scratch, 'encode_epiatlas_dated_pool.tsv'), sep='\t', index=False)
 old = pool[pool.in_epi4d.astype(str).isin(['True', '1']) & (pool.band != 'undated')]
 chk['R3: ENCODE + EpiATLAS pool rows / dated (12,140 / 11,796)'] = f"{len(pool)} / {len(pd_)}"
 chk['R3: pool per band (8,232 / 862 / 2,702)'] = ' / '.join(str(int((pd_.band == b).sum())) for b in BANDS)
@@ -254,7 +354,8 @@ ALL = pd.concat([
 ALL['group'] = np.where(ALL.source == 'ChIP-Atlas', 'ChIP-Atlas', 'ENCODE + EpiATLAS')
 ALL['nc'] = ALL.assay != 'control'
 ALL.to_csv(os.path.join(A.scratch, 'all_kept_measurements.tsv'), sep='\t', index=False)
-cs_out = cs[['exp_id', 'state', 'cell_key', 'cell_type', 'study', 'condition', 'assay', 'date', 'band', 'layout', 'read_length', 'reads', 'pct_dup', 'kept']]
+cs['kept_old'] = cs.id.isin(set(csd[csd.kept_old].id))
+cs_out = cs[['exp_id', 'state', 'cell_key', 'cell_type', 'study', 'condition', 'assay', 'date', 'band', 'layout', 'read_length', 'reads', 'pct_dup', 'kept', 'kept_old']]
 cs_out.to_csv(os.path.join(A.scratch, 'chipatlas_in_scope_experiments.tsv'), sep='\t', index=False)
 ca[['exp_id', 'state', 'cell_key', 'study', 'assay', 'date', 'band', 'single_cell', 'unnamed', 'r_study', 'r_title', 'r_encref', 'r_link_encode',
     'r_link_epiatlas', 'redundant', 'twin_in_pool', 'layout', 'read_length', 'reads']].to_csv(os.path.join(A.scratch, 'chipatlas_panel_experiments.tsv.gz'), sep='\t', index=False)
@@ -405,6 +506,12 @@ for (b, u, a), n in ee.items(): cnt[('ENCODE + EpiATLAS', b)] += min(n, 3)
 second = {f'{s} {b}': cnt[(s, b)] for s in ['ENCODE + EpiATLAS', 'ChIP-Atlas'] for b in BANDS}
 first = {f'{s} {b}': int(HEAD[(HEAD.source == s) & (HEAD.split == b)].measurements.iloc[0]) for s in ['ENCODE + EpiATLAS', 'ChIP-Atlas'] for b in BANDS}
 chk['second method (csv recount, min(n, 3) per unit x assay x band) equals the headline'] = str(first == second) + ' ' + json.dumps(second)
+assert first == second
+# the headline totals of 2026-12-16 do not depend on which measurements the cap keeps
+assert second == {'ENCODE + EpiATLAS train': 4051, 'ENCODE + EpiATLAS validation': 601, 'ENCODE + EpiATLAS test': 1320,
+                  'ChIP-Atlas train': 3325, 'ChIP-Atlas validation': 1395, 'ChIP-Atlas test': 6446}, second
+assert [int(HEAD[(HEAD.source == 'all three') & (HEAD.split == b)].measurements.iloc[0]) for b in BANDS] == [7376, 1996, 7766]
+assert len(ALL) == 17138
 
 summary = dict(checks=chk, redundancy=R, scope=SCOPE, names=NM, undated=und, straddling=strad, cutoffs=[str(T1.date()), str(T2.date())], log=LOG)
 json.dump(summary, open(os.path.join(A.out, 'R6_summary.json'), 'w'), indent=1)

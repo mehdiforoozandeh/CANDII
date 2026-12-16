@@ -22,7 +22,8 @@ Four checks fail the build:
   2. each count of the reduction must equal the VISION.md table row that states it (or
      the row of the three-source split report, for the per-year counts);
   3. the totals of the data matrix must equal the reduction;
-  4. the within-group covariate tables must equal VISION.md section 5a, row by row.
+  4. the within-group covariate tables, and the clean-pair table of the cap rule, must equal
+     VISION.md section 5a, row by row.
 
 Two source shorthands are expanded here (the deck source stays readable):
   @@name@@   a name or label that holds a digit (H3K4me3)  -> a data-src="literal" span
@@ -216,6 +217,30 @@ must(f"The most common pattern is donor alone: {w['EP']['donor_only']:.1f}% of t
      "source, lab, donor, platform, run type and year all differ.")
 must(f"the depth is known for both measurements in {w['EP']['known_depth']:.1f}% of the groups and the read length in {w['EP']['known_rl']:.1f}%")
 must(f"{n(w['EP']['m'])} of the {n(z('train', 'all three')['m'])} training measurements, i.e. {w['ep_share']}%")
+# the clean pairs of the cap rule (ruling 14): earlier rule against the new rule, per split (section 5a)
+CPM = {"groups with 2 or more measurements": "n2",
+       "groups with a clean pair (same donor, technical difference)": "clean",
+       "groups with a clean pair, an unknown run type or read length counted as a value": "lenient",
+       "groups with a noise-floor pair (same donor, no technical difference)": "floor",
+       "groups whose kept clean pairs differ in run type": "k_rt",
+       "groups whose kept clean pairs differ in read length": "k_rl",
+       "groups whose kept clean pairs differ in depth": "k_dp"}
+cp = {b: {} for b in B}
+for x in tsv("within_pair_clean_pairs.tsv"):
+    if x["sources"] == "ENCODE + EpiATLAS" and x["measure"] in CPM:
+        cp[x["split"]][CPM[x["measure"]]] = [int(x[k]) if x[k] else None for k in
+                                             ("pool_before_cap", "kept_earlier_rule", "kept_same_donor_rule")]
+for b in B:
+    q = cp[b]
+    assert q["n2"][0] == q["n2"][2] and q["clean"][2] == q["clean"][0], b      # the new rule keeps every clean pair
+    must(f"| {b} | {n(q['n2'][0])} | {q['clean'][0]} | {q['clean'][1]} | {q['clean'][2]} | {q['floor'][1]} / {q['floor'][2]} |")
+assert cp["train"]["n2"][0] == w["EP"]["n2"]
+t = cp["train"]
+must(f"the kept clean pairs differ in run type in {t['k_rt'][2]} groups, in read length in {t['k_rl'][2]} and in depth in {t['k_dp'][2]}")
+must(f"Ruling 14 quoted {t['lenient'][0]} groups in the pool and {t['lenient'][1]} under the earlier rule")
+must(f"the new rule keeps {t['lenient'][2]} of the {t['lenient'][0]}")
+must(f"Only {t['clean'][0]} of the {n(t['n2'][0])} training groups hold a clean pair")
+w["cp"] = cp
 assert max(w["EP"]["cov"], key=lambda k: w["EP"]["cov"][k]["pct"]) == "donor"
 assert w["EP"]["top"] == "donor" and w["CA"]["top"] == "none of these"   # the patterns the text names
 r["sum"] = {"red_kept": red["panel"] - red["removed"],         # computed here, shown on slides

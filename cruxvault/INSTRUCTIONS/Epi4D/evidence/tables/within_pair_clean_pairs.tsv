@@ -1,0 +1,55 @@
+split	sources	measure	pool_before_cap	kept_earlier_rule	kept_same_donor_rule
+train	ENCODE + EpiATLAS	groups with 2 or more measurements	1101	1101	1101
+train	ENCODE + EpiATLAS	groups with a technical difference, any donor	559	558	558
+train	ENCODE + EpiATLAS	groups with a clean pair (same donor, technical difference)	168	118	168
+train	ENCODE + EpiATLAS	groups with a clean pair, an unknown run type or read length counted as a value	239	174	237
+train	ENCODE + EpiATLAS	groups with a noise-floor pair (same donor, no technical difference)		136	215
+train	ENCODE + EpiATLAS	noise-floor pairs kept		158	245
+train	ENCODE + EpiATLAS	groups whose kept clean pairs differ in run type			92
+train	ENCODE + EpiATLAS	groups whose kept clean pairs differ in read length			98
+train	ENCODE + EpiATLAS	groups whose kept clean pairs differ in depth			62
+validation	ENCODE + EpiATLAS	groups with 2 or more measurements	160	160	160
+validation	ENCODE + EpiATLAS	groups with a technical difference, any donor	12	12	12
+validation	ENCODE + EpiATLAS	groups with a clean pair (same donor, technical difference)	5	5	5
+validation	ENCODE + EpiATLAS	groups with a clean pair, an unknown run type or read length counted as a value	5	5	5
+validation	ENCODE + EpiATLAS	groups with a noise-floor pair (same donor, no technical difference)		24	33
+validation	ENCODE + EpiATLAS	noise-floor pairs kept		41	66
+validation	ENCODE + EpiATLAS	groups whose kept clean pairs differ in run type			2
+validation	ENCODE + EpiATLAS	groups whose kept clean pairs differ in read length			3
+validation	ENCODE + EpiATLAS	groups whose kept clean pairs differ in depth			3
+test	ENCODE + EpiATLAS	groups with 2 or more measurements	344	344	344
+test	ENCODE + EpiATLAS	groups with a technical difference, any donor	83	83	83
+test	ENCODE + EpiATLAS	groups with a clean pair (same donor, technical difference)	37	35	37
+test	ENCODE + EpiATLAS	groups with a clean pair, an unknown run type or read length counted as a value	37	35	37
+test	ENCODE + EpiATLAS	groups with a noise-floor pair (same donor, no technical difference)		62	95
+test	ENCODE + EpiATLAS	noise-floor pairs kept		102	141
+test	ENCODE + EpiATLAS	groups whose kept clean pairs differ in run type			29
+test	ENCODE + EpiATLAS	groups whose kept clean pairs differ in read length			32
+test	ENCODE + EpiATLAS	groups whose kept clean pairs differ in depth			14
+train	ChIP-Atlas	groups with 2 or more measurements	591	591	591
+train	ChIP-Atlas	groups with a technical difference, any donor	150	148	150
+train	ChIP-Atlas	groups with a clean pair (same donor, technical difference)	not defined (no donor recorded)	not defined (no donor recorded)	not defined (no donor recorded)
+train	ChIP-Atlas	groups with a clean pair, an unknown run type or read length counted as a value	not defined (no donor recorded)	not defined (no donor recorded)	not defined (no donor recorded)
+train	ChIP-Atlas	groups with a noise-floor pair (same donor, no technical difference)		not defined (no donor recorded)	not defined (no donor recorded)
+train	ChIP-Atlas	noise-floor pairs kept		not defined (no donor recorded)	not defined (no donor recorded)
+train	ChIP-Atlas	groups whose kept clean pairs differ in run type			not defined (no donor recorded)
+train	ChIP-Atlas	groups whose kept clean pairs differ in read length			not defined (no donor recorded)
+train	ChIP-Atlas	groups whose kept clean pairs differ in depth			not defined (no donor recorded)
+validation	ChIP-Atlas	groups with 2 or more measurements	295	295	295
+validation	ChIP-Atlas	groups with a technical difference, any donor	83	80	83
+validation	ChIP-Atlas	groups with a clean pair (same donor, technical difference)	not defined (no donor recorded)	not defined (no donor recorded)	not defined (no donor recorded)
+validation	ChIP-Atlas	groups with a clean pair, an unknown run type or read length counted as a value	not defined (no donor recorded)	not defined (no donor recorded)	not defined (no donor recorded)
+validation	ChIP-Atlas	groups with a noise-floor pair (same donor, no technical difference)		not defined (no donor recorded)	not defined (no donor recorded)
+validation	ChIP-Atlas	noise-floor pairs kept		not defined (no donor recorded)	not defined (no donor recorded)
+validation	ChIP-Atlas	groups whose kept clean pairs differ in run type			not defined (no donor recorded)
+validation	ChIP-Atlas	groups whose kept clean pairs differ in read length			not defined (no donor recorded)
+validation	ChIP-Atlas	groups whose kept clean pairs differ in depth			not defined (no donor recorded)
+test	ChIP-Atlas	groups with 2 or more measurements	1531	1531	1531
+test	ChIP-Atlas	groups with a technical difference, any donor	357	351	357
+test	ChIP-Atlas	groups with a clean pair (same donor, technical difference)	not defined (no donor recorded)	not defined (no donor recorded)	not defined (no donor recorded)
+test	ChIP-Atlas	groups with a clean pair, an unknown run type or read length counted as a value	not defined (no donor recorded)	not defined (no donor recorded)	not defined (no donor recorded)
+test	ChIP-Atlas	groups with a noise-floor pair (same donor, no technical difference)		not defined (no donor recorded)	not defined (no donor recorded)
+test	ChIP-Atlas	noise-floor pairs kept		not defined (no donor recorded)	not defined (no donor recorded)
+test	ChIP-Atlas	groups whose kept clean pairs differ in run type			not defined (no donor recorded)
+test	ChIP-Atlas	groups whose kept clean pairs differ in read length			not defined (no donor recorded)
+test	ChIP-Atlas	groups whose kept clean pairs differ in depth			not defined (no donor recorded)

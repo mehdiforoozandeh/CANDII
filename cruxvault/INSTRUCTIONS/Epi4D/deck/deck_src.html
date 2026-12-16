@@ -289,6 +289,7 @@
   .flag{display:inline-block;background:var(--accent);color:#fff;border-radius:4px;padding:1px 8px;
     font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
   .cards.eight{grid-template-columns:repeat(4,1fr)}
+  .cards.nine{grid-template-columns:repeat(3,1fr)}
   .pn{display:none}
   @page{size:1280px 720px;margin:0}
   @media print{
@@ -301,6 +302,7 @@
     .foot{display:none}
     .cards{grid-template-columns:repeat(3,1fr) !important}
     .cards.eight{grid-template-columns:repeat(4,1fr) !important}
+    .cards.nine{grid-template-columns:repeat(3,1fr) !important}
     .panels,.cols2{grid-template-columns:1fr 1fr !important}
     .pn{display:block;position:absolute;left:102px;right:102px;bottom:18px;font-size:11px;
       letter-spacing:.14em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between}
@@ -337,7 +339,7 @@
       <h2>We ask you to approve these decisions</h2>
       <div class="fig wide tall" id="figAsk"></div>
       <p class="note">Each decision has its own slide, with a short summary under the figure.</p>
-      <aside class="notes"><p>These are the rulings that Mehdi made on one day, in two rounds. The second round made the three sources equal, removed redundant data, and put the conversion check first.</p></aside>
+      <aside class="notes"><p>These are the rulings that Mehdi made on one day, in three rounds. The second round made the three sources equal, removed redundant data, and put the conversion check first. The third chose which measurements the cap keeps and removed donor from the model covariates.</p></aside>
     </div>
   </section>
 
@@ -497,22 +499,22 @@
     </div>
   </section>
 
-  <!-- 12 · RESULTS · what differs between the repeats of a unit and assay
-       job      which covariates take more than one value inside a group (one unit, one assay) of kept training measurements, per source family
-       claim    ENCODE and EpiATLAS repeats differ mostly in donor, often with technical covariates; ChIP-Atlas repeats differ in almost nothing recorded
-       source   evidence/tables/within_pair_covariates.tsv and within_pair_patterns.tsv (train rows); equal to VISION.md section 5a (build asserts)
+  <!-- 12 · METHOD · decision: which measurements the cap keeps; what differs between the repeats of a unit and assay
+       job      which covariates take more than one value inside a group (one unit, one assay) of kept training measurements, per source family; the clean pairs kept by the earlier and the new cap rule
+       claim    ENCODE and EpiATLAS repeats differ mostly in donor; the new cap rule keeps every same-donor pair with a technical contrast
+       source   evidence/tables/within_pair_covariates.tsv, within_pair_patterns.tsv and within_pair_clean_pairs.tsv (train rows); equal to VISION.md section 5a (build asserts); DECISIONS.md rows 14 and 15
        numbers  DATA.w
        cut      the note on the limits -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Results</span>the measurement axis: what differs between repeats</div>
-      <h2>ENCODE and EpiATLAS repeats differ mostly in donor; ChIP-Atlas repeats differ in almost nothing recorded</h2>
+      <div class="kicker"><span class="sec">Method</span>decision · which measurements the cap keeps</div>
+      <h2>Repeats differ mostly in donor; the cap now keeps every same-donor pair with a technical contrast</h2>
       <div class="chartbox fig wide tall" id="figWithin"></div>
       <div class="dec">
-        <div><b>TL;DR</b>Two ENCODE or EpiATLAS tracks of one cell type and assay usually come from different donors, often also from a different lab, year or platform. Two ChIP-Atlas tracks of one cell state come from one study, so they are replicates and show the noise floor.</div>
+        <div><b>TL;DR</b>When a cell type and assay holds more than ##cap## tracks in a split, the cap now first keeps tracks of one donor that differ in run type, read length or depth. Such a pair shows the model a technical change while the biology stays fixed, and that is the signal it needs to learn covariate correction.</div>
       </div>
       <p class="note" id="withinNote"></p>
-      <aside class="notes"><p>A group is one unit and one assay. ENCODE and EpiATLAS hold <span id="wShare"></span> of the training measurements, and they give almost all of the covariate contrast inside a group. The cap spreads its picks over lab, run type, read length, donor and source, so the kept set shows more contrast than the pool.</p></aside>
+      <aside class="notes"><p>A group is one unit and one assay. ENCODE and EpiATLAS hold <span id="wShare"></span> of the training measurements, and they give almost all of the covariate contrast inside a group. A clean pair is two tracks of one donor, one unit, one assay and one split that differ in run type, read-length bin or depth by a factor of two or more. The earlier cap rule used lab and source as keys; the new rule does not. ChIP-Atlas records no donor, so there the rule keeps a technical contrast only.</p></aside>
     </div>
   </section>
 
@@ -748,7 +750,7 @@
       <div class="kicker"><span class="sec">Results</span>covariates and their handling</div>
       <h2>Three covariates get a fixed rule; nothing can teach library strength</h2>
       <div id="tblCov"></div>
-      <p class="note">A fixed rule is a formula in the architecture or in the counting convention. Two covariates are added to the record beside run type: the duplicate-removal rule and the read count before removal.</p>
+      <p class="note">A fixed rule is a formula in the architecture or in the counting convention. Two covariates are added to the record beside run type: the duplicate-removal rule and the read count before removal. Donor leaves the covariates given to the model.</p>
       <aside class="notes"><p>Library strength is how far the peaks of a library rise above its background. No recorded covariate carries it at test time, so a view cannot teach it.</p></aside>
     </div>
   </section>
@@ -840,18 +842,19 @@
        job      the limitations and open questions, each stated flatly
        source   VISION.md sections 4a, 5, 9, 10 and 12
        numbers  restated constants from DATA; none new
-       cut      the eighth card -->
+       cut      the ninth card -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Discussion</span>open items and limitations</div>
       <h2>These items are open</h2>
-      <div class="cards six eight">
+      <div class="cards six nine">
         <div class="card"><div class="rl">Your question</div><p><b>Does the weight of a view matter, or only its presence?</b> No experiment has tested it. A synthetic-data share sweep was flat from ##sw_lo## to ##sw_hi##; the copy harm grew with the share. The cheapest test: ##wt_runs## small trainings.</p></div>
         <div class="card"><div class="rl">Library strength</div><p>The dominant unpredictable factor: a ##cv_strength##-fold spread inside an assay. No recorded covariate predicts it, so no view can teach it.</p></div>
         <div class="card"><div class="rl">Names</div><p>The cell-state names are not harmonized across the three sources. The merged-name totals and the strata will change when they are.</p></div>
         <div class="card"><div class="rl">Copies not detected</div><p>##red_epi_ctrl## EpiATLAS records have controlled-access accessions only, so a ChIP-Atlas copy of them cannot be found by accession. A test at the level of the sample was not run.</p></div>
         <div class="card"><div class="rl">Undated</div><p>##und_c## ChIP-Atlas experiments in scope have no date in the GEO archive. Dates from the European archive were not fetched. They stay out of validation and test.</p></div>
         <div class="card"><div class="rl">Two pass rules</div><p>The rules of the conversion check and of the run-type experiment are proposals. Mehdi will freeze them before any result is read.</p></div>
+        <div class="card"><div class="rl">The cost of the cap</div><p>In train, the cap drops ##cap_drop## of the ##cap_pool## ENCODE and EpiATLAS measurements. You were offered "no cap in training" and did not choose it.</p></div>
         <div class="card"><div class="rl">Evidence is thin</div><p>The recipe limit comes from one simulation. The run-type verdict comes from ##rt_tracks## tracks. The mappability input is untested in the model.</p></div>
         <div class="card"><div class="rl">Not measured</div><p>The recipe cost for ##kept_ca## ChIP-Atlas measurements; the core-hours of a run from FASTQ; the cost of each competitor; the AlphaGenome track lists.</p></div>
       </div>
@@ -957,6 +960,7 @@ const ASK=[
   ['The conversion check',[`${C('chk_tracks')} tracks per experiment, on`,`${C('chk_lo')} to ${C('chk_n')} experiments. The pass rule`,'is frozen before any result is seen.'],0],
   ['The check comes first',['Nothing large is downloaded or','processed from ChIP-Atlas before','the check passes.'],1],
   ['Augmentation',['Fixed rules first. A view is built','only on proof. A view and its','source share no reads.'],0],
+  [['Which measurements','the cap keeps'],['Same-donor pairs with a technical','contrast first. Donor: not a covariate.'],1],
 ];
 put('nDec', ASK.length);
 function figAsk(){
@@ -964,10 +968,11 @@ function figAsk(){
   ASK.forEach(([t,l,nw],i)=>{const x=(i%4)*(w+g), y=6+Math.floor(i/4)*(h+14);
     s+=BX(x,y,w,h)+RC(x,y,w,5,ACC,'rx="2"');
     s+=RC(x+16,y+17,18,18,'#fff',`rx="3" stroke="${ACC}" stroke-width="2"`);
-    s+=T(x+44,y+32,t,'f17b')+(nw?T(x+w-12,y+31,'NEW','f13b','end',ACC):'')+ML(x+16,y+57,l,'f14','start','#3a3a3a',19);});
-  const y=6+2*(h+14);
-  s+=T(3*(w+g),y+40,'NEW: added after the first version','f13b','start',ACC)+T(3*(w+g),y+60,`of this deck (${C('rulings_date')}).`,'f13','start',MUT);
-  return svg(1160,6+3*(h+14),s);
+    const tl=Array.isArray(t)?t:[t];                      /* a long title takes two lines and the text moves down */
+    s+=ML(x+44,y+32,tl,'f17b','start','#2a2a2a',20)+(nw?T(x+w-12,y+31,'NEW','f13b','end',ACC):'')+ML(x+16,y+57+20*(tl.length-1),l,'f14','start','#3a3a3a',19);});
+  const y=6+3*(h+14);
+  s+=T(0,y+16,'NEW','f13b','start',ACC)+T(38,y+16,`added after the first version of this deck (${C('rulings_date')}).`,'f13','start',MUT);
+  return svg(1160,y+24,s);
 }
 put('figAsk',figAsk()); put('figAsk2',figAsk());
 
@@ -1198,25 +1203,37 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
   const W=DATA.w, rows=[['donor','donor'],['year','year'],['lab','lab'],['platform','platform'],['read_length','read length'],
     ['layout','run type (single-end or paired-end)'],['depth by 2x or more','depth, by 2x or more'],['source','source (ENCODE or EpiATLAS)'],
     ['no listed covariate differs','none of the listed covariates']];
-  const y0=74,rh=25,bw=300,px={EP:262,CA:722},col={EP:BAM,CA:CHA};
+  const y0=74,rh=25,bw=170,px={EP:250,CA:540},col={EP:BAM,CA:CHA};
   let s='';
-  [['EP','(a) ENCODE + EpiATLAS cell types'],['CA','(b) ChIP-Atlas cell states']].forEach(([f,t])=>{const w=W[f],x=px[f];
+  [['EP','(a) ENCODE + EpiATLAS'],['CA','(b) ChIP-Atlas']].forEach(([f,t])=>{const w=W[f],x=px[f];
     s+=T(x,18,t,'f17b','start',col[f]);
-    s+=T(x,38,`${N(w.n2)} of ${N(w.groups)} groups hold 2 or more measurements`,'f13','start','#3a3a3a');
-    s+=T(x,55,`(${N(w.nm)} measurements); median depth ratio ${w.ratio.toFixed(2)}`,'f13','start',MUT);
+    s+=T(x,38,`${N(w.n2)} of ${N(w.groups)} groups hold 2 or more`,'f13','start','#3a3a3a');
+    s+=T(x,55,`(${N(w.nm)} measurements); depth ratio ${w.ratio.toFixed(2)}`,'f13','start',MUT);
     s+=LN(x,y0-6,x,y0+rows.length*rh+12,'#cfccc6');});
   rows.forEach(([k,lab],i)=>{const none=i===rows.length-1, y=y0+i*rh+(none?10:0);
-    if(none) s+=LN(0,y-6,1160,y-6,'#cfccc6');
+    if(none) s+=LN(0,y-6,790,y-6,'#cfccc6');
     s+=T(0,y+13,lab,none?'f15b':'f15','start',none?ACC:INK);
     ['EP','CA'].forEach(f=>{const x=px[f],c=W[f].cov[k];
-      if(!c){s+=RC(x,y+1,190,16,'#f1efeb','rx="3"')+RC(x,y+1,190,16,'url(#hatch)','rx="3" opacity=".35"')+T(x+8,y+13,k==='source'?'not applicable: one source':'not available','f13','start',MUT); return;}
+      if(!c){s+=RC(x,y+1,170,16,'#f1efeb','rx="3"')+RC(x,y+1,170,16,'url(#hatch)','rx="3" opacity=".35"')+T(x+8,y+13,k==='source'?'not applicable: one source':'not available','f13','start',MUT); return;}
       const L=Math.max(2,bw*c.pct/100);
       s+=RC(x,y+1,L,16,none?ACC:col[f],'rx="3"')+T(x+L+8,y+14,c.pct.toFixed(1)+'%',none?'f15b':'f14b','start',none?ACC:INK);});});
+  /* (c) the clean pairs of the cap rule, train: earlier rule against the new rule */
+  const cp=W.cp.train, xc=830, cw=150, mxv=Math.max(cp.clean[0],cp.floor[1],cp.floor[2]);
+  s+=LN(xc-22,y0-60,xc-22,y0+rows.length*rh+12,'#cfccc6');
+  s+=T(xc,18,'(c) what the cap keeps, train','f17b','start',ACC);
+  s+=T(xc,38,`ENCODE + EpiATLAS, of ${N(cp.n2[0])} groups with 2 or more`,'f13','start','#3a3a3a');
+  const bar=(y,lab,v,c,b)=>RC(xc+118,y,Math.max(2,cw*v/mxv),16,c,'rx="3"')+T(xc+110,y+13,lab,'f13','end',MUT)+T(xc+118+cw*v/mxv+6,y+13,N(v),b?'f14b':'f14','start',INK);
+  s+=T(xc,y0+12,'groups with a clean pair','f15b')+T(xc,y0+30,'one donor, a technical difference','f13','start',MUT);
+  s+=bar(y0+40,'in the pool',cp.clean[0],'#cfccc6')+bar(y0+62,'earlier rule',cp.clean[1],FAINT)+bar(y0+84,'new rule',cp.clean[2],ACC,1);
+  const yf=y0+128;
+  s+=T(xc,yf,'groups with a noise-floor pair','f15b')+T(xc,yf+18,'one donor, no technical difference','f13','start',MUT);
+  s+=bar(yf+28,'earlier rule',cp.floor[1],FAINT)+bar(yf+50,'new rule',cp.floor[2],TR,1);
+  s+=ML(xc,yf+82,[`kept clean pairs differ in run type in ${cp.k_rt[2]},`,`read length in ${cp.k_rl[2]} and depth in ${cp.k_dp[2]} groups`],'f13','start',MUT,17);
   const yb=y0+rows.length*rh+32;
-  s+=ML(0,yb,['A group is one unit and one assay. Each bar: the share of the groups with 2 or more kept training measurements in which the covariate','takes more than one known value. Median depth ratio: the larger depth over the smaller, inside a group.'],'f13','start',MUT,17);
+  s+=ML(0,yb,['A group is one unit and one assay. Panels a and b: the share of the groups with 2 or more kept training measurements in which the covariate takes more than','one known value. Depth ratio: the median of the larger depth over the smaller, inside a group. Panel c: a clean pair is two kept tracks of one donor in one group.'],'f13','start',MUT,17);
   put('figWithin',svg(1160,yb+23,s));
   const E=W.EP;
-  put('withinNote',`Limits: ENCODE + EpiATLAS depth is known for both measurements in ${E.known_depth.toFixed(1)}% of the groups, read length in ${E.known_rl.toFixed(1)}%. ChIP-Atlas depth is the read count before mapping. The cap spreads its picks over the covariates, so the kept set shows more contrast than the pool. Library strength is not recorded.`);
+  put('withinNote',`Limits: ENCODE + EpiATLAS depth is known for both measurements in ${E.known_depth.toFixed(1)}% of the groups, read length in ${E.known_rl.toFixed(1)}%. ChIP-Atlas depth is the read count before mapping. The shares describe the kept set, which the cap chooses. Library strength is not recorded.`);
   put('wShare',W.ep_share+'%');
 })();
 
@@ -1459,7 +1476,8 @@ put('shiftText',`Inside ENCODE, the median depth moves from ${R.shift.train.ENCO
     ['read length',`${C('rl_lo')} bp or less: ${P1(a3('train').short)} to ${P1(a3('test').short)}`,`${RULE()} the counting convention, plus a mappability input`,`a crop left coverage per read unchanged (ratio ${C('cv_crop_lo')} to ${C('cv_crop_hi')}); the mappability input is untested in the model`],
     ['mapping-quality filter, extension, aligner',`the ChIP-Atlas pipeline share: ${C('share_train')} of train, ${C('share_test')} of test`,`${bd('recipe + natural pairs',CHA)} and the pipeline covariate`,'no formula exists for the mapping-quality filter'],
     ['library strength','not measured',`${bd('nothing','#8d8f98')}`,`a ${C('cv_strength')}-fold spread inside an assay; no recorded covariate predicts it`],
-    ['lab, platform','new labs map to "unknown"',`${bd('recorded only','#8d8f98')}`,'no data can teach an unseen lab']];
+    ['lab, platform','new labs map to "unknown"',`${bd('recorded only','#8d8f98')}`,'no data can teach an unseen lab'],
+    ['donor','not a model covariate',`${bd('grouping key only','#8d8f98')} for the cap and for noise-floor pairs`,'an unseen donor has no learned value, so it cannot help on a new cell type']];
   put('tblCov',`<table class="dtable grid tight"><thead><tr><th>covariate</th><th>shift, train to test</th><th>handling in the first version</th><th>evidence and limit</th></tr></thead><tbody>`
     +rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+`</tbody></table>`);
 })();

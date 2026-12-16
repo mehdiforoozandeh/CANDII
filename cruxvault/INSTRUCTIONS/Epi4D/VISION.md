@@ -2,7 +2,7 @@
 title: Epi4D vision
 kind: vision
 created: 2026-12-16
-status: PI rulings 1 to 13 of 2026-12-16 are in force; no build plan yet
+status: PI rulings 1 to 15 of 2026-12-16 are in force; no build plan yet
 decisions: "[[DECISIONS]]"
 request: "[[zero]]"
 earlier_record: "[[BigDataSet-Dec01/SPEC]]"
@@ -44,12 +44,12 @@ The table counts measurements after the redundancy rule, the scope rule and the 
 |---|---|---|---|---|---|---|
 | DNase-seq | 241 / 0 / 7 | 123 / 0 / 4 | 114 / 0 / 0 | 114 | 56 / 0 | yes |
 | ATAC-seq | 51 / 0 / 22 | 51 / 0 / 13 | 66 / 0 / 179 | 245 | 39 / 103 | yes |
-| H3K4me1 | 233 / 191 / 522 | 45 / 12 / 135 | 132 / 9 / 718 | 859 | 78 / 515 | yes |
-| H3K4me3 | 297 / 205 / 623 | 46 / 11 / 288 | 134 / 9 / 1,250 | 1,393 | 78 / 925 | yes |
-| H3K27ac | 209 / 192 / 620 | 47 / 12 / 276 | 137 / 12 / 1,301 | 1,450 | 82 / 951 | yes |
-| H3K27me3 | 236 / 184 / 441 | 36 / 11 / 233 | 136 / 9 / 841 | 986 | 83 / 640 | yes |
-| H3K36me3 | 251 / 198 / 185 | 44 / 13 / 52 | 130 / 9 / 234 | 373 | 79 / 163 | yes |
-| H3K9me3 | 226 / 187 / 130 | 37 / 12 / 87 | 131 / 8 / 472 | 611 | 79 / 307 | yes |
+| H3K4me1 | 227 / 197 / 522 | 45 / 12 / 135 | 132 / 9 / 718 | 859 | 78 / 515 | yes |
+| H3K4me3 | 291 / 211 / 623 | 46 / 11 / 288 | 134 / 9 / 1,250 | 1,393 | 78 / 925 | yes |
+| H3K27ac | 204 / 197 / 620 | 47 / 12 / 276 | 137 / 12 / 1,301 | 1,450 | 82 / 951 | yes |
+| H3K27me3 | 231 / 189 / 441 | 36 / 11 / 233 | 136 / 9 / 841 | 986 | 83 / 640 | yes |
+| H3K36me3 | 243 / 206 / 185 | 44 / 13 / 52 | 130 / 9 / 234 | 373 | 79 / 163 | yes |
+| H3K9me3 | 220 / 193 / 130 | 37 / 12 / 87 | 131 / 8 / 472 | 611 | 79 / 307 | yes |
 | CTCF | 198 / 0 / 75 | 26 / 0 / 46 | 68 / 0 / 179 | 247 | 47 / 130 | yes |
 | H3K4me2 | 51 / 0 / 127 | 0 / 0 / 17 | 3 / 0 / 158 | 161 | 1 / 119 | yes |
 | H3K9ac | 98 / 0 / 76 | 0 / 0 / 33 | 3 / 0 / 142 | 145 | 1 / 115 | yes |
@@ -57,16 +57,18 @@ The table counts measurements after the redundancy rule, the scope rule and the 
 | POLR2A | 99 / 0 / 103 | 0 / 0 / 26 | 0 / 0 / 115 | 115 | 0 / 79 | yes |
 | H2AFZ | 51 / 0 / 34 | 0 / 0 / 0 | 0 / 0 / 9 | 9 | 0 / 7 | no |
 | H4K20me1 | 42 / 0 / 5 | 0 / 0 / 2 | 3 / 0 / 5 | 8 | 1 / 3 | no |
-| control | 356 / 206 / 320 | 64 / 11 / 175 | 195 / 12 / 786 | 993 | 100 / 577 | yes |
+| control | 355 / 207 / 320 | 64 / 11 / 175 | 195 / 12 / 786 | 993 | 100 / 577 | yes |
 
 - **13 of 15 assays are testable.** H2AFZ and H4K20me1 are reported as train-only.
 - For H3K4me2, H3K9ac, H3K79me2 and POLR2A, 97% or more of the test measurements are ChIP-Atlas tracks. Their test depends on the conversion check of section 7.
 
-## 4. Sources and inclusion rule (rulings 5, 6 and 11)
+## 4. Sources and inclusion rule (rulings 5, 6, 11 and 14)
 
 - **Sources.** ENCODE and public EpiATLAS through released BAMs, and ChIP-Atlas through its bigWig files.
 - **Inclusion rule.** A cell state enters if it has 3 or more panel assays, in every source. ChIP-Atlas single-cell libraries are out.
-- **Cap.** At most 3 measurements are kept per cell state x assay. The cap is applied inside each time band (agent decision). When a unit and assay holds more than 3 measurements in a band, the cap picks 3, one at a time. Each pick is the measurement with a value not yet picked on the highest-priority covariate, in the order lab, run type, read-length bin, donor, source (ENCODE, EpiATLAS) or run type, read-length bin (ChIP-Atlas); ties go to the smallest experiment id. The rule is deterministic, and it uses no depth or quality (R6, `greedy_cap`).
+- **Cap.** At most 3 measurements are kept per cell state x assay. The cap is applied inside each time band (agent decision).
+- **Which measurements the cap keeps (ruling 14): same donor, technical contrast.** The rule first keeps measurements of one donor that differ in run type, read length or depth, so that the model sees a covariate change while the biology stays fixed. It then fills the remaining picks with measurements that add a technical value not yet picked. Lab and source are not used. ChIP-Atlas records no donor, so for ChIP-Atlas the rule uses the technical contrast only. The rule is deterministic, and the number kept per unit, assay and band does not depend on it (R6, section 3a).
+- **Open: the cost of the cap.** In train, the cap drops 4,181 of the 8,232 ENCODE and EpiATLAS measurements. The PI was offered "no cap in training" and did not choose it.
 
 | source | pool in scope | units | after the cap inside each band |
 |---|---|---|---|
@@ -111,8 +113,8 @@ One measurement is kept per set of reads. The BAM-backed copy wins: ENCODE, then
 
 | source | train | validation | test |
 |---|---|---|---|
-| ENCODE | 216 cell types / 15 / 2,688 | 88 / 9 / 519 | 106 / 12 / 1,252 |
-| EpiATLAS | 117 cell types / 6 / 1,363 | 9 / 6 / 82 | 4 / 6 / 68 |
+| ENCODE | 216 cell types / 15 / 2,651 | 88 / 9 / 519 | 106 / 12 / 1,252 |
+| EpiATLAS | 116 cell types / 6 / 1,400 | 9 / 6 / 82 | 4 / 6 / 68 |
 | ChIP-Atlas | 625 cell states (208 names) / 15 / 3,325 | 257 (91 names) / 14 / 1,395 | 1,082 (299 names) / 14 / 6,446 |
 | **all three, plain sum of units** | **908 / 15 / 7,376** | **353 / 14 / 1,996** | **1,192 / 15 / 7,766** |
 | all three, distinct cell-type names | 469 | 182 | 392 |
@@ -142,26 +144,38 @@ The name rule has two limits. Synonyms count as new cell types. A treated sample
 
 ## 5a. What differs between the repeats of a unit and assay
 
-A **group** is one unit and one assay. The table takes the kept training measurements and counts the groups with 2 or more of them. Each cell gives the groups where the covariate takes more than one known value (section 16, within-group covariates).
+A **group** is one unit and one assay. The table takes the kept training measurements and counts the groups with 2 or more of them. Each cell gives the groups where the covariate takes more than one known value (section 16, within-group covariates). Source and lab are descriptive rows; the cap does not use them.
 
 | covariate | ENCODE + EpiATLAS | ChIP-Atlas |
 |---|---|---|
 | groups with 2 or more measurements, of all groups | 1,101 of 2,245 (2,907 measurements) | 591 of 2,672 (1,244 measurements) |
-| donor | 888 (80.7%) | not available |
-| year | 639 (58.0%) | 0 (0.0%) |
-| lab | 590 (53.6%) | not available |
-| platform | 527 (47.9%) | not available |
+| donor | 862 (78.3%) | not available |
+| year | 632 (57.4%) | 0 (0.0%) |
+| lab | 572 (52.0%) | not available |
+| platform | 487 (44.2%) | not available |
 | read length | 455 (41.3%) | 88 (14.9%) |
-| run type (single-end or paired-end) | 449 (40.8%) | 0 (0.0%) |
-| depth by 2x or more | 316 (28.7%) | 99 (16.8%) |
-| source (ENCODE or EpiATLAS) | 297 (27.0%) | one source |
-| none of the listed covariates | 42 (3.8%) | 434 (73.4%) |
-| median depth ratio, larger over smaller | 1.74 | 1.34 |
+| run type (single-end or paired-end) | 427 (38.8%) | 0 (0.0%) |
+| depth by 2x or more | 307 (27.9%) | 103 (17.4%) |
+| source (ENCODE or EpiATLAS) | 271 (24.6%) | one source |
+| none of the listed covariates | 49 (4.5%) | 432 (73.1%) |
+| median depth ratio, larger over smaller | 1.73 | 1.35 |
 
-- **ENCODE and EpiATLAS.** The most common pattern is donor alone: 17.3% of the groups. In 8.4%, source, lab, donor, platform, run type and year all differ. The measurement axis thus mixes a biological difference (donor) with technical ones, and they are confounded in many groups.
+- **ENCODE and EpiATLAS.** The most common pattern is donor alone: 17.0% of the groups. In 7.3%, source, lab, donor, platform, run type and year all differ. The measurement axis thus mixes a biological difference (donor) with technical ones, and they are confounded in many groups.
 - **ChIP-Atlas.** A cell state lies inside one study, so its repeats are replicates with little recorded contrast. They serve as a noise floor.
 - Almost all within-group covariate contrast in train therefore comes from ENCODE and EpiATLAS: 4,051 of the 7,376 training measurements, i.e. 55%.
-- **Limits.** For ENCODE and EpiATLAS, the depth is known for both measurements in 71.7% of the groups and the read length in 81.2%. The ChIP-Atlas depth is the read count before mapping. The cap spreads its picks over the covariates (section 4), so the kept set shows more contrast than the pool. Library strength is not a recorded covariate.
+- **Limits.** For ENCODE and EpiATLAS, the depth is known for both measurements in 69.8% of the groups and the read length in 82.4%. The ChIP-Atlas depth is the read count before mapping. The cap chooses which measurements are kept (section 4), so these shares describe the kept set and not the pool. Library strength is not a recorded covariate.
+
+**Clean pairs: the learning signal for covariate correction (ruling 14).** A **clean pair** is two measurements of one group, in one split, from the same known donor, that differ in run type, read-length bin, or depth by 2x or more. A clean pair shows the model a technical change while the biology stays fixed. A **noise-floor pair** is two measurements of one donor with none of these differences. The counts are ENCODE and EpiATLAS groups (R6, section 3a).
+
+| split | groups with 2 or more | clean pair in the pool | kept, earlier rule | kept, new rule | groups with a noise-floor pair, earlier / new rule |
+|---|---|---|---|---|---|
+| train | 1,101 | 168 | 118 | 168 | 136 / 215 |
+| validation | 160 | 5 | 5 | 5 | 24 / 33 |
+| test | 344 | 37 | 35 | 37 | 62 / 95 |
+
+- The new rule keeps a clean pair in every group whose pool holds one. In train, the kept clean pairs differ in run type in 92 groups, in read length in 98 and in depth in 62.
+- Ruling 14 quoted 239 groups in the pool and 174 under the earlier rule. Those counts treated an unknown run type or read length as a value. With that definition, the new rule keeps 237 of the 239. The other 2 are pairs of a known and an unknown value only.
+- Only 168 of the 1,101 training groups hold a clean pair. The covariate-correction signal inside ENCODE and EpiATLAS is therefore small, and the views of section 9 stay its main source.
 
 ## 6. Count space (ruling 8)
 
@@ -230,19 +244,19 @@ The pass rule is **proposed, to be frozen before any result is seen.** All rows 
 
 ## 8. The processing shift between train and test
 
-Kept measurements (R6, section 8). The ENCODE and EpiATLAS depth is the catalogue read count, known for 32% to 93% of the rows. The ChIP-Atlas depth is the read count before mapping, a different quantity.
+Kept measurements (R6, section 8). The ENCODE and EpiATLAS depth is the catalogue read count, known for 32% to 86% of the rows. The ChIP-Atlas depth is the read count before mapping, a different quantity.
 
 | split | source | measurements | paired-end | read length 36 bp or less | median reads, million |
 |---|---|---|---|---|---|
-| train | ENCODE | 2,688 | 12.4% (23.6% unknown) | 57.6% | 45.5 |
-| train | EpiATLAS | 1,363 | 31.7% | 12.7% | 31.0 |
+| train | ENCODE | 2,651 | 12.7% (22.7% unknown) | 57.0% | 45.1 |
+| train | EpiATLAS | 1,400 | 31.6% | 11.9% | 30.9 |
 | train | ChIP-Atlas | 3,325 | 25.1% | 21.4% | 32.0 |
-| train | all three | 7,376 | 21.7% | 31.2% | 34.1 |
-| validation | ENCODE | 519 | 62.6% | 0.8% | 138.9 |
+| train | all three | 7,376 | 21.9% | 30.8% | 33.9 |
+| validation | ENCODE | 519 | 62.6% | 0.8% | 137.1 |
 | validation | EpiATLAS | 82 | 91.5% | 0.0% | 66.6 |
-| validation | ChIP-Atlas | 1,395 | 23.9% | 4.2% | 28.5 |
-| validation | all three | 1,996 | 36.8% | 3.1% | 34.1 |
-| test | ENCODE | 1,252 | 72.0% | 0.4% | 81.4 |
+| validation | ChIP-Atlas | 1,395 | 23.9% | 4.2% | 28.6 |
+| validation | all three | 1,996 | 36.8% | 3.1% | 34.2 |
+| test | ENCODE | 1,252 | 72.1% | 0.4% | 81.4 |
 | test | EpiATLAS | 68 | 100.0% | 0.0% | 90.3 |
 | test | ChIP-Atlas | 6,446 | 41.5% | 3.8% | 31.9 |
 | test | all three | 7,766 | 46.9% | 3.2% | 35.5 |
@@ -261,14 +275,15 @@ A **view** is an extra measurement made from the same reads with one covariate c
 
 | covariate | shift, train to test | handling in version 1 | evidence and limit (A3, sections 1 and 2) |
 |---|---|---|---|
-| depth | three sources: median 34.1 to 35.5 million reads; ENCODE: 45.5 to 81.4 | fixed rule, built: an offset on the input and on the predicted mean | the model followed a depth change on 16 of 16 targets; thinning cannot make deeper libraries |
-| duplicate removal by the single-end rule | paired-end 21.7% to 46.9%; ENCODE: 12.4% to 72.0% | histone marks: fixed rule, the collision formula, kept fraction (1 - e^-rho) / rho, with rho the read density at removal. DNase-seq and ATAC-seq: decided by the 2 x 2 experiment | the formula gave 98% of the H3K4me3 effect from true counts; inside the small model it gave 51% for H3K4me3 and 0% for DNase-seq; it needs a PCR duplication factor per library |
-| read length | 36 bp or less: 31.2% to 3.2% | fixed rule: the counting convention, plus a mappability input | a crop left coverage per read unchanged (ratio 0.997 to 1.007); the mappability input is untested in the model |
+| depth | three sources: median 33.9 to 35.5 million reads; ENCODE: 45.1 to 81.4 | fixed rule, built: an offset on the input and on the predicted mean | the model followed a depth change on 16 of 16 targets; thinning cannot make deeper libraries |
+| duplicate removal by the single-end rule | paired-end 21.9% to 46.9%; ENCODE: 12.7% to 72.1% | histone marks: fixed rule, the collision formula, kept fraction (1 - e^-rho) / rho, with rho the read density at removal. DNase-seq and ATAC-seq: decided by the 2 x 2 experiment | the formula gave 98% of the H3K4me3 effect from true counts; inside the small model it gave 51% for H3K4me3 and 0% for DNase-seq; it needs a PCR duplication factor per library |
+| read length | 36 bp or less: 30.8% to 3.2% | fixed rule: the counting convention, plus a mappability input | a crop left coverage per read unchanged (ratio 0.997 to 1.007); the mappability input is untested in the model |
 | MAPQ filter, extension, aligner | ChIP-Atlas pipeline share: 45% of train, 83% of test | the recipe, the pipeline covariate, and the natural pairs | no formula exists for the MAPQ filter |
 | library strength | not measured | none | a 2.5-fold spread inside an assay; no recorded covariate predicts it |
 | lab, platform | new labs map to "unknown" | recorded only | no data can teach an unseen lab |
+| donor | not a model covariate (ruling 15) | stored in the metadata as a grouping key only: for the cap (section 4) and for noise-floor pairs (section 5a) | donor is biology, and an unseen donor has no learned value, so the covariate cannot help on a new cell type |
 
-**Covariates to record**, beside run type: the duplicate-removal rule (single-end position, paired-end fragment, `samtools rmdup`, off) and the read count before removal (B1, section 5).
+**Covariates to record**, beside run type: the duplicate-removal rule (single-end position, paired-end fragment, `samtools rmdup`, off) and the read count before removal (B1, section 5). Donor leaves the covariates given to the model (ruling 15). It stays in the stored metadata as a grouping key.
 
 **Views and their cost** (A3, section 3). The read-level views need reads, so they are built on ENCODE and EpiATLAS measurements. The counts are for the 5,392 measurements of the 2026-12-04 build list; they were not recomputed for the 5,972 of section 5. A ChIP-Atlas bigWig allows depth thinning only; its cost was not measured. [m] is measured, [d] derived, [a] assumed.
 
@@ -341,6 +356,7 @@ ENCODE dates are submission dates. All other dates are public-release dates, whi
 | the view list of 2026-12-04 (old DECISIONS rows 3 to 5; SPEC, section 3) | superseded by ruling 10 |
 | "ChIP-Atlas: none in this build" (old DECISIONS row 9); the rule that processed signal does not qualify (SPEC, section 2) | superseded by ruling 5, for ChIP-Atlas bigWigs only |
 | `BACKGROUND.md` line 54, "ChIP-Atlas holds p-values only" | wrong (R1, section 1) |
+| the pick rule of the cap (spread over lab, run type, read length, donor and source) | superseded by ruling 14 |
 | the count convention (SPEC, section 4); released BAMs as the base for ENCODE and EpiATLAS; the cap of 3; the scope rule of 3 or more panel assays; the view constraints (old DECISIONS row 6); the reproducibility design (DESIGN, sections 2 and 3) | unchanged |
 
 ## 14. Next steps, in order
@@ -362,6 +378,8 @@ ENCODE dates are submission dates. All other dates are public-release dates, whi
 | H4K20me1: leave it out? | It stays. It is train-only: the three sources hold 8 test measurements in 4 units. | 3 |
 | Cell states that cross the cutoff? | Split by track date, with three reporting strata. | 5 |
 | How big are train, validation and test? | 908 / 15 / 7,376, 353 / 14 / 1,996 and 1,192 / 15 / 7,766 units / assay types / measurements over the three sources. Units are 283, 96, 110 cell types plus 625, 257, 1,082 ChIP-Atlas cell states. | 5 |
+| Which measurements does the cap of 3 keep? | Same donor, technical contrast: pairs of one donor that differ in run type, read length or depth come first. In train, 168 groups hold such a pair, and the rule keeps all 168 (the earlier rule kept 118). Open: the cap drops 4,181 of 8,232 ENCODE and EpiATLAS training measurements. | 4, 5a |
+| Is donor a model covariate? | No. It is a grouping key for the cap and for noise-floor pairs only. | 9 |
 | Is the same experiment counted twice? | No. One measurement per set of reads; 12,382 ChIP-Atlas experiments were removed. | 4a |
 | Do we augment, and how much? | Rules first, views on proof: 3 fixed rules, 3 read-level views on every measurement that has reads (ENCODE, EpiATLAS), and the natural pairs. | 9 |
 | Does the weight of a view matter, or only its presence? | Open. No experiment has tested it; 9 small trainings would. | 9 |
@@ -383,12 +401,12 @@ The reports and scripts are in `cruxvault/INSTRUCTIONS/Epi4D/evidence/`. They we
 | R3 | `evidence/R3_time_split.md` | the candidate cutoffs, the dates, the counts before the redundancy rule and with the cap over all dates |
 | R4 | `evidence/R4_costs.md` | pilot view costs, the build budget, storage and download rates (sections 2 and 6), the view-emulation gates that never ran (section 4) |
 | R5 | `evidence/R5_panel_split_aug.md` | panel counts, the superseded split, earlier view results |
-| R6 | `evidence/R6_three_source_split.md`; script `evidence/scripts/three_source_split.py`; tables in `evidence/tables/` | the split of the three sources under one set of rules: redundancy, scope, cap, sizes, strata, processing shift, and the tables for the data-matrix figure |
+| R6 | `evidence/R6_three_source_split.md`; script `evidence/scripts/three_source_split.py`; tables in `evidence/tables/` | the split of the three sources under one set of rules: redundancy, scope, cap and the rule that chooses the kept measurements (section 3a), sizes, strata, processing shift, and the tables for the data-matrix figure |
 | A1, A2 | `evidence/A1_covariates_repo.md`, `evidence/A2_covariates_max.md` | sources for the covariate evidence, ours and Max's |
 | A3 | `evidence/A3_covariate_value_ttc.md` | covariate value, handling class, view costs, the packages not chosen (section 4) |
 | B1 | `evidence/B1_runtype_vs_dedup.md` | run type against duplicate removal; the arms and file names (section 1.1); the 2 x 2 design and the Nibi cache risk for its re-runs (section 4) |
 | B2 | `evidence/B2_count_space.md`; simulation in `evidence/scripts/count_space_sim.py` | count-space definitions; the recipe, its decoder for reads of another span and its failure cases (section 2); the recipe-check design |
-| within-group covariates | script `evidence/scripts/within_pair_covariates.py`; tables `evidence/tables/within_pair_covariates.tsv` and `evidence/tables/within_pair_patterns.tsv` | the covariates that differ between kept measurements of one unit and assay, in train and over all splits (section 5a) |
+| within-group covariates | script `evidence/scripts/within_pair_covariates.py`; tables `evidence/tables/within_pair_covariates.tsv`, `evidence/tables/within_pair_patterns.tsv` and `evidence/tables/within_pair_clean_pairs.tsv` | the covariates that differ between kept measurements of one unit and assay, in train and over all splits; the clean pairs and noise-floor pairs per split under the earlier and the new cap rule (section 5a) |
 | check script | `evidence/scripts/vision_check.py` | recomputed the ENCODE + EpiATLAS sizes with the cap over all dates (superseded by R6) |
 | Max 28 | `report.md` of sprint `28_2026-12-09_epi4d_split`, repo `mlibbrecht/01_2026-10-19_research`, `projects/03_2026-10-20_epi_imputation/sprints/` | the time-split proposal and the ChIP-Atlas survey |
 | SPEC, DESIGN, BACKGROUND, old DECISIONS | `cruxvault/INSTRUCTIONS/BigDataSet-Dec01/` | the record of 2026-12-01 to 2026-12-04 |

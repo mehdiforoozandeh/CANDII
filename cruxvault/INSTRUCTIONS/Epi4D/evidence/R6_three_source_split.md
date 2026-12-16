@@ -4,7 +4,7 @@ Date: 2026-12-16. Metadata only; no read file and no bigWig was opened.
 
 - **Script.** `evidence/scripts/three_source_split.py`. It wrote every table below to `evidence/tables/`.
 - **Inputs.** (1) Our survey table `1_survey_all_experiments.tsv.gz` (branch `origin/data-acquisition/t405-epi4d-build`, `cruxvault/INSTRUCTIONS/BigDataSet-Dec01/metadata/`): 118,955 ChIP-Atlas experiments with name, assay, study, title, layout, read length and the read-set component, i.e. the set of records that share reads. (2) GEO public dates for 103,878 GEO samples, fetched on 2026-12-16 from NCBI E-utilities with the request of Max's `fetch_dates.py`. (3) The ChIP-Atlas table `experimentList.tab` (Last-Modified 2026-12-05) for read counts. (4) Max's `output/dates/measurement_dates.tsv` (sprint `28_2026-12-09_epi4d_split`): the ENCODE + EpiATLAS pool of 12,140 with dates. (5) Max's `output/chipatlas/states.tsv`, for the check only.
-- **Rules, the same for the three sources.** Redundancy: one measurement per set of reads. Scope: a cell state with 3 or more non-control panel assays, counted over all dates. Split: by the date of each experiment; train before 2018-07-12, validation to 2020-01-01, test after. Cap: at most 3 measurements per cell state x assay, inside each band. Undated experiments are left out.
+- **Rules, the same for the three sources.** Redundancy: one measurement per set of reads. Scope: a cell state with 3 or more non-control panel assays, counted over all dates. Split: by the date of each experiment; train before 2018-07-12, validation to 2020-01-01, test after. Cap: at most 3 measurements per cell state x assay, inside each band; which 3 are kept follows the rule "same donor, technical contrast" (PI decision 14, section 3a). Undated experiments are left out.
 - **Units.** For ENCODE and EpiATLAS the unit is the cell type (normalized name). For ChIP-Atlas the unit is the cell state, i.e. Max's (cell-type name, study, condition) triple parsed from free text. The two units are different, and the names are not harmonized.
 
 ## 0. Checks
@@ -20,8 +20,11 @@ Date: 2026-12-16. Metadata only; no read file and no bigWig was opened.
 | pool per band | 8,232 / 862 / 2,702 (R3) | 8,232 / 862 / 2,702 |
 | set capped over all dates, per band | 3,773 / 373 / 994 (R3) | 3,773 / 373 / 994 |
 | headline measurement counts by a second method | equal | equal |
+| kept per (unit, assay, band): new cap rule, earlier cap rule, min(n, 3) | equal in every group | equal in every group (assertion in the script) |
+| headline totals after the change of cap rule | 7,376 / 1,996 / 7,766; 17,138 | 7,376 / 1,996 / 7,766; 17,138 (assertion) |
+| clean-pair groups, recounted by a second program | equal | equal (section 3a) |
 
-The second method read the per-experiment tables with the `csv` module and summed min(n, 3) per (unit, assay, band). It gave 4,051 / 601 / 1,320 for ENCODE + EpiATLAS and 3,325 / 1,395 / 6,446 for ChIP-Atlas, the same as the first method (the greedy pick of `tools/epi4d/scope.py`).
+The second method read the per-experiment tables with the `csv` module and summed min(n, 3) per (unit, assay, band). It gave 4,051 / 601 / 1,320 for ENCODE + EpiATLAS and 3,325 / 1,395 / 6,446 for ChIP-Atlas, the same as the first method (the cap rule `contrast_cap` of the script).
 
 ## 1. The redundancy rule
 
@@ -72,14 +75,36 @@ One measurement is kept per set of reads. The BAM-backed copy wins: ENCODE first
 - **ENCODE + EpiATLAS.** The pool per band is 8,232 / 862 / 2,702. With the cap inside each band the set is 4,051 / 601 / 1,320 = 5,972. The cap over all dates gave 3,773 / 373 / 994 = 5,140 (R3). The in-band cap therefore adds 278 / 228 / 326 = 832 measurements.
 - ENCODE + EpiATLAS cell types by bands held: train only 178; train + validation + test 44; train + validation 35; train + test 26; test only 24; validation + test 16; validation only 1.
 
+## 3a. Which measurements the cap keeps (PI decisions 14 and 15)
+
+**The rule ("same donor, technical contrast").** A **clean pair** is two measurements of one unit and assay, in one split, from the same known donor, that differ in run type (single-end or paired-end), in read-length bin, or in depth by 2x or more. For a group over the cap, the rule first keeps the same-donor set of up to 3 measurements that holds a clean pair and has the most distinct technical values. Then it fills the remaining picks with the measurements that add a technical value not yet picked. Lab and source are not keys. Donor is a grouping key only, and it is not a model covariate (decision 15). The function is `contrast_cap` in the script; its docstring states the rule with every tie-break.
+
+- **Details.** The technical values are the run type, the read-length bin and the depth bin (factors of 2). Ties go to the larger depth ratio, then to the smallest ids. In the fill step, ties go to a measurement whose donor is already picked, then to the smallest id. A group with no technical difference keeps up to 3 measurements of one donor, i.e. noise-floor pairs. An unknown value never makes a difference, and an unknown donor never forms a clean pair. A pooled donor string ("A;B") counts as its own donor.
+- **ChIP-Atlas.** No donor is recorded, and a cell state lies inside one study. The rule therefore uses the technical contrast only: the whole cell state takes the place of one donor.
+
+**Clean pairs, before and after** (`tables/within_pair_clean_pairs.tsv`; ENCODE + EpiATLAS groups of one unit and assay with 2 or more measurements).
+
+| split | groups with 2+ | clean pair in the pool | kept, earlier rule | kept, new rule | groups with a noise-floor pair kept, earlier / new | noise-floor pairs kept, new |
+|---|---|---|---|---|---|---|
+| train | 1,101 | 168 | 118 | 168 | 136 / 215 | 245 |
+| validation | 160 | 5 | 5 | 5 | 24 / 33 | 66 |
+| test | 344 | 37 | 35 | 37 | 62 / 95 | 141 |
+
+- The new rule keeps a clean pair in every group whose pool holds one.
+- In train, the kept clean pairs differ in run type in 92 groups, in read-length bin in 98 and in depth in 62 (a group can count in more than one).
+- **The count quoted in decision 14 (239, 174) counted an unknown run type or read length as a value.** With that definition the counts are 239 in the pool, 174 under the earlier rule and 237 under the new rule. The 2 groups that the new rule does not keep are pairs of a known and an unknown value only (foreskin keratinocyte H3K27me3 and control). In the same definition, 375 groups have no technical difference; with known values only, 542 of 1,101 have none.
+- **ChIP-Atlas.** Groups with a technical difference: 150 / 83 / 357 in the pool, 148 / 80 / 351 under the earlier rule, and 150 / 83 / 357 under the new rule (train / validation / test).
+- **The cost of the cap.** In train, 476 of 2,245 ENCODE + EpiATLAS groups exceed the cap, and the cap drops 4,181 of the 8,232 measurements. The PI was offered "no cap in training" and did not choose it.
+- **Second method.** A separate program (csv module only, metadata from the date table, kept ids from the written tables) recounted every clean-pair and noise-floor number above and got the same values.
+
 ## 4. Headline table
 
 Sizes are units / assay types / measurements. Assay counts exclude the control; measurement counts include it. (`R6_headline.tsv`)
 
 | source | train | validation | test |
 |---|---|---|---|
-| ENCODE | 216 cell types / 15 / 2,688 | 88 / 9 / 519 | 106 / 12 / 1,252 |
-| EpiATLAS | 117 cell types / 6 / 1,363 | 9 / 6 / 82 | 4 / 6 / 68 |
+| ENCODE | 216 cell types / 15 / 2,651 | 88 / 9 / 519 | 106 / 12 / 1,252 |
+| EpiATLAS | 116 cell types / 6 / 1,400 | 9 / 6 / 82 | 4 / 6 / 68 |
 | ENCODE + EpiATLAS | 283 cell types / 15 / 4,051 | 96 / 9 / 601 | 110 / 12 / 1,320 |
 | ChIP-Atlas | 625 cell states (208 names) / 15 / 3,325 | 257 (91 names) / 14 / 1,395 | 1,082 (299 names) / 14 / 6,446 |
 | **all three, plain sum of units** | **908 / 15 / 7,376** | **353 / 14 / 1,996** | **1,192 / 15 / 7,766** |
@@ -98,12 +123,12 @@ Kept measurements (`R6_per_assay.tsv`). E = ENCODE, P = EpiATLAS, C = ChIP-Atlas
 |---|---|---|---|---|---|---|---|
 | DNase-seq | 241 / 0 / 7 | 123 / 0 / 4 | 114 / 0 / 0 | 114 | 56 / 0 | yes | yes |
 | ATAC-seq | 51 / 0 / 22 | 51 / 0 / 13 | 66 / 0 / 179 | 245 | 39 / 103 | yes | yes |
-| H3K4me1 | 233 / 191 / 522 | 45 / 12 / 135 | 132 / 9 / 718 | 859 | 78 / 515 | yes | yes |
-| H3K4me3 | 297 / 205 / 623 | 46 / 11 / 288 | 134 / 9 / 1,250 | 1,393 | 78 / 925 | yes | yes |
-| H3K27ac | 209 / 192 / 620 | 47 / 12 / 276 | 137 / 12 / 1,301 | 1,450 | 82 / 951 | yes | yes |
-| H3K27me3 | 236 / 184 / 441 | 36 / 11 / 233 | 136 / 9 / 841 | 986 | 83 / 640 | yes | yes |
-| H3K36me3 | 251 / 198 / 185 | 44 / 13 / 52 | 130 / 9 / 234 | 373 | 79 / 163 | yes | yes |
-| H3K9me3 | 226 / 187 / 130 | 37 / 12 / 87 | 131 / 8 / 472 | 611 | 79 / 307 | yes | yes |
+| H3K4me1 | 227 / 197 / 522 | 45 / 12 / 135 | 132 / 9 / 718 | 859 | 78 / 515 | yes | yes |
+| H3K4me3 | 291 / 211 / 623 | 46 / 11 / 288 | 134 / 9 / 1,250 | 1,393 | 78 / 925 | yes | yes |
+| H3K27ac | 204 / 197 / 620 | 47 / 12 / 276 | 137 / 12 / 1,301 | 1,450 | 82 / 951 | yes | yes |
+| H3K27me3 | 231 / 189 / 441 | 36 / 11 / 233 | 136 / 9 / 841 | 986 | 83 / 640 | yes | yes |
+| H3K36me3 | 243 / 206 / 185 | 44 / 13 / 52 | 130 / 9 / 234 | 373 | 79 / 163 | yes | yes |
+| H3K9me3 | 220 / 193 / 130 | 37 / 12 / 87 | 131 / 8 / 472 | 611 | 79 / 307 | yes | yes |
 | CTCF | 198 / 0 / 75 | 26 / 0 / 46 | 68 / 0 / 179 | 247 | 47 / 130 | yes | yes |
 | H3K4me2 | 51 / 0 / 127 | 0 / 0 / 17 | 3 / 0 / 158 | 161 | 1 / 119 | no | yes |
 | H3K9ac | 98 / 0 / 76 | 0 / 0 / 33 | 3 / 0 / 142 | 145 | 1 / 115 | no | yes |
@@ -111,7 +136,7 @@ Kept measurements (`R6_per_assay.tsv`). E = ENCODE, P = EpiATLAS, C = ChIP-Atlas
 | POLR2A | 99 / 0 / 103 | 0 / 0 / 26 | 0 / 0 / 115 | 115 | 0 / 79 | no | yes |
 | H2AFZ | 51 / 0 / 34 | 0 / 0 / 0 | 0 / 0 / 9 | 9 | 0 / 7 | no | no (9 measurements) |
 | H4K20me1 | 42 / 0 / 5 | 0 / 0 / 2 | 3 / 0 / 5 | 8 | 1 / 3 | no | no (8 measurements, 4 units) |
-| control | 356 / 206 / 320 | 64 / 11 / 175 | 195 / 12 / 786 | 993 | 100 / 577 | yes | yes |
+| control | 355 / 207 / 320 | 64 / 11 / 175 | 195 / 12 / 786 | 993 | 100 / 577 | yes | yes |
 
 - **13 of 15 assays are testable with the three sources.** 9 are testable from ENCODE + EpiATLAS alone. ChIP-Atlas makes H3K4me2, H3K9ac, H3K79me2 and POLR2A testable. H2AFZ and H4K20me1 stay below the threshold.
 - For H3K4me2, H3K9ac, H3K79me2 and POLR2A, 97% or more of the test measurements are from ChIP-Atlas.
@@ -125,19 +150,19 @@ Kept measurements, in scope and capped (`R6_per_year.tsv`; the counts before the
 | year | ENCODE | EpiATLAS | ChIP-Atlas | total |
 |---|---|---|---|---|
 | 2009 | 5 | 0 | 8 | 13 |
-| 2010 | 443 | 63 | 69 | 575 |
-| 2011 | 688 | 42 | 36 | 766 |
+| 2010 | 428 | 64 | 69 | 561 |
+| 2011 | 668 | 43 | 36 | 747 |
 | 2012 | 243 | 3 | 97 | 343 |
-| 2013 | 282 | 5 | 463 | 750 |
-| 2014 | 189 | 48 | 242 | 479 |
-| 2015 | 122 | 49 | 417 | 588 |
-| 2016 | 388 | 982 | 673 | 2,043 |
-| 2017 | 272 | 31 | 1,008 | 1,311 |
-| 2018 | 118 | 140 | 860 | 1,118 |
-| 2019 | 457 | 82 | 847 | 1,386 |
-| 2020 | 560 | 68 | 1,602 | 2,230 |
-| 2021 | 309 | 0 | 1,718 | 2,027 |
-| 2022 | 383 | 0 | 1,184 | 1,567 |
+| 2013 | 271 | 6 | 463 | 740 |
+| 2014 | 191 | 41 | 242 | 474 |
+| 2015 | 123 | 53 | 417 | 593 |
+| 2016 | 390 | 1,015 | 673 | 2,078 |
+| 2017 | 277 | 31 | 1,008 | 1,316 |
+| 2018 | 118 | 144 | 860 | 1,122 |
+| 2019 | 456 | 82 | 847 | 1,385 |
+| 2020 | 568 | 68 | 1,602 | 2,238 |
+| 2021 | 302 | 0 | 1,718 | 2,020 |
+| 2022 | 382 | 0 | 1,184 | 1,566 |
 | 2023 | 0 | 0 | 1,011 | 1,011 |
 | 2024 | 0 | 0 | 828 | 828 |
 
@@ -165,26 +190,26 @@ Non-control kept measurements of validation and test (`R6_strata.tsv`). "Known" 
 
 ## 8. Processing shift
 
-Kept measurements (`R6_processing_shift.tsv`). Layout and read length: ENCODE from the FASTQ records, EpiATLAS from its metadata, ChIP-Atlas from ENA. Reads: for ENCODE and EpiATLAS the `depth_reads` column of the catalogue (known for 32% to 93% of the rows); for ChIP-Atlas the read count of `experimentList.tab` column 8, which is the count before mapping. The two depth columns are not the same quantity.
+Kept measurements (`R6_processing_shift.tsv`). Layout and read length: ENCODE from the FASTQ records, EpiATLAS from its metadata, ChIP-Atlas from ENA. Reads: for ENCODE and EpiATLAS the `depth_reads` column of the catalogue (known for 32% to 86% of the rows); for ChIP-Atlas the read count of `experimentList.tab` column 8, which is the count before mapping. The two depth columns are not the same quantity.
 
 | split | source | n | paired-end | read length 36 bp or less | median read length | median reads, million |
 |---|---|---|---|---|---|---|
-| train | ENCODE | 2,688 | 12.4% (23.6% unknown) | 57.6% | 36 | 45.5 |
-| train | EpiATLAS | 1,363 | 31.7% | 12.7% | 42 | 31.0 |
+| train | ENCODE | 2,651 | 12.7% (22.7% unknown) | 57.0% | 36 | 45.1 |
+| train | EpiATLAS | 1,400 | 31.6% | 11.9% | 42 | 30.9 |
 | train | ChIP-Atlas | 3,325 | 25.1% | 21.4% | 50 | 32.0 |
-| train | all three | 7,376 | 21.7% | 31.2% | 50 | 34.1 |
-| validation | ENCODE | 519 | 62.6% | 0.8% | 76 | 138.9 |
+| train | all three | 7,376 | 21.9% | 30.8% | 50 | 33.9 |
+| validation | ENCODE | 519 | 62.6% | 0.8% | 76 | 137.1 |
 | validation | EpiATLAS | 82 | 91.5% | 0.0% | 75 | 66.6 |
-| validation | ChIP-Atlas | 1,395 | 23.9% | 4.2% | 65 | 28.5 |
-| validation | all three | 1,996 | 36.8% | 3.1% | 71 | 34.1 |
-| test | ENCODE | 1,252 | 72.0% | 0.4% | 67 | 81.4 |
+| validation | ChIP-Atlas | 1,395 | 23.9% | 4.2% | 65 | 28.6 |
+| validation | all three | 1,996 | 36.8% | 3.1% | 71 | 34.2 |
+| test | ENCODE | 1,252 | 72.1% | 0.4% | 67 | 81.4 |
 | test | EpiATLAS | 68 | 100.0% | 0.0% | 75 | 90.3 |
 | test | ChIP-Atlas | 6,446 | 41.5% | 3.8% | 68 | 31.9 |
 | test | all three | 7,766 | 46.9% | 3.2% | 67 | 35.5 |
 
-- With the three sources, the paired-end share moves from 21.7% in train to 46.9% in test. For ENCODE alone it moves from 12.4% to 72.0%.
-- The median depth is flat with the three sources (34.1 to 35.5 million), because ChIP-Atlas is flat at 28 to 32 million.
-- The read-length shift stays: 31.2% of train is at 36 bp or less, against 3.2% of test.
+- With the three sources, the paired-end share moves from 21.9% in train to 46.9% in test. For ENCODE alone it moves from 12.7% to 72.1%.
+- The median depth is flat with the three sources (33.9 to 35.5 million), because ChIP-Atlas is flat at 28 to 32 million.
+- The read-length shift stays: 30.8% of train is at 36 bp or less, against 3.2% of test.
 - Not available for ChIP-Atlas: the fragment length (the bigWig has no strand), the read count after the MAPQ filter of our convention (ChIP-Atlas applies none), the lab (the study is a proxy) and the sequencing platform (not parsed).
 - The largest processing difference is not in this table: 83% of the test set went through the ChIP-Atlas pipeline and the conversion recipe, against 45% of train.
 
@@ -196,7 +221,7 @@ Kept measurements (`R6_processing_shift.tsv`). Layout and read length: ENCODE fr
 4. **Controls.** 1,021 controls with another condition text were not assigned. A control shared by several states of one study counts under one state only.
 5. **Names.** No harmonization was done. The merged-name totals and the strata change when it is.
 6. **Dates.** ENCODE dates are submission dates; ChIP-Atlas and EpiATLAS dates are public-release dates, which lag production. The GEO dates were fetched on 2026-12-16 and reproduced all 31,008 first dates of Max's table of 2026-12-09.
-7. **Selection inside the cap.** The count per band does not depend on which 3 experiments are picked. The rows of section 8 do. The pick here spreads over lab, layout, read-length bin, donor and source for ENCODE + EpiATLAS, and over layout and read-length bin for ChIP-Atlas.
+7. **Selection inside the cap.** The count per band does not depend on which 3 experiments are picked. The rows of sections 4 to 8 that split ENCODE from EpiATLAS, and the depth and layout shares, do. The pick follows the rule of section 3a. The cap drops 4,181 of the 8,232 ENCODE + EpiATLAS training measurements. The PI was offered "no cap in training" and did not choose it; this stays open.
 
 ## 10. Tables for the data-matrix figure
 

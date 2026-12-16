@@ -2024,8 +2024,8 @@ cd34negativecd41positivecd42positivemegakaryocytecell	CD34-negative, CD41-positi
 cd34positivecd38negativehematopoieticstemcell	CD34-positive, CD38-negative hematopoietic stem cell	ENCODE + EpiATLAS	EpiATLAS	cd34positivecd38negativehematopoieticstemcell	6	1	7	2018-02-16	train		0
 cd34positivecd38positivecommonmyeloidprogenitororcd34positivecd38positivecommonlymphoidprogenitor	CD34-positive, CD38-positive common myeloid progenitor OR CD34-positive, CD38-positive common lymphoid progenitor	ENCODE + EpiATLAS	EpiATLAS	cd34positivecd38positivecommonmyeloidprogenitororcd34positivecd38positivecommonlymphoidprogenitor	6	1	7	2016-09-25	train		0
 cd38negativenaivebcell	CD38-negative naive B cell	ENCODE + EpiATLAS	EpiATLAS	cd38negativenaivebcell	6	1	20	2016-08-14	train		0
-cd4positivealphabetamemorytcell	CD4-positive, alpha-beta memory T cell	ENCODE + EpiATLAS	ENCODE+EpiATLAS	cd4positivealphabetamemorytcell	7	1	59	2010-11-12	train+validation+test		0
-cd4positivealphabetatcell	CD4-positive, alpha-beta T cell	ENCODE + EpiATLAS	ENCODE+EpiATLAS	cd4positivealphabetatcell	9	1	40	2011-02-02	train+validation+test		0
+cd4positivealphabetamemorytcell	CD4-positive, alpha-beta memory T cell	ENCODE + EpiATLAS	ENCODE+EpiATLAS	cd4positivealphabetamemorytcell	7	1	59	2011-12-28	train+validation+test		0
+cd4positivealphabetatcell	CD4-positive, alpha-beta T cell	ENCODE + EpiATLAS	ENCODE+EpiATLAS	cd4positivealphabetatcell	9	1	40	2011-04-14	train+validation+test		0
 cd4positivecd25positivealphabetaregulatorytcell	CD4-positive, CD25-positive, alpha-beta regulatory T cell	ENCODE + EpiATLAS	ENCODE	cd4positivecd25positivealphabetaregulatorytcell	8	1	40	2010-11-12	train+test		0
 cd4positivehelpertcell	CD4-positive helper T cell	ENCODE + EpiATLAS	EpiATLAS	cd4positivehelpertcell	6	1	21	2015-05-26	train		0
 cd8positivealphabetamemorytcell	CD8-positive, alpha-beta memory T cell	ENCODE + EpiATLAS	ENCODE+EpiATLAS	cd8positivealphabetamemorytcell	7	1	46	2011-12-28	train+validation+test		0
@@ -2132,7 +2132,7 @@ kidneyepithelialcell	kidney epithelial cell	ENCODE + EpiATLAS	ENCODE	kidneyepith
 kms11	KMS-11	ENCODE + EpiATLAS	ENCODE	kms11	11	1	12	2015-05-22	train	kms11	2
 koptk1	KOPT-K1	ENCODE + EpiATLAS	ENCODE	koptk1	4	1	5	2014-10-26	train	koptk1	7
 largeintestine	large intestine	ENCODE + EpiATLAS	ENCODE	largeintestine	7	1	10	2011-02-02	train		0
-layerofhippocampus	layer of hippocampus	ENCODE + EpiATLAS	ENCODE+EpiATLAS	layerofhippocampus	7	1	22	2011-03-31	train		0
+layerofhippocampus	layer of hippocampus	ENCODE + EpiATLAS	ENCODE	layerofhippocampus	7	1	22	2011-03-31	train		0
 leftfrontallobe	left frontal lobe	ENCODE + EpiATLAS	EpiATLAS	leftfrontallobe	6	1	21	2016-09-25	train		0
 leftlung	left lung	ENCODE + EpiATLAS	ENCODE	leftlung	9	1	22	2011-04-14	train+validation+test		0
 lefttemporallobe	left temporal lobe	ENCODE + EpiATLAS	EpiATLAS	lefttemporallobe	6	1	7	2016-09-25	train		0
@@ -2179,7 +2179,7 @@ musclelayerofcolon	muscle layer of colon	ENCODE + EpiATLAS	ENCODE+EpiATLAS	muscl
 musclelayerofduodenum	muscle layer of duodenum	ENCODE + EpiATLAS	ENCODE+EpiATLAS	musclelayerofduodenum	6	1	19	2011-12-28	train		0
 muscleofleg	muscle of leg	ENCODE + EpiATLAS	ENCODE	muscleofleg	7	1	10	2011-10-15	train		0
 muscleoftrunk	muscle of trunk	ENCODE + EpiATLAS	ENCODE	muscleoftrunk	7	1	10	2011-04-14	train		0
-myeloidcell	myeloid cell	ENCODE + EpiATLAS	EpiATLAS	myeloidcell	6	1	23	2016-08-14	train+validation		0
+myeloidcell	myeloid cell	ENCODE + EpiATLAS	EpiATLAS	myeloidcell	6	1	23	2016-08-15	train+validation		0
 myoepithelialcellofmammarygland	myoepithelial cell of mammary gland	ENCODE + EpiATLAS	ENCODE	myoepithelialcellofmammarygland	6	1	14	2010-11-11	train		0
 myotube	myotube	ENCODE + EpiATLAS	ENCODE	myotube	13	1	14	2010-11-16	train	myotube	1
 naivebcell	naive B cell	ENCODE + EpiATLAS	ENCODE+EpiATLAS	naivebcell	8	1	57	2011-01-11	train+validation+test		0

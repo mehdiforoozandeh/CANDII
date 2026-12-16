@@ -1,6 +1,6 @@
 split	source	cell_types_encode_epiatlas	cell_states_chipatlas	chipatlas_cell_type_names	units_plain_sum	cell_type_names_merged	assay_types	measurements	controls
-train	ENCODE	216	0	0	216	216	15	2688	356
-train	EpiATLAS	117	0	0	117	117	6	1363	206
+train	ENCODE	216	0	0	216	216	15	2651	355
+train	EpiATLAS	116	0	0	116	116	6	1400	207
 train	ENCODE + EpiATLAS	283	0	0	283	283	15	4051	562
 train	ChIP-Atlas	0	625	208	625	208	15	3325	320
 train	all three	283	625	208	908	469	15	7376	882
