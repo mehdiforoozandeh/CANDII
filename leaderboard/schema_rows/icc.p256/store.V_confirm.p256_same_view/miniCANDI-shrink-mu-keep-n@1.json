@@ -1,0 +1,143 @@
+{
+ "address": {
+  "panel": "V_confirm",
+  "regime": "icc.p256",
+  "scope": "p256_same_view",
+  "truth": "store"
+ },
+ "board": "icc.p256",
+ "date": "2026-12-14",
+ "family": "miniCANDI",
+ "kind": "ablation",
+ "label": "ICC distribution arm: shrink mu, keep n (seed 0)",
+ "method": "miniCANDI-shrink-mu-keep-n",
+ "metrics": {
+  "correction_crps_model": {
+   "mean": 0.7959130986083871,
+   "sd": null,
+   "values": [
+    0.7959130986083871
+   ]
+  },
+  "correction_crps_model_oracle_scaled": {
+   "mean": 0.7847646677335169,
+   "sd": null,
+   "values": [
+    0.7847646677335169
+   ]
+  },
+  "correction_crps_model_scale_error": {
+   "mean": 0.011148430874870163,
+   "sd": null,
+   "values": [
+    0.011148430874870163
+   ]
+  },
+  "correction_gap_closed_vs_depth_only_never_trained": {
+   "mean": 3.0592033468922595,
+   "sd": null,
+   "values": [
+    3.0592033468922595
+   ]
+  },
+  "count_crps": {
+   "mean": 1.206385750958612,
+   "sd": null,
+   "values": [
+    1.206385750958612
+   ]
+  },
+  "count_crps_oracle_scaled": {
+   "mean": 1.1777509022424648,
+   "sd": null,
+   "values": [
+    1.1777509022424648
+   ]
+  },
+  "count_crps_scale_error": {
+   "mean": 0.02863484871614718,
+   "sd": null,
+   "values": [
+    0.02863484871614718
+   ]
+  },
+  "count_crps_skill_vs_position_average": {
+   "mean": 0.25395181330772193,
+   "sd": null,
+   "values": [
+    0.25395181330772193
+   ]
+  },
+  "depth_law_abs_log2_error_never_trained": {
+   "mean": 0.13437406143735228,
+   "sd": null,
+   "values": [
+    0.13437406143735228
+   ]
+  },
+  "pit_deviation_pooled": {
+   "mean": 0.05710803080956655,
+   "sd": null,
+   "values": [
+    0.05710803080956655
+   ]
+  },
+  "pit_deviation_worst_stratum": {
+   "mean": 0.11167905486282755,
+   "sd": null,
+   "values": [
+    0.11167905486282755
+   ]
+  },
+  "predicted_over_replicate_variance": {
+   "mean": 2.108323773789879,
+   "sd": null,
+   "values": [
+    2.108323773789879
+   ]
+  },
+  "r_spec": {
+   "mean": 0.3597577600968701,
+   "sd": null,
+   "values": [
+    0.3597577600968701
+   ]
+  },
+  "specific_variance_recovered_above_noise": {
+   "mean": 0.4060623910180634,
+   "sd": null,
+   "values": [
+    0.4060623910180634
+   ]
+  },
+  "subset_pairs_gap_closed": {
+   "mean": 1.6788280193941851,
+   "sd": null,
+   "values": [
+    1.6788280193941851
+   ]
+  }
+ },
+ "missing_metrics": [],
+ "n_seeds": 1,
+ "provenance": {
+  "builder": "tools/t434/board_rows.py icc",
+  "ckpt_sha256": [
+   "e2f702499fa9d865a841cf32673f01c16c74c637a76cf1b2af1c4d9124185c82"
+  ],
+  "evalset_sha256": "4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb",
+  "runs": [
+   "/project/6014832/mforooz/ONION/runs_t434/base_mm_nd_trainonly/seed0"
+  ],
+  "score_jsons": [
+   "cruxvault/results/t434/arms/fork13/scores/base_mm_nd_trainonly_seed0_shrink_mu_keep_n.json"
+  ],
+  "score_jsons_sha256": [
+   "7c2bcf7db472577f78e68e0593e3c81236b10b4fca685d821b51a3235b699d1b"
+  ],
+  "tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+  "value_rule": "cruxvault/results/t408/summarize.py macro(); seed mean and sample SD"
+ },
+ "row_schema": "icc_v1",
+ "version": "1"
+}

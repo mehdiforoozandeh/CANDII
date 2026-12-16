@@ -7,6 +7,7 @@
  },
  "board": "icc.p256",
  "date": "2026-12-08",
+ "family": "miniCANDI",
  "kind": "model",
  "label": "Max head on miniCANDI U-Net (train only)",
  "method": "max-head-on-minicandi-unet-train-only",

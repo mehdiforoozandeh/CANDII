@@ -2,46 +2,54 @@
 
 ## Goal now
 Final miniCANDI recipe first on EIC validation, MOESM2, the imputation-correction-calibration
-board (P0) and MOESM4 (P1). Record: cruxvault/INSTRUCTIONS/final_recipe/RECIPE_DECISIONS.md.
-Plan: .orchestrate/plan.md (its Log holds every verdict and amendment).
+board (must-have) and MOESM4 (expected). Record: cruxvault/INSTRUCTIONS/final_recipe/RECIPE_DECISIONS.md.
 
 ## Where
-Branch exp/t434-final-recipe (PR 88). Waves 0-4 merged (C0-C16, C18, C19, C21, C22, C23).
-Recipe frozen: cruxvault/results/t434/recipe/recipe_v1.json (sha256 96a2e3d0...). Every
-validation arm kept the default except late fusion (0.2075 against 0.1967, per-seed delta SD
-0.0021), which is in the recipe at weight 0.625.
+Branch exp/t434-final-recipe (PR 88). Waves 0-6 merged. Recipe frozen:
+cruxvault/results/t434/recipe/recipe_v1.json (sha256 96a2e3d0...).
 
-Budget, read 2026-12-15 13:05Z: 2,380.2 CPU-h measured, 3,375.4 committed of 6,000.
+THE HEADLINE, as it stands 2026-12-16. Against the four rival methods the bare model leads 6 of
+10 headline measures, ties 1, trails 3. Two losses are real, both to eDICE and both
+correlation-type. The third, the depth-law deviation, is degenerate and is now reported-only for
+methods that cannot correct.
 
-All three rival methods are scored at their published recipes, 41 measurements each, on the
-imputation-correction-calibration board. Ours is the mean of 3 seeds with its seed spread:
-count CRPS 1.1693 +- 0.0223, scale-corrected 1.1489 +- 0.0152, pooled calibration error
-0.0302 +- 0.0104, worst-stratum 0.0885 +- 0.0040. ChromImpute 1.2935 / 1.1824 / 0.0536 /
-0.1118. eDICE at 50 epochs 1.3023 / 1.1208 / 0.0953 / 0.1874. Avocado at 60 epochs 1.3895 /
-1.2547 / 0.1192 / 0.1889. We lead every measure except the scale-corrected count CRPS, where
-eDICE is 0.0281 better; the board's own tie threshold between those two rows is twice our seed
-spread, 0.0304, so that counts as a tie and does not block a first-place claim. It sits at 92
-per cent of the threshold. No leaderboard row is stamped yet; that is C24's job, and until it
-runs the composite rank and the strict first-place test have not been computed.
+THE ENSEMBLE DOES NOT CLOSE THOSE TWO GAPS (measured 2026-12-15, 33.3 CPU-h):
+specific variance recovered above noise 0.4336 -> 0.4630, change +0.0294 against a floor of
+0.0478, so within noise; gap to eDICE narrows -0.0849 -> -0.0555. Specific correlation
+0.3671 -> 0.3772, +0.0100 against a floor of 0.0106; gap narrows -0.0404 -> -0.0304. It DOES
+help correction: gap closed against depth-only +0.1838 against a floor of 0.1148.
+Score file: cruxvault/results/t434/icc/scores/recipe_ens3_trainonly.json.
+So the neighbour-cell blend, which needs the validation board's ridge, is the ONLY remaining
+recipe step that could close the two correlation gaps.
+
+## Budget
+PI raised the limit 6000 -> 7000 on 2026-12-15. Caps sum 6753 of 7000 after releasing 247 held
+for the stopped fork-5 arm. NO FURTHER APPROVAL IS EXPECTED TO BE NEEDED: the blind entry was
+reserved at 3344 worst case but measures 9.10 CPU-h a target over 10 finished tasks (range 7.10
+to 12.48), which projects about 1383 for the 152 remaining target-jobs. That releases roughly
+1960 of reservation as the arrays finish, leaving ample room for the validation board's
+remaining blend and no-ridge work, about 580.
 
 ## In flight
-- Validation board genome-wide (Fir): seed-0 core array, then seeds 1-2, the core mean, and
-  stage B by rerunning valboard/runall.sh.
-- The submission to the blind MOESM2 and MOESM4 boards: both looks registered and pushed; the
-  Nibi probe of the first core is running after its missing track table was copied over.
-- The fork 5 arm with the per-library enrichment-strength input: its validation verdict is in
-  and keeps the default (-0.0064 on the primary, interval [-0.0220, 0.0073], per-seed delta SD
-  0.0089). Its second comparison, the assay median against each library's own value, never
-  actually ran: registry.load_run builds the model from the checkpoint's own config and ignores
-  the run file the builder edited, so both sides predicted in the same mode. Sent back to the
-  builder as retry 2. Its calibration shard 10802263 is still running.
+- Blind entry, Nibi, all three seeds: 30483922 (seed 0, tasks 1-50), 30484630 and 30484632
+  (seeds 1 and 2, tasks 0-50). 3 CPUs, 12000M, 7:20:00, 4 at a time an array. 10 done, 0 failed.
+  RISK: 12 concurrent is exactly the cap for parallel torch imports off a shared wheelhouse.
+  If tasks start dying in the environment step, lower the per-array throttle first.
+- Validation board genome-wide (Fir): stage A, seed-1 array running, seed 2 and the mean queued.
+  A background waiter notifies when no t434_vb job is left in the queue.
+
+## Do not clear the ensemble folder
+The averaging step is additive: it reads the chromosomes already present, writes only the
+missing ones, and opens the file in append mode. The pilot copy already there is extended to
+genome-wide, not replaced, and the identity attributes match. Clearing it to 'start clean'
+would throw away finished work.
 
 ## Next 3
-1. Run the follow-up runall.sh of each Fir batch once per monitor event, never in a loop:
-   valboard, blind1, arms/fork5_strength_scores.
-2. Review and merge the fork 5 retry.
-3. When the validation board lands, read valboard/VALBOARD.md and report the matched headline
-   pair to the PI.
+1. When the blind arrays finish, build the three-seed core mean, then render and score the
+   blind entry. Do NOT run runall.sh while the arrays are live.
+2. Land the genome-wide validation board, then run the blend arm and read whether it closes
+   the two correlation gaps. That is the session's remaining scientific question.
+3. Restamp the board rows once the recipe is scored; then the challenge rows.
 
 ## Open asks to the PI
 - None.

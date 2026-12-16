@@ -10,7 +10,13 @@
 #   bash runall.sh --status   the step reached, then one line per JOBS.tsv job; exits 0
 #
 # Order (each step runs only after the one before it is done):
-#   P1 kit     T434C23 on Nibi and Fir (tools/onion_kit/push_kit.sh when absent; never refreshed)
+#   P1 kit     T434C23b on Nibi, T434C23 on Fir (tools/onion_kit/push_kit.sh when absent). A kit
+#              is never refreshed in place; T434C23b is a new kit, pushed 2026-12-15 before any
+#              blind prediction existed, to carry the Average base-view fix (D44, D49).
+#              push_kit.sh makes `wheels` and `.kit_stamp` AFTER rsync, and rsync deletes
+#              both when it runs again, so a push that fails mid-rsync leaves the kit
+#              without them and the job dies in pip (Nibi 30447688). Check the kit's top
+#              level against a working kit after any push, not just the files you expect.
 #   R  ridge   Fir t434_b1_ridge (training rows only; no look): submitted right after the kit,
 #              before the registration, so it overlaps the waits below
 #   P2 ckpts   train+val ckpt.pt, run.json, DONE of seeds 0-2: Fir -> laptop -> Nibi (4 MB each;
@@ -39,7 +45,7 @@ HERE=$(pwd)
 REPO=$(cd ../../../.. && pwd)
 PY=${PY:-/Users/mforooz/miniforge3/envs/candii/bin/python}
 SB="bash $REPO/slurm/t434/submit_blind.sh blind1"
-KITID=T434C23
+KITID=T434C23b
 KIT=/project/def-maxwl/mforooz/onion_kit/$KITID
 O=/project/def-maxwl/mforooz/ONION
 TV=$O/runs_t434/base_mm_nd_trainval
@@ -52,7 +58,7 @@ FREEZE=/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md
 W=/scratch/mforooz/t434/blind1
 RIDGE=$W/cores_late/_ridge/base_mm_nd_trainval/blind
 GATE_DIR=/scratch/mforooz/t434/gate
-CAP=1750   # D31 (tools/t434/budget_caps.tsv, C23 blind1)
+CAP=2202   # D31 as raised 2026-12-15 on the PI ruling (tools/t434/budget_caps.tsv, C23 blind1)
 NT=$(($(wc -l < targets.tsv) - 1))
 # expected CPU-h of the stages after the cores (plan C23: fusion 70, render and score 60);
 # the ridge estimate is C22's (valboard/runall.sh FUSION_EST, ~3 CPU-h per genome-wide target)

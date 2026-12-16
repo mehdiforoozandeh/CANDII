@@ -1,4 +1,11 @@
-# Plan caps per chunk (CPU-h), from the Budget table of the t434 plan (2026-12-13); sum 5,890.
+# Plan caps per chunk (CPU-h), from the Budget table of the t434 plan (2026-12-13).
+# The limit is LIMIT_CPU_H in budget.py, raised 6,000 -> 7,000 on 2026-12-15 by the PI.
+# C23 rose 1,750 -> 2,202 the same day, the most the total then allowed; its arithmetic
+# records the measured 11.4 CPU-h a target and the 17.1 pessimistic case.
+# C19 280 -> 266 and C21 700 -> 467: cut to what was actually submitted under the fork-5
+# arm the PI stopped, releasing 247 CPU-h held for jobs that will never run.
+# The caps now sum to 6,753 of 7,000. Do not hand-edit the sum into this comment; read it
+# with `python -c "import tools.t434.budget as B; print(sum(c['cap_cpu_h'] for c in B.read_caps()))"`.
 # `folder` is relative to cruxvault/results/t434; a chunk counts in `budget project` until a
 # JOBS.tsv exists under its folder. The rival row of the plan (350) is split in proportion to
 # its arithmetic (130+28.5, 80+28.5, 60+28.5 = 355.5, scaled to 350). Conditional items (C20
@@ -16,7 +23,7 @@ C13	rivals/chromimpute	90	arms	(60 + 28.5) x 350 / 355.5
 C15	arms/default	80	arms	re-render and score
 C16	arms/fork8	80	arms	ridge fit and blend
 C18	arms/fork6_smooth	20	arms	from stored cores
-C19	arms/fork5_strength	280	arms	3 x 73, one slow seed
-C21	arms/fork5_strength_scores	700	arms	cores 4 x 61 = 244; ICC seed 0 254
+C19	arms/fork5_strength	266	arms	3 x 73, one slow seed
+C21	arms/fork5_strength_scores	467	arms	cores 4 x 61 = 244; ICC seed 0 254
 C22	valboard	1200	final	45 x 3 x 9.5 x 0.86 = 1,103, fusion 60, score
-C23	blind1	1750	final	51 x 3 x 9.5 = 1,454, fusion 70, render and score 60
+C23	blind1	2202	final	51 x 3 x 12.0 = 1,836, fusion 70, render and score 60, margin; the planned 9.5 a target was wrong (probe 30461271: 5.70 h on 2 CPUs = 11.4, and its MaxRSS forces 3 CPUs). 12.0 assumes 3 CPUs shorten the run; at no speedup it is 17.1 and this cap must rise past what the plan total allows
