@@ -136,3 +136,49 @@ CPUs = 1.70 CPU-h**, against the 12 CPU-h reserved at the 3 h limit. 1574 reques
 0 recalibrated, to `/scratch/mforooz/t434/icc_recipe/ens3`. The store carries
 `evalset_sha256 4ece1ab3...` and `tables_sha256 8a1b1b32...`, so it is comparable with the three
 C9 base rows. Scored by Fir 10937665 (24 CPUs, 2:30:00, 60 CPU-h reserved).
+
+### C27 (2026-12-16): the blend cannot be made cheap on this board, and the budget does not fit both
+
+**The ridge is the cost, and it is not region-restrictable.** `fusion.cmd_ridge` delegates to
+`tools/t409/late.py predict` with `--chroms <list>` (`fusion.py`, `argv = ["predict", ...,
+"--chroms", *chrom_list(a.chroms)]`). Chromosome granularity only: there is no region argument.
+This board's 256 regions are spread over **all 23 chromosomes** (chr1 22, chr2 21, chr3 24, chr4
+17, chr5 15, chr6 17, chr7 11, chr8 9, chr9 10, chr10 15, chr11 8, chr12 6, chr13 17, chr14 9,
+chr15 8, chr16 4, chr17 4, chr18 9, chr19 4, chr20 9, chr21 4, chr22 2, chrX 11). So a ridge that
+covers this board is a **genome-wide** ridge -- the same artefact the validation board's stage B
+builds. The 28.8x data saving is real for scoring and for the blend step; it does not apply to
+ridge construction, which dominates.
+
+Measured, from fork 8's pilot ridge (Fir 10647530, chr1+chr8+chr21, 6 CPUs a task): tasks ran
+6:21 to 14:47, about 10 min mean = 1.0 CPU-h a task, 42 tasks ~ 42 CPU-h. chr1+chr8+chr21 is about
+441 Mb of about 3,100 Mb, i.e. 7.03x, so genome-wide is about 7 CPU-h a task and **about 300 CPU-h
+measured**. The validation board's own `plan.tsv` independently sets `fusion_time 1:15:00`, giving
+43 x 6 x 1.25 = **323 CPU-h worst case**. The two agree.
+
+**The blend also needs new code.** `fusion.cmd_blend` walks a core store (`<store>/<run>/<source>/
+<split>/<track>.h5` with `.h5.done` markers); this board's artefact is a content-addressed npz
+prediction store keyed by request. `blend_v` and `ridge_core` are reusable as they are, and
+`ridge_core` returns a whole chromosome that a region slice `[start : start + 16384]` indexes.
+One wrinkle to settle before writing it: the store holds **counts** at the track's own depth while
+the frozen blend is defined on the **core**, and `recipe.counts` is not invertible in closed form
+when single-end deduplication applies (`kept_share` depends on the bin's own value). For a track
+with no SE deduplication the map is exactly linear and the inverse is trivial. Not improvised.
+
+**Budget: the two items do not both fit.** Read with the merged limit (`LIMIT_CPU_H = 7000`, which
+my branch was missing until this merge): **committed 6497.5 of 7000, headroom 502.5**.
+
+| item | worst-case CPU-h |
+|---|---|
+| genome-wide ridge (valboard stage B fusion array) | 323 |
+| this board's blend chain: rebuild `ens3` 12, blend 8, cap 2, `icc_dist` fit 10 + write 8, metrics 60 | 100 |
+| **item 1 subtotal** | **423**, leaving 79.5 |
+| validation board entry 169 + collect 2 | 171 |
+
+Item 2 is short by about 92 CPU-h. Measured use frees some cap as jobs finish, but not that much.
+The order is the PI's or the coordinator's to set; nothing was submitted.
+
+**An error of mine, recorded.** The `ens3` metrics submission omitted `ONION_KEEP_PRED_STORE=1`,
+so `score.sh` deleted the store after scoring it ("removed the prediction store ...
+(KEEP_PRED_STORE unset)", `metrics_ens3_10937665.out`). The scores survived and are committed, so
+no measurement was lost; the store costs 1.70 CPU-h to rebuild. The flag is now in the submitter
+with that reason beside it.
