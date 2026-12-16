@@ -262,10 +262,10 @@
   .f15{font-size:15px}.f15b{font-size:15px;font-weight:600}
   .f17b{font-size:17px;font-weight:600}.f20b{font-size:20px;font-weight:600}
   .f26b{font-size:26px;font-weight:600}.f30b{font-size:30px;font-weight:600}
-  /* the decision strip: what was decided, the options, the reason */
-  .dec{display:grid;grid-template-columns:1.05fr 1.2fr 1fr;gap:0;margin-top:12px;
+  /* the TL;DR box under a decision slide */
+  .dec{display:block;margin-top:12px;
     border:1px solid var(--hair);border-left:4px solid var(--accent);border-radius:8px;background:#fff}
-  .dec>div{padding:9px 14px;font-size:13.5px;line-height:1.4;color:#333}
+  .dec>div{padding:10px 16px;font-size:16px;line-height:1.42;color:#222}
   .dec>div+div{border-left:1px solid var(--hair)}
   .dec b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
     color:var(--accent);margin-bottom:3px}
@@ -336,7 +336,7 @@
       <div class="kicker"><span class="sec">Motivation</span>what we ask you to approve</div>
       <h2>We ask you to approve these decisions</h2>
       <div class="fig wide tall" id="figAsk"></div>
-      <p class="note">Each decision has its own slide, with the options that were on the table and the reason.</p>
+      <p class="note">Each decision has its own slide, with a short summary under the figure.</p>
       <aside class="notes"><p>These are the rulings that Mehdi made on one day, in two rounds. The second round made the three sources equal, removed redundant data, and put the conversion check first.</p></aside>
     </div>
   </section>
@@ -367,9 +367,7 @@
       <h2>The core panel is built now; more targets follow in a second version</h2>
       <div class="fig wide" id="figVersions"></div>
       <div class="dec">
-        <div><b>Decided</b>Two versions. The first holds the core panel and the core experiments.</div>
-        <div><b>Options on the table</b>None. This was a requirement, set before the options were drawn.</div>
-        <div><b>Reason</b>The core assays are the ones we examined closely. Targets with low cell-type coverage must not delay the first build.</div>
+        <div><b>TL;DR</b>We build the core panel first, because we know these assays best. Rarer transcription factors and histone marks come in a second version, so they do not delay the first build.</div>
       </div>
       <aside class="notes"><p>The second version adds transcription factors and histone marks that few cell types have.</p></aside>
     </div>
@@ -386,9 +384,7 @@
       <h2>ENCODE, EpiATLAS and ChIP-Atlas are planned as equals, under one inclusion rule</h2>
       <div class="fig wide tall" id="figSources"></div>
       <div class="dec">
-        <div><b>Decided</b>The three sources are equals: every size, table and figure shows all three. ChIP-Atlas enters train, validation and test through its bigWig files (coverage tracks), on condition of the conversion check.</div>
-        <div><b>Options on the table</b>Standing: none; it was a requirement. Route: align the test set and use bigWig files for train; bigWig files everywhere (chosen); align everything; defer. Scope: ##scope_min## or more panel assays (chosen); two or more; a mix; a capped set.</div>
-        <div><b>Reason</b>A plan that counts two sources gives wrong sizes and a wrong testable panel. One processing for all of ChIP-Atlas costs little, if the recipe is shown to be a close approximation.</div>
+        <div><b>TL;DR</b>ENCODE, EpiATLAS and ChIP-Atlas follow one inclusion rule: a cell state needs ##scope_min## or more panel assays. ChIP-Atlas enters all three splits through its bigWig coverage files, if the conversion check passes.</div>
       </div>
       <aside class="notes"><p>ENCODE and EpiATLAS are counted exactly from the reads. ChIP-Atlas serves no reads, so its coverage is converted, and each of its tracks carries a pipeline covariate. The first version of this deck showed ChIP-Atlas on separate slides. That is corrected here.</p></aside>
     </div>
@@ -406,9 +402,7 @@
       <h2>One measurement is kept per set of reads: ##r.red.removed## ChIP-Atlas copies of ENCODE and EpiATLAS experiments are removed</h2>
       <div class="fig wide tall" id="figRedundancy"></div>
       <div class="dec">
-        <div><b>Decided</b>One measurement per set of reads. The copy with a BAM file (aligned reads) wins: ENCODE, then EpiATLAS, then ChIP-Atlas. A removed ChIP-Atlas copy stays in the calibration set.</div>
-        <div><b>Options on the table</b>For the rule: none; it was a requirement. For the detection: remove on either method (chosen); remove only with a verified copy in the pool; the study method only.</div>
-        <div><b>Reason</b>A set of reads that is counted twice inflates the sizes, and it can put the same data on both sides of the split.</div>
+        <div><b>TL;DR</b>Each set of reads is counted once. When ChIP-Atlas holds a copy of an ENCODE or EpiATLAS experiment, we keep the copy that has a BAM file (aligned reads) and use the ChIP-Atlas copy only to calibrate the conversion.</div>
       </div>
       <aside class="notes"><p>The rule is applied before anything is counted. The removed copies are useful: the same reads exist in both processings, so they calibrate the conversion check. A test at the level of the sample was not run.</p></aside>
     </div>
@@ -426,9 +420,7 @@
       <h2>The split is by date: train before ##t1##, validation to ##t2##, test after</h2>
       <div class="fig wide tall" id="figTimeline"></div>
       <div class="dec">
-        <div><b>Decided</b>A split by time with two boundaries. ENCODE dates are submission dates; all other dates are public-release dates. The dates order data by year and not by month.</div>
-        <div><b>Options on the table</b>##t1## then @@2020@@ (chosen); ##t1## then @@2021@@; ##t1## with validation drawn from the past; a single @@2020@@ cutoff.</div>
-        <div><b>Reason</b>The claim is prospective. ##t1## is also the newest ChIP-seq or DNase-seq release in the training targets of Enformer, Borzoi and Flashzoi (sequence-to-track models).</div>
+        <div><b>TL;DR</b>Train is everything dated before ##t1##, validation runs to ##t2##, and test is everything after; the dates are reliable to the year. ##t1## is also the newest ChIP-seq or DNase-seq release that Enformer, Borzoi and Flashzoi trained on.</div>
       </div>
       <aside class="notes"><p>The bars are the kept measurements of the three sources. ENCODE and EpiATLAS end early in the test window. After that the test set is ChIP-Atlas only.</p></aside>
     </div>
@@ -465,9 +457,7 @@
       <h2>All ##panel_n## assays and the control stay; <span id="nTestable"></span> are testable with the three sources, and <span id="nTrainOnly"></span> are train-only</h2>
       <div class="chartbox fig wide tall" id="figAssay"></div>
       <div class="dec">
-        <div><b>Decided</b>Keep ##panel_n## assays plus the ChIP input control (the background library with no antibody). <span class="trainonly"></span> are reported as train-only.</div>
-        <div><b>Options on the table</b>##panel_n## plus control (chosen); the same with a commitment to fill from ChIP-Atlas; ##testable_bam## plus control; drop @@H4K20me1@@ only.</div>
-        <div><b>Reason</b>A train-only assay still teaches the model in training, and a train-only label is honest.</div>
+        <div><b>TL;DR</b>We keep all ##panel_n## assays and the ChIP input control. <span class="trainonly"></span> have too few test tracks, so they help training and are reported as train-only.</div>
       </div>
       <aside class="notes"><p>Each cell is the number of kept measurements of one source. For the four assays that only ChIP-Atlas makes testable, the test depends on the conversion check.</p></aside>
     </div>
@@ -485,9 +475,7 @@
       <h2>A unit with tracks on both sides of a boundary is split by track date</h2>
       <div class="chartbox fig wide tall" id="figCells"></div>
       <div class="dec">
-        <div><b>Decided</b>Each track goes to the split of its own date. Results are reported in three strata (next slide).</div>
-        <div><b>Options on the table</b>By track date (chosen); the whole cell type goes to test; new cell types only.</div>
-        <div><b>Reason</b>##multi_band## of the ##dated_ct## dated ENCODE and EpiATLAS cell types hold tracks in more than one split. The strata keep the result on new cell types visible.</div>
+        <div><b>TL;DR</b>Each track goes to the split of its own date, so one cell type can appear in more than one split. Results are reported in three strata, which keeps the score on new cell types visible.</div>
       </div>
       <aside class="notes"><p>The two bar panels count each unit once, by the set of splits that hold at least one of its dated tracks. A ChIP-Atlas cell state is always in one split.</p></aside>
     </div>
@@ -603,9 +591,7 @@
       <h2>One model space for every source: the fragment-extended pileup</h2>
       <div id="tblSpaces"></div>
       <div class="dec">
-        <div><b>Decided</b>The fragment-extended pileup of the ENCODE convention. The same scan also stores read starts per strand and unextended coverage for ENCODE and EpiATLAS.</div>
-        <div><b>Options on the table</b>Extended, with ChIP-Atlas converted (chosen); extended, with ChIP-Atlas kept in unextended coverage; unextended coverage everywhere; decide after the conversion check.</div>
-        <div><b>Reason</b>The model output is then the @@MACS2@@ pileup, so every p-value comparison with other methods is direct. The approximation stays in one flagged source.</div>
+        <div><b>TL;DR</b>Every source is stored as the fragment-extended pileup, the quantity that @@MACS2@@ computes, so p-value comparisons with other methods are direct. Only ChIP-Atlas is approximate, and it is flagged.</div>
       </div>
       <aside class="notes"><p>The pileup is exact for the two read-level sources. For ChIP-Atlas it is an approximation, and the next slides give the recipe and its check.</p></aside>
     </div>
@@ -641,9 +627,7 @@
       <h2>Nothing large is downloaded or processed from ChIP-Atlas before the conversion check passes</h2>
       <div class="fig wide tall" id="figGate"></div>
       <div class="dec">
-        <div><b>Decided</b>The conversion check is the first gate. It fetches only its own experiments and a small sample of the linked experiments. The mirror of the bigWig files in scope comes after a pass.</div>
-        <div><b>Options on the table</b>None. This was a requirement. The earlier order had the mirror first.</div>
-        <div><b>Reason</b>ChIP-Atlas is ##share_test## of the test set, so a recipe that is not good enough must be found before the volume is committed.</div>
+        <div><b>TL;DR</b>ChIP-Atlas is ##share_test## of the test set, so we prove the conversion on a few experiments before we download the rest. The full mirror of bigWig files starts only after the check passes.</div>
       </div>
       <aside class="notes"><p>There is a tension. ChIP-Atlas reprocesses all experiments and plans to archive the current files. The mirror must finish before the archive, and the mirror waits for the check. So the check runs first and soon.</p></aside>
     </div>
@@ -660,9 +644,7 @@
       <h2>The conversion check compares three tracks per experiment, on ##chk_lo## to ##chk_n## experiments</h2>
       <div class="fig wide tall" id="figCheck"></div>
       <div class="dec">
-        <div><b>Decided</b>ChIP-Atlas enters only if this check passes. The pass rule is frozen before any result is seen (next slide).</div>
-        <div><b>Options on the table</b>None for the design: it specifies the decision on the ChIP-Atlas route.</div>
-        <div><b>Reason</b>The second track against the first isolates the count-space loss. The third track against the second isolates the pipeline.</div>
+        <div><b>TL;DR</b>The second track against the first shows what the count-space conversion loses, and the third against the second shows what the ChIP-Atlas pipeline adds. ChIP-Atlas enters the dataset only if the check passes a rule that is frozen before any result is seen.</div>
       </div>
       <aside class="notes"><p>The calibration set is the ChIP-Atlas copies that the redundancy rule removed. They hold the same reads in both processings, so they give a wide check with no new alignment.</p></aside>
     </div>
@@ -763,9 +745,7 @@
       <h2>Augmentation: fixed rules first, and a view is built only on proof</h2>
       <div class="chartbox fig wide tall" id="figViews"></div>
       <div class="dec">
-        <div><b>Decided</b>Three fixed rules. Three views on every measurement that has reads (ENCODE, EpiATLAS), plus the natural pairs. The paired-end to single-end view waits for the experiment.</div>
-        <div><b>Options on the table</b>Rules first, views on proof (chosen); a targeted package with the paired-end to single-end view on all paired-end measurements; halves and depth only; the full list of ##old_plan_date##.</div>
-        <div><b>Reason</b>For histone marks the earlier run-type effect is duplicate removal, which a formula covers. Views that share reads made the model copy.</div>
+        <div><b>TL;DR</b>Depth, read length and histone duplicate removal are handled by fixed formulas, so they need no extra data. We build three cheap views for every measurement that has reads, and the paired-end to single-end view only if the experiment shows that it is needed.</div>
       </div>
       <aside class="notes"><p>A job-hour is one wall hour of a job with four processor cores. Each cost is marked as measured, derived or assumed in the vision file. The natural pairs are built only after the conversion check passes.</p></aside>
     </div>
