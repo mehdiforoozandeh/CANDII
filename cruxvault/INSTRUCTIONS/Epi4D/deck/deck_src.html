@@ -497,7 +497,26 @@
     </div>
   </section>
 
-  <!-- 12 · RESULTS · the data matrix, panel one
+  <!-- 12 · RESULTS · what differs between the repeats of a unit and assay
+       job      which covariates take more than one value inside a group (one unit, one assay) of kept training measurements, per source family
+       claim    ENCODE and EpiATLAS repeats differ mostly in donor, often with technical covariates; ChIP-Atlas repeats differ in almost nothing recorded
+       source   evidence/tables/within_pair_covariates.tsv and within_pair_patterns.tsv (train rows); equal to VISION.md section 5a (build asserts)
+       numbers  DATA.w
+       cut      the note on the limits -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>the measurement axis: what differs between repeats</div>
+      <h2>ENCODE and EpiATLAS repeats differ mostly in donor; ChIP-Atlas repeats differ in almost nothing recorded</h2>
+      <div class="chartbox fig wide tall" id="figWithin"></div>
+      <div class="dec">
+        <div><b>TL;DR</b>Two ENCODE or EpiATLAS tracks of one cell type and assay usually come from different donors, often also from a different lab, year or platform. Two ChIP-Atlas tracks of one cell state come from one study, so they are replicates and show the noise floor.</div>
+      </div>
+      <p class="note" id="withinNote"></p>
+      <aside class="notes"><p>A group is one unit and one assay. ENCODE and EpiATLAS hold <span id="wShare"></span> of the training measurements, and they give almost all of the covariate contrast inside a group. The cap spreads its picks over lab, run type, read length, donor and source, so the kept set shows more contrast than the pool.</p></aside>
+    </div>
+  </section>
+
+  <!-- 13 · RESULTS · the data matrix, panel one
        job      the data matrix of the ENCODE and EpiATLAS cell types: assay by unit, colored by split
        claim    the cell types with the most measurements hold all three splits; most cell types hold train only
        source   deck/data/matrix_panels.json, drawn by build_matrix.py from evidence/tables/data_matrix.tsv.gz
@@ -512,7 +531,7 @@
     </div>
   </section>
 
-  <!-- 13 · RESULTS · the data matrix, panel two
+  <!-- 14 · RESULTS · the data matrix, panel two
        job      the data matrix of the ChIP-Atlas cell states
        claim    a cell state is in one split, and it holds few assays
        source   deck/data/matrix_panels.json, drawn by build_matrix.py from evidence/tables/data_matrix.tsv.gz
@@ -527,7 +546,7 @@
     </div>
   </section>
 
-  <!-- 14 · RESULTS · the processing shift, per split and source (a flagged fact)
+  <!-- 15 · RESULTS · the processing shift, per split and source (a flagged fact)
        job      how sequencing differs between the three splits, per source and in total; what ChIP-Atlas lacks
        claim    with the three sources the depth does not shift and the paired-end shift is smaller; the pipeline is the largest shift
        source   deck/data/split_reduction.json (shift); equal to VISION.md section 8 (build asserts)
@@ -546,7 +565,7 @@
     </div>
   </section>
 
-  <!-- 15 · RESULTS · the ChIP-Atlas share of the test set (a flagged fact)
+  <!-- 16 · RESULTS · the ChIP-Atlas share of the test set (a flagged fact)
        job      the share of each split that is ChIP-Atlas, and the same per assay in the test set
        claim    most test targets are recipe approximations, which raises the stakes of the conversion check
        source   deck/data/split_reduction.json (sizes, per assay); VISION.md sections 3 and 5
@@ -565,7 +584,7 @@
     </div>
   </section>
 
-  <!-- 16 · METHOD · count space: the four candidates
+  <!-- 17 · METHOD · count space: the four candidates
        job      the four candidate count spaces on one toy locus
        source   VISION.md section 6; the count-space study, sections 1 to 3
        numbers  toy geometry only; the bin size and the cut window from DATA
@@ -580,7 +599,7 @@
     </div>
   </section>
 
-  <!-- 17 · METHOD · decision: count space
+  <!-- 18 · METHOD · decision: count space
        job      source by space as exact, approximate or not attainable; the chosen space
        source   VISION.md section 6 table; DECISIONS.md, the ruling on the count space
        numbers  constants from DATA
@@ -597,7 +616,7 @@
     </div>
   </section>
 
-  <!-- 18 · METHOD · ChIP-Atlas: what it serves and the conversion recipe
+  <!-- 19 · METHOD · ChIP-Atlas: what it serves and the conversion recipe
        job      what ChIP-Atlas serves, and the recipe as a schematic of three steps
        source   VISION.md sections 6 and 7; the count-space study, section 2; the ChIP-Atlas format report
        numbers  simulation constants from DATA
@@ -615,7 +634,7 @@
     </div>
   </section>
 
-  <!-- 19 · METHOD · decision: the conversion check is the first gate
+  <!-- 20 · METHOD · decision: the conversion check is the first gate
        job      the order of work on ChIP-Atlas as a flow with one gate, and the archive window
        claim    nothing large is downloaded or processed from ChIP-Atlas before the check passes
        source   VISION.md section 7; DECISIONS.md, the ruling on the order of work
@@ -633,7 +652,7 @@
     </div>
   </section>
 
-  <!-- 20 · METHOD · decision: the conversion check, design
+  <!-- 21 · METHOD · decision: the conversion check, design
        job      the three tracks that are compared, and the experiments
        source   VISION.md section 7; DECISIONS.md, the rulings on the ChIP-Atlas route and on the check design
        numbers  design constants from DATA
@@ -650,7 +669,7 @@
     </div>
   </section>
 
-  <!-- 21 · METHOD · the conversion check: proposed pass rule
+  <!-- 22 · METHOD · the conversion check: proposed pass rule
        job      the proposed thresholds, as the one grid of the conversion check
        source   VISION.md section 7 (pass-rule table)
        numbers  thresholds from DATA
@@ -665,7 +684,7 @@
     </div>
   </section>
 
-  <!-- 22 · METHOD · on a failure of the conversion check: three options
+  <!-- 23 · METHOD · on a failure of the conversion check: three options
        job      the options after a failure, each with its cost; no recommendation and no ranking
        source   VISION.md section 7 (on a failure) and section 3
        numbers  DATA.r.assay and constants
@@ -684,7 +703,7 @@
     </div>
   </section>
 
-  <!-- 23 · RESULTS · run type against duplicate removal
+  <!-- 24 · RESULTS · run type against duplicate removal
        job      the two by two design with the measured cells and the missing cell
        claim    for histone marks the earlier run-type effect is a duplicate-removal effect
        source   VISION.md section 8 (correction); the run-type study, sections 0 to 2
@@ -703,7 +722,7 @@
     </div>
   </section>
 
-  <!-- 24 · METHOD · the decisive experiment
+  <!-- 25 · METHOD · the decisive experiment
        job      the missing arm, its pass rule and its cost
        source   VISION.md section 9 (the two by two table)
        numbers  constants from DATA
@@ -718,7 +737,7 @@
     </div>
   </section>
 
-  <!-- 25 · RESULTS · covariates
+  <!-- 26 · RESULTS · covariates
        job      each covariate, its shift, and how the first version handles it (a grid)
        claim    three covariates get a fixed rule; no view can teach library strength
        source   VISION.md section 9 (covariate table); the covariate-value study
@@ -734,7 +753,7 @@
     </div>
   </section>
 
-  <!-- 26 · METHOD · decision: augmentation, rules first and views on proof
+  <!-- 27 · METHOD · decision: augmentation, rules first and views on proof
        job      which views are built, which wait for proof, which are not built, with cost
        source   VISION.md section 9 (views table); DECISIONS.md, the ruling on augmentation
        numbers  view costs from DATA
@@ -751,7 +770,7 @@
     </div>
   </section>
 
-  <!-- 27 · RESULTS · the training rule and the copy failure
+  <!-- 28 · RESULTS · the training rule and the copy failure
        job      the disjoint-halves rule and the result that motivates it
        claim    views that share reads with their source made the model copy its input
        source   VISION.md section 9 (training rule; evidence gaps); the covariate-value study for the middle point
@@ -767,7 +786,7 @@
     </div>
   </section>
 
-  <!-- 28 · RESULTS · costs
+  <!-- 29 · RESULTS · costs
        job      the build cost per measurement before and after the augmentation decision
        claim    the decision lowers the build cost per measurement
        source   VISION.md section 10
@@ -783,7 +802,7 @@
     </div>
   </section>
 
-  <!-- 29 · RESULTS · leak checks
+  <!-- 30 · RESULTS · leak checks
        job      whether a sequence model saw the test tracks in its own training
        claim    the settled encoder saw no tracks; one check is open
        source   VISION.md section 12; the sequence-encoder report
@@ -802,7 +821,7 @@
     </div>
   </section>
 
-  <!-- 30 · DISCUSSION · against the earlier plan
+  <!-- 31 · DISCUSSION · against the earlier plan
        job      what this vision supersedes and what stays
        source   VISION.md sections 5 and 13; DECISIONS.md, the second round
        numbers  constants from DATA; none new
@@ -817,7 +836,7 @@
     </div>
   </section>
 
-  <!-- 31 · DISCUSSION · open items
+  <!-- 32 · DISCUSSION · open items
        job      the limitations and open questions, each stated flatly
        source   VISION.md sections 4a, 5, 9, 10 and 12
        numbers  restated constants from DATA; none new
@@ -840,7 +859,7 @@
     </div>
   </section>
 
-  <!-- 32 · DISCUSSION · next steps
+  <!-- 33 · DISCUSSION · next steps
        job      the order of work after approval, with the gate and the archive window
        source   VISION.md section 14
        numbers  design constants from DATA
@@ -855,7 +874,7 @@
     </div>
   </section>
 
-  <!-- 33 · DISCUSSION · the approvals asked, repeated
+  <!-- 34 · DISCUSSION · the approvals asked, repeated
        job      close on the ask
        source   DECISIONS.md; restated from the second slide
        numbers  none new
@@ -1172,6 +1191,33 @@ put('figAsk',figAsk()); put('figAsk2',figAsk());
       s+=T(cols[0],yy+h/2+5,`${N(z.new)} (${z.names})`,all?'f15b':'f14')+T(cols[1],yy+h/2+5,N(z.new_assay),all?'f15b':'f14')+T(cols[2],yy+h/2+5,N(z.repeat),all?'f15b':'f14');
       s+=T(x0+w+10,yy+h/2+5,pct(z.new,z.n),'f13','start',S1);});});
   put('figStrata',svg(1160,350,s));
+})();
+
+/* ---- what differs between the repeats of a unit and assay (DATA.w) ------------------------- */
+(function(){
+  const W=DATA.w, rows=[['donor','donor'],['year','year'],['lab','lab'],['platform','platform'],['read_length','read length'],
+    ['layout','run type (single-end or paired-end)'],['depth by 2x or more','depth, by 2x or more'],['source','source (ENCODE or EpiATLAS)'],
+    ['no listed covariate differs','none of the listed covariates']];
+  const y0=74,rh=25,bw=300,px={EP:262,CA:722},col={EP:BAM,CA:CHA};
+  let s='';
+  [['EP','(a) ENCODE + EpiATLAS cell types'],['CA','(b) ChIP-Atlas cell states']].forEach(([f,t])=>{const w=W[f],x=px[f];
+    s+=T(x,18,t,'f17b','start',col[f]);
+    s+=T(x,38,`${N(w.n2)} of ${N(w.groups)} groups hold 2 or more measurements`,'f13','start','#3a3a3a');
+    s+=T(x,55,`(${N(w.nm)} measurements); median depth ratio ${w.ratio.toFixed(2)}`,'f13','start',MUT);
+    s+=LN(x,y0-6,x,y0+rows.length*rh+12,'#cfccc6');});
+  rows.forEach(([k,lab],i)=>{const none=i===rows.length-1, y=y0+i*rh+(none?10:0);
+    if(none) s+=LN(0,y-6,1160,y-6,'#cfccc6');
+    s+=T(0,y+13,lab,none?'f15b':'f15','start',none?ACC:INK);
+    ['EP','CA'].forEach(f=>{const x=px[f],c=W[f].cov[k];
+      if(!c){s+=RC(x,y+1,190,16,'#f1efeb','rx="3"')+RC(x,y+1,190,16,'url(#hatch)','rx="3" opacity=".35"')+T(x+8,y+13,k==='source'?'not applicable: one source':'not available','f13','start',MUT); return;}
+      const L=Math.max(2,bw*c.pct/100);
+      s+=RC(x,y+1,L,16,none?ACC:col[f],'rx="3"')+T(x+L+8,y+14,c.pct.toFixed(1)+'%',none?'f15b':'f14b','start',none?ACC:INK);});});
+  const yb=y0+rows.length*rh+32;
+  s+=ML(0,yb,['A group is one unit and one assay. Each bar: the share of the groups with 2 or more kept training measurements in which the covariate','takes more than one known value. Median depth ratio: the larger depth over the smaller, inside a group.'],'f13','start',MUT,17);
+  put('figWithin',svg(1160,yb+23,s));
+  const E=W.EP;
+  put('withinNote',`Limits: ENCODE + EpiATLAS depth is known for both measurements in ${E.known_depth.toFixed(1)}% of the groups, read length in ${E.known_rl.toFixed(1)}%. ChIP-Atlas depth is the read count before mapping. The cap spreads its picks over the covariates, so the kept set shows more contrast than the pool. Library strength is not recorded.`);
+  put('wShare',W.ep_share+'%');
 })();
 
 /* ---- the data matrix: the two panels, drawn by build_matrix.py ----------------------------- */

@@ -15,18 +15,20 @@ Inputs (vault-relative):
   INSTRUCTIONS/Epi4D/evidence/R6_three_source_split.md   numbers that VISION.md lacks
   INSTRUCTIONS/Epi4D/evidence/A3_covariate_value_ttc.md  three points of one chart
   INSTRUCTIONS/Epi4D/evidence/tables/*                the tables behind the two reductions
+  INSTRUCTIONS/Epi4D/evidence/tables/within_pair_*.tsv  the within-group covariates (DATA.w)
 
-Three checks fail the build:
+Four checks fail the build:
   1. each constant's quote must occur in its source file, and hold the value;
   2. each count of the reduction must equal the VISION.md table row that states it (or
      the row of the three-source split report, for the per-year counts);
-  3. the totals of the data matrix must equal the reduction.
+  3. the totals of the data matrix must equal the reduction;
+  4. the within-group covariate tables must equal VISION.md section 5a, row by row.
 
 Two source shorthands are expanded here (the deck source stays readable):
   @@name@@   a name or label that holds a digit (H3K4me3)  -> a data-src="literal" span
   ##key##    a number                                      -> a span the render code fills
              from DATA (c.<key> for a constant, r.<path> for the reduction, m.<path> for
-             the matrix counts)
+             the matrix counts, w.<path> for the within-group covariates)
 
     python reduce.py && python build_matrix.py && python build_deck.py
 """
@@ -167,11 +169,60 @@ for k, s, f in (("A", "ENCODE + EpiATLAS", "ct"), ("B", "ChIP-Atlas", "cs")):
     for b in B:
         assert ms[k]["by"][b] == z(b, s)["m"] and ms[k]["n_units"][b] == z(b, s)[f], (k, b)
 assert ms["A"]["units"] == num("dated_ct") and ms["B"]["units"] == sum(r["membership"]["chipatlas"].values())
+# ---- check 4: the within-group covariates (section 5a) equal their two tables ---------
+def tsv(name):
+    return list(csv.DictReader(load(EPI + "evidence/tables/" + name).splitlines(), delimiter="\t"))
+
+
+FAM = {"EP": "ENCODE + EpiATLAS", "CA": "ChIP-Atlas"}
+COV = ("donor", "year", "lab", "platform", "read_length", "layout", "depth by 2x or more", "source",
+       "no listed covariate differs")
+w = {}
+for f, fam in FAM.items():
+    rows_ = [x for x in tsv("within_pair_covariates.tsv") if x["scope"] == "train" and x["sources"] == fam]
+    h = rows_[0]
+    g = {k: int(h[k]) for k in ("groups_with_2plus", "measurements_in_them", "all_groups", "all_measurements")}
+    assert all(int(x[k]) == g[k] for x in rows_ for k in g), fam
+    by = {x["covariate"]: x for x in rows_}
+    cov = {}
+    for k in COV:
+        if k not in by:
+            continue
+        d = int(by[k]["groups_differ"])
+        assert round(d / g["groups_with_2plus"], 3) == float(by[k]["share"]), (fam, k)
+        cov[k] = {"d": d, "pct": round(100 * d / g["groups_with_2plus"], 1)}
+    pats = {x["pattern"]: float(x["share"]) for x in tsv("within_pair_patterns.tsv")
+            if x["scope"] == "train" and x["sources"] == fam}
+    w[f] = dict(n2=g["groups_with_2plus"], nm=g["measurements_in_them"], groups=g["all_groups"],
+                m=g["all_measurements"], cov=cov,
+                ratio=float(by["median depth ratio, max over min"]["share"]),
+                known_depth=round(100 * float(by["depth by 2x or more"]["share_of_groups_with_2plus_known_values"]), 1),
+                known_rl=round(100 * float(by["read_length"]["share_of_groups_with_2plus_known_values"]), 1),
+                donor_only=round(100 * pats.get("donor", 0), 1),
+                all_six=round(100 * pats.get("source + lab + donor + platform + layout + year", 0), 1),
+                top=max(pats, key=pats.get))
+assert w["EP"]["m"] == z("train", "ENCODE + EpiATLAS")["m"] and w["CA"]["m"] == z("train", "ChIP-Atlas")["m"]
+w["ep_share"] = round(100 * w["EP"]["m"] / z("train", "all three")["m"])
+LBL = {"read_length": "read length", "layout": "run type (single-end or paired-end)",
+       "source": "source (ENCODE or EpiATLAS)", "no listed covariate differs": "none of the listed covariates"}
+cell = lambda f, k: (f"{n(w[f]['cov'][k]['d'])} ({w[f]['cov'][k]['pct']:.1f}%)" if k in w[f]["cov"]
+                     else "one source" if k == "source" else "not available")
+must(f"| groups with 2 or more measurements, of all groups | {n(w['EP']['n2'])} of {n(w['EP']['groups'])} "
+     f"({n(w['EP']['nm'])} measurements) | {n(w['CA']['n2'])} of {n(w['CA']['groups'])} ({n(w['CA']['nm'])} measurements) |")
+for k in COV:
+    must(f"| {LBL.get(k, k)} | {cell('EP', k)} | {cell('CA', k)} |")
+must(f"| median depth ratio, larger over smaller | {w['EP']['ratio']:.2f} | {w['CA']['ratio']:.2f} |")
+must(f"The most common pattern is donor alone: {w['EP']['donor_only']:.1f}% of the groups. In {w['EP']['all_six']:.1f}%, "
+     "source, lab, donor, platform, run type and year all differ.")
+must(f"the depth is known for both measurements in {w['EP']['known_depth']:.1f}% of the groups and the read length in {w['EP']['known_rl']:.1f}%")
+must(f"{n(w['EP']['m'])} of the {n(z('train', 'all three')['m'])} training measurements, i.e. {w['ep_share']}%")
+assert max(w["EP"]["cov"], key=lambda k: w["EP"]["cov"][k]["pct"]) == "donor"
+assert w["EP"]["top"] == "donor" and w["CA"]["top"] == "none of these"   # the patterns the text names
 r["sum"] = {"red_kept": red["panel"] - red["removed"],         # computed here, shown on slides
             "pool_kept_bam_pct": None}
 del r["sum"]["pool_kept_bam_pct"]
 
-data = {"c": c, "r": r, "m": ms, "mx": {"A": mx["A"], "B": mx["B"]}}
+data = {"c": c, "r": r, "m": ms, "w": w, "mx": {"A": mx["A"], "B": mx["B"]}}
 
 # ---- the manifest: every file read, plus this script and the source page ----------
 src_path = HERE / "deck_src.html"
@@ -188,7 +239,7 @@ for k in re.findall(r"\b[CV]\('([A-Za-z0-9_]+)'\)", src):     # constants the re
 
 def data_span(m):
     k = m.group(1)
-    path = k if k.startswith(("r.", "m.")) else "c." + k
+    path = k if k.startswith(("r.", "m.", "w.")) else "c." + k
     node = data
     for part in path.split("."):
         assert part in node, f"##{k}##: no such DATA path"

@@ -66,7 +66,7 @@ The table counts measurements after the redundancy rule, the scope rule and the 
 
 - **Sources.** ENCODE and public EpiATLAS through released BAMs, and ChIP-Atlas through its bigWig files.
 - **Inclusion rule.** A cell state enters if it has 3 or more panel assays, in every source. ChIP-Atlas single-cell libraries are out.
-- **Cap.** At most 3 measurements are kept per cell state x assay. The cap is applied inside each time band (agent decision).
+- **Cap.** At most 3 measurements are kept per cell state x assay. The cap is applied inside each time band (agent decision). When a unit and assay holds more than 3 measurements in a band, the cap picks 3, one at a time. Each pick is the measurement with a value not yet picked on the highest-priority covariate, in the order lab, run type, read-length bin, donor, source (ENCODE, EpiATLAS) or run type, read-length bin (ChIP-Atlas); ties go to the smallest experiment id. The rule is deterministic, and it uses no depth or quality (R6, `greedy_cap`).
 
 | source | pool in scope | units | after the cap inside each band |
 |---|---|---|---|
@@ -139,6 +139,29 @@ The name rule has two limits. Synonyms count as new cell types. A treated sample
 **Undated experiments** stay out of validation and test (agent decision). Undated in scope: 92 ENCODE, 252 EpiATLAS and 777 ChIP-Atlas experiments (48 states). ENA dates were not fetched for ChIP-Atlas.
 
 **Similarity groups**, i.e. sets of related cell types from the cell and tissue ontologies, stop being the split unit. They stay as reporting strata and as sampling weights (agent decision). They cover ENCODE and EpiATLAS only; ChIP-Atlas states have no ontology term yet. 102 of the 106 groups had data by the end of 2016 (Max 28, section 4).
+
+## 5a. What differs between the repeats of a unit and assay
+
+A **group** is one unit and one assay. The table takes the kept training measurements and counts the groups with 2 or more of them. Each cell gives the groups where the covariate takes more than one known value (section 16, within-group covariates).
+
+| covariate | ENCODE + EpiATLAS | ChIP-Atlas |
+|---|---|---|
+| groups with 2 or more measurements, of all groups | 1,101 of 2,245 (2,907 measurements) | 591 of 2,672 (1,244 measurements) |
+| donor | 888 (80.7%) | not available |
+| year | 639 (58.0%) | 0 (0.0%) |
+| lab | 590 (53.6%) | not available |
+| platform | 527 (47.9%) | not available |
+| read length | 455 (41.3%) | 88 (14.9%) |
+| run type (single-end or paired-end) | 449 (40.8%) | 0 (0.0%) |
+| depth by 2x or more | 316 (28.7%) | 99 (16.8%) |
+| source (ENCODE or EpiATLAS) | 297 (27.0%) | one source |
+| none of the listed covariates | 42 (3.8%) | 434 (73.4%) |
+| median depth ratio, larger over smaller | 1.74 | 1.34 |
+
+- **ENCODE and EpiATLAS.** The most common pattern is donor alone: 17.3% of the groups. In 8.4%, source, lab, donor, platform, run type and year all differ. The measurement axis thus mixes a biological difference (donor) with technical ones, and they are confounded in many groups.
+- **ChIP-Atlas.** A cell state lies inside one study, so its repeats are replicates with little recorded contrast. They serve as a noise floor.
+- Almost all within-group covariate contrast in train therefore comes from ENCODE and EpiATLAS: 4,051 of the 7,376 training measurements, i.e. 55%.
+- **Limits.** For ENCODE and EpiATLAS, the depth is known for both measurements in 71.7% of the groups and the read length in 81.2%. The ChIP-Atlas depth is the read count before mapping. The cap spreads its picks over the covariates (section 4), so the kept set shows more contrast than the pool. Library strength is not a recorded covariate.
 
 ## 6. Count space (ruling 8)
 
@@ -365,6 +388,7 @@ The reports and scripts are in `cruxvault/INSTRUCTIONS/Epi4D/evidence/`. They we
 | A3 | `evidence/A3_covariate_value_ttc.md` | covariate value, handling class, view costs, the packages not chosen (section 4) |
 | B1 | `evidence/B1_runtype_vs_dedup.md` | run type against duplicate removal; the arms and file names (section 1.1); the 2 x 2 design and the Nibi cache risk for its re-runs (section 4) |
 | B2 | `evidence/B2_count_space.md`; simulation in `evidence/scripts/count_space_sim.py` | count-space definitions; the recipe, its decoder for reads of another span and its failure cases (section 2); the recipe-check design |
+| within-group covariates | script `evidence/scripts/within_pair_covariates.py`; tables `evidence/tables/within_pair_covariates.tsv` and `evidence/tables/within_pair_patterns.tsv` | the covariates that differ between kept measurements of one unit and assay, in train and over all splits (section 5a) |
 | check script | `evidence/scripts/vision_check.py` | recomputed the ENCODE + EpiATLAS sizes with the cap over all dates (superseded by R6) |
 | Max 28 | `report.md` of sprint `28_2026-12-09_epi4d_split`, repo `mlibbrecht/01_2026-10-19_research`, `projects/03_2026-10-20_epi_imputation/sprints/` | the time-split proposal and the ChIP-Atlas survey |
 | SPEC, DESIGN, BACKGROUND, old DECISIONS | `cruxvault/INSTRUCTIONS/BigDataSet-Dec01/` | the record of 2026-12-01 to 2026-12-04 |
