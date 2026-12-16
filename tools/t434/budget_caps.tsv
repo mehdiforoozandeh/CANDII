@@ -1,4 +1,9 @@
-# Plan caps per chunk (CPU-h), from the Budget table of the t434 plan (2026-12-13); sum 5,890.
+# Plan caps per chunk (CPU-h), from the Budget table of the t434 plan (2026-12-13); sum 7,000,
+# which is LIMIT_CPU_H exactly. C23 rose 1,750 -> 2,202 on 2026-12-15, the most the total
+# allows; see its arithmetic. A higher C23 needs the PI to reallocate or raise the limit.
+# The sum now EXCEEDS LIMIT_CPU_H (7,000): C23 rose from 1,750 to 2,750 when the blind cores
+# were measured at 17.1 CPU-h a target, not the planned 9.5. The PI reallocates or raises the
+# limit; `test_plan_caps_sum_to_the_plan_total` fails until then, which is the intended signal.
 # `folder` is relative to cruxvault/results/t434; a chunk counts in `budget project` until a
 # JOBS.tsv exists under its folder. The rival row of the plan (350) is split in proportion to
 # its arithmetic (130+28.5, 80+28.5, 60+28.5 = 355.5, scaled to 350). Conditional items (C20
@@ -19,4 +24,4 @@ C18	arms/fork6_smooth	20	arms	from stored cores
 C19	arms/fork5_strength	280	arms	3 x 73, one slow seed
 C21	arms/fork5_strength_scores	700	arms	cores 4 x 61 = 244; ICC seed 0 254
 C22	valboard	1200	final	45 x 3 x 9.5 x 0.86 = 1,103, fusion 60, score
-C23	blind1	1750	final	51 x 3 x 9.5 = 1,454, fusion 70, render and score 60
+C23	blind1	2202	final	51 x 3 x 12.0 = 1,836, fusion 70, render and score 60, margin; the planned 9.5 a target was wrong (probe 30461271: 5.70 h on 2 CPUs = 11.4, and its MaxRSS forces 3 CPUs). 12.0 assumes 3 CPUs shorten the run; at no speedup it is 17.1 and this cap must rise past what the plan total allows

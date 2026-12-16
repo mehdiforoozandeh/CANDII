@@ -10,3 +10,5 @@ t434_core_base_mm_nd_trainval_blindavg_s0_blind_probe_attempt3_failed_average_ba
 t434_core_base_mm_nd_trainval_blindavg_s0_blind_probe_attempt4_failed_missing_wheels_symlink	nibi	30447688	0	2	24:00:00	48	2026-12-15T18:31:32Z
 t434_core_base_mm_nd_trainval_blindavg_s0_blind_probe	nibi	30461271	0	2	24:00:00	48	2026-12-15T21:03:08Z
 t434_core_base_mm_nd_trainval_blindavg_s0_blind	nibi	30483922	1-50%4	3	7:20:00	1100	2026-12-16T02:51:11Z
+t434_core_base_mm_nd_trainval_blindavg_s1_blind	nibi	30484630	0-50%4	3	7:20:00	1122	2026-12-16T03:05:30Z
+t434_core_base_mm_nd_trainval_blindavg_s2_blind	nibi	30484632	0-50%4	3	7:20:00	1122	2026-12-16T03:05:35Z

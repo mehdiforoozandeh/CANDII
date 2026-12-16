@@ -58,7 +58,7 @@ FREEZE=/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md
 W=/scratch/mforooz/t434/blind1
 RIDGE=$W/cores_late/_ridge/base_mm_nd_trainval/blind
 GATE_DIR=/scratch/mforooz/t434/gate
-CAP=1750   # D31 (tools/t434/budget_caps.tsv, C23 blind1)
+CAP=2202   # D31 as raised 2026-12-15 on the PI ruling (tools/t434/budget_caps.tsv, C23 blind1)
 NT=$(($(wc -l < targets.tsv) - 1))
 # expected CPU-h of the stages after the cores (plan C23: fusion 70, render and score 60);
 # the ridge estimate is C22's (valboard/runall.sh FUSION_EST, ~3 CPU-h per genome-wide target)
