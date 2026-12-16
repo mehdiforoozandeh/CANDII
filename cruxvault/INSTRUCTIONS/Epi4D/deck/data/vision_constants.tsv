@@ -1,0 +1,160 @@
+key	value	file	quote
+panel_n	15	V	The panel is 15 assays plus the ChIP input control
+panel_all	16	V	All 16 stay
+t1	2018-07-12	V	| train | before 2018-07-12 |
+t2	2020-01-01	V	| test | from 2020-01-01 |
+rulings_date	2026-12-16	V	PI rulings 1 to 10 of 2026-12-16 are in force
+old_plan_date	2026-12-04	V	the view list of 2026-12-04
+v2_targets	802	V	ChIP-Atlas holds 802 targets with more than 5 experiments
+v2_min_exp	5	V	802 targets with more than 5 experiments
+v2_exps	33,906	V	33,906 experiments in all
+scope_min	3	V	A cell state enters if it has 3 or more panel assays
+cap	3	V	At most 3 measurements are kept per cell type x assay
+bin	25	V	value of a 25 bp bin
+linked	9,980	V	9,980 linked experiments hold the same reads in both processings
+names_match	95	V	95 of our 330 cell types match a ChIP-Atlas name exactly
+names_all	330	V	95 of our 330 cell types match a ChIP-Atlas name exactly
+undated	344	V	344 experiments of the pool have no date
+capped_all	5,421	V	capped set (5,421; 5,140 dated)
+capped_dated	5,140	V	capped set (5,421; 5,140 dated)
+pool_all	12,140	V	pool before the cap (12,140; 11,796 dated)
+pool_dated	11,796	V	pool before the cap (12,140; 11,796 dated)
+groups_with	102	V	102 of the 106 groups had data by the end of 2016
+groups_all	106	V	102 of the 106 groups had data by the end of 2016
+groups_year	2016	V	102 of the 106 groups had data by the end of 2016
+groups_test	4	V	a test set of 4 groups and 69 measurements
+groups_meas	69	V	a test set of 4 groups and 69 measurements
+ca_nodate	15,014	V	15,014 ChIP-Atlas panel experiments have no GEO date
+eic_beat	21	V	beat 21 of 23 entrants
+eic_n	23	V	beat 21 of 23 entrants
+ca_depth_lo	32	V	its median depth is flat at 32 to 39 million reads
+ca_depth_hi	39	V	its median depth is flat at 32 to 39 million reads
+ca_pe_then	25%	V	rose from about 25% in 2015 to 73% in 2024
+ca_pe_then_y	2015	V	rose from about 25% in 2015 to 73% in 2024
+ca_pe_now	73%	V	rose from about 25% in 2015 to 73% in 2024
+ca_pe_now_y	2024	V	rose from about 25% in 2015 to 73% in 2024
+macs_diff	0	V	exact: 0 of 123,530,780 bins differ from MACS2
+macs_bins	123,530,780	V	exact: 0 of 123,530,780 bins differ from MACS2
+cut_window	150	V	a 150 bp window centered on the cut replaces the read
+rl_range	4.2x	V	a 4.2x range from 36 to 150 bp
+rl_lo	36	V	a 4.2x range from 36 to 150 bp
+rl_hi	150	V	a 4.2x range from 36 to 150 bp
+pearson_plain	0.831	V	Pearson 0.831, or 0.921 with a box spread
+pearson_box	0.921	V	Pearson 0.831, or 0.921 with a box spread
+frag_lo	150	V	the ENCODE medians are 150 to 179 bp
+frag_hi	179	V	the ENCODE medians are 150 to 179 bp
+blur	3	V	It blurs narrow peaks by about 3 bins
+summit	0.80	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
+nerr	0.27	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
+nfloor	0.006	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
+wide_kb	2.4	V	For peaks 2.4 kb wide the error was 0.017, against a floor of 0.033
+wide_err	0.017	V	For peaks 2.4 kb wide the error was 0.017, against a floor of 0.033
+wide_floor	0.033	V	For peaks 2.4 kb wide the error was 0.017, against a floor of 0.033
+sim_read	50	V	one simulation with single-end 50 bp reads and 200 bp fragments
+sim_frag	200	V	one simulation with single-end 50 bp reads and 200 bp fragments
+archive_months	6	V	a dual-serving window of about 6 months
+chk_tracks	Three	V	Three tracks are compared per experiment
+chk_n	5	V	| 5 experiments |
+chk_lo	2	V	Run the recipe check on 2 to 5 experiments
+chk_fastq_only	2	V	| 2 experiments only | the H3K4me3 and the ATAC-seq |
+chk_e1	36	V	single-end 36 bp broad mark
+chk_e2	50	V	single-end 50 bp H3K4me3
+chk_e3	75	V	single-end 75 bp H3K27ac
+chk_flank	1	V	flank bins within 1 kb of a peak
+p_int_tol	0.01	V	within 0.01 of an integer | 0.999 or more |
+p_int	0.999	V	within 0.01 of an integer | 0.999 or more |
+p_span	5%	V	reads with a span other than the modal span | 5% or less |
+p_rebuild	99%	V	bases where rebuilt coverage equals the input | 99% or more |
+p_mass_lo	0.95	V	mass ratio, recipe over reference, per stratum | 0.95 to 1.05 |
+p_mass_hi	1.05	V	mass ratio, recipe over reference, per stratum | 0.95 to 1.05 |
+p_err	2x	V	normalized error in peak bins | at most 2x the half-against-half floor |
+p_summit_lo	0.85	V	median summit ratio | 0.85 to 1.15 |
+p_summit_hi	1.15	V	median summit ratio | 0.85 to 1.15 |
+p_bg	10%	V	background variance over mean | within 10% of the reference |
+p_logp	2	V	peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more |
+p_pearson	0.95	V	peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more |
+p_f1	0.85	V	peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more |
+rt_hist	6	V	On 6 histone tracks
+rt_equal	0.04	V	within 0.04 log2 of peak height
+rt_k4	1.33	V	Switching the single-end rule off moved H3K4me3 by 1.33 log2
+rt_dnase	0.70	V	For the one DNase-seq track, 0.70 log2 is unassigned
+rt_tracks	7	V	three cells, on the 7 tracks of the earlier counterfactual study
+x_runs	3	V	3 x 13.4 = 40 hours of leader wall time, plus 1.7 job-hours
+x_each	13.4	V	3 x 13.4 = 40 hours of leader wall time, plus 1.7 job-hours
+x_wall	40	V	3 x 13.4 = 40 hours of leader wall time, plus 1.7 job-hours
+x_jobh	1.7	V	3 x 13.4 = 40 hours of leader wall time, plus 1.7 job-hours
+x_top	1%	V	log2 ratio of top-1% peak height
+x_dup	0.10	V	absolute R of 0.10 or less
+x_run	0.25	V	absolute R of 0.25 or more
+jobhour_cpu	4	V	one wall hour of a 4-CPU job
+cv_depth_ok	16	V	the model followed a depth change on 16 of 16 targets
+cv_true	98%	V	the formula gave 98% of the H3K4me3 effect from true counts
+cv_model	51%	V	inside the small model it gave 51% for H3K4me3 and 0% for DNase-seq
+cv_dnase	0%	V	inside the small model it gave 51% for H3K4me3 and 0% for DNase-seq
+cv_crop_lo	0.997	V	a crop left coverage per read unchanged (ratio 0.997 to 1.007)
+cv_crop_hi	1.007	V	a crop left coverage per read unchanged (ratio 0.997 to 1.007)
+cv_strength	2.5	V	a 2.5-fold spread inside an assay
+vw_list	5,392	V	the counts are for the 5,392 measurements of the 2026-12-04 build list
+vw_half_each	0.075	V	| 5,392 | 0.075 [m] | 404 [d] | 0 |
+vw_half	404	V	| 5,392 | 0.075 [m] | 404 [d] | 0 |
+vw_thin_each	0.052	V	| 5,392 | 0.052 for all three [m] | 280 [d] | 0 |
+vw_thin	280	V	| 5,392 | 0.052 for all three [m] | 280 [d] | 0 |
+vw_thin_a	50%	V	depth thinning to 50%, 25%, 10%
+vw_thin_b	25%	V	depth thinning to 50%, 25%, 10%
+vw_thin_c	10%	V	depth thinning to 50%, 25%, 10%
+vw_mix_a	25%	V	control mixing 25%, 50%
+vw_mix_b	50%	V	control mixing 25%, 50%
+vw_mix_n	4,097	V	| 4,097 [m] | 0.07 [m, 16 units] | 287 [d] | 0 |
+vw_mix_each	0.07	V	| 4,097 [m] | 0.07 [m, 16 units] | 287 [d] | 0 |
+vw_mix	287	V	| 4,097 [m] | 0.07 [m, 16 units] | 287 [d] | 0 |
+vw_pairs	250	V	| under 250 [d] | 1.2 TB [d] |
+vw_pairs_dl	1.2	V	| under 250 [d] | 1.2 TB [d] |
+vw_pe_n	1,787	V	| 1,787 over all assays [m]; the accessibility subset not measured |
+vw_pe_each	0.84	V	| 0.84 per replicate [m, 2 replicates] | 1,501 over all assays [d] | at least 7.7 TB [d] |
+vw_pe	1,501	V	| 0.84 per replicate [m, 2 replicates] | 1,501 over all assays [d] | at least 7.7 TB [d] |
+vw_pe_dl	7.7	V	| 0.84 per replicate [m, 2 replicates] | 1,501 over all assays [d] | at least 7.7 TB [d] |
+vw_crop_a	36	V	| crop to 36 bp, 50 bp | not built |
+vw_crop_b	50	V	| crop to 36 bp, 50 bp | not built |
+vw_crop	6,660	V	| 6,660 builds [m] | not measured | bound 6,660 [a] | 0 |
+vw_nodup_n	1,041	V	| 1,041 [m] | 0.912 [m] | 949 [d] | unfiltered BAMs |
+vw_nodup_each	0.912	V	| 1,041 [m] | 0.912 [m] | 949 [d] | unfiltered BAMs |
+vw_nodup	949	V	| 1,041 [m] | 0.912 [m] | 949 [d] | unfiltered BAMs |
+vw_mapq_n	539	V	| 539 [m] | 1.108 [m] | 597 [d] | unfiltered BAMs |
+vw_mapq_each	1.108	V	| 539 [m] | 1.108 [m] | 597 [d] | unfiltered BAMs |
+vw_mapq	597	V	| 539 [m] | 1.108 [m] | 597 [d] | unfiltered BAMs |
+vw_built_sum	1,221	V	under 404 + 280 + 287 + 250 = 1,221 [d]
+cp_share	48%	V	at 48% of the training rows and about 96% shared reads
+cp_shared	96%	V	at 48% of the training rows and about 96% shared reads
+cp_s0	0.377	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
+cp_s1	0.272	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
+cp_s2	0.018	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
+cp_x0	0%	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
+cp_x1	27%	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
+cp_x2	48%	V	(0.377, 0.272, 0.018 at 0%, 27%, 48%)
+sw_lo	0.10	V	a synthetic-data share sweep was flat from 0.10 to 0.39
+sw_hi	0.39	V	a synthetic-data share sweep was flat from 0.10 to 0.39
+wt_shares	3	V	3 shares x 3 seeds = 9 small-model trainings
+wt_seeds	3	V	3 shares x 3 seeds = 9 small-model trainings
+wt_runs	9	V	3 shares x 3 seeds = 9 small-model trainings
+co_old_lo	1.49	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_old_hi	1.56	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_old_tot_lo	8,080	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_old_tot_hi	8,450	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_n	5,420	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_dl	30.13	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_cut_a	0.179	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]
+co_cut_b	0.271	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]
+co_new	1.04	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]
+co_new_tot	5,640	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]
+co_bw_mb	120	V	about 120 MB per experiment; under 0.1 core-hour to read
+co_bw_read	0.1	V	about 120 MB per experiment; under 0.1 core-hour to read
+co_fq_med	13.4	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall time per experiment; about 22 GB of FASTQ
+co_fq_max	30.6	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall time per experiment; about 22 GB of FASTQ
+co_fq_gb	22	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall time per experiment; about 22 GB of FASTQ
+lk_chip	159	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
+lk_atac	10	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
+lk_sn	222	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
+testable	9	V	9 are testable from ENCODE and EpiATLAS alone
+blaer_year	2022	V	(BLaER1, one 2022 ENCODE deposit)
+alt_val	67	R3	tracks in window) | 16 / 8 / 67 |
+alt_test	353	R3	| P3 test (first seen >=T2) | 25 / 12 / 353 |

@@ -1,0 +1,675 @@
+{
+ "capped": {
+  "assay": {
+   "ATAC-seq": [
+    47,
+    45,
+    66
+   ],
+   "CTCF": [
+    187,
+    14,
+    60
+   ],
+   "DNase-seq": [
+    215,
+    92,
+    91
+   ],
+   "H2AFZ": [
+    51,
+    0,
+    0
+   ],
+   "H3K27ac": [
+    373,
+    36,
+    109
+   ],
+   "H3K27me3": [
+    394,
+    31,
+    111
+   ],
+   "H3K36me3": [
+    423,
+    35,
+    102
+   ],
+   "H3K4me1": [
+    393,
+    35,
+    106
+   ],
+   "H3K4me2": [
+    51,
+    0,
+    3
+   ],
+   "H3K4me3": [
+    465,
+    33,
+    106
+   ],
+   "H3K79me2": [
+    49,
+    0,
+    0
+   ],
+   "H3K9ac": [
+    98,
+    0,
+    3
+   ],
+   "H3K9me3": [
+    391,
+    27,
+    105
+   ],
+   "H4K20me1": [
+    42,
+    0,
+    3
+   ],
+   "POLR2A": [
+    99,
+    0,
+    0
+   ],
+   "control": [
+    495,
+    25,
+    129
+   ]
+  },
+  "boundary": {
+   "t1": {
+    "after_only": 41,
+    "before_only": 180,
+    "both": 103,
+    "both_meas_after": 767,
+    "meas_after": 1367
+   },
+   "t2": {
+    "after_only": 25,
+    "before_only": 218,
+    "both": 81,
+    "both_meas_after": 641,
+    "meas_after": 994
+   }
+  },
+  "by_year": [
+   {
+    "encode": 3,
+    "epiatlas": 0,
+    "y": 2009
+   },
+   {
+    "encode": 425,
+    "epiatlas": 64,
+    "y": 2010
+   },
+   {
+    "encode": 640,
+    "epiatlas": 44,
+    "y": 2011
+   },
+   {
+    "encode": 222,
+    "epiatlas": 3,
+    "y": 2012
+   },
+   {
+    "encode": 262,
+    "epiatlas": 5,
+    "y": 2013
+   },
+   {
+    "encode": 187,
+    "epiatlas": 48,
+    "y": 2014
+   },
+   {
+    "encode": 116,
+    "epiatlas": 47,
+    "y": 2015
+   },
+   {
+    "encode": 349,
+    "epiatlas": 921,
+    "y": 2016
+   },
+   {
+    "encode": 232,
+    "epiatlas": 31,
+    "y": 2017
+   },
+   {
+    "encode": 63,
+    "epiatlas": 138,
+    "y": 2018
+   },
+   {
+    "encode": 306,
+    "epiatlas": 40,
+    "y": 2019
+   },
+   {
+    "encode": 406,
+    "epiatlas": 22,
+    "y": 2020
+   },
+   {
+    "encode": 261,
+    "epiatlas": 0,
+    "y": 2021
+   },
+   {
+    "encode": 305,
+    "epiatlas": 0,
+    "y": 2022
+   }
+  ],
+  "cell_types": 324,
+  "membership": {
+   "001": 25,
+   "010": 1,
+   "011": 15,
+   "100": 180,
+   "101": 31,
+   "110": 37,
+   "111": 35
+  },
+  "n": 5140,
+  "shift": {
+   "test": {
+    "depth": 81.8,
+    "encode": 972,
+    "epiatlas": 22,
+    "pe": 74.5,
+    "short": 0.3
+   },
+   "train": {
+    "depth": 38.7,
+    "encode": 2472,
+    "epiatlas": 1301,
+    "pe": 18.8,
+    "short": 40.9
+   },
+   "validation": {
+    "depth": 105.2,
+    "encode": 333,
+    "epiatlas": 40,
+    "pe": 63.8,
+    "short": 0.5
+   }
+  },
+  "size": {
+   "test": {
+    "a": 12,
+    "c": 106,
+    "m": 994
+   },
+   "train": {
+    "a": 15,
+    "c": 283,
+    "m": 3773
+   },
+   "validation": {
+    "a": 9,
+    "c": 88,
+    "m": 373
+   }
+  },
+  "strata": {
+   "test": {
+    "controls": 129,
+    "new_assay": 194,
+    "new_cell": 455,
+    "new_cell_types": 40,
+    "repeat": 216,
+    "tracks": 865
+   },
+   "validation": {
+    "controls": 25,
+    "new_assay": 78,
+    "new_cell": 61,
+    "new_cell_types": 16,
+    "repeat": 209,
+    "tracks": 348
+   }
+  },
+  "y2018_after": 27,
+  "y2018_before": 174
+ },
+ "capped_dated": 5140,
+ "capped_flagged": 5371,
+ "chipatlas": {
+  "assay_2020": {
+   "ATAC-seq": {
+    "exp": 15772,
+    "states": 257
+   },
+   "CTCF": {
+    "exp": 796,
+    "states": 219
+   },
+   "DNase-seq": {
+    "exp": 31,
+    "states": 0
+   },
+   "H2AFZ": {
+    "exp": 48,
+    "states": 13
+   },
+   "H3K27ac": {
+    "exp": 6225,
+    "states": 1759
+   },
+   "H3K27me3": {
+    "exp": 2022,
+    "states": 922
+   },
+   "H3K36me3": {
+    "exp": 428,
+    "states": 195
+   },
+   "H3K4me1": {
+    "exp": 1212,
+    "states": 687
+   },
+   "H3K4me2": {
+    "exp": 389,
+    "states": 165
+   },
+   "H3K4me3": {
+    "exp": 2939,
+    "states": 1361
+   },
+   "H3K79me2": {
+    "exp": 113,
+    "states": 49
+   },
+   "H3K9ac": {
+    "exp": 346,
+    "states": 145
+   },
+   "H3K9me3": {
+    "exp": 1031,
+    "states": 415
+   },
+   "H4K20me1": {
+    "exp": 26,
+    "states": 3
+   },
+   "POLR2A": {
+    "exp": 2134,
+    "states": 152
+   },
+   "control": {
+    "exp": 8954,
+    "states": 1046
+   }
+  },
+  "bands": {
+   "test": {
+    "experiments": 5829,
+    "states": 1082
+   },
+   "train": {
+    "experiments": 3352,
+    "states": 627
+   },
+   "validation": {
+    "experiments": 1227,
+    "states": 257
+   }
+  },
+  "by_year": [
+   {
+    "experiments": 8,
+    "states": 1,
+    "y": 2009
+   },
+   {
+    "experiments": 67,
+    "states": 14,
+    "y": 2010
+   },
+   {
+    "experiments": 33,
+    "states": 7,
+    "y": 2011
+   },
+   {
+    "experiments": 83,
+    "states": 25,
+    "y": 2012
+   },
+   {
+    "experiments": 430,
+    "states": 58,
+    "y": 2013
+   },
+   {
+    "experiments": 214,
+    "states": 52,
+    "y": 2014
+   },
+   {
+    "experiments": 406,
+    "states": 107,
+    "y": 2015
+   },
+   {
+    "experiments": 621,
+    "states": 138,
+    "y": 2016
+   },
+   {
+    "experiments": 1214,
+    "states": 163,
+    "y": 2017
+   },
+   {
+    "experiments": 790,
+    "states": 185,
+    "y": 2018
+   },
+   {
+    "experiments": 713,
+    "states": 134,
+    "y": 2019
+   },
+   {
+    "experiments": 1361,
+    "states": 299,
+    "y": 2020
+   },
+   {
+    "experiments": 1636,
+    "states": 286,
+    "y": 2021
+   },
+   {
+    "experiments": 1051,
+    "states": 203,
+    "y": 2022
+   },
+   {
+    "experiments": 892,
+    "states": 151,
+    "y": 2023
+   },
+   {
+    "experiments": 787,
+    "states": 127,
+    "y": 2024
+   },
+   {
+    "experiments": 80,
+    "states": 11,
+    "y": 2025
+   },
+   {
+    "experiments": 22,
+    "states": 5,
+    "y": 2026
+   }
+  ],
+  "states3_total": 2014,
+  "states3_undated": 48,
+  "y2018_after": 123,
+  "y2018_before": 62
+ },
+ "last_date": {
+  "ENCODE": "2022-11-23",
+  "EpiATLAS": "2020-09-01"
+ },
+ "pool": {
+  "assay": {
+   "ATAC-seq": [
+    88,
+    85,
+    155
+   ],
+   "CTCF": [
+    256,
+    26,
+    156
+   ],
+   "DNase-seq": [
+    412,
+    180,
+    348
+   ],
+   "H2AFZ": [
+    51,
+    0,
+    0
+   ],
+   "H3K27ac": [
+    1343,
+    68,
+    300
+   ],
+   "H3K27me3": [
+    741,
+    56,
+    272
+   ],
+   "H3K36me3": [
+    759,
+    66,
+    215
+   ],
+   "H3K4me1": [
+    1023,
+    66,
+    225
+   ],
+   "H3K4me2": [
+    62,
+    0,
+    12
+   ],
+   "H3K4me3": [
+    905,
+    65,
+    283
+   ],
+   "H3K79me2": [
+    49,
+    0,
+    0
+   ],
+   "H3K9ac": [
+    101,
+    0,
+    12
+   ],
+   "H3K9me3": [
+    726,
+    58,
+    219
+   ],
+   "H4K20me1": [
+    42,
+    0,
+    12
+   ],
+   "POLR2A": [
+    150,
+    0,
+    0
+   ],
+   "control": [
+    1524,
+    192,
+    493
+   ]
+  },
+  "boundary": {
+   "t1": {
+    "after_only": 41,
+    "before_only": 178,
+    "both": 105,
+    "both_meas_after": 2633,
+    "meas_after": 3564
+   },
+   "t2": {
+    "after_only": 24,
+    "before_only": 214,
+    "both": 86,
+    "both_meas_after": 2203,
+    "meas_after": 2702
+   }
+  },
+  "by_year": [
+   {
+    "encode": 6,
+    "epiatlas": 0,
+    "y": 2009
+   },
+   {
+    "encode": 549,
+    "epiatlas": 80,
+    "y": 2010
+   },
+   {
+    "encode": 912,
+    "epiatlas": 45,
+    "y": 2011
+   },
+   {
+    "encode": 325,
+    "epiatlas": 3,
+    "y": 2012
+   },
+   {
+    "encode": 323,
+    "epiatlas": 6,
+    "y": 2013
+   },
+   {
+    "encode": 231,
+    "epiatlas": 48,
+    "y": 2014
+   },
+   {
+    "encode": 182,
+    "epiatlas": 285,
+    "y": 2015
+   },
+   {
+    "encode": 779,
+    "epiatlas": 3441,
+    "y": 2016
+   },
+   {
+    "encode": 433,
+    "epiatlas": 127,
+    "y": 2017
+   },
+   {
+    "encode": 269,
+    "epiatlas": 348,
+    "y": 2018
+   },
+   {
+    "encode": 572,
+    "epiatlas": 130,
+    "y": 2019
+   },
+   {
+    "encode": 1116,
+    "epiatlas": 98,
+    "y": 2020
+   },
+   {
+    "encode": 732,
+    "epiatlas": 0,
+    "y": 2021
+   },
+   {
+    "encode": 756,
+    "epiatlas": 0,
+    "y": 2022
+   }
+  ],
+  "cell_types": 324,
+  "membership": {
+   "001": 24,
+   "010": 1,
+   "011": 16,
+   "100": 178,
+   "101": 26,
+   "110": 35,
+   "111": 44
+  },
+  "n": 11796,
+  "shift": {
+   "test": {
+    "depth": 81.8,
+    "encode": 2604,
+    "epiatlas": 98,
+    "pe": 66.0,
+    "short": 2.4
+   },
+   "train": {
+    "depth": 38.7,
+    "encode": 3849,
+    "epiatlas": 4383,
+    "pe": 24.3,
+    "short": 24.2
+   },
+   "validation": {
+    "depth": 105.2,
+    "encode": 732,
+    "epiatlas": 130,
+    "pe": 75.8,
+    "short": 0.5
+   }
+  },
+  "size": {
+   "test": {
+    "a": 12,
+    "c": 110,
+    "m": 2702
+   },
+   "train": {
+    "a": 15,
+    "c": 283,
+    "m": 8232
+   },
+   "validation": {
+    "a": 9,
+    "c": 96,
+    "m": 862
+   }
+  },
+  "strata": {
+   "test": {
+    "controls": 493,
+    "new_assay": 380,
+    "new_cell": 705,
+    "new_cell_types": 40,
+    "repeat": 1124,
+    "tracks": 2209
+   },
+   "validation": {
+    "controls": 192,
+    "new_assay": 95,
+    "new_cell": 78,
+    "new_cell_types": 17,
+    "repeat": 497,
+    "tracks": 670
+   }
+  },
+  "y2018_after": 160,
+  "y2018_before": 457
+ },
+ "pool_dated": 11796,
+ "pool_rows": 12140,
+ "pool_undated": 344
+}
