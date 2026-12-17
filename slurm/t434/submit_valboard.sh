@@ -159,5 +159,21 @@ case "${1:-}" in
       --dependency=after:${e1}_0 -- progress "$W/logs/t434_vb_entry_retry1_${e1}_0.out" "valboard entry job" 1
     submit t434_vb_collect_retry1 - 2 8000M 0:30:00 "" "$VB" \
       --dependency=afterany:$e1:$e2 -- collect "$KIT" "$ENTRY" ;;
-  *) die "usage: submit_valboard.sh probe|cores|board|board_retry" ;;
+  board_average)
+    # The 2 Average fills (C34M02, C50M02) alone, then a fresh collect. They are the round-1
+    # Average baseline of the DNase tracks, not model output, so they cannot be taken from
+    # another entry: score_entry.cmd_average builds them from the 34 training bigWigs of that
+    # assay. It holds all 34 genome-wide at float64 (~1 GB each), then a second blacklisted
+    # copy, so the peak is near 100 GB. 20000M and 48000M were both killed. Fir's base nodes
+    # are 192 CPUs and 768000M, exactly the 4000M per CPU this script enforces, so the memory
+    # has to be bought with CPUs. Size it with AVG_MEM and AVG_CPUS, keeping that ratio.
+    # NAME_SUFFIX keeps a later attempt out of the ledger's way.
+    [ -n "${ENTRY_DIR:-}" ] || die "board_average needs ENTRY_DIR=<the entry folder to fill>"
+    [ -n "${KITID:-}" ] && [ "$KITID" != T434C22b ] || die "board_average needs KITID=<a kit built from this branch>"
+    AC=${AVG_CPUS:-40}; AM=${AVG_MEM:-160000M}; AT=${AVG_TIME:-3:00:00}; SX=${NAME_SUFFIX:-}
+    submit "t434_vb_entry_avg$SX" 43-44 "$AC" "$AM" "$AT" "" "$VB" -- entry "$KIT" "$ENTRY"
+    e=$(jobid "t434_vb_entry_avg$SX")
+    submit "t434_vb_collect_avg$SX" - 2 8000M 0:30:00 "" "$VB" \
+      --dependency=afterany:$e -- collect "$KIT" "$ENTRY" ;;
+  *) die "usage: submit_valboard.sh probe|cores|board|board_retry|board_average" ;;
 esac
