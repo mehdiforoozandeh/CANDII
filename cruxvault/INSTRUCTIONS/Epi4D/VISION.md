@@ -244,18 +244,20 @@ Under ruling 17, the ATAC-seq experiment of this design gates nothing. Its resul
 
 **Development-set results** (2026-12-16; REPORT and METHODS). These are results on the development set only: 8 pairs, one per assay class, scored on chr1, chr8 and chr21 during development and then genome-wide (chr1 to chr22 and chrX). No pass or fail is declared, because the pass rule is not frozen and the held-out set was not opened. The recipe was revised during development: a fragment length per target from ENCODE, depth by mappable mass, and a local strand rule (REPORT, "What the recipe is now"). For the six ChIP-seq pairs, the median normalized error of the real ChIP-Atlas track fell from 2.75 to 0.43 times the noise floor. Five of the six pairs are below their noise floor. Those numbers are for chr1, chr8 and chr21. Genome-wide, the median error of the final recipe is 0.58 times the noise floor, and all six ChIP-seq pairs are below their noise floor (0.37 to 0.90 times). Two secondary measures miss the proposed bands of the pass rule genome-wide: the peak mass ratio of H3K27me3 (0.83) and of CTCF (0.94), and the background variance ratio of five of the six pairs (0.83 to 1.38).
 
-The pass rule is **proposed, to be frozen before any result is seen.** All rows must hold for track 2 against track 1, and for track 3 against track 1 outside low-mappability bins.
+The pass rule is **frozen** (PI, 2026-12-17; ruling 18). It was revised once before the freeze, after the development-set results and before any held-out experiment was opened. The rule applies to ChIP-seq, per held-out pair, outside low-mappability bins, for track 2 against track 1 and for track 3 against track 1. A pair passes when both deciding rows hold. The other six rows are reported with their bands, and a miss is flagged but does not fail the pair.
 
-| metric | threshold |
-|---|---|
-| nonzero bases where coverage x N / 1e6 is within 0.01 of an integer | 0.999 or more |
-| reads with a span other than the modal span | 5% or less |
-| bases where rebuilt coverage equals the input | 99% or more |
-| mass ratio, recipe over reference, per stratum | 0.95 to 1.05 |
-| normalized error in peak bins | at most 2x the half-against-half floor |
-| median summit ratio | 0.85 to 1.15 |
-| background variance over mean | within 10% of the reference |
-| MACS2 p-value: Pearson, and peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more |
+| metric | threshold | role |
+|---|---|---|
+| normalized error in peak bins | at or below the half-against-half floor | decides |
+| background variance over mean, recipe over reference | 0.8 to 1.4 | decides |
+| nonzero bases where coverage x N / 1e6 is within 0.01 of an integer | 0.999 or more | reported |
+| reads with a span other than the modal span | 5% or less | reported |
+| bases where rebuilt coverage equals the input | 99% or more | reported |
+| mass ratio, recipe over reference, per stratum | 0.95 to 1.05 | reported |
+| median summit ratio | 0.85 to 1.15 | reported |
+| MACS2 p-value: Pearson, and peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more | reported |
+
+**What the revision changed, and why.** (1) The error row was "at most 2x the floor"; it is now "at or below the floor", which is stricter, and it decides. (2) The background row was "within 10% of the reference"; it is now 0.8 to 1.4. The local strand rule adds some variance to the background, and all six development pairs fall inside 0.83 to 1.38 genome-wide. (3) The other rows no longer decide. On the development pairs, several of their thresholds were above the value that the reference reaches against itself: the half-against-half p-value Pearson was 0.35 to 0.92, against a threshold of 0.95. The span row failed for paired-end data whose reads have several lengths, while the decoder still rebuilt 82% to 99% of the bases. The bands of the revised rule were set with the development pairs in view, so only the held-out pairs test the rule.
 
 ## 8. The processing shift between train and test
 
@@ -377,7 +379,7 @@ ENCODE dates are submission dates. All other dates are public-release dates, whi
 
 ## 14. Next steps, in order
 
-1. Freeze the pass rule, then run the conversion check on ChIP-seq (rulings 13 and 17). The development-set results are in (section 7); the held-out set waits for the frozen rule. On a failure, the PI chooses among the options of section 7.
+1. Run the conversion check on the held-out ChIP-seq pairs (rulings 13, 17 and 18). The pass rule is frozen (section 7), and the development-set results are in. On a failure, the PI chooses among the options of section 7.
 2. On a pass, mirror the 12,255 in-scope ChIP-Atlas bigWig files, before ChIP-Atlas archives them.
 3. Align the 225 ChIP-Atlas ATAC-seq and DNase-seq measurements from FASTQ on Fir (ruling 17). This step does not wait for the conversion check.
 4. Run the 2 x 2 run-type experiment, with the pass rule frozen first.

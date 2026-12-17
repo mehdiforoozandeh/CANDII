@@ -671,18 +671,18 @@
     </div>
   </section>
 
-  <!-- 22 · METHOD · the conversion check: proposed pass rule
-       job      the proposed thresholds, as the one grid of the conversion check
+  <!-- 22 · METHOD · the conversion check: frozen pass rule
+       job      the frozen thresholds, as the one grid of the conversion check
        source   VISION.md section 7 (pass-rule table)
        numbers  thresholds from DATA
        cut      the note -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Method</span>the conversion check: the pass rule</div>
-      <h2>The pass rule is proposed, and it will be frozen before any result is seen</h2>
+      <h2>The pass rule is frozen: two rows decide, and six rows are reported</h2>
       <div id="tblPass"></div>
-      <p class="note">All rows must hold for the second track against the first, and for the third against the first outside low-mappability bins. The narrow assays (CTCF, @@POLR2A@@, @@H3K4me3@@) are reported separately.</p>
-      <aside class="notes"><p>Strata are peak bins, flank bins near a peak, background, low-mappability bins, read layout and read length. Please object to any threshold now, before the runs.</p></aside>
+      <p class="note">Frozen on @@2026-12-17@@, after the development-set results and before any held-out experiment was opened. A held-out ChIP-seq pair passes when both deciding rows hold, outside low-mappability bins. A miss on a reported row is flagged and does not fail the pair. The bands were set with the development pairs in view, so only the held-out pairs test the rule.</p>
+      <aside class="notes"><p>Strata are peak bins, flank bins near a peak, background, low-mappability bins, read layout and read length. The first rule had eight deciding rows. Several of its thresholds were above the value that the reference reaches against itself, so they could not be met.</p></aside>
     </div>
   </section>
 
@@ -871,7 +871,7 @@
         <div class="card"><div class="rl">Names</div><p>The cell-state names are not harmonized across the three sources. The merged-name totals and the strata will change when they are.</p></div>
         <div class="card"><div class="rl">Copies not detected</div><p>##red_epi_ctrl## EpiATLAS records have controlled-access accessions only, so a ChIP-Atlas copy of them cannot be found by accession. A test at the level of the sample was not run.</p></div>
         <div class="card"><div class="rl">Undated</div><p>##und_c## ChIP-Atlas experiments in scope have no date in the GEO archive. Dates from the European archive were not fetched. They stay out of validation and test.</p></div>
-        <div class="card"><div class="rl">Two pass rules</div><p>The rules of the conversion check and of the run-type experiment are proposals. Mehdi will freeze them before any result is read.</p></div>
+        <div class="card"><div class="rl">Two pass rules</div><p>The rule of the conversion check is frozen (@@2026-12-17@@). The rule of the run-type experiment is a proposal. Mehdi will freeze it before any result is read.</p></div>
         <div class="card"><div class="rl">The cost of the cap</div><p>In train, the cap drops ##cap_drop## of the ##cap_pool## ENCODE and EpiATLAS measurements. You were offered "no cap in training" and did not choose it.</p></div>
         <div class="card"><div class="rl">Evidence is thin</div><p>The recipe limit comes from one simulation. The run-type verdict comes from ##rt_tracks## tracks. The mappability input is untested in the model.</p></div>
         <div class="card"><div class="rl">Not measured</div><p>The recipe cost for ##ca_chip## ChIP-Atlas ChIP-seq and control measurements; the core-hours of a full ENCODE pipeline run; for the FASTQ route, the queue wait and download rate at ##fq_n## jobs; the cost of each competitor; the AlphaGenome track lists.</p></div>
@@ -975,7 +975,7 @@ const ASK=[
   ['Units on both sides',['A unit with tracks on both sides','of a boundary is split by track','date. Three reporting strata.'],0],
   ['The ChIP-Atlas route',['ChIP-seq: bigWig files in all three','splits, if the conversion check',`passes. Scope: ${C('scope_min')} or more assays.`],0],
   ['Count space',['The fragment-extended pileup, for','every source. ChIP-Atlas ChIP-seq','is converted by a recipe.'],0],
-  ['The conversion check',[`${C('chk_tracks')} tracks per experiment, on`,`${C('chk_lo')} to ${C('chk_n')} experiments. The pass rule`,'is frozen before any result is seen.'],0],
+  ['The conversion check',[`${C('chk_tracks')} tracks per experiment, on`,`${C('chk_lo')} to ${C('chk_n')} experiments. The pass rule`,'is frozen (2026-12-17).'],0],
   ['The check comes first',['Nothing large is downloaded or','processed from ChIP-Atlas ChIP-seq','before the check passes.'],1],
   ['Augmentation',['Fixed rules first. A view is built','only on proof. A view and its','source share no reads.'],0],
   [['Which measurements','the cap keeps'],['Same-donor pairs with a technical','contrast first. Donor: not a covariate.'],1],
@@ -1384,7 +1384,7 @@ put('shiftText',`Inside ENCODE, the median depth moves from ${R.shift.train.ENCO
 (function(){
   let s='';
   const b=(x,y,w,h,t,sub,col,extra='')=>BX(x,y,w,h,col,'#fff',extra)+T(x+w/2,y+26,t,'f17b','middle',col===HAIR?INK:col)+ML(x+w/2,y+48,sub,'f13','middle','#3a3a3a',16);
-  s+=b(0,30,210,92,'Freeze the pass rule',['before any result','is seen'],HAIR);
+  s+=b(0,30,210,92,'The pass rule is frozen',['2026-12-17, before any','held-out result'],HAIR);
   s+=AR(212,76,246,76);
   s+=b(250,30,290,92,'Run the conversion check',[`it fetches ${C('chk_lo')} to ${C('chk_n')} experiments and a`,'small sample of the linked experiments'],ACC);
   s+=AR(542,76,588,76);
@@ -1425,19 +1425,19 @@ put('shiftText',`Inside ENCODE, the median depth moves from ${R.shift.train.ENCO
   put('figCheck',svg(1160,y+80,s));
 })();
 
-/* ---- the conversion check: proposed pass rule -------------------------------------------------------------- */
+/* ---- the conversion check: frozen pass rule -------------------------------------------------------------- */
 (function(){
   const rows=[
-    ['the bigWig is integer coverage',`nonzero bases where coverage x N / 1e6 is within ${C('p_int_tol')} of an integer`,`${C('p_int')} or more`],
-    ['one read length',`reads with a span other than the modal span`,`${C('p_span')} or less`],
-    ['the read positions are recovered',`bases where the rebuilt coverage equals the input`,`${C('p_rebuild')} or more`],
-    ['mass','mass ratio, recipe over reference, per stratum',`${C('p_mass_lo')} to ${C('p_mass_hi')}`],
-    ['peak shape','normalized error in peak bins',`at most ${C('p_err')} the half-against-half floor`],
-    ['peak height','median summit ratio',`${C('p_summit_lo')} to ${C('p_summit_hi')}`],
-    ['background','background variance over mean',`within ${C('p_bg')} of the reference`],
-    ['downstream use',`MACS2 p-value: Pearson correlation, and peak overlap F1 at -log10 p of ${C('p_logp')} or more`,`${C('p_pearson')} or more, and ${C('p_f1')} or more`]];
-  put('tblPass',`<table class="dtable grid tight"><thead><tr><th>what the row protects</th><th>metric</th><th>proposed threshold</th></tr></thead><tbody>`
-    +rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="thr">${r[2]}</td></tr>`).join('')+`</tbody></table>`);
+    ['peak shape','normalized error in peak bins','at or below the half-against-half floor','decides'],
+    ['background','background variance over mean, recipe over reference',`${C('p_bg_lo')} to ${C('p_bg_hi')}`,'decides'],
+    ['the bigWig is integer coverage',`nonzero bases where coverage x N / 1e6 is within ${C('p_int_tol')} of an integer`,`${C('p_int')} or more`,'reported'],
+    ['one read length',`reads with a span other than the modal span`,`${C('p_span')} or less`,'reported'],
+    ['the read positions are recovered',`bases where the rebuilt coverage equals the input`,`${C('p_rebuild')} or more`,'reported'],
+    ['mass','mass ratio, recipe over reference, per stratum',`${C('p_mass_lo')} to ${C('p_mass_hi')}`,'reported'],
+    ['peak height','median summit ratio',`${C('p_summit_lo')} to ${C('p_summit_hi')}`,'reported'],
+    ['downstream use',`MACS2 p-value: Pearson correlation, and peak overlap F1 at -log10 p of ${C('p_logp')} or more`,`${C('p_pearson')} or more, and ${C('p_f1')} or more`,'reported']];
+  put('tblPass',`<table class="dtable grid tight"><thead><tr><th>what the row protects</th><th>metric</th><th>threshold</th><th>role</th></tr></thead><tbody>`
+    +rows.map(r=>`<tr class="${r[3]==='decides'?'chosen':''}"><td>${r[0]}</td><td>${r[1]}</td><td class="thr">${r[2]}</td><td>${r[3]==='decides'?'<b>decides</b>':'reported'}</td></tr>`).join('')+`</tbody></table>`);
 })();
 
 /* ---- on a failure: what the test set keeps without ChIP-Atlas ------------------------------------------ */
@@ -1614,7 +1614,7 @@ put('shiftText',`Inside ENCODE, the median depth moves from ${R.shift.train.ENCO
 
 /* ---- next steps ------------------------------------------------------------------------------------------------------ */
 (function(){
-  const st=[['Freeze the pass','rule. Run the','conversion check','on ChIP-seq. On a','failure, Mehdi','picks an option.'],['On a pass, mirror',`the ${C('pool_ca')}`,'ChIP-Atlas bigWig','files in scope,','before ChIP-Atlas','archives them.'],
+  const st=[['Run the','conversion check','on the held-out','ChIP-seq pairs. On','a failure, Mehdi','picks an option.'],['On a pass, mirror',`the ${C('pool_ca')}`,'ChIP-Atlas bigWig','files in scope,','before ChIP-Atlas','archives them.'],
             [`Align the ${C('fq_n')}`,'ChIP-Atlas','ATAC-seq and','DNase-seq from','FASTQ on Fir.','No gate.'],['Freeze the pass','rule. Run the','run-type','experiment.'],
             ['Join the dates','into our catalog.','Harmonize the','cell-state names','across sources.','Apply the','redundancy rule.'],
             ['Redraw the split','by date, with the','cap inside each','split. Run both','leak joins.'],['Build.']];

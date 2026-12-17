@@ -45,10 +45,8 @@ p_span	5%	V	reads with a span other than the modal span | 5% or less |
 p_rebuild	99%	V	bases where rebuilt coverage equals the input | 99% or more |
 p_mass_lo	0.95	V	mass ratio, recipe over reference, per stratum | 0.95 to 1.05 |
 p_mass_hi	1.05	V	mass ratio, recipe over reference, per stratum | 0.95 to 1.05 |
-p_err	2x	V	normalized error in peak bins | at most 2x the half-against-half floor |
 p_summit_lo	0.85	V	median summit ratio | 0.85 to 1.15 |
 p_summit_hi	1.15	V	median summit ratio | 0.85 to 1.15 |
-p_bg	10%	V	background variance over mean | within 10% of the reference |
 p_logp	2	V	peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more |
 p_pearson	0.95	V	peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more |
 p_f1	0.85	V	peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more |
@@ -216,3 +214,5 @@ dev_below	Five	V	Five of the six pairs are below their noise floor.
 gw_after	0.58	V	Genome-wide, the median error of the final recipe is 0.58 times the noise floor
 gw_below	six	V	all six ChIP-seq pairs are below their noise floor
 gw_atac	3.4	V	(3.4 times genome-wide)
+p_bg_lo	0.8	V	background variance over mean, recipe over reference | 0.8 to 1.4 | decides |
+p_bg_hi	1.4	V	background variance over mean, recipe over reference | 0.8 to 1.4 | decides |
