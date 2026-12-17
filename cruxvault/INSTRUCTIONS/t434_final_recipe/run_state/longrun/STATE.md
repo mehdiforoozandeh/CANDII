@@ -10,27 +10,30 @@ cruxvault/results/t434/recipe/recipe_v1.json (sha256 96a2e3d0...).
 
 All three clusters are up as of 2026-12-17T19:00Z.
 
-## Where the objectives really stand (2026-12-17T20:25Z)
-EIC validation: the frozen recipe scored 2 of 11, its FIRST board score ever. That is a floor.
-It scored 43 of 45; the 2 it missed are the round-1 Average baseline fills, which the
-organizers' rule counts as worst. They are rerunning at 160 GB and the board recollects after.
+## Where the objectives really stand (2026-12-17T23:20Z)
+EIC validation: the frozen recipe scores 2 of 11, now on all 45 validation experiments, with no
+unscored fill counting as worst. That is a real score, not a floor. It is first outright on
+several experiments and last on the two sparsest.
 MOESM2 (11/26) and MOESM4 (9/26) are still older single-seed models; the blind run below is
 the recipe's first entry on both.
 The imputation board can NEVER carry the shipped recipe: two of its five steps are undefined
 on a board scoring count distributions (D89). Its row will be the recipe's transferable part,
 labelled as such, on the PI's ruling.
 
-## In flight (2026-12-17T20:25Z)
+## In flight (2026-12-17T23:20Z)
 FIR:
-- 11377631 the 2 Average baseline fills, 40 CPUs, 160000M, 3 h. 11378160 collect, afterany.
-- 11380140 the imputation board ceiling on recipe_v1_counts_transferable.json. When it lands,
-  submit the metrics stage: `KITID=T434C27b bash slurm/t434/submit_icc_recipe.sh metrics
-  cap_recipe_v1_counts_transferable` (60 CPU-h).
-- Done: 43 of 45 validation scores in /scratch/mforooz/t434/valboard/entry_v2.
+- 11404877 rebuild of the three-seed ensemble store at /scratch/mforooz/t434/icc_recipe/ens3,
+  4 CPUs, 3 h, 12 CPU-h. The first store was deleted by score.sh on 2026-12-15 with
+  ONION_KEEP_PRED_STORE unset, which is why the ceiling job 11380140 failed. The metrics stage
+  already sets that flag, so the rebuild survives. When it lands:
+    KITID=T434C27b bash slurm/t434/submit_icc_recipe.sh cap cruxvault/results/t434/recipe/recipe_v1_counts_transferable.json
+    KITID=T434C27b bash slurm/t434/submit_icc_recipe.sh metrics cap_recipe_v1_counts_transferable
+- Done: 45 of 45 validation scores in /scratch/mforooz/t434/valboard/entry_v2, SUMMARY.md at 2 of 11.
 
-NIBI blind cores: seeds 0 and 1 complete at 102 files each; seed 2 at 101, one task left
-(30585234_2). When it finishes, run the mean, blend, entry and collect stages of
-slurm/t434/submit_blind.sh. Do NOT start the blind set on Fir: D87.
+NIBI:
+- 30603071 t434_b1_mean, PENDING on Priority (not a dead dependency), 2 CPUs, 4 h. All 102 blind
+  cores are present for each of seeds 0, 1 and 2. After it: the blend, entry and collect stages
+  of slurm/t434/submit_blind.sh. Do NOT start the blind set on Fir: D87.
 
 ## Budget
 PI limit 7000. Committed 4760.3, so 2240 free. The outage

@@ -69,7 +69,9 @@ case "${1:-}" in
     done
     # 4 CPUs x 3 h = 12 CPU-h worst case. Reference: icc_dist write (4 CPUs, 1584 requests read and
     # written) measured 10:45 elapsed, Fir 10662641; this reads 3 stores and writes one.
-    submit t434_iccrcp_ensemble 4 3:00:00 16000M 12 "$W/logs/ensemble_%j.out" \
+    # NAME_SUFFIX rebuilds the store under a fresh ledger name: submit() refuses a duplicate,
+    # and the first ens3 store was deleted by score.sh on 2026-12-15 (see the metrics note below).
+    submit "t434_iccrcp_ensemble${NAME_SUFFIX:-}" 4 3:00:00 16000M 12 "$W/logs/ensemble_%j.out" \
       "$KIT/slurm/t434/icc_recipe_job.sh" ensemble "$KIT" "$W/ens3" \
       "$SRC/seed0" "$SRC/seed1" "$SRC/seed2" ;;
   cap)
