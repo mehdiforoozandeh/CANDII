@@ -65,6 +65,7 @@ Rows 1 to 7 are the first pass. Rows 8 to 10 followed the covariate, run-type an
 | w | conversion check, held-out fallback class H3K36me3 SE, added before any download, because H3K4me3 PE resolved no pair in 25 tries | leave the slot empty | Keeps 5 held-out pairs as the brief asked | agent | none |
 | x | conversion check, reference of a ChIP-Atlas-only held-out experiment: fastp, Bowtie2, the ENCODE read filters (MAPQ 30, flag 1804, Picard duplicates), fragment length from our strand cross-correlation | the full ENCODE ChIP-seq pipeline (Caper) | The full pipeline needs days of setup for four experiments; the filters are the same. The cross-correlation estimate failed for one H3K9me3 experiment (`conversion_check/HELDOUT_CAONLY.md`) | agent | none |
 | y | conversion check on Fir: one virtualenv from the Alliance wheelhouse under scratch | copy the Solar environment | The wheelhouse is the supported source on Fir; versions differ slightly from Solar and are recorded | agent | none |
+| z | conversion check after the held-out fails (4 of 8; PI 2026-12-17: "diagnose the failures (e.g. ctcf). we want it fixed"): the eight held-out experiments count as spent and serve the diagnosis; a revised recipe is written down first and then tested on a fresh held-out batch of about 6 pairs under the same frozen rule | rescore the same held-out set after the fix; relax the rule | A fix developed on the held-out set cannot be tested on it; the rule is the PI's and stays | agent | none |
 
 ## Old rows that stay in force
 
