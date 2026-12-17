@@ -213,3 +213,6 @@ fq_q_med	22	V	The queue wait of our CPU jobs on Fir had a median of 22 min over 
 dev_before	2.75	V	the median normalized error of the real ChIP-Atlas track fell from 2.75 to 0.43 times the noise floor
 dev_after	0.43	V	the median normalized error of the real ChIP-Atlas track fell from 2.75 to 0.43 times the noise floor
 dev_below	Five	V	Five of the six pairs are below their noise floor.
+gw_after	0.58	V	Genome-wide, the median error of the final recipe is 0.58 times the noise floor
+gw_below	six	V	all six ChIP-seq pairs are below their noise floor
+gw_atac	3.4	V	(3.4 times genome-wide)

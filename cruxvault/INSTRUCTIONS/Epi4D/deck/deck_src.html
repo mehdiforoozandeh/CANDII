@@ -630,7 +630,7 @@
       <div class="fig wide tall" id="figRecipe"></div>
       <ul class="pts sm">
         <li><b>Known limit, from one simulation</b> (single-end ##sim_read## bp reads, ##sim_frag## bp fragments; no real data): the recipe keeps the mass and the background distribution, and it blurs narrow peaks by about ##blur## bins. Summit ratio ##summit##; normalized error ##nerr## against a replicate floor of ##nfloor##.</li>
-        <li><b>Development set only</b> (eight pairs, three chromosomes; no pass or fail declared): a revised recipe lowered the median ChIP-seq error from ##dev_before## to ##dev_after## times the noise floor. The full check (next slides) comes before any large ChIP-Atlas download.</li>
+        <li><b>Development set only</b> (eight pairs; no pass or fail declared): a revised recipe lowered the median ChIP-seq error from ##dev_before## to ##dev_after## times the noise floor on three chromosomes. Genome-wide it is ##gw_after## times, and all ##gw_below## ChIP-seq pairs are below their noise floor. The full check (next slides) comes before any large ChIP-Atlas download.</li>
       </ul>
       <aside class="notes"><p>The bigWig has no strand, so the recipe uses one fixed fragment length per assay, taken from the ENCODE distribution of that assay. The cut-centered window was not simulated.</p></aside>
     </div>

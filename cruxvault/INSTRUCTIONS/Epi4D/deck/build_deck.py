@@ -287,6 +287,11 @@ t3 = {x["assay"] + x["layout"]: float(x["nmse_peak"]) for x in ba if x["row"] ==
 chip = [k for k in t3 if not k.startswith(CUT)]
 assert len(chip) == 6 and ["Zero", "One", "Two", "Three", "Four", "Five", "Six"][sum(t3[k] < fl[k] for k in chip)] == c["dev_below"]
 assert round(t3["ATAC-seqPE"] / fl["ATAC-seqPE"], 1) == num("atac_floor")
+gw = cct("before_after_dev_genome.tsv")
+gwc = [float(x["nmse_over_floor"]) for x in gw if not x["assay"].startswith(CUT)]
+assert len(gwc) == 6 and round(sorted(gwc)[2] / 2 + sorted(gwc)[3] / 2, 2) == num("gw_after")
+assert ["zero", "one", "two", "three", "four", "five", "six"][sum(v < 1 for v in gwc)] == c["gw_below"]
+assert round([float(x["nmse_over_floor"]) for x in gw if x["assay"] == "ATAC-seq"][0], 1) == num("gw_atac")
 hms = lambda t: sum(int(v) * m for v, m in zip(t.split(":"), (3600, 60, 1))) / 3600
 f = {"timed": [dict(exp=x["exp_id"], gb=round(int(x["fastq_bytes"]) / 1e9, 2), dl=int(x["download_s"]) / 3600,
                     proc=(int(x["trim_s"]) + int(x["align_sort_s"]) + int(x["index_s"])) / 3600,
