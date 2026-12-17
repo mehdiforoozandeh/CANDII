@@ -30,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS_REL = "cruxvault/results/t434"
 CAPS = Path(__file__).resolve().parent / "budget_caps.tsv"
+ALLOW_BLIND = os.environ.get("T434_BUDGET_ALLOW_BLIND") == "1"
 LIMIT_CPU_H = 7000.0
 COLS = ["name", "cluster", "job_id", "array", "cpus", "time_limit", "cpu_h_cap", "submitted_utc"]
 CLUSTERS = ("fir", "nibi", "solar")
@@ -129,8 +130,25 @@ def measure(results: Path) -> list[dict]:
     clusters = sorted(set(ALWAYS) | {r["cluster"] for r in rows})
     user = getpass.getuser()
     for cluster in clusters:
-        acct = parse_sacct(sacct(cluster, ["-u", user, "-S", START_DATE, ACCT_FORMAT]))
         mine = [r for r in rows if r["cluster"] == cluster]
+        try:
+            acct = parse_sacct(sacct(cluster, ["-u", user, "-S", START_DATE, ACCT_FORMAT]))
+        except BudgetError:
+            # The cluster is unreachable. Refusing outright stops work on every OTHER cluster
+            # too, so instead charge each of this cluster's jobs its full reservation and mark
+            # it non-terminal. That is an UPPER bound on what it can have spent, because the
+            # scheduler enforces the walltime the reservation is computed from, so the gate
+            # stays strict while blind rather than treating silence as zero spend. It can only
+            # refuse work that would really fit; it can never admit work that would not.
+            if not ALLOW_BLIND:
+                raise
+            for r in mine:
+                r["used_cpu_h"], r["terminal"], r["blind"] = r["cpu_h_cap"], False, True
+            print(f"budget: {cluster} is unreachable; charging its {len(mine)} job(s) the full "
+                  f"{sum(r['cpu_h_cap'] for r in mine):.1f} CPU-h they reserve, as an upper "
+                  f"bound. The real figure is lower. Re-read once {cluster} is back.",
+                  file=sys.stderr)
+            continue
         for r in mine:
             a = acct.get(r["job_id"], {"cpu_h": 0.0, "terminal": False})
             r["used_cpu_h"], r["terminal"] = a["cpu_h"], a["terminal"]

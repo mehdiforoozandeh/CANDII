@@ -155,3 +155,27 @@ def test_plan_caps_sum_to_the_plan_total():
     total = sum(c["cap_cpu_h"] for c in B.read_caps())
     assert total > 0
     assert total <= B.LIMIT_CPU_H, f"plan caps {total} exceed the budget {B.LIMIT_CPU_H}"
+
+
+def test_an_unreachable_cluster_is_charged_its_full_reservation(monkeypatch, results):
+    """Blind mode must be an UPPER bound, never a guess.
+
+    A cluster we cannot read is charged every reservation its jobs hold, as though none had
+    finished, so the gate can only refuse work that would really fit. Without the opt-in it
+    still refuses outright, because silence must never read as zero spend.
+    """
+    def dead(cluster, args):
+        if cluster == "nibi":
+            raise B.BudgetError("sacct on nibi exited 255; the tunnel is down")
+        return ""
+    monkeypatch.setattr(B, "sacct", dead)
+
+    monkeypatch.setattr(B, "ALLOW_BLIND", False)
+    with pytest.raises(B.BudgetError):
+        B.committed(results)
+
+    monkeypatch.setattr(B, "ALLOW_BLIND", True)
+    blind = B.committed(results)
+    nibi_caps = sum(r["cpu_h_cap"] for r in B.jobs(results) if r["cluster"] == "nibi")
+    assert nibi_caps == 300, "the fixture holds one nibi job reserving 300"
+    assert blind >= nibi_caps, "blind mode must charge at least every nibi reservation"
