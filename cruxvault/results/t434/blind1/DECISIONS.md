@@ -81,3 +81,33 @@ canonical name is free for the retry.
 
 The look is not spent twice. `prereg` counts a look, not a job, and both looks were already
 `submitted` before this probe ran.
+
+## 2026-12-17, blind entry on Fir: run directories built, probe blocked
+
+Nibi was in an outage, and the PI approved a duplicate blind run on Fir. Kit `T434C23fir` was
+pushed to Fir (stamp `git=6bd0be67 dirty=3`, 6294 files, wheels link present).
+`tools/t399/blind_run_dir.py` built
+`/project/def-maxwl/mforooz/ONION/runs_t434/base_mm_nd_trainval_blindavg/seed0,1,2` on Fir from
+`base_mm_nd_trainval/seed0,1,2` and `/scratch/mforooz/t434/aux/eic_v1_3_nd_trainval_blind_average.h5`
+(9,278,401,019 bytes). Each SOURCE.md reads "Weights unchanged, checked tensor by tensor
+(state_dict): [True]". The sha256 pairs, source then copy:
+
+| seed | source ckpt sha256 | blind copy ckpt sha256 | copy md5 |
+|---|---|---|---|
+| 0 | 889ee822395806996eabf5b5a6837af4c91a4eb3aa7ace437fcec6732d8b436f | 7121988feac31f93959a5b84b24ca199c5ea14ca5b67362306e64b34c85d9185 | db7bb1eed6053eba771ea5843c7e3c68 |
+| 1 | 26f69e025a68504fb9385a21433e3935d63aa2f393418c5a1f8023d39af701e9 | 358e7db8e1ffc239fe81fa9f16deb9830224c12c620c208305c3cabad2f95630 | ad1615ffadfb9b64dab320adcd4bd979 |
+| 2 | 51fe5b20a54e0d1fbfb3aff6bf2f8deb549bc83700f95a96f1dfdc7bca52fd3c | ef906dd037a0809f375860b60276be61af5668457f24fd0cd5abaf9f76d0402a | db1b98a50f646f0fafe7f36fb20f9987 |
+
+The three copies differ from each other. Each copy is 4,035,385 bytes.
+
+The probe was NOT submitted. `submit_blind.sh` passes three blind inputs to `core predict`, and
+none of them is on Fir: the blind tables `/scratch/mforooz/t399/blind/tables/eic_v1_3_blind_t399_cap50M`,
+the blind eval set `/scratch/mforooz/t399/blind/eval_tv_cap50M/evalset_blind.json`, and
+`/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md`. `/scratch/mforooz/t399/blind` does not
+exist on Fir. The eval set that Fir has, `ONION/eval/eic_v1_3/evalset.json`, records
+`include_blind: False`, holds 63 validation targets, and does not hold `C05M17`; the tables
+`ONION/tables/eic_v1_3` do not hold `C05M17` either. The gate stamps `/scratch/mforooz/t434/gate`
+are also absent on Fir, and `submit_blind.sh` reads them from Nibi. Searched on Fir:
+`/scratch/mforooz` and `/project/def-maxwl/mforooz/ONION` to depth 4 for `evalset_blind.json`,
+`FREEZE.md` and `*blind_t399*`. So D80 ("Fir has every ingredient") does not hold for the blind
+tables, the blind eval set and the freeze file. No budget was reserved and no ledger row was added.
