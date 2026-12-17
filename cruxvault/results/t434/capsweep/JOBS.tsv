@@ -1,2 +1,3 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_cs_sweep_probe	fir	11409451	0	5	1:30:00	8	2026-12-17T23:51:58Z
+t434_cs_sweep	fir	11409611	1-42%12	5	1:30:00	315	2026-12-17T23:53:23Z
