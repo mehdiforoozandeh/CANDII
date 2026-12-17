@@ -1,0 +1,128 @@
+path	bytes	kind
+/project/compbio-lab/mfa76/epi4d_conversion/code/build_pair.py	13506	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/download.sbatch	1537	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/encode_fraglen.py	2678	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/metrics.py	8536	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/code/mkenv.sbatch	794	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/pair.sbatch	1199	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/predictd.sbatch	1232	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/__pycache__/recipe.cpython-311.pyc	20856	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/__pycache__/recipe._decode-73.py311.1.nbc	47791	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/__pycache__/recipe._decode-73.py311.nbi	1586	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/__pycache__/recipe._decode-76.py311.1.nbc	47793	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/__pycache__/recipe._decode-76.py311.nbi	1586	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/__pycache__/recipe._decode-78.py311.1.nbc	47797	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/__pycache__/recipe._decode-78.py311.nbi	1586	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/recipe_cost.sbatch	1506	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/recipe.py	11859	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/runall.sh	1832	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/select_pairs.py	7391	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/summarize.py	3132	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/test_pile.py	1271	code
+/project/compbio-lab/mfa76/epi4d_conversion/code/test_recipe.py	921	code
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF128PUS.bam	1726124970	ENCODE BAM
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF128PUS.bam.bai	2190784	BAM index
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF243CLW.bam	1016897309	ENCODE BAM
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF243CLW.bam.bai	3301608	BAM index
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF304ADA.bam	3285261599	ENCODE BAM
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF304ADA.bam.bai	2466720	BAM index
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF370ADM.bam	2548603169	ENCODE BAM
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF370ADM.bam.bai	3001216	BAM index
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF513GGQ.bam	4063298230	ENCODE BAM
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF513GGQ.bam.bai	2844696	BAM index
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF675YNM.bam	1555511494	ENCODE BAM
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF675YNM.bam.bai	2320000	BAM index
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF710SYI.bam	1412554583	ENCODE BAM
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF710SYI.bam.bai	2104648	BAM index
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF921MVX.bam	2799197051	ENCODE BAM
+/project/compbio-lab/mfa76/epi4d_conversion/data/bam/ENCFF921MVX.bam.bai	2539136	BAM index
+/project/compbio-lab/mfa76/epi4d_conversion/data/bw/SRX10187520.bw	356332198	ChIP-Atlas bigWig
+/project/compbio-lab/mfa76/epi4d_conversion/data/bw/SRX10475140.bw	552811219	ChIP-Atlas bigWig
+/project/compbio-lab/mfa76/epi4d_conversion/data/bw/SRX10976518.bw	495528010	ChIP-Atlas bigWig
+/project/compbio-lab/mfa76/epi4d_conversion/data/bw/SRX13006641.bw	309836084	ChIP-Atlas bigWig
+/project/compbio-lab/mfa76/epi4d_conversion/data/bw/SRX213495.bw	209019540	ChIP-Atlas bigWig
+/project/compbio-lab/mfa76/epi4d_conversion/data/bw/SRX2636010.bw	291300696	ChIP-Atlas bigWig
+/project/compbio-lab/mfa76/epi4d_conversion/data/bw/SRX3322800.bw	621613926	ChIP-Atlas bigWig
+/project/compbio-lab/mfa76/epi4d_conversion/data/bw/SRX7509294.bw	320823338	ChIP-Atlas bigWig
+/project/compbio-lab/mfa76/epi4d_conversion/data/ref/exclusion_ENCFF356LFX.bed.gz	8211	other
+/project/compbio-lab/mfa76/epi4d_conversion/data/ref/k100.umap.bed.gz	1870831	Umap
+/project/compbio-lab/mfa76/epi4d_conversion/data/ref/k24.umap.bed.gz	40116283	Umap
+/project/compbio-lab/mfa76/epi4d_conversion/data/ref/k36.umap.bed.gz	18933698	Umap
+/project/compbio-lab/mfa76/epi4d_conversion/data/ref/k50.umap.bed.gz	7969055	Umap
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX10187520.npz	41694600	track arrays
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX10187520.npz.json	4724	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX10475140.npz	42696691	track arrays
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX10475140.npz.json	4822	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX10976518.npz	49535628	track arrays
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX10976518.npz.json	4764	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX13006641.npz	27381397	track arrays
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX13006641.npz.json	4824	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX213495.npz	32165689	track arrays
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX213495.npz.json	4720	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX2636010.npz	34946348	track arrays
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX2636010.npz.json	4724	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX3322800.npz	45972095	track arrays
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX3322800.npz.json	4806	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX7509294.npz	40276067	track arrays
+/project/compbio-lab/mfa76/epi4d_conversion/out/cost/SRX7509294.npz.json	4727	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/predictd.tsv	157	other
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10187520.it2.json	16833	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10187520.it2.metrics.tsv	9521	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10187520.it3.json	17610	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10187520.it3.metrics.tsv	10066	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10187520.pilot.json	16790	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10187520.pilot.metrics.tsv	4470	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10475140.it2.json	10817	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10475140.it2.metrics.tsv	3755	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10475140.it3.json	11724	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10475140.it3.metrics.tsv	5258	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10475140.pilot.json	10816	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10475140.pilot.metrics.tsv	2696	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10976518.it2.json	17262	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10976518.it2.metrics.tsv	9678	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10976518.it3.json	18091	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10976518.it3.metrics.tsv	10264	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10976518.pilot.json	17218	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX10976518.pilot.metrics.tsv	4349	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX13006641.it2.json	11391	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX13006641.it2.metrics.tsv	3807	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX13006641.it3.json	12319	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX13006641.it3.metrics.tsv	5328	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX13006641.pilot.json	11397	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX13006641.pilot.metrics.tsv	2748	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX213495.genome.json	36431	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX213495.genome.npz	8244542864	track arrays
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX213495.it2.json	16659	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX213495.it2.metrics.tsv	9493	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX213495.it3.json	17416	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX213495.it3.metrics.tsv	10047	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX213495.pilot.json	16612	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX213495.pilot.metrics.tsv	4418	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX2636010.genome.json	38110	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX2636010.genome.npz	8244542864	track arrays
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX2636010.it2.json	16837	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX2636010.it2.metrics.tsv	9486	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX2636010.it3.json	17623	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX2636010.it3.metrics.tsv	10049	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX2636010.pilot.json	16791	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX2636010.pilot.metrics.tsv	4454	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX3322800.it2.json	17712	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX3322800.it2.metrics.tsv	9333	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX3322800.it3.json	18617	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX3322800.it3.metrics.tsv	9920	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX3322800.pilot.json	17665	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX3322800.pilot.metrics.tsv	6522	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX7509294.it2.json	16833	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX7509294.it2.metrics.tsv	9210	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX7509294.it3.json	17600	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX7509294.it3.metrics.tsv	9746	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX7509294.pilot.json	16784	build facts
+/project/compbio-lab/mfa76/epi4d_conversion/out/SRX7509294.pilot.metrics.tsv	6435	metric table
+/project/compbio-lab/mfa76/epi4d_conversion/work/cost_args.tsv	190	other
+/project/compbio-lab/mfa76/epi4d_conversion/work/dev_pairs.tsv	1377	other
+/project/compbio-lab/mfa76/epi4d_conversion/work/diag_span.py	938	other
+/project/compbio-lab/mfa76/epi4d_conversion/work/enc_fraglen_by_target.tsv	77496	other
+/project/compbio-lab/mfa76/epi4d_conversion/work/enc_fraglen_dev.tsv	319	other
+/project/compbio-lab/mfa76/epi4d_conversion/work/heldout_pairs.tsv	904	other
+/project/compbio-lab/mfa76/epi4d_conversion/work/pairs_all2.tsv.gz	1009586	other
+/project/compbio-lab/mfa76/epi4d_conversion/work/select_log.tsv	4219	other

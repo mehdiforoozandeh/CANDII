@@ -1,0 +1,266 @@
+"""ChIP-Atlas bigWig -> Epi4D count space (fragment-extended pileup at bin centres 25i+12).
+
+The ChIP-Atlas v1 bigWig holds c(x) = 1e6/N x D(x), where D(x) is the number of deduplicated alignments
+whose aligned extent covers base x (bedtools genomecov -bg -scale 1e6/N, no extension; R1 section 2).
+The recipe:
+  1. N = 1e6 / (smallest nonzero value)                       [denormalize]
+  2. D = round(c N / 1e6)                                       integer coverage per base
+  3. leftmost read positions n(x) by a tolerant left-to-right decoder of dD(x) = n(x) - n(x-L)  [decode]
+  4. one box per read, by the extension VARIANT, piled up and sampled at 25i+12                 [extend]
+
+Extension variants (strand is unknown in the bigWig):
+  center   box of d bp centred on the read centre (the 'symmetric-extension recipe' of VISION section 6)
+  half     the mean of the plus and the minus extension (weight 0.5 each); not an integer
+  random   each read gets a random strand (binomial split of the reads at one position); integer
+  local    each read gets a strand by the local evidence: P(+) is the share of the read density at
+           l + (d - L) (where the opposite-strand reads of a fragment pile sit for a plus read) over that
+           density plus the density at l - (d - L); then a binomial split; integer
+  localpK  local with a pseudo-count of K x the mean read count per window on each side (K = 1, 4), so that
+           sparse background reads stay near P(+) = 0.5
+For ATAC-seq and DNase-seq ('cut' mode) the box is the 150 bp window centred on the cut; the cut is the
+5' end (+4 / -5 Tn5 shift for ATAC-seq). 'center' then centres the window on the read centre.
+
+CLI:
+  python recipe.py in.bw out.npz --mode chip --L 36 --d 179 --variant center [--chroms chr1,chr8,chr21]
+writes one int32 (float32 for 'half') array per chromosome: the 25 bp counts.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import time
+
+import numpy as np
+
+from numba import njit
+
+RES = 25
+OFF = 12
+WIN = 150            # ATAC/DNase window, centred on the cut
+TN5 = (4, -5)        # ATAC-seq shift of the + 5' end and of the - 5' end
+VARIANTS = ("center", "half", "random", "local", "localp1", "localp4")
+CHROMS_PILOT = ("chr1", "chr8", "chr21")
+CHROMS_ALL = tuple(f"chr{i}" for i in range(1, 23)) + ("chrX",)
+
+
+# ----------------------------------------------------------------------------- 1, 2: de-normalize
+def min_nonzero(bw, chroms) -> float:
+    """Smallest nonzero value over the given chromosomes. The ChIP-Atlas files hold zero-valued intervals
+    (header minVal is 0), so the header cannot be used."""
+    m = math.inf
+    for c in chroms:
+        iv = bw.intervals(c)
+        if iv:
+            v = np.fromiter((t[2] for t in iv), np.float64, len(iv))
+            v = v[v > 0]
+            if v.size:
+                m = min(m, float(v.min()))
+    return m
+
+
+def bw_chrom(bw, chrom) -> np.ndarray:
+    """Per-base values of one chromosome, float64, zeros where the bigWig has no interval."""
+    x = np.asarray(bw.values(chrom, 0, bw.chroms()[chrom], numpy=True), dtype=np.float64)
+    return np.nan_to_num(x, nan=0.0)
+
+
+def denormalize(c: np.ndarray, N: float):
+    """D = round(c N / 1e6); returns D (int32) and the share of nonzero bases within 0.01 of an integer."""
+    y = c * (N / 1e6)
+    D = np.rint(y)
+    nz = c != 0
+    share = float((np.abs(y[nz] - D[nz]) <= 0.01).mean()) if nz.any() else float("nan")
+    return D.astype(np.int32), share
+
+
+# ----------------------------------------------------------------------------- 3: decode
+@njit(cache=True)
+def _decode(D, L):
+    G = D.size
+    n = np.zeros(G, np.int32)
+    sched = np.zeros(G + L + 2, np.int32)     # reads scheduled to end (coverage drop) at position x
+    prev = 0
+    cancelled = 0
+    unresolved = 0
+    for x in range(G):
+        dd = D[x] - prev
+        prev = D[x]
+        v = dd + sched[x]                     # starts at x = observed change + scheduled ends at x
+        if v > 0:
+            n[x] = v
+            sched[x + L] += v
+        elif v < 0:                           # more drops than scheduled: some reads were shorter than L
+            k = -v
+            y = x + 1
+            while k > 0 and y <= x + L:
+                c = sched[y] if sched[y] < k else k
+                sched[y] -= c
+                k -= c
+                y += 1
+            cancelled += -v - k
+            unresolved += k
+    return n, cancelled, unresolved
+
+
+def decode(D: np.ndarray, L: int):
+    """Leftmost positions n (int32 per base) and decoder statistics."""
+    n, canc, unres = _decode(D.astype(np.int32), int(L))
+    R = pile_boxes(n, 0, L, D.size)
+    m = (D > 0) | (R > 0)
+    eq = float((R[m] == D[m]).mean()) if m.any() else float("nan")
+    reads = int(n.sum())
+    return n, dict(reads=reads, cancelled=int(canc), unresolved=int(unres),
+                   share_corrected=(canc + unres) / max(reads, 1), share_bases_rebuilt_equal=eq)
+
+
+def best_L(D: np.ndarray, L0: int, span=range(-3, 4), max_bases=20_000_000):
+    """Pick the span L near L0 whose decoding rebuilds D best on the first max_bases nonzero region."""
+    nz = np.flatnonzero(D)
+    if nz.size == 0:
+        return L0, {}
+    a = int(nz[0]); b = min(D.size, a + max_bases)
+    sub = D[a:b]
+    out = {}
+    for k in span:
+        L = L0 + k
+        if L < 10:
+            continue
+        out[L] = decode(sub, L)[1]["share_bases_rebuilt_equal"]
+    return max(out, key=out.get), out
+
+
+# ----------------------------------------------------------------------------- 4: extend
+def pile_boxes(n, off, width, G, weights=None):
+    """Pileup of boxes [x+off, x+off+width) weighted by n[x] (counts per position), length G."""
+    w = n if weights is None else weights
+    pos = np.flatnonzero(w)
+    a = np.clip(pos + off, 0, G); b = np.clip(pos + off + width, 0, G)
+    v = w[pos].astype(np.float64)
+    d = np.bincount(a, v, minlength=G + 1) - np.bincount(b, v, minlength=G + 1)
+    x = np.cumsum(d)[:G]
+    return x if w.dtype.kind == "f" else np.rint(x).astype(np.int64)
+
+
+def pile_centres(starts, width, G, weights=None):
+    """Pileup of boxes [s, s+width) sampled at the bin centres 25i+12 only, without a per-base array.
+    value(q) = weight of boxes with s <= q minus weight of boxes with s + width <= q."""
+    nb = G // RES
+    q = np.arange(nb, dtype=np.int64) * RES + OFF
+    o = np.argsort(starts, kind="stable")
+    s = np.asarray(starts)[o]
+    w = np.ones(s.size) if weights is None else np.asarray(weights, np.float64)[o]
+    cw = np.concatenate([[0.0], np.cumsum(w)])
+    # clipping at 0 (MACS2 clips the start) does not change which centres a box covers
+    return cw[np.searchsorted(s, q, "right")] - cw[np.searchsorted(s + width, q, "right")]
+
+
+def bins(x: np.ndarray) -> np.ndarray:
+    """Sample a per-base array at the bin centres 25i+12 (the last partial bin is dropped)."""
+    nb = x.size // RES
+    return x[OFF:nb * RES:RES][:nb]
+
+
+def plus_minus_boxes(L, d, mode):
+    """(offset, width) of the box for a + read and for a - read, relative to the leftmost base l.
+    chip: MACS2 shift 0 extsize d:  + [l, l+d);  - [l+L-d, l+L)
+    cut : shift -75 extsize 150 around the 5' cut; ATAC adds the Tn5 shift.
+          + 5' at l (+4): [l+4-75, l+4+75);  - pos = end = l+L (-5): [l+L-5-75, l+L-5+75)"""
+    if mode == "chip":
+        return (0, d), (L - d, d)
+    if mode == "atac":
+        return (TN5[0] - WIN // 2, WIN), (L + TN5[1] - WIN // 2, WIN)
+    if mode == "dnase":
+        return (-WIN // 2, WIN), (L - WIN // 2, WIN)
+    raise ValueError(mode)
+
+
+def local_plus_share(n, pos, L, d, smooth=51, prior=0.0):
+    """P(+) for the reads at positions pos: the read count in a smooth-bp window at pos + (d - L), over that
+    count plus the count at pos - (d - L). The opposite-strand reads of a plus read's fragments sit at
+    l + d - L; those of a minus read's fragments sit at l - (d - L)."""
+    g = max(d - L, 1)
+    G = n.size
+    cs = np.concatenate([[0.0], np.cumsum(n, dtype=np.float64)])
+    h = smooth // 2
+    win = lambda c: cs[np.clip(c + h + 1, 0, G)] - cs[np.clip(c - h, 0, G)]  # noqa: E731
+    right = win(pos + g); left = win(pos - g)
+    if prior:                   # pseudo-count: prior x the chromosome's mean read count per window
+        a = prior * cs[-1] / G * smooth
+        return (right + a) / (right + left + 2 * a)
+    s = right + left
+    return np.where(s > 0, right / np.where(s > 0, s, 1), 0.5)
+
+
+def extend_bins(n: np.ndarray, L: int, d: int, mode: str, variant: str, seed: int = 0,
+                frag_for_local: int | None = None):
+    """25 bp bins (int32, float32 for 'half') of the extended pileup of one chromosome from leftmost
+    positions n (counts per base)."""
+    G = n.size
+    pos = np.flatnonzero(n)
+    cnt = n[pos].astype(np.float64)
+    (op, wp), (om, wm) = plus_minus_boxes(L, d, mode)
+    if variant == "center":
+        w = d if mode == "chip" else WIN
+        return np.rint(pile_centres(pos + int(round(L / 2 - w / 2)), w, G, cnt)).astype(np.int32)
+    if variant == "half":
+        return (0.5 * (pile_centres(pos + op, wp, G, cnt) + pile_centres(pos + om, wm, G, cnt))).astype(np.float32)
+    rng = np.random.default_rng(seed)
+    if variant == "random":
+        p = np.full(pos.size, 0.5)
+    elif variant == "local":
+        p = local_plus_share(n, pos, L, frag_for_local or d)
+    elif variant.startswith("localp"):          # localp1, localp4: local with a prior of 1 or 4 x mean density
+        p = local_plus_share(n, pos, L, frag_for_local or d, prior=float(variant[6:]))
+    else:
+        raise ValueError(variant)
+    k = rng.binomial(n[pos], p).astype(np.float64)
+    x = pile_centres(pos + op, wp, G, k) + pile_centres(pos + om, wm, G, cnt - k)
+    return np.rint(x).astype(np.int32)
+
+
+def convert_chrom(D, L, d, mode, variants=VARIANTS, seed=0, decode_L=None):
+    """D (integer coverage per base) -> {variant: 25 bp bins}, decoder stats."""
+    n, st = decode(D, decode_L or L)
+    out = {}
+    for i, v in enumerate(variants):
+        out[v] = extend_bins(n, decode_L or L, d, mode, v, seed=seed + i)
+    return out, st
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("bigwig"); ap.add_argument("out_npz")
+    ap.add_argument("--mode", choices=("chip", "atac", "dnase"), required=True)
+    ap.add_argument("--L", type=int, required=True, help="read length (aligned span)")
+    ap.add_argument("--d", type=int, default=150, help="fragment length for chip mode")
+    ap.add_argument("--variant", default=None, choices=VARIANTS,
+                    help="default: localp1 for chip, random for atac and dnase (METHODS.md section 3)")
+    ap.add_argument("--chroms", default=",".join(CHROMS_ALL))
+    ap.add_argument("--fit-L", action="store_true", help="choose L in L-3..L+3 by the rebuild check")
+    a = ap.parse_args()
+    if a.variant is None:
+        a.variant = "localp1" if a.mode == "chip" else "random"
+    import pyBigWig
+    t0 = time.time()
+    bw = pyBigWig.open(a.bigwig)
+    chroms = [c for c in a.chroms.split(",") if c in bw.chroms()]
+    mn = min_nonzero(bw, chroms[-1:])
+    N = 1e6 / mn
+    res, meta = {}, dict(N=N, min_nonzero=mn, chroms={})
+    L = a.L
+    for c in chroms:
+        D, share = denormalize(bw_chrom(bw, c), N)
+        if a.fit_L and c == chroms[0]:
+            L, tried = best_L(D, a.L); meta["L_fit"] = dict(chosen=L, tried=tried)
+        o, st = convert_chrom(D, L, a.d, a.mode, (a.variant,))
+        res[c] = o[a.variant]
+        meta["chroms"][c] = dict(integer_share=share, **st)
+    np.savez_compressed(a.out_npz, **res)
+    meta["seconds"] = time.time() - t0
+    json.dump(meta, open(a.out_npz + ".json", "w"), indent=1)
+    print(json.dumps({k: v for k, v in meta.items() if k != "chroms"}))
+
+
+if __name__ == "__main__":
+    main()

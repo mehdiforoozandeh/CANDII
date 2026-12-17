@@ -1,0 +1,207 @@
+# Methods: conversion of ChIP-Atlas bigWig files into the Epi4D count space
+
+Written 2026-12-16. This is the full record of the conversion check, for reuse in the methods and supplement of a manuscript. `REPORT.md` is the short summary. Every number names its source file. Paths in `results/` and `scripts/` are relative to `cruxvault/INSTRUCTIONS/Epi4D/conversion_check/`. Cluster paths are on Solar, under `/project/compbio-lab/mfa76/epi4d_conversion/` (call this the work folder, `W`).
+
+The development analysis covers 8 calibration pairs on chr1, chr8 and chr21. Section 8.2 gives the genome-wide run. No pass or fail is declared: the PI has not frozen the pass rule of VISION section 7. The held-out set was chosen by a written rule before any download and was not opened.
+
+## 1. The problem and the two count spaces
+
+Epi4D stores one integer count per 25 bp bin i and per measurement. The bin value is the **fragment-extended pileup** at the bin centre, base 25i + 12 (0-based), i.e. the number of extended reads that cover that base (`cruxvault/INSTRUCTIONS/BigDataSet-Dec01/SPEC.md`, section 4; VISION section 6). A read is placed at its 5' base p and extended as MACS2 does in BED mode without `--SPMR`:
+- ChIP-seq (histone marks, transcription factors, controls): shift 0, extension d, i.e. the box [p, p + d) on the plus strand and [e - d, e) on the minus strand, where e is the read's end coordinate (exclusive). d is the cross-correlation fragment length of the experiment.
+- ATAC-seq: Tn5 shift, i.e. p + 4 on plus and e - 5 on minus, then the 150 bp window [cut - 75, cut + 75).
+- DNase-seq: the 150 bp window [cut - 75, cut + 75) around the 5' cut (p on plus, e on minus).
+- Paired-end mates are extended one by one (BED mode), so a fragment counts twice.
+- Boxes that start below 0 are clipped at 0.
+
+ChIP-Atlas serves the **unextended read coverage** in reads per million: c(x) = (1e6 / N) x D(x), where D(x) is the number of deduplicated alignments whose aligned extent covers base x, and N is the number of those alignments (section 2). D carries no strand and no extension. The task is to map c to the Epi4D pileup.
+
+Notation used below: l is the leftmost aligned base of a read, L its aligned span (the read length for end-to-end alignments), n(x) the number of reads with leftmost base x, d the fragment length.
+
+## 2. What ChIP-Atlas serves, and its pipeline
+
+Sources, read on 2026-12-16 (`../evidence/R1_chipatlas.md`):
+- Wiki: https://github.com/inutano/chip-atlas/wiki (lines 593-682, file URL patterns).
+- v1 per-experiment script: https://github.com/shinyaoki/chipatlas/blob/master/sh/sraTailor.sh (last push 2019-08-02).
+- v2 plan: https://github.com/inutano/chip-atlas-pipeline-v2.
+- Metadata: https://chip-atlas.dbcls.jp/data/metadata/experimentList.tab (Last-Modified 2026-12-05).
+- bigWig URL pattern: `https://chip-atlas.dbcls.jp/data/hg38/eachData/bw/<SRX>.bw`.
+
+v1 pipeline (all current hg38 files): Bowtie2 2.2.2 end-to-end, default settings, `--no-unal`; no mapping-quality filter; `samtools rmdup` (0.1.19; `-s` for single-end); N = `samtools view -c` of the deduplicated BAM, so each mate counts; `bedtools genomecov -bg -ibam -scale 1e6/N` (bedtools 2.17.0) with no extension; `bedGraphToBigWig` at base resolution. No adapter trimming.
+
+Measured here:
+- The bigWig files hold zero-valued intervals, so the header minVal is 0. The smallest nonzero value must come from the intervals (`scripts/recipe.py`, `min_nonzero`).
+- N from the smallest nonzero value equals 2 x spots x (% mapped / 100) x (1 - % duplicates / 100) of experimentList.tab within 0.1% for both ChIP-seq paired-end pairs (H3K27ac: 2 x 27,804,956 x 0.986 x 0.955 = 52.37 M against 52,374,942; POLR2A: 2 x 40,467,274 x 0.892 x 0.968 = 69.88 M against 69,937,408; `results/dev_pairs.tsv`, `results/metrics_it3.tsv` column N_ca). So both mates are in the coverage.
+- The decoder (section 3) rebuilds 98.1% of the covered bases of the ChIP-seq PE bigWig with one span L = 101 (`results/metrics_it3.tsv`, t3_rebuilt_equal_min of SRX10976518). So each mate is covered over its own span; the insert is not filled.
+
+## 3. The recipe (final form)
+
+Code: `scripts/recipe.py`, functions named in brackets. CLI: `python recipe.py in.bw out.npz --mode {chip,atac,dnase} --L <read length> --d <fragment length> --variant {localp1,random,...} [--chroms ...] [--fit-L]`. The output is one array per chromosome of 25 bp bin counts (int32).
+
+1. **N** [`min_nonzero`]: N = 1e6 / m, where m is the smallest positive interval value of the bigWig (on chrX in the CLI; on chr21 in `build_pair.py`).
+2. **Integer coverage** [`bw_chrom`, `denormalize`]: D(x) = round(c(x) N / 1e6). The check statistic is the share of nonzero bases with |c N / 1e6 - D| <= 0.01.
+3. **Read span L**: the read length of experimentList/SRA metadata. `best_L` checks L - 3 ... L + 3 by the rebuild test (step 4) on the first 20 Mb of covered bases of one chromosome and keeps the best. In all 8 pairs it kept the metadata L (`results/metrics_it3.tsv`, L_ca).
+4. **Leftmost positions** [`decode`, numba kernel `_decode`]: scan x left to right with a schedule of expected read ends. At x, v = (D(x) - D(x - 1)) + (reads scheduled to end at x). If v > 0, set n(x) = v and schedule v ends at x + L. If v < 0, more reads ended than expected (shorter spans): cancel the -v nearest pending ends in (x, x + L]. The statistics are the share of reads that needed a correction ("share_corrected") and the share of bases with D(x) > 0 or R(x) > 0 where the coverage R rebuilt from n with span L equals D ("share_bases_rebuilt_equal").
+5. **Strand** [`extend_bins`, `local_plus_share`]:
+   - ChIP-seq (final: variant `localp1`): P(+) at position l = (R + a) / (R + Lf + 2a), where R = reads with leftmost base in the 51 bp window centred at l + (d - L), Lf = the same at l - (d - L), and a = 1 x (mean reads per base of the chromosome) x 51. The n(l) reads at l are split by a binomial draw with P(+). The opposite-strand reads of a plus read's fragments sit near l + d - L; this is the evidence.
+   - ATAC-seq and DNase-seq (final: variant `random`): binomial split with P(+) = 0.5.
+   - Random seed: `numpy.random.default_rng(seed)`; `build_pair.py` uses seed = 17 + the variant's index in the variant list; the CLI uses seed 0.
+6. **Boxes and sampling** [`plus_minus_boxes`, `pile_centres`]: plus reads get the box of section 1 with p = l; minus reads with e = l + L. The pileup is evaluated only at the bin centres 25i + 12: value(q) = (boxes with start <= q) - (boxes with start + width <= q), by binary search over sorted starts. Bins run to floor(chromosome length / 25).
+7. **Fragment length d** (ChIP-seq): the median of ENCODE's `estimated_fragment_len` (`ChipAlignmentEnrichmentQualityMetric`) over released GRCh38 `alignments` BAMs of the same target (`scripts/encode_fraglen.py assays`; `results/enc_fraglen_by_target.tsv`): H3K27me3 190 (460 BAMs), H3K9me3 195 (404), H3K36me3 190 (420), H3K4me1 200 (438), H3K4me3 200 (651), H3K27ac 215 (543), H3K9ac 205 (136), H3K4me2 200 (153), H3K79me2 190 (94), H4K20me1 200 (110), H2AFZ 185 (91), CTCF 180 (652), POLR2A 132.5 (188). A target with fewer than 20 BAMs falls back to the T400 class value (broad 179, narrow 150; transcription factors 150, an assumption) (`scripts/build_pair.py`, `per_assay_d`).
+8. **Depth covariates**: N (step 1), and the mappable mass, i.e. the sum of the track over bins with at least half of their 25 bases in Umap uniquely mappable regions (k = the largest of 24, 36, 50, 100 not above L; https://bismap.hoffmanlab.org/raw/hg38/k<k>.umap.bed.gz). Low-mappability bins are masked in every comparison of track 3 (section 9).
+
+Per-assay settings: chip mode for histone marks, CTCF, POLR2A and controls, with d from step 7 and variant `localp1`; atac mode (Tn5 shift, 150 bp window) and dnase mode (150 bp window), variant `random`, no d.
+
+## 4. Variants tested
+
+Every variant is a named option in one code path (`scripts/recipe.py`, `scripts/build_pair.py`). Tables: `results/variants_pilot.tsv`, `results/variants_it2.tsv`, `results/variants_it3.tsv` (medians over pairs per group, chip = 6 pairs, cut = 2 pairs; counts of pairs inside the proposed bands). Per pair: `results/metrics_<iteration>.tsv`.
+
+Track names: `t2_<variant>_<d kind>` and `t3_<variant>_<d kind>`; suffix `@mm` means depth by mappable mass; `t3cap<k>` means a cap of k reads per leftmost position before the extension.
+
+| dimension | options | result (ChIP-seq track 3 unless named) |
+|---|---|---|
+| strand / box | `center` (box of d on the read centre, VISION section 6); `half` (0.5 weight on each strand; not integer); `random`; `local` (no prior); `localp1`, `localp4` (prior a of 1 or 4 window means) | `localp1` best nMSE with background variance/mean near 1 (it3: nMSE/floor 0.43, summit 0.94, variance/mean 1.07); `local` over-disperses (1.18); `localp4` 1.02 but summit 0.91; `center` summit 0.86; `half` under-disperses (0.74 in it2, `t3|half_oracle@mm`); `random` nMSE/floor 0.54. Cut assays: `random` and `center` best; `local*` worse (summit 0.74 to 0.82) because the cut-assay fragment-length prior does not hold |
+| d kind | `assay` (T400 class value in the pilot; ENCODE per-target median from it2 on); `oracle` (the reference's own d); `est` (from the bigWig, below) | per-target median: 0.43 against oracle 0.40 (nMSE/floor); `est` failed: 0.49 to 1.91 |
+| d estimate from the bigWig | autocorrelation of the decoded leftmost positions, detrended by a 101-lag running median, lags within 3 of a multiple of L masked, argmax of d in [50, 400] | estimates 111 to 339 bp against 100 to 260 bp (`metrics_it3.tsv`, d_est_t3 and d_ref); the autocorrelation shows only the decoder echo at multiples of L (pilot JSONs, `autocorr_t3_head`) |
+| depth | N; mappable mass | mappable mass: peak mass 0.92 against 0.80 (centre box) |
+| duplicate cap | none; 1; 2 reads per leftmost position | cap 1 raised nMSE/floor to 0.69 to 1.28; cap 2 to 0.39 to 0.73. Cut assays: variance/mean fell from 2.1 to 1.0 to 1.5, but peak mass fell to 0.53 to 0.76 and nMSE/floor rose 3x to 6x (`variants_it3.tsv`) |
+| unextended coverage | `cov` (D at the bin centre, no recipe) | nMSE/floor 5.7 to 6.1; mass d/L too small |
+
+Iterations (each a full rebuild of 8 pairs on chr1, chr8, chr21):
+
+| iteration | change | jobs | wall time per pair | CPU-seconds, all pairs |
+|---|---|---|---|---|
+| pilot | first recipe, own cross-correlation d for the reference, T400 d | 515543 | 8.5 to 19.8 min | 14,892 |
+| it2 | ENCODE d for the reference; per-target d; `localp1`, `localp4`; p-score cap; Umap k by L; mappable-mass depth | 515555 | 9.8 to 25.6 min | 20,294 |
+| it3 | duplicate caps; per-position read histograms | 515564 (+515620) | 10.7 to 48.6 min | 37,628 |
+
+Source: `results/sacct_dev.tsv` (CPUTimeRAW summed). The it3 wall time was dominated by the metric step (scipy `poisson.logsf` on 10 M bins per track); replacing it with `scipy.special.pdtrc` and falling back to `logsf` only for p < 1e-300 cut the metric step of one pair from about 45 min to 6 min 20 s (job 515620; maximum difference 1.4e-14 on a 2 M-bin test).
+
+Stopping rule: two rounds without a gain larger than the floor. it2 brought large gains (section 8). it3 (caps) brought no gain for any pair. A fourth round was not run: the cut-assay shortfall is a read-set difference (section 9), which a count-space transform cannot undo.
+
+## 5. Development pairs and held-out list
+
+**Candidate table.** ChIP-Atlas x ENCODE rows that share a read-set component in the survey table `1_survey_all_experiments.tsv.gz` (branch `origin/data-acquisition/t405-epi4d-build`, `cruxvault/INSTRUCTIONS/BigDataSet-Dec01/metadata/`), 12,180 rows, joined to the experimentList.tab processing log (spots, % mapped, % duplicates). On Solar: `W/work/pairs_all2.tsv.gz`.
+
+**Rule** (`scripts/select_pairs.py`, written before any download): every ChIP-Atlas run is an ENCODE run of the experiment; 10 M to 60 M ChIP-Atlas spots (80 M for ATAC-seq and DNase-seq); one ENCODE biological replicate whose SRA runs equal the SRX's runs (ENCODE fastq `dbxrefs`); a released GRCh38 `alignments` BAM of that replicate (the newest); the ChIP-Atlas bigWig answers HTTP 200. Order: a random permutation of the eligible rows of a class (numpy seed 1 for development, 20261216 for held-out); the first row that resolves is taken, at most 25 tries. Log: `results/select_log.tsv`.
+
+Development pairs (`results/dev_pairs.tsv`, `results/enc_fraglen_dev.tsv`):
+
+| class (why chosen) | ChIP-Atlas SRX | ENCODE experiment / replicate / BAM | assay | biosample | layout, L | ChIP-Atlas spots / % mapped / % dup | ENCODE reads in BAM | ENCODE d |
+|---|---|---|---|---|---|---|---|---|
+| single-end 36 bp broad mark | SRX213495 | ENCSR954ZUG / 1 / ENCFF243CLW | H3K27me3 | muscle of leg | SE 36 | 38.5 M / 75.3 / 6.9 | 21,161,578 | 170 |
+| single-end 50-76 bp H3K4me3 | SRX2636010 | ENCSR515PKY / 2 / ENCFF710SYI | H3K4me3 | smooth muscle cell | SE 76 | 30.4 M / 97.1 / 4.8 | 25,268,301 | 205 |
+| single-end H3K27ac | SRX10187520 | ENCSR531VWS / 1 / ENCFF128PUS | H3K27ac | skin epidermis | SE 76 | 37.0 M / 98.1 / 6.3 | 30,641,023 | 245 |
+| paired-end histone mark | SRX10976518 | ENCSR637ISS / 1 / ENCFF304ADA | H3K27ac | foreskin keratinocyte | PE 101 | 27.8 M / 98.6 / 4.5 | 47,292,934 | 260 |
+| CTCF | SRX7509294 | ENCSR230ORT / 2 / ENCFF675YNM | CTCF | prostate gland | SE 76 | 32.5 M / 98.3 / 3.2 | 27,605,038 | 215 |
+| POLR2A | SRX3322800 | ENCSR930CPA / 1 / ENCFF921MVX | POLR2A | transverse colon | PE 76 | 40.5 M / 89.2 / 3.2 | 49,752,330 | 100 |
+| ATAC-seq, paired-end | SRX13006641 | ENCSR345XUN / 2 / ENCFF370ADM | ATAC-seq | HCT116 | PE 101 | 58.5 M / 54.5 / 28.8 | 51,454,554 | n/a |
+| DNase-seq | SRX10475140 | ENCSR730IHD / 1 / ENCFF513GGQ | DNase-seq | posterior cingulate gyrus | PE 76 | 61.1 M / 52.9 / 18.7 | 93,477,586 | n/a |
+
+"ENCODE reads in BAM" is the mapped record count of the BAM index (mates count). The ENCODE d is ENCODE's own `estimated_fragment_len` of the BAM. Our own strand cross-correlation on chr1, chr8 and chr21 gave 169, 211, 239, 276, 199, 104 bp in the same order (pilot JSONs, `xcor_d`), and MACS3 `predictd` gave 203, 257, 261, 265, 260, 185 bp (`results/predictd.tsv`, job 515552).
+
+Held-out list (`results/heldout_list.tsv`): 5 calibration pairs by the same rule with seed 20261216, excluding the development ENCODE experiments and cell types: H3K9me3 SE 51 (SRX2410031), H3K4me1 SE 51 (SRX2409784), CTCF PE 101 (SRX3322641), ATAC-seq PE 79 (SRX10660956), and H3K36me3 SE 36 (SRX2156857). H3K36me3 is a fallback class: the planned H3K4me3 PE class found no resolvable pair in 25 tries; the fallback was added before any download. Plus 5 ChIP-Atlas-only experiments (kept by the redundancy rule, test band, 15 M to 60 M reads, one seeded draw per design row of VISION section 7): SRX7267241 (H3K9me3 SE 36), SRX6367365 (H3K4me3 SE 51), SRX6780885 (H3K27ac SE 75), SRX24345799 (H3K27ac PE 150), SRX14286740 (ATAC-seq PE 151). Their reference needs SRA FASTQ realignment by our convention; it was not built.
+
+## 6. Reference, the three tracks, and the noise floor
+
+Code: `scripts/build_pair.py`. Reads: every BAM record with none of the flags 0x4, 0x100, 0x200, 0x400, 0x800 (the ENCODE BAMs are already filtered).
+- **Track 1, the reference**: the pileup of section 1 from the ENCODE BAM, with d = ENCODE's `estimated_fragment_len` of that BAM (from it2 on; the pilot used our own cross-correlation, which differed by -16 to +16 bp).
+- **Noise floor**: the reads split into two halves by `crc32(read name) & 1` (mates stay together); each half piled up the same way. The floor is the metric of 2 x half 1 against 2 x half 2, on the strata of the full reference. Recipe and reference share all reads, so their difference is bias; the floor is sampling noise at half depth.
+- **Track 2**: the same reads as unextended coverage [l, e) per record, scaled by 1e6 / N_ref, rounded to 6 significant digits (as bedtools prints a bedGraph), stored as float32 (as bigWig), then the recipe with N = 1e6 / float32(round6(1e6 / N_ref)) and L = the modal span of the BAM. It isolates the loss of the count space.
+- **Track 3**: the ChIP-Atlas bigWig, then the recipe. It adds the pipeline difference.
+- Track 3 is depth-matched before comparison, two ways: x N_ref / N_ca, and x (reference mass in mappable bins) / (track mass in mappable bins) (`@mm`).
+
+## 7. Metrics
+
+Code: `scripts/metrics.py`. Bins: 25 bp at 25i + 12 on the chromosomes of the run. Bins with any overlap with the ENCODE GRCh38 exclusion list ENCFF356LFX are dropped.
+
+Strata, all from the reference:
+- lowmap: fewer than 13 of the bin's 25 bases (share < 0.5) in Umap k uniquely mappable regions, k as in section 3 step 8.
+- peak: not lowmap and reference p-score >= 5.
+- flank: not lowmap, not peak, within 40 bins (1 kb) of a peak bin.
+- background: the other mappable bins.
+- Peak regions: maximal runs of consecutive peak bins.
+
+P-score (the MACS2 no-control rule at bin resolution; `src/candi/store/pval_from_counts.py`): lambda_i = max(lambda_bg, mean of the track over the 401 bins centred on i), lambda_bg = the track's mean over all kept bins; score_i = -log10 P(Poisson(lambda_i) > floor(x_i)), capped at 1000. Each track gets its own lambda. The 401-bin window crosses chromosome joins in the concatenated array (2 joins in about 10.6 M bins).
+
+For a track e against the reference t (sums over the named bins):
+- mass ratio per stratum: sum e / sum t.
+- nMSE in peak bins: sum (e - t)^2 / sum (t - mean t)^2.
+- summit ratio: per peak region, max e / max t (regions with max t > 0); the median over regions. Summit offset: |argmax e - argmax t| in bins, median.
+- background variance over mean: (var e / mean e) / (var t / mean t) over background bins.
+- p-score Pearson over mappable bins; peak-overlap F1 = 2 |A and B| / (|A| + |B|), A and B the mappable bins with p-score >= 2.
+- Pearson and Pearson of log1p over mappable bins; Spearman over 2,000,000 mappable bins drawn without replacement (numpy seed 0).
+- From the decoder (section 3 step 4): integer share; share corrected; share of bases rebuilt equal. For the reference BAM: share of reads whose span is not the modal span.
+
+Proposed bands of VISION section 7 (reported as counts of pairs inside them, not as a decision): integer share >= 0.999; off-modal reads <= 5%; rebuilt equal >= 99%; mass ratio 0.95 to 1.05; nMSE <= 2x floor; summit ratio 0.85 to 1.15; background variance/mean within 10% (0.9 to 1.1); p-score Pearson >= 0.95; F1 >= 0.85.
+
+## 8. Results
+
+### 8.1 Development, chr1, chr8, chr21
+
+Each pair keeps 17,307,771 bins on the three chromosomes after the exclusion list (`results/metrics_it3.tsv`, n_bins); 1.44 M to 2.18 M of them are lowmap, depending on k (lowmap_bins). Full table: `results/before_after_dev_chr1_8_21.tsv`.
+
+Track 3, final recipe (ChIP-seq: `localp1`, per-target d, mappable-mass depth; cut assays: `random`, mappable-mass depth), against the floor:
+
+| pair | floor nMSE | nMSE | peak mass | background mass | summit | variance/mean | p-score Pearson (floor) | F1 (floor) |
+|---|---|---|---|---|---|---|---|---|
+| H3K27me3 SE 36 | 0.293 | 0.190 | 0.840 | 1.024 | 0.756 | 0.840 | 0.745 (0.415) | 0.387 (0.238) |
+| H3K4me3 SE 76 | 0.230 | 0.094 | 0.977 | 1.007 | 0.970 | 1.141 | 0.965 (0.875) | 0.609 (0.270) |
+| H3K27ac SE 76 | 0.299 | 0.127 | 0.962 | 1.004 | 0.955 | 1.184 | 0.918 (0.743) | 0.574 (0.252) |
+| H3K27ac PE 101 | 0.221 | 0.053 | 0.947 | 1.010 | 0.931 | 1.001 | 0.858 (0.772) | 0.707 (0.267) |
+| CTCF SE 76 | 0.837 | 0.367 | 0.937 | 1.001 | 0.958 | 1.393 | 0.777 (0.359) | 0.401 (0.106) |
+| POLR2A PE 76 | 0.062 | 0.064 | 0.988 | 1.001 | 0.881 | 1.000 | 0.942 (0.925) | 0.676 (0.329) |
+| ATAC-seq PE 101 | 0.034 | 0.137 | 0.891 | 1.101 | 0.774 | 2.268 | 0.834 (0.940) | 0.725 (0.575) |
+| DNase-seq PE 76 | 0.140 | 0.120 | 0.843 | 1.062 | 0.863 | 1.906 | 0.830 (0.852) | 0.600 (0.413) |
+
+Track 2 (count-space loss alone) with the same recipe: nMSE 0.041 to 0.380, i.e. 0.28x to 2.4x the floor; with the reference's own d, the ChIP-seq median is 0.21x the floor (`results/variants_it3.tsv`, `t2|localp1_oracle`).
+
+Decoder and de-normalization (`results/metrics_it3.tsv`): integer share 1.0 on every chromosome of every bigWig. ChIP-Atlas share corrected: 0.006 to 0.037 for single-end and PE ChIP-seq except POLR2A (0.383); 0.259 (ATAC-seq) and 0.443 (DNase-seq). Rebuilt equal: 0.981 to 0.997 for ChIP-seq except POLR2A 0.930; 0.920 (ATAC-seq), 0.824 (DNase-seq). The ENCODE BAMs themselves have 0.0% to 1.2% off-modal reads for ChIP-seq except POLR2A (32.4%); 42.8% (ATAC-seq) and 68.8% (DNase-seq).
+
+Low-mappability bins: track 3 holds 3.6x (ATAC-seq) to 35x (H3K27ac PE) the reference mass there (`metrics_it3.tsv`, mass_ratio_lowmap of the final tracks).
+
+Gains per fix (ChIP-seq medians, track 3): see `REPORT.md`, table "Which failures were fixed"; sources `results/variants_pilot.tsv`, `results/variants_it3.tsv`.
+
+### 8.2 Genome-wide
+
+Not yet available. Job array 515632 (chr1 to chr22 and chrX; variants center, random, localp1; 110 GB, 2 CPUs per task) was running on 2026-12-16. Its tracks are built in 56 min per pair (SRX213495, 3,367 s); the metric step takes about 1 h genome-wide; the node runs 2 tasks at a time, so the 8 pairs finish about 8 h after the start (16:25 Pacific). When it ends: `python W/code/summarize.py W/out genome W/results`, then copy `metrics_genome.tsv` and `variants_genome.tsv` to `results/` and fill this section. The recipe cost alone, genome-wide, is in section 10.
+
+## 9. Known failure modes
+
+1. **Fragment length per experiment** (all ChIP-seq). A fixed per-target d gives a mass error of d_target / d_experiment: 0.83 to 1.32 on these pairs (section 5). The spread of ENCODE d within a target has an inter-quartile range of about 40 to 80 bp (`results/enc_fraglen_by_target.tsv`). No estimate from an unstranded bigWig worked (section 4).
+2. **Multi-mapped reads** (all; strongest for 36 bp reads). ChIP-Atlas has no mapping-quality filter. Low-mappability bins carry 3.6x to 35x the reference mass; N is inflated by the same reads, so depth by N under-states peaks. Mask the bins; use the mappable mass as the depth.
+3. **Cut assays from adapter-containing libraries** (ATAC-seq and DNase-seq, paired-end). ChIP-Atlas aligns end-to-end without trimming. Only 54.5% and 52.9% of spots mapped (`dev_pairs.tsv`), against 89.2% to 98.6% for the ChIP-seq pairs. Background variance/mean stays about 2x the reference, and ATAC-seq nMSE is 4.0x its floor. ChIP-Atlas holds fewer reads than the ENCODE BAM for these two (0.84x, 0.79x of the reference reads on chr1, chr8, chr21; `metrics_it3.tsv`, t3_reads_over_ref_reads). The reads lost are the short fragments; this was inferred, not measured.
+4. **Variable spans** (paired-end cut assays; ENCODE POLR2A). The decoder absorbs them but corrects 26% to 44% of reads; narrow summits lose up to 14% (POLR2A summit 0.88).
+5. **Broad marks with short reads** (H3K27me3 SE 36). Peak mass 0.84 and summit 0.76 after all fixes. The nMSE is still below the floor, because the floor of a broad mark at this depth is large.
+6. **Background over-dispersion of the local strand** (CTCF 1.39, H3K27ac SE 1.18). The prior of 1 window mean leaves some; a prior of 4 removes it at the cost of summit height (section 4).
+
+## 10. Software, commands, jobs, cost
+
+Environment: conda prefix `/project/compbio-lab/mfa76/envs/epi4d_conv` (built by job 515535 with miniforge mamba; numba added on 2026-12-16). Key versions (`results/env_key_versions.txt`): python 3.11.18, numpy 2.4.6, scipy 1.17.1, pandas 3.1.2, pysam 0.24.1, pybigwig 0.3.30, numba 0.68.1, samtools 1.25, htslib 1.25, bedtools 2.31.1, macs3 3.0.4. Full export: `results/env_epi4d_conv_export.txt`.
+
+Cluster: Solar (SFU), account compbio-lab, node cs-venus-03 (48 CPUs, 256 GB).
+
+Commands (all from `scripts/`, copied to `W/code/`):
+1. Candidate table: built locally from the survey table and experimentList.tab (pandas join on the read-set component; `W/work/pairs_all2.tsv.gz`).
+2. `python select_pairs.py pairs_all2.tsv.gz .` (Solar head node; ENCODE REST API, ChIP-Atlas HEAD requests, generic User-Agent).
+3. `sbatch download.sbatch` (job 515536; 7 min 7 s; 21 GB in `W/data`).
+4. `python encode_fraglen.py pairs dev_pairs.tsv enc_fraglen_dev.tsv`; `encode_fraglen.py assays enc_fraglen_by_target.tsv` (job 515554).
+5. `sbatch predictd.sbatch` (job 515552).
+6. `TAG=<tag> CHROMS=<list> EXTRA=<options> sbatch --array=0-7 pair.sbatch` (build_pair.py, then metrics.py): pilot 515543, it2 515555, it3 `EXTRA="--caps 1,2 --variants center,random,local,localp1,localp4"` 515564, genome `EXTRA="--no-est --variants center,random,localp1"` 515632.
+7. `python summarize.py W/out <tag> results/`.
+8. Recipe cost alone: `sbatch recipe_cost.sbatch` (job 515633).
+9. Synthetic checks (jobs 515668, 515669): `python test_recipe.py` simulates 200,000 reads of span 50 on 2 Mb with 1.5% odd spans; the decoder recovered the leftmost positions with 0.016 absolute error per read and corrected 4.5% of reads; the bin mass x 25 per read was 201.4 for every strand variant at d = 200; de-normalization of float32 coverage was exact (share 1.0). `python test_pile.py` compares the bin-centre pileup with a per-base pileup for every mode and variant on 30,000 random reads: maximum absolute difference 0.
+10. Everything at once, skip-if-exists: `bash W/code/runall.sh <tag>` (tag it3 or genome; it sets the build options of that round). Pilot and it2 used earlier states of `build_pair.py`; only it3 and genome are reproducible from the code as it is now.
+
+Cost (`results/sacct_dev.tsv`): see the iteration table in section 4. Peak memory per development task: 14.5 to 26.6 GB (MaxRSS). Recipe cost per bigWig genome-wide (job 515633, one CPU, 24 GB requested, all 8 bigWigs in series, 38 min 58 s in total, 4,676 CPU-seconds): 241 to 325 s wall time and 9.49 to 9.57 GB peak memory per bigWig (`results/recipe_cost.tsv`; `/usr/bin/time -v`). The time is mostly bigWig reading and the decoder; it grows with N only weakly (276 s at 27 M reads, 316 s at 70 M).
+
+Disk: `W/data` 21 GB (8 BAMs with index, 8 bigWigs, Umap k24/k36/k50/k100, exclusion list); `W/out` holds the per-pair npz files (pilot and it2 arrays deleted). Manifest: `results/MANIFEST.tsv`.
+
+## 11. What was not checked
+
+- The held-out set and the ChIP-Atlas-only experiments (needs the frozen rule; the ChIP-Atlas-only reference needs FASTQ realignment).
+- More than one pair per assay class, so the spread across experiments is unknown.
+- Controls (input), H3K36me3, H3K9me3, H3K4me1, H3K79me2, transcription factors other than CTCF, single-end ATAC-seq and DNase-seq, single-end reads of 100 bp or longer.
+- A MACS2 run: p-scores use the no-control Poisson rule on bins; peaks are reference bins with p-score >= 5.
+- ChIP-Atlas v2 files (fastp, bwa-mem2, MACS3): soft clips and trimming will break the fixed-span decoder.
+- Whether the lost reads of the cut assays are the short fragments (inferred from the mapping rates).
+- The effect of the recipe on a model trained with ChIP-Atlas rows.

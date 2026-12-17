@@ -1,0 +1,142 @@
+"""Pick the calibration pairs (development and held-out) by a fixed, written rule.
+
+A calibration pair is one ChIP-Atlas experiment (SRX) and the ENCODE biological replicate that holds
+exactly the same SRA runs, with a released GRCh38 filtered BAM ("alignments") for that replicate.
+
+Input : pairs_all2.tsv  (ChIP-Atlas x ENCODE rows that share a read-set component in the survey table
+        1_survey_all_experiments.tsv.gz, branch origin/data-acquisition/t405-epi4d-build, plus the
+        ChIP-Atlas experimentList.tab processing log: spots, % mapped, % duplicates).
+Output: dev_pairs.tsv, heldout_pairs.tsv, select_log.tsv
+
+The rule (written before any download):
+  eligible   = every ChIP-Atlas run is an ENCODE run of the experiment; 10 M <= ChIP-Atlas spots <= 60 M
+               (80 M for ATAC/DNase); one ENCODE biological replicate whose SRA runs equal the SRX runs;
+               a released GRCh38 'alignments' BAM of that one replicate; the ChIP-Atlas bigWig answers 200.
+  order      = random permutation of the eligible rows of a class, numpy seed below; the first row that
+               resolves is taken.
+  development classes: CLASSES_DEV, seed 1. A class with no resolvable pair in 25 tries is reported empty;
+               the held-out list then takes one fallback class (held_H3K36me3_SE).  held-out classes: CLASSES_HELD, seed 20261216, and any ENCODE
+               experiment or cell type used in development is excluded.
+"""
+import json, sys, time, urllib.request, urllib.error
+import numpy as np, pandas as pd
+
+UA = {"User-Agent": "epi4d-conversion-check/0.1 (research script)", "Accept": "application/json"}
+ENC = "https://www.encodeproject.org"
+CA_BW = "https://chip-atlas.dbcls.jp/data/hg38/eachData/bw/{}.bw"
+
+CLASSES_DEV = [  # name, assays, layout, read-length range
+    ("broad_SE36", ["H3K27me3", "H3K9me3"], "SE", (36, 36)),
+    ("H3K4me3_SE50-76", ["H3K4me3"], "SE", (50, 76)),
+    ("H3K27ac_SE", ["H3K27ac"], "SE", (36, 101)),
+    ("H3K27ac_PE", ["H3K27ac"], "PE", (36, 151)),
+    ("CTCF_SE", ["CTCF"], "SE", (36, 101)),
+    ("POLR2A_PE", ["POLR2A"], "PE", (36, 151)),
+    ("ATAC_PE", ["ATAC-seq"], "PE", (36, 151)),
+    ("DNase_PE", ["DNase-seq"], "PE", (36, 151)),
+]
+CLASSES_HELD = [
+    ("held_H3K9me3_SE", ["H3K9me3"], "SE", (36, 101)),
+    ("held_H3K4me1_SE", ["H3K4me1"], "SE", (36, 101)),
+    ("held_H3K4me3_PE", ["H3K4me3"], "PE", (36, 151)),
+    ("held_CTCF_PE", ["CTCF"], "PE", (36, 151)),
+    ("held_ATAC_PE", ["ATAC-seq"], "PE", (36, 151)),
+    # fallback, added after held_H3K4me3_PE found no resolvable pair in its first 25 tries (no data opened):
+    ("held_H3K36me3_SE", ["H3K36me3"], "SE", (36, 101)),
+]
+
+
+def get(url, tries=3):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return json.load(r)
+        except Exception as e:  # noqa: BLE001
+            err = e; time.sleep(2 + 3 * i)
+    raise err
+
+
+def head_ok(url):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA["User-Agent"]}, method="HEAD")
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.status == 200, int(r.headers.get("Content-Length", 0))
+    except Exception:  # noqa: BLE001
+        return False, 0
+
+
+def resolve(enc_exp, ca_runs):
+    """Return (rep, bam accession, bam size, enc biosample, run_type, read length) or a reason string."""
+    d = get(f"{ENC}/experiments/{enc_exp}/?format=json&frame=embedded")
+    rep_runs = {}
+    for f in d["files"]:
+        if f.get("file_format") != "fastq":
+            continue
+        reps = f.get("biological_replicates") or []
+        srr = {x.split(":", 1)[1] for x in f.get("dbxrefs", []) if x.startswith("SRA:SRR")}
+        for r in reps:
+            rep_runs.setdefault(r, set()).update(srr)
+    hit = [r for r, s in rep_runs.items() if s == ca_runs]
+    if len(hit) != 1:
+        return f"no replicate with exactly these runs ({len(hit)})"
+    rep = hit[0]
+    bams = [f for f in d["files"] if f.get("file_format") == "bam" and f.get("assembly") == "GRCh38"
+            and f.get("output_type") == "alignments" and f.get("status") == "released"
+            and (f.get("biological_replicates") or []) == [rep]]
+    if not bams:
+        return "no released GRCh38 alignments BAM for the replicate"
+    b = sorted(bams, key=lambda f: f.get("date_created", ""))[-1]
+    return dict(enc_rep=rep, enc_bam=b["accession"], enc_bam_bytes=b.get("file_size", 0),
+                enc_biosample=d.get("biosample_ontology", {}).get("term_name", ""),
+                enc_run_type=b.get("run_type", ""), enc_mapped_rl=b.get("mapped_read_length", ""),
+                enc_pipeline=";".join(sorted({a.get("pipeline_version", "") or "" for a in d.get("analyses", [])
+                                              if isinstance(a, dict)})) if d.get("analyses") else "")
+
+
+def pick(ce, classes, seed, exclude_exp=(), exclude_cell=(), log=None):
+    out = []
+    for name, assays, layout, (rl0, rl1) in classes:
+        hi = 80e6 if assays[0] in ("ATAC-seq", "DNase-seq") else 60e6
+        m = (ce.assay_enc.isin(assays) & (ce.layout_ca == layout) & (ce.layout_enc == layout)
+             & ce.read_length_ca.between(rl0, rl1) & ce.srr_sub & ce.ca_spots.between(10e6, hi)
+             & ~ce.exp_id_enc.isin(exclude_exp) & ~ce.cell_type.isin(exclude_cell))
+        c = ce[m]
+        # assay order inside a class is a preference: the first assay is tried first
+        order = []
+        for a in assays:
+            ca = c[c.assay_enc == a]
+            order += list(ca.index[np.random.default_rng(seed).permutation(len(ca))])
+        got = None
+        for i in order[:25]:
+            r = ce.loc[i]
+            runs = set(str(r.runs_ca).split(";"))
+            try:
+                res = resolve(r.exp_id_enc, runs)
+            except Exception as e:  # noqa: BLE001
+                res = f"api error {e}"
+            ok, size = (head_ok(CA_BW.format(r.exp_id_ca)) if isinstance(res, dict) else (False, 0))
+            if isinstance(res, dict) and not ok:
+                res = "ChIP-Atlas bigWig missing"
+            if log is not None:
+                log.append(dict(cls=name, srx=r.exp_id_ca, enc=r.exp_id_enc, result=res if isinstance(res, str) else "ok"))
+            if isinstance(res, dict):
+                got = dict(cls=name, srx=r.exp_id_ca, enc_exp=r.exp_id_enc, assay=r.assay_enc, layout=layout,
+                           read_length=r.read_length_ca, ca_spots=r.ca_spots, ca_pct_mapped=r.ca_map, ca_pct_dup=r.ca_dup,
+                           ca_bw_bytes=size, cell_type=r.cell_type, n_eligible=int(m.sum()), **res)
+                break
+        print(name, "eligible", int(m.sum()), "->", got["srx"] if got else None, flush=True)
+        if got:
+            out.append(got)
+    return pd.DataFrame(out)
+
+
+if __name__ == "__main__":
+    src, outdir = sys.argv[1], sys.argv[2]
+    ce = pd.read_csv(src, sep="\t", low_memory=False)
+    ce["cell_type"] = ce["cell_key"]
+    log = []
+    dev = pick(ce, CLASSES_DEV, 1, log=log)
+    dev.to_csv(f"{outdir}/dev_pairs.tsv", sep="\t", index=False)
+    held = pick(ce, CLASSES_HELD, 20261216, exclude_exp=set(dev.enc_exp), exclude_cell=set(dev.cell_type), log=log)
+    held.to_csv(f"{outdir}/heldout_pairs.tsv", sep="\t", index=False)
+    pd.DataFrame(log).to_csv(f"{outdir}/select_log.tsv", sep="\t", index=False)

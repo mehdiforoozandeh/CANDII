@@ -1,0 +1,75 @@
+# ChIP-Atlas conversion check: development results
+
+Date: 2026-12-16. Cluster: Solar. Full record: `METHODS.md`. Every number below names its source file in `results/`.
+These are measurements on the development set only. No pass or fail of the gate is declared, because the PI has not frozen the pass rule. The held-out set (`results/heldout_list.tsv`) was chosen before any download and was not opened.
+
+## What the recipe is now
+
+The recipe converts one ChIP-Atlas bigWig into the Epi4D count space, i.e. the fragment-extended pileup sampled at base 25i+12.
+1. N = 1e6 / (smallest nonzero bigWig value). D(x) = round(c(x) N / 1e6) is the integer read coverage.
+2. A left-to-right decoder recovers the leftmost base of every read from the changes of D. It assumes one read span L (the read length) and absorbs reads of another span.
+3. Each read gets a strand. For ChIP-seq, the strand is drawn with P(+) = (R + a) / (R + Lf + 2a), where R and Lf are the read counts in 51 bp windows at l + (d - L) and l - (d - L), and a is the mean read count per window (call this "local strand with prior"). For ATAC-seq and DNase-seq, the strand is random with P(+) = 0.5.
+4. Each read becomes the box of the Epi4D convention for its strand: [5', 5'+d) for ChIP-seq, and 150 bp centred on the cut for ATAC-seq (Tn5 shift +4/-5) and DNase-seq. The pileup is sampled at 25i+12.
+5. d is the ENCODE median cross-correlation fragment length of the target (`results/enc_fraglen_by_target.tsv`), e.g. H3K27me3 190, H3K4me3 200, H3K27ac 215, CTCF 180, POLR2A 132.5 bp.
+6. The track carries two depths: N, and the mass in uniquely mappable bins (Umap k = the largest of 24, 36, 50, 100 not above L).
+
+Code: `scripts/recipe.py` (module and CLI).
+
+## How close each track gets (chr1, chr8, chr21)
+
+Track 2 is our ENCODE BAM pushed through ChIP-Atlas-style coverage, then the recipe. It isolates the loss of the count space. Track 3 is the real ChIP-Atlas bigWig, then the recipe. "Floor" is half against half of the reference reads. nMSE is the normalized squared error in peak bins. Source: `results/before_after_dev_chr1_8_21.tsv`.
+
+| assay, layout, L | floor nMSE | track 3 nMSE before / after | summit ratio before / after | background variance/mean after |
+|---|---|---|---|---|
+| H3K27me3 SE 36 | 0.293 | 0.253 / 0.190 | 0.70 / 0.76 | 0.84 |
+| H3K4me3 SE 76 | 0.230 | 0.596 / 0.094 | 0.63 / 0.97 | 1.14 |
+| H3K27ac SE 76 | 0.299 | 0.859 / 0.127 | 0.56 / 0.96 | 1.18 |
+| H3K27ac PE 101 | 0.221 | 0.705 / 0.053 | 0.49 / 0.93 | 1.00 |
+| CTCF SE 76 | 0.837 | 1.083 / 0.367 | 0.63 / 0.96 | 1.39 |
+| POLR2A PE 76 | 0.062 | 0.252 / 0.064 | 1.12 / 0.88 | 1.00 |
+| ATAC-seq PE 101 | 0.034 | 0.186 / 0.137 | 0.70 / 0.77 | 2.27 |
+| DNase-seq PE 76 | 0.140 | 0.171 / 0.120 | 1.08 / 0.86 | 1.91 |
+
+"Before" is the recipe of VISION section 6 (a box centred on the read, the T400 class d of 150 or 179 bp, depth by N). "After" is the recipe above, with depth by mappable mass.
+- For the six ChIP-seq pairs, track 3 is at or below 2x its floor after the fixes. Five of six are below the floor itself.
+- For ATAC-seq, track 3 is 4.0x its floor. For both cut assays, the background is about 2x over-dispersed.
+- Track 2 has a median nMSE of 0.21x the floor for ChIP-seq with the reference d (`results/variants_it3.tsv`, row t2|localp1_oracle). The count-space loss is small. Most of the remaining error of track 3 comes from the pipeline difference.
+
+Genome-wide numbers are not yet available: job array 515632 was still running (`METHODS.md` section 8.2).
+
+## Which failures were fixed, and the gain of each
+
+Each step below adds one fix to the previous one. The values are medians over the six ChIP-seq pairs, for track 3: nMSE over its floor, peak mass ratio, summit ratio. Sources: `results/variants_pilot.tsv` (first row), `results/variants_it3.tsv` (other rows).
+
+| recipe | nMSE / floor | peak mass ratio | summit ratio | background variance/mean |
+|---|---|---|---|---|
+| VISION section 6: centred box, T400 class d, depth by N | 2.75 | 0.64 | 0.63 | 0.83 |
+| + ENCODE per-target d | 0.97 | 0.80 | 0.73 | 0.90 |
+| + depth by mappable mass | 0.45 | 0.92 | 0.86 | 0.99 |
+| + local strand with prior (final) | 0.43 | 0.95 | 0.94 | 1.07 |
+
+1. Fragment length. The T400 class values (150, 179 bp) differ from the ENCODE values of these BAMs (100 to 260 bp, `results/enc_fraglen_dev.tsv`) by -42% to +50%. Mass scales with d.
+2. Depth. ChIP-Atlas keeps multi-mapped reads, so it holds 14% to 46% more reads than the ENCODE BAM on the same chromosomes for ChIP-seq (`metrics_it3.tsv`, t3_reads_over_ref_reads). Low-mappability bins hold 3.6x to 35x the reference mass.
+3. Strand. The centred box blurs peaks. The local strand with prior restores the summit. Local strand without the prior over-disperses the background (1.18; prior of 4: 1.02 with summit 0.91).
+4. Paired-end. ChIP-Atlas counts both mates as separate reads over their own length: N = 2 x spots x mapped x (1 - duplicates) within 0.1% for both ChIP-seq PE pairs (`dev_pairs.tsv`, `metrics_it3.tsv`). The template is not filled.
+
+Tried and rejected: (a) a fragment length estimated from the bigWig itself; the autocorrelation peak is the decoder echo at multiples of L, and the estimate missed d by up to 150 bp (`metrics_it3.tsv`, d_est_t3). (b) a duplicate cap of 1 or 2 reads per position; it removed real stacks in peaks and raised nMSE for every pair. (c) the expected-value box (half weight per strand); it is not an integer and it under-disperses the background (0.74).
+
+## What stays broken
+
+- Fragment length per experiment. A fixed d per target leaves a mass error equal to d_target / d_experiment (0.83 to 1.32 on these pairs). No estimate from a single-end bigWig worked.
+- ATAC-seq and DNase-seq. ChIP-Atlas aligns end-to-end without adapter trimming; only 54.5% and 52.9% of reads mapped (`dev_pairs.tsv`). Its tracks keep about 2x background over-dispersion and, for ATAC-seq, 4x the floor nMSE. No fix in count space recovered this.
+- Spans. ENCODE POLR2A, ATAC-seq and DNase-seq BAMs, and the ChIP-Atlas PE cut-assay bigWigs, have 26% to 77% of reads off the modal span. The proposed decoder row (5% or less) fails there, although the decoder still rebuilds 82% to 99% of bases.
+- Low-mappability bins. ChIP-Atlas holds 3.6x to 35x the reference mass there. They must be masked.
+
+## Cost per bigWig
+
+The recipe alone took 241 to 325 s of wall time per bigWig genome-wide (chr1 to chr22, chrX) on one core, with 9.5 to 9.6 GB peak memory (`results/recipe_cost.tsv`, job 515633). At about 5 min per file, 1,000 ChIP-Atlas files cost about 85 CPU-hours. The development jobs used 1,016 to 5,828 CPU-seconds per pair and iteration, and at most 26.6 GB of memory (`results/sacct_dev.tsv`).
+
+## What was not checked
+
+- The held-out pairs and the ChIP-Atlas-only FASTQ experiments (waiting for the frozen rule).
+- Controls, H3K36me3, H3K9me3, H3K4me1, and single-end ATAC-seq or DNase-seq.
+- MACS2 peak calls: the p-value rows use the MACS2 no-control Poisson rule on bins, not a MACS2 run.
+- The ChIP-Atlas v2 pipeline.
+- One pair per assay class only: no spread across experiments.
