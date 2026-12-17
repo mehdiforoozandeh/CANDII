@@ -140,3 +140,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-17T20:24Z PI ruling: the imputation board row is the recipe minus rho and minus the blend, labelled; cap submitted as 11380140 on recipe_v1_counts_transferable.json, kit T434C27b
 - 2026-12-17T20:24Z glossary: blocked reply with c17m29, c24m17
 - 2026-12-17T23:15Z validation board recollected: 45 of 45 scored, position 2 of 11 (no unscored fills). Imputation board ceiling job 11380140 FAILED: score.sh deleted the three-seed ensemble store on 2026-12-15 (KEEP_PRED_STORE unset). Rebuilt as Fir 11404877 (12 CPU-h); cap and metrics follow. Nibi blind cores all complete at 102 files a seed; mean submitted as Nibi 30603071.
+- 2026-12-17T23:15Z glossary: blocked reply with sparsest
