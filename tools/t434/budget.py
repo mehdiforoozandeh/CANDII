@@ -31,6 +31,9 @@ ROOT = Path(__file__).resolve().parents[2]
 RESULTS_REL = "cruxvault/results/t434"
 CAPS = Path(__file__).resolve().parent / "budget_caps.tsv"
 ALLOW_BLIND = os.environ.get("T434_BUDGET_ALLOW_BLIND") == "1"
+# cluster -> CPU-h to charge in place of its reservations while it cannot be read. Set only on
+# a PI ruling, and cleared the moment the cluster answers; see the comment in measure().
+BLIND_PROJECTION = {"nibi": 1383.0}
 LIMIT_CPU_H = 7000.0
 COLS = ["name", "cluster", "job_id", "array", "cpus", "time_limit", "cpu_h_cap", "submitted_utc"]
 CLUSTERS = ("fir", "nibi", "solar")
@@ -142,12 +145,31 @@ def measure(results: Path) -> list[dict]:
             # refuse work that would really fit; it can never admit work that would not.
             if not ALLOW_BLIND:
                 raise
+            # BLIND_PROJECTION lets the PI replace this cluster's charge with a measured
+            # projection instead of its reservations. It is NOT a default and never a guess:
+            # the PI ruled on 2026-12-17 that nibi's blind arrays, measured at 9.10 CPU-h a
+            # target over 10 finished tasks, be charged their projected 1383 rather than the
+            # 3589 they reserve, so the duplicate Fir run could start while nibi stays down.
+            # Re-read the real figure the moment the cluster answers again.
+            proj = BLIND_PROJECTION.get(cluster)
+            total = sum(r["cpu_h_cap"] for r in mine)
             for r in mine:
-                r["used_cpu_h"], r["terminal"], r["blind"] = r["cpu_h_cap"], False, True
-            print(f"budget: {cluster} is unreachable; charging its {len(mine)} job(s) the full "
-                  f"{sum(r['cpu_h_cap'] for r in mine):.1f} CPU-h they reserve, as an upper "
-                  f"bound. The real figure is lower. Re-read once {cluster} is back.",
-                  file=sys.stderr)
+                r["blind"] = True
+                # committed() charges a NON-terminal job max(used, cap), so a projection below
+                # the cap is only honoured when the row is marked terminal. With no projection
+                # the row stays non-terminal and is charged its cap, the upper bound.
+                r["terminal"] = bool(proj)
+                r["used_cpu_h"] = (r["cpu_h_cap"] * proj / total) if proj and total else \
+                    r["cpu_h_cap"]
+            if proj:
+                print(f"budget: {cluster} is unreachable; charging its {len(mine)} job(s) a "
+                      f"PROJECTED {proj:.1f} CPU-h, not the {total:.1f} they reserve, on the "
+                      f"PI ruling of 2026-12-17. This is NOT an upper bound. Re-read when "
+                      f"{cluster} answers.", file=sys.stderr)
+            else:
+                print(f"budget: {cluster} is unreachable; charging its {len(mine)} job(s) the "
+                      f"full {total:.1f} CPU-h they reserve, as an upper bound. The real figure "
+                      f"is lower. Re-read once {cluster} is back.", file=sys.stderr)
             continue
         for r in mine:
             a = acct.get(r["job_id"], {"cpu_h": 0.0, "terminal": False})
