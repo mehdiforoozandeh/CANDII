@@ -30,28 +30,26 @@ to 12.48), which projects about 1383 for the 152 remaining target-jobs. That rel
 1960 of reservation as the arrays finish, leaving ample room for the validation board's
 remaining blend and no-ridge work, about 580.
 
-## In flight — BOTH CLUSTERS ARE OUT (2026-12-16)
-Fir and Nibi are both unreachable. Nothing can be submitted anywhere, and that is correct rather
-than a defect: every submitter runs `budget gate --add`, the gate reads job records on both
-clusters, and it refuses instead of treating an unreadable cluster as zero spend. Do NOT bypass
-the gate or feed it a stale figure.
+## In flight (2026-12-17)
+Fir is UP. Nibi is still DOWN and its blind copy is unreachable and uncancellable.
 
-- Blind entry, Nibi, all three seeds: 30483922 (seed 0, tasks 1-50), 30484630 and 30484632
-  (seeds 1 and 2, tasks 0-50). Last reading before the outage: 67 of 152 done, 0 failed, plus
-  ONE TIMEOUT to resubmit, seed 2 task 2, target C31M01, 26425 s against a 26400 s limit. It
-  resumes from what is on disk, so it needs a resubmit with a longer limit, not a rerun. Not
-  systemic: of 67 finished tasks the slowest took 20474 s and none came within 20 percent.
-- Validation board, Fir: COMPLETE. Cores for all three seeds, the core mean, and the ridge
-  (85.0 CPU-h measured against 323 reserved, 43 of 43 tasks). 43 fused cores exist at
-  /scratch/mforooz/t434/valboard/cores_late/base_mm_nd_trainonly/ens_arithmetic/val/.
-- NOT yet done: scoring the fused cores against the unfused ones. That is the next submission.
-  WARNING: `submit_valboard.sh board` will DIE, not skip, because t434_vb_fusion is already in
-  its ledger. Use a submitter for the entry and collect stages only.
+- Validation board scoring, Fir: SUBMITTED 2026-12-17T10:32Z and queued on Priority.
+  11294696 entry (45 tasks), 11294818 progress, 11294829 collect. This is what finally puts
+  the frozen recipe on the validation board, and it also answers whether the neighbour-cell
+  blend closes either correlation gap. Nothing needed resubmitting.
+- Blind entry, Fir: a builder is deriving the three blind run dirs and submitting the arrays.
+  It needs NO data move: tools/t399/blind_run_dir.py rebuilds the blind checkpoint from
+  runs_t434/base_mm_nd_trainval/seed{0,1,2} plus
+  /scratch/mforooz/t434/aux/eic_v1_3_nd_trainval_blind_average.h5, both on Fir.
+- Blind entry, Nibi: 30483922, 30484630, 30484632. Unreachable. 67 of 152 done at last read,
+  one TIMEOUT (seed 2 task 2, C31M01). When Nibi answers, CLEAR the projection below and
+  re-read the real figure, then decide whether to cancel the duplicate.
 
-## Budget while blind
-Committed is at most 6582.5 of 7000, so at least 417.5 is free. Arithmetic: 6497.5 before the
-ridge, plus its 324 reservation, less that reservation, plus its 85.0 measured. Blind jobs
-finishing under their reservations only lower committed further.
+## Budget
+PI ruling 2026-12-17: charge Nibi's unreachable arrays their PROJECTED 1383 CPU-h, not the
+3589 they reserve, so the Fir run can start. Needs T434_BUDGET_ALLOW_BLIND=1. Committed 4623.3
+of 7000; the blind entry fits at 6006.3. TRAP: committed() charges a non-terminal job
+max(used, cap), so a projection under the cap binds only when the row is marked terminal.
 
 ## Do not clear the ensemble folder
 The averaging step is additive: it reads the chromosomes already present, writes only the
