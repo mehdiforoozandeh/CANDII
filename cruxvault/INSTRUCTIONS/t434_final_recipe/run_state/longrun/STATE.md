@@ -20,36 +20,34 @@ The imputation board can NEVER carry the shipped recipe: two of its five steps a
 on a board scoring count distributions (D89). Its row will be the recipe's transferable part,
 labelled as such, on the PI's ruling.
 
-## In flight (2026-12-17T23:20Z)
+## In flight (2026-12-18T00:15Z)
 FIR:
-- 11404877 rebuild of the three-seed ensemble store at /scratch/mforooz/t434/icc_recipe/ens3,
-  4 CPUs, 3 h, 12 CPU-h. The first store was deleted by score.sh on 2026-12-15 with
-  ONION_KEEP_PRED_STORE unset, which is why the ceiling job 11380140 failed. The metrics stage
-  already sets that flag, so the rebuild survives. When it lands:
-    KITID=T434C27b bash slurm/t434/submit_icc_recipe.sh cap cruxvault/results/t434/recipe/recipe_v1_counts_transferable.json
+- CEILING SWEEP (D90): 11409451 (probe, task 0) and 11409611 (tasks 1-42, %12), kit T434C28, 5 CPUs,
+  1:30. 43 model experiments x 10 ceilings, genome-wide, from the kept fused store
+  /scratch/mforooz/t434/valboard/cores_late. Output /scratch/mforooz/t434/capsweep/cap_<c>/scores.
+  Ledger cruxvault/results/t434/capsweep/JOBS.tsv. After it:
+    KITID=T434C28 bash slurm/t434/submit_capsweep.sh collect
+    pull each cap_<c>/board_validation.tsv to cruxvault/results/t434/capsweep/boards/cap_<c>.tsv
+    python -m tools.t434.capsweep select --boards <that> --targets cruxvault/results/t434/valboard/targets.tsv --out cruxvault/results/t434/capsweep
+    KITID=T434C28 NAME=primary CHOICE=cruxvault/results/t434/capsweep/choice_primary.tsv bash slurm/t434/submit_capsweep.sh compose
+- 11409511 imputation board ceiling step (retry under a fresh name; the ens3 store is rebuilt and
+  present). After it:
     KITID=T434C27b bash slurm/t434/submit_icc_recipe.sh metrics cap_recipe_v1_counts_transferable
-- Done: 45 of 45 validation scores in /scratch/mforooz/t434/valboard/entry_v2, SUMMARY.md at 2 of 11.
 
 NIBI:
-- 30603071 t434_b1_mean, PENDING on Priority (not a dead dependency), 2 CPUs, 4 h. All 102 blind
-  cores are present for each of seeds 0, 1 and 2. After it: the blend, entry and collect stages
-  of slurm/t434/submit_blind.sh. Do NOT start the blind set on Fir: D87.
+- 30605566 t434_b1_blend (blind mean 30603071 COMPLETED, 102 files). The entry and collect stages
+  are HELD on a PI question: score the registered recipe on the blind set now, or wait for the
+  ceiling sweep so the blind set is looked at once. Do NOT start the blind set on Fir: D87.
 
 ## Budget
-PI limit 7000. Committed 4760.3, so 2240 free. The outage
-override is gone: while Nibi was blind the gate charged it 3589 reservations against a real
-cost near 1383, and that is why the figure fell when Nibi answered.
+PI limit 7000. Committed 4873.8 after the sweep reservation (323 worst case, about 130 expected).
 
 ## Next, in order
-1. Read 11371927 collect when it lands. Report the blend per measure against its seed spread,
-   as an effect on correlation-type measures, never as a gap closing.
-2. When the 4 Nibi retries finish, run the blind mean, blend, entry and collect stages of
-   slurm/t434/submit_blind.sh. Do NOT start the blind set on Fir: D87.
-3. Still owed: the arm without the ridge on every board (PI ruling D46), and restamping board
-   rows from cruxvault/results/t434/icc/ROW_LABELS.md.
-4. Ledger upkeep the audit of 2026-12-17 found: 9 P0/P1 rows carry no evidence link; the
-   stopped enrichment-strength arm still reads open though the PI stopped it (D42); GOALS.md
-   has not been written since 2026-12-15 while 70 commits landed.
+1. Sweep -> collect -> select by the D90 rule -> compose -> read the composed board position.
+2. Imputation board metrics job when the ceiling store lands.
+3. Blind entry and collect, per the PI's answer.
+4. Still owed: the arm without the ridge on every board (D46); restamp board rows from
+   cruxvault/results/t434/icc/ROW_LABELS.md; ledger upkeep (9 rows with no evidence link, GOALS.md stale).
 
 ## Do not
 - Do not rebuild the blind tables, eval set or freeze file anywhere. Minting a new freeze after
@@ -59,4 +57,4 @@ cost near 1383, and that is why the figure fell when Nibi answered.
 - Do not run the blind set on Fir and Nibi at once.
 
 ## Open asks to the PI
-None.
+Blind entry now with the registered recipe, or after the ceiling sweep (asked 2026-12-18).
