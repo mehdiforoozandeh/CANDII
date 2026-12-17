@@ -629,10 +629,10 @@
       <h2>ChIP-Atlas serves coverage and no reads; three steps convert it to our count space</h2>
       <div class="fig wide tall" id="figRecipe"></div>
       <ul class="pts sm">
-        <li><b>Known limit, from one simulation</b> (single-end ##sim_read## bp reads, ##sim_frag## bp fragments; no real data): the recipe keeps the mass and the background distribution, and it blurs narrow peaks by about ##blur## bins. Summit ratio ##summit##; normalized error ##nerr## against a replicate floor of ##nfloor##.</li>
-        <li><b>Development set only</b> (eight pairs; no pass or fail declared): a revised recipe lowered the median ChIP-seq error from ##dev_before## to ##dev_after## times the noise floor on three chromosomes. Genome-wide it is ##gw_after## times, and all ##gw_below## ChIP-seq pairs are below their noise floor. The full check (next slides) comes before any large ChIP-Atlas download.</li>
+        <li><b>Known limit of the first recipe, from one simulation</b> (a box on each read center; single-end ##sim_read## bp reads, ##sim_frag## bp fragments; no real data): the recipe keeps the mass and the background distribution, and it blurs narrow peaks by about ##blur## bins. Summit ratio ##summit##; normalized error ##nerr## against a replicate floor of ##nfloor##.</li>
+        <li><b>Development set only</b> (eight pairs; no pass or fail declared): a revised recipe (a fragment length per target, depth from the mappable bins, a strand per read) lowered the median ChIP-seq error from ##dev_before## to ##dev_after## times the noise floor on three chromosomes. Genome-wide it is ##gw_after## times, and all ##gw_below## ChIP-seq pairs are below their noise floor. The full check (next slides) comes before any large ChIP-Atlas download.</li>
       </ul>
-      <aside class="notes"><p>The bigWig has no strand, so the recipe uses one fixed fragment length per assay, taken from the ENCODE distribution of that assay. The cut-centered window was not simulated.</p></aside>
+      <aside class="notes"><p>The bigWig has no strand. The recipe gives each read a strand from the reads near it, and it extends the read to the ENCODE median fragment length of its target. The depth is the read mass in uniquely mappable bins, and bins of low mappability are masked. The simulation tested the first recipe, a box on each read center.</p></aside>
     </div>
   </section>
 
@@ -1358,7 +1358,7 @@ put('shiftText',`Inside ENCODE, the median depth moves from ${R.shift.train.ENCO
     return `<path d="${d}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2"/>`;};
   const steps=[['De-normalize to integers',['coverage x N / 1e6, where N is 1e6 over','the smallest nonzero value']],
                ['Recover the read positions',['difference the coverage along the','genome: a rise is a read start, a fall an end']],
-               ['Box on each read center',['a fixed fragment length per assay;','sample the pileup at each bin center']]];
+               ['Strand, then extend',['a strand per read, from the nearby reads;','a fragment length per target, from ENCODE']]];
   steps.forEach(([t,cap],i)=>{const ox=340+i*280;
     s+=`<circle cx="${ox+14}" cy="24" r="14" fill="${ACC}"/>`+T(ox+14,30,i+1,'f15b','middle','#fff')+T(ox+36,30,t,'f15b');
     s+=ML(ox,270,cap,'f13','start','#3a3a3a',17);
@@ -1370,11 +1370,13 @@ put('shiftText',`Inside ENCODE, the median depth moves from ${R.shift.train.ENCO
   ox=620; s+=stair(ox,150,rd,30,CHA);
   rd.forEach(([a,b],i)=>{const y=184+i*14; s+=`<path d="M${ox+a-5},${166} l5,-8 l5,8 z" fill="${TR}"/><path d="M${ox+b-5},${158} l5,8 l5,-8 z" fill="${ACC}"/>`+LN(ox+a,y,ox+b,y,INK,4,'stroke-linecap="round"');});
   s+=T(ox,74,'rises and falls give the reads','f13','start',MUT);
-  /* step 3: a fixed-length box on each read center, then the pileup */
-  ox=900; const bx=rd.map(([a,b])=>{const c=(a+b)/2; return [Math.max(0,c-65),Math.min(PW,c+65)];});
-  s+=stair(ox,150,bx,22,ACC);
-  rd.forEach(([a,b],i)=>{const y=184+i*14,[p,q]=bx[i]; s+=LN(ox+p,y,ox+q,y,ACC,4,'opacity=".35" stroke-linecap="round"')+LN(ox+a,y,ox+b,y,INK,4,'stroke-linecap="round"')+`<circle cx="${ox+(a+b)/2}" cy="${y}" r="4" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;});
-  s+=T(ox,74,'boxes on the read centers','f13','start',MUT);
+  /* step 3: a strand per read, then the extension to the fragment length, then the pileup */
+  ox=900; const sd=[1,1,-1,-1], FL=130, bx=rd.map(([a,b],i)=>sd[i]>0?[a,Math.min(PW,a+FL)]:[Math.max(0,b-FL),b]);
+  s+=stair(ox,150,bx,16,ACC);
+  rd.forEach(([a,b],i)=>{const y=184+i*14,[p,q]=bx[i],h=sd[i]>0?ox+b:ox+a,k=sd[i]>0?-1:1;
+    s+=LN(ox+p,y,ox+q,y,ACC,4,'opacity=".35" stroke-linecap="round"')+LN(ox+a,y,ox+b,y,INK,4,'stroke-linecap="round"')
+      +`<path d="M${h-k*2},${y-6} L${h-k*10},${y} L${h-k*2},${y+6} z" fill="${INK}"/>`;});
+  s+=T(ox,74,'reads extended along their strand','f13','start',MUT);
   put('figRecipe',svg(1160,308,s));
 })();
 
