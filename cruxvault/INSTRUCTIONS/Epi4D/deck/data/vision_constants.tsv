@@ -118,7 +118,7 @@ co_fq_gb	22	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall tim
 lk_chip	159	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_atac	10	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_sn	222	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
-rulings_date	2026-12-16	V	PI rulings 1 to 15 of 2026-12-16 are in force
+rulings_date	2026-12-16	V	PI rulings 1 to 16 of 2026-12-16 and ruling 17 of 2026-12-17 are in force
 cap	3	V	At most 3 measurements are kept per cell state x assay
 pool_bam	12,140	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
 pool_bam_dated	11,796	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
@@ -169,8 +169,8 @@ testable_bam	9	R6	9 are testable from ENCODE + EpiATLAS alone
 ca_share4	97%	V	97% or more of the test measurements are ChIP-Atlas tracks
 depth_known_lo	32%	V	known for 32% to 86% of the rows
 depth_known_hi	86%	V	known for 32% to 86% of the rows
-fail_val	1,395	V	1,395 + 6,446 measurements
-fail_test	6,446	V	1,395 + 6,446 measurements
+fail_val	1,378	V	1,378 + 6,267 measurements
+fail_test	6,267	V	1,378 + 6,267 measurements
 chk_lo	2	V	The check fetches its 2 to 5 experiments
 calib	10,742	V	is the 10,742 removed experiments with a BAM-backed copy in the pool
 mirror_tb	1.5	V	12,255 in-scope experiments x 120 MB = about 1.5 TB
@@ -191,3 +191,25 @@ cp_fall	0.018	V	fell from 0.377 to 0.018
 cp_shared	96%	A3	about 96% shared reads
 cap_drop	4,181	V	In train, the cap drops 4,181 of the 8,232 ENCODE and EpiATLAS measurements
 cap_pool	8,232	V	In train, the cap drops 4,181 of the 8,232 ENCODE and EpiATLAS measurements
+r17_date	2026-12-17	V	ruling 17 of 2026-12-17 are in force
+pipe_train	45%	V	45% of train and 81% of test pass through the ChIP-Atlas pipeline
+pipe_test	81%	V	45% of train and 81% of test pass through the ChIP-Atlas pipeline
+fq_n	225	V	The route covers 225 kept measurements: 214 ATAC-seq (22 train, 13 validation, 179 test) and 11 DNase-seq (7 train, 4 validation, 0 test).
+fq_atac	214	V	The route covers 225 kept measurements: 214 ATAC-seq (22 train, 13 validation, 179 test)
+fq_dnase	11	V	and 11 DNase-seq (7 train, 4 validation, 0 test).
+ca_chip	10,941	V	the recipe cost for the 10,941 ChIP-Atlas ChIP-seq and control measurements
+ca_map_atac	54.5	V	ChIP-Atlas mapped 54.5% of the ATAC-seq reads and 52.9% of the DNase-seq reads
+ca_map_dnase	52.9	V	ChIP-Atlas mapped 54.5% of the ATAC-seq reads and 52.9% of the DNase-seq reads
+our_map_lo	99.0	V	Our alignment mapped 99.0% to 99.3% of the reads of three ATAC-seq experiments
+our_map_hi	99.3	V	Our alignment mapped 99.0% to 99.3% of the reads of three ATAC-seq experiments
+atac_floor	4.0	V	the ATAC-seq bigWig was 4.0 times its noise floor
+fq_gb	847	V	uses 847 GB of FASTQ: 527 hours of 8-core jobs, i.e. 4,219 core-hours. The download is 235 of the 527 hours.
+fq_jobh	527	V	uses 847 GB of FASTQ: 527 hours of 8-core jobs, i.e. 4,219 core-hours. The download is 235 of the 527 hours.
+fq_cores	8	V	uses 847 GB of FASTQ: 527 hours of 8-core jobs, i.e. 4,219 core-hours. The download is 235 of the 527 hours.
+fq_coreh	4,219	V	uses 847 GB of FASTQ: 527 hours of 8-core jobs, i.e. 4,219 core-hours. The download is 235 of the 527 hours.
+fq_dl_h	235	V	uses 847 GB of FASTQ: 527 hours of 8-core jobs, i.e. 4,219 core-hours. The download is 235 of the 527 hours.
+fq_max	16.3	V	The longest job is 16.3 hours, and no job is over 24 hours.
+fq_q_med	22	V	The queue wait of our CPU jobs on Fir had a median of 22 min over the 14 days before 2026-12-16.
+dev_before	2.75	V	the median normalized error of the real ChIP-Atlas track fell from 2.75 to 0.43 times the noise floor
+dev_after	0.43	V	the median normalized error of the real ChIP-Atlas track fell from 2.75 to 0.43 times the noise floor
+dev_below	Five	V	Five of the six pairs are below their noise floor.

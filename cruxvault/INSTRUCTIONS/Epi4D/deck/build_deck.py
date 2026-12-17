@@ -16,14 +16,20 @@ Inputs (vault-relative):
   INSTRUCTIONS/Epi4D/evidence/A3_covariate_value_ttc.md  three points of one chart
   INSTRUCTIONS/Epi4D/evidence/tables/*                the tables behind the two reductions
   INSTRUCTIONS/Epi4D/evidence/tables/within_pair_*.tsv  the within-group covariates (DATA.w)
+  INSTRUCTIONS/Epi4D/evidence/R7_fastq_alignment_timing.md and tables/R7_*.tsv
+                                                      the FASTQ route of ChIP-Atlas ATAC-seq and
+                                                      DNase-seq: timing, projection (DATA.f)
+  INSTRUCTIONS/Epi4D/conversion_check/results/*.tsv   the development-set conversion results
 
-Four checks fail the build:
+Five checks fail the build:
   1. each constant's quote must occur in its source file, and hold the value;
   2. each count of the reduction must equal the VISION.md table row that states it (or
      the row of the three-source split report, for the per-year counts);
   3. the totals of the data matrix must equal the reduction;
   4. the within-group covariate tables, and the clean-pair table of the cap rule, must equal
-     VISION.md section 5a, row by row.
+     VISION.md section 5a, row by row;
+  5. the FASTQ-route constants (VISION.md section 7) must equal what the R7 tables and the
+     conversion-check tables give: counts, mapping rates, the cost projection, the dev results.
 
 Two source shorthands are expanded here (the deck source stays readable):
   @@name@@   a name or label that holds a digit (H3K4me3)  -> a data-src="literal" span
@@ -60,7 +66,8 @@ r = json.loads(load(EPI + "deck/data/split_reduction.json"))
 mx = json.loads(load(EPI + "deck/data/matrix_panels.json"))
 texts = {"V": norm(load(EPI + "VISION.md")),
          "R6": norm(load(EPI + "evidence/R6_three_source_split.md")),
-         "A3": norm(load(EPI + "evidence/A3_covariate_value_ttc.md"))}
+         "A3": norm(load(EPI + "evidence/A3_covariate_value_ttc.md")),
+         "R7": norm(load(EPI + "evidence/R7_fastq_alignment_timing.md"))}
 V = texts["V"]
 for t in ("R6_headline.tsv", "R6_per_assay.tsv", "R6_per_year.tsv", "R6_strata.tsv",
           "R6_processing_shift.tsv", "R6_summary.json", "data_matrix.tsv.gz",
@@ -131,7 +138,11 @@ must("ENCODE + EpiATLAS together hold " + " / ".join(str(z(b, "ENCODE + EpiATLAS
      + " cell types and " + " / ".join(n(z(b, "ENCODE + EpiATLAS")["m"]) for b in B) + " measurements")
 for b, k in zip(B, ("share_train", "share_val", "share_test")):
     assert round(100 * z(b, "ChIP-Atlas")["m"] / z(b, "all three")["m"]) == num(k), k
-assert (z("validation", "ChIP-Atlas")["m"], z("test", "ChIP-Atlas")["m"]) == (num("fail_val"), num("fail_test"))
+CUT = ("ATAC-seq", "DNase-seq")                    # the two assays of the FASTQ route (ruling 17)
+cut_ca = {b: sum(assay[a][b][2] for a in CUT) for b in B}       # their ChIP-Atlas measurements per split
+assert (z("validation", "ChIP-Atlas")["m"] - cut_ca["validation"], z("test", "ChIP-Atlas")["m"] - cut_ca["test"]) == (num("fail_val"), num("fail_test"))
+for b, k in zip(("train", "test"), ("pipe_train", "pipe_test")):  # the share through the ChIP-Atlas pipeline
+    assert round(100 * (z(b, "ChIP-Atlas")["m"] - cut_ca[b]) / z(b, "all three")["m"]) == num(k), k
 assert r["names"] == {"pool": num("names_all"), "match": num("names_match")}
 mem = r["membership"]["bam"]
 assert sum(mem.values()) == num("dated_ct") and sum(v for k, v in mem.items() if k.count("1") > 1) == num("multi_band")
@@ -160,7 +171,7 @@ a3, en = lambda b: sh[b]["all three"], lambda b: sh[b]["ENCODE"]
 must(f"three sources: median {a3('train')['depth']} to {a3('test')['depth']} million reads; ENCODE: {en('train')['depth']} to {en('test')['depth']}")
 must(f"paired-end {a3('train')['pe']}% to {a3('test')['pe']}%; ENCODE: {en('train')['pe']}% to {en('test')['pe']}%")
 must(f"36 bp or less: {a3('train')['short']}% to {a3('test')['short']}%")
-must(f"ChIP-Atlas pipeline share: {c['share_train']} of train, {c['share_test']} of test")
+must(f"ChIP-Atlas pipeline share: {c['pipe_train']} of train, {c['pipe_test']} of test")
 assert c["t1"] == "2018-07-12" and c["t2"] == "2020-01-01"      # the dates the split was cut at
 
 # ---- check 3: the data matrix equals the reduction --------------------------------
@@ -243,11 +254,52 @@ must(f"Only {t['clean'][0]} of the {n(t['n2'][0])} training groups hold a clean 
 w["cp"] = cp
 assert max(w["EP"]["cov"], key=lambda k: w["EP"]["cov"][k]["pct"]) == "donor"
 assert w["EP"]["top"] == "donor" and w["CA"]["top"] == "none of these"   # the patterns the text names
+# ---- check 5: the FASTQ route of ChIP-Atlas ATAC-seq and DNase-seq (VISION.md section 7) --------
+sz = tsv("R7_chipatlas_atac_dnase_fastq_sizes.tsv")
+assert len(sz) == num("fq_n") == sum(cut_ca.values())
+for a, k in zip(CUT, ("fq_atac", "fq_dnase")):
+    assert sum(x["assay"] == a for x in sz) == num(k) == sum(assay[a][b][2] for b in B), a
+assert num("kept_ca") - num("fq_n") == num("ca_chip")
+rt = {k: float(v) for k, v in zip(("dl", "al", "extra"), re.search(
+    r"Assumed rates: ([\d.]+) MB per second download; ([\d.]+) million bases per second alignment, plus (\d+)%",
+    texts["R7"]).groups())}
+hrs = [(float(x["gb"]) * 1e3 / rt["dl"] + int(x["bases"]) / (rt["al"] * 1e6) * (1 + rt["extra"] / 100)) / 3600 for x in sz]
+dlh = sum(float(x["gb"]) * 1e3 / rt["dl"] for x in sz) / 3600
+cores = num("fq_cores")
+assert (round(sum(float(x["gb"]) for x in sz)), round(sum(hrs)), round(sum(hrs) * cores), round(dlh), round(max(hrs), 1)) == (
+    num("fq_gb"), num("fq_jobh"), num("fq_coreh"), num("fq_dl_h"), num("fq_max")), "the FASTQ projection"
+assert f"median {c['fq_q_med']} min" in texts["R7"]
+tm = tsv("R7_fir_alignment_timing.tsv")
+rates = [float(x["alignment_rate_pct"]) for x in tm]
+assert (f"{min(rates):.1f}", f"{max(rates):.1f}") == (c["our_map_lo"], c["our_map_hi"])
+CC = "INSTRUCTIONS/Epi4D/conversion_check/results/"
+def cct(name):
+    return list(csv.DictReader(load(CC + name).splitlines(), delimiter="\t"))
+dp = {x["assay"]: x for x in cct("dev_pairs.tsv")}
+assert (dp["ATAC-seq"]["ca_pct_mapped"], dp["DNase-seq"]["ca_pct_mapped"]) == (c["ca_map_atac"], c["ca_map_dnase"])
+vp = {x["track_kind"]: x for x in cct("variants_pilot.tsv") if x["group"] == "chip"}
+vi = {x["track_kind"]: x for x in cct("variants_it3.tsv") if x["group"] == "chip"}
+assert float(vp["t3|center_assay"]["nmse_over_floor_median"]) == num("dev_before")
+assert round(float(vi["t3|localp1_assay@mm"]["nmse_over_floor_median"]), 2) == num("dev_after")
+ba = cct("before_after_dev_chr1_8_21.tsv")
+fl = {x["assay"] + x["layout"]: float(x["nmse_peak"]) for x in ba if x["row"].startswith("floor")}
+t3 = {x["assay"] + x["layout"]: float(x["nmse_peak"]) for x in ba if x["row"] == "track 3 after, mappable-mass scaling"}
+chip = [k for k in t3 if not k.startswith(CUT)]
+assert len(chip) == 6 and ["Zero", "One", "Two", "Three", "Four", "Five", "Six"][sum(t3[k] < fl[k] for k in chip)] == c["dev_below"]
+assert round(t3["ATAC-seqPE"] / fl["ATAC-seqPE"], 1) == num("atac_floor")
+hms = lambda t: sum(int(v) * m for v, m in zip(t.split(":"), (3600, 60, 1))) / 3600
+f = {"timed": [dict(exp=x["exp_id"], gb=round(int(x["fastq_bytes"]) / 1e9, 2), dl=int(x["download_s"]) / 3600,
+                    proc=(int(x["trim_s"]) + int(x["align_sort_s"]) + int(x["index_s"])) / 3600,
+                    total=hms(x["job_elapsed"]), rate=float(x["alignment_rate_pct"])) for x in tm]}
+for x in f["timed"]:
+    assert abs(x["dl"] + x["proc"] - x["total"]) < 0.01, x["exp"]         # the job time is the sum of its steps
+f["timed"].sort(key=lambda x: x["gb"])
+
 r["sum"] = {"red_kept": red["panel"] - red["removed"],         # computed here, shown on slides
             "pool_kept_bam_pct": None}
 del r["sum"]["pool_kept_bam_pct"]
 
-data = {"c": c, "r": r, "m": ms, "w": w, "mx": {"A": mx["A"], "B": mx["B"]}}
+data = {"c": c, "r": r, "m": ms, "w": w, "f": f, "mx": {"A": mx["A"], "B": mx["B"]}}
 
 # ---- the manifest: every file read, plus this script and the source page ----------
 src_path = HERE / "deck_src.html"
@@ -264,7 +316,7 @@ for k in re.findall(r"\b[CV]\('([A-Za-z0-9_]+)'\)", src):     # constants the re
 
 def data_span(m):
     k = m.group(1)
-    path = k if k.startswith(("r.", "m.", "w.")) else "c." + k
+    path = k if k.startswith(("r.", "m.", "w.", "f.")) else "c." + k
     node = data
     for part in path.split("."):
         assert part in node, f"##{k}##: no such DATA path"
