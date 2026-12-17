@@ -230,7 +230,7 @@ def test_materialize_late_refuses_a_missing_fused_store(tmp_path):
     p, _ = _recipe(tmp_path, cross_cell={"mode": "late", "weight": 0.625,
                                          "store": str(tmp_path / "no_fused_store")})
     tg = tmp_path / "targets.tsv"
-    tg.write_text("track\nC02M22\n")
+    tg.write_text("track\tmeasurement_id\nC02M22\tE1.pooled.uniform.base\n")
     with pytest.raises(SystemExit, match="fused store"):
         R.main(["materialize", "--recipe", str(p), "--store", str(tmp_path), "--targets", str(tg),
                 "--task-id", "0", "--truth", "validation", "--out", str(tmp_path / "entry")])
@@ -268,7 +268,7 @@ def test_materialize_writes_the_shrunk_scorable_track(tmp_path):
         f.attrs.update(track="C02M22", assay="H3K4me3", assay_class="narrow_histone", cell="C02")
     (d / "C02M22.h5.done").write_text("")
     tg = tmp_path / "targets.tsv"
-    tg.write_text("track\nC02M22\n")
+    tg.write_text("track\tmeasurement_id\nC02M22\tE1.pooled.uniform.base\n")
     out = tmp_path / "entry"
     assert R.main(["materialize", "--recipe", str(p), "--store", str(tmp_path / "store"), "--targets",
                    str(tg), "--task-id", "0", "--truth", "validation", "--tables",
@@ -281,3 +281,100 @@ def test_materialize_writes_the_shrunk_scorable_track(tmp_path):
     np.testing.assert_array_equal(got, want)
     info = json.loads((out / "raw" / "C02M22" / "C02M22.npy.json").read_text())
     assert info["cap"] == 40.0 and info["rho"] == 0.6 and info["processing"]["control"] == "predicted"
+
+
+def _layer_tables(tmp_path):
+    """A tables folder whose two validation tracks differ in layer: one uniform, one native."""
+    d = tmp_path / "tables"
+    d.mkdir()
+    cols = ["measurement_id", "eic_track", "in_eic", "unit", "layer", "arm_knob", "assay",
+            "assay_class", "cell", "depth_reads", "control_measurement_id"]
+    rows = [
+        dict(measurement_id="E1.pooled.uniform.base", eic_track="C02M22", in_eic="val",
+             unit="pooled", layer="uniform", arm_knob="", assay="H3K4me3",
+             assay_class="narrow_histone", cell="C02", depth_reads="100", control_measurement_id=""),
+        dict(measurement_id="E2.pooled.native.base", eic_track="C04M16", in_eic="val",
+             unit="pooled", layer="native", arm_knob="", assay="H3K27me3",
+             assay_class="broad_histone", cell="C04", depth_reads="200", control_measurement_id=""),
+    ]
+    with open(d / "measurements.tsv", "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, cols, delimiter="\t")
+        w.writeheader()
+        for r in rows:
+            w.writerow(r)
+    with open(d / "ext.tsv", "w", encoding="utf-8", newline="") as fh:
+        fh.write("measurement_id\textsize\n")
+        for r in rows:
+            fh.write(f"{r['measurement_id']}\t190\n")
+    return d
+
+
+def test_a_native_layer_target_has_no_validation_rows_entry(tmp_path):
+    """The seven validation board targets that never scored: validation_rows keeps only pooled
+    uniform rows, so a board target whose measurement is native-layer is simply absent."""
+    d = _layer_tables(tmp_path)
+    assert set(R.validation_rows(d)) == {"C02M22"}, "only the uniform track is derived"
+    with pytest.raises(KeyError):
+        R.validation_rows(d, {"C04M16"})["C04M16"]
+
+
+def test_target_row_by_id_reads_the_measurement_the_board_names(tmp_path):
+    """The fix: read the row the board's target list names, whatever its layer."""
+    d = _layer_tables(tmp_path)
+    r = R.target_row_by_id(d, "E2.pooled.native.base")
+    assert r["eic_track"] == "C04M16"
+    assert r["layer"] == "native", "a native-layer row is accepted"
+    assert r["row_kind"] == "validation"
+    assert r["extsize"] == "190"
+    assert r["removal_reads"] == "200"
+    uni = R.target_row_by_id(d, "E1.pooled.uniform.base")
+    assert uni == R.validation_rows(d)["C02M22"], \
+        "where validation_rows does derive a row, the two agree exactly"
+
+
+def test_target_row_by_id_refuses_a_blind_row_and_an_unknown_id(tmp_path):
+    d = _layer_tables(tmp_path)
+    with pytest.raises(KeyError):
+        R.target_row_by_id(d, "E9.pooled.uniform.base")
+    txt = (d / "measurements.tsv").read_text().replace("\tval\t", "\tblind\t", 1)
+    (d / "measurements.tsv").write_text(txt)
+    with pytest.raises(ValueError):
+        R.target_row_by_id(d, "E1.pooled.uniform.base")
+
+
+def test_render_reports_the_lambda_source_the_scorer_collects():
+    """The frozen scorer's collect step reads lambda_source out of every raw json. The recipe wrote
+    none, so collect raised KeyError even when every target had scored."""
+    from onion_eval import signal_from_counts as S
+    v, n, ctl_v = _core(n=2000, seed=3)
+    no_ctl = _proc(control="none")
+    sig, src = R.render(v, n, ctl_v, no_ctl, with_source=True)
+    assert src == "local_background", "no control: the background is the local lambda"
+    np.testing.assert_array_equal(sig, R.render(v, n, ctl_v, no_ctl),
+                                  "with_source must not change the signal")
+    pred = _proc(control="predicted", control_tags=40e6)
+    sig2, src2 = R.render(v, n, ctl_v, pred, with_source=True)
+    assert src2 == "predicted_control", "a predicted control core is labelled as predicted"
+    np.testing.assert_array_equal(sig2, R.render(v, n, ctl_v, pred))
+    assert {src, src2} <= set(S.LAMBDA_SOURCES), "both labels are ones the scorer knows"
+
+
+def test_materialize_records_the_lambda_source(tmp_path):
+    h5py = pytest.importorskip("h5py")
+    p, _ = _recipe(tmp_path, control="predicted")
+    v, n, ctl_v = _core(n=3000, seed=9)
+    d = tmp_path / "store" / "base_trainonly" / "ens_arithmetic" / "val"
+    d.mkdir(parents=True)
+    with h5py.File(d / "C02M22.h5", "w") as f:
+        for g, a in (("v", v), ("n", n), ("ctl_v", ctl_v)):
+            f.create_group(g).create_dataset("chr21", data=a.astype(np.float32))
+        f.attrs.update(track="C02M22", assay="H3K4me3", assay_class="narrow_histone", cell="C02")
+    (d / "C02M22.h5.done").write_text("")
+    tg = tmp_path / "targets.tsv"
+    tg.write_text("track\tmeasurement_id\nC02M22\tE1.pooled.uniform.base\n")
+    out = tmp_path / "entry"
+    assert R.main(["materialize", "--recipe", str(p), "--store", str(tmp_path / "store"), "--targets",
+                   str(tg), "--task-id", "0", "--truth", "validation", "--tables",
+                   str(_tables(tmp_path)), "--chroms", "chr21", "--out", str(out)]) == 0
+    info = json.loads((out / "raw" / "C02M22" / "C02M22.npy.json").read_text())
+    assert info["lambda_source"] == "predicted_control"

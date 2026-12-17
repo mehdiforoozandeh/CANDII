@@ -33,14 +33,15 @@ H=fir
 O=/project/def-maxwl/mforooz/ONION
 KITS=/project/def-maxwl/mforooz/onion_kit
 KIT_CORE=$KITS/T434C8
-KIT=$KITS/T434C22b   # retry 1 (T434C22 holds the first job bodies; unused)
+KITID=${KITID:-T434C22b}   # retry 1 (T434C22 holds the first job bodies; unused)
+KIT=$KITS/$KITID
 RUN=base_mm_nd_trainonly
 RUNDIR=$O/runs_t434/$RUN
 STORE=/scratch/mforooz/t434/cores
 W=/scratch/mforooz/t434/valboard
 VIEW=$W/store_view
 FUSED=$W/cores_late
-ENTRY=$W/entry_v1
+ENTRY=${ENTRY_DIR:-$W/entry_v1}
 TABLES=$O/tables/eic_v1_3
 EV=$O/eval/eic_v1_3/evalset.json
 EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238
@@ -134,5 +135,29 @@ case "${1:-}" in
     submit t434_vb_progress_entry - 1 1000M 0:40:00 "" "$VB" \
       --dependency=after:${e}_0 -- progress "$W/logs/t434_vb_entry_${e}_0.out" "valboard entry job" 1
     submit t434_vb_collect - 2 8000M 0:30:00 "" "$VB" --dependency=afterany:$e -- collect "$KIT" "$ENTRY" ;;
-  *) die "usage: submit_valboard.sh probe|cores|board" ;;
+  board_retry)
+    # The first board run (entry array 11294696, entry_v1) scored 36 of 45 and its collect died.
+    # Three separate defects, all in tools/t434/recipe.py, all fixed on this branch:
+    #   7 model tasks  the target's row is native-layer or a single replicate, which
+    #                  validation_rows skipped; now read by measurement id (target_row_by_id)
+    #   2 average      killed at 20000M; they get 12 CPUs and 48000M here
+    #   all 36 scored  their raw json carried no lambda_source, which the frozen scorer's collect
+    #                  reads, so collect raised KeyError and would have failed at 45 of 45 too
+    # Because the last defect is in every raw json already written, this rerun writes a FRESH
+    # entry folder (ENTRY_DIR) rather than reusing entry_v1: the job skips a track whose score
+    # already exists, so reusing it would keep the json files that cannot be collected. entry_v1
+    # is left untouched as the record of the first run. KITID must name a kit built from this
+    # branch; the fixes are not in T434C22b.
+    [ -n "${KITID:-}" ] && [ "$KITID" != T434C22b ] || die "board_retry needs KITID=<a kit built from this branch>"
+    [ -n "${ENTRY_DIR:-}" ] || die "board_retry needs ENTRY_DIR=<a fresh entry folder>, not entry_v1"
+    ET=$(need entry_time)
+    rsync -a -e 'ssh -o BatchMode=yes' "$D/targets.tsv" "$D/entry.tsv" "$H:$W/"
+    submit t434_vb_entry_retry1 0-42%12 5 20000M "$ET" "" "$VB" -- entry "$KIT" "$ENTRY"
+    submit t434_vb_entry_avg_retry1 43-44 12 48000M 2:00:00 "" "$VB" -- entry "$KIT" "$ENTRY"
+    e1=$(jobid t434_vb_entry_retry1); e2=$(jobid t434_vb_entry_avg_retry1)
+    submit t434_vb_progress_entry_retry1 - 1 1000M 0:40:00 "" "$VB" \
+      --dependency=after:${e1}_0 -- progress "$W/logs/t434_vb_entry_retry1_${e1}_0.out" "valboard entry job" 1
+    submit t434_vb_collect_retry1 - 2 8000M 0:30:00 "" "$VB" \
+      --dependency=afterany:$e1:$e2 -- collect "$KIT" "$ENTRY" ;;
+  *) die "usage: submit_valboard.sh probe|cores|board|board_retry" ;;
 esac

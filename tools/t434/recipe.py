@@ -250,6 +250,32 @@ def validation_rows(tables, tracks=None) -> dict:
     return out
 
 
+def target_row_by_id(tables, measurement_id: str) -> dict:
+    """The validation row of one target, read by the measurement id its targets.tsv row names.
+
+    validation_rows() re-derives the row from (unit pooled, layer uniform). Seven of the 43
+    validation board targets have no such row: their board row names a native-layer or a
+    single-replicate measurement, so validation_rows raised KeyError and those seven never
+    scored. The board's target list is the authority on which measurement each track is, so
+    read that row directly. The returned shape matches validation_rows' values.
+    """
+    tables = Path(tables)
+    with open(tables / "measurements.tsv", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh, delimiter="\t"))
+    with open(tables / "ext.tsv", encoding="utf-8") as fh:
+        ext = {r["measurement_id"]: r["extsize"] for r in csv.DictReader(fh, delimiter="\t")}
+    by_id = {r["measurement_id"]: r for r in rows}
+    if measurement_id not in by_id:
+        raise KeyError(f"{measurement_id}: no row in {tables}/measurements.tsv")
+    r = by_id[measurement_id]
+    if r.get("in_eic") == "blind":
+        raise ValueError(f"{measurement_id}: a blind row is never a validation row")
+    c = by_id.get(r.get("control_measurement_id", ""), {})
+    return dict(r, row_kind="validation", extsize=ext[measurement_id],
+                removal_reads=r.get("depth_reads", ""),
+                control_depth_reads=c.get("depth_reads", ""))
+
+
 # ---------------------------------------------------------------------------- render
 def kept_share(lam, n=None) -> np.ndarray:
     """numpy copy of tools/minicandi/mm_head.kept_share: (1 - e^-lam) / lam, or averaged over a gamma
@@ -291,14 +317,21 @@ def sfc():
     return _SFC
 
 
-def render(v, n, ctl_v, proc: Processing, cap: float = math.inf, avg_ctl=None) -> np.ndarray:
+def render(v, n, ctl_v, proc: Processing, cap: float = math.inf, avg_ctl=None, with_source=False):
     """Raw -log10 p per bin (float32) of core `v` (size `n`, predicted control core `ctl_v`) at `proc`.
-    `avg_ctl`: the class-average control of pconv avgctl (FAIR_DEPTH reads, AVG_EXT bp), for "mixed"."""
+    `avg_ctl`: the class-average control of pconv avgctl (FAIR_DEPTH reads, AVG_EXT bp), for "mixed".
+
+    with_source=True returns (signal, lambda_source) instead of the signal alone. lambda_source is
+    one of signal_from_counts.LAMBDA_SOURCES, and names where the background rate came from. The
+    frozen scorer's collect step reads it out of every raw json it finds, so the recipe must record
+    the same label the scorer's own rendering path would have recorded.
+    """
     S, _ = sfc()
     mu = counts(v, n, proc, cap) + EPS
     if proc.control == "none":
         lam = S.macs2_lambda(lambda_bg=proc.frag_len * proc.tags / S.MACS2_GSIZE_HS, treat_pileup=mu)
-        return S.plug_in_neglog10p(mu, 1.0, lam).astype(np.float32)
+        sig = S.plug_in_neglog10p(mu, 1.0, lam).astype(np.float32)
+        return (sig, "local_background") if with_source else sig
     if ctl_v is None:
         raise ValueError(f"control {proc.control!r} needs the predicted control core ctl_v")
     ct = float(proc.control_tags or FAIR_DEPTH)
@@ -309,9 +342,9 @@ def render(v, n, ctl_v, proc: Processing, cap: float = math.inf, avg_ctl=None) -
         ctl = 0.5 * (ctl + np.asarray(avg_ctl, np.float64) * (ct / FAIR_DEPTH))
     cov = {"depth_reads": proc.tags, "read_length": proc.read_length, "extsize": proc.frag_len,
            "control_depth_reads": ct, "control_extsize": AVG_EXT, "control_is_predicted": True}
-    sig, _ = S.signal_track(mu, None, "narrow_histone", ctl, cov, mode="plug_in",
-                            dnase_route="macs2_no_control", counting="extended")
-    return sig
+    sig, src = S.signal_track(mu, None, "narrow_histone", ctl, cov, mode="plug_in",
+                              dnase_route="macs2_no_control", counting="extended")
+    return (sig, src) if with_source else sig
 
 
 # ---------------------------------------------------------------------------- fits
@@ -552,13 +585,14 @@ def cmd_materialize(a):
         if not store or not Path(store).is_dir():
             raise SystemExit(f"cross_cell.mode late: the fused store {store!r} is missing "
                              "(run tools.t434.fusion blend first)")
-    tgt = _read_targets(a.targets)[a.task_id]["track"]
+    trow = _read_targets(a.targets)[a.task_id]
+    tgt = trow["track"]
     chroms = a.chroms.split(",") if a.chroms != "all" else [f"chr{i}" for i in range(1, 23)] + ["chrX"]
     attrs, core = load_core(core_path(store, run, recipe["ensemble"], split, tgt), chroms)
     if blind:
         row = load_blind_rows(a.truth_depth)[tgt]
     else:
-        row = validation_rows(a.tables, {tgt})[tgt]
+        row = target_row_by_id(a.tables, trow["measurement_id"])
     proc = processing_for(row, recipe["processing"][a.truth], a.pipeline_2019)
     if proc.control != "none":
         proc = dataclasses.replace(proc, control=recipe["control"])
@@ -574,7 +608,13 @@ def cmd_materialize(a):
     cap = _num(caps.get(assay)) if caps.get(assay) is not None else math.inf
     rho = rho_of(rhos, assay, cls)
     avg = h5py.File(a.avg_ctl, "r") if (a.avg_ctl and proc.control == "mixed") else None
-    raw = {c: render(*core[c], proc, cap, _avg_ctl(avg, c, cell)) for c in chroms}
+    rendered = {c: render(*core[c], proc, cap, _avg_ctl(avg, c, cell), with_source=True)
+                for c in chroms}
+    raw = {c: r[0] for c, r in rendered.items()}
+    srcs = {r[1] for r in rendered.values()}
+    if len(srcs) != 1:
+        raise SystemExit(f"{tgt}: the chromosomes disagree on the lambda source: {sorted(srcs)}")
+    lambda_source = srcs.pop()
     bl = _blacklist()
     sc = np.concatenate([_scored(raw[c].astype(np.float64), bl, c) for c in chroms])
     m = float(sc.mean())
@@ -587,6 +627,7 @@ def cmd_materialize(a):
     np.save(tmp, arr, allow_pickle=True)
     os.replace(tmp, out)
     info = {"track": tgt, "assay": assay, "assay_class": cls, "cell": cell, "truth": a.truth,
+            "lambda_source": lambda_source,
             "recipe": str(a.recipe), "recipe_sha256": sha256_file(a.recipe),
             "core": str(core_path(store, run, recipe["ensemble"], split, tgt)),
             "processing": dataclasses.asdict(proc), "pipeline_2019": (
