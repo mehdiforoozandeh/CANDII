@@ -163,7 +163,22 @@ Gains per fix (ChIP-seq medians, track 3): see `REPORT.md`, table "Which failure
 
 ### 8.2 Genome-wide
 
-Not yet available. Job array 515632 (chr1 to chr22 and chrX; variants center, random, localp1; 110 GB, 2 CPUs per task) was running on 2026-12-16. Its tracks are built in 56 min per pair (SRX213495, 3,367 s); the metric step takes about 1 h genome-wide; the node runs 2 tasks at a time, so the 8 pairs finish about 8 h after the start (16:25 Pacific). When it ends: `python W/code/summarize.py W/out genome W/results`, then copy `metrics_genome.tsv` and `variants_genome.tsv` to `results/` and fill this section. The recipe cost alone, genome-wide, is in section 10.
+Track 3 (the real ChIP-Atlas bigWig), final recipe with depth by mappable mass, chr1 to chr22 and chrX, 118,412,737 bins per pair. Job array 515632 on Solar (2026-12-16 to 2026-12-17). Sources: `results/before_after_dev_genome.tsv`, `results/metrics_genome.tsv`, `results/variants_genome.tsv`.
+
+Variants built: center, random, localp1; 110 GB and 2 CPUs per task; 50 min 44 s to 2 h 48 min 51 s of wall time per pair, tracks and metrics together (`sacct -j 515632`). Summarized with `python scripts/summarize.py <out dir> genome results`.
+
+| assay, layout | floor nMSE | nMSE | nMSE / floor | peak mass ratio | summit ratio | background variance/mean |
+|---|---|---|---|---|---|---|
+| H3K27me3 SE | 0.274 | 0.149 | 0.54 | 0.83 | 0.76 | 0.83 |
+| H3K4me3 SE | 0.239 | 0.088 | 0.37 | 0.98 | 0.97 | 1.14 |
+| H3K27ac SE | 0.284 | 0.112 | 0.39 | 0.96 | 0.95 | 1.19 |
+| H3K27ac PE | 0.222 | 0.161 | 0.73 | 0.95 | 0.93 | 1.08 |
+| CTCF SE | 0.758 | 0.473 | 0.62 | 0.94 | 0.96 | 1.38 |
+| POLR2A PE | 0.061 | 0.055 | 0.90 | 0.98 | 0.88 | 1.20 |
+| ATAC-seq PE | 0.036 | 0.122 | 3.41 | 0.89 | 0.78 | 1.99 |
+| DNase-seq PE | 0.131 | 0.113 | 0.86 | 0.84 | 0.86 | 1.23 |
+
+All six ChIP-seq pairs are below their floor genome-wide; the median nMSE is 0.58 times the floor (0.43 on chr1, chr8 and chr21). The largest change from the three chromosomes is H3K27ac PE (0.24 to 0.73 times the floor). ATAC-seq stays at 3.4 times its floor. The PI ruled on 2026-12-17 that ChIP-Atlas ATAC-seq and DNase-seq are aligned from FASTQ, so the two cut-assay rows are a record only.
 
 ## 9. Known failure modes
 
