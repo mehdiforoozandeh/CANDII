@@ -2,7 +2,7 @@
 
 Written 2026-12-16. This is the full record of the conversion check, for reuse in the methods and supplement of a manuscript. `REPORT.md` is the short summary. Every number names its source file. Paths in `results/` and `scripts/` are relative to `cruxvault/INSTRUCTIONS/Epi4D/conversion_check/`. Cluster paths are on Solar, under `/project/compbio-lab/mfa76/epi4d_conversion/` (call this the work folder, `W`).
 
-The development analysis covers 8 calibration pairs on chr1, chr8 and chr21. Section 8.2 gives the genome-wide run. No pass or fail is declared: the PI has not frozen the pass rule of VISION section 7. The held-out set was chosen by a written rule before any download and was not opened.
+The development analysis covers 8 calibration pairs on chr1, chr8 and chr21. Section 8.2 gives the genome-wide run. The held-out set was chosen by a written rule before any download. It was opened only after the PI froze the pass rule of VISION section 7 (2026-12-17); section 8.3 gives its results and the pass or fail.
 
 ## 1. The problem and the two count spaces
 
@@ -180,6 +180,50 @@ Variants built: center, random, localp1; 110 GB and 2 CPUs per task; 50 min 44 s
 
 All six ChIP-seq pairs are below their floor genome-wide; the median nMSE is 0.58 times the floor (0.43 on chr1, chr8 and chr21). The largest change from the three chromosomes is H3K27ac PE (0.24 to 0.73 times the floor). ATAC-seq stays at 3.4 times its floor. The PI ruled on 2026-12-17 that ChIP-Atlas ATAC-seq and DNase-seq are aligned from FASTQ, so the two cut-assay rows are a record only.
 
+### 8.3 Held-out pairs, genome-wide
+
+Run on 2026-12-17, after the PI froze the pass rule (VISION section 7, ruling 18). The recipe, the code and the build options were those of section 8.2 (`--no-est --variants center,random,localp1`, so the seed of `localp1` is 19 as before). Nothing was changed after the results. Chromosomes chr1 to chr22 and chrX, 118,412,737 bins per pair (`results/metrics_heldout.tsv`, n_bins).
+
+Pairs (`results/heldout_list.tsv`; on Solar `W/work/heldout_pairs.tsv`, the same rows without the rule column). Reference d is ENCODE's `estimated_fragment_len` of the BAM (`results/enc_fraglen_heldout.tsv`, `encode_fraglen.py pairs`). Recipe d is the per-target median of `results/enc_fraglen_by_target.tsv`; every target has 20 or more BAMs there. N, L and Umap k are from `results/metrics_heldout.tsv`.
+
+| task | ChIP-Atlas SRX | ENCODE experiment / BAM | assay, layout | biosample | N_ref / N_ca | L metadata / fitted | reference d / recipe d | Umap k |
+|---|---|---|---|---|---|---|---|---|
+| 0 | SRX2410031 | ENCSR936UEX / ENCFF429FQH | H3K9me3 SE | A549 | 46,395,547 / 54,807,734 | 51 / 51 | 200 / 195 | 50 |
+| 1 | SRX2409784 | ENCSR529YKU / ENCFF012NSD | H3K4me1 SE | A549 | 33,821,363 / 38,226,738 | 51 / 51 | 180 / 200 | 50 |
+| 2 | SRX3322641 | ENCSR492ZIW / ENCFF634WCM | CTCF PE | thyroid gland | 40,488,440 / 46,250,688 | 101 / 102 | 215 / 180 | 100 |
+| 3 | SRX10660956 | ENCSR096VEO / ENCFF004CBW | ATAC-seq PE | HG03135 | 72,560,498 / 68,116,641 | 79 / 79 | n/a | 50 |
+| 4 | SRX2156857 | ENCSR000FCV / ENCFF066NXX | H3K36me3 SE | SK-N-SH | 19,514,005 / 23,733,746 | 36 / 36 | 190 / 190 | 36 |
+
+The fitted span of CTCF (102) comes from `best_L` (section 3, step 3), as in development. The five `caonly_*` rows were not processed: their reference needs FASTQ alignment, and no alignment pipeline is installed on Solar.
+
+Commands (Solar; `W` as above):
+1. `python encode_fraglen.py pairs heldout_pairs.tsv enc_fraglen_heldout.tsv` (head node, ENCODE REST API).
+2. `PAIRS=W/work/heldout_pairs.tsv sbatch --export=ALL download.sbatch` (job 515762; 5 min 16 s; `W/data` grew from 21 GB to 33 GB).
+3. `TAG=heldout CHROMS=chr1,...,chr22,chrX EXTRA="--no-est --variants center,random,localp1" PAIRS=W/work/heldout_pairs.tsv ENCFL=W/work/enc_fraglen_heldout.tsv sbatch --dependency=afterok:515762 --mem=110G -t 6:00:00 --export=ALL --array=0-4 pair.sbatch` (job array 515763). `pair.sbatch` got one change for this run: the reference d table is the variable `ENCFL`, with the development table as the default.
+4. `python summarize.py W/out heldout W/results_heldout` gave `results/metrics_heldout.tsv` and `results/variants_heldout.tsv`.
+5. `python scripts/verdict.py results/metrics_heldout.tsv results/heldout_verdict.tsv` applied the frozen rule. A second script, written apart from `verdict.py` with the csv module only, recomputed the two deciding rows and the pair verdicts from `metrics_heldout.tsv`: 0 mismatches in 10 rows.
+6. The five `W/out/*.heldout.npz` arrays (5.3 GB to 8.2 GB each) were deleted after the metrics existed. The JSON and metrics files stay. The work folder was 52 GB after the run.
+
+Cost (`results/sacct_heldout.tsv`; node cs-venus-03, 2 CPUs and 110 GB requested per task, 2 tasks at a time): wall time 1 h 34 min 24 s, 1 h 33 min 16 s, 1 h 11 min 52 s, 52 min 30 s and 1 h 7 min 0 s for tasks 0 to 4; peak memory (MaxRSS) 68.3, 68.3, 79.7, 55.8 and 76.8 GiB; 45,484 CPU-seconds in total. The array ran from 04:04:55 to 07:38:49.
+
+Verdict (`results/heldout_verdict.tsv`). The rule applies to track 2 (`t2_localp1_assay`) and track 3 (`t3_localp1_assay@mm`) against track 1. A pair passes when both deciding rows hold for both tracks.
+
+| pair | floor nMSE | track 3 nMSE | track 3 nMSE / floor | track 3 background variance/mean | track 2 nMSE / floor | track 2 background variance/mean | verdict |
+|---|---|---|---|---|---|---|---|
+| H3K9me3 SE 51 | 1.268 | 1.316 | 1.04 | 1.060 | 0.32 | 1.124 | fail (track 3 nMSE) |
+| H3K4me1 SE 51 | 0.700 | 0.208 | 0.30 | 0.952 | 0.33 | 1.158 | pass |
+| CTCF PE 101 | 0.065 | 0.161 | 2.48 | 1.403 | 0.87 | 0.838 | fail (track 3 nMSE and background) |
+| H3K36me3 SE 36 | 1.142 | 0.554 | 0.48 | 0.896 | 0.30 | 1.081 | pass |
+| ATAC-seq PE 79 (record only) | 0.073 | 0.085 | 1.16 | 48.24 | 0.46 | 1.064 | the rule does not apply |
+
+Reported rows of track 3 (`results/heldout_verdict.tsv`): integer share 1 for every pair (in band); reference off-modal span 0.0% to 1.8% for ChIP-seq (in band) and 31.0% for ATAC-seq (flagged); rebuilt equal 99.1% to 99.7% for the single-end pairs (in band) and 94.0% for CTCF (flagged); mass ratio of the peak stratum 0.85 (H3K36me3), 0.91 (H3K4me1), 0.90 (H3K9me3), all flagged, and 0.958 for CTCF (in band); summit ratio 0.846 for H3K36me3 (flagged) and 0.885 to 0.935 for the others (in band); p-value Pearson 0.67 to 0.92 and F1 0.44 to 0.68, flagged for every pair. The floor reaches a p-value Pearson of 0.22 to 0.90 (`metrics_heldout.tsv`, floor_h1x2).
+
+Facts that bear on the two fails (`results/metrics_heldout.tsv`):
+- With the reference's own d (`t3_localp1_oracle@mm`), track 3 nMSE is 1.293 for H3K9me3 (1.02 times the floor) and 0.159 for CTCF (2.45 times). The fragment length does not explain either fail.
+- The decoder corrected 52.0% of the ChIP-Atlas CTCF reads (`t3_share_corrected`), against 0.6% to 1.7% for the single-end pairs.
+- ChIP-Atlas holds 1.13 to 1.21 times the reference reads for the ChIP-seq pairs (`t3_reads_over_ref_reads`). Low-mappability bins hold 3.8 to 12.3 times the reference mass (`mass_ratio_lowmap`); they are masked by the rule.
+- The ATAC-seq background ratio of 48.24 was not investigated.
+
 ## 9. Known failure modes
 
 1. **Fragment length per experiment** (all ChIP-seq). A fixed per-target d gives a mass error of d_target / d_experiment: 0.83 to 1.32 on these pairs (section 5). The spread of ENCODE d within a target has an inter-quartile range of about 40 to 80 bp (`results/enc_fraglen_by_target.tsv`). No estimate from an unstranded bigWig worked (section 4).
@@ -213,9 +257,10 @@ Disk: `W/data` 21 GB (8 BAMs with index, 8 bigWigs, Umap k24/k36/k50/k100, exclu
 
 ## 11. What was not checked
 
-- The held-out set and the ChIP-Atlas-only experiments (needs the frozen rule; the ChIP-Atlas-only reference needs FASTQ realignment).
+- The ChIP-Atlas-only experiments of the held-out set (the reference needs FASTQ alignment; no alignment pipeline is installed on Solar).
+- The cause of the two held-out fails (H3K9me3 SE 51, CTCF PE 101) and of the ATAC-seq background ratio of 48.24 (section 8.3).
 - More than one pair per assay class, so the spread across experiments is unknown.
-- Controls (input), H3K36me3, H3K9me3, H3K4me1, H3K79me2, transcription factors other than CTCF, single-end ATAC-seq and DNase-seq, single-end reads of 100 bp or longer.
+- Controls (input), H3K79me2 (H3K36me3, H3K9me3 and H3K4me1 only in the held-out set, section 8.3), transcription factors other than CTCF, single-end ATAC-seq and DNase-seq, single-end reads of 100 bp or longer.
 - A MACS2 run: p-scores use the no-control Poisson rule on bins; peaks are reference bins with p-score >= 5.
 - ChIP-Atlas v2 files (fastp, bwa-mem2, MACS3): soft clips and trimming will break the fixed-span decoder.
 - Whether the lost reads of the cut assays are the short fragments (inferred from the mapping rates).

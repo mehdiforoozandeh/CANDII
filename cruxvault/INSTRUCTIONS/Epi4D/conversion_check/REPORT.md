@@ -1,7 +1,7 @@
 # ChIP-Atlas conversion check: development results
 
 Date: 2026-12-16. Cluster: Solar. Full record: `METHODS.md`. Every number below names its source file in `results/`.
-These are measurements on the development set only. No pass or fail of the gate is declared, because the PI has not frozen the pass rule. The held-out set (`results/heldout_list.tsv`) was chosen before any download and was not opened.
+The development sections are measurements only. The held-out set (`results/heldout_list.tsv`) was chosen before any download and was opened only after the PI froze the pass rule on 2026-12-17. Section "Held-out results" gives the pass or fail.
 
 ## What the recipe is now
 
@@ -52,6 +52,32 @@ Track 3 (the real ChIP-Atlas bigWig), final recipe with depth by mappable mass, 
 
 All six ChIP-seq pairs are below their floor genome-wide; the median nMSE is 0.58 times the floor (0.43 on chr1, chr8 and chr21). The largest change from the three chromosomes is H3K27ac PE (0.24 to 0.73 times the floor). ATAC-seq stays at 3.4 times its floor. The PI ruled on 2026-12-17 that ChIP-Atlas ATAC-seq and DNase-seq are aligned from FASTQ, so the two cut-assay rows are a record only.
 
+## Held-out results
+
+Date: 2026-12-17. The four held-out ChIP-seq pairs and the held-out ATAC-seq pair were scored genome-wide (chr1 to chr22, chrX) with the final recipe and the frozen pass rule of VISION section 7. The recipe and the rule were not changed after the results. Job array 515763 on Solar. Sources: `results/heldout_verdict.tsv` (made by `scripts/verdict.py` from `results/metrics_heldout.tsv`), `results/variants_heldout.tsv`.
+
+The rule decides per pair, outside low-mappability bins, with two rows: (1) the nMSE in peak bins is at or below the half-against-half floor; (2) the background variance/mean ratio is in 0.8 to 1.4. The rule applies to track 2 and to track 3 against track 1. A pair passes when both rows hold for both tracks.
+
+| pair | floor nMSE | track 3 nMSE (x floor) | track 3 background variance/mean | track 2 nMSE (x floor) | track 2 background variance/mean | verdict |
+|---|---|---|---|---|---|---|
+| H3K9me3 SE 51 (SRX2410031) | 1.268 | 1.316 (1.04) | 1.060 | 0.408 (0.32) | 1.124 | **fail** (track 3 error) |
+| H3K4me1 SE 51 (SRX2409784) | 0.700 | 0.208 (0.30) | 0.952 | 0.233 (0.33) | 1.158 | pass |
+| CTCF PE 101 (SRX3322641) | 0.065 | 0.161 (2.48) | 1.403 | 0.057 (0.87) | 0.838 | **fail** (track 3 error and background) |
+| H3K36me3 SE 36 (SRX2156857) | 1.142 | 0.554 (0.48) | 0.896 | 0.341 (0.30) | 1.081 | pass |
+
+Two of the four held-out ChIP-seq pairs pass. Two fail. Track 2 passes both rows for all four pairs, so the count-space loss alone does not cause a fail. Both fails come from track 3, i.e. from the difference between the ChIP-Atlas and ENCODE pipelines after the recipe.
+- H3K9me3 fails by a small margin: 1.04 times the floor. The per-target fragment length (195 bp) is close to the reference's own (200 bp). With the reference's own fragment length, track 3 is still 1.02 times the floor (`metrics_heldout.tsv`, t3_localp1_oracle@mm, 1.293).
+- CTCF PE fails clearly: 2.48 times the floor, and a background ratio of 1.403 against the limit of 1.4. Its floor is the lowest of the four (0.065). The decoder corrected 52% of the ChIP-Atlas reads, and the fitted span was 102 bp against 101 bp in the metadata (`metrics_heldout.tsv`, t3_share_corrected, L_ca). With the reference's own fragment length, track 3 is still 2.45 times the floor (t3_localp1_oracle@mm, 0.159). So the fragment length does not explain the fail.
+
+Reported rows of track 3 (flagged, they do not decide; `heldout_verdict.tsv`):
+- Integer share is 1 for all pairs. The off-modal span share of the reference is 0% to 1.8%, in band.
+- Mass ratio: peak mass is below 0.95 for H3K36me3 (0.85), H3K9me3 (0.90) and H3K4me1 (0.91). CTCF is in band.
+- Summit ratio is below 0.85 for H3K36me3 (0.846).
+- Rebuilt equal is below 99% for CTCF (94.0%).
+- The p-value Pearson (0.67 to 0.92) and F1 (0.44 to 0.68) are below their bands for all four pairs. The floor itself reaches only 0.22 to 0.90 Pearson.
+
+ATAC-seq PE 79 (SRX10660956) is a record only. Track 3 nMSE is 0.085 against a floor of 0.073 (1.16 times). Its background variance/mean ratio is 48.2. This value was not investigated. Track 2 is 0.46 times the floor, with a ratio of 1.06.
+
 ## Which failures were fixed, and the gain of each
 
 Each step below adds one fix to the previous one. The values are medians over the six ChIP-seq pairs, for track 3: nMSE over its floor, peak mass ratio, summit ratio. Sources: `results/variants_pilot.tsv` (first row), `results/variants_it3.tsv` (other rows).
@@ -83,8 +109,9 @@ The recipe alone took 241 to 325 s of wall time per bigWig genome-wide (chr1 to 
 
 ## What was not checked
 
-- The held-out pairs and the ChIP-Atlas-only FASTQ experiments (waiting for the frozen rule).
-- Controls, H3K36me3, H3K9me3, H3K4me1, and single-end ATAC-seq or DNase-seq.
+- The ChIP-Atlas-only FASTQ experiments of the held-out set (they need an alignment pipeline that is not installed on Solar).
+- Controls, and single-end ATAC-seq or DNase-seq. H3K36me3, H3K9me3 and H3K4me1 were checked only in the held-out set.
+- The cause of the two held-out fails (H3K9me3, CTCF PE), and of the ATAC-seq background ratio of 48.2.
 - MACS2 peak calls: the p-value rows use the MACS2 no-control Poisson rule on bins, not a MACS2 run.
 - The ChIP-Atlas v2 pipeline.
 - One pair per assay class only: no spread across experiments.

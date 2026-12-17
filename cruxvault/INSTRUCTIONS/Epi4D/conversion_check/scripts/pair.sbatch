@@ -11,9 +11,10 @@ set -euo pipefail
 W=/project/compbio-lab/mfa76/epi4d_conversion
 PY=/project/compbio-lab/mfa76/envs/epi4d_conv/bin/python
 PAIRS=${PAIRS:-$W/work/dev_pairs.tsv}; TAG=${TAG:-pilot}; CHROMS=${CHROMS:-chr1,chr8,chr21}
+ENCFL=${ENCFL:-$W/work/enc_fraglen_dev.tsv}   # ENCODE's own d of each reference BAM (encode_fraglen.py pairs)
 SRX=$(awk -F'\t' -v i=$((SLURM_ARRAY_TASK_ID+2)) 'NR==1{for(k=1;k<=NF;k++)h[$k]=k} NR==i{print $h["srx"]}' "$PAIRS")
 echo "start $(date) $(hostname) task=$SLURM_ARRAY_TASK_ID srx=$SRX tag=$TAG"
 export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2
-$PY $W/code/build_pair.py --pair-tsv $PAIRS --srx $SRX --data $W/data --out $W/out --chroms $CHROMS --tag $TAG --enc-fraglen $W/work/enc_fraglen_dev.tsv --assay-fraglen $W/work/enc_fraglen_by_target.tsv ${EXTRA:-}
+$PY $W/code/build_pair.py --pair-tsv $PAIRS --srx $SRX --data $W/data --out $W/out --chroms $CHROMS --tag $TAG --enc-fraglen $ENCFL --assay-fraglen $W/work/enc_fraglen_by_target.tsv ${EXTRA:-}
 [ -s $W/out/$SRX.$TAG.metrics.tsv ] || $PY $W/code/metrics.py $W/out/$SRX.$TAG.npz --ref-dir $W/data/ref --out $W/out/$SRX.$TAG.metrics.tsv
 echo "end $(date)"
