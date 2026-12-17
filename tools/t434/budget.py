@@ -33,7 +33,12 @@ CAPS = Path(__file__).resolve().parent / "budget_caps.tsv"
 ALLOW_BLIND = os.environ.get("T434_BUDGET_ALLOW_BLIND") == "1"
 # cluster -> CPU-h to charge in place of its reservations while it cannot be read. Set only on
 # a PI ruling, and cleared the moment the cluster answers; see the comment in measure().
-BLIND_PROJECTION = {"nibi": 1383.0}
+# EMPTY ON PURPOSE. The PI authorised a projection for nibi on 2026-12-17 so the duplicate Fir
+# run could start. That run never started: the frozen blind protocol files are nibi-only, so the
+# authorisation's purpose lapsed the same day and the entry was removed. With no entry here an
+# unreachable cluster is charged its full reservations, the strict upper bound. Add an entry only
+# on a fresh PI ruling, and clear it the moment the cluster answers.
+BLIND_PROJECTION: dict[str, float] = {}
 LIMIT_CPU_H = 7000.0
 COLS = ["name", "cluster", "job_id", "array", "cpus", "time_limit", "cpu_h_cap", "submitted_utc"]
 CLUSTERS = ("fir", "nibi", "solar")

@@ -30,26 +30,35 @@ to 12.48), which projects about 1383 for the 152 remaining target-jobs. That rel
 1960 of reservation as the arrays finish, leaving ample room for the validation board's
 remaining blend and no-ridge work, about 580.
 
-## In flight (2026-12-17)
-Fir is UP. Nibi is still DOWN and its blind copy is unreachable and uncancellable.
+## In flight (2026-12-17) — WAITING FOR NIBI, on the PI's ruling
+- Validation board scoring, Fir: 11294696 entry (45 tasks), 11294818 progress, 11294829
+  collect. Submitted 2026-12-17T10:32Z, queued on Priority. This is the FIRST board score the
+  frozen recipe will ever have, and it also answers whether the cross-cell ridge blend closes
+  either correlation gap to eDICE.
+- Blind-set predictions: BLOCKED, waiting for Nibi. Not for data or compute.
+- Nibi arrays 30483922, 30484630, 30484632: unreachable. 67 of 152 done at last read, one
+  TIMEOUT (seed 2 task 2, C31M01). They keep running without us.
 
-- Validation board scoring, Fir: SUBMITTED 2026-12-17T10:32Z and queued on Priority.
-  11294696 entry (45 tasks), 11294818 progress, 11294829 collect. This is what finally puts
-  the frozen recipe on the validation board, and it also answers whether the neighbour-cell
-  blend closes either correlation gap. Nothing needed resubmitting.
-- Blind entry, Fir: a builder is deriving the three blind run dirs and submitting the arrays.
-  It needs NO data move: tools/t399/blind_run_dir.py rebuilds the blind checkpoint from
-  runs_t434/base_mm_nd_trainval/seed{0,1,2} plus
-  /scratch/mforooz/t434/aux/eic_v1_3_nd_trainval_blind_average.h5, both on Fir.
-- Blind entry, Nibi: 30483922, 30484630, 30484632. Unreachable. 67 of 152 done at last read,
-  one TIMEOUT (seed 2 task 2, C31M01). When Nibi answers, CLEAR the projection below and
-  re-read the real figure, then decide whether to cancel the duplicate.
+## WHEN NIBI ANSWERS, do these in order
+1. Re-read the budget at once: `T434_BUDGET_ALLOW_BLIND=1` is then WRONG. Drop it and read the
+   real figure. While blind the gate charges nibi its full 3589 reservations; the true cost
+   projects near 1383, so expect roughly 1200 CPU-h to come back.
+2. Copy these FOUR small files to Fir. They are the only thing blocking a Fir run, and the
+   three blind run dirs are already built and verified there:
+     /scratch/mforooz/t399/blind/tables/eic_v1_3_blind_t399_cap50M
+     /scratch/mforooz/t399/blind/eval_tv_cap50M/evalset_blind.json
+     /scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md
+     /scratch/mforooz/t434/gate   (both look stamps)
+   Do NOT rebuild them on Fir. They define the frozen protocol, and minting a new freeze after
+   seeing results is what pre-registration exists to prevent (D84).
+3. Decide with the PI whether to let the Nibi arrays finish or run on Fir. Do not run both.
+4. Resubmit the timed-out task with a longer limit. It RESUMES from disk; do not rerun it.
 
-## Budget
-PI ruling 2026-12-17: charge Nibi's unreachable arrays their PROJECTED 1383 CPU-h, not the
-3589 they reserve, so the Fir run can start. Needs T434_BUDGET_ALLOW_BLIND=1. Committed 4623.3
-of 7000; the blind entry fits at 6006.3. TRAP: committed() charges a non-terminal job
-max(used, cap), so a projection under the cap binds only when the row is marked terminal.
+## Where the objectives really stand
+ZERO of the four are met by the frozen recipe. Validation 1/11, MOESM2 11/26, MOESM4 9/26 are
+all OLDER single-seed models. The imputation board 1/9 row says in its own label that it is the
+base checkpoint averaged over seeds 0-2, with no ceiling, no shrinkage and no blend. The
+frozen recipe is scored on NO board. The queued Fir run above is its first.
 
 ## Do not clear the ensemble folder
 The averaging step is additive: it reads the chromosomes already present, writes only the

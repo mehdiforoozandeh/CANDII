@@ -94,6 +94,10 @@ def test_pending_job_holds_its_cap(results, monkeypatch):
 
 
 def test_unmeasurable_cluster_refuses(results, monkeypatch):
+    # ALLOW_BLIND is read from the environment at import, so without pinning it here this test
+    # passed alone and failed whenever T434_BUDGET_ALLOW_BLIND=1 was exported in the shell.
+    monkeypatch.setattr(B, "ALLOW_BLIND", False)
+
     def down(cluster, args):
         raise B.BudgetError("sacct on fir exited 255")
     monkeypatch.setattr(B, "sacct", down)
