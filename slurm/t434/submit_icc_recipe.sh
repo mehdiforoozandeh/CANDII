@@ -15,7 +15,8 @@
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/T434C27
+KITID=${KITID:-T434C27}
+KIT=/project/def-maxwl/mforooz/onion_kit/$KITID
 O=/project/def-maxwl/mforooz/ONION
 RUN=base_mm_nd_trainonly
 SRC=/scratch/mforooz/onion/pred_store/runs_t434/$RUN/same_view
