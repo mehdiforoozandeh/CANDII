@@ -79,7 +79,8 @@ case "${1:-}" in
     [ -s "$REPO/$RECIPE" ] || [ -s "$RECIPE" ] || die "no recipe at $RECIPE"
     tag=$(basename "$RECIPE" .json)
     # Nearly every request is hard-linked (only 3 assays carry a ceiling), so 2 CPUs x 1 h = 2.
-    submit "t434_iccrcp_cap_$tag" 2 1:00:00 8000M 2 "$W/logs/cap_${tag}_%j.out" \
+    # NAME_SUFFIX: a retry under a fresh ledger name (11380140 failed: the ens3 store was gone).
+    submit "t434_iccrcp_cap_$tag${NAME_SUFFIX:-}" 2 1:00:00 8000M 2 "$W/logs/cap_${tag}_%j.out" \
       "$KIT/slurm/t434/icc_recipe_job.sh" cap "$KIT" "$W/ens3" \
       "$KIT/$RECIPE" "$KIT/cruxvault/results/t434/valboard/targets.tsv" "$W/cap_$tag" ;;
   metrics)
