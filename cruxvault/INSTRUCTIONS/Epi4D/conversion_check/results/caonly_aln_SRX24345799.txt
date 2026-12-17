@@ -1,0 +1,23 @@
+srx=SRX24345799
+30777423 reads; of these:
+  30777423 (100.00%) were paired; of these:
+    433276 (1.41%) aligned concordantly 0 times
+    27520943 (89.42%) aligned concordantly exactly 1 time
+    2823204 (9.17%) aligned concordantly >1 times
+    ----
+    433276 pairs aligned concordantly 0 times; of these:
+      13058 (3.01%) aligned discordantly 1 time
+    ----
+    420218 pairs aligned 0 times concordantly or discordantly; of these:
+      840436 mates make up the pairs; of these:
+        525474 (62.52%) aligned 0 times
+        249762 (29.72%) aligned exactly 1 time
+        65200 (7.76%) aligned >1 times
+99.15% overall alignment rate
+raw_records=61554846
+filt_records=55011288
+final_records=44084674
+LIBRARY	UNPAIRED_READS_EXAMINED	READ_PAIRS_EXAMINED	SECONDARY_OR_SUPPLEMENTARY_RDS	UNMAPPED_READS	UNPAIRED_READ_DUPLICATES	READ_PAIR_DUPLICATES	READ_PAIR_OPTICAL_DUPLICATES	PERCENT_DUPLICATION	ESTIMATED_LIBRARY_SIZE
+Unknown Library	0	27505644	0	0	0	5463307	0	0.198625	59730940
+
+fastp_before_reads=63215930 fastp_after_reads=61554846

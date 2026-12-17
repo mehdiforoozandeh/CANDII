@@ -63,6 +63,8 @@ Rows 1 to 7 are the first pass. Rows 8 to 10 followed the covariate, run-type an
 | u | conversion check, strand: local strand with a prior of 1 window mean for ChIP-seq; random strand for ATAC-seq and DNase-seq | centred box (VISION); expected-value box; local without prior; prior of 4 | Lowest nMSE with background variance/mean near 1 on the development pairs (`conversion_check/results/variants_it3.tsv`) | agent | the centred box of VISION section 6 |
 | v | conversion check, depth of a ChIP-Atlas track: mass in uniquely mappable bins, beside N; low-mappability bins masked | N only | ChIP-Atlas keeps multi-mapped reads; low-mappability bins held 3.6x to 35x the reference mass | agent | none |
 | w | conversion check, held-out fallback class H3K36me3 SE, added before any download, because H3K4me3 PE resolved no pair in 25 tries | leave the slot empty | Keeps 5 held-out pairs as the brief asked | agent | none |
+| x | conversion check, reference of a ChIP-Atlas-only held-out experiment: fastp, Bowtie2, the ENCODE read filters (MAPQ 30, flag 1804, Picard duplicates), fragment length from our strand cross-correlation | the full ENCODE ChIP-seq pipeline (Caper) | The full pipeline needs days of setup for four experiments; the filters are the same. The cross-correlation estimate failed for one H3K9me3 experiment (`conversion_check/HELDOUT_CAONLY.md`) | agent | none |
+| y | conversion check on Fir: one virtualenv from the Alliance wheelhouse under scratch | copy the Solar environment | The wheelhouse is the supported source on Fir; versions differ slightly from Solar and are recorded | agent | none |
 
 ## Old rows that stay in force
 

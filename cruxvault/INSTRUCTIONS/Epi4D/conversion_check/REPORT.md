@@ -78,6 +78,24 @@ Reported rows of track 3 (flagged, they do not decide; `heldout_verdict.tsv`):
 
 ATAC-seq PE 79 (SRX10660956) is a record only. Track 3 nMSE is 0.085 against a floor of 0.073 (1.16 times). Its background variance/mean ratio is 48.2. This value was not investigated. Track 2 is 0.46 times the floor, with a ratio of 1.06.
 
+## Held-out results, ChIP-Atlas-only experiments
+
+Date: 2026-12-17. Four held-out experiments that have no ENCODE counterpart were scored on Fir (alignment job 11325039, tracks and metrics job 11325040). The reference is our own alignment of the FASTQ (fastp, Bowtie2, the ENCODE read filters). The full record is `HELDOUT_CAONLY.md`; sources are `results/caonly_verdict.tsv` and `results/metrics_heldout_caonly.tsv`.
+
+| experiment | floor nMSE | track 3 nMSE (x floor) | track 3 background variance/mean | track 2 nMSE (x floor) | track 2 background variance/mean | verdict |
+|---|---|---|---|---|---|---|
+| H3K9me3 SE 36 (SRX7267241) | 1.404 | 1.739 (1.24) | 0.430 | 9.224 (6.57) | 1.845 | **fail** (all four values) |
+| H3K4me3 SE 51 (SRX6367365) | 0.0785 | 0.0763 (0.97) | 1.099 | 0.176 (2.24) | 0.896 | **fail** (track 2 error) |
+| H3K27ac SE 75 (SRX6780885) | 0.306 | 0.128 (0.42) | 1.138 | 0.166 (0.54) | 1.033 | pass |
+| H3K27ac PE 150 (SRX24345799) | 0.227 | 0.089 (0.39) | 1.062 | 0.063 (0.28) | 1.095 | pass |
+
+Two pass and two fail. Both fails trace to the fragment length, not to the ChIP-Atlas bigWig.
+- H3K9me3: the strand cross-correlation of our BAM had no fragment peak, so the reference fragment length stopped at the search bound (50 bp) against 195 bp in the recipe. With 50 bp on both sides, track 2 is 0.07 times the floor and track 3 is 0.93 times. This experiment has little enrichment (half-against-half p-value Pearson 0.067).
+- H3K4me3: the reference fragment length was 255 bp against the per-target median of 200 bp. Track 3 passes, because its depth is matched by mappable mass. Track 2 has no such scaling and fails. This is the known limit of one fragment length per target.
+- The paired-end H3K27ac experiment is CUT&Tag, so its pass does not test paired-end ChIP-seq.
+
+Over all eight held-out ChIP-seq experiments: four pass and four fail.
+
 ## Which failures were fixed, and the gain of each
 
 Each step below adds one fix to the previous one. The values are medians over the six ChIP-seq pairs, for track 3: nMSE over its floor, peak mass ratio, summit ratio. Sources: `results/variants_pilot.tsv` (first row), `results/variants_it3.tsv` (other rows).
@@ -109,7 +127,7 @@ The recipe alone took 241 to 325 s of wall time per bigWig genome-wide (chr1 to 
 
 ## What was not checked
 
-- The ChIP-Atlas-only FASTQ experiments of the held-out set (they need an alignment pipeline that is not installed on Solar).
+- The ChIP-Atlas-only ATAC-seq experiment of the held-out set (ruling 17 moves that assay to FASTQ alignment).
 - Controls, and single-end ATAC-seq or DNase-seq. H3K36me3, H3K9me3 and H3K4me1 were checked only in the held-out set.
 - The cause of the two held-out fails (H3K9me3, CTCF PE), and of the ATAC-seq background ratio of 48.2.
 - MACS2 peak calls: the p-value rows use the MACS2 no-control Poisson rule on bins, not a MACS2 run.

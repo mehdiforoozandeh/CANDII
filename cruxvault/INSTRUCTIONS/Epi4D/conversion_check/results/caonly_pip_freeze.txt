@@ -1,0 +1,9 @@
+llvmlite==0.47.0+computecanada
+numba==0.65.1+computecanada
+numpy==2.4.2+computecanada
+pandas==3.0.5+computecanada
+pybigwig==0.3.25+computecanada
+pysam==0.24.0+computecanada
+python_dateutil==4.0.0+computecanada
+scipy==1.17.1+computecanada
+tzdata==2026.6+computecanada

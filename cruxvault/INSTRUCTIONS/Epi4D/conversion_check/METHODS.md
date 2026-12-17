@@ -99,7 +99,7 @@ Development pairs (`results/dev_pairs.tsv`, `results/enc_fraglen_dev.tsv`):
 
 "ENCODE reads in BAM" is the mapped record count of the BAM index (mates count). The ENCODE d is ENCODE's own `estimated_fragment_len` of the BAM. Our own strand cross-correlation on chr1, chr8 and chr21 gave 169, 211, 239, 276, 199, 104 bp in the same order (pilot JSONs, `xcor_d`), and MACS3 `predictd` gave 203, 257, 261, 265, 260, 185 bp (`results/predictd.tsv`, job 515552).
 
-Held-out list (`results/heldout_list.tsv`): 5 calibration pairs by the same rule with seed 20261216, excluding the development ENCODE experiments and cell types: H3K9me3 SE 51 (SRX2410031), H3K4me1 SE 51 (SRX2409784), CTCF PE 101 (SRX3322641), ATAC-seq PE 79 (SRX10660956), and H3K36me3 SE 36 (SRX2156857). H3K36me3 is a fallback class: the planned H3K4me3 PE class found no resolvable pair in 25 tries; the fallback was added before any download. Plus 5 ChIP-Atlas-only experiments (kept by the redundancy rule, test band, 15 M to 60 M reads, one seeded draw per design row of VISION section 7): SRX7267241 (H3K9me3 SE 36), SRX6367365 (H3K4me3 SE 51), SRX6780885 (H3K27ac SE 75), SRX24345799 (H3K27ac PE 150), SRX14286740 (ATAC-seq PE 151). Their reference needs SRA FASTQ realignment by our convention; it was not built.
+Held-out list (`results/heldout_list.tsv`): 5 calibration pairs by the same rule with seed 20261216, excluding the development ENCODE experiments and cell types: H3K9me3 SE 51 (SRX2410031), H3K4me1 SE 51 (SRX2409784), CTCF PE 101 (SRX3322641), ATAC-seq PE 79 (SRX10660956), and H3K36me3 SE 36 (SRX2156857). H3K36me3 is a fallback class: the planned H3K4me3 PE class found no resolvable pair in 25 tries; the fallback was added before any download. Plus 5 ChIP-Atlas-only experiments (kept by the redundancy rule, test band, 15 M to 60 M reads, one seeded draw per design row of VISION section 7): SRX7267241 (H3K9me3 SE 36), SRX6367365 (H3K4me3 SE 51), SRX6780885 (H3K27ac SE 75), SRX24345799 (H3K27ac PE 150), SRX14286740 (ATAC-seq PE 151). Their reference is our own alignment of the FASTQ, built on Fir for the four ChIP-seq experiments (`HELDOUT_CAONLY.md`).
 
 ## 6. Reference, the three tracks, and the noise floor
 
@@ -194,7 +194,7 @@ Pairs (`results/heldout_list.tsv`; on Solar `W/work/heldout_pairs.tsv`, the same
 | 3 | SRX10660956 | ENCSR096VEO / ENCFF004CBW | ATAC-seq PE | HG03135 | 72,560,498 / 68,116,641 | 79 / 79 | n/a | 50 |
 | 4 | SRX2156857 | ENCSR000FCV / ENCFF066NXX | H3K36me3 SE | SK-N-SH | 19,514,005 / 23,733,746 | 36 / 36 | 190 / 190 | 36 |
 
-The fitted span of CTCF (102) comes from `best_L` (section 3, step 3), as in development. The five `caonly_*` rows were not processed: their reference needs FASTQ alignment, and no alignment pipeline is installed on Solar.
+The fitted span of CTCF (102) comes from `best_L` (section 3, step 3), as in development. The four ChIP-seq `caonly_*` rows were scored on Fir; the procedure, the results and the deviations are in `HELDOUT_CAONLY.md` (two pass, two fail; both fails trace to the reference fragment length). The ATAC-seq row was not scored.
 
 Commands (Solar; `W` as above):
 1. `python encode_fraglen.py pairs heldout_pairs.tsv enc_fraglen_heldout.tsv` (head node, ENCODE REST API).
@@ -257,7 +257,7 @@ Disk: `W/data` 21 GB (8 BAMs with index, 8 bigWigs, Umap k24/k36/k50/k100, exclu
 
 ## 11. What was not checked
 
-- The ChIP-Atlas-only experiments of the held-out set (the reference needs FASTQ alignment; no alignment pipeline is installed on Solar).
+- The ChIP-Atlas-only ATAC-seq experiment of the held-out set.
 - The cause of the two held-out fails (H3K9me3 SE 51, CTCF PE 101) and of the ATAC-seq background ratio of 48.24 (section 8.3).
 - More than one pair per assay class, so the spread across experiments is unknown.
 - Controls (input), H3K79me2 (H3K36me3, H3K9me3 and H3K4me1 only in the held-out set, section 8.3), transcription factors other than CTCF, single-end ATAC-seq and DNase-seq, single-end reads of 100 bp or longer.

@@ -1,0 +1,5 @@
+cls	srx	run	assay	layout	read_length	ca_spots	ca_pct_mapped	ca_pct_dup	enc_bam	fastq_https	fastq_md5	library_strategy_note
+caonly_broad_SE36	SRX7267241	SRR10587258	H3K9me3	SE	36	41171066	90.6	4.1	SRX7267241.ref	ftp.sra.ebi.ac.uk/vol1/fastq/SRR105/058/SRR10587258/SRR10587258.fastq.gz	8b75471cd8ebd151b199d2c421953b0a	ChIP-Seq
+caonly_H3K4me3_SE50	SRX6367365	SRR9602080	H3K4me3	SE	51	38521789	98.1	15.0	SRX6367365.ref	ftp.sra.ebi.ac.uk/vol1/fastq/SRR960/000/SRR9602080/SRR9602080.fastq.gz	d71e024d9fd2f8f4bd9aa49b28a2fc65	ChIP-Seq
+caonly_H3K27ac_SE75	SRX6780885	SRR10046314	H3K27ac	SE	75	56436604	93.0	72.0	SRX6780885.ref	ftp.sra.ebi.ac.uk/vol1/fastq/SRR100/014/SRR10046314/SRR10046314.fastq.gz	b52ee93ba9ed1bc4779a09124491dcec	ChIP-Seq
+caonly_histone_PE	SRX24345799	SRR28781181	H3K27ac	PE	150	31607965	90.6	18.7	SRX24345799.ref	ftp.sra.ebi.ac.uk/vol1/fastq/SRR287/081/SRR28781181/SRR28781181_1.fastq.gz;ftp.sra.ebi.ac.uk/vol1/fastq/SRR287/081/SRR28781181/SRR28781181_2.fastq.gz	c52786496a4c2384c15bf0f6f1fbfa23;65783403b72fe558c035255a9f1c965a	OTHER (CUT&Tag per GEO title)
