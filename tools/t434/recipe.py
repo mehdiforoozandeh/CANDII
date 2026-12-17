@@ -606,6 +606,8 @@ def cmd_materialize(a):
             raise SystemExit(f"height rule {recipe['height']['rule']!r} is not implemented here")
         rhos = recipe["height"]["rho"]
     cap = _num(caps.get(assay)) if caps.get(assay) is not None else math.inf
+    if a.cap_override:   # the ceiling sweep: one ceiling for this target, rho unchanged
+        cap = _num(a.cap_override)
     rho = rho_of(rhos, assay, cls)
     avg = h5py.File(a.avg_ctl, "r") if (a.avg_ctl and proc.control == "mixed") else None
     rendered = {c: render(*core[c], proc, cap, _avg_ctl(avg, c, cell), with_source=True)
@@ -684,6 +686,8 @@ def main(argv=None) -> int:
     p.add_argument("--avg-ctl", default="")
     p.add_argument("--pipeline-2019", choices=tuple(PIPELINE_2019), default=PIPELINE_2019_DEFAULT)
     p.add_argument("--loco-fits", default="")
+    p.add_argument("--cap-override", default="",
+                   help="a ceiling (a number or inf) used in place of the recipe's or the LOCO fit's")
     p.add_argument("--chroms", default="all")
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_materialize)
