@@ -15,17 +15,21 @@ Source: cruxvault/INSTRUCTIONS/final_recipe/RECIPE_DECISIONS.md (RD) and the PI'
 | G9 | fork 4 default: MOESM4 at corrected processing, raw | RD 4 | P1 | open | [FORK4.md](cruxvault/results/t434/arms/fork4/FORK4.md) |
 | G10 | fork 4 arm: MOESM4 + organizers' QN | RD 4 | P1 | open | [FORK4.md](cruxvault/results/t434/arms/fork4/FORK4.md) |
 | G11 | fork 5 default: rho shrink | RD 5 | P0 | open | [FORK5.md](cruxvault/results/t434/arms/fork5/FORK5.md) |
-| G12 | fork 5 arm: per-library enrichment-strength input (retrain) | RD 5 | P1 | open | |
+| G12 | fork 5 arm: per-library enrichment-strength input (retrain) | RD 5 | P1 | stopped (D42, PI) | |
 | G13 | fork 6 default: Max's ceiling rule refit on our cores | RD 6 | P0 | open | [FORK6.md](cruxvault/results/t434/arms/fork6/FORK6.md) |
 | G14 | fork 6 arm: smooth, cap-free alternative | RD 6 | P1 | open | [FORK6S.md](cruxvault/results/t434/arms/fork6_smooth/FORK6S.md) |
 | G15 | fork 7: mixed vs predicted control, chosen on validation | RD 7 | P1 | open | [FORK7.md](cruxvault/results/t434/arms/fork7/FORK7.md) |
 | G16 | fork 8 default: late fusion genome-wide, weight 0.625 | RD 8 | P1 | open | [FORK8.md](cruxvault/results/t434/arms/fork8/FORK8.md) |
 | G17 | fork 8 arm: eDICE-like cross-cell attention (retrain) | RD 8 | P2 | open | |
 | G18 | fork 10: undeduplicated DNase-seq core, capped | RD 10 | P1 | open | |
-| G19 | fork 13: ICC distribution arms (Max's calibrated dist default; shrink mu keep n) | RD 13 | P0 | open | [ICC_DIST.md](cruxvault/results/t434/arms/fork13/ICC_DIST.md) |
+| G19 | fork 13: ICC distribution arms; the calibrated distribution step is forbidden (D97), the row is the 3-seed ensemble alone (D89) | RD 13, D97 | P0 | open | [ICC_DIST.md](cruxvault/results/t434/arms/fork13/ICC_DIST.md) |
 | G20 | fork 14: ICC regime in tools/leaderboard.py, ablations + t408 + eDICE, ChromImpute, Avocado, Average; 2x seed SD noise floor; each rival covers imputation fully, correction as "no correction", and calibration with a validation-fitted NB dispersion | RD 14 | P0 | open | |
 | G21 | fork 14: EIC regime (validation, MOESM2, MOESM4 positions) | RD 14 | P0 | open | |
-| G22 | constraint: EIC data only; choose on validation; blind metadata allowed | RD | P0 | in force | |
-| G23 | constraint: about 6,000 CPU-h staged; Solar when queues stall | RD | P0 | in force | |
+| G22 | constraint: EIC data only, plus augmentation and synthetic data; choose on validation; blind metadata allowed | RD | P0 | in force | |
+| G23 | constraint: 9,000 CPU-h limit (D106); Solar when queues stall | RD, D106 | P0 | in force | tools/t434/budget.py |
 | G24 | fork 11 heterochromatin fix | RD 11 | P3 | deferred | |
-| G25 | fork 12 synthetic data | RD 12 | P3 | parked | |
+| G25 | synthetic or augmented training libraries against the seen-against-unseen library gap: anonymous targets, strength-randomised targets, measurement layer without training (one seed each) | RD 12, D104, D105 | P1 | open | exp/t434-lead-synthetic-libraries DESIGN.md |
+| G26 | "our goal must be to get better calibrated and higher quality predictions out of the model"; no calibration fitted on the scored experiment | chat 2026-12-18, D97 | P0 | open | leads/calibration RESULT.md (branch) |
+| G27 | shrinkage fitted on training data, not validation data ("target data is not available in real world") | chat 2026-12-18, D105 | P1 | open | exp/t434-lead-shrink-train |
+| G28 | lead programme (D100, D103): rendering done, headroom done, attention dropped; masking, DNase-seq targets, coarse-scale loss, bigger model running | chat, D100 | P1 | open | cruxvault/results/t434/leads/ |
+| G29 | blind registration, entry and collect wait for the leads; one recipe for the PI to register | D91, D101 | P0 | open | |
