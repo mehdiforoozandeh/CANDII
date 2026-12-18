@@ -11,3 +11,5 @@ t434_coarse-loss_base_s2_chr21	fir	11485332	-	2	0:12:00	0.4	2026-12-18T08:43:15Z
 t434_coarse-loss_base_s0_chr21_b	fir	11518537	-	2	0:12:00	0.4	2026-12-18T12:33:55Z
 t434_coarse-loss_arm_chr21	fir	11537645	0-42%12	2	0:10:00	14.3	2026-12-18T15:22:03Z
 t434_coarse-loss_diag	fir	11541537	-	1	0:15:00	0.25	2026-12-18T15:49:42Z
+t434_coarse-loss_gradcheck_unchanged	fir	11544369	-	2	0:25:00	0.8	2026-12-18T16:08:17Z
+t434_coarse-loss_gradcheck_coarse	fir	11544370	-	2	0:25:00	0.8	2026-12-18T16:08:21Z

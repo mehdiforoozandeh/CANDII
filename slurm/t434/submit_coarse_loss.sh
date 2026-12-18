@@ -13,12 +13,12 @@
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/${KITID:-T434LCOARSELOSS2}
+KIT=/project/def-maxwl/mforooz/onion_kit/${KITID:-T434LCOARSELOSS3}
 X=/scratch/mforooz/t434/leads/coarse-loss
 O=/project/def-maxwl/mforooz/ONION
 D=$REPO/cruxvault/results/t434/leads/coarse-loss
 JOBS=$D/JOBS.tsv
-CAPMAX=130
+CAPMAX=140   # 130, plus 10 granted by the coordinator on 2026-12-18 for the fix and its check
 EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30132
 DRY=${DRY_RUN:-0}; SX=${SUFFIX:-}
 JB=$KIT/slurm/t434/coarse_loss_job.sh
@@ -82,6 +82,9 @@ case "${1:-}" in
     submit "t434_coarse-loss_train_r${RN:-1}" - 1 12 "${TL:-3:15:00}" 48000M "--dependency=afterany:${DEP:?DEP}" \
       "$KIT/slurm/minicandi/train.sh" "$KIT" "$X/configs/base_mm_nd_trainonly_coarse.json" "$O/tables/eic_v1_3" 0 \
       "$X/runs/base_mm_nd_trainonly_coarse/seed0" cpu ;;
+  gradcheck)  # WHICH=unchanged|coarse: the no-training gradient check (needs a kit with the fixed term)
+    [ "$DRY" = 1 ] || rsync -e 'ssh -o BatchMode=yes' "$REPO/slurm/t434/coarse_loss_job.sh" "$H:$X/code/coarse_loss_job.sh" || die "upload failed"
+    submit "t434_coarse-loss_gradcheck_${WHICH:?WHICH}$SX" - 1 2 "${TL:-0:25:00}" 8000M "" "$X/code/coarse_loss_job.sh" gradcheck "$KIT" "$WHICH" ;;
   train)
     # the config is written after the probe (its weight comes from probe.json), so it travels
     # by itself to the lead's scratch folder; the kit holds the code only

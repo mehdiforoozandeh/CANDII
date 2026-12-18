@@ -7,6 +7,9 @@
         and the moment-matched size (`minicandi.losses.pool_nb`), each with its gradient norm
         over the model parameters. The weight of the coarse term is chosen from this file.
 
+    python -m tools.t434.coarse_loss gradcheck --run <run dir> --tables <dir> --out <tsv>
+        The no-training check of the coarse term's forms (see `cmd_gradcheck`).
+
     python -m tools.t434.coarse_loss score --npy <rendered .npy> --track <id> --arm <name> \
         --chroms chr1,chr8,chr21 --out <tsv>
         The frozen scorer's nine measures of one rendered track (pooled chromosomes and each
@@ -85,6 +88,81 @@ def cmd_probe(a) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------- gradcheck
+def cmd_gradcheck(a) -> int:
+    """No training. On training batches of a trained run, for the per-bin term and for each
+    coarse term in three forms (`moment`: the pooled size follows mu and n; `detach_n`: the
+    per-bin size is stopped, the form of the first coarse-loss run; `fixed`: the whole pooled
+    size is stopped), report
+      value, gradnorm            the term and its gradient norm over the model parameters
+      within_block_share         the share of the squared gradient with respect to mu that
+                                 varies inside a block (0: the term sees the block sum only)
+      comb_reward                minus the directional derivative of the term along the move of
+                                 each whole block's mean onto its first bin at a fixed block
+                                 sum, divided by the term's value: the relative first-order
+                                 drop of the term for a full move (positive: a spiky mean pays)
+    The per-bin term is reported against blocks of 8 bins."""
+    import torch
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import minicandi.contract as C
+    from minicandi import train as T
+    from minicandi.dataset import OnionDataset
+    from minicandi.losses import multiscale_nll, total_loss
+    from minicandi.registry import build_model
+    run = Path(a.run)
+    cfg = T.full_config(json.loads((run / "run.json").read_text())["config"])
+    base_cfg = {k: v for k, v in cfg.items() if not k.startswith("loss_multiscale")}
+    ck = torch.load(run / "ckpt.pt", map_location="cpu", weights_only=False)
+    torch.manual_seed(0)
+    model = build_model(cfg)
+    model.load_state_dict(ck["state_dict"])
+    model.train()
+    ds = OnionDataset(a.tables, "train", cfg, a.seed)
+    params = [p for p in model.parameters() if p.requires_grad]
+
+    def shape_stats(t, mu, k):
+        g = torch.autograd.grad(t, mu, retain_graph=True)[0]
+        nb = g.shape[1] // k
+        gb = g[:, :nb * k].reshape(g.shape[0], nb, k, g.shape[2]).double()
+        mb = mu.detach()[:, :nb * k].reshape(g.shape[0], nb, k, g.shape[2]).double()
+        within = float(((gb - gb.mean(2, keepdim=True)) ** 2).sum() / (g.double() ** 2).sum().clamp_min(1e-300))
+        d = -mb
+        d[:, :, 0, :] = d[:, :, 0, :] + mb.sum(2)            # all of the block's mean onto bin 0
+        return within, float(-(gb * d).sum() / t.detach().double().abs().clamp_min(1e-300))
+
+    rows = []
+    for kk in range(a.batches):
+        b = T.to_device(ds.batch(int(cfg["batch_size"]), np.random.default_rng([a.seed, 77, kk])),
+                        "cpu")
+        out = model(b)
+        mask = C.loss_mask(b)
+        y = b["y_counts"]
+        terms = {("per_bin", 8): total_loss(out, b, base_cfg)[0]}
+        for s_ in SCALES:
+            terms[("moment", s_)] = multiscale_nll(out["n"], out["mu"], y, mask, s_)
+            terms[("detach_n", s_)] = multiscale_nll(out["n"].detach(), out["mu"], y, mask, s_)
+            terms[("fixed", s_)] = multiscale_nll(out["n"], out["mu"], y, mask, s_, fixed_size=True)
+        for (form, s_), t in terms.items():
+            g = torch.autograd.grad(t, params, retain_graph=True, allow_unused=True)
+            within, reward = shape_stats(t, out["mu"], s_)
+            rows.append({"batch": kk, "form": form, "block_bins": s_, "value": float(t.detach()),
+                         "gradnorm": float(torch.sqrt(sum((x * x).sum() for x in g if x is not None))),
+                         "within_block_share": within, "comb_reward": reward})
+        log(f"batch {kk} done")
+    keys = ("value", "gradnorm", "within_block_share", "comb_reward")
+    summ = []
+    for form, s_ in dict.fromkeys((r["form"], r["block_bins"]) for r in rows):
+        sel = [r for r in rows if r["form"] == form and r["block_bins"] == s_]
+        summ.append({"form": form, "block_bins": s_, "batches": len(sel),
+                     **{k: repr(float(np.mean([r[k] for r in sel]))) for k in keys},
+                     "gradnorm_over_block_bins": repr(float(np.mean([r["gradnorm"] for r in sel])) / s_)})
+    write_tsv(a.out, summ)
+    Path(str(a.out) + ".rows.json").write_text(json.dumps({"run": str(run), "rows": rows}) + "\n")
+    print(Path(a.out).read_text())
+    return 0
+
+
+
 # ---------------------------------------------------------------------------- score
 def _pool(x: np.ndarray, k: int) -> np.ndarray:
     n = x.shape[0] // k
@@ -150,6 +228,13 @@ def main(argv=None) -> int:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_probe)
+    p = sp.add_parser("gradcheck")
+    p.add_argument("--run", required=True)
+    p.add_argument("--tables", required=True)
+    p.add_argument("--batches", type=int, default=16)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--out", required=True)
+    p.set_defaults(fn=cmd_gradcheck)
     p = sp.add_parser("score")
     p.add_argument("--npy", required=True)
     p.add_argument("--track", required=True)

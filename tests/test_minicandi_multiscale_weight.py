@@ -62,9 +62,62 @@ def test_detach_n_stops_the_size_gradient(batch):
     assert float(det) == pytest.approx(float(full), rel=1e-12)  # same value either way
 
 
+def test_fixed_size_default_is_bit_identical_and_value_unchanged(batch):
+    out = _out(batch, seed=7, dtype=torch.float64)
+    cfg = {"loss_multiscale": [4, 16], "loss_multiscale_weight": 0.3}
+    want, wp = LS.total_loss(out, batch, cfg)
+    got, gp = LS.total_loss(out, batch, {**cfg, "loss_multiscale_fixed_size": False})
+    assert torch.equal(got, want) and gp == wp
+    fx, fp = LS.total_loss(out, batch, {**cfg, "loss_multiscale_fixed_size": True})
+    assert float(fx) == pytest.approx(float(want), rel=1e-12) and fp == wp   # same value
+
+
+def test_fixed_size_gradient_is_flat_inside_a_block(batch):
+    """With the fixed size the term sees mu through the block sum only: every bin of a block gets
+    the same gradient, so a move of the mean inside a block at a fixed sum changes nothing. The
+    moment-matched size (even with n detached) gives a gradient that differs inside a block."""
+    k = 4
+    out = _leaf(_out(batch, seed=9, dtype=torch.float64))
+    mask = LS.C.loss_mask(batch)
+    y = batch["y_counts"]
+
+    def spread(**kw):
+        t = LS.multiscale_nll(out["n"], out["mu"], y, mask, k, **kw)
+        g, gn = torch.autograd.grad(t, [out["mu"], out["n"]], allow_unused=True)
+        nb = g.shape[1] // k
+        gb = g[:, :nb * k].reshape(g.shape[0], nb, k, g.shape[2])
+        return float((gb - gb.mean(2, keepdim=True)).abs().max()), float(g.abs().max()), gn
+
+    s_fixed, top_fixed, gn_fixed = spread(fixed_size=True)
+    assert top_fixed > 0 and s_fixed <= 1e-12 * top_fixed
+    assert gn_fixed is None or float(gn_fixed.abs().max()) == 0.0      # no gradient to n at all
+    s_moment, top_moment, _ = spread()
+    assert s_moment > 1e-6 * top_moment
+    # a redistribution inside the blocks at fixed sums leaves the fixed-size term unchanged to
+    # first order: the directional derivative along any zero-sum direction is zero
+    t = LS.multiscale_nll(out["n"], out["mu"], y, mask, k, fixed_size=True)
+    g = torch.autograd.grad(t, out["mu"])[0]
+    nb = g.shape[1] // k
+    d = torch.randn(g.shape[0], nb, k, g.shape[2], dtype=g.dtype,
+                    generator=torch.Generator().manual_seed(0))
+    d = (d - d.mean(2, keepdim=True)).reshape(g.shape[0], nb * k, g.shape[2])
+    assert abs(float((g[:, :nb * k] * d).sum())) <= 1e-10 * float(g.abs().sum())
+
+
+def test_weight_per_scale(batch):
+    out = _out(batch, seed=3, dtype=torch.float64)
+    base, _ = LS.total_loss(out, batch, {})
+    a, _ = LS.total_loss(out, batch, {"loss_multiscale": [4]})
+    b, _ = LS.total_loss(out, batch, {"loss_multiscale": [16]})
+    w, _ = LS.total_loss(out, batch, {"loss_multiscale": [4, 16], "loss_multiscale_weight": [0.25, 0.0625]})
+    assert float(w - base) == pytest.approx(0.25 * float(a - base) + 0.0625 * float(b - base), rel=1e-10)
+    with pytest.raises(ValueError):
+        LS.total_loss(out, batch, {"loss_multiscale": [4, 16], "loss_multiscale_weight": [0.25]})
+
+
 def test_bad_values_are_refused(batch):
     out = _out(batch)
     for bad in ({"loss_multiscale_weight": -1}, {"loss_multiscale_weight": True},
-                {"loss_multiscale_detach_n": 1}):
+                {"loss_multiscale_detach_n": 1}, {"loss_multiscale_fixed_size": 1}):
         with pytest.raises(ValueError):
             LS.total_loss(out, batch, bad)

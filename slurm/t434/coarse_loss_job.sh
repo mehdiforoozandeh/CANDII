@@ -62,6 +62,14 @@ case "$MODE" in
   probe)
     python -m tools.t434.coarse_loss probe --run "$O/runs_t434/base_mm_nd_trainonly/seed0" \
       --tables "$TABLES" --batches 16 --out "$X/probe.json" ;;
+  gradcheck)  # <kit> <unchanged|coarse>: the no-training gradient check on one trained run
+    case "${3:?which run}" in
+      unchanged) RUN=$O/runs_t434/base_mm_nd_trainonly/seed0 ;;
+      coarse) RUN=$ARMRUN ;;
+      *) echo "gradcheck: unchanged or coarse" >&2; exit 2 ;;
+    esac
+    python -m tools.t434.coarse_loss gradcheck --run "$RUN" --tables "$TABLES" --batches 16 \
+      --out "$X/gradcheck_$3.tsv" ;;
   base)
     n=$(($(wc -l < "$W/targets.tsv") - 1))
     for i in $(seq 0 $((n - 1))); do render_score base_s0 "$L/recipe_base.json" "$i"; done ;;
