@@ -284,17 +284,18 @@ def dist_stats(y, w, n, mu, rng, strata=None, crps=True):
     return out
 
 
-def oracle_crps(y, w, n, mu, fit_budget=20000, seed=0):
-    """The scorer's oracle rescale (all component means x 2^c, c by grid search on a fixed
-    subsample, then CRPS on every bin), as `candi.bench.distributional.oracle_scale` does it."""
-    N = y.size
-    sel = np.arange(N) if N <= fit_budget else \
-        np.random.default_rng(seed).choice(N, fit_budget, replace=False)
+def oracle_crps(y, w, n, mu, fit_budget=5000):
+    """The oracle rescale (all component means x 2^c): c by a nested grid search on the first
+    `fit_budget` bins (steps 0.5, 0.1, 0.02 from [-2, 2]; the scorer's
+    `candi.bench.distributional.oracle_scale` uses steps 0.25 and 0.01 on [-6, 6]), then the
+    CRPS of the rescaled distribution on every given bin."""
+    sel = slice(0, fit_budget)
 
     def fit(c):
         return float(mix_crps(y[sel], w[sel], n[sel], mu[sel] * 2.0 ** c).mean())
-    c = float(min(np.arange(-6.0, 6.001, 0.25), key=fit))
-    c = float(min(np.arange(c - 0.25, c + 0.2501, 0.01), key=fit))
+    c = 0.0
+    for lo, hi, step in ((-2.0, 2.0, 0.5), (-0.4, 0.4, 0.1), (-0.08, 0.08, 0.02)):
+        c = float(min(np.arange(c + lo, c + hi + 1e-9, step), key=fit))
     return c, float(mix_crps(y, w, n, mu * 2.0 ** c).mean())
 
 
@@ -639,34 +640,50 @@ def cmd_score(a) -> int:
     assert ok.all(), f"{lib['target']}: {int((~ok).sum())} undefined bins"
     res = {"target": lib["target"], "assay": lib["assay"], "cell": lib["cell"],
            "group": mark_group(lib["assay"]), "arms": {}}
-    arms = [("base", None)] + [(nm, torch.load(Path(a.heads) / f"{nm}.pt", weights_only=False))
-                               for nm in (a.arms.split(",") if a.arms else HEADS)
+    order = ("mix3_mean", "mix3", "nb_background", "nb_size")
+    arms = [("base", None)] + [(nm, Path(a.heads) / f"{nm}.pt")
+                               for nm in (a.arms.split(",") if a.arms else order)
                                if (Path(a.heads) / f"{nm}.pt").is_file()]
-    for nm, state in arms:
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    dst = Path(a.out) / f"score_{a.task}.json"
+    if dst.is_file():                                  # resume: keep the finished arms
+        res["arms"] = json.loads(dst.read_text())["arms"]
+    # the CRPS (an exact sum over counts, slow for a wide mixture) is taken on a fixed random
+    # subsample of the bins, the same for every arm; PIT, coverage and the tail use every bin
+    sub = np.random.default_rng([434, 99, a.task]).permutation(y.size)[: a.crps_bins]
+    res["crps_bins"] = int(sub.size)
+    for nm, path in arms:
+        if nm in res["arms"]:
+            continue
         t0 = time.time()
-        if state is None:
+        if path is None:
             w, mu, n = np.ones((y.size, 1)), mu0[:, None], n0[:, None]
         else:
-            w, mu, n = apply_head(nm, state, h, mu0, n0)
-        st = dist_stats(y, w, n, mu, np.random.default_rng([434, a.task]), strata)
-        c, orc = oracle_crps(y, w, n, mu)
+            w, mu, n = apply_head(nm, torch.load(path, weights_only=False), h, mu0, n0)
+        st = dist_stats(y, w, n, mu, np.random.default_rng([434, a.task]), strata, crps=False)
+        t1 = time.time()
+        st["crps"] = float(mix_crps(y[sub], w[sub], n[sub], mu[sub]).mean())
+        t2 = time.time()
+        c, orc = oracle_crps(y[sub], w[sub], n[sub], mu[sub])
         st.update(oracle_c=c, crps_oracle_scaled=orc, scale_error=st["crps"] - orc)
         m = (w * mu).sum(1)
         st["mean_abs_log_ratio_to_base"] = float(np.mean(np.abs(np.log(m / mu0))))
         st["log1p_corr_to_base"] = float(np.corrcoef(np.log1p(m), np.log1p(mu0))[0, 1])
         st["by_mu"] = by_mu_stratum(y, w, n, mu, mu0)
-        st["seconds"] = time.time() - t0
-        res["arms"][nm] = st
         Tn = np.where(w >= 1e-6, mu + 10.0 * np.sqrt(mu + mu * mu / n) + 16.0, 0.0).max(1)
         st["share_bins_T_over_1024"] = float((Tn > 1024).mean())
+        st["seconds"] = [t1 - t0, t2 - t1, time.time() - t2]
+        if path is None and a.check_closed_form:
+            from candi.metrics import nb_crps
+            from candi.bench.distributional import p_from_mu
+            cf = np.asarray(nb_crps(n0, p_from_mu(n0, mu0), y))
+            st["closed_form_crps_all_bins"] = float(cf.mean())
+            st["closed_form_crps_subsample"] = float(cf[sub].mean())
+        res["arms"][nm] = st
+        dst.write_text(json.dumps(res))
         print(f"[score] {lib['target']} {nm} crps {st['crps']:.4f} orc {orc:.4f} "
-              f"cov90 {st['cov90']:.4f} {st['seconds']:.0f} s", flush=True)
-    if a.check_closed_form:
-        from candi.metrics import nb_crps
-        from candi.bench.distributional import p_from_mu
-        res["closed_form_crps_base"] = float(np.mean(nb_crps(n0, p_from_mu(n0, mu0), y)))
-    Path(a.out).mkdir(parents=True, exist_ok=True)
-    (Path(a.out) / f"score_{a.task}.json").write_text(json.dumps(res))
+              f"cov90 {st['cov90']:.4f} wide {st['share_bins_T_over_1024']:.3f} "
+              f"{' '.join(f'{x:.0f}' for x in st['seconds'])} s", flush=True)
     return 0
 
 
@@ -776,6 +793,7 @@ def main(argv=None) -> int:
     p.add_argument("--kit", default="")
     p.add_argument("--threads", type=int, default=0)
     p.add_argument("--check-closed-form", action="store_true")
+    p.add_argument("--crps-bins", type=int, default=100000)
     p = sub.add_parser("board")
     p.add_argument("--scores", required=True)
     p.add_argument("--evalset", required=True)
