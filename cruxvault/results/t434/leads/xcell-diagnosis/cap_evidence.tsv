@@ -1,0 +1,5 @@
+tracks	assay	n	n_read	cap_M	n_recorded_above_cap	of_those_track_at_cap	of_those_track_below_cap	of_those_track_above_cap	max_track_depth_M	n_recorded_below_cap	median_track_over_recorded_below_cap	median_track_over_recorded_above_cap
+training tracks	ChIP-seq	85	75	30.0	57	42	12	3	60.008	18	0.938	0.473
+training tracks	DNase-seq and ATAC-seq	16	16	50.0	14	8	2	4	100.024	2	1.158	0.77
+validation tracks	ChIP-seq	42	35	30.0	24	17	7	0	30.002	11	0.936	0.604
+validation tracks	DNase-seq and ATAC-seq	1	1	50.0	0	0	0	0	47.414	1	1.088	

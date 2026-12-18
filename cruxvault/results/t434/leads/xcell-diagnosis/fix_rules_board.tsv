@@ -1,0 +1,8 @@
+depth	height_rule	ours	avocado	gap_to_avocado	best_rival	best_rival_value	position	change	change_se	n_better	n_worse	change_five	change_other38	change_other38_se
+stored board	frozen	0.2957	0.2652	0.0306	Avocado_p0	0.2652	2	0.0	0.0	0	0	0.0	0.0	0.0
+recorded	recipe shrinkage	0.2957	0.2652	0.0306	Avocado_p0	0.2652	2	0.0	0.0	0	0	0.0	0.0	0.0
+recorded	no shrinkage	0.2883	0.2676	0.0207	Avocado_p0	0.2676	2	-0.0074	0.0176	14	8	0.0333	-0.0132	0.0203
+recorded	slope from left-out training libraries	0.2952	0.2646	0.0306	Avocado_p0	0.2646	2	-0.0006	0.0139	14	7	0.0333	-0.005	0.0159
+capped	recipe shrinkage	0.2959	0.2611	0.0348	Avocado_p0	0.2611	2	0.0002	0.0202	5	11	-0.1867	0.0248	0.0182
+capped	no shrinkage	0.2637	0.2735	-0.0098	Avocado_p0	0.2735	1	-0.032	0.0142	15	7	-0.135	-0.0202	0.0119
+capped	slope from left-out training libraries	0.2737	0.2711	0.0026	Avocado_p0	0.2711	2	-0.022	0.0153	13	6	-0.1433	-0.0072	0.0127

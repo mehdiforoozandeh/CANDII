@@ -1,3 +1,7 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_xcell-diagnosis_smoke	fir	11602354	0	2	00:10:00	0.33	2026-12-18T21:31:02Z
 t434_xcell-diagnosis_decomp	fir	11602750	0-42%12	2	00:12:00	17.2	2026-12-18T21:33:45Z
+t434_xcell-diagnosis_ladder	fir	11610658	0-7	2	00:25:00	6.67	2026-12-18T22:02:34Z
+t434_xcell-diagnosis_terms_smoke	fir	11610889	0-1	2	00:08:00	0.53	2026-12-18T22:06:08Z
+t434_xcell-diagnosis_terms	fir	11612720	0-14	1	00:12:00	0 (cancelled before start: input files missing)	2026-12-18T22:16:10Z
+t434_xcell-diagnosis_terms2	fir	11612769	0-14	1	00:12:00	3.0	2026-12-18T22:16:38Z

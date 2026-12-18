@@ -1,0 +1,4 @@
+rendering	board_mean	sd_boot	avocado	gap_to_avocado	change_vs_recorded	se_over_experiments	n_better	n_worse	change_five	change_other38
+recorded (baseline, recomputed)	0.2957	0.0054	0.2652	0.0306	0.0	0.0	0	0	0.0	0.0
+tag cap, projected	0.2959	0.0028	0.2611	0.0348	0.0002	0.0202	5	11	-0.1867	0.0248
+tag cap only where recorded depth is above the cap, projected	0.2959	0.0028	0.2611	0.0348	0.0002	0.0202	5	11	-0.1867	0.0248

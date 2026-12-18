@@ -202,15 +202,150 @@ I could not separate the processing of KMS-11's inputs from the cell type itself
 6. **Seed noise.** All numbers are the three-seed mean. The spread over experiments is the SE given; no seed-to-seed SE exists for the genome-wide board.
 7. The two DNase-seq experiments that the entry fills with the plain average are outside every number here.
 
+## 13. Follow-up: why deep libraries are too tall, and a fix from recorded metadata
+
+Terms for this section. The **tag cap** is the largest number of reads that the 2019 pipeline kept when it made a signal track. The **left-out training libraries** are the 47 training libraries that the fold model never fitted. **Observed counts** are the library's own read counts per bin, taken in place of the model's prediction; they test the rendering formulas with no model in them. **Height** in this section is the standard deviation of the rendered track over that of the official track, before shrinkage. All numbers are on three pilot chromosomes (chr1, chr8, chr21); the fold model has one seed.
+
+### 13.1 Answer
+
+1. **The over-shoot on deep libraries is a defect of one rendering input: the depth.** The official tracks were made from at most 30 million reads for ChIP-seq. Our validation rendering used the full recorded depth (`tools/t434/recipe.py:192-201`, no cap), while the blind rendering has a cap (`:189`).
+2. **The predicted core value errs in the opposite direction.** In the 1% of bins with the highest official signal, the model predicts 0.52 times the observed count on validation and 0.45 times on the left-out training libraries. The recorded-depth error hid this on deep libraries.
+3. **The fix, a 30 million tag cap, removes four of the five failures and does not move the projected board alone.** With the cap and no shrinkage, the projected board value of the model alone goes from 0.296 to 0.264, against 0.265 to 0.274 for Avocado. The choice between shrinkage rules is not settled by the training libraries (13.5).
+4. **The "mixed" run type is not the cause of any failure.** Rendering each replicate at its own run type changes the height by 3% on the left-out mixed training library and makes the mixed validation experiment worse.
+
+### 13.2 The cap, read off training tracks
+
+The background level and the step spacing of an official track give its depth and fragment length (`tools/t406/blindtruth.py`; chr21 and chr22). Source: `ladder_fits.tsv`, `cap_evidence.tsv`.
+
+| Official tracks | Read | Recorded depth above the cap | Track at the cap (within 0.5%) | Track below the cap | Track above the cap | Deepest track |
+|---|---|---|---|---|---|---|
+| Training, ChIP-seq (cap 30 M) | 75 of 85 | 57 | 42 | 12 | 3 | 60.0 M |
+| Training, DNase-seq and ATAC-seq (cap 50 M) | 16 of 16 | 14 | 8 | 2 | 4 | 100.0 M |
+| Validation, ChIP-seq (not used to set the cap) | 35 of 42 | 24 | 17 | 7 | 0 | 30.0 M |
+
+For the training ChIP-seq libraries recorded above 30 M, the median track depth is 0.47 times the recorded depth. Libraries recorded below the cap have a median track depth of 0.94 times the recorded depth. The 50 M value for DNase-seq is less firm (8 of 14 at the cap, 4 above). The blind set's 60 M ChIP-seq cap is a different constant; 3 training tracks sit above 30 M, the deepest at 60 M.
+
+### 13.3 Evidence per rendering term
+
+Mean log height with SE; a value of 0 is the right height. Source: `terms_summary.tsv`, `regress.tsv`.
+
+| Term | Test | Validation (43) | Left-out training (47) | Verdict |
+|---|---|---|---|---|
+| Depth (tag cap) | Observed counts at recorded processing | +0.41 (0.07), too tall in 38 | +0.23 (0.07), too tall in 38 | Defect. |
+| | Observed counts at the capped depth | +0.06 (0.06) | -0.03 (0.07) | The cap removes it. |
+| | Slope of log height on log depth, model | +0.73 (0.18) recorded, +0.19 (0.17) capped | +0.55 (0.28) recorded, +0.09 (0.26) capped | The depth trend goes away. |
+| Single-end deduplication kept share | Model with and without it | -0.13 (0.02), lower in 43 of 43 | -0.10 (0.02) | Not the cause; it lowers the track. |
+| Control and background | Recorded control against genome background alone | -0.45 (0.03), lower in 43 of 43 | -0.57 (0.03) | Not the cause; it lowers the track. |
+| P-value conversion | Observed counts at the capped depth, all formulas together | within 6% | within 3% | No evidence of a defect. Not tested as a separate arm. |
+| Predicted core value | Model over observed count, top 1% of bins (log) | -0.66 (0.07), lower in 39 | -0.81 (0.08), lower in 45 | Defect, opposite sign: peaks are too low. Mean count over all bins is right (0.00, SE 0.01). |
+| Fragment length | Slope of log height per 100 bp, model | +0.27 (0.23) | +0.49 (0.37) | Not significant. |
+| Run type (not single-end) | Coefficient on log height, model | +0.67 (0.54), 2 libraries | -0.46 (0.64), 3 libraries | Not significant; too few libraries. |
+
+With the model at recorded processing, 7 validation renderings are more than twice too tall and 17 are less than half the right height. At the capped depth the counts are 3 and 23.
+
+### 13.4 The five failing validation experiments
+
+Squared error over variance of the model alone with the frozen shrinkage. Source: `fix_validation.tsv`.
+
+| Experiment | Recorded depth | Height, recorded | Height, capped | Error, recorded | Error, capped | Note |
+|---|---|---|---|---|---|---|
+| H3K79me2 in NCI-H929 | 151.4 M | 3.98 | 0.90 | 2.95 | 0.57 | Fixed. |
+| H3K4me2 in trophoblast cell | 88.4 M | 2.77 | 1.00 | 1.82 | 0.43 | Fixed. |
+| H4K20me1 in OCI-LY7 | 68.2 M | 2.94 | 1.40 | 2.81 | 1.11 | Mostly fixed. |
+| H3K4me2 in KMS-11 (mixed) | 59.8 M | 4.55 | 2.36 | 7.64 | 1.81 | Half fixed. Observed counts at the capped depth are also 3.2 times too tall. |
+| H3K4me2 in H9 | 26.4 M | 2.35 | 2.35 | 1.33 | 1.33 | Below the cap. The official track reads as 18.8 M tags at a 130 bp fragment length; the record says 26.4 M and 252 bp. |
+
+Two residues are not explained. In KMS-11, the formulas applied to observed counts stay 2.3 times (paired-end H3K9ac) and 3.2 times (mixed H3K4me2) too tall at the capped depth; the 3 non-single-end left-out training libraries do not show this (coefficient -0.05, SE 0.28). For H3K4me2 in H9 the recorded metadata disagree with the track. A fix for either would need a per-track reading of the scored track, which the rules forbid.
+
+### 13.5 The fix, tested on training libraries first
+
+**Proposed rendering: tags = min(recorded depth, 30 M) for ChIP-seq and min(recorded depth, 50 M) for DNase-seq and ATAC-seq.** It uses the recorded depth of the target and one pipeline constant read from training tracks. Three height rules were compared: the frozen shrinkage; no shrinkage; a slope per mark group, the median best slope over the left-out training libraries (leave-one-out on those libraries). Gain is the frozen rendering's squared error over variance minus the new one; positive is better. Source: `fix_rules.tsv`.
+
+| Libraries | Depth | Height rule | Mean error | Gain (SE) | Better / worse |
+|---|---|---|---|---|---|
+| Left-out training, 47 | recorded | frozen shrinkage | 1.18 | 0 | reference |
+| | capped | frozen shrinkage | 0.92 | +0.26 (0.12) | 14 / 12 |
+| | capped | no shrinkage | 1.08 | +0.10 (0.09) | 33 / 14 (p 0.05) |
+| | capped | slope from training libraries | 1.10 | +0.08 (0.08) | 29 / 18 |
+| | recorded | no shrinkage | 1.77 | -0.59 (0.25) | 25 / 22 |
+| Validation, 43 | capped | frozen shrinkage | 0.85 | +0.26 (0.15) | 10 / 17 |
+| | capped | no shrinkage | 1.00 | +0.11 (0.13) | 29 / 14 (p 0.03) |
+| | capped | slope from training libraries | 1.00 | +0.10 (0.14) | 29 / 14 (p 0.01) |
+| Validation, five failures | capped | frozen shrinkage | 1.05 (from 3.31) | +2.26 (0.97) | 4 / 0 |
+| | capped | no shrinkage | 2.00 | +1.31 (0.93) | 4 / 1 |
+| Validation, other 38 | capped | frozen shrinkage | 0.82 (from 0.81) | -0.007 (0.018) | 6 / 17 |
+| | capped | no shrinkage | 0.86 | -0.050 (0.064) | 25 / 13 |
+
+The training libraries pick the capped depth under every rule. They do not pick one height rule: the frozen shrinkage has the lowest mean error, and no shrinkage improves the most libraries. The board ranks per experiment, so the count of improved experiments is the closer guide. The validation rows repeat the training pattern; no rule was chosen on them.
+
+**Projected board** (model alone, 45 experiments, ranks among the 10 published entries plus ours). Source: `fix_rules_board.tsv`. The projection scales each stored genome-wide squared-error measure of our entry by its pilot-chromosome ratio, shifts the correlation by its pilot change, and leaves the rank correlation unchanged. It is not a run of the frozen scorer.
+
+| Depth | Height rule | Ours | Avocado | Gap to Avocado | Change on the five | Change on the other 38 (SE) |
+|---|---|---|---|---|---|---|
+| recorded | frozen shrinkage (stored board) | 0.296 | 0.265 | +0.031 | 0 | 0 |
+| capped | frozen shrinkage | 0.296 | 0.261 | +0.035 | -0.187 | +0.025 (0.018) |
+| capped | slope from training libraries | 0.274 | 0.271 | +0.003 | -0.143 | -0.007 (0.013) |
+| capped | no shrinkage | 0.264 | 0.274 | -0.010 | -0.135 | -0.020 (0.012) |
+| recorded | no shrinkage | 0.288 | 0.268 | +0.021 | +0.033 | -0.013 (0.020) |
+
+Lower is better. With the cap and the frozen shrinkage, the five failures gain and the other 38 lose the same total, because the cap makes tracks that were already too short shorter. The board noise is about 0.005, so the projected gap of -0.010 is two noise units and needs the frozen scorer to confirm it.
+
+### 13.6 The "mixed" run type
+
+1. **Recorded metadata** (`measurements.tsv` of the challenge tables). A mixed library is a pool of one paired-end and one single-end replicate. H3K4me2 in KMS-11 (validation): 27.0 M paired-end tags at 220 bp plus 32.8 M single-end tags at 185 bp, pooled 59.8 M. H3F3A in NCI-H929 (left-out training): 35.9 M single-end tags at 215 bp plus 51.2 M paired-end tags at 175 bp, pooled 87.0 M. The fragment count of the pool is recorded by two different conventions in the two rows.
+2. **Our code.** "mixed" is not in the paired-end set (`tools/t434/recipe.py:113`, `tools/minicandi/covariates.py:78`). The rendering treats the pool as single-end and applies the deduplication kept share at the pooled depth (`recipe.py:193-201`, `:294`). The model reads its paired-end covariate as 0 (`covariates.py:125`).
+3. **The right rendering in principle** renders each replicate at its own run type (kept share on the single-end replicate only) and sums the expected counts.
+4. **Test.** One mixed library exists among the left-out training libraries.
+
+| Library | Rendering | Height | Correlation | Error |
+|---|---|---|---|---|
+| H3F3A in NCI-H929 (training), observed counts | recorded depth | 2.61 | 0.57 | 1.56 |
+| | capped depth | 1.04 | 0.62 | 0.62 |
+| H3F3A in NCI-H929, model | as single-end, recorded depth (frozen) | 0.17 | 0.00 | 1.11 |
+| | per replicate, recorded depth | 0.17 | 0.01 | 1.11 |
+| | per replicate, capped depth | 0.19 | 0.07 | 1.02 |
+| H3K4me2 in KMS-11 (validation), model | as single-end, recorded depth (frozen) | 4.55 | 0.59 | 7.64 |
+| | per replicate, recorded depth | 5.59 | 0.58 | 12.16 |
+| | as single-end, capped depth | 2.36 | 0.59 | 1.81 |
+| | per replicate, capped depth | 2.88 | 0.58 | 2.78 |
+
+The per-replicate rendering is not better on either library. The cap is the correction that matters for a mixed library, as for any deep library. The model's prediction for H3F3A in NCI-H929 has no correlation with the official track under the recorded control and 0.31 with the genome background alone; H3F3A is an assay with few training libraries, and this one library cannot test the run type. **Recommendation: leave the mixed handling as it is.**
+
+### 13.7 Verification by a second route
+
+Source: `followup_check.tsv`. (1) The new job's rendering of the 47 left-out training libraries at recorded processing matches the shrinkage lead's stored grids: largest correlation difference 0.000005, largest height difference 0.02%. (2) The pilot-chromosome values of the 43 validation experiments agree with the genome-wide job of section 9: rank correlation 0.995 for correlation and 0.997 for height, median height ratio 1.000. (3) The cap was read from the tracks by one method and confirmed by a second: the formulas on observed counts reach the right height only at the capped depth.
+
+### 13.8 Not determined
+
+1. The frozen scorer was not run on the capped rendering (about 29 CPU-h, above the remaining cap). The board numbers of 13.5 are a projection.
+2. The rank correlation under the cap was not recomputed.
+3. The residue in KMS-11 and the metadata of H3K4me2 in H9 (13.4).
+4. The fold model has one seed. The 47 libraries hold 2 paired-end and 1 mixed library.
+5. The cap value was set after I had seen partial readings that included validation tracks. The training tracks alone give the same value (13.2).
+6. The effect of the cap on the ridge blend. The ridge lowers every track, so a blend on a capped rendering will be shorter still.
+
+### 13.9 Next steps
+
+| # | Step | Cost | Decides |
+|---|---|---|---|
+| 1 | Run the frozen scorer on the model alone with the cap, under the frozen shrinkage and under no shrinkage, 43 experiments. | about 60 CPU-h | Whether the projected board change holds. |
+| 2 | Re-fit the shrinkage on the left-out training libraries at the capped depth, with a criterion that counts libraries (the shrinkage lead owns this). | laptop, from `terms/*.json` | The height rule. |
+| 3 | Raise the predicted peaks: the core value is half the observed count in the top 1% of bins on libraries the model never fitted. | training | The remaining height error after the cap. |
+| 4 | Re-score the blend share sweep on the capped rendering. | as step 1 per share | Whether the best model share moves. |
+
 ## Compute and jobs
 
 | Job name | Job id | Tasks | CPU-h reserved | State |
 |---|---|---|---|---|
 | `t434_xcell-diagnosis_smoke` | 11602354 | 1 (chr21) | 0.33 | completed |
 | `t434_xcell-diagnosis_decomp` | 11602750 | 43 (genome-wide) | 17.2 | completed, 43 of 43 result files |
+| `t434_xcell-diagnosis_ladder` | 11610658 | 8 (144 official tracks) | 6.67 | completed, 144 of 144 result files |
+| `t434_xcell-diagnosis_terms_smoke` | 11610889 | 2 | 0.53 | completed |
+| `t434_xcell-diagnosis_terms` | 11612720 | 15 | 0 | cancelled by me before it started (its input files were missing) |
+| `t434_xcell-diagnosis_terms2` | 11612769 | 15 (90 libraries) | 3.0 | completed, 90 of 90 result files |
 
-Used: 3.1 CPU-h. No job is running. Files on Fir: only under `/scratch/mforooz/t434/leads/xcell-diagnosis/`.
+Reserved: 27.7 CPU-h of 40. Used: 6.1 CPU-h. No job is running. Files on Fir: only under `/scratch/mforooz/t434/leads/xcell-diagnosis/`.
 
-Files in this folder: `analyze.py` (board-level gaps; writes `per_experiment.tsv`, `tests.tsv`, `covariates.tsv`, `group.tsv`), `fir/decomp.py` and `fir/job.sh` (the Fir job), `decomp/*.json` (its 43 outputs), `decomp_analyze.py` (writes `decomp.tsv`, `decomp_tests.tsv`, `check.tsv`, `decomp_group_median.tsv`), `inputs/ridge_fit_rows.tsv`, `JOBS.tsv`, `DECISIONS.md`.
+Files in this folder: `analyze.py` (board-level gaps; writes `per_experiment.tsv`, `tests.tsv`, `covariates.tsv`, `group.tsv`), `fir/decomp.py` and `fir/job.sh` (the Fir job), `decomp/*.json` (its 43 outputs), `decomp_analyze.py` (writes `decomp.tsv`, `decomp_tests.tsv`, `check.tsv`, `decomp_group_median.tsv`), `inputs/ridge_fit_rows.tsv`, `JOBS.tsv`, `DECISIONS.md`. Follow-up: `fir/ladder_job.sh` and `fir/ladder_list.tsv` (depth and fragment length of official tracks; `ladder_fits.tsv`), `fir/terms.py`, `fir/terms_job.sh`, `fir/arms.json`, `fir/terms_list.tsv` (renderings per term; `terms/*.json`, 90 files), `followup_analyze.py` (writes `terms.tsv`, `terms_summary.tsv`, `fix_validation.tsv`, `fix_board.tsv`), `followup_fix.py` (writes `cap_evidence.tsv`, `regress.tsv`, `fix_rules.tsv`, `fix_rules_validation.tsv`, `fix_rules_board.tsv`), `followup_check.tsv`, `inputs/libraries.tsv`.
 
-**TL;DR:** The gap between the model alone and Avocado is not a lack of cross-cell-type information. The two have the same mean correlation; 94% of the net board gap sits in 5 experiments whose rendered track is 3 to 8 times too tall, and the over-shoot follows library depth. A structured shape gap does exist: Avocado is better on assays that few training cell types have, the model is better on common assays, and the ridge closes the rare-assay side in full with inputs the model already has. What Avocado keeps over the blend is height and the order of the low-signal bins, both properties of a method that predicts the official signal track directly. The blend failed on the paired-end H3K9ac experiment because the ridge lowers every track (harmless where the model alone is too tall, harmful where it was right) and because the ridge was fitted on single-end cell types and applied to KMS-11, whose own inputs are mostly paired-end; the second cause is not proven. Next: fix the height on deep libraries, teach the model the ridge's rare-assay gain, and either move the ridge to core values or keep it off paired-end targets.
+**TL;DR:** The gap between the model alone and Avocado is not a lack of cross-cell-type information. The two have the same mean correlation; 94% of the net board gap sits in 5 experiments whose rendered track is 3 to 8 times too tall, and the over-shoot follows library depth. A structured shape gap does exist: Avocado is better on assays that few training cell types have, the model is better on common assays, and the ridge closes the rare-assay side in full with inputs the model already has. What Avocado keeps over the blend is height and the order of the low-signal bins, both properties of a method that predicts the official signal track directly. The blend failed on the paired-end H3K9ac experiment because the ridge lowers every track (harmless where the model alone is too tall, harmful where it was right) and because the ridge was fitted on single-end cell types and applied to KMS-11, whose own inputs are mostly paired-end; the second cause is not proven. Next: fix the height on deep libraries, teach the model the ridge's rare-assay gain, and either move the ridge to core values or keep it off paired-end targets. **Follow-up (section 13):** the over-shoot on deep libraries is one wrong rendering input. The official tracks were made from at most 30 million reads, and our validation rendering used the full recorded depth. A 30 million tag cap, a pipeline constant read from training tracks, removes the depth trend on the left-out training libraries and on validation and repairs four of the five failures. It also exposes that the model's peaks are about half the observed height, so the cap alone does not move the projected board (0.296); the cap with no shrinkage projects to 0.264 against 0.274 for Avocado. That projection needs a run of the frozen scorer, and the height rule must be chosen on training libraries. The mixed run type needs no change.
