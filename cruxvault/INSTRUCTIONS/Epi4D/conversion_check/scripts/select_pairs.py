@@ -57,6 +57,12 @@ CLASSES_FRESH = [
     ("fresh_repressive_SE", ["H3K9me3", "H3K27me3"], "SE", (36, 101)),
     ("fresh_TF_SE", ["CTCF", "POLR2A"], "SE", (36, 101)),
     ("fresh_other_SE", ["H3K79me2", "H3K4me2", "H3K9ac", "H2AFZ", "H4K20me1"], "SE", (36, 101)),
+    # two more paired-end histone slots (FRESH.md; the class DIAGNOSIS.md names at risk), added 2026-12-17 before the
+    # draw and before any download. A pair already taken by an earlier class is skipped.
+    ("fresh_histone_PE2", ["H3K27ac", "H3K27me3", "H3K4me1", "H3K4me3"], "PE", (36, 151)),
+    ("fresh_histone_PE3", ["H3K36me3", "H3K9me3", "H3K4me1", "H3K27me3"], "PE", (36, 151)),
+    # fallback, added after fresh_other_SE had 0 eligible rows (no data opened; before the list was written):
+    ("fresh_other_PE", ["H3K79me2", "H3K4me2", "H3K9ac", "H2AFZ", "H4K20me1"], "PE", (36, 151)),
 ]
 
 
@@ -101,7 +107,7 @@ def resolve(enc_exp, ca_runs):
         return "no released GRCh38 alignments BAM for the replicate"
     b = sorted(bams, key=lambda f: f.get("date_created", ""))[-1]
     return dict(enc_rep=rep, enc_bam=b["accession"], enc_bam_bytes=b.get("file_size", 0),
-                enc_biosample=d.get("biosample_ontology", {}).get("term_name", ""),
+                enc_biosample=d.get("biosample_ontology", {}).get("term_name", ""), enc_assay_title=d.get("assay_title", ""),
                 enc_run_type=b.get("run_type", ""), enc_mapped_rl=b.get("mapped_read_length", ""),
                 enc_pipeline=";".join(sorted({a.get("pipeline_version", "") or "" for a in d.get("analyses", [])
                                               if isinstance(a, dict)})) if d.get("analyses") else "")
@@ -121,6 +127,8 @@ def pick(ce, classes, seed, exclude_exp=(), exclude_cell=(), log=None):
             ca = c[c.assay_enc == a]
             order += list(ca.index[np.random.default_rng(seed).permutation(len(ca))])
         got = None
+        taken = {g["srx"] for g in out} | {g["enc_exp"] for g in out}
+        order = [i for i in order if ce.loc[i, "exp_id_ca"] not in taken and ce.loc[i, "exp_id_enc"] not in taken]
         for i in order[:25]:
             r = ce.loc[i]
             runs = set(str(r.runs_ca).split(";"))

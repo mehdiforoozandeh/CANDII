@@ -147,6 +147,11 @@ def main():
     ap.add_argument("--fraglen-model", default="", help="fraglen_model.tsv: per-experiment d from the ChIP-Atlas "
                     "peak file (METHODS.md section 3, step 7); needs --peaks")
     ap.add_argument("--peaks", default="", help="directory of ChIP-Atlas bed05 files <SRX>.05.bed")
+    ap.add_argument("--d-table", default="", help="fresh_dtable.py output (srx, d_recipe, d_model, d_median, d_route, ...): "
+                    "d_recipe becomes the 'assay' kind (METHODS.md section 3, step 7); d_model and d_median are added "
+                    "as the side kinds 'model' and 'median', with the --extra-variants only (FRESH.md)")
+    ap.add_argument("--extra-variants", default="localp1", help="variants built for the side kinds of --d-table; the seed "
+                    "stays 17 + the index of the variant in --variants")
     ap.add_argument("--mapq-mask-dir", default="", help="directory of lowmapq_k<K>.bed.gz (xs_mask.py, gap 6); decoded "
                     "reads whose leftmost base is masked are dropped (METHODS.md section 3, step 4b)")
     a = ap.parse_args()
@@ -212,6 +217,17 @@ def main():
         dd, rule = FM.predict(pd.read_csv(a.fraglen_model, sep="\t"), row.assay, row.layout, int(row.read_length),
                               macs_d, d_assay)
         d_assay = int(round(dd)); meta["d_rule"] = rule
+    extra = {}
+    if mode == "chip" and a.d_table:
+        dt = pd.read_csv(a.d_table, sep="\t").set_index("srx").loc[a.srx]
+        meta["d_target_median"] = d_assay
+        d_assay = int(dt.d_recipe)
+        # the median kind is this script's own per-target value (per_assay_d), so that it is bit-equal to the
+        # previous recipe; the table's d_median must agree with it
+        extra = {"model": int(dt.d_model), "median": int(meta["d_target_median"])}
+        assert int(dt.d_median) == extra["median"], (dt.d_median, extra["median"])
+        meta["d_table"] = {k: (v.item() if hasattr(v, "item") else v) for k, v in dt.to_dict().items()}
+        meta["d_extra"] = extra
     meta["d_assay"] = d_assay
     meta["timing"]["read_bam_xcor"] = time.time() - t0
 
@@ -311,6 +327,11 @@ def main():
                     if tk.startswith("t3cap") and v not in a.cap_variants:
                         continue
                     res[f"{tk}_{v}_{dk}|{c}"] = R.extend_bins(n, L, int(d), mode, v, seed=i + 17, frag_for_local=int(d))
+            if mode == "chip" and not tk.startswith("t3cap"):
+                for dk, d in extra.items():
+                    for i, v in enumerate(variants):
+                        if v in a.extra_variants.split(","):
+                            res[f"{tk}_{v}_{dk}|{c}"] = R.extend_bins(n, L, int(d), mode, v, seed=i + 17, frag_for_local=int(d))
         meta["timing"][f"extend_{c}"] = time.time() - tc
         print(f"[{time.strftime('%T')}] extended {c} in {time.time() - tc:.0f}s", flush=True)
     ts = time.time()

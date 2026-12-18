@@ -104,6 +104,18 @@ Full record: `DIAGNOSIS.md`. All 14 ChIP-seq pairs used here are spent; these nu
 - Spent pairs: 10 of 14 pass with the mask, against 9 of 14 before. CTCF single-end now fails on background variance/mean (1.38 before, 1.45 after).
 - Three of the four remaining failures pass with the reference's own fragment length; the fourth is a failed reference estimate. The per-experiment fragment length is handled separately (`FRAGLEN.md`). The fresh held-out batch waits for it.
 
+## Fresh held-out results (2026-12-18)
+
+Full record: `FRESH.md`. The combined recipe (the near-repeat mask plus a fragment length per experiment, `METHODS.md` section 3) was written down first, then tested once on 6 fresh ENCODE-linked ChIP-seq pairs, genome-wide, under the frozen rule. Sources: `results/fresh_verdict.tsv`, `results/fresh_side.tsv`.
+
+- **4 of 6 pairs pass**: CTCF PE, POLR2A PE, CTCF SE, H3K27ac PE. Two independent scripts agreed.
+- **H3K9me3 SE 36 (SRX2156897) fails on track 3** (nMSE 1.05x the floor, background 1.67). The cause is the reference: the ENCODE BAM adds two FASTQs (38% of its reads) that are not in the SRX, so the two tracks hold different reads. d was exact (170 against 170 bp). Rescored against a reference of the SRX's own reads (diagnosis only), it passes: 0.71x and 0.65x the floor, backgrounds 1.19 and 1.22.
+- **H3K36me3 PE, Mint-ChIP-seq (SRX11167171) fails on track 2** (1.22x the floor); track 3 passes (0.69x). The cause is new: its reads have many lengths, and the single-span decoder makes 1.36 decoded reads per true read. d was within 7% (265 against 285 bp).
+- **Side rows**: d from the MACS2 model only, 4 of 6; the per-target median of before, 3 of 6; the reference's own d, 4 of 6.
+- **Step 0** (14 spent pairs, development evidence): 13 of 14 pass with the combined recipe, against 10 of 14 with the mask only.
+- **Cost of route B** (the FASTQ prefix step): 8 to 18 min per experiment on 16 CPUs, 131 to 326 MB streamed, nothing stored.
+- **Proposed fixes, not applied**: build the check's reference from the SRX's own runs only; decode with a long span (a high quantile of the span distribution); else align ChIP-Atlas Mint-ChIP-seq from FASTQ. A fix needs a new fresh batch.
+
 ## Which failures were fixed, and the gain of each
 
 Each step below adds one fix to the previous one. The values are medians over the six ChIP-seq pairs, for track 3: nMSE over its floor, peak mass ratio, summit ratio. Sources: `results/variants_pilot.tsv` (first row), `results/variants_it3.tsv` (other rows).

@@ -1,0 +1,15 @@
+srx	assay	layout	read_length	xcor_cls	d_median	mint	mint_source	macs_d	macs_d_source	d_model	model_rule	n_stream_reads	routeB_prefix	d_routeB	d_route	d_reason	d_recipe
+SRX213495	H3K27me3	SE	36	histone	190	0	ENCODE assay_title=Histone ChIP-seq	199	chipatlas_log	200	group_median	5000000	5000000	170	B	route B, prefix 5000000	170
+SRX2636010	H3K4me3	SE	76	histone	200	0	ENCODE assay_title=Histone ChIP-seq	217	chipatlas_log	205	fit	5000000	5000000	201	B	route B, prefix 5000000	201
+SRX10187520	H3K27ac	SE	76	histone	215	0	ENCODE assay_title=Histone ChIP-seq	243	chipatlas_log	230	split	5000000	5000000	240	B	route B, prefix 5000000	240
+SRX10976518	H3K27ac	PE	101	histone	215	0	ENCODE assay_title=Histone ChIP-seq	273	chipatlas_log	115	split	5000000	5000000	250	B	route B, prefix 5000000	250
+SRX7509294	CTCF	SE	76	tf	180	0	ENCODE assay_title=TF ChIP-seq	158	chipatlas_log	160	fit	5000000	5000000	208	B	route B, prefix 5000000	208
+SRX3322800	POLR2A	PE	76	tf	132	0	ENCODE assay_title=TF ChIP-seq	116	chipatlas_log	91	fit	5000000	5000000	85	B	route B, prefix 5000000	85
+SRX2410031	H3K9me3	SE	51	histone	195	0	ENCODE assay_title=Histone ChIP-seq	50	chipatlas_log	200	group_median	5000000	5000000	205	B	route B, prefix 5000000	205
+SRX2409784	H3K4me1	SE	51	histone	200	0	ENCODE assay_title=Histone ChIP-seq	221	chipatlas_log	184	fit	5000000	5000000	181	B	route B, prefix 5000000	181
+SRX3322641	CTCF	PE	101	tf	180	0	ENCODE assay_title=TF ChIP-seq	222	chipatlas_log	218	fit	5000000	5000000	222	B	route B, prefix 5000000	222
+SRX2156857	H3K36me3	SE	36	histone	190	0	ENCODE assay_title=Histone ChIP-seq	291	chipatlas_log	219	fit	5000000	5000000	185	B	route B, prefix 5000000	185
+SRX7267241	H3K9me3	SE	36	histone	195	0	ENA experiment_title/library_name/library_construction_protocol	36	chipatlas_log	200	group_median	5000000	5000000	195	B	route B, prefix 5000000	195
+SRX6367365	H3K4me3	SE	51	histone	200	0	ENA experiment_title/library_name/library_construction_protocol	268	chipatlas_log	247	fit	5000000	5000000	255	B	route B, prefix 5000000	255
+SRX6780885	H3K27ac	SE	75	histone	215	0	ENA experiment_title/library_name/library_construction_protocol	271	chipatlas_log	230	split	5000000	5000000	213	B	route B, prefix 5000000	213
+SRX24345799	H3K27ac	PE	150	histone	215	0	ENA experiment_title/library_name/library_construction_protocol	293	bed05_shortest_peak	350	split	5000000	5000000	201	B	route B, prefix 5000000	201
