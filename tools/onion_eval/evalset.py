@@ -320,9 +320,28 @@ def input_pool(rows: list[dict], inputs_roles, target_role: str) -> dict:
     return pool
 
 
-def imputation_targets(rows: list[dict], splits, inputs_roles=("train",)) -> list[dict]:
+def se_fallback_views(rows: list[dict], roles, have: dict) -> dict:
+    """(cell, assay) -> the pooled single-end view (`arm_knob` se) of a non-training track of
+    `roles` that has no base view in `have`. Such a track is otherwise no target at all (its base
+    view was never built), so no model prediction is made for it."""
+    out: dict = {}
+    for r in rows:
+        k = (r["cell"], r["assay"])
+        if (r["in_eic"] in roles and r["in_eic"] != "train" and k not in have
+                and (r.get("arm_knob") or "").strip() == "se" and r.get("unit") == "pooled"):
+            if k not in out or _base_rank(r) < _base_rank(out[k]):
+                out[k] = r
+    return out
+
+
+def imputation_targets(rows: list[dict], splits, inputs_roles=("train",),
+                       se_fallback: bool = False) -> list[dict]:
+    """`se_fallback` (off by default; the default list is unchanged): a (cell, assay) of `splits`
+    with no base view takes its pooled single-end view as the target (se_fallback_views)."""
     pools = {role: input_pool(rows, inputs_roles, role) for role in ("val", "blind")}
     targets = base_views(rows, splits)
+    if se_fallback:
+        targets.update(se_fallback_views(rows, splits, targets))
     items = []
     for (cell, assay), r in sorted(targets.items()):
         if r["in_eic"] == "train" or assay == CONTROL:
@@ -509,7 +528,8 @@ def superset(base, n_regions: int, out) -> dict:
 
 def build(tables, out, *, strata=None, n_regions=None, n_fit_regions=None, region_bins=None,
           seed=None, include_blind=False, inputs_roles=("train",), pair_splits=None,
-          regions_bed=None, regions_exclude=False, regions_file=None) -> dict:
+          regions_bed=None, regions_exclude=False, regions_file=None,
+          se_fallback_targets=False) -> dict:
     """`n_regions`, `n_fit_regions`, `seed` default to 512, 16, 0 and `region_bins` to 2^14 without
     `regions_file`; with it (ERx) they come from the file and the draw options are refused."""
     from minicandi.dataset import tables_sha256
@@ -575,7 +595,7 @@ def build(tables, out, *, strata=None, n_regions=None, n_fit_regions=None, regio
         regions, fit_regions = file_regions(rf, cands, regions_file)
     else:
         regions, fit_regions = draw_regions(cands, n_regions, n_fit_regions, seed)
-    imp = imputation_targets(rows, splits, inputs_roles)
+    imp = imputation_targets(rows, splits, inputs_roles, se_fallback=bool(se_fallback_targets))
     ctl = control_targets(rows, splits, inputs_roles)
     cor, dropped = correction_pairs(cor_pairs, meas, splits, pair_splits)
     rep = [p["pair_id"] for p in pairs if p["rung"] in REPLICATE_RUNGS and p["a"] != p["b"]
@@ -605,6 +625,9 @@ def build(tables, out, *, strata=None, n_regions=None, n_fit_regions=None, regio
         ev["inputs_roles"] = list(inputs_roles)
     if pair_splits is not None:
         ev["pair_splits"] = list(pair_splits)
+    if se_fallback_targets:   # key only with the flag (default build byte-identical)
+        ev["se_fallback_targets"] = sorted({t["target"] for t in imp
+                                            if (meas[t["target"]].get("arm_knob") or "").strip() == "se"})
     if regions_bed:
         ev.update(regions_bed=str(Path(regions_bed).resolve()),
                   regions_bed_mode="exclude" if regions_exclude else "inside",
@@ -909,6 +932,9 @@ def main(argv=None) -> int:
     b.add_argument("--inputs-roles", default="train", choices=("train", "train,val"))
     b.add_argument("--pair-splits", default=None,
                    help="comma list of splits; only correction and replicate pairs of these splits")
+    b.add_argument("--se-fallback-targets", action="store_true",
+                   help="a validation or blind track with no base view takes its pooled "
+                        "single-end view (arm_knob se) as the imputation target; off by default")
     b.add_argument("--regions-bed", default=None)
     b.add_argument("--regions-exclude", action="store_true")
     b.add_argument("--out", required=True)
@@ -955,7 +981,7 @@ def main(argv=None) -> int:
                    pair_splits=(tuple(s for s in a.pair_splits.split(",") if s)
                                 if a.pair_splits is not None else None),
                    regions_bed=a.regions_bed, regions_exclude=a.regions_exclude,
-                   regions_file=a.regions_file)
+                   regions_file=a.regions_file, se_fallback_targets=a.se_fallback_targets)
         print(f"evalset: {len(ev['regions'])} regions, {len(ev['imputation_targets'])} imputation "
               f"items ({len(ev['targets_without_halves'])} targets without halves), "
               f"{len(ev['control_targets'])} control targets, "
