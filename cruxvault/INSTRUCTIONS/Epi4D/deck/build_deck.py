@@ -21,7 +21,7 @@ Inputs (vault-relative):
                                                       DNase-seq: timing, projection (DATA.f)
   INSTRUCTIONS/Epi4D/conversion_check/results/*.tsv   the development-set conversion results
 
-Five checks fail the build:
+Six checks fail the build:
   1. each constant's quote must occur in its source file, and hold the value;
   2. each count of the reduction must equal the VISION.md table row that states it (or
      the row of the three-source split report, for the per-year counts);
@@ -29,7 +29,10 @@ Five checks fail the build:
   4. the within-group covariate tables, and the clean-pair table of the cap rule, must equal
      VISION.md section 5a, row by row;
   5. the FASTQ-route constants (VISION.md section 7) must equal what the R7 tables and the
-     conversion-check tables give: counts, mapping rates, the cost projection, the dev results.
+     conversion-check tables give: counts, mapping rates, the cost projection, the dev results;
+  6. the result of the conversion check (VISION.md section 7): every pair verdict, recomputed
+     from the frozen rule, must equal its table, and the pass counts, the Mint-ChIP-seq count and
+     the variable-read-length counts must equal VISION.md (DATA.k feeds the result figures).
 
 Two source shorthands are expanded here (the deck source stays readable):
   @@name@@   a name or label that holds a digit (H3K4me3)  -> a data-src="literal" span
@@ -300,11 +303,79 @@ for x in f["timed"]:
     assert abs(x["dl"] + x["proc"] - x["total"]) < 0.01, x["exp"]         # the job time is the sum of its steps
 f["timed"].sort(key=lambda x: x["gb"])
 
+# ---- check 6: the result of the conversion check (VISION.md section 7) ----------------------------
+# Every pair verdict is recomputed from the frozen rule (error <= floor and background in 0.8 to 1.4,
+# for track 2 and track 3) and must equal the verdict in the table; the counts must equal VISION.md.
+lo_bg, hi_bg = num("p_bg_lo"), num("p_bg_hi")
+T2, T3 = "t2_localp1_assay", "t3_localp1_assay@mm"
+def rule(x2, x3, b2, b3):
+    return all(x <= 1 for x in (x2, x3)) and all(lo_bg <= b <= hi_bg for b in (b2, b3))
+rl = {}
+for name in ("dev_pairs.tsv", "heldout_list.tsv", "fresh_list.tsv", "fresh2_list.tsv"):
+    for x in cct(name):
+        rl[x["srx"]] = dict(assay=x["assay"], layout=x["layout"], rl=int(float(x["read_length"])),
+                            mint=x.get("enc_assay_title") == "Mint-ChIP-seq")
+def pairs(name, **extra):
+    by = {}
+    for x in cct(name):
+        by.setdefault(x["srx"], {})[x["track"]] = x
+    out = []
+    for srx, t in by.items():
+        if T2 not in t:                                       # the ATAC-seq pair is a record only
+            continue
+        a, b = t[T2], t[T3]
+        p = dict(rl[srx], srx=srx, t2=float(a["nmse_over_floor"]), t3=float(b["nmse_over_floor"]),
+                 b2=float(a["bg_varmean_ratio"]), b3=float(b["bg_varmean_ratio"]), **extra)
+        p["pass"] = rule(p["t2"], p["t3"], p["b2"], p["b3"])
+        assert p["pass"] == (a["pair_verdict"] == "pass"), (name, srx)
+        out.append(p)
+    return out
+held = pairs("heldout_verdict.tsv", src="ENCODE copy") + pairs("caonly_verdict.tsv", src="ChIP-Atlas only")
+assert (len(held), sum(p["pass"] for p in held)) == (num("ho_n"), num("ho_pass")) == (num("run_ho"), num("ho_pass"))
+f1, f2 = pairs("fresh_verdict.tsv", batch=1), pairs("fresh2_verdict.tsv", batch=2)
+assert (len(f1), sum(p["pass"] for p in f1), len(f2), sum(p["pass"] for p in f2)) == tuple(
+    num(k) for k in ("f1_n", "f1_pass", "f2_n", "f2_pass"))
+assert len(f1) + len(f2) == num("run_fresh")
+reg = {x["srx"]: x for x in cct("fresh2_regress.tsv")}                  # the final recipe on the spent pairs
+for p in f1:                                                             # a first-batch pair under the final recipe
+    x = reg[p["srx"]]
+    p["final"] = dict(t2=float(x["t2_x_floor_new"]), t3=float(x["t3_x_floor_new"]),
+                      b2=float(x["t2_bg_new"]), b3=float(x["t3_bg_new"]))
+    p["final"]["pass"] = rule(*p["final"].values())
+    assert p["final"]["pass"] == (x["pair_new"] == "pass")
+conv = [p for p in f1 + f2 if not p["mint"]]
+mint = [p for p in f1 + f2 if p["mint"]]
+assert (len(conv), sum(p["pass"] for p in conv)) == (num("conv_n"), num("conv_pass"))
+assert all(p["final"]["pass"] == p["pass"] for p in f1 if not p["mint"])   # the final recipe keeps 9 of 10
+assert (len(mint), sum(p["final"]["pass"] if p["batch"] == 1 else p["pass"] for p in mint)) == (num("mint_n"), num("mint_pass"))
+# the three fixes, before and after: the worse of the two tracks, x floor
+ba = {(x["srx"], x["track"]): x for x in cct("before_after_mask_gw.tsv")}
+s0 = {(x["srx"], x["track"]): x for x in cct("fresh_step0_verdict.tsv")}
+worst = lambda d, srx, col: max(float(d[(srx, t)][col]) for t in (T2, T3))
+def fix(srx, before, after):
+    return dict(rl[srx], before=before, after=after)
+fixes = {"mask": [fix(s, worst(ba, s, "nmse_over_floor_before"), worst(ba, s, "nmse_over_floor_after"))
+                  for s in ("SRX3322641", "SRX2410031")],
+         "d": [fix(s, worst(ba, s, "nmse_over_floor_after"), worst(s0, s, "nmse_over_floor"))
+               for s in ("SRX3322800", "SRX6367365", "SRX7267241")],
+         "span": [fix(s, max(float(reg[s]["t2_x_floor_old"]), float(reg[s]["t3_x_floor_old"])),
+                      max(float(reg[s]["t2_x_floor_new"]), float(reg[s]["t3_x_floor_new"]))) for s in ("SRX11167171",)]}
+assert round(float(ba[("SRX3322641", T3)]["nmse_over_floor_after"]), 2) == 0.92 and \
+       round(float(ba[("SRX2410031", T3)]["nmse_over_floor_after"]), 2) == 0.53     # the track 3 values VISION.md quotes
+assert f"{float(reg['SRX11167171']['t2_x_floor_old']):.2f}" == "1.22" and f"{float(reg['SRX11167171']['t2_x_floor_new']):.2f}" == "0.48"
+# the kept ChIP-Atlas ChIP-seq and control measurements: Mint-ChIP-seq and variable read length
+kr = cct("fresh2_kept_readlength.tsv")
+var = [x for x in kr if x["variable_read_length"] == "1"]
+strong = [x for x in var if x["mean_mate_length"] and abs(float(x["mean_mate_length"]) / float(x["read_length_ca"]) - 1) > num("var_strong_pct") / 100]
+assert (len(kr), sum(int(x["mint_text"]) for x in kr), len(var), round(100 * len(var) / len(kr), 1), len(strong)) == (
+    num("ca_chip"), num("mint_kept"), num("var_n"), num("var_pct"), num("var_strong"))
+k_ = {"held": held, "fresh": f1 + f2, "fixes": fixes}
+
 r["sum"] = {"red_kept": red["panel"] - red["removed"],         # computed here, shown on slides
             "pool_kept_bam_pct": None}
 del r["sum"]["pool_kept_bam_pct"]
 
-data = {"c": c, "r": r, "m": ms, "w": w, "f": f, "mx": {"A": mx["A"], "B": mx["B"]}}
+data = {"c": c, "r": r, "m": ms, "w": w, "f": f, "k": k_, "mx": {"A": mx["A"], "B": mx["B"]}}
 
 # ---- the manifest: every file read, plus this script and the source page ----------
 src_path = HERE / "deck_src.html"
@@ -321,7 +392,7 @@ for k in re.findall(r"\b[CV]\('([A-Za-z0-9_]+)'\)", src):     # constants the re
 
 def data_span(m):
     k = m.group(1)
-    path = k if k.startswith(("r.", "m.", "w.", "f.")) else "c." + k
+    path = k if k.startswith(("r.", "m.", "w.", "f.", "k.")) else "c." + k
     node = data
     for part in path.split("."):
         assert part in node, f"##{k}##: no such DATA path"

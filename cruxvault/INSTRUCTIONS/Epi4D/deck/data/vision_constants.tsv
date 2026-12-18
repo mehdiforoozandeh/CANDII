@@ -23,9 +23,7 @@ rl_lo	36	V	a 4.2x range from 36 to 150 bp
 rl_hi	150	V	a 4.2x range from 36 to 150 bp
 pearson_plain	0.831	V	Pearson 0.831, or 0.921 with a box spread
 pearson_box	0.921	V	Pearson 0.831, or 0.921 with a box spread
-frag_lo	150	V	the ENCODE medians are 150 to 179 bp
-frag_hi	179	V	the ENCODE medians are 150 to 179 bp
-blur	3	V	It blurs narrow peaks by about 3 bins
+blur	3	V	blurred narrow peaks by about 3 bins
 summit	0.80	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
 nerr	0.27	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
 nfloor	0.006	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
@@ -116,7 +114,7 @@ co_fq_gb	22	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall tim
 lk_chip	159	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_atac	10	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_sn	222	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
-rulings_date	2026-12-16	V	PI rulings 1 to 16 of 2026-12-16 and ruling 17 of 2026-12-17 are in force
+rulings_date	2026-12-16	V	PI rulings 1 to 16 of 2026-12-16, rulings 17 to 19 of 2026-12-17 and ruling 20 of 2026-12-18 are in force
 cap	3	V	At most 3 measurements are kept per cell state x assay
 pool_bam	12,140	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
 pool_bam_dated	11,796	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
@@ -169,7 +167,7 @@ depth_known_lo	32%	V	known for 32% to 86% of the rows
 depth_known_hi	86%	V	known for 32% to 86% of the rows
 fail_val	1,378	V	1,378 + 6,267 measurements
 fail_test	6,267	V	1,378 + 6,267 measurements
-chk_lo	2	V	The check fetches its 2 to 5 experiments
+chk_lo	2	V	The check was designed to fetch its 2 to 5 experiments
 calib	10,742	V	is the 10,742 removed experiments with a BAM-backed copy in the pool
 mirror_tb	1.5	V	12,255 in-scope experiments x 120 MB = about 1.5 TB
 co_bw_mb	120	V	about 120 MB per experiment [one file measured]
@@ -189,13 +187,13 @@ cp_fall	0.018	V	fell from 0.377 to 0.018
 cp_shared	96%	A3	about 96% shared reads
 cap_drop	4,181	V	In train, the cap drops 4,181 of the 8,232 ENCODE and EpiATLAS measurements
 cap_pool	8,232	V	In train, the cap drops 4,181 of the 8,232 ENCODE and EpiATLAS measurements
-r17_date	2026-12-17	V	ruling 17 of 2026-12-17 are in force
+r17_date	2026-12-17	V	rulings 17 to 19 of 2026-12-17
 pipe_train	45%	V	45% of train and 81% of test pass through the ChIP-Atlas pipeline
 pipe_test	81%	V	45% of train and 81% of test pass through the ChIP-Atlas pipeline
 fq_n	225	V	The route covers 225 kept measurements: 214 ATAC-seq (22 train, 13 validation, 179 test) and 11 DNase-seq (7 train, 4 validation, 0 test).
 fq_atac	214	V	The route covers 225 kept measurements: 214 ATAC-seq (22 train, 13 validation, 179 test)
 fq_dnase	11	V	and 11 DNase-seq (7 train, 4 validation, 0 test).
-ca_chip	10,941	V	the recipe cost for the 10,941 ChIP-Atlas ChIP-seq and control measurements
+ca_chip	10,941	V	for the 10,941 ChIP-Atlas ChIP-seq and control measurements, the recipe run time
 ca_map_atac	54.5	V	ChIP-Atlas mapped 54.5% of the ATAC-seq reads and 52.9% of the DNase-seq reads
 ca_map_dnase	52.9	V	ChIP-Atlas mapped 54.5% of the ATAC-seq reads and 52.9% of the DNase-seq reads
 our_map_lo	99.0	V	Our alignment mapped 99.0% to 99.3% of the reads of three ATAC-seq experiments
@@ -216,3 +214,40 @@ gw_below	six	V	all six ChIP-seq pairs are below their noise floor
 gw_atac	3.4	V	(3.4 times genome-wide)
 p_bg_lo	0.8	V	background variance over mean, recipe over reference | 0.8 to 1.4 | decides |
 p_bg_hi	1.4	V	background variance over mean, recipe over reference | 0.8 to 1.4 | decides |
+r20_date	2026-12-18	V	ruling 20 of 2026-12-18 are in force
+ho_pass	4	V	Held-out set: 4 of 8 ChIP-seq experiments passed
+ho_n	8	V	Held-out set: 4 of 8 ChIP-seq experiments passed
+f1_pass	4	V	In the first batch, 4 of 6 pairs passed.
+f1_n	6	V	In the first batch, 4 of 6 pairs passed.
+f2_pass	5	V	In the second batch, 5 of 7 pairs passed.
+f2_n	7	V	In the second batch, 5 of 7 pairs passed.
+conv_pass	9	V	Conventional ChIP-seq passed 9 of 10 pairs.
+conv_n	10	V	Conventional ChIP-seq passed 9 of 10 pairs.
+mint_pass	1	V	Mint-ChIP-seq passed 1 of 3 pairs.
+mint_n	3	V	Mint-ChIP-seq passed 1 of 3 pairs.
+mint_kept	0	V	0 of the 10,941 kept ChIP-Atlas ChIP-seq and control measurements were found to be Mint-ChIP-seq
+var_n	2,306	V	2,306 of the 10,941 kept measurements (21.1%) have variable read length
+var_pct	21.1%	V	2,306 of the 10,941 kept measurements (21.1%) have variable read length
+var_strong	6	V	In 6 of them, the mean read length differs from the listed length by more than 5%.
+var_strong_pct	5%	V	In 6 of them, the mean read length differs from the listed length by more than 5%.
+run_dev	8	V	As run, it scored 8 development pairs (6 of them ChIP-seq), 8 held-out ChIP-seq experiments and 13 fresh ChIP-seq pairs.
+run_ho	8	V	8 held-out ChIP-seq experiments and 13 fresh ChIP-seq pairs.
+run_fresh	13	V	8 held-out ChIP-seq experiments and 13 fresh ChIP-seq pairs.
+mapq	30	V	ChIP-Atlas keeps reads with MAPQ below 30, and ENCODE drops them.
+d_reads	5	V	d per experiment from the first 5 million reads
+d_s_lo	478	V	it took 478 to 1,089 s of wall time on 16 CPUs
+d_s_hi	1,089	V	it took 478 to 1,089 s of wall time on 16 CPUs
+d_cpus	16	V	it took 478 to 1,089 s of wall time on 16 CPUs
+d_tb	2.3	V	about 2.3 TB streamed from ENA, none of it stored
+d_ch_lo	6,500	V	and 6,500 to 29,000 core-hours, depending on how the jobs are packed
+d_ch_hi	29,000	V	and 6,500 to 29,000 core-hours, depending on how the jobs are packed
+rc_lo	730	V	= about 730 to 990 core-hours [d]
+rc_hi	990	V	= about 730 to 990 core-hours [d]
+ref_extra	38.2%	V	two more FASTQ files, 38.2% of its reads, that ChIP-Atlas never had
+dec_before	1.36	V	the decoder made 1.36 reads per true read
+dec_after	1.00	V	it decoded 1.00 reads per true read
+d_med	200	V	the reference d was 255 bp against the target median of 200 bp
+d_ref	255	V	the reference d was 255 bp against the target median of 200 bp
+mint_d	120	V	the fallback gave 120 bp against ENCODE's 240 bp
+mint_d_ref	240	V	the fallback gave 120 bp against ENCODE's 240 bp
+rec_date	2026-12-16	V	the recipe of 2026-12-16, plus the near-repeat mask
