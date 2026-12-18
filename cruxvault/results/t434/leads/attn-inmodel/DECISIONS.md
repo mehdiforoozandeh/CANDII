@@ -28,3 +28,8 @@ Each entry: the choice, the options, the reason, the date.
    (2026-12-17). Options: (a) reuse the stored cores and check one target bit for bit against a new
    prediction with this lead's code; (b) predict all 43 targets again. Reason: (b) costs about 65
    reserved CPU-h, which the cap does not hold beside the training run.
+7. **Open-file bound raised to 512 for this configuration** (2026-12-18). Options: (a) the
+   configuration key `max_open_files` = 512; (b) a separate handle cache inside the panel reader;
+   (c) one precomputed panel file. Reason: the first smoke run wrote no training step in 10 minutes.
+   The panel reads about 305 count files per window and the dataset keeps at most 256 open, so every
+   window reopened every file. (a) is one configuration line and changes no code.

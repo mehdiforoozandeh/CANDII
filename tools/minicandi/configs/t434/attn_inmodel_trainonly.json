@@ -35,5 +35,6 @@
   "DNase-seq"
  ],
  "xcell_panel": true,
- "_t434_lead": "attention inside the model over the reference panel of other training cells (tools/minicandi/xcell_panel.py); everything else equals base_mm_nd_trainonly.json"
+ "_t434_lead": "attention inside the model over the reference panel of other training cells (tools/minicandi/xcell_panel.py); everything else equals base_mm_nd_trainonly.json; max_open_files 512 because the panel reads about 305 files per window and the default bound of 256 open files would reopen them at every window",
+ "max_open_files": 512
 }
