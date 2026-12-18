@@ -120,3 +120,27 @@ All dated 2026-12-18. Each entry gives the choice, the options, and the reason.
     over-dispersed block sums better. The trained model did exactly this. The correct form holds
     the whole of n_pool fixed (computed from stopped means and sizes), or uses a Poisson
     likelihood of the sum. This is a proposal in RESULT.md; it is not implemented or run here.
+
+15. **The fix: a fixed pooled size, not a Poisson likelihood.** New key
+    `loss_multiscale_fixed_size` (default false, bit-exact). Options: (a) the pooled size from
+    stopped means and stopped sizes, (b) a Poisson likelihood of the block sum. Both make the
+    term a function of the block sum only and both are unbiased for the block mean. (a) keeps the
+    weighting of the per-bin Negative Binomial term, where a high-count block counts less, and
+    keeps the logged values comparable with the first run; (b) would give high-count blocks more
+    say than the per-bin term gives them. Chosen: (a).
+
+16. **One weight per scale, 1 / block size: 0.125, 0.025, 0.005.** `loss_multiscale_weight` now
+    accepts a list. Reason: each scale then counts as a total log-likelihood per bin, and the
+    gradient check shows the result: gradient norms 0.475, 0.468 and 0.441 for the three scales
+    against 0.452 for the per-bin term (`gradcheck_unchanged.tsv`).
+
+17. **Entry 14 is corrected.** The gradient check shows that moving a whole block's mean onto
+    one bin raises the first run's coarse term slightly on average, so "a spiky mean pays" is not
+    true in general. The first run's term does have a gradient on the shape inside a block (0.6%
+    to 1.8% of its squared gradient at the unchanged model), and it was also about 10 times the
+    per-bin gradient. Both are candidate causes of the comb; the run does not separate them.
+    RESULT.md section 4 states both. The retrain design has a shape gate for this reason.
+
+18. **No fine-tune pilot.** A short fine-tune of the unchanged checkpoint under each form would
+    separate the two causes for about 12 CPU-h. It is training, and the coordinator's order is
+    no training before the PI rules. It is listed as an option, not run.

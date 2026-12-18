@@ -9,10 +9,11 @@ below names its file.
 
 The coarse-scale term, as built here, does not improve the model: the projected board score
 (the organizers' combined rank, lower is better) is 0.408 against 0.285 for the mean of three
-seeds of the unchanged model, with a seed standard deviation of 0.015. The cause is a defect in
-how the term treats the dispersion of a sum, found after the run: the model learned to make the
-25 bp prediction spiky inside each block, which destroyed the 25 bp Pearson correlation on every
-mark group (0.579 to 0.407) while the 5 kb correlation held (0.767 to 0.776). The prediction under
+seeds of the unchanged model, with a seed standard deviation of 0.015. The trained model makes
+the 25 bp prediction spiky inside each block, which destroyed the 25 bp Pearson correlation on
+every mark group (0.579 to 0.407) while the 5 kb correlation held (0.767 to 0.776). Two causes
+are candidates and the run does not separate them (section 4); the fix of section 8 removes the
+first and weakens the second. The prediction under
 test is therefore not settled: at 5 kb the two repressive marks gained 0.065 in Pearson
 correlation (2.0 times the seed noise, 5 of 6 experiments), the broad active marks tied, and
 the sharp active marks lost 0.020 at every scale.
@@ -161,22 +162,35 @@ depends on the position of the bin inside the 8-bin block. After averaging to 1 
 agree at 0.82 to 0.97. The predicted size is smooth in both runs (lag-1 autocorrelation 0.92 to
 0.95 in the coarse run).
 
-Cause. The pooled size n_pool = S^2 / sum(mu_i^2 / n_i) depends on how the mean is spread inside
-a block, and the gradient was stopped only on n_i. Real block sums are more dispersed than a sum
-of independent bins. The model lowered n_pool by concentrating each block's mean on a few bins,
-which widens the pooled distribution and fits the block sums better. The training log shows the
-trade: over the last 100 logged steps the per-bin loss was 1.159 against 1.126 for the unchanged
-run on the same batches, and the 5 kb term fell from 11.0 at the unchanged model to 5.7.
+Two candidate causes. The gradient check of section 8 measured both; it does not say which one
+made the comb.
 
-So this run tests "a coarse term with a loophole", not the coarse term. The 5 kb gain on the
-repressive marks came with the loophole open; whether it survives without it is not known.
+1. **A loophole in the pooled size.** n_pool = S^2 / sum(mu_i^2 / n_i) depends on how the mean is
+   spread inside a block, and the gradient was stopped only on n_i. The coarse term therefore
+   has a gradient on the shape of the mean inside a block: 0.6% to 1.8% of its squared gradient
+   at the unchanged model, and 1.6% to 18% at the coarse run (`gradcheck_*.tsv`, column
+   `within_block_share`). Through it the model can set the dispersion of each block sum by the
+   shape of the mean. The simple form of this story is wrong: moving the whole mean of every
+   block onto one bin raises the term a little on average (by 0.4% to 3.5% of its value at the
+   unchanged model), so a spike does not pay everywhere.
+2. **Dominance of a term that is blind to the shape inside a block.** At weight 0.05 the coarse
+   gradient was about 10 times the per-bin gradient, and most of it (98% to 99% at the unchanged
+   model) is the same for every bin of a block. Only the per-bin term holds the 25 bp shape, and
+   it had a tenth of the say. The comb has a period of 8 bins, the smallest block size.
+
+The training log shows the trade: over the last 100 logged steps the per-bin loss was 1.159
+against 1.126 for the unchanged run on the same batches, and the 5 kb term fell from 11.0 at the
+unchanged model to 5.7.
+
+So this run tests a coarse term with a defect and a tenfold dose, not the coarse term. Whether
+the 5 kb gain on the repressive marks survives a clean term is not known.
 
 ## 5. What this means: proposal
 
 1. Do not add this term to the recipe or the model in its present form.
 2. Fix the term before any further test: compute n_pool from stopped means and stopped sizes, so
-   that the coarse term acts on the block mean only. A Poisson likelihood of the block sum is the
-   simpler alternative. Either change is a few lines behind a new flag that is off by default.
+   that the coarse term acts on the block mean only. This is now implemented and checked
+   (section 8).
 3. Lower the dose with the fix: one weight per scale equal to 1 / block size. The probe shows
    that this makes the gradient of every scale equal to the gradient of the per-bin term (ratios
    0.48, 0.47, 0.45 against 0.45 in `probe.json`). The weight of 0.05 gave the 5 kb term 10 times
@@ -186,12 +200,10 @@ repressive marks came with the loophole open; whether it survives without it is 
 
 ## 6. Next steps, ranked
 
-1. **Fixed term, weight 1 / block size, one seed, full pilot.** About 115 CPU-h (63 to train on a
-   node of usual speed, 52 to predict and score chr1, chr8 and chr21). This is the clean test of
-   the lead. The repressive direction at 5 kb is the reason to run it.
-2. **A check before that retrain, no training: 2 CPU-h.** Run the probe again with the fixed
-   term and confirm that its gradient no longer rewards a spiky mean (compare the gradient on a
-   smooth and on a comb-shaped mean with equal block sums).
+1. **Fixed term, weight 1 / block size, one seed, full pilot.** The design and the decision rule
+   are in section 8. This is the clean test of the lead. The repressive direction at 5 kb is
+   the reason to run it.
+2. **The no-training gradient check.** Done (section 8).
 3. **Score the present run on chr1 and chr8: about 40 CPU-h.** Low value: it would sharpen
    numbers of a run that has the loophole.
 4. **A second and third seed of the fixed term: 115 CPU-h each**, only if step 1 shows a 5 kb
@@ -225,7 +237,91 @@ lead's own numpy computation at block size 1 to 1e-16 on all four arms and 43 ex
 checked a second way on the stored predictions themselves, before rendering and scoring
 (`diag_shape.tsv`): the two runs agree at 0.14 to 0.51 at 25 bp and at 0.82 to 0.97 at 1 kb.
 
+## 8. The fix, its check, and the retrain design (added after the first report)
+
+### The fix (implemented, off by default)
+
+- `loss_multiscale_fixed_size = true`: the pooled size is a constant, computed from stopped means
+  and stopped sizes. Each block term then depends on the prediction through the block sum only.
+  Chosen over a Poisson likelihood of the sum: both are unbiased for the block mean, but the
+  Negative Binomial form keeps the weighting of the per-bin term (a high-count block counts
+  less), and it keeps the logged values comparable with the first run.
+- `loss_multiscale_weight` accepts a list, one weight per block size.
+- Defaults are bit-exact. Tests: `tests/test_minicandi_multiscale_weight.py` (7 tests; 23 pass
+  with the existing loss tests). One test proves the property on synthetic tensors: with the
+  fixed size, the gradient is the same for every bin of a block, the size gets no gradient, and
+  the derivative along any move of the mean inside the blocks at fixed sums is zero.
+
+### The gradient check on the real model (no training; `gradcheck_unchanged.tsv`, `gradcheck_coarse.tsv`)
+
+16 training batches of 8 windows. `within-block share` = the share of the term's squared
+gradient, with respect to the predicted mean, that varies inside a block. `comb derivative` =
+the first-order relative change of the term when the whole mean of every block moves onto its
+first bin at a fixed block sum.
+
+At the trained unchanged model (seed 0):
+
+| term | value | gradient norm | gradient norm / block size | within-block share | comb derivative |
+|---|---|---|---|---|---|
+| per-bin | 1.141 | 0.452 | | 0.476 | -0.8% |
+| 200 bp, first run's form | 3.607 | 3.82 | 0.478 | 0.0060 | +0.4% |
+| 200 bp, fixed | 3.607 | 3.80 | 0.475 | 0 | 0 (1e-18) |
+| 1 kb, first run's form | 6.539 | 18.95 | 0.474 | 0.0080 | +2.6% |
+| 1 kb, fixed | 6.539 | 18.72 | 0.468 | 0 | 0 (1e-18) |
+| 5 kb, first run's form | 11.040 | 89.59 | 0.448 | 0.0182 | +3.5% |
+| 5 kb, fixed | 11.040 | 88.30 | 0.441 | 0 | 0 (1e-18) |
+
+Readings.
+- **No gradient on the shape inside a block.** The fixed term's gradient is exactly flat inside
+  every block (share 0), and its derivative along the comb is zero to rounding. It can neither
+  reward nor punish a spiky mean. The same holds at the coarse run's checkpoint.
+- **Comparable gradient norms.** With one weight per scale equal to 1 / block size (0.125, 0.025,
+  0.005), the three fixed terms give gradient norms of 0.475, 0.468 and 0.441, against 0.452 for
+  the per-bin term. The first run gave the 5 kb term 4.5.
+- **The per-bin term is not a first-order guard.** Its derivative along the comb is -0.8% of its
+  value at the unchanged model, close to zero, as expected at its own optimum. Its hold on the
+  25 bp shape is a curvature effect, which this check does not measure.
+- **Residual risk.** The fixed term is blind to the shape inside a block. If the comb of the
+  first run came from dominance (candidate 2 of section 4), the fix removes the tenfold dose but
+  not the blindness. The retrain design therefore has an early shape gate.
+
+### Retrain design (NOT started; the PI rules)
+
+- **Config.** `tools/minicandi/configs/t434/base_mm_nd_trainonly_coarse_fixed.json`: the base
+  configuration plus block sizes 8, 40 and 200 bins, weights 0.125, 0.025 and 0.005, fixed pooled
+  size. Seed 0, 12 CPUs, 160,000 windows, as the base run.
+- **Steps and cost (reserved).** Training: 12 CPUs x 6:30 = 78 CPU-h (the base runs used 25 to
+  66; a slow node can need one exact resume). Shape gate on chr21: 43 tasks x 2 CPUs x 0:10 =
+  14.3 CPU-h, plus the diagnostic, 0.25. Prediction and scoring on chr1 and chr8 added: 43 x 2 x
+  0:36 = 51.6 CPU-h. Total 144 CPU-h reserved, about 100 expected. The three seeds of the
+  unchanged model are already scored on the full pilot and on chr21 (`pilot_scores.tsv`,
+  `chr21_scores.tsv`), so no baseline job is needed.
+- **Shape gate, before the full scoring.** The lag-1 autocorrelation of the stored chr21
+  prediction of the four diagnostic targets must be at least 0.9 (unchanged model 0.994 to 0.996;
+  first coarse run 0.00 to 0.27). If it fails, stop: the comb is back, the cause is candidate 2,
+  and the remaining 52 CPU-h are saved.
+- **Decision rule, fixed now.** All on chr1, chr8 and chr21, the coarse arm (one seed) against
+  the mean of seeds 0, 1 and 2 of the unchanged model. Seed standard deviations are from
+  `pilot_pooled.tsv` and `pilot_measures.tsv`; a threshold is 2 x seed sd x sqrt(4/3).
+  1. Gain: the mean Pearson correlation at 5 kb rises by more than 0.076 on the 6 repressive
+     experiments (seed sd 0.033), or by more than 0.018 on the 13 broad active experiments (seed
+     sd 0.008).
+  2. No loss at coarse scale: neither group falls by more than its threshold at 1 kb (0.074 and
+     0.017) or at 5 kb.
+  3. Sharp marks tie at 25 bp: on the 12 sharp active experiments, each of the eight board
+     measures stays within 2 x seed sd x sqrt(4/3) of the three-seed mean, with a floor on the
+     band of 0.005 for the two correlations and 5% for the six squared errors. The floor is
+     needed because the three seeds agree to 0.0002 on the sharp-mark Pearson correlation, and
+     0.005 is the chromosome-resampling noise of the board.
+  - All three hold: a direction worth two more seeds (about 100 CPU-h each) before any recipe
+    proposal. One seed never changes the recipe.
+  - 1 holds and 3 fails: the term trades sharp marks for broad ones; propose a halved weight, not
+    more seeds.
+  - 1 fails: drop the lead. The headroom result then points to the missing cell-type-specific
+    signal, not to the scale of the loss.
+
 ## Compute
 
-Reserved 129.75 of 130 CPU-h (`JOBS.tsv`). Used about 98 CPU-h (elapsed time x CPUs from `sacct`:
-training 70.0 + 19.1, prediction and scoring 5.4, baselines 3.4, probe and diagnostic 0.1).
+Reserved 131.4 of 140 CPU-h (130, plus 10 granted for the fix and its check; `JOBS.tsv`). Used
+about 98.3 CPU-h (elapsed time x CPUs from `sacct`: training 70.0 + 19.1, prediction and scoring
+5.4, baselines 3.4, probe, diagnostic and gradient checks 0.4).
