@@ -12614,3 +12614,6 @@ long training
 quickly climbing
 scoring tasks
 spending hours
+globus logged
+detailed answer
+level view
