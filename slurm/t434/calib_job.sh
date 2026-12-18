@@ -66,7 +66,7 @@ case "$MODE" in
     D=$X/step1b/${RUNNAME:-fold${FOLD}}_seed$SEED
     mkdir -p $D
     $CH step1 --run "$RUN" --evalset "$EV" --libs "$LIBS" --task $FIRST --n-tasks $PER --imp-only \
-      --n-regions ${NREG:-64} --out $D --threads $T $TAB ;;
+      --n-regions ${NREG:-64} --out $D --threads $T $TAB ${ROLE:+--role $ROLE} ;;
   foldlibs)
     $CH libs --run "$RUN" --evalset "$EV" --out "$LIBS" $TAB --fold $X/fold/fold$FOLD.tsv
     awk -F"\t" 'NR>1{n[$4]++; s[$4]+=$5} END{for(k in n) print k, n[k], "step1", s[k]}' "$LIBS" ;;

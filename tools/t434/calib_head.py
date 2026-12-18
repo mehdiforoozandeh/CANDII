@@ -315,7 +315,8 @@ def frozen(a):
 
 def cmd_step1(a) -> int:
     fz = frozen(a)
-    sub = [l for l in read_libs(a.libs) if l["step1"] == "1"]
+    sub = [l for l in read_libs(a.libs) if l["step1"] == "1"
+           and (not a.role or l["role"] in a.role.split(","))]
     if a.task >= len(sub):
         print(f"[step1] no library {a.task}")
         return 0
