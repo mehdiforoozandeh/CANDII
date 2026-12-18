@@ -263,7 +263,10 @@ def tensors(tb: Table, pl: dict, g: np.ndarray, raw, sm, bins=None) -> dict:
     import torch
 
     def take(M, rows):
-        x = M[rows] if bins is None else M[np.ix_(rows, bins)]
+        if isinstance(bins, slice):
+            x = M[rows, bins]
+        else:
+            x = M[rows] if bins is None else M[np.ix_(rows, bins)]
         return torch.from_numpy(np.ascontiguousarray(x.T.astype(np.float32)))
     return dict(a=pl["a"], q_sm=take(sm, pl["q_track"]), q_raw=take(raw, pl["q_track"]),
                 q_assay=torch.from_numpy(pl["q_assay"]), k_sm=take(sm, pl["k_track"]),
@@ -482,7 +485,7 @@ def predict_chrom(model, tb, ck, raw, sm, targets, chunk=100_000):
         mu = np.zeros(L, np.float32)
         with torch.no_grad():
             for s in range(0, L, chunk):
-                b = np.arange(s, min(L, s + chunk))
+                b = slice(s, min(L, s + chunk))
                 yh = model(**tensors(tb, pl, g, raw, sm, b)).numpy()
                 mu[b] = np.maximum(np.expm1(yh), 0.0)
         out[t["track"]] = mu

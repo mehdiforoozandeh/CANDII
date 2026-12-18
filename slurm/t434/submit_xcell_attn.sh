@@ -65,7 +65,7 @@ case "${1:-}" in
     rsync -a -e 'ssh -o BatchMode=yes' "$REPO/tools/t434/xcell_attn.py" "$REPO/slurm/t434/xcell_attn_job.sh" "$H:$X/code/"
     remote "test -d $KIT/tools/t406 && ls -l $X/code" ;;
   fit)
-    submit "t434_xa_fit$SX" - 1 15 2:00:00 60000M "" "$JB" fit "$KIT" chr1,chr8,chr21 ;;
+    submit "t434_xa_fit$SX" - 1 15 3:00:00 60000M "" "$JB" fit "$KIT" chr1,chr8,chr21 ;;
   score)
     A="model:1:- ridge_0.625:0.625:$RIDGE ridge_0.25:0.25:$RIDGE ridge_0:0:$RIDGE$(arms pred "${VARIANTS:-measured onto emb}" "0.625 0.25 0")"
     submit "t434_xa_score$SX" "0-42%24" 43 2 1:00:00 8000M "$(dep "t434_xa_fit${FIT_SUFFIX:-}")" "$JB" score "$KIT" chr1,chr8,chr21 pilot "'$A'" ;;
