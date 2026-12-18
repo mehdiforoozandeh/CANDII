@@ -37,10 +37,13 @@ Measured here:
 
 Code: `scripts/recipe.py`, functions named in brackets. CLI: `python recipe.py in.bw out.npz --mode {chip,atac,dnase} --L <read length> --d <fragment length> --variant {localp1,random,...} [--chroms ...] [--fit-L]`. The output is one array per chromosome of 25 bp bin counts (int32).
 
+Revision of 2026-12-17 (`DIAGNOSIS.md`): step 4b is new for ChIP-seq. It is implemented in `build_pair.py` (`--mapq-mask-dir`), which builds tracks 2 and 3; the stand-alone CLI of `recipe.py` does not apply it yet. A per-experiment fragment length (step 7) is being decided separately (`FRAGLEN.md`); until then step 7 is unchanged. ATAC-seq and DNase-seq are out of scope (PI, 2026-12-17) and keep the previous recipe.
+
 1. **N** [`min_nonzero`]: N = 1e6 / m, where m is the smallest positive interval value of the bigWig (on chrX in the CLI; on chr21 in `build_pair.py`).
 2. **Integer coverage** [`bw_chrom`, `denormalize`]: D(x) = round(c(x) N / 1e6). The check statistic is the share of nonzero bases with |c N / 1e6 - D| <= 0.01.
 3. **Read span L**: the read length of experimentList/SRA metadata. `best_L` checks L - 3 ... L + 3 by the rebuild test (step 4) on the first 20 Mb of covered bases of one chromosome and keeps the best. In all 8 pairs it kept the metadata L (`results/metrics_it3.tsv`, L_ca).
 4. **Leftmost positions** [`decode`, numba kernel `_decode`]: scan x left to right with a schedule of expected read ends. At x, v = (D(x) - D(x - 1)) + (reads scheduled to end at x). If v > 0, set n(x) = v and schedule v ends at x + L. If v < 0, more reads ended than expected (shorter spans): cancel the -v nearest pending ends in (x, x + L]. The statistics are the share of reads that needed a correction ("share_corrected") and the share of bases with D(x) > 0 or R(x) > 0 where the coverage R rebuilt from n with span L equals D ("share_bases_rebuilt_equal").
+4b. **Near-repeat mask** (ChIP-seq; new 2026-12-17, `DIAGNOSIS.md` section 3.1) [`build_pair.py`, `mapq_mask`]: set n(x) = 0 where base x is in the near-repeat mask of read-length class K, K = the largest of 36, 50, 75, 100 not above L. The mask of class K holds every base whose K-mer, aligned error-free with bowtie2 end-to-end default settings to GRCh38 without alternate contigs, has MAPQ < 30 or AS - XS <= G, and every base where such a K-mer is reported. G = 6 x ceil(K / 50), i.e. one high-quality mismatch per started 50 bases: G = 6 for K = 36 and 50, G = 12 for K = 75 and 100 (`scripts/mapq_sim.sbatch` with XS=1, then `scripts/xs_mask.py SIMDIR FAI OUT G`). It removes most of the reads that ChIP-Atlas keeps and the ENCODE MAPQ >= 30 filter drops. Masked bases, genome-wide: K = 36, 599,053,897; K = 50, 417,479,436; K = 75, 270,062,527; K = 100, 204,650,483 (Fir logs `/scratch/mforooz/epi4d_caonly/logs/mask_k*.out`; Fir folder `/scratch/mforooz/epi4d_caonly/mapq/masks_final/`).
 5. **Strand** [`extend_bins`, `local_plus_share`]:
    - ChIP-seq (final: variant `localp1`): P(+) at position l = (R + a) / (R + Lf + 2a), where R = reads with leftmost base in the 51 bp window centred at l + (d - L), Lf = the same at l - (d - L), and a = 1 x (mean reads per base of the chromosome) x 51. The n(l) reads at l are split by a binomial draw with P(+). The opposite-strand reads of a plus read's fragments sit near l + d - L; this is the evidence.
    - ATAC-seq and DNase-seq (final: variant `random`): binomial split with P(+) = 0.5.
@@ -258,7 +261,7 @@ Disk: `W/data` 21 GB (8 BAMs with index, 8 bigWigs, Umap k24/k36/k50/k100, exclu
 ## 11. What was not checked
 
 - The ChIP-Atlas-only ATAC-seq experiment of the held-out set.
-- The cause of the two held-out fails (H3K9me3 SE 51, CTCF PE 101) and of the ATAC-seq background ratio of 48.24 (section 8.3).
+- The ATAC-seq background ratio of 48.24 (section 8.3). The cause of the two ChIP-seq held-out fails (H3K9me3 SE 51, CTCF PE 101) was found on 2026-12-17 (`DIAGNOSIS.md`).
 - More than one pair per assay class, so the spread across experiments is unknown.
 - Controls (input), H3K79me2 (H3K36me3, H3K9me3 and H3K4me1 only in the held-out set, section 8.3), transcription factors other than CTCF, single-end ATAC-seq and DNase-seq, single-end reads of 100 bp or longer.
 - A MACS2 run: p-scores use the no-control Poisson rule on bins; peaks are reference bins with p-score >= 5.

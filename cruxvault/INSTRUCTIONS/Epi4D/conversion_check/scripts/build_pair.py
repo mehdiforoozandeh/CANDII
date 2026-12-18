@@ -114,6 +114,13 @@ def est_d_from_positions(acc_auto, L):
     return int(lo + np.argmax(r[lo:hi]) + L)
 
 
+def mapq_mask(mask_dir, chrom, G, L):
+    """Per-base near-repeat mask (xs_mask.py, gap 6) for K = the largest of 36, 50, 75, 100 not above L."""
+    import metrics as M
+    k = max([x for x in (36, 50, 75, 100) if x <= L] or [36])
+    return M.bed_mask(f"{mask_dir}/lowmapq_k{k}.bed.gz", chrom, G), k
+
+
 def per_assay_d(path, assay, cls):
     """Median ENCODE xcor fragment length of the target (encode_fraglen.py assays); else the T400 class median."""
     try:
@@ -137,6 +144,11 @@ def main():
     ap.add_argument("--cap-variants", type=lambda x: x.split(","), default=["center", "random", "localp4"])
     ap.add_argument("--enc-fraglen", default="", help="tsv srx -> enc_fraglen (ENCODE's xcor d of the BAM)")
     ap.add_argument("--assay-fraglen", default="", help="tsv of ENCODE xcor d by target (encode_fraglen.py assays)")
+    ap.add_argument("--fraglen-model", default="", help="fraglen_model.tsv: per-experiment d from the ChIP-Atlas "
+                    "peak file (METHODS.md section 3, step 7); needs --peaks")
+    ap.add_argument("--peaks", default="", help="directory of ChIP-Atlas bed05 files <SRX>.05.bed")
+    ap.add_argument("--mapq-mask-dir", default="", help="directory of lowmapq_k<K>.bed.gz (xs_mask.py, gap 6); decoded "
+                    "reads whose leftmost base is masked are dropped (METHODS.md section 3, step 4b)")
     a = ap.parse_args()
     t0 = time.time()
     row = pd.read_csv(a.pair_tsv, sep="\t").set_index("srx").loc[a.srx]
@@ -191,6 +203,15 @@ def main():
     else:
         d_ref = None
     d_assay = per_assay_d(a.assay_fraglen, row.assay, cls) if mode == "chip" else None
+    if mode == "chip" and a.fraglen_model:
+        import fraglen_model as FM
+        w = [int(l.split("\t")[2]) - int(l.split("\t")[1]) for l in open(f"{a.peaks}/{a.srx}.05.bed")
+             if l.split("\t")[1:2] and l.split("\t")[1].isdigit()]
+        macs_d = min(w) if w else None
+        meta["macs_d"] = macs_d; meta["d_target_median"] = d_assay
+        dd, rule = FM.predict(pd.read_csv(a.fraglen_model, sep="\t"), row.assay, row.layout, int(row.read_length),
+                              macs_d, d_assay)
+        d_assay = int(round(dd)); meta["d_rule"] = rule
     meta["d_assay"] = d_assay
     meta["timing"]["read_bam_xcor"] = time.time() - t0
 
@@ -227,6 +248,10 @@ def main():
         true_left = np.bincount(st, minlength=G)[:G]
         cm["t2_decoder"] = st2
         cm["t2_decoded_vs_true_leftmost_abs_err_per_read"] = float(np.abs(n2 - true_left).sum() / max(st.size, 1))
+        if a.mapq_mask_dir:
+            mq2, k2 = mapq_mask(a.mapq_mask_dir, c, G, L_ref)
+            cm["t2_masked_share"] = float(n2[mq2].sum() / max(n2.sum(), 1)); meta["mapq_k_t2"] = k2
+            n2 = np.where(mq2, 0, n2).astype(np.int32); del mq2
         del Demu, c_emu
         # track 3 input: the real bigWig
         c3 = R.bw_chrom(bw, c)
@@ -234,6 +259,10 @@ def main():
         del c3
         cm["t3_integer_share"] = share3
         n3, st3 = R.decode(D3, L_ca)
+        if a.mapq_mask_dir:
+            mq3, k3 = mapq_mask(a.mapq_mask_dir, c, G, L_ca)
+            cm["t3_masked_share"] = float(n3[mq3].sum() / max(n3.sum(), 1)); meta["mapq_k_t3"] = k3
+            n3 = np.where(mq3, 0, n3).astype(np.int32); del mq3
         cm["t3_decoder"] = st3
         cm["t3_mass_over_L"] = float(D3.sum() / L_ca)
         cm["ref_reads"] = int(st.size)

@@ -114,6 +114,83 @@ def decode(D: np.ndarray, L: int):
                    share_corrected=(canc + unres) / max(reads, 1), share_bases_rebuilt_equal=eq)
 
 
+@njit(cache=True)
+def _decode_range(D, Lmin, Lmax):
+    """Decoder for reads whose spans lie in [Lmin, Lmax] (e.g. read 1 of 100 bp and read 2 of 102 bp).
+    At x: a read open since x - Lmax must end (forced); if the coverage falls by more than that, the oldest
+    open reads end first (those of age >= Lmin are in range; younger ones count as 'early'); else the rise
+    plus the forced ends are new reads. With Lmin == Lmax this is exactly _decode (same n, same counts)."""
+    G = D.size
+    n = np.zeros(G, np.int32)
+    pend = np.zeros(G, np.int32)              # open reads by leftmost base
+    prev = 0
+    early = 0
+    unresolved = 0
+    for x in range(G):
+        dd = D[x] - prev
+        prev = D[x]
+        forced = 0
+        if x >= Lmax:
+            forced = pend[x - Lmax]
+            pend[x - Lmax] = 0
+        e = -dd - forced                      # ends needed beyond the forced ones
+        if e > 0:
+            y = x - Lmax + 1
+            if y < 0:
+                y = 0
+            while e > 0 and y < x:
+                if pend[y] > 0:
+                    c = pend[y] if pend[y] < e else e
+                    pend[y] -= c
+                    e -= c
+                    if y > x - Lmin:
+                        early += c
+                y += 1
+            unresolved += e
+        elif e < 0:
+            n[x] = -e
+            pend[x] = -e
+    return n, early, unresolved
+
+
+def decode_range(D: np.ndarray, Lmin: int, Lmax: int):
+    """Leftmost positions for spans in [Lmin, Lmax]; statistics as in decode (rebuilt with span Lmax)."""
+    n, early, unres = _decode_range(D.astype(np.int32), int(Lmin), int(Lmax))
+    R = pile_boxes(n, 0, Lmax, D.size)
+    m = (D > 0) | (R > 0)
+    eq = float((R[m] == D[m]).mean()) if m.any() else float("nan")
+    reads = int(n.sum())
+    return n, dict(reads=reads, cancelled=int(early), unresolved=int(unres), Lmin=int(Lmin), Lmax=int(Lmax),
+                   share_corrected=(early + unres) / max(reads, 1), share_bases_rebuilt_equal=eq)
+
+
+def span_spectrum(D: np.ndarray, L0: int, max_bases=20_000_000, lo=-5, hi=5):
+    """Excess of the rise-to-fall cross-correlation at lags L0+lo .. L0+hi over its baseline (lags L0+20 ..
+    L0+60), on the first max_bases bases from the first covered base. A read of span s gives a rise at l and
+    a fall at l + s, so each span in the read set gives a peak at its lag."""
+    nz = np.flatnonzero(D)
+    if nz.size == 0:
+        return {}
+    a = int(nz[0]); b = min(D.size, a + max_bases)
+    dD = np.diff(D[a:b].astype(np.int64), prepend=0)
+    r = np.maximum(dD, 0).astype(np.float64); f = np.maximum(-dD, 0).astype(np.float64)
+    K = L0 + 61
+    nfft = 1 << int(np.ceil(np.log2(r.size + K)))
+    x = np.fft.irfft(np.conj(np.fft.rfft(r, nfft)) * np.fft.rfft(f, nfft), nfft)[:K]
+    base = float(np.median(x[L0 + 20:L0 + 61]))
+    return {int(k): float(x[k] / base - 1) for k in range(max(L0 + lo, 1), L0 + hi + 1)}
+
+
+def span_range(D: np.ndarray, L0: int, rel=0.25, **kw):
+    """[Lmin, Lmax]: the smallest and largest lag near L0 whose spectrum excess is >= rel x the largest."""
+    s = span_spectrum(D, L0, **kw)
+    if not s:
+        return L0, L0, s
+    top = max(s.values())
+    keep = [k for k, v in s.items() if v >= rel * top]
+    return min(keep), max(keep), s
+
+
 def best_L(D: np.ndarray, L0: int, span=range(-3, 4), max_bases=20_000_000):
     """Pick the span L near L0 whose decoding rebuilds D best on the first max_bases nonzero region."""
     nz = np.flatnonzero(D)

@@ -44,6 +44,20 @@ CLASSES_HELD = [
     # fallback, added after held_H3K4me3_PE found no resolvable pair in its first 25 tries (no data opened):
     ("held_H3K36me3_SE", ["H3K36me3"], "SE", (36, 101)),
 ]
+# Fresh held-out batch (DIAGNOSIS.md), drawn after the revised recipe was written into METHODS.md section 3.
+# Weighted to what failed: two paired-end transcription factors, one paired-end histone mark, one single-end
+# H3K9me3 or H3K27me3, one single-end transcription factor, one mark not checked before. Within a class the
+# assays are tried in the order listed. Seed 20261217. Every ENCODE experiment and cell type of the development
+# and the first held-out list is excluded, and every experiment of the fragment-length calibration set and of the
+# ChIP-Atlas-only held-out list (usage: select_pairs.py fresh pairs_all2.tsv.gz OUTDIR).
+CLASSES_FRESH = [
+    ("fresh_CTCF_PE", ["CTCF"], "PE", (36, 151)),
+    ("fresh_POLR2A_PE", ["POLR2A"], "PE", (36, 151)),
+    ("fresh_histone_PE", ["H3K4me3", "H3K4me1", "H3K36me3", "H3K27me3", "H3K9me3"], "PE", (36, 151)),
+    ("fresh_repressive_SE", ["H3K9me3", "H3K27me3"], "SE", (36, 101)),
+    ("fresh_TF_SE", ["CTCF", "POLR2A"], "SE", (36, 101)),
+    ("fresh_other_SE", ["H3K79me2", "H3K4me2", "H3K9ac", "H2AFZ", "H4K20me1"], "SE", (36, 101)),
+]
 
 
 def get(url, tries=3):
@@ -130,7 +144,21 @@ def pick(ce, classes, seed, exclude_exp=(), exclude_cell=(), log=None):
     return pd.DataFrame(out)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[1] == "fresh":
+    src, outdir = sys.argv[2], sys.argv[3]
+    ce = pd.read_csv(src, sep="\t", low_memory=False)
+    ce["cell_type"] = ce["cell_key"]
+    used = pd.concat([pd.read_csv(f"{outdir}/{f}", sep="\t") for f in ("dev_pairs.tsv", "heldout_pairs.tsv")])
+    # the fragment-length calibration set (fraglen_calib.py) fitted the recipe: its experiments are excluded too
+    cal = pd.read_csv(f"{outdir}/fraglen_calib.tsv", sep="\t")
+    cao = pd.read_csv(f"{outdir}/caonly_pairs.tsv", sep="\t")
+    ce = ce[~ce.exp_id_ca.isin(set(cal.srx) | set(cao.srx) | set(used.srx))]
+    log = []
+    fresh = pick(ce, CLASSES_FRESH, 20261217, exclude_exp=set(used.enc_exp) | set(cal.enc_exp.dropna()),
+                 exclude_cell=set(used.cell_type), log=log)
+    fresh.to_csv(f"{outdir}/fresh_pairs.tsv", sep="\t", index=False)
+    pd.DataFrame(log).to_csv(f"{outdir}/select_log_fresh.tsv", sep="\t", index=False)
+elif __name__ == "__main__":
     src, outdir = sys.argv[1], sys.argv[2]
     ce = pd.read_csv(src, sep="\t", low_memory=False)
     ce["cell_type"] = ce["cell_key"]

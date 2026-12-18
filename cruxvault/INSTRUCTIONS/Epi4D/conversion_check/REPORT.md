@@ -96,6 +96,14 @@ Two pass and two fail. Both fails trace to the fragment length, not to the ChIP-
 
 Over all eight held-out ChIP-seq experiments: four pass and four fail.
 
+## Diagnosis of the held-out failures, and the near-repeat mask (2026-12-17)
+
+Full record: `DIAGNOSIS.md`. All 14 ChIP-seq pairs used here are spent; these numbers do not test the fix.
+- The CTCF paired-end and H3K9me3 single-end 51 bp held-out failures have one cause: ChIP-Atlas keeps reads with MAPQ < 30, which ENCODE drops, and they pile up in a few repeat regions. An emulation from ENCODE's unfiltered BAM reproduced both failures, and the MAPQ >= 30 filter alone removed them (`results/diag_unfiltered_emulation.tsv`).
+- Fix: a near-repeat mask per read-length class, from a bowtie2 simulation of every K-mer of GRCh38 (`METHODS.md` section 3, step 4b). Genome-wide, CTCF paired-end track 3 went from 2.48x to 0.92x its floor, and H3K9me3 from 1.04x to 0.53x (`results/before_after_mask_gw.tsv`).
+- Spent pairs: 10 of 14 pass with the mask, against 9 of 14 before. CTCF single-end now fails on background variance/mean (1.38 before, 1.45 after).
+- Three of the four remaining failures pass with the reference's own fragment length; the fourth is a failed reference estimate. The per-experiment fragment length is handled separately (`FRAGLEN.md`). The fresh held-out batch waits for it.
+
 ## Which failures were fixed, and the gain of each
 
 Each step below adds one fix to the previous one. The values are medians over the six ChIP-seq pairs, for track 3: nMSE over its floor, peak mass ratio, summit ratio. Sources: `results/variants_pilot.tsv` (first row), `results/variants_it3.tsv` (other rows).
@@ -119,7 +127,7 @@ Tried and rejected: (a) a fragment length estimated from the bigWig itself; the 
 - Fragment length per experiment. A fixed d per target leaves a mass error equal to d_target / d_experiment (0.83 to 1.32 on these pairs). No estimate from a single-end bigWig worked.
 - ATAC-seq and DNase-seq. ChIP-Atlas aligns end-to-end without adapter trimming; only 54.5% and 52.9% of reads mapped (`dev_pairs.tsv`). Its tracks keep about 2x background over-dispersion and, for ATAC-seq, 4x the floor nMSE. No fix in count space recovered this.
 - Spans. ENCODE POLR2A, ATAC-seq and DNase-seq BAMs, and the ChIP-Atlas PE cut-assay bigWigs, have 26% to 77% of reads off the modal span. The proposed decoder row (5% or less) fails there, although the decoder still rebuilds 82% to 99% of bases.
-- Low-mappability bins. ChIP-Atlas holds 3.6x to 35x the reference mass there. They must be masked.
+- Low-mappability bins. ChIP-Atlas holds 3.6x to 35x the reference mass there. They must be masked. Reads with MAPQ < 30 inside mappable bins are now handled by the near-repeat mask (2026-12-17).
 
 ## Cost per bigWig
 
