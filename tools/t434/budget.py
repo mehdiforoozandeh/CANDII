@@ -6,7 +6,7 @@ Every cluster job of t434 is a row of a `JOBS.tsv` ledger somewhere under `R`:
     python -m tools.t434.budget planned        # sum of cpu_h_cap over every ledger
     python -m tools.t434.budget used           # sacct CPU time of every t434 job, all clusters
     python -m tools.t434.budget project        # used + caps of the chunks with no ledger yet
-    python -m tools.t434.budget gate --add X   # the STOP: refuses when committed + X >= 7000
+    python -m tools.t434.budget gate --add X   # the STOP: refuses when committed + X >= the limit
 
 `used` reads `sacct -X` once per cluster: every job of this user since START_DATE whose name
 starts with `t434_` or whose id is in a ledger, recorded or not (CPUTimeRAW = elapsed x allocated
@@ -39,7 +39,7 @@ ALLOW_BLIND = os.environ.get("T434_BUDGET_ALLOW_BLIND") == "1"
 # unreachable cluster is charged its full reservations, the strict upper bound. Add an entry only
 # on a fresh PI ruling, and clear it the moment the cluster answers.
 BLIND_PROJECTION: dict[str, float] = {}
-LIMIT_CPU_H = 7000.0
+LIMIT_CPU_H = 9000.0  # raised from 7000 by the PI, 2026-12-18 (D106)
 COLS = ["name", "cluster", "job_id", "array", "cpus", "time_limit", "cpu_h_cap", "submitted_utc"]
 CLUSTERS = ("fir", "nibi", "solar")
 ALWAYS = ("fir", "nibi")

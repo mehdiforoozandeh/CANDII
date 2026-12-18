@@ -2,59 +2,59 @@
 
 ## Goal now
 Final miniCANDI recipe first on EIC validation, MOESM2, the imputation-correction-calibration
-board (required) and MOESM4 (expected). Record: cruxvault/INSTRUCTIONS/final_recipe/RECIPE_DECISIONS.md.
+board (required) and MOESM4 (expected). Beyond rank: the PI wants better predictions and better
+calibrated distributions FROM THE MODEL (D97: no calibration fitted on scored experiments).
 
-## Where
-Branch exp/t434-final-recipe (PR 88). Waves 0-6 merged. Recipe frozen:
-cruxvault/results/t434/recipe/recipe_v1.json (sha256 96a2e3d0...).
+## Where (2026-12-18)
+Branch exp/t434-final-recipe (PR 88, the PI merges). Recipe v1 frozen; NOT yet re-registered.
+Validation board, genome-wide, 45 experiments: blend share sweep final, best model share 0.25
+(0.2539; frozen recipe at 0.625 scores 0.2683; best rival about 0.269). Ceiling and shrinkage
+sweeps flat. No ceiling. Blind registration, entry and collect WAIT for the leads (D101).
+Blind blend at 0.625 is done on Nibi; it must be redone if the share changes.
+Imputation board row = the 3-seed ensemble alone (store ens3 scored; not stamped yet).
+Deck of the three diagnoses: cruxvault/presentations/t434-room-for-improvement/index.html.
 
-All three clusters are up as of 2026-12-17T19:00Z.
-
-## Where the objectives really stand (2026-12-17T23:20Z)
-EIC validation: the frozen recipe scores 2 of 11, now on all 45 validation experiments, with no
-unscored fill counting as worst. That is a real score, not a floor. It is first outright on
-several experiments and last on the two sparsest.
-MOESM2 (11/26) and MOESM4 (9/26) are still older single-seed models; the blind run below is
-the recipe's first entry on both.
-The imputation board can NEVER carry the shipped recipe: two of its five steps are undefined
-on a board scoring count distributions (D89). Its row will be the recipe's transferable part,
-labelled as such, on the PI's ruling.
-
-## In flight (2026-12-18T00:15Z)
-FIR:
-- CEILING SWEEP (D90): 11409451 (probe, task 0) and 11409611 (tasks 1-42, %12), kit T434C28, 5 CPUs,
-  1:30. 43 model experiments x 10 ceilings, genome-wide, from the kept fused store
-  /scratch/mforooz/t434/valboard/cores_late. Output /scratch/mforooz/t434/capsweep/cap_<c>/scores.
-  Ledger cruxvault/results/t434/capsweep/JOBS.tsv. After it:
-    KITID=T434C28 bash slurm/t434/submit_capsweep.sh collect
-    pull each cap_<c>/board_validation.tsv to cruxvault/results/t434/capsweep/boards/cap_<c>.tsv
-    python -m tools.t434.capsweep select --boards <that> --targets cruxvault/results/t434/valboard/targets.tsv --out cruxvault/results/t434/capsweep
-    KITID=T434C28 NAME=primary CHOICE=cruxvault/results/t434/capsweep/choice_primary.tsv bash slurm/t434/submit_capsweep.sh compose
-- 11409511 imputation board ceiling step (retry under a fresh name; the ens3 store is rebuilt and
-  present). After it:
-    KITID=T434C27b bash slurm/t434/submit_icc_recipe.sh metrics cap_recipe_v1_counts_transferable
-
-NIBI:
-- 30605566 t434_b1_blend (blind mean 30603071 COMPLETED, 102 files). The entry and collect stages
-  are HELD on a PI question: score the registered recipe on the blind set now, or wait for the
-  ceiling sweep so the blind set is looked at once. Do NOT start the blind set on Fir: D87.
+## Leads (D100, D103, D104, D105). Rules: cruxvault/results/t434/leads/COMMON.md.
+Each lead: own worktree ../../../.orchestrate-wt/CANDII/t434-<slug>, branch exp/t434-lead-<slug>,
+result cruxvault/results/t434/leads/<slug>/RESULT.md. I merge the branches; none merged yet.
+DONE: rendering (keep integer rendering); ridge split (cruxvault/results/t434/xcell_attn/
+RIDGE_SPLIT.md: gain = same-cell assays fitted with the cross-cell mean; nearest cell types add
+0.002); quick attention after prediction lost to the ridge; headroom (+NEAREST.md: broad and
+repressive marks not noise-limited, model at plain-average level; only H3K9me3 has an unused
+neighbour signal); calibration head on the frozen model (null); seen-against-unseen check
+(the gap is libraries the model fitted against never fitted); design round synthetic-libraries
+(DESIGN.md: the model looks up each library's level and strength through 6 identity covariates;
+strength of an unseen library is not identifiable).
+DROPPED: attention inside the model (code on its branch, no run).
+RUNNING on Fir (agents wait on their jobs and report to the main agent):
+- masking: leave-one mask retrain, slow, resume job chained; thinning rule from training experiments.
+- dnase-fills: one seed gave +0.008 on the board mean; seeds 1 and 2 running; flag + blind-list check.
+- coarse-loss: one seed training. bigger-model: trained, predicting, scoring chained.
+- calibration: one fold of the cross-fitted model (190 fitted, 47 left out of 237 training libraries).
+- synthetic-libraries agent: anonymous targets (one seed, same fold) + measurement layer, no training.
+- strength-targets: strength-randomised targets, one seed, same fold.
+- shrink-train: shrinkage fitted on the 47 left-out training libraries, then the pilot board.
+Opus 5.5 is blocked by its safeguard on this project: use Fable for agents.
+If an agent is lost: resume it with SendMessage (agent ids are in the session transcript), or start
+a replacement that first reviews the worktree, JOBS.tsv and sacct.
 
 ## Budget
-PI limit 7000. Committed 4873.8 after the sweep reservation (323 worst case, about 130 expected).
+PI limit 9000 CPU-h (raised 2026-12-18, D106). Main ledger 5071; lead caps add about 1626 at worst
+case; actual use is far lower. Lead ledgers live in the lead worktrees, not in the main gate.
 
 ## Next, in order
-1. Sweep -> collect -> select by the D90 rule -> compose -> read the composed board position.
-2. Imputation board metrics job when the ceiling store lands.
-3. Blind entry and collect, per the PI's answer.
-4. Still owed: the arm without the ridge on every board (D46); restamp board rows from
-   cruxvault/results/t434/icc/ROW_LABELS.md; ledger upkeep (9 rows with no evidence link, GOALS.md stale).
+1. Relay each lead result; verify the branch and report exist before quoting.
+2. When leads settle: one final recipe for the PI to register (share, DNase-seq targets,
+   shrinkage source), then blind blend (if the share changed), entry, collect on Nibi.
+3. Merge lead branches into exp/t434-final-recipe (merge, no rebase); refresh the deck.
+4. Still owed: stamp the imputation board row; restamp rows from icc/ROW_LABELS.md; GOALS.md
+   upkeep; the longrun audit that the hook announced.
 
 ## Do not
-- Do not rebuild the blind tables, eval set or freeze file anywhere. Minting a new freeze after
-  seeing results is what pre-registration exists to prevent.
-- Do not clear the ensemble folder. The averaging step is additive: it reads the chromosomes
-  already present, writes only the missing ones, and opens the file in append mode.
-- Do not run the blind set on Fir and Nibi at once.
+- Do not rebuild the blind tables, eval set or freeze file. Do not run the blind set on Fir.
+- Do not clear the ensemble folder. Do not mint a registration; the PI registers.
+- Do not score /scratch/mforooz/t434/icc_recipe/ens3_calibrated_nb (forbidden by D97).
+- No track identifiers, task ids or decision codes in text for the PI.
 
 ## Open asks to the PI
-Blind entry now with the registered recipe, or after the ceiling sweep (asked 2026-12-18).
+None.
