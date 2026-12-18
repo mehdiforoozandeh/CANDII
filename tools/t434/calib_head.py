@@ -717,9 +717,9 @@ def cmd_board(a) -> int:
                                   "log1p_corr_to_base")},
                      "strata": {s: pooled_dev(rs, arm, s) for s in strata}}
         mac = {k: float(np.mean([pa[x][k] for x in use])) for k in pa[use[0]] if k != "strata"}
-        mac["pit_deviation_worst_stratum"] = max(
-            float(np.mean([pa[x]["strata"][s] for x in use if pa[x]["strata"][s] is not None]))
-            for s in strata)
+        # as the scorer: the worst stratum of each assay, then the mean over assays
+        mac["pit_deviation_worst_stratum"] = float(np.mean(
+            [max(v for v in pa[x]["strata"].values() if v is not None) for x in use]))
         out["arms"][arm] = {"macro": mac, "per_assay": pa}
     Path(a.out).write_text(json.dumps(out, indent=1))
     for arm in arms:
