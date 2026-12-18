@@ -315,6 +315,152 @@ Limits.
 6. The defective validation library, which neither run trained on, is not a usable control: it is
    one library with almost no low-mean bins.
 
+## 8. Follow-up: one fold of training libraries left out of the trunk
+
+Approved by the PI (one fold, one seed). The trunk was retrained with seed 0 and the base
+configuration, with 47 of the 237 training libraries left out. Call this model the fold trunk.
+Tables: `tables/fold_by_role.tsv`, `tables/fold_fitted_vs_left_out.tsv`,
+`tables/fold_per_library.tsv`, `tables/fold_board.tsv`, `tables/fold_accuracy.tsv`,
+`tables/fit_fold0.json` (scripts `summarize_seen.py`, `summarize_fold.py`).
+
+### 8.1 Design
+
+- **Meaning of "left out".** A left-out library has the full status of a validation library: it is
+  never a loss target, never an input in training, and it is not summed into the cross-cell
+  average input. Every view of the library (pooled, replicates, depth views) changed status, 352
+  table rows in all. Reason: a library that still entered as an input or in the average would be
+  partly seen, and the test needs libraries that the trunk has not seen at all, as validation
+  libraries are.
+- **The fold.** Chosen from the training metadata only: the training libraries sorted by mark
+  group, cell type and assay, every 5th taken; a pick that would leave its cell type with fewer
+  than 2 other training assays moves to the next library. Result: 47 libraries in 20 of 32 cell
+  types; by mark group 3 of 14 accessibility, 10 of 54 broad active, 7 of 33 repressive, 27 of 136
+  sharp active (`tables/fold0.tsv`; script `tools/t434/calib_fold.py`).
+- **Everything else equal.** The run record of the fold trunk differs from the original in the
+  path of the average input and in a comment key, and in no other key. 20,000 steps in 5 h 22 min
+  (original 5 h 17 min), no resume.
+- **Inputs at prediction time.** A left-out library is predicted from the remaining training
+  libraries of its cell type (11.6 inputs on average, none of them left out). A validation library
+  is predicted from the inputs of the board, as before; 36 of the 43 validation targets have at
+  least one left-out library among their inputs (2.7 of 13.7 inputs on average), so under the fold
+  trunk these inputs are libraries that the trunk never trained on.
+
+### 8.2 Left-out training libraries show the validation errors
+
+Imputation condition, the same 64 confirmation regions and measures as section 7, second half of
+the reads as the target. "Fitted" libraries are 42 training libraries that the fold trunk trained
+on (one or two per assay). Pooled rows pool the bins of all libraries of the column; per-library
+rows give the mean over libraries with its standard error.
+
+| fold trunk, seed 0 | fitted training libraries (42) | left-out training libraries (47) | validation libraries (41) |
+|---|---|---|---|
+| 90% coverage (calibrated value), pooled | 0.969 (0.968) | 0.958 (0.972) | 0.962 (0.970) |
+| 90% coverage minus calibrated value, per library | +0.001 (0.002) | -0.014 (0.005) | -0.008 (0.005) |
+| libraries below the calibrated coverage | 14 of 42 | 38 of 47 | 20 of 41 |
+| PIT deviation, pooled | 0.0043 | 0.0113 | 0.0125 |
+| PIT deviation per library | 0.0147 (0.0018) | 0.0271 (0.0040) | 0.0343 (0.0049) |
+| observed over predicted mean, predicted mean below 0.05 (background ratio), pooled | 1.02 | 1.72 | 2.07 |
+| observed over predicted mean, predicted mean 12.8 to 25.6 (peak ratio), pooled | 1.02 | 0.73 | 0.70 |
+| 90% coverage at 12.8 to 25.6 (calibrated value), pooled | 0.923 (0.918) | 0.879 (0.919) | 0.855 (0.918) |
+| Pearson correlation per library | 0.654 (0.022) | 0.594 (0.023) | 0.616 (0.025) |
+| mean squared error over variance per library | 0.585 (0.027) | 0.801 (0.056) | 0.723 (0.056) |
+
+- The left-out training libraries carry each validation error, with the same sign and a similar
+  size: under-coverage (-0.014 against -0.008), background predicted too low (ratio 1.72 against
+  2.07), peaks predicted too high (0.73 against 0.70), per-library PIT deviation 0.027 against
+  0.034 (difference 0.007, standard error 0.006: a tie).
+- Left-out against fitted: the per-library PIT deviation is 0.027 against 0.015 (difference 0.012,
+  standard error 0.004, about 2.8 standard errors), and the coverage gap is -0.014 against +0.001.
+- The fitted libraries stay calibrated under the fold trunk, as under the original trunk (pooled
+  PIT deviation 0.0043 against 0.0073; background ratio 1.02 against 0.99).
+- Second route, the same libraries in both states: 10 of the left-out libraries were also in the
+  forward-pass set of the original trunk, where they were seen. Seen to left out: per-library PIT
+  deviation 0.013 to 0.036 (+0.023, standard error 0.016), peak ratio 0.64 to 0.31 (-0.34, standard
+  error 0.09), Pearson correlation 0.569 to 0.518 (-0.051, standard error 0.019). The 16 libraries
+  that both trunks trained on did not move (PIT deviation +0.003, standard error 0.002; Pearson
+  -0.011, standard error 0.009).
+- The 3 left-out accessibility libraries are the worst group (90% coverage 0.872 against 0.969
+  calibrated; pooled PIT deviation 0.086). The number of libraries is small.
+- Per-library ratios are skewed (one validation library has a background ratio far above the
+  others), so the table quotes pooled ratios; medians are in `tables/fold_fitted_vs_left_out.tsv`.
+
+Verdict of 8.2: the validation errors are reproduced on training data alone. A method can
+therefore be trained or chosen against left-out training libraries with no validation library.
+
+`tables/fold_per_library.tsv` holds one row per library and trunk (assay, cell type, role, mark
+group, coverage and its calibrated value, PIT deviation, the two ratios, the mean accuracy); role
+`fold` marks the left-out libraries and role `train` the fitted ones.
+
+### 8.3 A head fitted on the left-out libraries
+
+The four head forms of section 2 were fitted on 35 of the left-out libraries (192 windows of
+25.6 kb per library on chromosomes 1, 8 and 21, outside the confirmation regions) and compared on
+the other 12 left-out libraries (`tables/fit_fold0.json`). No validation library entered.
+
+| held-back 12 left-out libraries | unchanged head | size only | size and background | mixture | mixture, mean held |
+|---|---|---|---|---|---|
+| negative log-likelihood | 1.4706 | 1.4796 | 1.6132 | 1.5208 | 1.5195 |
+| PIT deviation | 0.035 | 0.040 | 0.057 | 0.048 | 0.048 |
+| 90% coverage (calibrated value) | 0.944 (0.967) | 0.950 (0.966) | 0.932 (0.965) | 0.928 (0.968) | 0.928 (0.967) |
+| counts above the predicted 99th percentile | 1.63% | 1.38% | 1.18% | 2.39% | 2.27% |
+
+The rule fixed before the results (lowest PIT deviation among heads whose likelihood is not worse
+than the unchanged head) keeps the unchanged head: every head has a worse likelihood and a higher
+PIT deviation. The correction learned on 35 unseen libraries does not transfer to 12 other unseen
+libraries.
+
+### 8.4 The board's measures
+
+41 validation targets, 9 assays, aggregated as the board. The size-only head is shown as the
+closest candidate, although the rule did not select it. The yardstick is the seed SD of the
+original training-only model over its 3 seeds. No row is stamped.
+
+| measure | original model, seed 0 (3-seed SD) | fold trunk, unchanged head | fold trunk, size-only head fitted on left-out libraries |
+|---|---|---|---|
+| pooled PIT deviation | 0.0420 (0.0104) | 0.0372 | 0.0318 |
+| worst-stratum PIT deviation | 0.0932 (0.0040) | 0.0923 | 0.0880 |
+| 90% coverage (calibrated 0.960) | 0.936 (0.007) | 0.941 | 0.951 |
+| counts above the predicted 99th percentile (calibrated 0.61% to 0.66%) | 1.83% (0.35%) | 1.45% | 1.05% |
+| count CRPS | 1.192 (0.022) | 1.217 | 1.219 |
+| count CRPS, oracle-scaled | 1.163 (0.015) | 1.190 | 1.200 |
+| scale error | 0.029 (0.009) | 0.027 | 0.019 |
+| negative log-likelihood | 1.778 (0.034) | 1.763 | 1.768 |
+
+- Size-only head against the unchanged head of the same trunk: pooled PIT deviation -0.5 seed SD,
+  worst stratum -1.1, 90% coverage +1.5, counts above the 99th percentile -1.1, scale error -1.0,
+  oracle-scaled CRPS +0.7 (worse), CRPS +0.1. Each calibration measure moves toward its calibrated
+  value, and none moves by 2 seed SD. With one seed this is a direction and not a measured gain.
+  The held-back left-out libraries pointed the other way (8.3), so the two readings disagree.
+- Fold trunk against the original, unchanged head: the calibration measures tie (pooled PIT
+  deviation -0.5 seed SD, coverage +0.8, above the 99th percentile -1.1).
+
+### 8.5 The cost of 20% fewer training libraries
+
+- Board: CRPS 1.217 against 1.192 (+1.1 seed SD); oracle-scaled CRPS 1.190 against 1.163 (+1.8
+  seed SD).
+- Per validation library, paired between the trunks on the 64 regions (41 libraries): Pearson
+  correlation 0.631 to 0.616 (-0.015, standard error 0.005); the same on log(1 + x) 0.573 to 0.564
+  (-0.009, standard error 0.008); mean squared error over variance 0.689 to 0.723 (+0.035,
+  standard error 0.021). The loss is largest on the 13 broad active libraries (Pearson -0.025,
+  standard error 0.014; error over variance +0.115, standard error 0.042) and small on the 21
+  sharp active libraries (-0.009, standard error 0.005).
+- For scale: training on the 43 validation libraries as well gained +0.028 in Pearson correlation
+  (section 7.2). The fold cost is about half of that, in the other direction.
+- Two causes are mixed in this cost and are not separated here: fewer training targets, and
+  validation inputs that the fold trunk never trained on (8.1).
+
+### 8.6 Not verified
+
+- One fold and one seed. The seed SD of the fold trunk is not measured; the original's is the
+  yardstick.
+- Only the size-only head was scored on the board; the other three heads were scored on the
+  held-back left-out libraries only.
+- The fitted and the left-out libraries are different libraries; the same-library comparison has
+  10 libraries.
+- The forward-pass comparison uses half-depth targets on 64 of the 256 confirmation regions.
+- A cross-fitted scheme over all 5 folds (every training library predicted by a trunk that did not
+  see it) is not run.
+
 ## Verification by a second route
 
 - The scoring code of this lead reproduces the board for the unchanged head: pooled PIT deviation
@@ -335,7 +481,8 @@ Limits.
 | file | content |
 |---|---|
 | `../../../../../tools/t434/calib_head.py`, `../../../../../slurm/t434/calib_job.sh` | forward-pass check, feature extraction, heads, fit, scoring |
-| `summarize_step1.py`, `summarize_scores.py`, `summarize_seen.py` | the tables under `tables/` |
+| `summarize_step1.py`, `summarize_scores.py`, `summarize_seen.py`, `summarize_fold.py` | the tables under `tables/` |
+| `../../../../../tools/t434/calib_fold.py`, `tables/fold0.tsv`, `tables/libs_fold0.tsv`, `tables/fit_fold0.json`, `tables/fold_*.tsv` | the fold of section 8: its libraries, inputs, head fit and tables |
 | `tables/libs.tsv` | the 43 validation and 237 training libraries with their imputation inputs |
 | `tables/fit_seed{0,1,2}.json` | fit and held-out libraries, held-out results of every head |
 | `DECISIONS.md`, `JOBS.tsv` | choices and jobs |
@@ -347,6 +494,10 @@ Compute: 119.9 CPU-h reserved of 120 (the first cap), 58.2 CPU-h used; the follo
 added 11.7 CPU-h reserved of 12 and 6.3 used. 36.3 CPU-h of the reserve went to
 two failed probes and two scoring arrays that ended with no output.
 
+The fold of section 8 reserved 104.9 CPU-h of 105 and used about 83 (training 66.6). About
+4.6 CPU-h of forward passes were lost to an error of mine: two jobs wrote files with the same
+names into one folder; the affected files were discarded and rerun.
+
 **TL;DR:** A new head on the frozen model does not fix the calibration: four head forms, fitted on
 training libraries in the imputation condition, all tie with the unchanged head on the board, and
 the selected one moved the pooled PIT deviation by -0.0006 against a seed SD of 0.010. The
@@ -354,4 +505,11 @@ forward-pass check gave the reason: the unchanged head is calibrated on training
 they are imputed, and the errors exist almost only on validation libraries, so training libraries that
 the trunk has seen hold nothing to fit. The recipe stays as it is. The next test is a head fitted
 on training libraries that the trunk never saw (cross-fitting), at about 90 CPU-h for one fold,
-after a 5 CPU-h forward-pass check on the existing run that trained on the validation libraries.
+after a 5 CPU-h forward-pass check on the existing run that trained on the validation libraries. Update after the fold (section 8): with 47 training libraries
+left out of the trunk, the left-out libraries show the validation errors (per-library PIT
+deviation 0.027 against 0.015 for fitted libraries and 0.034 for validation libraries; background
+ratio 1.72, peak ratio 0.73), so the errors can be measured and attacked on training data alone.
+A head fitted on the left-out libraries is not the fix: no head passed the choice rule on the
+held-back left-out libraries, and the closest one moved the board's calibration measures toward
+calibration by 0.5 to 1.5 seed SD, which is inside the noise for one seed. Leaving 20% of the
+libraries out cost 0.015 in Pearson correlation on validation.
