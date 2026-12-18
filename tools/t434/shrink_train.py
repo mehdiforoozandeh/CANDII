@@ -20,6 +20,12 @@ hidden and imputed from the other training assays of its cell type.
         deleted as the frozen scorer does) against the core rendered at the library's recorded
         processing (tools.t434.recipe.render, mixed control), uncapped and at every ceiling.
         Writes DIR/grid_<track>.tsv in the columns of tools.t434.recipe GRID_COLS.
+    python shrink_train.py share --core H5 --ridge RIDGE_DIR --tables T --avg-ctl H5 --cache DIR
+        --shares 0,0.125,... --rhos 1,0.6,0.3 --out DIR
+        One library: its core blended with its ridge prediction (tools.t434.fusion blend_v) at
+        each model share, rendered as `grid` (uncapped), shrunk toward the render's mean at each
+        factor, and scored with the frozen scorer's measures (eic_score.score_reference) against
+        the cached official track. Writes DIR/share_<track>.tsv (one row per share and factor).
     python shrink_train.py fit --grid DIR --out fit.json [--n-boot 10000]      (laptop, stdlib+numpy)
         rho per mark group by the recipe's rule, with the standard error and a 95% bootstrap
         interval over libraries, and the ceiling per assay by the recipe's rule.
@@ -211,6 +217,69 @@ def cmd_grid(a) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------- share
+M8 = ("mse", "gwcorr", "gwspear", "mseprom", "msegene", "mseenh", "mse1obs", "mse1imp")
+
+
+def cmd_share(a) -> int:
+    import h5py
+    from tools.t406 import common as C
+    from tools.t434 import fusion as F
+    from tools.t434 import recipe as R
+    _, E = C._frozen()
+    if E is None:
+        raise SystemExit("the frozen scorer is absent")
+    chroms = sorted(a.chroms.split(","))
+    attrs, core = R.load_core(a.core, chroms)
+    track = attrs["track"]
+    out = Path(a.out) / f"share_{track}.tsv"
+    if out.is_file():
+        log(f"skip {out}")
+        return 0
+    req = json.loads(attrs["request_json"])
+    row = R.target_row_by_id(a.tables, req["measurement_id"])
+    proc = R.processing_for(row, "recorded")
+    avg = h5py.File(a.avg_ctl, "r") if proc.control == "mixed" else None
+    rh5 = Path(a.ridge) / "pred" / "full" / "counts" / f"{track}.h5"
+    fail = Path(a.ridge) / "rows" / f"fail_{track}.txt"
+    if not rh5.is_file():
+        if not fail.is_file():
+            raise SystemExit(f"{track}: no ridge prediction {rh5} and no fail record")
+        Path(a.out).mkdir(parents=True, exist_ok=True)
+        (Path(a.out) / f"noridge_{track}.txt").write_text(fail.read_text())
+        log(f"{track}: the ridge could not be fitted; no share row")
+        return 0
+    d = F.target_d(dict(row, track=track))
+    adir = E.asset_dir()
+    ann = E.load_annotations(adir)
+    bl = E.load_blacklist_bins(adir)
+    truth = {c: np.load(Path(a.cache) / "truth" / track / f"{c}.npy") for c in chroms}
+    vr = {c: F.ridge_core(rh5, c, d, core[c][0].shape[0]) for c in chroms}
+    rows = []
+    for w in [float(x) for x in a.shares.split(",")]:
+        t0 = time.time()
+        raw = {}
+        for c in chroms:
+            v, n, ctl = core[c]
+            vb = v if w == 1.0 else F.blend_v(v, vr[c], w)
+            raw[c] = R.render(vb, n, ctl, proc, math.inf, R._avg_ctl(avg, c, attrs["cell"]))
+        sc = np.concatenate([R._scored(raw[c].astype(np.float64), bl, c) for c in chroms])
+        m = float(sc.mean())
+        for rho in [float(x) for x in a.rhos.split(",")]:
+            pred = {c: E.apply_blacklist(R.shrink(raw[c], m, rho).astype(np.float32), bl.get(c))
+                    for c in chroms}
+            P, T = E.align(pred, truth, chroms)
+            r = E.score_reference(T, P, chroms, *ann, None)
+            rows.append({"track": track, "assay": attrs["assay"], "assay_class": row["assay_class"],
+                         "cell": attrs["cell"], "share": repr(w), "rho": repr(rho),
+                         "shrink_mean": repr(m), **{k: repr(float(r[k])) for k in M8}})
+        log(f"{track} share {w}: {time.time() - t0:.0f} s, r {rows[-1]['gwcorr']}")
+    from tools.t406 import recipe as T6
+    T6.write_tsv(out, ("track", "assay", "assay_class", "cell", "share", "rho", "shrink_mean") + M8, rows)
+    log(f"wrote {out}")
+    return 0
+
+
 # ---------------------------------------------------------------------------- fit (laptop)
 def boot_mean(v, n_boot: int, seed: int = 0) -> tuple:
     v = np.asarray(v, np.float64)
@@ -295,6 +364,13 @@ def main(argv=None) -> int:
     p.add_argument("--chroms", default="chr1,chr8,chr21")
     p.add_argument("--split", default="train", choices=("train", "val"))
     p.set_defaults(fn=cmd_grid)
+    p = sp.add_parser("share")
+    for k in ("core", "ridge", "tables", "avg-ctl", "cache", "out"):
+        p.add_argument(f"--{k}", required=True)
+    p.add_argument("--chroms", default="chr1,chr8,chr21")
+    p.add_argument("--shares", default="0,0.125,0.25,0.375,0.5,0.625,0.75,1")
+    p.add_argument("--rhos", default="1,0.6,0.3")
+    p.set_defaults(fn=cmd_share)
     p = sp.add_parser("fit")
     p.add_argument("--grid", required=True)
     p.add_argument("--out", required=True)

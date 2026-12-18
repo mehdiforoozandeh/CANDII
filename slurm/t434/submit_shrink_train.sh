@@ -11,7 +11,7 @@ H=fir
 X=/scratch/mforooz/t434/leads/shrink-train
 D=$REPO/cruxvault/results/t434/leads/shrink-train
 JOBS=$D/JOBS.tsv
-CAP=120
+CAP=145   # raised from 120 by the PI for the model-share fit, 2026-12-18
 EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238
 die() { echo "submit_shrink_train: $*" >&2; exit 2; }
 remote() {
@@ -26,6 +26,7 @@ case "${1:-}" in
     rsync -a -e 'ssh -o BatchMode=yes' "$REPO/tools/t434/shrink_train.py" "$REPO/tools/t434/xcell_attn.py" \
       "$REPO/slurm/t434/shrink_train_job.sh" "$H:$X/code/"
     [ -d "$D/libs" ] && rsync -a -e 'ssh -o BatchMode=yes' "$D/libs/" "$H:$X/libs/"
+    [ -d "$D/share_fit" ] && { remote "mkdir -p $X/share"; rsync -a -e 'ssh -o BatchMode=yes' "$D/share_fit/targets.tsv" "$H:$X/share/"; }
     [ -d "$D/fits" ] && rsync -a -e 'ssh -o BatchMode=yes' "$D/fits/" "$H:$X/fits/"
     remote "ls -l $X/code $X/libs $X/fits" ;;
   job)

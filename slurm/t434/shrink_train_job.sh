@@ -97,6 +97,23 @@ case "$MODE" in
       done
       rm -rf "$FS"
     done ;;
+  ridge)             # array task i = libraries i*PER .. of $X/share/targets.tsv: the ridge with the fold's tables
+    PER=${2:-1}
+    scorer_env
+    for i in $(seq $((TASK * PER)) $((TASK * PER + PER - 1))); do
+      python -m tools.t434.fusion ridge --targets "$X/share/targets.tsv" --task-id "$i" \
+        --tables "$CAL/tables_fold0/measurements.tsv" --average "$CAL/average_fold0.h5" \
+        --ontology "$R/../t409/ontology.tsv" --chroms "$CHROMS" --out "$X/share/ridge"
+    done
+    ls "$X/share/ridge/rows" | tail -n 20 ;;
+  share)             # array task i = cores i*PER .. : every share and factor, the board's measures
+    PER=${2:-1}
+    scorer_env
+    mkdir -p "$X/share/scores"
+    ls "$X"/cores/run_fold0/seed0/train/*.h5 | sort | awk -v a=$((TASK * PER)) -v n="$PER" 'NR > a && NR <= a + n' | while read -r f; do
+      python "$X/code/shrink_train.py" share --core "$f" --ridge "$X/share/ridge" --tables "$TABLES" \
+        --avg-ctl "$AVGCTL" --cache "$X/truth_cache" --chroms "$CHROMS" --out "$X/share/scores"
+    done ;;
   *) echo "unknown mode $MODE" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"
