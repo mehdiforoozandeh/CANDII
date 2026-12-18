@@ -1,0 +1,76 @@
+arm	kind	group	n	board_mean	change	se
+stored model alone (recorded depth, frozen shrinkage)	genome-wide, stored	accessibility	3	0.375	0.0	0.0
+stored model alone (recorded depth, frozen shrinkage)	genome-wide, stored	broad active	13	0.3833	0.0	0.0
+stored model alone (recorded depth, frozen shrinkage)	genome-wide, stored	other acetylation / H2A.Z	11	0.2447	0.0	0.0
+stored model alone (recorded depth, frozen shrinkage)	genome-wide, stored	repressive	6	0.3361	0.0	0.0
+stored model alone (recorded depth, frozen shrinkage)	genome-wide, stored	sharp active	12	0.2076	0.0	0.0
+cap_frozen	genome-wide, frozen scorer	accessibility	3	0.375	0.0	0.0
+cap_frozen	genome-wide, frozen scorer	broad active	13	0.3372	-0.0462	0.06
+cap_frozen	genome-wide, frozen scorer	other acetylation / H2A.Z	11	0.2576	0.0129	0.0121
+cap_frozen	genome-wide, frozen scorer	repressive	6	0.3083	-0.0278	0.0278
+cap_frozen	genome-wide, frozen scorer	sharp active	12	0.2257	0.0181	0.0484
+cap_none	genome-wide, frozen scorer	accessibility	3	0.3722	-0.0028	0.0028
+cap_none	genome-wide, frozen scorer	broad active	13	0.3096	-0.0737	0.0438
+cap_none	genome-wide, frozen scorer	other acetylation / H2A.Z	11	0.2197	-0.025	0.0115
+cap_none	genome-wide, frozen scorer	repressive	6	0.3125	-0.0236	0.0213
+cap_none	genome-wide, frozen scorer	sharp active	12	0.1972	-0.0104	0.0371
+cap_train	genome-wide, frozen scorer	accessibility	3	0.375	0.0	0.0
+cap_train	genome-wide, frozen scorer	broad active	13	0.3269	-0.0564	0.0642
+cap_train	genome-wide, frozen scorer	other acetylation / H2A.Z	11	0.2689	0.0242	0.0188
+cap_train	genome-wide, frozen scorer	repressive	6	0.2986	-0.0375	0.0409
+cap_train	genome-wide, frozen scorer	sharp active	12	0.1965	-0.0111	0.0582
+rec_frozen	genome-wide, frozen scorer	accessibility	3	0.375	0.0	0.0
+rec_frozen	genome-wide, frozen scorer	broad active	13	0.3833	0.0	0.0
+rec_frozen	genome-wide, frozen scorer	other acetylation / H2A.Z	11	0.2447	0.0	0.0
+rec_frozen	genome-wide, frozen scorer	repressive	6	0.3361	0.0	0.0
+rec_frozen	genome-wide, frozen scorer	sharp active	12	0.2076	0.0	0.0
+blend_0.25_cap	pilot chromosomes, projected from the stored model-alone board	accessibility	3	0.3778	0.0028	0.0028
+blend_0.25_cap	pilot chromosomes, projected from the stored model-alone board	broad active	13	0.259	-0.1244	0.0695
+blend_0.25_cap	pilot chromosomes, projected from the stored model-alone board	other acetylation / H2A.Z	11	0.2356	-0.0091	0.0208
+blend_0.25_cap	pilot chromosomes, projected from the stored model-alone board	repressive	6	0.2833	-0.0528	0.048
+blend_0.25_cap	pilot chromosomes, projected from the stored model-alone board	sharp active	12	0.2097	0.0021	0.066
+blend_0.25_rec	pilot chromosomes, projected from the stored model-alone board	accessibility	3	0.3778	0.0028	0.0028
+blend_0.25_rec	pilot chromosomes, projected from the stored model-alone board	broad active	13	0.2885	-0.0949	0.0621
+blend_0.25_rec	pilot chromosomes, projected from the stored model-alone board	other acetylation / H2A.Z	11	0.2205	-0.0242	0.0189
+blend_0.25_rec	pilot chromosomes, projected from the stored model-alone board	repressive	6	0.3042	-0.0319	0.0563
+blend_0.25_rec	pilot chromosomes, projected from the stored model-alone board	sharp active	12	0.1882	-0.0194	0.0534
+model_cap	pilot chromosomes, projected from the stored model-alone board	accessibility	3	0.375	0.0	0.0
+model_cap	pilot chromosomes, projected from the stored model-alone board	broad active	13	0.3308	-0.0526	0.0613
+model_cap	pilot chromosomes, projected from the stored model-alone board	other acetylation / H2A.Z	11	0.2576	0.0129	0.0121
+model_cap	pilot chromosomes, projected from the stored model-alone board	repressive	6	0.3042	-0.0319	0.0319
+model_cap	pilot chromosomes, projected from the stored model-alone board	sharp active	12	0.2278	0.0201	0.0489
+model_cap_none	pilot chromosomes, projected from the stored model-alone board	accessibility	3	0.3722	-0.0028	0.0028
+model_cap_none	pilot chromosomes, projected from the stored model-alone board	broad active	13	0.316	-0.0673	0.0442
+model_cap_none	pilot chromosomes, projected from the stored model-alone board	other acetylation / H2A.Z	11	0.2197	-0.025	0.0115
+model_cap_none	pilot chromosomes, projected from the stored model-alone board	repressive	6	0.3056	-0.0306	0.0159
+model_cap_none	pilot chromosomes, projected from the stored model-alone board	sharp active	12	0.1951	-0.0125	0.0374
+model_cap_train	pilot chromosomes, projected from the stored model-alone board	accessibility	3	0.375	0.0	0.0
+model_cap_train	pilot chromosomes, projected from the stored model-alone board	broad active	13	0.3301	-0.0532	0.0619
+model_cap_train	pilot chromosomes, projected from the stored model-alone board	other acetylation / H2A.Z	11	0.2652	0.0205	0.0151
+model_cap_train	pilot chromosomes, projected from the stored model-alone board	repressive	6	0.2986	-0.0375	0.0409
+model_cap_train	pilot chromosomes, projected from the stored model-alone board	sharp active	12	0.1924	-0.0153	0.0596
+model_rec	pilot chromosomes, projected from the stored model-alone board	accessibility	3	0.375	0.0	0.0
+model_rec	pilot chromosomes, projected from the stored model-alone board	broad active	13	0.3833	0.0	0.0
+model_rec	pilot chromosomes, projected from the stored model-alone board	other acetylation / H2A.Z	11	0.2447	0.0	0.0
+model_rec	pilot chromosomes, projected from the stored model-alone board	repressive	6	0.3361	0.0	0.0
+model_rec	pilot chromosomes, projected from the stored model-alone board	sharp active	12	0.2076	0.0	0.0
+qm_0.25_cap	pilot chromosomes, projected from the stored model-alone board	accessibility	3	0.375	0.0	0.0
+qm_0.25_cap	pilot chromosomes, projected from the stored model-alone board	broad active	13	0.266	-0.1173	0.0705
+qm_0.25_cap	pilot chromosomes, projected from the stored model-alone board	other acetylation / H2A.Z	11	0.2402	-0.0045	0.0088
+qm_0.25_cap	pilot chromosomes, projected from the stored model-alone board	repressive	6	0.3167	-0.0194	0.015
+qm_0.25_cap	pilot chromosomes, projected from the stored model-alone board	sharp active	12	0.2146	0.0069	0.0524
+qm_0.25_rec	pilot chromosomes, projected from the stored model-alone board	accessibility	3	0.375	0.0	0.0
+qm_0.25_rec	pilot chromosomes, projected from the stored model-alone board	broad active	13	0.3321	-0.0513	0.0537
+qm_0.25_rec	pilot chromosomes, projected from the stored model-alone board	other acetylation / H2A.Z	11	0.2235	-0.0212	0.0099
+qm_0.25_rec	pilot chromosomes, projected from the stored model-alone board	repressive	6	0.3319	-0.0042	0.0042
+qm_0.25_rec	pilot chromosomes, projected from the stored model-alone board	sharp active	12	0.2104	0.0028	0.0135
+qm_0.625_cap	pilot chromosomes, projected from the stored model-alone board	accessibility	3	0.375	0.0	0.0
+qm_0.625_cap	pilot chromosomes, projected from the stored model-alone board	broad active	13	0.2872	-0.0962	0.0666
+qm_0.625_cap	pilot chromosomes, projected from the stored model-alone board	other acetylation / H2A.Z	11	0.2485	0.0038	0.0092
+qm_0.625_cap	pilot chromosomes, projected from the stored model-alone board	repressive	6	0.3028	-0.0333	0.0286
+qm_0.625_cap	pilot chromosomes, projected from the stored model-alone board	sharp active	12	0.2125	0.0049	0.0476
+qm_0.625_rec	pilot chromosomes, projected from the stored model-alone board	accessibility	3	0.375	0.0	0.0
+qm_0.625_rec	pilot chromosomes, projected from the stored model-alone board	broad active	13	0.359	-0.0244	0.0395
+qm_0.625_rec	pilot chromosomes, projected from the stored model-alone board	other acetylation / H2A.Z	11	0.2333	-0.0114	0.0059
+qm_0.625_rec	pilot chromosomes, projected from the stored model-alone board	repressive	6	0.3319	-0.0042	0.0042
+qm_0.625_rec	pilot chromosomes, projected from the stored model-alone board	sharp active	12	0.2021	-0.0056	0.0056

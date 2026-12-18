@@ -59,7 +59,7 @@ if pf:
         r, per["projected " + arm] = summarize("proj:" + arm, arm, "pilot chromosomes, projected from the stored model-alone board"); rows.append(r)
     for a, pa in (("cap_frozen", "model_cap"), ("cap_train", "model_cap_train"), ("cap_none", "model_cap_none")):
         if a in gw:
-            chk.append(dict(check=f"projection error: projected minus genome-wide board mean, {a}", value=per["projected " + pa].squashed.mean() * 0 + [x for x in rows if x["arm"] == pa][0]["board_mean"] - [x for x in rows if x["arm"] == a][0]["board_mean"]))
+            chk.append(dict(check=f"projection error: projected minus genome-wide board mean, {a}", value=[x for x in rows if x["arm"] == pa][0]["board_mean"] - [x for x in rows if x["arm"] == a][0]["board_mean"]))
 B = pd.DataFrame(rows)
 base = per["rec_frozen"] if "rec_frozen" in per else per["stored model alone"]
 ex = [e for e in base.index if e not in ("C34M02", "C50M02")]; oth = [e for e in ex if e not in FIVE]

@@ -1,0 +1,16 @@
+arm	kind	board_mean	rank	best_rival	best_rival_value	gap_to_best_rival	avocado	change_all43	se_all43	n_better	n_worse	change_five	se_five	change_other38	se_other38	paired_end_H3K9ac_value	paired_end_H3K9ac_combined_rank
+stored model alone (recorded depth, frozen shrinkage)	genome-wide, stored	0.2957	2	Avocado_p0	0.2652	0.0306	0.2652	0.0	0.0	0.0	0.0	0.0	0.0	0.0	0.0	0.0833	1.0
+cap_frozen	genome-wide, frozen scorer	0.2867	2	Avocado_p0	0.2652	0.0215	0.2652	-0.0095	0.0229	6.0	11.0	-0.2017	0.0934	0.0158	0.02	0.4083	4.9
+cap_none	genome-wide, frozen scorer	0.2622	1	Avocado_p0	0.275	-0.0128	0.275	-0.0351	0.0173	17.0	6.0	-0.1567	0.0961	-0.0191	0.0138	0.0833	1.0
+cap_train	genome-wide, frozen scorer	0.2774	2	Avocado_p0	0.2641	0.0133	0.2641	-0.0192	0.026	9.0	16.0	-0.3233	0.0561	0.0208	0.0213	0.475	5.7
+rec_frozen	genome-wide, frozen scorer	0.2957	2	Avocado_p0	0.2652	0.0306	0.2652	0.0	0.0	0.0	0.0	0.0	0.0	0.0	0.0	0.0833	1.0
+blend_0.25_cap	pilot chromosomes, projected from the stored model-alone board	0.2513	1	Avocado_p0	0.2709	-0.0196	0.2709	-0.0465	0.0295	16.0	13.0	-0.3267	0.0352	-0.0096	0.028	0.4667	5.6
+blend_0.25_rec	pilot chromosomes, projected from the stored model-alone board	0.2531	1	Avocado_p0	0.2667	-0.0135	0.2667	-0.0446	0.0254	17.0	11.0	-0.2317	0.0661	-0.02	0.025	0.4167	5.0
+model_cap	pilot chromosomes, projected from the stored model-alone board	0.2848	2	Avocado_p0	0.2646	0.0202	0.2646	-0.0114	0.0234	6.0	11.0	-0.2133	0.0918	0.0151	0.0205	0.4083	4.9
+model_cap_none	pilot chromosomes, projected from the stored model-alone board	0.2626	1	Avocado_p0	0.2781	-0.0156	0.2781	-0.0347	0.0172	16.0	6.0	-0.1567	0.096	-0.0186	0.0137	0.0833	1.0
+model_cap_train	pilot chromosomes, projected from the stored model-alone board	0.2763	2	Avocado_p0	0.262	0.0143	0.262	-0.0203	0.0255	9.0	17.0	-0.3167	0.0568	0.0186	0.0209	0.4583	5.5
+model_rec	pilot chromosomes, projected from the stored model-alone board	0.2957	2	Avocado_p0	0.2652	0.0306	0.2652	0.0	0.0	0.0	0.0	0.0	0.0	0.0	0.0	0.0833	1.0
+qm_0.25_cap	pilot chromosomes, projected from the stored model-alone board	0.26	1	Avocado_p0	0.2706	-0.0106	0.2706	-0.0374	0.0266	15.0	11.0	-0.2583	0.0802	-0.0083	0.0249	0.375	4.5
+qm_0.25_rec	pilot chromosomes, projected from the stored model-alone board	0.2759	2	Avocado_p0	0.2683	0.0076	0.2683	-0.0207	0.0167	12.0	5.0	0.0	0.0	-0.0235	0.0189	0.0833	1.0
+qm_0.625_cap	pilot chromosomes, projected from the stored model-alone board	0.2657	1	Avocado_p0	0.2676	-0.0019	0.2676	-0.0314	0.0248	15.0	10.0	-0.24	0.0877	-0.0039	0.0225	0.3583	4.3
+qm_0.625_rec	pilot chromosomes, projected from the stored model-alone board	0.2839	2	Avocado_p0	0.2674	0.0165	0.2674	-0.0124	0.0119	12.0	2.0	0.0	0.0	-0.014	0.0135	0.0833	1.0

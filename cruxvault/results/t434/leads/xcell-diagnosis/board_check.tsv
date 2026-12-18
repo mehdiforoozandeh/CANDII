@@ -1,0 +1,5 @@
+check	value
+baseline on the new code path against the stored model-alone board, largest relative difference over experiments, measures and resamples	4.865100988737936e-09
+projection error: projected minus genome-wide board mean, cap_frozen	-0.0018518518518518823
+projection error: projected minus genome-wide board mean, cap_train	-0.0011111111111111183
+projection error: projected minus genome-wide board mean, cap_none	0.00037037037037035425
