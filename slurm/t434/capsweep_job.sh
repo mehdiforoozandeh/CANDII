@@ -24,7 +24,10 @@ FUSED=$W/cores_late
 TABLES=/project/def-maxwl/mforooz/ONION/tables/eic_v1_3
 AVGCTL=/scratch/mforooz/t406/F3/avg_control.h5
 R=cruxvault/results/t434
-CEILS="inf 1280 640 320 160 80 40 20 10 5"
+CEILS=${SWEEP_VALUES:-"inf 1280 640 320 160 80 40 20 10 5"}
+# SWEEP_KIND=rho: the values are factors on the fitted shrinkage (no ceiling), folders rho_<v>
+KIND=${SWEEP_KIND:-cap}
+if [ "$KIND" = rho ]; then FLAG="--cap-override inf --rho-scale"; else FLAG="--cap-override"; fi
 echo "=== t434 capsweep $MODE job ${SLURM_JOB_ID:-local} task $TASK host=$(hostname) $(date -u)"
 set +eu
 source /etc/profile >/dev/null 2>&1
@@ -54,13 +57,13 @@ case "$MODE" in
     [ "$KIND" = model ] || { echo "task $TASK: $TRACK is not a model row"; exit 0; }
     PREV=""
     for c in $CEILS; do
-      OUT=$SW/cap_$c; S=$OUT/scores/validation_$TRACK.tsv; N=$OUT/raw/$TRACK/$TRACK.npy
+      OUT=$SW/${KIND}_$c; S=$OUT/scores/validation_$TRACK.tsv; N=$OUT/raw/$TRACK/$TRACK.npy
       if [ -s "$S" ]; then echo "skip: $TRACK cap $c scored"; PREV=""; continue; fi
       t0=$(date +%s)
       python -m tools.t434.recipe materialize --recipe "$R/recipe/recipe_v1.json" \
         --store "$STORE" --fused-store "$FUSED" --targets "$W/targets.tsv" --task-id "$J" \
         --truth validation --tables "$TABLES" --avg-ctl "$AVGCTL" \
-        --loco-fits "$R/valboard/fits/loco_late.json" --cap-override "$c" --chroms all --out "$OUT"
+        --loco-fits "$R/valboard/fits/loco_late.json" $FLAG "$c" --chroms all --out "$OUT"
       t1=$(date +%s)
       same=0
       if [ -n "$PREV" ] && [ -s "$PREV" ]; then
@@ -96,7 +99,7 @@ PY
   collect)
     FILL=${4:?fill entry}
     for c in $CEILS; do
-      OUT=$SW/cap_$c
+      OUT=$SW/${KIND}_$c
       n=$(ls "$OUT"/scores/validation_C*M*.tsv 2>/dev/null | wc -l)
       [ "$n" -ge 43 ] || { echo "cap $c: $n of 43 model scores" >&2; exit 1; }
       fills "$OUT"

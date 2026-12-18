@@ -30,17 +30,17 @@ def ceil_of(name: str) -> float:
     return math.inf if name == "inf" else float(name)
 
 
-def read_boards(d: Path) -> dict:
+def read_boards(d: Path, prefix: str = "cap") -> dict:
     """{ceiling name: {experiment: {measure: (value, rank)}}}"""
     out = {}
-    for f in sorted(d.glob("cap_*.tsv")):
+    for f in sorted(d.glob(f"{prefix}_*.tsv")):
         b = {}
         with open(f) as fh:
             for r in csv.DictReader(fh, delimiter="\t"):
                 if r["experiment"]:
                     rk = r["rank_among_entrants"]
                     b.setdefault(r["experiment"], {})[r["measure"]] = (float(r["value"]), float(rk) if rk else math.nan)
-        out[f.stem[4:]] = b
+        out[f.stem[len(prefix) + 1:]] = b
     return out
 
 
@@ -51,7 +51,7 @@ def best(boards: dict, fit: list[str]) -> str:
     return max((c for c in m if m[c] <= lo + 1e-12), key=ceil_of)
 
 
-def choose(boards: dict, targets: list[dict], rule: str) -> dict:
+def choose(boards: dict, targets: list[dict], rule: str, control: str = "inf") -> dict:
     out = {}
     for t in targets:
         if rule == "oracle":
@@ -61,14 +61,14 @@ def choose(boards: dict, targets: list[dict], rule: str) -> dict:
         fit = [u["track"] for u in others if u["assay"] == t["assay"]]
         if rule == "group" or len(fit) < MIN_FIT:
             fit = [u["track"] for u in others if u["group"] == t["group"]]
-        out[t["track"]] = best(boards, fit) if fit else "inf"
+        out[t["track"]] = best(boards, fit) if fit else control
     return out
 
 
 def cmd_select(a):
-    boards = read_boards(Path(a.boards))
-    if "inf" not in boards:
-        raise SystemExit(f"{a.boards}: no cap_inf.tsv")
+    boards = read_boards(Path(a.boards), a.prefix)
+    if a.control not in boards:
+        raise SystemExit(f"{a.boards}: no {a.prefix}_{a.control}.tsv")
     with open(a.targets) as fh:
         targets = [dict(r, group=T6.mark_group(r["assay"], r["assay_class"]))
                    for r in csv.DictReader(fh, delimiter="\t")]
@@ -85,14 +85,14 @@ def cmd_select(a):
             row += [sum(b[t][m][1] for t in tr) / len(tr) for m in MEASURES]
             fh.write(f"{c}\t{len(tr)}\t" + "\t".join(f"{v:.4f}" for v in row) + "\n")
     for rule in ("primary", "group", "oracle", "all"):
-        ch = choose(boards, targets, "assay" if rule == "primary" else rule)
+        ch = choose(boards, targets, "assay" if rule == "primary" else rule, a.control)
         with open(out / f"choice_{rule}.tsv", "w") as fh:
             fh.write("track\tceiling\tassay\tgroup\tcombined_rank\tcombined_rank_no_ceiling\n")
             for t in targets:
                 c = ch[t["track"]]
                 fh.write(f"{t['track']}\t{c}\t{t['assay']}\t{t['group']}\t"
                          f"{boards[c][t['track']]['combined_rank'][0]:g}\t"
-                         f"{boards['inf'][t['track']]['combined_rank'][0]:g}\n")
+                         f"{boards[a.control][t['track']]['combined_rank'][0]:g}\n")
         m = sum(boards[ch[t["track"]]][t["track"]]["combined_rank"][0] for t in targets) / len(targets)
         print(f"{rule}: mean combined rank {m:.4f} over {len(targets)} model experiments")
     return 0
@@ -105,6 +105,8 @@ def main(argv=None) -> int:
     p.add_argument("--boards", required=True)
     p.add_argument("--targets", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--prefix", default="cap", help="board file prefix: cap (ceiling) or rho (shrinkage factor)")
+    p.add_argument("--control", default="inf", help="the swept value that is the matched control")
     p.set_defaults(fn=cmd_select)
     a = ap.parse_args(argv)
     return a.fn(a)

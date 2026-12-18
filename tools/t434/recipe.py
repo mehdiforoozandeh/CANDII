@@ -609,6 +609,8 @@ def cmd_materialize(a):
     if a.cap_override:   # the ceiling sweep: one ceiling for this target, rho unchanged
         cap = _num(a.cap_override)
     rho = rho_of(rhos, assay, cls)
+    if a.rho_scale:      # the shrinkage sweep: the fitted rho times a factor, at most 1
+        rho = min(1.0, rho * float(a.rho_scale))
     avg = h5py.File(a.avg_ctl, "r") if (a.avg_ctl and proc.control == "mixed") else None
     rendered = {c: render(*core[c], proc, cap, _avg_ctl(avg, c, cell), with_source=True)
                 for c in chroms}
@@ -688,6 +690,7 @@ def main(argv=None) -> int:
     p.add_argument("--loco-fits", default="")
     p.add_argument("--cap-override", default="",
                    help="a ceiling (a number or inf) used in place of the recipe's or the LOCO fit's")
+    p.add_argument("--rho-scale", default="", help="multiply the fitted rho by this factor (capped at 1)")
     p.add_argument("--chroms", default="all")
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_materialize)

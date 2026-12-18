@@ -53,7 +53,7 @@ submit() {  # submit <name> <array|-> <cpus> <time> <mem> <extra sbatch> -- <com
   (cd "$REPO" && "${PY[@]}" -m tools.t434.budget gate --add "$cap") \
     || die "budget gate refused $name (+$cap CPU-h); nothing more submitted"
   local id
-  id=$(remote "mkdir -p $SW/logs && $line" | tail -1 | cut -d';' -f1)
+  id=$(remote "mkdir -p $SW/logs && ${ENVS:-}$line" | tail -1 | cut -d';' -f1)
   [[ "$id" =~ ^[0-9]+$ ]] || die "$name: sbatch gave '$id'"
   [ -f "$JOBS" ] || printf 'name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n' > "$JOBS"
   printf '%s\tfir\t%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$id" "$arr" "$cpus" "$tl" "$cap" \
@@ -67,6 +67,8 @@ if [ "$DRY" != 1 ]; then
     || die "the fused store or the Average fills are missing on Fir"
 fi
 SX=${NAME_SUFFIX:-}
+# SWEEP_KIND=rho SWEEP_VALUES="0.5 0.7 ..." sweeps the shrinkage instead (values hold no comma)
+ENVS=""; [ -z "${SWEEP_KIND:-}" ] || ENVS="export SWEEP_KIND=$SWEEP_KIND SWEEP_VALUES='${SWEEP_VALUES:?}' && "
 case "${1:-}" in
   sweep)
     submit "t434_cs_sweep$SX" "${ARRAY:-0-42%12}" 5 "${SWEEP_TIME:-1:30:00}" 20000M "" -- "$JB" sweep "$KIT" "$SW" ;;
