@@ -1,0 +1,143 @@
+{
+ "address": {
+  "panel": "V_confirm",
+  "regime": "icc.p256",
+  "scope": "p256_same_view",
+  "truth": "store"
+ },
+ "board": "icc.p256",
+ "date": "2026-12-15",
+ "family": "miniCANDI",
+ "kind": "model",
+ "label": "Recipe step 1 of 5 only: the 3-seed arithmetic ensemble (moment-matched) of the train-only twin's kept same-view prediction stores. The ceiling, the neighbour-cell ridge and the calibrated-NB step are NOT applied. The recipe's shrinkage step is not applied and has no definition on this board: it shrinks a rendered -log10 p track, and this board scores a count distribution.",
+ "method": "miniCANDI-ensemble3",
+ "metrics": {
+  "correction_crps_model": {
+   "mean": 0.7882880319052492,
+   "sd": null,
+   "values": [
+    0.7882880319052492
+   ]
+  },
+  "correction_crps_model_oracle_scaled": {
+   "mean": 0.772848416168,
+   "sd": null,
+   "values": [
+    0.772848416168
+   ]
+  },
+  "correction_crps_model_scale_error": {
+   "mean": 0.015439615737249168,
+   "sd": null,
+   "values": [
+    0.015439615737249168
+   ]
+  },
+  "correction_gap_closed_vs_depth_only_never_trained": {
+   "mean": 3.1977667605751545,
+   "sd": null,
+   "values": [
+    3.1977667605751545
+   ]
+  },
+  "count_crps": {
+   "mean": 1.1413886960058635,
+   "sd": null,
+   "values": [
+    1.1413886960058635
+   ]
+  },
+  "count_crps_oracle_scaled": {
+   "mean": 1.128410123955926,
+   "sd": null,
+   "values": [
+    1.128410123955926
+   ]
+  },
+  "count_crps_scale_error": {
+   "mean": 0.012978572049937449,
+   "sd": null,
+   "values": [
+    0.012978572049937449
+   ]
+  },
+  "count_crps_skill_vs_position_average": {
+   "mean": 0.31969032208724957,
+   "sd": null,
+   "values": [
+    0.31969032208724957
+   ]
+  },
+  "depth_law_abs_log2_error_never_trained": {
+   "mean": 0.13538621069212714,
+   "sd": null,
+   "values": [
+    0.13538621069212714
+   ]
+  },
+  "pit_deviation_pooled": {
+   "mean": 0.026351534651242094,
+   "sd": null,
+   "values": [
+    0.026351534651242094
+   ]
+  },
+  "pit_deviation_worst_stratum": {
+   "mean": 0.085389887027582,
+   "sd": null,
+   "values": [
+    0.085389887027582
+   ]
+  },
+  "predicted_over_replicate_variance": {
+   "mean": 2.546570490356952,
+   "sd": null,
+   "values": [
+    2.546570490356952
+   ]
+  },
+  "r_spec": {
+   "mean": 0.3771824700709423,
+   "sd": null,
+   "values": [
+    0.3771824700709423
+   ]
+  },
+  "specific_variance_recovered_above_noise": {
+   "mean": 0.46299289180809233,
+   "sd": null,
+   "values": [
+    0.46299289180809233
+   ]
+  },
+  "subset_pairs_gap_closed": {
+   "mean": 1.7126050484142339,
+   "sd": null,
+   "values": [
+    1.7126050484142339
+   ]
+  }
+ },
+ "missing_metrics": [],
+ "n_seeds": 1,
+ "provenance": {
+  "builder": "tools/t434/board_rows.py icc",
+  "ckpt_sha256": [
+   "e2f702499fa9d865a841cf32673f01c16c74c637a76cf1b2af1c4d9124185c82"
+  ],
+  "evalset_sha256": "4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb",
+  "runs": [
+   "/project/6014832/mforooz/ONION/runs_t434/base_mm_nd_trainonly/seed0"
+  ],
+  "score_jsons": [
+   "cruxvault/results/t434/icc/scores/iccrcp_ens3.json"
+  ],
+  "score_jsons_sha256": [
+   "a6566a3bd254762bb46f20886c9e44b95c08424faba4bbee05ea4093695a633a"
+  ],
+  "tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+  "value_rule": "cruxvault/results/t408/summarize.py macro(); seed mean and sample SD"
+ },
+ "row_schema": "icc_v1",
+ "version": "1"
+}
