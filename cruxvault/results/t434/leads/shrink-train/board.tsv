@@ -1,0 +1,9 @@
+arm	model_share	board_mean	kind	difference_to_validation_fitted	noise	boot_lo	boot_hi	experiments_better	experiments_worse	pilot_log_ratio_mse	pilot_log_ratio_mseprom	pilot_log_ratio_msegene	pilot_log_ratio_mseenh	pilot_log_ratio_mse1obs	pilot_log_ratio_mse1imp
+none	1	0.29204	projected from the pilot chromosomes	-0.0037	0.005	-0.03704	0.03167	14	10	0.2074	0.28124	0.21152	0.27525	0.13014	0.32011
+train_honest	1	0.29537	projected from the pilot chromosomes	-0.00037	0.005	-0.03	0.02704	4	14	-0.06762	-0.10756	-0.07195	-0.1104	-0.04761	-0.12739
+train_insample	1	0.29574	projected from the pilot chromosomes	0.0	0.005	-0.03037	0.02778	4	13	-0.06914	-0.11091	-0.07382	-0.11379	-0.04918	-0.12864
+val_loco	1	0.29574	genome-wide	0.0	0.005	0.0	0.0	0	0	0.0	0.0	0.0	0.0	0.0	0.0
+none	0.25	0.26556	projected from the pilot chromosomes	0.00981	0.005	-0.02667	0.04722	14	14	0.11808	0.19983	0.12562	0.17097	0.04027	0.2397
+train_honest	0.25	0.24778	projected from the pilot chromosomes	-0.00796	0.005	-0.03537	0.01352	5	10	-0.01292	-0.04747	-0.01661	-0.03233	0.01402	-0.05694
+train_insample	0.25	0.24889	projected from the pilot chromosomes	-0.00685	0.005	-0.03185	0.015	6	10	-0.01285	-0.04858	-0.01666	-0.03268	0.01485	-0.05659
+val_loco	0.25	0.25574	genome-wide	0.0	0.005	0.0	0.0	0	0	0.0	0.0	0.0	0.0	0.0	0.0

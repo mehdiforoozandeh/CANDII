@@ -1,0 +1,6 @@
+group	n	val_loco_w1	none_w1	train_honest_w1	train_insample_w1	val_loco_w0.25	none_w0.25	train_honest_w0.25	train_insample_w0.25
+accessibility	3	0.375	0.3722	0.375	0.375	0.3778	0.375	0.3778	0.3778
+broad active	13	0.3833	0.3423	0.4077	0.4096	0.2942	0.3077	0.2462	0.2487
+other acetylation / H2A.Z	11	0.2447	0.1962	0.2621	0.2621	0.2167	0.1742	0.2402	0.2417
+repressive	6	0.3361	0.3472	0.3389	0.3361	0.3097	0.3486	0.3097	0.3083
+sharp active	12	0.2076	0.2778	0.1625	0.1632	0.1924	0.2347	0.1931	0.1938
