@@ -6,3 +6,5 @@ t434_synthetic-libraries_anon_train_s0	fir	11511127	-	12	5:00:00	60.00	2026-12-1
 t434_synthetic-libraries_layer_frozen_s0	fir	11511338	0-5	4	0:50:00	20.00	2026-12-18T11:22:59Z
 t434_synthetic-libraries_layer_frozen_s1	fir	11516714	0-5	4	0:45:00	18.00	2026-12-18T12:16:00Z
 t434_synthetic-libraries_layer_frozen_s2	fir	11516715	0-5	4	0:45:00	18.00	2026-12-18T12:16:00Z
+t434_synthetic-libraries_foldlibs	fir	11522883	-	1	0:15:00	0.25	2026-12-18T13:14:38Z
+t434_synthetic-libraries_layer_anon_s0	fir	11522884	0-5	4	0:30:00	12.00	2026-12-18T13:14:38Z
