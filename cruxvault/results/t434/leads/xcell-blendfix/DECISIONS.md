@@ -58,3 +58,10 @@ All entries were written before any score of this lead existed, except where an 
    numbers; the cap of 90 CPU-h does not allow both). Options not taken: refit all training-library ridges
    without the defective library (about 15 CPU-h more; instead the 15 affected training libraries are left out
    of the clean comparisons).
+9. **No rerun of the two failed ridge tasks (2026-12-18).** 8 of 43 validation experiments lack the core-space
+   ridge (5 sharp or other active marks, 2 broad active, 1 repressive). Options: rerun inside the raised cap, or
+   compare on the 35. Choice: compare on the 35, paired. Reason: the core-space ridge is a tie or worse on the 35
+   (board value +0.016, SE 0.015), on every mark group, and on the 29 clean training libraries; 8 more
+   experiments of mixed groups cannot turn it into the proposal.
+10. **Proposal form.** The mean-matched blend, chosen by rule 5 on the training libraries at both depths before
+    the validation scores were read.
