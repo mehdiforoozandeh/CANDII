@@ -8,3 +8,4 @@ t434_shrink-train_core_fold	fir	11546789	0-23%12	2	1:20:00	64.00	2026-12-18T16:2
 t434_shrink-train_grid_fold	fir	11571189	-	2	0:45:00	1.50	2026-12-18T18:33:08Z
 t434_shrink-train_score	fir	11577210	0-42%24	2	0:08:00	11.47	2026-12-18T19:09:15Z
 t434_shrink-train_share_ridge	fir	11589462	0-9%10	5	0:22:00	18.33	2026-12-18T20:21:59Z
+t434_shrink-train_share_score	fir	11593318	0-15%16	2	0:25:00	13.33	2026-12-18T20:41:15Z
