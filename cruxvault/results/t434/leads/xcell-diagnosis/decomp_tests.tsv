@@ -1,0 +1,46 @@
+quantity	n	mean	se	median	n_pos	wilcoxon_p
+model alone: nmse	43	1.1233	0.1846	0.794	43	0.0
+model alone: part_shape	43	0.6319	0.0315	0.6151	43	0.0
+model alone: part_slope	43	0.4761	0.1797	0.1197	43	0.0
+model alone: part_offset	43	0.0152	0.0033	0.0076	43	0.0
+model alone: err_top1	43	0.6453	0.0789	0.5716	43	0.0
+model alone: err_mid9	43	0.3249	0.0838	0.2084	43	0.0
+model alone: err_bot90	43	0.1532	0.0344	0.0502	43	0.0
+model alone: nmse_bestslope	43	0.6471	0.0324	0.623	43	0.0
+model alone: nmse_noshrink	43	1.9523	0.5076	0.7853	43	0.0
+model alone: height ratio before shrinkage (sd rendering / sd truth)	43	1.0219	0.1605	0.5986	43	0.0
+model alone: best slope	43	1.1715	0.1447	0.8148	43	0.0
+model alone: shrinkage in use minus best slope (positive = too tall)	43	-0.5672	0.1452	-0.3145	17	0.002
+model alone: height error part with best slope instead (lower bound 0)	43	0.4761	0.1797	0.1197	43	0.0
+Avocado: nmse	43	0.8488	0.0579	0.7612	43	0.0
+Avocado: shape part	43	0.6406	0.0306	0.6419	43	0.0
+Avocado: height part (slope + offset)	43	0.2082	0.0459	0.12	43	0.0
+gap model - Avocado: nmse	43	0.2745	0.1727	-0.0004	21	0.4543
+gap model - Avocado: shape part	43	-0.0086	0.015	-0.0147	19	0.5066
+gap model - Avocado: height part	43	0.2831	0.1707	0.0297	28	0.0352
+gap model - Avocado: error in top 1 % bins by truth	43	0.1088	0.0763	-0.0005	21	0.4189
+gap model - Avocado: error in other 99 % bins	43	0.1657	0.1006	0.0021	23	0.2516
+gap model(best slope) - Avocado: nmse	43	-0.2017	0.0505	-0.1001	11	0.0
+gap log nmse model / Avocado	43	0.1271	0.081	-0.0006	21	0.4543
+gap log nmse model(best slope) / Avocado	43	-0.2578	0.0577	-0.1342	11	0.0
+model alone: bias in bottom 90 % bins over truth mean there	43	0.6151	0.0778	0.4776	41	0.0
+model alone: bias in top 1 % bins over truth mean there	43	-0.4992	0.0847	-0.74	7	0.0
+model alone: r at 1 kb minus r at 25 bp	43	0.1266	0.0092	0.1192	43	0.0
+autocorrelation lag 1 bins: rendering minus truth	43	0.0367	0.0058	0.0254	40	0.0
+autocorrelation lag 4 bins: rendering minus truth	43	0.2243	0.0255	0.191	42	0.0
+autocorrelation lag 40 bins: rendering minus truth	43	0.1999	0.0173	0.1624	43	0.0
+ridge alone - model: r	43	0.0178	0.0127	0.027	30	0.0292
+ridge alone / model: height ratio (log)	43	-0.2507	0.0878	-0.2004	14	0.0061
+blend 0.25 / model: height ratio (log)	43	-0.2266	0.0663	-0.1935	13	0.0011
+ridge alone - model: best slope	43	0.3956	0.1955	0.0892	29	0.024
+core: ridge over model, top 1 % bins	43	0.921	0.05	0.8398	43	0.0
+core: ridge over model, all bins	43	0.8545	0.0341	0.8464	43	0.0
+core: ridge over model, bottom 90 %	43	0.8399	0.0347	0.8554	43	0.0
+kept share after single-end deduplication, top 1 % bins	43	0.9455	0.0092	0.9676	43	0.0
+blend 0.25 - model: nmse	43	-0.2407	0.1081	-0.016	18	0.1158
+blend 0.25 - model: shape part	43	-0.0331	0.0119	-0.035	11	0.0008
+blend 0.25 - model: height part	43	-0.2076	0.1089	0.0165	27	0.6452
+blend 0.25 - Avocado: nmse	43	0.0338	0.091	0.0149	23	0.8343
+blend 0.25 - Avocado: shape	43	-0.0417	0.0131	-0.0298	14	0.0033
+blend 0.25 - Avocado: height part	43	0.0755	0.0862	0.0656	29	0.0311
+blend 0.25(best slope) - Avocado: nmse	43	-0.2214	0.0506	-0.1332	6	0.0
