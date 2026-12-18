@@ -1,6 +1,8 @@
 """Seen against unseen: the imputation condition of step 1 under two frozen runs.
 
-    python summarize_seen.py <dir with <run>_seed0/step1_*.npz> <out dir>
+    python summarize_seen.py <dir with <run>_seed0/step1_*.npz> <out dir> [<prefix>]
+
+With a prefix the two files are <prefix>_by_role.tsv and <prefix>_per_library.tsv.
 
 Writes seen_vs_unseen.tsv: per run x role (training / validation libraries): calibration with
 bins pooled over libraries (90% coverage and its calibrated value, PIT deviation, observed over
@@ -81,7 +83,9 @@ def main():
                 r[k + "_mean"] = float(np.mean([x[k] for x in al]))
                 r[k + "_median"] = float(np.median([x[k] for x in al]))
             rows.append(r)
-    for name, rs in (("seen_vs_unseen.tsv", rows), ("seen_per_library.tsv", per)):
+    names = (("seen_vs_unseen.tsv", "seen_per_library.tsv") if len(sys.argv) < 4 else
+             (sys.argv[3] + "_by_role.tsv", sys.argv[3] + "_per_library.tsv"))
+    for name, rs in zip(names, (rows, per)):
         with open(out / name, "w") as f:
             cols = list(rs[0])
             f.write("\t".join(cols) + "\n")

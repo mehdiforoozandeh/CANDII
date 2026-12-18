@@ -32,3 +32,4 @@ t434_calibration_fold0_errors	fir	11510953	0-3	4	0:16:00	4.27	2026-12-18T11:17:5
 t434_calibration_fold0_extract_val	fir	11510954	0-3	4	0:36:00	9.60	2026-12-18T11:17:56Z
 t434_calibration_fold0_extract_fold	fir	11510955	0	4	0:18:00	1.20	2026-12-18T11:17:56Z
 t434_calibration_fold0_fit	fir	11510956	-	6	0:15:00	1.50	2026-12-18T11:17:56Z
+t434_calibration_fold0_errors_seen	fir	11512682	0-2	4	0:13:00	2.60	2026-12-18T11:39:15Z
