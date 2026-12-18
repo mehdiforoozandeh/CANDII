@@ -55,6 +55,11 @@ case "$MODE" in
     mkdir -p $X/step1/seed$SEED
     $CH step1 --run "$RUN" --evalset "$EV" --libs "$LIBS" --task $FIRST --n-tasks $PER \
       --n-regions ${NREG:-64} --out $X/step1/seed$SEED --threads $T ;;
+  step1b)           # imputation condition only, with the mean-accuracy sums; RUNNAME = run folder
+    RUN=/project/def-maxwl/mforooz/ONION/runs_t434/${RUNNAME:?}/seed$SEED
+    mkdir -p $X/step1b/${RUNNAME}_seed$SEED
+    $CH step1 --run "$RUN" --evalset "$EV" --libs "$LIBS" --task $FIRST --n-tasks $PER --imp-only \
+      --n-regions ${NREG:-64} --out $X/step1b/${RUNNAME}_seed$SEED --threads $T ;;
   extract)
     mkdir -p $F
     $CH extract --run "$RUN" --evalset "$EV" --libs "$LIBS" --task $FIRST --n-tasks $PER --out $F \

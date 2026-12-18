@@ -183,7 +183,8 @@ from.
    and scoring. The check before the fit costs 3 CPU-h more: the left-out training libraries must
    show the validation errors (background ratio near 2.5, 90% coverage 1 to 2 points low). If they
    do not, the gap is between training and validation data, and no fold will help.
-2. A cheaper forward-pass check of the same question, about 5 CPU-h: a run folder whose name says that it
+2. Done, see section 7: the answer is "seen against unseen". The original text of this step
+   follows. A cheaper forward-pass check of the same question, about 5 CPU-h: a run folder whose name says that it
    trained on training plus validation libraries is on the cluster (its content was not read). If the validation libraries are
    calibrated under that run, the gap is "seen against unseen" and step 1 is worth its cost.
 3. If step 1 works on one fold: all five folds on the pilot chromosomes, so that every training
@@ -193,9 +194,7 @@ from.
 ## 6. Not determined
 
 1. Whether a cross-fitted head closes the gap. Nothing here measures it.
-2. Whether the gap is "seen against unseen library" or a difference between the training and
-   validation data sets. The depth and processing checks of the diagnosis speak against the
-   second, and step 5.2 will separate them.
+2. Settled by section 7: the gap is "seen against unseen library" (one seed of each run).
 3. The background, size-only and free-mixture heads were scored on the board for seed 0 only. On
    seeds 1 and 2 only their held-out training results exist.
 4. Step 1 used seed 0 only, 64 regions, and the half-depth layout. The training libraries of
@@ -207,6 +206,114 @@ from.
 6. The accessibility group is one validation library.
 7. Held-out training results come from 48 windows per library on chr1, chr8 and chr21, and the
    board from the confirmation regions. The two are not the same positions.
+
+## 7. Follow-up: is the gap "seen against unseen library"? Yes
+
+Ordered by the parent agent after the first report; forward pass only, 11.7 CPU-h reserved, 6.3
+used. The check repeats the imputation condition of step 1 (same 64 confirmation regions, same 46
+training and 43 validation libraries, same inputs, second half of the reads as the target) under
+two frozen runs, seed 0 of each: the training-only run, and the run that trained on the training
+plus the validation libraries. Tables: `tables/seen_vs_unseen.tsv`, `tables/seen_per_library.tsv`
+(script `summarize_seen.py`).
+
+The run record of the second run (`run.json` in its seed folders on the cluster; seeds 0, 1 and 2
+exist) differs from the training-only run in three configuration keys and in nothing else: it
+trains on the validation libraries, it carries the flag that permits this, and its cross-cell
+average input also sums the validation libraries. Steps (20,000), windows (160,000), tables and
+all other keys are equal. It dropped the two defective experiments from training. Neither run
+excluded the confirmation regions from training. Nothing blind was opened.
+
+Validation rows below hold 41 libraries (the 43 less the defective library and the target with a
+defective input, as on the board).
+
+### 7.1 Calibration
+
+| imputation condition, seed 0 | training libraries, training-only run | training libraries, run trained on both | validation libraries, training-only run (unseen) | validation libraries, run trained on both (seen) |
+|---|---|---|---|---|
+| 90% coverage (calibrated value) | 0.971 (0.969) | 0.967 (0.970) | 0.960 (0.970) | 0.971 (0.971) |
+| 90% coverage minus calibrated value | +0.002 | -0.002 | -0.010 | +0.000 |
+| pooled PIT deviation, all bins | 0.0073 | 0.0039 | 0.0114 | 0.0007 |
+| PIT deviation per library, mean | 0.0138 | 0.0159 | 0.0327 | 0.0130 |
+| observed over predicted mean, predicted mean below 0.05 | 0.99 | 1.02 | 2.59 | 0.86 |
+| observed over predicted mean, predicted mean 12.8 to 25.6 | 0.93 | 0.97 | 0.72 | 0.96 |
+| 90% coverage at 12.8 to 25.6 (calibrated value) | 0.917 (0.917) | 0.882 (0.916) | 0.865 (0.918) | 0.883 (0.916) |
+
+- The training-only column for validation libraries repeats step 1 (0.961, 2.57, 0.012 there on 43
+  libraries).
+- Once the trunk has trained on the validation libraries, they are calibrated: the coverage gap
+  goes from -0.010 to 0.000, the pooled PIT deviation from 0.0114 to 0.0007, and the per-library
+  PIT deviation from 0.033 to 0.013, which is the level of the training libraries (0.014 to
+  0.016). The per-library PIT deviation fell for 32 of the 41 libraries (mean change -0.020,
+  standard error 0.005).
+- The background error is gone (2.59 to 0.86) and so is the peak error (0.72 to 0.96).
+- The gap is therefore "seen against unseen library". A difference between the training and the
+  validation data sets would have stayed after training on them, and nothing of it stayed.
+- Remaining gap, seen against seen: none on the pooled measures. One residual is shared by both
+  sets and so is not a seen-against-unseen effect: under the run trained on both, the 90% coverage
+  at a predicted mean of 12.8 to 25.6 is 0.88 against 0.92 calibrated for training and validation
+  libraries alike. DNase-seq stays under-covered in every column (training-only run: 0.942 against
+  0.959 on 3 training libraries; run trained on both: 0.942 against 0.973 on the 1 validation
+  library).
+
+### 7.2 Mean accuracy
+
+Per library: Pearson correlation of the predicted mean with the observed count over all bins, the
+same on log(1 + x), and the mean squared error over the variance of the observed counts. Values are
+means over libraries; the last column is the paired change inside each library between the two
+runs, with its standard error.
+
+| measure | library set | training-only run | run trained on both | paired change (standard error), share of libraries that improved |
+|---|---|---|---|---|
+| Pearson correlation | training (46) | 0.655 | 0.654 | -0.001 (0.003), 61% |
+| Pearson correlation | validation (41) | 0.631 | 0.658 | +0.028 (0.005), 90% |
+| Pearson correlation, log(1 + x) | training | 0.613 | 0.615 | +0.002 (0.002), 61% |
+| Pearson correlation, log(1 + x) | validation | 0.573 | 0.604 | +0.031 (0.006), 95% |
+| squared error over variance | training | 0.587 | 0.584 | -0.003 (0.014), 54% |
+| squared error over variance | validation | 0.689 | 0.575 | -0.113 (0.030), 83% |
+| squared error, log(1 + x) | training | 0.225 | 0.219 | -0.006 (0.003), 78% |
+| squared error, log(1 + x) | validation | 0.245 | 0.211 | -0.035 (0.007), 88% |
+
+- The same gap exists in the mean. Under the training-only run the unseen validation libraries
+  are below the seen training libraries by 0.024 in correlation, 0.040 in log correlation, and
+  0.10 in squared error over variance. Training on the validation libraries removes the whole
+  difference (validation 0.658 against training 0.654), and leaves the training libraries
+  unchanged.
+- The size: an unseen library costs about 0.03 of correlation and about 16% of the squared error
+  (0.689 against 0.575). The squared error moves more than the correlation, so a large part of the
+  loss is the level and the peak height of the track, which a correlation does not see. This is
+  the same quantity that the calibration errors at the two ends of the predicted mean measure.
+- By mark group, the paired gain on validation libraries is largest for the broad active marks
+  (squared error over variance 0.776 to 0.600; correlation 0.609 to 0.646) and the repressive
+  marks (0.865 to 0.801; 0.407 to 0.453), and smaller for the sharp active marks (0.595 to 0.499;
+  0.703 to 0.722).
+
+### 7.3 Verdict and limits
+
+The calibration gap is a seen-against-unseen gap, and it closes fully when the trunk has trained
+on the library. The same gap exists in the mean accuracy, at about 0.03 of correlation and 16% of
+the squared error per library. This supports the proposal of section 4, and it gives the size of
+the ceiling: the calibration of a seen library is what a method that predicts the level of an
+unseen library correctly could reach.
+
+Limits.
+1. One seed of each run. The paired standard errors are over libraries, not over seeds.
+2. "Seen" here means the trunk trained on the library's counts, at these positions too, because no
+   run excluded the confirmation regions. The check does not separate "seen library at other
+   positions" from "seen library at these positions". For the training libraries of the
+   training-only run the same holds, so the two seen columns are comparable.
+3. The run trained on both also has a cross-cell average input that includes validation libraries
+   of other cell types, and it spreads the same number of steps over more libraries. The unchanged
+   accuracy of the training libraries (paired change -0.001 in correlation) says that these two
+   changes alone move little.
+4. The target is the half-depth second half of the reads, not the full library, and the 64 regions
+   are a quarter of the board's regions.
+5. How much of the validation leaderboard deficit this gap explains is not measured. The measures
+   here are per-bin count correlation and squared error on confirmation regions, not the
+   leaderboard's genome-wide measures, and the leaderboard's rivals are also scored on unseen
+   libraries. The gap bounds what better generalization to an unseen library could gain; it is not
+   a gain that a fair entry can take by training on validation.
+6. The defective validation library, which neither run trained on, is not a usable control: it is
+   one library with almost no low-mean bins.
 
 ## Verification by a second route
 
@@ -228,7 +335,7 @@ from.
 | file | content |
 |---|---|
 | `../../../../../tools/t434/calib_head.py`, `../../../../../slurm/t434/calib_job.sh` | forward-pass check, feature extraction, heads, fit, scoring |
-| `summarize_step1.py`, `summarize_scores.py` | the tables under `tables/` |
+| `summarize_step1.py`, `summarize_scores.py`, `summarize_seen.py` | the tables under `tables/` |
 | `tables/libs.tsv` | the 43 validation and 237 training libraries with their imputation inputs |
 | `tables/fit_seed{0,1,2}.json` | fit and held-out libraries, held-out results of every head |
 | `DECISIONS.md`, `JOBS.tsv` | choices and jobs |
@@ -236,7 +343,8 @@ from.
 Per-target score files and the features stay on the cluster under
 `/scratch/mforooz/t434/leads/calibration` (`scores/`, `feat/`, `heads/`, `step1/`).
 
-Compute: 119.9 CPU-h reserved of 120 (the cap), 58.2 CPU-h used. 36.3 CPU-h of the reserve went to
+Compute: 119.9 CPU-h reserved of 120 (the first cap), 58.2 CPU-h used; the follow-up of section 7
+added 11.7 CPU-h reserved of 12 and 6.3 used. 36.3 CPU-h of the reserve went to
 two failed probes and two scoring arrays that ended with no output.
 
 **TL;DR:** A new head on the frozen model does not fix the calibration: four head forms, fitted on

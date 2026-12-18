@@ -327,7 +327,10 @@ def cmd_step1(a) -> int:
     acc = {k: np.zeros((2, S_MU)) for k in
            ("N", "logn_imp", "logn_den", "logmu_imp", "logmu_den", "dlogn2", "dlogmu2",
             "y", "mu_imp", "mu_den", "nll_imp", "nll_den", "cov90_imp", "cov90_den",
-            "cov90_cal_imp", "cov90_cal_den")}
+            "cov90_cal_imp", "cov90_cal_den",
+            # mean accuracy of the imputation condition: sums for the correlation and the squared
+            # error of predicted mean against observed count, raw and log(1 + x)
+            "y2", "mu2_imp", "ymu_imp", "l_y", "l_y2", "l_mu_imp", "l_mu2_imp", "l_ymu_imp")}
     pit = {k: np.zeros((2, S_MU, len(PIT_GRID))) for k in ("imp", "den")}
     rng = np.random.default_rng([434, a.task])
     t0 = time.time()
@@ -343,14 +346,18 @@ def cmd_step1(a) -> int:
             bm[:, t] = col
             masks.append(col)
             w_imp.append(fz.ds.window(c, s, inputs, [tgt], target_file="pr2"))
-            w_den.append(fz.ds.window(c, s, inputs + [tgt], [tgt], x_bin_mask=bm,
-                                      halves_tracks=[assay]))
+            if not a.imp_only:
+                w_den.append(fz.ds.window(c, s, inputs + [tgt], [tgt], x_bin_mask=bm,
+                                          halves_tracks=[assay]))
         for wi, wd in zip(w_imp, w_den):
             assert int(wi["y_kind"][t]) == fz.C.KIND_IMPUTE and int(wd["y_kind"][t]) == fz.C.KIND_SAME
             assert np.array_equal(wi["y_counts"][:, t].numpy(), wd["y_counts"][:, t].numpy())
             assert np.allclose(wi["c_out"][t].numpy(), wd["c_out"][t].numpy())
         _, mu_i, n_i = fz.forward(w_imp, t)
-        _, mu_d, n_d = fz.forward(w_den, t)
+        if a.imp_only:                      # the denoising columns then repeat the imputation
+            mu_d, n_d = mu_i, n_i
+        else:
+            _, mu_d, n_d = fz.forward(w_den, t)
         y = np.stack([w["y_counts"][:, t].numpy() for w in w_imp]).astype(np.float64)
         mk = np.stack(masks)
         y, mu_i, n_i, mu_d, n_d, mk = (x.reshape(-1) for x in (y, mu_i, n_i, mu_d, n_d, mk))
@@ -366,7 +373,14 @@ def cmd_step1(a) -> int:
             acc["dlogn2"][gi] += bc(np.log(n_d / n_i) ** 2)
             acc["dlogmu2"][gi] += bc(np.log(mu_d / mu_i) ** 2)
             acc["y"][gi] += bc(y); acc["mu_imp"][gi] += bc(mu_i); acc["mu_den"][gi] += bc(mu_d)
-            for cond, mu_, n_ in (("imp", mu_i, n_i), ("den", mu_d, n_d)):
+            ly, lm = np.log1p(y), np.log1p(mu_i)
+            acc["y2"][gi] += bc(y * y); acc["mu2_imp"][gi] += bc(mu_i * mu_i)
+            acc["ymu_imp"][gi] += bc(y * mu_i)
+            acc["l_y"][gi] += bc(ly); acc["l_y2"][gi] += bc(ly * ly)
+            acc["l_mu_imp"][gi] += bc(lm); acc["l_mu2_imp"][gi] += bc(lm * lm)
+            acc["l_ymu_imp"][gi] += bc(ly * lm)
+            for cond, mu_, n_ in ((("imp", mu_i, n_i),) if a.imp_only
+                                  else (("imp", mu_i, n_i), ("den", mu_d, n_d))):
                 st = dist_stats_bins(y, mu_, n_, rng)
                 acc[f"nll_{cond}"][gi] += bc(st["nll"])
                 acc[f"cov90_{cond}"][gi] += bc(st["cov90"])
@@ -767,6 +781,7 @@ def main(argv=None) -> int:
         p.add_argument("--chroms", default="chr1,chr8,chr21")
         p.add_argument("--store", default="")
         p.add_argument("--limit-tiles", type=int, default=0)
+        p.add_argument("--imp-only", action="store_true")
     p = sub.add_parser("libs")
     p.add_argument("--run", required=True)
     p.add_argument("--evalset", required=True)
