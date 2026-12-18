@@ -57,3 +57,26 @@ Each entry: the choice, the options, the reason, the date (2026-12-18).
     as a bound only.
 12. **Compute**: reserved 2 x 2 x 3:00 + 2 x 5 x 0:45 = 19.5 CPU-h (cap 20). Used: cores
     2 x 2 x 2.672 h = 10.7 CPU-h; scoring 5 x (0.638 + 0.338) h = 4.9 CPU-h; total 15.6 CPU-h.
+13. **Follow-up ordered by the parent agent (2026-12-18): three seeds, the builder flag, the blind
+    check; cap raised by 35 CPU-h.** Seeds 1 and 2 were predicted into a new store per target
+    (`cores3_<track>`), with seed 0 linked from the first store. Options: write the three-seed
+    mean into the first store (the mean step skips a file that exists, so the one-seed mean would
+    have to be deleted); a new store. Chosen: the new store; nothing was deleted. The ridge of the
+    first run was reused (it does not read the model). Outputs: `w3_<share>` on Fir,
+    `scores3/` and `reboard_3seed.tsv` here. The job body asserts that the mean holds seeds 0, 1, 2.
+    Reserved: 4 x 2 x 3:00 + 2 x 5 x 0:45 = 31.5 CPU-h (of 35). Used: 4 x 2 x 2.513 h +
+    2 x 5 x 0.168 h = 21.8 CPU-h. Total for the lead: 51 reserved of 55, 37.4 used.
+14. **Flag design** (`tools/onion_eval/evalset.py`, commit 560ea13f). Options: change `_is_base`
+    to accept `se` (changes inputs, pairs and scorable lists too); a fallback only in the target
+    list. Chosen: the fallback only, `build(..., se_fallback_targets=True)` or
+    `--se-fallback-targets`. It adds a pooled `se` row as target only for a non-training
+    (cell, assay) with no base view; inputs follow the unchanged rule. The key
+    `se_fallback_targets` is written only with the flag. On tables `eic_v1_3` the flag gives the
+    63 default validation items plus exactly the two items of the hand-made eval set
+    (`chk_flag_on_tables.py`, run on Fir). The predictor needs no change: it already ran from
+    such an eval set.
+15. **Blind check read on Nibi.** The blind entry's tables and target list exist only on Nibi
+    (`slurm/t434/submit_blind.sh` names them). Options: report "not on Fir"; one read-only
+    metadata script on the Nibi login node, piped over ssh, writing nothing. Chosen: the script
+    (`chk_blind_base_views.py`): it reads `measurements.tsv`, `missing.tsv` and the target list
+    of the blind eval set only. No blind track, score, or registration file was opened.

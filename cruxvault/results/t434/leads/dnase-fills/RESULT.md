@@ -9,11 +9,13 @@ The noise of the board mean from resampling chromosomes is about 0.005.
 
 The two experiments (DNase-seq in OCI-LY7 and DNase-seq in vagina tissue) had no model prediction
 because of a gap in the data table, and no property of the model or of the two cell types blocks a
-prediction. The model predicted both with the existing recipe steps (one seed, seed 0): the
-vagina experiment moved from rank 9.8 to rank 1.0, and the OCI-LY7 experiment moved from rank 5.1
-to rank 6.4 to 7.1, which is worse than the average fill. The board mean improved by 0.0076 at
-model shares 1.0 and 0.625 and by 0.0080 at model share 0.25 (0.2539 to 0.2459), which is
-1.5 to 1.6 times the noise, and all of the gain came from the vagina experiment.
+prediction. The model predicted both with the existing recipe steps and the mean of the three
+seeds, as for the other 43: the vagina experiment moved from rank 9.8 to rank 1.0, and the
+OCI-LY7 experiment moved from rank 5.1 to rank 6.7 to 7.1, which is worse than the average fill.
+The board mean improved by 0.0076 at each of the model shares 1.0, 0.625 and 0.25 (0.2539 to
+0.2463 at share 0.25), which is 1.5 times the noise, and all of the gain came from the vagina
+experiment. Section 2a holds the three-seed values beside the one-seed values of the first run;
+sections 2 and 3 below are the one-seed run.
 
 Why the two had no target row. The data table (`measurements.tsv` of tables `eic_v1_3` on Fir)
 holds one row per processed view of an experiment. The step that builds the list of prediction
@@ -68,6 +70,31 @@ its Spearman correlation, 0.54 to 0.56, is above every round-1 entry's 0.53), bu
 error is 22 to 24 % above the fill's genome-wide and 25 to 34 % above it in the top 1 % bins. The observed track is high there (even the best entry has
 a squared error of 386), and the model's rendered track is too low at the peaks.
 
+## 2a. Three seeds beside one seed (follow-up, 2026-12-18)
+
+Seeds 1 and 2 were predicted for both experiments, and the mean of the three seeds was rendered
+and scored exactly as the one-seed run (`reboard_3seed.tsv`, `per_measure_3seed.tsv`).
+
+| model share | before | after, one seed | after, three seeds | gain, one seed | gain, three seeds | noise |
+|---|---|---|---|---|---|---|
+| 1.0 | 0.2926 | 0.2850 | 0.2850 | 0.0076 | 0.0076 | 0.005 |
+| 0.625 | 0.2683 | 0.2607 | 0.2607 | 0.0076 | 0.0076 | 0.005 |
+| 0.25 | 0.2539 | 0.2459 | 0.2463 | 0.0080 | 0.0076 | 0.005 |
+
+| combined rank of 11 | fill | share 1.0: one, three seeds | share 0.625: one, three | share 0.25: one, three |
+|---|---|---|---|---|
+| DNase-seq, vagina | 9.8 | 1.0, 1.0 | 1.0, 1.0 | 1.0, 1.0 |
+| DNase-seq, OCI-LY7 | 5.1 | 7.1, 7.1 | 6.8, 7.1 | 6.4, 6.7 |
+
+The position on the board does not change (2 at share 1.0, 1 at the other two). The three-seed
+mean is not better than seed 0 for these two experiments. For OCI-LY7 the correlation of the
+model alone fell from 0.544 (seed 0) to 0.462 (three seeds), and at share 0.25 from 0.616 to
+0.604; the squared errors moved by under 1 % at share 0.25. For vagina the squared error at
+share 0.25 is 2.77 in both. With one seed, OCI-LY7 ranked 5 in some
+bootstraps at share 0.25 (board term 0.483). With three seeds its board term is at the 0.5
+ceiling at every share, so the gain is the vagina gain minus the full OCI-LY7 loss:
+(0.5 - 0.0833 - 0.075) / 45 = 0.0076.
+
 ## 3. Breakdown by mark group
 
 Only the accessibility group changes. Its three experiments have a mean board term of 0.369
@@ -84,25 +111,28 @@ view (a change of `imputation_targets`, behind a flag), or build the two missing
 (b) Do not mix "model for vagina, fill for OCI-LY7". That mix would gain 0.0093, but it is a
 choice per experiment made on validation scores.
 (c) The OCI-LY7 loss is a peak-height problem, the same kind that the calibration lead studies.
-The accessibility shrinkage factor (0.734) was fitted on one DNase-seq experiment only, and it
+The accessibility shrinkage factor (0.734) was fitted without these two experiments, and it
 lowers the rendered peaks here. No change is proposed from this lead: two experiments cannot fit
 a factor.
 
 ## 5. Next steps, ranked
 
-1. Predict both experiments with seeds 1 and 2 and score the three-seed mean, as the other 43
-   are scored: about 31 CPU-h reserved (4 core tasks of 2 CPUs at 3 h, 2 scoring tasks of 5 CPUs
-   at 45 min). This removes the one-seed caveat.
-2. Add the flag to the target builder with a test, so that the blind entry cannot lose an
-   experiment in the same way: about 1 h of work, no compute. Check the blind target list for
-   experiments with no base view first.
-3. Score the OCI-LY7 rendering without the shrinkage (factor 1) as a diagnosis of the height
+Done in the follow-up: the three-seed run (section 2a); the target-builder flag
+`se_fallback_targets` (off by default, a default build is byte-identical, test
+`tests/test_onion_eval_evalset_se_fallback.py`; on the real tables it adds exactly these two
+targets); and the blind check. The blind entry's tables hold 61 blind tracks (51 targets and 10
+controls), every one has a base view, the tables' list of unbuilt views names no blind
+experiment, and the blind target list holds 51 targets (9 H3K27me3, 9 H3K9me3, 8 H3K36me3,
+7 H3K4me1, 7 H3K27ac, 5 H3K4me3, 3 DNase-seq, 3 ATAC-seq). So no blind experiment would be
+filled with an average for this reason.
+
+1. Score the OCI-LY7 rendering without the shrinkage (factor 1) as a diagnosis of the height
    loss, not as a fit: about 4 CPU-h reserved.
 
 ## 6. What this lead could not determine
 
-- The three-seed result. One seed gives a direction, not a measured gain. The other 43
-  experiments use the mean of three seeds, so these two predictions are slightly weaker.
+- Why the three-seed mean has a lower correlation than seed 0 alone for OCI-LY7 with the model
+  alone (0.462 against 0.544). The per-seed scores of seeds 1 and 2 were not computed.
 - Why the base views of the two experiments were not built into the count store. The table's
   record says only "not built". For OCI-LY7, a paired-end base view (399.9 M reads) exists in
   an older store folder; for vagina, no base view exists there.
@@ -112,5 +142,6 @@ a factor.
   bootstrap (mean 1.00), and the OCI-LY7 change is bounded by 0.075 / 45 = 0.0017, so the gain is
   stable, but no interval was computed.
 
-Compute: 19.5 CPU-h reserved of the 20 CPU-h cap; 15.6 CPU-h used (`JOBS.tsv`, `DECISIONS.md`).
+Compute: 51 CPU-h reserved of the 55 CPU-h cap (19.5 in the first run, 31.5 in the follow-up);
+37.4 CPU-h used (`JOBS.tsv`, `DECISIONS.md`).
 Files on Fir: `/scratch/mforooz/t434/leads/dnase-fills` (cores, ridge, score files, logs).
