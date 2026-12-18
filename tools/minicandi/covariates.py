@@ -285,6 +285,10 @@ def neutral_value(col: str) -> float:
     raise ValueError(f"unknown covariate column {col!r}")
 
 
+#: t434: config key of the output-side-only drop switch (list of META_COLUMNS names)
+DROP_FIELDS_OUTPUT_KEY = "covariate_drop_fields_output"
+
+
 def drop_field_indices(cfg: dict) -> tuple | None:
     """A12: (c_in indices, c_out indices) of `covariate_drop_fields`, or None when the key is absent
     or empty (the default: today's behavior). META columns sit at the same index in C and C'; a QC
@@ -292,19 +296,32 @@ def drop_field_indices(cfg: dict) -> tuple | None:
     With `two_step` the switch acts on both legs: registry.build_model builds the inner rung
     without the wrapper keys and two_step.TwoStep runs that inner model twice, so leg 1 (C' =
     the base covariates c_leg1) and leg 2 (C = c_leg1, C' = the target's) both pass through the
-    rung's `model_covariates` and read the field's neutral value."""
+    rung's `model_covariates` and read the field's neutral value.
+
+    `covariate_drop_fields_output` (t434; default absent: today's behavior, the same return
+    value): META columns that are neutral in C' ONLY (the encoder copy of the target's covariates);
+    C keeps them. A name in both keys is a ValueError."""
     # the literal (== DROP_FIELDS_KEY) lets train.check_config_keys see the key (it scans for string keys)
     names = (cfg or {}).get("covariate_drop_fields") or []
-    if not names:
+    names_out = (cfg or {}).get("covariate_drop_fields_output") or []
+    if not names and not names_out:
         return None
     if isinstance(names, str) or len(set(names)) != len(names):
         raise ValueError(f"{DROP_FIELDS_KEY} {names!r}: want a list of distinct column names")
+    if isinstance(names_out, str) or len(set(names_out)) != len(names_out):
+        raise ValueError(f"{DROP_FIELDS_OUTPUT_KEY} {names_out!r}: want a list of distinct "
+                         f"column names")
     cols_in = list(META_COLUMNS) + (list(QC_COLUMNS) if cfg.get("qc_on_input") else [])
     bad = [n for n in names if n not in cols_in]
     if bad:
         raise ValueError(f"{DROP_FIELDS_KEY}: {bad} not in the columns of C {cols_in}")
+    bad = [n for n in names_out if n not in META_COLUMNS or n in names]
+    if bad:
+        raise ValueError(f"{DROP_FIELDS_OUTPUT_KEY}: {bad} not in the columns of C' "
+                         f"{list(META_COLUMNS)}, or also in {DROP_FIELDS_KEY}")
     return (tuple(cols_in.index(n) for n in names),
-            tuple(META_COLUMNS.index(n) for n in names if n in META_COLUMNS))
+            tuple(META_COLUMNS.index(n) for n in names if n in META_COLUMNS)
+            + tuple(META_COLUMNS.index(n) for n in names_out))
 
 
 def drop_fields(c: torch.Tensor, avail: torch.Tensor, idx: tuple, k_cols: tuple) -> torch.Tensor:

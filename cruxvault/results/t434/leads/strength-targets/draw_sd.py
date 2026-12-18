@@ -54,6 +54,11 @@ def main():
     cfg["_t434_strength_targets"] = ("the calibration lead's fold 0 config plus "
                                      "target_strength_draw; SD from left-out training libraries")
     (out / "strength_draw.json").write_text(json.dumps(cfg, indent=1))
+    # arm (b): the same draw with the six identity covariates removed from the output side
+    cfg["covariate_drop_fields_output"] = ["pipeline_id", "pipeline_version_id", "lab_id",
+                                           "platform_id", "antibody_id", "donor_id"]
+    cfg["_t434_strength_targets"] += "; plus covariate_drop_fields_output (anonymous targets)"
+    (out / "strength_draw_anon.json").write_text(json.dumps(cfg, indent=1))
     print("\n".join(lines))
 
 
