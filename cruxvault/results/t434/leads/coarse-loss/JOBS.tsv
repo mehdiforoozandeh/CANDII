@@ -1,0 +1,6 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_coarse-loss_probe	fir	11461161	-	2	0:20:00	0.7	2026-12-18T06:22:31Z
+t434_coarse-loss_base	fir	11461173	-	2	0:45:00	1.5	2026-12-18T06:22:32Z
+t434_coarse-loss_train	fir	11462524	-	12	5:50:00	70.0	2026-12-18T06:32:28Z
+t434_coarse-loss_base_s1	fir	11462548	-	2	0:36:00	1.2	2026-12-18T06:33:03Z
+t434_coarse-loss_base_s2	fir	11462553	-	2	0:36:00	1.2	2026-12-18T06:33:06Z

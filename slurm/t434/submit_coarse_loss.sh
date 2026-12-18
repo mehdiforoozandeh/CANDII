@@ -4,6 +4,7 @@
 #   bash slurm/t434/submit_coarse_loss.sh setup    folders and the two single-seed store links
 #   bash slurm/t434/submit_coarse_loss.sh probe    loss magnitudes of the unchanged model
 #   bash slurm/t434/submit_coarse_loss.sh base     score the unchanged model (seed 0), pilot board
+#   SEEDK=1 bash slurm/t434/submit_coarse_loss.sh baseseed   the same for another seed (noise)
 #   bash slurm/t434/submit_coarse_loss.sh train    train the coarse-loss run, seed 0
 #   bash slurm/t434/submit_coarse_loss.sh arm      predict + score the coarse-loss run (after train)
 #   DRY_RUN=1 prints the sbatch lines. SUFFIX=<s> gives a fresh job name for a retry.
@@ -62,6 +63,13 @@ case "${1:-}" in
     submit "t434_coarse-loss_probe$SX" - 1 2 0:20:00 8000M "" "$JB" probe "$KIT" ;;
   base)
     submit "t434_coarse-loss_base$SX" - 1 2 0:45:00 8000M "" "$JB" base "$KIT" ;;
+  baseseed)   # SEEDK=1|2: score another seed of the unchanged model; the job script runs from scratch
+    K=${SEEDK:?SEEDK}
+    [ "$DRY" = 1 ] || {
+      remote "mkdir -p $X/code $X/store_s$K/base_mm_nd_trainonly && ln -sfn /scratch/mforooz/t434/cores/base_mm_nd_trainonly/seed$K $X/store_s$K/base_mm_nd_trainonly/ens_arithmetic"
+      rsync -e 'ssh -o BatchMode=yes' "$REPO/slurm/t434/coarse_loss_job.sh" "$H:$X/code/coarse_loss_job.sh" || die "job script upload failed"
+    }
+    submit "t434_coarse-loss_base_s$K$SX" - 1 2 "${TL:-0:35:00}" 8000M "" "$X/code/coarse_loss_job.sh" baseseed "$KIT" "$K" ;;
   train)
     # the config is written after the probe (its weight comes from probe.json), so it travels
     # by itself to the lead's scratch folder; the kit holds the code only
@@ -73,11 +81,11 @@ case "${1:-}" in
       rsync -e 'ssh -o BatchMode=yes' "$LCFG" "$H:$CFG" || die "config upload failed"
       remote "test -s $CFG" || die "$CFG missing on $H"
     fi
-    submit "t434_coarse-loss_train$SX" - 1 12 6:00:00 48000M "" \
+    submit "t434_coarse-loss_train$SX" - 1 12 "${TL:-5:50:00}" 48000M "" \
       "$KIT/slurm/minicandi/train.sh" "$KIT" "$CFG" "$O/tables/eic_v1_3" 0 \
       "$X/runs/base_mm_nd_trainonly_coarse/seed0" cpu ;;
   arm)
     remote "test -s $X/runs/base_mm_nd_trainonly_coarse/seed0/DONE" || die "the coarse-loss run has no DONE"
     submit "t434_coarse-loss_arm$SX" "${TASKS:-0-42}%12" "${NTASKS:-43}" 2 "${TL:-0:38:00}" 8000M "" "$JB" arm "$KIT" ;;
-  *) die "mode: setup, probe, base, train or arm" ;;
+  *) die "mode: setup, probe, base, baseseed, train or arm" ;;
 esac

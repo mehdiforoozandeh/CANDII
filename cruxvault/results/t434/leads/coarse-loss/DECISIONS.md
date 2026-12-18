@@ -47,3 +47,41 @@ All dated 2026-12-18. Each entry gives the choice, the options, and the reason.
    probe and the kit holds code only. The kit of the first agent matched its commit by checksum;
    a new kit holds the changed tool.
 
+7. **Weight of the coarse term: 0.05.** Rule: the weight that makes the three coarse terms
+   together equal in value to the per-bin term on training data, at the trained unchanged model
+   (seed 0). Measured on 16 training batches of 8 windows (`probe.json`, mean over batches):
+   per-bin term 1.141; 200 bp term 3.607; 1 kb term 6.539; 5 kb term 11.040; sum of the coarse
+   terms 21.185; 1.141 / 21.185 = 0.0538, rounded to 0.05. No validation score was used.
+   Options: (a) this equal-value rule, (b) equal gradient norms, (c) one weight per scale equal
+   to 1/k, which makes every scale a total log-likelihood per bin. Reasons: the brief asks for a
+   weight from loss magnitudes; (b) is misleading at a trained checkpoint, where the per-bin
+   gradient is near zero by construction; (c) needs a new key. Known consequence, from the same
+   file: the gradient norms are 0.452 (per-bin), 3.82, 18.95 and 89.59 (200 bp, 1 kb, 5 kb, size
+   held fixed). They grow in proportion to the block size (ratio to k: 0.48, 0.47, 0.45). So at
+   weight 0.05 the 5 kb term gives about 4.5 against 0.45 for the per-bin term at this
+   checkpoint, and the 5 kb scale dominates the 1 kb and 200 bp scales by about 24 to 5 to 1.
+   This run is therefore a strong dose of the coarse term, mostly at 5 kb. A weaker dose, or
+   option (c), is a next step if the sharp marks lose.
+
+8. **Training config and budget.** The config is the base config plus
+   `loss_multiscale = [8, 40, 200]`, `loss_multiscale_weight = 0.05`,
+   `loss_multiscale_detach_n = true`
+   (`tools/minicandi/configs/t434/base_mm_nd_trainonly_coarse.json`). Seed 0, 12 CPUs, no GPU,
+   as the base run. Time limit 5:50 (70 CPU-h reserved); the three base runs took 2:06 to 5:29.
+   Options: 6:00 without the seed-noise jobs of entry 9, or 5:50 with them. The cap of 130 CPU-h
+   holds both only at 5:50. A run that passes the limit resumes exactly, at the cost of a cap
+   increase that I would have to ask for.
+
+9. **Seed-to-seed noise: score seeds 1 and 2 of the unchanged model on the same pilot path.**
+   Options: (a) this, 2.4 CPU-h reserved, no training; (b) report the bootstrap over experiments
+   only. One trained seed cannot separate the effect of the loss from the effect of the seed.
+   The stored pilot predictions of seeds 1 and 2 give the size of a seed-only difference for
+   every statistic in the report, at 2 percent of the cap.
+
+10. **Scoring path.** Both arms: the stored prediction of one seed, rendered by the frozen
+    recipe's renderer with no cross-cell blend and no ceiling, the height correction fitted
+    leave-one-cell-out for the frozen recipe (the same file for both arms), chr1, chr8 and chr21,
+    then the frozen scorer. The height correction was fitted for the unchanged model with the
+    blend, so the squared-error measures of the coarse arm may carry a small handicap; the two
+    correlations do not depend on it much. 43 of the 45 validation experiments have a model
+    prediction; the other two are fills on the board and are unchanged here.

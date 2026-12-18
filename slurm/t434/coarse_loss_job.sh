@@ -6,6 +6,8 @@
 #                                     batches -> $X/probe.json (tools.t434.coarse_loss probe)
 #   coarse_loss_job.sh base <kit>     the unchanged model, seed 0: render + score every pilot
 #                                     target in turn -> $X/scores/base_s0/<track>.tsv
+#   coarse_loss_job.sh baseseed <kit> <k>   the same for seed k of the unchanged model
+#                                     -> $X/scores/base_s<k>/<track>.tsv
 #   coarse_loss_job.sh arm <kit>      array task i = target i: core predict of the coarse-loss run
 #                                     on the pilot chromosomes, then render + score
 #                                     -> $X/scores/coarse_s0/<track>.tsv
@@ -38,14 +40,14 @@ cd "$KIT"
 source "$KIT/slurm/_kit_pin.sh"
 export PYTHONPATH="$KIT/src:$KIT" PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 \
   OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}" EIC_CLUSTER=fir
-render_score() {  # render_score <arm name> <recipe> <task id>
-  local track out s t0
+render_score() {  # render_score <arm name> <recipe> <task id> [store, default $X/store]
+  local track out s t0 store=${4:-$X/store}
   track=$(awk -F'\t' -v i="$3" 'NR == i + 2 {print $1}' "$W/targets.tsv")
   s=$X/scores/$1/$track.tsv
   [ -s "$s" ] && { echo "skip $1 $track"; return 0; }
   t0=$(date +%s)
   out=$SLURM_TMPDIR/r_$1
-  python -m tools.t434.recipe materialize --recipe "$2" --store "$X/store" \
+  python -m tools.t434.recipe materialize --recipe "$2" --store "$store" \
     --targets "$W/targets.tsv" --task-id "$3" --truth validation --tables "$TABLES" \
     --avg-ctl "$AVGCTL" --loco-fits "$R/valboard/fits/loco_late.json" --cap-override inf \
     --rho-scale 1 --chroms "$CHROMS" --out "$out"
@@ -63,6 +65,12 @@ case "$MODE" in
   base)
     n=$(($(wc -l < "$W/targets.tsv") - 1))
     for i in $(seq 0 $((n - 1))); do render_score base_s0 "$L/recipe_base.json" "$i"; done ;;
+  baseseed)   # the unchanged model, another seed (the seed-to-seed noise): <kit> <seed>
+    K=${3:?seed}
+    n=$(($(wc -l < "$W/targets.tsv") - 1))
+    for i in $(seq 0 $((n - 1))); do
+      render_score "base_s$K" "$L/recipe_base.json" "$i" "$X/store_s$K"
+    done ;;
   arm)
     track=$(awk -F'\t' -v i="$TASK" 'NR == i + 2 {print $1}' "$W/targets.tsv")
     core=$X/store/base_mm_nd_trainonly_coarse/seed0/val/$track.h5
