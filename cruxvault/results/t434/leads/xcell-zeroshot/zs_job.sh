@@ -4,6 +4,8 @@
 # exp/t434-lead-shrink-train, copied unchanged). Writes only under $X.
 #   zs_job.sh core <libs.tsv> <per> <inputs tables dir> <store>   array task i = libraries i*per ..
 #       the cores of the zero-shot model (run_zs0, seed 0) with each library hidden
+#       With RUNDIR and RUNTABLES set, the cores of that run instead (the full model, seed 0, on
+#       the libraries that have no stored core of it).
 #   zs_job.sh ridge <per>                                         array task i = targets i*per ..
 #       the neighbor-cell ridge of each left-out library (zs_ridge_prep.py sets what it may read)
 #   zs_job.sh score <core dir> <out dir> <official|counts> <ridge dir|-> <per>   array task i = files i*per ..
@@ -39,7 +41,8 @@ scorer_env() {     # as slurm/t434/shrink_train_job.sh
 case "$MODE" in
   core)
     LIBS=${2:?libs}; PER=${3:-1}; INTAB=${4:?inputs tables}; STORE=${5:?store}
-    test -f "$ZS/run_zs0/seed0/DONE" || { echo "the zero-shot run is not finished" >&2; exit 2; }
+    RUNDIR=${RUNDIR:-$ZS/run_zs0/seed0}; RUNTABLES=${RUNTABLES:-$ZS/tables_zs0}
+    test -f "$RUNDIR/DONE" || { echo "the run $RUNDIR is not finished" >&2; exit 2; }
     set +u; module load python/3.10.13; set -u            # as slurm/t434/core_job.sh kit_env
     virtualenv -q --no-download "$SLURM_TMPDIR/venv_kit"
     source "$SLURM_TMPDIR/venv_kit/bin/activate"
@@ -49,7 +52,7 @@ case "$MODE" in
     cd "$KIT"
     source "$KIT/slurm/_kit_pin.sh"
     export PYTHONNOUSERSITE=1 PYTHONPATH="$KIT/src:$KIT/tools:$KIT"
-    python "$X/code/shrink_train.py" core --kit "$KIT" --run "$ZS/run_zs0/seed0" --tables "$ZS/tables_zs0" \
+    python "$X/code/shrink_train.py" core --kit "$KIT" --run "$RUNDIR" --tables "$RUNTABLES" \
       --inputs-tables "$INTAB" --stats-tables "$TABLES" --libs "$LIBS" --task "$TASK" --per "$PER" \
       --chroms "$CHROMS" --out "$STORE" --threads "$T" ;;
   ridge)

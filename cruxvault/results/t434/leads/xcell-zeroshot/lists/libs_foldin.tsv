@@ -1,0 +1,10 @@
+target	assay	cell	mark_group	track	run_type
+ENCSR000AKX.pooled.uniform.base	H4K20me1	C24	broad_active	C24M32	single-ended
+ENCSR011CSR.pooled.uniform.base	H3K4me1	C31	broad_active	C31M20	paired-ended
+ENCSR000ARZ.pooled.uniform.base	H3K9me3	C12	repressive	C12M29	single-ended
+ENCSR000AQV.pooled.uniform.base	H2AFZ	C12	sharp_active	C12M03	single-ended
+ENCSR000EVZ.pooled.uniform.base	H3K9ac	C24	sharp_active	C24M26	single-ended
+ENCSR536SZD.pooled.uniform.base	H3F3A	C31	sharp_active	C31M11	mixed
+ENCSR485OSV.pooled.uniform.base	H2AFZ	C46	sharp_active	C46M03	single-ended
+ENCSR634IIF.pooled.uniform.base	H2BK12ac	C46	sharp_active	C46M07	single-ended
+ENCSR874WOB.pooled.uniform.base	H3K4me3	C46	sharp_active	C46M22	single-ended

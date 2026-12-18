@@ -1,0 +1,7 @@
+target	assay	cell	mark_group	track	run_type
+ENCSR559IFS.pooled.uniform.se	H2AFZ	C31	sharp_active	C31M03	single-ended
+ENCSR536SZD.pooled.uniform.se	H3F3A	C31	sharp_active	C31M11	single-ended
+ENCSR562JTY.pooled.uniform.se	H3K36me3	C31	broad_active	C31M18	single-ended
+ENCSR011CSR.pooled.uniform.se	H3K4me1	C31	broad_active	C31M20	single-ended
+ENCSR692HIO.pooled.uniform.se	H3K4me2	C31	sharp_active	C31M21	single-ended
+ENCSR327OGS.pooled.uniform.se	H3K9ac	C31	sharp_active	C31M26	single-ended

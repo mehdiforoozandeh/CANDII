@@ -1,0 +1,410 @@
+measurement_id	cell	assay	unit	layer	arm_knob	arm_value	run_type
+ENCSR000AKP.br1.uniform.base	C24	H3K27ac	br1	uniform			single-ended
+ENCSR000AKP.br2.uniform.base	C24	H3K27ac	br2	uniform			single-ended
+ENCSR000AKP.br3.uniform.base	C24	H3K27ac	br3	uniform			single-ended
+ENCSR000AKP.pooled.uniform.base	C24	H3K27ac	pooled	uniform			single-ended
+ENCSR000AKP.pooled.uniform.depth0.125	C24	H3K27ac	pooled	uniform	depth	0.125	single-ended
+ENCSR000AKP.pooled.uniform.depth0.25	C24	H3K27ac	pooled	uniform	depth	0.25	single-ended
+ENCSR000AKP.pooled.uniform.depth0.50	C24	H3K27ac	pooled	uniform	depth	0.50	single-ended
+ENCSR000AKP.pooled.uniform.mapq0	C24	H3K27ac	pooled	uniform	mapq	0	single-ended
+ENCSR000AKP.pooled.uniform.nodedup	C24	H3K27ac	pooled	uniform	nodedup		single-ended
+ENCSR000AKT.br1.uniform.base	C24	H3K4me2	br1	uniform			single-ended
+ENCSR000AKT.br2.uniform.base	C24	H3K4me2	br2	uniform			single-ended
+ENCSR000AKT.pooled.uniform.base	C24	H3K4me2	pooled	uniform			single-ended
+ENCSR000AKT.pooled.uniform.depth0.125	C24	H3K4me2	pooled	uniform	depth	0.125	single-ended
+ENCSR000AKT.pooled.uniform.depth0.25	C24	H3K4me2	pooled	uniform	depth	0.25	single-ended
+ENCSR000AKT.pooled.uniform.depth0.50	C24	H3K4me2	pooled	uniform	depth	0.50	single-ended
+ENCSR000AKT.pooled.uniform.mapq0	C24	H3K4me2	pooled	uniform	mapq	0	single-ended
+ENCSR000AKT.pooled.uniform.nodedup	C24	H3K4me2	pooled	uniform	nodedup		single-ended
+ENCSR000AKW.pooled.uniform.base	C24	H3K9me1	pooled	uniform			single-ended
+ENCSR000AKW.pooled.uniform.depth0.125	C24	H3K9me1	pooled	uniform	depth	0.125	single-ended
+ENCSR000AKW.pooled.uniform.depth0.25	C24	H3K9me1	pooled	uniform	depth	0.25	single-ended
+ENCSR000AKW.pooled.uniform.depth0.50	C24	H3K9me1	pooled	uniform	depth	0.50	single-ended
+ENCSR000AKW.pooled.uniform.mapq0	C24	H3K9me1	pooled	uniform	mapq	0	single-ended
+ENCSR000AKW.pooled.uniform.nodedup	C24	H3K9me1	pooled	uniform	nodedup		single-ended
+ENCSR000AKX.br1.uniform.base	C24	H4K20me1	br1	uniform			single-ended
+ENCSR000AKX.br2.uniform.base	C24	H4K20me1	br2	uniform			single-ended
+ENCSR000AKX.pooled.uniform.base	C24	H4K20me1	pooled	uniform			single-ended
+ENCSR000AKX.pooled.uniform.depth0.125	C24	H4K20me1	pooled	uniform	depth	0.125	single-ended
+ENCSR000AKX.pooled.uniform.depth0.25	C24	H4K20me1	pooled	uniform	depth	0.25	single-ended
+ENCSR000AKX.pooled.uniform.depth0.50	C24	H4K20me1	pooled	uniform	depth	0.50	single-ended
+ENCSR000AKX.pooled.uniform.mapq0	C24	H4K20me1	pooled	uniform	mapq	0	single-ended
+ENCSR000AKX.pooled.uniform.nodedup	C24	H4K20me1	pooled	uniform	nodedup		single-ended
+ENCSR000AKY.br1.uniform.base	C24	chipseq-control	br1	uniform			single-ended
+ENCSR000AKY.br2.uniform.base	C24	chipseq-control	br2	uniform			single-ended
+ENCSR000AKY.pooled.uniform.base	C24	chipseq-control	pooled	uniform			single-ended
+ENCSR000AKY.pooled.uniform.depth0.125	C24	chipseq-control	pooled	uniform	depth	0.125	single-ended
+ENCSR000AKY.pooled.uniform.depth0.25	C24	chipseq-control	pooled	uniform	depth	0.25	single-ended
+ENCSR000AKY.pooled.uniform.depth0.50	C24	chipseq-control	pooled	uniform	depth	0.50	single-ended
+ENCSR000AKY.pooled.uniform.mapq0	C24	chipseq-control	pooled	uniform	mapq	0	single-ended
+ENCSR000AKY.pooled.uniform.nodedup	C24	chipseq-control	pooled	uniform	nodedup		single-ended
+ENCSR000APC.br1.uniform.base	C24	H2AFZ	br1	uniform			single-ended
+ENCSR000APC.br2.uniform.base	C24	H2AFZ	br2	uniform			single-ended
+ENCSR000APC.pooled.uniform.base	C24	H2AFZ	pooled	uniform			single-ended
+ENCSR000APC.pooled.uniform.depth0.125	C24	H2AFZ	pooled	uniform	depth	0.125	single-ended
+ENCSR000APC.pooled.uniform.depth0.25	C24	H2AFZ	pooled	uniform	depth	0.25	single-ended
+ENCSR000APC.pooled.uniform.depth0.50	C24	H2AFZ	pooled	uniform	depth	0.50	single-ended
+ENCSR000APC.pooled.uniform.mapq0	C24	H2AFZ	pooled	uniform	mapq	0	single-ended
+ENCSR000APC.pooled.uniform.nodedup	C24	H2AFZ	pooled	uniform	nodedup		single-ended
+ENCSR000APE.br1.uniform.base	C24	H3K9me3	br1	uniform			single-ended
+ENCSR000APE.br2.uniform.base	C24	H3K9me3	br2	uniform			single-ended
+ENCSR000APE.pooled.uniform.base	C24	H3K9me3	pooled	uniform			single-ended
+ENCSR000APE.pooled.uniform.depth0.125	C24	H3K9me3	pooled	uniform	depth	0.125	single-ended
+ENCSR000APE.pooled.uniform.depth0.25	C24	H3K9me3	pooled	uniform	depth	0.25	single-ended
+ENCSR000APE.pooled.uniform.depth0.50	C24	H3K9me3	pooled	uniform	depth	0.50	single-ended
+ENCSR000APE.pooled.uniform.mapq0	C24	H3K9me3	pooled	uniform	mapq	0	single-ended
+ENCSR000APE.pooled.uniform.nodedup	C24	H3K9me3	pooled	uniform	nodedup		single-ended
+ENCSR000AQV.br1.uniform.base	C12	H2AFZ	br1	uniform			single-ended
+ENCSR000AQV.br2.uniform.base	C12	H2AFZ	br2	uniform			single-ended
+ENCSR000AQV.pooled.uniform.base	C12	H2AFZ	pooled	uniform			single-ended
+ENCSR000AQV.pooled.uniform.depth0.125	C12	H2AFZ	pooled	uniform	depth	0.125	single-ended
+ENCSR000AQV.pooled.uniform.depth0.25	C12	H2AFZ	pooled	uniform	depth	0.25	single-ended
+ENCSR000AQV.pooled.uniform.depth0.50	C12	H2AFZ	pooled	uniform	depth	0.50	single-ended
+ENCSR000AQV.pooled.uniform.mapq0	C12	H2AFZ	pooled	uniform	mapq	0	single-ended
+ENCSR000AQV.pooled.uniform.nodedup	C12	H2AFZ	pooled	uniform	nodedup		single-ended
+ENCSR000AQX.br1.uniform.base	C12	H3K36me3	br1	uniform			single-ended
+ENCSR000AQX.br2.uniform.base	C12	H3K36me3	br2	uniform			single-ended
+ENCSR000AQX.pooled.uniform.base	C12	H3K36me3	pooled	uniform			single-ended
+ENCSR000AQX.pooled.uniform.depth0.125	C12	H3K36me3	pooled	uniform	depth	0.125	single-ended
+ENCSR000AQX.pooled.uniform.depth0.25	C12	H3K36me3	pooled	uniform	depth	0.25	single-ended
+ENCSR000AQX.pooled.uniform.depth0.50	C12	H3K36me3	pooled	uniform	depth	0.50	single-ended
+ENCSR000AQX.pooled.uniform.mapq0	C12	H3K36me3	pooled	uniform	mapq	0	single-ended
+ENCSR000AQX.pooled.uniform.nodedup	C12	H3K36me3	pooled	uniform	nodedup		single-ended
+ENCSR000AQY.br1.uniform.base	C12	H3K4me1	br1	uniform			single-ended
+ENCSR000AQY.br2.uniform.base	C12	H3K4me1	br2	uniform			single-ended
+ENCSR000AQY.pooled.uniform.base	C12	H3K4me1	pooled	uniform			single-ended
+ENCSR000AQY.pooled.uniform.depth0.125	C12	H3K4me1	pooled	uniform	depth	0.125	single-ended
+ENCSR000AQY.pooled.uniform.depth0.25	C12	H3K4me1	pooled	uniform	depth	0.25	single-ended
+ENCSR000AQY.pooled.uniform.depth0.50	C12	H3K4me1	pooled	uniform	depth	0.50	single-ended
+ENCSR000AQY.pooled.uniform.mapq0	C12	H3K4me1	pooled	uniform	mapq	0	single-ended
+ENCSR000AQY.pooled.uniform.nodedup	C12	H3K4me1	pooled	uniform	nodedup		single-ended
+ENCSR000AQZ.br1.uniform.base	C12	H3K4me2	br1	uniform			single-ended
+ENCSR000AQZ.br2.uniform.base	C12	H3K4me2	br2	uniform			single-ended
+ENCSR000AQZ.pooled.uniform.base	C12	H3K4me2	pooled	uniform			single-ended
+ENCSR000AQZ.pooled.uniform.depth0.125	C12	H3K4me2	pooled	uniform	depth	0.125	single-ended
+ENCSR000AQZ.pooled.uniform.depth0.25	C12	H3K4me2	pooled	uniform	depth	0.25	single-ended
+ENCSR000AQZ.pooled.uniform.depth0.50	C12	H3K4me2	pooled	uniform	depth	0.50	single-ended
+ENCSR000AQZ.pooled.uniform.mapq0	C12	H3K4me2	pooled	uniform	mapq	0	single-ended
+ENCSR000AQZ.pooled.uniform.nodedup	C12	H3K4me2	pooled	uniform	nodedup		single-ended
+ENCSR000ARB.br1.uniform.base	C12	H3K79me2	br1	uniform			single-ended
+ENCSR000ARB.br2.uniform.base	C12	H3K79me2	br2	uniform			single-ended
+ENCSR000ARB.pooled.uniform.base	C12	H3K79me2	pooled	uniform			single-ended
+ENCSR000ARB.pooled.uniform.depth0.125	C12	H3K79me2	pooled	uniform	depth	0.125	single-ended
+ENCSR000ARB.pooled.uniform.depth0.25	C12	H3K79me2	pooled	uniform	depth	0.25	single-ended
+ENCSR000ARB.pooled.uniform.depth0.50	C12	H3K79me2	pooled	uniform	depth	0.50	single-ended
+ENCSR000ARB.pooled.uniform.mapq0	C12	H3K79me2	pooled	uniform	mapq	0	single-ended
+ENCSR000ARB.pooled.uniform.nodedup	C12	H3K79me2	pooled	uniform	nodedup		single-ended
+ENCSR000ARY.br1.uniform.base	C12	H3K9ac	br1	uniform			single-ended
+ENCSR000ARY.br2.uniform.base	C12	H3K9ac	br2	uniform			single-ended
+ENCSR000ARY.pooled.uniform.base	C12	H3K9ac	pooled	uniform			single-ended
+ENCSR000ARY.pooled.uniform.depth0.125	C12	H3K9ac	pooled	uniform	depth	0.125	single-ended
+ENCSR000ARY.pooled.uniform.depth0.25	C12	H3K9ac	pooled	uniform	depth	0.25	single-ended
+ENCSR000ARY.pooled.uniform.depth0.50	C12	H3K9ac	pooled	uniform	depth	0.50	single-ended
+ENCSR000ARY.pooled.uniform.mapq0	C12	H3K9ac	pooled	uniform	mapq	0	single-ended
+ENCSR000ARY.pooled.uniform.nodedup	C12	H3K9ac	pooled	uniform	nodedup		single-ended
+ENCSR000ARZ.br1.uniform.base	C12	H3K9me3	br1	uniform			single-ended
+ENCSR000ARZ.br2.uniform.base	C12	H3K9me3	br2	uniform			single-ended
+ENCSR000ARZ.pooled.uniform.base	C12	H3K9me3	pooled	uniform			single-ended
+ENCSR000ARZ.pooled.uniform.depth0.125	C12	H3K9me3	pooled	uniform	depth	0.125	single-ended
+ENCSR000ARZ.pooled.uniform.depth0.25	C12	H3K9me3	pooled	uniform	depth	0.25	single-ended
+ENCSR000ARZ.pooled.uniform.depth0.50	C12	H3K9me3	pooled	uniform	depth	0.50	single-ended
+ENCSR000ARZ.pooled.uniform.mapq0	C12	H3K9me3	pooled	uniform	mapq	0	single-ended
+ENCSR000ARZ.pooled.uniform.nodedup	C12	H3K9me3	pooled	uniform	nodedup		single-ended
+ENCSR000ASA.br1.uniform.base	C12	chipseq-control	br1	uniform			single-ended
+ENCSR000ASA.br2.uniform.base	C12	chipseq-control	br2	uniform			single-ended
+ENCSR000ASA.pooled.uniform.base	C12	chipseq-control	pooled	uniform			single-ended
+ENCSR000ASA.pooled.uniform.depth0.125	C12	chipseq-control	pooled	uniform	depth	0.125	single-ended
+ENCSR000ASA.pooled.uniform.depth0.25	C12	chipseq-control	pooled	uniform	depth	0.25	single-ended
+ENCSR000ASA.pooled.uniform.depth0.50	C12	chipseq-control	pooled	uniform	depth	0.50	single-ended
+ENCSR000ASA.pooled.uniform.mapq0	C12	chipseq-control	pooled	uniform	mapq	0	single-ended
+ENCSR000ASA.pooled.uniform.nodedup	C12	chipseq-control	pooled	uniform	nodedup		single-ended
+ENCSR000ASX.br1.uniform.base	C12	H3K27me3	br1	uniform			single-ended
+ENCSR000ASX.br2.uniform.base	C12	H3K27me3	br2	uniform			single-ended
+ENCSR000ASX.pooled.uniform.base	C12	H3K27me3	pooled	uniform			single-ended
+ENCSR000ASX.pooled.uniform.depth0.125	C12	H3K27me3	pooled	uniform	depth	0.125	single-ended
+ENCSR000ASX.pooled.uniform.depth0.25	C12	H3K27me3	pooled	uniform	depth	0.25	single-ended
+ENCSR000ASX.pooled.uniform.depth0.50	C12	H3K27me3	pooled	uniform	depth	0.50	single-ended
+ENCSR000ASX.pooled.uniform.mapq0	C12	H3K27me3	pooled	uniform	mapq	0	single-ended
+ENCSR000ASX.pooled.uniform.nodedup	C12	H3K27me3	pooled	uniform	nodedup		single-ended
+ENCSR000DWB.br1.uniform.base	C24	H3K36me3	br1	uniform			single-ended
+ENCSR000DWB.br2.uniform.base	C24	H3K36me3	br2	uniform			single-ended
+ENCSR000DWB.pooled.uniform.base	C24	H3K36me3	pooled	uniform			single-ended
+ENCSR000DWB.pooled.uniform.depth0.125	C24	H3K36me3	pooled	uniform	depth	0.125	single-ended
+ENCSR000DWB.pooled.uniform.depth0.25	C24	H3K36me3	pooled	uniform	depth	0.25	single-ended
+ENCSR000DWB.pooled.uniform.depth0.50	C24	H3K36me3	pooled	uniform	depth	0.50	single-ended
+ENCSR000DWB.pooled.uniform.mapq0	C24	H3K36me3	pooled	uniform	mapq	0	single-ended
+ENCSR000DWB.pooled.uniform.nodedup	C24	H3K36me3	pooled	uniform	nodedup		single-ended
+ENCSR000EVZ.br1.uniform.base	C24	H3K9ac	br1	uniform			single-ended
+ENCSR000EVZ.br2.uniform.base	C24	H3K9ac	br2	uniform			single-ended
+ENCSR000EVZ.pooled.uniform.base	C24	H3K9ac	pooled	uniform			single-ended
+ENCSR000EVZ.pooled.uniform.depth0.125	C24	H3K9ac	pooled	uniform	depth	0.125	single-ended
+ENCSR000EVZ.pooled.uniform.depth0.25	C24	H3K9ac	pooled	uniform	depth	0.25	single-ended
+ENCSR000EVZ.pooled.uniform.depth0.50	C24	H3K9ac	pooled	uniform	depth	0.50	single-ended
+ENCSR000EVZ.pooled.uniform.mapq0	C24	H3K9ac	pooled	uniform	mapq	0	single-ended
+ENCSR000EVZ.pooled.uniform.nodedup	C24	H3K9ac	pooled	uniform	nodedup		single-ended
+ENCSR000EWC.br1.uniform.base	C24	H3K4me1	br1	uniform			single-ended
+ENCSR000EWC.br2.uniform.base	C24	H3K4me1	br2	uniform			single-ended
+ENCSR000EWC.pooled.uniform.base	C24	H3K4me1	pooled	uniform			single-ended
+ENCSR000EWC.pooled.uniform.crop36	C24	H3K4me1	pooled	uniform	crop	36	single-ended
+ENCSR000EWC.pooled.uniform.depth0.125	C24	H3K4me1	pooled	uniform	depth	0.125	single-ended
+ENCSR000EWC.pooled.uniform.depth0.25	C24	H3K4me1	pooled	uniform	depth	0.25	single-ended
+ENCSR000EWC.pooled.uniform.depth0.50	C24	H3K4me1	pooled	uniform	depth	0.50	single-ended
+ENCSR000EWC.pooled.uniform.mapq0	C24	H3K4me1	pooled	uniform	mapq	0	single-ended
+ENCSR000EWC.pooled.uniform.nodedup	C24	H3K4me1	pooled	uniform	nodedup		single-ended
+ENCSR000EWK.pooled.uniform.base	C24	chipseq-control	pooled	uniform			single-ended
+ENCSR000EWK.pooled.uniform.depth0.125	C24	chipseq-control	pooled	uniform	depth	0.125	single-ended
+ENCSR000EWK.pooled.uniform.depth0.25	C24	chipseq-control	pooled	uniform	depth	0.25	single-ended
+ENCSR000EWK.pooled.uniform.depth0.50	C24	chipseq-control	pooled	uniform	depth	0.50	single-ended
+ENCSR000EWK.pooled.uniform.mapq0	C24	chipseq-control	pooled	uniform	mapq	0	single-ended
+ENCSR000EWK.pooled.uniform.nodedup	C24	chipseq-control	pooled	uniform	nodedup		single-ended
+ENCSR011CSR.br1.uniform.base	C31	H3K4me1	br1	uniform			paired-ended
+ENCSR011CSR.br2.uniform.base	C31	H3K4me1	br2	uniform			paired-ended
+ENCSR011CSR.pooled.uniform.base	C31	H3K4me1	pooled	uniform			paired-ended
+ENCSR011CSR.pooled.uniform.crop36	C31	H3K4me1	pooled	uniform	crop	36	paired-ended
+ENCSR011CSR.pooled.uniform.crop50	C31	H3K4me1	pooled	uniform	crop	50	paired-ended
+ENCSR011CSR.pooled.uniform.depth0.125	C31	H3K4me1	pooled	uniform	depth	0.125	paired-ended
+ENCSR011CSR.pooled.uniform.depth0.25	C31	H3K4me1	pooled	uniform	depth	0.25	paired-ended
+ENCSR011CSR.pooled.uniform.depth0.50	C31	H3K4me1	pooled	uniform	depth	0.50	paired-ended
+ENCSR011CSR.pooled.uniform.mapq0	C31	H3K4me1	pooled	uniform	mapq	0	paired-ended
+ENCSR011CSR.pooled.uniform.nodedup	C31	H3K4me1	pooled	uniform	nodedup		paired-ended
+ENCSR011CSR.pooled.uniform.se	C31	H3K4me1	pooled	uniform	se	1	single-ended
+ENCSR035DUS.br1.uniform.base	C46	H3K4me1	br1	uniform			single-ended
+ENCSR035DUS.br2.uniform.base	C46	H3K4me1	br2	uniform			single-ended
+ENCSR035DUS.pooled.uniform.base	C46	H3K4me1	pooled	uniform			single-ended
+ENCSR035DUS.pooled.uniform.depth0.125	C46	H3K4me1	pooled	uniform	depth	0.125	single-ended
+ENCSR035DUS.pooled.uniform.depth0.25	C46	H3K4me1	pooled	uniform	depth	0.25	single-ended
+ENCSR035DUS.pooled.uniform.depth0.50	C46	H3K4me1	pooled	uniform	depth	0.50	single-ended
+ENCSR035DUS.pooled.uniform.mapq0	C46	H3K4me1	pooled	uniform	mapq	0	single-ended
+ENCSR035DUS.pooled.uniform.nodedup	C46	H3K4me1	pooled	uniform	nodedup		single-ended
+ENCSR044WCY.br1.uniform.base	C46	H3K9me3	br1	uniform			single-ended
+ENCSR044WCY.br2.uniform.base	C46	H3K9me3	br2	uniform			single-ended
+ENCSR044WCY.pooled.uniform.base	C46	H3K9me3	pooled	uniform			single-ended
+ENCSR044WCY.pooled.uniform.depth0.125	C46	H3K9me3	pooled	uniform	depth	0.125	single-ended
+ENCSR044WCY.pooled.uniform.depth0.25	C46	H3K9me3	pooled	uniform	depth	0.25	single-ended
+ENCSR044WCY.pooled.uniform.depth0.50	C46	H3K9me3	pooled	uniform	depth	0.50	single-ended
+ENCSR044WCY.pooled.uniform.mapq0	C46	H3K9me3	pooled	uniform	mapq	0	single-ended
+ENCSR044WCY.pooled.uniform.nodedup	C46	H3K9me3	pooled	uniform	nodedup		single-ended
+ENCSR081JRM.br1.uniform.base	C46	H3K18ac	br1	uniform			single-ended
+ENCSR081JRM.br2.uniform.base	C46	H3K18ac	br2	uniform			single-ended
+ENCSR081JRM.pooled.uniform.base	C46	H3K18ac	pooled	uniform			single-ended
+ENCSR081JRM.pooled.uniform.depth0.125	C46	H3K18ac	pooled	uniform	depth	0.125	single-ended
+ENCSR081JRM.pooled.uniform.depth0.25	C46	H3K18ac	pooled	uniform	depth	0.25	single-ended
+ENCSR081JRM.pooled.uniform.depth0.50	C46	H3K18ac	pooled	uniform	depth	0.50	single-ended
+ENCSR081JRM.pooled.uniform.mapq0	C46	H3K18ac	pooled	uniform	mapq	0	single-ended
+ENCSR081JRM.pooled.uniform.nodedup	C46	H3K18ac	pooled	uniform	nodedup		single-ended
+ENCSR082NQB.br1.uniform.base	C31	H3K4me3	br1	uniform			single-ended
+ENCSR082NQB.br2.uniform.base	C31	H3K4me3	br2	uniform			single-ended
+ENCSR082NQB.pooled.uniform.base	C31	H3K4me3	pooled	uniform			single-ended
+ENCSR082NQB.pooled.uniform.depth0.125	C31	H3K4me3	pooled	uniform	depth	0.125	single-ended
+ENCSR082NQB.pooled.uniform.depth0.25	C31	H3K4me3	pooled	uniform	depth	0.25	single-ended
+ENCSR082NQB.pooled.uniform.depth0.50	C31	H3K4me3	pooled	uniform	depth	0.50	single-ended
+ENCSR082NQB.pooled.uniform.mapq0	C31	H3K4me3	pooled	uniform	mapq	0	single-ended
+ENCSR082NQB.pooled.uniform.nodedup	C31	H3K4me3	pooled	uniform	nodedup		single-ended
+ENCSR179CDH.pooled.uniform.base	C46	DNase-seq	pooled	uniform			single-ended
+ENCSR179CDH.pooled.uniform.depth0.125	C46	DNase-seq	pooled	uniform	depth	0.125	single-ended
+ENCSR179CDH.pooled.uniform.depth0.25	C46	DNase-seq	pooled	uniform	depth	0.25	single-ended
+ENCSR179CDH.pooled.uniform.depth0.50	C46	DNase-seq	pooled	uniform	depth	0.50	single-ended
+ENCSR179CDH.pooled.uniform.mapq0	C46	DNase-seq	pooled	uniform	mapq	0	single-ended
+ENCSR179CDH.pooled.uniform.nodedup	C46	DNase-seq	pooled	uniform	nodedup		single-ended
+ENCSR213JMO.pooled.uniform.base	C46	H3K79me1	pooled	uniform			single-ended
+ENCSR213JMO.pooled.uniform.depth0.125	C46	H3K79me1	pooled	uniform	depth	0.125	single-ended
+ENCSR213JMO.pooled.uniform.depth0.25	C46	H3K79me1	pooled	uniform	depth	0.25	single-ended
+ENCSR213JMO.pooled.uniform.depth0.50	C46	H3K79me1	pooled	uniform	depth	0.50	single-ended
+ENCSR213JMO.pooled.uniform.mapq0	C46	H3K79me1	pooled	uniform	mapq	0	single-ended
+ENCSR213JMO.pooled.uniform.nodedup	C46	H3K79me1	pooled	uniform	nodedup		single-ended
+ENCSR327OGS.br1.uniform.base	C31	H3K9ac	br1	uniform			paired-ended
+ENCSR327OGS.br2.uniform.base	C31	H3K9ac	br2	uniform			single-ended
+ENCSR327OGS.pooled.uniform.base	C31	H3K9ac	pooled	uniform			mixed
+ENCSR327OGS.pooled.uniform.crop36	C31	H3K9ac	pooled	uniform	crop	36	mixed
+ENCSR327OGS.pooled.uniform.crop50	C31	H3K9ac	pooled	uniform	crop	50	mixed
+ENCSR327OGS.pooled.uniform.depth0.125	C31	H3K9ac	pooled	uniform	depth	0.125	mixed
+ENCSR327OGS.pooled.uniform.depth0.25	C31	H3K9ac	pooled	uniform	depth	0.25	mixed
+ENCSR327OGS.pooled.uniform.depth0.50	C31	H3K9ac	pooled	uniform	depth	0.50	mixed
+ENCSR327OGS.pooled.uniform.mapq0	C31	H3K9ac	pooled	uniform	mapq	0	mixed
+ENCSR327OGS.pooled.uniform.nodedup	C31	H3K9ac	pooled	uniform	nodedup		mixed
+ENCSR327OGS.pooled.uniform.se	C31	H3K9ac	pooled	uniform	se	1	single-ended
+ENCSR354UVU.br1.uniform.base	C46	H3K4ac	br1	uniform			single-ended
+ENCSR354UVU.br2.uniform.base	C46	H3K4ac	br2	uniform			single-ended
+ENCSR354UVU.pooled.uniform.base	C46	H3K4ac	pooled	uniform			single-ended
+ENCSR354UVU.pooled.uniform.depth0.125	C46	H3K4ac	pooled	uniform	depth	0.125	single-ended
+ENCSR354UVU.pooled.uniform.depth0.25	C46	H3K4ac	pooled	uniform	depth	0.25	single-ended
+ENCSR354UVU.pooled.uniform.depth0.50	C46	H3K4ac	pooled	uniform	depth	0.50	single-ended
+ENCSR354UVU.pooled.uniform.mapq0	C46	H3K4ac	pooled	uniform	mapq	0	single-ended
+ENCSR354UVU.pooled.uniform.nodedup	C46	H3K4ac	pooled	uniform	nodedup		single-ended
+ENCSR355ZYK.br1.uniform.base	C46	H2BK120ac	br1	uniform			single-ended
+ENCSR355ZYK.br2.uniform.base	C46	H2BK120ac	br2	uniform			single-ended
+ENCSR355ZYK.pooled.uniform.base	C46	H2BK120ac	pooled	uniform			single-ended
+ENCSR355ZYK.pooled.uniform.depth0.125	C46	H2BK120ac	pooled	uniform	depth	0.125	single-ended
+ENCSR355ZYK.pooled.uniform.depth0.25	C46	H2BK120ac	pooled	uniform	depth	0.25	single-ended
+ENCSR355ZYK.pooled.uniform.depth0.50	C46	H2BK120ac	pooled	uniform	depth	0.50	single-ended
+ENCSR355ZYK.pooled.uniform.mapq0	C46	H2BK120ac	pooled	uniform	mapq	0	single-ended
+ENCSR355ZYK.pooled.uniform.nodedup	C46	H2BK120ac	pooled	uniform	nodedup		single-ended
+ENCSR409FGC.br1.uniform.base	C31	chipseq-control	br1	uniform			paired-ended
+ENCSR409FGC.br2.uniform.base	C31	chipseq-control	br2	uniform			paired-ended
+ENCSR409FGC.pooled.uniform.base	C31	chipseq-control	pooled	uniform			paired-ended
+ENCSR409FGC.pooled.uniform.depth0.125	C31	chipseq-control	pooled	uniform	depth	0.125	paired-ended
+ENCSR409FGC.pooled.uniform.depth0.25	C31	chipseq-control	pooled	uniform	depth	0.25	paired-ended
+ENCSR409FGC.pooled.uniform.depth0.50	C31	chipseq-control	pooled	uniform	depth	0.50	paired-ended
+ENCSR409FGC.pooled.uniform.mapq0	C31	chipseq-control	pooled	uniform	mapq	0	paired-ended
+ENCSR409FGC.pooled.uniform.nodedup	C31	chipseq-control	pooled	uniform	nodedup		paired-ended
+ENCSR425PQI.br1.uniform.base	C46	H3K27ac	br1	uniform			single-ended
+ENCSR425PQI.br2.uniform.base	C46	H3K27ac	br2	uniform			single-ended
+ENCSR425PQI.pooled.uniform.base	C46	H3K27ac	pooled	uniform			single-ended
+ENCSR425PQI.pooled.uniform.depth0.125	C46	H3K27ac	pooled	uniform	depth	0.125	single-ended
+ENCSR425PQI.pooled.uniform.depth0.25	C46	H3K27ac	pooled	uniform	depth	0.25	single-ended
+ENCSR425PQI.pooled.uniform.depth0.50	C46	H3K27ac	pooled	uniform	depth	0.50	single-ended
+ENCSR425PQI.pooled.uniform.mapq0	C46	H3K27ac	pooled	uniform	mapq	0	single-ended
+ENCSR425PQI.pooled.uniform.nodedup	C46	H3K27ac	pooled	uniform	nodedup		single-ended
+ENCSR427RFW.br1.uniform.base	C46	H2AK5ac	br1	uniform			single-ended
+ENCSR427RFW.br2.uniform.base	C46	H2AK5ac	br2	uniform			single-ended
+ENCSR427RFW.pooled.uniform.base	C46	H2AK5ac	pooled	uniform			single-ended
+ENCSR427RFW.pooled.uniform.depth0.125	C46	H2AK5ac	pooled	uniform	depth	0.125	single-ended
+ENCSR427RFW.pooled.uniform.depth0.25	C46	H2AK5ac	pooled	uniform	depth	0.25	single-ended
+ENCSR427RFW.pooled.uniform.depth0.50	C46	H2AK5ac	pooled	uniform	depth	0.50	single-ended
+ENCSR427RFW.pooled.uniform.mapq0	C46	H2AK5ac	pooled	uniform	mapq	0	single-ended
+ENCSR427RFW.pooled.uniform.nodedup	C46	H2AK5ac	pooled	uniform	nodedup		single-ended
+ENCSR485OSV.br1.uniform.base	C46	H2AFZ	br1	uniform			single-ended
+ENCSR485OSV.br2.uniform.base	C46	H2AFZ	br2	uniform			single-ended
+ENCSR485OSV.pooled.uniform.base	C46	H2AFZ	pooled	uniform			single-ended
+ENCSR485OSV.pooled.uniform.depth0.125	C46	H2AFZ	pooled	uniform	depth	0.125	single-ended
+ENCSR485OSV.pooled.uniform.depth0.25	C46	H2AFZ	pooled	uniform	depth	0.25	single-ended
+ENCSR485OSV.pooled.uniform.depth0.50	C46	H2AFZ	pooled	uniform	depth	0.50	single-ended
+ENCSR485OSV.pooled.uniform.mapq0	C46	H2AFZ	pooled	uniform	mapq	0	single-ended
+ENCSR485OSV.pooled.uniform.nodedup	C46	H2AFZ	pooled	uniform	nodedup		single-ended
+ENCSR486PWP.br1.uniform.base	C46	H3K79me2	br1	uniform			single-ended
+ENCSR486PWP.br2.uniform.base	C46	H3K79me2	br2	uniform			single-ended
+ENCSR486PWP.pooled.uniform.base	C46	H3K79me2	pooled	uniform			single-ended
+ENCSR486PWP.pooled.uniform.depth0.125	C46	H3K79me2	pooled	uniform	depth	0.125	single-ended
+ENCSR486PWP.pooled.uniform.depth0.25	C46	H3K79me2	pooled	uniform	depth	0.25	single-ended
+ENCSR486PWP.pooled.uniform.depth0.50	C46	H3K79me2	pooled	uniform	depth	0.50	single-ended
+ENCSR486PWP.pooled.uniform.mapq0	C46	H3K79me2	pooled	uniform	mapq	0	single-ended
+ENCSR486PWP.pooled.uniform.nodedup	C46	H3K79me2	pooled	uniform	nodedup		single-ended
+ENCSR499CAZ.br1.uniform.base	C46	H3K14ac	br1	uniform			single-ended
+ENCSR499CAZ.br2.uniform.base	C46	H3K14ac	br2	uniform			single-ended
+ENCSR499CAZ.pooled.uniform.base	C46	H3K14ac	pooled	uniform			single-ended
+ENCSR499CAZ.pooled.uniform.depth0.125	C46	H3K14ac	pooled	uniform	depth	0.125	single-ended
+ENCSR499CAZ.pooled.uniform.depth0.25	C46	H3K14ac	pooled	uniform	depth	0.25	single-ended
+ENCSR499CAZ.pooled.uniform.depth0.50	C46	H3K14ac	pooled	uniform	depth	0.50	single-ended
+ENCSR499CAZ.pooled.uniform.mapq0	C46	H3K14ac	pooled	uniform	mapq	0	single-ended
+ENCSR499CAZ.pooled.uniform.nodedup	C46	H3K14ac	pooled	uniform	nodedup		single-ended
+ENCSR536SZD.br1.uniform.base	C31	H3F3A	br1	uniform			single-ended
+ENCSR536SZD.br2.uniform.base	C31	H3F3A	br2	uniform			paired-ended
+ENCSR536SZD.pooled.uniform.base	C31	H3F3A	pooled	uniform			mixed
+ENCSR536SZD.pooled.uniform.crop36	C31	H3F3A	pooled	uniform	crop	36	mixed
+ENCSR536SZD.pooled.uniform.crop50	C31	H3F3A	pooled	uniform	crop	50	mixed
+ENCSR536SZD.pooled.uniform.depth0.125	C31	H3F3A	pooled	uniform	depth	0.125	mixed
+ENCSR536SZD.pooled.uniform.depth0.25	C31	H3F3A	pooled	uniform	depth	0.25	mixed
+ENCSR536SZD.pooled.uniform.depth0.50	C31	H3F3A	pooled	uniform	depth	0.50	mixed
+ENCSR536SZD.pooled.uniform.mapq0	C31	H3F3A	pooled	uniform	mapq	0	mixed
+ENCSR536SZD.pooled.uniform.nodedup	C31	H3F3A	pooled	uniform	nodedup		mixed
+ENCSR536SZD.pooled.uniform.se	C31	H3F3A	pooled	uniform	se	1	single-ended
+ENCSR559IFS.br1.uniform.base	C31	H2AFZ	br1	uniform			paired-ended
+ENCSR559IFS.br2.uniform.base	C31	H2AFZ	br2	uniform			paired-ended
+ENCSR559IFS.pooled.uniform.base	C31	H2AFZ	pooled	uniform			paired-ended
+ENCSR559IFS.pooled.uniform.crop36	C31	H2AFZ	pooled	uniform	crop	36	paired-ended
+ENCSR559IFS.pooled.uniform.crop50	C31	H2AFZ	pooled	uniform	crop	50	paired-ended
+ENCSR559IFS.pooled.uniform.depth0.125	C31	H2AFZ	pooled	uniform	depth	0.125	paired-ended
+ENCSR559IFS.pooled.uniform.depth0.25	C31	H2AFZ	pooled	uniform	depth	0.25	paired-ended
+ENCSR559IFS.pooled.uniform.depth0.50	C31	H2AFZ	pooled	uniform	depth	0.50	paired-ended
+ENCSR559IFS.pooled.uniform.mapq0	C31	H2AFZ	pooled	uniform	mapq	0	paired-ended
+ENCSR559IFS.pooled.uniform.nodedup	C31	H2AFZ	pooled	uniform	nodedup		paired-ended
+ENCSR559IFS.pooled.uniform.se	C31	H2AFZ	pooled	uniform	se	1	single-ended
+ENCSR562JTY.br1.uniform.base	C31	H3K36me3	br1	uniform			paired-ended
+ENCSR562JTY.br2.uniform.base	C31	H3K36me3	br2	uniform			paired-ended
+ENCSR562JTY.pooled.uniform.base	C31	H3K36me3	pooled	uniform			paired-ended
+ENCSR562JTY.pooled.uniform.crop36	C31	H3K36me3	pooled	uniform	crop	36	paired-ended
+ENCSR562JTY.pooled.uniform.depth0.125	C31	H3K36me3	pooled	uniform	depth	0.125	paired-ended
+ENCSR562JTY.pooled.uniform.depth0.25	C31	H3K36me3	pooled	uniform	depth	0.25	paired-ended
+ENCSR562JTY.pooled.uniform.depth0.50	C31	H3K36me3	pooled	uniform	depth	0.50	paired-ended
+ENCSR562JTY.pooled.uniform.mapq0	C31	H3K36me3	pooled	uniform	mapq	0	paired-ended
+ENCSR562JTY.pooled.uniform.nodedup	C31	H3K36me3	pooled	uniform	nodedup		paired-ended
+ENCSR562JTY.pooled.uniform.se	C31	H3K36me3	pooled	uniform	se	1	single-ended
+ENCSR564VIX.br1.uniform.base	C12	H3K4me3	br1	uniform			single-ended
+ENCSR564VIX.br2.uniform.base	C12	H3K4me3	br2	uniform			single-ended
+ENCSR564VIX.pooled.uniform.base	C12	H3K4me3	pooled	uniform			single-ended
+ENCSR564VIX.pooled.uniform.crop36	C12	H3K4me3	pooled	uniform	crop	36	single-ended
+ENCSR564VIX.pooled.uniform.depth0.125	C12	H3K4me3	pooled	uniform	depth	0.125	single-ended
+ENCSR564VIX.pooled.uniform.depth0.25	C12	H3K4me3	pooled	uniform	depth	0.25	single-ended
+ENCSR564VIX.pooled.uniform.depth0.50	C12	H3K4me3	pooled	uniform	depth	0.50	single-ended
+ENCSR564VIX.pooled.uniform.mapq0	C12	H3K4me3	pooled	uniform	mapq	0	single-ended
+ENCSR564VIX.pooled.uniform.nodedup	C12	H3K4me3	pooled	uniform	nodedup		single-ended
+ENCSR634IIF.br1.uniform.base	C46	H2BK12ac	br1	uniform			single-ended
+ENCSR634IIF.br2.uniform.base	C46	H2BK12ac	br2	uniform			single-ended
+ENCSR634IIF.pooled.uniform.base	C46	H2BK12ac	pooled	uniform			single-ended
+ENCSR634IIF.pooled.uniform.depth0.125	C46	H2BK12ac	pooled	uniform	depth	0.125	single-ended
+ENCSR634IIF.pooled.uniform.depth0.25	C46	H2BK12ac	pooled	uniform	depth	0.25	single-ended
+ENCSR634IIF.pooled.uniform.depth0.50	C46	H2BK12ac	pooled	uniform	depth	0.50	single-ended
+ENCSR634IIF.pooled.uniform.mapq0	C46	H2BK12ac	pooled	uniform	mapq	0	single-ended
+ENCSR634IIF.pooled.uniform.nodedup	C46	H2BK12ac	pooled	uniform	nodedup		single-ended
+ENCSR648VOG.pooled.uniform.base	C46	chipseq-control	pooled	uniform			single-ended
+ENCSR648VOG.pooled.uniform.depth0.125	C46	chipseq-control	pooled	uniform	depth	0.125	single-ended
+ENCSR648VOG.pooled.uniform.depth0.25	C46	chipseq-control	pooled	uniform	depth	0.25	single-ended
+ENCSR648VOG.pooled.uniform.depth0.50	C46	chipseq-control	pooled	uniform	depth	0.50	single-ended
+ENCSR648VOG.pooled.uniform.mapq0	C46	chipseq-control	pooled	uniform	mapq	0	single-ended
+ENCSR648VOG.pooled.uniform.nodedup	C46	chipseq-control	pooled	uniform	nodedup		single-ended
+ENCSR668LDD.br1.uniform.base	C24	H3K4me3	br1	uniform			single-ended
+ENCSR668LDD.br2.uniform.base	C24	H3K4me3	br2	uniform			single-ended
+ENCSR668LDD.pooled.uniform.base	C24	H3K4me3	pooled	uniform			single-ended
+ENCSR668LDD.pooled.uniform.depth0.125	C24	H3K4me3	pooled	uniform	depth	0.125	single-ended
+ENCSR668LDD.pooled.uniform.depth0.25	C24	H3K4me3	pooled	uniform	depth	0.25	single-ended
+ENCSR668LDD.pooled.uniform.depth0.50	C24	H3K4me3	pooled	uniform	depth	0.50	single-ended
+ENCSR668LDD.pooled.uniform.mapq0	C24	H3K4me3	pooled	uniform	mapq	0	single-ended
+ENCSR668LDD.pooled.uniform.nodedup	C24	H3K4me3	pooled	uniform	nodedup		single-ended
+ENCSR692HIO.br1.uniform.base	C31	H3K4me2	br1	uniform			paired-ended
+ENCSR692HIO.br2.uniform.base	C31	H3K4me2	br2	uniform			paired-ended
+ENCSR692HIO.pooled.uniform.base	C31	H3K4me2	pooled	uniform			paired-ended
+ENCSR692HIO.pooled.uniform.crop36	C31	H3K4me2	pooled	uniform	crop	36	paired-ended
+ENCSR692HIO.pooled.uniform.crop50	C31	H3K4me2	pooled	uniform	crop	50	paired-ended
+ENCSR692HIO.pooled.uniform.depth0.125	C31	H3K4me2	pooled	uniform	depth	0.125	paired-ended
+ENCSR692HIO.pooled.uniform.depth0.25	C31	H3K4me2	pooled	uniform	depth	0.25	paired-ended
+ENCSR692HIO.pooled.uniform.depth0.50	C31	H3K4me2	pooled	uniform	depth	0.50	paired-ended
+ENCSR692HIO.pooled.uniform.mapq0	C31	H3K4me2	pooled	uniform	mapq	0	paired-ended
+ENCSR692HIO.pooled.uniform.nodedup	C31	H3K4me2	pooled	uniform	nodedup		paired-ended
+ENCSR692HIO.pooled.uniform.se	C31	H3K4me2	pooled	uniform	se	1	single-ended
+ENCSR815DXY.br1.uniform.base	C46	H3K9ac	br1	uniform			single-ended
+ENCSR815DXY.br2.uniform.base	C46	H3K9ac	br2	uniform			single-ended
+ENCSR815DXY.pooled.uniform.base	C46	H3K9ac	pooled	uniform			single-ended
+ENCSR815DXY.pooled.uniform.depth0.125	C46	H3K9ac	pooled	uniform	depth	0.125	single-ended
+ENCSR815DXY.pooled.uniform.depth0.25	C46	H3K9ac	pooled	uniform	depth	0.25	single-ended
+ENCSR815DXY.pooled.uniform.depth0.50	C46	H3K9ac	pooled	uniform	depth	0.50	single-ended
+ENCSR815DXY.pooled.uniform.mapq0	C46	H3K9ac	pooled	uniform	mapq	0	single-ended
+ENCSR815DXY.pooled.uniform.nodedup	C46	H3K9ac	pooled	uniform	nodedup		single-ended
+ENCSR874WOB.br1.uniform.base	C46	H3K4me3	br1	uniform			single-ended
+ENCSR874WOB.br2.uniform.base	C46	H3K4me3	br2	uniform			single-ended
+ENCSR874WOB.pooled.uniform.base	C46	H3K4me3	pooled	uniform			single-ended
+ENCSR874WOB.pooled.uniform.depth0.125	C46	H3K4me3	pooled	uniform	depth	0.125	single-ended
+ENCSR874WOB.pooled.uniform.depth0.25	C46	H3K4me3	pooled	uniform	depth	0.25	single-ended
+ENCSR874WOB.pooled.uniform.depth0.50	C46	H3K4me3	pooled	uniform	depth	0.50	single-ended
+ENCSR874WOB.pooled.uniform.mapq0	C46	H3K4me3	pooled	uniform	mapq	0	single-ended
+ENCSR874WOB.pooled.uniform.nodedup	C46	H3K4me3	pooled	uniform	nodedup		single-ended
+ENCSR888MKB.br1.uniform.base	C46	H4K8ac	br1	uniform			single-ended
+ENCSR888MKB.br2.uniform.base	C46	H4K8ac	br2	uniform			single-ended
+ENCSR888MKB.pooled.uniform.base	C46	H4K8ac	pooled	uniform			single-ended
+ENCSR888MKB.pooled.uniform.depth0.125	C46	H4K8ac	pooled	uniform	depth	0.125	single-ended
+ENCSR888MKB.pooled.uniform.depth0.25	C46	H4K8ac	pooled	uniform	depth	0.25	single-ended
+ENCSR888MKB.pooled.uniform.depth0.50	C46	H4K8ac	pooled	uniform	depth	0.50	single-ended
+ENCSR888MKB.pooled.uniform.mapq0	C46	H4K8ac	pooled	uniform	mapq	0	single-ended
+ENCSR888MKB.pooled.uniform.nodedup	C46	H4K8ac	pooled	uniform	nodedup		single-ended
+ENCSR890MJO.pooled.uniform.base	C46	chipseq-control	pooled	uniform			single-ended
+ENCSR890MJO.pooled.uniform.depth0.125	C46	chipseq-control	pooled	uniform	depth	0.125	single-ended
+ENCSR890MJO.pooled.uniform.depth0.25	C46	chipseq-control	pooled	uniform	depth	0.25	single-ended
+ENCSR890MJO.pooled.uniform.depth0.50	C46	chipseq-control	pooled	uniform	depth	0.50	single-ended
+ENCSR890MJO.pooled.uniform.mapq0	C46	chipseq-control	pooled	uniform	mapq	0	single-ended
+ENCSR890MJO.pooled.uniform.nodedup	C46	chipseq-control	pooled	uniform	nodedup		single-ended
+ENCSR921NMD.pooled.uniform.se	C24	DNase-seq	pooled	uniform	se	1	single-ended
+ENCSR960CWQ.br1.uniform.base	C46	H3K27me3	br1	uniform			single-ended
+ENCSR960CWQ.br2.uniform.base	C46	H3K27me3	br2	uniform			single-ended
+ENCSR960CWQ.pooled.uniform.base	C46	H3K27me3	pooled	uniform			single-ended
+ENCSR960CWQ.pooled.uniform.depth0.125	C46	H3K27me3	pooled	uniform	depth	0.125	single-ended
+ENCSR960CWQ.pooled.uniform.depth0.25	C46	H3K27me3	pooled	uniform	depth	0.25	single-ended
+ENCSR960CWQ.pooled.uniform.depth0.50	C46	H3K27me3	pooled	uniform	depth	0.50	single-ended
+ENCSR960CWQ.pooled.uniform.mapq0	C46	H3K27me3	pooled	uniform	mapq	0	single-ended
+ENCSR960CWQ.pooled.uniform.nodedup	C46	H3K27me3	pooled	uniform	nodedup		single-ended
+ENCSR960JPH.br1.uniform.base	C46	H4K12ac	br1	uniform			single-ended
+ENCSR960JPH.br2.uniform.base	C46	H4K12ac	br2	uniform			single-ended
+ENCSR960JPH.pooled.uniform.base	C46	H4K12ac	pooled	uniform			single-ended
+ENCSR960JPH.pooled.uniform.depth0.125	C46	H4K12ac	pooled	uniform	depth	0.125	single-ended
+ENCSR960JPH.pooled.uniform.depth0.25	C46	H4K12ac	pooled	uniform	depth	0.25	single-ended
+ENCSR960JPH.pooled.uniform.depth0.50	C46	H4K12ac	pooled	uniform	depth	0.50	single-ended
+ENCSR960JPH.pooled.uniform.mapq0	C46	H4K12ac	pooled	uniform	mapq	0	single-ended
+ENCSR960JPH.pooled.uniform.nodedup	C46	H4K12ac	pooled	uniform	nodedup		single-ended

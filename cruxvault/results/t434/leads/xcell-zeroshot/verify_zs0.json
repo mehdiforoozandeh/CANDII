@@ -1,0 +1,22 @@
+{
+ "tables": "/scratch/mforooz/t434/leads/xcell-zeroshot/zs/tables_zs0",
+ "left_out": [
+  "C12",
+  "C24",
+  "C31",
+  "C46"
+ ],
+ "rows_readable_in_training": 1910,
+ "readable_rows_of_left_out_cells": [],
+ "training_tracks": 255,
+ "training_tracks_of_left_out_cells": [],
+ "training_cells": 48,
+ "left_out_in_training_cells": [],
+ "sampler_cells_left_out": [],
+ "sampler_tracks_left_out": [],
+ "average_members": 255,
+ "average_members_of_left_out_cells_or_unreadable": [],
+ "cells_drawn_in_20000_plans": 48,
+ "left_out_cells_drawn": [],
+ "ok": true
+}

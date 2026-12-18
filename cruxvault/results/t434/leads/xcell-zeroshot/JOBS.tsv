@@ -4,3 +4,15 @@ t434_xcell-zeroshot_zs0_train_s0	fir	11610293	-	12	7:00:00	84.00	2026-12-18T22:0
 t434_xcell-zeroshot_ridge	fir	11611426	0-8	4	0:15:00	9.00	2026-12-18T22:08:32Z
 t434_xcell-zeroshot_score_foldmodel	fir	11611427	-	1	0:25:00	0.42	2026-12-18T22:08:32Z
 t434_xcell-zeroshot_score_fullmodel	fir	11611428	-	1	0:25:00	0.42	2026-12-18T22:08:32Z
+t434_xcell-zeroshot_core_zs	fir	11611606	0-10	2	1:15:00	27.50	2026-12-18T22:10:08Z
+t434_xcell-zeroshot_core_foldin	fir	11611607	0-2	2	1:00:00	6.00	2026-12-18T22:10:08Z
+t434_xcell-zeroshot_core_se	fir	11611608	0-1	2	1:00:00	4.00	2026-12-18T22:10:08Z
+t434_xcell-zeroshot_smoke_counts	fir	11612586	-	1	0:08:00	0.13	2026-12-18T22:15:02Z
+t434_xcell-zeroshot_smoke_official	fir	11612587	-	1	0:08:00	0.13	2026-12-18T22:15:02Z
+t434_xcell-zeroshot_verify	fir	11612832	-	1	0:10:00	0.17	2026-12-18T22:17:03Z
+t434_xcell-zeroshot_score_zs	fir	11612833	-	1	0:40:00	0.67	2026-12-18T22:17:03Z
+t434_xcell-zeroshot_score_zs_foldin	fir	11612834	-	1	0:10:00	0.17	2026-12-18T22:17:03Z
+t434_xcell-zeroshot_score_pe_view	fir	11612835	-	1	0:15:00	0.25	2026-12-18T22:17:03Z
+t434_xcell-zeroshot_score_se_view	fir	11612836	-	1	0:15:00	0.25	2026-12-18T22:17:03Z
+t434_xcell-zeroshot_core_full4	fir	11613319	-	2	1:15:00	2.50	2026-12-18T22:19:09Z
+t434_xcell-zeroshot_score_full4	fir	11613321	-	1	0:10:00	0.17	2026-12-18T22:19:11Z
