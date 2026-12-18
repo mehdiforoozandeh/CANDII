@@ -1,0 +1,10 @@
+	mse	mean_pred	mean_truth	mean_err	median_lam	median_mu	table	share_bins	share_sse	median_count_ratio	slope_median	n_experiments
+continuous	57.13106	4.38717	5.3339	-0.90617	4.22325	14.15864	by_rendering					
+expected	64.68417	5.3054	5.33349	-0.17726	4.25809	14.16916	by_rendering					
+integer	59.17694	4.1374	5.33504	-1.09486	4.2362	14.1598	by_rendering					
+median	60.00096	3.28751	5.43358	-1.31908	4.21019	14.11715	by_rendering					
+lam 0-2	28.63273			-1.67958	1.71663	6.41989	by_lambda_band	0.60421	0.48081	1.10708	0.76476	16.0
+lam 16-inf	295.51254			2.64741	18.02731	55.5133	by_lambda_band	0.00079	0.0056	1.59037	0.45879	24.0
+lam 2-4	46.56041			-1.65991	2.94954	10.92417	by_lambda_band	0.31495	0.25079	1.27079	0.66353	30.0
+lam 4-8	169.37751			-0.54667	4.7815	17.74307	by_lambda_band	0.30196	0.25838	1.43825	0.57156	40.0
+lam 8-16	104.60103			-0.56995	8.97829	29.32832	by_lambda_band	0.00479	0.0233	1.45543	0.53578	37.0
