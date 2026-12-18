@@ -1,0 +1,64 @@
+set	n	measure	pair	mean_diff	se_paired	n_qm_better
+all 43	43	r	qm_0.625 minus blend_0.625	-0.0094	0.0024	10
+all 43	43	r	qm_0.25 minus blend_0.25	-0.0144	0.0043	12
+all 43	43	r	qm_0.0 minus blend_0.0	-0.0147	0.0053	12
+all 43	43	r2_raw	qm_0.625 minus blend_0.625	-0.0319	0.0152	14
+all 43	43	r2_raw	qm_0.25 minus blend_0.25	-0.0873	0.0351	15
+all 43	43	r2_raw	qm_0.0 minus blend_0.0	-0.0957	0.0456	17
+all 43	43	abs_log_slope	qm_0.625 minus blend_0.625	+0.0592	0.0342	15
+all 43	43	abs_log_slope	qm_0.25 minus blend_0.25	+0.0544	0.0606	17
+all 43	43	abs_log_slope	qm_0.0 minus blend_0.0	+0.0385	0.0765	18
+sharp active	12	r	qm_0.625 minus blend_0.625	-0.0079	0.0018	2
+sharp active	12	r	qm_0.25 minus blend_0.25	-0.0109	0.0033	3
+sharp active	12	r	qm_0.0 minus blend_0.0	-0.0098	0.0045	3
+sharp active	12	r2_raw	qm_0.625 minus blend_0.625	-0.0678	0.0420	3
+sharp active	12	r2_raw	qm_0.25 minus blend_0.25	-0.2254	0.0941	3
+sharp active	12	r2_raw	qm_0.0 minus blend_0.0	-0.2806	0.1225	4
+sharp active	12	abs_log_slope	qm_0.625 minus blend_0.625	+0.0809	0.0564	4
+sharp active	12	abs_log_slope	qm_0.25 minus blend_0.25	+0.0564	0.0962	6
+sharp active	12	abs_log_slope	qm_0.0 minus blend_0.0	+0.0422	0.1259	6
+accessibility	1	r	qm_0.625 minus blend_0.625	-0.0234	nan	0
+accessibility	1	r	qm_0.25 minus blend_0.25	-0.0506	nan	0
+accessibility	1	r	qm_0.0 minus blend_0.0	-0.0630	nan	0
+accessibility	1	r2_raw	qm_0.625 minus blend_0.625	+0.0130	nan	1
+accessibility	1	r2_raw	qm_0.25 minus blend_0.25	+0.0202	nan	1
+accessibility	1	r2_raw	qm_0.0 minus blend_0.0	+0.0251	nan	1
+accessibility	1	abs_log_slope	qm_0.625 minus blend_0.625	-0.1411	nan	1
+accessibility	1	abs_log_slope	qm_0.25 minus blend_0.25	-0.2601	nan	1
+accessibility	1	abs_log_slope	qm_0.0 minus blend_0.0	-0.3233	nan	1
+broad active	13	r	qm_0.625 minus blend_0.625	-0.0088	0.0057	4
+broad active	13	r	qm_0.25 minus blend_0.25	-0.0111	0.0100	4
+broad active	13	r	qm_0.0 minus blend_0.0	-0.0083	0.0117	4
+broad active	13	r2_raw	qm_0.625 minus blend_0.625	-0.0257	0.0278	4
+broad active	13	r2_raw	qm_0.25 minus blend_0.25	-0.0475	0.0513	4
+broad active	13	r2_raw	qm_0.0 minus blend_0.0	-0.0309	0.0633	5
+broad active	13	abs_log_slope	qm_0.625 minus blend_0.625	+0.0970	0.0661	4
+broad active	13	abs_log_slope	qm_0.25 minus blend_0.25	+0.1207	0.1014	3
+broad active	13	abs_log_slope	qm_0.0 minus blend_0.0	+0.1120	0.1208	4
+repressive	6	r	qm_0.625 minus blend_0.625	-0.0106	0.0096	2
+repressive	6	r	qm_0.25 minus blend_0.25	-0.0129	0.0152	3
+repressive	6	r	qm_0.0 minus blend_0.0	-0.0126	0.0180	2
+repressive	6	r2_raw	qm_0.625 minus blend_0.625	+0.0023	0.0267	3
+repressive	6	r2_raw	qm_0.25 minus blend_0.25	-0.0155	0.0850	3
+repressive	6	r2_raw	qm_0.0 minus blend_0.0	+0.0107	0.1137	3
+repressive	6	abs_log_slope	qm_0.625 minus blend_0.625	-0.0625	0.1540	3
+repressive	6	abs_log_slope	qm_0.25 minus blend_0.25	-0.1303	0.3141	3
+repressive	6	abs_log_slope	qm_0.0 minus blend_0.0	-0.2245	0.3929	3
+other acetylation and H2A.Z	11	r	qm_0.625 minus blend_0.625	-0.0099	0.0041	2
+other acetylation and H2A.Z	11	r	qm_0.25 minus blend_0.25	-0.0198	0.0084	2
+other acetylation and H2A.Z	11	r	qm_0.0 minus blend_0.0	-0.0245	0.0108	3
+other acetylation and H2A.Z	11	r2_raw	qm_0.625 minus blend_0.625	-0.0228	0.0117	3
+other acetylation and H2A.Z	11	r2_raw	qm_0.25 minus blend_0.25	-0.0328	0.0299	4
+other acetylation and H2A.Z	11	r2_raw	qm_0.0 minus blend_0.0	-0.0395	0.0399	4
+other acetylation and H2A.Z	11	abs_log_slope	qm_0.625 minus blend_0.625	+0.0754	0.0368	3
+other acetylation and H2A.Z	11	abs_log_slope	qm_0.25 minus blend_0.25	+0.1031	0.0651	4
+other acetylation and H2A.Z	11	abs_log_slope	qm_0.0 minus blend_0.0	+0.1239	0.0889	4
+single-end 41	41	r	qm_0.625 minus blend_0.625	-0.0095	0.0025	10
+single-end 41	41	r	qm_0.25 minus blend_0.25	-0.0145	0.0045	12
+single-end 41	41	r	qm_0.0 minus blend_0.0	-0.0146	0.0056	12
+single-end 41	41	r2_raw	qm_0.625 minus blend_0.625	-0.0335	0.0159	13
+single-end 41	41	r2_raw	qm_0.25 minus blend_0.25	-0.0920	0.0366	14
+single-end 41	41	r2_raw	qm_0.0 minus blend_0.0	-0.1007	0.0477	16
+single-end 41	41	abs_log_slope	qm_0.625 minus blend_0.625	+0.0676	0.0353	13
+single-end 41	41	abs_log_slope	qm_0.25 minus blend_0.25	+0.0696	0.0626	15
+single-end 41	41	abs_log_slope	qm_0.0 minus blend_0.0	+0.0566	0.0791	16
