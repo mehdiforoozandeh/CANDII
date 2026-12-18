@@ -1,0 +1,4 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_strength-targets_stats	fir	11512104	0-7	1	0:40:00	5.33	2026-12-18T11:30:43Z
+t434_strength-targets_merge	fir	11512106	-	1	0:15:00	0.25	2026-12-18T11:30:44Z
+t434_strength-targets_guard	fir	11512107	-	2	1:00:00	2.00	2026-12-18T11:30:45Z
