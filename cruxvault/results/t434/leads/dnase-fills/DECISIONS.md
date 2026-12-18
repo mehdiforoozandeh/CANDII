@@ -33,3 +33,27 @@ Each entry: the choice, the options, the reason, the date (2026-12-18).
    every existing board to 6 decimals before any replacement. No collect job was run (cap).
 7. **Budget**: cores 2 x 2 CPUs x 3:00 = 12 CPU-h; post 2 x 5 CPUs x 0:45 = 7.5 (8) CPU-h;
    total 20 CPU-h reserved, the cap. No retry is possible inside the cap.
+8. **A replacement agent finished the lead (2026-12-18).** The first agent was cut off after it
+   submitted the three jobs. The replacement reviewed every file and the three sbatch lines
+   (`scontrol show job`) before the jobs started, kept them, and resubmitted nothing. Checks made:
+   the eval set copy holds 65 targets and the two new ones; both tables rows exist with
+   `in_eic val`, `arm_knob se` and a counts file on disk; the 3 h core limit holds the 2 h 34 min
+   to 2 h 42 min that the one predicted DNase-seq validation experiment took per seed; the 45 min
+   limit and 20,000 MB of the scoring job hold the earlier ridge (9 to 14 min, 13 GB) and
+   scoring (about 4 min each, 20.5 GB) of comparable targets.
+9. **Board recomputation script rewritten** (replaces entry 6's first draft, which parsed the
+   round-1 score file itself and was never run). `reboard.py` now calls the frozen scorer's own
+   `read_moesm6`, `VAL_MEASURES` and `global_ranks` exactly as its `collect_validation` does
+   (route 1), and also sums per-experiment terms with its own arithmetic (route 2). Options: a
+   collect job in a copy folder (needs reserved CPU-h, none left); the script on the login node
+   (45 small files, under 10 s). Chosen: the script. On the unchanged files it gave 0.292593,
+   0.268333 and 0.253889, the values in `../../capsweep/boards_w/` (`reboard_check_old.tsv`).
+10. **Old score folders per model share**: 1.0 is `capsweep/w_1.0`, 0.25 is `capsweep/w_0.25`,
+    and 0.625 is `capsweep/cap_inf` (the board file `boards_w/w_0.625.tsv` records the same
+    0.268333 as `boards/cap_inf.tsv`; there is no `w_0.625` folder on scratch).
+11. **No per-experiment choice between fill and model.** Options: propose "model for vagina, fill
+    for OCI-LY7" (gain 0.0093); propose the model for both (gain 0.0076 to 0.0080). The first
+    option picks per experiment on validation scores, which the PI rules forbid. It is reported
+    as a bound only.
+12. **Compute**: reserved 2 x 2 x 3:00 + 2 x 5 x 0:45 = 19.5 CPU-h (cap 20). Used: cores
+    2 x 2 x 2.672 h = 10.7 CPU-h; scoring 5 x (0.638 + 0.338) h = 4.9 CPU-h; total 15.6 CPU-h.
