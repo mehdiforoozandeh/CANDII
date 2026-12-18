@@ -1,8 +1,8 @@
 # Lead: the training mask against the scored task
 
 Status on 2026-12-18: step 1 (no training) is complete. Step 2 (one seed with a changed mask) is
-training on Fir; its scoring jobs are chained on it. Section 2b holds the step 2 table when
-`step2_collect.sh` has run.
+training on Fir at about a third of the expected speed, and it is on course to hit its time limit
+near 46% of the steps (section 2b). No step 2 score exists.
 
 Terms. A **rich cell type** is a cell type with more than 12 training assays. The **board task** is
 the prediction of one hidden assay of a cell type with every other assay visible. **Thinning** is
@@ -57,7 +57,19 @@ earlier thinning result on validation targets (median correlation change -0.003,
 
 ### 2b. Step 2: one seed with the leave-one mask
 
-Not available yet. The run is `runs/base_mm_nd_leave_one/seed0` under the lead's scratch folder on
+Not available yet, and the training job is on course to time out. After 59 minutes of training
+it had done 1,450 of 20,000 steps: 2.4 s a step, against 0.38 to 1.05 s a step for the six base runs
+(`sacct` elapsed times 2 h 6 min to 5 h 50 min) and 0.44 s for the 4x larger model of another lead
+on the same night. At 2.4 s a step the run needs about 13.5 h; its limit is 6 h 15 min, so it will
+stop near step 9,200. The cause is not determined. The changed mask adds at most about 8% of
+reads per window, so it does not explain a factor of 3. The node (fc30558) also ran many prediction
+tasks of other leads that read the same count tables, and another lead's training run was slow
+too (1.5 s a step), so contention on the node or on the file system is the likely cause. The job
+writes a checkpoint (`ckpt.pt`, `train_state.pt`) and `train.py` resumes from it, so a second job
+with a new name can finish the run; it was not submitted (order of the parent agent). The two arm
+scoring arrays wait on the job with `afterok` and will be cancelled if it times out.
+
+The run is `runs/base_mm_nd_leave_one/seed0` under the lead's scratch folder on
 Fir (job 11484584). The mask (`mask_scheme: leave_one`, `mask_loo_prob: 0.25`, off by default)
 hides exactly one assay and shows all the others in a quarter of the training windows, and uses the
 current mask in the other windows. The choice of a quarter was made on the training table only

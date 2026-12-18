@@ -6,4 +6,4 @@ t434_masking_wprobe	fir	11484585	0	2	0:12:00	0.4	2026-12-18T08:42:24Z
 t434_masking_wscore_base	fir	11489635	0-21%12	2	0:10:00	7.4	2026-12-18T08:52:05Z
 t434_masking_wscore_arm_rich	fir	11489636	0-20%6	2	0:10:00	7.0	2026-12-18T08:52:05Z
 t434_masking_wscore_arm_other	fir	11489639	0-21%6	2	0:10:00	7.4	2026-12-18T08:52:05Z
-t434_masking_waitdone	fir	see_log		1	0:02:00	0.1	2026-12-18T09:20:00Z
+t434_masking_waitdone	fir	11494365		1	0:02:00	0.1	2026-12-18T09:20:00Z

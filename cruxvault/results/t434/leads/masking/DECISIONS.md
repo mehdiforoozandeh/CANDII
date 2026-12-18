@@ -84,3 +84,19 @@ Each entry: the choice, the options, the reason, the date.
     last digit (0.797265, 0.829200, 0.888559, 0.845917), so the step 1 rows serve as the baseline
     for the 21 rich-cell experiments, and the baseline array covers the other 22 only. The two arm
     arrays wait on the training job (`afterok`). Reserved in all: 120.6 of 135 CPU-h.
+
+13. **2026-12-18. The best visible set per mark group was added as section 3b of RESULT.md**
+    (`best_set.py`, `best_set.tsv`), on the parent agent's request. H2A.Z is apart from the rare
+    acetylation marks there, because the two behave in opposite ways.
+
+14. **2026-12-18. One blocking wait, not a polling loop.** A 2-minute, 1-CPU job
+    (`t434_masking_waitdone`, 0.1 CPU-h reserved) depends `afterany` on the training job and the two
+    arm arrays, and `sbatch --wait` blocks on it. Options: a loop of `sacct` calls (forbidden).
+
+15. **2026-12-18. The slow training job was left running, and nothing was resubmitted.** At 59
+    minutes of training it ran 2.4 s a step (1,450 of 20,000 steps), so it will reach its limit of
+    6 h 15 min near step 9,200. Options: cancel it now; leave it. Chose to leave it: the reservation
+    counts against the cap either way, the checkpoint it leaves is resumable, and the rate may
+    recover when the other tasks on its node end. The parent agent's order: on a failure or a
+    timeout, report the cause and return without a resubmission. The rendered pilot board was not
+    started, because its gate needs the step 2 table.
