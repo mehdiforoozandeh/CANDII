@@ -96,6 +96,11 @@ byte-identical batches to the code before the arms (tested on the synthetic tabl
                                       DNase-seq, ATAC-seq, H3K4me3, H3K27ac; then the window's
                                       random order. No feasible cell, or the other branch of the
                                       coin: the uniform scheme runs
+                           leave_one  (t434 masking lead) with probability `mask_loo_prob`
+                                      exactly one non-control track, drawn uniformly, is
+                                      masked and every other track stays visible (the
+                                      leave-one-assay-out task the validation board scores);
+                                      otherwise the uniform scheme runs
                            Each keeps at least one input when the cell has two or more tracks.
   bin_mask_shape = span    the same-view bin mask of a training window is a union of spans of
                            `bin_mask_span_bins` bins (default 32) covering about `bin_mask_frac`
@@ -312,7 +317,7 @@ DEFAULTS = {"context_bins": 1024, "batch_size": 8, "mask_prob_range": (0.2, 0.8)
             "input_depth": "native", "mask_scheme": "uniform", "mask_dirichlet_alpha": 1.0,
             "bin_mask_shape": "random", "bin_mask_span_bins": 32, "train_on_validation": False,
             "final_model": False, "dna_shift_bp": 0}
-MASK_SCHEMES = ("uniform", "dirichlet", "panel", "profile")
+MASK_SCHEMES = ("uniform", "dirichlet", "panel", "profile", "leave_one")
 #: mask_scheme profile (crux t407): the t406 S1 thinning priority of kept inputs
 PROFILE_SAME_PRIORITY = ("H3K4me3", "H3K27ac", "DNase-seq", "ATAC-seq")
 PROFILE_OTHER_PRIORITY = ("DNase-seq", "ATAC-seq", "H3K4me3", "H3K27ac")
@@ -437,6 +442,11 @@ class OnionDataset(IterableDataset):
                 raise ValueError(f"{key} {self.config[key]!r} not in {allowed}")
         if self.config["mask_scheme"] == "profile":
             self._init_mask_profile()
+        if self.config["mask_scheme"] == "leave_one":
+            q = self.config.get("mask_loo_prob")
+            if q is None or not 0.0 <= float(q) <= 1.0:
+                raise ValueError(f"mask_scheme leave_one needs mask_loo_prob in [0, 1]; got {q!r}")
+            self.mask_loo_prob = float(q)
         self.train_halves = self.config.get("train_halves")
         if self.train_halves not in (None, "pairs"):
             raise ValueError(f"train_halves {self.train_halves!r} not in (None, 'pairs')")
@@ -1126,6 +1136,12 @@ class OnionDataset(IterableDataset):
                 masked = self._profile_masked(order, rng)
                 if masked is not None:
                     return masked
+            scheme = "uniform"
+        if scheme == "leave_one":
+            if rng.random() < self.mask_loo_prob:
+                cand = [a for a in order if a != C.CONTROL]
+                if cand:
+                    return {cand[int(rng.integers(len(cand)))]}
             scheme = "uniform"
         if scheme == "uniform":
             lo, hi = self.config["mask_prob_range"]

@@ -1,0 +1,22 @@
+track	group	assay	cell	n_train_assays_in_cell	n_train_cells_with_assay
+C46M35	other acetylation / H2A.Z	H4K91ac	C46	18	4
+C46M21	sharp active	H3K4me2	C46	18	8
+C46M18	broad active	H3K36me3	C46	18	22
+C46M10	other acetylation / H2A.Z	H2BK5ac	C46	18	4
+C32M20	broad active	H3K4me1	C32	18	18
+C32M12	other acetylation / H2A.Z	H3K14ac	C32	18	4
+C32M08	other acetylation / H2A.Z	H2BK15ac	C32	18	3
+C27M26	sharp active	H3K9ac	C27	18	11
+C27M24	broad active	H3K79me1	C27	18	5
+C27M13	other acetylation / H2A.Z	H3K18ac	C27	18	5
+C27M03	other acetylation / H2A.Z	H2AFZ	C27	18	8
+C23M34	other acetylation / H2A.Z	H4K8ac	C23	25	5
+C23M26	sharp active	H3K9ac	C23	25	11
+C23M07	other acetylation / H2A.Z	H2BK12ac	C23	25	4
+C23M03	other acetylation / H2A.Z	H2AFZ	C23	25	8
+C18M25	broad active	H3K79me2	C18	18	6
+C18M21	sharp active	H3K4me2	C18	18	8
+C17M32	broad active	H4K20me1	C17	22	3
+C17M29	repressive	H3K9me3	C17	22	17
+C17M19	other acetylation / H2A.Z	H3K4ac	C17	22	5
+C17M04	other acetylation / H2A.Z	H2AK5ac	C17	22	4
