@@ -1,0 +1,3 @@
+track	measurement_id	cell	assay	assay_class	route	depth_reads	read_length	run_type	dedup	extsize	class_control_extsize
+C34M02	ENCSR489NAM.pooled.uniform.se	C34	DNase-seq	accessibility_dnase	dnase	169985424.0	36.0	single-ended	1	150.0	
+C50M02	ENCSR437AYW.pooled.uniform.se	C50	DNase-seq	accessibility_dnase	dnase	77837393.0	36.0	single-ended	1	150.0	

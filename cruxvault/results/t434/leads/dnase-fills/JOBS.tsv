@@ -1,0 +1,4 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_dnase-fills_core_s0_C34M02	fir	11459155	0	2	3:00:00	6	2026-12-18T06:10:09Z
+t434_dnase-fills_core_s0_C50M02	fir	11459156	1	2	3:00:00	6	2026-12-18T06:10:11Z
+t434_dnase-fills_post	fir	11459201	0-1	5	0:45:00	8	2026-12-18T06:10:23Z
