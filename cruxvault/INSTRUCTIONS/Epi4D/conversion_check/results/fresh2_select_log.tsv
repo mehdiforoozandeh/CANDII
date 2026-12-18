@@ -1,0 +1,20 @@
+cls	srx	enc	result
+fresh2_mint_narrow	SRX11167263	ENCSR398QLU	ok
+fresh2_mint_broad	SRX11159914	ENCSR245KON	ok
+fresh2_repressive_SE36	SRX136977	ENCSR035QNZ	ok
+fresh2_TF_PE	SRX3322195	ENCSR401ORC	ok
+fresh2_TF_SE	SRX13006637	ENCSR266CJT	no replicate with exactly these runs (0)
+fresh2_TF_SE	SRX10977245	ENCSR361KVZ	no replicate with exactly these runs (0)
+fresh2_TF_SE	SRX16495581	ENCSR105HEC	no replicate with exactly these runs (0)
+fresh2_TF_SE	SRX13008890	ENCSR979PTL	no replicate with exactly these runs (0)
+fresh2_TF_SE	SRX13008777	ENCSR763VUL	no replicate with exactly these runs (0)
+fresh2_TF_SE	SRX2636093	ENCSR619IUE	ok
+fresh2_histone_SE	SRX7089283	ENCSR384MUF	no replicate with exactly these runs (0)
+fresh2_histone_SE	SRX16498501	ENCSR786ALM	no replicate with exactly these runs (0)
+fresh2_histone_SE	SRX3010209	ENCSR785DJD	ok
+fresh2_histone_PE	SRX2630375	ENCSR249YGG	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh2_histone_PE	SRX2630456	ENCSR011CSR	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh2_histone_PE	SRX2630374	ENCSR249YGG	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh2_histone_PE	SRX2630455	ENCSR011CSR	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh2_histone_PE	SRX2635783	ENCSR301AEA	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh2_histone_PE	SRX13006714	ENCSR358AOC	ok

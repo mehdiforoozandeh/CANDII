@@ -191,6 +191,27 @@ def span_range(D: np.ndarray, L0: int, rel=0.25, **kw):
     return min(keep), max(keep), s
 
 
+KNEE_SCAN = (-15, 30)      # decoder spans tried: L0 - 15 .. L0 + 30 (L0 = the metadata read length)
+KNEE_DELTA = 0.005         # a step L -> L + 1 is a knee step when it removes at least 0.5% of the decoded reads
+
+
+def knee_L(D: np.ndarray, L0: int, scan=KNEE_SCAN, delta=KNEE_DELTA):
+    """Decoder span L by the read-count knee (FRESH2.md section 3; METHODS.md section 3, step 3).
+    Decoded with span L, a read of span s > L is counted twice (the decoder opens a new read where the coverage
+    stays up after l + L); a read of span s <= L is counted once (the cancel step ends it early). So the decoded
+    read count r(L) falls by about the number of reads of span L + 1 at each step L -> L + 1, and above the
+    longest common span it is flat (it falls by under 0.25% per step on the spent pairs, from reads lost when a
+    start and an end fall on one base). L = 1 + the largest L whose step removes at least delta x r(L); with no
+    such step, the smallest L of the scan. Returns L, the curve {L: r(L)}, and a flag when the knee is at the
+    scan's upper end (a longer span may exist)."""
+    Ls = list(range(max(20, L0 + scan[0]), L0 + scan[1] + 2))
+    D = D.astype(np.int32)
+    r = {L: int(_decode(D, L)[0].sum()) for L in Ls}
+    big = [L for L in Ls[:-1] if r[L] - r[L + 1] >= delta * max(r[L], 1)]
+    L = max(big) + 1 if big else Ls[0]
+    return L, r, bool(big) and L == Ls[-1]
+
+
 def best_L(D: np.ndarray, L0: int, span=range(-3, 4), max_bases=20_000_000):
     """Pick the span L near L0 whose decoding rebuilds D best on the first max_bases nonzero region."""
     nz = np.flatnonzero(D)
@@ -314,7 +335,9 @@ def main():
     ap.add_argument("--variant", default=None, choices=VARIANTS,
                     help="default: localp1 for chip, random for atac and dnase (METHODS.md section 3)")
     ap.add_argument("--chroms", default=",".join(CHROMS_ALL))
-    ap.add_argument("--fit-L", action="store_true", help="choose L in L-3..L+3 by the rebuild check")
+    ap.add_argument("--fit-L", action="store_true", help="choose L in L-3..L+3 by the rebuild check (before 2026-12-18)")
+    ap.add_argument("--knee-L", action="store_true", help="choose the decoder span by the read-count knee on the "
+                    "last chromosome (knee_L; METHODS.md section 3, step 3, from 2026-12-18)")
     a = ap.parse_args()
     if a.variant is None:
         a.variant = "localp1" if a.mode == "chip" else "random"
@@ -326,6 +349,10 @@ def main():
     N = 1e6 / mn
     res, meta = {}, dict(N=N, min_nonzero=mn, chroms={})
     L = a.L
+    if a.knee_L:
+        D, _ = denormalize(bw_chrom(bw, chroms[-1]), N)
+        L, curve, at_end = knee_L(D, a.L); meta["L_knee"] = dict(chosen=L, at_scan_end=at_end, curve=curve)
+        del D
     for c in chroms:
         D, share = denormalize(bw_chrom(bw, c), N)
         if a.fit_L and c == chroms[0]:

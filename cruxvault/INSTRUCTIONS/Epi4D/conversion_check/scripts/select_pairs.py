@@ -64,6 +64,24 @@ CLASSES_FRESH = [
     # fallback, added after fresh_other_SE had 0 eligible rows (no data opened; before the list was written):
     ("fresh_other_PE", ["H3K79me2", "H3K4me2", "H3K9ac", "H2AFZ", "H4K20me1"], "PE", (36, 151)),
 ]
+# Second fresh held-out batch (FRESH2.md), drawn after the revised recipe (variable-span decoder) was written into
+# METHODS.md section 3. Seed 20261218. Two Mint-ChIP-seq classes (ENCODE assay_title; the 4th field restricts a
+# class to the ENCODE experiments of MINT_LIST, the others exclude them), one H3K9me3 or H3K27me3 single-end 36 bp
+# class, and transcription-factor and histone classes over both layouts. Every spent experiment (development,
+# held-out, ChIP-Atlas-only held-out, first fresh batch), its cell type, and the fragment-length calibration set
+# are excluded (usage: select_pairs.py fresh2 pairs_all2.tsv.gz OUTDIR MINT_LIST).
+CLASSES_FRESH2 = [
+    ("fresh2_mint_narrow", ["H3K27ac", "H3K4me3"], "PE", (36, 151), "mint"),
+    ("fresh2_mint_broad", ["H3K27me3", "H3K4me1", "H3K9me3", "H3K36me3"], "PE", (36, 151), "mint"),
+    ("fresh2_repressive_SE36", ["H3K9me3", "H3K27me3"], "SE", (36, 36), "nomint"),
+    ("fresh2_TF_PE", ["POLR2A", "CTCF"], "PE", (36, 151), "nomint"),
+    ("fresh2_TF_SE", ["POLR2A", "CTCF"], "SE", (36, 101), "nomint"),
+    ("fresh2_histone_SE", ["H3K4me3", "H3K27ac", "H3K4me1", "H3K36me3"], "SE", (37, 101), "nomint"),
+    ("fresh2_histone_PE", ["H3K4me1", "H3K27me3", "H3K4me3", "H3K27ac", "H3K9me3"], "PE", (36, 151), "nomint"),
+    ("fresh2_other", ["H3K79me2", "H3K4me2", "H3K9ac", "H2AFZ", "H4K20me1"], "SE", (36, 101), "nomint"),
+]
+MINT_EXP = set()   # ENCODE experiments with assay_title Mint-ChIP-seq (fresh2 only)
+CHECK_BAM_FASTQS = False   # fresh2 on: the reference BAM must derive only from FASTQs of the SRX's SRA runs
 
 
 def get(url, tries=3):
@@ -106,6 +124,15 @@ def resolve(enc_exp, ca_runs):
     if not bams:
         return "no released GRCh38 alignments BAM for the replicate"
     b = sorted(bams, key=lambda f: f.get("date_created", ""))[-1]
+    if CHECK_BAM_FASTQS:
+        # FRESH2.md: every FASTQ the BAM derives from must carry an SRA run of the SRX (FRESH.md section 4.1: a
+        # FASTQ with no SRA run escaped the run-set test above)
+        fq = [get(f"{ENC}{u}?format=json&frame=object") for u in b.get("derived_from", [])]
+        fq = [f for f in fq if f.get("file_format") == "fastq"]
+        bad = [f["accession"] for f in fq
+               if not ({x.split(":", 1)[1] for x in f.get("dbxrefs", []) if x.startswith("SRA:SRR")} & ca_runs)]
+        if not fq or bad:
+            return f"BAM FASTQ without an SRA run of the SRX ({len(bad)} of {len(fq)})"
     return dict(enc_rep=rep, enc_bam=b["accession"], enc_bam_bytes=b.get("file_size", 0),
                 enc_biosample=d.get("biosample_ontology", {}).get("term_name", ""), enc_assay_title=d.get("assay_title", ""),
                 enc_run_type=b.get("run_type", ""), enc_mapped_rl=b.get("mapped_read_length", ""),
@@ -115,11 +142,19 @@ def resolve(enc_exp, ca_runs):
 
 def pick(ce, classes, seed, exclude_exp=(), exclude_cell=(), log=None):
     out = []
-    for name, assays, layout, (rl0, rl1) in classes:
+    for name, assays, layout, (rl0, rl1), *mint in classes:
         hi = 80e6 if assays[0] in ("ATAC-seq", "DNase-seq") else 60e6
         m = (ce.assay_enc.isin(assays) & (ce.layout_ca == layout) & (ce.layout_enc == layout)
              & ce.read_length_ca.between(rl0, rl1) & ce.srr_sub & ce.ca_spots.between(10e6, hi)
              & ~ce.exp_id_enc.isin(exclude_exp) & ~ce.cell_type.isin(exclude_cell))
+        if mint:   # fresh2: restrict to, or exclude, the Mint-ChIP-seq ENCODE experiments
+            m &= ce.exp_id_enc.isin(MINT_EXP) if mint[0] == "mint" else ~ce.exp_id_enc.isin(MINT_EXP)
+            if mint[0] == "mint":
+                # added 2026-12-18 after the first fresh2 draw (no data opened): most Mint-ChIP-seq ENCODE replicates
+                # hold the runs of several SRX, so 50 of 50 tries failed the replicate test; keep only rows whose
+                # ChIP-Atlas runs equal all the runs of the ENCODE experiment (necessary for that test)
+                m &= pd.Series([set(str(a).split(";")) == set(str(b).split(";"))
+                                for a, b in zip(ce.runs_ca, ce.runs_enc)], index=ce.index)
         c = ce[m]
         # assay order inside a class is a preference: the first assay is tried first
         order = []
@@ -152,7 +187,23 @@ def pick(ce, classes, seed, exclude_exp=(), exclude_cell=(), log=None):
     return pd.DataFrame(out)
 
 
-if __name__ == "__main__" and sys.argv[1] == "fresh":
+if __name__ == "__main__" and sys.argv[1] == "fresh2":
+    src, outdir, mint_list = sys.argv[2:5]
+    CHECK_BAM_FASTQS = True
+    MINT_EXP |= set(pd.read_csv(mint_list, sep="\t").enc_exp)
+    ce = pd.read_csv(src, sep="\t", low_memory=False)
+    ce["cell_type"] = ce["cell_key"]
+    used = pd.concat([pd.read_csv(f"{outdir}/{f}", sep="\t") for f in ("dev_pairs.tsv", "heldout_pairs.tsv",
+                                                                        "fresh_pairs.tsv")])
+    cal = pd.read_csv(f"{outdir}/fraglen_calib.tsv", sep="\t")
+    cao = pd.read_csv(f"{outdir}/caonly_pairs.tsv", sep="\t")
+    ce = ce[~ce.exp_id_ca.isin(set(cal.srx) | set(cao.srx) | set(used.srx))]
+    log = []
+    fresh2 = pick(ce, CLASSES_FRESH2, 20261218, exclude_exp=set(used.enc_exp) | set(cal.enc_exp.dropna()),
+                  exclude_cell=set(used.cell_type), log=log)
+    fresh2.to_csv(f"{outdir}/fresh2_pairs.tsv", sep="\t", index=False)
+    pd.DataFrame(log).to_csv(f"{outdir}/select_log_fresh2.tsv", sep="\t", index=False)
+elif __name__ == "__main__" and sys.argv[1] == "fresh":
     src, outdir = sys.argv[2], sys.argv[3]
     ce = pd.read_csv(src, sep="\t", low_memory=False)
     ce["cell_type"] = ce["cell_key"]

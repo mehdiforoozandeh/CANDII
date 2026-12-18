@@ -26,6 +26,8 @@ for f in sorted(glob.glob(f"{out}/*.{tag}.metrics.tsv")):
     d["t2_rebuilt_equal_min"] = min(c["t2_decoder"]["share_bases_rebuilt_equal"] for c in ch)
     d["ref_share_off_modal_span"] = m["ref_share_off_modal_span"]
     d["t3_reads_over_ref_reads"] = sum(c["t3_decoder"]["reads"] for c in ch) / sum(c["ref_reads"] for c in ch)
+    d["L_t2"] = m.get("L_t2_decoder", m["L_ref_modal_span"])      # FRESH2.md: the track 2 decoder span
+    d["t2_reads_over_ref_reads"] = sum(c["t2_decoder"]["reads"] for c in ch) / sum(c["ref_reads"] for c in ch)
     d["seconds_total"] = m["timing"]["total"]
     rows.append(d)
 D = pd.concat(rows, ignore_index=True)

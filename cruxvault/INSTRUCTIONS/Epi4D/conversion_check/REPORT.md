@@ -116,6 +116,17 @@ Full record: `FRESH.md`. The combined recipe (the near-repeat mask plus a fragme
 - **Cost of route B** (the FASTQ prefix step): 8 to 18 min per experiment on 16 CPUs, 131 to 326 MB streamed, nothing stored.
 - **Proposed fixes, not applied**: build the check's reference from the SRX's own runs only; decode with a long span (a high quantile of the span distribution); else align ChIP-Atlas Mint-ChIP-seq from FASTQ. A fix needs a new fresh batch.
 
+## Second fresh held-out results (2026-12-18)
+
+Full record: `FRESH2.md`. The recipe was revised once more (the decoder span from the read-count knee of the coverage, `METHODS.md` section 3, step 3), written down, and then tested once on 7 new ENCODE-linked ChIP-seq pairs, genome-wide, under the frozen rule. The selection rule now also requires every FASTQ of the reference BAM to carry an SRA run of the SRX. Sources: `results/fresh2_verdict.tsv`, `results/fresh2_side.tsv`, `results/fresh2_regress.tsv`.
+
+- **5 of 7 pairs pass**: H3K9me3 SE 36, POLR2A PE, CTCF SE 50, H3K4me3 SE 76, H3K4me1 PE. Two independent scripts agreed. Both Mint-ChIP-seq pairs fail.
+- **The decoder fault is fixed.** Track 2 decoded 0.997 to 1.006 reads per true read on all 7 pairs. On the spent Mint-ChIP-seq pair it went from 1.36 to 1.00, its track 2 from 1.22x to 0.48x the floor, and the pair now passes.
+- **Regression on the 20 spent pairs: no pass became a fail** (17 passed before, 18 now). 17 pairs kept their spans and reproduced every deciding metric exactly.
+- **H3K36me3 Mint-ChIP-seq (SRX11159914) fails both tracks** (2.28x and 2.81x the floor). The main cause is d: route C gave 120 bp against ENCODE's 240 bp. With the reference's own d, track 2 passes and track 3 is still 1.34x the floor.
+- **H3K27ac Mint-ChIP-seq (SRX11167263) fails track 3 by a small margin** (1.02x the floor, background 0.92); d is within 5%, and the reference's own d does not rescue it (1.07x). The cause was not found.
+- **Production size**: 0 of the 10,941 kept ChIP-Atlas ChIP-seq and control measurements are Mint-ChIP-seq (ENA text; no kept measurement has an ENCODE link). 2,306 (21.1%) have variable read length in ENA metadata; the knee rule handles them from the bigWig. A FASTQ fallback for Mint-ChIP-seq would cover 0 kept measurements.
+
 ## Which failures were fixed, and the gain of each
 
 Each step below adds one fix to the previous one. The values are medians over the six ChIP-seq pairs, for track 3: nMSE over its floor, peak mass ratio, summit ratio. Sources: `results/variants_pilot.tsv` (first row), `results/variants_it3.tsv` (other rows).

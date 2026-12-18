@@ -152,6 +152,10 @@ def main():
                     "as the side kinds 'model' and 'median', with the --extra-variants only (FRESH.md)")
     ap.add_argument("--extra-variants", default="localp1", help="variants built for the side kinds of --d-table; the seed "
                     "stays 17 + the index of the variant in --variants")
+    ap.add_argument("--knee-span", action="store_true", help="decoder span of track 2 and of track 3 by the read-count "
+                    "knee (recipe.knee_L) on the last chromosome, from the metadata read length; it replaces the modal "
+                    "span of the BAM (track 2) and best_L (track 3) for the decoder, the mask class and the boxes "
+                    "(FRESH2.md; METHODS.md section 3, step 3)")
     ap.add_argument("--mapq-mask-dir", default="", help="directory of lowmapq_k<K>.bed.gz (xs_mask.py, gap 6); decoded "
                     "reads whose leftmost base is masked are dropped (METHODS.md section 3, step 4b)")
     a = ap.parse_args()
@@ -237,6 +241,21 @@ def main():
     D21, _ = R.denormalize(R.bw_chrom(bw, chroms[-1]), N_ca)
     L_ca, tried = R.best_L(D21, L_ca0)
     meta["L_ca_metadata"] = L_ca0; meta["L_ca_fit"] = L_ca; meta["L_ca_tried"] = {str(k): v for k, v in tried.items()}
+    L_t2 = L_ref
+    if a.knee_span:
+        # FRESH2.md: one rule for both tracks, from the coverage and the metadata read length only
+        meta["L_ca_bestL"] = L_ca
+        L_ca, curve3, end3 = R.knee_L(D21, L_ca0)
+        c = chroms[-1]; st, en = reads[c][0], reads[c][1]
+        G = bam.get_reference_length(c)
+        c_emu = sig6(coverage(st, en, G) * (1e6 / N_ref)).astype(np.float32).astype(np.float64)
+        mn_emu = float(np.float32(sig6(np.array([1e6 / N_ref]))[0]))
+        L_t2, curve2, end2 = R.knee_L(R.denormalize(c_emu, 1e6 / mn_emu)[0], L_ca0)
+        del c_emu
+        meta["L_ca_fit"] = L_ca
+        meta["knee"] = dict(L_t2=L_t2, L_t3=L_ca, t2_at_scan_end=end2, t3_at_scan_end=end3,
+                            t2_curve={str(k): v for k, v in curve2.items()}, t3_curve={str(k): v for k, v in curve3.items()})
+    meta["L_t2_decoder"] = L_t2
     del D21
     meta["timing"]["fit_L"] = time.time() - t1
 
@@ -260,12 +279,12 @@ def main():
         D2, share2 = R.denormalize(c_emu, 1e6 / mn_emu)
         cm["t2_integer_share"] = share2
         cm["t2_denorm_equal_true_cov"] = float((D2 == Demu).mean())
-        n2, st2 = R.decode(D2, L_ref)
+        n2, st2 = R.decode(D2, L_t2)
         true_left = np.bincount(st, minlength=G)[:G]
         cm["t2_decoder"] = st2
         cm["t2_decoded_vs_true_leftmost_abs_err_per_read"] = float(np.abs(n2 - true_left).sum() / max(st.size, 1))
         if a.mapq_mask_dir:
-            mq2, k2 = mapq_mask(a.mapq_mask_dir, c, G, L_ref)
+            mq2, k2 = mapq_mask(a.mapq_mask_dir, c, G, L_t2)
             cm["t2_masked_share"] = float(n2[mq2].sum() / max(n2.sum(), 1)); meta["mapq_k_t2"] = k2
             n2 = np.where(mq2, 0, n2).astype(np.int32); del mq2
         del Demu, c_emu
@@ -295,7 +314,7 @@ def main():
         print(f"[{time.strftime('%T')}] decoded {c}: t2 {st2} | t3 {st3}", flush=True)
 
     # fragment length estimated from each track's own decoded positions (no strand needed)
-    d_est = {tk: est_d_from_positions(est_acc[tk], L) for tk, L in (("t2", L_ref), ("t3", L_ca))}
+    d_est = {tk: est_d_from_positions(est_acc[tk], L) for tk, L in (("t2", L_t2), ("t3", L_ca))}
     meta["d_est"] = d_est
     meta["autocorr_t3_head"] = est_acc["t3"][:600].round(1).tolist()
 
@@ -307,7 +326,7 @@ def main():
         def dense(pc):
             z = np.zeros(G, np.int32); z[pc[0]] = pc[1]; return z
         n2, n3 = dense(decoded[c][0]), dense(decoded[c][1])
-        tracks = [("t2", n2, L_ref), ("t3", n3, L_ca)]
+        tracks = [("t2", n2, L_t2), ("t3", n3, L_ca)]
         # duplicate cap: at most `cap` reads per leftmost position (the de-duplication the pipelines differ in)
         for cap in a.caps:
             tracks.append((f"t3cap{cap}", np.minimum(n3, cap), L_ca))
