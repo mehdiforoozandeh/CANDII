@@ -78,3 +78,9 @@ Each entry: the choice, the options, the reason, the date.
     exclusions as the base runs.** The run folder is under the lead's scratch folder
     (`runs/base_mm_nd_leave_one/seed0`); the config is `config_leave_one.json` (the base config plus
     `mask_scheme: leave_one`, `mask_loo_prob: 0.25`).
+
+12. **2026-12-18. Scoring arrays: 2 CPUs, 10 minutes a task.** A probe of the "all visible" level
+    with the lead's kit took 3 min 12 s and reproduced the step 1 row of the same experiment to the
+    last digit (0.797265, 0.829200, 0.888559, 0.845917), so the step 1 rows serve as the baseline
+    for the 21 rich-cell experiments, and the baseline array covers the other 22 only. The two arm
+    arrays wait on the training job (`afterok`). Reserved in all: 120.6 of 135 CPU-h.
