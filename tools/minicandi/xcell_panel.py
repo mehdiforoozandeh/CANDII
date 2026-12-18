@@ -1,12 +1,16 @@
 """t434 lead: a reference panel of training cell types, read by attention INSIDE the model.
 
 Data side (`OnionDataset`, config key `xcell_panel`; absent = today's batches, bit for bit):
-  x_panel       float32 [L, A, R]: counts x 1e6 / depth_reads (the Average's units) of track a in
-                training cell r, at the window's bins. R = the training cells of `train_base`
-                (sorted), the cells the leave-one-cell-out Average sums over. Only `train_base`
-                views (training rows) are read, so no validation or blind track enters.
-  x_panel_mask  bool [A, R]: cell r holds track a as a training track. The window's OWN cell is
-                always False and its values 0, so the cell being predicted never enters its panel.
+  x_panel       float32 [L, N]: counts x 1e6 / depth_reads (the Average's units) of panel track j
+                at the window's bins. The N panel tracks are the training tracks of `train_base`
+                (the tracks the leave-one-cell-out Average sums over), in a fixed order. Only
+                `train_base` views (training rows) are read, so no validation or blind track enters.
+  x_panel_track int64 [N]: the track (assay) index of panel track j.
+  x_panel_cell  int64 [N]: the index of its cell type among the R panel cell types (sorted).
+  x_panel_mask  bool [N]: panel track j may be used. The tracks of the window's OWN cell are
+                always False and their values 0, so the cell being predicted never enters its panel.
+The panel is stored per track, not as a dense [A, R] table, because only about 1 in 6 (assay, cell
+type) pairs is measured: the dense form made the forward pass 2.5 times the base model's.
 In mode train every window reads its L bins per panel track. In the other modes (prediction walks
 the chromosome in order) the panel is read in blocks of BLOCK bins and windows are cut from the
 block, which reads each track once per block.
@@ -106,14 +110,17 @@ class Panel:
         return self._blk[2][start - b0:start - b0 + L]
 
     def window(self, cell: str, chrom: str, start: int, L: int) -> dict:
-        x = np.zeros((L, self.A, self.R), np.float32)
-        x[:, self.t_idx, self.c_idx] = self.rates(chrom, start, L)
-        mask = self.mask_all.copy()
+        x = np.ascontiguousarray(self.rates(chrom, start, L), dtype=np.float32)
+        mask = np.ones(len(self.mids), bool)
         own = self.ci.get(cell)
         if own is not None:
-            x[:, :, own] = 0.0
-            mask[:, own] = False
-        return {"x_panel": torch.from_numpy(x), "x_panel_mask": torch.from_numpy(mask)}
+            mine = self.c_idx == own
+            x = x.copy()
+            x[:, mine] = 0.0
+            mask[mine] = False
+        return {"x_panel": torch.from_numpy(x), "x_panel_mask": torch.from_numpy(mask),
+                "x_panel_track": torch.from_numpy(self.t_idx.copy()),
+                "x_panel_cell": torch.from_numpy(self.c_idx.copy())}
 
 
 # ------------------------------------------------------------------------------- model side
@@ -146,43 +153,56 @@ class PanelAttention(nn.Module):
         self.t_local = nn.Parameter(t0[:, None, None].repeat(1, heads, n_tracks))
         self.t_region = nn.Parameter(t0[:, None, None].repeat(1, heads, n_tracks))
 
-    @staticmethod
-    def _metric(diff2: torch.Tensor, shared: torch.Tensor, w: torch.Tensor) -> torch.Tensor:
-        """sum_s w[h, s] shared diff2 / sum_s w[h, s] shared: [B, L, S, R] -> [B, H, L, R]."""
-        num = torch.einsum("blsr,hs->bhlr", diff2 * shared, w)
-        den = torch.einsum("blsr,hs->bhlr", shared, w)
-        return num / den.clamp_min(1e-6)
+    def forward(self, u_t, vis, x_panel, m_panel, t_idx, c_idx, n_cells: int | None = None):
+        # u_t, vis [B, L, A]; x_panel [B, L, N]; m_panel [B, N]; t_idx, c_idx [N] (track and cell
+        # type of panel track j). Every sum over "the tracks of cell r" or "the cells that hold
+        # a" is a product with a one-hot matrix, so the work is in [B, L, N], not [B, L, A, R].
+        B, L, A = u_t.shape
+        H = self.H
+        N = t_idx.shape[0]
+        R = int(n_cells) if n_cells is not None else (int(c_idx.max()) + 1 if N else 1)
+        dt = u_t.dtype
+        x = x_panel.to(dt).clamp_min(0)
+        u_r = torch.log1p(SCALE * x)                                             # [B, L, N]
+        m = m_panel.to(dt)                                                       # [B, N]
+        v = vis.to(dt)
+        cell1h = F.one_hot(c_idx, R).to(dt)                                      # [N, R]
+        trk1h = F.one_hot(t_idx, A).to(dt)                                       # [N, A]
 
-    def forward(self, u_t, vis, x_panel, m_panel):
-        # u_t, vis [B, L, A]; x_panel [B, L, A, R]; m_panel [B, A, R]
-        x = x_panel.float().clamp_min(0)
-        u_r = torch.log1p(SCALE * x)
-        m = m_panel.to(x.dtype)                                                  # [B, A, R]
-        v = vis.to(x.dtype)
+        def by_cell(w):                       # [H, A] -> [N, H * R]: w[h, t_j] where r == r_j
+            return (w[:, t_idx].t()[:, :, None] * cell1h[:, None, :]).reshape(N, H * R)
+
+        def per_track(t):                     # [H, A] -> [H * R, N]: t[h, t_j] where r == r_j
+            return (t[:, t_idx][:, None, :] * cell1h.t()[None]).reshape(H * R, N)
+
         # local scale: masked moving average of the query, plain moving average of the keys
         vt = _pool(v, self.pool)
         ut = _pool(u_t * v, self.pool) / vt.clamp_min(1e-6)
         ur = _pool(u_r, self.pool)
-        sh_l = (vt > 0).to(x.dtype)[..., None] * m[:, None]                     # [B, L, A, R]
-        d_loc = self._metric((ut[..., None] - ur) ** 2, sh_l, F.softplus(self.w_local))
-        # region scale: the window's mean squared difference over visible bins
-        sh_r = v[..., None] * m[:, None]
-        num = ((u_t[..., None] - u_r) ** 2 * sh_r).sum(1)                       # [B, A, R]
-        den = sh_r.sum(1)
-        q = (den > 0).to(x.dtype)                                                # shared s
-        wr = F.softplus(self.w_region)
-        d_reg = (torch.einsum("bsr,hs->bhr", q * num / den.clamp_min(1.0), wr)
-                 / torch.einsum("bsr,hs->bhr", q, wr).clamp_min(1e-6))           # [B, H, R]
-        hold = m_panel.bool()[:, None]                                           # [B, 1, A, R]
+        sh_l = (vt > 0).to(dt)[:, :, t_idx] * m[:, None]                         # [B, L, N]
+        wl = by_cell(F.softplus(self.w_local))
+        d_loc = ((sh_l * (ut[:, :, t_idx] - ur) ** 2) @ wl) / (sh_l @ wl).clamp_min(1e-6)  # [B, L, HR]
+        # region scale: the window's mean squared difference over visible bins, per panel track
+        vj = v[:, :, t_idx] * m[:, None]                                         # [B, L, N]
+        num = ((u_t[:, :, t_idx] - u_r) ** 2 * vj).sum(1)                        # [B, N]
+        den = vj.sum(1)
+        q = (den > 0).to(dt)
+        wr = by_cell(F.softplus(self.w_region))
+        d_reg = ((q * num / den.clamp_min(1.0)) @ wr) / (q @ wr).clamp_min(1e-6)  # [B, HR]
+        hold = m_panel.bool()[:, None].expand(B, L, N)
+        gidx = t_idx[None, None].expand(B, L, N)
         feats = []
         for g in range(self.G):
-            tl, tr = F.softplus(self.t_local[g]), F.softplus(self.t_region[g])  # [H, A]
-            dist = (torch.einsum("bhlr,ha->blar", d_loc, tl)
-                    + torch.einsum("bhr,ha->bar", d_reg, tr)[:, None])           # [B, L, A, R]
+            dist = d_loc @ per_track(F.softplus(self.t_local[g])) \
+                + (d_reg @ per_track(F.softplus(self.t_region[g])))[:, None]     # [B, L, N]
             s = (-dist).masked_fill(~hold, float("-inf"))
-            p = torch.nan_to_num(torch.softmax(s, dim=-1), nan=0.0) * hold
-            feats += [torch.log1p((p * x).sum(-1)), (p * u_r).sum(-1), (p * dist).sum(-1)]
-        anyc = m_panel.bool().any(-1).to(x.dtype)[:, None].expand_as(feats[0])
+            top = torch.full((B, L, A), float("-inf"), dtype=dt, device=s.device)
+            top = top.scatter_reduce(2, gidx, s.detach(), "amax", include_self=True)
+            e = torch.exp(s - top[:, :, t_idx].clamp_min(-1e30)) * m[:, None]    # 0 where not held
+            p = e / (e @ trk1h)[:, :, t_idx].clamp_min(1e-30)                    # softmax per assay
+            feats += [torch.log1p((p * x) @ trk1h), (p * u_r) @ trk1h,
+                      (p * dist.masked_fill(~hold, 0.0)) @ trk1h]
+        anyc = ((m @ trk1h) > 0).to(dt)[:, None].expand(B, L, A)
         return torch.stack(feats + [anyc], dim=-1)
 
 
@@ -217,7 +237,8 @@ if MM is not None:
             depth = torch.exp2(batch["c_in"][..., LOG2_DEPTH_COL].float())       # [B, A]
             rate = x * (1e6 / depth.clamp_min(1.0))[:, None, :]
             u_t = torch.log1p(SCALE * rate) * vis
-            return self.panel_attn(u_t, vis, batch["x_panel"], batch["x_panel_mask"])
+            return self.panel_attn(u_t, vis, batch["x_panel"], batch["x_panel_mask"],
+                                   batch["x_panel_track"][0], batch["x_panel_cell"][0])
 
         def _add_panel(self, module, inputs, out):
             if self._pf is None:

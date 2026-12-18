@@ -163,7 +163,9 @@ for m in ("mse", "gwcorr"):
 E.round(4).to_csv(H + "per_experiment.tsv", sep="\t")
 sets = {"all 43 model experiments": E.index, **{g: E.index[E.group == g] for g in sorted(E.group.unique())},
         "assay in <= 3 training cell types": E.index[E.n_train_cells_with_assay <= 3],
-        "assay in > 3 training cell types": E.index[E.n_train_cells_with_assay > 3]}
+        "assay in > 3 training cell types": E.index[E.n_train_cells_with_assay > 3],
+        "cell type with > 12 training assays": E.index[E.n_train_assays_in_cell > 12],
+        "cell type with <= 12 training assays": E.index[E.n_train_assays_in_cell <= 12]}
 rows = []
 for k, ix in sets.items():
     r = dict(set=k, n=len(ix), **{a: E.loc[ix, a].mean() for a in cols})

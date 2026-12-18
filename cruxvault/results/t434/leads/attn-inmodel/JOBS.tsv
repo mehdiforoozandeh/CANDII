@@ -3,3 +3,4 @@ t434_attn-inmodel_smoke	fir	11461018	-	12	0:30:00	6.0	2026-12-18T06:21:33Z
 t434_attn-inmodel_probe_pred	fir	11461026	0	2	1:00:00	2.0	2026-12-18T06:21:35Z
 t434_attn-inmodel_probe_base	fir	11461027	0	2	1:00:00	2.0	2026-12-18T06:21:36Z
 t434_attn-inmodel_probe_cmp	fir	11461028	0	1	0:10:00	0.2	2026-12-18T06:21:36Z
+t434_attn-inmodel_smoke2	fir	11463442	-	12	0:30:00	6.0	2026-12-18T06:36:27Z

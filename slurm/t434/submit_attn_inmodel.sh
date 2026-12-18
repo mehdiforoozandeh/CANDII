@@ -9,7 +9,9 @@
 #   bash slurm/t434/submit_attn_inmodel.sh train     the full run, seed 0 (TRAIN_TIME, TRAIN_CPUS)
 #   bash slurm/t434/submit_attn_inmodel.sh predict   cores of the 43 validation targets, pilot chromosomes
 #   bash slurm/t434/submit_attn_inmodel.sh score     pilot board: attention model, unchanged model seed 0,
-#                                                    and each blended with the ridge at model share 0.25
+#                                                    each blended with the ridge at model share 0.25, the
+#                                                    ridge alone, and the unchanged model seeds 1 and 2
+#                                                    (the seed-to-seed spread on the same board)
 #   DRY_RUN=1 prints the sbatch lines. SUFFIX=<s> gives a fresh job name for a retry.
 # Every job is recorded in cruxvault/results/t434/leads/attn-inmodel/JOBS.tsv; a recorded name is refused.
 set -euo pipefail
@@ -69,14 +71,14 @@ JB=$KIT/slurm/t434/attn_inmodel_job.sh
 [ "$DRY" = 1 ] || remote "test -e $CFG && test -e $JB" || die "kit $KIT is missing (push it first)"
 case "${1:-}" in
   smoke)
-    OUT=$X/runs/attn_smoke/seed0
+    OUT=$X/runs/attn_smoke$SX/seed0
     [ "$DRY" = 1 ] || remote "mkdir -p $OUT"
     submit "t434_attn-inmodel_smoke$SX" - 1 12 0:30:00 48000M "" "EXTRA_TRAIN_ARGS='--max-windows 2400'" \
       "$TRAINJ" "$KIT" "$CFG" "$T13" 0 "$OUT" cpu ;;
   probe)
     T=${PROBE_TASK:-0}
     submit "t434_attn-inmodel_probe_pred$SX" "$T" 1 2 1:00:00 8000M "$(dep "t434_attn-inmodel_smoke${SMOKE_SUFFIX:-}")" "" \
-      "$COREJ" predict "$KIT" "$X/runs/attn_smoke/seed0" val "$PILOT" "$W/targets.tsv" "$X/cores_probe" "$T13" "$EV"
+      "$COREJ" predict "$KIT" "$X/runs/attn_smoke${SMOKE_SUFFIX:-}/seed0" val "$PILOT" "$W/targets.tsv" "$X/cores_probe" "$T13" "$EV"
     submit "t434_attn-inmodel_probe_base$SX" "$T" 1 2 1:00:00 8000M "" "" \
       "$COREJ" predict "$KIT" "$O/runs_t434/base_mm_nd_trainonly/seed0" val "$PILOT" "$W/targets.tsv" "$X/cores_basecheck" "$T13" "$EV"
     submit "t434_attn-inmodel_probe_cmp$SX" "$T" 1 1 0:10:00 4000M "$(dep "t434_attn-inmodel_probe_base$SX")" "" \
@@ -93,11 +95,12 @@ case "${1:-}" in
       "$COREJ" predict "$KIT" "$X/runs/$RUNNAME/seed0" val "$PILOT" "$W/targets.tsv" "$X/cores" "$T13" "$EV" ;;
   score)
     # one-seed views: <view>/base_mm_nd_trainonly/ens_arithmetic/val -> that seed's cores
-    [ "$DRY" = 1 ] || remote "set -e; for v in attn base_s0; do mkdir -p $X/views/\$v/base_mm_nd_trainonly/ens_arithmetic; done
+    [ "$DRY" = 1 ] || remote "set -e; for v in attn base_s0 base_s1 base_s2; do mkdir -p $X/views/\$v/base_mm_nd_trainonly/ens_arithmetic; done
+      for k in 1 2; do ln -sfn $BASECORES/base_mm_nd_trainonly/seed\$k/val $X/views/base_s\$k/base_mm_nd_trainonly/ens_arithmetic/val; done
       ln -sfn $X/cores/$RUNNAME/seed0/val $X/views/attn/base_mm_nd_trainonly/ens_arithmetic/val
       ln -sfn $BASECORES/base_mm_nd_trainonly/seed0/val $X/views/base_s0/base_mm_nd_trainonly/ens_arithmetic/val"
-    A="attn:1:$X/views/attn base_s0:1:$X/views/base_s0 attn_ridge_0.25:0.25:$X/views/attn base_s0_ridge_0.25:0.25:$X/views/base_s0 ridge:0:$X/views/base_s0"
-    submit "t434_attn-inmodel_score$SX" "${TASKS:-0-42}%24" "${NTASKS:-43}" 2 "${SCORE_TIME:-0:20:00}" 8000M \
+    A="attn:1:$X/views/attn base_s0:1:$X/views/base_s0 attn_ridge_0.25:0.25:$X/views/attn base_s0_ridge_0.25:0.25:$X/views/base_s0 ridge:0:$X/views/base_s0 base_s1:1:$X/views/base_s1 base_s2:1:$X/views/base_s2"
+    submit "t434_attn-inmodel_score$SX" "${TASKS:-0-42}%24" "${NTASKS:-43}" 2 "${SCORE_TIME:-0:15:00}" 8000M \
       "$(dep "t434_attn-inmodel_core_s0${CORE_SUFFIX:-}" afterany)" "" "$JB" score "$KIT" "$PILOT" pilot "'$A'" ;;
   *) die "usage: submit_attn_inmodel.sh smoke|probe|train|predict|score" ;;
 esac

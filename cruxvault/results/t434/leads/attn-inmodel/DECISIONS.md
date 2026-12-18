@@ -33,3 +33,19 @@ Each entry: the choice, the options, the reason, the date.
    (c) one precomputed panel file. Reason: the first smoke run wrote no training step in 10 minutes.
    The panel reads about 305 count files per window and the dataset keeps at most 256 open, so every
    window reopened every file. (a) is one configuration line and changes no code.
+8. **Panel stored per track, attention as matrix products** (2026-12-18). Options: (a) keep the
+   dense table of 36 assays by 52 cell types per bin; (b) store the measured tracks only (about 305)
+   with their assay and cell-type indices, and write each sum as a product with a one-hot matrix.
+   Reason: with (a) the smoke run took 1.09 s per training step against 0.66 s for the unchanged
+   model, and one validation target did not finish chromosome 1 in 1 hour against 15 minutes. About
+   1 in 6 table cells is measured. (b) gives the same numbers (test
+   `test_per_track_attention_equals_the_dense_table_form`) and its forward pass took 0.106 s
+   against 0.270 s on the laptop.
+9. **Seed spread on the same board** (2026-12-18). Options: (a) also score the unchanged model's
+   seeds 1 and 2 on the pilot board; (b) seed 0 only. Reason: scoring one arm costs about 20 s per
+   experiment, and the spread of three seeds is the yardstick for a one-seed difference.
+10. **Training run held** (2026-12-18). Options: (a) submit; (b) hold and return. Reason: the
+   coordinator relayed a new measurement (`../../xcell_attn/RIDGE_SPLIT.md` on the programme
+   branch): the ridge regression's gain comes from same-cell assays fitted with the cross-cell
+   mean, and the 5 nearest cell types add 0.002 on the board. The coordinator asked every lead that
+   had not yet submitted its training run to hold it for a PI ruling.
