@@ -35,6 +35,12 @@ export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=$T MKL_NUM_THREADS=
   OPENBLAS_NUM_THREADS=$T EIC_CLUSTER=fir
 export PYTHONPATH="$KIT/src:$KIT/tools:$KIT"
 F=$X/feat/seed$SEED; H=$X/heads/seed$SEED; S=$X/scores/seed$SEED
+TAB=""
+if [ -n "${FOLD:-}" ]; then      # the trunk trained with fold $FOLD of the training libraries left out
+  RUN=$X/fold/run_fold$FOLD/seed$SEED; LIBS=$X/fold/libs_fold$FOLD.tsv; STORE=""
+  TAB="--tables $X/fold/tables_fold$FOLD"
+  O=$X/fold/out$FOLD; F=$O/feat/seed$SEED; H=$O/heads/seed$SEED; S=$O/scores/seed$SEED
+fi
 PER=${PER:-1}                         # libraries per array task
 FIRST=$((${OFFSET:-0} + TASK * PER))
 IDS=$(seq $FIRST $((FIRST + PER - 1)))
@@ -56,17 +62,22 @@ case "$MODE" in
     $CH step1 --run "$RUN" --evalset "$EV" --libs "$LIBS" --task $FIRST --n-tasks $PER \
       --n-regions ${NREG:-64} --out $X/step1/seed$SEED --threads $T ;;
   step1b)           # imputation condition only, with the mean-accuracy sums; RUNNAME = run folder
-    RUN=/project/def-maxwl/mforooz/ONION/runs_t434/${RUNNAME:?}/seed$SEED
-    mkdir -p $X/step1b/${RUNNAME}_seed$SEED
+    [ -n "${FOLD:-}" ] || RUN=/project/def-maxwl/mforooz/ONION/runs_t434/${RUNNAME:?}/seed$SEED
+    D=$X/step1b/${RUNNAME:-fold${FOLD}}_seed$SEED
+    mkdir -p $D
     $CH step1 --run "$RUN" --evalset "$EV" --libs "$LIBS" --task $FIRST --n-tasks $PER --imp-only \
-      --n-regions ${NREG:-64} --out $X/step1b/${RUNNAME}_seed$SEED --threads $T ;;
+      --n-regions ${NREG:-64} --out $D --threads $T $TAB ;;
+  foldlibs)
+    $CH libs --run "$RUN" --evalset "$EV" --out "$LIBS" $TAB --fold $X/fold/fold$FOLD.tsv
+    awk -F"\t" 'NR>1{n[$4]++; s[$4]+=$5} END{for(k in n) print k, n[k], "step1", s[k]}' "$LIBS" ;;
   extract)
     mkdir -p $F
     $CH extract --run "$RUN" --evalset "$EV" --libs "$LIBS" --task $FIRST --n-tasks $PER --out $F \
-      --threads $T --store "$STORE" --train-windows ${TRAIN_WINDOWS:-48} ;;
+      --threads $T --store "$STORE" --train-windows ${TRAIN_WINDOWS:-48} $TAB ${ROLE:+--role $ROLE} ;;
   fit)
     $CH fit --feat $F --libs "$LIBS" --out $H --threads $T --seed $SEED ${HEADS:+--heads $HEADS} \
-      ${EPOCHS:+--epochs $EPOCHS} ;;
+      ${EPOCHS:+--epochs $EPOCHS} ${FIT_ROLE:+--fit-role $FIT_ROLE} \
+      ${HELD_EVERY:+--held-every $HELD_EVERY} ;;
   score)
     for i in $IDS; do
       $CH score --feat $F --heads $H --evalset "$EV" --libs "$LIBS" --task $i --out $S \

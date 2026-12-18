@@ -22,3 +22,5 @@ t434_calibration_score3_s1	fir	11496659	0-8	1	0:40:00	6.00	2026-12-18T09:07:24Z
 t434_calibration_score3_s2	fir	11496661	0-8	1	0:40:00	6.00	2026-12-18T09:07:24Z
 t434_calibration_seen_trainonly_s0	fir	11502796	0-3	4	0:22:00	5.87	2026-12-18T09:50:55Z
 t434_calibration_seen_trainval_s0	fir	11502797	0-3	4	0:22:00	5.87	2026-12-18T09:50:55Z
+t434_calibration_fold0_average	fir	11504923	-	3	0:30:00	1.50	2026-12-18T10:15:17Z
+t434_calibration_fold0_train_s0	fir	11504930	-	12	6:15:00	75.00	2026-12-18T10:15:17Z

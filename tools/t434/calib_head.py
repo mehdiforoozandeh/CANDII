@@ -68,7 +68,7 @@ class Frozen:
     """The frozen run, its dataset in val mode (reads training and validation rows), and a hook
     that keeps the head features of the last forward."""
 
-    def __init__(self, run, evalset, threads=None):
+    def __init__(self, run, evalset, threads=None, tables=None):
         import torch
         from minicandi.registry import load_run
         from minicandi.dataset import OnionDataset
@@ -85,7 +85,9 @@ class Frozen:
                     "allow_blind": False})
         cfg.setdefault("batch_size", 8)
         self.cfg, self.L, self.rb = cfg, L, rb
-        self.ds = OnionDataset(self.ev["tables_dir"], "val", cfg, seed=0)
+        # `tables`: the fold's tables for a trunk trained with libraries left out (the left-out
+        # tracks are `val` rows there, so they are in no training set and not in the average)
+        self.ds = OnionDataset(tables or self.ev["tables_dir"], "val", cfg, seed=0)
         self._h = {}
         self.model.head_mlp.register_forward_hook(lambda m, i, o: self._h.__setitem__("h", o))
 
@@ -307,7 +309,7 @@ _FZ = {}
 def frozen(a):
     """One model and dataset per process (several libraries per array task)."""
     if "fz" not in _FZ:
-        _FZ["fz"] = Frozen(a.run, a.evalset, a.threads)
+        _FZ["fz"] = Frozen(a.run, a.evalset, a.threads, getattr(a, "tables", "") or None)
     return _FZ["fz"]
 
 
@@ -413,7 +415,7 @@ def cmd_libs(a) -> int:
     """LIBS.tsv: every validation imputation target of the regime (with the evalset's inputs) and
     every training track's base view (`train_base`); `step1` = 1 on all validation targets and on
     one training library per assay (cells in turn), the subset of the forward-pass check."""
-    fz = Frozen(a.run, a.evalset, 1)
+    fz = Frozen(a.run, a.evalset, 1, a.tables or None)
     rows = []
     eb = fz.eval_base()
     n_diff = 0
@@ -438,6 +440,12 @@ def cmd_libs(a) -> int:
             continue                                  # no other assay in the cell: no imputation
         rows.append({"target": m, "assay": a_, "cell": c, "role": "train",
                      "inputs": ",".join(ins), "step1": 0})
+    if a.fold:                  # the left-out libraries: role `fold`, inputs by the same rule
+        for l in read_libs(a.fold):
+            assert (l["cell"], l["assay"]) not in eb, f"{l['target']} is still a training track"
+            ins = sorted(m2 for (c2, a2), m2 in eb.items() if c2 == l["cell"])
+            rows.append({"target": l["target"], "assay": l["assay"], "cell": l["cell"],
+                         "role": "fold", "inputs": ",".join(ins), "step1": 1})
     tr = [r for r in rows if r["role"] == "train"]
     # one training library per assay, rotating over cells so that cells differ
     by = {}
@@ -462,7 +470,7 @@ def cmd_libs(a) -> int:
 
 def cmd_extract(a) -> int:
     fz = frozen(a)
-    libs = read_libs(a.libs)
+    libs = [l for l in read_libs(a.libs) if not a.role or l["role"] == a.role]
     if a.task >= len(libs):
         print(f"[extract] no library {a.task}")
         return 0
@@ -533,9 +541,9 @@ def load_feat(d, sub=1):
             np.asarray(z["n"][sl], np.float64), np.asarray(z["y"][sl], np.float64))
 
 
-def split_train(libs):
-    tr = sorted([l for l in libs if l["role"] == "train"], key=lambda l: (l["assay"], l["cell"]))
-    held = {l["target"] for i, l in enumerate(tr) if i % 5 == 2}
+def split_train(libs, role="train", every=5):
+    tr = sorted([l for l in libs if l["role"] == role], key=lambda l: (l["assay"], l["cell"]))
+    held = {l["target"] for i, l in enumerate(tr) if i % every == 2}
     return [l for l in tr if l["target"] not in held], [l for l in tr if l["target"] in held]
 
 
@@ -544,7 +552,7 @@ def cmd_fit(a) -> int:
     torch.manual_seed(a.seed)
     torch.set_num_threads(int(a.threads or 1))
     libs = read_libs(a.libs)
-    fit_libs, held_libs = split_train(libs)
+    fit_libs, held_libs = split_train(libs, a.fit_role, a.held_every)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -782,10 +790,14 @@ def main(argv=None) -> int:
         p.add_argument("--store", default="")
         p.add_argument("--limit-tiles", type=int, default=0)
         p.add_argument("--imp-only", action="store_true")
+        p.add_argument("--tables", default="")
+        p.add_argument("--role", default="")
     p = sub.add_parser("libs")
     p.add_argument("--run", required=True)
     p.add_argument("--evalset", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--tables", default="")
+    p.add_argument("--fold", default="")
     p = sub.add_parser("fit")
     p.add_argument("--feat", required=True)
     p.add_argument("--libs", required=True)
@@ -797,6 +809,8 @@ def main(argv=None) -> int:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--threads", type=int, default=0)
     p.add_argument("--eval-bins", type=int, default=400000)
+    p.add_argument("--fit-role", default="train")
+    p.add_argument("--held-every", type=int, default=5)
     p = sub.add_parser("score")
     p.add_argument("--feat", required=True)
     p.add_argument("--heads", required=True)
