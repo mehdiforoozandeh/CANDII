@@ -1,0 +1,601 @@
+{
+ "config": {
+  "_masking_lead": "base_mm_nd_trainonly plus mask_scheme leave_one at mask_loo_prob 0.25 (the board's leave-one-assay-out task in a quarter of windows); everything else equal",
+  "_t408": "Max measurement-model v2 head on the t401 recipe; everything else equals recipe/t401/combo_w2x_ext.json",
+  "average_h5": "/scratch/mforooz/t434/aux/eic_v1_3_nd_average.h5",
+  "average_input": true,
+  "base_depth": "native",
+  "batch_size": 8,
+  "context_bins": 1024,
+  "control_input": true,
+  "count_transform": "pearson",
+  "covariate_injection": "film",
+  "dna": "own",
+  "heldout_loss": {
+   "batches": 16,
+   "every": 20
+  },
+  "lr": 0.001,
+  "mask_loo_prob": 0.25,
+  "mask_mode": "token",
+  "mask_scheme": "leave_one",
+  "mm_dist": "gamma",
+  "mm_ref_extsize": 150.0,
+  "mm_size_rule": "moment",
+  "mm_track_table": "/project/def-maxwl/mforooz/ONION/runs_t434/mm_tracks_eic_v1_3_nd.tsv",
+  "model_file": "tools/minicandi/mm_head.py",
+  "nodedup_base_view": [
+   "DNase-seq"
+  ],
+  "param_budget": 1000000.0,
+  "predict_control": true,
+  "qc_on_input": false,
+  "rung": 4,
+  "scramble_all": false,
+  "scramble_covariates": false,
+  "simpler_than_base": null,
+  "skip_source": "both",
+  "train_halves": "pairs",
+  "two_step": false,
+  "windows_seen": 160000
+ },
+ "d_model": null,
+ "device": "cpu",
+ "done": true,
+ "dropped_defective": [
+  "ENCSR539TKY.pooled.uniform.base",
+  "ENCSR539TKY.pooled.uniform.crop36",
+  "ENCSR539TKY.pooled.uniform.crop50",
+  "ENCSR539TKY.pooled.uniform.depth0.125",
+  "ENCSR539TKY.pooled.uniform.depth0.25",
+  "ENCSR539TKY.pooled.uniform.depth0.50",
+  "ENCSR539TKY.pooled.uniform.mapq0",
+  "ENCSR539TKY.pooled.uniform.nodedup",
+  "ENCSR539TKY.pooled.uniform.se",
+  "ENCSR806XIU.br1.uniform.base",
+  "ENCSR806XIU.pooled.uniform.base",
+  "ENCSR806XIU.pooled.uniform.crop36",
+  "ENCSR806XIU.pooled.uniform.crop50",
+  "ENCSR806XIU.pooled.uniform.depth0.125",
+  "ENCSR806XIU.pooled.uniform.depth0.25",
+  "ENCSR806XIU.pooled.uniform.depth0.50",
+  "ENCSR806XIU.pooled.uniform.mapq0",
+  "ENCSR806XIU.pooled.uniform.nodedup"
+ ],
+ "flops_per_window": 1663819776.0,
+ "flops_per_window_forward": 587767808.0,
+ "git_sha": "unknown",
+ "heldout": {
+  "loci": [
+   [
+    "chr5",
+    3643957
+   ],
+   [
+    "chr12",
+    3513761
+   ],
+   [
+    "chr21",
+    1745611
+   ],
+   [
+    "chr10",
+    4707029
+   ],
+   [
+    "chrX",
+    4245885
+   ],
+   [
+    "chr20",
+    1048739
+   ],
+   [
+    "chr10",
+    4396509
+   ],
+   [
+    "chr6",
+    2325176
+   ],
+   [
+    "chr9",
+    3120319
+   ],
+   [
+    "chr4",
+    2108075
+   ],
+   [
+    "chr9",
+    899022
+   ],
+   [
+    "chr7",
+    2891567
+   ],
+   [
+    "chr10",
+    1968449
+   ],
+   [
+    "chr2",
+    6371880
+   ],
+   [
+    "chr7",
+    4489303
+   ],
+   [
+    "chrX",
+    666184
+   ],
+   [
+    "chr20",
+    2502495
+   ],
+   [
+    "chrX",
+    1407182
+   ],
+   [
+    "chr4",
+    3840764
+   ],
+   [
+    "chr12",
+    1879804
+   ],
+   [
+    "chr11",
+    1653423
+   ],
+   [
+    "chr18",
+    1505669
+   ],
+   [
+    "chr2",
+    297795
+   ],
+   [
+    "chr19",
+    560243
+   ],
+   [
+    "chr10",
+    5087454
+   ],
+   [
+    "chr5",
+    3008788
+   ],
+   [
+    "chr2",
+    3537091
+   ],
+   [
+    "chr12",
+    1250647
+   ],
+   [
+    "chr2",
+    3517681
+   ],
+   [
+    "chr6",
+    5711647
+   ],
+   [
+    "chr1",
+    7122608
+   ],
+   [
+    "chr12",
+    5206137
+   ],
+   [
+    "chr7",
+    4263145
+   ],
+   [
+    "chr5",
+    3705736
+   ],
+   [
+    "chr21",
+    1470087
+   ],
+   [
+    "chr2",
+    7890321
+   ],
+   [
+    "chr8",
+    4974159
+   ],
+   [
+    "chr5",
+    1026917
+   ],
+   [
+    "chr4",
+    3142596
+   ],
+   [
+    "chr10",
+    2577612
+   ],
+   [
+    "chr10",
+    995595
+   ],
+   [
+    "chr11",
+    2978282
+   ],
+   [
+    "chrX",
+    1090093
+   ],
+   [
+    "chr16",
+    276191
+   ],
+   [
+    "chr6",
+    1524540
+   ],
+   [
+    "chr8",
+    89076
+   ],
+   [
+    "chr1",
+    8611000
+   ],
+   [
+    "chr1",
+    3280863
+   ],
+   [
+    "chr9",
+    3497007
+   ],
+   [
+    "chr9",
+    3644693
+   ],
+   [
+    "chr16",
+    1346441
+   ],
+   [
+    "chr6",
+    5179601
+   ],
+   [
+    "chr2",
+    4890912
+   ],
+   [
+    "chr5",
+    789659
+   ],
+   [
+    "chr15",
+    3169247
+   ],
+   [
+    "chr2",
+    2225555
+   ],
+   [
+    "chr14",
+    3972787
+   ],
+   [
+    "chr12",
+    3140515
+   ],
+   [
+    "chr2",
+    499078
+   ],
+   [
+    "chr12",
+    2453471
+   ],
+   [
+    "chr10",
+    2476976
+   ],
+   [
+    "chr3",
+    6431927
+   ],
+   [
+    "chr9",
+    4652638
+   ],
+   [
+    "chr2",
+    766353
+   ],
+   [
+    "chr3",
+    2239764
+   ],
+   [
+    "chr7",
+    5543394
+   ],
+   [
+    "chr13",
+    3705109
+   ],
+   [
+    "chrX",
+    5009472
+   ],
+   [
+    "chr9",
+    24152
+   ],
+   [
+    "chr2",
+    7666417
+   ],
+   [
+    "chr22",
+    789057
+   ],
+   [
+    "chrX",
+    833572
+   ],
+   [
+    "chr19",
+    1414773
+   ],
+   [
+    "chr5",
+    4608104
+   ],
+   [
+    "chr10",
+    1774465
+   ],
+   [
+    "chr12",
+    2499808
+   ],
+   [
+    "chr1",
+    6542181
+   ],
+   [
+    "chr5",
+    1359178
+   ],
+   [
+    "chr1",
+    6998632
+   ],
+   [
+    "chrX",
+    15050
+   ],
+   [
+    "chr18",
+    1608690
+   ],
+   [
+    "chr8",
+    1897485
+   ],
+   [
+    "chr3",
+    1430411
+   ],
+   [
+    "chr4",
+    1139378
+   ],
+   [
+    "chr1",
+    3799214
+   ],
+   [
+    "chr19",
+    2237991
+   ],
+   [
+    "chr10",
+    4025664
+   ],
+   [
+    "chr9",
+    4302894
+   ],
+   [
+    "chr4",
+    463895
+   ],
+   [
+    "chr6",
+    5970193
+   ],
+   [
+    "chr15",
+    1094215
+   ],
+   [
+    "chr17",
+    2427748
+   ],
+   [
+    "chr16",
+    3279212
+   ],
+   [
+    "chr10",
+    5331092
+   ],
+   [
+    "chrX",
+    3287618
+   ],
+   [
+    "chr6",
+    1156088
+   ],
+   [
+    "chr7",
+    1204743
+   ],
+   [
+    "chr1",
+    3675589
+   ],
+   [
+    "chr8",
+    2490233
+   ],
+   [
+    "chr8",
+    1891510
+   ],
+   [
+    "chr6",
+    1100137
+   ],
+   [
+    "chr10",
+    173976
+   ],
+   [
+    "chr1",
+    9627826
+   ],
+   [
+    "chr5",
+    4080280
+   ],
+   [
+    "chr3",
+    1841800
+   ],
+   [
+    "chr13",
+    1165875
+   ],
+   [
+    "chr15",
+    2224900
+   ],
+   [
+    "chr19",
+    143655
+   ],
+   [
+    "chr3",
+    6481470
+   ],
+   [
+    "chr12",
+    1275615
+   ],
+   [
+    "chr2",
+    8589258
+   ],
+   [
+    "chr2",
+    2706438
+   ],
+   [
+    "chr4",
+    6646132
+   ],
+   [
+    "chr10",
+    2577493
+   ],
+   [
+    "chr21",
+    795054
+   ],
+   [
+    "chr8",
+    2495446
+   ],
+   [
+    "chr5",
+    4180872
+   ],
+   [
+    "chrX",
+    4393420
+   ],
+   [
+    "chr16",
+    712573
+   ],
+   [
+    "chr9",
+    1066768
+   ],
+   [
+    "chr4",
+    4559041
+   ],
+   [
+    "chr13",
+    3000745
+   ],
+   [
+    "chr4",
+    2947876
+   ],
+   [
+    "chr1",
+    8678223
+   ],
+   [
+    "chr17",
+    2497912
+   ],
+   [
+    "chr3",
+    4919808
+   ],
+   [
+    "chr7",
+    2241916
+   ],
+   [
+    "chr4",
+    2364324
+   ]
+  ],
+  "seed": 20261115,
+  "windows": 128
+ },
+ "host": "fc30625",
+ "last_heldout_loss": 1.068659240936555,
+ "last_train_loss": 1.091050386428833,
+ "n_resumes": 1,
+ "param_count": 993615,
+ "seed": 0,
+ "steps": 20000,
+ "tables": "/project/6014832/mforooz/ONION/tables/eic_v1_3",
+ "tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+ "torch": "2.6.0",
+ "total_steps": 20000,
+ "training_flops": 266211164160000.0,
+ "wall_seconds": 31172.767078876495,
+ "windows_seen": 160000,
+ "workers": 15
+}

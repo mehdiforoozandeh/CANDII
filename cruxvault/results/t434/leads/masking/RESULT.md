@@ -1,8 +1,8 @@
 # Lead: the training mask against the scored task
 
-Status on 2026-12-18: step 1 (no training) is complete. Step 2 (one seed with a changed mask) is
-training on Fir at about a third of the expected speed, and it is on course to hit its time limit
-near 46% of the steps (section 2b). No step 2 score exists.
+Status on 2026-12-18: complete. Step 1 (no training) ran on validation and on training experiments.
+Step 2 (one seed with a changed mask) trained in two jobs and is scored on the paired window
+sample. It showed no gain, so the rendered pilot board was not run.
 
 Terms. A **rich cell type** is a cell type with more than 12 training assays. The **board task** is
 the prediction of one hidden assay of a cell type with every other assay visible. **Thinning** is
@@ -11,12 +11,12 @@ H3K4me3, H3K4me1, H3K27ac, H3K27me3, H3K9me3, H3K36me3 and DNase-seq.
 
 ## 1. The answer
 
-The mismatch is supported in part. In rich cell types the model's accuracy stops rising once half
-of the other assays are visible; this held on 21 validation experiments and on 50 training
-experiments (seed 0). On validation experiments the broad active marks and H2A.Z were better with
-fewer assays visible, but this did not reproduce on training experiments, so no fair
-prediction-time rule follows from it. The step 2 run that trains on the board task in a quarter of
-its windows is not scored yet, so no gain is measured.
+The mismatch is real as a description, and it is not the cause of the weakness: the fix did not
+help. In rich cell types the model's accuracy stops rising once half of the other assays are
+visible (21 validation and 50 training experiments, seed 0). One seed trained with the board task
+in a quarter of its windows did not improve the rich cell types: the correlation at 800 bp changed
+by -0.007 (SE 0.006) over 21 experiments and the likelihood loss by +0.013 (SE 0.014), which is a
+tie, and the cell types with 4 or fewer assays were also a tie.
 
 ## 2. The comparison
 
@@ -59,30 +59,52 @@ earlier thinning result on validation targets (median correlation change -0.003,
 
 ### 2b. Step 2: one seed with the leave-one mask
 
-Not available yet, and the training job is on course to time out. After 59 minutes of training
-it had done 1,450 of 20,000 steps: 2.4 s a step, against 0.38 to 1.05 s a step for the six base runs
-(`sacct` elapsed times 2 h 6 min to 5 h 50 min) and 0.44 s for the 4x larger model of another lead
-on the same night. At 2.4 s a step the run needs about 13.5 h; its limit is 6 h 15 min, so it will
-stop near step 9,200. The cause is not determined. The changed mask adds at most about 8% of
-reads per window, so it does not explain a factor of 3. The node (fc30558) also ran many prediction
-tasks of other leads that read the same count tables, and another lead's training run was slow
-too (1.5 s a step), so contention on the node or on the file system is the likely cause. The job
-writes a checkpoint (`ckpt.pt`, `train_state.pt`) and `train.py` resumes from it, so a second job
-with a new name can finish the run; it was not submitted (order of the parent agent). The two arm
-scoring arrays wait on the job with `afterok` and will be cancelled if it times out.
+The run. `runs/base_mm_nd_leave_one/seed0` under the lead's scratch folder on Fir. The mask
+(`mask_scheme: leave_one`, `mask_loo_prob: 0.25`, off by default) hides exactly one assay and shows
+all the others in a quarter of the training windows, and uses the current mask in the other
+windows. The choice of a quarter was made on the training table only (`mixture_choice.tsv`): it
+raises the share of board-task windows in rich cell types from 0.4% to 25%, and it lowers the
+hidden assays per window by 16% (2.78 to 2.34). Everything else equals the base configuration
+(993,615 parameters, 160,000 windows, 20,000 steps, seed 0; `run_leave_one_s0.json`).
 
-The run is `runs/base_mm_nd_leave_one/seed0` under the lead's scratch folder on
-Fir (job 11484584). The mask (`mask_scheme: leave_one`, `mask_loo_prob: 0.25`, off by default)
-hides exactly one assay and shows all the others in a quarter of the training windows, and uses the
-current mask in the other windows. The choice of a quarter was made on the training table only
-(`mixture_choice.tsv`): it raises the share of board-task windows in rich cell types from 0.4% to
-25%, and it lowers the hidden assays per window by 16% (2.78 to 2.34).
+The run took two jobs. The first job (11484584) ran at about a third of the expected speed on its
+node and reached its limit of 6 h 15 min at step 11,233. The resume job (11503666, 16 CPUs, 64 GB)
+continued from the checkpoint ("resume: step 11233, windows 89864 of 160000") and finished in 3 h
+1 min. The resume restores the optimizer, the step and the random states, and the learning rate is
+a function of the step, so the schedule is the one of an unbroken run; the last logged learning
+rate (0.0001) equals the base run's.
 
-Scoring. Both models predict all 43 validation experiments with every other assay visible, on the
-same 900 pilot-chromosome windows as step 1 (jobs 11489635, 11489636, 11489639).
-`bash step2_collect.sh` fetches the rows and writes `step2_by_target.tsv` and `step2_summary.tsv`:
-the difference per experiment, and by cell-type size (4 or fewer, 5 to 8, 9 to 12, more than 12
-training assays) with the SE over experiments. One seed gives a direction, not a measured gain.
+Scoring (`step2_collect.sh`, `step2_analyze.py`, `step2_by_target.tsv`, `step2_summary.tsv`). Both
+models predicted all 43 validation experiments with every other assay visible, on the same 900
+windows of chr1, chr8 and chr21 as step 1. The baseline is the unchanged seed 0 through the same
+script; a repeat of one baseline row with the lead's code copy matched to the last digit. The
+difference is the new model minus the unchanged model, paired by experiment; the SE is over
+experiments. This is one seed and a count-level measure, not a board score. The parent agent
+reports a seed spread of 0.032 for the unchanged model on the pilot board, so only the paired
+differences are read here.
+
+| cell types by training assays | experiments | correlation at 800 bp, unchanged | new mask | difference (SE) | experiments better | likelihood loss, unchanged | new mask | difference (SE) | experiments better |
+|---|---|---|---|---|---|---|---|---|---|
+| more than 12 | 21 | 0.833 | 0.826 | -0.007 (0.006) | 10 of 21 | 1.528 | 1.541 | +0.013 (0.014) | 8 of 21 |
+| 9 to 12 | 5 | 0.648 | 0.653 | +0.005 (0.012) | 3 of 5 | 2.499 | 2.286 | -0.213 (0.145) | 4 of 5 |
+| 5 to 8 | 11 | 0.786 | 0.779 | -0.007 (0.009) | 5 of 11 | 1.792 | 1.790 | -0.001 (0.007) | 6 of 11 |
+| 4 or fewer | 6 | 0.782 | 0.793 | +0.011 (0.015) | 4 of 6 | 1.849 | 1.867 | +0.017 (0.017) | 2 of 6 |
+| all | 43 | 0.792 | 0.789 | -0.003 (0.004) | 22 of 43 | 1.753 | 1.737 | -0.016 (0.020) | 20 of 43 |
+
+Reading.
+
+1. **Rich cell types: no gain.** Every difference is inside its SE, and the sign is against the new
+   mask on both measures. Second route: the median difference is -0.002 in correlation and +0.003
+   in loss, and 10 of 21 experiments improved. The gate for the rendered pilot board (a gain in rich
+   cell types larger than its SE) is not met, so the board was not run.
+2. **Cell types with 4 or fewer assays: no harm shown.** The correlation rose by 0.011 (SE 0.015)
+   and the loss rose by 0.017 (SE 0.017). Both are ties.
+3. **Within the rich cell types by mark group** (`step2_summary.tsv`): broad active -0.003 (SE
+   0.011, 5 experiments), sharp active -0.010 (0.009, 4), other acetylation marks and H2A.Z 0.000
+   (0.005, 11), repressive -0.082 (1 experiment, H3K9me3). The two H2A.Z experiments rose by 0.016
+   and 0.028, and both stay below their level with no assay visible in step 1 (0.904 and 0.862).
+4. The held-out training loss in the two logs (1.069 for the new mask, 1.251 for the unchanged
+   model) is not a comparison: each run measures it under its own mask.
 
 ## 3. Breakdown by mark group (step 1)
 
@@ -196,38 +218,45 @@ Reading.
 
 ## 4. Proposal
 
-1. No change to the recipe now. Step 1 measures the model's count prediction, not the board.
-2. The model, in rich cell types, does not turn more visible assays into more accuracy beyond half
-   of them, and for broad active marks and H2A.Z the extra assays cost accuracy. This is consistent
-   with the finding that the neighbour-cell ridge regression gains from its per-target fit on
-   same-cell assays: the model under-uses the same inputs in the many-visible regime.
-3. If step 2 improves the rich cell types without a loss in cell types with 4 or fewer assays, the
-   proposal will be to train the three seeds with the leave-one mask and score them on the board.
-4. The stop-gap "show fewer assays at prediction time" is withdrawn. The rule chosen on training
-   experiments is "all assays visible" for every mark group (section 3c).
+1. **No change to the recipe and no change to the training mask.** A mask that trains the board
+   task in a quarter of the windows gave no gain where the mismatch predicted one. Do not train
+   seeds 1 and 2 with it. The flag stays in the code, off by default.
+2. **Drop "show fewer assays at prediction time".** The rule chosen on training experiments is "all
+   assays visible" for every mark group (section 3c).
+3. **What stands, for the model:** in rich cell types the model draws nothing from the second half
+   of the visible assays (validation and training experiments), while the ridge regression gains
+   from a per-target fit on the same assays. Showing the model the board task more often does not
+   change this. So the limit is more likely in how the model combines many same-cell assays for a
+   given target (capacity or architecture of the assay mixing) than in how often it sees the task.
+   This points at the leads on model size and on a per-target or attention-style combination of
+   same-cell assays, not at masking.
 
 ## 5. Next steps, ranked
 
-1. Collect step 2 (`bash step2_collect.sh`; no cluster cost beyond the reserved jobs). Read the
-   rich cell types first, then the cell types with 4 or fewer assays.
-2. Score the step 2 model on the rendered pilot board with the frozen scorer, beside the unchanged
-   seed 0 (whose predictions exist): new predictions of 43 targets on three chromosomes, about 44
-   CPU-h used and about 55 CPU-h reserved, plus about 10 CPU-h for rendering and scoring both. This
-   did not fit the cap of this lead.
-3. Done (section 3c): the thinning check on training experiments. A sharper form would hold a few
-   training experiments out of training itself, which needs a training run (about 66 CPU-h used).
-4. If step 2 shows a direction: seeds 1 and 2 with the same mask, about 130 CPU-h used.
+1. Close this lead. Cost: none.
+2. Optional, no training, about 6 CPU-h reserved: repeat the thinning curve of step 1 on the new
+   checkpoint for the 21 rich-cell experiments. It would show whether the new mask moved the
+   plateau at all (the model now uses the second half of the assays, without a net gain) or left it
+   in place. It informs the architecture leads; it cannot change the proposal above.
+3. Not recommended: the rendered pilot board for the new checkpoint (about 75 CPU-h reserved). Its
+   gate is not met, and one seed against a seed spread of 0.032 could not show a difference of the
+   size seen here.
+4. Not recommended: a stronger mixture (half of the windows). The direction at a quarter is flat to
+   negative in rich cell types, so more of the same has no support.
 
 ## 6. Not determined
 
-1. Any board score. All numbers here are count-level measures on 900 sampled windows of the pilot
-   chromosomes.
-2. The effect of the changed mask (step 2 is running).
-3. The seed-to-seed spread of the step 1 curve. Seeds 1 and 2 were not run, to hold the cap.
-4. The sampling noise over windows for each experiment. The per-window sums are on Fir
-   (`thin_s0/*.npz`); only the noise over random subsets and over experiments is reported.
-5. Whether rare assays or rich cell types drive the rank gap. Step 1 does not separate them.
-6. The repressive group in rich cell types: it has one experiment.
+1. Any board score. All numbers are count-level measures on sampled windows of the pilot
+   chromosomes (900 windows for validation experiments, 300 for training experiments).
+2. The seed-to-seed spread of every table here. Step 1 and step 2 are seed 0 only. A true effect of
+   the new mask smaller than about 0.01 in correlation cannot be excluded.
+3. The sampling noise over windows for each experiment (the per-window sums are on Fir, `*.npz`).
+4. Why the first training job ran at a third of the speed (contention on its node is likely; the
+   resume job on another node ran at the base speed).
+5. Why fewer visible assays helped on 7 validation experiments and not on 23 training experiments
+   of the same mark groups (small sample, or a difference between seen and unseen targets).
+6. Whether another mixture probability, or a mask on "one or two hidden", would behave differently.
+7. Whether rare assays or rich cell types drive the rank gap to the best rival.
 
 ## Files
 
@@ -239,6 +268,8 @@ Reading.
 | `targets_rich.tsv` | the 21 validation experiments in rich cell types |
 | `mixture_choice.py`, `mixture_choice.tsv` | the choice of the mask mixture, training table only |
 | `config_leave_one.json` | the step 2 training config |
-| `step2_collect.sh`, `step2_analyze.py` | fetch and tabulate step 2 |
+| `step2_collect.sh`, `step2_analyze.py`, `step2_by_target.tsv`, `step2_summary.tsv`, `wscore_base/`, `wscore_arm/`, `run_leave_one_s0.json` | step 2: scripts, rows, tables and the run record |
+| `thin_train_s0/`, `targets_train_rich.tsv`, `train_rule.py`, `train_curve.tsv`, `train_rule.tsv`, `rule_on_validation.tsv` | the check on training experiments and the rule |
+| `best_set.py`, `best_set.tsv` | the best visible set per mark group (validation, hindsight) |
 | `JOBS.tsv`, `DECISIONS.md` | every job, every choice |
 | `tools/minicandi/dataset.py`, `tests/test_minicandi_mask_leave_one.py` | the mask scheme and its test |

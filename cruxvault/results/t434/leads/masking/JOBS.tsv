@@ -13,3 +13,4 @@ t434_masking_wscore2_arm_other	fir	11503668	0-21%6	2	0:10:00	7.4	2026-12-18T10:0
 t434_masking_thintrain_probe	fir	11503683	0	2	0:06:00	0.2	2026-12-18T10:01:50Z
 t434_masking_thintrain_s0	fir	11504061	1-49%12	2	0:06:00	9.8	2026-12-18T10:06:44Z
 t434_masking_waitthin	fir	11504062		1	0:02:00	0.1	2026-12-18T10:06:44Z
+t434_masking_waitstep2	fir	11507319		1	0:02:00	0.1	2026-12-18T10:20:00Z

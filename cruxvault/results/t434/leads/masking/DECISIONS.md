@@ -132,3 +132,13 @@ Each entry: the choice, the options, the reason, the date.
     usable set beat "all" by 2 SE on the training experiments (`train_curve.tsv`). The rule was
     applied unchanged to the validation experiments (gain 0, `rule_on_validation.tsv`). The
     stop-gap of section 3b is withdrawn, and no pilot board is proposed for it.
+
+19. **2026-12-18. Step 2 collected; the rendered pilot board was not run.** The gate of the parent
+    agent: a gain in cell types with more than 12 assays larger than its SE, with no loss in cell
+    types with 4 or fewer. Measured: -0.007 (SE 0.006) in correlation at 800 bp and +0.013 (SE
+    0.014) in loss for the rich cell types. No gain, so no board. The two untracked recipe copies of
+    the first agent (for that board) were left untracked.
+
+20. **2026-12-18. One wait per stage.** The session that held the second blocking wait was cut off,
+    so the wait was armed again as one command that returns when the wait job's log file appears
+    (a file test, not a scheduler query).

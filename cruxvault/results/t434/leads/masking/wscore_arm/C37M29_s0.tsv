@@ -1,0 +1,2 @@
+track	assay	cell	seed	n_input_assays	level	subset	n_visible	visible	nll_per_bin	pearson_25bp	pearson_800bp	pearson_log_800bp	n_bins	n_windows
+C37M29	H3K9me3	C37	0	2	all	0	2	H3K27ac,H3K4me3	2.600841	0.459792	0.676328	0.856240	460800	900
