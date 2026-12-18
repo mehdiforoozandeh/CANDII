@@ -245,7 +245,7 @@ def main(task, out):
     tmp.rename(dst)
     (out / f"headroom_{tgt}.json").write_text(json.dumps(dict(
         track=tgt, measurement_id=mid, assay=assay, group=group, route=route, blend=blend_note,
-        n_lines=nl, half_scale={h: nl["counts.h5"] / nl[f"{h}.h5"] for h in ("pr1.h5", "pr2.h5")},
+        n_lines=nl, half_scale={h: nl["counts.h5"] / nl[h] for h in ("pr1.h5", "pr2.h5")},
         covariates=cov, control=ctl_note, lambda_source=src, average_sources=[p.name for p in srcs],
         rho_shrink={"1.0": [j1["rho"], j1["shrink_mean"]], "0.25": [j25["rho"], j25["shrink_mean"]]},
         seconds=time.time() - t0), indent=1) + "\n")

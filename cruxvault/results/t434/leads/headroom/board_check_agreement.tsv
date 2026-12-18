@@ -1,0 +1,7 @@
+track	measure	n	pearson_across_targets	median_abs_diff	median_ratio_pilot_over_board	note
+model	pearson	43	0.9983	0.006552	1.004	
+model	spearman	43	0.9969	0.006265	1.025	
+model	mse	43	0.998	0.04717	1.034	log10 values correlated
+blend025	pearson	43	0.9908	0.005602	1.003	
+blend025	spearman	43	0.9965	0.00799	1.023	
+blend025	mse	43	0.9906	0.04932	1.038	log10 values correlated

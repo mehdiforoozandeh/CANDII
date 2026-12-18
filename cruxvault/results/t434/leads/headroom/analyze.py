@@ -12,6 +12,13 @@ Ceiling definitions, per target and scale (half = a pseudoreplicate half scaled 
   mse_floor       mean((half1 - half2)^2) / 4: the full-depth sampling-noise variance, i.e. the
                   squared error of a noise-free prediction (each scaled half carries twice the
                   full-depth noise variance, and the difference of two halves carries four times).
+  ceiling_full    ceiling x Pearson (Spearman) of our full observed track against the truth. It adds
+                  the difference between our reprocessing of the reads and the organizers'
+                  processing, under the assumption that the two errors are independent. It is a
+                  conservative (low) ceiling: our full track and the truth share the same reads.
+  floor_full      mse_floor + squared error of our full observed track against the truth. NOT a
+                  valid floor and never used for a gap share: our rendering of the observed reads
+                  misses the truth's scale on sharp marks and DNase-seq, so the model beats it.
 Gap share = (ceiling - ours) / (ceiling - average) for correlations, and
             (ours - floor) / (average - floor) for squared error. 0 = at the ceiling; 1 = no better
             than the plain average; > 1 = worse than the plain average.
@@ -69,16 +76,22 @@ def per_target(rows):
             p = P[f"{k}_vs_truth"]
             for m in ("pearson", "spearman", "mse"):
                 rec[f"{k}_{m}"] = fl(p[m])
+        for m in ("pearson", "spearman"):
+            rec[f"ceilfull_{m}"] = rec[f"ceil_{m}"] * max(rec[f"observed_{m}"], 0.0)
+        rec["floorfull_mse"] = rec["mse_floor"] + rec["observed_mse"]
         rec["var_truth"] = fl(P["model_vs_truth"]["var_ref"])
         out.append(rec)
     return out
 
 
-def gap_share(rec, who, m):
+def gap_share(rec, who, m, kind=""):
     if m == "mse":
-        f, o, a = rec["mse_floor"], rec[f"{who}_mse"], rec["average_mse"]
+        if kind:   # floorfull is not a floor: our own reads, rendered by us, miss the truth's scale
+            return float("nan")
+        f = rec["mse_floor"]
+        o, a = rec[f"{who}_mse"], rec["average_mse"]
         return (o - f) / (a - f) if a - f > 0 else float("nan")
-    c, o, a = rec[f"ceil_{m}"], rec[f"{who}_{m}"], rec[f"average_{m}"]
+    c, o, a = rec[f"ceil{kind}_{m}"], rec[f"{who}_{m}"], rec[f"average_{m}"]
     return (c - o) / (c - a) if c - a > 1e-9 else float("nan")
 
 
@@ -96,6 +109,7 @@ def summarize(recs, key):
             for m in ("pearson", "spearman", "mse"):
                 # share of the mean values (not the mean of per-target shares)
                 row[f"gapshare_{who}_{m}"] = gap_share(row, who, m)
+                row[f"gapsharefull_{who}_{m}"] = gap_share(row, who, m, "full")
         out.append(row)
     order = {s: i for i, s in enumerate(SCALES)}
     return sorted(out, key=lambda r: (str(r[key]), order[r["scale"]]))
@@ -121,6 +135,7 @@ def main(d):
         for who in ("model", "blend025"):
             for m in ("pearson", "spearman", "mse"):
                 r[f"gapshare_{who}_{m}"] = gap_share(r, who, m)
+                r[f"gapsharefull_{who}_{m}"] = gap_share(r, who, m, "full")
     write(here / "per_target.tsv", recs)
     write(here / "per_assay.tsv", summarize(recs, "assay"))
     write(here / "per_group.tsv", summarize(recs, "group"))
