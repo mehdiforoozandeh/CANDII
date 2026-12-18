@@ -54,6 +54,11 @@ case "$MODE" in
       --evalset "$EV" --out $X/anon/libs_fold0.tsv \
       --tables /scratch/mforooz/t434/leads/calibration/fold/tables_fold0 \
       --fold /scratch/mforooz/t434/leads/calibration/fold/fold0.tsv ;;
+  inputkey)         # the anonymous-target model: input-side covariates changed (KITDIR = patched kit)
+    PER=${PER:-15}
+    python $X/code/input_key.py --calib-code $X/code --run $X/anon/run_fold0/seed0 --evalset "$EV" \
+      --libs $X/anon/libs_fold0.tsv --tables /scratch/mforooz/t434/leads/calibration/fold/tables_fold0 \
+      --task $((TASK * PER)) --n-tasks $PER --n-regions ${NREG:-24} --out $X/inputkey --threads $T ;;
   *) echo "mode $MODE?" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"
