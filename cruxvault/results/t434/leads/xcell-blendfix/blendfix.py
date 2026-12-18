@@ -167,7 +167,7 @@ def cmd_score(a):
     trow = tg[a.task]
     track = trow["track"]
     chroms = sorted(F.chrom_list(a.chroms))
-    odir = Path(a.out) / "scores" / f"{a.set}_{a.tag}{'nd' if a.nd else ''}"
+    odir = Path(a.out) / "scores" / f"{a.set}_{a.tag}{'nd' if a.nd else ''}{a.suffix}"
     odir.mkdir(parents=True, exist_ok=True)
     if (odir / f"{track}.tsv").is_file():
         log(f"skip {track}")
@@ -230,12 +230,15 @@ def cmd_score(a):
             "meanfix_blend_0.25": bv(vm, vr * (vm.mean() / max(vr.mean(), 1e-12)), 0.25),
             "qmapridge_blend_0.25": bv(vm, qmap(vr, vm), 0.25),
         })
+        for w in (0.375, 0.625):
+            forms[f"meanfix_blend_{w}"] = bv(vm, vr * (vm.mean() / max(vr.mean(), 1e-12)), w)
     for k, x in var.items():
         if x is not None:
             forms[f"{k}ridge"] = x
             forms[f"{k}ridge_blend_0.25"] = bv(vm, x, 0.25)
             if k == "core":
                 forms["coreridge_blend_0.625"] = bv(vm, x, 0.625)
+                forms["meanfix_coreridge_blend_0.25"] = bv(vm, x * (vm.mean() / max(x.mean(), 1e-12)), 0.25)
     if a.forms:
         forms = {k: v for k, v in forms.items() if k in a.forms.split(",")}
     rows, rendered = [], {}
@@ -332,6 +335,7 @@ def main():
         p.add_argument("--variant", choices=["base", "core", "matched"], default="base")
         p.add_argument("--forms", default="")
         p.add_argument("--drop", action="store_true")
+        p.add_argument("--suffix", default="")
         p.add_argument("--nd", action="store_true")
         p.add_argument("--depth", choices=["recorded", "both", "capped"], default="recorded")
         p.set_defaults(fn=fn)

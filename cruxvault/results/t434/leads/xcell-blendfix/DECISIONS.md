@@ -65,3 +65,31 @@ All entries were written before any score of this lead existed, except where an 
    experiments of mixed groups cannot turn it into the proposal.
 10. **Proposal form.** The mean-matched blend, chosen by rule 5 on the training libraries at both depths before
     the validation scores were read.
+11. **Genome-wide board of the mean-matched blend: arms and decision rule (2026-12-18, written before any
+    genome-wide score of this lead).**
+    - Code path: `gwboard.py` (one path for all arms): three-seed mean core, the frozen recipe's control, no
+      ceiling, shrinkage toward the mean of the scored bins, frozen scorer (`SE.score`, then `collect` with
+      the two Average fills), 11 entries.
+    - Arms: plain blend at model share 0.25; mean-matched blend at shares 0.25, 0.375 and 0.625; each at the
+      recorded depth and at the capped depth (30 M tags ChIP-seq, 50 M accessibility). An experiment at or
+      below the cap takes its recorded-depth score at the capped depth when the factor is the same.
+    - Mean match: the ridge's core is multiplied by sum(model core) / sum(ridge core) over the 23 scored
+      chromosomes. Both sums come from predictions; no number comes from the target experiment's signal.
+    - Shrinkage factors: per form and per depth, the recipe's rule (mean of max(r, 0) per mark group) on the
+      left-out training libraries of other cell types, pilot chromosomes (tables of `analyze2.py` and the new
+      scores of the shares 0.375 and 0.625). No validation experiment enters.
+    - Ridges: refitted genome-wide without the defective library for the 11 validation targets where it can
+      enter as a single track (fit rows that name its cell type as target, fit cell or neighbor: 10; H3K4me3
+      targets: 3, of which 2 are among the 10). The other 32 keep the stored genome-wide ridge; there the
+      defective library can enter only as one of about 30 members of the H3K4me3 cross-cell average.
+    - Model-alone arms: taken from the diagnosis lead's boards, not rescored.
+    - Baseline check: one unaffected experiment scored on this code path as the plain blend with the stored
+      board's own factors must equal the stored board's score file.
+    - Decision rule: the mean-matched blend at share 0.25 is confirmed if, at both depths, its board mean is
+      not above the plain blend's by more than the board noise (0.005) and the paired-end H3K9ac experiment
+      does not rank worse than under the plain blend. Otherwise it is not confirmed and the plain blend or the
+      shape-only blend stands. The share is not chosen on the validation board: the shares 0.375 and 0.625 are
+      reported, and a change of share would have to win on the clean left-out training libraries (mean
+      combined rank among the three shares, capped depth).
+    - Second item (the mean match with the core-space ridge): pilot chromosomes only, because the core-space
+      ridges exist only there; 35 validation experiments and the training libraries; scoring only.

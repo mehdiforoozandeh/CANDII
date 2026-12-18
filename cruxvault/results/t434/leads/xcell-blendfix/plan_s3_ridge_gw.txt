@@ -1,0 +1,5 @@
+ridge val base gw all 14
+ridge val base gw all 12,33
+ridge val base gw all 15,21
+ridge val base gw all 0,23,36
+ridge val base gw all 22,29,6
