@@ -60,11 +60,12 @@ case "$MODE" in
     $CH extract --run "$RUN" --evalset "$EV" --libs "$LIBS" --task $FIRST --n-tasks $PER --out $F \
       --threads $T --store "$STORE" --train-windows ${TRAIN_WINDOWS:-48} ;;
   fit)
-    $CH fit --feat $F --libs "$LIBS" --out $H --threads $T --seed $SEED ${HEADS:+--heads $HEADS} ;;
+    $CH fit --feat $F --libs "$LIBS" --out $H --threads $T --seed $SEED ${HEADS:+--heads $HEADS} \
+      ${EPOCHS:+--epochs $EPOCHS} ;;
   score)
     for i in $IDS; do
       $CH score --feat $F --heads $H --evalset "$EV" --libs "$LIBS" --task $i --out $S \
-        --threads $T --check-closed-form
+        --threads $T --check-closed-form ${ARMS:+--arms $ARMS}
     done ;;
   board)
     $CH board --scores $S --evalset "$EV" --out $S/board.json ;;

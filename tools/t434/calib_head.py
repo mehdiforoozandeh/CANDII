@@ -152,18 +152,20 @@ def mix_sample(w, n, mu, rng):
     return rng.poisson(rng.gamma(shape=nn, scale=mm / nn)).astype(np.float64)
 
 
-def mix_crps(y, w, n, mu, tmax=16384):
+def mix_crps(y, w, n, mu, tmax=8192):
     """Exact CRPS sum_t (F(t) - 1[t >= y])^2 of a NB mixture, truncated at a per-bin T well past
     y and the bulk of every component (bucketed by powers of two, T <= tmax)."""
     N, K = w.shape
     var = mu + mu * mu / n
-    need = np.maximum(y + 2.0, (mu + 12.0 * np.sqrt(var) + 16.0).max(1))
+    # a component with a weight under 1e-6 does not set T: its part of the sum is under 1e-12 T
+    bulk = np.where(w >= 1e-6, mu + 10.0 * np.sqrt(var) + 16.0, 0.0).max(1)
+    need = np.maximum(y + 2.0, bulk)
     T = np.minimum(2.0 ** np.ceil(np.log2(np.maximum(need, 16.0))), tmax).astype(np.int64)
     out = np.empty(N)
     p = np.clip(n / (n + mu), P_EPS, 1 - P_EPS)
     for tb in np.unique(T):
         idx = np.flatnonzero(T == tb)
-        step = max(1, int(4e7 // (tb * K)))
+        step = max(1, int(2e7 // (tb * K)))
         t = np.arange(tb, dtype=np.float64)
         for c0 in range(0, idx.size, step):
             ii = idx[c0:c0 + step]
@@ -655,6 +657,8 @@ def cmd_score(a) -> int:
         st["by_mu"] = by_mu_stratum(y, w, n, mu, mu0)
         st["seconds"] = time.time() - t0
         res["arms"][nm] = st
+        Tn = np.where(w >= 1e-6, mu + 10.0 * np.sqrt(mu + mu * mu / n) + 16.0, 0.0).max(1)
+        st["share_bins_T_over_1024"] = float((Tn > 1024).mean())
         print(f"[score] {lib['target']} {nm} crps {st['crps']:.4f} orc {orc:.4f} "
               f"cov90 {st['cov90']:.4f} {st['seconds']:.0f} s", flush=True)
     if a.check_closed_form:
