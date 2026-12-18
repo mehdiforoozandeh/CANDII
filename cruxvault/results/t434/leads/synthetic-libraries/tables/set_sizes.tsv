@@ -1,0 +1,3 @@
+set	cell_types	assay_types_without_control	measurements_without_control	control_measurements
+training base libraries	37	30	212	54
+validation base libraries	18	22	35	1

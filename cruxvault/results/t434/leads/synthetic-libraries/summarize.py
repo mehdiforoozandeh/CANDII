@@ -321,6 +321,48 @@ def mixes(src, out, L):
     write(out / "mix_summary.tsv", rows)
 
 
+def idmix(src, out, bad):
+    """Mixture over training identities of the same assay against the unchanged prediction."""
+    R = [json.loads(p.read_text()) for p in sorted((src / "idmix").glob("idmix_*.json"))]
+    R = [m for m in R if "dist_own" in m and m["target"] not in bad]
+    rows = []
+    for role in ("train", "val"):
+        for g in ["all"] + sorted({m["group"] for m in R}):
+            mm = [m for m in R if m["role"] == role and (g == "all" or m["group"] == g)]
+            if not mm:
+                continue
+            for nm in ("own", "mix"):
+                D = [m[f"dist_{nm}"] for m in mm]
+                n = sum(d["n"] for d in D)
+                nh = sum(d["n_hi"] for d in D)
+                pit = np.sum([d["pit_sum"] for d in D], axis=0) / n
+                x = [m[f"mse_over_var_{nm}"] for m in mm]
+                rows.append({
+                    "role": role, "mark_group": g, "prediction": nm, "libraries": len(mm),
+                    "mse_over_var": float(np.mean(x)), "mse_over_var_se": sem(x),
+                    "paired_change_mix_minus_own": float(np.mean(
+                        [m["mse_over_var_mix"] - m["mse_over_var_own"] for m in mm])),
+                    "paired_change_se": sem([m["mse_over_var_mix"] - m["mse_over_var_own"] for m in mm]),
+                    "pearson": float(np.mean([m[f"pearson_{nm}"] for m in mm])),
+                    "obs_over_pred_below_0.05": sum(m[f"y_sum_low_{nm}"] for m in mm)
+                    / max(sum(m[f"mu_sum_low_{nm}"] for m in mm), 1e-12),
+                    "obs_over_pred_12.8_25.6": sum(m[f"y_sum_high_{nm}"] for m in mm)
+                    / max(sum(m[f"mu_sum_high_{nm}"] for m in mm), 1e-12),
+                    "cov90": sum(d["cov_sum"] for d in D) / n,
+                    "cov90_cal": sum(d["cal_sum"] for d in D) / n,
+                    "cov90_high": sum(d["cov_hi_sum"] for d in D) / max(nh, 1),
+                    "cov90_cal_high": sum(d["cal_hi_sum"] for d in D) / max(nh, 1),
+                    "pit_dev_pooled": float(np.mean(np.abs(pit - GRID))),
+                    "pit_dev_lib_mean": float(np.mean(
+                        [np.mean(np.abs(np.array(d["pit_sum"]) / d["n"] - GRID)) for d in D])),
+                    "nll": sum(d["nll_sum"] for d in D) / n,
+                    "between_identity_log_sd": float(np.mean([m["between_identity_log_sd"] for m in mm]))})
+    if rows:
+        write(out / "identity_mixture.tsv", rows)
+        write(out / "identity_mixture_per_library.tsv",
+              [{k: v for k, v in m.items() if not k.startswith("dist_") and k != "inputs"} for m in R])
+
+
 def main():
     src, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
@@ -329,6 +371,8 @@ def main():
     if (src / "shortcut").exists():
         shortcut(src / "shortcut", out, bad)
         sper = strength(src / "shortcut", out, bad)
+    if (src / "idmix").exists():
+        idmix(src, out, bad)
     if (src / "libstats" / "per_library.tsv").exists():
         L = libstats(src, out, sper)
         for n in ("covariate_id.tsv", "val_covariates.tsv"):

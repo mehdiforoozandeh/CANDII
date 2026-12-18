@@ -1,0 +1,3 @@
+role	libraries	pearson_contrast_z_vs_oracle_log_k
+train	31	0.032172
+val	31	0.43639

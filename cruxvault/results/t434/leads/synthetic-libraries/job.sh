@@ -3,6 +3,7 @@
 # Code: the kit T434C30 (read-only repo code) plus the scripts of this folder under $X/code.
 #   job.sh libstats            per-library statistics, covariate identifiability, mixtures
 #   job.sh shortcut            array task i = PER libraries of the 89 step-1 libraries
+#   job.sh idmix               the same libraries, mixture over training identities
 #SBATCH --account=def-maxwl
 #SBATCH --gres=none
 set -euo pipefail
@@ -36,6 +37,11 @@ case "$MODE" in
     python $X/code/shortcut.py --calib-code $X/code --run "$RUN" --evalset "$EV" \
       --libs $X/code/libs.tsv --task $((TASK * PER)) --n-tasks $PER --n-regions ${NREG:-24} \
       --out $X/shortcut --threads $T ;;
+  idmix)
+    PER=${PER:-15}
+    python $X/code/identity_mix.py --calib-code $X/code --run "$RUN" --evalset "$EV" \
+      --libs $X/code/libs.tsv --task $((TASK * PER)) --n-tasks $PER --n-regions ${NREG:-24} \
+      --m ${M:-8} --out $X/idmix --threads $T ;;
   *) echo "mode $MODE?" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"

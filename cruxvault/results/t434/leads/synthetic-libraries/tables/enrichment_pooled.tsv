@@ -1,0 +1,7 @@
+mark_group	assays	train_libraries	pooled_within_assay_sd_log2	fold_one_sd	pooled_sd_natural_log	train_z_rms_leave_one_out	train_abs_z_over_2_share	val_libraries	val_z_mean	val_z_rms	val_abs_z_over_2_share
+all	22	191	1.3333	2.5199	0.9242	2.535	0.073298	31	0.015092	1.1521	0.096774
+accessibility	2	20	0.8789	1.839	0.60921	1.2088	0.15	1	-0.42799	0.42799	0
+broad_active	4	42	1.2745	2.4192	0.88344	1.1143	0.047619	7	0.017858	0.75339	0
+control	1	54	0.67912	1.6012	0.47073	1.0272	0.037037	1	0.57265	0.57265	0
+repressive	2	24	1.1696	2.2495	0.81071	1.1102	0.083333	4	-0.14347	1.0049	0
+sharp_active	14	105	1.4628	2.7564	1.0139	3.2609	0.066667	19	0.070774	1.3169	0.15789

@@ -1,0 +1,10 @@
+key	training_libraries	distinct_keys	libraries_identified_uniquely	share_unique	median_libraries_per_key
+assay + categorical ids (pipeline, version, lab, platform, antibody, donor)	329	335	305	0.9270516717325228	1.0
+assay + categorical ids + run type, read length, dedup, MAPQ	329	945	864	2.6261398176291793	1.0
+assay + donor	329	248	212	0.6443768996960486	1.0
+assay + antibody	329	131	59	0.17933130699088146	4.0
+assay + lab	329	69	16	0.0486322188449848	6.0
+assay + lab + donor	329	255	220	0.668693009118541	1.0
+assay + platform	329	118	56	0.1702127659574468	4.0
+log2 depth, gap to the nearest training library of the assay	266		236	0.8872180451127819	0.08577306463298129
+fractional part of log2 depth, same gap	266		159	0.5977443609022557	0.02556037835094216

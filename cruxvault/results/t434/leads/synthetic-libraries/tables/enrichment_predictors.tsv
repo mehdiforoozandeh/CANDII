@@ -1,0 +1,10 @@
+predictor	libraries	pearson_r	r_squared	available_without_the_target_reads
+mean z of the same cell type's other assays	180	0.29902	0.089414	1
+mean z of the same lab's other libraries	191	0.043375	0.0018814	1
+mean z of the same lab and cell type	170	0.32232	0.10389	1
+mean z of the same donor's other libraries	182	0.30199	0.091195	1
+log2 depth	191	-0.13515	0.018266	1
+read length	191	-0.17733	0.031447	1
+fragment length	35	-0.12418	0.015421	1
+log strand cross-correlation (from the library's own reads)	35	0.3073	0.094432	0
+share of reads in the library's own top 1% of 1 kb blocks (own reads)	191	0.25065	0.062827	0
