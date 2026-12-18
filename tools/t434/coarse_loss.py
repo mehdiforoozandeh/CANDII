@@ -12,6 +12,8 @@
         The frozen scorer's nine measures of one rendered track (pooled chromosomes and each
         chromosome), plus five measures after averaging prediction and truth over consecutive
         blocks of 40 and 200 scored bins (1 kb and 5 kb): mse, gwcorr, gwspear, mse1obs, mse1imp.
+        The same five at block size 1 (columns `_25bp`) come from this file's own numpy code, not
+        from the frozen scorer: a second route to the scorer's mse, gwcorr and gwspear.
         Truth: the validation board's own cache. Blocks are cut on the blacklist-deleted grid of
         each chromosome, so a block that spans a deleted region joins bins that are not adjacent
         in the genome; the trailing remainder of each chromosome is dropped.
@@ -29,7 +31,7 @@ import numpy as np
 MEASURES = ("mse", "gwcorr", "gwspear", "mseprom", "msegene", "mseenh", "msevar", "mse1obs",
             "mse1imp")
 POOL_MEASURES = ("mse", "gwcorr", "gwspear", "mse1obs", "mse1imp")
-POOLS = {"1kb": 40, "5kb": 200}
+POOLS = {"25bp": 1, "1kb": 40, "5kb": 200}
 SCALES = (8, 40, 200)
 
 

@@ -12,7 +12,7 @@
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/${KITID:-T434LCOARSELOSS}
+KIT=/project/def-maxwl/mforooz/onion_kit/${KITID:-T434LCOARSELOSS2}
 X=/scratch/mforooz/t434/leads/coarse-loss
 O=/project/def-maxwl/mforooz/ONION
 D=$REPO/cruxvault/results/t434/leads/coarse-loss
@@ -63,8 +63,16 @@ case "${1:-}" in
   base)
     submit "t434_coarse-loss_base$SX" - 1 2 0:45:00 8000M "" "$JB" base "$KIT" ;;
   train)
-    CFG=$KIT/tools/minicandi/configs/t434/base_mm_nd_trainonly_coarse.json
-    remote "test -s $CFG" || die "$CFG missing in the kit"
+    # the config is written after the probe (its weight comes from probe.json), so it travels
+    # by itself to the lead's scratch folder; the kit holds the code only
+    LCFG=$REPO/tools/minicandi/configs/t434/base_mm_nd_trainonly_coarse.json
+    CFG=$X/configs/base_mm_nd_trainonly_coarse.json
+    [ -s "$LCFG" ] || die "$LCFG missing"
+    if [ "$DRY" != 1 ]; then
+      remote "mkdir -p $X/configs"
+      rsync -e 'ssh -o BatchMode=yes' "$LCFG" "$H:$CFG" || die "config upload failed"
+      remote "test -s $CFG" || die "$CFG missing on $H"
+    fi
     submit "t434_coarse-loss_train$SX" - 1 12 6:00:00 48000M "" \
       "$KIT/slurm/minicandi/train.sh" "$KIT" "$CFG" "$O/tables/eic_v1_3" 0 \
       "$X/runs/base_mm_nd_trainonly_coarse/seed0" cpu ;;
