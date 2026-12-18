@@ -101,6 +101,37 @@ core marks only: -0.34, 21 experiments, computed from `thin_by_target.tsv` and
 `../../room_diag/availability_noceil_w0.625.tsv`). So step 1 does not show that the mismatch causes
 the rank gap in rich cell types.
 
+### 3b. The best visible set for each mark group
+
+This is the same step 1 result, stated as a choice that could be made at prediction time
+(`best_set.py`, `best_set.tsv`). H2A.Z is apart from the rare acetylation marks here, because the
+two behave in opposite ways. "Gain" is the best set minus "all visible", paired by experiment, with
+the SE over experiments. The 25%, 50% and 75% levels are means over 4 random subsets.
+
+| mark group | experiments | best set by correlation at 800 bp | gain in correlation (SE) | experiments better than "all" | best set by likelihood loss | change in loss (SE) |
+|---|---|---|---|---|---|---|
+| broad active | 5 | core marks only | +0.029 (0.009) | 5 of 5 | core marks only | -0.007 (0.020), a tie |
+| H2A.Z | 2 | none (control and cross-cell mean only) | +0.061 (0.023) | 2 of 2 | none | -0.033 (0.021) |
+| rare acetylation marks | 9 | all | 0 (75%: -0.001, SE 0.002) | | all | 0 |
+| sharp active | 4 | all | 0 (core marks only: -0.008, SE 0.015) | | all | 0 |
+| repressive | 1 | all | 0 (75%: -0.016) | | all | 0 |
+
+What the PI can act on:
+
+1. **Broad active marks in rich cell types: show the model the core marks only.** The gain held
+   for 5 of 5 experiments (H4K20me1, H3K79me2, H3K79me1, H3K4me1, H3K36me3). For the likelihood the
+   choice is a tie, so the gain is in the order of the bins, not in the calibration.
+2. **H2A.Z in rich cell types: show no same-cell assay.** Two experiments only, both in the same
+   direction, with a large effect (+0.083 and +0.038).
+3. **All other groups: keep all assays visible.**
+
+Three limits apply before this is used. First, this table reads validation experiments, so it
+shows that a gain exists; it cannot be the selection rule. The rule (which set for which assay)
+must be chosen by the same thinning check on training experiments, each hidden in turn. Second,
+the numbers are count-level measures on sampled windows of seed 0, not board scores. Third, the
+ridge regression in the blend reads all same-cell assays itself, so the gain inside the blend may
+be smaller than the gain for the model alone.
+
 ## 4. Proposal
 
 1. No change to the recipe now. Step 1 measures the model's count prediction, not the board.

@@ -1,0 +1,31 @@
+group	n_experiments	level	pearson_800bp	pearson_800bp_minus_all	se	n_best_by_pearson	nll_per_bin	nll_minus_all	nll_se	n_best_by_nll
+broad active	5	none	0.7335	-0.0031	0.0270	3	2.0187	+0.0385	0.0312	1
+broad active	5	core	0.7656	+0.0291	0.0086	2	1.9728	-0.0074	0.0199	3
+broad active	5	25pct	0.7485	+0.0120	0.0093	0	2.0040	+0.0238	0.0228	0
+broad active	5	50pct	0.7432	+0.0067	0.0032	0	2.0079	+0.0277	0.0226	0
+broad active	5	75pct	0.7424	+0.0059	0.0019	0	1.9853	+0.0051	0.0080	0
+broad active	5	all	0.7365	+0.0000	0.0000	0	1.9802	+0.0000	0.0000	1
+sharp active	4	none	0.8634	-0.0280	0.0110	0	1.5410	+0.0772	0.0382	0
+sharp active	4	core	0.8838	-0.0076	0.0147	3	1.4745	+0.0107	0.0105	2
+sharp active	4	25pct	0.8772	-0.0142	0.0099	0	1.4805	+0.0168	0.0069	0
+sharp active	4	50pct	0.8856	-0.0058	0.0071	0	1.4701	+0.0063	0.0004	0
+sharp active	4	75pct	0.8878	-0.0036	0.0048	0	1.4658	+0.0020	0.0030	1
+sharp active	4	all	0.8914	+0.0000	0.0000	1	1.4638	+0.0000	0.0000	1
+repressive	1	none	0.5460	-0.0514	nan	0	1.9092	+0.0129	nan	0
+repressive	1	core	0.5592	-0.0383	nan	0	1.9267	+0.0304	nan	0
+repressive	1	25pct	0.5534	-0.0440	nan	0	1.9216	+0.0253	nan	0
+repressive	1	50pct	0.5657	-0.0318	nan	0	1.9165	+0.0202	nan	0
+repressive	1	75pct	0.5812	-0.0162	nan	0	1.9047	+0.0084	nan	0
+repressive	1	all	0.5974	+0.0000	nan	1	1.8963	+0.0000	nan	1
+H2A.Z	2	none	0.8830	+0.0605	0.0228	1	1.2265	-0.0327	0.0206	2
+H2A.Z	2	core	0.8790	+0.0565	0.0282	1	1.2288	-0.0304	0.0222	0
+H2A.Z	2	25pct	0.8502	+0.0278	0.0055	0	1.2556	-0.0036	0.0061	0
+H2A.Z	2	50pct	0.8346	+0.0121	0.0001	0	1.2647	+0.0055	0.0032	0
+H2A.Z	2	75pct	0.8296	+0.0071	0.0005	0	1.2589	-0.0003	0.0029	0
+H2A.Z	2	all	0.8225	+0.0000	0.0000	0	1.2592	+0.0000	0.0000	0
+rare acetylation marks	9	none	0.7292	-0.1592	0.0305	0	1.4801	+0.1563	0.0437	0
+rare acetylation marks	9	core	0.8231	-0.0653	0.0128	0	1.3666	+0.0428	0.0119	1
+rare acetylation marks	9	25pct	0.8575	-0.0309	0.0131	1	1.3557	+0.0318	0.0112	0
+rare acetylation marks	9	50pct	0.8838	-0.0046	0.0040	3	1.3355	+0.0117	0.0073	0
+rare acetylation marks	9	75pct	0.8870	-0.0014	0.0015	1	1.3301	+0.0062	0.0060	2
+rare acetylation marks	9	all	0.8884	+0.0000	0.0000	4	1.3238	+0.0000	0.0000	6
