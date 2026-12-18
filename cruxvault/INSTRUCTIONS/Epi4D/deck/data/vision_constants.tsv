@@ -251,3 +251,18 @@ d_ref	255	V	the reference d was 255 bp against the target median of 200 bp
 mint_d	120	V	the fallback gave 120 bp against ENCODE's 240 bp
 mint_d_ref	240	V	the fallback gave 120 bp against ENCODE's 240 bp
 rec_date	2026-12-16	V	the recipe of 2026-12-16, plus the near-repeat mask
+r21_date	2026-12-18	V	**Ruling 21: a residual trace of the conversion** (PI, 2026-12-18)
+anc_n	300	V	The proposed size is about 300 experiments.
+anc_min	20	V	Each testable ChIP-seq assay gets at least 20 anchor experiments.
+anc_hi	40	V	An assay whose test set is 97% or more ChIP-Atlas gets 40
+anc_ch_lo	1,100	V	for 300 experiments about 1,100 to 3,200 core-hours
+anc_ch_hi	3,200	V	for 300 experiments about 1,100 to 3,200 core-hours
+anc_tb_lo	0.4	V	for 300 about 0.4 to 1.5 TB
+anc_tb_hi	1.5	V	for 300 about 0.4 to 1.5 TB
+res_bg_n	10	V	the background variance ratio was above 1 in 10 of 10 pairs
+res_bg_lo	1.04	V	the other nine were 1.04 to 1.27
+res_bg_hi	1.27	V	the other nine were 1.04 to 1.27
+res_mass_n	9	V	The mass ratio in peak bins was below 1 in 9 of 10 pairs
+res_mass_med	0.98	V	0.87 to 1.02, median 0.98
+eic_blind	51	V	all 51 blind experiments were paired-end
+eic_se	90%	V	about 90% of the training tracks were single-end

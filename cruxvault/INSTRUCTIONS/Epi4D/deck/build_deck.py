@@ -369,6 +369,19 @@ var = [x for x in kr if x["variable_read_length"] == "1"]
 strong = [x for x in var if x["mean_mate_length"] and abs(float(x["mean_mate_length"]) / float(x["read_length_ca"]) - 1) > num("var_strong_pct") / 100]
 assert (len(kr), sum(int(x["mint_text"]) for x in kr), len(var), round(100 * len(var) / len(kr), 1), len(strong)) == (
     num("ca_chip"), num("mint_kept"), num("var_n"), num("var_pct"), num("var_strong"))
+# ruling 21 (VISION.md section 7, item 8): the residual differences of track 3 on the conventional fresh pairs
+cs = {p["srx"] for p in conv}
+res = [x for name in ("fresh_metrics.tsv", "fresh2_metrics.tsv") for x in cct(name) if x["track"] == T3 and x["srx"] in cs]
+assert len(res) == len(conv) == num("conv_n")
+bg = sorted(float(x["bg_varmean_ratio"]) for x in res)
+ms_ = sorted(float(x["mass_ratio_peak"]) for x in res)
+assert sum(v > 1 for v in bg) == num("res_bg_n") and sum(v < 1 for v in ms_) == num("res_mass_n")
+assert max(res, key=lambda x: float(x["bg_varmean_ratio"]))["srx"] == "SRX2156897"   # the defective reference
+assert (round(bg[0], 2), round(bg[-2], 2)) == (num("res_bg_lo"), num("res_bg_hi"))     # the nine with a sound reference
+assert round(ms_[len(ms_) // 2 - 1] / 2 + ms_[len(ms_) // 2] / 2, 2) == num("res_mass_med")
+# ruling 21 (VISION.md section 8): the anchor allocation, from the assay classes
+anc_chip = [a for a, x in assay.items() if x["testable_bam"] and a not in CUT and a != "control"]
+assert len(anc_chip) * num("anc_min") + len(only_ca) * num("anc_hi") == num("anc_n")
 k_ = {"held": held, "fresh": f1 + f2, "fixes": fixes}
 
 r["sum"] = {"red_kept": red["panel"] - red["removed"],         # computed here, shown on slides
