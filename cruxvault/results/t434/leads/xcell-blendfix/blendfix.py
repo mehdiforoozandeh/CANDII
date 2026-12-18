@@ -35,6 +35,8 @@ SETS = {"train": dict(targets=f"{ST}/share/targets.tsv", tables=f"{CAL}/tables_f
                     average="/scratch/mforooz/onion/aux/eic_v1_3_average.h5",
                     ridge=f"{T4}/valboard/cores_late/_ridge/{RUN}/val")}
 D_REF = 200.0
+DEFECT = "ENCSR539TKY.pooled.uniform.base"
+TAG_CAP = {"chip": 30e6, "dnase": 50e6, "atac": 50e6}
 M8 = ("mse", "gwcorr", "gwspear", "mseprom", "msegene", "mseenh", "mse1obs", "mse1imp")
 RHOS = (1.0, 0.6, 0.3)
 QS = (0.5, 0.9, 0.99, 0.999, 0.9999)
@@ -63,7 +65,21 @@ def cmd_ridge(a):
     if a.task >= len(tg):
         return 0
     t = tg[a.task]
-    out = Path(a.out) / f"ridge_{a.variant}" / f"{a.set}_{a.tag}"
+    out = Path(a.out) / f"ridge_{a.variant}{'nd' if a.drop else ''}" / f"{a.set}_{a.tag}"
+    if a.drop:                       # the defective library (reads on 4 chromosomes only) is never read
+        m0, k0 = XR.Store.members, F.kept_inputs
+
+        def members(self, assay):
+            return {c: x for c, x in m0(self, assay).items() if x != DEFECT}
+
+        def average(self, assay, chrom, exclude_cells):
+            keep = [m for c, m in sorted(self.members(assay).items()) if c not in exclude_cells]
+            s_ = np.zeros(self.length(chrom), np.float64)
+            for m in keep:
+                s_ += self.counts(m, chrom)
+            return s_ / len(keep) if keep else s_
+        XR.Store.members, XR.Store.average = members, average
+        F.kept_inputs = lambda meas, avg, tgt: [m for m in k0(meas, avg, tgt) if m != DEFECT]
     if a.variant == "core":
         ext = {r["measurement_id"]: r["extsize"] for r in read_tsv(f"{TABLES}/ext.tsv")}
         stat = {}
@@ -151,7 +167,7 @@ def cmd_score(a):
     trow = tg[a.task]
     track = trow["track"]
     chroms = sorted(F.chrom_list(a.chroms))
-    odir = Path(a.out) / "scores" / f"{a.set}_{a.tag}"
+    odir = Path(a.out) / "scores" / f"{a.set}_{a.tag}{'nd' if a.nd else ''}"
     odir.mkdir(parents=True, exist_ok=True)
     if (odir / f"{track}.tsv").is_file():
         log(f"skip {track}")
@@ -185,11 +201,23 @@ def cmd_score(a):
             return None
         return np.concatenate([F.ridge_core(h, c, dd, core[c][0].shape[0]) for c in chroms])
 
-    vr = ridge_of(S["ridge"], d)
     X = Path(a.out)
-    var = {"base": ridge_of(X / "ridge_base" / f"{a.set}_{a.tag}", d),
-           "core": ridge_of(X / "ridge_core" / f"{a.set}_{a.tag}", D_REF),
-           "matched": ridge_of(X / "ridge_matched" / f"{a.set}_{a.tag}", d)}
+    src = {}
+    if a.nd:                         # ridges that never read the defective library, where one was refitted
+        vr = ridge_of(X / "ridge_basend" / f"{a.set}_{a.tag}", d)
+        src["ridge"] = "refit without the defective library" if vr is not None else "stored"
+        if vr is None:
+            vr = ridge_of(S["ridge"], d)
+        vc = ridge_of(X / "ridge_corend" / f"{a.set}_{a.tag}", D_REF)
+        src["coreridge"] = "refit without the defective library" if vc is not None else "first refit"
+        if vc is None:
+            vc = ridge_of(X / "ridge_core" / f"{a.set}_{a.tag}", D_REF)
+        var = {"core": vc}
+    else:
+        vr = ridge_of(S["ridge"], d)
+        var = {"base": ridge_of(X / "ridge_base" / f"{a.set}_{a.tag}", d),
+               "core": ridge_of(X / "ridge_core" / f"{a.set}_{a.tag}", D_REF),
+               "matched": ridge_of(X / "ridge_matched" / f"{a.set}_{a.tag}", d)}
     bv = lambda x, y, w: F.blend_v(x, y, w).astype(np.float64)
     forms = {"model": vm}
     if vr is not None:
@@ -211,34 +239,44 @@ def cmd_score(a):
     if a.forms:
         forms = {k: v for k, v in forms.items() if k in a.forms.split(",")}
     rows, rendered = [], {}
+    import dataclasses
+    cap = TAG_CAP[R.route_of(row["assay_class"])]
+    capped = ("capped", dataclasses.replace(proc, tags=min(proc.tags, cap)))
+    depths = {"recorded": [("recorded", proc)], "both": [("recorded", proc), capped], "capped": [capped]}[a.depth]
     for name, v in forms.items():
-        t0 = time.time()
         parts = np.split(v, cuts)
-        raw = {c: R.render(parts[i], core[c][1], core[c][2], proc, math.inf, R._avg_ctl(avg, c, cell))
-               for i, c in enumerate(chroms)}
-        sc = np.concatenate([R._scored(raw[c].astype(np.float64), bl, c) for c in chroms])
-        m = float(sc.mean())
-        for rho in RHOS:
-            pred = {c: E.apply_blacklist(R.shrink(raw[c], m, rho).astype(np.float32), bl.get(c)) for c in chroms}
-            P, T = E.align(pred, truth, chroms)
-            r = E.score_reference(T, P, chroms, *ann, None)
-            rw = {"track": track, "set": a.set, "chroms": a.tag, "assay": row["assay"], "assay_class": row["assay_class"],
-                  "cell": cell, "run_type": row["run_type"], "form": name, "rho": repr(rho), "shrink_mean": repr(m),
-                  **{k: repr(float(r[k])) for k in M8}}
-            if rho == 1.0:
+        prev = None
+        for dname, pr in depths:
+            t0 = time.time()
+            if dname == "capped" and pr.tags == proc.tags and prev is not None:          # below the cap: the same rendering
+                rows += [dict(x, depth="capped") for x in prev]
+                continue
+            raw = {c: R.render(parts[i], core[c][1], core[c][2], pr, math.inf, R._avg_ctl(avg, c, cell))
+                   for i, c in enumerate(chroms)}
+            sc = np.concatenate([R._scored(raw[c].astype(np.float64), bl, c) for c in chroms])
+            m = float(sc.mean())
+            prev = []
+            for rho in RHOS:
+                pred = {c: E.apply_blacklist(R.shrink(raw[c], m, rho).astype(np.float32), bl.get(c)) for c in chroms}
+                P, T = E.align(pred, truth, chroms)
+                r = E.score_reference(T, P, chroms, *ann, None)
+                rw = {"track": track, "set": a.set, "chroms": a.tag, "assay": row["assay"], "assay_class": row["assay_class"],
+                      "cell": cell, "run_type": row["run_type"], "form": name, "depth": dname, "tags": repr(pr.tags),
+                      "rho": repr(rho), "shrink_mean": repr(m), **{k: repr(float(r[k])) for k in M8}}
                 x = np.concatenate([P[c] for c in chroms]).astype(np.float64)
                 y = np.concatenate([T[c] for c in chroms]).astype(np.float64)
                 rw.update({k: repr(float(z)) for k, z in moments(x, y).items()})
-                if name in ("model", "ridge", "blend_0.25", "qmap_blend_0.25"):
+                if rho == 1.0 and dname == depths[0][0] and name in ("model", "ridge", "blend_0.25", "qmap_blend_0.25"):
                     rendered[name] = x
                     rendered["_truth"] = y
-            rows.append(rw)
-        log(f"{track} {name}: {time.time() - t0:.0f} s r {rows[-3]['gwcorr']}")
-    cols = ["track", "set", "chroms", "assay", "assay_class", "cell", "run_type", "form", "rho", "shrink_mean",
+                prev.append(rw)
+            rows += prev
+            log(f"{track} {name} {dname}: {time.time() - t0:.0f} s r {prev[0]['gwcorr']}")
+    cols = ["track", "set", "chroms", "assay", "assay_class", "cell", "run_type", "form", "depth", "tags", "rho", "shrink_mean",
             *M8, "n", "mean_x", "mean_y", "var_x", "var_y", "cov_xy"]
     # diagnosis of the cores
     diag = {"track": track, "set": a.set, "chroms": chroms, "assay": row["assay"], "cell": cell, "d": d,
-            "processing": {k: x for k, x in vars(proc).items()}, "n_bins": int(vm.size)}
+            "processing": {k: x for k, x in vars(proc).items()}, "n_bins": int(vm.size), "ridge_source": src}
 
     def desc(x):
         return {"mean": float(x.mean()), "top1_mean": top_mean(x), **{f"q{q}": float(np.quantile(x, q)) for q in QS},
@@ -293,6 +331,9 @@ def main():
         p.add_argument("--out", required=True)
         p.add_argument("--variant", choices=["base", "core", "matched"], default="base")
         p.add_argument("--forms", default="")
+        p.add_argument("--drop", action="store_true")
+        p.add_argument("--nd", action="store_true")
+        p.add_argument("--depth", choices=["recorded", "both", "capped"], default="recorded")
         p.set_defaults(fn=fn)
     a = ap.parse_args()
     return a.fn(a)

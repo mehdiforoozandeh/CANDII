@@ -20,7 +20,7 @@ cd "$KIT"; export PYTHONPATH="$KIT/src:$KIT"
 echo "$LINE" | tr ';' '\n' | while read -r MODE SET VAR TAG CHROMS IDS; do
   [ -n "$MODE" ] || continue
   for i in ${IDS//,/ }; do
-    python "$X/code/blendfix.py" "$MODE" --set "$SET" --variant "${VAR/-/base}" --tag "$TAG" --chroms "$CHROMS" --task "$i" --out "$X" --forms "${FORMS:-}"
+    python "$X/code/blendfix.py" "$MODE" --set "$SET" --variant "${VAR/-/base}" --tag "$TAG" --chroms "$CHROMS" --task "$i" --out "$X" --forms "${FORMS:-}" ${EXTRA:-}
   done
 done
 echo "=== done $(date -u)"

@@ -45,3 +45,16 @@ All entries were written before any score of this lead existed, except where an 
 7. **Count-track check (added after the units probe, before any score).** The probe showed that one input
    track of the paired-end validation cell type (H3K4me3, ENCSR539TKY) is near empty on chr8. A scan of every
    pooled base training count track by chromosome was added (`scan.py`).
+8. **After stage 1 (2026-12-18).** Facts from stage 1 and from two sibling leads: one training library (H3K4me3
+   of the paired-end-rich myeloma cell line) has reads on 4 chromosomes only and the stored ridges read it; the
+   official tracks were made from at most 30 million tags (ChIP-seq) or 50 million (accessibility). Choices:
+   (a) every new ridge refit excludes the defective library (`--drop`); stored ridges are used only for targets
+   whose fit rows do not name that cell type and whose assay is not H3K4me3; (b) forms carried to the validation
+   pilot board, chosen on the left-out training libraries by rule 5: `meanfix_blend_0.25` and
+   `coreridge_blend_0.25`, next to `model`, `ridge`, `blend_0.25` and the shape-only form `qmap_blend_0.25`;
+   `top1scale_blend_0.25` failed rule 5 on the paired-end H3K4me1 library, `lowonly_blend_0.25` kept none of the
+   gain; (c) each form is scored at the recorded depth and at the capped depth; (d) the genome-wide rerun of the
+   two validation experiments of that cell type was dropped (the sibling design lead has the genome-wide
+   numbers; the cap of 90 CPU-h does not allow both). Options not taken: refit all training-library ridges
+   without the defective library (about 15 CPU-h more; instead the 15 affected training libraries are left out
+   of the clean comparisons).

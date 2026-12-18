@@ -1,0 +1,13 @@
+id assay run depth frags ext dtype mean max p99.9 p99.99 coremean_if_pileup sum_over_Tfrac frac_int frac_gt_1.8d
+ENCSR539TKY.pooled.uniform.base H3K4me3 paired-ended 15298694.0 7649347 210 uint32 0.0004 4 0.0 2.0 0.000 0.003 1.000 0.00e+00 {'counting_rule': 'ENCODE/MACS2 rule: per tagAlign line (BED mode), MACS2 position start(+)/end(-), fragment +[pos+shift,pos+shift+extsize) -[pos-shift-extsize,pos-shift), start >= 0; bin i = fragments covering base 25*i+12 (treat_pileup without --SPMR at the bin centre); ChIP shift 0 extsize fraglen; ATAC (Tn5-shifted tagAlign) and DNase shift -75 extsize 150; grid floor(len/25)', 'depth_fragments': 7649347, 'depth_reads': 15298694, 'ext_extsize': 210, 'ext_shift': 0, 'fraglen_source': 'xcor', 'measurement_id': 'ENCSR539TKY.pooled.uniform.base', 'resolution': 25, 'schema': 1}
+ENCSR955IXZ.pooled.uniform.base H3K27ac single-ended 100608847.0 100608847 220 uint32 8.2720 587 216.0 386.0 1.009 10.198 1.000 7.85e-05 
+ENCSR499RMZ.pooled.uniform.base H2AFZ mixed 80673800.0 40336900 202 uint32 6.3321 284 82.0 137.0 1.049 9.735 1.000 0.00e+00 
+ENCSR976JHS.pooled.uniform.base H3K4me1 single-ended 95082145.0 95082145 192 uint32 6.8462 163 94.0 127.0 1.013 8.931 1.000 0.00e+00 
+ENCSR474VGQ.pooled.uniform.base H3K27me3 mixed 68791017.0 34395508 172 uint32 4.2491 62 21.0 36.0 0.970 7.661 1.000 0.00e+00 
+ENCSR720GSE.pooled.uniform.base chipseq-control single-ended 117997468.0 117997468 205 uint32 9.2919 115 29.0 35.0 1.037 9.767 1.000 0.00e+00 
+ENCSR011CSR.pooled.uniform.base H3K4me1 paired-ended 80097996.0 40048998 210 uint32 7.8947 119 66.0 86.0 1.267 12.225 1.000 0.00e+00 
+ENCSR000EVZ.pooled.uniform.base H3K9ac single-ended 38841530.0 38841530 155 uint32 1.6357 258 83.0 149.0 0.734 5.223 1.000 0.00e+00 
+ENCSR813CKU.pooled.uniform.base DNase-seq paired-ended 55887184.0 55887184 150 uint32 2.8642 486 63.0 171.0 0.923 6.357 1.000 1.79e-05 
+ENCSR000EMI.pooled.uniform.base DNase-seq single-ended 28975855.0 28975855 150 uint32 1.1256 389 88.0 247.0 0.699 4.818 1.000 5.98e-05 
+ENCSR799SRL.pooled.uniform.base H3K27ac single-ended 102033166.0 102033166 143 uint32 4.9922 317 68.0 157.0 0.924 6.069 1.000 8.27e-06 
+ENCSR000DQM.pooled.uniform.base H3K4me3 single-ended 23281879.0 23281879 150 uint32 0.8247 342 151.0 236.0 0.638 4.393 1.000 2.05e-05 

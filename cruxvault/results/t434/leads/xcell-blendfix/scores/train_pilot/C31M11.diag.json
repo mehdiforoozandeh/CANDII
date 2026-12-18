@@ -1,0 +1,44 @@
+{
+ "track": "C31M11",
+ "set": "train",
+ "chroms": [
+  "chr1",
+  "chr21",
+  "chr8"
+ ],
+ "assay": "H3F3A",
+ "cell": "C31",
+ "d": 195.0,
+ "processing": {
+  "run_type": "single",
+  "tags": 87023026.0,
+  "frag_len": 195.0,
+  "dedup": true,
+  "read_length": 76.0,
+  "removal_reads": 87023026.0,
+  "control": "mixed",
+  "control_tags": 174657944.0
+ },
+ "n_bins": 17632200,
+ "core_model": {
+  "mean": 1.0228802313320655,
+  "top1_mean": 2.201590778020796,
+  "q0.5": 1.005919337272644,
+  "q0.9": 1.161482012271881,
+  "q0.99": 1.772651793956757,
+  "q0.999": 2.6895721457004527,
+  "q0.9999": 3.2230924796342455,
+  "max": 4.521089553833008
+ },
+ "rendered": {
+  "model": {
+   "r_all": 0.00393637356419186,
+   "r_in_truth_top2pct": 0.0037925665925975477,
+   "r_in_rest": 0.011234650934860146,
+   "mean_ratio_in_truth_top2pct": 0.06524835333667744,
+   "mean_ratio_in_rest": 0.6027888889225936,
+   "truth_mean_top2pct": 2.6745094808999976,
+   "truth_mean_rest": 0.29513252540301915
+  }
+ }
+}
