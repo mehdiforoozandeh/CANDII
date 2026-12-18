@@ -333,6 +333,61 @@ Source: `followup_check.tsv`. (1) The new job's rendering of the 47 left-out tra
 | 3 | Raise the predicted peaks: the core value is half the observed count in the top 1% of bins on libraries the model never fitted. | training | The remaining height error after the cap. |
 | 4 | Re-score the blend share sweep on the capped rendering. | as step 1 per share | Whether the best model share moves. |
 
+## 14. Confirmation run: the capped rendering on the validation board (jobs submitted; results pending)
+
+The main agent approved this run and raised the compute cap to 190 CPU-h in total. The arms and the criterion were written to `DECISIONS.md` (item 16) before any refit or score.
+
+### 14.1 Height rule, fitted on the 47 left-out training libraries at the capped depth
+
+Two rules per mark group: the recipe's rule (the mean of max(r, 0)) and the least-squares slope (sum(r s) / sum(s^2)). Each library was scored with the factor fitted without it. Source: `height_rule.py`, `height_rule_factors.tsv`, `height_rule.tsv`.
+
+| Mark group | Libraries | Recipe rule, capped depth | Least-squares slope, capped depth | Training-fitted at recorded depth (shrinkage lead) | Frozen, validation-fitted |
+|---|---|---|---|---|---|
+| Sharp active | 26 | 0.566 | 0.455 | 0.565 | 0.701 |
+| Broad active | 11 | 0.389 | 0.361 | 0.385 | 0.560 |
+| Repressive | 7 | 0.293 | 0.644 | 0.289 | 0.312 |
+| Accessibility | 3 | 0.492 | 3.03 | 0.675 | 0.734 |
+
+The recipe rule depends on the correlation alone, so the cap does not move it (0.566 against 0.565). The accessibility factor rests on 3 libraries here; the shrinkage lead's value of 0.675 rests on 12, and one validation experiment with a model prediction is in this group.
+
+| Rule, capped depth, leave-one-library-out | Mean log error (primary) | Mean error (secondary) |
+|---|---|---|
+| Recipe rule | -0.121 | 0.902 |
+| Least-squares slope | -0.105 | 0.917 |
+| Frozen, validation-fitted | -0.116 | 0.923 |
+| No shrinkage | -0.055 | 1.077 |
+
+**Both criteria pick the recipe rule.** The paired difference in log error between the two rules is -0.016 (SE 0.008); the slope is better in 17 of 47 libraries. One rule is carried to the board. On these libraries, no shrinkage is the worst of the four under both criteria; this disagrees with the board projection of section 13.5, and the frozen scorer will decide.
+
+### 14.2 Arms submitted
+
+**Genome-wide, frozen scorer, model alone, three-seed mean, no ceiling** (`fir/board.py gw`, the rendering call of `recipe materialize` with one change, the depth):
+
+| Arm | Depth | Shrinkage |
+|---|---|---|
+| `rec_frozen` | recorded | frozen leave-one-cell-out factors (the baseline on the same code path) |
+| `cap_frozen` | min(recorded, 30 M ChIP-seq, 50 M DNase-seq and ATAC-seq) | same |
+| `cap_train` | capped | recipe rule refitted on training libraries at the capped depth (14.1) |
+| `cap_none` | capped | none |
+
+Check already done: for one experiment (H3K9me3 in a validation cell type), the `rec_frozen` score file of the smoke job equals the stored model-alone score file exactly (largest relative difference 0 over 8 measures and 11 rows).
+
+**Pilot chromosomes, the frozen scorer's measures** (`fir/board.py pilot`), projected to the genome-wide board by the method on record (projection error at most 0.006 in the design lead's check): model, plain blend at model share 0.25, shape-only blend at 0.25 and 0.625, each at recorded and at capped depth with the frozen shrinkage; and the model at capped depth under the three shrinkage rules, to measure the projection error against the genome-wide arms. The two KMS-11 experiments use the ridge refitted without the defective H3K4me3 library. That refit exists on the pilot chromosomes only, which is why the blend arms are pilot arms.
+
+### 14.3 Does the blind entry change?
+
+No. `tools/t434/recipe.py:182-190` gives a blind "recorded" row `tags = min(treatment_reads_reported, cap_tags)` with the 2019 pipeline constants of lines 74-93 (60 M tags for ChIP-seq, 100 M for DNase-seq and ATAC-seq, inferred from the blind truth's read counts). The "corrected" processing uses 30 M and 50 M (line 67). Only the validation branch (lines 191-201) has no cap. The fix is a validation-only correction of the rendering. Two consequences: (1) every validation-fitted quantity (shrinkage, model share, ceiling) was fitted on tracks that were too tall for deep libraries, and those choices carry to the blind entry; (2) the blind cap (60 M) and the training and validation cap (30 M) are different constants, which agrees with the blind-truth report. I did not open blind data.
+
+### 14.4 Jobs and proof-of-finish files
+
+| Job name | Job id | Tasks | CPU-h reserved | Finished when |
+|---|---|---|---|---|
+| `t434_xcell-diagnosis_board_gw` | 11616246 | 43 (at most 12 at once), 5 CPUs, 24 min | 86.0 | `board/<arm>/scores/validation_C*M*.tsv`: 43 files in each of the 4 arm folders |
+| `t434_xcell-diagnosis_board_pilot` | 11616247 | 9, 2 CPUs, 16 min | 4.8 | `pilot/C*M*.tsv`: 43 files |
+| `t434_xcell-diagnosis_board_collect` | 11616251 | 1, after the board job | 0.67 | `board/<arm>/SUMMARY.md` and `board_validation.tsv` in each arm folder |
+
+All paths are under Fir `/scratch/mforooz/t434/leads/xcell-diagnosis/`. A task that passed its time limit leaves its finished arms in place; the same command resubmitted under a new job name skips them. After the jobs finish: pull the score files with the two `rsync` lines at the top of `board_analyze.py`, then run `python cruxvault/results/t434/leads/xcell-diagnosis/board_analyze.py`. It writes `board_gw.tsv` (board mean among the 11 entries, rank, gap to the best rival, the five former failures and the other 38 paired with SE, the paired-end H3K9ac experiment), `board_gw_groups.tsv` (by mark group), `board_gw_per_experiment.tsv`, `board_pilot.tsv` and `board_check.tsv` (baseline against the stored board; projection error).
+
 ## Compute and jobs
 
 | Job name | Job id | Tasks | CPU-h reserved | State |
@@ -343,9 +398,14 @@ Source: `followup_check.tsv`. (1) The new job's rendering of the 47 left-out tra
 | `t434_xcell-diagnosis_terms_smoke` | 11610889 | 2 | 0.53 | completed |
 | `t434_xcell-diagnosis_terms` | 11612720 | 15 | 0 | cancelled by me before it started (its input files were missing) |
 | `t434_xcell-diagnosis_terms2` | 11612769 | 15 (90 libraries) | 3.0 | completed, 90 of 90 result files |
+| `t434_xcell-diagnosis_board_smoke` | 11614842 | 1 | 1.0 | completed; baseline equals the stored score file |
+| `t434_xcell-diagnosis_pilot_smoke` | 11614848 | 1 | 0.4 | run as a timing test |
+| `t434_xcell-diagnosis_board_gw` | 11616246 | 43 | 86.0 | submitted 2026-12-18 22:41 UTC |
+| `t434_xcell-diagnosis_board_pilot` | 11616247 | 9 | 4.8 | submitted 2026-12-18 22:41 UTC |
+| `t434_xcell-diagnosis_board_collect` | 11616251 | 1 | 0.67 | waits for the board job |
 
-Reserved: 27.7 CPU-h of 40. Used: 6.1 CPU-h. No job is running. Files on Fir: only under `/scratch/mforooz/t434/leads/xcell-diagnosis/`.
+Reserved: 120.6 CPU-h of 190 (cap raised by the main agent). Used before the board jobs: 6.4 CPU-h. Three jobs are queued or running (section 14.4). Files on Fir: only under `/scratch/mforooz/t434/leads/xcell-diagnosis/`.
 
 Files in this folder: `analyze.py` (board-level gaps; writes `per_experiment.tsv`, `tests.tsv`, `covariates.tsv`, `group.tsv`), `fir/decomp.py` and `fir/job.sh` (the Fir job), `decomp/*.json` (its 43 outputs), `decomp_analyze.py` (writes `decomp.tsv`, `decomp_tests.tsv`, `check.tsv`, `decomp_group_median.tsv`), `inputs/ridge_fit_rows.tsv`, `JOBS.tsv`, `DECISIONS.md`. Follow-up: `fir/ladder_job.sh` and `fir/ladder_list.tsv` (depth and fragment length of official tracks; `ladder_fits.tsv`), `fir/terms.py`, `fir/terms_job.sh`, `fir/arms.json`, `fir/terms_list.tsv` (renderings per term; `terms/*.json`, 90 files), `followup_analyze.py` (writes `terms.tsv`, `terms_summary.tsv`, `fix_validation.tsv`, `fix_board.tsv`), `followup_fix.py` (writes `cap_evidence.tsv`, `regress.tsv`, `fix_rules.tsv`, `fix_rules_validation.tsv`, `fix_rules_board.tsv`), `followup_check.tsv`, `inputs/libraries.tsv`.
 
-**TL;DR:** The gap between the model alone and Avocado is not a lack of cross-cell-type information. The two have the same mean correlation; 94% of the net board gap sits in 5 experiments whose rendered track is 3 to 8 times too tall, and the over-shoot follows library depth. A structured shape gap does exist: Avocado is better on assays that few training cell types have, the model is better on common assays, and the ridge closes the rare-assay side in full with inputs the model already has. What Avocado keeps over the blend is height and the order of the low-signal bins, both properties of a method that predicts the official signal track directly. The blend failed on the paired-end H3K9ac experiment because the ridge lowers every track (harmless where the model alone is too tall, harmful where it was right) and because the ridge was fitted on single-end cell types and applied to KMS-11, whose own inputs are mostly paired-end; the second cause is not proven. Next: fix the height on deep libraries, teach the model the ridge's rare-assay gain, and either move the ridge to core values or keep it off paired-end targets. **Follow-up (section 13):** the over-shoot on deep libraries is one wrong rendering input. The official tracks were made from at most 30 million reads, and our validation rendering used the full recorded depth. A 30 million tag cap, a pipeline constant read from training tracks, removes the depth trend on the left-out training libraries and on validation and repairs four of the five failures. It also exposes that the model's peaks are about half the observed height, so the cap alone does not move the projected board (0.296); the cap with no shrinkage projects to 0.264 against 0.274 for Avocado. That projection needs a run of the frozen scorer, and the height rule must be chosen on training libraries. The mixed run type needs no change.
+**TL;DR:** The gap between the model alone and Avocado is not a lack of cross-cell-type information. The two have the same mean correlation; 94% of the net board gap sits in 5 experiments whose rendered track is 3 to 8 times too tall, and the over-shoot follows library depth. A structured shape gap does exist: Avocado is better on assays that few training cell types have, the model is better on common assays, and the ridge closes the rare-assay side in full with inputs the model already has. What Avocado keeps over the blend is height and the order of the low-signal bins, both properties of a method that predicts the official signal track directly. The blend failed on the paired-end H3K9ac experiment because the ridge lowers every track (harmless where the model alone is too tall, harmful where it was right) and because the ridge was fitted on single-end cell types and applied to KMS-11, whose own inputs are mostly paired-end; the second cause is not proven. Next: fix the height on deep libraries, teach the model the ridge's rare-assay gain, and either move the ridge to core values or keep it off paired-end targets. **Follow-up (section 13):** the over-shoot on deep libraries is one wrong rendering input. The official tracks were made from at most 30 million reads, and our validation rendering used the full recorded depth. A 30 million tag cap, a pipeline constant read from training tracks, removes the depth trend on the left-out training libraries and on validation and repairs four of the five failures. It also exposes that the model's peaks are about half the observed height, so the cap alone does not move the projected board (0.296); the cap with no shrinkage projects to 0.264 against 0.274 for Avocado. That projection needs a run of the frozen scorer, and the height rule must be chosen on training libraries. The mixed run type needs no change. **Confirmation run (section 14):** on the training libraries both criteria fixed in advance pick the recipe's own shrinkage rule at the capped depth (factors 0.566, 0.389, 0.293, 0.492). Four genome-wide arms of the model alone and the capped blend arms on pilot chromosomes are submitted; their results are pending. The blind entry does not change, because the blind rendering already has its own cap.

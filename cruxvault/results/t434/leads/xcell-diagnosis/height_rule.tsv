@@ -1,0 +1,377 @@
+depth	track	group	rule	rho	nmse
+recorded	C02M29	repressive	recipe rule, mean of max(r,0)	0.2979	0.95094
+recorded	C02M29	repressive	least-squares slope	0.83273	1.31634
+recorded	C02M29	repressive	frozen validation-fitted	0.31234	0.95306
+recorded	C02M29	repressive	no shrinkage	1.0	1.55166
+recorded	C03M16	sharp active	recipe rule, mean of max(r,0)	0.56629	0.89689
+recorded	C03M16	sharp active	least-squares slope	0.25646	0.95375
+recorded	C03M16	sharp active	frozen validation-fitted	0.70097	0.87455
+recorded	C03M16	sharp active	no shrinkage	1.0	0.83013
+recorded	C03M20	broad active	recipe rule, mean of max(r,0)	0.38313	0.95936
+recorded	C03M20	broad active	least-squares slope	0.20267	0.98443
+recorded	C03M20	broad active	frozen validation-fitted	0.5602	0.93743
+recorded	C03M20	broad active	no shrinkage	1.0	0.8944
+recorded	C04M29	repressive	recipe rule, mean of max(r,0)	0.29038	0.94467
+recorded	C04M29	repressive	least-squares slope	0.45007	0.92784
+recorded	C04M29	repressive	frozen validation-fitted	0.31234	0.94177
+recorded	C04M29	repressive	no shrinkage	1.0	0.94527
+recorded	C07M02	accessibility	recipe rule, mean of max(r,0)	0.43982	0.99015
+recorded	C07M02	accessibility	least-squares slope	1.80789	0.95831
+recorded	C07M02	accessibility	frozen validation-fitted	0.73389	0.98318
+recorded	C07M02	accessibility	no shrinkage	1.0	0.97693
+recorded	C07M22	sharp active	recipe rule, mean of max(r,0)	0.55255	0.91972
+recorded	C07M22	sharp active	least-squares slope	0.25693	0.96364
+recorded	C07M22	sharp active	frozen validation-fitted	0.70097	0.89817
+recorded	C07M22	sharp active	no shrinkage	1.0	0.85578
+recorded	C10M18	broad active	recipe rule, mean of max(r,0)	0.36777	0.85032
+recorded	C10M18	broad active	least-squares slope	0.19559	0.91739
+recorded	C10M18	broad active	frozen validation-fitted	0.5602	0.7903
+recorded	C10M18	broad active	no shrinkage	1.0	0.71235
+recorded	C12M03	sharp active	recipe rule, mean of max(r,0)	0.55955	0.76059
+recorded	C12M03	sharp active	least-squares slope	0.25398	0.88255
+recorded	C12M03	sharp active	frozen validation-fitted	0.70097	0.71198
+recorded	C12M03	sharp active	no shrinkage	1.0	0.6255
+recorded	C12M29	repressive	recipe rule, mean of max(r,0)	0.26815	0.99006
+recorded	C12M29	repressive	least-squares slope	0.42153	0.9616
+recorded	C12M29	repressive	frozen validation-fitted	0.31234	0.98144
+recorded	C12M29	repressive	no shrinkage	1.0	0.89121
+recorded	C13M18	broad active	recipe rule, mean of max(r,0)	0.37737	0.98462
+recorded	C13M18	broad active	least-squares slope	0.20139	1.01747
+recorded	C13M18	broad active	frozen validation-fitted	0.5602	0.95433
+recorded	C13M18	broad active	no shrinkage	1.0	0.89746
+recorded	C13M22	sharp active	recipe rule, mean of max(r,0)	0.55272	0.81184
+recorded	C13M22	sharp active	least-squares slope	0.25491	0.91118
+recorded	C13M22	sharp active	frozen validation-fitted	0.70097	0.76529
+recorded	C13M22	sharp active	no shrinkage	1.0	0.67726
+recorded	C17M06	sharp active	recipe rule, mean of max(r,0)	0.57467	2.14944
+recorded	C17M06	sharp active	least-squares slope	0.27732	1.04852
+recorded	C17M06	sharp active	frozen validation-fitted	0.70097	2.95426
+recorded	C17M06	sharp active	no shrinkage	1.0	5.66159
+recorded	C17M13	sharp active	recipe rule, mean of max(r,0)	0.56315	0.70337
+recorded	C17M13	sharp active	least-squares slope	0.25264	0.84385
+recorded	C17M13	sharp active	frozen validation-fitted	0.70097	0.66381
+recorded	C17M13	sharp active	no shrinkage	1.0	0.62616
+recorded	C17M20	broad active	recipe rule, mean of max(r,0)	0.37344	0.78459
+recorded	C17M20	broad active	least-squares slope	0.19182	0.8634
+recorded	C17M20	broad active	frozen validation-fitted	0.5602	0.75704
+recorded	C17M20	broad active	no shrinkage	1.0	0.90643
+recorded	C17M23	sharp active	recipe rule, mean of max(r,0)	0.56845	0.78217
+recorded	C17M23	sharp active	least-squares slope	0.25384	0.86496
+recorded	C17M23	sharp active	frozen validation-fitted	0.70097	0.78256
+recorded	C17M23	sharp active	no shrinkage	1.0	0.86022
+recorded	C18M03	sharp active	recipe rule, mean of max(r,0)	0.57566	0.99827
+recorded	C18M03	sharp active	least-squares slope	0.25774	0.90696
+recorded	C18M03	sharp active	frozen validation-fitted	0.70097	1.09693
+recorded	C18M03	sharp active	no shrinkage	1.0	1.47556
+recorded	C18M17	repressive	recipe rule, mean of max(r,0)	0.2706	0.95263
+recorded	C18M17	repressive	least-squares slope	0.43034	0.9285
+recorded	C18M17	repressive	frozen validation-fitted	0.31234	0.94605
+recorded	C18M17	repressive	no shrinkage	1.0	0.86589
+recorded	C18M19	sharp active	recipe rule, mean of max(r,0)	0.57264	1.17341
+recorded	C18M19	sharp active	least-squares slope	0.25948	0.89381
+recorded	C18M19	sharp active	frozen validation-fitted	0.70097	1.43192
+recorded	C18M19	sharp active	no shrinkage	1.0	2.35897
+recorded	C18M24	broad active	recipe rule, mean of max(r,0)	0.41164	1.04013
+recorded	C18M24	broad active	least-squares slope	0.2084	0.9983
+recorded	C18M24	broad active	frozen validation-fitted	0.5602	1.10311
+recorded	C18M24	broad active	no shrinkage	1.0	1.44992
+recorded	C18M33	sharp active	recipe rule, mean of max(r,0)	0.57839	3.13825
+recorded	C18M33	sharp active	least-squares slope	0.29698	1.40068
+recorded	C18M33	sharp active	frozen validation-fitted	0.70097	4.32412
+recorded	C18M33	sharp active	no shrinkage	1.0	8.30929
+recorded	C23M02	accessibility	recipe rule, mean of max(r,0)	0.60888	0.94673
+recorded	C23M02	accessibility	least-squares slope	2.66171	1.08058
+recorded	C23M02	accessibility	frozen validation-fitted	0.73389	0.94099
+recorded	C23M02	accessibility	no shrinkage	1.0	0.93475
+recorded	C23M05	sharp active	recipe rule, mean of max(r,0)	0.58791	1.0309
+recorded	C23M05	sharp active	least-squares slope	0.25852	1.02904
+recorded	C23M05	sharp active	frozen validation-fitted	0.70097	1.03189
+recorded	C23M05	sharp active	no shrinkage	1.0	1.03537
+recorded	C23M12	sharp active	recipe rule, mean of max(r,0)	0.56621	0.70884
+recorded	C23M12	sharp active	least-squares slope	0.25245	0.78271
+recorded	C23M12	sharp active	frozen validation-fitted	0.70097	0.74456
+recorded	C23M12	sharp active	no shrinkage	1.0	0.96854
+recorded	C23M21	sharp active	recipe rule, mean of max(r,0)	0.55936	0.59927
+recorded	C23M21	sharp active	least-squares slope	0.2508	0.78439
+recorded	C23M21	sharp active	frozen validation-fitted	0.70097	0.54432
+recorded	C23M21	sharp active	no shrinkage	1.0	0.49036
+recorded	C23M24	broad active	recipe rule, mean of max(r,0)	0.40511	1.23571
+recorded	C23M24	broad active	least-squares slope	0.22396	1.01423
+recorded	C23M24	broad active	frozen validation-fitted	0.5602	1.57723
+recorded	C23M24	broad active	no shrinkage	1.0	3.30784
+recorded	C23M29	repressive	recipe rule, mean of max(r,0)	0.29911	0.99175
+recorded	C23M29	repressive	least-squares slope	0.45579	0.98222
+recorded	C23M29	repressive	frozen validation-fitted	0.31234	0.99088
+recorded	C23M29	repressive	no shrinkage	1.0	0.96342
+recorded	C23M35	sharp active	recipe rule, mean of max(r,0)	0.56218	0.83467
+recorded	C23M35	sharp active	least-squares slope	0.25537	0.92094
+recorded	C23M35	sharp active	frozen validation-fitted	0.70097	0.79987
+recorded	C23M35	sharp active	no shrinkage	1.0	0.73386
+recorded	C24M26	sharp active	recipe rule, mean of max(r,0)	0.55639	0.78148
+recorded	C24M26	sharp active	least-squares slope	0.25437	0.89489
+recorded	C24M26	sharp active	frozen validation-fitted	0.70097	0.73216
+recorded	C24M26	sharp active	no shrinkage	1.0	0.64035
+recorded	C24M32	broad active	recipe rule, mean of max(r,0)	0.38689	0.91645
+recorded	C24M32	broad active	least-squares slope	0.20003	0.9556
+recorded	C24M32	broad active	frozen validation-fitted	0.5602	0.89394
+recorded	C24M32	broad active	no shrinkage	1.0	0.89643
+recorded	C27M06	sharp active	recipe rule, mean of max(r,0)	0.56693	0.78148
+recorded	C27M06	sharp active	least-squares slope	0.25413	0.88448
+recorded	C27M06	sharp active	frozen validation-fitted	0.70097	0.75511
+recorded	C27M06	sharp active	no shrinkage	1.0	0.7347
+recorded	C27M14	sharp active	recipe rule, mean of max(r,0)	0.57	0.80532
+recorded	C27M14	sharp active	least-squares slope	0.2544	0.85955
+recorded	C27M14	sharp active	frozen validation-fitted	0.70097	0.82428
+recorded	C27M14	sharp active	no shrinkage	1.0	0.95872
+recorded	C27M18	broad active	recipe rule, mean of max(r,0)	0.37124	0.85427
+recorded	C27M18	broad active	least-squares slope	0.19523	0.92303
+recorded	C27M18	broad active	frozen validation-fitted	0.5602	0.80008
+recorded	C27M18	broad active	no shrinkage	1.0	0.75259
+recorded	C27M34	sharp active	recipe rule, mean of max(r,0)	0.56142	0.79036
+recorded	C27M34	sharp active	least-squares slope	0.25435	0.90191
+recorded	C27M34	sharp active	frozen validation-fitted	0.70097	0.74722
+recorded	C27M34	sharp active	no shrinkage	1.0	0.67069
+recorded	C29M17	repressive	recipe rule, mean of max(r,0)	0.304	0.96704
+recorded	C29M17	repressive	least-squares slope	0.46707	0.96044
+recorded	C29M17	repressive	frozen validation-fitted	0.31234	0.96651
+recorded	C29M17	repressive	no shrinkage	1.0	0.99367
+recorded	C31M11	broad active	recipe rule, mean of max(r,0)	0.42258	1.10956
+recorded	C31M11	broad active	least-squares slope	0.20663	1.10606
+recorded	C31M11	broad active	frozen validation-fitted	0.5602	1.11313
+recorded	C31M11	broad active	no shrinkage	1.0	1.13162
+recorded	C31M20	broad active	recipe rule, mean of max(r,0)	0.37301	2.16059
+recorded	C31M20	broad active	least-squares slope	0.38697	2.25754
+recorded	C31M20	broad active	frozen validation-fitted	0.5602	3.91618
+recorded	C31M20	broad active	no shrinkage	1.0	11.91972
+recorded	C32M06	sharp active	recipe rule, mean of max(r,0)	0.56929	0.8244
+recorded	C32M06	sharp active	least-squares slope	0.25411	0.85492
+recorded	C32M06	sharp active	frozen validation-fitted	0.70097	0.87271
+recorded	C32M06	sharp active	no shrinkage	1.0	1.11606
+recorded	C32M16	sharp active	recipe rule, mean of max(r,0)	0.56948	1.56555
+recorded	C32M16	sharp active	least-squares slope	0.26658	0.81697
+recorded	C32M16	sharp active	frozen validation-fitted	0.70097	2.20823
+recorded	C32M16	sharp active	no shrinkage	1.0	4.38599
+recorded	C32M34	sharp active	recipe rule, mean of max(r,0)	0.57161	0.87959
+recorded	C32M34	sharp active	least-squares slope	0.256	0.94044
+recorded	C32M34	sharp active	frozen validation-fitted	0.70097	0.86336
+recorded	C32M34	sharp active	no shrinkage	1.0	0.84526
+recorded	C34M22	sharp active	recipe rule, mean of max(r,0)	0.55355	0.85453
+recorded	C34M22	sharp active	least-squares slope	0.2557	0.93244
+recorded	C34M22	sharp active	frozen validation-fitted	0.70097	0.81775
+recorded	C34M22	sharp active	no shrinkage	1.0	0.74677
+recorded	C34M25	broad active	recipe rule, mean of max(r,0)	0.35755	0.72536
+recorded	C34M25	broad active	least-squares slope	0.18716	0.8391
+recorded	C34M25	broad active	frozen validation-fitted	0.5602	0.63093
+recorded	C34M25	broad active	no shrinkage	1.0	0.57869
+recorded	C36M29	repressive	recipe rule, mean of max(r,0)	0.29469	0.96293
+recorded	C36M29	repressive	least-squares slope	0.45413	0.94925
+recorded	C36M29	repressive	frozen validation-fitted	0.31234	0.96102
+recorded	C36M29	repressive	no shrinkage	1.0	0.96315
+recorded	C46M03	sharp active	recipe rule, mean of max(r,0)	0.56188	0.69929
+recorded	C46M03	sharp active	least-squares slope	0.25269	0.84447
+recorded	C46M03	sharp active	frozen validation-fitted	0.70097	0.65262
+recorded	C46M03	sharp active	no shrinkage	1.0	0.59144
+recorded	C46M07	sharp active	recipe rule, mean of max(r,0)	0.56268	0.64412
+recorded	C46M07	sharp active	least-squares slope	0.2516	0.79667
+recorded	C46M07	sharp active	frozen validation-fitted	0.70097	0.61182
+recorded	C46M07	sharp active	no shrinkage	1.0	0.61673
+recorded	C46M22	sharp active	recipe rule, mean of max(r,0)	0.55814	0.59103
+recorded	C46M22	sharp active	least-squares slope	0.25068	0.78387
+recorded	C46M22	sharp active	frozen validation-fitted	0.70097	0.52858
+recorded	C46M22	sharp active	no shrinkage	1.0	0.45356
+recorded	C47M22	sharp active	recipe rule, mean of max(r,0)	0.55797	3.01476
+recorded	C47M22	sharp active	least-squares slope	0.30508	0.7343
+recorded	C47M22	sharp active	frozen validation-fitted	0.70097	5.31054
+recorded	C47M22	sharp active	no shrinkage	1.0	12.46084
+recorded	C48M02	accessibility	recipe rule, mean of max(r,0)	0.42601	0.88121
+recorded	C48M02	accessibility	least-squares slope	1.27074	0.70764
+recorded	C48M02	accessibility	frozen validation-fitted	0.73389	0.80759
+recorded	C48M02	accessibility	no shrinkage	1.0	0.75353
+cap	C02M29	repressive	recipe rule, mean of max(r,0)	0.29684	0.93831
+cap	C02M29	repressive	least-squares slope	0.83222	1.02998
+cap	C02M29	repressive	frozen validation-fitted	0.31234	0.93708
+cap	C02M29	repressive	no shrinkage	1.0	1.1156
+cap	C03M16	sharp active	recipe rule, mean of max(r,0)	0.56674	0.89681
+cap	C03M16	sharp active	least-squares slope	0.45072	0.9172
+cap	C03M16	sharp active	frozen validation-fitted	0.70097	0.87455
+cap	C03M16	sharp active	no shrinkage	1.0	0.83013
+cap	C03M20	broad active	recipe rule, mean of max(r,0)	0.38821	0.95869
+cap	C03M20	broad active	least-squares slope	0.35162	0.96354
+cap	C03M20	broad active	frozen validation-fitted	0.5602	0.93743
+cap	C03M20	broad active	no shrinkage	1.0	0.8944
+cap	C04M29	repressive	recipe rule, mean of max(r,0)	0.29454	0.9441
+cap	C04M29	repressive	least-squares slope	0.64385	0.92066
+cap	C04M29	repressive	frozen validation-fitted	0.31234	0.94177
+cap	C04M29	repressive	no shrinkage	1.0	0.94527
+cap	C07M02	accessibility	recipe rule, mean of max(r,0)	0.44017	0.99014
+cap	C07M02	accessibility	least-squares slope	2.83379	0.93545
+cap	C07M02	accessibility	frozen validation-fitted	0.73389	0.98318
+cap	C07M02	accessibility	no shrinkage	1.0	0.97693
+cap	C07M22	sharp active	recipe rule, mean of max(r,0)	0.553	0.91965
+cap	C07M22	sharp active	least-squares slope	0.45156	0.93457
+cap	C07M22	sharp active	frozen validation-fitted	0.70097	0.89817
+cap	C07M22	sharp active	no shrinkage	1.0	0.85578
+cap	C10M18	broad active	recipe rule, mean of max(r,0)	0.37285	0.84853
+cap	C10M18	broad active	least-squares slope	0.33589	0.86179
+cap	C10M18	broad active	frozen validation-fitted	0.5602	0.7903
+cap	C10M18	broad active	no shrinkage	1.0	0.71235
+cap	C12M03	sharp active	recipe rule, mean of max(r,0)	0.56038	0.80276
+cap	C12M03	sharp active	least-squares slope	0.44691	0.83888
+cap	C12M03	sharp active	frozen validation-fitted	0.70097	0.76091
+cap	C12M03	sharp active	no shrinkage	1.0	0.68264
+cap	C12M29	repressive	recipe rule, mean of max(r,0)	0.2722	0.98608
+cap	C12M29	repressive	least-squares slope	0.5808	0.93407
+cap	C12M29	repressive	frozen validation-fitted	0.31234	0.97844
+cap	C12M29	repressive	no shrinkage	1.0	0.88839
+cap	C13M18	broad active	recipe rule, mean of max(r,0)	0.38245	0.98373
+cap	C13M18	broad active	least-squares slope	0.34852	0.98976
+cap	C13M18	broad active	frozen validation-fitted	0.5602	0.95433
+cap	C13M18	broad active	no shrinkage	1.0	0.89746
+cap	C13M22	sharp active	recipe rule, mean of max(r,0)	0.55318	0.8117
+cap	C13M22	sharp active	least-squares slope	0.44686	0.84626
+cap	C13M22	sharp active	frozen validation-fitted	0.70097	0.76529
+cap	C13M22	sharp active	no shrinkage	1.0	0.67726
+cap	C17M06	sharp active	recipe rule, mean of max(r,0)	0.57463	0.9663
+cap	C17M06	sharp active	least-squares slope	0.46483	0.91155
+cap	C17M06	sharp active	frozen validation-fitted	0.70097	1.06536
+cap	C17M06	sharp active	no shrinkage	1.0	1.45358
+cap	C17M13	sharp active	recipe rule, mean of max(r,0)	0.56361	0.70321
+cap	C17M13	sharp active	least-squares slope	0.44439	0.7487
+cap	C17M13	sharp active	frozen validation-fitted	0.70097	0.66381
+cap	C17M13	sharp active	no shrinkage	1.0	0.62616
+cap	C17M20	broad active	recipe rule, mean of max(r,0)	0.37853	0.78312
+cap	C17M20	broad active	least-squares slope	0.33705	0.79627
+cap	C17M20	broad active	frozen validation-fitted	0.5602	0.75704
+cap	C17M20	broad active	no shrinkage	1.0	0.90643
+cap	C17M23	sharp active	recipe rule, mean of max(r,0)	0.56895	0.78508
+cap	C17M23	sharp active	least-squares slope	0.44943	0.8049
+cap	C17M23	sharp active	frozen validation-fitted	0.70097	0.78109
+cap	C17M23	sharp active	no shrinkage	1.0	0.84154
+cap	C18M03	sharp active	recipe rule, mean of max(r,0)	0.5759	0.91438
+cap	C18M03	sharp active	least-squares slope	0.45622	0.90275
+cap	C18M03	sharp active	frozen validation-fitted	0.70097	0.94306
+cap	C18M03	sharp active	no shrinkage	1.0	1.08011
+cap	C18M17	repressive	recipe rule, mean of max(r,0)	0.27822	0.95904
+cap	C18M17	repressive	least-squares slope	0.59615	0.91996
+cap	C18M17	repressive	frozen validation-fitted	0.31234	0.95441
+cap	C18M17	repressive	no shrinkage	1.0	0.8837
+cap	C18M19	sharp active	recipe rule, mean of max(r,0)	0.57271	0.92799
+cap	C18M19	sharp active	least-squares slope	0.46294	0.88047
+cap	C18M19	sharp active	frozen validation-fitted	0.70097	1.02242
+cap	C18M19	sharp active	no shrinkage	1.0	1.40543
+cap	C18M24	broad active	recipe rule, mean of max(r,0)	0.41672	1.04184
+cap	C18M24	broad active	least-squares slope	0.38052	1.03041
+cap	C18M24	broad active	frozen validation-fitted	0.5602	1.10311
+cap	C18M24	broad active	no shrinkage	1.0	1.44992
+cap	C18M33	sharp active	recipe rule, mean of max(r,0)	0.57855	2.03527
+cap	C18M33	sharp active	least-squares slope	0.57293	2.00953
+cap	C18M33	sharp active	frozen validation-fitted	0.70097	2.67308
+cap	C18M33	sharp active	no shrinkage	1.0	4.85216
+cap	C23M02	accessibility	recipe rule, mean of max(r,0)	0.6081	0.98174
+cap	C23M02	accessibility	least-squares slope	2.96189	0.93753
+cap	C23M02	accessibility	frozen validation-fitted	0.73389	0.97803
+cap	C23M02	accessibility	no shrinkage	1.0	0.97067
+cap	C23M05	sharp active	recipe rule, mean of max(r,0)	0.58842	1.03695
+cap	C23M05	sharp active	least-squares slope	0.45695	1.02881
+cap	C23M05	sharp active	frozen validation-fitted	0.70097	1.04416
+cap	C23M05	sharp active	no shrinkage	1.0	1.06434
+cap	C23M12	sharp active	recipe rule, mean of max(r,0)	0.56674	0.72377
+cap	C23M12	sharp active	least-squares slope	0.44727	0.75363
+cap	C23M12	sharp active	frozen validation-fitted	0.70097	0.7085
+cap	C23M12	sharp active	no shrinkage	1.0	0.74392
+cap	C23M21	sharp active	recipe rule, mean of max(r,0)	0.55992	0.65448
+cap	C23M21	sharp active	least-squares slope	0.442	0.71131
+cap	C23M21	sharp active	frozen validation-fitted	0.70097	0.59771
+cap	C23M21	sharp active	no shrinkage	1.0	0.51768
+cap	C23M24	broad active	recipe rule, mean of max(r,0)	0.41019	1.24469
+cap	C23M24	broad active	least-squares slope	0.52726	1.49298
+cap	C23M24	broad active	frozen validation-fitted	0.5602	1.57723
+cap	C23M24	broad active	no shrinkage	1.0	3.30784
+cap	C23M29	repressive	recipe rule, mean of max(r,0)	0.30098	0.98787
+cap	C23M29	repressive	least-squares slope	0.623	0.96954
+cap	C23M29	repressive	frozen validation-fitted	0.31234	0.98712
+cap	C23M29	repressive	no shrinkage	1.0	0.95607
+cap	C23M35	sharp active	recipe rule, mean of max(r,0)	0.56264	0.83455
+cap	C23M35	sharp active	least-squares slope	0.44825	0.8652
+cap	C23M35	sharp active	frozen validation-fitted	0.70097	0.79987
+cap	C23M35	sharp active	no shrinkage	1.0	0.73386
+cap	C24M26	sharp active	recipe rule, mean of max(r,0)	0.55706	0.8249
+cap	C24M26	sharp active	least-squares slope	0.4476	0.85728
+cap	C24M26	sharp active	frozen validation-fitted	0.70097	0.78409
+cap	C24M26	sharp active	no shrinkage	1.0	0.70567
+cap	C24M32	broad active	recipe rule, mean of max(r,0)	0.39198	0.9156
+cap	C24M32	broad active	least-squares slope	0.34814	0.9233
+cap	C24M32	broad active	frozen validation-fitted	0.5602	0.89394
+cap	C24M32	broad active	no shrinkage	1.0	0.89643
+cap	C27M06	sharp active	recipe rule, mean of max(r,0)	0.56738	0.78137
+cap	C27M06	sharp active	least-squares slope	0.44744	0.81398
+cap	C27M06	sharp active	frozen validation-fitted	0.70097	0.75511
+cap	C27M06	sharp active	no shrinkage	1.0	0.7347
+cap	C27M14	sharp active	recipe rule, mean of max(r,0)	0.57045	0.80534
+cap	C27M14	sharp active	least-squares slope	0.45241	0.80902
+cap	C27M14	sharp active	frozen validation-fitted	0.70097	0.82428
+cap	C27M14	sharp active	no shrinkage	1.0	0.95872
+cap	C27M18	broad active	recipe rule, mean of max(r,0)	0.3771	0.90171
+cap	C27M18	broad active	least-squares slope	0.34217	0.91112
+cap	C27M18	broad active	frozen validation-fitted	0.5602	0.85734
+cap	C27M18	broad active	no shrinkage	1.0	0.78456
+cap	C27M34	sharp active	recipe rule, mean of max(r,0)	0.56187	0.79021
+cap	C27M34	sharp active	least-squares slope	0.44623	0.82953
+cap	C27M34	sharp active	frozen validation-fitted	0.70097	0.74722
+cap	C27M34	sharp active	no shrinkage	1.0	0.67069
+cap	C29M17	repressive	recipe rule, mean of max(r,0)	0.30816	0.96677
+cap	C29M17	repressive	least-squares slope	0.66177	0.96285
+cap	C29M17	repressive	frozen validation-fitted	0.31234	0.96651
+cap	C29M17	repressive	no shrinkage	1.0	0.99367
+cap	C31M11	broad active	recipe rule, mean of max(r,0)	0.42206	1.0243
+cap	C31M11	broad active	least-squares slope	0.36088	1.02399
+cap	C31M11	broad active	frozen validation-fitted	0.5602	1.02598
+cap	C31M11	broad active	no shrinkage	1.0	1.04032
+cap	C31M20	broad active	recipe rule, mean of max(r,0)	0.3775	0.79883
+cap	C31M20	broad active	least-squares slope	0.36928	0.79763
+cap	C31M20	broad active	frozen validation-fitted	0.5602	0.90226
+cap	C31M20	broad active	no shrinkage	1.0	1.75488
+cap	C32M06	sharp active	recipe rule, mean of max(r,0)	0.56954	0.80792
+cap	C32M06	sharp active	least-squares slope	0.45231	0.81078
+cap	C32M06	sharp active	frozen validation-fitted	0.70097	0.83104
+cap	C32M06	sharp active	no shrinkage	1.0	0.9873
+cap	C32M16	sharp active	recipe rule, mean of max(r,0)	0.56977	0.78547
+cap	C32M16	sharp active	least-squares slope	0.45049	0.79984
+cap	C32M16	sharp active	frozen validation-fitted	0.70097	0.78854
+cap	C32M16	sharp active	no shrinkage	1.0	0.8695
+cap	C32M34	sharp active	recipe rule, mean of max(r,0)	0.57207	0.87952
+cap	C32M34	sharp active	least-squares slope	0.45068	0.89934
+cap	C32M34	sharp active	frozen validation-fitted	0.70097	0.86336
+cap	C32M34	sharp active	no shrinkage	1.0	0.84526
+cap	C34M22	sharp active	recipe rule, mean of max(r,0)	0.55407	0.89307
+cap	C34M22	sharp active	least-squares slope	0.45036	0.91307
+cap	C34M22	sharp active	frozen validation-fitted	0.70097	0.86527
+cap	C34M22	sharp active	no shrinkage	1.0	0.81064
+cap	C34M25	broad active	recipe rule, mean of max(r,0)	0.36296	0.82515
+cap	C34M25	broad active	least-squares slope	0.33131	0.83871
+cap	C34M25	broad active	frozen validation-fitted	0.5602	0.74885
+cap	C34M25	broad active	no shrinkage	1.0	0.62945
+cap	C36M29	repressive	recipe rule, mean of max(r,0)	0.29885	0.96247
+cap	C36M29	repressive	least-squares slope	0.64328	0.94342
+cap	C36M29	repressive	frozen validation-fitted	0.31234	0.96102
+cap	C36M29	repressive	no shrinkage	1.0	0.96315
+cap	C46M03	sharp active	recipe rule, mean of max(r,0)	0.56234	0.69912
+cap	C46M03	sharp active	least-squares slope	0.44381	0.74799
+cap	C46M03	sharp active	frozen validation-fitted	0.70097	0.65262
+cap	C46M03	sharp active	no shrinkage	1.0	0.59144
+cap	C46M07	sharp active	recipe rule, mean of max(r,0)	0.56332	0.70576
+cap	C46M07	sharp active	least-squares slope	0.44446	0.75164
+cap	C46M07	sharp active	frozen validation-fitted	0.70097	0.66347
+cap	C46M07	sharp active	no shrinkage	1.0	0.61178
+cap	C46M22	sharp active	recipe rule, mean of max(r,0)	0.55874	0.67387
+cap	C46M22	sharp active	least-squares slope	0.44223	0.73003
+cap	C46M22	sharp active	frozen validation-fitted	0.70097	0.61383
+cap	C46M22	sharp active	no shrinkage	1.0	0.51808
+cap	C47M22	sharp active	recipe rule, mean of max(r,0)	0.5585	0.80396
+cap	C47M22	sharp active	least-squares slope	0.51862	0.697
+cap	C47M22	sharp active	frozen validation-fitted	0.70097	1.33798
+cap	C47M22	sharp active	no shrinkage	1.0	3.23103
+cap	C48M02	accessibility	recipe rule, mean of max(r,0)	0.42713	0.89224
+cap	C48M02	accessibility	least-squares slope	5.75031	1.07698
+cap	C48M02	accessibility	frozen validation-fitted	0.73389	0.82432
+cap	C48M02	accessibility	no shrinkage	1.0	0.77318

@@ -5,3 +5,8 @@ t434_xcell-diagnosis_ladder	fir	11610658	0-7	2	00:25:00	6.67	2026-12-18T22:02:34
 t434_xcell-diagnosis_terms_smoke	fir	11610889	0-1	2	00:08:00	0.53	2026-12-18T22:06:08Z
 t434_xcell-diagnosis_terms	fir	11612720	0-14	1	00:12:00	0 (cancelled before start: input files missing)	2026-12-18T22:16:10Z
 t434_xcell-diagnosis_terms2	fir	11612769	0-14	1	00:12:00	3.0	2026-12-18T22:16:38Z
+t434_xcell-diagnosis_board_smoke	fir	11614842	28	5	00:12:00	1.0	2026-12-18T22:31:13Z
+t434_xcell-diagnosis_pilot_smoke	fir	11614848	5	2	00:12:00	0.4	2026-12-18T22:31:13Z
+t434_xcell-diagnosis_board_gw	fir	11616246	0-42%12	5	00:24:00	86.0	2026-12-18T22:41:22Z
+t434_xcell-diagnosis_board_pilot	fir	11616247	0-8	2	00:16:00	4.8	2026-12-18T22:41:22Z
+t434_xcell-diagnosis_board_collect	fir	11616251	-	2	00:20:00	0.67	2026-12-18T22:41:34Z

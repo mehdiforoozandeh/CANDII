@@ -1,0 +1,10 @@
+{
+ "rule": "least-squares slope",
+ "fitted_on": "47 left-out training libraries of the fold model, capped depth, pilot chromosomes",
+ "rho": {
+  "accessibility": 3.0279484359835114,
+  "broad active": 0.3606807694192386,
+  "repressive": 0.6437058150941575,
+  "sharp active": 0.4553759729086922
+ }
+}

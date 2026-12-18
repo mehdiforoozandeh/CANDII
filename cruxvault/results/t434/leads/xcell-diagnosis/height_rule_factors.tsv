@@ -1,0 +1,9 @@
+depth	group	n	recipe rule, mean of max(r,0)	least-squares slope	frozen_validation_fitted	training_fitted_recorded_depth_shrinkage_lead	se_recipe_rule
+recorded	accessibility	3	0.4916	1.9019	0.7339	0.675	0.1176
+recorded	broad active	11	0.3845	0.2064	0.5602	0.385	0.0611
+recorded	repressive	7	0.2893	0.4719	0.3123	0.289	0.0323
+recorded	sharp active	26	0.5653	0.2585	0.701	0.565	0.0416
+cap	accessibility	3	0.4918	3.0279	0.7339	0.675	0.1165
+cap	broad active	11	0.3891	0.3607	0.5602	0.385	0.0579
+cap	repressive	7	0.2928	0.6437	0.3123	0.289	0.0292
+cap	sharp active	26	0.5658	0.4554	0.701	0.565	0.0411

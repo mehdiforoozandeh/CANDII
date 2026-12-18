@@ -1,0 +1,10 @@
+{
+ "rule": "recipe rule, mean of max(r,0)",
+ "fitted_on": "47 left-out training libraries of the fold model, capped depth, pilot chromosomes",
+ "rho": {
+  "accessibility": 0.491802240053381,
+  "broad active": 0.38914310046787826,
+  "repressive": 0.29282537283493865,
+  "sharp active": 0.5657873560651868
+ }
+}
