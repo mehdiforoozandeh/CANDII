@@ -37,3 +37,4 @@ t434_iccrcp_cap_recipe_v1_counts_transferable	fir	11380140		2	1:00:00	2	2026-12-
 t434_iccrcp_ensemble_rebuild	fir	11404877		4	3:00:00	12	2026-12-17T23:14:29Z
 t434_iccrcp_cap_recipe_v1_counts_transferable_retry1	fir	11409511		2	1:00:00	2	2026-12-17T23:52:37Z
 t434_iccrcp_metrics_cap_recipe_v1_counts_transferable	fir	11410746		24	2:30:00	60	2026-12-18T00:00:48Z
+t434_iccrcp_dist_ens3	fir	11436400		4	2:00:00	8	2026-12-18T03:07:55Z

@@ -83,6 +83,16 @@ case "${1:-}" in
     submit "t434_iccrcp_cap_$tag${NAME_SUFFIX:-}" 2 1:00:00 8000M 2 "$W/logs/cap_${tag}_%j.out" \
       "$KIT/slurm/t434/icc_recipe_job.sh" cap "$KIT" "$W/ens3" \
       "$KIT/$RECIPE" "$KIT/cruxvault/results/t434/valboard/targets.tsv" "$W/cap_$tag" ;;
+  dist)
+    # The recipe's calibrated distribution step on a store under $W (icc_dist write, arm
+    # calibrated_nb). The fit is seed 0's (fork 13: $FITS); `icc_dist fit` takes one model run, so
+    # no fit on the 3-seed ensemble exists. The row's label must say so. 4 CPUs x 2 h = 8.
+    SRC_NAME=${2:?usage: submit_icc_recipe.sh dist <store name under $W>}
+    FITS=/scratch/mforooz/t434/fork13/base_s0/fits.json
+    [ "$DRY" = 1 ] || remote "test -s $W/$SRC_NAME/STORE.json && test -s $FITS" || die "no store $W/$SRC_NAME or no fits $FITS"
+    submit "t434_iccrcp_dist_$SRC_NAME" 4 2:00:00 16000M 8 "$W/logs/dist_${SRC_NAME}_%j.out" \
+      "$KIT/slurm/t434/icc_dist_job.sh" write "$KIT" "$O/runs_t434/$RUN/seed0" "$W/$SRC_NAME" \
+      "$FITS" calibrated_nb "$W/${SRC_NAME}_calibrated_nb" ;;
   metrics)
     # The unchanged metric phase on a written store, exactly as fork 13 scored its arms.
     # ONION_KEEP_PRED_STORE=1 is NOT optional: score.sh deletes the store it scored without it,
