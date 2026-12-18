@@ -4,13 +4,15 @@
 #   job.sh libstats            per-library statistics, covariate identifiability, mixtures
 #   job.sh shortcut            array task i = PER libraries of the 89 step-1 libraries
 #   job.sh idmix               the same libraries, mixture over training identities
+#   job.sh layer               measurement layer without training; fitted-against-left-out gap
+#   job.sh foldlibs            the libraries table of the left-out fold
 #SBATCH --account=def-maxwl
 #SBATCH --gres=none
 set -euo pipefail
 exec 2>&1
 MODE=${1:?mode}
 TASK=${SLURM_ARRAY_TASK_ID:-0}
-KIT=/project/def-maxwl/mforooz/onion_kit/T434C30
+KIT=${KITDIR:-/project/def-maxwl/mforooz/onion_kit/T434C30}   # KITDIR: the patched copy for a run with the new key
 X=/scratch/mforooz/t434/leads/synthetic-libraries
 RUN=/project/def-maxwl/mforooz/ONION/runs_t434/base_mm_nd_trainonly/seed0
 EV=/project/def-maxwl/mforooz/ONION/eval/eic_v1_3/evalset.json
@@ -42,6 +44,16 @@ case "$MODE" in
     python $X/code/identity_mix.py --calib-code $X/code --run "$RUN" --evalset "$EV" \
       --libs $X/code/libs.tsv --task $((TASK * PER)) --n-tasks $PER --n-regions ${NREG:-24} \
       --m ${M:-8} --out $X/idmix --threads $T ;;
+  layer)            # LRUN = run folder, LOUT = output name, LLIBS, LCODE, optional LTABLES, LARGS
+    PER=${PER:-8}
+    python $X/code/layer_step1.py --calib-code ${LCODE:-$X/code} --run "${LRUN:?}" --evalset "$EV" \
+      --libs ${LLIBS:-$X/code/libs.tsv} ${LTABLES:+--tables $LTABLES} --task $((TASK * PER)) \
+      --n-tasks $PER --n-regions ${NREG:-64} --out $X/layer/${LOUT:?} --threads $T ${LARGS:-} ;;
+  foldlibs)         # the fold's libraries table, written with the calibration lead's code
+    python /scratch/mforooz/t434/leads/calibration/code/calib_head.py libs --run "${LRUN:?}" \
+      --evalset "$EV" --out $X/anon/libs_fold0.tsv \
+      --tables /scratch/mforooz/t434/leads/calibration/fold/tables_fold0 \
+      --fold /scratch/mforooz/t434/leads/calibration/fold/fold0.tsv ;;
   *) echo "mode $MODE?" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"
