@@ -233,6 +233,31 @@ Undeduplicated DNase-seq base view (t434 chunk C7). Off by default.
                    blind items are unchanged. A string, an empty list or an assay outside the
                    panel raises ValueError.
 
+Strength-randomised imputation targets (t434 strength-targets lead). Train mode only; off by
+default.
+  target_strength_draw  absent or null = today's dataset, bit for bit, and no extra random draw. A
+                   dict: `sd_log2` {mark group: SD} for the groups of `STRENGTH_GROUPS` plus
+                   `sharp_active`, `stats` (the path of the TSV that
+                   `tools/t434/strength_stats.py` writes), and optionally `limit_log2` (1.0),
+                   `share_per_log2` (0.5), `exponent_per_log2` (0.3), `smooth_bins` (40). For every
+                   imputation target (kind 1; never the control) of a training window one shift
+                   u ~ Normal(0, SD of the assay's mark group), clipped to +-limit, is drawn from
+                   the window's generator after the `train_halves` draws. u < 0 (weaker library):
+                   a share min(share_per_log2 x |u|, 0.95) of the target's reads is removed by a
+                   binomial draw and replaced by Poisson background reads with the shape of the
+                   leave-one-cell-out control average of the window and the library's own mean
+                   count; C' is unchanged (the total is kept in expectation). u > 0 (stronger):
+                   the target is the `pr2` half, thinned with the keep probability
+                   min(1, (s / q99)^e), e = exponent_per_log2 x u, where s is the `pr1` half
+                   smoothed over `smooth_bins` bins (floored at a quarter of its genome mean) and
+                   q99 its 99th percentile over 1 kb blocks (from `stats`); the two halves share
+                   no reads, so the thinning is independent of the target's noise. C' then states
+                   the depth 0.5 x the kept share (from `stats`, interpolated in e). The six
+                   identity covariates stay those of the real library. Correction and same-view
+                   pairs are never changed (their input shows the library's true strength).
+                   `meta["strength_draw"]` holds {assay: u}. Val and blind modes ignore the key
+                   and do not open `stats`. A training target without a `stats` row raises.
+
 Leave-one-cell-out average (`average_input`): with `config["average_h5"]` (built once by
 `build_average_h5`) it reads one per-track sum of training-cell rates and subtracts the window's
 own cell; without it, it reads every other training cell directly (small tables only). The
@@ -332,6 +357,85 @@ EXCLUDE_TRIES = 64
 REGION_LIST_COLUMNS = ("chrom", "start_bin", "n_bins", "stratum", "sample_weight", "loss_weight")
 #: `train_views`: the view kinds (the knob of `view_of`) a training config may name
 VIEW_KINDS = ("base", "depth", "se", "crop", "nodedup", "mapq", "abproxy")
+
+
+#: `target_strength_draw`: the mark groups of an SD (every other non-control assay is
+#: `sharp_active`); the same groups as tools/t434/calib_fold.py of the calibration lead
+STRENGTH_GROUPS = {"repressive": ("H3K27me3", "H3K9me3"),
+                   "broad_active": ("H3K36me3", "H3K79me2", "H3K79me1", "H4K20me1", "H3K4me1"),
+                   "accessibility": ("DNase-seq", "ATAC-seq")}
+STRENGTH_DEFAULTS = {"limit_log2": 1.0, "share_per_log2": 0.5, "exponent_per_log2": 0.3,
+                     "smooth_bins": 40}
+#: the exponents at which the stats table holds the kept share of the upward transform
+STRENGTH_E_GRID = (0.1, 0.2, 0.3)
+STRENGTH_STATS_COLUMNS = ("measurement_id", "mean_counts", "mean_pr1", "q99_pr1") + tuple(
+    f"kept_e{e:g}" for e in STRENGTH_E_GRID)
+
+
+def strength_group(assay: str) -> str:
+    for g, names in STRENGTH_GROUPS.items():
+        if assay in names:
+            return g
+    return "sharp_active"
+
+
+def boxcar_mean(x: np.ndarray, width: int) -> np.ndarray:
+    """Centred moving mean over `width` bins, float64; at the ends the mean of the bins present."""
+    x = np.asarray(x, np.float64)
+    n = x.shape[0]
+    width = max(1, min(int(width), n))
+    c = np.concatenate([[0.0], np.cumsum(x)])
+    lo = np.clip(np.arange(n) - width // 2, 0, n)
+    hi = np.clip(lo + width, 0, n)
+    return (c[hi] - c[lo]) / np.maximum(hi - lo, 1)
+
+
+def strength_keep_prob(pr1: np.ndarray, q99: float, mean_pr1: float, e: float,
+                       smooth_bins: int) -> np.ndarray:
+    """Keep probability of the upward strength transform: min(1, (s / q99)^e), with s the
+    smoothed first read half, floored at a quarter of its genome mean."""
+    floor = max(0.25 * float(mean_pr1), 1e-9)
+    s = np.maximum(boxcar_mean(pr1, smooth_bins), floor)
+    return np.minimum(1.0, (s / max(float(q99), floor)) ** float(e))
+
+
+def strength_stronger(pr2: np.ndarray, keep: np.ndarray, rng) -> np.ndarray:
+    return rng.binomial(np.asarray(pr2, np.int64), keep).astype(np.int32)
+
+
+def strength_weaker(y: np.ndarray, share: float, background: np.ndarray, rng) -> np.ndarray:
+    """A share of the reads removed by a binomial draw, and Poisson reads at `share` x
+    `background` (the expected background count per bin at the library's depth) added."""
+    kept = rng.binomial(np.asarray(y, np.int64), 1.0 - float(share))
+    return (kept + rng.poisson(float(share) * np.asarray(background, np.float64))).astype(np.int32)
+
+
+def strength_kept_share(row: dict, e: float) -> float:
+    """Genome-wide kept share of the upward transform at exponent e, linear between the grid
+    points of the stats row (1 at e = 0; the last slope continues past the grid)."""
+    xs = (0.0,) + STRENGTH_E_GRID
+    ys = (1.0,) + tuple(float(row[f"kept_e{g:g}"]) for g in STRENGTH_E_GRID)
+    if e >= xs[-1]:
+        slope = (ys[-1] - ys[-2]) / (xs[-1] - xs[-2])
+        return float(min(1.0, max(ys[-1] + slope * (e - xs[-1]), 0.01)))
+    return float(np.interp(e, xs, ys))
+
+
+def read_strength_stats(path) -> tuple[dict, dict]:
+    """(header {key: value}, {measurement_id: row of floats}) of a strength stats TSV."""
+    head, cols, rows = {}, None, {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            k, _, v = line.lstrip("#").strip().partition("=")
+            head[k.strip()] = v.strip()
+        elif cols is None:
+            cols = tuple(line.split("\t"))
+            if cols != STRENGTH_STATS_COLUMNS:
+                raise ValueError(f"{path}: columns {cols}, want {STRENGTH_STATS_COLUMNS}")
+        elif line.strip():
+            f = line.split("\t")
+            rows[f[0]] = {c: float(v) for c, v in zip(cols[1:], f[1:])}
+    return head, rows
 
 
 class RoleError(PermissionError):
@@ -522,6 +626,7 @@ class OnionDataset(IterableDataset):
                                for k, v in base_pool.items()}
         self._init_control_holdout()
         self._init_train_views()
+        self._init_strength_draw()
 
         gdir = self.config.get("genome_dir") or (self.tables_dir.parent.parent / "genome")
         self._pool = _HandlePool()
@@ -546,6 +651,59 @@ class OnionDataset(IterableDataset):
             raise FileNotFoundError(f"dna_embedding_h5 {self.dna_emb_path}: missing")
         self._init_extras()
         self._init_regions()
+
+    def _init_strength_draw(self) -> None:
+        """`target_strength_draw` (module docstring); read in train mode only."""
+        cfg = self.config.get("target_strength_draw")
+        self.strength = None
+        if cfg is None or self.mode != "train":
+            return
+        if not isinstance(cfg, dict) or "sd_log2" not in cfg or "stats" not in cfg:
+            raise ValueError("target_strength_draw: want a dict with `sd_log2` and `stats`")
+        groups = set(STRENGTH_GROUPS) | {"sharp_active"}
+        sd = {str(k): float(v) for k, v in dict(cfg["sd_log2"]).items()}
+        if set(sd) != groups or min(sd.values()) < 0:
+            raise ValueError(f"target_strength_draw.sd_log2 needs one SD >= 0 per group "
+                             f"{sorted(groups)}; got {sd}")
+        unknown = sorted(set(cfg) - set(STRENGTH_DEFAULTS) - {"sd_log2", "stats"})
+        if unknown:
+            raise ValueError(f"target_strength_draw: unknown keys {unknown}")
+        st = {k: float(cfg.get(k, v)) for k, v in STRENGTH_DEFAULTS.items()}
+        if not (st["limit_log2"] > 0 and st["share_per_log2"] > 0 and st["exponent_per_log2"] > 0
+                and st["smooth_bins"] >= 1):
+            raise ValueError(f"target_strength_draw: values out of range: {st}")
+        head, rows = read_strength_stats(cfg["stats"])
+        tracks, _ = self._sampled()
+        miss = sorted(m for (_, a), ms in tracks.items() if a != C.CONTROL for m in ms
+                      if m not in rows)
+        if miss:
+            raise ValueError(f"target_strength_draw: {cfg['stats']} lacks {len(miss)} training "
+                             f"targets, e.g. {miss[:3]}")
+        self.strength = {"sd": sd, "rows": rows, **st, "smooth_bins": int(st["smooth_bins"]),
+                         "control_rate_mean": float(head.get("control_rate_mean") or 0.0)}
+
+    def _strength_target(self, m: str, chrom: str, start: int, L: int, target_file: str,
+                         depth_scale: float, draw: tuple, avg) -> tuple:
+        """(counts int32 [L], depth scale of C') of an imputation target under the shift
+        `draw` = (u, seed); see the module docstring."""
+        st, (u, seed) = self.strength, draw
+        row = st["rows"][m]
+        rng = np.random.default_rng(int(seed))
+        if u < 0:
+            share = min(st["share_per_log2"] * -u, 0.95)
+            shape = np.ones(L, np.float64)
+            if avg is not None and st["control_rate_mean"] > 0:
+                ctl = np.asarray(avg[:, C.TRACK_INDEX[C.CONTROL]], np.float64)
+                if ctl.sum() > 0:
+                    shape = ctl / st["control_rate_mean"]
+            y = self.read(m, chrom, start, L, target_file)
+            return strength_weaker(y, share, row["mean_counts"] * depth_scale * shape, rng), \
+                depth_scale
+        e = st["exponent_per_log2"] * u
+        keep = strength_keep_prob(self.read(m, chrom, start, L, "pr1"), row["q99_pr1"],
+                                  row["mean_pr1"], e, st["smooth_bins"])
+        y = strength_stronger(self.read(m, chrom, start, L, "pr2"), keep, rng)
+        return y, 0.5 * strength_kept_share(row, e)
 
     def _init_train_views(self) -> None:
         """`train_views` (module docstring, Training views); applied in train mode only."""
@@ -1255,7 +1413,8 @@ class OnionDataset(IterableDataset):
                target_file: str = "counts", target_depth_scale: float | None = None,
                input_file: str = "counts", input_depth_scale: float | None = None,
                x_bin_mask: np.ndarray | None = None, avg: bool | None = None,
-               extra_meta: dict | None = None, halves_tracks=None) -> dict:
+               extra_meta: dict | None = None, halves_tracks=None,
+               strength_draws: dict | None = None) -> dict:
         """One explicit window (no B axis). Kind per target: 1 when its track is not an input,
         3 when the input is the same measurement read from the same file, else 2. In training
         mode a withheld combination raises WithheldError. `x_bin_mask` [L, A] is applied to
@@ -1264,6 +1423,8 @@ class OnionDataset(IterableDataset):
         `halves_tracks` (assay names; `train_halves`): on these tracks the input reads `pr1` and
         the target `pr2`, both at depth scale 0.5, and the kind is 3 when the input and target
         are one measurement, else 2. None: no track is halved and meta is unchanged.
+        `strength_draws` {assay: (u, seed)} (`target_strength_draw`): the imputation targets of
+        these tracks are read under the strength shift u. None: nothing changes.
         """
         halved = frozenset(halves_tracks or ())
         L = self.L
@@ -1300,6 +1461,7 @@ class OnionDataset(IterableDataset):
         m_in, m_out = [""] * C.A, [""] * C.A
         fixed_in = self.config["input_depth"] == "fixed"
         native_x: dict[int, np.ndarray] = {}
+        avg_arr = None                    # the window's average, when a strength draw read it
         two = bool(self.config.get("two_step"))
         if two:
             c_base = np.zeros((C.A, C.K_META), np.float32)
@@ -1342,6 +1504,16 @@ class OnionDataset(IterableDataset):
             same = m_in[t] == m and target_file == input_file
             y_kind[t] = (C.KIND_IMPUTE if not m_in[t]
                          else C.KIND_SAME if same else C.KIND_CORRECT)
+            draw = strength_draws.get(r["assay"]) if strength_draws else None
+            if draw is not None and not m_in[t] and draw[0] != 0.0:
+                if draw[0] < 0 and avg_arr is None:
+                    avg_arr = self.average(cell, chrom, start_bin, L)
+                y_counts[:, t], scale = self._strength_target(
+                    m, chrom, start_bin, L, target_file, target_depth_scale, draw, avg_arr)
+                c_out[t] = self.encoder.c_out(r, scale)
+                if two:
+                    c_base[t], y_base[:, t] = self._base_leg(m, chrom, start_bin, L)
+                continue
             if same:                       # a thinned input keeps its native target
                 y_counts[:, t] = native_x[t] if t in native_x else x_counts[:, t]
             else:
@@ -1367,7 +1539,8 @@ class OnionDataset(IterableDataset):
         if self.dna_emb_path is not None:
             win["x_dna_emb"] = torch.from_numpy(self.dna_emb(chrom, start_bin, L))
         if avg if avg is not None else self.config.get("average_input"):
-            win["avg"] = torch.from_numpy(self.average(cell, chrom, start_bin, L))
+            win["avg"] = torch.from_numpy(avg_arr if avg_arr is not None
+                                          else self.average(cell, chrom, start_bin, L))
         if self.xcell is not None:
             win.update(self.xcell.window(cell, list(inputs), chrom, start_bin, L,
                                          C.TRACK_INDEX, C.A))
@@ -1395,9 +1568,19 @@ class OnionDataset(IterableDataset):
             halves = [a for a, v_in, v_out, kind in plan["entries"]
                       if kind in (C.KIND_SAME, C.KIND_CORRECT)
                       and (p >= 1.0 or rng.random() < p)]
+        draws = None
+        if self.strength is not None:               # `target_strength_draw`; else no draw
+            st, draws = self.strength, {}
+            for a, v_in, v_out, kind in plan["entries"]:
+                if kind == C.KIND_IMPUTE and a != C.CONTROL:
+                    u = float(np.clip(rng.normal(0.0, st["sd"][strength_group(a)]),
+                                      -st["limit_log2"], st["limit_log2"]))
+                    draws[a] = (u, int(rng.integers(2 ** 62)))
         win = self.window(plan["chrom"], plan["start_bin"], inputs, targets, x_bin_mask=bm,
                           extra_meta={"kinds": {e[0]: int(e[3]) for e in plan["entries"]}},
-                          halves_tracks=halves)
+                          halves_tracks=halves, strength_draws=draws)
+        if draws is not None:
+            win["meta"] = dict(win["meta"], strength_draw={a: d[0] for a, d in draws.items()})
         if self.aug_revcomp and rng.random() < REVCOMP_PROB:   # training windows only
             win = revcomp_window(win)
             win["meta"] = dict(win["meta"], revcomp=True)
