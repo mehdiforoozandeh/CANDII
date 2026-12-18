@@ -7,3 +7,9 @@ t434_masking_wscore_base	fir	11489635	0-21%12	2	0:10:00	7.4	2026-12-18T08:52:05Z
 t434_masking_wscore_arm_rich	fir	11489636	0-20%6	2	0:10:00	7.0	2026-12-18T08:52:05Z
 t434_masking_wscore_arm_other	fir	11489639	0-21%6	2	0:10:00	7.4	2026-12-18T08:52:05Z
 t434_masking_waitdone	fir	11494365		1	0:02:00	0.1	2026-12-18T09:20:00Z
+t434_masking_train_s0_resume	fir	11503666		16	5:00:00	80.0	2026-12-18T10:00:28Z
+t434_masking_wscore2_arm_rich	fir	11503667	0-20%6	2	0:10:00	7.0	2026-12-18T10:00:28Z
+t434_masking_wscore2_arm_other	fir	11503668	0-21%6	2	0:10:00	7.4	2026-12-18T10:00:28Z
+t434_masking_thintrain_probe	fir	11503683	0	2	0:06:00	0.2	2026-12-18T10:01:50Z
+t434_masking_thintrain_s0	fir	11504061	1-49%12	2	0:06:00	9.8	2026-12-18T10:06:44Z
+t434_masking_waitthin	fir	11504062		1	0:02:00	0.1	2026-12-18T10:06:44Z

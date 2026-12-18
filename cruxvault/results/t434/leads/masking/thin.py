@@ -62,6 +62,10 @@ def main(argv=None):
     ap.add_argument("--n-windows", type=int, default=1000)
     ap.add_argument("--subsets", type=int, default=4)
     ap.add_argument("--window-seed", type=int, default=20261218)
+    ap.add_argument("--from-train", action="store_true",
+                    help="the targets are TRAINING experiments: columns track (a label), cell, "
+                         "assay; the target is the cell's training base view of the assay and the "
+                         "inputs are the training base views of its other tracks")
     ap.add_argument("--levels", default="", help="comma list of levels to keep, e.g. all (default: every level)")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(Path(a.kit) / "tools"))
@@ -85,8 +89,13 @@ def main(argv=None):
     torch.set_num_threads(max(1, int(os.environ.get("OMP_NUM_THREADS", "1"))))
     p = Predictor(a.run, a.tables, a.evalset, split="val", out=str(out / "_unused"),
                   device="cpu", chroms=list(CHROMS), log=log)
-    job = next(j for j in p.jobs if j["track"] == track)
     ds = p.ds
+    if a.from_train:
+        cell, assay = rows[a.task_id]["cell"], rows[a.task_id]["assay"]
+        job = {"target": ds.train_base[(cell, assay)], "track": track, "cell": cell, "assay": assay,
+               "inputs": sorted(m for (c, x), m in ds.train_base.items() if c == cell and x != assay)}
+    else:
+        job = next(j for j in p.jobs if j["track"] == track)
     row = ds.rows[job["target"]]
     t = C.TRACK_INDEX[row["assay"]]
 

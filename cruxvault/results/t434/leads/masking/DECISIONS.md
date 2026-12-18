@@ -100,3 +100,35 @@ Each entry: the choice, the options, the reason, the date.
     recover when the other tasks on its node end. The parent agent's order: on a failure or a
     timeout, report the cause and return without a resubmission. The rendered pilot board was not
     started, because its gate needs the step 2 table.
+
+16. **2026-12-18. Resume job, ordered by the parent agent (cap now 300 CPU-h).** One job
+    `t434_masking_train_s0_resume`, `afterany` on the training job, same wrapper, config, tables,
+    seed and run folder. 16 CPUs and 64000M (the first job touched 49.1 GB against 48 GB; 4000M per
+    CPU holds), limit 5 h (80 CPU-h), node fc30558 added to the exclusions. Checked in
+    `tools/minicandi/train.py` before the submission: a resume loads the optimizer, the step and the
+    random states from `train_state.pt`; the learning rate is `lr_at(step, total_steps)`, a function
+    of the restored step, so the schedule continues; batch k comes from its own generator, so the
+    worker count may change; a run folder with `DONE` exits at once; a changed config is refused.
+    The two arm scoring arrays were chained again behind the resume job under new names
+    (`t434_masking_wscore2_arm_rich`, `t434_masking_wscore2_arm_other`).
+
+17. **2026-12-18. Thinning check on training experiments: design and the rule, fixed before any
+    result.** Targets: 50 training experiments in the 6 cell types with more than 12 training
+    assays (`targets_train_rich.tsv`): every broad active (20), H2A.Z (3) and repressive (11)
+    experiment, 8 sharp active (2 cell types for each of 4 assays) and 8 rare acetylation
+    experiments (8 assays, 1 cell type each, rotating over cell types). Options: all 119 (about 24
+    CPU-h of reservation), or 50 (10). The cap decides. 300 windows a target (step 1 used 900), the
+    same window seed, the unchanged seed 0, the same levels. The target is the training base view
+    of the experiment; it is not an input, and the cross-cell mean leaves the own cell type out.
+    Caveat: the model was trained on these experiments as targets, so the check is in-sample for
+    the target, though not for the visible set.
+    **Rule:** per mark group, among the three sets that can be used at prediction time (all, the
+    core marks only, none), take the set with the highest mean correlation at 800 bp over the
+    training targets of the group; adopt it in place of "all" only if its paired gain over "all" is
+    larger than 2 SE over those targets; else keep "all". The rule is then applied unchanged to the
+    21 validation experiments of step 1.
+
+18. **2026-12-18. Result of entry 17: the rule is "all assays visible" for every mark group.** No
+    usable set beat "all" by 2 SE on the training experiments (`train_curve.tsv`). The rule was
+    applied unchanged to the validation experiments (gain 0, `rule_on_validation.tsv`). The
+    stop-gap of section 3b is withdrawn, and no pilot board is proposed for it.

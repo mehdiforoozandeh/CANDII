@@ -12,9 +12,11 @@ H3K4me3, H3K4me1, H3K27ac, H3K27me3, H3K9me3, H3K36me3 and DNase-seq.
 ## 1. The answer
 
 The mismatch is supported in part. In rich cell types the model's accuracy stops rising once half
-of the other assays are visible, and for the broad active marks and H2A.Z it is higher with fewer
-assays visible than with all of them (step 1, 21 validation experiments, seed 0). The step 2 run
-that trains on the board task in a quarter of its windows is not scored yet, so no gain is measured.
+of the other assays are visible; this held on 21 validation experiments and on 50 training
+experiments (seed 0). On validation experiments the broad active marks and H2A.Z were better with
+fewer assays visible, but this did not reproduce on training experiments, so no fair
+prediction-time rule follows from it. The step 2 run that trains on the board task in a quarter of
+its windows is not scored yet, so no gain is measured.
 
 ## 2. The comparison
 
@@ -128,7 +130,7 @@ the SE over experiments. The 25%, 50% and 75% levels are means over 4 random sub
 | sharp active | 4 | all | 0 (core marks only: -0.008, SE 0.015) | | all | 0 |
 | repressive | 1 | all | 0 (75%: -0.016) | | all | 0 |
 
-What the PI can act on:
+What the table suggested (section 3c then tested it on training experiments, and it failed):
 
 1. **Broad active marks in rich cell types: show the model the core marks only.** The gain held
    for 5 of 5 experiments (H4K20me1, H3K79me2, H3K79me1, H3K4me1, H3K36me3). For the likelihood the
@@ -144,6 +146,54 @@ the numbers are count-level measures on sampled windows of seed 0, not board sco
 ridge regression in the blend reads all same-cell assays itself, so the gain inside the blend may
 be smaller than the gain for the model alone.
 
+### 3c. The rule from training experiments, applied to the validation experiments
+
+Method (`thin.py --from-train`, Fir jobs 11503683 and 11504061; `train_rule.py`). The same check ran
+on 50 training experiments in the 6 rich cell types (`targets_train_rich.tsv`): all 20 broad
+active, all 3 H2A.Z, all 11 repressive, 8 sharp active and 8 rare acetylation experiments, 300
+windows each, seed 0. The target was not an input. The rule was fixed before the result
+(`DECISIONS.md`, entry 17): per mark group, take the best of "all", "core marks only" and "none" by
+the mean correlation at 800 bp, and adopt it only if its gain over "all" is larger than 2 SE.
+
+Training experiments (`train_curve.tsv`; difference from "all visible", SE over targets):
+
+| mark group | training targets | all visible | none | core marks only | 50% | 75% | rule |
+|---|---|---|---|---|---|---|---|
+| broad active | 20 | 0.803 | -0.052 (0.019) | -0.003 (0.010) | +0.003 (0.003) | +0.002 (0.001) | all |
+| H2A.Z | 3 | 0.780 | -0.016 (0.001) | +0.001 (0.004) | +0.002 (0.002) | +0.003 (0.001) | all |
+| repressive | 11 | 0.714 | +0.010 (0.011) | +0.011 (0.009) | +0.002 (0.006) | +0.002 (0.002) | all |
+| sharp active | 8 | 0.831 | -0.037 (0.015) | -0.009 (0.008) | -0.001 (0.003) | +0.003 (0.001) | all |
+| rare acetylation marks | 8 | 0.903 | -0.098 (0.019) | -0.037 (0.006) | -0.004 (0.004) | -0.002 (0.001) | all |
+
+The rule is "all assays visible" for every mark group. Applied to the 21 validation experiments it
+changes nothing, so its count-level gain is 0 (`rule_on_validation.tsv`):
+
+| mark group | validation experiments | rule from training experiments | gain | hindsight choice on validation | hindsight gain (SE) |
+|---|---|---|---|---|---|
+| broad active | 5 | all | 0 | core marks only | +0.029 (0.009) |
+| H2A.Z | 2 | all | 0 | none | +0.061 (0.023) |
+| repressive | 1 | all | 0 | all | 0 |
+| sharp active | 4 | all | 0 | all | 0 |
+| rare acetylation marks | 9 | all | 0 | all | 0 |
+
+Reading.
+
+1. **The gain from fewer visible assays did not reproduce on training experiments.** For broad
+   active marks the core marks only gave -0.003 (SE 0.010) over 20 training targets, against +0.029
+   on the 5 validation experiments. For H2A.Z, no assay visible gave -0.016 on 3 training targets,
+   against +0.061 on the 2 validation experiments. A rule chosen fairly does not exist, so the
+   hindsight gain of section 3b cannot be used at prediction time. No pilot board is proposed
+   for it.
+2. **The plateau did reproduce.** On the training experiments too, half of the assays gave the same
+   correlation as all of them in every mark group (differences of -0.004 to +0.003, each inside 2
+   SE). This part of step 1 is solid: beyond half of the visible assays the model gains nothing.
+3. **Two explanations of the difference between training and validation experiments remain open.**
+   Either the 7 validation experiments are a small sample (5 and 2) and the hindsight gain is in
+   part selection, or the model behaves differently on an experiment it never trained on: on
+   training targets it has learned to use the full set, and on a held-out target the extra assays
+   mislead it. The second explanation is the mismatch itself, and step 2 tests it. This check
+   cannot separate the two, because every training target here was seen in training.
+
 ## 4. Proposal
 
 1. No change to the recipe now. Step 1 measures the model's count prediction, not the board.
@@ -153,9 +203,8 @@ be smaller than the gain for the model alone.
    same-cell assays: the model under-uses the same inputs in the many-visible regime.
 3. If step 2 improves the rich cell types without a loss in cell types with 4 or fewer assays, the
    proposal will be to train the three seeds with the leave-one mask and score them on the board.
-4. A stop-gap that needs no training exists as an option, and it is not proposed yet: predict broad
-   active targets in rich cell types from the core marks only. It needs a board score first, and
-   the choice of the visible set must be made on training experiments, never on validation ones.
+4. The stop-gap "show fewer assays at prediction time" is withdrawn. The rule chosen on training
+   experiments is "all assays visible" for every mark group (section 3c).
 
 ## 5. Next steps, ranked
 
@@ -165,8 +214,8 @@ be smaller than the gain for the model alone.
    seed 0 (whose predictions exist): new predictions of 43 targets on three chromosomes, about 44
    CPU-h used and about 55 CPU-h reserved, plus about 10 CPU-h for rendering and scoring both. This
    did not fit the cap of this lead.
-3. Repeat the thinning check on training experiments held out by the mask (no validation data), to
-   choose a visible set per mark group fairly. About 10 CPU-h.
+3. Done (section 3c): the thinning check on training experiments. A sharper form would hold a few
+   training experiments out of training itself, which needs a training run (about 66 CPU-h used).
 4. If step 2 shows a direction: seeds 1 and 2 with the same mask, about 130 CPU-h used.
 
 ## 6. Not determined

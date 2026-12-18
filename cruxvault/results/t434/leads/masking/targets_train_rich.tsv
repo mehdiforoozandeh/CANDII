@@ -1,0 +1,51 @@
+track	group	assay	cell	n_train_assays_in_cell
+T_C17_H3K36me3	broad active	H3K36me3	C17	22
+T_C17_H3K4me1	broad active	H3K4me1	C17	22
+T_C17_H3K79me1	broad active	H3K79me1	C17	22
+T_C17_H3K79me2	broad active	H3K79me2	C17	22
+T_C18_H3K36me3	broad active	H3K36me3	C18	18
+T_C18_H3K4me1	broad active	H3K4me1	C18	18
+T_C18_H3K79me1	broad active	H3K79me1	C18	18
+T_C23_H3K36me3	broad active	H3K36me3	C23	25
+T_C23_H3K4me1	broad active	H3K4me1	C23	25
+T_C23_H3K79me1	broad active	H3K79me1	C23	25
+T_C23_H3K79me2	broad active	H3K79me2	C23	25
+T_C23_H4K20me1	broad active	H4K20me1	C23	25
+T_C23_H3K9me1	broad active	H3K9me1	C23	25
+T_C27_H3K36me3	broad active	H3K36me3	C27	18
+T_C27_H3K4me1	broad active	H3K4me1	C27	18
+T_C32_H3K36me3	broad active	H3K36me3	C32	18
+T_C32_H3K79me1	broad active	H3K79me1	C32	18
+T_C46_H3K4me1	broad active	H3K4me1	C46	18
+T_C46_H3K79me1	broad active	H3K79me1	C46	18
+T_C46_H3K79me2	broad active	H3K79me2	C46	18
+T_C17_H2AFZ	H2A.Z	H2AFZ	C17	22
+T_C18_H2AFZ	H2A.Z	H2AFZ	C18	18
+T_C46_H2AFZ	H2A.Z	H2AFZ	C46	18
+T_C17_H3K27me3	repressive	H3K27me3	C17	22
+T_C18_H3K27me3	repressive	H3K27me3	C18	18
+T_C18_H3K9me3	repressive	H3K9me3	C18	18
+T_C23_H3K27me3	repressive	H3K27me3	C23	25
+T_C23_H3K9me3	repressive	H3K9me3	C23	25
+T_C27_H3K27me3	repressive	H3K27me3	C27	18
+T_C27_H3K9me3	repressive	H3K9me3	C27	18
+T_C32_H3K27me3	repressive	H3K27me3	C32	18
+T_C32_H3K9me3	repressive	H3K9me3	C32	18
+T_C46_H3K27me3	repressive	H3K27me3	C46	18
+T_C46_H3K9me3	repressive	H3K9me3	C46	18
+T_C17_H3K4me3	sharp active	H3K4me3	C17	22
+T_C27_H3K4me3	sharp active	H3K4me3	C27	18
+T_C18_H3K27ac	sharp active	H3K27ac	C18	18
+T_C32_H3K27ac	sharp active	H3K27ac	C32	18
+T_C27_H3K4me2	sharp active	H3K4me2	C27	18
+T_C23_H3K4me2	sharp active	H3K4me2	C23	25
+T_C46_H3K9ac	sharp active	H3K9ac	C46	18
+T_C32_H3K9ac	sharp active	H3K9ac	C32	18
+T_C17_H2BK120ac	rare acetylation marks	H2BK120ac	C17	22
+T_C18_H3K18ac	rare acetylation marks	H3K18ac	C18	18
+T_C27_H4K8ac	rare acetylation marks	H4K8ac	C27	18
+T_C32_H3K4ac	rare acetylation marks	H3K4ac	C32	18
+T_C17_H2BK12ac	rare acetylation marks	H2BK12ac	C17	22
+T_C23_H2BK5ac	rare acetylation marks	H2BK5ac	C23	25
+T_C27_H4K91ac	rare acetylation marks	H4K91ac	C27	18
+T_C46_H3K14ac	rare acetylation marks	H3K14ac	C46	18
