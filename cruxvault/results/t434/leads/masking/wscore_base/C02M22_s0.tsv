@@ -1,0 +1,2 @@
+track	assay	cell	seed	n_input_assays	level	subset	n_visible	visible	nll_per_bin	pearson_25bp	pearson_800bp	pearson_log_800bp	n_bins	n_windows
+C02M22	H3K4me3	C02	0	5	all	0	5	ATAC-seq,H3K27ac,H3K36me3,H3K4me1,H3K9me3	1.480172	0.678794	0.806844	0.773375	460800	900
