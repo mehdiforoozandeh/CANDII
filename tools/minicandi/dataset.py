@@ -731,6 +731,12 @@ class OnionDataset(IterableDataset):
         self.rna = self.expression = self.cell_ids = None
         # t409 cross-cell context; absent = None and no batch key
         self.xcell = XC.NeighbourPool(self, cfg) if XC.enabled(cfg) else None
+        # t434 lead: the reference panel of training cells (tools/minicandi/xcell_panel.py);
+        # absent = None and no batch key
+        self.xpanel = None
+        if cfg.get("xcell_panel"):
+            from minicandi import xcell_panel as XP
+            self.xpanel = XP.Panel(self, cfg)
         self.aug_revcomp = bool(cfg.get("aug_revcomp"))
         if self.aug_revcomp and (cfg.get("dna") == "precomputed" or self.dna_emb_path is not None):
             raise ValueError("aug_revcomp with a frozen DNA embedding (dna = precomputed or "
@@ -1371,6 +1377,8 @@ class OnionDataset(IterableDataset):
         if self.xcell is not None:
             win.update(self.xcell.window(cell, list(inputs), chrom, start_bin, L,
                                          C.TRACK_INDEX, C.A))
+        if self.xpanel is not None:
+            win.update(self.xpanel.window(cell, chrom, start_bin, L))
         win.update(self._extra_keys(cell, chrom, start_bin, L))
         meta = {"cell": cell, "chrom": chrom, "start_bin": int(start_bin),
                 "inputs": list(inputs), "targets": list(targets),
