@@ -11,7 +11,7 @@ Each entry: the choice, the options, the reason, the date.
    inherited). Options: (a) the attention logit is minus a learned, weighted squared distance between
    the two cell types' log signals on the assays they share, at a local scale (9 bins) and at the
    window scale (25.6 kb); (b) a learned embedding per cell type, as eDICE has. Reason: (b) cannot
-   serve a cell type outside the training set; (a) can, and it adds only 1,159 parameters.
+   serve a cell type outside the training set; (a) can, and it adds 928 parameters (864 in the attention, 64 in the input projection).
 3. **The attended signal joins at the model input, beside the cross-cell mean** (2026-12-17,
    inherited). Options: (a) add it to the per-assay input features, where the mean of the other
    training cell types enters; (b) cross-attention at the bottleneck of the U-Net. Reason: the
