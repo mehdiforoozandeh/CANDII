@@ -4,7 +4,7 @@
 
 Aggregation as the frozen scorer (tools/onion_eval/score.py): a measure is the mean over the 9
 scorable imputation assays of the assay's value; the assay's PIT deviation pools the PIT curves of
-its targets; the worst stratum is taken per assay. Targets on the defective list are dropped.
+its targets; the worst stratum is taken per assay. Targets on the defective list, or with a defective input, are dropped.
 Writes board_compare.tsv (per seed, seed mean, sample SD over seeds, and the paired difference
 to the unchanged head with its SD), by_group.tsv (mark groups, all scored targets of the group),
 by_mean_stratum.tsv (strata of the unchanged predicted mean, bins pooled over targets).
@@ -57,6 +57,11 @@ def macro(recs, arm):
 def main():
     src, out = Path(sys.argv[1]), Path(sys.argv[2])
     bad = {r["measurement_id"] for r in csv.DictReader(open(DEFECTIVE), delimiter="\t")}
+    # the scorer also drops a target with a defective input (checked: with this rule the
+    # unchanged head's per-assay values equal the board's stored values to 4 digits)
+    for r in csv.DictReader(open(HERE.parent / "tables" / "libs.tsv"), delimiter="\t"):
+        if r["role"] == "val" and set(r["inputs"].split(",")) & bad:
+            bad.add(r["target"])
     seeds = {}
     for d in sorted(src.glob("seed*")):
         recs = [json.loads(p.read_text()) for p in sorted(d.glob("score_*.json"))]
@@ -65,10 +70,12 @@ def main():
     arms = sorted({k for rs in seeds.values() for r in rs for k in r["arms"]},
                   key=lambda k: (k != "base", k))
     sn = sorted(seeds)
+    has = {arm: [s for s in sn if all(arm in r["arms"] for r in seeds[s])] for arm in arms}
     M = {}
     for s in sn:
         for arm in arms:
-            M[s, arm], na, nt = macro(seeds[s], arm)
+            if s in has[arm]:
+                M[s, arm], na, nt = macro(seeds[s], arm)
         print(s, "assays", na, "targets in them", nt)
     sd = lambda v: float(np.std(v, ddof=1)) if len(v) > 1 else float("nan")  # noqa
     with open(out / "board_compare.tsv", "w") as f:
@@ -76,11 +83,13 @@ def main():
                 + "\t".join(f"diff_{s}" for s in sn) + "\tdiff_mean\tdiff_sd\n")
         for k in M[sn[0], "base"]:
             for arm in arms:
-                v = [M[s, arm][k] for s in sn]
-                d = [M[s, arm][k] - M[s, "base"][k] for s in sn]
-                f.write("\t".join([k, arm] + [f"{x:.5f}" for x in v]
+                v = [M[s, arm][k] for s in has[arm]]
+                d = [M[s, arm][k] - M[s, "base"][k] for s in has[arm]]
+                pad = lambda xs, fmt: [format(M[s, arm][k] - (M[s, "base"][k] if fmt == "+.5f"  # noqa
+                                              else 0), fmt) if s in has[arm] else "NA" for s in sn]
+                f.write("\t".join([k, arm] + pad(v, ".5f")
                                   + [f"{np.mean(v):.5f}", f"{sd(v):.5f}"]
-                                  + [f"{x:+.5f}" for x in d]
+                                  + pad(d, "+.5f")
                                   + [f"{np.mean(d):+.5f}", f"{sd(d):.5f}"]) + "\n")
     # mark groups: every scored target of the group (not only the 9 assays), seed mean
     groups = ["sharp_active", "broad_active", "repressive", "accessibility"]
@@ -92,7 +101,7 @@ def main():
             for arm in arms:
                 vals = {k: [] for k in keys}
                 n = 0
-                for s in sn:
+                for s in has[arm]:
                     rs = [r for r in seeds[s] if r["group"] == g]
                     n = len(rs)
                     if not rs:
@@ -112,7 +121,7 @@ def main():
                 "pit_dev\n")
         for si, lab in enumerate(LABELS):
             for arm in arms:
-                for s in sn:
+                for s in has[arm]:
                     cs = [r["arms"][arm]["by_mu"][si] for r in seeds[s]
                           if r["arms"][arm]["by_mu"][si]]
                     N = sum(c["N"] for c in cs)
