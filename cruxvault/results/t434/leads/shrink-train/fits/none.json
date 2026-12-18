@@ -1,0 +1,231 @@
+{
+ "loco": "none: one fixed rho for every cell type",
+ "source": "no shrinkage",
+ "by_cell": {
+  "C02": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C03": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C04": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C09": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C10": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C12": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C13": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C16": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C17": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C18": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C20": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C23": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C24": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C25": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C27": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C29": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C31": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C32": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C34": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C36": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C37": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C45": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C46": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C47": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  },
+  "C48": {
+   "cap": {},
+   "rho": {
+    "accessibility": 1.0,
+    "broad active": 1.0,
+    "repressive": 1.0,
+    "sharp active": 1.0
+   }
+  }
+ }
+}

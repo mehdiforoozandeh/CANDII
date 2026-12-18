@@ -1,0 +1,4 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_shrink-train_probe_core	fir	11511334	0	2	0:40:00	1.33	2026-12-18T11:22:54Z
+t434_shrink-train_probe_grid	fir	11511345	-	2	0:20:00	0.67	2026-12-18T11:23:05Z
+t434_shrink-train_probe_score	fir	11511569	0	2	0:10:00	0.33	2026-12-18T11:24:20Z
