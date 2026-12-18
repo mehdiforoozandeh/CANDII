@@ -1,0 +1,50 @@
+test	n	mean	se	median	n_pos	n_neg	wilcoxon_p
+avocado better than model alone: gwcorr	43	-0.0072	0.0113	-0.0153	19	24	0.4616
+avocado better than model alone: gwspear	43	0.0587	0.0177	0.0367	28	15	0.0029
+avocado better than model alone: lognmse	43	0.1271	0.081	-0.0006	21	22	0.4543
+avocado better than model alone: nmse	43	0.2745	0.1727	-0.0005	21	22	0.4616
+avocado better than model alone: shape	43	-0.0086	0.015	-0.0147	19	24	0.5066
+avocado better than model alone: height	43	0.2831	0.1707	0.0297	28	15	0.0352
+avocado better than model alone: peak	43	0.1079	0.0763	-0.002	21	22	0.4471
+avocado better than model alone: bg	43	0.1665	0.1007	0.0023	24	19	0.2274
+blend25 better than model alone: gwcorr	43	0.0283	0.0099	0.0302	32	11	0.0008
+blend25 better than model alone: gwspear	43	0.0306	0.0095	0.0346	29	14	0.0018
+blend25 better than model alone: lognmse	43	0.1228	0.0621	0.0201	25	18	0.1338
+blend25 better than model alone: nmse	43	0.2407	0.1081	0.016	25	18	0.1158
+blend25 better than model alone: shape	43	0.0331	0.0119	0.035	32	11	0.0008
+blend25 better than model alone: height	43	0.2075	0.1088	-0.0165	16	27	0.6452
+blend25 better than model alone: peak	43	0.0912	0.0457	0.0082	27	16	0.1761
+blend25 better than model alone: bg	43	0.1495	0.0694	0.0097	30	13	0.0321
+ridge better than model alone: gwcorr	43	0.0179	0.0126	0.027	30	13	0.0283
+ridge better than model alone: gwspear	43	0.0318	0.0125	0.0356	29	14	0.0129
+ridge better than model alone: lognmse	43	0.1148	0.0699	0.0234	25	18	0.1722
+ridge better than model alone: nmse	43	0.193	0.089	0.0221	25	18	0.1647
+ridge better than model alone: shape	43	0.0219	0.0153	0.0326	30	13	0.024
+ridge better than model alone: height	43	0.171	0.0886	-0.0202	17	26	0.9096
+ridge better than model alone: peak	43	0.0637	0.0483	0.0118	25	18	0.3226
+ridge better than model alone: bg	43	0.1293	0.0601	0.0045	25	18	0.2182
+average better than model alone: gwcorr	43	-0.0719	0.0139	-0.0596	7	36	0.0
+average better than model alone: gwspear	43	-0.0372	0.0155	-0.0169	17	26	0.0352
+average better than model alone: lognmse	43	-0.4738	0.1395	-0.2157	15	28	0.0016
+average better than model alone: nmse	43	-2.3199	1.2529	-0.2463	15	28	0.0018
+average better than model alone: shape	43	-0.0803	0.0142	-0.0697	7	36	0.0
+average better than model alone: height	43	-2.2396	1.2537	-0.0171	20	23	0.041
+average better than model alone: peak	43	-1.3655	0.9281	-0.005	20	23	0.3109
+average better than model alone: bg	43	-0.9544	0.495	-0.1072	6	37	0.0
+avocado better than model alone: combined rank	43	0.586	0.525	1.0	25	18	0.3933
+avocado better than model alone: board value	43	0.0331	0.0343	0.075	24	18	0.4786
+avocado better than blend25: gwcorr	43	-0.0355	0.0104	-0.03	14	29	0.0014
+avocado better than blend25: gwspear	43	0.0281	0.0177	0.0234	27	16	0.0876
+avocado better than blend25: lognmse	43	0.0043	0.0651	0.0264	23	20	0.6197
+avocado better than blend25: shape	43	-0.0418	0.0131	-0.0298	14	29	0.0033
+avocado better than blend25: height	43	0.0756	0.0862	0.0655	29	14	0.0301
+avocado better than ridge: gwcorr	43	-0.0251	0.012	-0.0314	17	26	0.0301
+avocado better than ridge: gwspear	43	0.0268	0.0177	0.0228	28	15	0.081
+avocado better than ridge: lognmse	43	0.0123	0.0709	0.0346	24	19	0.5618
+avocado better than ridge: shape	43	-0.0305	0.0144	-0.028	17	26	0.0342
+avocado better than ridge: height	43	0.1121	0.1236	0.0622	29	14	0.0583
+avocado better than average: gwcorr	43	0.0646	0.0215	0.0469	27	16	0.0125
+avocado better than average: gwspear	43	0.0959	0.0137	0.0848	36	7	0.0
+avocado better than average: lognmse	43	0.6009	0.1285	0.4485	31	12	0.0
+avocado better than average: shape	43	0.0717	0.0249	0.0381	27	16	0.0134
+avocado better than average: height	43	2.5227	1.2456	0.1498	27	16	0.0009
