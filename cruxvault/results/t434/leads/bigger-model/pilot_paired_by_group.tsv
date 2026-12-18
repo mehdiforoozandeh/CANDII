@@ -1,0 +1,81 @@
+set	n	measure	big_vs_s0	largest_seed_vs_seed	inside_seed_spread
+all 43 model experiments	43	mse	0.1218	0.1766	True
+all 43 model experiments	43	gwcorr	0.0019	0.006	True
+all 43 model experiments	43	gwspear	0.0484	0.025	False
+all 43 model experiments	43	mseprom	0.1922	0.2774	True
+all 43 model experiments	43	msegene	0.1206	0.1851	True
+all 43 model experiments	43	mseenh	0.1827	0.2582	True
+all 43 model experiments	43	mse1obs	-0.0121	0.1464	True
+all 43 model experiments	43	mse1imp	0.2471	0.3422	True
+sharp active	12	mse	0.2075	0.0571	False
+sharp active	12	gwcorr	-0.007	0.0004	False
+sharp active	12	gwspear	0.0239	0.0162	False
+sharp active	12	mseprom	0.1905	0.0548	False
+sharp active	12	msegene	0.1937	0.0501	False
+sharp active	12	mseenh	0.2291	0.1016	False
+sharp active	12	mse1obs	0.1213	0.0534	False
+sharp active	12	mse1imp	0.1629	0.0551	False
+other acetylation / H2A.Z	11	mse	-0.0155	0.0392	True
+other acetylation / H2A.Z	11	gwcorr	-0.0216	0.0078	False
+other acetylation / H2A.Z	11	gwspear	0.0298	0.0084	False
+other acetylation / H2A.Z	11	mseprom	0.0378	0.0286	False
+other acetylation / H2A.Z	11	msegene	-0.0098	0.0398	True
+other acetylation / H2A.Z	11	mseenh	0.0181	0.038	True
+other acetylation / H2A.Z	11	mse1obs	-0.1103	0.0565	False
+other acetylation / H2A.Z	11	mse1imp	-0.0092	0.0388	True
+broad active	13	mse	0.2026	0.5582	True
+broad active	13	gwcorr	0.0124	0.0076	False
+broad active	13	gwspear	0.0682	0.0449	False
+broad active	13	mseprom	0.4113	0.8892	True
+broad active	13	msegene	0.2148	0.5943	True
+broad active	13	mseenh	0.3684	0.7948	True
+broad active	13	mse1obs	-0.0309	0.4647	True
+broad active	13	mse1imp	0.4366	0.962	True
+repressive	6	mse	0.0439	0.0044	False
+repressive	6	gwcorr	0.0704	0.0441	False
+repressive	6	gwspear	0.0971	0.0677	False
+repressive	6	mseprom	0.032	0.0064	False
+repressive	6	msegene	0.027	0.0029	False
+repressive	6	mseenh	0.0154	0.0056	False
+repressive	6	mse1obs	-0.0621	0.0094	False
+repressive	6	mse1imp	0.5184	0.3279	False
+accessibility	1	mse	0.0224	0.054	True
+accessibility	1	gwcorr	-0.1796	0.211	True
+accessibility	1	gwspear	-0.0034	0.006	True
+accessibility	1	mseprom	0.0236	0.0551	True
+accessibility	1	msegene	0.0166	0.0502	True
+accessibility	1	mseenh	0.0252	0.0535	True
+accessibility	1	mse1obs	0.0146	0.0527	True
+accessibility	1	mse1imp	-0.0145	0.0551	True
+cell type with > 12 training assays	21	mse	0.0513	0.1278	True
+cell type with > 12 training assays	21	gwcorr	-0.0099	0.0082	False
+cell type with > 12 training assays	21	gwspear	0.0536	0.0232	False
+cell type with > 12 training assays	21	mseprom	0.156	0.2546	True
+cell type with > 12 training assays	21	msegene	0.056	0.139	True
+cell type with > 12 training assays	21	mseenh	0.1327	0.2136	True
+cell type with > 12 training assays	21	mse1obs	-0.1066	0.0533	False
+cell type with > 12 training assays	21	mse1imp	0.1707	0.3024	True
+cell type with <= 12 training assays	22	mse	0.1892	0.2287	True
+cell type with <= 12 training assays	22	gwcorr	0.0132	0.004	False
+cell type with <= 12 training assays	22	gwspear	0.0433	0.0267	False
+cell type with <= 12 training assays	22	mseprom	0.2267	0.3379	True
+cell type with <= 12 training assays	22	msegene	0.1824	0.2429	True
+cell type with <= 12 training assays	22	mseenh	0.2303	0.3007	True
+cell type with <= 12 training assays	22	mse1obs	0.0782	0.2354	True
+cell type with <= 12 training assays	22	mse1imp	0.32	0.3802	True
+assay in <= 3 training cell types	4	mse	0.4107	0.9023	True
+assay in <= 3 training cell types	4	gwcorr	0.0244	0.0546	True
+assay in <= 3 training cell types	4	gwspear	0.0808	0.0602	False
+assay in <= 3 training cell types	4	mseprom	0.7661	1.4927	True
+assay in <= 3 training cell types	4	msegene	0.4602	0.9976	True
+assay in <= 3 training cell types	4	mseenh	0.6171	1.3972	True
+assay in <= 3 training cell types	4	mse1obs	0.1281	0.8712	True
+assay in <= 3 training cell types	4	mse1imp	0.9128	1.6959	True
+assay in > 3 training cell types	39	mse	0.0922	0.1055	True
+assay in > 3 training cell types	39	gwcorr	-0.0004	0.0011	True
+assay in > 3 training cell types	39	gwspear	0.0451	0.022	False
+assay in > 3 training cell types	39	mseprom	0.1333	0.155	True
+assay in > 3 training cell types	39	msegene	0.0858	0.1052	True
+assay in > 3 training cell types	39	mseenh	0.1381	0.1473	True
+assay in > 3 training cell types	39	mse1obs	-0.0264	0.0721	True
+assay in > 3 training cell types	39	mse1imp	0.1788	0.2033	True

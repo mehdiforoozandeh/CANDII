@@ -160,3 +160,47 @@ E.insert(1, "assay", [BA.assay(e) for e in E.index])
 E.insert(2, "n_train_cells_with_assay", nca)
 E.insert(3, "n_train_assays_in_cell", nac)
 E.round(4).to_csv(H + "per_experiment.tsv", sep="\t")
+
+# ---- (4) second route, no projection: rank the four single-seed arms against each other on the
+# pilot measures (1 = best of 4), per experiment and measure; mean rank per set. A model that is
+# better than the unchanged model beyond its seed spread would rank near 1.
+if "big_s0" in arms:
+    from scipy.stats import rankdata
+    four = ["base_s0", "base_s1", "base_s2", "big_s0"]
+    rk = {a: [] for a in four}
+    for e in tracks:
+        tot = np.zeros(4)
+        for m in M8:
+            v = np.array([P.loc[(a, e), m] for a in four])
+            tot += rankdata(-v if m in HIB else v)
+        for a, t in zip(four, tot / len(M8)):
+            rk[a].append(t)
+    RK = pd.DataFrame(rk, index=tracks)
+    rows = []
+    for k, ix in groups.items():
+        r = {"set": k, "n": len(ix), **{a: RK.loc[ix, a].mean() for a in four}}
+        r["big_better_than_s0_experiments"] = int((RK.loc[ix, "big_s0"] < RK.loc[ix, "base_s0"]).sum())
+        rows.append(r)
+    R4 = pd.DataFrame(rows)
+    R4.round(3).to_csv(H + "rank_among_four.tsv", sep="\t", index=False)
+    print("\n== mean rank among the four single-seed arms on the pilot measures (1 = best, 2.5 = chance) ==")
+    print(R4.round(3).to_string(index=False))
+    # paired measures by set: 4 M seed 0 against 1 M seed 0, and the widest seed-to-seed value
+    rows = []
+    for k, ix in groups.items():
+        ix = list(ix)
+        for m in M8:
+            def d(a, b):
+                x, y = P.loc[a].loc[ix, m].to_numpy(), P.loc[b].loc[ix, m].to_numpy()
+                return ((x - y) if m in HIB else np.log(x / y)).mean()
+            seedmax = max(abs(d("base_s1", "base_s0")), abs(d("base_s2", "base_s0")), abs(d("base_s2", "base_s1")))
+            rows.append({"set": k, "n": len(ix), "measure": m, "big_vs_s0": d("big_s0", "base_s0"),
+                         "largest_seed_vs_seed": seedmax,
+                         "inside_seed_spread": abs(d("big_s0", "base_s0")) <= seedmax})
+    PG = pd.DataFrame(rows)
+    PG.round(4).to_csv(H + "pilot_paired_by_group.tsv", sep="\t", index=False)
+    print("\n== paired by set: mean log ratio (errors) or difference (correlations), 4 M seed 0 against 1 M seed 0 ==")
+    print(PG.pivot(index="set", columns="measure", values="big_vs_s0").loc[list(groups), M8].round(3).to_string())
+    print("\n== largest seed-against-seed value of the same statistic ==")
+    print(PG.pivot(index="set", columns="measure", values="largest_seed_vs_seed").loc[list(groups), M8].round(3).to_string())
+    print("\noutside the seed spread:", PG[~PG.inside_seed_spread][["set", "measure", "big_vs_s0", "largest_seed_vs_seed"]].round(3).to_string(index=False))

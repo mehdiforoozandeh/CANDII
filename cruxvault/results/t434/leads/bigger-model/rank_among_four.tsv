@@ -1,0 +1,11 @@
+set	n	base_s0	base_s1	base_s2	big_s0	big_better_than_s0_experiments
+all 43 model experiments	43	2.625	2.849	2.384	2.142	22
+sharp active	12	2.354	2.552	2.406	2.688	3
+other acetylation / H2A.Z	11	2.523	2.989	2.511	1.977	7
+broad active	13	2.779	2.971	2.298	1.952	7
+repressive	6	3.188	2.729	2.438	1.646	5
+accessibility	1	1.625	4.0	1.5	2.875	0
+cell type with > 12 training assays	21	2.494	3.042	2.327	2.137	11
+cell type with <= 12 training assays	22	2.75	2.665	2.438	2.148	11
+assay in <= 3 training cell types	4	2.438	3.531	1.531	2.5	1
+assay in > 3 training cell types	39	2.644	2.779	2.471	2.106	21
