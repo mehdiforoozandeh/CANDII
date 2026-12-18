@@ -45,3 +45,36 @@ Each entry: the choice, the options, the reason, the date.
    keep the current mask and the masked tracks per window fall only from 2.78 to 2.34 (16%). q = 0.1
    leaves rich cell types at 0.10; q = 0.5 removes a third of the imputation targets per window,
    which risks the sparse cell types where the model is strong.
+
+7. **2026-12-18. A replacement agent took over after decision 6.** It read every changed line of the
+   first commit (the `leave_one` branch of `_masked_set`, its validation, the test, `thin.py`,
+   `mixture_choice.py`), re-derived the arithmetic of decision 1 (0.137, 0.030, 0.0073, 0.0015;
+   at most one: 0.187, 0.037, 0.0085, 0.0016), ran the two mask test files (17 passed) and
+   `tests/test_minicandi_train.py` (23 passed), and kept all of it unchanged. The pushed kit holds
+   the same `dataset.py` (same MD5 as the worktree).
+
+8. **2026-12-18. Step 1 ran on seed 0 only, 900 windows, 21 targets.** Options: three seeds (about
+   67 CPU-h of reservation), or one. Reason: the cap gives step 1 about 25 CPU-h, and reserved time
+   counts. The probe measured 1.26 s a window for 15 configurations, so the limit was 32 minutes
+   (22.4 CPU-h reserved; the tasks used about 7.5 minutes each, 5.3 CPU-h).
+
+9. **2026-12-18. Step 1 verdict: the mismatch is supported, so step 2 runs.** The correlation
+   reaches its plateau with half of the assays visible, and for the broad active marks it is higher
+   with fewer assays visible (`thin_curve.tsv`). The brief's rule: "does not improve, or improves and
+   then falls" supports the mismatch.
+
+10. **2026-12-18. Step 2 scoring is a paired window sample of count predictions, not the rendered
+    pilot board.** Options: (a) the pilot board: new predictions of 43 targets on three chromosomes
+    (2 CPUs for about 31 minutes each on record, about 54 CPU-h of reservation) plus rendering and
+    the frozen scorer for the arm and the baseline; (b) `thin.py` with all assays visible on the
+    same 900 pilot-chromosome windows for all 43 validation targets, for the new checkpoint and the
+    unchanged seed 0. Chose (b). Reason: the cap is hard and counts reserved time. Training needs
+    12 CPUs for up to 5 h 50 min on record (three of six base runs), so its limit is 6 h 15 min
+    (75 CPU-h). With the 23.4 CPU-h of step 1 that leaves 36.6, and (a) does not fit. (b) measures
+    the model's own count prediction (likelihood and correlation) and is paired by window, but it is
+    not the board's measure. The board scoring is a next step with its cost in RESULT.md.
+
+11. **2026-12-18. Training reservation: 12 CPUs, 6 h 15 min, 48000M, same wrapper and same node
+    exclusions as the base runs.** The run folder is under the lead's scratch folder
+    (`runs/base_mm_nd_leave_one/seed0`); the config is `config_leave_one.json` (the base config plus
+    `mask_scheme: leave_one`, `mask_loo_prob: 0.25`).

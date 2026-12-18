@@ -1,3 +1,5 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_masking_thinprobe	fir	11458498	0	2	0:30:00	1.0	2026-12-18T06:06:20Z
 t434_masking_thin_s0	fir	11459964	0-20%12	2	0:32:00	22.4	2026-12-18T06:14:32Z
+t434_masking_train_s0	fir	11484584		12	6:15:00	75.0	2026-12-18T08:42:24Z
+t434_masking_wprobe	fir	11484585	0	2	0:12:00	0.4	2026-12-18T08:42:24Z
