@@ -16,3 +16,4 @@ t434_core_base_mm_nd_trainval_blindavg_s0_blind__retry1	nibi	30585231	33	3	12:00
 t434_core_base_mm_nd_trainval_blindavg_s2_blind__retry1	nibi	30585234	2,30,50	3	12:00:00	108	2026-12-17T19:15:27Z
 t434_b1_mean	nibi	30603071	-	2	4:00:00	8	2026-12-17T23:14:55Z
 t434_b1_blend	nibi	30605566	0-50%12	2	1:00:00	102	2026-12-17T23:52:53Z
+t434_b1_blend_retry1	nibi	30610601	0-50%12	2	1:00:00	102	2026-12-18T01:07:04Z

@@ -208,7 +208,7 @@ do_mode() {
     blend)
       blind_guard
       [ -n "${DRY_RUN:-}" ] || remote nibi "mkdir -p $VIEW/$RECIPE_RUN && ln -sfn $STORE/$RUN/ens_arithmetic $VIEW/$RECIPE_RUN/ens_arithmetic" >/dev/null
-      submit nibi t434_b1_blend "0-$((NT - 1))%12" 2 8000M "$(param blend_time 1:00:00)" \
+      submit nibi "t434_b1_blend${NAME_SUFFIX:-}" "0-$((NT - 1))%12" 2 8000M "$(param blend_time 1:00:00)" \
         "STEPS=blend LOOK=$LOOK KIT=$KIT O=$O FUSED=$FUSED" "$FJ" -- "$VIEW" "$RECIPE_RUN" blind all "$W/targets.tsv"
       looks_update ;;
     entry)
