@@ -82,8 +82,10 @@ def test_gate_refuses_at_the_limit(results, monkeypatch):
 
 
 def test_unrecorded_job_reaching_the_limit_stops_the_gate(results, monkeypatch):
-    _mock(monkeypatch, {"fir": "999|t434_stray|COMPLETED|21600000\n", "nibi": ""})
-    assert B.gate(results, 0.0)[0] is False             # 6,000 CPU-h on an unrecorded job
+    # sized from the limit, so raising the limit does not need this test edited
+    stray = int(B.LIMIT_CPU_H * 3600)
+    _mock(monkeypatch, {"fir": f"999|t434_stray|COMPLETED|{stray}\n", "nibi": ""})
+    assert B.gate(results, 0.0)[0] is False             # an unrecorded job that alone reaches the limit
 
 
 def test_pending_job_holds_its_cap(results, monkeypatch):
