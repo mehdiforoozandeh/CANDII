@@ -1,0 +1,193 @@
+set	factor	n	share	mean_combined_rank	se_of_mean	best_share	difference_to_best	se_of_difference	excluded_at_2se	bootstrap_share_of_best
+all	refit	45	0.0	4.3556	0.479	0.375	0.4889	0.4971	False	0.1563
+all	refit	45	0.125	4.3333	0.3651	0.375	0.4667	0.3685	False	0.024
+all	refit	45	0.25	4.2444	0.2485	0.375	0.3778	0.2132	False	0.0026
+all	refit	45	0.375	3.8667	0.2	0.375	0.0	0.0	False	0.6868
+all	refit	45	0.5	4.1111	0.1832	0.375	0.2444	0.2341	False	0.1171
+all	refit	45	0.625	4.5111	0.2727	0.375	0.6444	0.3748	False	0.0118
+all	refit	45	0.75	5.0444	0.3665	0.375	1.1778	0.4908	True	0.0009
+all	refit	45	1.0	5.5333	0.449	0.375	1.6667	0.5755	True	0.0005
+accessibility	refit	3	0.0	1.0	0.0	0.0	0.0	0.0	False	1.0
+accessibility	refit	3	0.125	2.0	0.0	0.0	1.0	0.0	True	0.0
+accessibility	refit	3	0.25	3.0	0.0	0.0	2.0	0.0	True	0.0
+accessibility	refit	3	0.375	4.0	0.0	0.0	3.0	0.0	True	0.0
+accessibility	refit	3	0.5	5.0	0.0	0.0	4.0	0.0	True	0.0
+accessibility	refit	3	0.625	6.3333	0.3333	0.0	5.3333	0.2709	True	0.0
+accessibility	refit	3	0.75	6.6667	0.3333	0.0	5.6667	0.2709	True	0.0
+accessibility	refit	3	1.0	8.0	0.0	0.0	7.0	0.0	True	0.0
+broad active	refit	10	0.0	5.6	1.0242	0.5	2.0	1.1526	False	0.0388
+broad active	refit	10	0.125	5.4	0.6864	0.5	1.8	0.8173	True	0.0022
+broad active	refit	10	0.25	4.5	0.5821	0.5	0.9	0.5705	False	0.0254
+broad active	refit	10	0.375	3.9	0.5044	0.5	0.3	0.3473	False	0.2034
+broad active	refit	10	0.5	3.6	0.3399	0.5	0.0	0.0	False	0.4554
+broad active	refit	10	0.625	4.0	0.5774	0.5	0.4	0.533	False	0.1074
+broad active	refit	10	0.75	4.3	0.8035	0.5	0.7	0.811	False	0.053
+broad active	refit	10	1.0	4.7	1.0333	0.5	1.1	1.1259	False	0.1144
+repressive	refit	7	0.0	3.8571	1.3527	0.0	0.0	0.0	False	0.6363
+repressive	refit	7	0.125	4.2857	1.0848	0.0	0.4286	0.3389	False	0.0
+repressive	refit	7	0.25	4.4286	0.5714	0.0	0.5714	0.7464	False	0.0
+repressive	refit	7	0.375	4.2857	0.2857	0.0	0.4286	1.022	False	0.0005
+repressive	refit	7	0.5	4.8571	0.3401	0.0	1.0	1.5325	False	0.0
+repressive	refit	7	0.625	4.8571	0.7377	0.0	1.0	1.8795	False	0.0
+repressive	refit	7	0.75	5.1429	1.1218	0.0	1.2857	2.266	False	0.0
+repressive	refit	7	1.0	4.2857	1.2094	0.0	0.4286	2.323	False	0.3632
+sharp active	refit	25	0.0	4.4	0.6218	0.375	0.68	0.6414	False	0.1007
+sharp active	refit	25	0.125	4.2	0.4899	0.375	0.48	0.4979	False	0.1006
+sharp active	refit	25	0.25	4.24	0.3478	0.375	0.52	0.2902	False	0.0003
+sharp active	refit	25	0.375	3.72	0.2917	0.375	0.0	0.0	False	0.594
+sharp active	refit	25	0.5	4.0	0.2646	0.375	0.28	0.3635	False	0.1677
+sharp active	refit	25	0.625	4.4	0.3651	0.375	0.68	0.5367	False	0.0354
+sharp active	refit	25	0.75	5.12	0.4841	0.375	1.4	0.6859	True	0.0012
+sharp active	refit	25	1.0	5.92	0.58	0.375	2.2	0.7715	True	0.0001
+H3K4me3	refit	5	0.0	4.0	1.6432	0.125	0.2	0.4391	False	0.3133
+H3K4me3	refit	5	0.125	3.8	1.3191	0.125	0.0	0.0	False	0.3658
+H3K4me3	refit	5	0.25	4.2	0.7348	0.125	0.4	0.5391	False	0.0
+H3K4me3	refit	5	0.375	4.8	0.3742	0.125	1.0	1.2049	False	0.0
+H3K4me3	refit	5	0.5	4.4	0.2449	0.125	0.6	1.3215	False	0.0
+H3K4me3	refit	5	0.625	4.6	0.6782	0.125	0.8	1.762	False	0.0258
+H3K4me3	refit	5	0.75	5.0	1.2247	0.125	1.2	2.2817	False	0.0
+H3K4me3	refit	5	1.0	5.2	1.7146	0.125	1.4	2.7213	False	0.2951
+H3K27ac	refit	2	0.0	1.0	0.0	0.0	0.0	0.0	False	1.0
+H3K27ac	refit	2	0.125	2.0	0.0	0.0	1.0	0.0	True	0.0
+H3K27ac	refit	2	0.25	3.0	0.0	0.0	2.0	0.0	True	0.0
+H3K27ac	refit	2	0.375	4.0	0.0	0.0	3.0	0.0	True	0.0
+H3K27ac	refit	2	0.5	5.0	0.0	0.0	4.0	0.0	True	0.0
+H3K27ac	refit	2	0.625	6.0	0.0	0.0	5.0	0.0	True	0.0
+H3K27ac	refit	2	0.75	7.0	0.0	0.0	6.0	0.0	True	0.0
+H3K27ac	refit	2	1.0	8.0	0.0	0.0	7.0	0.0	True	0.0
+H3K4me3 and H3K27ac	refit	7	0.0	3.1429	1.2617	0.0	0.0	0.0	False	0.6523
+H3K4me3 and H3K27ac	refit	7	0.125	3.2857	0.9689	0.0	0.1429	0.3751	False	0.2399
+H3K4me3 and H3K27ac	refit	7	0.25	3.8571	0.5533	0.0	0.7143	0.6608	False	0.0
+H3K4me3 and H3K27ac	refit	7	0.375	4.5714	0.2974	0.0	1.4286	1.0651	False	0.0
+H3K4me3 and H3K27ac	refit	7	0.5	4.5714	0.202	0.0	1.4286	1.3216	False	0.0
+H3K4me3 and H3K27ac	refit	7	0.625	5.0	0.5345	0.0	1.8571	1.6575	False	0.0087
+H3K4me3 and H3K27ac	refit	7	0.75	5.5714	0.9221	0.0	2.4286	2.0166	False	0.0
+H3K4me3 and H3K27ac	refit	7	1.0	6.0	1.291	0.0	2.8571	2.3571	False	0.0991
+all	fixed	45	0.0	4.1889	0.4723	0.0	0.0	0.0	False	0.5316
+all	fixed	45	0.125	4.4333	0.3839	0.0	0.2444	0.2431	False	0.0179
+all	fixed	45	0.25	4.4	0.2704	0.0	0.2111	0.3631	False	0.0389
+all	fixed	45	0.375	4.3556	0.1716	0.0	0.1667	0.4888	False	0.0965
+all	fixed	45	0.5	4.3778	0.1888	0.0	0.1889	0.6043	False	0.1415
+all	fixed	45	0.625	4.4667	0.2412	0.0	0.2778	0.6849	False	0.108
+all	fixed	45	0.75	4.7778	0.3812	0.0	0.5889	0.8064	False	0.0378
+all	fixed	45	1.0	5.0	0.481	0.0	0.8111	0.8852	False	0.0278
+accessibility	fixed	3	0.0	1.0	0.0	0.0	0.0	0.0	False	1.0
+accessibility	fixed	3	0.125	2.0	0.0	0.0	1.0	0.0	True	0.0
+accessibility	fixed	3	0.25	3.0	0.0	0.0	2.0	0.0	True	0.0
+accessibility	fixed	3	0.375	4.0	0.0	0.0	3.0	0.0	True	0.0
+accessibility	fixed	3	0.5	5.0	0.0	0.0	4.0	0.0	True	0.0
+accessibility	fixed	3	0.625	6.3333	0.3333	0.0	5.3333	0.274	True	0.0
+accessibility	fixed	3	0.75	6.6667	0.3333	0.0	5.6667	0.274	True	0.0
+accessibility	fixed	3	1.0	8.0	0.0	0.0	7.0	0.0	True	0.0
+broad active	fixed	10	0.0	5.8	0.9978	1.0	2.6	1.673	False	0.0312
+broad active	fixed	10	0.125	5.6	0.636	1.0	2.4	1.4488	False	0.0011
+broad active	fixed	10	0.25	5.0	0.6325	1.0	1.8	1.5335	False	0.0486
+broad active	fixed	10	0.375	4.5	0.3727	1.0	1.3	1.2601	False	0.0516
+broad active	fixed	10	0.5	4.5	0.6009	1.0	1.3	1.0863	False	0.0496
+broad active	fixed	10	0.625	4.0	0.4714	1.0	0.8	0.7973	False	0.0024
+broad active	fixed	10	0.75	3.4	0.6864	1.0	0.2	0.3984	False	0.1905
+broad active	fixed	10	1.0	3.2	0.9866	1.0	0.0	0.0	False	0.625
+repressive	fixed	7	0.0	3.7143	1.2857	0.0	0.0	0.0	False	0.6452
+repressive	fixed	7	0.125	4.4286	1.1518	0.0	0.7143	0.2621	True	0.0
+repressive	fixed	7	0.25	4.4286	0.5714	0.0	0.7143	0.6771	False	0.0
+repressive	fixed	7	0.375	4.7143	0.3595	0.0	1.0	1.1208	False	0.0001
+repressive	fixed	7	0.5	4.7143	0.2857	0.0	1.0	1.3988	False	0.0
+repressive	fixed	7	0.625	4.1429	0.5084	0.0	0.4286	1.5528	False	0.0817
+repressive	fixed	7	0.75	5.2857	1.1693	0.0	1.5714	2.2172	False	0.0
+repressive	fixed	7	1.0	4.5714	1.2697	0.0	0.8571	2.3102	False	0.273
+sharp active	fixed	25	0.0	4.06	0.6112	0.0	0.0	0.0	False	0.4523
+sharp active	fixed	25	0.125	4.26	0.5285	0.0	0.2	0.3509	False	0.0742
+sharp active	fixed	25	0.25	4.32	0.3774	0.0	0.26	0.4984	False	0.0338
+sharp active	fixed	25	0.375	4.24	0.2535	0.0	0.18	0.6429	False	0.1004
+sharp active	fixed	25	0.5	4.16	0.2286	0.0	0.1	0.7479	False	0.2724
+sharp active	fixed	25	0.625	4.52	0.3422	0.0	0.46	0.8968	False	0.0384
+sharp active	fixed	25	0.75	4.96	0.5082	0.0	0.9	1.0203	False	0.023
+sharp active	fixed	25	1.0	5.48	0.6275	0.0	1.42	1.1065	False	0.0055
+H3K4me3	fixed	5	0.0	3.8	1.7146	0.0	0.0	0.0	False	0.667
+H3K4me3	fixed	5	0.125	4.0	1.2247	0.0	0.2	0.4385	False	0.0
+H3K4me3	fixed	5	0.25	4.4	0.6782	0.0	0.6	0.9605	False	0.0
+H3K4me3	fixed	5	0.375	4.8	0.3742	0.0	1.0	1.4907	False	0.0
+H3K4me3	fixed	5	0.5	4.2	0.3742	0.0	0.4	1.6472	False	0.0381
+H3K4me3	fixed	5	0.625	4.6	0.6782	0.0	0.8	2.1292	False	0.0
+H3K4me3	fixed	5	0.75	5.0	1.2247	0.0	1.2	2.6311	False	0.0
+H3K4me3	fixed	5	1.0	5.2	1.7146	0.0	1.4	3.0696	False	0.2949
+H3K27ac	fixed	2	0.0	1.0	0.0	0.0	0.0	0.0	False	1.0
+H3K27ac	fixed	2	0.125	2.0	0.0	0.0	1.0	0.0	True	0.0
+H3K27ac	fixed	2	0.25	3.0	0.0	0.0	2.0	0.0	True	0.0
+H3K27ac	fixed	2	0.375	4.0	0.0	0.0	3.0	0.0	True	0.0
+H3K27ac	fixed	2	0.5	5.0	0.0	0.0	4.0	0.0	True	0.0
+H3K27ac	fixed	2	0.625	6.0	0.0	0.0	5.0	0.0	True	0.0
+H3K27ac	fixed	2	0.75	7.0	0.0	0.0	6.0	0.0	True	0.0
+H3K27ac	fixed	2	1.0	8.0	0.0	0.0	7.0	0.0	True	0.0
+H3K4me3 and H3K27ac	fixed	7	0.0	3.0	1.291	0.0	0.0	0.0	False	0.8846
+H3K4me3 and H3K27ac	fixed	7	0.125	3.4286	0.9221	0.0	0.4286	0.3422	False	0.0
+H3K4me3 and H3K27ac	fixed	7	0.25	4.0	0.5345	0.0	1.0	0.7302	False	0.0
+H3K4me3 and H3K27ac	fixed	7	0.375	4.5714	0.2974	0.0	1.5714	1.1255	False	0.0
+H3K4me3 and H3K27ac	fixed	7	0.5	4.4286	0.2974	0.0	1.4286	1.3261	False	0.0167
+H3K4me3 and H3K27ac	fixed	7	0.625	5.0	0.5345	0.0	2.0	1.6817	False	0.0
+H3K4me3 and H3K27ac	fixed	7	0.75	5.5714	0.9221	0.0	2.5714	2.053	False	0.0
+H3K4me3 and H3K27ac	fixed	7	1.0	6.0	1.291	0.0	3.0	2.3952	False	0.0987
+all	none	45	0.0	4.2	0.4612	0.25	0.3111	0.3805	False	0.1235
+all	none	45	0.125	4.0222	0.3644	0.25	0.1333	0.2267	False	0.1453
+all	none	45	0.25	3.8889	0.2829	0.25	0.0	0.0	False	0.3026
+all	none	45	0.375	3.8889	0.1564	0.25	0.0	0.2235	False	0.3014
+all	none	45	0.5	4.1333	0.217	0.25	0.2444	0.422	False	0.1254
+all	none	45	0.625	4.6222	0.2901	0.25	0.7333	0.5343	False	0.0018
+all	none	45	0.75	5.2889	0.3519	0.25	1.4	0.5964	True	0.0
+all	none	45	1.0	5.9556	0.3994	0.25	2.0667	0.6169	True	0.0
+accessibility	none	3	0.0	1.0	0.0	0.0	0.0	0.0	False	1.0
+accessibility	none	3	0.125	2.0	0.0	0.0	1.0	0.0	True	0.0
+accessibility	none	3	0.25	3.0	0.0	0.0	2.0	0.0	True	0.0
+accessibility	none	3	0.375	4.0	0.0	0.0	3.0	0.0	True	0.0
+accessibility	none	3	0.5	5.0	0.0	0.0	4.0	0.0	True	0.0
+accessibility	none	3	0.625	6.3333	0.3333	0.0	5.3333	0.2719	True	0.0
+accessibility	none	3	0.75	6.6667	0.3333	0.0	5.6667	0.2719	True	0.0
+accessibility	none	3	1.0	8.0	0.0	0.0	7.0	0.0	True	0.0
+broad active	none	10	0.0	4.3	0.9195	0.25	0.7	0.8574	False	0.1347
+broad active	none	10	0.125	3.8	0.7424	0.25	0.2	0.3083	False	0.1409
+broad active	none	10	0.25	3.6	0.718	0.25	0.0	0.0	False	0.4157
+broad active	none	10	0.375	3.8	0.2494	0.25	0.2	0.5495	False	0.0164
+broad active	none	10	0.5	4.0	0.5375	0.25	0.4	1.09	False	0.279
+broad active	none	10	0.625	4.8	0.6464	0.25	1.2	1.2687	False	0.0019
+broad active	none	10	0.75	5.7	0.7311	0.25	2.1	1.3181	False	0.0009
+broad active	none	10	1.0	6.0	0.8944	0.25	2.4	1.3219	False	0.0105
+repressive	none	7	0.0	3.8571	1.2617	0.125	0.1429	0.3726	False	0.29
+repressive	none	7	0.125	3.7143	0.9689	0.125	0.0	0.0	False	0.2025
+repressive	none	7	0.25	3.7143	0.6801	0.125	0.0	0.7552	False	0.2168
+repressive	none	7	0.375	3.7143	0.3595	0.125	0.0	0.8994	False	0.1782
+repressive	none	7	0.5	4.4286	0.4286	0.125	0.7143	1.2332	False	0.0064
+repressive	none	7	0.625	4.8571	0.7997	0.125	1.1429	1.5133	False	0.0887
+repressive	none	7	0.75	6.0	1.0465	0.125	2.2857	1.7729	False	0.0009
+repressive	none	7	1.0	5.7143	0.9689	0.125	2.0	1.7249	False	0.0165
+sharp active	none	25	0.0	4.64	0.6348	0.375	0.68	0.6805	False	0.0944
+sharp active	none	25	0.125	4.44	0.5102	0.375	0.48	0.5411	False	0.0722
+sharp active	none	25	0.25	4.16	0.3816	0.375	0.2	0.3051	False	0.1359
+sharp active	none	25	0.375	3.96	0.2482	0.375	0.0	0.0	False	0.2978
+sharp active	none	25	0.5	4.0	0.3055	0.375	0.04	0.3182	False	0.3191
+sharp active	none	25	0.625	4.28	0.3852	0.375	0.32	0.4563	False	0.0568
+sharp active	none	25	0.75	4.76	0.47	0.375	0.8	0.6153	False	0.0238
+sharp active	none	25	1.0	5.76	0.5636	0.375	1.8	0.7293	True	0.0
+H3K4me3	none	5	0.0	5.2	1.7146	0.5	1.4	2.0394	False	0.2911
+H3K4me3	none	5	0.125	5.0	1.2247	0.5	1.2	1.6161	False	0.0
+H3K4me3	none	5	0.25	4.6	0.6782	0.5	0.8	1.0774	False	0.0
+H3K4me3	none	5	0.375	4.2	0.3742	0.5	0.4	0.5387	False	0.0
+H3K4me3	none	5	0.5	3.8	0.7348	0.5	0.0	0.0	False	0.3952
+H3K4me3	none	5	0.625	4.0	0.8367	0.5	0.2	0.4413	False	0.1254
+H3K4me3	none	5	0.75	4.4	1.1225	0.5	0.6	0.9708	False	0.0
+H3K4me3	none	5	1.0	4.8	1.5937	0.5	1.0	1.5085	False	0.1883
+H3K27ac	none	2	0.0	1.0	0.0	0.0	0.0	0.0	False	1.0
+H3K27ac	none	2	0.125	2.0	0.0	0.0	1.0	0.0	True	0.0
+H3K27ac	none	2	0.25	3.0	0.0	0.0	2.0	0.0	True	0.0
+H3K27ac	none	2	0.375	4.0	0.0	0.0	3.0	0.0	True	0.0
+H3K27ac	none	2	0.5	5.0	0.0	0.0	4.0	0.0	True	0.0
+H3K27ac	none	2	0.625	6.0	0.0	0.0	5.0	0.0	True	0.0
+H3K27ac	none	2	0.75	7.0	0.0	0.0	6.0	0.0	True	0.0
+H3K27ac	none	2	1.0	8.0	0.0	0.0	7.0	0.0	True	0.0
+H3K4me3 and H3K27ac	none	7	0.0	4.0	1.4142	0.0	0.0	0.0	False	0.5772
+H3K4me3 and H3K27ac	none	7	0.125	4.1429	1.0102	0.0	0.1429	0.373	False	0.0
+H3K4me3 and H3K27ac	none	7	0.25	4.1429	0.5533	0.0	0.1429	0.8161	False	0.0
+H3K4me3 and H3K27ac	none	7	0.375	4.1429	0.2608	0.0	0.1429	1.264	False	0.0
+H3K4me3 and H3K27ac	none	7	0.5	4.1429	0.5533	0.0	0.1429	1.7129	False	0.3167
+H3K4me3 and H3K27ac	none	7	0.625	4.5714	0.6851	0.0	0.5714	1.9305	False	0.0427
+H3K4me3 and H3K27ac	none	7	0.75	5.1429	0.911	0.0	1.1429	2.1273	False	0.0
+H3K4me3 and H3K27ac	none	7	1.0	5.7143	1.2481	0.0	1.7143	2.3736	False	0.0634

@@ -223,6 +223,115 @@ population of libraries. It had no board result when this report was written.
   of them) moved the mean combined rank from 3.48 to 3.45 and 3.34
   (`cruxvault/results/t434/capsweep/rho/SWEEP.tsv`, model share 0.625).
 
+## 8. Model share of the blend, fitted on training data (second assignment, 2026-12-18)
+
+The model share is the weight of the model in the blend of the model with the neighbour-cell
+ridge regression. The recipe file holds 0.625. The genome-wide sweep on the validation board
+chose 0.25, which is a choice made on scored experiments. This section fits the share on the
+47 left-out training libraries of the fold model, as section 2 did for the shrinkage factor.
+
+**Result.** The training-side best share is 0.375. Share 0.25 is not excluded (1.8 SE from the
+best). Share 0.625 is not excluded (1.7 SE). Share 1.0, that is, the model alone, is excluded
+(2.9 SE). By the rule written before the scores existed, the recipe keeps 0.25. The
+training-side fit therefore supports the validation-side choice of a low model share, and a
+low share is no longer a choice that rests on scored experiments alone.
+
+### Method (rules in `DECISIONS.md` entries 9 to 16, written before any score)
+
+- The ridge of each left-out library was fitted with the fold's tables and the fold's
+  cross-cell mean. Both hold only the 190 libraries that the fold model fitted. The target and
+  the other 46 left-out libraries were never read.
+- 45 of the 47 libraries have a ridge. Two have none, because no training cell type holds the
+  same mark: the acetylation of histone H2A at lysine 9 in one cell type, and the histone
+  variant H3.3 in another. These two were left out, because their blend equals the model at
+  every share.
+- Each library was blended at 8 shares, rendered with the recipe's render path, and scored with
+  the frozen scorer's eight board measures on chr1, chr8 and chr21.
+- The shrinkage factor was refitted for each share (the recipe's rule on the left-out libraries
+  of other cell types), because the factor is a mean correlation and the correlation changes
+  with the share. `factors_by_share.tsv` holds the refitted factors.
+- A training library has no published rival entries, so the board mean does not exist for it.
+  The statistic is the mean combined rank: for each library the 8 shares are ranked against
+  each other on the eight measures, combined as the organizers combine ranks; 1 is best and 8
+  is worst. The uncertainty is a bootstrap over libraries (10,000 draws).
+
+### All 45 libraries (`share_fit/share_scores.tsv`, rows `all`, factor `refit`)
+
+| model share | mean combined rank | difference to the best | SE of the difference | share of bootstrap draws in which it is best |
+|---|---|---|---|---|
+| 0 (ridge alone) | 4.36 | +0.49 | 0.50 | 0.156 |
+| 0.125 | 4.33 | +0.47 | 0.37 | 0.024 |
+| **0.25** | 4.24 | +0.38 | 0.21 | 0.003 |
+| **0.375** | **3.87** | 0 | | 0.687 |
+| 0.5 | 4.11 | +0.24 | 0.23 | 0.117 |
+| **0.625** | 4.51 | +0.64 | 0.37 | 0.012 |
+| 0.75 | 5.04 | +1.18 | 0.49 | 0.001 |
+| 1.0 (model alone) | 5.53 | +1.67 | 0.58 | 0.001 |
+
+The 95% bootstrap interval of the best share is 0 to 0.5. Share 0.25 is inside it. Share 0.625
+is outside it, although the 2 SE test does not exclude 0.625; the two tests disagree on 0.625
+and agree on 0.25 and 1.0.
+
+The optimum is flat between 0 and 0.5. The result changes with the shrinkage factor: with no
+shrinkage, shares 0.25 and 0.375 tie (3.89 each); with the fixed factors of section 2, the best
+share is 0 (4.19) and share 0.25 scores 4.40. The mean correlation over libraries peaks at
+share 0.25 (0.5408, against 0.5405 at 0.375, 0.5321 at 0.625 and 0.4983 at 1.0). Against share
+0.25, share 0.625 has a higher error on 5 of the 6 error measures (for example +6.6% at
+promoters and +7.0% on the top 1% of predicted bins) and a lower error on the top 1% of
+observed bins (-1.7%) (`measures_against_share_0.25.tsv`).
+
+### By mark group (factor `refit`)
+
+| mark group | libraries | best share | score at 0.25 | score at 0.625 | score at 1.0 | excluded at 2 SE |
+|---|---|---|---|---|---|---|
+| sharp active marks | 25 | 0.375 | 4.24 (+0.52, SE 0.29) | 4.40 (+0.68, SE 0.54) | 5.92 (+2.20, SE 0.77) | 1.0 |
+| broad active marks | 10 | 0.5 | 4.50 (+0.90, SE 0.57) | 4.00 (+0.40, SE 0.53) | 4.70 (+1.10, SE 1.13) | none |
+| repressive marks | 7 | 0 | 4.43 (+0.57, SE 0.75) | 4.86 (+1.00, SE 1.88) | 4.29 (+0.43, SE 2.32) | none |
+| DNase-seq | 3 | 0 | 3.00 | 6.33 | 8.00 | not testable |
+
+For the repressive marks the share does not matter inside the noise. The three DNase-seq
+libraries have the same order of shares (the ridge alone is best, the model alone is worst), so
+the bootstrap SE is zero and the test has no meaning with 3 libraries.
+
+### The two marks that carry the 2019 blind board
+
+| mark | libraries | best share | score at 0.25 | score at 0.625 | score at 1.0 |
+|---|---|---|---|---|---|
+| H3K4me3 | 5 | 0.125 | 4.20 (+0.40, SE 0.54) | 4.60 (+0.80, SE 1.76) | 5.20 (+1.40, SE 2.72) |
+| H3K27ac | 2 | 0 | 3.00 | 6.00 | 8.00 |
+| both | 7 | 0 | 3.86 (+0.71, SE 0.66) | 5.00 (+1.86, SE 1.66) | 6.00 (+2.86, SE 2.36) |
+
+(`combined_rank_per_library.tsv`.) The H3K4me3 libraries split. In 3 of the 5 the ridge side
+is best; in 2 of the 5 the order is the exact reverse and the model alone is best. No share is
+excluded for H3K4me3. For H3K4me3 the mean correlation is 0.833 at share 0, 0.840 at 0.25,
+0.842 at 0.625 and 0.824 at 1.0, so the shares differ by less than 0.02. Both H3K27ac libraries
+have the same order: a lower model share is better at every step (mean correlation 0.591 at
+share 0, 0.575 at 0.25, 0.542 at 0.625, 0.502 at 1.0). With 2 libraries the bootstrap SE is
+zero and is not a measure of uncertainty. These libraries give no evidence that a low model
+share costs on H3K4me3 or H3K27ac. They cannot rule out a cost on the blind board either: 7
+libraries, one seed, pilot chromosomes, and training cell types that are not the blind cell
+types.
+
+### Limits
+
+1. The fold model is one seed. The recipe blends a three-seed mean, which is a better model.
+   The training-side optimum is therefore biased toward the ridge, that is, toward a lower
+   share than the recipe needs. The direction of this bias favors 0.375 or higher over 0.25.
+2. The fold model fitted 190 libraries, and the recipe's model fitted 237.
+3. The fold's cross-cell mean holds the DNase-seq view without deduplication; the recipe's
+   holds the deduplicated view.
+4. The statistic ranks shares against each other. It is not the board mean, and a difference
+   in this statistic does not convert to a difference on the board.
+5. Pilot chromosomes only.
+
+### Proposal
+
+Keep the model share at 0.25, by the rule fixed in advance. A share of 0.375 is equally
+defensible: it is the training-side optimum, it is the direction that limit 1 favors, and on
+the validation board the sweep is nearly flat between the two (`capsweep/w/SWEEP.tsv` has no
+point at 0.375; it has 3.20 at 0.25 and 3.30 at 0.45, mean combined rank among the entries).
+The PI decides. This lead changed no recipe file.
+
 ## Files
 
 | File | Content |
@@ -231,12 +340,14 @@ population of libraries. It had no board result when this report was written.
 | `per_library.tsv` | correlation of each left-out library under both models |
 | `grids/fold`, `grids/insample` | moments of each library at every ceiling |
 | `fits/` | the four factor files of the board arms |
+| `share_fit/` | section 8: `analyze_share.py`, the 45 score tables in `scores/`, `share_scores.tsv`, `combined_rank_per_library.tsv`, `factors_by_share.tsv`, `measures_against_share_0.25.tsv`, `targets.tsv` |
 | `pilot_scores.tsv`, `board.tsv`, `board_by_group.tsv`, `board_per_experiment.tsv` | board test |
 | `analyze.py`, `libs/`, `DECISIONS.md`, `JOBS.tsv` | script, library lists, decisions, job ledger |
 | `tools/t434/shrink_train.py`, `slurm/t434/shrink_train_job.sh`, `slurm/t434/submit_shrink_train.sh` | code |
 
 Fir: `/scratch/mforooz/t434/leads/shrink-train` (cores, grids, scores, logs). Compute: 112.30
-CPU-h reserved of 120.
+CPU-h reserved of 120 for sections 1 to 7. With section 8 the total is 143.96 CPU-h reserved of the
+raised cap of 145 (`JOBS.tsv`).
 
 **TL;DR:** The shrinkage factors can be fitted on training data alone. Fitted on 47 training
 libraries that a fold model never saw, they are 0.57, 0.38, 0.29 and 0.68, lower than today's
@@ -244,4 +355,8 @@ validation-fitted 0.70, 0.56, 0.31 and 0.73 because the training libraries inclu
 that the model predicts poorly. On the validation board they tie the validation-fitted factors
 (-0.0004 with the model alone, -0.0080 at model share 0.25, noise 0.005). The proposal is to
 register them in place of the validation-fitted ones; the same 47 predictions can then refit
-the ceiling, which is the next validation-fitted step in the list above.
+the ceiling, which is the next validation-fitted step in the list above. The model share of the blend was also
+fitted on the same 47 libraries: the best share is 0.375, share 0.25 is 1.8 SE from it and
+share 0.625 is 1.7 SE from it, and the model alone is excluded. By the rule fixed in advance
+the recipe keeps 0.25; the 5 H3K4me3 and 2 H3K27ac libraries show no cost of a low share, but
+they are too few to settle the blind board.

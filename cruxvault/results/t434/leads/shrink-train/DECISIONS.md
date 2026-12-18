@@ -106,3 +106,16 @@ the cap to 145 CPU-h (112.30 were reserved before it).
 17. **Budget plan.** Ridge: 8 tasks of 6 libraries, 5 CPUs (memory: up to 18 GB was measured for
     the ridge), 25 min: 16.7 CPU-h. Scoring: 12 tasks of 4 libraries, 2 CPUs, 30 min: 12 CPU-h.
     Total 28.7 of the 32.7 left. No probe: the budget does not allow one.
+18. **Cap raise (2026-12-18).** The PI raised this lead's cap from 120 to 145 CPU-h for the
+    model-share fit. `submit_shrink_train.sh` enforces 145.
+19. **Job packing used (2026-12-18), in place of the plan of entry 17.** Ridge: 10 tasks of 5
+    libraries, 5 CPUs, 0:22:00, 18.33 CPU-h reserved. Scoring: 16 tasks of 3 libraries, 2 CPUs,
+    0:25:00, 13.33 CPU-h reserved. Options: the plan of entry 17. Reason: core prediction had
+    run slower than planned, so fewer libraries per task lower the risk of a time limit; the
+    total, 31.67 CPU-h, fits the 32.7 left.
+20. **H3K4me3 and H3K27ac reported separately (2026-12-18, after the scoring job, before the
+    analysis ran).** Requested by the main agent: best share and the score at shares 0.25, 0.625
+    and 1.0 with SE, for each of the two marks. It is a report, not a rule; the decision rule of
+    entry 15 stays on all libraries. No extra compute.
+21. **Analysis also run with fixed factors and with no shrinkage (2026-12-18).** Reported as a
+    sensitivity check only. The rule of entry 15 uses the refitted factors of entry 12.

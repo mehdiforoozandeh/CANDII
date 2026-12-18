@@ -1,0 +1,46 @@
+	assay	cell	group	0.0	0.125	0.25	0.375	0.5	0.625	0.75	1.0
+C02M29	H3K9me3	C02	repressive	8.0	7.0	6.0	5.0	4.0	3.0	2.0	1.0
+C03M16	H3K27ac	C03	sharp active	1.0	2.0	3.0	4.0	5.0	6.0	7.0	8.0
+C03M20	H3K4me1	C03	broad active	1.0	2.0	3.0	4.0	5.0	7.0	8.0	6.0
+C04M29	H3K9me3	C04	repressive	8.0	7.0	6.0	5.0	4.0	3.0	2.0	1.0
+C07M02	DNase-seq	C07	accessibility	1.0	2.0	3.0	4.0	5.0	7.0	6.0	8.0
+C07M22	H3K4me3	C07	sharp active	1.0	2.0	3.0	4.0	5.0	6.0	7.0	8.0
+C10M18	H3K36me3	C10	broad active	8.0	7.0	6.0	5.0	4.0	3.0	2.0	1.0
+C12M03	H2AFZ	C12	sharp active	8.0	5.0	6.0	4.0	1.0	2.0	3.0	7.0
+C12M29	H3K9me3	C12	repressive	1.0	2.0	3.0	4.0	6.0	5.0	8.0	7.0
+C13M18	H3K36me3	C13	broad active	8.0	7.0	6.0	5.0	4.0	3.0	2.0	1.0
+C13M22	H3K4me3	C13	sharp active	8.0	7.0	6.0	5.0	4.0	3.0	2.0	1.0
+C17M06	H2BK120ac	C17	sharp active	1.0	2.0	4.0	3.0	5.0	6.0	7.0	8.0
+C17M13	H3K18ac	C17	sharp active	8.0	7.0	6.0	5.0	4.0	3.0	2.0	1.0
+C17M20	H3K4me1	C17	broad active	8.0	5.0	6.0	4.0	3.0	1.0	2.0	7.0
+C17M23	H3K56ac	C17	sharp active	8.0	7.0	6.0	5.0	4.0	3.0	1.0	2.0
+C18M03	H2AFZ	C18	sharp active	1.0	2.0	3.0	4.0	5.0	6.0	7.0	8.0
+C18M17	H3K27me3	C18	repressive	1.0	2.0	3.0	4.0	5.0	6.0	8.0	7.0
+C18M19	H3K4ac	C18	sharp active	8.0	7.0	6.0	3.0	1.0	2.0	4.0	5.0
+C18M24	H3K79me1	C18	broad active	1.0	4.0	2.0	5.0	3.0	6.0	7.0	8.0
+C18M33	H4K5ac	C18	sharp active	4.0	1.0	2.0	3.0	5.0	6.0	7.0	8.0
+C23M02	DNase-seq	C23	accessibility	1.0	2.0	3.0	4.0	5.0	6.0	7.0	8.0
+C23M12	H3K14ac	C23	sharp active	5.0	3.0	2.0	1.0	4.0	6.0	8.0	7.0
+C23M21	H3K4me2	C23	sharp active	6.0	4.0	2.0	1.0	3.0	5.0	7.0	8.0
+C23M24	H3K79me1	C23	broad active	1.0	2.0	3.0	4.0	5.0	6.0	7.0	8.0
+C23M29	H3K9me3	C23	repressive	1.0	2.0	4.0	3.0	5.0	6.0	7.0	8.0
+C23M35	H4K91ac	C23	sharp active	1.0	2.0	3.0	4.0	5.0	6.0	7.0	8.0
+C24M26	H3K9ac	C24	sharp active	1.0	2.0	3.0	4.0	6.0	5.0	7.0	8.0
+C24M32	H4K20me1	C24	broad active	8.0	7.0	6.0	5.0	4.0	3.0	2.0	1.0
+C27M06	H2BK120ac	C27	sharp active	8.0	7.0	6.0	5.0	4.0	3.0	2.0	1.0
+C27M14	H3K23ac	C27	sharp active	6.0	5.0	3.0	1.0	2.0	4.0	7.0	8.0
+C27M18	H3K36me3	C27	broad active	6.0	8.0	7.0	5.0	4.0	3.0	2.0	1.0
+C27M34	H4K8ac	C27	sharp active	1.0	2.0	4.0	3.0	5.0	7.0	6.0	8.0
+C29M17	H3K27me3	C29	repressive	1.0	2.0	3.0	4.0	6.0	8.0	7.0	5.0
+C31M20	H3K4me1	C31	broad active	7.0	5.0	3.0	1.0	2.0	4.0	6.0	8.0
+C32M06	H2BK120ac	C32	sharp active	8.0	7.0	6.0	4.0	3.0	1.0	2.0	5.0
+C32M16	H3K27ac	C32	sharp active	1.0	2.0	3.0	4.0	5.0	6.0	7.0	8.0
+C32M34	H4K8ac	C32	sharp active	2.0	4.0	3.0	1.0	5.0	6.0	7.0	8.0
+C34M22	H3K4me3	C34	sharp active	1.0	2.0	3.0	4.0	5.0	6.0	7.0	8.0
+C34M25	H3K79me2	C34	broad active	8.0	7.0	3.0	1.0	2.0	4.0	5.0	6.0
+C36M29	H3K9me3	C36	repressive	7.0	8.0	6.0	5.0	4.0	3.0	2.0	1.0
+C46M03	H2AFZ	C46	sharp active	5.0	7.0	8.0	6.0	4.0	3.0	2.0	1.0
+C46M07	H2BK12ac	C46	sharp active	7.0	8.0	6.0	4.0	2.0	1.0	3.0	5.0
+C46M22	H3K4me3	C46	sharp active	2.0	1.0	3.0	6.0	4.0	5.0	7.0	8.0
+C47M22	H3K4me3	C47	sharp active	8.0	7.0	6.0	5.0	4.0	3.0	2.0	1.0
+C48M02	DNase-seq	C48	accessibility	1.0	2.0	3.0	4.0	5.0	6.0	7.0	8.0
