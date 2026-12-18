@@ -103,6 +103,9 @@ for TRACK in TRACKS:
         vv = np.concatenate(vs)
         res["core"][name] = {"mean": float(vv.mean()),
                              "top1pct_mean": float(np.sort(vv)[-max(1, vv.size // 100):].mean())}
+    if "arm_own" not in res["variants"] or "arm_unknown" not in res["variants"]:
+        print(f"INCOMPLETE {TRACK} {sorted(res['variants'])}: nothing written", flush=True)
+        continue
     tmp = OUT / f"{TRACK}.json.tmp"
     tmp.write_text(json.dumps(res, indent=1) + "\n")
     tmp.rename(dst)

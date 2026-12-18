@@ -1,0 +1,26 @@
+{
+ "track": "C23M26",
+ "param_count": 1009423,
+ "windows_seen": 2400,
+ "last_train_loss": 1.4215995073318481,
+ "emb_keys": [
+  "cell_state.emb.weight"
+ ],
+ "emb_shape": [
+  52,
+  64
+ ],
+ "emb_rows_moved": 52,
+ "n_cells": 51,
+ "cell": "C23",
+ "cell_row": 23,
+ "own_finite": true,
+ "unknown_finite": true,
+ "own_vs_unknown_max_rel": 1.1996953296542827,
+ "own_vs_unknown_corr_log": 0.9914957969707549,
+ "own_differs_from_unknown": true,
+ "baseline_new_vs_stored_max_abs": 0.0,
+ "baseline_new_vs_stored_max_rel": 0.0,
+ "baseline_same_code_path": true,
+ "pass": true
+}

@@ -44,7 +44,7 @@ case "$MODE" in
     ST=${SMOKE_TASK:?index of the smoke target in targets.tsv}
     kit_env
     mkdir -p "$SR"
-    python tools/minicandi/train.py --config "$CFG" --tables "$T13" --seed 0 --out "$SR" \
+    [ -f "$SR/DONE" ] || python tools/minicandi/train.py --config "$CFG" --tables "$T13" --seed 0 --out "$SR" \
       --device cpu --workers $(( ${SLURM_CPUS_PER_TASK:-1} - 1 )) --max-windows 2400
     echo "SMOKE train finished $(date -u)"
     [ -d "$SU" ] || python tools/minicandi/cell_embedding_audit.py derive-unknown --run "$SR" --out "$SU"
