@@ -45,6 +45,11 @@ def fin(x, y):
             "best_slope": cxy / vx, "mean_x": float(mx), "mean_y": float(my)}
 
 
+def rank(a):
+    from scipy.stats import rankdata
+    return rankdata(a)
+
+
 with open(f"{W}/code/targets.tsv") as fh:
     TROWS = {r["track"]: r for r in csv.DictReader(fh, delimiter="\t")}
 recipe = json.loads(Path(f"{KIT}/cruxvault/results/t434/recipe/recipe_v1.json").read_text())
@@ -71,7 +76,7 @@ for TRACK in TRACKS:
         attrs, core = R.load_core(path, CHROMS)
         cell = attrs.get("cell", row.get("cell", ""))
         res["cell"] = cell
-        xs, ys, vs = [], [], []
+        xs, ys, vs, vk = [], [], [], []
         for c in CHROMS:
             v, n, ctl = core[c]
             sig = R.render(np.asarray(v, np.float64), n, ctl, proc, math.inf,
@@ -86,7 +91,15 @@ for TRACK in TRACKS:
                 raise SystemExit(f"{TRACK} {c}: {x.size} vs {y.size} bins")
             L = min(x.size, y.size)
             xs.append(x[:L]); ys.append(y[:L]); vs.append(np.asarray(v, np.float64))
-        res["variants"][name] = fin(np.concatenate(xs), np.concatenate(ys))
+            vk.append(np.asarray(v, np.float64)[keep][:L])
+        X, Y = np.concatenate(xs), np.concatenate(ys)
+        m = fin(X, Y)
+        for c, x, y in zip(CHROMS, xs, ys):
+            m["r_" + c] = fin(x, y)["r"]
+        # second route, without the rendering code: the unrendered core against the truth
+        m["r_core"] = fin(np.concatenate(vk), Y)["r"]
+        m["spearman"] = fin(rank(X), rank(Y))["r"]
+        res["variants"][name] = m
         vv = np.concatenate(vs)
         res["core"][name] = {"mean": float(vv.mean()),
                              "top1pct_mean": float(np.sort(vv)[-max(1, vv.size // 100):].mean())}
