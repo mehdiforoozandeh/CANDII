@@ -59,7 +59,9 @@ def choose(boards: dict, targets: list[dict], rule: str, control: str = "inf") -
             continue
         others = [u for u in targets if rule == "all" or u["cell"] != t["cell"]]
         fit = [u["track"] for u in others if u["assay"] == t["assay"]]
-        if rule == "group" or len(fit) < MIN_FIT:
+        if rule == "global":
+            fit = [u["track"] for u in others]
+        elif rule == "group" or len(fit) < MIN_FIT:
             fit = [u["track"] for u in others if u["group"] == t["group"]]
         out[t["track"]] = best(boards, fit) if fit else control
     return out
@@ -84,7 +86,7 @@ def cmd_select(a):
             row = [sum(b[t]["combined_rank"][0] for t in tr) / len(tr)]
             row += [sum(b[t][m][1] for t in tr) / len(tr) for m in MEASURES]
             fh.write(f"{c}\t{len(tr)}\t" + "\t".join(f"{v:.4f}" for v in row) + "\n")
-    for rule in ("primary", "group", "oracle", "all"):
+    for rule in ("primary", "group", "global", "oracle", "all"):
         ch = choose(boards, targets, "assay" if rule == "primary" else rule, a.control)
         with open(out / f"choice_{rule}.tsv", "w") as fh:
             fh.write("track\tceiling\tassay\tgroup\tcombined_rank\tcombined_rank_no_ceiling\n")

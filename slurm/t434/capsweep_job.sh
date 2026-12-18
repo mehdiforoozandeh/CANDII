@@ -27,7 +27,11 @@ R=cruxvault/results/t434
 CEILS=${SWEEP_VALUES:-"inf 1280 640 320 160 80 40 20 10 5"}
 # SWEEP_KIND=rho: the values are factors on the fitted shrinkage (no ceiling), folders rho_<v>
 KIND=${SWEEP_KIND:-cap}
-if [ "$KIND" = rho ]; then FLAG="--cap-override inf --rho-scale"; else FLAG="--cap-override"; fi
+case "$KIND" in
+  rho) FLAG="--cap-override inf --rho-scale" ;;
+  w)   FLAG="--cap-override inf --rho-scale" ;;   # w: rho factor 1 is passed below; no ceiling
+  *)   FLAG="--cap-override" ;;
+esac
 echo "=== t434 capsweep $MODE job ${SLURM_JOB_ID:-local} task $TASK host=$(hostname) $(date -u)"
 set +eu
 source /etc/profile >/dev/null 2>&1
@@ -60,10 +64,17 @@ case "$MODE" in
       OUT=$SW/${KIND}_$c; S=$OUT/scores/validation_$TRACK.tsv; N=$OUT/raw/$TRACK/$TRACK.npy
       if [ -s "$S" ]; then echo "skip: $TRACK cap $c scored"; PREV=""; continue; fi
       t0=$(date +%s)
+      FS=$FUSED
+      if [ "$KIND" = w ]; then   # the blend weight sweep: blend this target at weight c, on node-local disk
+        FS=$SLURM_TMPDIR/fused_$c
+        python -m tools.t434.fusion blend --store "$W/store_view" --run base_mm_nd_trainonly --split val \
+          --chroms all --weight "$c" --out "$FS" --targets "$W/targets.tsv" --task-id "$J" \
+          --ridge "$FUSED/_ridge/base_mm_nd_trainonly/val"
+      fi
       python -m tools.t434.recipe materialize --recipe "$R/recipe/recipe_v1.json" \
-        --store "$STORE" --fused-store "$FUSED" --targets "$W/targets.tsv" --task-id "$J" \
+        --store "$STORE" --fused-store "$FS" --targets "$W/targets.tsv" --task-id "$J" \
         --truth validation --tables "$TABLES" --avg-ctl "$AVGCTL" \
-        --loco-fits "$R/valboard/fits/loco_late.json" $FLAG "$c" --chroms all --out "$OUT"
+        --loco-fits "$R/valboard/fits/loco_late.json" $FLAG "$( [ "$KIND" = w ] && echo 1 || echo "$c" )" --chroms all --out "$OUT"
       t1=$(date +%s)
       same=0
       if [ -n "$PREV" ] && [ -s "$PREV" ]; then
@@ -93,6 +104,7 @@ PY
       fi
       [ -s "$S" ] || { echo "$TRACK cap $c: no score file" >&2; exit 1; }
       [ -n "$PREV" ] && rm -f "$PREV"
+      [ "$KIND" = w ] && rm -rf "$FS"
       PREV=$N; PS=$S
     done
     [ -n "$PREV" ] && rm -f "$PREV" ;;
