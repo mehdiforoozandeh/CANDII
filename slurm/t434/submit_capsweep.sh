@@ -74,7 +74,7 @@ case "${1:-}" in
     submit "t434_cs_sweep$SX" "${ARRAY:-0-42%12}" 5 "${SWEEP_TIME:-1:30:00}" 20000M "" -- "$JB" sweep "$KIT" "$SW" ;;
   collect)
     e=$(recorded "t434_cs_sweep$SX"); [ -n "$e" ] || die "the sweep array is not recorded yet"
-    submit "t434_cs_collect$SX" - 2 2:00:00 8000M "--dependency=afterany:$e" -- "$JB" collect "$KIT" "$SW" "$FILL" ;;
+    submit "t434_cs_collect$SX${COLLECT_SUFFIX:-}" - 2 2:00:00 8000M "--dependency=afterany:$e" -- "$JB" collect "$KIT" "$SW" "$FILL" ;;
   compose)
     [ -n "${NAME:-}" ] && [ -s "${CHOICE:-}" ] || die "compose needs NAME=<fresh name> CHOICE=<choice.tsv>"
     remote "mkdir -p $SW/choices"

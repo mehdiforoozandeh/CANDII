@@ -53,8 +53,8 @@ case "$MODE" in
   sweep)
     [ -d "$FUSED" ] || { echo "the fused store $FUSED is missing" >&2; exit 2; }
     row=$(awk -F'\t' -v i="$TASK" 'NR == i + 2 {print $1, $2, $3}' "$W/entry.tsv")
-    read -r TRACK KIND J <<< "$row"
-    [ "$KIND" = model ] || { echo "task $TASK: $TRACK is not a model row"; exit 0; }
+    read -r TRACK ROWKIND J <<< "$row"
+    [ "$ROWKIND" = model ] || { echo "task $TASK: $TRACK is not a model row"; exit 0; }
     PREV=""
     for c in $CEILS; do
       OUT=$SW/${KIND}_$c; S=$OUT/scores/validation_$TRACK.tsv; N=$OUT/raw/$TRACK/$TRACK.npy
