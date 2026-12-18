@@ -1,0 +1,591 @@
+{
+ "rho": {
+  "accessibility": {
+   "rho": 0.7152101856624893,
+   "n": 13,
+   "min": 0.4308660228123268,
+   "max": 0.9207072682302055,
+   "se": 0.03494631505016103,
+   "boot_lo": 0.6492615309916177,
+   "boot_hi": 0.7801017902856001,
+   "assays": [
+    "DNase-seq",
+    "H3K27ac",
+    "H3K4me2",
+    "H3K4me3",
+    "H3K9ac"
+   ],
+   "libraries": [
+    [
+     "C02M22",
+     "H3K4me3",
+     "C02",
+     0.7423169269181911
+    ],
+    [
+     "C03M02",
+     "DNase-seq",
+     "C03",
+     0.6625714413054269
+    ],
+    [
+     "C04M16",
+     "H3K27ac",
+     "C04",
+     0.4308660228123268
+    ],
+    [
+     "C12M16",
+     "H3K27ac",
+     "C12",
+     0.5974765727034972
+    ],
+    [
+     "C18M21",
+     "H3K4me2",
+     "C18",
+     0.730573386479841
+    ],
+    [
+     "C20M22",
+     "H3K4me3",
+     "C20",
+     0.9207072682302055
+    ],
+    [
+     "C23M26",
+     "H3K9ac",
+     "C23",
+     0.7424420092020712
+    ],
+    [
+     "C25M21",
+     "H3K4me2",
+     "C25",
+     0.5888264701454313
+    ],
+    [
+     "C25M26",
+     "H3K9ac",
+     "C25",
+     0.7521043094910421
+    ],
+    [
+     "C27M26",
+     "H3K9ac",
+     "C27",
+     0.7567620169278234
+    ],
+    [
+     "C45M22",
+     "H3K4me3",
+     "C45",
+     0.8814173003578949
+    ],
+    [
+     "C46M21",
+     "H3K4me2",
+     "C46",
+     0.7620836778785138
+    ],
+    [
+     "C48M16",
+     "H3K27ac",
+     "C48",
+     0.7295850111600947
+    ]
+   ]
+  },
+  "broad active": {
+   "rho": 0.5356699662721736,
+   "n": 13,
+   "min": 0.263331489136115,
+   "max": 0.8001589404779806,
+   "se": 0.05205415167329624,
+   "boot_lo": 0.43731454469104625,
+   "boot_hi": 0.6321914440267132,
+   "assays": [
+    "H3K36me3",
+    "H3K4me1",
+    "H3K79me1",
+    "H3K79me2",
+    "H4K20me1"
+   ],
+   "libraries": [
+    [
+     "C09M20",
+     "H3K4me1",
+     "C09",
+     0.669712868340753
+    ],
+    [
+     "C12M32",
+     "H4K20me1",
+     "C12",
+     0.5008271379769453
+    ],
+    [
+     "C13M20",
+     "H3K4me1",
+     "C13",
+     0.263331489136115
+    ],
+    [
+     "C17M32",
+     "H4K20me1",
+     "C17",
+     0.3519990278682551
+    ],
+    [
+     "C18M25",
+     "H3K79me2",
+     "C18",
+     0.5507189088063883
+    ],
+    [
+     "C24M25",
+     "H3K79me2",
+     "C24",
+     0.7518308553111889
+    ],
+    [
+     "C27M24",
+     "H3K79me1",
+     "C27",
+     0.29673299484013915
+    ],
+    [
+     "C31M25",
+     "H3K79me2",
+     "C31",
+     0.6747429197403333
+    ],
+    [
+     "C32M20",
+     "H3K4me1",
+     "C32",
+     0.436844634606067
+    ],
+    [
+     "C34M32",
+     "H4K20me1",
+     "C34",
+     0.31244833481874384
+    ],
+    [
+     "C36M18",
+     "H3K36me3",
+     "C36",
+     0.6408852781971122
+    ],
+    [
+     "C46M18",
+     "H3K36me3",
+     "C46",
+     0.7134761714182346
+    ],
+    [
+     "C47M18",
+     "H3K36me3",
+     "C47",
+     0.8001589404779806
+    ]
+   ]
+  },
+  "repressive": {
+   "rho": 0.285437837891618,
+   "n": 6,
+   "min": 0.09802491245447147,
+   "max": 0.3628279139076544,
+   "se": 0.03948771000210014,
+   "boot_lo": 0.2042281052651194,
+   "boot_hi": 0.3404104934980628,
+   "assays": [
+    "H3K27me3",
+    "H3K9me3"
+   ],
+   "libraries": [
+    [
+     "C10M17",
+     "H3K27me3",
+     "C10",
+     0.3305279450362216
+    ],
+    [
+     "C16M17",
+     "H3K27me3",
+     "C16",
+     0.27023800415485877
+    ],
+    [
+     "C17M29",
+     "H3K9me3",
+     "C17",
+     0.3352709363403448
+    ],
+    [
+     "C24M17",
+     "H3K27me3",
+     "C24",
+     0.3157373154561567
+    ],
+    [
+     "C29M29",
+     "H3K9me3",
+     "C29",
+     0.3628279139076544
+    ],
+    [
+     "C37M29",
+     "H3K9me3",
+     "C37",
+     0.09802491245447147
+    ]
+   ]
+  },
+  "sharp active": {
+   "rho": 0.6741811012515047,
+   "n": 23,
+   "min": 0.4308660228123268,
+   "max": 0.9207072682302055,
+   "se": 0.025050901260070167,
+   "boot_lo": 0.6257647295329769,
+   "boot_hi": 0.7217504605017315,
+   "assays": [
+    "H2AFZ",
+    "H2AK5ac",
+    "H2BK12ac",
+    "H2BK15ac",
+    "H2BK5ac",
+    "H3K14ac",
+    "H3K18ac",
+    "H3K27ac",
+    "H3K4ac",
+    "H3K4me2",
+    "H3K4me3",
+    "H3K9ac",
+    "H4K8ac",
+    "H4K91ac"
+   ],
+   "libraries": [
+    [
+     "C02M22",
+     "H3K4me3",
+     "C02",
+     0.7423169269181911
+    ],
+    [
+     "C04M16",
+     "H3K27ac",
+     "C04",
+     0.4308660228123268
+    ],
+    [
+     "C12M16",
+     "H3K27ac",
+     "C12",
+     0.5974765727034972
+    ],
+    [
+     "C17M04",
+     "H2AK5ac",
+     "C17",
+     0.47459594624481866
+    ],
+    [
+     "C17M19",
+     "H3K4ac",
+     "C17",
+     0.5238267531295251
+    ],
+    [
+     "C18M21",
+     "H3K4me2",
+     "C18",
+     0.730573386479841
+    ],
+    [
+     "C20M22",
+     "H3K4me3",
+     "C20",
+     0.9207072682302055
+    ],
+    [
+     "C23M03",
+     "H2AFZ",
+     "C23",
+     0.7534924766612998
+    ],
+    [
+     "C23M07",
+     "H2BK12ac",
+     "C23",
+     0.6322481043795406
+    ],
+    [
+     "C23M26",
+     "H3K9ac",
+     "C23",
+     0.7424420092020712
+    ],
+    [
+     "C23M34",
+     "H4K8ac",
+     "C23",
+     0.7336803409341651
+    ],
+    [
+     "C25M21",
+     "H3K4me2",
+     "C25",
+     0.5888264701454313
+    ],
+    [
+     "C25M26",
+     "H3K9ac",
+     "C25",
+     0.7521043094910421
+    ],
+    [
+     "C27M03",
+     "H2AFZ",
+     "C27",
+     0.5711282362478446
+    ],
+    [
+     "C27M13",
+     "H3K18ac",
+     "C27",
+     0.7040420342389532
+    ],
+    [
+     "C27M26",
+     "H3K9ac",
+     "C27",
+     0.7567620169278234
+    ],
+    [
+     "C32M08",
+     "H2BK15ac",
+     "C32",
+     0.5654247840366123
+    ],
+    [
+     "C32M12",
+     "H3K14ac",
+     "C32",
+     0.5886114247263182
+    ],
+    [
+     "C45M22",
+     "H3K4me3",
+     "C45",
+     0.8814173003578949
+    ],
+    [
+     "C46M10",
+     "H2BK5ac",
+     "C46",
+     0.6500057089954967
+    ],
+    [
+     "C46M21",
+     "H3K4me2",
+     "C46",
+     0.7620836778785138
+    ],
+    [
+     "C46M35",
+     "H4K91ac",
+     "C46",
+     0.6739485468830996
+    ],
+    [
+     "C48M16",
+     "H3K27ac",
+     "C48",
+     0.7295850111600947
+    ]
+   ]
+  }
+ },
+ "cap": {
+  "DNase-seq": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H2AFZ": {
+   "ceiling": null,
+   "n": 2,
+   "best_ceiling": null,
+   "best_mean_r2": 0.44696918731237667,
+   "mean_r2": 0.44696918731237667,
+   "reason": "no ceiling helps"
+  },
+  "H2AK5ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H2BK12ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H2BK15ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H2BK5ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K14ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K18ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K27ac": {
+   "ceiling": null,
+   "n": 3,
+   "best_ceiling": null,
+   "best_mean_r2": 0.35830602435103504,
+   "mean_r2": 0.35830602435103504,
+   "reason": "no ceiling helps"
+  },
+  "H3K27me3": {
+   "ceiling": 5.0,
+   "n": 3,
+   "best_ceiling": 5.0,
+   "best_mean_r2": 0.10647177346574092,
+   "mean_r2": 0.10647177346574092,
+   "reason": "rule"
+  },
+  "H3K36me3": {
+   "ceiling": null,
+   "n": 3,
+   "best_ceiling": 10.0,
+   "best_mean_r2": 0.5200468643558104,
+   "mean_r2": 0.5200121723394188,
+   "reason": "no ceiling helps"
+  },
+  "H3K4ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K4me1": {
+   "ceiling": null,
+   "n": 3,
+   "best_ceiling": 10.0,
+   "best_mean_r2": 0.23713863260158938,
+   "mean_r2": 0.2362306779919836,
+   "reason": "no ceiling helps"
+  },
+  "H3K4me2": {
+   "ceiling": null,
+   "n": 3,
+   "best_ceiling": null,
+   "best_mean_r2": 0.4870752056884647,
+   "mean_r2": 0.4870752056884647,
+   "reason": "no ceiling helps"
+  },
+  "H3K4me3": {
+   "ceiling": null,
+   "n": 3,
+   "best_ceiling": null,
+   "best_mean_r2": 0.725210917043798,
+   "mean_r2": 0.725210917043798,
+   "reason": "no ceiling helps"
+  },
+  "H3K79me1": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K79me2": {
+   "ceiling": null,
+   "n": 3,
+   "best_ceiling": 40.0,
+   "best_mean_r2": 0.44127298641821583,
+   "mean_r2": 0.4412729864181875,
+   "reason": "no ceiling helps"
+  },
+  "H3K9ac": {
+   "ceiling": null,
+   "n": 3,
+   "best_ceiling": null,
+   "best_mean_r2": 0.5631899265492243,
+   "mean_r2": 0.5631899265492243,
+   "reason": "no ceiling helps"
+  },
+  "H3K9me3": {
+   "ceiling": null,
+   "n": 3,
+   "best_ceiling": null,
+   "best_mean_r2": 0.08455319310893955,
+   "mean_r2": 0.08455319310893955,
+   "reason": "no ceiling helps"
+  },
+  "H4K20me1": {
+   "ceiling": 5.0,
+   "n": 3,
+   "best_ceiling": 5.0,
+   "best_mean_r2": 0.18822369717146184,
+   "mean_r2": 0.18822369717146184,
+   "reason": "rule"
+  },
+  "H4K8ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H4K91ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  }
+ },
+ "n_libraries": 43
+}

@@ -1,0 +1,25 @@
+track	assay	cell	mark_group	r_fold_model_never_fitted	r_trainonly_model_fitted	difference
+C07M02	DNase-seq	C07	accessibility		0.6519	
+C23M02	DNase-seq	C23	accessibility		0.4181	
+C48M02	DNase-seq	C48	accessibility		0.6398	
+C31M11	H3F3A	C31	broad active		0.1902	
+C13M18	H3K36me3	C13	broad active		0.4766	
+C03M20	H3K4me1	C03	broad active		0.4581	
+C31M20	H3K4me1	C31	broad active		0.4935	
+C18M24	H3K79me1	C18	broad active		0.2827	
+C24M32	H4K20me1	C24	broad active		0.3590	
+C18M17	H3K27me3	C18	repressive		0.4169	
+C29M17	H3K27me3	C29	repressive		0.2308	
+C02M29	H3K9me3	C02	repressive		0.2563	
+C04M29	H3K9me3	C04	repressive		0.2929	
+C12M29	H3K9me3	C12	repressive		0.4407	
+C23M29	H3K9me3	C23	repressive		0.2911	
+C36M29	H3K9me3	C36	repressive		0.2798	
+C27M06	H2BK120ac	C27	sharp active		0.5147	
+C46M07	H2BK12ac	C46	sharp active		0.6530	
+C03M16	H3K27ac	C03	sharp active		0.5737	
+C23M21	H3K4me2	C23	sharp active		0.7514	
+C13M22	H3K4me3	C13	sharp active		0.8727	
+C17M23	H3K56ac	C17	sharp active		0.4612	
+C18M33	H4K5ac	C18	sharp active		0.2706	
+C32M34	H4K8ac	C32	sharp active		0.3962	

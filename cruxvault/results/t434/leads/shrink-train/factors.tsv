@@ -1,0 +1,21 @@
+fit	group	rho	n_libraries	se	boot_lo	boot_hi	min	max	n_assays
+train_insample	sharp active	0.5617	8	0.0689	0.4348	0.6898	0.2706	0.8727	8
+train_insample	broad active	0.3767	6	0.0497	0.2815	0.4595	0.1902	0.4935	5
+train_insample	repressive	0.3155	7	0.0305	0.2644	0.3716	0.2308	0.4407	2
+train_insample	accessibility	0.6513	6	0.0631	0.5350	0.7638	0.4181	0.8727	4
+val_model_seed0	sharp active	0.6698	23	0.0256	0.6198	0.7181	0.4123	0.9154	14
+val_model_seed0	broad active	0.5365	13	0.0511	0.4411	0.6312	0.2365	0.7870	5
+val_model_seed0	repressive	0.2505	6	0.0346	0.1844	0.3089	0.1105	0.3431	2
+val_model_seed0	accessibility	0.7193	13	0.0351	0.6508	0.7823	0.4123	0.9154	5
+val_model_3seeds	sharp active	0.6742	23	0.0251	0.6258	0.7218	0.4309	0.9207	14
+val_model_3seeds	broad active	0.5357	13	0.0521	0.4373	0.6322	0.2633	0.8002	5
+val_model_3seeds	repressive	0.2854	6	0.0395	0.2042	0.3404	0.0980	0.3628	2
+val_model_3seeds	accessibility	0.7152	13	0.0349	0.6493	0.7801	0.4309	0.9207	5
+val_blend_seed0	sharp active	0.6971	23	0.0246	0.6495	0.7424	0.4446	0.9343	14
+val_blend_seed0	broad active	0.5661	13	0.0476	0.4743	0.6522	0.2253	0.7921	5
+val_blend_seed0	repressive	0.2996	6	0.0444	0.2113	0.3697	0.0973	0.4141	2
+val_blend_seed0	accessibility	0.7360	13	0.0338	0.6708	0.7972	0.4446	0.9343	5
+val_blend_3seeds_recipe	sharp active	0.7010	23	0.0246	0.6535	0.7465	0.4551	0.9382	14
+val_blend_3seeds_recipe	broad active	0.5602	13	0.0484	0.4673	0.6479	0.2399	0.7970	5
+val_blend_3seeds_recipe	repressive	0.3123	6	0.0467	0.2173	0.3805	0.0902	0.4165	2
+val_blend_3seeds_recipe	accessibility	0.7339	13	0.0336	0.6699	0.7955	0.4551	0.9382	5
