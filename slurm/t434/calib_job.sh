@@ -63,7 +63,7 @@ case "$MODE" in
       --n-regions ${NREG:-64} --out $X/step1/seed$SEED --threads $T ;;
   step1b)           # imputation condition only, with the mean-accuracy sums; RUNNAME = run folder
     [ -n "${FOLD:-}" ] || RUN=/project/def-maxwl/mforooz/ONION/runs_t434/${RUNNAME:?}/seed$SEED
-    D=$X/step1b/${RUNNAME:-fold${FOLD}}_seed$SEED
+    D=$X/step1b/${RUNNAME:-fold${FOLD}}${SUF:-}_seed$SEED   # SUF: one folder per role filter (files are named by index)
     mkdir -p $D
     $CH step1 --run "$RUN" --evalset "$EV" --libs "$LIBS" --task $FIRST --n-tasks $PER --imp-only \
       --n-regions ${NREG:-64} --out $D --threads $T $TAB ${ROLE:+--role $ROLE} ;;
