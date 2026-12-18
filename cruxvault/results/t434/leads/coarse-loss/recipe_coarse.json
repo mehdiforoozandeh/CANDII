@@ -1,0 +1,75 @@
+{
+ "version": 1,
+ "model_run": "runs_coarse/base_mm_nd_trainonly_coarse",
+ "trainval_run": "runs_t434/base_mm_nd_trainval",
+ "seeds": [
+  0
+ ],
+ "ensemble": "arithmetic",
+ "processing": {
+  "validation": "recorded",
+  "moesm2": "recorded",
+  "moesm4": "corrected"
+ },
+ "moesm4_qn": false,
+ "height": {
+  "rule": "rho",
+  "rho": {
+   "accessibility": 0.7338890955627411,
+   "broad active": 0.5601968408783018,
+   "repressive": 0.31233517379306647,
+   "sharp active": 0.7009672080223747
+  }
+ },
+ "cap": {
+  "rule": "ceiling",
+  "values": {
+   "DNase-seq": null,
+   "H2AFZ": null,
+   "H2AK5ac": null,
+   "H2BK12ac": null,
+   "H2BK15ac": null,
+   "H2BK5ac": null,
+   "H3K14ac": null,
+   "H3K18ac": null,
+   "H3K27ac": null,
+   "H3K27me3": 5.0,
+   "H3K36me3": null,
+   "H3K4ac": null,
+   "H3K4me1": 10.0,
+   "H3K4me2": null,
+   "H3K4me3": null,
+   "H3K79me1": null,
+   "H3K79me2": null,
+   "H3K9ac": null,
+   "H3K9me3": null,
+   "H4K20me1": 10.0,
+   "H4K8ac": null,
+   "H4K91ac": null
+  }
+ },
+ "control": "mixed",
+ "cross_cell": {
+  "mode": "none",
+  "weight": 1.0,
+  "store": ""
+ },
+ "icc_distribution": "calibrated_nb",
+ "arms": {
+  "4": "cruxvault/results/t434/arms/fork4/ARM.tsv",
+  "5": "cruxvault/results/t434/arms/fork5/ARM.tsv",
+  "6": "cruxvault/results/t434/arms/fork6/ARM.tsv",
+  "6s": "cruxvault/results/t434/arms/fork6_smooth/ARM.tsv",
+  "7": "cruxvault/results/t434/arms/fork7/ARM.tsv",
+  "8": "cruxvault/results/t434/arms/fork8/ARM.tsv"
+ },
+ "arms_pending": {
+  "13": "cruxvault/results/t434/arms/fork13/ARM.tsv"
+ },
+ "fits": {
+  "cruxvault/results/t434/valboard/fits/fit_cap_late.tsv": "0bb6a8f3c9b55d498bf166290a6fb152c9fc57d93d3954c71feb36912b2475bd",
+  "cruxvault/results/t434/valboard/fits/fit_rho_late.tsv": "34b93e5cd4cc49043aa278b0c62760ee6c4f267cd726bd959ea76584cebafe8f",
+  "cruxvault/results/t434/valboard/fits/fit_loco_late.tsv": "4d0c108925078ed35879d92fe2d069d2d27abec7246438ac603520cabc3b673f",
+  "cruxvault/results/t434/valboard/fits/loco_late.json": "13c55957f9aed12bfdf2c52ff277bb29224cabd06fe8c6897b552c7097da94c9"
+ }
+}

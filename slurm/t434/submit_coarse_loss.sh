@@ -1,0 +1,75 @@
+#!/bin/bash
+# t434 coarse-scale loss lead. Runs on the laptop, from the lead's worktree.
+#
+#   bash slurm/t434/submit_coarse_loss.sh setup    folders and the two single-seed store links
+#   bash slurm/t434/submit_coarse_loss.sh probe    loss magnitudes of the unchanged model
+#   bash slurm/t434/submit_coarse_loss.sh base     score the unchanged model (seed 0), pilot board
+#   bash slurm/t434/submit_coarse_loss.sh train    train the coarse-loss run, seed 0
+#   bash slurm/t434/submit_coarse_loss.sh arm      predict + score the coarse-loss run (after train)
+#   DRY_RUN=1 prints the sbatch lines. SUFFIX=<s> gives a fresh job name for a retry.
+# Every job is recorded in cruxvault/results/t434/leads/coarse-loss/JOBS.tsv; a recorded name is
+# refused. The lead's cap is 130 CPU-h reserved (tasks x CPUs x time limit), checked here.
+set -euo pipefail
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+H=fir
+KIT=/project/def-maxwl/mforooz/onion_kit/${KITID:-T434LCOARSELOSS}
+X=/scratch/mforooz/t434/leads/coarse-loss
+O=/project/def-maxwl/mforooz/ONION
+D=$REPO/cruxvault/results/t434/leads/coarse-loss
+JOBS=$D/JOBS.tsv
+CAPMAX=130
+EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30132
+DRY=${DRY_RUN:-0}; SX=${SUFFIX:-}
+JB=$KIT/slurm/t434/coarse_loss_job.sh
+die() { echo "submit_coarse_loss: $*" >&2; exit 2; }
+remote() {
+  local rc=0
+  ssh -o BatchMode=yes "$H" "$1" </dev/null 2>/dev/null || rc=$?
+  if [ "$rc" = 69 ] || [ "$rc" = 255 ]; then
+    echo "ssh $H exited $rc: the tunnel is down. Run 'hpc up $H', then rerun." >&2; exit 69
+  fi
+  return "$rc"
+}
+recorded() { [ -f "$JOBS" ] && awk -F'\t' -v n="$1" 'NR>1 && $1==n{print $3}' "$JOBS" | tail -1 || true; }
+used() { [ -f "$JOBS" ] && awk -F'\t' 'NR>1{s+=$7} END{print s+0}' "$JOBS" || echo 0; }
+submit() {  # submit <name> <array|-> <n tasks> <cpus> <time h:mm:ss> <mem> <extra sbatch> <command...>
+  local name=$1 arr=$2 n=$3 cpus=$4 tl=$5 mem=$6 extra=$7; shift 7
+  [ -z "$(recorded "$name")" ] || die "refused: $name is already in $JOBS"
+  [ "${mem%M}" -le $((cpus * 4000)) ] || die "$name: mem $mem above 4000M x $cpus CPUs"
+  local cap; cap=$(awk -v n="$n" -v c="$cpus" -v t="$tl" 'BEGIN{split(t, p, ":"); x = n * c * (p[1] + p[2] / 60 + p[3] / 3600); printf "%.1f", x}')
+  awk -v u="$(used)" -v c="$cap" -v m="$CAPMAX" 'BEGIN{exit !(u + c <= m)}' \
+    || die "$name: +$cap CPU-h would pass the lead cap of $CAPMAX (reserved so far $(used))"
+  local a="" out="$X/logs/%x_%j.out"
+  [ "$arr" != - ] && { a="--array=$arr"; out="$X/logs/%x_%A_%a.out"; }
+  local line="sbatch --parsable --account=def-maxwl --gres=none --export=ALL --exclude=$EXCL --job-name=$name $a --cpus-per-task=$cpus --time=$tl --mem=$mem $extra --output=$out $*"
+  if [ "$DRY" = 1 ]; then echo "DRY (+$cap CPU-h, reserved so far $(used)) $line"; return; fi
+  local id
+  id=$(remote "mkdir -p $X/logs && $line" | tail -1 | cut -d';' -f1)
+  [[ "$id" =~ ^[0-9]+$ ]] || die "$name: sbatch gave '$id'"
+  [ -f "$JOBS" ] || printf 'name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n' > "$JOBS"
+  printf '%s\tfir\t%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$id" "$arr" "$cpus" "$tl" "$cap" \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$JOBS"
+  echo "$name: $id (+$cap CPU-h, reserved now $(used))"
+}
+case "${1:-}" in
+  setup)
+    remote "mkdir -p $X/logs $X/scores $X/runs/base_mm_nd_trainonly_coarse/seed0 \
+      $X/store/base_mm_nd_trainonly $X/store/base_mm_nd_trainonly_coarse/seed0/val \
+      && ln -sfn /scratch/mforooz/t434/cores/base_mm_nd_trainonly/seed0 $X/store/base_mm_nd_trainonly/ens_arithmetic \
+      && ln -sfn seed0 $X/store/base_mm_nd_trainonly_coarse/ens_arithmetic \
+      && test -d $KIT/tools/t434 && ls -l $X/store/*/" ;;
+  probe)
+    submit "t434_coarse-loss_probe$SX" - 1 2 0:20:00 8000M "" "$JB" probe "$KIT" ;;
+  base)
+    submit "t434_coarse-loss_base$SX" - 1 2 0:45:00 8000M "" "$JB" base "$KIT" ;;
+  train)
+    CFG=$KIT/tools/minicandi/configs/t434/base_mm_nd_trainonly_coarse.json
+    remote "test -s $CFG" || die "$CFG missing in the kit"
+    submit "t434_coarse-loss_train$SX" - 1 12 6:00:00 48000M "" \
+      "$KIT/slurm/minicandi/train.sh" "$KIT" "$CFG" "$O/tables/eic_v1_3" 0 \
+      "$X/runs/base_mm_nd_trainonly_coarse/seed0" cpu ;;
+  arm)
+    remote "test -s $X/runs/base_mm_nd_trainonly_coarse/seed0/DONE" || die "the coarse-loss run has no DONE"
+    submit "t434_coarse-loss_arm$SX" "${TASKS:-0-42}%12" "${NTASKS:-43}" 2 "${TL:-0:38:00}" 8000M "" "$JB" arm "$KIT" ;;
+  *) die "mode: setup, probe, base, train or arm" ;;
+esac
