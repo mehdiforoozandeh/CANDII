@@ -1,6 +1,6 @@
 #!/bin/bash
 # Input-thinning check, one array task per target (thin.py). Runs on Fir from the scratch folder.
-#   thin_job.sh <kit> <run dir> <targets.tsv> <out> <n_windows>
+#   thin_job.sh <kit> <run dir> <targets.tsv> <out> <n_windows> [<levels, e.g. all>]
 #SBATCH --account=def-maxwl
 #SBATCH --gres=none
 exec 2>&1
@@ -21,5 +21,5 @@ export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS="${SLURM_CPUS_PER_T
 O=/project/def-maxwl/mforooz/ONION
 python "$HERE/thin.py" --kit "$KIT" --run "$RUN" --tables "$O/tables/eic_v1_3" \
   --evalset "$O/eval/eic_v1_3/evalset.json" --targets "$TG" --task-id "$TASK" --out "$OUT" \
-  --n-windows "$NW"
+  --n-windows "$NW" ${6:+--levels "$6"}
 echo "=== done $(date -u)"

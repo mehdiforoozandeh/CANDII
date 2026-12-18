@@ -8,7 +8,7 @@ The control input and the cross-cell mean input are always kept. Thinning is by 
 assay keeps every input measurement of that assay.
 
     python thin.py --kit KIT --run RUN_DIR --tables T --evalset E --targets targets.tsv \
-        --task-id i --out OUT [--n-windows 1000] [--subsets 4] [--window-seed 20261218]
+        --task-id i --out OUT [--n-windows 1000] [--subsets 4] [--window-seed 20261218] [--levels all]
 
 Writes OUT/<track>_s<seed>.npz (per configuration: pooled 1 kb sums of predicted mean and observed
 counts, per-window NB negative log-likelihood sums and bin counts) and OUT/<track>_s<seed>.tsv
@@ -62,6 +62,7 @@ def main(argv=None):
     ap.add_argument("--n-windows", type=int, default=1000)
     ap.add_argument("--subsets", type=int, default=4)
     ap.add_argument("--window-seed", type=int, default=20261218)
+    ap.add_argument("--levels", default="", help="comma list of levels to keep, e.g. all (default: every level)")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(Path(a.kit) / "tools"))
     sys.path.insert(0, str(Path(a.kit)))
@@ -105,6 +106,8 @@ def main(argv=None):
             configs.append((f"{int(f * 100)}pct", s, sorted(rng.choice(assays, k, replace=False))))
     configs.append(("core", 0, [x for x in assays if x in CORE_MARKS]))
     configs.append(("none", 0, []))
+    if a.levels:      # the subsets are drawn before this filter, so a kept level is unchanged
+        configs = [c for c in configs if c[0] in a.levels.split(",")]
     log(f"{track} {row['assay']} cell {row['cell']}: {A} input assays, {len(ctl)} control inputs, "
         f"{len(configs)} configurations")
 
