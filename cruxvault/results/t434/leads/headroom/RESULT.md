@@ -192,6 +192,8 @@ Not determined:
 Compute: 14.17 CPU-h reserved of 15 (`JOBS.tsv`), 8.40 CPU-h used (`sacct`, 2026-12-18). No job
 is running.
 
+Follow-up: the nearest-training-cell-type test (next step 2) is in `NEAREST.md`.
+
 **TL;DR:** Read noise is not the limit on H3K9me3, H3K27me3, H3K36me3, H4K20me1 or H3K4me1. The
 ceilings are 0.71 to 0.91 (Pearson, 25 bp) and 0.96 to 0.99 (5 kb); the model is at 0.27 to 0.72 and
 0.54 to 0.88, level with the plain average over training cell types on four of the five marks, and
