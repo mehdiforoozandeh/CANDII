@@ -1,0 +1,44 @@
+track	ceiling	assay	group	combined_rank	combined_rank_no_ceiling
+C02M22	0.25	H3K4me3	sharp active	1	2
+C03M02	0.625	DNase-seq	accessibility	2.2	2.2
+C04M16	0.25	H3K27ac	sharp active	1	2
+C09M20	0.25	H3K4me1	broad active	7	7
+C10M17	0.45	H3K27me3	repressive	1	1
+C12M16	0.25	H3K27ac	sharp active	2.2	1
+C12M32	0.25	H4K20me1	broad active	1	1
+C13M20	0.25	H3K4me1	broad active	1	1
+C16M17	0.45	H3K27me3	repressive	1	1
+C17M04	0.25	H2AK5ac	sharp active	2	2
+C17M19	0.25	H3K4ac	sharp active	1	2
+C17M29	0.625	H3K9me3	repressive	9.1	9.1
+C17M32	0.25	H4K20me1	broad active	1	1
+C18M21	0.8	H3K4me2	sharp active	5	2.4
+C18M25	0.25	H3K79me2	broad active	1	1
+C20M22	0.25	H3K4me3	sharp active	1	1
+C23M03	0.25	H2AFZ	sharp active	4	4.1
+C23M07	0.25	H2BK12ac	sharp active	2	2
+C23M26	0.25	H3K9ac	sharp active	3	3
+C23M34	0.25	H4K8ac	sharp active	2	2
+C24M17	0.45	H3K27me3	repressive	10	10
+C24M25	0.25	H3K79me2	broad active	5	5
+C25M21	0.25	H3K4me2	sharp active	4	4
+C25M26	0.25	H3K9ac	sharp active	6	4.2
+C27M03	0.25	H2AFZ	sharp active	2	2
+C27M13	0.25	H3K18ac	sharp active	6	6
+C27M24	0.25	H3K79me1	broad active	4.4	8.8
+C27M26	0.25	H3K9ac	sharp active	1.8	1
+C29M29	0.8	H3K9me3	repressive	5.9	4
+C31M25	0.25	H3K79me2	broad active	2	6
+C32M08	0.25	H2BK15ac	sharp active	3	2
+C32M12	0.25	H3K14ac	sharp active	2	2
+C32M20	0.25	H3K4me1	broad active	2	2
+C34M32	0.25	H4K20me1	broad active	5.3	8.9
+C36M18	0.25	H3K36me3	broad active	7.9	7.9
+C37M29	0.25	H3K9me3	repressive	5.9	4
+C45M22	0.25	H3K4me3	sharp active	2	2
+C46M10	0.8	H2BK5ac	sharp active	2	2
+C46M18	0.25	H3K36me3	broad active	4.4	5
+C46M21	0.8	H3K4me2	sharp active	4	4
+C46M35	0.8	H4K91ac	sharp active	4.5	4
+C47M18	0.25	H3K36me3	broad active	7.8	5.9
+C48M16	0.25	H3K27ac	sharp active	1.1	1
