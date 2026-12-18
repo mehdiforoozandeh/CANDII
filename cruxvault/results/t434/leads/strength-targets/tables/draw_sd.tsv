@@ -1,0 +1,6 @@
+group	libraries	mean_log2	sd_log2	rms_log2	sd_used	at_grid_edge
+accessibility	3	-0.4088	0.6931	0.6981	0.5579	0
+broad_active	10	-0.2308	0.2630	0.3399	0.2630	0
+repressive	7	-0.1649	0.2877	0.3132	0.5579	0
+sharp_active	27	0.0000	0.6593	0.6470	0.6593	0
+all	47	-0.0998	0.5544	0.5575	0.5579	

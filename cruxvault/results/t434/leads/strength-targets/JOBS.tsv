@@ -9,3 +9,8 @@ t434_strength-targets_sd	fir	11515696	-	1	0:06:00	0.10	2026-12-18T12:08:25Z
 t434_strength-targets_train_s0	fir	11516960	-	12	5:00:00	60.00	2026-12-18T12:19:36Z
 t434_strength-targets_waitbase	fir	11518657	-	1	0:02:00	0.03	2026-12-18T12:35:14Z
 t434_strength-targets_train_anon_s0	fir	11538278	-	12	5:00:00	60.00	2026-12-18T15:28:03Z
+t434_strength-targets_train_anon_s0_r1	fir	11605122	-	12	1:30:00	18.00	2026-12-18T21:41:53Z
+t434_strength-targets_gap_arm	fir	11605125	0-3	4	0:40:00	10.67	2026-12-18T21:41:54Z
+t434_strength-targets_gap_arm_anon	fir	11605127	0-3	4	0:40:00	10.67	2026-12-18T21:41:54Z
+t434_strength-targets_gap_baseline_rest	fir	11605129	0-3	4	0:30:00	0.00	2026-12-18T21:41:55Z
+t434_strength-targets_gap_baseline_rest2	fir	11605353	0-3	4	0:30:00	8.00	2026-12-18T21:42:18Z
