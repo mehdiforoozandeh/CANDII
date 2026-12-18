@@ -134,7 +134,7 @@ def cmd_gap(argv):
     out.mkdir(parents=True, exist_ok=True)
     bad = {r["measurement_id"] for r in csv.DictReader(open(DEFECTIVE), delimiter="\t")}
     runs = {d.name: load(d, bad) for d in sorted(raw.iterdir()) if d.is_dir()}
-    names = [n for n in ("baseline", "arm") if n in runs] + sorted(set(runs) - {"baseline", "arm"})
+    names = [n for n in ("baseline", "arm", "arm_anon") if n in runs] + sorted(set(runs) - {"baseline", "arm", "arm_anon"})
     per = [{"run": n, **{k: v for k, v in l.items() if not k.startswith("_")}}
            for n in names for l in runs[n].values()]
     write(out / "per_library.tsv", per)
@@ -157,9 +157,9 @@ def cmd_gap(argv):
     write(out / "gap.tsv", [{k: r.get(k, "") for k in
                              dict.fromkeys(k for r in rows for k in r)} for r in rows])
     # ---- ratio of the arm's gap to the baseline's gap, bootstrap over libraries
-    ratio = []
-    if "baseline" in runs and "arm" in runs:
-        common = [t for t in runs["baseline"] if t in runs["arm"]
+    ratio, prow = [], []
+    for arm in [n for n in names if n != "baseline" and "baseline" in runs]:
+        common = [t for t in runs["baseline"] if t in runs[arm]
                   and runs["baseline"][t]["role"] in ("train", "fold")]
         roles = np.array([runs["baseline"][t]["role"] for t in common])
         groups = np.array([runs["baseline"][t]["group"] for t in common])
@@ -168,7 +168,7 @@ def cmd_gap(argv):
                   for g in GROUPS if ((roles == r) & (groups == g)).any()]
         for key in ("mse_over_var", "pit_dev", "nll", "crps", "abs_log_k"):
             vb = np.array([runs["baseline"][t][key] for t in common])
-            va = np.array([runs["arm"][t][key] for t in common])
+            va = np.array([runs[arm][t][key] for t in common])
             for label, w in (("group weighted", weights), ("unweighted", None)):
                 def gp(v, idx):
                     if w is None:
@@ -183,7 +183,7 @@ def cmd_gap(argv):
                     b_, a_ = gp(vb, idx), gp(va, idx)
                     bs.append((b_, a_, a_ / b_ if b_ != 0 else np.nan))
                 bs = np.array(bs)
-                ratio.append({"measure": key, "gap": label, "libraries": len(common),
+                ratio.append({"run": arm, "measure": key, "gap": label, "libraries": len(common),
                               "baseline_gap": float(gb), "baseline_gap_boot_se": float(np.nanstd(bs[:, 0])),
                               "arm_gap": float(ga), "arm_gap_boot_se": float(np.nanstd(bs[:, 1])),
                               "ratio": float(ga / gb),
@@ -192,29 +192,29 @@ def cmd_gap(argv):
                               "ratio_p95": float(np.nanquantile(bs[:, 2], 0.95)),
                               "share_boot_ratio_le_0.5": float(np.nanmean(bs[:, 2] <= 0.5)),
                               "share_boot_ratio_ge_0.8": float(np.nanmean(bs[:, 2] >= 0.8))})
-        write(out / "gap_ratio.tsv", ratio)
         # ---- paired change on the same library
-        prow = []
         for role in ("train", "fold", "val"):
             for grp in ("all",) + GROUPS:
-                ts = [t for t in runs["baseline"] if t in runs["arm"]
+                ts = [t for t in runs["baseline"] if t in runs[arm]
                       and runs["baseline"][t]["role"] == role
                       and (grp == "all" or runs["baseline"][t]["group"] == grp)]
                 if not ts:
                     continue
                 for key in MEASURES + ("oracle_log_k", "cov90", "cov90_cal", "total_ratio"):
                     b = np.array([runs["baseline"][t][key] for t in ts])
-                    a = np.array([runs["arm"][t][key] for t in ts])
+                    a = np.array([runs[arm][t][key] for t in ts])
                     ok = np.isfinite(a) & np.isfinite(b)
                     if ok.sum() == 0:
                         continue
                     d = (a - b)[ok]
-                    prow.append({"role": role, "group": grp, "measure": key,
+                    prow.append({"run": arm, "role": role, "group": grp, "measure": key,
                                  "libraries": int(ok.sum()), "baseline_mean": float(b[ok].mean()),
                                  "arm_mean": float(a[ok].mean()), "difference": float(d.mean()),
                                  "difference_se": sem(d),
                                  "baseline_sd": float(b[ok].std(ddof=1)) if ok.sum() > 1 else float("nan"),
                                  "arm_sd": float(a[ok].std(ddof=1)) if ok.sum() > 1 else float("nan")})
+    if ratio:
+        write(out / "gap_ratio.tsv", ratio)
         write(out / "paired.tsv", prow)
     # ---- validation libraries: macro over assays, as the scorer
     vrows = []
