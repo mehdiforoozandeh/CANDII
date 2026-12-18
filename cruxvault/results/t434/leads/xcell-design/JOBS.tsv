@@ -1,3 +1,9 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_xcell-design_shape_smoke	fir	11602334	0	1	00:30:00	0.5	2026-12-18T21:30:36Z
 t434_xcell-design_shape_full	fir	11603068	0-8	1	00:20:00	3.0	2026-12-18T21:35:56Z
+t434_xcell-design_board_probe	fir	11609011	8	2	00:20:00	0.67	2026-12-18T21:55:10Z
+t434_xcell-design_ptest_probe	fir	11609012	0	4	00:20:00	1.33	2026-12-18T21:55:10Z
+t434_xcell-design_board_full	fir	11610261	0-7	2	00:20:00	5.33	2026-12-18T22:00:31Z
+t434_xcell-design_ptest_probe2	fir	11610262	1	4	00:20:00	1.33	2026-12-18T22:00:31Z
+t434_xcell-design_ptest_full	fir	11610843	2-18	4	00:15:00	17.0	2026-12-18T22:05:50Z
+t434_xcell-design_kms11	fir	11612320	0	4	00:20:00	1.33	2026-12-18T22:14:28Z

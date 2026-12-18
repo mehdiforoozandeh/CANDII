@@ -31,3 +31,35 @@ Each entry: the choice, the options, the reason.
 9. **The skills `slurm-hpc` and `hpc-workspace` were not loaded.** Reason: the job reused the
    header and environment lines of a job that had completed on Fir the same day
    (`/scratch/mforooz/t434/leads/blindrisk/code/job.sh`), and the memory notes on Fir were read.
+
+## Follow-up round, 2026-12-18 (two experiments without training, cap 50 CPU-h)
+
+10. **Rules of the processing test, fixed before any score.** They are the rules of DESIGN.md
+    section 3.1 and round 1a, unchanged: the ridge is safe for processing when its paired-end
+    minus single-end correlation difference is within 2 SE of zero and its mean log best-slope
+    difference is below log 1.25 in size; the input contamination is real when the correlation
+    rises by more than 2 SE after the paired-end inputs are replaced by their single-end views.
+11. **The processing test scores the ridge alone.** Options: the ridge alone; the blend. Chosen: the
+    ridge alone. Reason: the ridge never reads the target library, so every library is a clean
+    test; a blend needs a model that never fitted the library, and such a model exists for 3 of
+    the 20 (the sibling agent covers those).
+12. **Truth of each view.** Chosen: the observed counts of the view, passed through the same frozen
+    conversion and the same class-average control as the prediction. Reason: the training
+    libraries have no scored truth track; the same conversion keeps the two sides comparable.
+13. **Defective experiments are removed.** ENCSR539TKY and ENCSR806XIU (the run record's
+    `dropped_defective` list) are never a target, an input, a fit track or a member of an average.
+    This leaves 19 target libraries.
+14. **The board comparison uses the pilot chromosomes and the projection on record.** Options:
+    genome-wide (about 41 CPU-h reserved, 20 GB per task); pilot chromosomes (about 6 CPU-h).
+    Chosen: pilot chromosomes, with the frozen scorer's pilot path and the projection to the
+    genome-wide board of the bigger-model and attention leads. Reason: the cap; the projection
+    error is at most 0.006 on the two arms with a known genome-wide board.
+15. **Kit for the board comparison.** The kit of the bigger-model lead, because it holds the pilot
+    scorer entry point; its recipe, blend and ridge files have the same md5 as the kit of the
+    design round.
+16. **A third small job was added.** The ridge of the two KMS-11 validation experiments was refitted
+    without the defective H3K4me3 library (1.33 CPU-h reserved). Reason: the coordinator asked to
+    check that fault before the cell type is interpreted, and the stored ridge of both experiments
+    read the defective library.
+17. **The attenuation control was added after the scores were seen.** It is marked as exploratory in
+    RESULTS.md. It does not change the verdict of rule 10.
