@@ -1,0 +1,109 @@
+group	n	measure	arm	effect	lo	hi	better	worse
+all	43	mse	base_s1	17.659	3.3984	37.412	18	25
+all	43	mse	base_s2	0.85188	-7.6426	9.204	25	18
+all	43	gwcorr	base_s1	-0.0018881	-0.01622	0.011262	21	22
+all	43	gwcorr	base_s2	0.0041479	-0.0071719	0.014879	25	18
+all	43	gwspear	base_s1	0.024972	0.012252	0.038772	28	15
+all	43	gwspear	base_s2	0.024153	0.012931	0.035922	34	9
+all	43	mseprom	base_s1	27.74	7.3515	52.584	18	25
+all	43	mseprom	base_s2	2.1106	-10.218	14.117	26	17
+all	43	msegene	base_s1	18.506	3.3687	38.351	17	26
+all	43	msegene	base_s2	0.69551	-7.4812	9.1715	25	18
+all	43	mseenh	base_s1	25.818	6.4335	48.648	16	27
+all	43	mseenh	base_s2	2.8247	-7.8327	14.556	27	16
+all	43	msevar	base_s1				0	43
+all	43	msevar	base_s2				0	43
+all	43	mse1obs	base_s1	13.261	-1.8945	34.227	19	24
+all	43	mse1obs	base_s2	-1.3831	-8.6802	6.4135	29	14
+all	43	mse1imp	base_s1	34.216	11.145	61.123	13	30
+all	43	mse1imp	base_s2	8.1473	-6.5257	22.657	19	24
+sharp active	12	mse	base_s1	1.6533	-7.8186	10.131	4	8
+sharp active	12	mse	base_s2	5.7136	-14.434	28.474	7	5
+sharp active	12	gwcorr	base_s1	0.00042973	-0.0058069	0.00709	6	6
+sharp active	12	gwcorr	base_s2	0.00034933	-0.011197	0.011443	7	5
+sharp active	12	gwspear	base_s1	0.0015583	-0.011458	0.014588	7	5
+sharp active	12	gwspear	base_s2	0.016175	0.00051308	0.033403	8	4
+sharp active	12	mseprom	base_s1	0.70813	-12.798	12.268	5	7
+sharp active	12	mseprom	base_s2	5.4775	-16.1	29.996	7	5
+sharp active	12	msegene	base_s1	0.88001	-9.3138	9.1555	4	8
+sharp active	12	msegene	base_s2	5.0096	-14.668	27.543	6	6
+sharp active	12	mseenh	base_s1	2.8103	-9.5033	16.212	4	8
+sharp active	12	mseenh	base_s2	10.162	-14.136	37.515	8	4
+sharp active	12	msevar	base_s1				0	12
+sharp active	12	msevar	base_s2				0	12
+sharp active	12	mse1obs	base_s1	1.552	-9.9383	11.548	4	8
+sharp active	12	mse1obs	base_s2	5.3383	-16.879	29.704	7	5
+sharp active	12	mse1imp	base_s1	0.72703	-13.303	11.801	4	8
+sharp active	12	mse1imp	base_s2	5.5147	-15.552	28.776	7	5
+broad active	13	mse	base_s1	52.944	8.5652	106.15	6	7
+broad active	13	mse	base_s2	-2.8733	-22.093	14.533	9	4
+broad active	13	gwcorr	base_s1	-0.00756	-0.022528	0.0073282	4	9
+broad active	13	gwcorr	base_s2	-0.00051164	-0.022122	0.019851	6	7
+broad active	13	gwspear	base_s1	0.044867	0.019503	0.070154	10	3
+broad active	13	gwspear	base_s2	0.035287	0.014198	0.058724	12	1
+broad active	13	mseprom	base_s1	88.587	30.509	150.72	6	7
+broad active	13	mseprom	base_s2	-0.33426	-37.101	31.877	9	4
+broad active	13	msegene	base_s1	56.578	9.3521	112.84	6	7
+broad active	13	msegene	base_s2	-2.8541	-23.77	15.305	9	4
+broad active	13	mseenh	base_s1	79.475	22.699	144.54	6	7
+broad active	13	mseenh	base_s2	0.34001	-26.694	27.154	9	4
+broad active	13	msevar	base_s1				0	13
+broad active	13	msevar	base_s2				0	13
+broad active	13	mse1obs	base_s1	38.468	-10.017	103.79	9	4
+broad active	13	mse1obs	base_s2	-8.003	-18.393	-0.030655	10	3
+broad active	13	mse1imp	base_s1	96.2	33.023	165.45	5	8
+broad active	13	mse1imp	base_s2	3.6126	-31.446	37.548	6	7
+repressive	6	mse	base_s1	0.44129	-2.1817	3.4419	4	2
+repressive	6	mse	base_s2	0.21104	-1.8178	3.3889	5	1
+repressive	6	gwcorr	base_s1	0.044124	0.0074844	0.075491	5	1
+repressive	6	gwcorr	base_s2	0.041887	0.015037	0.064613	5	1
+repressive	6	gwspear	base_s1	0.067662	0.028148	0.11225	5	1
+repressive	6	gwspear	base_s2	0.049199	0.019855	0.084435	6	0
+repressive	6	mseprom	base_s1	0.38559	-1.8662	2.9146	4	2
+repressive	6	mseprom	base_s2	-0.25708	-2.1033	2.4252	5	1
+repressive	6	msegene	base_s1	0.26618	-2.1625	2.9068	4	2
+repressive	6	msegene	base_s2	-0.026317	-1.7639	2.6643	5	1
+repressive	6	mseenh	base_s1	-0.30833	-1.9043	1.2258	3	3
+repressive	6	mseenh	base_s2	-0.55795	-2.3802	1.7766	5	1
+repressive	6	msevar	base_s1				0	6
+repressive	6	msevar	base_s2				0	6
+repressive	6	mse1obs	base_s1	-0.35082	-1.8413	1.1602	4	2
+repressive	6	mse1obs	base_s2	-0.93966	-1.6922	-0.2002	5	1
+repressive	6	mse1imp	base_s1	29.69	-2.9126	81.912	1	5
+repressive	6	mse1imp	base_s2	32.79	-3.453	85.701	1	5
+accessibility	1	mse	base_s1	5.3979			0	1
+accessibility	1	mse	base_s2	0.011318			0	1
+accessibility	1	gwcorr	base_s1	-0.21105			0	1
+accessibility	1	gwcorr	base_s2	-0.11483			0	1
+accessibility	1	gwspear	base_s1	-0.0059502			0	1
+accessibility	1	gwspear	base_s2	-0.0023642			0	1
+accessibility	1	mseprom	base_s1	4.9947			0	1
+accessibility	1	mseprom	base_s2	-0.51299			1	0
+accessibility	1	msegene	base_s1	4.2827			0	1
+accessibility	1	msegene	base_s2	-0.73851			1	0
+accessibility	1	mseenh	base_s1	5.3532			0	1
+accessibility	1	mseenh	base_s2	0.48736			0	1
+accessibility	1	msevar	base_s1				0	1
+accessibility	1	msevar	base_s2				0	1
+accessibility	1	mse1obs	base_s1	4.7686			0	1
+accessibility	1	mse1obs	base_s2	-0.49743			1	0
+accessibility	1	mse1imp	base_s1	3.2928			0	1
+accessibility	1	mse1imp	base_s2	-2.2197			1	0
+other acetylation / H2A.Z	11	mse	base_s1	3.9239	0.70661	7.3149	4	7
+other acetylation / H2A.Z	11	mse	base_s2	0.37665	-5.746	6.3896	4	7
+other acetylation / H2A.Z	11	gwcorr	base_s1	-0.0037966	-0.023051	0.014663	6	5
+other acetylation / H2A.Z	11	gwcorr	base_s2	0.0040305	-0.0082365	0.015995	7	4
+other acetylation / H2A.Z	11	gwspear	base_s1	0.0065295	-0.0064315	0.018984	6	5
+other acetylation / H2A.Z	11	gwspear	base_s2	0.0084462	-0.010902	0.025732	8	3
+other acetylation / H2A.Z	11	mseprom	base_s1	2.3091	-4.5493	8.0987	3	8
+other acetylation / H2A.Z	11	mseprom	base_s2	2.857	-3.897	9.9131	4	7
+other acetylation / H2A.Z	11	msegene	base_s1	3.9819	0.62449	7.5647	3	8
+other acetylation / H2A.Z	11	msegene	base_s2	0.70837	-5.5334	6.6645	4	7
+other acetylation / H2A.Z	11	mseenh	base_s1	3.6166	-1.3715	8.3045	3	8
+other acetylation / H2A.Z	11	mseenh	base_s2	-0.18545	-6.5944	6.2983	5	6
+other acetylation / H2A.Z	11	msevar	base_s1				0	11
+other acetylation / H2A.Z	11	msevar	base_s2				0	11
+other acetylation / H2A.Z	11	mse1obs	base_s1	4.4398	-3.5828	10.436	2	9
+other acetylation / H2A.Z	11	mse1obs	base_s2	-1.2143	-9.0036	6.5829	6	5
+other acetylation / H2A.Z	11	mse1imp	base_s1	2.7755	-6.1198	10.026	3	8
+other acetylation / H2A.Z	11	mse1imp	base_s2	3.879	-3.72	11.575	4	7

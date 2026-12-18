@@ -85,3 +85,18 @@ All dated 2026-12-18. Each entry gives the choice, the options, and the reason.
     blend, so the squared-error measures of the coarse arm may carry a small handicap; the two
     correlations do not depend on it much. 43 of the 45 validation experiments have a model
     prediction; the other two are fills on the board and are unchanged here.
+
+11. **The training job is slow; resume once, and score the coarse arm on chr21 only.** At
+    2:07 of elapsed time the run was at step 4,400 of 20,000 (`log.jsonl` on Fir: 6,891 s of
+    training, about 1.5 s per step; the base runs took 0.34 to 0.95 s per step). The job will hit
+    its 5:50 limit near step 13,300. Training resumes exactly from the 15-minute checkpoint.
+    Reserved so far 74.6 CPU-h. Options: (a) resume (12 CPUs x 3:15 = 39 CPU-h) and score the
+    full pilot (54.5 CPU-h): 168 CPU-h, over the cap of 130; (b) resume and score chr21 only
+    (43 tasks x 2 CPUs x 0:10 = 14.3 CPU-h), with the unchanged model, seeds 0, 1 and 2, rendered
+    again on chr21 alone so that both arms share the code path (1.2 CPU-h): 129.1 CPU-h;
+    (c) score the unfinished checkpoint. Chosen: (b). An unfinished run under a cosine schedule
+    is not comparable to a finished one, and the cap is hard. chr21 has 1.87 million scored bins
+    against 17.6 million for the three pilot chromosomes, so every statistic is noisier, and the
+    projection onto the genome-wide board is weaker. Scoring chr1 and chr8 as well needs about
+    40 CPU-h above the cap; that is a request in the report. The slow pace is not explained:
+    the coarse term adds three small tensor operations per step.

@@ -70,6 +70,18 @@ case "${1:-}" in
       rsync -e 'ssh -o BatchMode=yes' "$REPO/slurm/t434/coarse_loss_job.sh" "$H:$X/code/coarse_loss_job.sh" || die "job script upload failed"
     }
     submit "t434_coarse-loss_base_s$K$SX" - 1 2 "${TL:-0:35:00}" 8000M "" "$X/code/coarse_loss_job.sh" baseseed "$KIT" "$K" ;;
+  basesub)    # SEEDK=k CHR=chr21 TAG=_chr21: the unchanged model rendered on a chromosome subset
+    K=${SEEDK:?SEEDK}
+    [ "$DRY" = 1 ] || rsync -e 'ssh -o BatchMode=yes' "$REPO/slurm/t434/coarse_loss_job.sh" "$H:$X/code/coarse_loss_job.sh" || die "upload failed"
+    submit "t434_coarse-loss_base_s$K${TAG:?TAG}$SX" - 1 2 "${TL:-0:12:00}" 8000M "" "$X/code/coarse_loss_job.sh" baseseed "$KIT" "$K" "${CHR:?CHR}" "$TAG" ;;
+  armsub)     # CHR=chr21 TAG=_chr21: predict + score the coarse-loss run on a chromosome subset
+    remote "test -s $X/runs/base_mm_nd_trainonly_coarse/seed0/DONE" || die "the coarse-loss run has no DONE"
+    [ "$DRY" = 1 ] || rsync -e 'ssh -o BatchMode=yes' "$REPO/slurm/t434/coarse_loss_job.sh" "$H:$X/code/coarse_loss_job.sh" || die "upload failed"
+    submit "t434_coarse-loss_arm${TAG:?TAG}$SX" "${TASKS:-0-42}%12" "${NTASKS:-43}" 2 "${TL:-0:10:00}" 8000M "" "$X/code/coarse_loss_job.sh" armsub "$KIT" "${CHR:?CHR}" "$TAG" ;;
+  resume)     # DEP=<job id>: continue the coarse-loss training after a job that hit its limit
+    submit "t434_coarse-loss_train_r${RN:-1}" - 1 12 "${TL:-3:15:00}" 48000M "--dependency=afterany:${DEP:?DEP}" \
+      "$KIT/slurm/minicandi/train.sh" "$KIT" "$X/configs/base_mm_nd_trainonly_coarse.json" "$O/tables/eic_v1_3" 0 \
+      "$X/runs/base_mm_nd_trainonly_coarse/seed0" cpu ;;
   train)
     # the config is written after the probe (its weight comes from probe.json), so it travels
     # by itself to the lead's scratch folder; the kit holds the code only

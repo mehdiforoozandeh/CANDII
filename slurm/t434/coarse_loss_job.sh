@@ -65,12 +65,25 @@ case "$MODE" in
   base)
     n=$(($(wc -l < "$W/targets.tsv") - 1))
     for i in $(seq 0 $((n - 1))); do render_score base_s0 "$L/recipe_base.json" "$i"; done ;;
-  baseseed)   # the unchanged model, another seed (the seed-to-seed noise): <kit> <seed>
-    K=${3:?seed}
+  baseseed)   # the unchanged model, seed k (the seed-to-seed noise): <kit> <seed> [chroms] [tag]
+    K=${3:?seed}; CHROMS=${4:-$CHROMS}; TAG=${5:-}
     n=$(($(wc -l < "$W/targets.tsv") - 1))
     for i in $(seq 0 $((n - 1))); do
-      render_score "base_s$K" "$L/recipe_base.json" "$i" "$X/store_s$K"
+      render_score "base_s$K$TAG" "$L/recipe_base.json" "$i" "$X/store_s$K"
     done ;;
+  armsub)     # the coarse-loss run on a chromosome subset, its own store: <kit> <chroms> <tag>
+    CHROMS=${3:?chroms}; TAG=${4:?tag}
+    ST=$X/store$TAG
+    mkdir -p "$ST/base_mm_nd_trainonly_coarse/seed0/val"
+    ln -sfn seed0 "$ST/base_mm_nd_trainonly_coarse/ens_arithmetic"
+    track=$(awk -F'\t' -v i="$TASK" 'NR == i + 2 {print $1}' "$W/targets.tsv")
+    core=$ST/base_mm_nd_trainonly_coarse/seed0/val/$track.h5
+    if [ ! -e "$core.done" ]; then
+      python -m tools.t434.core predict --kit "$KIT" --run "$ARMRUN" --tables "$TABLES" \
+        --evalset "$EV" --split val --targets "$W/targets.tsv" --task-id "$TASK" \
+        --chroms "$CHROMS" --out "$ST"
+    fi
+    render_score "coarse_s0$TAG" "$L/recipe_coarse.json" "$TASK" "$ST" ;;
   arm)
     track=$(awk -F'\t' -v i="$TASK" 'NR == i + 2 {print $1}' "$W/targets.tsv")
     core=$X/store/base_mm_nd_trainonly_coarse/seed0/val/$track.h5
