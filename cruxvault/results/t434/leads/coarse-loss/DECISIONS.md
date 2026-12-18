@@ -100,3 +100,23 @@ All dated 2026-12-18. Each entry gives the choice, the options, and the reason.
     projection onto the genome-wide board is weaker. Scoring chr1 and chr8 as well needs about
     40 CPU-h above the cap; that is a request in the report. The slow pace is not explained:
     the coarse term adds three small tensor operations per step.
+
+12. **Comparison against the mean of three seeds, in units of seed noise.** Options: one seed
+    against one seed with a bootstrap over experiments, or the coarse arm against the mean of
+    seeds 0, 1 and 2 of the unchanged model with the seed standard deviation beside it. The
+    second, on the coordinator's note and on the measured seed spread (`pilot_board.tsv`: 0.019
+    on the projected board score, 0.047 on broad active marks). `analyze.py` states the statistic.
+
+13. **A shape diagnostic of the stored predictions (0.25 CPU-h).** The 25 bp Pearson correlation
+    of the coarse arm fell on every group while the 1 kb and 5 kb correlations did not. Options:
+    report the fall without a cause, or read the stored chr21 predictions of four targets
+    (`diag_shape.py`, numpy only). The diagnostic found the cause (`diag_shape.tsv`), which decides
+    how the result is read, so it was worth the last of the cap.
+
+14. **Finding on entry 3: holding the per-bin size fixed was not enough.** The pooled size
+    n_pool = S^2 / sum(mu_i^2/n_i) still depends on how the predicted mean is spread inside a
+    block. The gradient of the coarse term therefore reaches the mean through n_pool: a spiky
+    mean inside a block lowers n_pool, which widens the pooled distribution and fits the
+    over-dispersed block sums better. The trained model did exactly this. The correct form holds
+    the whole of n_pool fixed (computed from stopped means and sizes), or uses a Poisson
+    likelihood of the sum. This is a proposal in RESULT.md; it is not implemented or run here.
