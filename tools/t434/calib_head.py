@@ -100,10 +100,21 @@ class Frozen:
     def inputs_of(self, lib) -> list:
         """The imputation inputs: the evalset's for a validation target, else the cell's other
         training base views (the rule the evalset applies; checked by `probe`)."""
-        if lib.get("inputs"):
-            return lib["inputs"].split(",")
-        cell, assay = lib["cell"], lib["assay"]
-        return sorted(m for (c, a), m in self.ds.train_base.items() if c == cell and a != assay)
+        return lib["inputs"].split(",")
+
+    def eval_base(self) -> dict:
+        """(cell, assay) -> the base view of each training track by the evalset's rule: the
+        `base` view first, then the dataset's base rank. It differs from `train_base` of this run,
+        which prefers the no-deduplication view; `libs` checks it against the evalset's inputs."""
+        from minicandi.dataset import view_of, _base_rank
+        ds = self.ds
+        out = {}
+        for k, v in ds.train_tracks.items():
+            v = [m for m in v if m not in ds.defective]
+            v = [m for m in v if view_of(ds.rows[m])[0] == "base"]
+            if v:                       # a track with no `base` view is not an evalset input
+                out[k] = min(v, key=lambda m: _base_rank(ds.rows[m]))
+        return out
 
 
 def eval_regions(ev):
@@ -287,13 +298,28 @@ def oracle_crps(y, w, n, mu, fit_budget=20000, seed=0):
 
 # ------------------------------------------------------------------------------- step 1
 
+_FZ = {}
+
+
+def frozen(a):
+    """One model and dataset per process (several libraries per array task)."""
+    if "fz" not in _FZ:
+        _FZ["fz"] = Frozen(a.run, a.evalset, a.threads)
+    return _FZ["fz"]
+
+
 def cmd_step1(a) -> int:
-    fz = Frozen(a.run, a.evalset, a.threads)
-    lib = [l for l in read_libs(a.libs) if l["step1"] == "1"][a.task]
+    fz = frozen(a)
+    sub = [l for l in read_libs(a.libs) if l["step1"] == "1"]
+    if a.task >= len(sub):
+        print(f"[step1] no library {a.task}")
+        return 0
+    lib = sub[a.task]
     tgt, assay = lib["target"], lib["assay"]
     t = fz.C.TRACK_INDEX[assay]
     inputs = fz.inputs_of(lib)
-    regs = eval_regions(fz.ev)[: a.n_regions]
+    regs = eval_regions(fz.ev)
+    regs = regs[:: max(1, len(regs) // a.n_regions)][: a.n_regions]   # spread, never a prefix
     frac = float(fz.cfg.get("bin_mask_frac", 0.25))
     acc = {k: np.zeros((2, S_MU)) for k in
            ("N", "logn_imp", "logn_den", "logmu_imp", "logmu_den", "dlogn2", "dlogmu2",
@@ -372,21 +398,29 @@ def cmd_libs(a) -> int:
     one training library per assay (cells in turn), the subset of the forward-pass check."""
     fz = Frozen(a.run, a.evalset, 1)
     rows = []
+    eb = fz.eval_base()
+    n_diff = 0
     for t in fz.ev["imputation_targets"]:
         if t["regime"] == REGIME and t["split"] == "val":
             r = fz.ds.rows[t["target"]]
             rows.append({"target": t["target"], "assay": r["assay"], "cell": r["cell"],
                          "role": "val", "inputs": ",".join(t["inputs"]), "step1": 1})
-            mine = sorted(m for (c, a_), m in fz.ds.train_base.items()
-                          if c == r["cell"] and a_ != r["assay"])
+            mine = sorted(m for (c, a_), m in eb.items() if c == r["cell"] and a_ != r["assay"])
             if sorted(t["inputs"]) != mine:
-                print(f"[libs] inputs rule differs for {t['target']}: evalset {sorted(t['inputs'])}"
-                      f" rule {mine}", flush=True)
-    for (c, a_), m in sorted(fz.ds.train_base.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+                n_diff += 1
+                print(f"[libs] inputs rule differs for {t['target']}: evalset only "
+                      f"{sorted(set(t['inputs']) - set(mine))} rule only "
+                      f"{sorted(set(mine) - set(t['inputs']))}", flush=True)
+    print(f"[libs] the rule differs from the evalset's inputs on {n_diff} validation targets",
+          flush=True)
+    for (c, a_), m in sorted(eb.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         if a_ == fz.C.CONTROL:
             continue
-        rows.append({"target": m, "assay": a_, "cell": c, "role": "train", "inputs": "",
-                     "step1": 0})
+        ins = sorted(m2 for (c2, a2), m2 in eb.items() if c2 == c and a2 != a_)
+        if not [m2 for m2 in ins if fz.ds.rows[m2]["assay"] != fz.C.CONTROL]:
+            continue                                  # no other assay in the cell: no imputation
+        rows.append({"target": m, "assay": a_, "cell": c, "role": "train",
+                     "inputs": ",".join(ins), "step1": 0})
     tr = [r for r in rows if r["role"] == "train"]
     # one training library per assay, rotating over cells so that cells differ
     by = {}
@@ -410,8 +444,12 @@ def cmd_libs(a) -> int:
 # ------------------------------------------------------------------------------- extract
 
 def cmd_extract(a) -> int:
-    fz = Frozen(a.run, a.evalset, a.threads)
-    lib = read_libs(a.libs)[a.task]
+    fz = frozen(a)
+    libs = read_libs(a.libs)
+    if a.task >= len(libs):
+        print(f"[extract] no library {a.task}")
+        return 0
+    lib = libs[a.task]
     tgt, assay = lib["target"], lib["assay"]
     t = fz.C.TRACK_INDEX[assay]
     inputs = fz.inputs_of(lib)
@@ -435,7 +473,7 @@ def cmd_extract(a) -> int:
                                                               for c2, s2 in tiles):
                 continue
             if fz.ds.genome.has_mask and \
-                    float(fz.ds.genome.mask(c, s, s + fz.L).mean()) < fz.cfg["min_valid_frac"]:
+                    float(fz.ds.genome.mask(c, s, s + fz.L).mean()) < fz.ds.config["min_valid_frac"]:
                 continue
             tiles.append((c, s))
     if a.limit_tiles:
@@ -585,7 +623,11 @@ def cmd_score(a) -> int:
     sys.path.insert(0, str(Path(a.kit) / "tools")) if a.kit else None
     from onion_eval.layers import load_strata_regions
     ev = json.loads(Path(a.evalset).read_text())
-    lib = [l for l in read_libs(a.libs) if l["role"] == "val"][a.task]
+    sub = [l for l in read_libs(a.libs) if l["role"] == "val"]
+    if a.task >= len(sub):
+        print(f"[score] no library {a.task}")
+        return 0
+    lib = sub[a.task]
     rb = int(ev["region_bins"])
     regs = eval_regions(ev)
     sm = load_strata_regions(ev["strata_path"], ev["strata"], regs, rb)
@@ -646,7 +688,8 @@ def by_mu_stratum(y, w, n, mu, mu0):
 
 def cmd_board(a) -> int:
     ev = json.loads(Path(a.evalset).read_text())
-    scorable = set(ev.get("scorable") or [])
+    sc = ev.get("scorable") or {}
+    scorable = set(sc.get("imputation", []) if isinstance(sc, dict) else sc)
     recs = [json.loads(p.read_text()) for p in sorted(Path(a.scores).glob("score_*.json"))]
     arms = sorted({k for r in recs for k in r["arms"]})
     strata = sorted({k for r in recs for k in r["arms"]["base"]["pit"]} - {"__pooled__"})
@@ -694,6 +737,7 @@ def main(argv=None) -> int:
         p.add_argument("--evalset", required=True)
         p.add_argument("--libs", required=True)
         p.add_argument("--task", type=int, required=True)
+        p.add_argument("--n-tasks", type=int, default=1)
         p.add_argument("--out", required=True)
         p.add_argument("--batch", type=int, default=8)
         p.add_argument("--threads", type=int, default=0)
@@ -733,6 +777,12 @@ def main(argv=None) -> int:
     p.add_argument("--evalset", required=True)
     p.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    if a.cmd in ("step1", "extract"):
+        first = a.task
+        for i in range(first, first + a.n_tasks):
+            a.task = i
+            {"step1": cmd_step1, "extract": cmd_extract}[a.cmd](a)
+        return 0
     return {"libs": cmd_libs, "step1": cmd_step1, "extract": cmd_extract, "fit": cmd_fit, "score": cmd_score,
             "board": cmd_board}[a.cmd](a)
 

@@ -1,2 +1,8 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_calibration_probe	fir	11459640	-	4	0:40:00	2.67	2026-12-18T06:12:16Z
+t434_calibration_probe2	fir	11460895	-	4	0:40:00	2.67	2026-12-18T06:20:19Z
+t434_calibration_probe3	fir	11461456	-	4	0:30:00	2.00	2026-12-18T06:24:02Z
+t434_calibration_libs	fir	11461999	-	2	0:10:00	0.33	2026-12-18T06:29:53Z
+t434_calibration_step1_s0	fir	11462105	0-3	4	0:40:00	10.67	2026-12-18T06:30:03Z
+t434_calibration_extract_val_s0	fir	11462106	0-3	4	0:40:00	10.67	2026-12-18T06:30:03Z
+t434_calibration_extract_train_s0	fir	11462107	0	4	0:40:00	2.67	2026-12-18T06:30:03Z
