@@ -1,5 +1,5 @@
 """Shape diagnostic of the stored chr21 predictions: the coarse-loss run against the unchanged
-model (seed 0). Self-contained (numpy, h5py). Usage: diag_shape.py <out.tsv>
+model (seed 0). Self-contained (numpy, h5py). Usage: diag_shape.py <out.tsv> [arm val folder]
 For each target and each stored track (v: the predicted depth-free signal; n: the size;
 ctl_v: the control): agreement of the two runs at 25 bp and after 1 kb averaging, the share of
 variance at scales below 1 kb, the lag-1 autocorrelation, the tail, and the variation of the
@@ -12,6 +12,8 @@ import numpy as np
 X = "/scratch/mforooz/t434/leads/coarse-loss"
 BASE = "/scratch/mforooz/t434/cores/base_mm_nd_trainonly/seed0/val/{}.h5"
 ARM = X + "/store_chr21/base_mm_nd_trainonly_coarse/seed0/val/{}.h5"
+if len(sys.argv) > 2:          # another run's chr21 store folder (.../seed0/val)
+    ARM = sys.argv[2].rstrip("/") + "/{}.h5"
 TARGETS = {"C36M18": "H3K36me3", "C10M17": "H3K27me3", "C02M22": "H3K4me3", "C03M02": "DNase-seq"}
 
 

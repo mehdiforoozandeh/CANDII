@@ -144,3 +144,19 @@ All dated 2026-12-18. Each entry gives the choice, the options, and the reason.
 18. **No fine-tune pilot.** A short fine-tune of the unchanged checkpoint under each form would
     separate the two causes for about 12 CPU-h. It is training, and the coordinator's order is
     no training before the PI rules. It is listed as an option, not run.
+
+19. **Retrain submitted (PI ruling 2026-12-18), with an 8 h training limit and the full-pilot
+    scoring held back.** The design reserved 144 CPU-h with a 6:30 training limit. The
+    coordinator asked for at least 8 h, because one run of this size took over 9 h on a contended
+    node. Options: (a) 8 h and all scoring now: 96 + 14.6 + 51.6 = 162 CPU-h, over the 144;
+    (b) 6:30 plus a chained resume: more reserved than (a); (c) 8 h, the chr21 prediction and
+    scoring and the shape diagnostic chained by dependency (110.6 CPU-h), and the chr1 and chr8
+    scoring (51.6 CPU-h) submitted only after the shape gate is read. Chosen: (c). The gate must
+    be read before the full scoring in any case, and the full scoring then needs 18 CPU-h above
+    the 144, which the report asks for.
+
+20. **The retrain's store reuses the first run's recipe copy.** The renderer finds a prediction
+    by the run name in the recipe. The retrain's store (`store_fixed_chr21`) holds a link from
+    the first run's name to the retrain's seed 0, so the same `recipe_coarse.json` in the kit
+    renders it. Options: a new recipe copy (needs a new kit, 8 minutes), or the link. The
+    rendered values do not depend on the run name. Scores go to `scores/fixed_s0_chr21`.

@@ -79,19 +79,30 @@ case "$MODE" in
     for i in $(seq 0 $((n - 1))); do
       render_score "base_s$K$TAG" "$L/recipe_base.json" "$i" "$X/store_s$K"
     done ;;
-  armsub)     # the coarse-loss run on a chromosome subset, its own store: <kit> <chroms> <tag>
-    CHROMS=${3:?chroms}; TAG=${4:?tag}
+  armsub)     # a coarse-loss run on a chromosome subset, its own store:
+              # <kit> <chroms> <tag> [run name] [arm label]. A run other than the first coarse run
+              # gets the store $X/store_<label><tag>; the renderer reads it through the name of
+              # the first run (recipe_coarse.json), by a link to this run's seed 0.
+    CHROMS=${3:?chroms}; TAG=${4:?tag}; RN=${5:-base_mm_nd_trainonly_coarse}; LAB=${6:-coarse}
     ST=$X/store$TAG
-    mkdir -p "$ST/base_mm_nd_trainonly_coarse/seed0/val"
-    ln -sfn seed0 "$ST/base_mm_nd_trainonly_coarse/ens_arithmetic"
+    [ "$LAB" = coarse ] || ST=$X/store_$LAB$TAG
+    ARMRUN=$X/runs/$RN/seed0
+    [ -s "$ARMRUN/DONE" ] || { echo "$ARMRUN has no DONE" >&2; exit 2; }
+    mkdir -p "$ST/$RN/seed0/val"
+    if [ "$RN" = base_mm_nd_trainonly_coarse ]; then
+      ln -sfn seed0 "$ST/$RN/ens_arithmetic"
+    else
+      mkdir -p "$ST/base_mm_nd_trainonly_coarse"
+      ln -sfn "../$RN/seed0" "$ST/base_mm_nd_trainonly_coarse/ens_arithmetic"
+    fi
     track=$(awk -F'\t' -v i="$TASK" 'NR == i + 2 {print $1}' "$W/targets.tsv")
-    core=$ST/base_mm_nd_trainonly_coarse/seed0/val/$track.h5
+    core=$ST/$RN/seed0/val/$track.h5
     if [ ! -e "$core.done" ]; then
       python -m tools.t434.core predict --kit "$KIT" --run "$ARMRUN" --tables "$TABLES" \
         --evalset "$EV" --split val --targets "$W/targets.tsv" --task-id "$TASK" \
         --chroms "$CHROMS" --out "$ST"
     fi
-    render_score "coarse_s0$TAG" "$L/recipe_coarse.json" "$TASK" "$ST" ;;
+    render_score "${LAB}_s0$TAG" "$L/recipe_coarse.json" "$TASK" "$ST" ;;
   arm)
     track=$(awk -F'\t' -v i="$TASK" 'NR == i + 2 {print $1}' "$W/targets.tsv")
     core=$X/store/base_mm_nd_trainonly_coarse/seed0/val/$track.h5
