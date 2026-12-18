@@ -1,0 +1,3 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_xcell-zeroshot_zs0_average	fir	11610292	-	3	0:30:00	1.50	2026-12-18T22:00:51Z
+t434_xcell-zeroshot_zs0_train_s0	fir	11610293	-	12	7:00:00	84.00	2026-12-18T22:00:51Z
