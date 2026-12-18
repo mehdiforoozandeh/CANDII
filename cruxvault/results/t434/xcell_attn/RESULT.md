@@ -106,6 +106,8 @@ At share 0.25:
 
 ## Why the ridge wins (inference, not measured)
 
+Update, 2026-12-18: this inference was tested in `RIDGE_SPLIT.md`. The neighbor cell types indeed add almost nothing (0.002, noise 0.005). The same-cell regression alone is not enough: the gain appears when the same-cell assays and the cross-cell mean are fitted together per target. Step 2 below is done.
+
 The attention sees more cell types than the ridge, and it ties the ridge exactly where neighbor cell types carry the signal (broad active marks, rare assays). It loses at promoters, enhancers and peaks, on sharp marks, and in cell types with many assays. Those are the places where the other assays of the same cell type are the best predictors. The ridge fits a regression on those same-cell assays separately for each target. The attention module has only one shared linear term for them. So the edge of the ridge is most likely its per-target regression on same-cell assays, and not its choice of neighbor cell types.
 
 ## Next steps, ranked

@@ -62,13 +62,16 @@ arms() {  # arms <pred folder prefix> <variants> <weights>: the attention arms
 case "${1:-}" in
   push)
     remote "mkdir -p $X/code $X/logs"
-    rsync -a -e 'ssh -o BatchMode=yes' "$REPO/tools/t434/xcell_attn.py" "$REPO/slurm/t434/xcell_attn_job.sh" "$H:$X/code/"
+    rsync -a -e 'ssh -o BatchMode=yes' "$REPO/tools/t434/xcell_attn.py" "$REPO/tools/t434/ridge_split.py" "$REPO/slurm/t434/xcell_attn_job.sh" "$H:$X/code/"
     remote "test -d $KIT/tools/t406 && ls -l $X/code" ;;
   fit)
     submit "t434_xa_fit$SX" - 1 15 3:00:00 60000M "" "$JB" fit "$KIT" chr1,chr8,chr21 ;;
   score)
     A="model:1:- ridge_0.625:0.625:$RIDGE ridge_0.25:0.25:$RIDGE ridge_0:0:$RIDGE$(arms pred "${VARIANTS:-measured onto emb}" "0.625 0.25 0")"
     submit "t434_xa_score$SX" "0-42%24" 43 2 1:00:00 8000M "$(dep "t434_xa_fit${FIT_SUFFIX:-}")" "$JB" score "$KIT" chr1,chr8,chr21 pilot "'$A'" ;;
+  split)
+    A=""; for m in same_cell same_cell_average full nearest; do for w in 0.625 0.25 0; do A="$A split_${m}_$w:$w:$X/ridge_split/view_$m"; done; done
+    submit "t434_xa_split$SX" "0-42%24" 43 6 0:40:00 24000M "" "$JB" split "$KIT" chr1,chr8,chr21 pilot "'${A# }'" ;;
   gw)
     V=${VARIANT:?VARIANT}
     submit "t434_xa_gw_$V$SX" "0-22%12" 23 6 1:00:00 24000M "" "$JB" predict "$KIT" "$V"
@@ -84,5 +87,5 @@ case "${1:-}" in
     N="${CONTROL_NAME-ridge_0.25}"; for w in ${WEIGHTS:-0.25 0}; do N="$N attn_${V}_$w"; done
     submit "t434_xa_collect_$V$SX" - 1 2 1:00:00 8000M "$(dep "t434_xa_board_$V${BOARD_SUFFIX:-}" | sed 's/afterok/afterany/')" \
       "$JB" collect "$KIT" gwboard "'$N'" "$W/entry_v2" ;;
-  *) die "usage: submit_xcell_attn.sh push|fit|score|gw|board|collect" ;;
+  *) die "usage: submit_xcell_attn.sh push|fit|score|split|gw|board|collect" ;;
 esac

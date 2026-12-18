@@ -12,6 +12,9 @@
 #       (tools.t434.fusion blend), rendered (tools.t434.recipe materialize, no ceiling, fitted
 #       rho, as the model-share sweep) and scored on <chroms> with the frozen scorer's measures
 #       -> $X/<tag>/scores/<name>/<track>.tsv
+#   xcell_attn_job.sh split <kit> <chroms> <tag> "<arms>"
+#       as score, after fitting the ridge of target i with nested predictor groups
+#       ($X/code/ridge_split.py -> $X/ridge_split/view_<set>)
 #   xcell_attn_job.sh board <kit> <tag> "<arms>" <fill entry>
 #       genome-wide only: array task i = target i; each arm is rendered genome-wide and scored by
 #       the frozen scorer exactly as slurm/t434/capsweep_job.sh does -> $X/<tag>/<name>/scores
@@ -84,8 +87,13 @@ case "$MODE" in
   merge)
     V=${3:?variant}
     $XA merge --targets "$W/targets.tsv" --chroms all --out "$X/gw_$V" ;;
-  score)
+  split|score)
     CHROMS=${3:?chroms}; TAG=${4:?tag}; ARMS=${5:?arms}
+    if [ "$MODE" = split ]; then   # the ridge with nested predictor groups, then its arms
+      python "$X/code/ridge_split.py" --targets "$W/targets.tsv" --task-id "$TASK" \
+        --tables "$TABLES/measurements.tsv" --average "$AVERAGE" \
+        --ontology "$R/../t409/ontology.tsv" --chroms "$CHROMS" --out "$X/ridge_split"
+    fi
     TRACK=$(awk -F'\t' -v i="$TASK" 'NR == i + 2 {print $1}' "$W/targets.tsv")
     for arm in $ARMS; do
       IFS=: read -r NAME WT RD <<< "$arm"
