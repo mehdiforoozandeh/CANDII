@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="630" font-family="Helvetica,Arial,sans-serif"><rect width="100%" height="100%" fill="white"/>
+<rect x="70" y="30" width="540" height="250" fill="none" stroke="#444"/>
+<text x="70" y="22" font-size="13">Training loss (mean over each 1,000 steps)</text>
+<line x1="70" x2="610" y1="268.6" y2="268.6" stroke="#ddd"/>
+<text x="64" y="272.6" font-size="11" text-anchor="end">1.020</text>
+<line x1="70" x2="610" y1="211.8" y2="211.8" stroke="#ddd"/>
+<text x="64" y="215.8" font-size="11" text-anchor="end">1.117</text>
+<line x1="70" x2="610" y1="155.0" y2="155.0" stroke="#ddd"/>
+<text x="64" y="159.0" font-size="11" text-anchor="end">1.215</text>
+<line x1="70" x2="610" y1="98.2" y2="98.2" stroke="#ddd"/>
+<text x="64" y="102.2" font-size="11" text-anchor="end">1.313</text>
+<line x1="70" x2="610" y1="41.4" y2="41.4" stroke="#ddd"/>
+<text x="64" y="45.4" font-size="11" text-anchor="end">1.411</text>
+<text x="70.0" y="295" font-size="11" text-anchor="middle">0</text>
+<text x="205.0" y="295" font-size="11" text-anchor="middle">5000</text>
+<text x="340.0" y="295" font-size="11" text-anchor="middle">10000</text>
+<text x="475.0" y="295" font-size="11" text-anchor="middle">15000</text>
+<text x="610.0" y="295" font-size="11" text-anchor="middle">20000</text>
+<polyline points="97.0,74.0 124.0,180.7 151.0,140.7 178.0,186.0 205.0,203.8 232.0,212.8 259.0,124.1 286.0,171.7 313.0,164.9 340.0,226.3 367.0,146.0 394.0,175.4 421.0,174.3 448.0,172.6 475.0,157.7 502.0,201.9 529.0,206.7 556.0,191.1 583.0,228.9 610.0,204.8" fill="none" stroke="#1f77b4" stroke-width="1.5"/>
+<polyline points="97.0,70.0 124.0,145.2 151.0,142.6 178.0,174.8 205.0,176.8 232.0,176.7 259.0,207.9 286.0,195.6 313.0,149.5 340.0,192.6 367.0,197.6 394.0,197.7 421.0,188.2 448.0,220.6 475.0,192.9 502.0,183.2 529.0,157.3 556.0,184.7 583.0,210.7 610.0,268.6" fill="none" stroke="#7fb2d9" stroke-width="1.5"/>
+<polyline points="97.0,41.4 124.0,130.2 151.0,131.0 178.0,180.2 205.0,169.1 232.0,173.5 259.0,132.6 286.0,157.2 313.0,155.9 340.0,235.8 367.0,172.7 394.0,236.9 421.0,189.4 448.0,200.7 475.0,203.3 502.0,221.0 529.0,197.8 556.0,168.3 583.0,148.1 610.0,243.6" fill="none" stroke="#b5d3ea" stroke-width="1.5"/>
+<polyline points="97.0,70.9 124.0,175.1 151.0,139.5 178.0,183.7 205.0,206.2 232.0,210.9 259.0,124.2 286.0,173.2 313.0,166.1 340.0,227.0 367.0,145.7 394.0,176.0 421.0,177.5 448.0,173.0 475.0,158.0 502.0,204.3 529.0,205.8 556.0,192.5 583.0,229.3 610.0,205.8" fill="none" stroke="#d62728" stroke-width="2.2"/>
+<rect x="70" y="340" width="540" height="250" fill="none" stroke="#444"/>
+<text x="70" y="332" font-size="13">Held-out loss (fixed windows, every 1,000 steps)</text>
+<line x1="70" x2="610" y1="578.6" y2="578.6" stroke="#ddd"/>
+<text x="64" y="582.6" font-size="11" text-anchor="end">1.249</text>
+<line x1="70" x2="610" y1="521.8" y2="521.8" stroke="#ddd"/>
+<text x="64" y="525.8" font-size="11" text-anchor="end">1.278</text>
+<line x1="70" x2="610" y1="465.0" y2="465.0" stroke="#ddd"/>
+<text x="64" y="469.0" font-size="11" text-anchor="end">1.307</text>
+<line x1="70" x2="610" y1="408.2" y2="408.2" stroke="#ddd"/>
+<text x="64" y="412.2" font-size="11" text-anchor="end">1.337</text>
+<line x1="70" x2="610" y1="351.4" y2="351.4" stroke="#ddd"/>
+<text x="64" y="355.4" font-size="11" text-anchor="end">1.366</text>
+<text x="70.0" y="605" font-size="11" text-anchor="middle">0</text>
+<text x="205.0" y="605" font-size="11" text-anchor="middle">5000</text>
+<text x="340.0" y="605" font-size="11" text-anchor="middle">10000</text>
+<text x="475.0" y="605" font-size="11" text-anchor="middle">15000</text>
+<text x="610.0" y="605" font-size="11" text-anchor="middle">20000</text>
+<polyline points="97.0,391.1 124.0,450.4 151.0,489.3 178.0,511.4 205.0,504.3 232.0,533.4 259.0,535.7 286.0,544.9 313.0,551.3 340.0,550.8 367.0,554.1 394.0,562.2 421.0,561.9 448.0,553.1 475.0,566.8 502.0,569.3 529.0,572.3 556.0,572.9 583.0,572.8 610.0,574.0" fill="none" stroke="#1f77b4" stroke-width="1.5"/>
+<polyline points="97.0,373.0 124.0,455.1 151.0,416.1 178.0,491.8 205.0,498.6 232.0,480.8 259.0,532.3 286.0,534.2 313.0,540.6 340.0,550.6 367.0,556.7 394.0,560.7 421.0,552.4 448.0,561.3 475.0,565.1 502.0,568.0 529.0,571.2 556.0,573.9 583.0,573.6 610.0,575.9" fill="none" stroke="#7fb2d9" stroke-width="1.5"/>
+<polyline points="97.0,351.4 124.0,430.6 151.0,473.4 178.0,508.8 205.0,519.5 232.0,519.0 259.0,512.9 286.0,550.4 313.0,526.8 340.0,554.4 367.0,560.7 394.0,550.0 421.0,566.5 448.0,563.0 475.0,567.2 502.0,576.8 529.0,573.1 556.0,578.5 583.0,577.4 610.0,576.5" fill="none" stroke="#b5d3ea" stroke-width="1.5"/>
+<polyline points="97.0,375.9 124.0,436.9 151.0,478.5 178.0,502.3 205.0,506.6 232.0,524.3 259.0,521.4 286.0,539.8 313.0,551.1 340.0,545.6 367.0,548.3 394.0,560.9 421.0,563.8 448.0,558.0 475.0,568.5 502.0,571.4 529.0,575.0 556.0,576.9 583.0,578.3 610.0,578.6" fill="none" stroke="#d62728" stroke-width="2.2"/>
+<text x="340.0" y="622" font-size="12" text-anchor="middle">training step (8 windows per step)</text>
+<line x1="622" x2="646" y1="44" y2="44" stroke="#1f77b4" stroke-width="2.2"/>
+<text x="652" y="48" font-size="12">1 M, seed 0</text>
+<line x1="622" x2="646" y1="62" y2="62" stroke="#7fb2d9" stroke-width="2.2"/>
+<text x="652" y="66" font-size="12">1 M, seed 1</text>
+<line x1="622" x2="646" y1="80" y2="80" stroke="#b5d3ea" stroke-width="2.2"/>
+<text x="652" y="84" font-size="12">1 M, seed 2</text>
+<line x1="622" x2="646" y1="98" y2="98" stroke="#d62728" stroke-width="2.2"/>
+<text x="652" y="102" font-size="12">4 M, seed 0</text>
+</svg>

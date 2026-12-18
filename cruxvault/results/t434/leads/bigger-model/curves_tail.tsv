@@ -1,0 +1,5 @@
+run	last_step	heldout_last	heldout_min	heldout_min_step	heldout_mean_last_quarter	heldout_slope_last_quarter_per_1000_steps	train_mean_last_quarter	train_slope_last_quarter_per_1000_steps	train_minus_heldout_last_quarter
+1 M, seed 0	20000	1.2511	1.2511	20000	1.25201	-0.00052	1.12617	-0.00482	-0.12584
+1 M, seed 1	20000	1.25012	1.25012	20000	1.25188	-0.00095	1.13609	-0.03857	-0.11579
+1 M, seed 2	20000	1.24981	1.24881	18000	1.24985	-0.0002	1.14491	0.00078	-0.10493
+4 M, seed 0	20000	1.24872	1.24872	20000	1.25004	-0.00092	1.12465	-0.00458	-0.12539
