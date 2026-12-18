@@ -1,0 +1,231 @@
+{
+ "loco": "none: one fixed rho for every cell type",
+ "source": "cruxvault/results/t434/leads/shrink-train/fit_train_honest.json",
+ "by_cell": {
+  "C02": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C03": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C04": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C09": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C10": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C12": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C13": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C16": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C17": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C18": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C20": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C23": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C24": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C25": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C27": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C29": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C31": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C32": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C34": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C36": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C37": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C45": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C46": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C47": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  },
+  "C48": {
+   "cap": {},
+   "rho": {
+    "accessibility": 0.6754374939833333,
+    "broad active": 0.3845196587330909,
+    "repressive": 0.2892625249571429,
+    "sharp active": 0.5653478288011539
+   }
+  }
+ }
+}

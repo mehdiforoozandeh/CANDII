@@ -1,0 +1,368 @@
+{
+ "rho": {
+  "accessibility": {
+   "rho": 0.60212139405,
+   "n": 6,
+   "min": 0.2569573652,
+   "max": 0.8810458879,
+   "se": 0.08442213510041953,
+   "boot_lo": 0.4371508236333333,
+   "boot_hi": 0.7491950849833334,
+   "assays": [
+    "DNase-seq",
+    "H3K27ac",
+    "H3K4me2",
+    "H3K4me3"
+   ],
+   "libraries": [
+    [
+     "C03M16",
+     "H3K27ac",
+     "C03",
+     0.5418466519
+    ],
+    [
+     "C07M02",
+     "DNase-seq",
+     "C07",
+     0.5950613604
+    ],
+    [
+     "C13M22",
+     "H3K4me3",
+     "C13",
+     0.8810458879
+    ],
+    [
+     "C23M02",
+     "DNase-seq",
+     "C23",
+     0.2569573652
+    ],
+    [
+     "C23M21",
+     "H3K4me2",
+     "C23",
+     0.7151248339
+    ],
+    [
+     "C48M02",
+     "DNase-seq",
+     "C48",
+     0.622692265
+    ]
+   ]
+  },
+  "broad active": {
+   "rho": 0.30536825191066663,
+   "n": 6,
+   "min": 0.003936373564,
+   "max": 0.4996497609,
+   "se": 0.08163223272545969,
+   "boot_lo": 0.14739854619866669,
+   "boot_hi": 0.4427725491,
+   "assays": [
+    "H3F3A",
+    "H3K36me3",
+    "H3K4me1",
+    "H3K79me1",
+    "H4K20me1"
+   ],
+   "libraries": [
+    [
+     "C03M20",
+     "H3K4me1",
+     "C03",
+     0.3984547972
+    ],
+    [
+     "C13M18",
+     "H3K36me3",
+     "C13",
+     0.4560412205
+    ],
+    [
+     "C18M24",
+     "H3K79me1",
+     "C18",
+     0.1133509418
+    ],
+    [
+     "C24M32",
+     "H4K20me1",
+     "C24",
+     0.3607764175
+    ],
+    [
+     "C31M11",
+     "H3F3A",
+     "C31",
+     0.003936373564
+    ],
+    [
+     "C31M20",
+     "H3K4me1",
+     "C31",
+     0.4996497609
+    ]
+   ]
+  },
+  "repressive": {
+   "rho": 0.2892625249571429,
+   "n": 7,
+   "min": 0.200811882,
+   "max": 0.4159304699,
+   "se": 0.03225500010966802,
+   "boot_lo": 0.23458876604285714,
+   "boot_hi": 0.34918945018571435,
+   "assays": [
+    "H3K27me3",
+    "H3K9me3"
+   ],
+   "libraries": [
+    [
+     "C02M29",
+     "H3K9me3",
+     "C02",
+     0.2374147863
+    ],
+    [
+     "C04M29",
+     "H3K9me3",
+     "C04",
+     0.2825605921
+    ],
+    [
+     "C12M29",
+     "H3K9me3",
+     "C12",
+     0.4159304699
+    ],
+    [
+     "C18M17",
+     "H3K27me3",
+     "C18",
+     0.4012529174
+    ],
+    [
+     "C23M29",
+     "H3K9me3",
+     "C23",
+     0.23016064
+    ],
+    [
+     "C29M17",
+     "H3K27me3",
+     "C29",
+     0.200811882
+    ],
+    [
+     "C36M29",
+     "H3K9me3",
+     "C36",
+     0.256706387
+    ]
+   ]
+  },
+  "sharp active": {
+   "rho": 0.5539844489500001,
+   "n": 8,
+   "min": 0.2393306501,
+   "max": 0.8810458879,
+   "se": 0.06872025575000876,
+   "boot_lo": 0.42729661115,
+   "boot_hi": 0.68377665495,
+   "assays": [
+    "H2BK120ac",
+    "H2BK12ac",
+    "H3K27ac",
+    "H3K4me2",
+    "H3K4me3",
+    "H3K56ac",
+    "H4K5ac",
+    "H4K8ac"
+   ],
+   "libraries": [
+    [
+     "C03M16",
+     "H3K27ac",
+     "C03",
+     0.5418466519
+    ],
+    [
+     "C13M22",
+     "H3K4me3",
+     "C13",
+     0.8810458879
+    ],
+    [
+     "C17M23",
+     "H3K56ac",
+     "C17",
+     0.487731529
+    ],
+    [
+     "C18M33",
+     "H4K5ac",
+     "C18",
+     0.2393306501
+    ],
+    [
+     "C23M21",
+     "H3K4me2",
+     "C23",
+     0.7151248339
+    ],
+    [
+     "C27M06",
+     "H2BK120ac",
+     "C27",
+     0.5258888896
+    ],
+    [
+     "C32M34",
+     "H4K8ac",
+     "C32",
+     0.4087814605
+    ],
+    [
+     "C46M07",
+     "H2BK12ac",
+     "C46",
+     0.6321256887
+    ]
+   ]
+  }
+ },
+ "cap": {
+  "DNase-seq": {
+   "ceiling": null,
+   "n": 3,
+   "best_ceiling": null,
+   "best_mean_r2": 0.269290255687485,
+   "mean_r2": 0.269290255687485,
+   "reason": "no ceiling helps"
+  },
+  "H2BK120ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H2BK12ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3F3A": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K27ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K27me3": {
+   "ceiling": null,
+   "n": 2,
+   "best_ceiling": 10.0,
+   "best_mean_r2": 0.10076255104799206,
+   "mean_r2": 0.10066465783719658,
+   "reason": "no ceiling helps"
+  },
+  "H3K36me3": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K4me1": {
+   "ceiling": 10.0,
+   "n": 2,
+   "best_ceiling": 10.0,
+   "best_mean_r2": 0.21457492227475977,
+   "mean_r2": 0.21457492227475977,
+   "reason": "rule"
+  },
+  "H3K4me2": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K4me3": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K56ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K79me1": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H3K9me3": {
+   "ceiling": null,
+   "n": 5,
+   "best_ceiling": 5.0,
+   "best_mean_r2": 0.0864055474259976,
+   "mean_r2": 0.08561530281696307,
+   "reason": "no ceiling helps"
+  },
+  "H4K20me1": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H4K5ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  },
+  "H4K8ac": {
+   "ceiling": null,
+   "n": 1,
+   "best_ceiling": "",
+   "best_mean_r2": "",
+   "mean_r2": "",
+   "reason": "fewer than 2 fit targets"
+  }
+ },
+ "n_libraries": 24
+}

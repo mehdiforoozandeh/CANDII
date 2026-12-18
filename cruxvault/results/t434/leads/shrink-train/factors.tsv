@@ -1,4 +1,8 @@
 fit	group	rho	n_libraries	se	boot_lo	boot_hi	min	max	n_assays
+train_honest	sharp active	0.5653	26	0.0416	0.4857	0.6419	0.0014	0.8854	16
+train_honest	broad active	0.3845	11	0.0611	0.2647	0.4918	0.0039	0.6543	6
+train_honest	repressive	0.2893	7	0.0323	0.2346	0.3492	0.2008	0.4159	2
+train_honest	accessibility	0.6754	12	0.0546	0.5661	0.7709	0.2570	0.8854	5
 train_insample	sharp active	0.5617	8	0.0689	0.4348	0.6898	0.2706	0.8727	8
 train_insample	broad active	0.3767	6	0.0497	0.2815	0.4595	0.1902	0.4935	5
 train_insample	repressive	0.3155	7	0.0305	0.2644	0.3716	0.2308	0.4407	2
@@ -19,3 +23,7 @@ val_blend_3seeds_recipe	sharp active	0.7010	23	0.0246	0.6535	0.7465	0.4551	0.938
 val_blend_3seeds_recipe	broad active	0.5602	13	0.0484	0.4673	0.6479	0.2399	0.7970	5
 val_blend_3seeds_recipe	repressive	0.3123	6	0.0467	0.2173	0.3805	0.0902	0.4165	2
 val_blend_3seeds_recipe	accessibility	0.7339	13	0.0336	0.6699	0.7955	0.4551	0.9382	5
+train_honest_same_libraries	sharp active	0.5540	8	0.0687	0.4273	0.6838	0.2393	0.8810	8
+train_honest_same_libraries	broad active	0.3054	6	0.0816	0.1474	0.4428	0.0039	0.4996	5
+train_honest_same_libraries	repressive	0.2893	7	0.0323	0.2346	0.3492	0.2008	0.4159	2
+train_honest_same_libraries	accessibility	0.6021	6	0.0844	0.4372	0.7492	0.2570	0.8810	4

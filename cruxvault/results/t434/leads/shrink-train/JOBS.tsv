@@ -4,3 +4,6 @@ t434_shrink-train_probe_grid	fir	11511345	-	2	0:20:00	0.67	2026-12-18T11:23:05Z
 t434_shrink-train_probe_score	fir	11511569	0	2	0:10:00	0.33	2026-12-18T11:24:20Z
 t434_shrink-train_core_insample	fir	11514903	0-11%12	2	1:20:00	32.00	2026-12-18T12:01:03Z
 t434_shrink-train_grid_insample	fir	11524257	-	2	0:30:00	1.00	2026-12-18T13:25:26Z
+t434_shrink-train_core_fold	fir	11546789	0-23%12	2	1:20:00	64.00	2026-12-18T16:24:44Z
+t434_shrink-train_grid_fold	fir	11571189	-	2	0:45:00	1.50	2026-12-18T18:33:08Z
+t434_shrink-train_score	fir	11577210	0-42%24	2	0:08:00	11.47	2026-12-18T19:09:15Z
