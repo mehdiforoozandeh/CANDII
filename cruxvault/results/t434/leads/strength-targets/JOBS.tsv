@@ -2,3 +2,8 @@ name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_strength-targets_stats	fir	11512104	0-7	1	0:40:00	5.33	2026-12-18T11:30:43Z
 t434_strength-targets_merge	fir	11512106	-	1	0:15:00	0.25	2026-12-18T11:30:44Z
 t434_strength-targets_guard	fir	11512107	-	2	1:00:00	2.00	2026-12-18T11:30:45Z
+t434_strength-targets_gapprobe	fir	11514543	-	4	0:12:00	0.80	2026-12-18T11:59:56Z
+t434_strength-targets_trainprobe	fir	11515694	-	12	0:12:00	2.40	2026-12-18T12:08:22Z
+t434_strength-targets_gap_baseline_fold	fir	11515695	0-2	4	0:40:00	8.00	2026-12-18T12:08:23Z
+t434_strength-targets_sd	fir	11515696	-	1	0:06:00	0.10	2026-12-18T12:08:25Z
+t434_strength-targets_train_s0	fir	11516960	-	12	5:00:00	60.00	2026-12-18T12:19:36Z

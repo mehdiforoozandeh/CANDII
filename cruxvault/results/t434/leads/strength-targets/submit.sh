@@ -11,6 +11,7 @@ OPTS="--parsable --account=def-maxwl --gres=none --export=ALL --job-name=$NAME -
 OUT="$X/logs/${NAME}_%j.out"
 [ "$ARR" = - ] || { OPTS="$OPTS --array=$ARR"; OUT="$X/logs/${NAME}_%A_%a.out"; }
 [ "$DEP" = - ] || OPTS="$OPTS --dependency=$DEP --kill-on-invalid-dep=yes"
+OPTS="$OPTS ${SBATCH_EXTRA:-}"
 [ "$ENVS" = - ] && ENVS=""
 ID=$(ssh -o BatchMode=yes fir "cd $X && env $ENVS sbatch $OPTS --output=$OUT ${JOBSCRIPT:-$X/code/job.sh} $*" 2>/dev/null | tail -1 | cut -d';' -f1)
 [[ "$ID" =~ ^[0-9]+$ ]] || { echo "sbatch failed: $ID" >&2; exit 1; }
