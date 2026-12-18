@@ -54,3 +54,55 @@ All entries are dated 2026-12-18. Each entry gives the choice, the options, and 
 
 8. **Compute ledger.** Every job is in `JOBS.tsv` at its reserved CPU-h (tasks x CPUs x time
    limit). Jobs pack two libraries per task to cut the reserved slack.
+
+## Second assignment: the model share of the blend fitted on training libraries (2026-12-18)
+
+Written before any result of this assignment was read. The PI approved the assignment and raised
+the cap to 145 CPU-h (112.30 were reserved before it).
+
+9. **The ridge of a left-out library reads only libraries that the fold model fitted.** The
+   ridge (`tools/t434/fusion.py` `ridge`) is run with the fold's tables and the fold's cross-cell
+   average file. In those tables the 47 left-out libraries are validation rows, and the ridge's
+   store refuses every row that is not a training row (`tools/t406/xcell_regress.py` lines
+   96-153). So the same-cell inputs, the fit cell types, the nearest cell types and the
+   cross-cell mean all exclude the target and the other 46 left-out libraries. Options: the
+   unchanged tables (the target itself would then be a training row and is refused by
+   `target_of`; a patched version would let other left-out libraries in). Reason: the ridge and
+   the model then see exactly the same libraries, as they do for a validation experiment. One
+   difference from the recipe's ridge: the fold's average file holds the DNase-seq view without
+   deduplication (the model's own base view), where the recipe's file holds the deduplicated
+   view.
+10. **Share grid.** 0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 1.0 (share = weight of the model).
+    Blend rule: the recipe's (`fusion.blend_v`, in log1p of the core).
+11. **Render and measures.** The recipe's render at the library's recorded processing, mixed
+    control, no ceiling; the frozen scorer's eight board measures (`score_reference`) against the
+    library's official signal track on chr1, chr8, chr21.
+12. **The shrinkage factor is refitted for each share.** Reason: the factor is the mean
+    correlation of the render, and the correlation changes with the share; one fixed factor
+    would favor the share at which it was fitted. Rule: for share w and library i, the factor of
+    the mark group is the recipe's rule on the renders at share w of the left-out libraries of
+    OTHER cell types (no library's own correlation enters its own factor). Method: each render
+    is scored at three factors (1, 0.6, 0.3). Every squared-error measure is an exact quadratic
+    in the factor (the track is m + rho (x - m); the two top-1% sets and both correlations do not
+    change with a positive factor), so the measures at the refitted factor follow exactly. This
+    is step 2 of the earlier ranked list, done on the training side.
+13. **Selection statistic (fixed now).** A training library has no published rivals, so the
+    board mean does not exist for it. Statistic: for each library, the eight shares are ranked
+    on each of the eight measures, and the ranks are combined as the organizers do (sum over
+    measures of log(rank / 9), then ranked); the score of a share is its mean combined rank over
+    libraries. Best share = lowest mean combined rank. Secondary, reported: mean log ratio of
+    each error measure and mean difference of each correlation against share 0.25.
+14. **Uncertainty.** Bootstrap over libraries (10,000 draws): the distribution of the best
+    share, and the SE of the difference in mean combined rank between each share and the best
+    share. Per mark group too (the recipe's four groups). Libraries for which the ridge cannot
+    be fitted are reported and left out, because their blend equals the model at every share.
+15. **Decision rule (fixed now).** The recipe keeps share 0.25 unless the training-side optimum
+    excludes it at 2 SE: that is, unless the mean combined rank of share 0.25 minus that of the
+    best share is larger than 2 bootstrap SE of that paired difference. The same test is
+    reported for 0.625.
+16. **Known limit.** The fold model is one seed; the recipe blends a three-seed mean, which is
+    a better model, so the training-side optimum is biased toward the ridge (a lower model
+    share) relative to the recipe. Stated in the report; not corrected.
+17. **Budget plan.** Ridge: 8 tasks of 6 libraries, 5 CPUs (memory: up to 18 GB was measured for
+    the ridge), 25 min: 16.7 CPU-h. Scoring: 12 tasks of 4 libraries, 2 CPUs, 30 min: 12 CPU-h.
+    Total 28.7 of the 32.7 left. No probe: the budget does not allow one.
