@@ -1,0 +1,41 @@
+#!/bin/bash
+# t434 synthetic-libraries lead: feasibility measurements, no training. Runs ON Fir.
+# Code: the kit T434C30 (read-only repo code) plus the scripts of this folder under $X/code.
+#   job.sh libstats            per-library statistics, covariate identifiability, mixtures
+#   job.sh shortcut            array task i = PER libraries of the 89 step-1 libraries
+#SBATCH --account=def-maxwl
+#SBATCH --gres=none
+set -euo pipefail
+exec 2>&1
+MODE=${1:?mode}
+TASK=${SLURM_ARRAY_TASK_ID:-0}
+KIT=/project/def-maxwl/mforooz/onion_kit/T434C30
+X=/scratch/mforooz/t434/leads/synthetic-libraries
+RUN=/project/def-maxwl/mforooz/ONION/runs_t434/base_mm_nd_trainonly/seed0
+EV=/project/def-maxwl/mforooz/ONION/eval/eic_v1_3/evalset.json
+TABLES=/project/6014832/mforooz/ONION/tables/eic_v1_3
+T=${SLURM_CPUS_PER_TASK:-1}
+echo "=== t434 synthetic-libraries $MODE job ${SLURM_JOB_ID:-local} task $TASK host=$(hostname) $(date -u)"
+set +u; module load python/3.10.13; set -u
+virtualenv -q --no-download "$SLURM_TMPDIR/venv_kit"
+source "$SLURM_TMPDIR/venv_kit/bin/activate"
+pip install -q --no-index --upgrade pip
+pip install -q --no-index -r "$KIT/requirements-fir.txt"
+pip install -q --no-index --find-links "$KIT/wheels" -r "$KIT/requirements-pypi.txt"
+cd "$KIT"
+source "$KIT/slurm/_kit_pin.sh"
+export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=$T MKL_NUM_THREADS=$T \
+  OPENBLAS_NUM_THREADS=$T EIC_CLUSTER=fir
+export PYTHONPATH="$KIT/src:$KIT/tools:$KIT"
+case "$MODE" in
+  libstats)
+    python $X/code/libstats.py --tables $TABLES --mask /project/6014832/mforooz/ONION/genome/mask.h5 \
+      --defective $KIT/tools/onion_eval/defective_rows.tsv --out $X/libstats ${LIMIT:+--limit $LIMIT} ;;
+  shortcut)
+    PER=${PER:-15}
+    python $X/code/shortcut.py --calib-code $X/code --run "$RUN" --evalset "$EV" \
+      --libs $X/code/libs.tsv --task $((TASK * PER)) --n-tasks $PER --n-regions ${NREG:-24} \
+      --out $X/shortcut --threads $T ;;
+  *) echo "mode $MODE?" >&2; exit 2 ;;
+esac
+echo "=== done $(date -u)"
