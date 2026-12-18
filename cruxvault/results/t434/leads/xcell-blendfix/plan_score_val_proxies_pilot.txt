@@ -1,0 +1,1 @@
+score val - pilot chr1,chr8,chr21 22,23

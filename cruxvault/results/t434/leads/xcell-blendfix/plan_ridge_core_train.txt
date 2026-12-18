@@ -1,0 +1,10 @@
+ridge train core pilot chr1,chr8,chr21 0,1,2,3,4
+ridge train core pilot chr1,chr8,chr21 5,6,7,8,9
+ridge train core pilot chr1,chr8,chr21 10,11,12,13,14
+ridge train core pilot chr1,chr8,chr21 15,16,17,18,19
+ridge train core pilot chr1,chr8,chr21 20,21,22,23,24
+ridge train core pilot chr1,chr8,chr21 25,26,27,28,29
+ridge train core pilot chr1,chr8,chr21 30,31,32,33,34
+ridge train core pilot chr1,chr8,chr21 35,36,37,38,39
+ridge train core pilot chr1,chr8,chr21 40,41,42,43,44
+ridge train core pilot chr1,chr8,chr21 45,46

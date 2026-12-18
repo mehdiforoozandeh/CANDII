@@ -1,0 +1,47 @@
+# Decisions of the blend-fix lead (2026-12-18)
+
+All entries were written before any score of this lead existed, except where an entry says otherwise.
+
+1. **Sets.** Paired-end proxy set: the paired-end validation H3K9ac experiment (three-seed mean core), and the
+   left-out training libraries of the existing fold model whose run type is paired-ended or mixed and that have a
+   ridge prediction. Control set: the single-ended left-out training libraries with a ridge prediction (fold
+   model, seed 0, pilot chromosomes). Options: add in-sample paired-end training libraries (rejected: the
+   three-seed model fitted them). Reason: only never-fitted libraries give an honest test.
+2. **Candidate forms and their rules.** v_m is the model's core, v_r the ridge's core, blend(w) =
+   expm1(w log1p(v_m) + (1 - w) log1p(v_r)). All statistics are taken over the scored chromosomes pooled.
+   - `model`, `blend_0.625`, `blend_0.25`, `ridge`: today's forms at model share 1, 0.625, 0.25, 0.
+   - `coreridge`, `coreridge_blend_0.25`, `coreridge_blend_0.625`: the ridge refitted with every training count
+     track first moved to the core scale (single-end deduplicated tracks: Poisson inverse of the kept share,
+     mu0 = -2d ln(1 - mu / 2d), u = mu / 2d capped at 0.9; every track scaled to the reference extension
+     200 bp); the prediction is a core at d = 200 and the model's rendering applies the target's processing.
+   - `qmap_blend_0.25`, `qmap_blend_0.625`, `qmap_ridge`: shape from the blend, height from the model. The
+     bins take the model's own core values by the rank of the blended core (quantile map onto the model's core
+     distribution).
+   - `top1scale_blend_0.25`: the blend multiplied by one number so that the mean of its top 1% bins equals the
+     mean of the model's top 1% bins.
+   - `lowonly_blend_0.25`: the model's core in the model's top 5% bins, the blend elsewhere.
+   - Blend only for broad active and repressive marks: computed from `model` and `blend_0.25` by mark group.
+   - `matchedridge_blend_0.25`: the ridge fitted only on fit cells whose track of the target assay has the
+     target's run-type class (single-ended, or paired-ended/mixed). Run only on the proxies, because it is the
+     unchanged ridge for almost every single-ended target. Run type as a covariate is not identifiable: each of
+     the five regressors has one target library.
+   - Own forms: `meanfix_blend_0.25` (the ridge's core multiplied so that its mean equals the model's core
+     mean, then blended) and `qmapridge_blend_0.25` (the ridge quantile-mapped onto the model's core
+     distribution, then blended).
+   No form has a tuned hyperparameter. The fixed constants (5%, 1%, 0.9, 200 bp) were set here, before scoring.
+3. **Measures.** Correlation, best slope (covariance over the variance of the rendering), squared error over
+   the variance of the official track at the form's shrinkage factor, and the organizers' combined rank of the
+   forms among themselves on the frozen scorer's eight measures. Differences are paired per library with the
+   standard error over libraries.
+4. **Shrinkage factor of a form.** The recipe's rule (mean of max(r, 0) per mark group) applied to the
+   left-out training libraries of other cell types under that form. No validation experiment enters it. The
+   error measures are exact quadratics in the factor, so each form is scored at factors 1, 0.6 and 0.3.
+5. **Selection.** The best one or two forms are chosen on the training-library sets only (control set must not
+   lose to `blend_0.25` beyond one SE; paired-end proxies must not lose to `model`). The validation experiments
+   are scored after the choice.
+6. **Compute plan.** Stage 1 (about 52 CPU-h reserved): ridge refits and scores of the 47 left-out training
+   libraries and of the two validation experiments of the paired-end cell type. Stage 2: the pilot validation
+   board of the chosen forms. Reason for staging: the cap of 90 CPU-h counts reserved time.
+7. **Count-track check (added after the units probe, before any score).** The probe showed that one input
+   track of the paired-end validation cell type (H3K4me3, ENCSR539TKY) is near empty on chr8. A scan of every
+   pooled base training count track by chromosome was added (`scan.py`).

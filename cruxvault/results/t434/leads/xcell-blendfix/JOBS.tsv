@@ -1,0 +1,8 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_xcell-blendfix_units	fir	11602396	-	1	0:15:00	0.25	2026-12-18T21:31:36Z
+t434_xcell-blendfix_scan	fir	11602823	-	1	0:45:00	0.75	2026-12-18T21:34:20Z
+t434_xcell-blendfix_ridge_core_train	fir	11602825	0-9	5	0:22:00	18.33	2026-12-18T21:34:20Z
+t434_xcell-blendfix_ridge_proxies	fir	11602827	-	5	1:00:00	5.00	2026-12-18T21:34:20Z
+t434_xcell-blendfix_score_train	fir	11602828	0-11	2	0:45:00	18.00	2026-12-18T21:34:20Z
+t434_xcell-blendfix_score_valprox_pilot	fir	11602829	-	2	0:30:00	1.00	2026-12-18T21:34:20Z
+t434_xcell-blendfix_score_valprox_gw	fir	11602830	-	6	1:30:00	9.00	2026-12-18T21:34:20Z

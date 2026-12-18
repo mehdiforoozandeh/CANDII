@@ -1,0 +1,1 @@
+ridge train matched pilot chr1,chr8,chr21 2,11;ridge val base pilot chr1,chr8,chr21 22,23;ridge val core pilot chr1,chr8,chr21 22,23;ridge val matched pilot chr1,chr8,chr21 22,23
