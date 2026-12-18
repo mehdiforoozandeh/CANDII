@@ -1,2 +1,5 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_rendering_smoke	fir	11458821	0-1	2	0:40:00	3	2026-12-18T06:07:59Z
+t434_rendering_pilot	fir	11460655	2-42%20	1	0:18:00	13	2026-12-18T06:18:34Z
+t434_rendering_gwcheck	fir	11460671	0-1	2	0:12:00	1	2026-12-18T06:18:34Z
+t434_rendering_gwcheck2	fir	11461519	0-1	2	0:12:00	1	2026-12-18T06:24:59Z

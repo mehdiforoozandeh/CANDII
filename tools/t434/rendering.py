@@ -141,7 +141,8 @@ def render_all(task_id, store, chroms, kinds, patch, want_diag=False):
     from tools.t434 import recipe as R
     trow = target(task_id)
     tgt = trow["track"]
-    attrs, core = R.load_core(R.core_path(store, RUN, "arithmetic", "val", tgt), chroms)
+    cpath = R.core_path(store, RUN, "arithmetic", "val", tgt)
+    attrs, _ = R.load_core(cpath, chroms[:1])
     row = R.target_row_by_id(TABLES, trow["measurement_id"])
     proc = R.processing_for(row, "recorded")
     recipe = json.loads(Path(RECIPE).read_text())
@@ -159,15 +160,19 @@ def render_all(task_id, store, chroms, kinds, patch, want_diag=False):
         patch.kind = kind
         raw = {}
         t0 = time.time()
-        for c in chroms:
-            v, n, ctl = core[c]
+        for c in chroms:          # one chromosome of the core in memory at a time
+            v, n, ctl = R.load_core(cpath, [c])[1][c]
             patch.n = n
             raw[c] = R.render(v, n, ctl, proc, math.inf, R._avg_ctl(avg, c, cell))
             if want_diag and kind == "integer":
                 ml[c] = patch.last
+            patch.last = None
+            del v, n, ctl
         sc = np.concatenate([R._scored(raw[c].astype(np.float64), bl, c) for c in chroms])
         m = float(sc.mean())
-        out[kind] = {c: R.shrink(raw[c], m, rho).astype(np.float32) for c in chroms}
+        out[kind] = {}
+        for c in chroms:
+            out[kind][c] = R.shrink(raw.pop(c), m, rho).astype(np.float32)
         meta[f"m_{kind}"] = m
         log(f"{tgt} {kind}: rendered in {time.time() - t0:.0f} s (m {m:.4f}, rho {rho:.4f})")
     return out, ml, meta
