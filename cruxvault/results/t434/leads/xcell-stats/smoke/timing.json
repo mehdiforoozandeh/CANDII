@@ -1,0 +1,10 @@
+{
+ "meanstd": {
+  "average_s_per_window": 1.101749489704768,
+  "center_spread_s_per_window": 1.2648306488990784
+ },
+ "medianiqr": {
+  "average_s_per_window": 0.07036355137825012,
+  "center_spread_s_per_window": 1.0013611416021984
+ }
+}
