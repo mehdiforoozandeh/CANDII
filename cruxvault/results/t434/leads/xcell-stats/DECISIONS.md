@@ -110,3 +110,10 @@ score existed.
 22. **2026-12-19. Height table added (`height.tsv`) at the coordinator's request**, for the open
     check of a common peak-height shift in this week's retrains: per model the median best slope,
     the mean correlation of the unrendered core, and the mean of the top 1% of the core.
+23. **2026-12-19. Final tables on 43 experiments; amendment on squared error.** The coordinator's
+    height rule is written in `RESULT.md` as a dated amendment. Squared-error guards are reported as
+    provisional and decide nothing; a height-free squared error (at the best slope, 1 - r squared)
+    was added. No verdict depends on the amendment.
+24. **2026-12-19. The second-route check disagrees in sign for the mean and standard deviation
+    variant** (rendered correlation -0.0045, unrendered-core correlation +0.0086). Reported as "sign
+    not established"; the verdict "no measured value" does not depend on it.
