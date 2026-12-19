@@ -37,3 +37,17 @@ score existed.
 9. **2026-12-19. A cost probe before the genome-wide statistics build.** One job builds the
    statistics of chromosome 21 (1.5% of the genome) for all 35 assays. The genome-wide build is
    sized from its time.
+10. **2026-12-19. Cost probe result and the size of the genome-wide build.** The probe built the
+    statistics of chromosome 21 for all 35 assays in 85 s on 1 CPU (job log
+    `logs/t434_xcell-stats_timing_11727095.out` on Fir scratch), 516 MB. The recomputed sums
+    equaled the stored sums of the existing average in every bin (the builder refuses otherwise).
+    Chromosome 21 is about 1.5% of the genome, so the genome-wide build is about 1.6 CPU-h and
+    about 34 GB. Reserved: 12 array tasks of 3 assays, 1 CPU, 40 minutes each (8 CPU-h); the slowest
+    group of three is about 19 minutes by this scale. The cost is small against the cap, so the
+    build was submitted without a stop.
+11. **2026-12-19. Smoke jobs: one per variant, 6 CPUs, 40 minutes (4 CPU-h each), after the build.**
+    Each trains 300 steps, predicts one H3K9ac validation track on chromosome 21 and runs
+    `smoke_check.py`. The mean and standard deviation job also runs the dataset check
+    (`cross_stats.py check`: the reader against a direct computation on six random training
+    windows, with the ranges of the channels), times the new channels per window, and predicts the
+    stored baseline (seed 0) with this kit to prove the same code path.

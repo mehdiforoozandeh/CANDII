@@ -1,2 +1,5 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_xcell-stats_timing	fir	11727095	-	1	0:25:00	0.4	2026-12-19T08:38:38Z
+t434_xcell-stats_build	fir	11728136	0-11	1	0:40:00	8.0	2026-12-19T08:46:09Z
+t434_xcell-stats_smoke_meanstd	fir	11728139	-	6	0:40:00	4.0	2026-12-19T08:46:11Z
+t434_xcell-stats_smoke_medianiqr	fir	11728141	-	6	0:40:00	4.0	2026-12-19T08:46:12Z
