@@ -337,6 +337,13 @@ def cmd_smoke(a):
     submit(f"t434_hpo_{trial}", trial, 0, "smoke", build_config({}, SMOKE_WINDOWS), a.dry_run)
 
 
+def cmd_predcheck(a):
+    trial = a.trial
+    if not TRIAL_RE.match(trial):
+        sys.exit("bad trial id")
+    submit(f"t434_hpo_predcheck_{trial}", trial, 0, "predcheck", None, a.dry_run)
+
+
 def cmd_base(a):
     n, ratio = check_ceilings({})
     trial = f"r0_{next_n(0)}"
@@ -546,6 +553,8 @@ def main():
     s = sub.add_parser("selftest"); s.set_defaults(fn=cmd_selftest)
     s = sub.add_parser("smoke"); s.add_argument("--dry-run", action="store_true")
     s.set_defaults(fn=cmd_smoke)
+    s = sub.add_parser("predcheck"); s.add_argument("--trial", required=True)
+    s.add_argument("--dry-run", action="store_true"); s.set_defaults(fn=cmd_predcheck)
     s = sub.add_parser("base"); s.add_argument("--seed", type=int, required=True)
     s.add_argument("--dry-run", action="store_true"); s.set_defaults(fn=cmd_base)
     s = sub.add_parser("round"); s.add_argument("--round", type=int, required=True)

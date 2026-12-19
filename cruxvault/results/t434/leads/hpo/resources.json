@@ -17,6 +17,10 @@
   "fullscore": {
    "cpus": 12,
    "time": "4:00:00"
+  },
+  "predcheck": {
+   "cpus": 2,
+   "time": "0:25:00"
   }
  }
 }

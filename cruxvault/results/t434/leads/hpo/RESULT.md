@@ -69,3 +69,16 @@ Parameter count budget is 1.0 million unless stated. The model refits its width,
 | r1_8 | parameter budget 1.4 million | capacity check: a bigger model on the same windows |
 
 Submitted 2026-12-19 (job ids in JOBS.tsv). Parameter count and forward cost relative to base: r1_1 993,615 (1.00); r1_2 993,615 (1.00); r1_3 1,005,754 (0.96); r1_4 978,151 (1.05); r1_5 1,003,673 (1.18); r1_6 993,615 (1.00); r1_7 983,731 (0.93); r1_8 1,420,641 (1.26). Known risk: r1_8 may near the 2:45 limit if its node is slow.
+
+## Round 1 scores (`scores_round1.tsv`, proxy score = group-mean correlation, chr21, 43 experiments)
+Base seed 0: 0.5052; base seed 1: 0.5131; sigma 0.0056; a win is above 0.5052 + 0.0112 = 0.5164. Cost per trial measured: 6.5 to 8.6 CPU-h (prediction now 2,450 to 3,000 s).
+| trial | setting | score | gain vs base seed 0 | repressive log squared error (base 0.060, 0.054) | accessibility log squared error (base -0.184, -0.154) | verdict under rule 2 |
+|---|---|---|---|---|---|---|
+| r1_8 | 1.4M parameters | 0.5295 | +0.024 | 0.318 | -0.221 | correlation win; fails the squared-error guard |
+| r1_1 | learning rate 0.002 | 0.5224 | +0.017 | 0.226 | -0.236 | correlation win; fails the guard |
+| r1_3 | 3 transformer layers | 0.5199 | +0.015 | 0.443 | -0.210 | correlation win; fails the guard |
+| r1_6 | hidden share 0.4 to 0.9 | 0.5086 | +0.003 | 0.192 | -0.143 | tie |
+| r1_2 | weight decay 0.05 | 0.5045 | -0.001 | 0.052 | -0.185 | tie |
+| r1_7 | covariates at every site | 0.4992 | -0.006 | 0.232 | -0.220 | tie |
+| r1_5 | 3 levels | 0.4948 | -0.010 | 0.077 | -0.185 | tie (lower) |
+| r1_4 | kernel 9 | 0.4889 | -0.016 | 0.230 | -0.177 | lower, beyond noise |
