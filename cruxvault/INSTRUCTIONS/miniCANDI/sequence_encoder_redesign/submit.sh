@@ -46,5 +46,9 @@ case "${1:?code|smoke|full}" in
     RS=$(sub t434_dna-encoder_train_s0_resume "" 12 "$RESUME_H:00:00" "$(cap "12*$RESUME_H")" --mem=48000M $D=afterany:$TR $W/code/job.sh train)
     PR=$(sub t434_dna-encoder_predict "0-42%12" 2 "0:$PRED_MIN:00" "$(cap "43*2*$PRED_MIN/60")" --mem=8000M $D=afterok:$RS $W/code/job.sh predict)
     sub t434_dna-encoder_score "0-3" 2 0:25:00 3.3 --mem=8000M --dependency=afterany:$PR $W/code/job.sh score > /dev/null ;;
+  rerun)   # the two prediction tasks that hit the 22-minute limit, then their scoring task
+    C="$C,fc30556,fc30557"
+    PR=$(sub t434_dna-encoder_predict_rerun "34,39" 2 0:45:00 3.0 --mem=8000M $W/code/job.sh predict)
+    sub t434_dna-encoder_score_rerun "3" 2 0:25:00 0.8 --mem=8000M --dependency=afterany:$PR $W/code/job.sh score > /dev/null ;;
   *) echo "code, smoke or full" >&2; exit 2 ;;
 esac
