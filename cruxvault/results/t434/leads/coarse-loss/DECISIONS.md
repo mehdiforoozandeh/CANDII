@@ -160,3 +160,12 @@ All dated 2026-12-18. Each entry gives the choice, the options, and the reason.
     the first run's name to the retrain's seed 0, so the same `recipe_coarse.json` in the kit
     renders it. Options: a new recipe copy (needs a new kit, 8 minutes), or the link. The
     rendered values do not depend on the run name. Scores go to `scores/fixed_s0_chr21`.
+
+21. **The retrain's training job hit its 8 h limit (2026-12-19); nothing resubmitted.** Facts
+    from Fir (`sacct`, `run.json`, `log.jsonl` of the run): node fc30625, checkpoint at step
+    16,372 of 20,000 (130,976 windows), written one minute before the limit; 0.83 to 1.6 s per
+    step up to step 11,000, then 1.7 to 6.5 s per step. The job used 78.8 of its 96 CPU-h (82%),
+    the same share as the fast continuation job of the first run (86%), so the processes were
+    busy, not waiting: the node gave less work per CPU-second. The node had 186 of 192 CPUs
+    allocated. The cause is not proven. The chained chr21 array was cancelled by the scheduler
+    and the diagnostic failed on the missing predictions. The coordinator decides the resume.
