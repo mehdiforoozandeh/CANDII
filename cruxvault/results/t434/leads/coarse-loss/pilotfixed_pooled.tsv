@@ -1,0 +1,91 @@
+scale	group	n	measure	unit	mean_seeds	mean_coarse	effect	z	experiments_better	experiments_worse	seed_sd	s0	s1	s2
+25bp	all	43	mse	percent	3.385	3.756	10.8	0.9392	27	16	9.958	-6.17	11.49	-5.318
+25bp	all	43	gwcorr	difference	0.5738	0.5804	0.006571	1.843	26	17	0.003088	-0.0007533	-0.002641	0.003395
+25bp	all	43	gwspear	difference	0.2113	0.2217	0.01035	0.632	30	13	0.01419	-0.01638	0.008597	0.007778
+25bp	all	43	mse1obs	percent	279.7	282.4	1.519	0.1627	31	12	8.085	-3.959	9.301	-5.342
+25bp	all	43	mse1imp	percent	258.2	290.2	19.91	1.036	23	20	16.64	-11.77	19.04	-7.266
+25bp	sharp active	12	mse	percent	4.151	6.306	34.25	10.09	4	8	2.94	-2.456	-0.8024	3.258
+25bp	sharp active	12	gwcorr	difference	0.7161	0.7186	0.002534	9.606	6	6	0.0002285	-0.0002597	0.00017	8.964e-05
+25bp	sharp active	12	gwspear	difference	0.1458	0.1569	0.0111	1.077	7	5	0.008923	-0.005911	-0.004353	0.01026
+25bp	sharp active	12	mse1obs	percent	321.1	415.9	31.06	9.794	4	8	2.746	-2.297	-0.7448	3.041
+25bp	sharp active	12	mse1imp	percent	342.2	529.9	35.9	10.38	3	9	2.996	-2.081	-1.354	3.434
+25bp	broad active	13	mse	percent	3.473	3.102	1.74	0.04793	10	3	31.43	-16.69	36.25	-19.56
+25bp	broad active	13	gwcorr	difference	0.5338	0.5557	0.02186	4.481	12	1	0.004225	0.002691	-0.004869	0.002179
+25bp	broad active	13	gwspear	difference	0.1951	0.1982	0.003021	0.1107	9	4	0.02363	-0.02672	0.01815	0.008569
+25bp	broad active	13	mse1obs	percent	283.3	247.4	-10.95	-0.3817	11	2	24.84	-10.15	28.31	-18.16
+25bp	broad active	13	mse1imp	percent	252.9	222.2	7.522	0.1195	8	5	54.53	-33.27	62.93	-29.66
+25bp	repressive	6	mse	percent	1.428	1.412	6.627	26	5	1	0.2207	-0.2174	0.2238	-0.006404
+25bp	repressive	6	gwcorr	difference	0.2792	0.2824	0.00324	0.1129	4	2	0.02485	-0.02867	0.01545	0.01322
+25bp	repressive	6	gwspear	difference	0.1685	0.1725	0.004025	0.09965	4	2	0.03498	-0.03895	0.02871	0.01025
+25bp	repressive	6	mse1obs	percent	87.68	85.58	-4.522	-8.25	6	0	0.4747	0.4302	0.07902	-0.5093
+25bp	repressive	6	mse1imp	percent	22.18	20.7	16.87	4.125	4	2	3.542	-4.01	1.31	2.7
+25bp	accessibility	1	mse	percent	22.92	20.13	-12.95	-3.602	1	0	3.113	-1.803	3.595	-1.792
+25bp	accessibility	1	gwcorr	difference	0.6518	0.756	0.1042	0.8545	1	0	0.1057	0.1086	-0.1024	-0.006206
+25bp	accessibility	1	gwspear	difference	0.4906	0.5118	0.02115	6.115	1	0	0.002996	0.002771	-0.003179	0.0004073
+25bp	accessibility	1	mse1obs	percent	2262	1982	-13.16	-3.92	1	0	2.907	-1.424	3.345	-1.921
+25bp	accessibility	1	mse1imp	percent	2122	1886	-11.74	-3.667	1	0	2.774	-0.3577	2.935	-2.577
+25bp	other acetylation / H2A.Z	11	mse	percent	1.737	1.537	0.3633	0.1453	7	4	2.165	-1.434	2.49	-1.057
+25bp	other acetylation / H2A.Z	11	gwcorr	difference	0.6196	0.6054	-0.01416	-3.133	3	8	0.003914	-7.797e-05	-0.003875	0.003953
+25bp	other acetylation / H2A.Z	11	gwspear	difference	0.2999	0.3206	0.02068	4.045	9	2	0.004428	-0.004992	0.001538	0.003454
+25bp	other acetylation / H2A.Z	11	mse1obs	percent	155	130.7	-11.34	-3.299	9	2	2.977	-1.075	3.365	-2.29
+25bp	other acetylation / H2A.Z	11	mse1imp	percent	132.1	111.1	21.63	9.372	7	4	1.999	-2.218	0.5573	1.661
+1kb	all	43	mse	percent	1.974	2.306	14.23	0.95	27	16	12.97	-8.708	14.91	-6.202
+1kb	all	43	gwcorr	difference	0.7011	0.7068	0.005791	0.9816	22	21	0.005109	-0.004115	-0.001604	0.005719
+1kb	all	43	gwspear	difference	0.4649	0.4747	0.009815	0.4119	31	12	0.02064	-0.02329	0.01601	0.007276
+1kb	all	43	mse1obs	percent	158.2	167.1	10.11	0.759	28	15	11.54	-7.162	13.31	-6.151
+1kb	all	43	mse1imp	percent	142.4	171.1	23.17	1.059	25	18	18.95	-13.93	21.58	-7.657
+1kb	sharp active	12	mse	percent	2.614	4.343	38.51	6.07	4	8	5.494	-5.673	0.3766	5.296
+1kb	sharp active	12	gwcorr	difference	0.8019	0.8063	0.004348	6.234	5	7	0.000604	0.0003499	0.0003475	-0.0006974
+1kb	sharp active	12	gwspear	difference	0.35	0.3668	0.01684	1.066	9	3	0.01368	-0.01553	0.005247	0.01028
+1kb	sharp active	12	mse1obs	percent	200.8	283.6	35.43	5.388	4	8	5.695	-5.76	0.1331	5.627
+1kb	sharp active	12	mse1imp	percent	197.6	344.1	39.48	5.798	3	9	5.897	-5.935	0.07646	5.859
+1kb	broad active	13	mse	percent	2.613	2.29	3.037	0.06587	9	4	39.92	-22.23	46.09	-23.86
+1kb	broad active	13	gwcorr	difference	0.6597	0.6853	0.02552	2.971	10	3	0.007437	0.002175	-0.008283	0.006107
+1kb	broad active	13	gwspear	difference	0.4847	0.4871	0.002444	0.06036	7	6	0.03506	-0.04005	0.02514	0.01491
+1kb	broad active	13	mse1obs	percent	218	188	-7.129	-0.1648	10	3	37.45	-19.05	43.15	-24.1
+1kb	broad active	13	mse1imp	percent	197.9	172.2	8.517	0.1198	9	4	61.54	-37.37	71.03	-33.66
+1kb	repressive	6	mse	percent	0.9142	0.8968	14.49	10.1	5	1	1.243	-1.398	0.9782	0.4199
+1kb	repressive	6	gwcorr	difference	0.4486	0.4482	-0.0004282	-0.01156	3	3	0.03208	-0.03697	0.01643	0.02054
+1kb	repressive	6	gwspear	difference	0.4222	0.4318	0.009621	0.1585	5	1	0.05256	-0.05895	0.04194	0.01701
+1kb	repressive	6	mse1obs	percent	48.68	47.2	6.695	14.53	5	1	0.399	-0.08518	0.4347	-0.3495
+1kb	repressive	6	mse1imp	percent	13.91	13.1	14.1	2.529	5	1	4.828	-5.43	1.62	3.81
+1kb	accessibility	1	mse	percent	5.514	4.97	-10.29	-1.756	1	0	5.076	5.381	-0.6787	-4.702
+1kb	accessibility	1	gwcorr	difference	0.8029	0.8393	0.03647	0.8142	1	0	0.03879	0.04039	-0.03695	-0.003442
+1kb	accessibility	1	gwspear	difference	0.6985	0.7149	0.01643	1.766	1	0	0.008057	0.006868	0.002	-0.008868
+1kb	accessibility	1	mse1obs	percent	527	472.1	-10.92	-1.795	1	0	5.268	5.63	-0.8184	-4.811
+1kb	accessibility	1	mse1imp	percent	484.8	438.8	-9.827	-1.299	1	0	6.552	7.32	-2.003	-5.317
+1kb	other acetylation / H2A.Z	11	mse	percent	0.776	0.6299	3.064	1.044	8	3	2.543	-1.311	2.931	-1.619
+1kb	other acetylation / H2A.Z	11	gwcorr	difference	0.7683	0.7529	-0.01534	-3.064	3	8	0.004337	-0.002548	-0.00246	0.005008
+1kb	other acetylation / H2A.Z	11	gwspear	difference	0.569	0.5794	0.01036	1.169	9	2	0.007681	0.00476	0.004101	-0.008861
+1kb	other acetylation / H2A.Z	11	mse1obs	percent	67.2	52.98	6.653	6.069	8	3	0.9493	0.3314	0.7392	-1.071
+1kb	other acetylation / H2A.Z	11	mse1imp	percent	55.57	42.75	30.66	15.5	7	4	1.713	-1.502	-0.3636	1.866
+5kb	all	43	mse	percent	1.11	1.288	15.39	1.014	27	16	13.14	-9.336	15.02	-5.686
+5kb	all	43	gwcorr	difference	0.7543	0.7569	0.002575	0.3314	25	18	0.006728	-0.006399	-0.0006148	0.007014
+5kb	all	43	gwspear	difference	0.585	0.5979	0.01285	0.4866	27	16	0.02287	-0.02583	0.01767	0.008161
+5kb	all	43	mse1obs	percent	78.81	78.98	13.58	1.084	29	14	10.85	-7.72	12.41	-4.686
+5kb	all	43	mse1imp	percent	64.05	75.8	26.55	1.269	24	19	18.11	-13.47	20.59	-7.123
+5kb	sharp active	12	mse	percent	1.312	2.275	43.65	5.256	4	8	7.191	-7.975	1.986	5.989
+5kb	sharp active	12	gwcorr	difference	0.8271	0.8303	0.003138	3.759	6	6	0.0007231	0.0004593	-0.0008335	0.0003741
+5kb	sharp active	12	gwspear	difference	0.4707	0.4949	0.02423	1.148	7	5	0.01827	-0.02109	0.01025	0.01085
+5kb	sharp active	12	mse1obs	percent	86.26	113.9	37.37	4.911	5	7	6.59	-7.262	1.659	5.602
+5kb	sharp active	12	mse1imp	percent	68.55	132.1	46.1	4.507	3	9	8.858	-9.528	1.543	7.985
+5kb	broad active	13	mse	percent	1.751	1.534	5.704	0.1287	9	4	38.39	-22	44.33	-22.33
+5kb	broad active	13	gwcorr	difference	0.7259	0.7453	0.01937	2.185	10	3	0.007681	-0.00239	-0.006201	0.008591
+5kb	broad active	13	gwspear	difference	0.5856	0.5912	0.005639	0.1252	7	6	0.03901	-0.04465	0.02748	0.01716
+5kb	broad active	13	mse1obs	percent	138.2	118.8	-5.152	-0.1296	10	3	34.42	-20.69	39.74	-19.05
+5kb	broad active	13	mse1imp	percent	122.2	106.6	13.88	0.2047	9	4	58.72	-34.7	67.8	-33.11
+5kb	repressive	6	mse	percent	0.6529	0.6338	15.84	8.61	5	1	1.593	-1.794	1.249	0.5452
+5kb	repressive	6	gwcorr	difference	0.5286	0.5208	-0.007802	-0.2059	3	3	0.03282	-0.0378	0.01649	0.0213
+5kb	repressive	6	gwspear	difference	0.5503	0.5594	0.009028	0.1525	4	2	0.05127	-0.05785	0.03979	0.01807
+5kb	repressive	6	mse1obs	percent	28.25	27.33	15.27	10.22	5	1	1.294	-1.456	0.4366	1.019
+5kb	repressive	6	mse1imp	percent	7.907	7.492	10.74	3.033	5	1	3.067	-2.935	-0.249	3.184
+5kb	accessibility	1	mse	percent	1.194	1.118	-6.34	-0.5834	1	0	9.41	10.73	-3.866	-6.862
+5kb	accessibility	1	gwcorr	difference	0.8472	0.8541	0.006878	0.5959	1	0	0.009996	0.008416	-0.01105	0.002634
+5kb	accessibility	1	gwspear	difference	0.8026	0.8177	0.01516	1.575	1	0	0.008338	0.007528	0.001435	-0.008962
+5kb	accessibility	1	mse1obs	percent	94.86	87.98	-7.297	-0.7555	1	0	8.364	9.455	-3.021	-6.434
+5kb	accessibility	1	mse1imp	percent	78.59	78.47	0.6602	0.03702	0	1	15.44	17.33	-12.31	-5.016
+5kb	other acetylation / H2A.Z	11	mse	percent	0.3736	0.2934	-2.264	-0.5899	8	3	3.324	-1.792	3.836	-2.044
+5kb	other acetylation / H2A.Z	11	gwcorr	difference	0.8232	0.8106	-0.01263	-2.518	5	6	0.004343	-0.002841	-0.002158	0.004999
+5kb	other acetylation / H2A.Z	11	gwspear	difference	0.7082	0.719	0.01084	1.161	8	3	0.008082	0.005667	0.003588	-0.009254
+5kb	other acetylation / H2A.Z	11	mse1obs	percent	26.64	21.17	10.74	4.611	8	3	2.017	2.125	-0.2374	-1.888
+5kb	other acetylation / H2A.Z	11	mse1imp	percent	19.73	15.03	31.17	21.39	7	4	1.262	-1.232	-0.05819	1.29
