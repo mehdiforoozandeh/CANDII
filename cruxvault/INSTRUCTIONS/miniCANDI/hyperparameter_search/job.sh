@@ -47,8 +47,18 @@ case "$MODE" in
   smoke|trial)
     TG=$W/code/targets.tsv; [ "$MODE" = smoke ] && TG=$W/code/targets_smoke.tsv
     train
-    python -m tools.t434.core predict --kit "$KIT" --run "$RUN" --tables "$T13" --evalset "$EV" \
-      --split val --targets "$TG" --chroms chr21 --out "$W/cores"
+    # prediction: CPUS/2 processes of 2 threads, each takes every P-th target (same code path and
+    # same per-target result as one process; only the thread layout differs)
+    P=$((CPUS / 2)); N=$(($(wc -l < "$TG") - 1)); export OMP_NUM_THREADS=2
+    for w in $(seq 0 $((P - 1))); do
+      ( for i in $(seq "$w" "$P" $((N - 1))); do
+          python -m tools.t434.core predict --kit "$KIT" --run "$RUN" --tables "$T13" \
+            --evalset "$EV" --split val --targets "$TG" --task-id "$i" --chroms chr21 \
+            --out "$W/cores" || echo "PREDICT FAILED task $i"
+        done ) > "$W/logs/${RUNNAME}_s${SEED}_predict_$w.log" 2>&1 &
+    done
+    wait
+    export OMP_NUM_THREADS="$CPUS"
     lap predict
     python "$W/code/score_trial.py" "$KIT" "$TG" chr21 "$W/cores/$RUNNAME/seed$SEED/val" \
       "$W/score/$RUNNAME.tsv"
