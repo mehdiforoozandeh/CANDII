@@ -1,0 +1,49 @@
+subset	n	measure	variant	baseline_seed0	baseline_seed1	baseline_seed2	baseline_mean	seed_noise	variant_value	difference	difference_over_seed_noise	paired_to_seed0_mean	paired_to_seed0_se	n_better_than_seed0	squared_error_change_percent
+all	26	correlation_25bp	mean + standard deviation	0.55607	0.55116	0.55748	0.55491	0.00332	0.54960	-0.00530	-1.59914	-0.00646	0.00432	10	nan
+all	26	correlation_25bp	median + interquartile range	0.55607	0.55116	0.55748	0.55491	0.00332	0.54831	-0.00659	-1.98789	-0.00775	0.00578	11	nan
+all	26	correlation_1kb	mean + standard deviation	0.68258	0.68611	0.69272	0.68714	0.00515	0.67807	-0.00907	-1.76225	-0.00452	0.00476	12	nan
+all	26	correlation_1kb	median + interquartile range	0.68258	0.68611	0.69272	0.68714	0.00515	0.68097	-0.00617	-1.19937	-0.00162	0.00533	12	nan
+all	26	squared_error_25bp	mean + standard deviation	-0.09074	0.21743	-0.05558	0.02370	0.16869	-0.02083	-0.04453	-0.26400	0.06991	0.03830	12	-13.35419
+all	26	squared_error_25bp	median + interquartile range	-0.09074	0.21743	-0.05558	0.02370	0.16869	-0.05962	-0.08332	-0.49393	0.03112	0.05826	11	-16.65053
+all	26	squared_error_1kb	mean + standard deviation	-0.16623	0.18948	-0.12897	-0.03524	0.19551	-0.08571	-0.05047	-0.25814	0.08052	0.05186	13	-16.32364
+all	26	squared_error_1kb	median + interquartile range	-0.16623	0.18948	-0.12897	-0.03524	0.19551	-0.14752	-0.11228	-0.57430	0.01871	0.07674	12	-21.33917
+accessibility	1	correlation_25bp	mean + standard deviation	0.73334	0.52331	0.61298	0.62321	0.10539	0.70168	0.07847	0.74462	-0.03166	nan	0	nan
+accessibility	1	correlation_25bp	median + interquartile range	0.73334	0.52331	0.61298	0.62321	0.10539	0.62601	0.00280	0.02656	-0.10733	nan	0	nan
+accessibility	1	correlation_1kb	mean + standard deviation	0.81309	0.73421	0.76818	0.77183	0.03956	0.80994	0.03811	0.96334	-0.00315	nan	0	nan
+accessibility	1	correlation_1kb	median + interquartile range	0.81309	0.73421	0.76818	0.77183	0.03956	0.75736	-0.01447	-0.36563	-0.05573	nan	0	nan
+accessibility	1	squared_error_25bp	mean + standard deviation	-0.31966	-0.23097	-0.30381	-0.28481	0.04730	-0.31481	-0.03000	-0.63429	0.00485	nan	0	-3.02840
+accessibility	1	squared_error_25bp	median + interquartile range	-0.31966	-0.23097	-0.30381	-0.28481	0.04730	-0.27886	0.00595	0.12575	0.04079	nan	0	0.52097
+accessibility	1	squared_error_1kb	mean + standard deviation	-0.47377	-0.53010	-0.58971	-0.53119	0.05798	-0.51690	0.01429	0.24648	-0.04313	nan	1	1.32580
+accessibility	1	squared_error_1kb	median + interquartile range	-0.47377	-0.53010	-0.58971	-0.53119	0.05798	-0.50963	0.02156	0.37193	-0.03586	nan	1	2.06546
+broad active	8	correlation_25bp	mean + standard deviation	0.52375	0.51233	0.51776	0.51795	0.00571	0.50945	-0.00850	-1.48809	-0.01430	0.00788	3	nan
+broad active	8	correlation_25bp	median + interquartile range	0.52375	0.51233	0.51776	0.51795	0.00571	0.51865	0.00070	0.12332	-0.00510	0.00650	4	nan
+broad active	8	correlation_1kb	mean + standard deviation	0.65113	0.63425	0.64875	0.64471	0.00914	0.63387	-0.01084	-1.18666	-0.01726	0.00906	3	nan
+broad active	8	correlation_1kb	median + interquartile range	0.65113	0.63425	0.64875	0.64471	0.00914	0.64952	0.00481	0.52602	-0.00161	0.00774	4	nan
+broad active	8	squared_error_25bp	mean + standard deviation	0.06889	1.00771	0.01620	0.36426	0.55786	0.23931	-0.12496	-0.22400	0.17042	0.11296	3	-34.71387
+broad active	8	squared_error_25bp	median + interquartile range	0.06889	1.00771	0.01620	0.36426	0.55786	0.32630	-0.03796	-0.06805	0.25742	0.13359	3	-28.77966
+broad active	8	squared_error_1kb	mean + standard deviation	0.05369	1.12903	0.00208	0.39494	0.63627	0.25993	-0.13501	-0.21219	0.20623	0.15534	3	-40.49159
+broad active	8	squared_error_1kb	median + interquartile range	0.05369	1.12903	0.00208	0.39494	0.63627	0.34796	-0.04698	-0.07383	0.29427	0.18051	3	-35.01524
+other acetylation / H2A.Z	8	correlation_25bp	mean + standard deviation	0.61435	0.60340	0.61811	0.61195	0.00764	0.60918	-0.00278	-0.36323	-0.00517	0.00687	2	nan
+other acetylation / H2A.Z	8	correlation_25bp	median + interquartile range	0.61435	0.60340	0.61811	0.61195	0.00764	0.60286	-0.00910	-1.19007	-0.01149	0.00519	2	nan
+other acetylation / H2A.Z	8	correlation_1kb	mean + standard deviation	0.75757	0.75022	0.76411	0.75730	0.00695	0.75569	-0.00161	-0.23177	-0.00188	0.00520	3	nan
+other acetylation / H2A.Z	8	correlation_1kb	median + interquartile range	0.75757	0.75022	0.76411	0.75730	0.00695	0.75178	-0.00552	-0.79316	-0.00578	0.00599	2	nan
+other acetylation / H2A.Z	8	squared_error_25bp	mean + standard deviation	-0.32555	-0.26450	-0.30506	-0.29837	0.03107	-0.33462	-0.03625	-1.16661	-0.00906	0.01730	5	-3.81251
+other acetylation / H2A.Z	8	squared_error_25bp	median + interquartile range	-0.32555	-0.26450	-0.30506	-0.29837	0.03107	-0.30089	-0.00252	-0.08110	0.02466	0.01510	2	-0.51318
+other acetylation / H2A.Z	8	squared_error_1kb	mean + standard deviation	-0.50398	-0.40516	-0.46325	-0.45746	0.04967	-0.51766	-0.06019	-1.21198	-0.01368	0.03136	5	-6.69460
+other acetylation / H2A.Z	8	squared_error_1kb	median + interquartile range	-0.50398	-0.40516	-0.46325	-0.45746	0.04967	-0.48624	-0.02877	-0.57930	0.01775	0.03851	2	-3.71614
+repressive	4	correlation_25bp	mean + standard deviation	0.25283	0.32812	0.31299	0.29798	0.03983	0.26800	-0.02997	-0.75262	0.01518	0.01262	3	nan
+repressive	4	correlation_25bp	median + interquartile range	0.25283	0.32812	0.31299	0.29798	0.03983	0.27267	-0.02530	-0.63529	0.01985	0.01473	3	nan
+repressive	4	correlation_1kb	mean + standard deviation	0.40207	0.50064	0.48723	0.46332	0.05346	0.41714	-0.04618	-0.86383	0.01506	0.01808	3	nan
+repressive	4	correlation_1kb	median + interquartile range	0.40207	0.50064	0.48723	0.46332	0.05346	0.43036	-0.03296	-0.61648	0.02829	0.01617	4	nan
+repressive	4	squared_error_25bp	mean + standard deviation	-0.01162	-0.05385	-0.04995	-0.03847	0.02334	-0.01794	0.02054	0.87991	-0.00632	0.00624	3	2.05231
+repressive	4	squared_error_25bp	median + interquartile range	-0.01162	-0.05385	-0.04995	-0.03847	0.02334	-0.01950	0.01897	0.81278	-0.00789	0.01003	2	1.89255
+repressive	4	squared_error_1kb	mean + standard deviation	-0.06449	-0.15337	-0.15345	-0.12377	0.05134	-0.06941	0.05436	1.05881	-0.00492	0.00994	3	5.46072
+repressive	4	squared_error_1kb	median + interquartile range	-0.06449	-0.15337	-0.15345	-0.12377	0.05134	-0.07375	0.05002	0.97431	-0.00926	0.01750	2	5.00417
+sharp active	5	correlation_25bp	mean + standard deviation	0.72166	0.71373	0.70854	0.71464	0.00661	0.71339	-0.00125	-0.18942	-0.00827	0.00730	2	nan
+sharp active	5	correlation_25bp	median + interquartile range	0.72166	0.71373	0.70854	0.71464	0.00661	0.71347	-0.00117	-0.17744	-0.00819	0.01019	2	nan
+sharp active	5	correlation_1kb	mean + standard deviation	0.81124	0.80524	0.79813	0.80487	0.00657	0.80697	0.00209	0.31906	-0.00428	0.00955	3	nan
+sharp active	5	correlation_1kb	median + interquartile range	0.81124	0.80524	0.79813	0.80487	0.00657	0.80318	-0.00169	-0.25811	-0.00807	0.01253	2	nan
+sharp active	5	squared_error_25bp	mean + standard deviation	0.01204	0.03079	0.27387	0.10557	0.14606	0.12149	0.01592	0.10899	0.10944	0.05270	1	-1.09983
+sharp active	5	squared_error_25bp	median + interquartile range	0.01204	0.03079	0.27387	0.10557	0.14606	-0.27930	-0.38487	-2.63508	-0.29134	0.11325	4	-33.75727
+sharp active	5	squared_error_1kb	mean + standard deviation	0.00241	0.05583	0.30790	0.12205	0.16315	0.12560	0.00355	0.02174	0.12318	0.06697	1	-3.00670
+sharp active	5	squared_error_1kb	median + interquartile range	0.00241	0.05583	0.30790	0.12205	0.16315	-0.38494	-0.50699	-3.10741	-0.38735	0.15464	4	-41.78707

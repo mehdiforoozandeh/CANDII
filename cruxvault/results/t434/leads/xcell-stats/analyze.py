@@ -183,6 +183,22 @@ for o in E:
         row[f"correlation_of_core:{name}"] = o["_d"]["variants"][name]["r_core"]
     B.append(row)
 dump("by_experiment.tsv", B)
+# ------------------------------------------------------------ height shift check
+from statistics import median
+H = []
+for sub, f in cuts:
+    s = [o for o in E if f(o)]
+    for name in list(SEEDS) + ARMS_IN:
+        v = [o["_d"]["variants"][name] for o in s]
+        c = [o["_d"]["core"][name] for o in s]
+        H.append({"subset": sub, "n": len(s), "model": ARMS.get(name, name),
+                  "median_best_slope": median(x["best_slope"] for x in v),
+                  "mean_correlation_of_unrendered_core": mean(x["r_core"] for x in v),
+                  "mean_correlation_25bp": mean(x["r"] for x in v),
+                  "median_squared_error_over_variance": median(x["mse_over_var"] for x in v),
+                  "median_rendered_mean_over_measured_mean": median(x["mean_x"] / x["mean_y"] for x in v),
+                  "median_core_top1pct_mean": median(x["top1pct_mean"] for x in c)})
+dump("height.tsv", H)
 for r in V:
     print(r)
 for r in RV:

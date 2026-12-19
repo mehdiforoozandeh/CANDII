@@ -1,0 +1,31 @@
+subset	n	model	median_best_slope	mean_correlation_of_unrendered_core	mean_correlation_25bp	median_squared_error_over_variance	median_rendered_mean_over_measured_mean	median_core_top1pct_mean
+all	26	base_s0	0.93768	0.52540	0.55607	0.76763	0.80108	6.71109
+all	26	base_s1	0.83934	0.52606	0.55116	0.83732	0.87092	6.54517
+all	26	base_s2	0.87871	0.52005	0.55748	0.78883	0.79457	5.69137
+all	26	mean + standard deviation	0.85098	0.53166	0.54960	0.84748	0.81531	7.55877
+all	26	median + interquartile range	0.90745	0.52065	0.54831	0.79757	0.82933	6.98636
+accessibility	1	base_s0	3.30907	0.57550	0.73334	0.72640	0.58091	9.43826
+accessibility	1	base_s1	1.95715	0.45295	0.52331	0.79377	0.59960	13.75579
+accessibility	1	base_s2	2.20336	0.49226	0.61298	0.73800	0.64419	13.89737
+accessibility	1	mean + standard deviation	3.01526	0.55224	0.70168	0.72993	0.57833	10.61967
+accessibility	1	median + interquartile range	2.57289	0.49129	0.62601	0.75664	0.60417	12.63398
+broad active	8	base_s0	0.68615	0.50187	0.52375	0.94925	0.77279	4.19801
+broad active	8	base_s1	0.22474	0.52998	0.51233	2.17922	0.99086	6.49157
+broad active	8	base_s2	0.73505	0.49119	0.51776	0.86566	0.78877	5.21954
+broad active	8	mean + standard deviation	0.51257	0.50349	0.50945	1.02093	0.83681	5.06767
+broad active	8	median + interquartile range	0.46072	0.51051	0.51865	1.12787	0.86652	5.41582
+other acetylation / H2A.Z	8	base_s0	1.41043	0.58040	0.61435	0.73889	0.78791	7.63725
+other acetylation / H2A.Z	8	base_s1	1.92155	0.54915	0.60340	0.79341	0.74515	6.29389
+other acetylation / H2A.Z	8	base_s2	1.40825	0.56143	0.61811	0.74810	0.74832	6.31477
+other acetylation / H2A.Z	8	mean + standard deviation	1.10128	0.59347	0.60918	0.71845	0.78492	9.09353
+other acetylation / H2A.Z	8	median + interquartile range	1.56566	0.57779	0.60286	0.76526	0.78418	7.63384
+repressive	4	base_s0	1.26321	0.27387	0.25283	0.98534	0.82415	2.58191
+repressive	4	base_s1	1.27553	0.34116	0.32812	0.94935	0.80237	3.24285
+repressive	4	base_s2	1.28947	0.32897	0.31299	0.95474	0.81171	2.93800
+repressive	4	mean + standard deviation	1.15824	0.28556	0.26800	0.98401	0.79153	3.00340
+repressive	4	median + interquartile range	1.19316	0.28737	0.27267	0.98159	0.80137	3.02767
+sharp active	5	base_s0	0.69362	0.66625	0.72166	0.72983	0.92893	13.59685
+sharp active	5	base_s1	0.66466	0.64537	0.71373	0.72793	1.01981	13.68601
+sharp active	5	base_s2	0.56477	0.65841	0.70854	0.73712	0.97895	14.36053
+sharp active	5	mean + standard deviation	0.53866	0.67059	0.71339	0.91741	1.21288	15.27257
+sharp active	5	median + interquartile range	0.87790	0.63796	0.71347	0.67726	0.89491	12.51937
