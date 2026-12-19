@@ -1,0 +1,30 @@
+{
+ "branch_files": [
+  {
+   "copy": "sources/blendfix_gw_board.tsv",
+   "branch": "origin/exp/t434-lead-xcell-blendfix",
+   "path": "cruxvault/results/t434/leads/xcell-blendfix/tables/gw_board.tsv",
+   "commit": "cf6f67e393beed5f4b90afa23bf161b0a5ac0701"
+  },
+  {
+   "copy": "sources/blendfix_factors_gw.json",
+   "branch": "origin/exp/t434-lead-xcell-blendfix",
+   "path": "cruxvault/results/t434/leads/xcell-blendfix/factors_gw.json",
+   "commit": "cf6f67e393beed5f4b90afa23bf161b0a5ac0701"
+  },
+  {
+   "copy": "sources/blendfix_RESULT.md",
+   "branch": "origin/exp/t434-lead-xcell-blendfix",
+   "path": "cruxvault/results/t434/leads/xcell-blendfix/RESULT.md",
+   "commit": "cf6f67e393beed5f4b90afa23bf161b0a5ac0701"
+  },
+  {
+   "copy": "sources/diagnosis_RESULT.md",
+   "branch": "origin/exp/t434-lead-xcell-diagnosis",
+   "path": "cruxvault/results/t434/leads/xcell-diagnosis/RESULT.md",
+   "commit": "a1ad46a12d315731e24d559d7ed60d3ee62e4dc5"
+  }
+ ],
+ "longrun_copied_from": "cruxvault/INSTRUCTIONS/t434_final_recipe/run_state/longrun/{DECISIONS,LOG,STATE}.md",
+ "leaderboard_head": "69c9be28c2bf92ab0cb050b45d5cd3c37389c9bc"
+}
