@@ -106,3 +106,10 @@ All entries were written before any score of this lead existed, except where an 
     stated priority (shares third, recorded depth second). (e) The memory probe agreed with the stored board
     to 1.2e-7 relative, not exactly, because the probe held the ridge's core in single precision; the code now
     reads it in double precision as the stored path does, and a second probe checks exact agreement.
+
+## 13. Analysis of the genome-wide board (2026-12-19)
+
+- Choice: the board means of section 8 come from `analyze3.py`, which ranks each arm's per-experiment score files among the 10 published entries with the ranking code of the room-for-improvement analysis (`room_diag/board_analysis.py`). The two experiments filled by the cross-cell average take the stored values, as on every stored board. Options: wait for the frozen scorer's own `collect` job (pending in the queue at the time), or compute locally. Reason: the local route reproduces the stored boards (0.2557, 0.2957) and the diagnosis lead's four means, and the collect job stays as a later check.
+- Choice: the model-alone rows are the diagnosis lead's (uniform cap), not rescored at the run-type cap. Reason: the coordinator's instruction not to duplicate; the two caps differ on one validation experiment.
+- Choice: the recommended recipe leaves the shrinkage rule open. Options: training-fitted factors, no shrinkage. Reason: the validation board may not choose it, and the left-out training libraries split (squared error lower without shrinkage in 29 of 45 libraries, mean log ratio +0.024).
+- Choice: the decision rule of entry 11 is applied as written; the mean-matched blend at share 0.25 is confirmed.

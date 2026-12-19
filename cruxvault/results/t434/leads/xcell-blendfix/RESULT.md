@@ -251,7 +251,7 @@ Eleven of 43 validation ridges were refitted genome-wide without the defective H
 
 Evidence for it.
 - First of 11 on the validation board under every tested depth and shrinkage rule, 0.036 to 0.078 ahead of the best rival at the run-type cap, against a noise of 0.005.
-- Below the plain blend in every one of four paired comparisons (0.9 to 1.9 SE each), and ahead of it on 17 experiments against 7 at the run-type cap.
+- Below the plain blend in each of three paired comparisons (recorded depth, run-type cap, run-type cap without shrinkage; 0.9 to 1.9 SE each), and ahead of it on 17 experiments against 7 at the run-type cap.
 - It repairs the paired-end H3K9ac experiment (rank 5 to rank 1 or 2) without any number from the target, and never lost to the model alone on the three paired-end proxies of section 2.4.
 - No fitted parameter; the share was confirmed on training libraries; zero-shot use is unchanged (level 2 of the PI's scale).
 
