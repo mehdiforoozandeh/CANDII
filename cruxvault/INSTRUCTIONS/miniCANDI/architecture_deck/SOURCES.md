@@ -59,7 +59,7 @@ The cap is read where it lives: the `apply_tag_cap` step, called from `cmd_mater
 
 ## Not verified on the laptop
 
-- The number of cell types, assay types and libraries of the training set. The tables are on the cluster, and the run-state file no longer carries a library count, so slide 14 names no number.
+- **OWED, and the one gap that is a regression.** The size of the training set. Slide 14 named a library count until 2026-12-19, quoted from the run-state page; that page was rewritten without the count, and the count itself is now wrong, because the accessibility recovery adds 14 training experiments. The standing rule of the principal investigator is that every dataset is sized in cell types, assay types and measurements, so the slide must carry those three numbers and not a library count. What to do, once the table rebuild lands and a cluster is reachable: read the training split's cell types, assay types and measurements from the rebuilt table itself, never from a document; read the per-assay training-track counts with the accessibility assays broken out, because that is where the change is; write them into a file under `sources/` that `snapshot.py` refreshes, so the numbers stay bound to the table; restore the figure to slide 14 through `Q`; and delete this entry.
 - The accessibility counts of slide 25. They were read from the measurement table on the cluster and are quoted from the decisions register; nothing on the laptop can recount them.
 - The pending retrain on the fixed tables. No number in this deck comes from it.
 - Every board number. The deck copies the recorded values. No score was computed again.
