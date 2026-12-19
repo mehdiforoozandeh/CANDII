@@ -23,9 +23,9 @@ module implements the ones that do, and refuses the one that does not:
                         command line" (`--fused-store`), and the only genome-wide ridge in the
                         project is the validation board's, which is not built yet. The `blend`
                         command is therefore not written here; see ICC.md.
-  height: rho           DOES NOT carry over, and `cap` refuses a recipe that asks for it on a
-                        store. The recipe shrinks the RENDERED track toward its mean
-                        (`recipe.cmd_materialize`: shrink(render(...), m, rho)), and `render`
+  height: rho           Moot since 2026-12-19: the recipe shrinks nothing, and version 2 sets
+                        `height.rule` to "none". The refusal below stays for a version 1 recipe.
+                        rho shrank the RENDERED track toward its mean, and `render`
                         returns -log10 p, not counts. Shrinking a -log10 p track toward its mean
                         is not a map of the count mean, so the recipe's rho values (fitted on the
                         validation grid in signal space) have no meaning for a count NB. The
