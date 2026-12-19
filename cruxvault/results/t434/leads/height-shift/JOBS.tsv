@@ -1,3 +1,6 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_height-shift_fam1	fir	11803956		4	01:00:00	4.0	2026-12-19T16:28:01Z
 t434_height-shift_swap1	fir	11805655		4	01:00:00	4.0	2026-12-19T16:37:26Z
+t434_ctrl_train_s0	fir	11852184	-	12	8:00:00	96.00	2026-12-19T21:16:10Z
+t434_ctrl_core_s0	fir	11852186	0-7%8	2	1:45:00	28.00	2026-12-19T21:16:14Z
+t434_ctrl_fam	fir	11852208	-	4	0:50:00	3.33	2026-12-19T21:16:19Z
