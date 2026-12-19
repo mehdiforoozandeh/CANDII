@@ -1,0 +1,5 @@
+store	mean_abs_log2_scale	sd_log2_scale_over_targets	corr_abs_log2_scale_pit_dev	mean_target_pit_dev	mean_target_pit_dev_mean_rescaled	mean_target_pit_dev_subsample	mean_target_pit_dev_best_n_factor	median_best_log2_n_factor	share_targets_want_smaller_n	share_targets_want_larger_n	seed_var_log2_scale	target_var_log2_scale_of_seed_mean	seed_share_of_single_seed_var
+seed0	0.13543	0.17172	0.71384	0.04597	0.0366	0.04589	0.02787	-1.0	0.62791	0.25581	0.01579	0.02019	0.51405
+seed1	0.12797	0.19939	0.69785	0.04125	0.03091	0.04126	0.02772	-0.5	0.60465	0.32558	0.01579	0.02019	0.51405
+seed2	0.11206	0.13597	0.30792	0.04112	0.03315	0.04104	0.0293	0.0	0.46512	0.4186	0.01579	0.02019	0.51405
+ens3	0.10048	0.14457	0.57834	0.03888	0.03164	0.03882	0.026	-0.5	0.51163	0.32558	0.01579	0.02019	0.51405

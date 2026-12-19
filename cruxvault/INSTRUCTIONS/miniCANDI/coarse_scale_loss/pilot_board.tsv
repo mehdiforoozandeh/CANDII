@@ -1,0 +1,7 @@
+set	n	model_alone_true	seeds_projected_mean	seed_sd	s0	s1	s2
+all 45 (2 fills unchanged)	45	0.2957	0.2797	0.01915	0.272	0.3015	0.2656
+sharp active	12	0.2076	0.2116	0.007618	0.216	0.2028	0.216
+broad active	13	0.3833	0.3214	0.04683	0.3147	0.3712	0.2782
+repressive	6	0.3361	0.3366	0.008019	0.3458	0.3319	0.3319
+accessibility	1	0.1833	0.1833	0	0.1833	0.1833	0.1833
+other acetylation / H2A.Z	11	0.2447	0.2477	0.03869	0.2144	0.2902	0.2386

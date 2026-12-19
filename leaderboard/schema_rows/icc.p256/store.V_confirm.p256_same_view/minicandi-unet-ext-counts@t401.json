@@ -1,0 +1,181 @@
+{
+ "address": {
+  "panel": "V_confirm",
+  "regime": "icc.p256",
+  "scope": "p256_same_view",
+  "truth": "store"
+ },
+ "board": "icc.p256",
+ "date": "2026-12-08",
+ "family": "miniCANDI",
+ "kind": "model",
+ "label": "miniCANDI on extension counts (train only)",
+ "method": "minicandi-unet-ext-counts",
+ "metrics": {
+  "correction_crps_model": {
+   "mean": 0.8073080325934384,
+   "sd": 0.012849917845712244,
+   "values": [
+    0.8219219072220013,
+    0.7977770471913139,
+    0.802225143367
+   ]
+  },
+  "correction_crps_model_oracle_scaled": {
+   "mean": 0.7872971897648392,
+   "sd": 0.009535375047260776,
+   "values": [
+    0.7979263969876385,
+    0.7794949481868099,
+    0.7844702241200693
+   ]
+  },
+  "correction_crps_model_scale_error": {
+   "mean": 0.020010842828599218,
+   "sd": 0.0034608756659428165,
+   "values": [
+    0.02399551023436286,
+    0.01828209900450406,
+    0.017754919246930734
+   ]
+  },
+  "correction_gap_closed_vs_depth_only_never_trained": {
+   "mean": 3.054318744336129,
+   "sd": 0.19813992568161973,
+   "values": [
+    2.8255572371116737,
+    3.17194907613859,
+    3.165449919758123
+   ]
+  },
+  "count_crps": {
+   "mean": 1.2919205006988594,
+   "sd": 0.040231009012319456,
+   "values": [
+    1.336294777013608,
+    1.2578284565231206,
+    1.2816382685598502
+   ]
+  },
+  "count_crps_oracle_scaled": {
+   "mean": 1.209812566642688,
+   "sd": 0.010764473511891443,
+   "values": [
+    1.2221295071805616,
+    1.2022071610510514,
+    1.2051010316964508
+   ]
+  },
+  "count_crps_scale_error": {
+   "mean": 0.08210793405617178,
+   "sd": 0.02966687940961866,
+   "values": [
+    0.11416526983304642,
+    0.05562129547206935,
+    0.07653723686339957
+   ]
+  },
+  "count_crps_skill_vs_position_average": {
+   "mean": 0.27065124032294197,
+   "sd": 0.040231009012319324,
+   "values": [
+    0.2262769640081937,
+    0.3047432844986808,
+    0.2809334724619514
+   ]
+  },
+  "depth_law_abs_log2_error_never_trained": {
+   "mean": 0.1950847613321709,
+   "sd": 0.034587149603039866,
+   "values": [
+    0.23001516995908092,
+    0.19438770636594196,
+    0.1608514076714898
+   ]
+  },
+  "pit_deviation_pooled": {
+   "mean": 0.04311898023756727,
+   "sd": 0.007441365516150197,
+   "values": [
+    0.05134133098126223,
+    0.041168506587543896,
+    0.03684710314389571
+   ]
+  },
+  "pit_deviation_worst_stratum": {
+   "mean": 0.0990534252840989,
+   "sd": 0.0020306609727529876,
+   "values": [
+    0.10127288448483956,
+    0.09859874120004618,
+    0.09728865016741095
+   ]
+  },
+  "predicted_over_replicate_variance": {
+   "mean": 4.240163809390251,
+   "sd": 0.44702642179066565,
+   "values": [
+    4.160582724629835,
+    3.838272611158248,
+    4.721636092382671
+   ]
+  },
+  "r_spec": {
+   "mean": 0.37066797646842997,
+   "sd": 0.001809417553320462,
+   "values": [
+    0.3724324401551445,
+    0.3688167282134658,
+    0.3707547610366797
+   ]
+  },
+  "specific_variance_recovered_above_noise": {
+   "mean": 0.508225448595087,
+   "sd": 0.008663434821938524,
+   "values": [
+    0.4983265631030902,
+    0.5119242305452545,
+    0.5144255521369163
+   ]
+  },
+  "subset_pairs_gap_closed": {
+   "mean": 1.6715202713818453,
+   "sd": 0.03891020382399246,
+   "values": [
+    1.629137625567826,
+    1.7056262163110893,
+    1.6797969722666208
+   ]
+  }
+ },
+ "missing_metrics": [],
+ "n_seeds": 3,
+ "provenance": {
+  "builder": "tools/t434/board_rows.py icc",
+  "ckpt_sha256": [
+   "c9b0fe9361ea6f90d607adfc686e07d05ce52b953206922ac09808b51bfb3d8e",
+   "082c9dca0862990d2616270a9462abc06cdbff912febb9cc63f80d8eb36e8b22",
+   "ea2513aaff069790ae801a6583cb390a33451aa777854b28d4b7b684d2509393"
+  ],
+  "evalset_sha256": "4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb",
+  "runs": [
+   "/project/6014832/mforooz/ONION/runs_t401/rcp_combo_w2x_unet_ext/seed0",
+   "/project/6014832/mforooz/ONION/runs_t401/rcp_combo_w2x_unet_ext/seed1",
+   "/project/6014832/mforooz/ONION/runs_t401/rcp_combo_w2x_unet_ext/seed2"
+  ],
+  "score_jsons": [
+   "cruxvault/results/t408/scores/minicandi_seed0.json",
+   "cruxvault/results/t408/scores/minicandi_seed1.json",
+   "cruxvault/results/t408/scores/minicandi_seed2.json"
+  ],
+  "score_jsons_sha256": [
+   "d89e41144adaeafb6e18270a90ace3bf67103cc54a6d923b831f4c2f1cb42240",
+   "bdf12c1af3ec2573885c50ff2522e8d5ed7f35fe36e2fea3b15b8e2db5782d55",
+   "1ea26f28e5530c3cbbd8dfeaf42767abe549f2a17a7eb8a4709ddc1c3f4a4473"
+  ],
+  "tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+  "value_rule": "cruxvault/results/t408/summarize.py macro(); seed mean and sample SD"
+ },
+ "row_schema": "icc_v1",
+ "version": "t401"
+}

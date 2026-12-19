@@ -1,0 +1,11 @@
+trial	round	agent	seed	kind	config_sha	param_count	cost_ratio	job_name	params_json
+r0_1	0	base	0	trial	44136fa355b3678a	993615	1.000	t434_hpo_r0_1	{}
+r0_2	0	base	1	trial	44136fa355b3678a	993615	1.000	t434_hpo_r0_2	{}
+r1_1	1	agent0	0	trial	242f0b6c0fca792b	993615	1.000	t434_hpo_r1_1	{"lr": 0.002}
+r1_2	1	agent0	0	trial	70faf6effb4ac9d1	993615	1.000	t434_hpo_r1_2	{"weight_decay": 0.05}
+r1_3	1	agent0	0	trial	a80fd13d5515aa1a	1005754	0.963	t434_hpo_r1_3	{"n_attn_layers": 3}
+r1_4	1	agent0	0	trial	4e5d009bfc33731d	978151	1.048	t434_hpo_r1_4	{"conv_kernel": 9}
+r1_5	1	agent0	0	trial	660b45a912850122	1003673	1.175	t434_hpo_r1_5	{"n_levels": 3}
+r1_6	1	agent0	0	trial	6dbdd0becfa17e35	993615	1.000	t434_hpo_r1_6	{"mask_prob_hi": 0.9, "mask_prob_lo": 0.4}
+r1_7	1	agent0	0	trial	621f335ec23a1821	983731	0.934	t434_hpo_r1_7	{"film_placement": "all"}
+r1_8	1	agent0	0	trial	276abe28af6ac263	1420641	1.255	t434_hpo_r1_8	{"param_budget": 1400000.0}

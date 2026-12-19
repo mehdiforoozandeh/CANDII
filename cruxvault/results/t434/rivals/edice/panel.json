@@ -1,0 +1,1936 @@
+{
+ "run": "/project/def-maxwl/mforooz/ONION/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0",
+ "evalset": "/project/def-maxwl/mforooz/ONION/eval/eic_v1_3/evalset.json",
+ "evalset_sha256": "4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb",
+ "tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+ "rb": 16384,
+ "n_scored": 256,
+ "ref_depth": 37804091.064896084,
+ "tracks": [
+  {
+   "mid": "ENCSR000AMI.pooled.uniform.base",
+   "cell": "",
+   "assay": "chipseq-control",
+   "depth": 270548948.2665898
+  },
+  {
+   "mid": "ENCSR082SHT.pooled.uniform.base",
+   "cell": "C01",
+   "assay": "H3K27ac",
+   "depth": 15958694.258335354
+  },
+  {
+   "mid": "ENCSR163VJS.pooled.uniform.base",
+   "cell": "C01",
+   "assay": "chipseq-control",
+   "depth": 33208829.847022623
+  },
+  {
+   "mid": "ENCSR113MBR.pooled.uniform.base",
+   "cell": "C02",
+   "assay": "ATAC-seq",
+   "depth": 133722505.74633566
+  },
+  {
+   "mid": "ENCSR191FOV.pooled.uniform.se",
+   "cell": "C02",
+   "assay": "DNase-seq",
+   "depth": 168010986.05261087
+  },
+  {
+   "mid": "ENCSR177QFY.pooled.uniform.base",
+   "cell": "C02",
+   "assay": "H3K27ac",
+   "depth": 62901015.427805625
+  },
+  {
+   "mid": "ENCSR857XRG.pooled.uniform.base",
+   "cell": "C02",
+   "assay": "H3K36me3",
+   "depth": 75668081.62150732
+  },
+  {
+   "mid": "ENCSR406PCK.pooled.uniform.base",
+   "cell": "C02",
+   "assay": "H3K4me1",
+   "depth": 86426545.46068019
+  },
+  {
+   "mid": "ENCSR408ZEW.pooled.uniform.base",
+   "cell": "C02",
+   "assay": "H3K9me3",
+   "depth": 51932096.71529296
+  },
+  {
+   "mid": "ENCSR828HXJ.pooled.uniform.base",
+   "cell": "C02",
+   "assay": "chipseq-control",
+   "depth": 53864263.37952153
+  },
+  {
+   "mid": "ENCSR847AIA.pooled.uniform.base",
+   "cell": "C03",
+   "assay": "H3K27ac",
+   "depth": 19181529.3602859
+  },
+  {
+   "mid": "ENCSR218BPG.pooled.uniform.base",
+   "cell": "C03",
+   "assay": "H3K27me3",
+   "depth": 32575348.963770792
+  },
+  {
+   "mid": "ENCSR760LFY.pooled.uniform.base",
+   "cell": "C03",
+   "assay": "H3K36me3",
+   "depth": 23905250.760176867
+  },
+  {
+   "mid": "ENCSR207ZIA.pooled.uniform.base",
+   "cell": "C03",
+   "assay": "H3K4me1",
+   "depth": 27099070.573472314
+  },
+  {
+   "mid": "ENCSR715KGX.pooled.uniform.base",
+   "cell": "C03",
+   "assay": "H3K4me3",
+   "depth": 42012243.33815993
+  },
+  {
+   "mid": "ENCSR651IVN.pooled.uniform.base",
+   "cell": "C03",
+   "assay": "H3K9me3",
+   "depth": 16515724.055901052
+  },
+  {
+   "mid": "ENCSR960VLF.pooled.uniform.base",
+   "cell": "C03",
+   "assay": "chipseq-control",
+   "depth": 24977723.20884909
+  },
+  {
+   "mid": "ENCSR144NDE.pooled.native.base",
+   "cell": "C04",
+   "assay": "H3K27me3",
+   "depth": 26357540.47994683
+  },
+  {
+   "mid": "ENCSR786DQB.pooled.native.base",
+   "cell": "C04",
+   "assay": "H3K36me3",
+   "depth": 21668397.506308958
+  },
+  {
+   "mid": "ENCSR249AWJ.pooled.native.base",
+   "cell": "C04",
+   "assay": "H3K4me1",
+   "depth": 23005216.333994824
+  },
+  {
+   "mid": "ENCSR420IOA.pooled.native.base",
+   "cell": "C04",
+   "assay": "H3K4me3",
+   "depth": 22231665.096498273
+  },
+  {
+   "mid": "ENCSR495GRN.pooled.native.base",
+   "cell": "C04",
+   "assay": "H3K9me3",
+   "depth": 21318689.013988007
+  },
+  {
+   "mid": "ENCSR055YMD.pooled.native.base",
+   "cell": "C04",
+   "assay": "chipseq-control",
+   "depth": 26280120.717513397
+  },
+  {
+   "mid": "ENCSR000EMD.pooled.uniform.base",
+   "cell": "C05",
+   "assay": "DNase-seq",
+   "depth": 66283184.790760875
+  },
+  {
+   "mid": "ENCSR000DQB.pooled.uniform.base",
+   "cell": "C05",
+   "assay": "H3K4me3",
+   "depth": 38164049.03004188
+  },
+  {
+   "mid": "ENCSR000DQC.pooled.uniform.base",
+   "cell": "C05",
+   "assay": "chipseq-control",
+   "depth": 23423153.10033787
+  },
+  {
+   "mid": "ENCSR000ENE.pooled.uniform.base",
+   "cell": "C06",
+   "assay": "DNase-seq",
+   "depth": 56872150.60508109
+  },
+  {
+   "mid": "ENCSR000DTC.pooled.uniform.base",
+   "cell": "C06",
+   "assay": "H3K4me3",
+   "depth": 32196299.397851814
+  },
+  {
+   "mid": "ENCSR000DTB.pooled.uniform.base",
+   "cell": "C06",
+   "assay": "chipseq-control",
+   "depth": 20426023.427050862
+  },
+  {
+   "mid": "ENCSR000EMI.pooled.uniform.base",
+   "cell": "C07",
+   "assay": "DNase-seq",
+   "depth": 28975841.907266486
+  },
+  {
+   "mid": "ENCSR000DQL.pooled.uniform.base",
+   "cell": "C07",
+   "assay": "H3K27me3",
+   "depth": 27367010.750649124
+  },
+  {
+   "mid": "ENCSR000DQK.pooled.uniform.base",
+   "cell": "C07",
+   "assay": "H3K36me3",
+   "depth": 23260246.78361975
+  },
+  {
+   "mid": "ENCSR000DQM.pooled.uniform.base",
+   "cell": "C07",
+   "assay": "H3K4me3",
+   "depth": 23281875.31458587
+  },
+  {
+   "mid": "ENCSR000DQJ.pooled.uniform.base",
+   "cell": "C07",
+   "assay": "chipseq-control",
+   "depth": 13316818.718995515
+  },
+  {
+   "mid": "ENCSR000ENI.pooled.uniform.se",
+   "cell": "C08",
+   "assay": "DNase-seq",
+   "depth": 133009295.06985883
+  },
+  {
+   "mid": "ENCSR000DTH.pooled.uniform.base",
+   "cell": "C08",
+   "assay": "H3K4me3",
+   "depth": 19157022.500432413
+  },
+  {
+   "mid": "ENCSR000DTG.pooled.uniform.base",
+   "cell": "C08",
+   "assay": "chipseq-control",
+   "depth": 22811293.718029816
+  },
+  {
+   "mid": "ENCSR724GUS.pooled.native.base",
+   "cell": "C09",
+   "assay": "H3K27ac",
+   "depth": 26373574.791685633
+  },
+  {
+   "mid": "ENCSR702RZM.pooled.native.base",
+   "cell": "C09",
+   "assay": "H3K27me3",
+   "depth": 35166571.17292836
+  },
+  {
+   "mid": "ENCSR580WRV.pooled.native.base",
+   "cell": "C09",
+   "assay": "H3K36me3",
+   "depth": 53227219.11858555
+  },
+  {
+   "mid": "ENCSR223APP.pooled.native.base",
+   "cell": "C09",
+   "assay": "H3K4me3",
+   "depth": 19154515.29265514
+  },
+  {
+   "mid": "ENCSR333VFQ.pooled.native.base",
+   "cell": "C09",
+   "assay": "H3K9me3",
+   "depth": 19105121.952266127
+  },
+  {
+   "mid": "ENCSR405VDU.pooled.native.base",
+   "cell": "C09",
+   "assay": "chipseq-control",
+   "depth": 32148150.872735247
+  },
+  {
+   "mid": "ENCSR499IIR.pooled.native.base",
+   "cell": "C10",
+   "assay": "H3K27ac",
+   "depth": 31881667.55305906
+  },
+  {
+   "mid": "ENCSR449FFA.pooled.native.base",
+   "cell": "C10",
+   "assay": "H3K36me3",
+   "depth": 21500036.446389996
+  },
+  {
+   "mid": "ENCSR244MNY.pooled.native.base",
+   "cell": "C10",
+   "assay": "H3K4me1",
+   "depth": 42881875.50258423
+  },
+  {
+   "mid": "ENCSR787CAJ.pooled.native.base",
+   "cell": "C10",
+   "assay": "H3K4me3",
+   "depth": 19365014.34133566
+  },
+  {
+   "mid": "ENCSR749PIF.pooled.native.base",
+   "cell": "C10",
+   "assay": "chipseq-control",
+   "depth": 27504627.053774413
+  },
+  {
+   "mid": "ENCSR000EOA.pooled.uniform.base",
+   "cell": "C11",
+   "assay": "DNase-seq",
+   "depth": 48820159.180992685
+  },
+  {
+   "mid": "ENCSR000AQV.pooled.uniform.base",
+   "cell": "C12",
+   "assay": "H2AFZ",
+   "depth": 38564380.766531855
+  },
+  {
+   "mid": "ENCSR000ASX.pooled.uniform.base",
+   "cell": "C12",
+   "assay": "H3K27me3",
+   "depth": 46408507.68498904
+  },
+  {
+   "mid": "ENCSR000AQX.pooled.uniform.base",
+   "cell": "C12",
+   "assay": "H3K36me3",
+   "depth": 46178505.741651975
+  },
+  {
+   "mid": "ENCSR000AQY.pooled.uniform.base",
+   "cell": "C12",
+   "assay": "H3K4me1",
+   "depth": 40854531.36211839
+  },
+  {
+   "mid": "ENCSR000AQZ.pooled.uniform.base",
+   "cell": "C12",
+   "assay": "H3K4me2",
+   "depth": 26104211.321231112
+  },
+  {
+   "mid": "ENCSR564VIX.pooled.uniform.base",
+   "cell": "C12",
+   "assay": "H3K4me3",
+   "depth": 52752170.7855173
+  },
+  {
+   "mid": "ENCSR000ARB.pooled.uniform.base",
+   "cell": "C12",
+   "assay": "H3K79me2",
+   "depth": 48332082.21653153
+  },
+  {
+   "mid": "ENCSR000ARY.pooled.uniform.base",
+   "cell": "C12",
+   "assay": "H3K9ac",
+   "depth": 34752039.92310783
+  },
+  {
+   "mid": "ENCSR000ARZ.pooled.uniform.base",
+   "cell": "C12",
+   "assay": "H3K9me3",
+   "depth": 31755594.22806556
+  },
+  {
+   "mid": "ENCSR000ASA.pooled.uniform.base",
+   "cell": "C12",
+   "assay": "chipseq-control",
+   "depth": 51246782.730082594
+  },
+  {
+   "mid": "ENCSR324JDC.pooled.native.base",
+   "cell": "C13",
+   "assay": "H3K27ac",
+   "depth": 19617131.075984657
+  },
+  {
+   "mid": "ENCSR581UGC.pooled.native.base",
+   "cell": "C13",
+   "assay": "H3K27me3",
+   "depth": 10609279.289321879
+  },
+  {
+   "mid": "ENCSR372OTD.pooled.native.base",
+   "cell": "C13",
+   "assay": "H3K36me3",
+   "depth": 7483369.477216404
+  },
+  {
+   "mid": "ENCSR957UQS.pooled.native.base",
+   "cell": "C13",
+   "assay": "H3K4me3",
+   "depth": 23266890.1105358
+  },
+  {
+   "mid": "ENCSR061NWO.pooled.native.base",
+   "cell": "C13",
+   "assay": "H3K9ac",
+   "depth": 8627642.538465884
+  },
+  {
+   "mid": "ENCSR849NQE.pooled.native.base",
+   "cell": "C13",
+   "assay": "H3K9me3",
+   "depth": 19019712.81005528
+  },
+  {
+   "mid": "ENCSR770VVH.pooled.native.base",
+   "cell": "C13",
+   "assay": "chipseq-control",
+   "depth": 7476239.616845598
+  },
+  {
+   "mid": "ENCSR844DRI.pooled.uniform.base",
+   "cell": "C14",
+   "assay": "H3K36me3",
+   "depth": 18194783.64913906
+  },
+  {
+   "mid": "ENCSR730FLZ.pooled.uniform.base",
+   "cell": "C14",
+   "assay": "H3K4me1",
+   "depth": 37770769.24546367
+  },
+  {
+   "mid": "ENCSR097ORD.pooled.uniform.base",
+   "cell": "C14",
+   "assay": "H3K9ac",
+   "depth": 21029462.799188584
+  },
+  {
+   "mid": "ENCSR895IWH.pooled.uniform.base",
+   "cell": "C14",
+   "assay": "H3K9me3",
+   "depth": 20235936.197587833
+  },
+  {
+   "mid": "ENCSR103RGM.pooled.uniform.base",
+   "cell": "C14",
+   "assay": "chipseq-control",
+   "depth": 37145071.83840044
+  },
+  {
+   "mid": "ENCSR269SIA.pooled.uniform.se",
+   "cell": "C15",
+   "assay": "DNase-seq",
+   "depth": 197819631.82109147
+  },
+  {
+   "mid": "ENCSR000EMQ.pooled.uniform.base",
+   "cell": "C16",
+   "assay": "DNase-seq",
+   "depth": 79482554.41455914
+  },
+  {
+   "mid": "ENCSR000DQT.pooled.uniform.base",
+   "cell": "C16",
+   "assay": "H3K36me3",
+   "depth": 27863856.881457675
+  },
+  {
+   "mid": "ENCSR000DQV.pooled.uniform.base",
+   "cell": "C16",
+   "assay": "H3K4me3",
+   "depth": 25434588.03321924
+  },
+  {
+   "mid": "ENCSR000DQS.pooled.uniform.base",
+   "cell": "C16",
+   "assay": "chipseq-control",
+   "depth": 12151280.577642098
+  },
+  {
+   "mid": "ENCSR794OFW.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "DNase-seq",
+   "depth": 62283775.22839946
+  },
+  {
+   "mid": "ENCSR571IIS.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H2AFZ",
+   "depth": 8254860.261400136
+  },
+  {
+   "mid": "ENCSR848DUN.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H2BK120ac",
+   "depth": 82811048.75802372
+  },
+  {
+   "mid": "ENCSR364BKW.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H2BK12ac",
+   "depth": 38190395.980713025
+  },
+  {
+   "mid": "ENCSR739BZR.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H2BK15ac",
+   "depth": 49954918.06238624
+  },
+  {
+   "mid": "ENCSR462XRE.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H2BK20ac",
+   "depth": 48132302.07411946
+  },
+  {
+   "mid": "ENCSR161NON.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H2BK5ac",
+   "depth": 37614345.80199073
+  },
+  {
+   "mid": "ENCSR038PFD.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K18ac",
+   "depth": 24800857.070006683
+  },
+  {
+   "mid": "ENCSR326NQF.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K23me2",
+   "depth": 33572713.88342303
+  },
+  {
+   "mid": "ENCSR880SUY.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K27ac",
+   "depth": 24050883.618027993
+  },
+  {
+   "mid": "ENCSR928HYM.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K27me3",
+   "depth": 18775547.06191053
+  },
+  {
+   "mid": "ENCSR925LJZ.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K36me3",
+   "depth": 20969467.358606867
+  },
+  {
+   "mid": "ENCSR000ANA.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K4me1",
+   "depth": 23278797.483410265
+  },
+  {
+   "mid": "ENCSR322MEI.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K4me2",
+   "depth": 22185274.377113868
+  },
+  {
+   "mid": "ENCSR814XPE.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K4me3",
+   "depth": 74749939.53536215
+  },
+  {
+   "mid": "ENCSR768FWX.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K56ac",
+   "depth": 32076699.16987827
+  },
+  {
+   "mid": "ENCSR442DGE.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K79me1",
+   "depth": 27475007.060211547
+  },
+  {
+   "mid": "ENCSR301HRV.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K79me2",
+   "depth": 40316306.885502264
+  },
+  {
+   "mid": "ENCSR952GVX.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H3K9ac",
+   "depth": 22826407.98270438
+  },
+  {
+   "mid": "ENCSR675FLJ.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H4K5ac",
+   "depth": 40853505.133969605
+  },
+  {
+   "mid": "ENCSR891KGZ.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H4K8ac",
+   "depth": 10793981.282332046
+  },
+  {
+   "mid": "ENCSR858BOF.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "H4K91ac",
+   "depth": 47589718.20115129
+  },
+  {
+   "mid": "ENCSR131IUA.pooled.uniform.base",
+   "cell": "C17",
+   "assay": "chipseq-control",
+   "depth": 46947740.29375466
+  },
+  {
+   "mid": "ENCSR275ICP.pooled.uniform.se",
+   "cell": "C18",
+   "assay": "DNase-seq",
+   "depth": 172844178.69714326
+  },
+  {
+   "mid": "ENCSR265EDV.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H2AFZ",
+   "depth": 48236584.445552535
+  },
+  {
+   "mid": "ENCSR440BZV.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K14ac",
+   "depth": 39234573.37663271
+  },
+  {
+   "mid": "ENCSR294WUR.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K18ac",
+   "depth": 38666894.53706521
+  },
+  {
+   "mid": "ENCSR063WYJ.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K23me2",
+   "depth": 29731620.57436309
+  },
+  {
+   "mid": "ENCSR876RGF.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K27ac",
+   "depth": 33144002.341840778
+  },
+  {
+   "mid": "ENCSR792GCH.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K27me3",
+   "depth": 36186057.25085547
+  },
+  {
+   "mid": "ENCSR324UNL.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K36me3",
+   "depth": 20167696.600375053
+  },
+  {
+   "mid": "ENCSR230WNU.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K4ac",
+   "depth": 46786330.33599454
+  },
+  {
+   "mid": "ENCSR276HBK.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K4me1",
+   "depth": 35567374.15529285
+  },
+  {
+   "mid": "ENCSR043VGU.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K4me3",
+   "depth": 13415032.214165965
+  },
+  {
+   "mid": "ENCSR047TJL.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K56ac",
+   "depth": 29169058.520580847
+  },
+  {
+   "mid": "ENCSR280IFJ.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K79me1",
+   "depth": 29295395.850272965
+  },
+  {
+   "mid": "ENCSR879TAS.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K9ac",
+   "depth": 26672962.611478202
+  },
+  {
+   "mid": "ENCSR972SMV.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3K9me3",
+   "depth": 16522341.385695504
+  },
+  {
+   "mid": "ENCSR957GYL.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H3T11ph",
+   "depth": 28312208.5762726
+  },
+  {
+   "mid": "ENCSR554TZE.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H4K5ac",
+   "depth": 41465618.97640854
+  },
+  {
+   "mid": "ENCSR367JIO.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "H4K8ac",
+   "depth": 34007105.60891622
+  },
+  {
+   "mid": "ENCSR174MHI.pooled.uniform.base",
+   "cell": "C18",
+   "assay": "chipseq-control",
+   "depth": 23959133.850036874
+  },
+  {
+   "mid": "ENCSR620QNS.pooled.uniform.se",
+   "cell": "C19",
+   "assay": "DNase-seq",
+   "depth": 78281184.30678429
+  },
+  {
+   "mid": "ENCSR851EBF.pooled.uniform.base",
+   "cell": "C20",
+   "assay": "ATAC-seq",
+   "depth": 37024950.63814195
+  },
+  {
+   "mid": "ENCSR070CMW.pooled.uniform.se",
+   "cell": "C20",
+   "assay": "DNase-seq",
+   "depth": 80316732.11672208
+  },
+  {
+   "mid": "ENCSR854OXF.pooled.uniform.base",
+   "cell": "C20",
+   "assay": "H3K27ac",
+   "depth": 26753944.76201766
+  },
+  {
+   "mid": "ENCSR988JLN.pooled.uniform.base",
+   "cell": "C20",
+   "assay": "H3K27me3",
+   "depth": 49634841.634659186
+  },
+  {
+   "mid": "ENCSR500ZGF.pooled.uniform.base",
+   "cell": "C20",
+   "assay": "H3K36me3",
+   "depth": 94306774.73438157
+  },
+  {
+   "mid": "ENCSR438QZN.pooled.uniform.base",
+   "cell": "C20",
+   "assay": "H3K4me1",
+   "depth": 61735243.143969126
+  },
+  {
+   "mid": "ENCSR000XAA.pooled.uniform.base",
+   "cell": "C20",
+   "assay": "H3K9me3",
+   "depth": 45950494.18582905
+  },
+  {
+   "mid": "ENCSR526EXI.pooled.uniform.base",
+   "cell": "C20",
+   "assay": "chipseq-control",
+   "depth": 122793121.8275905
+  },
+  {
+   "mid": "ENCSR328UMC.pooled.uniform.base",
+   "cell": "C21",
+   "assay": "DNase-seq",
+   "depth": 27474316.91337365
+  },
+  {
+   "mid": "ENCSR000ENU.pooled.uniform.base",
+   "cell": "C22",
+   "assay": "DNase-seq",
+   "depth": 47844140.53090022
+  },
+  {
+   "mid": "ENCSR000DUO.pooled.uniform.base",
+   "cell": "C22",
+   "assay": "H3K4me3",
+   "depth": 17328211.428512502
+  },
+  {
+   "mid": "ENCSR000DUN.pooled.uniform.base",
+   "cell": "C22",
+   "assay": "chipseq-control",
+   "depth": 13125562.639501141
+  },
+  {
+   "mid": "ENCSR477RTP.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "DNase-seq",
+   "depth": 190276343.46853998
+  },
+  {
+   "mid": "ENCSR424ZJH.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H2AK5ac",
+   "depth": 30831485.736487437
+  },
+  {
+   "mid": "ENCSR038MKB.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H2AK9ac",
+   "depth": 48400822.00094394
+  },
+  {
+   "mid": "ENCSR210RXE.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H2BK120ac",
+   "depth": 36065174.997763716
+  },
+  {
+   "mid": "ENCSR274TJB.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H2BK15ac",
+   "depth": 38709603.699093476
+  },
+  {
+   "mid": "ENCSR054IRX.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H2BK20ac",
+   "depth": 34961163.875617705
+  },
+  {
+   "mid": "ENCSR248KRU.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H2BK5ac",
+   "depth": 51261080.39717071
+  },
+  {
+   "mid": "ENCSR283STF.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K14ac",
+   "depth": 47282795.92714909
+  },
+  {
+   "mid": "ENCSR383CBN.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K18ac",
+   "depth": 41398025.52204905
+  },
+  {
+   "mid": "ENCSR942NME.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K23ac",
+   "depth": 41766795.37647049
+  },
+  {
+   "mid": "ENCSR002YRE.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K27ac",
+   "depth": 37610964.387204595
+  },
+  {
+   "mid": "ENCSR431UUY.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K27me3",
+   "depth": 43843872.29821282
+  },
+  {
+   "mid": "ENCSR437ORF.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K36me3",
+   "depth": 31743967.004142825
+  },
+  {
+   "mid": "ENCSR039ZLS.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K4ac",
+   "depth": 39670095.59431757
+  },
+  {
+   "mid": "ENCSR831JSP.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K4me1",
+   "depth": 46070449.33476409
+  },
+  {
+   "mid": "ENCSR672XZZ.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K4me2",
+   "depth": 37804091.064896084
+  },
+  {
+   "mid": "ENCSR087PFU.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K4me3",
+   "depth": 26063484.82816963
+  },
+  {
+   "mid": "ENCSR066VKQ.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K56ac",
+   "depth": 14345980.300166868
+  },
+  {
+   "mid": "ENCSR579TJT.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K79me1",
+   "depth": 27911713.736563727
+  },
+  {
+   "mid": "ENCSR713QLX.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K79me2",
+   "depth": 34864879.2360903
+  },
+  {
+   "mid": "ENCSR580LZO.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K9me1",
+   "depth": 47743041.95708788
+  },
+  {
+   "mid": "ENCSR055ZZY.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H3K9me3",
+   "depth": 36502028.705715895
+  },
+  {
+   "mid": "ENCSR804SRO.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H4K20me1",
+   "depth": 35706786.76993634
+  },
+  {
+   "mid": "ENCSR706RRA.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H4K5ac",
+   "depth": 40122014.29262198
+  },
+  {
+   "mid": "ENCSR164RFI.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "H4K91ac",
+   "depth": 21800287.973801795
+  },
+  {
+   "mid": "ENCSR366WUE.pooled.uniform.base",
+   "cell": "C23",
+   "assay": "chipseq-control",
+   "depth": 39998875.77296915
+  },
+  {
+   "mid": "ENCSR921NMD.pooled.uniform.se",
+   "cell": "C24",
+   "assay": "DNase-seq",
+   "depth": 147707941.09488565
+  },
+  {
+   "mid": "ENCSR000APC.pooled.uniform.base",
+   "cell": "C24",
+   "assay": "H2AFZ",
+   "depth": 34356654.576000534
+  },
+  {
+   "mid": "ENCSR000AKP.pooled.uniform.base",
+   "cell": "C24",
+   "assay": "H3K27ac",
+   "depth": 90955273.20540409
+  },
+  {
+   "mid": "ENCSR000DWB.pooled.uniform.base",
+   "cell": "C24",
+   "assay": "H3K36me3",
+   "depth": 25916421.749765318
+  },
+  {
+   "mid": "ENCSR000EWC.pooled.uniform.base",
+   "cell": "C24",
+   "assay": "H3K4me1",
+   "depth": 26393177.77681708
+  },
+  {
+   "mid": "ENCSR000AKT.pooled.uniform.base",
+   "cell": "C24",
+   "assay": "H3K4me2",
+   "depth": 15394052.651102778
+  },
+  {
+   "mid": "ENCSR668LDD.pooled.uniform.base",
+   "cell": "C24",
+   "assay": "H3K4me3",
+   "depth": 57932226.52229882
+  },
+  {
+   "mid": "ENCSR000EVZ.pooled.uniform.base",
+   "cell": "C24",
+   "assay": "H3K9ac",
+   "depth": 38841506.17048094
+  },
+  {
+   "mid": "ENCSR000AKW.pooled.uniform.base",
+   "cell": "C24",
+   "assay": "H3K9me1",
+   "depth": 21088012.79570511
+  },
+  {
+   "mid": "ENCSR000APE.pooled.uniform.base",
+   "cell": "C24",
+   "assay": "H3K9me3",
+   "depth": 44470913.94766547
+  },
+  {
+   "mid": "ENCSR000AKX.pooled.uniform.base",
+   "cell": "C24",
+   "assay": "H4K20me1",
+   "depth": 22263254.40954
+  },
+  {
+   "mid": "ENCSR000AKY.pooled.uniform.base",
+   "cell": "C24",
+   "assay": "chipseq-control",
+   "depth": 32497404.95827527
+  },
+  {
+   "mid": "ENCSR499RMZ.pooled.uniform.base",
+   "cell": "C25",
+   "assay": "H2AFZ",
+   "depth": 80673772.7322335
+  },
+  {
+   "mid": "ENCSR955IXZ.pooled.uniform.base",
+   "cell": "C25",
+   "assay": "H3K27ac",
+   "depth": 100608903.25019878
+  },
+  {
+   "mid": "ENCSR474VGQ.pooled.uniform.base",
+   "cell": "C25",
+   "assay": "H3K27me3",
+   "depth": 68791024.71593225
+  },
+  {
+   "mid": "ENCSR835YBD.pooled.uniform.base",
+   "cell": "C25",
+   "assay": "H3K36me3",
+   "depth": 60955609.041724704
+  },
+  {
+   "mid": "ENCSR976JHS.pooled.uniform.base",
+   "cell": "C25",
+   "assay": "H3K4me1",
+   "depth": 95082090.55077736
+  },
+  {
+   "mid": "ENCSR539TKY.pooled.uniform.base",
+   "cell": "C25",
+   "assay": "H3K4me3",
+   "depth": 15298694.51137316
+  },
+  {
+   "mid": "ENCSR847UJW.pooled.uniform.base",
+   "cell": "C25",
+   "assay": "H3K79me2",
+   "depth": 84117628.77711357
+  },
+  {
+   "mid": "ENCSR790QWJ.pooled.uniform.base",
+   "cell": "C25",
+   "assay": "H4K20me1",
+   "depth": 64960361.95893104
+  },
+  {
+   "mid": "ENCSR720GSE.pooled.uniform.base",
+   "cell": "C25",
+   "assay": "chipseq-control",
+   "depth": 117997444.49398352
+  },
+  {
+   "mid": "ENCSR432GOP.pooled.uniform.base",
+   "cell": "C26",
+   "assay": "H3K4me3",
+   "depth": 41779221.44692771
+  },
+  {
+   "mid": "ENCSR010HMS.pooled.uniform.base",
+   "cell": "C26",
+   "assay": "chipseq-control",
+   "depth": 119835581.4575793
+  },
+  {
+   "mid": "ENCSR731QLJ.pooled.uniform.se",
+   "cell": "C27",
+   "assay": "DNase-seq",
+   "depth": 134716209.06886435
+  },
+  {
+   "mid": "ENCSR753RYH.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H2AK5ac",
+   "depth": 121770110.01133946
+  },
+  {
+   "mid": "ENCSR502IWF.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H2BK120ac",
+   "depth": 15997584.023107849
+  },
+  {
+   "mid": "ENCSR895YWA.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H2BK12ac",
+   "depth": 26029256.232618038
+  },
+  {
+   "mid": "ENCSR491CCY.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H2BK15ac",
+   "depth": 11134158.786911162
+  },
+  {
+   "mid": "ENCSR809CVZ.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H2BK5ac",
+   "depth": 37210296.027108885
+  },
+  {
+   "mid": "ENCSR719QMW.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H3K14ac",
+   "depth": 30131048.55067435
+  },
+  {
+   "mid": "ENCSR734MEM.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H3K23ac",
+   "depth": 23288647.97567235
+  },
+  {
+   "mid": "ENCSR013KEC.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H3K27ac",
+   "depth": 104719051.9142253
+  },
+  {
+   "mid": "ENCSR832JVP.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H3K27me3",
+   "depth": 129767600.09068619
+  },
+  {
+   "mid": "ENCSR824UNY.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H3K36me3",
+   "depth": 52731391.69212936
+  },
+  {
+   "mid": "ENCSR902EEI.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H3K4ac",
+   "depth": 18545815.57596601
+  },
+  {
+   "mid": "ENCSR065HOR.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H3K4me1",
+   "depth": 47374902.18964857
+  },
+  {
+   "mid": "ENCSR786GJM.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H3K4me2",
+   "depth": 52208629.71296195
+  },
+  {
+   "mid": "ENCSR501JET.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H3K4me3",
+   "depth": 22775614.33807113
+  },
+  {
+   "mid": "ENCSR746CUY.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H3K9me3",
+   "depth": 54321526.117282145
+  },
+  {
+   "mid": "ENCSR350YQC.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H4K8ac",
+   "depth": 28649469.34128557
+  },
+  {
+   "mid": "ENCSR509MHV.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "H4K91ac",
+   "depth": 31907094.077940743
+  },
+  {
+   "mid": "ENCSR843OBM.pooled.uniform.base",
+   "cell": "C27",
+   "assay": "chipseq-control",
+   "depth": 23005277.163241047
+  },
+  {
+   "mid": "ENCSR083STA.pooled.uniform.se",
+   "cell": "C28",
+   "assay": "DNase-seq",
+   "depth": 101232527.78142802
+  },
+  {
+   "mid": "ENCSR517CFV.pooled.native.base",
+   "cell": "C29",
+   "assay": "H3K27me3",
+   "depth": 17076972.997644763
+  },
+  {
+   "mid": "ENCSR160CPS.pooled.native.base",
+   "cell": "C29",
+   "assay": "H3K36me3",
+   "depth": 19895164.04825494
+  },
+  {
+   "mid": "ENCSR813ULW.pooled.native.base",
+   "cell": "C29",
+   "assay": "H3K4me1",
+   "depth": 19261272.420192644
+  },
+  {
+   "mid": "ENCSR287YDU.pooled.native.base",
+   "cell": "C29",
+   "assay": "H3K4me3",
+   "depth": 11870327.46810362
+  },
+  {
+   "mid": "ENCSR365DWX.pooled.native.base",
+   "cell": "C29",
+   "assay": "H3K9ac",
+   "depth": 9505570.071220802
+  },
+  {
+   "mid": "ENCSR674ANR.pooled.native.base",
+   "cell": "C29",
+   "assay": "chipseq-control",
+   "depth": 19761575.163057048
+  },
+  {
+   "mid": "ENCSR000FJH.pooled.uniform.base",
+   "cell": "C30",
+   "assay": "DNase-seq",
+   "depth": 58876076.897595756
+  },
+  {
+   "mid": "ENCSR559IFS.pooled.uniform.base",
+   "cell": "C31",
+   "assay": "H2AFZ",
+   "depth": 96769654.57083529
+  },
+  {
+   "mid": "ENCSR536SZD.pooled.uniform.base",
+   "cell": "C31",
+   "assay": "H3F3A",
+   "depth": 87022986.22132744
+  },
+  {
+   "mid": "ENCSR562JTY.pooled.uniform.base",
+   "cell": "C31",
+   "assay": "H3K36me3",
+   "depth": 105976013.39806007
+  },
+  {
+   "mid": "ENCSR011CSR.pooled.uniform.base",
+   "cell": "C31",
+   "assay": "H3K4me1",
+   "depth": 80097971.73105007
+  },
+  {
+   "mid": "ENCSR692HIO.pooled.uniform.base",
+   "cell": "C31",
+   "assay": "H3K4me2",
+   "depth": 100559567.76953913
+  },
+  {
+   "mid": "ENCSR082NQB.pooled.uniform.base",
+   "cell": "C31",
+   "assay": "H3K4me3",
+   "depth": 56117194.31366376
+  },
+  {
+   "mid": "ENCSR327OGS.pooled.uniform.base",
+   "cell": "C31",
+   "assay": "H3K9ac",
+   "depth": 68351343.97326745
+  },
+  {
+   "mid": "ENCSR409FGC.pooled.uniform.base",
+   "cell": "C31",
+   "assay": "chipseq-control",
+   "depth": 174657965.47715107
+  },
+  {
+   "mid": "ENCSR278FVO.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "DNase-seq",
+   "depth": 65931928.884962946
+  },
+  {
+   "mid": "ENCSR732NFR.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H2AK5ac",
+   "depth": 63367768.00929056
+  },
+  {
+   "mid": "ENCSR811NNT.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H2BK120ac",
+   "depth": 35547442.12743856
+  },
+  {
+   "mid": "ENCSR940RIU.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H2BK12ac",
+   "depth": 34027838.43437908
+  },
+  {
+   "mid": "ENCSR651SVZ.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H2BK5ac",
+   "depth": 23618404.985015936
+  },
+  {
+   "mid": "ENCSR182XTG.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H3K18ac",
+   "depth": 68741385.69280894
+  },
+  {
+   "mid": "ENCSR361LIU.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H3K23ac",
+   "depth": 43198992.31162596
+  },
+  {
+   "mid": "ENCSR799SRL.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H3K27ac",
+   "depth": 102033211.26555027
+  },
+  {
+   "mid": "ENCSR694LBI.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H3K27me3",
+   "depth": 98399189.52529103
+  },
+  {
+   "mid": "ENCSR256ESY.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H3K36me3",
+   "depth": 125918841.34853996
+  },
+  {
+   "mid": "ENCSR476FBL.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H3K4ac",
+   "depth": 55861079.52417987
+  },
+  {
+   "mid": "ENCSR486GWT.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H3K4me2",
+   "depth": 5587777.540436058
+  },
+  {
+   "mid": "ENCSR956CTX.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H3K4me3",
+   "depth": 134926179.87549073
+  },
+  {
+   "mid": "ENCSR570POG.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H3K79me1",
+   "depth": 17540471.44756556
+  },
+  {
+   "mid": "ENCSR626UPW.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H3K9ac",
+   "depth": 11865761.554457543
+  },
+  {
+   "mid": "ENCSR391WDE.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H3K9me3",
+   "depth": 131983679.42102155
+  },
+  {
+   "mid": "ENCSR277JAU.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H4K8ac",
+   "depth": 15549672.498516293
+  },
+  {
+   "mid": "ENCSR260CXF.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "H4K91ac",
+   "depth": 19674609.906645548
+  },
+  {
+   "mid": "ENCSR300BKE.pooled.uniform.base",
+   "cell": "C32",
+   "assay": "chipseq-control",
+   "depth": 35580637.02232745
+  },
+  {
+   "mid": "ENCSR859CZM.pooled.uniform.se",
+   "cell": "C33",
+   "assay": "DNase-seq",
+   "depth": 103713118.40602815
+  },
+  {
+   "mid": "ENCSR331RGM.pooled.uniform.base",
+   "cell": "C34",
+   "assay": "H2AFZ",
+   "depth": 46263445.16888786
+  },
+  {
+   "mid": "ENCSR447ZGY.pooled.uniform.base",
+   "cell": "C34",
+   "assay": "H3K27ac",
+   "depth": 36256019.94473138
+  },
+  {
+   "mid": "ENCSR243AIS.pooled.uniform.base",
+   "cell": "C34",
+   "assay": "H3K36me3",
+   "depth": 72592708.22990783
+  },
+  {
+   "mid": "ENCSR060WGK.pooled.uniform.base",
+   "cell": "C34",
+   "assay": "H3K4me1",
+   "depth": 28684602.566068623
+  },
+  {
+   "mid": "ENCSR850QKN.pooled.uniform.base",
+   "cell": "C34",
+   "assay": "H3K4me2",
+   "depth": 47115250.57341724
+  },
+  {
+   "mid": "ENCSR005SXO.pooled.uniform.base",
+   "cell": "C34",
+   "assay": "H3K4me3",
+   "depth": 41493916.051142864
+  },
+  {
+   "mid": "ENCSR347DAG.pooled.uniform.base",
+   "cell": "C34",
+   "assay": "H3K79me2",
+   "depth": 55251820.36360606
+  },
+  {
+   "mid": "ENCSR199KHR.pooled.uniform.base",
+   "cell": "C34",
+   "assay": "H3K9me2",
+   "depth": 84126414.80012316
+  },
+  {
+   "mid": "ENCSR389WWC.pooled.uniform.base",
+   "cell": "C34",
+   "assay": "H3K9me3",
+   "depth": 92607784.04636502
+  },
+  {
+   "mid": "ENCSR063AUO.pooled.uniform.base",
+   "cell": "C34",
+   "assay": "chipseq-control",
+   "depth": 107901284.24561402
+  },
+  {
+   "mid": "ENCSR788TRR.pooled.uniform.base",
+   "cell": "C35",
+   "assay": "ATAC-seq",
+   "depth": 106293974.30217643
+  },
+  {
+   "mid": "ENCSR244ZEJ.pooled.uniform.se",
+   "cell": "C35",
+   "assay": "DNase-seq",
+   "depth": 72633892.27490507
+  },
+  {
+   "mid": "ENCSR615HXA.pooled.native.base",
+   "cell": "C36",
+   "assay": "H3K27ac",
+   "depth": 21168068.15852143
+  },
+  {
+   "mid": "ENCSR866UQO.pooled.native.base",
+   "cell": "C36",
+   "assay": "H3K27me3",
+   "depth": 22685190.220285963
+  },
+  {
+   "mid": "ENCSR482QXO.pooled.native.base",
+   "cell": "C36",
+   "assay": "H3K4me1",
+   "depth": 20122207.27869306
+  },
+  {
+   "mid": "ENCSR368YPC.pooled.native.base",
+   "cell": "C36",
+   "assay": "H3K4me3",
+   "depth": 17969924.846129276
+  },
+  {
+   "mid": "ENCSR969DAF.pooled.native.base",
+   "cell": "C36",
+   "assay": "H3K9ac",
+   "depth": 30516188.456662577
+  },
+  {
+   "mid": "ENCSR980XMX.pooled.native.base",
+   "cell": "C36",
+   "assay": "H3K9me3",
+   "depth": 17187936.73124442
+  },
+  {
+   "mid": "ENCSR585UEE.pooled.native.base",
+   "cell": "C36",
+   "assay": "chipseq-control",
+   "depth": 23299026.281675264
+  },
+  {
+   "mid": "ENCSR763IDK.pooled.uniform.base",
+   "cell": "C37",
+   "assay": "H3K27ac",
+   "depth": 103982627.36380763
+  },
+  {
+   "mid": "ENCSR748RBT.pooled.uniform.base",
+   "cell": "C37",
+   "assay": "H3K4me3",
+   "depth": 65778780.54964506
+  },
+  {
+   "mid": "ENCSR113QDZ.pooled.uniform.base",
+   "cell": "C37",
+   "assay": "chipseq-control",
+   "depth": 102267658.59693997
+  },
+  {
+   "mid": "ENCSR987PNT.pooled.uniform.base",
+   "cell": "C38",
+   "assay": "H3K27ac",
+   "depth": 103583076.58761422
+  },
+  {
+   "mid": "ENCSR394DWD.pooled.uniform.base",
+   "cell": "C38",
+   "assay": "chipseq-control",
+   "depth": 148347106.88744432
+  },
+  {
+   "mid": "ENCSR700ILE.pooled.uniform.base",
+   "cell": "C39",
+   "assay": "DNase-seq",
+   "depth": 60786930.86176263
+  },
+  {
+   "mid": "ENCSR620WAR.pooled.uniform.se",
+   "cell": "C40",
+   "assay": "DNase-seq",
+   "depth": 131164895.38454817
+  },
+  {
+   "mid": "ENCSR000FEK.pooled.uniform.se",
+   "cell": "C41",
+   "assay": "DNase-seq",
+   "depth": 129530374.98871404
+  },
+  {
+   "mid": "ENCSR184LMY.pooled.uniform.se",
+   "cell": "C42",
+   "assay": "DNase-seq",
+   "depth": 89814584.26979662
+  },
+  {
+   "mid": "ENCSR092OFK.pooled.uniform.base",
+   "cell": "C43",
+   "assay": "DNase-seq",
+   "depth": 30551752.79114862
+  },
+  {
+   "mid": "ENCSR000EQB.pooled.uniform.se",
+   "cell": "C44",
+   "assay": "DNase-seq",
+   "depth": 120519414.0428208
+  },
+  {
+   "mid": "ENCSR210NKB.pooled.uniform.base",
+   "cell": "C45",
+   "assay": "ATAC-seq",
+   "depth": 71899943.6744933
+  },
+  {
+   "mid": "ENCSR978QUT.pooled.uniform.se",
+   "cell": "C45",
+   "assay": "DNase-seq",
+   "depth": 76127548.41969387
+  },
+  {
+   "mid": "ENCSR376JOC.pooled.uniform.base",
+   "cell": "C45",
+   "assay": "H3K9me3",
+   "depth": 88347301.84297493
+  },
+  {
+   "mid": "ENCSR215WNN.pooled.uniform.base",
+   "cell": "C45",
+   "assay": "chipseq-control",
+   "depth": 59497212.427417755
+  },
+  {
+   "mid": "ENCSR179CDH.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "DNase-seq",
+   "depth": 154862367.4542279
+  },
+  {
+   "mid": "ENCSR485OSV.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H2AFZ",
+   "depth": 18953820.394741323
+  },
+  {
+   "mid": "ENCSR427RFW.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H2AK5ac",
+   "depth": 55659457.830494165
+  },
+  {
+   "mid": "ENCSR355ZYK.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H2BK120ac",
+   "depth": 28833761.547183607
+  },
+  {
+   "mid": "ENCSR634IIF.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H2BK12ac",
+   "depth": 44390321.955873854
+  },
+  {
+   "mid": "ENCSR499CAZ.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H3K14ac",
+   "depth": 48127975.12719392
+  },
+  {
+   "mid": "ENCSR081JRM.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H3K18ac",
+   "depth": 46059060.85080826
+  },
+  {
+   "mid": "ENCSR425PQI.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H3K27ac",
+   "depth": 31376292.17632924
+  },
+  {
+   "mid": "ENCSR960CWQ.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H3K27me3",
+   "depth": 33245730.1197348
+  },
+  {
+   "mid": "ENCSR354UVU.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H3K4ac",
+   "depth": 34272545.28044098
+  },
+  {
+   "mid": "ENCSR035DUS.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H3K4me1",
+   "depth": 51804686.62708989
+  },
+  {
+   "mid": "ENCSR874WOB.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H3K4me3",
+   "depth": 41373075.6047708
+  },
+  {
+   "mid": "ENCSR213JMO.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H3K79me1",
+   "depth": 24643840.02232116
+  },
+  {
+   "mid": "ENCSR486PWP.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H3K79me2",
+   "depth": 36866839.02497823
+  },
+  {
+   "mid": "ENCSR815DXY.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H3K9ac",
+   "depth": 171667250.42010352
+  },
+  {
+   "mid": "ENCSR044WCY.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H3K9me3",
+   "depth": 43369923.84404893
+  },
+  {
+   "mid": "ENCSR960JPH.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H4K12ac",
+   "depth": 30162056.47936408
+  },
+  {
+   "mid": "ENCSR888MKB.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "H4K8ac",
+   "depth": 33049576.132961586
+  },
+  {
+   "mid": "ENCSR648VOG.pooled.uniform.base",
+   "cell": "C46",
+   "assay": "chipseq-control",
+   "depth": 48058733.316589236
+  },
+  {
+   "mid": "ENCSR490JVQ.pooled.uniform.se",
+   "cell": "C47",
+   "assay": "DNase-seq",
+   "depth": 81686380.54486299
+  },
+  {
+   "mid": "ENCSR738SXD.pooled.uniform.base",
+   "cell": "C47",
+   "assay": "H3K27ac",
+   "depth": 25605138.703987673
+  },
+  {
+   "mid": "ENCSR208WDY.pooled.uniform.base",
+   "cell": "C47",
+   "assay": "H3K4me3",
+   "depth": 53675525.61479103
+  },
+  {
+   "mid": "ENCSR422TGJ.pooled.uniform.base",
+   "cell": "C47",
+   "assay": "chipseq-control",
+   "depth": 46707099.44113596
+  },
+  {
+   "mid": "ENCSR813CKU.pooled.uniform.base",
+   "cell": "C48",
+   "assay": "DNase-seq",
+   "depth": 55887155.520907626
+  },
+  {
+   "mid": "ENCSR449TNC.pooled.uniform.base",
+   "cell": "C48",
+   "assay": "H3K36me3",
+   "depth": 16446717.183348615
+  },
+  {
+   "mid": "ENCSR632OWD.pooled.uniform.base",
+   "cell": "C48",
+   "assay": "H3K4me3",
+   "depth": 18988809.034309752
+  },
+  {
+   "mid": "ENCSR264DYL.pooled.uniform.base",
+   "cell": "C48",
+   "assay": "chipseq-control",
+   "depth": 59600897.46327778
+  },
+  {
+   "mid": "ENCSR237WJY.pooled.uniform.se",
+   "cell": "C49",
+   "assay": "DNase-seq",
+   "depth": 99885006.64224246
+  },
+  {
+   "mid": "ENCSR249INE.pooled.uniform.base",
+   "cell": "C49",
+   "assay": "H3K27ac",
+   "depth": 78318864.99423236
+  },
+  {
+   "mid": "ENCSR979XBX.pooled.uniform.base",
+   "cell": "C49",
+   "assay": "chipseq-control",
+   "depth": 142893818.90656307
+  },
+  {
+   "mid": "ENCSR718BTD.pooled.uniform.base",
+   "cell": "C50",
+   "assay": "H3K27ac",
+   "depth": 41623913.28965915
+  },
+  {
+   "mid": "ENCSR258UUX.pooled.uniform.base",
+   "cell": "C50",
+   "assay": "H3K4me3",
+   "depth": 45749730.30559619
+  },
+  {
+   "mid": "ENCSR620XWM.pooled.uniform.base",
+   "cell": "C50",
+   "assay": "chipseq-control",
+   "depth": 50328066.85808059
+  },
+  {
+   "mid": "ENCSR000EQL.pooled.uniform.base",
+   "cell": "C51",
+   "assay": "DNase-seq",
+   "depth": 64045010.98299735
+  },
+  {
+   "mid": "ENCSR000DXU.pooled.uniform.base",
+   "cell": "C51",
+   "assay": "H3K4me3",
+   "depth": 30565610.271404978
+  },
+  {
+   "mid": "ENCSR000DXV.pooled.uniform.base",
+   "cell": "C51",
+   "assay": "chipseq-control",
+   "depth": 14642141.12950474
+  }
+ ],
+ "cells": [
+  "",
+  "C01",
+  "C02",
+  "C03",
+  "C04",
+  "C05",
+  "C06",
+  "C07",
+  "C08",
+  "C09",
+  "C10",
+  "C11",
+  "C12",
+  "C13",
+  "C14",
+  "C15",
+  "C16",
+  "C17",
+  "C18",
+  "C19",
+  "C20",
+  "C21",
+  "C22",
+  "C23",
+  "C24",
+  "C25",
+  "C26",
+  "C27",
+  "C28",
+  "C29",
+  "C30",
+  "C31",
+  "C32",
+  "C33",
+  "C34",
+  "C35",
+  "C36",
+  "C37",
+  "C38",
+  "C39",
+  "C40",
+  "C41",
+  "C42",
+  "C43",
+  "C44",
+  "C45",
+  "C46",
+  "C47",
+  "C48",
+  "C49",
+  "C50",
+  "C51"
+ ],
+ "assays": [
+  "ATAC-seq",
+  "DNase-seq",
+  "H2AFZ",
+  "H2AK5ac",
+  "H2AK9ac",
+  "H2BK120ac",
+  "H2BK12ac",
+  "H2BK15ac",
+  "H2BK20ac",
+  "H2BK5ac",
+  "H3F3A",
+  "H3K14ac",
+  "H3K18ac",
+  "H3K23ac",
+  "H3K23me2",
+  "H3K27ac",
+  "H3K27me3",
+  "H3K36me3",
+  "H3K4ac",
+  "H3K4me1",
+  "H3K4me2",
+  "H3K4me3",
+  "H3K56ac",
+  "H3K79me1",
+  "H3K79me2",
+  "H3K9ac",
+  "H3K9me1",
+  "H3K9me2",
+  "H3K9me3",
+  "H3T11ph",
+  "H4K12ac",
+  "H4K20me1",
+  "H4K5ac",
+  "H4K8ac",
+  "H4K91ac",
+  "chipseq-control"
+ ],
+ "n_bins": 4456448,
+ "panel_seconds": 19.8,
+ "nonfinite": 0
+}

@@ -1,0 +1,49 @@
+{
+ "address": {
+  "panel": "B_",
+  "regime": "eic.challenge",
+  "scope": "genome-wide",
+  "truth": "challenge"
+ },
+ "board": "eic.challenge",
+ "combined_rank": 24.0,
+ "date": "2026-12-14",
+ "floored_mean_raw_r2": null,
+ "kind": "entrant",
+ "label": "Avocado",
+ "look_id": null,
+ "median_gwcorr": 0.38169397898,
+ "median_nmse": null,
+ "method": "eic2019-avocado",
+ "mse1obs_median_rank": 18.0,
+ "n_entries": 25,
+ "position": 24,
+ "position_range": [
+  24,
+  24
+ ],
+ "provenance": {
+  "board_stats_py_sha256": "71953efb619f7b08e8066da140ee56851e424542176ef2ba1fc61cec124e8cfc",
+  "bootstrap_ranks": [
+   24.0,
+   24.0,
+   24.0,
+   24.0,
+   24.0,
+   24.0,
+   24.0,
+   24.0,
+   24.0,
+   24.0
+  ],
+  "builder": "tools/t434/board_rows.py entrants",
+  "n_experiments": 51,
+  "position_rule": "eic_score.global_ranks over the published entrants alone (measures: mse gwcorr gwspear mseprom msegene mseenh msevar mse1obs mse1imp); position_range = [best, worst] bootstrap rank, a tie spanning its whole tie group",
+  "published": "nibi:/project/def-maxwl/mforooz/ONION/eic/published/13059_2023_2915_MOESM2_ESM.csv",
+  "published_sha256": "48ad2e8da394034eab61e6c40e4e96e4fa2ee9ebb1295711f3423f211dbff7b1"
+ },
+ "row_schema": "eic_position_v1",
+ "team_id": "0",
+ "version": "published-2023",
+ "view": "moesm2"
+}

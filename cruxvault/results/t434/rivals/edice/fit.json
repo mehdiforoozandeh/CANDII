@@ -1,0 +1,258 @@
+{
+ "method": "one NB size per assay, ML with the rival's mean held fixed (onion_eval.baselines._fit_size), on the eval set's fit_regions",
+ "targets": "every scored item target (all regimes) and control target",
+ "fit_on_defective_rows": {},
+ "split": "val",
+ "pred": "/scratch/mforooz/t434/rivals/edice/pred",
+ "evalset_sha256": "4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb",
+ "tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+ "fit_regions": [
+  [
+   "chr1",
+   737280
+  ],
+  [
+   "chr1",
+   7028736
+  ],
+  [
+   "chr1",
+   9289728
+  ],
+  [
+   "chr11",
+   2654208
+  ],
+  [
+   "chr12",
+   2949120
+  ],
+  [
+   "chr14",
+   2293760
+  ],
+  [
+   "chr16",
+   491520
+  ],
+  [
+   "chr18",
+   1572864
+  ],
+  [
+   "chr19",
+   2146304
+  ],
+  [
+   "chr2",
+   589824
+  ],
+  [
+   "chr21",
+   1638400
+  ],
+  [
+   "chr4",
+   950272
+  ],
+  [
+   "chr5",
+   4128768
+  ],
+  [
+   "chr5",
+   5816320
+  ],
+  [
+   "chr7",
+   2932736
+  ],
+  [
+   "chr7",
+   5488640
+  ]
+ ],
+ "per_assay": {
+  "DNase-seq": {
+   "n": 2.5672532103646986,
+   "targets": [
+    "ENCSR080PZL.pooled.uniform.base"
+   ],
+   "bins": 262144
+  },
+  "H2AFZ": {
+   "n": 1.0879072538615453,
+   "targets": [
+    "ENCSR124DYB.pooled.uniform.base",
+    "ENCSR526NKM.pooled.uniform.base"
+   ],
+   "bins": 524288
+  },
+  "H2AK5ac": {
+   "n": 8.637722062729802,
+   "targets": [
+    "ENCSR703KXH.pooled.uniform.base"
+   ],
+   "bins": 262144
+  },
+  "H2BK12ac": {
+   "n": 11.480119679081449,
+   "targets": [
+    "ENCSR523ENE.pooled.uniform.base"
+   ],
+   "bins": 262144
+  },
+  "H2BK15ac": {
+   "n": 0.8592920577099596,
+   "targets": [
+    "ENCSR123JZO.pooled.uniform.base"
+   ],
+   "bins": 262144
+  },
+  "H2BK5ac": {
+   "n": 9.119029406793423,
+   "targets": [
+    "ENCSR213TIR.pooled.uniform.base"
+   ],
+   "bins": 262144
+  },
+  "H3K14ac": {
+   "n": 20.11133609776122,
+   "targets": [
+    "ENCSR687EBF.pooled.uniform.base"
+   ],
+   "bins": 262144
+  },
+  "H3K18ac": {
+   "n": 4.027183274058734,
+   "targets": [
+    "ENCSR604THF.pooled.uniform.base"
+   ],
+   "bins": 262144
+  },
+  "H3K27ac": {
+   "n": 2.4262169799444706,
+   "targets": [
+    "ENCSR000AQW.pooled.uniform.base",
+    "ENCSR054BKO.pooled.uniform.base",
+    "ENCSR430RVP.pooled.native.base"
+   ],
+   "bins": 786432
+  },
+  "H3K27me3": {
+   "n": 0.8009597247376601,
+   "targets": [
+    "ENCSR000DQU.pooled.uniform.base",
+    "ENCSR000EWB.pooled.uniform.base",
+    "ENCSR241JLU.pooled.native.base"
+   ],
+   "bins": 786432
+  },
+  "H3K36me3": {
+   "n": 4.2880453494249515,
+   "targets": [
+    "ENCSR038OIN.pooled.uniform.base",
+    "ENCSR162MGR.pooled.native.base",
+    "ENCSR869GBP.pooled.uniform.base"
+   ],
+   "bins": 786432
+  },
+  "H3K4ac": {
+   "n": 10.899316286026565,
+   "targets": [
+    "ENCSR130EML.pooled.uniform.base"
+   ],
+   "bins": 262144
+  },
+  "H3K4me1": {
+   "n": 2.7448132165918486,
+   "targets": [
+    "ENCSR254NLC.pooled.uniform.base",
+    "ENCSR817QHX.pooled.native.base",
+    "ENCSR887ESB.pooled.native.base"
+   ],
+   "bins": 786432
+  },
+  "H3K4me2": {
+   "n": 2.8988049012131016,
+   "targets": [
+    "ENCSR730POX.pooled.uniform.base",
+    "ENCSR941QJQ.pooled.uniform.base"
+   ],
+   "bins": 524288
+  },
+  "H3K4me3": {
+   "n": 4.180149195956022,
+   "targets": [
+    "ENCSR234YIU.pooled.uniform.base",
+    "ENCSR611DJQ.pooled.uniform.base",
+    "ENCSR901SIL.pooled.uniform.base"
+   ],
+   "bins": 786432
+  },
+  "H3K79me1": {
+   "n": 1.9718126990016844,
+   "targets": [
+    "ENCSR594AQO.pooled.uniform.base"
+   ],
+   "bins": 262144
+  },
+  "H3K79me2": {
+   "n": 5.167645999920075,
+   "targets": [
+    "ENCSR000APD.pooled.uniform.base",
+    "ENCSR188GJE.pooled.uniform.base",
+    "ENCSR339FOO.pooled.uniform.base"
+   ],
+   "bins": 786432
+  },
+  "H3K9ac": {
+   "n": 2.332143597734818,
+   "targets": [
+    "ENCSR219MYH.pooled.uniform.base",
+    "ENCSR701KJD.pooled.uniform.base"
+   ],
+   "bins": 524288
+  },
+  "H3K9me3": {
+   "n": 7.2351671976383525,
+   "targets": [
+    "ENCSR133QBG.pooled.uniform.base",
+    "ENCSR241PXI.pooled.native.base",
+    "ENCSR883AQJ.pooled.uniform.base"
+   ],
+   "bins": 786432
+  },
+  "H4K20me1": {
+   "n": 3.362063879039431,
+   "targets": [
+    "ENCSR000ARC.pooled.uniform.base",
+    "ENCSR728SZE.pooled.uniform.base",
+    "ENCSR747ZDF.pooled.uniform.base"
+   ],
+   "bins": 786432
+  },
+  "H4K8ac": {
+   "n": 1.6760481294185499,
+   "targets": [
+    "ENCSR444TMC.pooled.uniform.base"
+   ],
+   "bins": 262144
+  },
+  "H4K91ac": {
+   "n": 2.7702974410164023,
+   "targets": [
+    "ENCSR371FHD.pooled.uniform.base"
+   ],
+   "bins": 262144
+  },
+  "chipseq-control": {
+   "n": 2.8791235711363767,
+   "targets": [
+    "ENCSR815BDB.pooled.uniform.base"
+   ],
+   "bins": 262144
+  }
+ },
+ "utc": "2026-12-14T18:02:51Z"
+}

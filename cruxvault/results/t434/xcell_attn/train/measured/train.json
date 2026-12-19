@@ -1,0 +1,20 @@
+{
+ "variant": "measured",
+ "parameters": 17783,
+ "tracks": 305,
+ "cells": 52,
+ "assays": 36,
+ "bins": 300000,
+ "steps": 6000,
+ "seed": 0,
+ "held_out_tracks": 36,
+ "best": {
+  "step": 1500,
+  "train_loss": 0.07840396667469549,
+  "held_mse": 0.08867551546607659,
+  "held_mse_ref_mean": 0.10671434452541455,
+  "held_r": 0.6564128058790404,
+  "held_r_ref_mean": 0.5860351842002324,
+  "seconds": 238.9
+ }
+}

@@ -1,0 +1,19 @@
+set	depth	run_types	n	pearson_ln_mean_ln_slope	spearman_ln_mean_ln_slope	spearman_abs_ln_mean_height_error
+val	cap	all run types	43	-0.336	-0.280	-0.040
+val	cap	single-end	41	-0.250	-0.230	-0.057
+val	rec	all run types	43	-0.434	-0.397	-0.055
+val	rec	single-end	41	-0.391	-0.371	-0.086
+old	cap	all run types	45	-0.349	-0.196	0.148
+old	cap	single-end	43	-0.252	-0.114	0.074
+old	rec	all run types	45	-0.383	-0.230	0.068
+old	rec	single-end	43	-0.296	-0.148	-0.005
+new	cap	all run types	11	-0.307	-0.318	0.336
+new	cap	not single-end	11	-0.307	-0.318	0.336
+new	rec	all run types	11	-0.357	-0.418	0.000
+new	rec	not single-end	11	-0.357	-0.418	0.000
+all	cap	all run types	99	-0.335	-0.263	0.094
+all	cap	single-end	84	-0.252	-0.178	0.017
+all	cap	not single-end	15	-0.555	-0.536	0.468
+all	rec	all run types	99	-0.405	-0.353	-0.011
+all	rec	single-end	84	-0.326	-0.259	-0.058
+all	rec	not single-end	15	-0.571	-0.568	0.229

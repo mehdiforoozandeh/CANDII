@@ -1,0 +1,11 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_core_rcp_combo_w2x_unet_ext_mm_s0_val_probe8	fir	10528171	0	8	3:00:00	24	2026-12-14T08:01:41Z
+t434_coreprogress_rcp_combo_w2x_unet_ext_mm_val_probe8	fir	10528176	-	1	0:40:00	1	2026-12-14T08:01:44Z
+t434_core_rcp_combo_w2x_unet_ext_mm_s0_val_probe4	fir	10528277	0	4	3:00:00	12	2026-12-14T08:01:49Z
+t434_core_rcp_combo_w2x_unet_ext_mm_s0_val_probe2	fir	10528296	0	2	4:00:00	8	2026-12-14T08:01:53Z
+t434_core_base_mm_nd_trainonly_s0_val	fir	10531016	0-42%12	2	1:00:58	52	2026-12-14T08:42:56Z
+t434_core_base_mm_nd_trainonly_s1_val	fir	10531018	0-42%12	2	1:00:58	52	2026-12-14T08:42:58Z
+t434_core_base_mm_nd_trainonly_s2_val	fir	10531019	0-42%12	2	1:00:58	52	2026-12-14T08:43:01Z
+t434_coremean_base_mm_nd_trainonly_arithmetic_val	fir	10531021	-	2	1:00:00	2	2026-12-14T08:43:04Z
+t434_coremean_base_mm_nd_trainonly_geometric_val	fir	10531073	-	2	1:00:00	2	2026-12-14T08:43:07Z
+t434_coreprogress_base_mm_nd_trainonly_val	fir	10531076	-	1	0:40:00	1	2026-12-14T08:43:09Z

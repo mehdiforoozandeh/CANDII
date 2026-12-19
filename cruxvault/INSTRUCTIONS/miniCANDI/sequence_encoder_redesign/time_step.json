@@ -1,0 +1,15 @@
+{
+ "threads": 12,
+ "host": "fc30563",
+ "base": {
+  "params": 993615,
+  "dna_params": 2777,
+  "median_step_s": 0.24478840827941895
+ },
+ "staged": {
+  "params": 1018783,
+  "dna_params": 27945,
+  "median_step_s": 0.2925698757171631
+ },
+ "ratio": 1.1951949758307303
+}

@@ -1,0 +1,94 @@
+{
+ "config": "/scratch/mforooz/t434/leads/xcell-stats/code/config_meanstd.json",
+ "windows": [
+  {
+   "cell": "C42",
+   "chrom": "chr20",
+   "start": 1546714
+  },
+  {
+   "cell": "C21",
+   "chrom": "chr14",
+   "start": 3753344
+  },
+  {
+   "cell": "C30",
+   "chrom": "chr9",
+   "start": 304973
+  },
+  {
+   "cell": "C30",
+   "chrom": "chrX",
+   "start": 2176016
+  },
+  {
+   "cell": "C35",
+   "chrom": "chr12",
+   "start": 1581031
+  },
+  {
+   "cell": "C16",
+   "chrom": "chr6",
+   "start": 3788478
+  }
+ ],
+ "kinds": {
+  "mean_std": {
+   "max_abs_center": 1.7369366256403396e-07,
+   "max_abs_spread": 0.00010259918053634465,
+   "max_rel_center": 5.1818794422776375e-08,
+   "max_rel_spread": 0.00010259918053634465,
+   "mean_channel_max_abs": 0.0,
+   "center_range": {
+    "finite": true,
+    "min": 0.0,
+    "max": 2.5952329635620117,
+    "mean": 0.04529837146401405,
+    "share_zero": 0.10786946614583333,
+    "log1p_mean": 0.04333086311817169,
+    "log1p_p99": 0.17124172136187518,
+    "log1p_max": 1.2796088457107544
+   },
+   "spread_range": {
+    "finite": true,
+    "min": 0.0,
+    "max": 2.238499641418457,
+    "mean": 0.034214086830616,
+    "share_zero": 0.13805248119212962,
+    "log1p_mean": 0.03280506283044815,
+    "log1p_p99": 0.1428847610950469,
+    "log1p_max": 1.175110101699829
+   },
+   "pass": true
+  },
+  "median_iqr": {
+   "max_abs_center": 1.1920928955078125e-07,
+   "max_abs_spread": 1.1920928955078125e-07,
+   "max_rel_center": 3.960807806752187e-08,
+   "max_rel_spread": 3.467217476099566e-08,
+   "mean_channel_max_abs": 0.0,
+   "center_range": {
+    "finite": true,
+    "min": 0.0,
+    "max": 2.4107589721679688,
+    "mean": 0.037091560661792755,
+    "share_zero": 0.28249330873842593,
+    "log1p_mean": 0.03557733818888664,
+    "log1p_p99": 0.16094675362109687,
+    "log1p_max": 1.226934790611267
+   },
+   "spread_range": {
+    "finite": true,
+    "min": 0.0,
+    "max": 3.165285348892212,
+    "mean": 0.03831719979643822,
+    "share_zero": 0.2374945746527778,
+    "log1p_mean": 0.03667917102575302,
+    "log1p_p99": 0.14987279966473557,
+    "log1p_max": 1.4267847537994385
+   },
+   "pass": true
+  }
+ },
+ "pass": true
+}

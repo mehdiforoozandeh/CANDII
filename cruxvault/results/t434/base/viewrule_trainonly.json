@@ -1,0 +1,195 @@
+{
+ "assay": "DNase-seq",
+ "roles": [
+  "train"
+ ],
+ "experiments": 34,
+ "converted_units": [
+  {
+   "dedup_base": "ENCSR000EMD.pooled.uniform.base",
+   "nodedup": "ENCSR000EMD.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR000EMI.pooled.uniform.base",
+   "nodedup": "ENCSR000EMI.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR000EMQ.pooled.uniform.base",
+   "nodedup": "ENCSR000EMQ.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR000ENE.pooled.uniform.base",
+   "nodedup": "ENCSR000ENE.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR000ENU.pooled.uniform.base",
+   "nodedup": "ENCSR000ENU.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR000EOA.pooled.uniform.base",
+   "nodedup": "ENCSR000EOA.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR000EQL.pooled.uniform.base",
+   "nodedup": "ENCSR000EQL.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR000FJH.pooled.uniform.base",
+   "nodedup": "ENCSR000FJH.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR092OFK.pooled.uniform.base",
+   "nodedup": "ENCSR092OFK.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR179CDH.pooled.uniform.base",
+   "nodedup": "ENCSR179CDH.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR278FVO.pooled.uniform.base",
+   "nodedup": "ENCSR278FVO.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR328UMC.pooled.uniform.base",
+   "nodedup": "ENCSR328UMC.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR477RTP.pooled.uniform.base",
+   "nodedup": "ENCSR477RTP.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR700ILE.pooled.uniform.base",
+   "nodedup": "ENCSR700ILE.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR794OFW.pooled.uniform.base",
+   "nodedup": "ENCSR794OFW.pooled.uniform.nodedup"
+  },
+  {
+   "dedup_base": "ENCSR813CKU.pooled.uniform.base",
+   "nodedup": "ENCSR813CKU.pooled.uniform.nodedup"
+  }
+ ],
+ "n_converted": 16,
+ "replicate_base_rows": [
+  {
+   "id": "ENCSR000EMD.br1.uniform.base",
+   "unit": "br1",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000EMD.br2.uniform.base",
+   "unit": "br2",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000EMI.br1.uniform.base",
+   "unit": "br1",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000EMI.br2.uniform.base",
+   "unit": "br2",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000EMQ.br1.uniform.base",
+   "unit": "br1",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000EMQ.br2.uniform.base",
+   "unit": "br2",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000ENE.br1.uniform.base",
+   "unit": "br1",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000ENE.br2.uniform.base",
+   "unit": "br2",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000ENU.br1.uniform.base",
+   "unit": "br1",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000ENU.br2.uniform.base",
+   "unit": "br2",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000EOA.br1.uniform.base",
+   "unit": "br1",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000EOA.br2.uniform.base",
+   "unit": "br2",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000EQL.br1.uniform.base",
+   "unit": "br1",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000EQL.br2.uniform.base",
+   "unit": "br2",
+   "run_type": "single-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000FJH.br1.uniform.base",
+   "unit": "br1",
+   "run_type": "paired-ended",
+   "dedup": "1"
+  },
+  {
+   "id": "ENCSR000FJH.br2.uniform.base",
+   "unit": "br2",
+   "run_type": "single-ended",
+   "dedup": "1"
+  }
+ ],
+ "n_replicate_base_rows": 16,
+ "n_replicate_se_dedup": 15,
+ "experiments_without_nodedup": [
+  "ENCSR000ENI",
+  "ENCSR000EQB",
+  "ENCSR000FEK",
+  "ENCSR070CMW",
+  "ENCSR083STA",
+  "ENCSR184LMY",
+  "ENCSR191FOV",
+  "ENCSR237WJY",
+  "ENCSR244ZEJ",
+  "ENCSR269SIA",
+  "ENCSR275ICP",
+  "ENCSR490JVQ",
+  "ENCSR620QNS",
+  "ENCSR620WAR",
+  "ENCSR731QLJ",
+  "ENCSR859CZM",
+  "ENCSR921NMD",
+  "ENCSR978QUT"
+ ],
+ "n_experiments_without_nodedup": 18
+}

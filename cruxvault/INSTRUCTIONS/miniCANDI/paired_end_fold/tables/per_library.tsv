@@ -1,0 +1,105 @@
+set	depth	track	cell	assay	class	run_type	recorded_tags_M	rendered_tags_M	rendered_as	mm_scale	form	r	best_slope	height_error	squared_error_over_variance	log_error	height_ratio
+new fold	cap	C20M01	heart left ventricle	ATAC-seq	ATAC-seq	paired-end	37.0	37.0	paired	1.184	model alone	0.3278	2.415	0.882	0.931	-0.072	0.136
+new fold	cap	C20M01	heart left ventricle	ATAC-seq	ATAC-seq	paired-end	37.0	37.0	paired	1.184	plain blend 0.25	0.3815	2.995	1.097	0.921	-0.082	0.127
+new fold	cap	C20M01	heart left ventricle	ATAC-seq	ATAC-seq	paired-end	37.0	37.0	paired	1.184	mean-matched blend 0.25	0.3829	2.686	0.988	0.912	-0.092	0.143
+new fold	cap	C20M01	heart left ventricle	ATAC-seq	ATAC-seq	paired-end	37.0	37.0	paired	1.184	ridge alone	0.3973	3.100	1.131	0.917	-0.087	0.128
+new fold	cap	C25M03	myeloma line A	H2AFZ	histone	mixed	80.7	30.0	single	1.788	model alone	0.5827	1.841	0.610	0.734	-0.310	0.317
+new fold	cap	C25M03	myeloma line A	H2AFZ	histone	mixed	80.7	30.0	single	1.788	plain blend 0.25	0.6885	3.960	1.376	0.825	-0.192	0.174
+new fold	cap	C25M03	myeloma line A	H2AFZ	histone	mixed	80.7	30.0	single	1.788	mean-matched blend 0.25	0.6926	1.772	0.572	0.614	-0.487	0.391
+new fold	cap	C25M03	myeloma line A	H2AFZ	histone	mixed	80.7	30.0	single	1.788	ridge alone	0.6738	4.354	1.471	0.857	-0.154	0.155
+new fold	cap	C25M17	myeloma line A	H3K27me3	histone	mixed	68.8	30.0	single	1.327	model alone	0.2074	0.844	0.170	0.985	-0.015	0.246
+new fold	cap	C25M17	myeloma line A	H3K27me3	histone	mixed	68.8	30.0	single	1.327	plain blend 0.25	0.2401	1.131	0.123	1.003	0.003	0.212
+new fold	cap	C25M17	myeloma line A	H3K27me3	histone	mixed	68.8	30.0	single	1.327	mean-matched blend 0.25	0.2482	0.817	0.202	0.964	-0.036	0.304
+new fold	cap	C25M17	myeloma line A	H3K27me3	histone	mixed	68.8	30.0	single	1.327	ridge alone	0.2352	1.065	0.063	1.014	0.014	0.221
+new fold	cap	C25M18	myeloma line A	H3K36me3	histone	mixed	61.0	30.0	single	1.269	model alone	0.4530	0.370	0.994	1.389	0.329	1.224
+new fold	cap	C25M18	myeloma line A	H3K36me3	histone	mixed	61.0	30.0	single	1.269	plain blend 0.25	0.4303	0.461	0.775	1.095	0.091	0.934
+new fold	cap	C25M18	myeloma line A	H3K36me3	histone	mixed	61.0	30.0	single	1.269	mean-matched blend 0.25	0.4335	0.341	1.077	1.516	0.416	1.273
+new fold	cap	C25M18	myeloma line A	H3K36me3	histone	mixed	61.0	30.0	single	1.269	ridge alone	0.4148	0.475	0.743	1.076	0.074	0.873
+new fold	cap	C25M25	myeloma line A	H3K79me2	histone	mixed	84.1	30.0	single	1.260	model alone	0.7290	1.385	0.326	0.515	-0.663	0.526
+new fold	cap	C25M25	myeloma line A	H3K79me2	histone	mixed	84.1	30.0	single	1.260	plain blend 0.25	0.7748	2.369	0.863	0.620	-0.478	0.327
+new fold	cap	C25M25	myeloma line A	H3K79me2	histone	mixed	84.1	30.0	single	1.260	mean-matched blend 0.25	0.7732	1.744	0.556	0.518	-0.659	0.443
+new fold	cap	C25M25	myeloma line A	H3K79me2	histone	mixed	84.1	30.0	single	1.260	ridge alone	0.7645	2.624	0.965	0.664	-0.410	0.291
+new fold	cap	C25M32	myeloma line A	H4K20me1	histone	mixed	65.0	30.0	single	0.967	model alone	0.4079	0.325	1.124	1.581	0.458	1.256
+new fold	cap	C25M32	myeloma line A	H4K20me1	histone	mixed	65.0	30.0	single	0.967	plain blend 0.25	0.4472	0.436	0.830	1.171	0.158	1.026
+new fold	cap	C25M32	myeloma line A	H4K20me1	histone	mixed	65.0	30.0	single	0.967	mean-matched blend 0.25	0.4477	0.457	0.783	1.105	0.100	0.979
+new fold	cap	C25M32	myeloma line A	H4K20me1	histone	mixed	65.0	30.0	single	0.967	ridge alone	0.4076	0.354	1.038	1.440	0.364	1.151
+new fold	cap	C31M03	myeloma line B	H2AFZ	histone	paired-end	96.8	60.0	paired	1.681	model alone	0.4693	0.563	0.575	0.915	-0.089	0.834
+new fold	cap	C31M03	myeloma line B	H2AFZ	histone	paired-end	96.8	60.0	paired	1.681	plain blend 0.25	0.5742	1.066	0.064	0.734	-0.310	0.539
+new fold	cap	C31M03	myeloma line B	H2AFZ	histone	paired-end	96.8	60.0	paired	1.681	mean-matched blend 0.25	0.5791	0.486	0.722	1.040	0.039	1.192
+new fold	cap	C31M03	myeloma line B	H2AFZ	histone	paired-end	96.8	60.0	paired	1.681	ridge alone	0.5757	1.111	0.105	0.746	-0.293	0.518
+new fold	cap	C31M18	myeloma line B	H3K36me3	histone	paired-end	106.0	60.0	paired	1.408	model alone	0.5183	0.366	1.005	1.543	0.434	1.416
+new fold	cap	C31M18	myeloma line B	H3K36me3	histone	paired-end	106.0	60.0	paired	1.408	plain blend 0.25	0.4672	0.515	0.664	1.003	0.003	0.907
+new fold	cap	C31M18	myeloma line B	H3K36me3	histone	paired-end	106.0	60.0	paired	1.408	mean-matched blend 0.25	0.4770	0.315	1.157	1.862	0.622	1.517
+new fold	cap	C31M18	myeloma line B	H3K36me3	histone	paired-end	106.0	60.0	paired	1.408	ridge alone	0.4203	0.494	0.705	1.047	0.046	0.850
+new fold	cap	C31M21	myeloma line B	H3K4me2	histone	paired-end	100.6	60.0	paired	1.955	model alone	0.6112	0.320	1.140	2.344	0.852	1.910
+new fold	cap	C31M21	myeloma line B	H3K4me2	histone	paired-end	100.6	60.0	paired	1.955	plain blend 0.25	0.6420	0.572	0.558	0.820	-0.198	1.122
+new fold	cap	C31M21	myeloma line B	H3K4me2	histone	paired-end	100.6	60.0	paired	1.955	mean-matched blend 0.25	0.6661	0.271	1.306	3.800	1.335	2.459
+new fold	cap	C31M21	myeloma line B	H3K4me2	histone	paired-end	100.6	60.0	paired	1.955	ridge alone	0.6427	0.659	0.418	0.703	-0.353	0.976
+new fold	cap	C31M26	myeloma line B	H3K9ac	histone	mixed	68.4	30.0	single	1.858	model alone	0.5242	2.288	0.828	0.813	-0.207	0.229
+new fold	cap	C31M26	myeloma line B	H3K9ac	histone	mixed	68.4	30.0	single	1.858	plain blend 0.25	0.6180	3.267	1.184	0.808	-0.213	0.189
+new fold	cap	C31M26	myeloma line B	H3K9ac	histone	mixed	68.4	30.0	single	1.858	mean-matched blend 0.25	0.6227	1.657	0.505	0.674	-0.395	0.376
+new fold	cap	C31M26	myeloma line B	H3K9ac	histone	mixed	68.4	30.0	single	1.858	ridge alone	0.6304	3.381	1.218	0.807	-0.214	0.186
+new fold	cap	C45M01	testis	ATAC-seq	ATAC-seq	paired-end	71.9	50.0	paired	1.084	model alone	0.3276	1.567	0.449	0.908	-0.096	0.209
+new fold	cap	C45M01	testis	ATAC-seq	ATAC-seq	paired-end	71.9	50.0	paired	1.084	plain blend 0.25	0.4376	2.456	0.899	0.878	-0.130	0.178
+new fold	cap	C45M01	testis	ATAC-seq	ATAC-seq	paired-end	71.9	50.0	paired	1.084	mean-matched blend 0.25	0.4378	2.322	0.843	0.872	-0.137	0.189
+new fold	cap	C45M01	testis	ATAC-seq	ATAC-seq	paired-end	71.9	50.0	paired	1.084	ridge alone	0.4905	2.723	1.002	0.858	-0.153	0.180
+new fold	recorded	C20M01	heart left ventricle	ATAC-seq	ATAC-seq	paired-end	37.0	37.0	paired	1.184	model alone	0.3278	2.415	0.882	0.931	-0.072	0.136
+new fold	recorded	C20M01	heart left ventricle	ATAC-seq	ATAC-seq	paired-end	37.0	37.0	paired	1.184	plain blend 0.25	0.3815	2.995	1.097	0.921	-0.082	0.127
+new fold	recorded	C20M01	heart left ventricle	ATAC-seq	ATAC-seq	paired-end	37.0	37.0	paired	1.184	mean-matched blend 0.25	0.3829	2.686	0.988	0.912	-0.092	0.143
+new fold	recorded	C20M01	heart left ventricle	ATAC-seq	ATAC-seq	paired-end	37.0	37.0	paired	1.184	ridge alone	0.3973	3.100	1.131	0.917	-0.087	0.128
+new fold	recorded	C25M03	myeloma line A	H2AFZ	histone	mixed	80.7	80.7	single	1.788	model alone	0.6274	0.922	0.081	0.609	-0.496	0.681
+new fold	recorded	C25M03	myeloma line A	H2AFZ	histone	mixed	80.7	80.7	single	1.788	plain blend 0.25	0.7055	1.927	0.656	0.663	-0.410	0.366
+new fold	recorded	C25M03	myeloma line A	H2AFZ	histone	mixed	80.7	80.7	single	1.788	mean-matched blend 0.25	0.7116	0.785	0.243	0.532	-0.631	0.907
+new fold	recorded	C25M03	myeloma line A	H2AFZ	histone	mixed	80.7	80.7	single	1.788	ridge alone	0.6948	2.194	0.786	0.714	-0.336	0.317
+new fold	recorded	C25M17	myeloma line A	H3K27me3	histone	mixed	68.8	68.8	single	1.327	model alone	0.2024	0.535	0.625	1.035	0.034	0.378
+new fold	recorded	C25M17	myeloma line A	H3K27me3	histone	mixed	68.8	68.8	single	1.327	plain blend 0.25	0.2341	0.753	0.284	1.049	0.048	0.311
+new fold	recorded	C25M17	myeloma line A	H3K27me3	histone	mixed	68.8	68.8	single	1.327	mean-matched blend 0.25	0.2428	0.499	0.696	1.034	0.034	0.487
+new fold	recorded	C25M17	myeloma line A	H3K27me3	histone	mixed	68.8	68.8	single	1.327	ridge alone	0.2270	0.696	0.362	1.067	0.065	0.326
+new fold	recorded	C25M18	myeloma line A	H3K36me3	histone	mixed	61.0	61.0	single	1.269	model alone	0.4421	0.205	1.585	3.763	1.325	2.157
+new fold	recorded	C25M18	myeloma line A	H3K36me3	histone	mixed	61.0	61.0	single	1.269	plain blend 0.25	0.4224	0.266	1.325	2.197	0.787	1.589
+new fold	recorded	C25M18	myeloma line A	H3K36me3	histone	mixed	61.0	61.0	single	1.269	mean-matched blend 0.25	0.4265	0.190	1.660	4.141	1.421	2.243
+new fold	recorded	C25M18	myeloma line A	H3K36me3	histone	mixed	61.0	61.0	single	1.269	ridge alone	0.4076	0.278	1.280	1.985	0.685	1.466
+new fold	recorded	C25M25	myeloma line A	H3K79me2	histone	mixed	84.1	84.1	single	1.260	model alone	0.7303	0.559	0.581	0.797	-0.226	1.305
+new fold	recorded	C25M25	myeloma line A	H3K79me2	histone	mixed	84.1	84.1	single	1.260	plain blend 0.25	0.7867	1.034	0.034	0.398	-0.920	0.761
+new fold	recorded	C25M25	myeloma line A	H3K79me2	histone	mixed	84.1	84.1	single	1.260	mean-matched blend 0.25	0.7861	0.736	0.306	0.462	-0.773	1.068
+new fold	recorded	C25M25	myeloma line A	H3K79me2	histone	mixed	84.1	84.1	single	1.260	ridge alone	0.7791	1.174	0.161	0.429	-0.845	0.664
+new fold	recorded	C25M32	myeloma line A	H4K20me1	histone	mixed	65.0	65.0	single	0.967	model alone	0.3939	0.162	1.817	5.086	1.627	2.425
+new fold	recorded	C25M32	myeloma line A	H4K20me1	histone	mixed	65.0	65.0	single	0.967	plain blend 0.25	0.4472	0.239	1.431	2.968	1.088	1.871
+new fold	recorded	C25M32	myeloma line A	H4K20me1	histone	mixed	65.0	65.0	single	0.967	mean-matched blend 0.25	0.4476	0.252	1.379	2.664	0.980	1.777
+new fold	recorded	C25M32	myeloma line A	H4K20me1	histone	mixed	65.0	65.0	single	0.967	ridge alone	0.4039	0.190	1.662	4.016	1.390	2.129
+new fold	recorded	C31M03	myeloma line B	H2AFZ	histone	paired-end	96.8	96.8	paired	1.681	model alone	0.4739	0.380	0.966	1.392	0.331	1.246
+new fold	recorded	C31M03	myeloma line B	H2AFZ	histone	paired-end	96.8	96.8	paired	1.681	plain blend 0.25	0.5667	0.696	0.362	0.800	-0.223	0.814
+new fold	recorded	C31M03	myeloma line B	H2AFZ	histone	paired-end	96.8	96.8	paired	1.681	mean-matched blend 0.25	0.5756	0.311	1.166	2.297	0.831	1.848
+new fold	recorded	C31M03	myeloma line B	H2AFZ	histone	paired-end	96.8	96.8	paired	1.681	ridge alone	0.5699	0.729	0.316	0.792	-0.233	0.782
+new fold	recorded	C31M18	myeloma line B	H3K36me3	histone	paired-end	106.0	106.0	paired	1.408	model alone	0.5092	0.218	1.523	4.138	1.420	2.334
+new fold	recorded	C31M18	myeloma line B	H3K36me3	histone	paired-end	106.0	106.0	paired	1.408	plain blend 0.25	0.4555	0.313	1.160	1.796	0.586	1.453
+new fold	recorded	C31M18	myeloma line B	H3K36me3	histone	paired-end	106.0	106.0	paired	1.408	mean-matched blend 0.25	0.4693	0.187	1.675	5.013	1.612	2.506
+new fold	recorded	C31M18	myeloma line B	H3K36me3	histone	paired-end	106.0	106.0	paired	1.408	ridge alone	0.4080	0.301	1.200	1.747	0.558	1.355
+new fold	recorded	C31M21	myeloma line B	H3K4me2	histone	paired-end	100.6	100.6	paired	1.955	model alone	0.6097	0.192	1.650	7.341	1.994	3.175
+new fold	recorded	C31M21	myeloma line B	H3K4me2	histone	paired-end	100.6	100.6	paired	1.955	plain blend 0.25	0.6379	0.343	1.070	2.087	0.736	1.860
+new fold	recorded	C31M21	myeloma line B	H3K4me2	histone	paired-end	100.6	100.6	paired	1.955	mean-matched blend 0.25	0.6643	0.162	1.819	12.478	2.524	4.097
+new fold	recorded	C31M21	myeloma line B	H3K4me2	histone	paired-end	100.6	100.6	paired	1.955	ridge alone	0.6381	0.395	0.929	1.549	0.438	1.616
+new fold	recorded	C31M26	myeloma line B	H3K9ac	histone	mixed	68.4	68.4	single	1.858	model alone	0.5357	1.106	0.101	0.716	-0.334	0.484
+new fold	recorded	C31M26	myeloma line B	H3K9ac	histone	mixed	68.4	68.4	single	1.858	plain blend 0.25	0.6153	1.520	0.419	0.671	-0.399	0.405
+new fold	recorded	C31M26	myeloma line B	H3K9ac	histone	mixed	68.4	68.4	single	1.858	mean-matched blend 0.25	0.6237	0.758	0.278	0.651	-0.429	0.823
+new fold	recorded	C31M26	myeloma line B	H3K9ac	histone	mixed	68.4	68.4	single	1.858	ridge alone	0.6276	1.577	0.455	0.665	-0.408	0.398
+new fold	recorded	C45M01	testis	ATAC-seq	ATAC-seq	paired-end	71.9	71.9	paired	1.084	model alone	0.3297	1.141	0.132	0.894	-0.112	0.289
+new fold	recorded	C45M01	testis	ATAC-seq	ATAC-seq	paired-end	71.9	71.9	paired	1.084	plain blend 0.25	0.4462	1.828	0.603	0.844	-0.170	0.244
+new fold	recorded	C45M01	testis	ATAC-seq	ATAC-seq	paired-end	71.9	71.9	paired	1.084	mean-matched blend 0.25	0.4463	1.725	0.545	0.837	-0.177	0.259
+new fold	recorded	C45M01	testis	ATAC-seq	ATAC-seq	paired-end	71.9	71.9	paired	1.084	ridge alone	0.5033	2.046	0.716	0.815	-0.205	0.246
+existing fold	cap	C31M20	myeloma line B	H3K4me1	histone	paired-end	80.1	60.0	paired	1.939	model alone	0.5012	0.176	1.736	6.546	1.879	2.844
+existing fold	cap	C31M20	myeloma line B	H3K4me1	histone	paired-end	80.1	60.0	paired	1.939	plain blend 0.25	0.5679	1.365	0.311	0.720	-0.329	0.416
+existing fold	cap	C31M20	myeloma line B	H3K4me1	histone	paired-end	80.1	60.0	paired	1.939	mean-matched blend 0.25	0.5838	0.512	0.669	1.018	0.018	1.140
+existing fold	cap	C31M20	myeloma line B	H3K4me1	histone	paired-end	80.1	60.0	paired	1.939	ridge alone	0.5486	2.798	1.029	0.864	-0.146	0.196
+existing fold	cap	C48M02	urinary bladder	DNase-seq	DNase-seq	paired-end	55.9	50.0	paired	1.014	model alone	0.6211	2.749	1.011	0.773	-0.257	0.226
+existing fold	cap	C48M02	urinary bladder	DNase-seq	DNase-seq	paired-end	55.9	50.0	paired	1.014	plain blend 0.25	0.7755	1.787	0.581	0.518	-0.659	0.434
+existing fold	cap	C48M02	urinary bladder	DNase-seq	DNase-seq	paired-end	55.9	50.0	paired	1.014	mean-matched blend 0.25	0.7756	1.769	0.570	0.514	-0.665	0.438
+existing fold	cap	C48M02	urinary bladder	DNase-seq	DNase-seq	paired-end	55.9	50.0	paired	1.014	ridge alone	0.8098	1.426	0.355	0.405	-0.905	0.568
+existing fold	recorded	C31M20	myeloma line B	H3K4me1	histone	paired-end	80.1	80.1	paired	1.939	model alone	0.4996	0.133	2.016	11.920	2.478	3.750
+existing fold	recorded	C31M20	myeloma line B	H3K4me1	histone	paired-end	80.1	80.1	paired	1.939	plain blend 0.25	0.5626	1.065	0.063	0.700	-0.356	0.528
+existing fold	recorded	C31M20	myeloma line B	H3K4me1	histone	paired-end	80.1	80.1	paired	1.939	mean-matched blend 0.25	0.5827	0.392	0.937	1.580	0.457	1.487
+existing fold	recorded	C31M20	myeloma line B	H3K4me1	histone	paired-end	80.1	80.1	paired	1.939	ridge alone	0.5431	2.261	0.816	0.838	-0.177	0.240
+existing fold	recorded	C48M02	urinary bladder	DNase-seq	DNase-seq	paired-end	55.9	55.9	paired	1.014	model alone	0.6227	2.486	0.911	0.754	-0.283	0.250
+existing fold	recorded	C48M02	urinary bladder	DNase-seq	DNase-seq	paired-end	55.9	55.9	paired	1.014	plain blend 0.25	0.7760	1.605	0.473	0.486	-0.722	0.483
+existing fold	recorded	C48M02	urinary bladder	DNase-seq	DNase-seq	paired-end	55.9	55.9	paired	1.014	mean-matched blend 0.25	0.7760	1.589	0.463	0.483	-0.729	0.488
+existing fold	recorded	C48M02	urinary bladder	DNase-seq	DNase-seq	paired-end	55.9	55.9	paired	1.014	ridge alone	0.8100	1.280	0.246	0.377	-0.976	0.633

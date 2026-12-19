@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="prezit-arc" content="paper">
+<title>Where Can miniCANDI Still Improve</title>
+
+<!--
+  prezit · the PAPER ARC · one deck for three finished diagnosis reports of miniCANDI.
+
+  arc      motivation -> method -> results -> discussion (prezit references/paper-arc.md)
+  build    <python with matplotlib> build_deck.py   ->  index.html beside this file (never edit index.html)
+  numbers  every measured number comes from DATA, which build_deck.py fills from
+             results/t434/room_diag/           the board report (ROOM.md) and its tables
+             results/t434/calibration_diag/    the calibration report (DIAGNOSIS.md) and its tables
+             results/t434/broad_marks_research the literature report (RESEARCH.md)
+             results/t434/capsweep/, results/t434/valboard/targets.tsv
+           Numbers that a report states only in prose come through report_values.json, where each
+           one is tied to an exact quote; the build fails when a quote is gone.
+           The deck-sources manifest records the sha256 of every file the build read.
+  figures  drawn by figs.py with matplotlib from the same reduced tables, embedded as SVG text in DATA.fig.
+  typed    panel letters; definitional constants marked data-src="literal" (95%, 90%, log2).
+  notes    every slide carries speaker notes (press n). No digits in the notes.
+  names    no task ids, decision codes or challenge track codes in any text the PI reads.
+-->
+<script type="application/json" id="deck-sources">__SOURCES__</script>
+
+<style>
+  :root{
+    /* --- chrome ------------------------------------------------------- */
+    --paper:#faf9f7;
+    --ink:#1a1a1a;
+    --muted:#77736c;
+    --faint:#a6a29a;
+    --hair:#e6e3dd;
+    --accent:#b5462e;
+
+    /* --- semantic series colours -------------------------------------- */
+    /* One colour per arm, reused identically in chart, legend and bullets.
+       Rename the tokens to your arms; never colour by chart. */
+    --baseline:#8d8f98;
+    --arm-a:#3f7d7a;
+    --arm-b:#b5462e;
+
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow:hidden;
+  }
+
+  #progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);
+    width:0;transition:width .5s ease;z-index:50}
+
+  #deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:5.5vh 8vw 8.5vh;   /* bottom pad clears the fixed foot / counter / nav */
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s ease;   /* fade only — no slide, no zoom */
+  }
+  .slide.active{opacity:1;visibility:visible;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+
+  .wrap{width:100%;max-width:1160px;margin:0 auto}
+
+  /* --- typography ----------------------------------------------------- */
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:22px}
+  h1{font-family:var(--serif);font-weight:400;line-height:1.12;
+    font-size:clamp(30px,4.6vw,58px);letter-spacing:-.01em}
+  h2{font-weight:600;line-height:1.14;font-size:clamp(24px,3.4vw,42px);
+    letter-spacing:-.015em;margin-bottom:26px}
+  .lead{font-family:var(--serif);font-weight:400;line-height:1.32;
+    font-size:clamp(22px,2.9vw,36px);letter-spacing:-.005em}
+  .sub{color:var(--muted);font-size:clamp(15px,1.5vw,19px);line-height:1.5;
+    margin-top:22px;max-width:56ch}
+  .note{color:var(--faint);font-size:13px;line-height:1.5;margin-top:26px}
+
+  ul.pts{list-style:none;margin-top:26px;max-width:70ch}
+  ul.pts li{position:relative;padding-left:26px;margin:14px 0;
+    font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:.62em;
+    width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  ul.pts li b{color:var(--ink);font-weight:600}
+  .em{color:var(--accent);font-weight:600}
+
+  ul.pts.lg li{font-size:clamp(16px,1.65vw,21px);margin:11px 0}
+  ul.pts.cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 48px;
+    max-width:none;margin-top:18px}
+  @media (max-width:900px){ul.pts.cols{grid-template-columns:1fr}}
+
+  /* numbers the vault owns render in tabular figures so a --refresh that
+     changes a digit does not reflow the sentence around it */
+  [data-src],[data-derived]{font-variant-numeric:tabular-nums;font-weight:600}
+
+  /* --- lineage chain -------------------------------------------------- */
+  .chain{display:flex;align-items:stretch;gap:0;margin-top:34px;flex-wrap:wrap}
+  .node{flex:1;min-width:180px;border:1px solid var(--hair);border-radius:10px;
+    padding:18px 20px;background:#fff}
+  .node .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:8px}
+  .node .txt{font-size:15px;line-height:1.4;color:#2a2a2a}
+  .node.now{border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+  .node.now .lab{color:var(--accent)}
+  .arrow{display:flex;align-items:center;padding:0 12px;color:var(--faint);font-size:20px}
+
+  /* --- method pipeline ------------------------------------------------ */
+  .pipe{display:flex;align-items:flex-start;gap:0;margin-top:22px;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;padding:14px 16px;text-align:left}
+  .step .n{font-family:var(--serif);font-size:22px;color:var(--accent);line-height:1}
+  .step .t{font-size:14.5px;line-height:1.4;color:#2a2a2a;margin-top:8px}
+  .psep{color:var(--faint);font-size:18px;padding:24px 4px 0}
+
+  /* --- target callout ------------------------------------------------- */
+  .target{border-left:3px solid var(--accent);background:#fff;border-radius:0 8px 8px 0;
+    padding:16px 22px;margin-top:6px}
+  .target .tlab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:8px}
+  .target .ttxt{font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  .target .ttxt b{color:var(--ink);font-weight:600}
+
+  .cols2{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;margin-top:26px;
+    align-items:start}
+  @media (max-width:900px){.cols2{grid-template-columns:1fr}}
+  .blk .blab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;margin-bottom:14px}
+
+  /* --- chips: a short fixed list, when a table would be overkill ------ */
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{border:1px solid var(--hair);background:#fff;border-radius:8px;padding:10px 14px;line-height:1.2}
+  .chip .cn{font-size:15px;font-weight:600;color:var(--ink)}
+  .chip .cc{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+
+  /* --- tables --------------------------------------------------------- */
+  table.dtable{border-collapse:collapse;width:100%;font-size:15px}
+  table.dtable th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;text-align:left;padding:0 14px 10px 0;
+    border-bottom:1px solid var(--hair)}
+  table.dtable td{padding:11px 14px 11px 0;border-bottom:1px solid var(--hair);
+    color:#333;line-height:1.35}
+  table.dtable td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  table.dtable td.num{font-variant-numeric:tabular-nums}
+  table.dtable td .role{color:var(--muted);font-size:13px}
+
+  /* --- chart ---------------------------------------------------------- */
+  .chartbox{margin:8px 0}
+  .fig{display:flex;justify-content:center}
+  /* Cap chart height so a tall figure can never crowd out its caption bullets.
+     A full-width chart + a legend + four two-line bullets + a footnote is the
+     ceiling for one slide — check the fit after every content edit. */
+  .fig svg{width:100%;height:auto;max-height:44vh;display:block}
+  .fig.wide svg{max-width:1160px}
+  .fig.mid svg{max-width:960px}
+  .legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px;justify-content:center;
+    font-size:15px;color:var(--muted)}
+  .legend.big{font-size:16px;gap:30px}
+  .legend .item{display:flex;align-items:center;gap:9px}
+  .legend .sw{width:16px;height:16px;border-radius:3px;flex:none}
+
+  /* SVG text lives in viewBox units and gets scaled DOWN when the svg is placed
+     in a column — so everything here is sized for a projector, ~1.5x what looks
+     right on a laptop. Do not shrink these to taste. */
+  .axlbl{font:500 17px var(--sans);fill:#3a3a3a}
+  .ptitle{font:600 22px var(--sans);fill:#1a1a1a;letter-spacing:.02em}
+  .psub{font:400 14px var(--sans);fill:#8a8a8a}
+  .tick{font:400 15px var(--sans);fill:#9a9a9a}
+  .val{font:600 16px var(--sans)}
+  .cap{font:400 14px var(--sans);fill:#9a9a9a}
+  .grid{stroke:#ececea;stroke-width:1}
+  .axis{stroke:#cfccc6;stroke-width:1.2}
+  .zero{stroke:#bbb;stroke-width:1.6;stroke-dasharray:5 4}
+  .sep{stroke:#e6e3dd;stroke-width:1}
+  .barval{font:600 20px var(--sans)}
+  .mult{font:600 19px var(--sans);fill:#1a1a1a}
+  .xlab{font:600 22px var(--sans);fill:#1a1a1a}
+  .xsub{font:400 15px var(--sans);fill:#8a8a8a}
+  .ylab{font:500 18px var(--sans);fill:#8a8a8a}
+
+  /* --- chrome --------------------------------------------------------- */
+  .foot{position:fixed;bottom:20px;left:8vw;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--faint)}
+  .count{position:fixed;bottom:20px;right:8vw;font-size:12px;color:var(--faint);
+    font-variant-numeric:tabular-nums}
+  .nav{position:fixed;bottom:16px;right:calc(8vw + 64px);display:flex;gap:6px}
+  .nav button{border:1px solid var(--hair);background:#fff;color:var(--muted);
+    width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;
+    transition:border-color .2s,color .2s}
+  .nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .hint{margin-top:40px;font-size:12px;color:var(--faint)}
+  kbd{font-family:var(--sans);border:1px solid var(--hair);border-bottom-width:2px;
+    border-radius:4px;padding:1px 6px;font-size:11px;color:var(--muted);background:#fff}
+
+  /* --- speaker notes ---------------------------------------------------
+     Optional: an <aside class="notes"> inside a slide, written in <p> (an <li>
+     there counts toward the slide's 7 units). Hidden; `n` overlays the active
+     slide's notes; print puts them under each slide. A deck without notes is
+     unaffected. */
+  aside.notes{display:none}
+  body.shownotes .slide.active aside.notes{display:block;position:fixed;left:7vw;right:7vw;
+    bottom:58px;max-height:52vh;overflow:auto;background:#fff;border:1px solid var(--hair);
+    border-left:4px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:16.5px;
+    line-height:1.55;color:#333;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  aside.notes::before{content:"Speaker notes · n to close";display:block;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  aside.notes p{margin:0 0 6px}
+
+  @media print{
+    body{overflow:visible}
+    #progress,.nav,.count,.hint{display:none}
+    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;
+      height:100vh;transition:none}
+    aside.notes{display:block;margin-top:18px;border-top:1px solid #bbb;padding-top:10px;
+      font-size:12.5px;line-height:1.5;color:#333}
+  }
+
+  /* --- paper arc ------------------------------------------------------ */
+  :root{--own:#3f7d7a;--eqc:#b5462e;--data:#3f7d7a;--model:#8d8f98;--noise:#a6a29a}
+  .kicker .sec{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;
+    border-radius:4px;margin-right:12px;letter-spacing:.14em}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+  @media (max-width:900px){.cards{grid-template-columns:1fr}}
+  .card{border:1px solid var(--hair);border-top:3px solid var(--c,var(--accent));background:#fff;
+    border-radius:8px;padding:16px 18px}
+  .card .rl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--accent));
+    font-weight:700;margin-bottom:8px}
+  .card p{font-size:clamp(14px,1.4vw,17px);line-height:1.45;color:#333}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panels>div{padding:0 14px}
+  .panels .fig svg{max-height:40vh}
+  .panels>div+div{border-left:1px solid var(--hair)}
+  @media (max-width:900px){.panels{grid-template-columns:1fr}.panels>div+div{border-left:0;border-top:1px solid var(--hair)}}
+  table.dtable td.run{color:var(--own);font-weight:600}
+  table.dtable td.off{color:var(--faint)}
+
+  /* --- this deck ------------------------------------------------------ */
+  :root{--alone:#2f6fb3;--blend:#7a4ea3;--avo:#e07b1a;--ens:#17365f;--broad:#c8553d;--sharp:#2a9d8f}
+  h2{font-size:clamp(21px,2.55vw,34px);margin-bottom:14px}
+  .slide{padding:4vh 6vw 8vh}
+  .wrap{max-width:1280px}
+  .fig img{width:100%;height:auto;max-height:60vh;object-fit:contain;display:block}
+  .note.big{color:#444;font-size:clamp(13.5px,1.3vw,17.5px);line-height:1.45;margin-top:10px;max-width:none}
+  .cards.five{grid-template-columns:repeat(5,1fr);gap:12px}
+  .cards.five .card{padding:14px 14px}
+  .cards.five .card p{font-size:clamp(13px,1.2vw,15.5px)}
+  @media (max-width:900px){.cards.five{grid-template-columns:1fr}}
+  table.dtable td{font-size:clamp(13px,1.2vw,15.5px)}
+  table.dtable td:first-child{white-space:normal}
+  [data-k]{font-variant-numeric:tabular-nums;font-weight:600}
+  .target{margin-top:18px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+  <!-- 1 · TITLE
+       job      the question as a headline, and the scope in one line
+       source   the three reports named in the top comment
+       numbers  counts only, from DATA
+       cut      the nav hint -->
+  <section class="slide active">
+    <div class="wrap">
+      <div class="kicker">miniCANDI · diagnosis of the room for improvement</div>
+      <h1>Where can miniCANDI still improve?</h1>
+      <p class="sub">Three finished diagnoses in one deck: the challenge validation board against Avocado, the calibration of the predicted counts, and the literature on broad and repressive marks. Diagnosis only: no model was trained and no recipe was changed.</p>
+      <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> &nbsp;·&nbsp; <kbd>n</kbd> shows the speaker notes &nbsp;·&nbsp; all text in this deck was drafted by the agent</p>
+      <aside class="notes"><p>The deck has four parts: why we ask, how the scores work, what the three reports found, and which decisions are open. Every number is read from the result tables or from a quoted line of a report when the deck is built.</p></aside>
+    </div>
+  </section>
+
+  <!-- 2 · MOTIVATION · the standing
+       job      why we ask: the entry ties for first, so the next gain needs a diagnosis
+       source   results/t434/room_diag/long.tsv.gz (board mean per entry, recomputed per bootstrap)
+       numbers  DATA.t (board means, the difference and its bootstrap standard deviation)
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Motivation</span>the standing</div>
+      <h2>miniCANDI and Avocado tie for first on the validation board</h2>
+      <div class="chartbox fig" data-fig="standing"></div>
+      <p class="note big">Board mean: the organizers' score, a capped mean rank over <span data-k="n_exp"></span> validation experiments; lower is better. The two leaders differ by <span data-k="tie_diff"></span>, less than the standard deviation over chromosome bootstraps (resamples of chromosomes), so the difference is not statistically significant.</p>
+      <aside class="notes"><p>The purple bar is the blended recipe with no ceiling. Avocado is the orange bar. The error bars are the standard deviation over the ten chromosome bootstraps. A tie for first means the next gain has to come from knowing where we lose.</p></aside>
+    </div>
+  </section>
+
+  <!-- 3 · MOTIVATION · the three questions
+       job      narrow to the three questions, and say which report is measured and which is reading
+       source   ROOM.md, DIAGNOSIS.md, RESEARCH.md (their scope lines)
+       numbers  none
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Motivation</span>the questions</div>
+      <h2>Three reports asked where the room is</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--blend)"><div class="rl">Board report · measured</div><p>Where does miniCANDI lose to Avocado: which measure, which assay, which cell type? Which lever has room? Read from the existing score files.</p></div>
+        <div class="card" style="--c:var(--ens)"><div class="rl">Calibration report · measured</div><p>Why are the predicted count distributions miscalibrated (observed counts fall outside the predicted ranges too often)? Read from per-bin statistics of the stored predictions.</p></div>
+        <div class="card" style="--c:var(--broad)"><div class="rl">Literature report · reading</div><p>Are broad and repressive histone marks hard for every method, and why? No experiment was run for it.</p></div>
+      </div>
+      <p class="note big">Two rulings frame every lead: no calibration fitted on the scored experiments, and training on challenge data only.</p>
+      <aside class="notes"><p>The first two reports are measurements on our own tables. The third is a reading of published papers and has unverified points, which a later slide counts. Slides that mix measured values and estimates say which is which.</p></aside>
+    </div>
+  </section>
+
+  <!-- 4 · METHOD · how the board scores
+       job      the outcome measure as a pipeline, and the significance criterion
+       source   ROOM.md, section Terms (quotes in report_values.json)
+       numbers  design constants from DATA.t
+       cut      the second sentence of the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>the outcome measure</div>
+      <h2>The board mean is a capped mean rank, and its noise is known</h2>
+      <div class="pipe">
+        <div class="step"><div class="n">A</div><div class="t"><span data-k="n_exp"></span> validation experiments, each one assay in one cell type that the entry must predict.</div></div><div class="psep">&rarr;</div>
+        <div class="step"><div class="n">B</div><div class="t">The <span data-k="n_entries"></span> entries are ranked on each of <span data-k="n_measures"></span> measures: two correlations and six squared errors.</div></div><div class="psep">&rarr;</div>
+        <div class="step"><div class="n">C</div><div class="t">The ranks are combined into one rank per experiment, for each of <span data-k="n_boot"></span> chromosome bootstraps.</div></div><div class="psep">&rarr;</div>
+        <div class="step"><div class="n">D</div><div class="t">The rank is divided by <span data-k="cap_div"></span> and capped at <span data-k="cap"></span>. The board mean is the mean of these values. The floor is <span data-k="floor"></span>.</div></div>
+      </div>
+      <div class="target"><div class="tlab">Significance criterion</div><div class="ttxt">The standard deviation of a board mean over the chromosome bootstraps is about <span data-k="noise"></span>. A difference between two entries below <span data-k="tie"></span> is labelled a tie. No standard deviation across seeds exists for the board, because the entry is an average of three seeds.</div></div>
+      <aside class="notes"><p>The cap matters: an entry at rank six or worse on an experiment gets the same value, so moving from rank ten to rank seven gains nothing. The bootstrap noise understates the uncertainty across experiments, which a results slide shows.</p></aside>
+    </div>
+  </section>
+
+  <!-- 5 · METHOD · what the model and the regression see
+       job      the design as a schematic; three corrected facts about the model
+       source   ROOM.md sections 1 (item 7), 4 (levers D, C3, C4); RESEARCH.md section 1 (the statement corrected here)
+       numbers  design constants from DATA (parameter count, window)
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>the model and the blend</div>
+      <h2>The entry blends the model with a cross-cell regression that sees one more input</h2>
+      <div class="chartbox fig" data-fig="model_schematic"></div>
+      <p class="note big">Three corrected facts: the model has <span data-k="params"></span> parameters (not <span data-k="params_wrong"></span>); its window is <span data-k="window_kb"></span> kb (the literature report wrote <span data-k="window_wrong"></span>); and it does receive a cross-cell input, the mean over the other training cell types (the literature report stated the opposite).</p>
+      <aside class="notes"><p>Model share is the weight of the model in the blend. Share one is the model alone and share zero is the regression alone. The regression is fitted per target on training data only.</p></aside>
+    </div>
+  </section>
+
+  <!-- 6 · RESULTS · (a) per measure
+       claim    miniCANDI leads on linear correlation; Avocado leads on rank correlation and all six squared errors
+       job      one claim, one figure
+       source   results/t434/room_diag/long.tsv.gz
+       numbers  DATA.t (mean ranks, win counts)
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · board</span>(a) per measure</div>
+      <h2>miniCANDI wins on the shape of the signal; Avocado wins on its height</h2>
+      <div class="chartbox fig" data-fig="measures"></div>
+      <p class="note big">Linear correlation rewards the shape of the track; squared error rewards its height. Avocado wins <span data-k="avo_win_lo"></span> to <span data-k="avo_win_hi"></span> of <span data-k="n_exp"></span> experiments on each of the seven other measures, so one cause can explain all of them.</p>
+      <aside class="notes"><p>The shaded bar joins the blended recipe and Avocado and takes the color of the leader. The open circle is the model alone. The column on the right counts experiments that one side wins in all ten bootstraps.</p></aside>
+    </div>
+  </section>
+
+  <!-- 7 · RESULTS · (b) the field on two measures
+       claim    the error on the own top bins is the price of a peaked prediction; it is not a special weakness of miniCANDI
+       job      one claim, one figure; revises an earlier reading
+       source   results/t434/room_diag/long.tsv.gz
+       numbers  DATA.t (ranks on the two measures)
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · board</span>(b) the field</div>
+      <h2>The error on our own top bins is the price of a peaked prediction, and every leading entry pays it</h2>
+      <div class="chartbox fig" data-fig="field"></div>
+      <p class="note big">miniCANDI ranks <span data-k="imp_mini"></span> on that measure and Avocado <span data-k="imp_avo"></span>. The entry that wins it ranks <span data-k="kkt_gw"></span> of <span data-k="n_entries"></span> on correlation. This revises the earlier reading that this measure is our main weakness.</p>
+      <aside class="notes"><p>An entry with a flat, low prediction has a small error on its own top bins and a poor correlation. The four leading entries all sit in the same corner.</p></aside>
+    </div>
+  </section>
+
+  <!-- 8 · RESULTS · (c) by mark group
+       claim    Avocado leads on the other acetylation marks; miniCANDI leads on repressive marks; sharp marks tie
+       job      one claim, one figure, with the negative kept
+       source   results/t434/room_diag/long.tsv.gz, valboard/targets.tsv
+       numbers  DATA.t (group differences)
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · board</span>(c) by mark group</div>
+      <h2>Avocado leads on the rarely measured acetylation marks; miniCANDI leads on repressive marks</h2>
+      <div class="chartbox fig" data-fig="groups"></div>
+      <p class="note big">If miniCANDI were first on every experiment, broad active and repressive marks would hold <span data-k="room_broad_pct"></span> of the total room, and <span data-k="n_at_cap"></span> experiments sit at the cap. Each group has few experiments, so the bootstrap standard deviation understates the uncertainty.</p>
+      <aside class="notes"><p>The other acetylation marks are measured in few cell types. Avocado is first on all of the eight that have one validation experiment each. The mark grouping is the board report's own.</p></aside>
+    </div>
+  </section>
+
+  <!-- 9 · RESULTS · (d) availability
+       claim    the gap to Avocado follows the number of training assays in the target cell type
+       job      one claim, one figure, one caveat (confound)
+       source   results/t434/room_diag/availability_noceil_w0.625.tsv, long.tsv.gz
+       numbers  DATA.t (Spearman correlation, counts)
+       cut      the second sentence of the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · board</span>(d) data availability</div>
+      <h2>The deficit follows data availability: Avocado gains in rich cell types, the model does not</h2>
+      <div class="chartbox fig" data-fig="avail"></div>
+      <p class="note big">The gap between the model alone and Avocado rises with the number of training assays in the cell type (Spearman rank correlation <span data-k="spear"></span>, p below <span data-k="spear_p"></span>, <span data-k="avail_n"></span> experiments). The two covariates are confounded (they change together): rare assays exist almost only in rich cell types.</p>
+      <aside class="notes"><p>A rich cell type has more than twelve assays in the training set. Avocado's line uses its rank in the field that holds the blended recipe. The board cannot separate rare assay from rich cell type.</p></aside>
+    </div>
+  </section>
+
+  <!-- 10 · RESULTS · (e) what-if sizing
+       claim    matching Avocado on the error measures is worth far more than matching it on rank correlation
+       job      one claim, one figure
+       source   results/t434/room_diag/long.tsv.gz (the what-if of whatif.py, recomputed)
+       numbers  DATA.t
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · board</span>(e) sizing by measure</div>
+      <h2>The room is in the height of the signal across the genome, which all six error measures share</h2>
+      <div class="chartbox fig" data-fig="whatif"></div>
+      <p class="note big">Each bar replaces the miniCANDI value by the Avocado value where Avocado is better, and recomputes the board mean (<span data-k="mini"></span> now). These are bounds, not forecasts.</p>
+      <aside class="notes"><p>Matching Avocado on rank correlation alone stays inside the tie zone. Matching it on all six error measures is the largest bound on this slide.</p></aside>
+    </div>
+  </section>
+
+  <!-- 11 · RESULTS · (f) the blend sweep
+       claim    the regression alone beats the model alone; the best share is bracketed between the two ends
+       job      one claim, one two-panel figure, the coverage of each share
+       source   results/t434/room_diag/long.tsv.gz (variants by model share)
+       numbers  DATA.t (board means by share, coverage counts)
+       cut      the second sentence of the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · board</span>(f) the blend</div>
+      <h2>A per-target cross-cell regression alone beats the model alone</h2>
+      <div class="chartbox fig" data-fig="sweep"></div>
+      <p class="note big">On the <span data-k="sweep_common"></span> experiments scored at every share: model alone <span data-k="sw_alone"></span>, regression alone <span data-k="sw_reg"></span>, best share (<span data-k="sw_best_share"></span>) <span data-k="sw_best"></span>, Avocado <span data-k="sw_avo"></span>. Coverage on disk: shares down to <span data-k="sw_full_to"></span> cover all <span data-k="n_exp"></span> experiments, share <span data-k="sw_s01"></span> covers <span data-k="sw_n01"></span>, and share zero covers <span data-k="sw_n0"></span>. Neighboring shares near the best differ by less than <span data-k="tie"></span>: a tie.</p>
+      <aside class="notes"><p>Panel a shows the board mean against the share of the model. Panel b splits the same experiments by mark group. The gain of the blend sits in the broad active marks. The sharp active marks get worse as the share of the model falls.</p></aside>
+    </div>
+  </section>
+
+  <!-- 12 · RESULTS · (g) where the blend gain sits
+       claim    the blend's gain comes from few experiments and the blend harms others
+       job      one claim, one figure, the across-experiment interval
+       source   results/t434/room_diag/long.tsv.gz; the interval is a quote from ROOM.md lever D
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · board</span>(g) per experiment</div>
+      <h2>The gain of the blend comes from few experiments, and the blend harms others</h2>
+      <div class="chartbox fig" data-fig="per_exp"></div>
+      <p class="note big">Model alone minus the registered blend is <span data-k="gain"></span> on the board mean (bootstrap standard deviation <span data-k="gain_sd"></span>). Across experiments the <span data-src="literal">95%</span> confidence interval is <span data-k="exp_ci"></span>: it includes zero, so the gain is not statistically significant across experiments.</p>
+      <aside class="notes"><p>The bars show the experiments that move most when the share of the model falls from one to a quarter. Most of the gain is in broad active marks in rich cell types. The harmed experiments are ones where the model alone was first or second.</p></aside>
+    </div>
+  </section>
+
+  <!-- 13 · RESULTS · (h) the training mask
+       claim    under the training mask the model almost never sees "one assay hidden" in a rich cell type
+       job      one claim, one figure; labelled as arithmetic and as a candidate cause
+       source   the mask rule quoted from ROOM.md lever C8; availability_noceil_w0.625.tsv
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · board</span>(h) a candidate cause</div>
+      <h2>In training, the model almost never sees the task it is scored on in rich cell types</h2>
+      <div class="chartbox fig" data-fig="mask"></div>
+      <p class="note big">The board hides one assay and shows all the others. This mismatch is a candidate cause of the gap in rich cell types; it is not proven, because rare assays are confounded with rich cell types.</p>
+      <aside class="notes"><p>Panel a is arithmetic from the mask rule, not a measurement. Panel b shows that about half of the scored experiments sit in the cell types where the mismatch is largest.</p></aside>
+    </div>
+  </section>
+
+  <!-- 14 · RESULTS · (i) the flat levers
+       claim    ceiling, shrinkage and longer training are flat
+       job      the negatives, kept
+       source   results/t434/capsweep/SWEEP.tsv, capsweep/rho/SWEEP.tsv, room_diag/curve.tsv; one quote from ROOM.md
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · board</span>(i) closed levers</div>
+      <h2>The post-processing knobs and longer training are measured flat</h2>
+      <div class="chartbox fig" data-fig="flat"></div>
+      <p class="note big">No ceiling or shrinkage setting gains more than <span data-k="flat"></span> on the board mean, below the tie threshold of <span data-k="tie"></span>. The held-out loss fell <span data-k="loss_drop"></span> over the last <span data-k="loss_steps"></span> steps; the learning rate had decayed by then, so a flat end does not prove convergence.</p>
+      <aside class="notes"><p>The ceiling only hurts when it is very low. On record, metadata conditioning, other loss functions and a pretrained sequence encoder were also null results; the leads slide lists them together.</p></aside>
+    </div>
+  </section>
+
+  <!-- 15 · METHOD · what calibration means
+       job      the calibration measures as a schematic, with each term glossed
+       source   DIAGNOSIS.md, section Scope and terms
+       numbers  design constants from DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method · calibration</span>the measures</div>
+      <h2>Calibration asks whether observed counts fall inside the predicted distributions as often as they should</h2>
+      <div class="chartbox fig" data-fig="cal_schematic"></div>
+      <p class="note big">Coverage: the share of observed counts inside a central interval. PIT (probability integral transform): the position of the observed count inside its predicted distribution; PIT deviation is its mean gap from the flat line. Data: <span data-k="cal_targets"></span> validation libraries, three seeds and their ensemble, <span data-k="cal_regions"></span> regions.</p>
+      <aside class="notes"><p>The model predicts one negative binomial distribution per bin. If the model is calibrated, the positions in panel b are flat. A model that is too narrow puts too many counts in the two tails, as in panel c. These panels are an illustration with simulated counts.</p></aside>
+    </div>
+  </section>
+
+  <!-- 16 · RESULTS · (j) too narrow
+       claim    the predicted distributions are too narrow by a small amount; the ensemble halves the gap
+       job      one claim, one figure
+       source   results/t434/calibration_diag/tables/by_stratum.tsv (all bins pooled)
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · calibration</span>(j) interval coverage</div>
+      <h2>The predicted distributions are too narrow, by a small amount</h2>
+      <div class="chartbox fig" data-fig="coverage"></div>
+      <p class="note big">The <span data-src="literal">90%</span> interval covers <span data-k="cov90_lo"></span> to <span data-k="cov90_hi"></span> for a seed and <span data-k="cov90_ens"></span> for the ensemble, against <span data-k="cov90_cal"></span> for a calibrated model. The predicted variance is <span data-k="var_lo"></span> to <span data-k="var_hi"></span> of the squared error. A second method, the shape of the scorer's own PIT curves, gives the same direction.</p>
+      <aside class="notes"><p>Every bar is below zero, for every seed and for the ensemble, so the direction is consistent. The direction is not the same for every library, so one global widening is not the remedy.</p></aside>
+    </div>
+  </section>
+
+  <!-- 17 · RESULTS · (k) by predicted mean
+       claim    the middle half of the bins is calibrated; the error sits at the two ends of the predicted mean
+       job      one claim, one figure
+       source   results/t434/calibration_diag/tables/summary_by_mean.tsv
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · calibration</span>(k) by predicted mean</div>
+      <h2>Half of the bins are calibrated; the error sits at the two ends of the predicted mean</h2>
+      <div class="chartbox fig" data-fig="by_mean"></div>
+      <p class="note big">Where the model predicts almost no signal, the observed counts are <span data-k="low_lo"></span> to <span data-k="low_hi"></span> times the predicted mean. Where it predicts a strong signal, the pooled counts are <span data-k="high_lo"></span> to <span data-k="high_hi"></span> below it. The strongest bins are <span data-k="hi_share"></span> of the bins and <span data-k="hi_sq"></span> of the squared error.</p>
+      <aside class="notes"><p>The green band holds half of the bins and is calibrated. The background is predicted too empty. At promoters, where the strong signal sits, the PIT deviation is about three times the pooled value.</p></aside>
+    </div>
+  </section>
+
+  <!-- 18 · RESULTS · (l) the upper tail
+       claim    extreme counts occur several times more often than the predicted distributions allow
+       job      one claim, one figure
+       source   results/t434/calibration_diag/tables/by_stratum.tsv (all bins pooled)
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · calibration</span>(l) the upper tail</div>
+      <h2>The upper tail is too light: extreme counts occur several times too often</h2>
+      <div class="chartbox fig" data-fig="tail"></div>
+      <p class="note big">Zero inflation (more zeros than the distribution allows) is absent: the observed share of zeros is <span data-k="zero_obs"></span> and the predicted share is <span data-k="zero_lo"></span> to <span data-k="zero_hi"></span>.</p>
+      <aside class="notes"><p>The dashed line is what a calibrated model would show. The ensemble is closer to it than any seed, and still above it.</p></aside>
+    </div>
+  </section>
+
+  <!-- 19 · RESULTS · (m) per library
+       claim    the peak-height error belongs to the library, in both directions; a new seed does not remove it
+       job      one claim, one figure, with the seed standard deviation as the noise
+       source   results/t434/calibration_diag/tables/per_target_extremes.tsv
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · calibration</span>(m) per library</div>
+      <h2>Peak height is wrong per library, in both directions, and a new seed does not fix it</h2>
+      <div class="chartbox fig" data-fig="libs"></div>
+      <p class="note big">The standard deviation across libraries (<span data-k="lib_across"></span> <span data-src="literal">log2</span> units) is <span data-k="lib_ratio"></span> times the standard deviation across seeds inside one library (<span data-k="lib_within"></span>). The model does not know how strongly a new library is enriched over its background, and that uncertainty is shared by all bins of one track.</p>
+      <aside class="notes"><p>Each column is one validation library. The dots are the three seeds and the dash is their mean. Half of the libraries have peaks that are predicted too high and half too low, so the pooled value hides the error.</p></aside>
+    </div>
+  </section>
+
+  <!-- 20 · RESULTS · (n) the scan of the size parameter
+       claim    no factor on the size parameter repairs the low end; the family cannot model additive background
+       job      one claim, one figure
+       source   results/t434/calibration_diag/tables/n_factor_scan.tsv
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · calibration</span>(n) the distribution family</div>
+      <h2>No value of the size parameter repairs the background</h2>
+      <div class="chartbox fig" data-fig="scan"></div>
+      <p class="note big">The size parameter n sets the width: the extra variance is the squared mean divided by n, which vanishes at a small mean. Below a predicted mean of <span data-k="scan_below"></span> the best factor lowers the PIT deviation by at most <span data-k="scan_move"></span>. The uncertainty there is additive (a background level), and one negative binomial cannot hold it.</p>
+      <aside class="notes"><p>Each line is one band of the predicted mean. The lines for a low mean are flat, so no width helps. The lines for a high mean ask for a wider distribution, and a residual stays even at the best factor.</p></aside>
+    </div>
+  </section>
+
+  <!-- 21 · RESULTS · (o) by depth and mark group
+       claim    deep libraries and sharp marks are under-covered; broad active marks miss the track total
+       job      one claim, one three-panel figure
+       source   results/t434/calibration_diag/tables/summary_by_depth.tsv, summary_by_mark_group.tsv
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · calibration</span>(o) depth and mark group</div>
+      <h2>Deep libraries are too narrow; broad active marks miss the total of the track</h2>
+      <div class="chartbox fig" data-fig="depth_mark"></div>
+      <p class="note big">Shallow tracks are dominated by sampling noise, which the negative binomial prices by construction; the learned part of the width shows in deep tracks. The error of the track total is <span data-k="scale_share"></span> of the headline PIT deviation, and about half of it is variation between seeds.</p>
+      <aside class="notes"><p>Panel a splits the libraries into thirds by sequencing depth. Panels b and c split them by mark group. Broad active marks are close to calibrated in width, so their error is one of location.</p></aside>
+    </div>
+  </section>
+
+  <!-- 22 · RESULTS · (p) the calibration options
+       claim    the model-side options are estimates, each about one seed standard deviation or less
+       job      measured values and estimates on one axis, visibly separated
+       source   summary_headline.tsv (measured); DIAGNOSIS.md, Model-side options (estimates, quoted)
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · calibration</span>(p) the options</div>
+      <h2>The model-side calibration options are estimates, each about one seed standard deviation or less</h2>
+      <div class="chartbox fig" data-fig="options"></div>
+      <p class="note big">Solid bars are measured; hatched bars are the calibration report's estimates from its bounds, and none is measured. Recalibration fitted on the scored libraries is ruled out by the PI and appears only as a bound.</p>
+      <aside class="notes"><p>The headline is the mean over nine assays of the PIT deviation. The seed standard deviation is about a third of the headline, so a single-seed test cannot confirm any of these options. The report's own order is a forward-pass check first, then a mixture head on a frozen trunk.</p></aside>
+    </div>
+  </section>
+
+  <!-- 23 · RESULTS · (q) the literature, per mark
+       claim    every method family that reports per mark is weaker on broad and repressive marks
+       job      one claim, one figure; verified numbers only
+       source   RESEARCH.md, Table 1 (quotes in report_values.json)
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · literature</span>(q) per mark, across methods</div>
+      <h2>Broad and repressive marks are hard for every published method</h2>
+      <div class="chartbox fig" data-fig="lit_marks"></div>
+      <p class="note big">Only numbers that the literature report read in a primary source are drawn. It lists <span data-k="lit_unverified"></span> points it could not verify, among them the per-mark accuracy of Enformer, Borzoi and AlphaGenome. Panel (e) is a noise ceiling: two processings of one repressive experiment barely agree at this bin size.</p>
+      <aside class="notes"><p>Each panel is one paper and its own score, so heights compare inside a panel only. In every panel the broad or repressive mark is lower. Part of the gap cannot be closed by any model at this resolution.</p></aside>
+    </div>
+  </section>
+
+  <!-- 24 · RESULTS · (r) the missing input
+       claim    broad marks cannot be imputed from the other marks of the same sample; they need the same mark in other cell types
+       job      one claim, one figure, one correction of the literature report
+       source   RESEARCH.md sections 1 and 2 (ChromImpute); ROOM.md section 1 item 7 (the correction)
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · literature</span>(r) a cause</div>
+      <h2>Broad marks need the same mark in other cell types</h2>
+      <div class="chartbox fig" data-fig="chromimpute"></div>
+      <p class="note big"><span data-k="lit_entries_a"></span> of <span data-k="lit_entries_b"></span> challenge entries took that signal as an input. miniCANDI receives its mean over the other training cell types; it does not receive the nearest cell types one by one. This agrees with the measured gain of the blend on broad active marks.</p>
+      <aside class="notes"><p>The literature report wrote that the model has no view of other cell types. The board report corrected that from the code. The remaining difference is the similarity weighting, which the regression has and the model lacks.</p></aside>
+    </div>
+  </section>
+
+  <!-- 25 · RESULTS · (s) the conversion
+       claim    the count-to-signal conversion is convex, so small count errors over a low background become large signal errors
+       job      one hypothesis, drawn as arithmetic, labelled untested
+       source   RESEARCH.md section 1 and lead 4 (the three worked values, recomputed here)
+       numbers  DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results · literature</span>(s) an untested hypothesis</div>
+      <h2>A small count excess over a low background becomes a large signal value</h2>
+      <div class="chartbox fig" data-fig="pvalue"></div>
+      <p class="note big">This is arithmetic, not a result. It links two measured facts: the predicted background is too empty (calibration), and miniCANDI is weakest against Avocado on rank correlation, which background bins dominate (board). No rendering test was run.</p>
+      <aside class="notes"><p>The signal track is the negative logarithm of a Poisson p-value. The curve bends upward, so the same count error costs more at a higher count. A rendering test on the pilot chromosomes would settle the point.</p></aside>
+    </div>
+  </section>
+
+  <!-- 26 · DISCUSSION · how the three reports fit together
+       job      a readings grid: themes by report (the deck's one table)
+       source   restated from results (a) to (s)
+       numbers  restated from results; none new
+       cut      the last row -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>how the three reports fit together</div>
+      <h2>The three reports point at the same two gaps</h2>
+      <table class="dtable">
+        <thead><tr><th>theme</th><th>board report (measured)</th><th>calibration report (measured)</th><th>literature report (reading)</th></tr></thead>
+        <tbody>
+          <tr><td>Information from<br>other cell types</td><td>The regression alone beats the model alone; the gain sits in rare assays and broad active marks.</td><td class="off">not examined</td><td>Broad marks keep <span data-k="ci_broad"></span> of full performance without the same mark in other cell types.</td></tr>
+          <tr><td>Strength of a library<br>over its background</td><td>Avocado leads on all six squared errors together; the room is in the height.</td><td>Peak height is off by a factor of about <span data-k="lib_factor"></span> per library; a new seed does not fix it.</td><td>Low fold enrichment; the conversion to a signal value is convex.</td></tr>
+          <tr><td>Background bins</td><td>Weakest against Avocado on rank correlation (the link to the conversion is an inference).</td><td>The background is predicted <span data-k="low_lo"></span> to <span data-k="low_hi"></span> times too empty; no width repairs it.</td><td>The conversion at low counts is untested for imputation.</td></tr>
+          <tr><td>Closed</td><td>Ceiling, shrinkage, conditioning, loss function, more regions.</td><td>Clamps, the ensemble, zero inflation, a depth mismatch.</td><td>A pretrained sequence encoder is the weakest lead.</td></tr>
+        </tbody>
+      </table>
+      <aside class="notes"><p>Read the grid by rows. The first row is the largest lead on the board. The second row joins the height errors on the board with the per-library error in calibration. The last row lists what the reports rule out.</p></aside>
+    </div>
+  </section>
+
+  <!-- 27 · DISCUSSION · the leads
+       job      the merged leads of the three reports on one axis, without double counting
+       source   ROOM.md section 5 (quotes in report_values.json); RESEARCH.md section 4 merged into the same rows
+       numbers  restated from the reports; none new
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>the leads, merged</div>
+      <h2>The two largest leads are about how the model learns from other cell types and from many inputs</h2>
+      <div class="chartbox fig" data-fig="leads"></div>
+      <p class="note big">Every size is a bound from the tables or an assessment by the reports, not a forecast. Leads that two reports share appear once. The calibration options have their own axis on slide (p).</p>
+      <aside class="notes"><p>The color is the strength of the evidence, as the reports rate it. The first two leads may be one lead, and two tests without training would separate them. The margin to Avocado today is smaller than the third lead.</p></aside>
+    </div>
+  </section>
+
+  <!-- 28 · DISCUSSION · limitations
+       job      the limitations, each with its count
+       source   ROOM.md section 6, DIAGNOSIS.md Not determined, RESEARCH.md section 5
+       numbers  restated counts from DATA.t
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>limitations</div>
+      <h2>What the diagnosis cannot say</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--blend)"><div class="rl">Board · <span data-k="room_undetermined"></span> open points</div><p>Rare assays and rich cell types are confounded on this board. Only the chromosome-bootstrap standard deviation exists; across experiments no difference between shares is statistically significant. Every test cost assumes that the pilot chromosomes order entries as the genome-wide board does, which is not shown.</p></div>
+        <div class="card" style="--c:var(--ens)"><div class="rl">Calibration · <span data-k="cal_undetermined"></span> open points</div><p>The predictions cover validation libraries only, so a gap between training and validation libraries is not measured. The option sizes are estimates from bounds. No recorded quality measure explained the per-library error.</p></div>
+        <div class="card" style="--c:var(--broad)"><div class="rl">Literature · <span data-k="lit_unverified"></span> unverified points</div><p>No experiment was run. Per-mark numbers of the newest sequence models were not opened. The link between the conversion and the error on the top bins has no published answer.</p></div>
+      </div>
+      <aside class="notes"><p>The counts come from the reports' own lists of what they could not determine. The most important limitation for the next step is the confound between rare assays and rich cell types.</p></aside>
+    </div>
+  </section>
+
+  <!-- 29 · DISCUSSION · the decisions that are the PI's
+       job      labelled decisions for the PI; each with its cost and what it would teach; no recommendation, no ranking
+       source   the tests and costs quoted from ROOM.md section 5 and DIAGNOSIS.md Model-side options; RESEARCH.md lead 6
+       numbers  restated from the reports; none new
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>decisions that are the PI's</div>
+      <h2>Five decisions are open, and each is the PI's</h2>
+      <div class="cards five">
+        <div class="card"><div class="rl">Decision A</div><p>Run the two tests without training (<span data-k="two_tests"></span> CPU-h together)? They would say whether rare assays or rich cell types drive the gap.</p></div>
+        <div class="card"><div class="rl">Decision B</div><p>Predict the two DNase-seq experiments that are now filled with the average (<span data-k="dnase_cost"></span>)? It would test a bound of <span data-k="dnase_room"></span>.</p></div>
+        <div class="card"><div class="rl">Decision C</div><p>Which model share enters the registered recipe? The sweep favors a lower share, and neighboring shares tie.</p></div>
+        <div class="card"><div class="rl">Decision D</div><p>Start model-side calibration work? A forward-pass check costs no training; a new output head needs a retrain per seed.</p></div>
+        <div class="card"><div class="rl">Decision E</div><p>Two rule questions: are annotation tracks challenge data, and should an encoder ablation run that cannot enter the final entry?</p></div>
+      </div>
+      <aside class="notes"><p>These are decisions, not recommendations. Each card says what the step costs and what it would teach. The reports rank the leads; the choice of path is the PI's.</p></aside>
+    </div>
+  </section>
+
+  <!-- 30 · BACKUP · glossary
+       job      the terms of the deck in one place; repeats the glosses, never replaces them
+       source   ROOM.md Terms, DIAGNOSIS.md Scope and terms
+       numbers  design constants from DATA.t
+       cut      the whole slide -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Backup</span>glossary</div>
+      <h2>Terms used in this deck</h2>
+      <ul class="pts cols">
+        <li><b>Board mean</b>: the organizers' score; a capped mean rank over the validation experiments. Lower is better.</li>
+        <li><b>Chromosome bootstrap</b>: a resample of chromosomes; its standard deviation is the noise of a board mean.</li>
+        <li><b>Model share</b>: the weight of the model in the blend with the cross-cell regression.</li>
+        <li><b>Cross-cell regression</b>: a ridge regression fitted per target on training data, with the nearest cell types as predictors.</li>
+        <li><b>Rich cell type, rare assay</b>: more than <span data-k="rich_n"></span> training assays in the cell type; an assay that <span data-k="rare_n"></span> or fewer training cell types have.</li>
+        <li><b>Coverage</b>: the share of observed counts inside a central interval of the predicted distribution.</li>
+        <li><b>PIT deviation</b>: the mean gap between the PIT curve and the flat line; zero is calibrated.</li>
+      </ul>
+      <aside class="notes"><p>This slide repeats the glosses that each term carries on the slide where it first appears.</p></aside>
+    </div>
+  </section>
+
+</div>
+
+<div class="foot">miniCANDI · where the room for improvement is</div>
+<div class="nav"><button id="prev" aria-label="previous">&larr;</button><button id="next" aria-label="next">&rarr;</button></div>
+<div class="count"><span id="cur"></span> / <span id="tot"></span></div>
+
+<script>
+/* Every measured number and every figure below comes from DATA, which build_deck.py embeds
+   from the result tables. DATA.t holds the numerals of the prose, already formatted by the
+   build; DATA.fig holds the figures as SVG text. Nothing is typed here. */
+const DATA = __DATA__;
+document.querySelectorAll('[data-k]').forEach(e=>{
+  const v=DATA.t[e.dataset.k];
+  e.textContent=(v===undefined)?'??':v;
+});
+document.querySelectorAll('[data-fig]').forEach(e=>{
+  const svg=DATA.fig[e.dataset.fig];
+  if(!svg){e.textContent='missing figure: '+e.dataset.fig;return;}
+  const img=new Image();
+  img.alt=e.dataset.fig;
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  e.appendChild(img);
+});
+
+/* navigation and speaker notes, as in the prezit template */
+const slides=[...document.querySelectorAll('.slide')];
+const tot=slides.length; let cur=0;
+document.getElementById('tot').textContent=tot;
+function show(i){
+  cur=Math.max(0,Math.min(tot-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('cur').textContent=cur+1;
+  document.getElementById('progress').style.width=((cur+1)/tot*100)+'%';
+  if(location.hash!=='#'+(cur+1)) history.replaceState(null,'','#'+(cur+1));
+}
+const next=()=>show(cur+1), prev=()=>show(cur-1);
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+window.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0);}
+  else if(e.key==='End'){show(tot-1);}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();document.body.classList.toggle('shownotes');}
+  else if(e.key==='Escape'){document.body.classList.remove('shownotes');}
+});
+show(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+</body>
+</html>

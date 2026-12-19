@@ -1,0 +1,18 @@
+{
+ "gtd_s": 1275.0,
+ "train_s": 280.4,
+ "apply_s": 249.3,
+ "convert_s_sum": 1092.4,
+ "dist_s_sum": 167.10000000000005,
+ "n_gtd_marks": 23,
+ "n_targets": 44,
+ "slack": 1.3,
+ "rest_cpu_h": 18.35,
+ "probe_target": "ENCSR815BDB.pooled.uniform.base",
+ "probe_mark": "chipseq-control",
+ "prepare_s": 134.2,
+ "workers": 8,
+ "mx": "3000M",
+ "wall_s": 2205.0,
+ "utc": "2026-12-14T18:54:25Z"
+}

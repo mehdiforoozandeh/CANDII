@@ -1,0 +1,3 @@
+rival	probe_job	steps_per_epoch	s_per_step	recipe_epochs	epochs_planned	unit	amount	time_h	gpu_h_max
+avocado	10531832	4352	0.190114	60	60.000	epochs	60	17	24
+edice	10531833	17408	0.08198	50	50.000	steps	870400	24	24

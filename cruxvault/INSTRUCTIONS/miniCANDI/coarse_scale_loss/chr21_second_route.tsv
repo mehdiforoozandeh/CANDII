@@ -1,0 +1,13 @@
+arm	measure	max_abs_diff
+base_s0	mse	0
+base_s0	gwcorr	0
+base_s0	gwspear	5.55e-17
+base_s1	mse	0
+base_s1	gwcorr	0
+base_s1	gwspear	5.55e-17
+base_s2	mse	0
+base_s2	gwcorr	0
+base_s2	gwspear	1.11e-16
+coarse_s0	mse	0
+coarse_s0	gwcorr	0
+coarse_s0	gwspear	5.55e-17

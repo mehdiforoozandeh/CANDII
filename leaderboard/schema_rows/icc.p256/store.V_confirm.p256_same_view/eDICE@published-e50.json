@@ -1,0 +1,145 @@
+{
+ "address": {
+  "panel": "V_confirm",
+  "regime": "icc.p256",
+  "scope": "p256_same_view",
+  "truth": "store"
+ },
+ "board": "icc.p256",
+ "capabilities": {
+  "corrects_depth": false
+ },
+ "date": "2026-12-15",
+ "kind": "rival",
+ "label": "eDICE at its published recipe, 50 epochs",
+ "method": "eDICE",
+ "metrics": {
+  "correction_crps_model": {
+   "mean": 1.0250817293267158,
+   "sd": null,
+   "values": [
+    1.0250817293267158
+   ]
+  },
+  "correction_crps_model_oracle_scaled": {
+   "mean": 1.012443138750289,
+   "sd": null,
+   "values": [
+    1.012443138750289
+   ]
+  },
+  "correction_crps_model_scale_error": {
+   "mean": 0.0126385905764268,
+   "sd": null,
+   "values": [
+    0.0126385905764268
+   ]
+  },
+  "correction_gap_closed_vs_depth_only_never_trained": {
+   "mean": 0.0,
+   "sd": null,
+   "values": [
+    0.0
+   ]
+  },
+  "count_crps": {
+   "mean": 1.3022754944404038,
+   "sd": null,
+   "values": [
+    1.3022754944404038
+   ]
+  },
+  "count_crps_oracle_scaled": {
+   "mean": 1.1208157321996195,
+   "sd": null,
+   "values": [
+    1.1208157321996195
+   ]
+  },
+  "count_crps_scale_error": {
+   "mean": 0.18145976224078428,
+   "sd": null,
+   "values": [
+    0.18145976224078428
+   ]
+  },
+  "count_crps_skill_vs_position_average": {
+   "mean": 0.15806206982593005,
+   "sd": null,
+   "values": [
+    0.15806206982593005
+   ]
+  },
+  "depth_law_abs_log2_error_never_trained": {
+   "mean": 0.000363061607886868,
+   "sd": null,
+   "values": [
+    0.000363061607886868
+   ]
+  },
+  "pit_deviation_pooled": {
+   "mean": 0.09526443641964723,
+   "sd": null,
+   "values": [
+    0.09526443641964723
+   ]
+  },
+  "pit_deviation_worst_stratum": {
+   "mean": 0.18736599303284077,
+   "sd": null,
+   "values": [
+    0.18736599303284077
+   ]
+  },
+  "predicted_over_replicate_variance": {
+   "mean": 1.1059085707410523,
+   "sd": null,
+   "values": [
+    1.1059085707410523
+   ]
+  },
+  "r_spec": {
+   "mean": 0.4075525212639322,
+   "sd": null,
+   "values": [
+    0.4075525212639322
+   ]
+  },
+  "specific_variance_recovered_above_noise": {
+   "mean": 0.5185016645223782,
+   "sd": null,
+   "values": [
+    0.5185016645223782
+   ]
+  },
+  "subset_pairs_gap_closed": {
+   "mean": 0.0,
+   "sd": null,
+   "values": [
+    0.0
+   ]
+  }
+ },
+ "missing_metrics": [],
+ "n_seeds": 1,
+ "provenance": {
+  "builder": "tools/t434/board_rows.py icc",
+  "ckpt_sha256": [
+   null
+  ],
+  "evalset_sha256": "4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb",
+  "runs": [
+   "/project/6014832/mforooz/ONION/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0"
+  ],
+  "score_jsons": [
+   "cruxvault/results/t434/rivals/gpu/scores/edice_e50.json"
+  ],
+  "score_jsons_sha256": [
+   "ce98d78353b0a41eb5cd250075130311d4d88e0f9a2e20d3bd90970fd6fb6466"
+  ],
+  "tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+  "value_rule": "cruxvault/results/t408/summarize.py macro(); seed mean and sample SD"
+ },
+ "row_schema": "icc_v1",
+ "version": "published-e50"
+}

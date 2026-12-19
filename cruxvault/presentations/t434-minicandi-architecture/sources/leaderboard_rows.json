@@ -1,0 +1,851 @@
+{
+ "eic_minicandi_rows": {
+  "challenge.B_.genome-wide": {
+   "combined_rank": 11.0,
+   "date": "2026-12-10",
+   "file": "leaderboard/schema_rows/eic.challenge/challenge.B_.genome-wide/minicandi-t401-seed0-cap50m-truthmatched@t406.json",
+   "label": "miniCANDI t401 seed 0, 50 M cap, truth-matched render",
+   "n_entries": 26,
+   "n_rows_in_view": 26,
+   "position": 11
+  },
+  "challenge.V_.genome-wide": {
+   "combined_rank": 1.0,
+   "date": "2026-11-25",
+   "file": "leaderboard/schema_rows/eic.challenge/challenge.V_.genome-wide/minicandi-seed0-chip-depthcap-20m@t390.json",
+   "label": "miniCANDI seed 0, 20 M ChIP-seq depth cap (validation, 45 of 45)",
+   "n_entries": 11,
+   "n_rows_in_view": 11,
+   "position": 1
+  },
+  "challenge_normalized.B_.genome-wide": {
+   "combined_rank": 7.0,
+   "date": "2026-12-10",
+   "file": "leaderboard/schema_rows/eic.challenge/challenge_normalized.B_.genome-wide/minicandi-t401-seed0-cap50m-truthmatched@t406.json",
+   "label": "miniCANDI t401 seed 0, 50 M cap, truth-matched render",
+   "n_entries": 26,
+   "n_rows_in_view": 26,
+   "position": 9
+  }
+ },
+ "icc_position_command": "python tools/leaderboard.py position --board icc.p256 --method miniCANDI-ensemble3",
+ "icc_position_ensemble3": 1,
+ "icc_rows": {
+  "Average": {
+   "capabilities": {
+    "corrects_depth": false
+   },
+   "file": "leaderboard/schema_rows/icc.p256/store.V_confirm.p256_same_view/Average@published.json",
+   "kind": "rival",
+   "label": "The scorer's position average at the target's depth",
+   "metrics": {
+    "correction_crps_model": {
+     "mean": 1.0250817293267158,
+     "sd": null
+    },
+    "correction_crps_model_oracle_scaled": {
+     "mean": 1.012443138750289,
+     "sd": null
+    },
+    "correction_crps_model_scale_error": {
+     "mean": 0.0126385905764268,
+     "sd": null
+    },
+    "correction_gap_closed_vs_depth_only_never_trained": {
+     "mean": 0.0,
+     "sd": null
+    },
+    "count_crps": {
+     "mean": 1.4561778431317733,
+     "sd": null
+    },
+    "count_crps_oracle_scaled": {
+     "mean": 1.3692475029385915,
+     "sd": null
+    },
+    "count_crps_scale_error": {
+     "mean": 0.08693034019318163,
+     "sd": null
+    },
+    "count_crps_skill_vs_position_average": {
+     "mean": 0.0041597211345607765,
+     "sd": null
+    },
+    "depth_law_abs_log2_error_never_trained": {
+     "mean": 0.000363061607886868,
+     "sd": null
+    },
+    "pit_deviation_pooled": {
+     "mean": 0.04647455136564988,
+     "sd": null
+    },
+    "pit_deviation_worst_stratum": {
+     "mean": 0.10285076889058488,
+     "sd": null
+    },
+    "predicted_over_replicate_variance": {
+     "mean": 5.99252624239672,
+     "sd": null
+    },
+    "r_spec": {
+     "mean": 0.0,
+     "sd": null
+    },
+    "specific_variance_recovered_above_noise": {
+     "mean": 0.12851275086084277,
+     "sd": null
+    },
+    "subset_pairs_gap_closed": {
+     "mean": 0.0,
+     "sd": null
+    }
+   },
+   "n_seeds": 1
+  },
+  "Avocado": {
+   "capabilities": {
+    "corrects_depth": false
+   },
+   "file": "leaderboard/schema_rows/icc.p256/store.V_confirm.p256_same_view/Avocado@published-e60.json",
+   "kind": "rival",
+   "label": "Avocado at its published recipe, 60 epochs",
+   "metrics": {
+    "correction_crps_model": {
+     "mean": 1.0250817293267158,
+     "sd": null
+    },
+    "correction_crps_model_oracle_scaled": {
+     "mean": 1.012443138750289,
+     "sd": null
+    },
+    "correction_crps_model_scale_error": {
+     "mean": 0.0126385905764268,
+     "sd": null
+    },
+    "correction_gap_closed_vs_depth_only_never_trained": {
+     "mean": 0.0,
+     "sd": null
+    },
+    "count_crps": {
+     "mean": 1.3894796431668075,
+     "sd": null
+    },
+    "count_crps_oracle_scaled": {
+     "mean": 1.2547013870098296,
+     "sd": null
+    },
+    "count_crps_scale_error": {
+     "mean": 0.13477825615697764,
+     "sd": null
+    },
+    "count_crps_skill_vs_position_average": {
+     "mean": 0.07085792109952654,
+     "sd": null
+    },
+    "depth_law_abs_log2_error_never_trained": {
+     "mean": 0.000363061607886868,
+     "sd": null
+    },
+    "pit_deviation_pooled": {
+     "mean": 0.11918037423634324,
+     "sd": null
+    },
+    "pit_deviation_worst_stratum": {
+     "mean": 0.18887699444693254,
+     "sd": null
+    },
+    "predicted_over_replicate_variance": {
+     "mean": 4.176938237042325,
+     "sd": null
+    },
+    "r_spec": {
+     "mean": 0.2924046072701266,
+     "sd": null
+    },
+    "specific_variance_recovered_above_noise": {
+     "mean": 0.1772179572277417,
+     "sd": null
+    },
+    "subset_pairs_gap_closed": {
+     "mean": 0.0,
+     "sd": null
+    }
+   },
+   "n_seeds": 1
+  },
+  "ChromImpute": {
+   "capabilities": {
+    "corrects_depth": false
+   },
+   "file": "leaderboard/schema_rows/icc.p256/store.V_confirm.p256_same_view/ChromImpute@published.json",
+   "kind": "rival",
+   "label": "ChromImpute at its published defaults",
+   "metrics": {
+    "correction_crps_model": {
+     "mean": 1.0250817293267158,
+     "sd": null
+    },
+    "correction_crps_model_oracle_scaled": {
+     "mean": 1.012443138750289,
+     "sd": null
+    },
+    "correction_crps_model_scale_error": {
+     "mean": 0.0126385905764268,
+     "sd": null
+    },
+    "correction_gap_closed_vs_depth_only_never_trained": {
+     "mean": 0.0,
+     "sd": null
+    },
+    "count_crps": {
+     "mean": 1.293544151164487,
+     "sd": null
+    },
+    "count_crps_oracle_scaled": {
+     "mean": 1.182417743134417,
+     "sd": null
+    },
+    "count_crps_scale_error": {
+     "mean": 0.11112640803007008,
+     "sd": null
+    },
+    "count_crps_skill_vs_position_average": {
+     "mean": 0.16679341310184687,
+     "sd": null
+    },
+    "depth_law_abs_log2_error_never_trained": {
+     "mean": 0.000363061607886868,
+     "sd": null
+    },
+    "pit_deviation_pooled": {
+     "mean": 0.05355189493400974,
+     "sd": null
+    },
+    "pit_deviation_worst_stratum": {
+     "mean": 0.11178116087271212,
+     "sd": null
+    },
+    "predicted_over_replicate_variance": {
+     "mean": 4.149357272203899,
+     "sd": null
+    },
+    "r_spec": {
+     "mean": 0.29631694204238496,
+     "sd": null
+    },
+    "specific_variance_recovered_above_noise": {
+     "mean": 0.2915975005203617,
+     "sd": null
+    },
+    "subset_pairs_gap_closed": {
+     "mean": 0.0,
+     "sd": null
+    }
+   },
+   "n_seeds": 1
+  },
+  "eDICE": {
+   "capabilities": {
+    "corrects_depth": false
+   },
+   "file": "leaderboard/schema_rows/icc.p256/store.V_confirm.p256_same_view/eDICE@published-e50.json",
+   "kind": "rival",
+   "label": "eDICE at its published recipe, 50 epochs",
+   "metrics": {
+    "correction_crps_model": {
+     "mean": 1.0250817293267158,
+     "sd": null
+    },
+    "correction_crps_model_oracle_scaled": {
+     "mean": 1.012443138750289,
+     "sd": null
+    },
+    "correction_crps_model_scale_error": {
+     "mean": 0.0126385905764268,
+     "sd": null
+    },
+    "correction_gap_closed_vs_depth_only_never_trained": {
+     "mean": 0.0,
+     "sd": null
+    },
+    "count_crps": {
+     "mean": 1.3022754944404038,
+     "sd": null
+    },
+    "count_crps_oracle_scaled": {
+     "mean": 1.1208157321996195,
+     "sd": null
+    },
+    "count_crps_scale_error": {
+     "mean": 0.18145976224078428,
+     "sd": null
+    },
+    "count_crps_skill_vs_position_average": {
+     "mean": 0.15806206982593005,
+     "sd": null
+    },
+    "depth_law_abs_log2_error_never_trained": {
+     "mean": 0.000363061607886868,
+     "sd": null
+    },
+    "pit_deviation_pooled": {
+     "mean": 0.09526443641964723,
+     "sd": null
+    },
+    "pit_deviation_worst_stratum": {
+     "mean": 0.18736599303284077,
+     "sd": null
+    },
+    "predicted_over_replicate_variance": {
+     "mean": 1.1059085707410523,
+     "sd": null
+    },
+    "r_spec": {
+     "mean": 0.4075525212639322,
+     "sd": null
+    },
+    "specific_variance_recovered_above_noise": {
+     "mean": 0.5185016645223782,
+     "sd": null
+    },
+    "subset_pairs_gap_closed": {
+     "mean": 0.0,
+     "sd": null
+    }
+   },
+   "n_seeds": 1
+  },
+  "max-head-on-minicandi-unet-train-only": {
+   "capabilities": null,
+   "file": "leaderboard/schema_rows/icc.p256/store.V_confirm.p256_same_view/max-head-on-minicandi-unet-train-only@t408.json",
+   "kind": "model",
+   "label": "Max head on miniCANDI U-Net (train only)",
+   "metrics": {
+    "correction_crps_model": {
+     "mean": 0.8000922624855032,
+     "sd": 0.0041353416064173155
+    },
+    "correction_crps_model_oracle_scaled": {
+     "mean": 0.7880252415011327,
+     "sd": 0.008324922948074165
+    },
+    "correction_crps_model_scale_error": {
+     "mean": 0.012067020984370402,
+     "sd": 0.005062917994253786
+    },
+    "correction_gap_closed_vs_depth_only_never_trained": {
+     "mean": 3.144008738327883,
+     "sd": 0.09516888282662417
+    },
+    "count_crps": {
+     "mean": 1.2385879869491372,
+     "sd": 0.022261501313705308
+    },
+    "count_crps_oracle_scaled": {
+     "mean": 1.2209162415873036,
+     "sd": 0.017483769142702735
+    },
+    "count_crps_scale_error": {
+     "mean": 0.01767174536183356,
+     "sd": 0.0047777356890287715
+    },
+    "count_crps_skill_vs_position_average": {
+     "mean": 0.32398375407266444,
+     "sd": 0.02226150131370517
+    },
+    "depth_law_abs_log2_error_never_trained": {
+     "mean": 0.12402012334746382,
+     "sd": 0.0028244030518508744
+    },
+    "pit_deviation_pooled": {
+     "mean": 0.03215734107945649,
+     "sd": 0.008681239897813466
+    },
+    "pit_deviation_worst_stratum": {
+     "mean": 0.09237956737584746,
+     "sd": 0.003887187580508886
+    },
+    "predicted_over_replicate_variance": {
+     "mean": 2.356740591009532,
+     "sd": 0.19295336469881663
+    },
+    "r_spec": {
+     "mean": 0.36947320480400725,
+     "sd": 0.004237306918881966
+    },
+    "specific_variance_recovered_above_noise": {
+     "mean": 0.5040873308707156,
+     "sd": 0.01100834621468521
+    },
+    "subset_pairs_gap_closed": {
+     "mean": 1.6954888121099636,
+     "sd": 0.022212028252883508
+    }
+   },
+   "n_seeds": 3
+  },
+  "miniCANDI": {
+   "capabilities": null,
+   "file": "leaderboard/schema_rows/icc.p256/store.V_confirm.p256_same_view/miniCANDI@1.json",
+   "kind": "model",
+   "label": "miniCANDI base checkpoint, mean of seeds 0-2. NOT the frozen recipe: the ceiling, the shrinkage and the neighbour-cell blend are not applied to these predictions",
+   "metrics": {
+    "correction_crps_model": {
+     "mean": 0.8030328145814627,
+     "sd": 0.007221008509588146
+    },
+    "correction_crps_model_oracle_scaled": {
+     "mean": 0.7861454659534391,
+     "sd": 0.002439845146335901
+    },
+    "correction_crps_model_scale_error": {
+     "mean": 0.016887348628023584,
+     "sd": 0.005231026275298659
+    },
+    "correction_gap_closed_vs_depth_only_never_trained": {
+     "mean": 3.0139877788628144,
+     "sd": 0.05736091862605034
+    },
+    "count_crps": {
+     "mean": 1.169274330960741,
+     "sd": 0.022301430604195992
+    },
+    "count_crps_oracle_scaled": {
+     "mean": 1.148941136883905,
+     "sd": 0.015216718542203965
+    },
+    "count_crps_scale_error": {
+     "mean": 0.020333194076835828,
+     "sd": 0.008750906072033004
+    },
+    "count_crps_skill_vs_position_average": {
+     "mean": 0.29106323330559297,
+     "sd": 0.02230143060419605
+    },
+    "depth_law_abs_log2_error_never_trained": {
+     "mean": 0.1488608564741323,
+     "sd": 0.017035653802142923
+    },
+    "pit_deviation_pooled": {
+     "mean": 0.03015851936555514,
+     "sd": 0.010350926709180329
+    },
+    "pit_deviation_worst_stratum": {
+     "mean": 0.08854068592340796,
+     "sd": 0.004020868651092613
+    },
+    "predicted_over_replicate_variance": {
+     "mean": 2.450612078062405,
+     "sd": 0.32157299582120574
+    },
+    "r_spec": {
+     "mean": 0.3671391991913701,
+     "sd": 0.00531460277246536
+    },
+    "specific_variance_recovered_above_noise": {
+     "mean": 0.4335944994914828,
+     "sd": 0.02391416083454355
+    },
+    "subset_pairs_gap_closed": {
+     "mean": 1.6760920125108318,
+     "sd": 0.018730834248508955
+    }
+   },
+   "n_seeds": 3
+  },
+  "miniCANDI-calibrated-nb": {
+   "capabilities": null,
+   "file": "leaderboard/schema_rows/icc.p256/store.V_confirm.p256_same_view/miniCANDI-calibrated-nb@1.json",
+   "kind": "ablation",
+   "label": "ICC distribution arm: calibrated NB (seed 0)",
+   "metrics": {
+    "correction_crps_model": {
+     "mean": 0.7959130986083871,
+     "sd": null
+    },
+    "correction_crps_model_oracle_scaled": {
+     "mean": 0.7847646677335169,
+     "sd": null
+    },
+    "correction_crps_model_scale_error": {
+     "mean": 0.011148430874870163,
+     "sd": null
+    },
+    "correction_gap_closed_vs_depth_only_never_trained": {
+     "mean": 3.0592033468922595,
+     "sd": null
+    },
+    "count_crps": {
+     "mean": 1.136091801983091,
+     "sd": null
+    },
+    "count_crps_oracle_scaled": {
+     "mean": 1.1318007795223073,
+     "sd": null
+    },
+    "count_crps_scale_error": {
+     "mean": 0.004291022460783651,
+     "sd": null
+    },
+    "count_crps_skill_vs_position_average": {
+     "mean": 0.32424576228324303,
+     "sd": null
+    },
+    "depth_law_abs_log2_error_never_trained": {
+     "mean": 0.13437406143735228,
+     "sd": null
+    },
+    "pit_deviation_pooled": {
+     "mean": 0.02136093726348827,
+     "sd": null
+    },
+    "pit_deviation_worst_stratum": {
+     "mean": 0.08280025401116196,
+     "sd": null
+    },
+    "predicted_over_replicate_variance": {
+     "mean": 2.747442621275894,
+     "sd": null
+    },
+    "r_spec": {
+     "mean": 0.3612037701237435,
+     "sd": null
+    },
+    "specific_variance_recovered_above_noise": {
+     "mean": 0.3960249411490907,
+     "sd": null
+    },
+    "subset_pairs_gap_closed": {
+     "mean": 1.6788280193941851,
+     "sd": null
+    }
+   },
+   "n_seeds": 1
+  },
+  "miniCANDI-ensemble3": {
+   "capabilities": null,
+   "file": "leaderboard/schema_rows/icc.p256/store.V_confirm.p256_same_view/miniCANDI-ensemble3@1.json",
+   "kind": "model",
+   "label": "Recipe step 1 of 5 only: the 3-seed arithmetic ensemble (moment-matched) of the train-only twin's kept same-view prediction stores. The ceiling, the neighbour-cell ridge and the calibrated-NB step are NOT applied. The recipe's shrinkage step is not applied and has no definition on this board: it shrinks a rendered -log10 p track, and this board scores a count distribution.",
+   "metrics": {
+    "correction_crps_model": {
+     "mean": 0.7882880319052492,
+     "sd": null
+    },
+    "correction_crps_model_oracle_scaled": {
+     "mean": 0.772848416168,
+     "sd": null
+    },
+    "correction_crps_model_scale_error": {
+     "mean": 0.015439615737249168,
+     "sd": null
+    },
+    "correction_gap_closed_vs_depth_only_never_trained": {
+     "mean": 3.1977667605751545,
+     "sd": null
+    },
+    "count_crps": {
+     "mean": 1.1413886960058635,
+     "sd": null
+    },
+    "count_crps_oracle_scaled": {
+     "mean": 1.128410123955926,
+     "sd": null
+    },
+    "count_crps_scale_error": {
+     "mean": 0.012978572049937449,
+     "sd": null
+    },
+    "count_crps_skill_vs_position_average": {
+     "mean": 0.31969032208724957,
+     "sd": null
+    },
+    "depth_law_abs_log2_error_never_trained": {
+     "mean": 0.13538621069212714,
+     "sd": null
+    },
+    "pit_deviation_pooled": {
+     "mean": 0.026351534651242094,
+     "sd": null
+    },
+    "pit_deviation_worst_stratum": {
+     "mean": 0.085389887027582,
+     "sd": null
+    },
+    "predicted_over_replicate_variance": {
+     "mean": 2.546570490356952,
+     "sd": null
+    },
+    "r_spec": {
+     "mean": 0.3771824700709423,
+     "sd": null
+    },
+    "specific_variance_recovered_above_noise": {
+     "mean": 0.46299289180809233,
+     "sd": null
+    },
+    "subset_pairs_gap_closed": {
+     "mean": 1.7126050484142339,
+     "sd": null
+    }
+   },
+   "n_seeds": 1
+  },
+  "miniCANDI-shrink-mu-keep-n": {
+   "capabilities": null,
+   "file": "leaderboard/schema_rows/icc.p256/store.V_confirm.p256_same_view/miniCANDI-shrink-mu-keep-n@1.json",
+   "kind": "ablation",
+   "label": "ICC distribution arm: shrink mu, keep n (seed 0)",
+   "metrics": {
+    "correction_crps_model": {
+     "mean": 0.7959130986083871,
+     "sd": null
+    },
+    "correction_crps_model_oracle_scaled": {
+     "mean": 0.7847646677335169,
+     "sd": null
+    },
+    "correction_crps_model_scale_error": {
+     "mean": 0.011148430874870163,
+     "sd": null
+    },
+    "correction_gap_closed_vs_depth_only_never_trained": {
+     "mean": 3.0592033468922595,
+     "sd": null
+    },
+    "count_crps": {
+     "mean": 1.206385750958612,
+     "sd": null
+    },
+    "count_crps_oracle_scaled": {
+     "mean": 1.1777509022424648,
+     "sd": null
+    },
+    "count_crps_scale_error": {
+     "mean": 0.02863484871614718,
+     "sd": null
+    },
+    "count_crps_skill_vs_position_average": {
+     "mean": 0.25395181330772193,
+     "sd": null
+    },
+    "depth_law_abs_log2_error_never_trained": {
+     "mean": 0.13437406143735228,
+     "sd": null
+    },
+    "pit_deviation_pooled": {
+     "mean": 0.05710803080956655,
+     "sd": null
+    },
+    "pit_deviation_worst_stratum": {
+     "mean": 0.11167905486282755,
+     "sd": null
+    },
+    "predicted_over_replicate_variance": {
+     "mean": 2.108323773789879,
+     "sd": null
+    },
+    "r_spec": {
+     "mean": 0.3597577600968701,
+     "sd": null
+    },
+    "specific_variance_recovered_above_noise": {
+     "mean": 0.4060623910180634,
+     "sd": null
+    },
+    "subset_pairs_gap_closed": {
+     "mean": 1.6788280193941851,
+     "sd": null
+    }
+   },
+   "n_seeds": 1
+  },
+  "minicandi-unet-ext-counts": {
+   "capabilities": null,
+   "file": "leaderboard/schema_rows/icc.p256/store.V_confirm.p256_same_view/minicandi-unet-ext-counts@t401.json",
+   "kind": "model",
+   "label": "miniCANDI on extension counts (train only)",
+   "metrics": {
+    "correction_crps_model": {
+     "mean": 0.8073080325934384,
+     "sd": 0.012849917845712244
+    },
+    "correction_crps_model_oracle_scaled": {
+     "mean": 0.7872971897648392,
+     "sd": 0.009535375047260776
+    },
+    "correction_crps_model_scale_error": {
+     "mean": 0.020010842828599218,
+     "sd": 0.0034608756659428165
+    },
+    "correction_gap_closed_vs_depth_only_never_trained": {
+     "mean": 3.054318744336129,
+     "sd": 0.19813992568161973
+    },
+    "count_crps": {
+     "mean": 1.2919205006988594,
+     "sd": 0.040231009012319456
+    },
+    "count_crps_oracle_scaled": {
+     "mean": 1.209812566642688,
+     "sd": 0.010764473511891443
+    },
+    "count_crps_scale_error": {
+     "mean": 0.08210793405617178,
+     "sd": 0.02966687940961866
+    },
+    "count_crps_skill_vs_position_average": {
+     "mean": 0.27065124032294197,
+     "sd": 0.040231009012319324
+    },
+    "depth_law_abs_log2_error_never_trained": {
+     "mean": 0.1950847613321709,
+     "sd": 0.034587149603039866
+    },
+    "pit_deviation_pooled": {
+     "mean": 0.04311898023756727,
+     "sd": 0.007441365516150197
+    },
+    "pit_deviation_worst_stratum": {
+     "mean": 0.0990534252840989,
+     "sd": 0.0020306609727529876
+    },
+    "predicted_over_replicate_variance": {
+     "mean": 4.240163809390251,
+     "sd": 0.44702642179066565
+    },
+    "r_spec": {
+     "mean": 0.37066797646842997,
+     "sd": 0.001809417553320462
+    },
+    "specific_variance_recovered_above_noise": {
+     "mean": 0.508225448595087,
+     "sd": 0.008663434821938524
+    },
+    "subset_pairs_gap_closed": {
+     "mean": 1.6715202713818453,
+     "sd": 0.03891020382399246
+    }
+   },
+   "n_seeds": 3
+  }
+ },
+ "icc_schema_metrics": [
+  {
+   "axis": "imputation",
+   "decimals": 4,
+   "direction": "higher",
+   "key": "specific_variance_recovered_above_noise",
+   "role": "headline"
+  },
+  {
+   "axis": "imputation",
+   "decimals": 4,
+   "direction": "higher",
+   "key": "r_spec",
+   "role": "headline"
+  },
+  {
+   "axis": "imputation",
+   "companions": [
+    "count_crps_oracle_scaled",
+    "count_crps_scale_error"
+   ],
+   "decimals": 4,
+   "direction": "lower",
+   "key": "count_crps",
+   "role": "headline"
+  },
+  {
+   "axis": "imputation",
+   "decimals": 4,
+   "direction": "lower",
+   "key": "count_crps_oracle_scaled",
+   "role": "companion"
+  },
+  {
+   "axis": "imputation",
+   "decimals": 4,
+   "direction": "lower",
+   "key": "count_crps_scale_error",
+   "role": "companion"
+  },
+  {
+   "axis": "imputation",
+   "decimals": 4,
+   "direction": "higher",
+   "key": "count_crps_skill_vs_position_average",
+   "role": "headline"
+  },
+  {
+   "axis": "correction",
+   "decimals": 4,
+   "direction": "higher",
+   "key": "correction_gap_closed_vs_depth_only_never_trained",
+   "role": "headline"
+  },
+  {
+   "axis": "correction",
+   "companions": [
+    "correction_crps_model_oracle_scaled",
+    "correction_crps_model_scale_error"
+   ],
+   "decimals": 4,
+   "direction": "lower",
+   "key": "correction_crps_model",
+   "role": "headline"
+  },
+  {
+   "axis": "correction",
+   "decimals": 4,
+   "direction": "lower",
+   "key": "correction_crps_model_oracle_scaled",
+   "role": "companion"
+  },
+  {
+   "axis": "correction",
+   "decimals": 4,
+   "direction": "lower",
+   "key": "correction_crps_model_scale_error",
+   "role": "companion"
+  },
+  {
+   "axis": "correction",
+   "decimals": 4,
+   "direction": "higher",
+   "key": "subset_pairs_gap_closed",
+   "role": "headline"
+  },
+  {
+   "axis": "correction",
+   "counts_when": "corrects_depth",
+   "decimals": 4,
+   "direction": "lower",
+   "key": "depth_law_abs_log2_error_never_trained",
+   "note": "PI ruling 2026-12-15: headline among methods that can correct, reported-only for methods that cannot. A rival with no covariate-conditioned decoder (ChromImpute, eDICE, Avocado, the Average) has its correction output DEFINED as the depth-only rescaling reference (tools/t434/rival_store.py, `Pair requests (correction, replicate, same-view)`), and this metric is the median absolute log2 deviation from exactly that law (tools/onion_eval/metrics.py, depth_law_error), so such a row scores ~0 by construction, not by skill. Its row declares `capabilities.corrects_depth: false` and the cell is then reported but left out of its metric ranks, its composite and the --strict guard, for that row only.",
+   "role": "headline"
+  },
+  {
+   "axis": "calibration",
+   "decimals": 4,
+   "direction": "lower",
+   "key": "pit_deviation_pooled",
+   "role": "headline"
+  },
+  {
+   "axis": "calibration",
+   "decimals": 4,
+   "direction": "lower",
+   "key": "pit_deviation_worst_stratum",
+   "role": "headline"
+  },
+  {
+   "axis": "calibration",
+   "decimals": 3,
+   "direction": "ge1",
+   "doc": "ge1 = lower-bound check, as in cruxvault/results/t408/summarize.py: compared as min(x, 1), so every value at or above 1 ties at 1 and below 1 the value nearer 1 is better.",
+   "key": "predicted_over_replicate_variance",
+   "role": "headline"
+  }
+ ]
+}

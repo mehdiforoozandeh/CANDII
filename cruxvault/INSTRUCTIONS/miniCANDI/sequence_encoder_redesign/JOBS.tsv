@@ -1,0 +1,6 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_dna-encoder_smoke	fir	11731426		12	0:40:00	8.0	2026-12-19T09:14:19Z
+t434_dna-encoder_train_s0	fir	11735406		12	9:00:00	108	2026-12-19T09:45:33Z
+t434_dna-encoder_train_s0_resume	fir	11735407		12	2:00:00	24	2026-12-19T09:45:34Z
+t434_dna-encoder_predict	fir	11735408	0-42%12	2	0:22:00	31.5	2026-12-19T09:45:34Z
+t434_dna-encoder_score	fir	11735410	0-3	2	0:25:00	3.3	2026-12-19T09:45:35Z

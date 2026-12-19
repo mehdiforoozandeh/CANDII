@@ -31,6 +31,13 @@ Config keys: `mm_track_table` (TSV with columns measurement_id, extsize, removal
 `mm_ref_extsize` (float, default 150), `mm_dist` ("gamma" | "point", default "gamma"),
 `mm_size_rule` ("moment" | "keep", default "moment"). A target missing from the table is rendered at
 d_ref without deduplication.
+
+Core output (t434, plan interface I1). Besides `mu` and `n` (unchanged, bit for bit) the forward
+returns `core` [B, L, A] = mu0 G_BP / (T d), the predicted density of distinct fragments relative
+to a uniform library (1 = background), with T = 2^log2_depth of the target's C' and G_BP = 2.7e9;
+and `n_core`, the NB size before the deduplication render (the network's size, clamped). Neither
+depends on deduplication, so one forward pass renders every processing (tools/t434/core.py
+stores both). No parameter is added: a checkpoint of an older kit loads unchanged.
 """
 from __future__ import annotations
 
@@ -51,6 +58,7 @@ from minicandi.rungs import unet as U  # noqa: E402
 N_MIN, N_MAX = 1e-3, 1e4            # contract's NB clamps (Max's head uses the same)
 MU_MIN, MU_MAX = 1e-4, 1e6
 LAM_MIN = 1e-12
+G_BP = 2.7e9                        # genome length of the core's unit (plan I1, t434)
 COL = {c: i for i, c in enumerate(META_COLUMNS)}
 
 
@@ -144,4 +152,7 @@ class Model(U.Model):
         d, active, nd = self.track_params(batch, mu_net.device)
         mu0 = mu_net.double() * (d / self.mm_ref_extsize)[:, None, :]
         mu, n_r = render_nb(mu0, n, active, nd, d, self.mm_dist, self.mm_size_rule)
-        return {**out, "mu": mu.to(mu_net.dtype), "n": n_r.to(n.dtype)}
+        tags = torch.exp2(batch["c_out"][..., COL["log2_depth"]].double().to(mu_net.device))
+        core = mu0 * G_BP / (tags * d)[:, None, :]
+        return {**out, "mu": mu.to(mu_net.dtype), "n": n_r.to(n.dtype),
+                "core": core.to(mu_net.dtype), "n_core": n.clamp(N_MIN, N_MAX)}

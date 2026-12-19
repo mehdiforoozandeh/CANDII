@@ -1,0 +1,39 @@
+{
+ "tables": "/scratch/mforooz/t434/leads/pe-fold/pe/tables_pe0",
+ "left_out": [
+  "C20:ATAC-seq",
+  "C25:H2AFZ",
+  "C25:H3K27me3",
+  "C25:H3K36me3",
+  "C25:H3K4me3",
+  "C25:H3K79me2",
+  "C25:H4K20me1",
+  "C31:H2AFZ",
+  "C31:H3K36me3",
+  "C31:H3K4me2",
+  "C31:H3K9ac",
+  "C45:ATAC-seq"
+ ],
+ "rows_readable_in_training": 2207,
+ "readable_rows_of_left_out_tracks": [],
+ "training_tracks": 293,
+ "left_out_tracks_in_training_tracks": [],
+ "training_cells": 52,
+ "training_tracks_of_assay": {
+  "ATAC-seq": 2,
+  "H2AFZ": 6,
+  "H3K27me3": 15,
+  "H3K36me3": 20,
+  "H3K4me2": 7,
+  "H3K4me3": 29,
+  "H3K79me2": 5,
+  "H3K9ac": 10,
+  "H4K20me1": 2
+ },
+ "sampler_tracks_left_out": [],
+ "average_members": 293,
+ "average_members_left_out_or_unreadable": [],
+ "cells_drawn_in_20000_plans": 52,
+ "left_out_measurement_ids_named_in_20000_plans": 0,
+ "ok": true
+}

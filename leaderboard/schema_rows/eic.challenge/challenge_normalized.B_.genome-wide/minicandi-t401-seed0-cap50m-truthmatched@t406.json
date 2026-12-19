@@ -1,0 +1,49 @@
+{
+ "address": {
+  "panel": "B_",
+  "regime": "eic.challenge",
+  "scope": "genome-wide",
+  "truth": "challenge_normalized"
+ },
+ "board": "eic.challenge",
+ "combined_rank": 7.0,
+ "date": "2026-12-10",
+ "floored_mean_raw_r2": null,
+ "kind": "model",
+ "label": "miniCANDI t401 seed 0, 50 M cap, truth-matched render",
+ "look_id": "t406_truthmatched_moesm4",
+ "median_gwcorr": 0.4425618805,
+ "median_nmse": 1.0204671574224011,
+ "method": "minicandi-t401-seed0-cap50m-truthmatched",
+ "mse1obs_median_rank": 7.0,
+ "n_entries": 26,
+ "position": 9,
+ "position_range": null,
+ "provenance": {
+  "board_stats": "cruxvault/results/t406/truthmatched/board_stats.tsv",
+  "board_stats_py_sha256": "71953efb619f7b08e8066da140ee56851e424542176ef2ba1fc61cec124e8cfc",
+  "board_stats_sha256": "6b3a5cf698f3693949c5d28e1e8d8cbbf277cbdc5962c8d6811adfc3183c4955",
+  "board_tsv": "cruxvault/results/t406/truthmatched/board_moesm4.tsv",
+  "board_tsv_sha256": "bf412e41cf6475e81878c8e282624e5ad54a5a7769f29fecb3a86cb401a5199b",
+  "builder": "tools/t434/board_rows.py eic",
+  "look": {
+   "board": "moesm4",
+   "date_utc": "2026-12-10T23:32:20Z",
+   "entry": "nibi:/scratch/mforooz/t406/entry/blind_t401_seed0_cap50M_truthmatched",
+   "gate_open_utc": "-",
+   "job_ids": "-",
+   "look_id": "t406_truthmatched_moesm4",
+   "prereg_commit": "legacy",
+   "recipe_sha256": "-",
+   "result_path": "cruxvault/results/t406/truthmatched/board_stats.tsv",
+   "status": "reported"
+  },
+  "n_experiments": 51,
+  "position_rule": "tools/t399/board_stats.py scope all_published: eic_score.global_ranks over the 25 published entrants plus the entry",
+  "published": "nibi:/project/def-maxwl/mforooz/ONION/eic/published/13059_2023_2915_MOESM4_ESM.csv",
+  "published_sha256": "96e4164af6ecb11de72228af82bd6b2f7fa0f94b95e6d4f2d2948e02ce5a944d"
+ },
+ "row_schema": "eic_position_v1",
+ "version": "t406",
+ "view": "moesm4"
+}

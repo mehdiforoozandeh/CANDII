@@ -1,0 +1,12 @@
+path	bytes	sha256	where
+scores/edice.json	304555	dbd0ae8162e835ed2454257ed54c0a5fce6300d6453602eca6b4a2c566c66e4b	git
+fit.json	4693	bb3face7c51e99f1191b6c9d08d72f8aeb32d385e4484bb71d91ddd9764e7c6a	git
+STORE.json	1782	3e8fddcba1b2f60785754d1ecc80147dd2c2e3118cc3afbd9b2e283acaeab082	git
+probe.json	394	9ab7439c5def8c6a68949fbb6512b60477fae7992ab32330935a31288b4d0697	git
+PRED.json	131	9c1118e3afb516a831b65428da5f4aeaba98ce11cfa041221532f5ae96a8a70b	git
+panel.json	40040	d0e5ecb7f49f97b06d62a9b4c29cf2d23b76417b3f37c5e4ed48d21ff1518e19	git
+cost.tsv	17	6d7141a6267d6c2e88dea9b41e1cf97fb97bff56d805944b597f0dd0f2711559	git
+JOBS.tsv	396	e6f0d158184634541af2a1cea0ed6bd43eb62e70d783d7e62a76a5fdb13463f8	git
+store			fir:/scratch/mforooz/t434/rivals/edice/store
+pred			fir:/scratch/mforooz/t434/rivals/edice/pred
+work			fir:/scratch/mforooz/t434/rivals/edice/work

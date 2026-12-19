@@ -1,0 +1,3 @@
+rival	train_job	steps	steps_per_epoch	epochs_trained	recipe_epochs
+avocado	10546654	261120	4352	60.000	60
+edice	10546656	870400	17408	50.000	50

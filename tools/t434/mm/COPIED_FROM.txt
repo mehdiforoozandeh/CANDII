@@ -1,0 +1,12 @@
+source: github.com/mlibbrecht/01_2026-10-19_research
+path: projects/03_2026-10-20_epi_imputation/sprints/27_2026-12-05_eic_recipe/scripts/lib/mm/
+commit: a031d7acca8097df5cc41d573e8c9cff66c80515 (fetched 2026-12-13 with gh api .../contents/<path>?ref=<commit>)
+copied unchanged except import lines (only _mmlib.py: mmlib -> tools.t434.mmlib).
+not copied: INTEGRATION.md
+sha256 of the source files:
+0016b9a11e543903cd2ff1a13813264eaf2410cd2afaf80b08951250ccb51bb6  __init__.py
+b052446a68ec1de4eed6a12265590085316e5328625f4bbd6bba95ff0ae9157b  _mmlib.py
+ec59eaf5582071f9b7db44f406bd6789af28ff17071af764fc32b4b9fec861b6  calibrate.py
+1095ef75c159c28e6cb134e97b24d090ded75cf11015f5bad93c2ce85445f4a5  params.py
+eae14392cd6a6419bab664e549ba79c01187fb2074c2dbf11b79aafff6174afa  render.py
+check tests ported from: projects/03_2026-10-20_epi_imputation/sprints/24_2026-11-30/scripts/mm/test_mm.py at the same commit

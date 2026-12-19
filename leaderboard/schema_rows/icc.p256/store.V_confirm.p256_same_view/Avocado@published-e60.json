@@ -1,0 +1,145 @@
+{
+ "address": {
+  "panel": "V_confirm",
+  "regime": "icc.p256",
+  "scope": "p256_same_view",
+  "truth": "store"
+ },
+ "board": "icc.p256",
+ "capabilities": {
+  "corrects_depth": false
+ },
+ "date": "2026-12-15",
+ "kind": "rival",
+ "label": "Avocado at its published recipe, 60 epochs",
+ "method": "Avocado",
+ "metrics": {
+  "correction_crps_model": {
+   "mean": 1.0250817293267158,
+   "sd": null,
+   "values": [
+    1.0250817293267158
+   ]
+  },
+  "correction_crps_model_oracle_scaled": {
+   "mean": 1.012443138750289,
+   "sd": null,
+   "values": [
+    1.012443138750289
+   ]
+  },
+  "correction_crps_model_scale_error": {
+   "mean": 0.0126385905764268,
+   "sd": null,
+   "values": [
+    0.0126385905764268
+   ]
+  },
+  "correction_gap_closed_vs_depth_only_never_trained": {
+   "mean": 0.0,
+   "sd": null,
+   "values": [
+    0.0
+   ]
+  },
+  "count_crps": {
+   "mean": 1.3894796431668075,
+   "sd": null,
+   "values": [
+    1.3894796431668075
+   ]
+  },
+  "count_crps_oracle_scaled": {
+   "mean": 1.2547013870098296,
+   "sd": null,
+   "values": [
+    1.2547013870098296
+   ]
+  },
+  "count_crps_scale_error": {
+   "mean": 0.13477825615697764,
+   "sd": null,
+   "values": [
+    0.13477825615697764
+   ]
+  },
+  "count_crps_skill_vs_position_average": {
+   "mean": 0.07085792109952654,
+   "sd": null,
+   "values": [
+    0.07085792109952654
+   ]
+  },
+  "depth_law_abs_log2_error_never_trained": {
+   "mean": 0.000363061607886868,
+   "sd": null,
+   "values": [
+    0.000363061607886868
+   ]
+  },
+  "pit_deviation_pooled": {
+   "mean": 0.11918037423634324,
+   "sd": null,
+   "values": [
+    0.11918037423634324
+   ]
+  },
+  "pit_deviation_worst_stratum": {
+   "mean": 0.18887699444693254,
+   "sd": null,
+   "values": [
+    0.18887699444693254
+   ]
+  },
+  "predicted_over_replicate_variance": {
+   "mean": 4.176938237042325,
+   "sd": null,
+   "values": [
+    4.176938237042325
+   ]
+  },
+  "r_spec": {
+   "mean": 0.2924046072701266,
+   "sd": null,
+   "values": [
+    0.2924046072701266
+   ]
+  },
+  "specific_variance_recovered_above_noise": {
+   "mean": 0.1772179572277417,
+   "sd": null,
+   "values": [
+    0.1772179572277417
+   ]
+  },
+  "subset_pairs_gap_closed": {
+   "mean": 0.0,
+   "sd": null,
+   "values": [
+    0.0
+   ]
+  }
+ },
+ "missing_metrics": [],
+ "n_seeds": 1,
+ "provenance": {
+  "builder": "tools/t434/board_rows.py icc",
+  "ckpt_sha256": [
+   null
+  ],
+  "evalset_sha256": "4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb",
+  "runs": [
+   "/project/6014832/mforooz/ONION/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0"
+  ],
+  "score_jsons": [
+   "cruxvault/results/t434/rivals/gpu/scores/avocado_e60.json"
+  ],
+  "score_jsons_sha256": [
+   "9e8c9dbb892482c60673100d2a232ad7550e92e46202fe36e994ed0946fd6328"
+  ],
+  "tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+  "value_rule": "cruxvault/results/t408/summarize.py macro(); seed mean and sample SD"
+ },
+ "row_schema": "icc_v1",
+ "version": "published-e60"
+}
