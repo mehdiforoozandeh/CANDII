@@ -1,0 +1,38 @@
+{
+ "_t408": "Max measurement-model v2 head on the t401 recipe; everything else equals recipe/t401/combo_w2x_ext.json",
+ "average_h5": "/scratch/mforooz/t434/leads/pe-fold/pe/average_pe0.h5",
+ "average_input": true,
+ "base_depth": "native",
+ "batch_size": 8,
+ "context_bins": 1024,
+ "control_input": true,
+ "count_transform": "pearson",
+ "covariate_injection": "film",
+ "dna": "own",
+ "heldout_loss": {
+  "batches": 16,
+  "every": 20
+ },
+ "lr": 0.001,
+ "mask_mode": "token",
+ "mm_dist": "gamma",
+ "mm_ref_extsize": 150.0,
+ "mm_size_rule": "moment",
+ "mm_track_table": "/project/def-maxwl/mforooz/ONION/runs_t434/mm_tracks_eic_v1_3_nd.tsv",
+ "model_file": "tools/minicandi/mm_head.py",
+ "nodedup_base_view": [
+  "DNase-seq"
+ ],
+ "param_budget": 1000000.0,
+ "predict_control": true,
+ "qc_on_input": false,
+ "rung": 4,
+ "scramble_all": false,
+ "scramble_covariates": false,
+ "simpler_than_base": null,
+ "skip_source": "both",
+ "train_halves": "pairs",
+ "two_step": false,
+ "windows_seen": 160000,
+ "_t434_pe_fold": "pe0: tracks ['C20M01', 'C25M03', 'C25M17', 'C25M18', 'C25M22', 'C25M25', 'C25M32', 'C31M03', 'C31M18', 'C31M21', 'C31M26', 'C45M01'] left out (121 rows, in_eic = val)"
+}
