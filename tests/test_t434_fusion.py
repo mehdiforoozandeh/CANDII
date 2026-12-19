@@ -160,8 +160,9 @@ def test_blend_formula_core_conversion_and_layout(tmp_path):
     XR.write_counts(ridge / "pred" / "full" / "counts" / "C00M01.h5", mu)
     out = tmp_path / "fused"
     assert FU.main(["blend", "--store", str(store), "--run", "base", "--split", "val",
-                    "--chroms", "chr1,chr21", "--weight", "0.625", "--out", str(out),
-                    "--targets", str(tg), "--task-id", "0", "--ridge", str(ridge)]) == 0
+                    "--chroms", "chr1,chr21", "--weight", "0.625", "--no-mean-match",
+                    "--out", str(out), "--targets", str(tg), "--task-id", "0",
+                    "--ridge", str(ridge)]) == 0
     for s in ("seed0", "ens_arithmetic"):
         a = store / "base" / s / "val" / "C00M01.h5"
         b = out / "base" / s / "val" / "C00M01.h5"
@@ -188,6 +189,103 @@ def test_blend_formula_core_conversion_and_layout(tmp_path):
             h5py.File(out2 / "base/seed0/val/C00M01.h5", "r") as fb:
         assert json.loads(fb.attrs["fusion"])["mode"] == "none"
         assert np.array_equal(fb["v"]["chr1"][:], fa["v"]["chr1"][:])
+
+
+# ------------------------------------------------------------------- the blend the PI chose
+# Specification, PI 2026-12-19: one blend form for every target,
+#   expm1(0.25 log1p(model core) + 0.75 log1p(s * ridge core)),
+#   s = sum(model core) / sum(ridge core) over the scored chromosomes.
+PI_MODEL_SHARE = 0.25
+
+
+def test_the_default_model_share_is_the_one_the_pi_chose():
+    assert FU.WEIGHT == PI_MODEL_SHARE
+
+
+def _blend_fixture(tmp_path, scale=4.0):
+    store = _core_store(tmp_path)
+    _, _, _, tg = _fixture(tmp_path)
+    ridge = tmp_path / "ridge"
+    mu = {c: np.random.default_rng(2).poisson(scale, LEN[c]).astype(np.float32) for c in CHROMS}
+    XR.write_counts(ridge / "pred" / "full" / "counts" / "C00M01.h5", mu)
+    return store, tg, ridge, mu
+
+
+def _blend(store, tg, ridge, out, *extra):
+    assert FU.main(["blend", "--store", str(store), "--run", "base", "--split", "val",
+                    "--chroms", "chr1,chr21", "--out", str(out), "--targets", str(tg),
+                    "--task-id", "0", "--ridge", str(ridge), *extra]) == 0
+
+
+def test_the_mean_match_puts_the_two_cores_on_one_total_before_the_blend(tmp_path):
+    """The specification, checked on the quantity it is about: after the match the ridge core
+    carries the same mass as the model core over the scored chromosomes, and the blend is the
+    log1p mean of the model core and the MATCHED ridge core at the PI's share."""
+    store, tg, ridge, mu = _blend_fixture(tmp_path)
+    out = tmp_path / "fused"
+    _blend(store, tg, ridge, out)
+    src = store / "base" / "seed0" / "val" / "C00M01.h5"
+    with h5py.File(src, "r") as fa, h5py.File(out / "base/seed0/val/C00M01.h5", "r") as fb:
+        info = json.loads(fb.attrs["fusion"])
+        assert info["mean_match"] is True and info["weight"] == PI_MODEL_SHARE
+        assert sorted(info["mean_match_chroms"]) == sorted(CHROMS)
+        model = {c: fa["v"][c][:].astype(np.float64) for c in CHROMS}
+        vr = {c: mu[c].astype(np.float64) * 2.7e9 / (1e7 * 200.0) for c in CHROMS}
+        s = info["ridge_scale"]
+        sum_model = sum(np.maximum(model[c], 0).sum() for c in CHROMS)
+        sum_matched = sum(np.maximum(vr[c], 0).sum() * s for c in CHROMS)
+        assert sum_matched == pytest.approx(sum_model, rel=1e-12)   # the property being asserted
+        assert s != pytest.approx(1.0, abs=1e-3), "the fixture must need a real match"
+        for c in CHROMS:
+            want = np.expm1(PI_MODEL_SHARE * np.log1p(model[c])
+                            + (1 - PI_MODEL_SHARE) * np.log1p(np.maximum(vr[c] * s, 0)))
+            assert np.allclose(fb["v"][c][:], want, rtol=1e-6)
+
+
+def test_the_mean_match_factor_comes_from_every_scored_chromosome(tmp_path):
+    """The factor is the ratio of the two totals over the whole scored set. A blend of chr1 alone
+    therefore has a different factor from a blend of chr1 and chr21, and growing the scored set is
+    refused rather than left with two factors in one file."""
+    store, tg, ridge, mu = _blend_fixture(tmp_path)
+    whole, part = tmp_path / "whole", tmp_path / "part"
+    _blend(store, tg, ridge, whole)
+    assert FU.main(["blend", "--store", str(store), "--run", "base", "--split", "val",
+                    "--chroms", "chr1", "--out", str(part), "--targets", str(tg),
+                    "--task-id", "0", "--ridge", str(ridge)]) == 0
+    src = store / "base" / "seed0" / "val" / "C00M01.h5"
+    with h5py.File(src, "r") as fa:
+        model = {c: fa["v"][c][:].astype(np.float64) for c in CHROMS}
+    vr = {c: mu[c].astype(np.float64) * 2.7e9 / (1e7 * 200.0) for c in CHROMS}
+    want = {cs: (sum(np.maximum(model[c], 0).sum() for c in cs)
+                 / sum(np.maximum(vr[c], 0).sum() for c in cs))
+            for cs in (("chr1",), CHROMS)}
+    for root, cs in ((whole, CHROMS), (part, ("chr1",))):
+        with h5py.File(root / "base/seed0/val/C00M01.h5", "r") as f:
+            assert json.loads(f.attrs["fusion"])["ridge_scale"] == pytest.approx(want[cs], rel=1e-12)
+    assert want[("chr1",)] != pytest.approx(want[CHROMS], rel=1e-6)
+    with pytest.raises(CO.CoreRefused, match="fusion"):              # chr1 is already blended
+        _blend(store, tg, ridge, part)
+
+
+def test_the_mean_match_is_the_only_blend_form_and_does_not_depend_on_the_target(tmp_path):
+    """One form for every target: the two sources of the same target and both chromosomes use one
+    factor, and the matched blend differs from the unmatched one."""
+    store, tg, ridge, _ = _blend_fixture(tmp_path)
+    matched, plain = tmp_path / "mm", tmp_path / "plain"
+    _blend(store, tg, ridge, matched)
+    _blend(store, tg, ridge, plain, "--no-mean-match")
+    with h5py.File(plain / "base/seed0/val/C00M01.h5", "r") as fp:
+        assert json.loads(fp.attrs["fusion"])["mean_match"] is False
+        with h5py.File(matched / "base/seed0/val/C00M01.h5", "r") as fm:
+            assert not np.allclose(fm["v"]["chr1"][:], fp["v"]["chr1"][:])
+
+
+def test_mean_match_scale_refuses_a_ridge_with_no_mass():
+    assert FU.mean_match_scale(8.0, 2.0) == 4.0
+    assert FU.pos_sum(np.array([-3.0, 1.0, 2.0])) == 3.0        # negatives carry no mass
+    for bad in ((1.0, 0.0), (1.0, -1.0), (0.0, 1.0)):
+        with pytest.raises(SystemExit):
+            FU.mean_match_scale(*bad)
 
 
 def test_blend_refuses_a_missing_ridge_and_a_blind_split_without_a_look(tmp_path):

@@ -3,7 +3,13 @@
 The model's core is blended, after prediction, with a ridge regression on the same assay in
 neighbor cell types (tools/t409/late.py predict -> tools/t406/xcell_regress.py, ontology pool):
 
-    v = expm1(w log1p(v_model) + (1 - w) log1p(v_ridge))      w = 0.625 (t409/t411)
+    v = expm1(w log1p(v_model) + (1 - w) log1p(s v_ridge))    w = 0.25 (PI 2026-12-19)
+
+The ridge's core is mean-matched to the model's core before the blend: s = sum(v_model) /
+sum(v_ridge) over the scored chromosomes, both sums taken over the clipped cores max(v, 0). The
+ridge regression predicts a smaller total than the model, so without s the blend lowers the whole
+track. One blend form serves every target (PI 2026-12-19; `mean_match_scale` below, ported from the
+blend-fix lead's board `cruxvault/results/t434/leads/xcell-blendfix/gwboard.py`).
 
     python -m tools.t434.fusion targets --split blind [--truth-depth TSV] --out targets_blind.tsv
         The blind targets file from recipe.load_blind_rows (the fairness loader: recorded metadata
@@ -20,14 +26,16 @@ neighbor cell types (tools/t409/late.py predict -> tools/t406/xcell_regress.py, 
         fit (no training cell with its assay and a kept assay) gets RIDGE/rows/fail_<track>.txt;
         its blend is the model core unchanged (no fusion), recorded in the file's `fusion` attr.
     python -m tools.t434.fusion blend --store STORE --run RUN --split S --chroms C \
-        --weight 0.625 --out STORE2 [--targets T --task-id i --ridge RIDGE --look ID]
+        --weight 0.25 --out STORE2 [--targets T --task-id i --ridge RIDGE --look ID]
+        [--no-mean-match]
         For each source of STORE/RUN (seed<k>, ens_<rule>) and each target with a finished core:
         STORE2/RUN/<source>/S/<track>.h5 (I2 layout) with v blended, n and ctl_v copied, the
         core's attributes kept plus `fusion` (JSON). v_ridge = mu_ridge G_BP / (COMMON_DEPTH d):
         the ridge's counts at COMMON_DEPTH reads converted to a core (I1: mu0 = v T d / G_BP)
         with T = COMMON_DEPTH and the target's d (extsize for ChIP-seq, ACC_D for DNase-seq and
-        ATAC-seq). Weight 1 copies the input file bit for bit. RIDGE defaults to
-        STORE2/_ridge/RUN/S.
+        ATAC-seq). The mean-match factor s is taken over every chromosome of --chroms, so a
+        resumed blend writes the same values as a blend that runs once. Weight 1 copies the input
+        file bit for bit. RIDGE defaults to STORE2/_ridge/RUN/S.
     python -m tools.t434.fusion collect --grid G --default-grid D --root R
         (laptop) fork 8: the default recipe on the fused cores (late fusion, the PI's default)
         against the same recipe on the unfused cores (no fusion, the arm), I7 via
@@ -54,7 +62,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-WEIGHT = 0.625
+WEIGHT = 0.25                      # model share of the blend (PI 2026-12-19; was 0.625)
 POOL = "ontology"
 G_BP = 2.7e9                       # I1
 
@@ -234,6 +242,26 @@ def blend_v(v_model, v_ridge, w: float):
     return np.expm1(z).astype(np.float32)
 
 
+def pos_sum(x) -> float:
+    """Sum of max(x, 0) in float64: the mass a core carries over one chromosome."""
+    import numpy as np
+    return float(np.maximum(np.asarray(x, np.float64), 0.0).sum(dtype=np.float64))
+
+
+def mean_match_scale(sum_model: float, sum_ridge: float) -> float:
+    """sum(model core) / sum(ridge core) over the scored chromosomes.
+
+    Multiplying the ridge core by this puts the two cores on one mean before the blend, so the
+    blend moves the shape of the track and not its level."""
+    if not (sum_ridge > 0.0):
+        raise SystemExit(f"mean match: the ridge core sums to {sum_ridge!r} over the scored "
+                         "chromosomes; it carries no mass to match")
+    if not (sum_model > 0.0):
+        raise SystemExit(f"mean match: the model core sums to {sum_model!r} over the scored "
+                         "chromosomes")
+    return sum_model / sum_ridge
+
+
 def ridge_core(ridge_h5, chrom: str, d: float, n_bins: int):
     """The ridge's counts at COMMON_DEPTH as a core on the model's grid (cut or zero-padded)."""
     import h5py
@@ -310,12 +338,26 @@ def cmd_blend(a) -> int:
             else:
                 raise SystemExit(f"{track}: no ridge prediction {rh5} and no fail record")
             with h5py.File(src_h5, "r") as f:
+                scale = 1.0
+                if info["mode"] == "late" and a.mean_match:
+                    # Over every chromosome of --chroms, not only `todo`, so a resumed blend and a
+                    # blend that runs once write the same values.
+                    sm = sr = 0.0
+                    for c in chroms:
+                        v = f["v"][c][:]
+                        sm += pos_sum(v)
+                        sr += pos_sum(ridge_core(rh5, c, d, v.shape[0]))
+                    scale = mean_match_scale(sm, sr)
+                    info.update(mean_match=True, ridge_scale=scale, sum_model=sm, sum_ridge=sr,
+                                mean_match_chroms=list(chroms))
+                elif info["mode"] == "late":
+                    info["mean_match"] = False
                 attrs = {k: f.attrs[k] for k in f.attrs if k != "chroms"}
                 attrs["fusion"] = json.dumps(info)
                 Path(str(dst) + ".done").unlink(missing_ok=True)
                 for c in todo:
                     v = f["v"][c][:]
-                    arrays = {"v": (blend_v(v, ridge_core(rh5, c, d, v.shape[0]), a.weight)
+                    arrays = {"v": (blend_v(v, ridge_core(rh5, c, d, v.shape[0]) * scale, a.weight)
                                     if info["mode"] == "late" else v),
                               "n": f["n"][c][:]}
                     if "ctl_v" in f:
@@ -323,7 +365,8 @@ def cmd_blend(a) -> int:
                     CO.write_chrom(dst, attrs, c, arrays)
             CO._mark_done(dst, CO.file_chroms(dst))
             n_done += 1
-            log(f"{src}/{track}: {info['mode']} w {info['weight']} on {todo}")
+            log(f"{src}/{track}: {info['mode']} w {info['weight']} "
+                f"ridge scale {info.get('ridge_scale', 1.0):.4f} on {todo}")
     if only is not None and n_done == 0:
         raise SystemExit(f"{only}: no finished core in {a.store}/{a.run}/*/{a.split}")
     log(f"blended {n_done} files -> {a.out}/{a.run}")
@@ -331,7 +374,7 @@ def cmd_blend(a) -> int:
 
 
 # ---------------------------------------------------------------------------- collect (laptop)
-ARM_TEXT = ("late fusion: ridge of neighbor cell types blended at w = 0.625 (default)",
+ARM_TEXT = (f"late fusion: ridge of neighbor cell types blended at w = {WEIGHT} (default)",
             "no fusion (the model core alone)")
 
 
@@ -399,7 +442,8 @@ def fork8_md(rows, verdict, noise, n_all, fails) -> str:
                  f"{'above' if beyond else 'within'} 2 x that SD. Late fusion's per-seed "
                  f"{AR.PRIMARY} is {', '.join(n(x['late']) for x in noise)} (SD "
                  f"{n(AR.sd([x['late'] for x in noise]))}).")
-    L += ["", "Fusion: v = expm1(0.625 log1p(v_model) + 0.375 log1p(v_ridge)); v_ridge is the "
+    L += ["", f"Fusion: v = expm1({WEIGHT} log1p(v_model) + {1 - WEIGHT:g} log1p(s v_ridge)), s the "
+          "mean-match factor sum(v_model) / sum(v_ridge) over the scored chromosomes; v_ridge is the "
           "ridge of `tools/t409/late.py predict` (ontology pool, 5 nearest cells, kept inputs = "
           "every training track of the target's cell in the Average), fitted on training cells "
           "only, converted to a core with T = 1e7 reads and the target's d. "
@@ -436,6 +480,9 @@ def main(argv=None) -> int:
     p.add_argument("--split", required=True, choices=["val", "blind"])
     p.add_argument("--chroms", required=True)
     p.add_argument("--weight", type=float, default=WEIGHT)
+    p.add_argument("--no-mean-match", dest="mean_match", action="store_false",
+                   help="blend the ridge core as it is, without the mean match (the form before "
+                        "the PI's ruling of 2026-12-19)")
     p.add_argument("--out", required=True)
     p.add_argument("--targets", default="")
     p.add_argument("--task-id", type=int)

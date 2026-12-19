@@ -1,0 +1,48 @@
+{
+ "version": 2,
+ "model_run": "runs_t434/base_mm_nd_trainonly",
+ "trainval_run": "runs_t434/base_mm_nd_trainval",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "ensemble": "arithmetic",
+ "processing": {
+  "validation": "recorded",
+  "moesm2": "recorded",
+  "moesm4": "corrected"
+ },
+ "moesm4_qn": false,
+ "height": {
+  "rule": "none",
+  "rho": {}
+ },
+ "cap": {
+  "rule": "none",
+  "values": {}
+ },
+ "tag_cap": {
+  "rule": "run_type",
+  "values": {
+   "chip": 30000000.0,
+   "dnase": 50000000.0,
+   "atac": 50000000.0
+  },
+  "chip_paired": 60000000.0
+ },
+ "control": "mixed",
+ "cross_cell": {
+  "mode": "late",
+  "weight": 0.25,
+  "mean_match": true,
+  "store": ""
+ },
+ "icc_distribution": "none",
+ "arms": {
+  "4": "cruxvault/results/t434/arms/fork4/ARM.tsv",
+  "7": "cruxvault/results/t434/arms/fork7/ARM.tsv",
+  "8": "cruxvault/results/t434/arms/fork8/ARM.tsv"
+ },
+ "fits": {}
+}

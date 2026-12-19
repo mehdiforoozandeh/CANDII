@@ -96,6 +96,56 @@ def test_single_end_dedup_is_mm_head_kept_share():
     np.testing.assert_array_equal(R.counts(v, n, _proc(tags=30e6, run_type="single")), mu0)
 
 
+# ------------------------------------------------------- the run-type cap on the depth covariate
+# Specification, PI 2026-12-19: cap the depth covariate at 30 million reads for single-end and
+# mixed ChIP-seq, 60 million tags for paired-end ChIP-seq, and 50 million for accessibility. It is
+# a cap on the covariate the rendering is asked for, not a ceiling on the rendered value.
+PI_TAG_CAP = {("narrow_histone", "single"): 30e6, ("narrow_histone", "paired"): 60e6,
+              ("broad_histone", "single"): 30e6, ("broad_histone", "paired"): 60e6,
+              ("accessibility_dnase", "single"): 50e6, ("accessibility_dnase", "paired"): 50e6,
+              ("accessibility_atac", "single"): 50e6, ("accessibility_atac", "paired"): 50e6}
+
+
+@pytest.mark.parametrize("key,want", sorted(PI_TAG_CAP.items()))
+def test_the_tag_cap_dispatches_on_the_route_and_the_run_type(key, want):
+    cls, run_type = key
+    assert R.cap_tags_for(cls, run_type) == want
+
+
+def test_the_tag_cap_holds_a_deep_library_at_the_cap_and_leaves_a_shallow_one_alone():
+    """It caps the covariate and nothing else: a library below its cap is untouched, one above it
+    renders as if it had been sequenced to the cap, and no other field of the processing moves."""
+    for cls, run_type in PI_TAG_CAP:
+        cap = PI_TAG_CAP[(cls, run_type)]
+        shallow = _proc(run_type=run_type, tags=cap - 1e6,
+                        control="predicted" if cls in R.CHIP_CLASSES else "none",
+                        control_tags=80e6 if cls in R.CHIP_CLASSES else None)
+        assert R.apply_tag_cap(shallow, cls) == shallow
+        deep = dataclasses_replace(shallow, tags=cap * 3)
+        got = R.apply_tag_cap(deep, cls)
+        assert got.tags == cap
+        assert dataclasses_replace(got, tags=deep.tags) == deep      # only `tags` moved
+
+
+def test_the_tag_cap_is_not_a_ceiling_on_the_rendered_value():
+    """A capped render still goes above the cap's own scale and above the ceiling rule's values;
+    the two settings are different things."""
+    v, n, ctl_v = _core()
+    p = R.apply_tag_cap(_proc(run_type="paired", tags=300e6), "narrow_histone")
+    assert p.tags == 60e6
+    uncapped = R.render(v, n, ctl_v, _proc(run_type="paired", tags=300e6))
+    capped = R.render(v, n, ctl_v, p)
+    assert capped.max() > 10.0 and not np.allclose(capped, uncapped)
+    at_cap = R.render(v, n, ctl_v, _proc(run_type="paired", tags=60e6))
+    np.testing.assert_array_equal(capped, at_cap)                    # same as sequencing to 60 M
+    assert R.render(v, n, ctl_v, p, cap=1.0).max() <= capped.max()   # the ceiling does bound it
+
+
+def dataclasses_replace(p, **kw):
+    import dataclasses
+    return dataclasses.replace(p, **kw)
+
+
 # ---------------------------------------------------------------------------- shrink
 def test_shrink_keeps_gwcorr_and_gives_max_r2():
     rng = np.random.default_rng(7)
@@ -256,9 +306,11 @@ def _tables(tmp_path):
     return t
 
 
-def test_materialize_writes_the_shrunk_scorable_track(tmp_path):
+def test_materialize_writes_the_rendered_track_with_no_shrinkage(tmp_path):
+    """PI 2026-12-19: the recipe shrinks nothing. The track written is the render itself, so a
+    shrinkage with any rho other than 1 would change it."""
     h5py = pytest.importorskip("h5py")
-    p, r = _recipe(tmp_path, control="predicted")
+    p, r = _recipe(tmp_path, control="predicted", height={"rule": "none", "rho": {}})
     v, n, ctl_v = _core(n=3000, seed=9)
     d = tmp_path / "store" / "base_trainonly" / "ens_arithmetic" / "val"
     d.mkdir(parents=True)
@@ -277,10 +329,89 @@ def test_materialize_writes_the_shrunk_scorable_track(tmp_path):
     proc = R.Processing(run_type="paired", tags=22e6, frag_len=190.0, dedup=True, read_length=76.0,
                         removal_reads=None, control="predicted", control_tags=40e6)
     raw = R.render(v.astype(np.float32), n.astype(np.float32), ctl_v.astype(np.float32), proc, cap=40.0)
-    want = R.shrink(raw, float(raw.astype(np.float64).mean()), 0.6).astype(np.float32)
-    np.testing.assert_array_equal(got, want)
+    np.testing.assert_array_equal(got, raw.astype(np.float32))
+    shrunk = R.shrink(raw, float(raw.astype(np.float64).mean()), 0.6).astype(np.float32)
+    assert not np.allclose(got, shrunk), "the fixture must be able to tell a shrinkage apart"
     info = json.loads((out / "raw" / "C02M22" / "C02M22.npy.json").read_text())
-    assert info["cap"] == 40.0 and info["rho"] == 0.6 and info["processing"]["control"] == "predicted"
+    assert info["cap"] == 40.0 and info["shrink"] is None and "rho" not in info
+    assert info["processing"]["control"] == "predicted"
+
+
+def test_materialize_refuses_a_recipe_that_still_asks_for_a_shrinkage(tmp_path):
+    """Version 1 asked for `height.rule` "rho". Rather than render it silently without the step,
+    materialize must refuse it, so no old board is rebuilt with numbers it never had."""
+    h5py = pytest.importorskip("h5py")
+    p, _ = _recipe(tmp_path, control="predicted", height={"rule": "rho", "rho": {"sharp active": 0.6}})
+    v, n, ctl_v = _core(n=3000, seed=9)
+    d = tmp_path / "store" / "base_trainonly" / "ens_arithmetic" / "val"
+    d.mkdir(parents=True)
+    with h5py.File(d / "C02M22.h5", "w") as f:
+        for g, a in (("v", v), ("n", n), ("ctl_v", ctl_v)):
+            f.create_group(g).create_dataset("chr21", data=a.astype(np.float32))
+        f.attrs.update(track="C02M22", assay="H3K4me3", assay_class="narrow_histone", cell="C02")
+    (d / "C02M22.h5.done").write_text("")
+    tg = tmp_path / "targets.tsv"
+    tg.write_text("track\tmeasurement_id\nC02M22\tE1.pooled.uniform.base\n")
+    with pytest.raises(SystemExit, match="shrinkage step was dropped"):
+        R.main(["materialize", "--recipe", str(p), "--store", str(tmp_path / "store"), "--targets",
+                str(tg), "--task-id", "0", "--truth", "validation", "--tables",
+                str(_tables(tmp_path)), "--chroms", "chr21", "--out", str(tmp_path / "e2")])
+
+
+def test_materialize_caps_the_depth_covariate_when_the_recipe_asks_for_the_run_type_cap(tmp_path):
+    """A 300 M tag single-end ChIP-seq library renders at 30 M tags with the cap, and at its own
+    depth without it. The json records both depths."""
+    h5py = pytest.importorskip("h5py")
+    v, n, ctl_v = _core(n=3000, seed=11)
+    tables = _deep_tables(tmp_path)
+    tg = tmp_path / "targets.tsv"
+    tg.write_text("track\tmeasurement_id\nC02M22\tE1.pooled.uniform.base\n")
+    d = tmp_path / "store" / "base_trainonly" / "ens_arithmetic" / "val"
+    d.mkdir(parents=True)
+    with h5py.File(d / "C02M22.h5", "w") as f:
+        for g, a in (("v", v), ("n", n), ("ctl_v", ctl_v)):
+            f.create_group(g).create_dataset("chr21", data=a.astype(np.float32))
+        f.attrs.update(track="C02M22", assay="H3K4me3", assay_class="narrow_histone", cell="C02")
+    (d / "C02M22.h5.done").write_text("")
+    got = {}
+    for name, tag_cap in (("on", {"rule": "run_type", "values": R.RUN_TYPE_CAP_TAGS,
+                                  "chip_paired": R.CHIP_PAIRED_CAP_TAGS}),
+                          ("off", {"rule": "none"})):
+        p, _ = _recipe(tmp_path, control="predicted", height={"rule": "none", "rho": {}},
+                       cap={"rule": "none", "values": {}}, tag_cap=tag_cap)
+        out = tmp_path / f"entry_{name}"
+        assert R.main(["materialize", "--recipe", str(p), "--store", str(tmp_path / "store"),
+                       "--targets", str(tg), "--task-id", "0", "--truth", "validation", "--tables",
+                       str(tables), "--chroms", "chr21", "--out", str(out)]) == 0
+        got[name] = (np.load(out / "raw/C02M22/C02M22.npy", allow_pickle=True)[()]["chr21"],
+                     json.loads((out / "raw/C02M22/C02M22.npy.json").read_text()))
+    assert got["on"][1]["recorded_tags"] == 300e6 and got["on"][1]["processing"]["tags"] == 30e6
+    assert got["off"][1]["processing"]["tags"] == 300e6 and got["off"][1]["tag_cap"] is None
+    proc = R.Processing(run_type="single", tags=30e6, frag_len=190.0, dedup=True, read_length=76.0,
+                        removal_reads=300e6, control="predicted", control_tags=40e6)
+    want = R.render(v.astype(np.float32), n.astype(np.float32), ctl_v.astype(np.float32), proc)
+    np.testing.assert_array_equal(got["on"][0], want.astype(np.float32))
+    assert not np.allclose(got["on"][0], got["off"][0])
+
+
+def _deep_tables(tmp_path):
+    """One validation track, single-end ChIP-seq, 300 M reads: far above the 30 M run-type cap."""
+    t = tmp_path / "deep_tables"
+    t.mkdir()
+    cols = ("measurement_id", "experiment", "assay", "assay_class", "cell", "eic_track", "in_eic",
+            "unit", "layer", "arm_knob", "depth_reads", "depth_fragments", "run_type",
+            "read_length", "dedup", "removal_reads", "control_measurement_id")
+    rows = [("E1.pooled.uniform.base", "E1", "H3K4me3", "narrow_histone", "C02", "C02M22", "val",
+             "pooled", "uniform", "", "300000000", "", "single-ended", "76", "1", "300000000",
+             "CT.pooled.uniform.base"),
+            ("CT.pooled.uniform.base", "CT", "control", "control", "C02", "", "val", "pooled",
+             "uniform", "", "40000000", "", "single-ended", "36", "1", "", "")]
+    with open(t / "measurements.tsv", "w") as fh:
+        fh.write("\t".join(cols) + "\n" + "".join("\t".join(r) + "\n" for r in rows))
+    with open(t / "ext.tsv", "w") as fh:
+        fh.write("measurement_id\textsize\nE1.pooled.uniform.base\t190\n"
+                 "CT.pooled.uniform.base\t150\n")
+    return t
 
 
 def _layer_tables(tmp_path):
@@ -361,7 +492,7 @@ def test_render_reports_the_lambda_source_the_scorer_collects():
 
 def test_materialize_records_the_lambda_source(tmp_path):
     h5py = pytest.importorskip("h5py")
-    p, _ = _recipe(tmp_path, control="predicted")
+    p, _ = _recipe(tmp_path, control="predicted", height={"rule": "none", "rho": {}})
     v, n, ctl_v = _core(n=3000, seed=9)
     d = tmp_path / "store" / "base_trainonly" / "ens_arithmetic" / "val"
     d.mkdir(parents=True)
@@ -378,3 +509,25 @@ def test_materialize_records_the_lambda_source(tmp_path):
                    str(_tables(tmp_path)), "--chroms", "chr21", "--out", str(out)]) == 0
     info = json.loads((out / "raw" / "C02M22" / "C02M22.npy.json").read_text())
     assert info["lambda_source"] == "predicted_control"
+
+
+# ------------------------------------------------- the recipe file the PI settled on 2026-12-19
+def test_recipe_v2_on_disk_is_the_final_recipe_the_pi_chose():
+    """Each of the PI's four choices, read off the committed file: a three-seed arithmetic mean of
+    the cores, the run-type tag cap, the mean-matched blend at model share 0.25, and no shrinkage
+    anywhere. Version 1 must keep the values it was frozen and registered with."""
+    from pathlib import Path
+    from tools.t434 import fusion as FU
+    root = Path(R.REPO) / "cruxvault/results/t434/recipe"
+    v2 = json.loads((root / "recipe_v2.json").read_text())
+    assert R.validate(v2, root) == []
+    assert v2["seeds"] == [0, 1, 2] and v2["ensemble"] == "arithmetic"
+    assert v2["tag_cap"] == {"rule": "run_type", "chip_paired": 60e6,
+                             "values": {"chip": 30e6, "dnase": 50e6, "atac": 50e6}}
+    assert v2["cross_cell"]["mode"] == "late"
+    assert v2["cross_cell"]["weight"] == 0.25 == FU.WEIGHT
+    assert v2["cross_cell"]["mean_match"] is True
+    assert v2["height"]["rule"] == "none" and v2["height"]["rho"] == {}
+    assert v2["icc_distribution"] != "calibrated_nb"       # PI ruling 2026-12-18
+    v1 = json.loads((root / "recipe_v1.json").read_text())
+    assert v1["cross_cell"]["weight"] == 0.625 and v1["height"]["rule"] == "rho"

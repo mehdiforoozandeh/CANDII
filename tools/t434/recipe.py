@@ -1,10 +1,14 @@
-"""t434 recipe library (plan interface I3, recipe file I4): render a stored core at a processing,
-fit the ceiling and rho, shrink, and write a scorable track.
+"""t434 recipe library (plan interface I3, recipe file I4): render a stored core at a processing
+and write a scorable track.
 
 Core (I1): v = the head's density of distinct fragments relative to a uniform library, per 25 bp
 bin. At a processing with T tags and fragment length d, the expected extension count before
 deduplication is mu0 = v T d / G_BP. Render:
 
+  tag cap  T -> min(T, run-type cap)  (recipe key `tag_cap`, rule "run_type": 30 M tags for
+           ChIP-seq that is not paired-end, 60 M for paired-end ChIP-seq, 50 M for DNase-seq and
+           ATAC-seq). This caps the DEPTH COVARIATE, so a deeper library is rendered as if it had
+           been sequenced to the cap. It does not bound the rendered value.
   cap      v -> min(v, cap)                       (Max's ceiling, per assay; inf = no cap)
   dedup    single-end and deduplicated with a removal depth only: mu = mu0 K(lam, n), lam =
            mu0 (removal_reads / T) / (2 d), K the kept share of `tools/minicandi/mm_head.kept_share`
@@ -18,6 +22,10 @@ deduplication is mu0 = v T d / G_BP. Render:
            mixC, its avgctl h5 in units of FAIR_DEPTH reads at AVG_EXT, rescaled to control_tags).
            "none" (DNase-seq, ATAC-seq): MACS2 without control, lambda = max(lambda_bg, llocal mean),
            at extension frag_len (150 bp; the MOESM2 "recorded" window is PIPELINE_2019's, 73 bp).
+
+No shrinkage (PI 2026-12-19). `materialize` writes the rendered track itself. `shrink` and
+`fit_rho` stay here for the boards that were stamped with them, and `materialize` refuses a recipe
+whose `height.rule` is anything but "none" rather than quietly rendering it without the step.
 
 Fits (reimplemented from `tools/t406/recipe.py`, which ports Max's ceiling_cal.py and fit_val.py):
 `fit_cap` is the ceiling rule (CEILS, TOL, MIN_FIT); `fit_rho` is the mean of max(r, 0) per mark
@@ -65,6 +73,15 @@ CONTROLS = ("mixed", "predicted", "none")
 #: "corrected" processing (MOESM4; Zenodo 14736608, cruxvault/results/t406/blindtruth/REPORT.md):
 #: single-end, deduplicated, 30 M tags for ChIP-seq, 50 M for DNase-seq and ATAC-seq.
 CORRECTED_TAGS = {"chip": 30_000_000, "dnase": 50_000_000, "atac": 50_000_000}
+#: Run-type cap on the DEPTH COVARIATE of the rendering (recipe key `tag_cap`, rule "run_type";
+#: PI 2026-12-19, ported from the blend-fix lead's board, `leads/xcell-blendfix/gwboard.py` lines
+#: 30 and 53). It caps the tags the MACS2-style rendering is asked for, so a very deep library is
+#: rendered as if it had been sequenced to the cap. It is NOT a ceiling on the rendered value;
+#: the ceiling is the separate `cap` key. Single-end and mixed ChIP-seq share the 30 M entry,
+#: because a run type that is not paired-end becomes Processing.run_type "single".
+RUN_TYPE_CAP_TAGS = {"chip": 30_000_000.0, "dnase": 50_000_000.0, "atac": 50_000_000.0}
+CHIP_PAIRED_CAP_TAGS = 60_000_000.0     # paired-end ChIP-seq, in tags (both mates counted)
+TAG_CAP_RULES = ("run_type", "none")
 #: Settings of the 2019 pipeline behind the MOESM2 truth ("recorded" processing of a blind row).
 #: Two alternatives; the foreman picks one after the PI rules (PIPELINE_2019_DEFAULT, or the
 #: `pipeline_2019` argument of processing_for / `--pipeline-2019` of materialize).
@@ -208,6 +225,22 @@ def processing_for(row: dict, mode: str, pipeline_2019: str | None = None) -> Pr
     return Processing(run_type="single", tags=float(CORRECTED_TAGS[route]), frag_len=d_cor,
                       dedup=True, read_length=rl, removal_reads=float(library), control=control,
                       control_tags=ctl_tags)
+
+
+def cap_tags_for(assay_class: str, run_type: str) -> float:
+    """The run-type cap on the depth covariate, in tags: 60 M for paired-end ChIP-seq, 30 M for
+    every other ChIP-seq run type, 50 M for DNase-seq and ATAC-seq."""
+    route = route_of(assay_class)
+    if route == "chip" and run_type == "paired":
+        return CHIP_PAIRED_CAP_TAGS
+    return RUN_TYPE_CAP_TAGS[route]
+
+
+def apply_tag_cap(proc: Processing, assay_class: str) -> Processing:
+    """`proc` with its depth covariate held at the run-type cap. Every other field is unchanged,
+    so the library's own removal depth, fragment length and control are kept as recorded."""
+    cap = cap_tags_for(assay_class, proc.run_type)
+    return proc if proc.tags <= cap else dataclasses.replace(proc, tags=cap)
 
 
 def load_blind_rows(path) -> dict:
@@ -354,7 +387,10 @@ def moments(x, y) -> dict:
 
 
 def shrink(x, m: float, rho: float) -> np.ndarray:
-    """m + rho (x - m): keeps gwcorr; raw R^2 becomes 2 rho r s - rho^2 s^2 - offset."""
+    """m + rho (x - m): keeps gwcorr; raw R^2 becomes 2 rho r s - rho^2 s^2 - offset.
+
+    NOT part of the recipe since the PI's ruling of 2026-12-19. It is kept for the arm and proxy
+    code that measures it, and for reading the boards that were stamped with it."""
     x = np.asarray(x, np.float64)
     return m + rho * (x - m)
 
@@ -437,17 +473,29 @@ def validate(recipe: dict, base: Path = REPO) -> list[str]:
     if not isinstance(R["moesm4_qn"], bool):
         errs.append("moesm4_qn must be a bool")
     h = R["height"]
-    if h.get("rule") not in ("rho", "rho_strength") or not isinstance(h.get("rho"), dict):
+    if h.get("rule") not in ("rho", "rho_strength", "none") or not isinstance(h.get("rho"), dict):
         errs.append(f"height {h!r}")
     c = R["cap"]
     if c.get("rule") not in ("ceiling", "none") or not isinstance(c.get("values"), dict):
         errs.append(f"cap {c!r}")
+    if "tag_cap" in R:                       # optional: absent means no cap on the depth covariate
+        t = R["tag_cap"]
+        if not isinstance(t, dict) or t.get("rule") not in TAG_CAP_RULES:
+            errs.append(f"tag_cap {t!r}")
+        elif t["rule"] == "run_type":
+            if t.get("values") != RUN_TYPE_CAP_TAGS:
+                errs.append(f"tag_cap.values {t.get('values')!r} is not {RUN_TYPE_CAP_TAGS}")
+            if t.get("chip_paired") != CHIP_PAIRED_CAP_TAGS:
+                errs.append(f"tag_cap.chip_paired {t.get('chip_paired')!r} is not "
+                            f"{CHIP_PAIRED_CAP_TAGS}")
     if R["control"] not in ("mixed", "predicted"):
         errs.append(f"control {R['control']!r}")
     x = R["cross_cell"]
     if x.get("mode") not in ("late", "attention", "none") or "weight" not in x:
         errs.append(f"cross_cell {x!r}")
-    if R["icc_distribution"] not in ("calibrated_nb", "shrink_mu_keep_n"):
+    if "mean_match" in R["cross_cell"] and not isinstance(R["cross_cell"]["mean_match"], bool):
+        errs.append("cross_cell.mean_match must be a bool")
+    if R["icc_distribution"] not in ("calibrated_nb", "shrink_mu_keep_n", "none"):
         errs.append(f"icc_distribution {R['icc_distribution']!r}")
     for p, want in R["fits"].items():
         f = _resolve(p, base)
@@ -597,20 +645,26 @@ def cmd_materialize(a):
     if proc.control != "none":
         proc = dataclasses.replace(proc, control=recipe["control"])
     assay, cls, cell = row["assay"], row["assay_class"], attrs.get("cell", row.get("cell", ""))
-    if a.loco_fits:
-        fits = json.loads(Path(a.loco_fits).read_text())["by_cell"][cell]
-        caps, rhos = fits["cap"], fits["rho"]
+    # The recipe no longer shrinks the rendered track (PI 2026-12-19). `shrink` stays in this
+    # module for the historical boards that were built with it; a recipe that still asks for it
+    # is refused here rather than rendered without it.
+    if recipe["height"]["rule"] != "none":
+        raise SystemExit(
+            f"height rule {recipe['height']['rule']!r}: the shrinkage step was dropped from the "
+            "recipe on 2026-12-19, so this code renders no shrinkage at all. Set height.rule to "
+            "'none', or rebuild that board with the code of the version that stamped it.")
+    recorded_tags = proc.tags
+    tag_cap_rule = recipe.get("tag_cap", {}).get("rule", "none")
+    if tag_cap_rule == "run_type":
+        proc = apply_tag_cap(proc, cls)
+    if recipe["cap"]["rule"] == "ceiling":
+        caps = (json.loads(Path(a.loco_fits).read_text())["by_cell"][cell]["cap"] if a.loco_fits
+                else recipe["cap"]["values"])
     else:
-        caps = recipe["cap"]["values"] if recipe["cap"]["rule"] == "ceiling" else {}
-        if recipe["height"]["rule"] != "rho":
-            raise SystemExit(f"height rule {recipe['height']['rule']!r} is not implemented here")
-        rhos = recipe["height"]["rho"]
+        caps = {}
     cap = _num(caps.get(assay)) if caps.get(assay) is not None else math.inf
-    if a.cap_override:   # the ceiling sweep: one ceiling for this target, rho unchanged
+    if a.cap_override:   # the ceiling sweep: one ceiling for this target
         cap = _num(a.cap_override)
-    rho = rho_of(rhos, assay, cls)
-    if a.rho_scale:      # the shrinkage sweep: the fitted rho times a factor, at most 1
-        rho = min(1.0, rho * float(a.rho_scale))
     avg = h5py.File(a.avg_ctl, "r") if (a.avg_ctl and proc.control == "mixed") else None
     rendered = {c: render(*core[c], proc, cap, _avg_ctl(avg, c, cell), with_source=True)
                 for c in chroms}
@@ -619,10 +673,7 @@ def cmd_materialize(a):
     if len(srcs) != 1:
         raise SystemExit(f"{tgt}: the chromosomes disagree on the lambda source: {sorted(srcs)}")
     lambda_source = srcs.pop()
-    bl = _blacklist()
-    sc = np.concatenate([_scored(raw[c].astype(np.float64), bl, c) for c in chroms])
-    m = float(sc.mean())
-    track = {c: shrink(raw[c], m, rho).astype(np.float32) for c in chroms}
+    track = {c: raw[c].astype(np.float32) for c in chroms}
     out = Path(a.out) / "raw" / tgt / f"{tgt}.npy"
     out.parent.mkdir(parents=True, exist_ok=True)
     arr = np.empty((), dtype=object)
@@ -637,11 +688,12 @@ def cmd_materialize(a):
             "processing": dataclasses.asdict(proc), "pipeline_2019": (
                 {"choice": a.pipeline_2019, **PIPELINE_2019[a.pipeline_2019]} if blind else None),
             "removal_reads_note": (REMOVAL_PROXY_NOTE if blind and proc.removal_reads else None),
-            "cap": cap, "rho": rho, "shrink_mean": m,
-            "shrink_mean_bins": "blacklist-deleted" if bl is not None else "all (no blacklist here)",
+            "cap": cap, "shrink": None,
+            "tag_cap_rule": tag_cap_rule, "recorded_tags": recorded_tags,
+            "tag_cap": (cap_tags_for(cls, proc.run_type) if tag_cap_rule == "run_type" else None),
             "chroms": chroms, "conversion": sfc()[1], "eps": EPS}
     Path(str(out) + ".json").write_text(json.dumps(info, indent=1, default=str) + "\n")
-    log(f"wrote {out} (cap {cap}, rho {rho:.4f}, m {m:.4f})")
+    log(f"wrote {out} (ceiling {cap}, tags {recorded_tags:.0f} -> {proc.tags:.0f}, no shrinkage)")
     return 0
 
 
@@ -690,7 +742,6 @@ def main(argv=None) -> int:
     p.add_argument("--loco-fits", default="")
     p.add_argument("--cap-override", default="",
                    help="a ceiling (a number or inf) used in place of the recipe's or the LOCO fit's")
-    p.add_argument("--rho-scale", default="", help="multiply the fitted rho by this factor (capped at 1)")
     p.add_argument("--chroms", default="all")
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_materialize)
