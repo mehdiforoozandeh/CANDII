@@ -93,3 +93,16 @@ All entries were written before any score of this lead existed, except where an 
       combined rank among the three shares, capped depth).
     - Second item (the mean match with the core-space ridge): pilot chromosomes only, because the core-space
       ridges exist only there; 35 validation experiments and the training libraries; scoring only.
+12. **Changes to entry 11 before the genome-wide array (2026-12-18, still before any genome-wide score of an
+    arm).** (a) The capped depth is the run-type cap of the diagnosis lead: 30 M tags for single-end and mixed
+    ChIP-seq, 60 M for paired-end ChIP-seq, 50 M for accessibility. (b) Two arms without shrinkage were added
+    at the capped depth: plain blend and mean-matched blend at share 0.25. (c) One set of training-fitted
+    factors per form, fitted at the capped depth, is used at both depths (`factors_gw.json`); options: a
+    separate recorded-depth set (rejected: the factor is a correlation, which moves by less than 0.01 with
+    depth, and one set lets 17 experiments below the cap reuse their recorded-depth score). The factors come
+    from training scores at the uniform 30 M cap; one paired-end training library would differ under the
+    run-type cap. (d) The arm "mean-matched blend at share 0.375, recorded depth" was cut: at 5 CPUs per task
+    (measured peak memory 17.7 GB) the full set would reserve 181 CPU-h against 176 free; the cut follows the
+    stated priority (shares third, recorded depth second). (e) The memory probe agreed with the stored board
+    to 1.2e-7 relative, not exactly, because the probe held the ridge's core in single precision; the code now
+    reads it in double precision as the stored path does, and a second probe checks exact agreement.

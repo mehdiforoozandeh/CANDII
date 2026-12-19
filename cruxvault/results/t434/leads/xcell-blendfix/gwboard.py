@@ -28,13 +28,13 @@ AVGCTL = "/scratch/mforooz/t406/F3/avg_control.h5"
 RIDGE = Path(f"{T}/valboard/cores_late/_ridge/{RUN}/val/pred/full/counts")
 RIDGE_ND = Path(f"{X}/ridge_basend/val_gw/pred/full/counts")
 REFIT = set("C02M22 C12M32 C17M32 C18M25 C20M22 C24M25 C25M21 C25M26 C31M25 C34M32 C45M22".split())
-CAP_TAGS = {"chip": 30e6, "dnase": 50e6, "atac": 50e6}
+CAP_TAGS = {"chip": 30e6, "dnase": 50e6, "atac": 50e6}      # ChIP-seq paired-end: 60e6 (run-type cap, diagnosis lead)
 ALL = [f"chr{i}" for i in range(1, 23)] + ["chrX"]
 assert "blind" not in str(SE.BOARDS["validation"]["cache"])
 recipe = json.loads(Path(f"{KIT}/cruxvault/results/t434/recipe/recipe_v1.json").read_text())
 LOCO = json.loads(Path(f"{KIT}/cruxvault/results/t434/valboard/fits/loco_late.json").read_text())
 LOCO = LOCO.get("by_cell", LOCO)
-FACTORS = json.loads(Path(FACT).read_text()) if FACT != "-" else {}
+FACTORS = json.loads(Path(FACT).read_text())["rho"] if FACT != "-" else {}
 with open(f"{T}/valboard/targets.tsv") as fh:
     TLIST = list(csv.DictReader(fh, delimiter="\t"))
 bl = R._blacklist()
@@ -48,7 +48,9 @@ assert row["in_eic"] == "val", row["in_eic"]
 proc = R.processing_for(row, recipe["processing"]["validation"], None)
 if proc.control != "none":
     proc = dataclasses.replace(proc, control=recipe["control"])
-procs = {"rec": proc, "cap": dataclasses.replace(proc, tags=min(proc.tags, CAP_TAGS[R.route_of(row["assay_class"])]))}
+route = R.route_of(row["assay_class"])
+cap_tags = 60e6 if (route == "chip" and proc.run_type == "paired") else CAP_TAGS[route]
+procs = {"rec": proc, "cap": dataclasses.replace(proc, tags=min(proc.tags, cap_tags))}
 attrs, core = R.load_core(R.core_path(f"{T}/cores", RUN, recipe["ensemble"], "val", track), ALL)
 cell = attrs.get("cell", row.get("cell", ""))
 avg = h5py.File(AVGCTL, "r") if proc.control == "mixed" else None
@@ -56,9 +58,9 @@ rh5 = (RIDGE_ND if track in REFIT else RIDGE) / f"{track}.h5"
 if not rh5.is_file():
     raise SystemExit(f"{track}: no ridge {rh5}")
 d = F.target_d(trow)
-vr = {c: F.ridge_core(rh5, c, d, core[c][0].shape[0]).astype(np.float32) for c in ALL}
+ridge = lambda c: F.ridge_core(rh5, c, d, core[c][0].shape[0])        # float64, read per arm (as fusion blend)
 sm = sum(float(np.maximum(core[c][0], 0).sum(dtype=np.float64)) for c in ALL)
-sr = sum(float(np.maximum(vr[c], 0).sum(dtype=np.float64)) for c in ALL)
+sr = sum(float(np.maximum(ridge(c), 0).sum()) for c in ALL)
 nb = sum(core[c][0].shape[0] for c in ALL)
 scale = sm / sr
 print(f"{track} {row['assay']} cell {cell} ridge {rh5} core mean model {sm / nb:.4f} ridge {sr / nb:.4f} scale {scale:.4f} "
@@ -68,8 +70,10 @@ print(f"{track} {row['assay']} cell {cell} ridge {rh5} core mean model {sm / nb:
 def rho_of(kind, w, depth):
     if kind == "plainloco":
         return float(R.rho_of(LOCO[cell]["rho"], row["assay"], row["assay_class"]))
+    if kind.endswith("none"):
+        return 1.0
     form = f"blend_{w}" if kind == "plain" else f"meanfix_blend_{w}"
-    return float(FACTORS[form][{"rec": "recorded", "cap": "capped"}[depth]][track])
+    return float(FACTORS[form][track])
 
 
 for arm in sorted(ARMS, key=lambda a: a.endswith("_cap")):          # recorded depth first
@@ -85,7 +89,7 @@ for arm in sorted(ARMS, key=lambda a: a.endswith("_cap")):          # recorded d
     twin_rho = rho_of(kind, w, "rec")
     meta = {"track": track, "assay": row["assay"], "assay_class": row["assay_class"], "cell": cell, "truth": "validation",
             "arm": arm, "processing": dataclasses.asdict(procs[depth]), "recorded_tags": procs["rec"].tags, "cap": math.inf,
-            "rho": rho, "chroms": ALL, "ridge": str(rh5), "ridge_scale": scale if kind == "mm" else 1.0, "model_share": float(w),
+            "rho": rho, "chroms": ALL, "ridge": str(rh5), "ridge_scale": scale if kind.startswith("mm") else 1.0, "model_share": float(w),
             "conversion": R.sfc()[1], "eps": R.EPS, "code": "leads/xcell-blendfix/gwboard.py"}
     if depth == "cap" and procs["cap"].tags == procs["rec"].tags and rho == twin_rho and (twin / "scores" / S.name).is_file():
         (out / "scores").mkdir(parents=True, exist_ok=True); jd.mkdir(parents=True, exist_ok=True)
@@ -93,7 +97,7 @@ for arm in sorted(ARMS, key=lambda a: a.endswith("_cap")):          # recorded d
         j = json.loads((twin / "raw" / track / f"{track}.npy.json").read_text()); j.update(arm=arm, copied_from=str(twin))
         (jd / f"{track}.npy.json").write_text(json.dumps(j, indent=1, default=str) + "\n")
         print(f"COPIED {track} {arm} from the recorded-depth arm (depth at or below the cap, same factor)", flush=True); continue
-    vs = {c: F.blend_v(core[c][0], vr[c] * (scale if kind == "mm" else 1.0), float(w)) for c in ALL}
+    vs = {c: F.blend_v(core[c][0], ridge(c) * scale if kind.startswith("mm") else ridge(c), float(w)) for c in ALL}
     rendered = {c: R.render(vs[c], core[c][1], core[c][2], procs[depth], math.inf, R._avg_ctl(avg, c, cell), with_source=True) for c in ALL}
     del vs
     srcs = {r[1] for r in rendered.values()}

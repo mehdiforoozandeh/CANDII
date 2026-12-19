@@ -13,3 +13,6 @@ t434_xcell-blendfix_s3_ridge_gw	fir	11629546	0-4	5	1:00:00	25.00	2026-12-18T23:4
 t434_xcell-blendfix_s3_score_train	fir	11629547	0-5	2	0:30:00	6.00	2026-12-18T23:41:30Z
 t434_xcell-blendfix_s3_score_val	fir	11629548	0-5	2	0:30:00	6.00	2026-12-18T23:41:30Z
 t434_xcell-blendfix_s3_gw_probe	fir	11629549	2	5	0:20:00	1.67	2026-12-18T23:41:30Z
+t434_xcell-blendfix_s3_gw_probe2	fir	11642887	2	5	0:15:00	1.25	2026-12-19T00:40:38Z
+t434_xcell-blendfix_s3_gw_deep	fir	11642888	0-25	5	0:54:00	117.00	2026-12-19T00:40:38Z
+t434_xcell-blendfix_s3_gw_shallow	fir	11642889	0-16	5	0:36:00	51.00	2026-12-19T00:40:38Z
