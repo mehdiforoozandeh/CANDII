@@ -61,3 +61,10 @@ score existed.
    1.17 s a step, 6.5 h, 78 CPU-h; at the smoke rate with no speed-up 9.1 h, 109 CPU-h. Both are
    under the stop line of 150 CPU-h. The two jobs together cover 11 h (1.98 s a step). Total
    reserved with the smoke job: 174.8 of 180 CPU-h (`JOBS.tsv`).
+
+9. **2026-12-19. Two prediction tasks hit the 22-minute limit; one rerun with a 45-minute limit.**
+   The full run finished in 4 h 53 min on one node with no resume (17,143 s of training, 0.86 s a
+   step). 41 of 43 prediction tasks finished; the two that timed out are H3K36me3 (broad active)
+   and H3K4me2 (sharp active) in two cell types. Rerun: the two tasks at 2 CPUs and 45 minutes
+   (3.0 CPU-h) and one scoring task (0.8), under new job names, with the two slow nodes excluded.
+   Total reserved 178.6 of 180 CPU-h. The interim tables hold 41 experiments.

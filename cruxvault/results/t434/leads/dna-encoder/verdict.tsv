@@ -1,0 +1,13 @@
+rule	subset	value	seed_noise	pass
+1 correlation gain on all 43 above 2 x seed noise	all	-0.00301	0.00709	False
+2 no group loses more than 2 x seed noise in correlation	accessibility	0.07923	0.21003	True
+3 no group loses more than 5% in squared error outside 2 x seed noise	accessibility	-0.07735	0.08869	True
+2 no group loses more than 2 x seed noise in correlation	broad active	-0.00517	0.01270	True
+3 no group loses more than 5% in squared error outside 2 x seed noise	broad active	-0.01908	0.84753	True
+2 no group loses more than 2 x seed noise in correlation	other acetylation / H2A.Z	-0.01520	0.00851	True
+3 no group loses more than 5% in squared error outside 2 x seed noise	other acetylation / H2A.Z	0.03061	0.04915	True
+2 no group loses more than 2 x seed noise in correlation	repressive	0.00788	0.04844	True
+3 no group loses more than 5% in squared error outside 2 x seed noise	repressive	0.10029	0.01849	False
+2 no group loses more than 2 x seed noise in correlation	sharp active	-0.00188	0.00470	True
+3 no group loses more than 5% in squared error outside 2 x seed noise	sharp active	0.23814	0.15152	True
+verdict: no value		nan	nan	False
