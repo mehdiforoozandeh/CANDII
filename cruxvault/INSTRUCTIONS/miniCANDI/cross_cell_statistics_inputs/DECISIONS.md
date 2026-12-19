@@ -97,3 +97,23 @@ score existed.
 18. **2026-12-19. Full chain submitted inside the cap: 228.4 of 230 CPU-h reserved.** Per variant:
     training 12 CPUs for 6 h 30 min (78), then 11 prediction tasks of 4 experiments at 2 CPUs and
     1 h 5 min (23.8). Scoring: 4 tasks of 1 CPU and 25 minutes (1.7). No retry fits under the cap.
+19. **2026-12-19. Both training runs finished inside the limit (10,632 s and 14,523 s for 20,000
+    steps), so risk 1 of entry 17 did not occur. Risk 2 occurred: 16 of 22 prediction tasks hit the
+    limit of 1 h 5 min.** A target took 14 minutes on a fast node and about 31 minutes on a slow
+    node. 33 and 27 of 43 cores were finished; 26 experiments had both variants and were scored.
+20. **2026-12-19. Cap raised from 230 to 265 CPU-h by the coordinator for one rerun.** Submitted:
+    one task per missing core (10 and 16 tasks, 2 CPUs, 40 minutes, nodes fc30556 and fc30557
+    excluded) and the scoring array again. Reserved in total: 264.7 CPU-h.
+21. **2026-12-19. Interim reading on 26 experiments (`interim26/`).** It is not the result: 17
+    experiments are missing (7 sharp active, 5 broad active, 3 other acetylation and H2A.Z, 2
+    repressive), and the rule is applied to all 43 only.
+22. **2026-12-19. Height table added (`height.tsv`) at the coordinator's request**, for the open
+    check of a common peak-height shift in this week's retrains: per model the median best slope,
+    the mean correlation of the unrendered core, and the mean of the top 1% of the core.
+23. **2026-12-19. Final tables on 43 experiments; amendment on squared error.** The coordinator's
+    height rule is written in `RESULT.md` as a dated amendment. Squared-error guards are reported as
+    provisional and decide nothing; a height-free squared error (at the best slope, 1 - r squared)
+    was added. No verdict depends on the amendment.
+24. **2026-12-19. The second-route check disagrees in sign for the mean and standard deviation
+    variant** (rendered correlation -0.0045, unrendered-core correlation +0.0086). Reported as "sign
+    not established"; the verdict "no measured value" does not depend on it.

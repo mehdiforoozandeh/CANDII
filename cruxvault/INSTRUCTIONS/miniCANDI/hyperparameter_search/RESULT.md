@@ -105,3 +105,36 @@ I dropped the combination of 1.4M and 3 layers (it is covered by r2_2) and the 4
 Prediction layout check (job 11782320, `score/r0_1.predcheck.txt`): one chr21 track predicted with 2 threads in the 3-process layout equals the stored 6-thread single-process core exactly (1,868,399 bins; maximum absolute difference 0, correlation 1.00000000). So the layout change moves no score, and round 0 and later rounds are comparable. One track only.
 
 Submitted (names t434_hpo_<id>): base seed 2 = r0_3 (job 11783211); r2_1 1.4M + lr 0.002 (11783217); r2_2 = r2_1 + 3 layers, 1,377,479 parameters (11783225); r2_3 lr 0.003 (11783231); r2_4 (11783234); r2_5 base 5,000 steps (11783241); r2_6 r2_1 setting 5,000 steps (11783247). Note: r2_4 asked for 1.45M, but the width fit gives the same model as r2_1 (1,420,641 parameters), so r2_4 is r2_1 plus weight decay 0.05. Reserved total 272.8 of 500.
+
+## Round 2, interim (2026-12-19): what finished, what timed out
+Finished: base seed 2 (r0_3), r2_2, r2_4, r2_5 (base at 5,000 steps). Timed out: r2_1 and r2_3 during training, r2_6 during prediction. Slow nodes caused it: the same step took 6.3 s (r2_1, step 1,100 of 2,500 after 6,922 s), 3.0 s (r2_3, step 2,100 after 6,267 s) and 1.5 s (r2_6) against about 0.3 to 0.8 s on the round-1 nodes.
+Where each stopped (files on Fir): r2_1 trained to step 1,100 of 2,500 (checkpoint kept); r2_3 to step 2,100 of 2,500 (checkpoint kept); r2_6 finished training (5,000 steps, DONE) and wrote 39 of 43 predictions.
+Rerun only what is missing, under new job names (`gate.py rerun`): a resume of training is exact on CPU (train.py documents it), a finished run skips training, and finished predictions are skipped. The five nodes seen to be slow (fc30603, fc30567, fc30607, fc30556, fc30557) are excluded. Reruns: r2_6 limit 0:45 (4.5 CPU-h), r2_1 limit 2:30 (15.0), r2_3 limit 2:00 (12.0). Reserved 304.3 of 545.
+The PI raised the cap from 500 to 545 CPU-h for reruns (2026-12-19). Finals reservation stays 216 (2 full runs 168 + scoring 48); a full run on a slow node (3 times slower than the best) could time out at 7 h and would then resume from its checkpoint under a new job name; that needs reserve (545 - 304.3 - 216 = 24.7 CPU-h left now).
+
+## Amendment 1 (2026-12-19, after the round 1 scores were seen): squared-error guards
+Reason. A diagnosis finished today by another lead (`origin/exp/t434-lead-height-shift`, `DIAGNOSIS.md`, sections 1 and 2) found that the overall peak height of this model varies between training runs by 26% to 47% at equal held-out loss, and that this alone moves squared error by 20% to 35%. So the squared error of one run against one other run is mostly height, not skill. My rule 2 guard in round 1 blocked three correlation winners on a raw one-run squared error in the repressive group. That is a change of the rule after round-1 scores were seen; it was caused by this finding, not by my wish to pass a trial. Both readings are shown below.
+New rule: no setting is blocked on a raw one-run squared error. The proxy guard and the finalists' guard use the height-matched squared error: log(1 - r^2) per experiment, which is the squared error over variance after the best linear map a + b x of the prediction fitted to the truth (height and offset fitted per experiment), computed from the stored correlation (`analyze.py`; no new prediction job). This is simpler than the diagnosis lead's swap method and it removes more than height (it also removes an offset), so it is a reading of ranking skill, not of the final board's squared error. The median best slope is shown beside it (1 is the right height). A setting fails the guard when its repressive or accessibility height-matched value is worse than the mean of the three base seeds by more than the larger of 0.05 and 3 standard deviations of the three base seeds. The raw squared error is reported for information. The full-run rule (rule 5) judges squared error with the best slope beside it, not on the raw value alone.
+Base seeds (three): proxy score 0.5052, 0.5131, 0.5030, mean 0.5071, standard deviation 0.0053 (replaces the one-pair estimate 0.0056; the win threshold is the base mean + 2 x 0.0053 = 0.5177, and 0.5164 against seed 0 alone; the same trials qualify).
+
+## Rounds 1 and 2: both rankings (`analysis.tsv`, `scores_round*.tsv`)
+Raw = mean log squared error over variance (repressive group; base seeds 0.060, 0.054, 0.188, mean 0.101). Matched = mean of log(1 - r^2) (repressive; base seeds -0.115, -0.121, -0.100, mean -0.112). Old guard: raw worse than base mean by more than max(0.1, 3 sd = 0.225), so above 0.326. New guard: matched worse than base mean by more than 0.05. Lower is better for both.
+| trial | setting | proxy score (corr. only rank) | median best slope | repressive raw | repressive matched | old guard | new guard |
+|---|---|---|---|---|---|---|---|
+| r1_8 | 1.4M parameters | 0.5295 (1) | 0.69 | 0.318 | -0.128 | pass | pass |
+| r2_2 | 1.4M + lr 0.002 + 3 layers | 0.5244 (2) | 0.79 | 0.339 | -0.149 | fail | pass |
+| r2_4 | 1.4M + lr 0.002 + wd 0.05 | 0.5227 (3) | 0.57 | 0.509 | -0.135 | fail | pass |
+| r1_1 | lr 0.002 | 0.5224 (4) | 0.75 | 0.226 | -0.136 | pass | pass |
+| r1_3 | 3 layers | 0.5199 (5) | 0.56 | 0.443 | -0.123 | fail | pass |
+| r1_6 | hidden share 0.4 to 0.9 | 0.5086 | 0.87 | 0.192 | -0.110 | pass | pass |
+| r1_2 | weight decay 0.05 | 0.5045 | 0.77 | 0.052 | -0.109 | pass | pass |
+| r1_7 | covariates at every site | 0.4992 | 0.83 | 0.232 | -0.100 | pass | pass |
+| r1_5 | 3 levels | 0.4948 | 0.95 | 0.077 | -0.100 | pass | pass |
+| r1_4 | kernel 9 | 0.4889 | 0.79 | 0.230 | -0.093 | pass | pass (lower in correlation beyond noise) |
+| base | seeds 0, 1, 2 | 0.5052, 0.5131, 0.5030 | 0.80, 0.82, 0.95 | 0.060, 0.054, 0.188 | -0.115, -0.121, -0.100 | | |
+| r2_5 | BASE at 5,000 steps (reference of the length test) | 0.5289 | 0.81 | 0.219 | -0.120 | | |
+Reading. The correlation-only ranking and the ranking under the new guard are the same: the best five are 1.4M parameters, the three-setting combination, the weight-decay combination, learning rate 0.002 and 3 layers, all above the win threshold 0.5177. Under the old raw guard, three of them would be blocked. The matched squared error does not differ between winners and base beyond the base seed range (-0.100 to -0.121), apart from small gains (-0.123 to -0.149).
+The length test so far: the plain base at 5,000 steps scores 0.5289, which equals the best 2,500-step trial (0.5295) and is 0.022 above the 2,500-step base mean. So most of the gain that the 2,500-step proxy gives to size and to learning rate is also given by simply training twice as long. Whether the gain of the 1.4M + lr 0.002 setting persists at 5,000 steps is the question for r2_6 (job below). The finalists are not chosen before r2_6 is in.
+Combinations do not add: r2_2 (0.5244) and r2_4 (0.5227) are not above r1_8 alone (0.5295); r2_1 (1.4M + lr 0.002) is pending.
+
+Reruns submitted: r2_6 job 11808903, r2_1 job 11808908, r2_3 job 11808911 (names t434_hpo_<trial>_rerun1).

@@ -14,8 +14,8 @@ W=/scratch/mforooz/t434/leads/xcell-stats
 KIT=/project/def-maxwl/mforooz/onion_kit/T434LXCELLSTATS
 T13=/project/def-maxwl/mforooz/ONION/tables/eic_v1_3
 JOBS=JOBS.tsv
-CAPMAX=230
-EXCL=fc30606,fc30625,fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30558,fc30132
+CAPMAX=265   # raised from 230 by the coordinator on 2026-12-19 for one rerun of the missing predictions
+EXCL=fc30556,fc30557,fc30606,fc30625,fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30558,fc30132
 DRY=${DRY_RUN:-0}; SX=${SUFFIX:-}
 JB=$W/code/job.sh
 die() { echo "submit: $*" >&2; exit 2; }
@@ -84,5 +84,15 @@ case "${1:-}" in
   scoretest)
     upload
     submit "t434_xcell-stats_scoretest$SX" - 1 2 "${TL:-0:20:00}" 8000M "" "$JB" scoretest ;;
+  rerun)      # MS=<indices> MI=<indices>: one target per task for the cores that are missing, then scoring
+    upload
+    P=""
+    for V in meanstd medianiqr; do
+      IDS=$MS; [ "$V" = meanstd ] || IDS=$MI
+      N=$(echo "$IDS" | tr ',' '\n' | wc -l | tr -d ' ')
+      submit "t434_xcell-stats_predict_${V}_r2" "$IDS%6" "$N" 2 "${TL_PRED:?TL_PRED}" 8000M "" "$JB" predict "$V" 1
+      P="$P:$(recorded "t434_xcell-stats_predict_${V}_r2")"
+    done
+    submit "t434_xcell-stats_score_r2" "0-3" 4 1 "${TL_SCORE:?TL_SCORE}" 4000M "--dependency=afterany$P" "$JB" score 11 ;;
   *) die "mode: timing, build, smoke or full" ;;
 esac

@@ -1,0 +1,3 @@
+variant	condition_1_gain_above_2_seed_noise	condition_2_groups_losing_correlation	condition_3_groups_squared_error_up_5_percent	verdict
+mean + standard deviation	False	none	repressive (squared_error_1kb)	no measured value
+median + interquartile range	False	none	repressive (squared_error_1kb)	no measured value

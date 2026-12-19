@@ -52,12 +52,13 @@ TRIALS = HERE / "TRIALS.tsv"
 JOBS_HEAD = ["name", "cluster", "job_id", "array", "cpus", "time_limit", "cpu_h_cap", "submitted_utc"]
 TRIALS_HEAD = ["trial", "round", "agent", "seed", "kind", "config_sha", "param_count", "cost_ratio",
                "job_name", "params_json"]
-BUDGET = 500.0
+BUDGET = 545.0   # raised from 500 by the PI on 2026-12-19, for reruns
 HOST = "fir"
 W = "/scratch/mforooz/t434/leads/hpo"
 KIT = "/project/def-maxwl/mforooz/onion_kit/T434LHPO"
 EXCL = ("fc30606,fc30625,fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,"
-        "fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30558,fc30132")
+        "fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30558,fc30132,"
+        "fc30603,fc30567,fc30607,fc30556,fc30557")   # the last five: slow nodes seen in round 2
 # resources per job kind: (cpus, time limit). mem is 4000M per CPU.
 RES = json.loads((HERE / "resources.json").read_text())
 PROXY_WINDOWS = RES["proxy_windows"]
@@ -261,12 +262,15 @@ def ssh(cmd: str, check: bool = True) -> str:
 
 
 def submit(name: str, trial: str, seed: int, kind: str, cfg: dict | None, dry: bool,
-           depend: str = "") -> str:
+           depend: str = "", tl: str = "") -> str:
     """Reserve, write the config, sbatch. Every argument is made by this script."""
     if not NAME_RE.match(name) or not TRIAL_RE.match(trial) or kind not in RES["kinds"] \
             or not isinstance(seed, int) or not re.fullmatch(r"[0-9]*", depend):
         sys.exit(f"internal error: bad job arguments {name!r} {trial!r} {kind!r}")
-    cpus, tl = RES["kinds"][kind]["cpus"], RES["kinds"][kind]["time"]
+    cpus = RES["kinds"][kind]["cpus"]
+    tl = tl or RES["kinds"][kind]["time"]
+    if not re.fullmatch(r"[0-9]{1,2}:[0-9]{2}:[0-9]{2}", tl):
+        sys.exit(f"internal error: bad time limit {tl!r}")
     cap = round(cpus * hours(tl), 1)
     if name in all_job_names():
         sys.exit(f"refused: the job name {name} is already in a JOBS.tsv")
@@ -357,6 +361,16 @@ def cmd_long(a):
     jid = submit(name, trial, 0, "long", build_config(p, LONG_WINDOWS), a.dry_run)
     if jid != "DRY":
         record_trial(trial, a.round, f"long_of_{a.source}", 0, "trial5k", p, n, ratio, name)
+
+
+def cmd_rerun(a):
+    """Resume an unfinished trial under a new job name: the training resumes exactly from its
+    checkpoint (or is skipped when done), finished predictions are skipped, then scoring."""
+    src = [r for r in rows(TRIALS) if r["trial"] == a.trial and r["kind"] in ("trial", "trial5k")]
+    if len(src) != 1:
+        sys.exit(f"no trial {a.trial}")
+    k = 1 + sum(1 for r in rows(JOBS) if r["name"].startswith(f"t434_hpo_{a.trial}_rerun"))
+    submit(f"t434_hpo_{a.trial}_rerun{k}", a.trial, 0, "trial", None, a.dry_run, tl=a.time)
 
 
 def cmd_base(a):
@@ -573,6 +587,9 @@ def main():
     s = sub.add_parser("long"); s.add_argument("--source", required=True)
     s.add_argument("--round", type=int, required=True)
     s.add_argument("--dry-run", action="store_true"); s.set_defaults(fn=cmd_long)
+    s = sub.add_parser("rerun"); s.add_argument("--trial", required=True)
+    s.add_argument("--time", required=True); s.add_argument("--dry-run", action="store_true")
+    s.set_defaults(fn=cmd_rerun)
     s = sub.add_parser("base"); s.add_argument("--seed", type=int, required=True)
     s.add_argument("--dry-run", action="store_true"); s.set_defaults(fn=cmd_base)
     s = sub.add_parser("round"); s.add_argument("--round", type=int, required=True)
