@@ -52,7 +52,7 @@ ARM = "coarse_s0"
 
 S = pd.read_csv(H + SRC, sep="\t")
 S = S[S.track != "track"]
-S["arm"] = S.arm.str.replace("_chr21", "", regex=False)
+S["arm"] = S.arm.str.replace("_chr21", "", regex=False).str.replace("fixed_s0", "coarse_s0", regex=False)
 num = [c for c in S.columns if c not in ("track", "arm", "chrom_set")]
 S[num] = S[num].astype(float)
 P = S[S.chrom_set == "pooled"].set_index(["arm", "track"]).sort_index()

@@ -123,6 +123,12 @@ case "${1:-}" in
     T2=$(recorded "t434_coarse-loss_fx_arm_chr21_b$SX")
     submit "t434_coarse-loss_fx_diag_b$SX" - 1 1 0:15:00 4000M "--dependency=afterany:$T2" \
       "$X/code/diag_job.sh" diag_shape_fixed.tsv "$X/store_fixed_chr21/$RN/seed0/val" ;;
+  fxpilot)    # the finished retrain on chr1, chr8 and chr21: predict + render + score, own store
+    RN=base_mm_nd_trainonly_coarse_fixed
+    remote "test -s $X/runs/$RN/seed0/DONE" || die "the retrain has no DONE"
+    [ "$DRY" = 1 ] || rsync -e 'ssh -o BatchMode=yes' "$REPO/slurm/t434/coarse_loss_job.sh" "$H:$X/code/" || die "upload failed"
+    submit "t434_coarse-loss_fx_arm_pilot$SX" "${TASKS:-0-42}%12" "${NTASKS:-43}" 2 "${TL:-0:35:00}" 8000M "" \
+      "$X/code/coarse_loss_job.sh" armsub "$KIT" chr1,chr8,chr21 _pilot "$RN" fixed ;;
   train)
     # the config is written after the probe (its weight comes from probe.json), so it travels
     # by itself to the lead's scratch folder; the kit holds the code only

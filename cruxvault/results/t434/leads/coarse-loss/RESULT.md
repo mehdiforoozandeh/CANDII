@@ -320,6 +320,27 @@ Readings.
   - 1 fails: drop the lead. The headroom result then points to the missing cell-type-specific
     signal, not to the scale of the loss.
 
+## 9. The retrain with the corrected term: chr21 reading (interim, 2026-12-19)
+
+The retrain finished (20,000 steps, one exact resume). This section is the chr21 reading only.
+The decision rule of section 8 applies to chr1, chr8 and chr21 together; that scoring is
+submitted and not yet read. Tables: `chr21fixed_*.tsv`, `diag_shape_fixed.tsv`.
+
+- **Shape gate, finished model: passed.** Lag-1 autocorrelation of the stored chr21 prediction
+  0.996 (H3K36me3), 0.993 (H3K27me3), 0.995 (H3K4me3), 0.992 (DNase-seq); the gate was 0.9. The
+  spiky prediction of the first run is gone.
+- **Projected board score:** 0.275 against 0.285 for the three seeds (seed sd 0.015, z -0.6): a tie.
+- **Broad active marks (13):** Pearson correlation up at every scale: +0.019 at 25 bp (z 3.5,
+  11 of 13 experiments better), +0.022 at 1 kb (z 2.2, 11 of 13), +0.016 at 5 kb (z 1.5, 9 of
+  13). The rank correlation and the squared errors tie.
+- **Repressive marks (6):** a tie at every scale (5 kb Pearson -0.001, z -0.0). The gain of 0.065
+  that the first run showed at 5 kb did not come back; it belonged to that run's defect or dose.
+- **Sharp active marks (12):** the two correlations tie or rise slightly (Pearson +0.003), but
+  the six squared errors rise by 27% to 36% (z 4 to 8; 3 to 5 of 12 experiments better). On
+  chr21 this fails the tie condition of the rule (band 5%). A rise of the squared error with an
+  unchanged correlation points to the height of the peaks, and the renderer's height correction
+  was fitted for the unchanged model; this is not separated here.
+
 ## Compute
 
 Reserved 131.4 of 140 CPU-h (130, plus 10 granted for the fix and its check; `JOBS.tsv`). Used

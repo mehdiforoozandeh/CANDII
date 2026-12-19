@@ -179,3 +179,11 @@ All dated 2026-12-18. Each entry gives the choice, the options, and the reason.
     at 0.9. Approved by the coordinator on 2026-12-19: resume at 12 CPUs x 4:00 with fc30606 and
     fc30625 excluded, then by dependency the chr21 scoring and the diagnostic on the finished
     model; cap of the retrain 225 CPU-h reserved.
+
+23. **Full-pilot scoring of the retrain submitted (2026-12-19).** The shape gate passed on the
+    finished model (`diag_shape_fixed.tsv`). One array predicts and scores chr1, chr8 and chr21
+    together in its own store, at 0:35 per task (50.2 CPU-h), so that the retrain is rendered on
+    the same three-chromosome path as the three baseline seeds of `pilot_scores.tsv`. Options:
+    chr1 and chr8 only, merged with the chr21 scores (correlations do not add across renders, so
+    this was rejected), or all three again (10% more prediction). The limit of 0:35 keeps the
+    retrain at 225 CPU-h reserved; the earlier arrays of this size took at most 0:32.
