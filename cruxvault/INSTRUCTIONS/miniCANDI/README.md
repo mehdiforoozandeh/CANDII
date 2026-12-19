@@ -30,16 +30,17 @@ rule before it read a score. Status below is of 2026-12-19; the reports are the 
 
 | test | folder | question | status on 2026-12-19 | source branch |
 |---|---|---|---|---|
-| Hyperparameter search | `hyperparameter_search/` | Do other settings of the same architecture (width, depth, learning rate, and so on) score better? | Gate script and search space built and tested; no trial yet. | `exp/t434-lead-hpo` |
-| Sequence encoder redesign | `sequence_encoder_redesign/` | Does a staged encoder at base resolution with max pooling, after the design of Borzoi and AlphaGenome, use the DNA input better than one convolution and an average? | Design and pass rule written; training not started. | `exp/t434-lead-dna-encoder` |
-| Cross-cell statistics as inputs | `cross_cell_statistics_inputs/` | Does a second statistic across cell types (standard deviation, or median and interquartile range) add value, and can it replace the ridge regression blend? | Code and statistics files built; smoke runs being repeated; no score yet. | `exp/t434-lead-xcell-stats` |
+| Hyperparameter search | `hyperparameter_search/` | Do other settings of the same architecture (width, depth, learning rate, and so on) score better? | Runs on a Sonnet agent with no external model (PI ruling); gate reviewed; two base runs measure the noise of a short trial; 11 trials and 2 full runs planned. | `exp/t434-lead-hpo` |
+| Sequence encoder redesign | `sequence_encoder_redesign/` | Does a staged encoder at base resolution with max pooling, after the design of Borzoi and AlphaGenome, use the DNA input better than one convolution and an average? | Training on Fir (one seed); new encoder has 27,945 parameters, total +2.5%. | `exp/t434-lead-dna-encoder` |
+| Cross-cell statistics as inputs | `cross_cell_statistics_inputs/` | Does a second statistic across cell types (standard deviation, or median and interquartile range) add value, and can it replace the ridge regression blend? | Both variants in training on Fir; no score yet. | `exp/t434-lead-xcell-stats` |
 | Paired-end fold | `paired_end_fold/` | Is the mean-matched blend safe on paired-end targets, as on the blind boards? | Fold model in the queue or in training on Fir; 11 libraries will be scored (9 histone, 2 ATAC-seq). | `exp/t434-lead-pe-fold` |
-| Coarse-scale loss | `coarse_scale_loss/` | Does a loss term at 200 bp, 1 kb and 5 kb improve the broad and repressive marks? | Retrain finished. First reading on chr21: broad active marks gain, repressive marks tie, sharp marks lose height. Scoring on the three pilot chromosomes runs. | `exp/t434-lead-coarse-loss` |
+| Coarse-scale loss | `coarse_scale_loss/` | Does a loss term at 200 bp, 1 kb and 5 kb improve the broad and repressive marks? | FINISHED 2026-12-19. Board score unchanged (0.279 against 0.280). Broad active marks gain about 0.02 in correlation; repressive marks do not move; sharp marks lose height (squared error +34%). No recipe change. | `exp/t434-lead-coarse-loss` |
 
 ### Notes on each test
 
-**Hyperparameter search.** Four Gemini Neon agents propose trials; each has a different stance
-(`hyperparameter_search/agent_kit/STANCE_1.md` to `STANCE_4.md`). The agents have no network. A
+**Hyperparameter search.** By PI ruling of 2026-12-19 the search runs on a Sonnet agent with no
+external model; the files in `hyperparameter_search/agent_kit/` were written for Gemini agents and
+are unused. A
 script with fixed rules (`gate.py`) checks each request against the list of settings that a trial
 may change (`space.json`), names the job, enforces the budget of 500 CPU-h, and returns the score
 tables. `GATE_TEST.tsv` is the record of the gate's own test with bad requests. The winner is

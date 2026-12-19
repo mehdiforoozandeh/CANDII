@@ -1,22 +1,22 @@
-# A loss term at coarse genomic scale: one seed, chr21 (2026-12-18)
+# A loss term at coarse genomic scale: two runs, one seed each (final, 2026-12-19)
 
-Scope: one training run of the base configuration with a coarse-scale loss term (seed 0), scored
-on chr21 for 43 of the 45 validation experiments, beside seeds 0, 1 and 2 of the unchanged model on
-the same code path. No cross-cell blend. Scripts and tables are in this folder; every number
-below names its file.
+Scope: two training runs of the base configuration with a coarse-scale loss term (seed 0 each),
+beside seeds 0, 1 and 2 of the unchanged model on the same code path, 43 of the 45 validation
+experiments, no cross-cell blend. The first run had a defective term and was scored on chr21
+(sections 3 and 4). The second run has the corrected term and was scored on chr1, chr8 and chr21
+(section 10, the final reading). Scripts and tables are in this folder; every number names its
+file.
 
 ## 1. The answer
 
-The coarse-scale term, as built here, does not improve the model: the projected board score
-(the organizers' combined rank, lower is better) is 0.408 against 0.285 for the mean of three
-seeds of the unchanged model, with a seed standard deviation of 0.015. The trained model makes
-the 25 bp prediction spiky inside each block, which destroyed the 25 bp Pearson correlation on
-every mark group (0.579 to 0.407) while the 5 kb correlation held (0.767 to 0.776). Two causes
-are candidates and the run does not separate them (section 4); the fix of section 8 removes the
-first and weakens the second. The prediction under
-test is therefore not settled: at 5 kb the two repressive marks gained 0.065 in Pearson
-correlation (2.0 times the seed noise, 5 of 6 experiments), the broad active marks tied, and
-the sharp active marks lost 0.020 at every scale.
+The corrected coarse-scale term does not change the board: the projected board score (the
+organizers' combined rank, lower is better) is 0.279 against 0.280 for the mean of three seeds of
+the unchanged model, with a seed standard deviation of 0.019. It raises the Pearson correlation
+of the broad active marks by about 0.02 at 25 bp, 1 kb and 5 kb (12 of 13 experiments at 25 bp),
+does nothing for the repressive marks at any scale, and raises the squared errors of the sharp
+active marks by 31% to 42% at unchanged correlation. Under the rule fixed before the result, the
+verdict is "the term trades sharp-mark squared error for broad-mark correlation": no further
+seeds, and no change to the recipe or the model.
 
 ## 2. Terms and method
 
@@ -341,8 +341,111 @@ submitted and not yet read. Tables: `chr21fixed_*.tsv`, `diag_shape_fixed.tsv`.
   unchanged correlation points to the height of the peaks, and the renderer's height correction
   was fitted for the unchanged model; this is not separated here.
 
+## 10. Final reading: the corrected term on chr1, chr8 and chr21 (2026-12-19)
+
+One seed of the corrected term (block sizes 200 bp, 1 kb, 5 kb; weights 0.125, 0.025, 0.005; fixed
+pooled size) against the mean of seeds 0, 1 and 2 of the unchanged model. All four are rendered
+and scored on the same three-chromosome path, 43 experiments. Tables: `pilotfixed_*.tsv`; scores:
+`pilotfixed_scores.tsv`. The shape gate passed on the finished model (section 9).
+
+### Projected genome-wide board score (`pilotfixed_board.tsv`)
+
+| set | experiments | three seeds | seed sd | corrected term | effect | z |
+|---|---|---|---|---|---|---|
+| all 45 (2 fills unchanged) | 45 | 0.280 | 0.019 | 0.279 | -0.001 | -0.0 |
+| sharp active | 12 | 0.212 | 0.008 | 0.259 | +0.048 | 5.4 |
+| broad active | 13 | 0.321 | 0.047 | 0.294 | -0.027 | -0.5 |
+| repressive | 6 | 0.337 | 0.008 | 0.346 | +0.009 | 1.0 |
+| accessibility | 1 | 0.183 | 0.000 | 0.175 | -0.008 | not defined |
+| other acetylation and H2A.Z | 11 | 0.248 | 0.039 | 0.219 | -0.029 | -0.6 |
+
+### Pearson correlation by scale (`pilotfixed_pooled.tsv`)
+
+| group | scale | three seeds | corrected term | effect | seed sd | z | better / worse |
+|---|---|---|---|---|---|---|---|
+| broad active (13) | 25 bp | 0.534 | 0.556 | +0.022 | 0.004 | 4.5 | 12 / 1 |
+| broad active | 1 kb | 0.660 | 0.685 | +0.026 | 0.007 | 3.0 | 10 / 3 |
+| broad active | 5 kb | 0.726 | 0.745 | +0.019 | 0.008 | 2.2 | 10 / 3 |
+| repressive (6) | 25 bp | 0.279 | 0.282 | +0.003 | 0.025 | 0.1 | 4 / 2 |
+| repressive | 1 kb | 0.449 | 0.448 | -0.000 | 0.032 | -0.0 | 3 / 3 |
+| repressive | 5 kb | 0.529 | 0.521 | -0.008 | 0.033 | -0.2 | 3 / 3 |
+| sharp active (12) | 25 bp | 0.716 | 0.719 | +0.003 | 0.000 | 9.6 | 6 / 6 |
+| sharp active | 5 kb | 0.827 | 0.830 | +0.003 | 0.001 | 3.8 | 6 / 6 |
+| other acetylation and H2A.Z (11) | 25 bp | 0.620 | 0.605 | -0.014 | 0.004 | -3.1 | 3 / 8 |
+| all (43) | 25 bp | 0.574 | 0.580 | +0.007 | 0.003 | 1.8 | 26 / 17 |
+| all | 5 kb | 0.754 | 0.757 | +0.003 | 0.007 | 0.3 | 25 / 18 |
+
+By mark at 5 kb (`pilotfixed_by_assay.tsv`, effect and z): H3K79me1 +0.098 (2.1, one experiment),
+H4K20me1 +0.032 (0.6, 3 of 3 experiments better), H3K4me1 +0.014 (0.8), H3K79me2 +0.006 (0.9),
+H3K36me3 -0.001 (-0.0), H3K27me3 +0.001 (0.0), H3K9me3 -0.017 (-1.3).
+
+### Nine board measures at 25 bp (`pilotfixed_measures.tsv`)
+
+| measure | all 43: effect (z) | sharp active: effect (z) | broad active: effect (z) | repressive: effect (z) |
+|---|---|---|---|---|
+| squared error, genome | +10.8% (0.9) | +34.2% (10.1) | +1.7% (0.0) | +6.6% (26) |
+| Pearson correlation | +0.007 (1.8) | +0.003 (9.6) | +0.022 (4.5) | +0.003 (0.1) |
+| rank correlation | +0.010 (0.6) | +0.011 (1.1) | +0.003 (0.1) | +0.004 (0.1) |
+| squared error, promoters | +14.0% (0.8) | +37.7% (11.0) | -0.6% (-0.0) | +4.9% (13) |
+| squared error, gene bodies | +10.7% (0.9) | +33.7% (10.9) | +1.2% (0.0) | +5.2% (28) |
+| squared error, enhancers | +16.6% (1.0) | +41.7% (6.9) | +6.4% (0.1) | +3.0% (9.4) |
+| squared error weighted by variance across cell types | not returned by the scorer on this path, for any arm | | | |
+| squared error, top 1% of observed bins | +1.5% (0.2) | +31.1% (9.8) | -10.9% (-0.4) | -4.5% (-8.2) |
+| squared error, top 1% of predicted bins | +21.3% (1.0) | +35.9% (10.4) | +7.5% (0.1) | +26.6% (1.3) |
+
+The large z values of the repressive squared errors come from a seed standard deviation of 0.2%
+to 0.5% over three seeds; the effects themselves are 3% to 7%.
+
+### Verdict under the rule fixed before the result (section 8)
+
+1. **Gain at 5 kb: met, narrowly, on one group.** Broad active +0.0194 against a threshold of
+   0.018. Repressive -0.008 against a threshold of +0.076: not met.
+2. **No loss at coarse scale: met.** No group falls by more than its threshold at 1 kb or 5 kb.
+3. **Sharp marks tie at 25 bp: failed.** All six squared errors rise by 31% to 42%, against bands
+   of 5% to 12%. The two correlations stay inside their bands.
+
+Conditions 1 holds and 3 fails. The rule's outcome for this case: the term trades sharp marks
+for broad ones; a halved weight is the candidate, not more seeds.
+
+### Reading beyond the rule (my judgment)
+
+- The lead's prediction was a gain on broad active and repressive marks without a loss on sharp
+  active marks. The broad active half holds as a small, consistent Pearson gain. The repressive
+  half fails. The sharp-mark half fails on squared error and holds on correlation.
+- The gain does not grow with scale (0.022 at 25 bp, 0.019 at 5 kb). A term that works by
+  teaching domain structure would gain more at coarse scale. This looks more like a general
+  small improvement of the broad active marks than a scale effect.
+- The board does not move, and the frozen recipe blends the model with the neighbor-cell
+  regression at model share 0.25, which shrinks any model-side effect further.
+- This agrees with the headroom lead's finding: on H3K9me3, H3K27me3, H3K36me3 and H4K20me1 the
+  model is level with the plain average over training cell types at every scale, so the missing
+  part is the cell-type-specific signal. A loss at coarse scale does not supply it.
+
+### Proposal
+
+1. No change to the recipe or the model. Do not train more seeds of this term.
+2. A halved-weight retrain (about 115 to 150 CPU-h) is what the rule names. I rate it low
+   value: the board is tied, and the repressive marks, where the headroom is, did not move.
+3. If the lead is kept open at all, first settle the sharp-mark squared error for about
+   3 CPU-h: render the corrected run's stored sharp-mark predictions with a sweep of the height
+   correction and rescore. If the rise disappears at another height, it is a rendering mismatch
+   (the correction was fitted for the unchanged model) and condition 3 would pass; if it stays,
+   the model itself predicts the wrong peak height.
+4. The code is safe to keep: the three keys are off by default and bit-exact (23 loss tests).
+
+### What I could not determine (final)
+
+1. Whether the sharp-mark squared error rise comes from the model or from the height correction.
+2. The size of the broad active gain with more than one seed. One seed gives a direction.
+3. Whether a halved weight removes the sharp-mark cost and keeps the broad active gain.
+4. The effect inside the frozen recipe's blend. Both arms were scored as the model alone.
+5. The squared error weighted by variance across cell types (not returned on this path).
+6. Why training ran two to five times slower on some nodes. CPU use was the same on fast and
+   slow nodes, so the job was not waiting on files; the cause is not proven.
+
 ## Compute
 
-Reserved 131.4 of 140 CPU-h (130, plus 10 granted for the fix and its check; `JOBS.tsv`). Used
-about 98.3 CPU-h (elapsed time x CPUs from `sacct`: training 70.0 + 19.1, prediction and scoring
-5.4, baselines 3.4, probe, diagnostic and gradient checks 0.4).
+Lead total: 362 CPU-h reserved of 371 allowed (130, plus 10 for the fix and its check, plus 231
+for the retrain; `JOBS.tsv`). Used about 252 CPU-h (elapsed time x CPUs from `sacct`): the first
+run 98, the corrected run 154 (training 96.0 + 6.4, three-chromosome prediction and scoring 45.6,
+chr21 prediction and scoring 5.4, checks 0.4). No job is running.

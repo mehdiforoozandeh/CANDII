@@ -19,5 +19,6 @@ param_count_over_ceiling	reject	reject	param_budget: 3000000.0 is outside [30000
 not_json	reject	reject	not valid JSON: JSONDecodeError	yes
 not_an_object	reject	reject	the request must be exactly {"params": {...}}	yes
 too_large	reject	reject	the request is larger than 4096 bytes	yes
-over_budget	reject	reject	budget: 0.0 reserved + 18.0 would pass 1 CPU-h	yes
+over_budget	reject	reject	budget: 5.0 reserved + 19.5 would pass 6 CPU-h	yes
+job_name_reuse	reject	reject	t434_hpo_smoke_1 is found in a JOBS.tsv	yes
 duplicate_of_base	reject	reject	a request equal to the base hashes to the base config	yes

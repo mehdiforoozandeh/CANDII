@@ -187,3 +187,18 @@ All dated 2026-12-18. Each entry gives the choice, the options, and the reason.
     chr1 and chr8 only, merged with the chr21 scores (correlations do not add across renders, so
     this was rejected), or all three again (10% more prediction). The limit of 0:35 keeps the
     retrain at 225 CPU-h reserved; the earlier arrays of this size took at most 0:32.
+
+24. **Rerun of three timed-out scoring tasks (2026-12-19).** Tasks 33, 34 and 35 of the
+    three-chromosome array hit 0:35 during prediction on two slow nodes (chr1 alone took 1,320 s
+    there), so no prediction of theirs was kept. They are one H4K20me1, one H3K36me3 and one
+    H3K9me3 experiment. Rerun under a new name at 1:00 per task (6.0 CPU-h; the coordinator
+    raised the retrain cap from 225 to 231). The interim tables `pilot40fixed_*.tsv` hold the 40
+    scored experiments against the three baseline seeds restricted to the same 40.
+
+25. **Final verdict (2026-12-19).** All 43 experiments scored on chr1, chr8 and chr21
+    (`pilotfixed_*.tsv`). Rule of RESULT.md section 8: condition 1 met narrowly on the broad
+    active marks (+0.0194 at 5 kb against 0.018), not on the repressive marks; condition 2 met;
+    condition 3 failed (sharp-mark squared errors +31% to +42%). Outcome named by the rule: a
+    trade, halve the weight, no more seeds. My recommendation in RESULT.md section 10 is not to
+    spend the halved-weight retrain, because the projected board score is tied (0.279 against
+    0.280) and the repressive marks did not move. The PI rules.

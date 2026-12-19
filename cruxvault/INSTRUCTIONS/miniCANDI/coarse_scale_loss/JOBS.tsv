@@ -22,3 +22,4 @@ t434_coarse-loss_fx_train_r1	fir	11711888	-	12	4:00:00	48.0	2026-12-19T07:03:06Z
 t434_coarse-loss_fx_arm_chr21_b	fir	11711902	0-42%12	2	0:10:00	14.3	2026-12-19T07:03:09Z
 t434_coarse-loss_fx_diag_b	fir	11711904	-	1	0:15:00	0.2	2026-12-19T07:03:10Z
 t434_coarse-loss_fx_arm_pilot	fir	11721294	0-42%12	2	0:35:00	50.2	2026-12-19T08:01:49Z
+t434_coarse-loss_fx_arm_pilot_b	fir	11744721	33-35%12	2	1:00:00	6.0	2026-12-19T10:18:38Z

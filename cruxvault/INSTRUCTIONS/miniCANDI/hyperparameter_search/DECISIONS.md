@@ -50,3 +50,16 @@ external models; the winner is selected on the validation experiments; about 500
    wrapper script lets a Gemini agent read files outside its workspace (it blocks a list of
    private paths). I did not change the wrapper. Each agent folder holds only the brief, the
    space, the architecture file, nine code files and the score tables.
+
+8. **2026-12-19. The Gemini agent kit is unused.** The PI ordered the search to run on Sonnet
+   inside Claude Code, with no Gemini agent and no other external model. The files in `agent_kit/`
+   and `make_agent_folders.sh` stay in the folder as a record. Nothing in them runs. The gate
+   (`gate.py`) is kept: one Sonnet agent writes the trial requests, and the gate validates them,
+   reserves the CPU-h and submits.
+
+9. **2026-12-19. Review of the inherited gate and code (Sonnet lead).** Read in full: `gate.py`,
+   `space.json`, `job.sh`, `score_trial.py`, and the diff of the three model keys. Reran
+   `gate.py selftest` (22 cases, all pass: unknown key, wrong type, out of range, shell
+   characters, over budget, duplicate). Reran the model tests: 13 in `test_minicandi_hpo_keys.py`
+   and 389 in the rung, golden, recipe, film and head tests, all pass, so a config with the new
+   keys absent builds the base model.

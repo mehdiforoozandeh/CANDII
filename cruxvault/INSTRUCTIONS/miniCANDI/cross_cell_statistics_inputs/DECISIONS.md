@@ -71,3 +71,29 @@ score existed.
     unchanged model only. Cost: the scoring array grows from 5 to 20 renderings per experiment; it
     is reserved at 4 tasks of 1 CPU. A test job scores two experiments for the three baseline seeds
     now (0.7 CPU-h) to prove the script and to time it.
+16. **2026-12-19. Smoke result: pass for both variants (`smoke/smoke_check_meanstd.json`,
+    `smoke/smoke_check_medianiqr.json`, `smoke/dataset_check.json`, `smoke/timing.json`).** Each run
+    has 993,631 parameters (baseline 993,615 plus 16). The loss of step 1 equals the baseline seed 0
+    loss to the last digit (1.1745712757110596) for both variants, and the loss of step 50 of the
+    mean and standard deviation run agrees with the baseline to six decimals (1.449911), so the runs
+    start as the baseline and see the same training windows. The new reader's weights left zero
+    (largest absolute weight 0.009 and 0.011 after 200 steps). The baseline core that this kit
+    predicts equals the stored baseline core exactly (largest relative difference 0.0). The cores
+    of the capped runs are finite and positive.
+17. **2026-12-19. Speed measured in the smoke, and the risk that follows.** Training with 3 worker
+    processes ran 2.72 s a step (mean and standard deviation) and 2.93 s a step (median and
+    interquartile range); the unchanged model with 3 workers was never measured, so the slowdown at
+    11 workers is not known. The unchanged model ran 0.58 to 0.76 s a step at 11 workers and 0.95 s
+    a step with its held-out evaluations (18,995 s for 20,000 steps). If the new runs are bound by
+    the worker processes, 11 workers give about 0.75 s a step for data, so about 1.1 s a step in
+    all: about 6.1 h plus 0.2 h of start-up, against the limit of 6.5 h. A timeout is possible. The
+    run checkpoints every 15 minutes and a resume is exact, so a timeout loses no work, but a resume
+    needs budget above the cap. The first read of the new channels cost about 1.0 to 1.3 s a window
+    on cold files (`smoke/timing.json`); this is a first-touch number, not the steady state.
+    Prediction of chromosome 21 took 241 s at 4 CPUs (129 s per million bins, cold) against 89 s
+    per million bins for the embedding probe at 2 CPUs. Predictions of four experiments per task
+    may pass the limit of 1 h 5 min; finished experiments are kept, and the missing ones would need
+    a small extra reservation.
+18. **2026-12-19. Full chain submitted inside the cap: 228.4 of 230 CPU-h reserved.** Per variant:
+    training 12 CPUs for 6 h 30 min (78), then 11 prediction tasks of 4 experiments at 2 CPUs and
+    1 h 5 min (23.8). Scoring: 4 tasks of 1 CPU and 25 minutes (1.7). No retry fits under the cap.
