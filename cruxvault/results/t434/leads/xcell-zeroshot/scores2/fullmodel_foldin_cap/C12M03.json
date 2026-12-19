@@ -1,0 +1,81 @@
+{
+ "track": "C12M03",
+ "measurement_id": "ENCSR000AQV.pooled.uniform.base",
+ "assay": "H2AFZ",
+ "cell": "C12",
+ "assay_class": "narrow_histone",
+ "run_type": "single-ended",
+ "depth_reads": "38564379",
+ "core": "/scratch/mforooz/t434/leads/xcell-zeroshot/cores_full/base_mm_nd_trainonly/seed0/train/C12M03.h5",
+ "truth": "official",
+ "have_ridge": false,
+ "depth": "cap",
+ "recorded_tags": 38564379.0,
+ "mm_scale": null,
+ "chroms": [
+  "chr8",
+  "chr21"
+ ],
+ "conversion": "frozen",
+ "inputs": [
+  "ENCSR000AQX.pooled.uniform.base",
+  "ENCSR000AQY.pooled.uniform.base",
+  "ENCSR000AQZ.pooled.uniform.base",
+  "ENCSR000ARB.pooled.uniform.base",
+  "ENCSR000ARY.pooled.uniform.base",
+  "ENCSR000ASA.pooled.uniform.base",
+  "ENCSR000ASX.pooled.uniform.base",
+  "ENCSR564VIX.pooled.uniform.base"
+ ],
+ "role_in_tables": "train",
+ "training_track_of_this_model": true,
+ "processing": {
+  "run_type": "single",
+  "tags": 30000000.0,
+  "frag_len": 140.0,
+  "dedup": true,
+  "read_length": 36.0,
+  "removal_reads": 38564379.0,
+  "control": "mixed",
+  "control_tags": 51246760.0
+ },
+ "variants": {
+  "model": {
+   "core_mean": 0.9883564575742113,
+   "core_top1pct_mean": 7.6585759415665855,
+   "by_chrom": {
+    "chr8": {
+     "n": 5805545,
+     "sx": 1835660.2067959532,
+     "sy": 2193440.040486563,
+     "sxx": 2549194.1142022107,
+     "syy": 17413518.54257164,
+     "sxy": 5288533.2487202315
+    },
+    "chr21": {
+     "n": 1868373,
+     "sx": 510490.15538397676,
+     "sy": 673332.4952933157,
+     "sxx": 786298.7505965992,
+     "syy": 5310473.746915752,
+     "sxy": 1592101.7722051158
+    }
+   },
+   "pooled": {
+    "n": 7673918,
+    "sx": 2346150.36217993,
+    "sy": 2866772.5357798785,
+    "sxx": 3335492.86479881,
+    "syy": 22723992.28948739,
+    "sxy": 6880635.020925347
+   },
+   "r": 0.7974293747436282,
+   "best_slope": 2.293242638754887,
+   "height_ratio": 0.3477300488257934,
+   "mse_over_var": 0.5679670836776893,
+   "mean_x": 0.3057304446281456,
+   "mean_y": 0.373573516915333
+  }
+ },
+ "seconds": 3.0
+}

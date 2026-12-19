@@ -1,0 +1,96 @@
+{
+ "track": "C31M11",
+ "measurement_id": "ENCSR536SZD.pooled.uniform.se",
+ "assay": "H3F3A",
+ "cell": "C31",
+ "assay_class": "broad_histone",
+ "run_type": "single-ended",
+ "depth_reads": "63774741",
+ "core": "/scratch/mforooz/t434/leads/xcell-zeroshot/cores_se/run_zs0/seed0/train/C31M11.h5",
+ "truth": "counts",
+ "have_ridge": false,
+ "depth": "cap",
+ "recorded_tags": 63774741.0,
+ "mm_scale": null,
+ "chroms": [
+  "chr8",
+  "chr21"
+ ],
+ "conversion": "frozen",
+ "inputs": [
+  "ENCSR011CSR.pooled.uniform.base",
+  "ENCSR082NQB.pooled.uniform.base",
+  "ENCSR327OGS.pooled.uniform.base",
+  "ENCSR409FGC.pooled.uniform.base",
+  "ENCSR559IFS.pooled.uniform.base",
+  "ENCSR562JTY.pooled.uniform.base",
+  "ENCSR692HIO.pooled.uniform.base"
+ ],
+ "role_in_tables": "val",
+ "training_track_of_this_model": false,
+ "processing": {
+  "run_type": "single",
+  "tags": 30000000.0,
+  "frag_len": 192.0,
+  "dedup": true,
+  "read_length": 76.0,
+  "removal_reads": 63774741.0,
+  "control": "mixed",
+  "control_tags": 174657944.0
+ },
+ "variants": {
+  "model": {
+   "core_mean": 0.9830042457831784,
+   "core_top1pct_mean": 1.2118803649081706,
+   "by_chrom": {
+    "chr8": {
+     "n": 5805545,
+     "sx": 1570317.8764705528,
+     "sy": 2303293.9001075355,
+     "sxx": 455296.1737070662,
+     "syy": 2332817.8916799645,
+     "sxy": 646093.5654149975
+    },
+    "chr21": {
+     "n": 1868373,
+     "sx": 507538.56531910197,
+     "sy": 400737.11212885956,
+     "sxx": 154748.98740592378,
+     "syy": 257897.5964649183,
+     "sxy": 120684.7594180745
+    }
+   },
+   "pooled": {
+    "n": 7673918,
+    "sx": 2077856.4417896548,
+    "sy": 2704031.012236395,
+    "sxx": 610045.16111299,
+    "syy": 2590715.488144883,
+    "sxy": 766778.324833072
+   },
+   "r": 0.12418354554648946,
+   "best_slope": 0.7297880249986906,
+   "height_ratio": 0.17016385757592045,
+   "mse_over_var": 1.0178876216281432,
+   "mean_x": 0.27076865322116483,
+   "mean_y": 0.3523664198961202,
+   "counts_pooled": {
+    "n": 7673918,
+    "sx": 15971700.523358956,
+    "sy": 17388257.366658673,
+    "sxx": 33544296.266815625,
+    "syy": 62614523.58733777,
+    "sxy": 37876866.40727013
+   },
+   "counts": {
+    "r": 0.6365647620835004,
+    "best_slope": 5.576968284431198,
+    "height_ratio": 0.11414172174164058,
+    "mse_over_var": 0.8789750410111202,
+    "mean_x": 2.081296740903272,
+    "mean_y": 2.265890431284081
+   }
+  }
+ },
+ "seconds": 3.4
+}

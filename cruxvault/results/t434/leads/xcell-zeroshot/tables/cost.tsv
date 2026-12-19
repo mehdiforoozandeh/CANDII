@@ -1,0 +1,13 @@
+depth	set	comparison	n	mean_r_first	mean_r_second	d_r	se_d_r	n_first_worse_r	d_log_mse_over_var	se_d_log_mse	n_first_worse_mse
+rec	9 libraries	zero-shot model minus library-fold model	9	0.5217	0.5340	-0.0123	0.0176	4	-0.2054	0.3037	5
+rec	9 libraries	zero-shot model minus full model, seed 0	9	0.5217	0.5728	-0.0511	0.0331	6	0.1131	0.0829	5
+rec	9 libraries	library-fold model minus full model, seed 0	9	0.5340	0.5728	-0.0388	0.0218	7	0.3185	0.2502	7
+rec	8 libraries, assay seen in training	zero-shot model minus library-fold model	8	0.5895	0.5979	-0.0084	0.0194	3	-0.2311	0.3431	4
+rec	8 libraries, assay seen in training	zero-shot model minus full model, seed 0	8	0.5895	0.6187	-0.0292	0.0281	5	0.1156	0.0939	4
+rec	8 libraries, assay seen in training	library-fold model minus full model, seed 0	8	0.5979	0.6187	-0.0208	0.0138	6	0.3467	0.2819	6
+cap	9 libraries	zero-shot model minus library-fold model	9	0.5243	0.5380	-0.0137	0.0175	6	-0.1424	0.2429	4
+cap	9 libraries	zero-shot model minus full model, seed 0	9	0.5243	0.5704	-0.0461	0.0283	6	0.1163	0.0595	6
+cap	9 libraries	library-fold model minus full model, seed 0	9	0.5380	0.5704	-0.0323	0.0167	7	0.2587	0.2135	7
+cap	8 libraries, assay seen in training	zero-shot model minus library-fold model	8	0.5815	0.5949	-0.0134	0.0198	5	-0.1594	0.2748	4
+cap	8 libraries, assay seen in training	zero-shot model minus full model, seed 0	8	0.5815	0.6162	-0.0346	0.0293	5	0.1256	0.0667	5
+cap	8 libraries, assay seen in training	library-fold model minus full model, seed 0	8	0.5949	0.6162	-0.0212	0.0141	6	0.2850	0.2402	6

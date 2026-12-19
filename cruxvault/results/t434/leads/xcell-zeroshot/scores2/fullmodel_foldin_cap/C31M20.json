@@ -1,0 +1,79 @@
+{
+ "track": "C31M20",
+ "measurement_id": "ENCSR011CSR.pooled.uniform.base",
+ "assay": "H3K4me1",
+ "cell": "C31",
+ "assay_class": "broad_histone",
+ "run_type": "paired-ended",
+ "depth_reads": "80097996",
+ "core": "/scratch/mforooz/t434/leads/shrink-train/cores/base_mm_nd_trainonly/seed0/train/C31M20.h5",
+ "truth": "official",
+ "have_ridge": false,
+ "depth": "cap",
+ "recorded_tags": 80097996.0,
+ "mm_scale": null,
+ "chroms": [
+  "chr8",
+  "chr21"
+ ],
+ "conversion": "frozen",
+ "inputs": [
+  "ENCSR082NQB.pooled.uniform.base",
+  "ENCSR327OGS.pooled.uniform.base",
+  "ENCSR409FGC.pooled.uniform.base",
+  "ENCSR559IFS.pooled.uniform.base",
+  "ENCSR562JTY.pooled.uniform.base",
+  "ENCSR692HIO.pooled.uniform.base"
+ ],
+ "role_in_tables": "train",
+ "training_track_of_this_model": true,
+ "processing": {
+  "run_type": "paired",
+  "tags": 60000000.0,
+  "frag_len": 210.0,
+  "dedup": true,
+  "read_length": 76.0,
+  "removal_reads": null,
+  "control": "mixed",
+  "control_tags": 174657944.0
+ },
+ "variants": {
+  "model": {
+   "core_mean": 1.3221412236807748,
+   "core_top1pct_mean": 7.31943414234233,
+   "by_chrom": {
+    "chr8": {
+     "n": 5805545,
+     "sx": 4501962.706773363,
+     "sy": 3411768.873142954,
+     "sxx": 16196799.984112173,
+     "syy": 21384283.05548214,
+     "sxy": 11346639.662156133
+    },
+    "chr21": {
+     "n": 1868373,
+     "sx": 600422.0275979717,
+     "sy": 640685.6528370975,
+     "sxx": 2963938.8908532877,
+     "syy": 2708537.770377854,
+     "sxy": 1458076.9015801772
+    }
+   },
+   "pooled": {
+    "n": 7673918,
+    "sx": 5102384.734371334,
+    "sy": 4052454.5259800516,
+    "sxx": 19160738.87496546,
+    "syy": 24092820.825859994,
+    "sxy": 12804716.56373631
+   },
+   "r": 0.5434080058882287,
+   "best_slope": 0.6411805687014835,
+   "height_ratio": 0.8475116564881817,
+   "mse_over_var": 0.8037303265890894,
+   "mean_x": 0.6648995642605686,
+   "mean_y": 0.5280815518200809
+  }
+ },
+ "seconds": 1.9
+}

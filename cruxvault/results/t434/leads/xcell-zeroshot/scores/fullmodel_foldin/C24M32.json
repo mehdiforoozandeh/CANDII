@@ -1,0 +1,79 @@
+{
+ "track": "C24M32",
+ "measurement_id": "ENCSR000AKX.pooled.uniform.base",
+ "assay": "H4K20me1",
+ "cell": "C24",
+ "assay_class": "broad_histone",
+ "run_type": "single-ended",
+ "depth_reads": "22263245",
+ "core": "/scratch/mforooz/t434/leads/shrink-train/cores/base_mm_nd_trainonly/seed0/train/C24M32.h5",
+ "truth": "official",
+ "have_ridge": false,
+ "chroms": [
+  "chr8",
+  "chr21"
+ ],
+ "conversion": "frozen",
+ "inputs": [
+  "ENCSR000AKP.pooled.uniform.base",
+  "ENCSR000AKT.pooled.uniform.base",
+  "ENCSR000AKW.pooled.uniform.base",
+  "ENCSR000AKY.pooled.uniform.base",
+  "ENCSR000APC.pooled.uniform.base",
+  "ENCSR000APE.pooled.uniform.base",
+  "ENCSR000DWB.pooled.uniform.base",
+  "ENCSR000EWC.pooled.uniform.base",
+  "ENCSR668LDD.pooled.uniform.base"
+ ],
+ "role_in_tables": "train",
+ "training_track_of_this_model": true,
+ "processing": {
+  "run_type": "single",
+  "tags": 22263245.0,
+  "frag_len": 202.0,
+  "dedup": true,
+  "read_length": 36.0,
+  "removal_reads": 22263245.0,
+  "control": "mixed",
+  "control_tags": 32497414.0
+ },
+ "variants": {
+  "model": {
+   "core_mean": 0.8511715781011514,
+   "core_top1pct_mean": 3.942304424113072,
+   "by_chrom": {
+    "chr8": {
+     "n": 5805545,
+     "sx": 1650109.579009344,
+     "sy": 2249952.147624246,
+     "sxx": 805524.6325979887,
+     "syy": 2884874.0660175886,
+     "sxy": 858205.0932435567
+    },
+    "chr21": {
+     "n": 1868373,
+     "sx": 476429.0347043347,
+     "sy": 617117.6793576353,
+     "sxx": 276057.0267217697,
+     "syy": 929512.9971927623,
+     "sxy": 275096.12893746764
+    }
+   },
+   "pooled": {
+    "n": 7673918,
+    "sx": 2126538.613713679,
+    "sy": 2867069.826981881,
+    "sxx": 1081581.6593197584,
+    "syy": 3814387.063210351,
+    "sxy": 1133301.2221810243
+   },
+   "r": 0.29154317804104424,
+   "best_slope": 0.6882111918430991,
+   "height_ratio": 0.42362458137343295,
+   "mse_over_var": 0.958498196413266,
+   "mean_x": 0.2771125015557475,
+   "mean_y": 0.3736122573868891
+  }
+ },
+ "seconds": 2.4
+}

@@ -1,0 +1,33 @@
+depth	variant	chrom	n	d_r	se_d_r	n_better
+rec	plain blend, model share 0.625	chr8	42	0.0378	0.0053	39
+rec	plain blend, model share 0.625	chr21	42	0.0325	0.0044	40
+rec	plain blend, model share 0.25	chr8	42	0.0499	0.0105	36
+rec	plain blend, model share 0.25	chr21	42	0.0428	0.0095	37
+rec	ridge alone	chr8	42	0.0467	0.0137	31
+rec	ridge alone	chr21	42	0.0408	0.0133	28
+rec	mean-matched blend, share 0.625	chr8	42	0.0378	0.0054	39
+rec	mean-matched blend, share 0.625	chr21	42	0.0329	0.0046	40
+rec	mean-matched blend, share 0.25	chr8	42	0.0497	0.0105	36
+rec	mean-matched blend, share 0.25	chr21	42	0.0434	0.0097	34
+rec	shape-only blend, share 0.625	chr8	42	0.0298	0.0049	38
+rec	shape-only blend, share 0.625	chr21	42	0.0262	0.0041	38
+rec	shape-only blend, share 0.25	chr8	42	0.0364	0.0093	35
+rec	shape-only blend, share 0.25	chr21	42	0.0326	0.0081	36
+rec	ridge rank order, model heights	chr8	42	0.0306	0.0121	32
+rec	ridge rank order, model heights	chr21	42	0.0276	0.0107	30
+cap	plain blend, model share 0.625	chr8	42	0.0409	0.0060	39
+cap	plain blend, model share 0.625	chr21	42	0.0351	0.0048	39
+cap	plain blend, model share 0.25	chr8	42	0.0543	0.0111	36
+cap	plain blend, model share 0.25	chr21	42	0.0464	0.0098	36
+cap	ridge alone	chr8	42	0.0514	0.0140	30
+cap	ridge alone	chr21	42	0.0443	0.0134	29
+cap	mean-matched blend, share 0.625	chr8	42	0.0401	0.0059	39
+cap	mean-matched blend, share 0.625	chr21	42	0.0350	0.0049	39
+cap	mean-matched blend, share 0.25	chr8	42	0.0531	0.0110	37
+cap	mean-matched blend, share 0.25	chr21	42	0.0462	0.0100	34
+cap	shape-only blend, share 0.625	chr8	42	0.0300	0.0051	38
+cap	shape-only blend, share 0.625	chr21	42	0.0267	0.0042	37
+cap	shape-only blend, share 0.25	chr8	42	0.0360	0.0094	34
+cap	shape-only blend, share 0.25	chr21	42	0.0329	0.0081	35
+cap	ridge rank order, model heights	chr8	42	0.0299	0.0120	30
+cap	ridge rank order, model heights	chr21	42	0.0275	0.0105	30

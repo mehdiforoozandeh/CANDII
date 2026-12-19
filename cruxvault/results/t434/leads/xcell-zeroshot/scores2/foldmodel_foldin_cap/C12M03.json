@@ -1,0 +1,81 @@
+{
+ "track": "C12M03",
+ "measurement_id": "ENCSR000AQV.pooled.uniform.base",
+ "assay": "H2AFZ",
+ "cell": "C12",
+ "assay_class": "narrow_histone",
+ "run_type": "single-ended",
+ "depth_reads": "38564379",
+ "core": "/scratch/mforooz/t434/leads/shrink-train/cores/run_fold0/seed0/train/C12M03.h5",
+ "truth": "official",
+ "have_ridge": false,
+ "depth": "cap",
+ "recorded_tags": 38564379.0,
+ "mm_scale": null,
+ "chroms": [
+  "chr8",
+  "chr21"
+ ],
+ "conversion": "frozen",
+ "inputs": [
+  "ENCSR000AQX.pooled.uniform.base",
+  "ENCSR000AQY.pooled.uniform.base",
+  "ENCSR000AQZ.pooled.uniform.base",
+  "ENCSR000ARB.pooled.uniform.base",
+  "ENCSR000ARY.pooled.uniform.base",
+  "ENCSR000ASA.pooled.uniform.base",
+  "ENCSR000ASX.pooled.uniform.base",
+  "ENCSR564VIX.pooled.uniform.base"
+ ],
+ "role_in_tables": "val",
+ "training_track_of_this_model": false,
+ "processing": {
+  "run_type": "single",
+  "tags": 30000000.0,
+  "frag_len": 140.0,
+  "dedup": true,
+  "read_length": 36.0,
+  "removal_reads": 38564379.0,
+  "control": "mixed",
+  "control_tags": 51246760.0
+ },
+ "variants": {
+  "model": {
+   "core_mean": 0.9511345367131947,
+   "core_top1pct_mean": 7.400069488542838,
+   "by_chrom": {
+    "chr8": {
+     "n": 5805545,
+     "sx": 1747714.1116269352,
+     "sy": 2193440.040486563,
+     "sxx": 1811776.2870980878,
+     "syy": 17413518.54257164,
+     "sxy": 3863418.373611536
+    },
+    "chr21": {
+     "n": 1868373,
+     "sx": 519126.93218760623,
+     "sy": 673332.4952933157,
+     "sxx": 654018.2731764734,
+     "syy": 5310473.746915752,
+     "sxy": 1240719.5165332458
+    }
+   },
+   "pooled": {
+    "n": 7673918,
+    "sx": 2266841.0438145413,
+    "sy": 2866772.5357798785,
+    "sxx": 2465794.5602745614,
+    "syy": 22723992.28948739,
+    "sxy": 5104137.890144782
+   },
+   "r": 0.6826537935008934,
+   "best_slope": 2.3702003396200593,
+   "height_ratio": 0.28801522896175186,
+   "mse_over_var": 0.691889438704748,
+   "mean_x": 0.29539552596399143,
+   "mean_y": 0.373573516915333
+  }
+ },
+ "seconds": 3.0
+}

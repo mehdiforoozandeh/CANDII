@@ -1,0 +1,82 @@
+{
+ "track": "C24M26",
+ "measurement_id": "ENCSR000EVZ.pooled.uniform.base",
+ "assay": "H3K9ac",
+ "cell": "C24",
+ "assay_class": "narrow_histone",
+ "run_type": "single-ended",
+ "depth_reads": "38841530",
+ "core": "/scratch/mforooz/t434/leads/xcell-zeroshot/cores_foldin/run_zs0/seed0/train/C24M26.h5",
+ "truth": "official",
+ "have_ridge": false,
+ "depth": "cap",
+ "recorded_tags": 38841530.0,
+ "mm_scale": null,
+ "chroms": [
+  "chr8",
+  "chr21"
+ ],
+ "conversion": "frozen",
+ "inputs": [
+  "ENCSR000AKP.pooled.uniform.base",
+  "ENCSR000AKT.pooled.uniform.base",
+  "ENCSR000AKW.pooled.uniform.base",
+  "ENCSR000AKY.pooled.uniform.base",
+  "ENCSR000APC.pooled.uniform.base",
+  "ENCSR000APE.pooled.uniform.base",
+  "ENCSR000DWB.pooled.uniform.base",
+  "ENCSR000EWC.pooled.uniform.base",
+  "ENCSR668LDD.pooled.uniform.base"
+ ],
+ "role_in_tables": "val",
+ "training_track_of_this_model": false,
+ "processing": {
+  "run_type": "single",
+  "tags": 30000000.0,
+  "frag_len": 155.0,
+  "dedup": true,
+  "read_length": 36.0,
+  "removal_reads": 38841530.0,
+  "control": "mixed",
+  "control_tags": 26071089.0
+ },
+ "variants": {
+  "model": {
+   "core_mean": 0.7725071369880184,
+   "core_top1pct_mean": 6.067962265581342,
+   "by_chrom": {
+    "chr8": {
+     "n": 5805545,
+     "sx": 1425694.790492576,
+     "sy": 2694441.4394626576,
+     "sxx": 1968731.1677335324,
+     "syy": 93351074.32024057,
+     "sxy": 10345146.381660856
+    },
+    "chr21": {
+     "n": 1868373,
+     "sx": 439657.61469194083,
+     "sy": 839319.437796735,
+     "sxx": 571656.6584574394,
+     "syy": 34564639.25715353,
+     "sxy": 3321105.1133692903
+    }
+   },
+   "pooled": {
+    "n": 7673918,
+    "sx": 1865352.405184517,
+    "sy": 3533760.8772593923,
+    "sxx": 2540387.826190972,
+    "syy": 127915713.5773941,
+    "sxy": 13666251.495030146
+   },
+   "r": 0.7888918914862619,
+   "best_slope": 6.136798539379124,
+   "height_ratio": 0.12855104928474254,
+   "mse_over_var": 0.816571872922083,
+   "mean_x": 0.24307692696019387,
+   "mean_y": 0.4604897885616438
+  }
+ },
+ "seconds": 1.5
+}

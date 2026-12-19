@@ -76,7 +76,7 @@ case "$MODE" in
       if [ -n "${ONLY:-}" ] && ! grep -q -w "$(basename "$f" .h5)" "$ONLY"; then continue; fi
       python "$X/code/zs_score.py" --kit "$KIT" --code "$X/code" --core "$f" --tables "$TABLES" \
         --avg-ctl "$AVGCTL" --ridge "$RIDGE" --truth "$TRUTHMODE" --truth-root "$TRUTH" \
-        --cache "$X/truth_cache" --chroms "$CHROMS" --out "$OUT"
+        --cache "$X/truth_cache" --chroms "$CHROMS" --out "$OUT" --depth "${DEPTH:-rec}"
     done ;;
   *) echo "unknown mode $MODE" >&2; exit 2 ;;
 esac

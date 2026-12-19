@@ -7,6 +7,9 @@ Variants of the core (as cruxvault/results/t434/leads/xcell-design/shape.py):
   model        the model's core
   blend_w      expm1(w log1p(model) + (1 - w) log1p(ridge)), model share w = 0.625, 0.25, 0
                (0 is the ridge alone)                                    tools.t434.fusion.blend_v
+  mm_w         the mean-matched blend (branch exp/t434-lead-xcell-blendfix, gwboard.py): the ridge
+               core multiplied by sum(model core) / sum(ridge core) over the scored chromosomes,
+               then blend_w; w = 0.625, 0.25
   qm_w         the shape-only blend: the rank order of blend_w with the value distribution of
                the model (quantile matching over the scored chromosomes)
 Each variant is rendered at the library's recorded processing (tools.t434.recipe.render, mixed
@@ -17,6 +20,11 @@ control, no ceiling, no shrinkage) and compared with the truth:
                the SAME conversion and the SAME control as the rendering. Used for the two views
                (paired-end, single-end) of the same reads, which have one official track only.
                The expected counts (recipe.counts) against the observed counts are also recorded.
+--depth cap renders at min(recorded tags, the official pipeline's cap by run type): 30 million
+tags for single-end and mixed ChIP-seq, 60 million for paired-end ChIP-seq, 50 million for
+DNase-seq and ATAC-seq (as gwboard.py: only `tags` changes). With the counts truth, the observed
+counts are then multiplied by capped tags / recorded tags before the conversion (the expectation
+of a subsample; not a real subsample).
 Output: <out>/<track>.json with the sufficient statistics (n, sums) per chromosome and pooled,
 and r, best slope, squared error over variance derived from them.
 """
@@ -68,10 +76,12 @@ def main(argv=None):
     for k in ("kit", "code", "core", "tables", "avg-ctl", "ridge", "truth", "truth-root", "cache", "out"):
         ap.add_argument(f"--{k}", required=True)
     ap.add_argument("--chroms", default="chr8,chr21")
+    ap.add_argument("--depth", default="rec", choices=("rec", "cap"))
     a = ap.parse_args(argv)
     for p in (a.kit + "/src", a.kit, a.code):
         if p not in sys.path:
             sys.path.insert(0, p)
+    import dataclasses
     import h5py
     from tools.t406 import common as C
     from tools.t434 import fusion as F
@@ -94,6 +104,11 @@ def main(argv=None):
     row = R.target_row_by_id(a.tables, mid)
     assert "blind" not in (row["in_eic"], row.get("layer", "")), mid
     proc = R.processing_for(row, "recorded")
+    rec_tags = proc.tags
+    if a.depth == "cap":
+        route = R.route_of(row["assay_class"])
+        cap_tags = 60e6 if (route == "chip" and proc.run_type == "paired") else {"chip": 30e6, "dnase": 50e6, "atac": 50e6}[route]
+        proc = dataclasses.replace(proc, tags=min(proc.tags, cap_tags))
     avg = h5py.File(a.avg_ctl, "r") if proc.control == "mixed" else None
     bl = C.blacklist()
     cell = attrs["cell"]
@@ -114,6 +129,9 @@ def main(argv=None):
             if w > 0:
                 variants[f"qm_{w}"] = qmatch(vm, b)
         variants["qm_0.0"] = qmatch(vm, vr)
+        mm_scale = float(np.maximum(vm, 0).sum() / np.maximum(vr, 0).sum())
+        for w in (0.625, 0.25):
+            variants[f"mm_{w}"] = F.blend_v(vm, vr * mm_scale, w).astype(np.float64)
     if a.truth == "official":
         truth = ST.official_truth(track, a.truth_root, a.cache, chroms, E, bl)
         obs = None
@@ -127,7 +145,7 @@ def main(argv=None):
                 y[:k] = x[:k]
                 if abs(x.shape[0] - nb) > 1:
                     raise SystemExit(f"{mid} {c}: {x.shape[0]} count bins vs the core's {nb}")
-                obs[c] = y
+                obs[c] = y * (proc.tags / rec_tags)
 
     def signal(mu, ctl_v, c):
         """recipe.render after its first line, on any count track `mu` (predicted or observed)."""
@@ -147,7 +165,8 @@ def main(argv=None):
     res = {"track": track, "measurement_id": mid, "assay": attrs["assay"], "cell": cell,
            "assay_class": row["assay_class"], "run_type": row["run_type"],
            "depth_reads": row["depth_reads"], "core": str(a.core), "truth": a.truth,
-           "have_ridge": bool(have_ridge), "chroms": chroms, "conversion": sfc_src,
+           "have_ridge": bool(have_ridge), "depth": a.depth, "recorded_tags": rec_tags,
+           "mm_scale": (mm_scale if have_ridge else None), "chroms": chroms, "conversion": sfc_src,
            "inputs": req.get("inputs"), "role_in_tables": req.get("role_in_tables"),
            "training_track_of_this_model": req.get("training_track_of_this_model"),
            "processing": {k: getattr(proc, k) for k in ("run_type", "tags", "frag_len", "dedup",

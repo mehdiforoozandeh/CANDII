@@ -1,0 +1,79 @@
+{
+ "track": "C24M32",
+ "measurement_id": "ENCSR000AKX.pooled.uniform.base",
+ "assay": "H4K20me1",
+ "cell": "C24",
+ "assay_class": "broad_histone",
+ "run_type": "single-ended",
+ "depth_reads": "22263245",
+ "core": "/scratch/mforooz/t434/leads/shrink-train/cores/run_fold0/seed0/train/C24M32.h5",
+ "truth": "official",
+ "have_ridge": false,
+ "chroms": [
+  "chr8",
+  "chr21"
+ ],
+ "conversion": "frozen",
+ "inputs": [
+  "ENCSR000AKP.pooled.uniform.base",
+  "ENCSR000AKT.pooled.uniform.base",
+  "ENCSR000AKW.pooled.uniform.base",
+  "ENCSR000AKY.pooled.uniform.base",
+  "ENCSR000APC.pooled.uniform.base",
+  "ENCSR000APE.pooled.uniform.base",
+  "ENCSR000DWB.pooled.uniform.base",
+  "ENCSR000EWC.pooled.uniform.base",
+  "ENCSR668LDD.pooled.uniform.base"
+ ],
+ "role_in_tables": "val",
+ "training_track_of_this_model": false,
+ "processing": {
+  "run_type": "single",
+  "tags": 22263245.0,
+  "frag_len": 202.0,
+  "dedup": true,
+  "read_length": 36.0,
+  "removal_reads": 22263245.0,
+  "control": "mixed",
+  "control_tags": 32497414.0
+ },
+ "variants": {
+  "model": {
+   "core_mean": 0.8688489572821053,
+   "core_top1pct_mean": 4.590514411570719,
+   "by_chrom": {
+    "chr8": {
+     "n": 5805545,
+     "sx": 1689662.0728893136,
+     "sy": 2249952.147624246,
+     "sxx": 869135.0486906015,
+     "syy": 2884874.0660175886,
+     "sxy": 900542.7357839858
+    },
+    "chr21": {
+     "n": 1868373,
+     "sx": 515378.70334581775,
+     "sy": 617117.6793576353,
+     "sxx": 319609.9246606529,
+     "syy": 929512.9971927623,
+     "sxy": 298398.39128354914
+    }
+   },
+   "pooled": {
+    "n": 7673918,
+    "sx": 2205040.7762351315,
+    "sy": 2867069.826981881,
+    "sxx": 1188744.9733512544,
+    "syy": 3814387.063210351,
+    "sxy": 1198941.127067535
+   },
+   "r": 0.30396744457362423,
+   "best_slope": 0.675700577354342,
+   "height_ratio": 0.44985523878607203,
+   "mse_over_var": 0.9497068698248053,
+   "mean_x": 0.287342238506475,
+   "mean_y": 0.3736122573868891
+  }
+ },
+ "seconds": 4.2
+}

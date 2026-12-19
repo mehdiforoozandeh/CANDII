@@ -16,3 +16,13 @@ t434_xcell-zeroshot_score_pe_view	fir	11612835	-	1	0:15:00	0.25	2026-12-18T22:17
 t434_xcell-zeroshot_score_se_view	fir	11612836	-	1	0:15:00	0.25	2026-12-18T22:17:03Z
 t434_xcell-zeroshot_core_full4	fir	11613319	-	2	1:15:00	2.50	2026-12-18T22:19:09Z
 t434_xcell-zeroshot_score_full4	fir	11613321	-	1	0:10:00	0.17	2026-12-18T22:19:11Z
+t434_xcell-zeroshot_s2_zs_rec	fir	11709950	-	1	0:40:00	0.67	2026-12-19T06:50:50Z
+t434_xcell-zeroshot_s2_zs_cap	fir	11709952	-	1	0:40:00	0.67	2026-12-19T06:50:50Z
+t434_xcell-zeroshot_s2_se_cap	fir	11709953	-	1	0:12:00	0.20	2026-12-19T06:50:50Z
+t434_xcell-zeroshot_s2_se_rec	fir	11709954	-	1	0:12:00	0.20	2026-12-19T06:50:50Z
+t434_xcell-zeroshot_s2_pe_rec	fir	11709956	-	1	0:12:00	0.20	2026-12-19T06:50:51Z
+t434_xcell-zeroshot_s2_pe_cap	fir	11709960	-	1	0:12:00	0.20	2026-12-19T06:50:52Z
+t434_xcell-zeroshot_s2_cost_zs_cap	fir	11710052	-	1	0:08:00	0.13	2026-12-19T06:51:03Z
+t434_xcell-zeroshot_s2_cost_fold_cap	fir	11710054	-	1	0:08:00	0.13	2026-12-19T06:51:03Z
+t434_xcell-zeroshot_s2_cost_full_cap	fir	11710055	-	1	0:08:00	0.13	2026-12-19T06:51:03Z
+t434_xcell-zeroshot_s2_cost_full4_cap	fir	11710056	-	1	0:08:00	0.13	2026-12-19T06:51:03Z

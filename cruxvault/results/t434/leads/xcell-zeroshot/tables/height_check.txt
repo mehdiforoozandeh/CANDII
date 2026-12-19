@@ -1,0 +1,12 @@
+rec	42 libraries	|log slope| mm_0.25 minus blend_0.25	n 42	mean -0.0486	SE 0.0475	smaller in 25
+rec	42 libraries	|log slope| mm_0.25 minus model	n 42	mean -0.0410	SE 0.0593	smaller in 24
+rec	42 libraries	|log slope| blend_0.25 minus model	n 42	mean +0.0076	SE 0.0640	smaller in 19
+rec	paired-end or mixed	|log slope| mm_0.25 minus blend_0.25	n 5	mean +0.0181	SE 0.2137	smaller in 2
+rec	paired-end or mixed	|log slope| mm_0.25 minus model	n 5	mean +0.0775	SE 0.2368	smaller in 2
+rec	paired-end or mixed	|log slope| blend_0.25 minus model	n 5	mean +0.0594	SE 0.2757	smaller in 2
+cap	42 libraries	|log slope| mm_0.25 minus blend_0.25	n 42	mean -0.0981	SE 0.0452	smaller in 27
+cap	42 libraries	|log slope| mm_0.25 minus model	n 42	mean -0.0542	SE 0.0564	smaller in 23
+cap	42 libraries	|log slope| blend_0.25 minus model	n 42	mean +0.0439	SE 0.0601	smaller in 16
+cap	paired-end or mixed	|log slope| mm_0.25 minus blend_0.25	n 5	mean -0.1891	SE 0.2211	smaller in 4
+cap	paired-end or mixed	|log slope| mm_0.25 minus model	n 5	mean +0.0515	SE 0.2329	smaller in 2
+cap	paired-end or mixed	|log slope| blend_0.25 minus model	n 5	mean +0.2406	SE 0.2532	smaller in 1
