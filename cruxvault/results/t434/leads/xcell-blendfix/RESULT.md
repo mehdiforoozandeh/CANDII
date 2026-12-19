@@ -18,6 +18,8 @@ Date: 2026-12-18. No model was trained. No blind data was read. Nothing ran on N
 
 ## 1. The answer
 
+**Update, 2026-12-19: section 8 holds the genome-wide validation board. It confirms the answer below and replaces the projected board of section 2.2.**
+
 Yes, with weak evidence: the mean-matched blend keeps the whole validation gain of the plain blend (projected board value 0.233 against 0.256 at the recorded depth, and 0.241 against 0.255 at the capped depth; both differences are inside the noise) and removes most of the height loss on the paired-end H3K9ac validation experiment (height ratio 0.69 against 0.37 for the plain blend and 0.78 for the model alone). The evidence on paired-end targets is three experiments, which is fewer than five, and on them no single source of height was right every time. The shape-only blend is the form that cannot be harmed in height by the ridge, but it keeps only about half of the gain and it also keeps every height error of the model.
 
 A correction to the premise of the task: the loss of correlation on the paired-end H3K9ac experiment was not a paired-end effect. It came from one defective input library. The loss of height is real and is not specific to paired-end targets.
@@ -146,7 +148,125 @@ Place on the PI's scale: level 2 (an agnostic model plus a separate cross-cell s
 - Whether a 30 million tag cap is right for paired-end blind experiments (the diagnosis lead notes a different constant for the blind set).
 - The core-space inverse of deduplication is approximate for pooled replicates (20 of 108 tracks reached its ceiling in one fit).
 
-## Verification by a second route
+## 8. Genome-wide validation board of the mean-matched blend (2026-12-19)
+
+Scope. 45 validation experiments, 11 entries, frozen scorer, three-seed model, no ceiling, all 23 chromosomes. One code path for all arms (`gwboard.py`). Arms and decision rule were written before scoring (`DECISIONS.md` entries 11 and 12). Sources: `tables/gw_board.tsv`, `tables/gw_board_per_experiment.tsv` (script `analyze3.py`), per-experiment score files in `gw/`.
+
+Terms for this section. **Run-type cap**: rendering at no more than 30 million tags for single-end and mixed ChIP-seq, 60 million for paired-end ChIP-seq, 50 million for accessibility (diagnosis lead). **Uniform cap**: 30 million for all ChIP-seq. **Training-fitted factors**: one set of shrinkage factors per form, by the recipe's rule on the left-out training libraries of other cell types at the capped depth (`factors_gw.json`); means over experiments for the mean-matched blend at share 0.25 are 0.617 (sharp active), 0.490 (broad active), 0.341 (repressive), 0.740 (accessibility). **Gap**: our board mean minus the best rival's on the same board; negative means we lead. The rivals' means change by up to 0.02 between boards, because every rank depends on our entry.
+
+### 8.1 What the mean match reads
+
+The scale is sum(model core) / sum(ridge core) over the 23 scored chromosomes. Both are predictions. No number comes from the target experiment's signal, and the rule is the same for a blind target. On the 43 experiments the scale had a median of 1.17 (range 0.72 to 2.32; above 1 in 35). It was 1.56 for the paired-end H3K9ac experiment.
+
+### 8.2 The board
+
+| Arm | Board mean | Our rank | Gap to best rival (Avocado) | Difference to its reference arm (SE over 43 experiments) | Better / worse |
+|---|---|---|---|---|---|
+| Model alone, recorded depth, frozen factors (diagnosis lead) | 0.2957 | 2 | +0.031 | | |
+| Model alone, uniform cap, frozen factors (diagnosis lead) | 0.2867 | 2 | +0.022 | | |
+| Model alone, uniform cap, training-fitted factors (diagnosis lead) | 0.2774 | 2 | +0.013 | | |
+| Model alone, uniform cap, no shrinkage (diagnosis lead) | 0.2622 | 1 | -0.013 | | |
+| Plain blend 0.25, recorded depth, training-fitted | 0.2407 | 1 | -0.028 | | |
+| Mean-matched 0.25, recorded depth, training-fitted | 0.2243 | 1 | -0.049 | -0.017 (0.018) to the plain blend | 14 / 10 |
+| Mean-matched 0.625, recorded depth, training-fitted | 0.2511 | 1 | -0.017 | +0.010 (0.022) to the plain blend | 11 / 13 |
+| Plain blend 0.25, run-type cap, training-fitted | 0.2546 | 1 | -0.017 | +0.014 (0.013) to its recorded-depth arm | 5 / 9 |
+| Mean-matched 0.25, run-type cap, training-fitted | 0.2415 | 1 | -0.036 | -0.013 (0.012) to the plain blend | 17 / 7 |
+| Mean-matched 0.375, run-type cap, training-fitted | 0.2463 | 1 | -0.029 | -0.008 (0.013) to the plain blend | 17 / 8 |
+| Mean-matched 0.625, run-type cap, training-fitted | 0.2533 | 1 | -0.016 | -0.001 (0.014) to the plain blend | 13 / 9 |
+| Plain blend 0.25, run-type cap, no shrinkage | 0.2398 | 1 | -0.038 | -0.015 (0.017) to its training-fitted arm | 23 / 7 |
+| Mean-matched 0.25, run-type cap, no shrinkage | 0.2089 | 1 | -0.078 | -0.031 (0.017) to the plain blend without shrinkage | 12 / 5 |
+
+Board noise from resampling chromosomes is about 0.005. The model-alone rows use the uniform cap; my arms use the run-type cap. The two caps differ for one validation experiment only (the paired-end H3K9ac).
+
+Readings.
+1. **The decision rule is met.** At both depths the mean-matched blend at share 0.25 is below the plain blend (0.2243 against 0.2407; 0.2415 against 0.2546), and the paired-end H3K9ac experiment ranks better, not worse (8.4). The paired differences are 0.9 and 1.1 SE over experiments, so each is a direction; they agree in sign at both depths, with and without shrinkage, and with the pilot projection of section 2.2.
+2. **The share does not move.** On the validation board the order is 0.25, 0.375, 0.625 (0.2415, 0.2463, 0.2533 at the run-type cap). The clean left-out training libraries give the same order (mean combined rank among the three shares at the capped depth: 1.69, 1.93, 2.38; `tables/s3_pilot_capped.tsv`). The share is therefore not a validation choice.
+3. **The plain blend with training-fitted factors scores 0.2407 at the recorded depth**, against 0.2557 for the stored board with validation-fitted factors. The shrinkage lead projected 0.2478. Eleven ridges also differ (no defective library).
+4. **The tag cap does not help the blends at these factors**: +0.014 (0.013) for the plain blend and +0.017 for the mean-matched blend. It helps the model alone (0.2957 to 0.2867 at frozen factors).
+5. **No shrinkage is the best arm on this board** (0.2089 for the mean-matched blend, the lowest value of any arm of this run). The validation board may not choose the shrinkage rule. The training libraries do not settle it for this form: without shrinkage the squared error was lower in 29 of 45 left-out training libraries, but the mean log ratio was +0.024 (worse), and the error in the top 1% of observed bins was lower in 41 of 45. This question belongs to the diagnosis lead.
+
+### 8.3 By mark group
+
+| Arm | Sharp active (12) | Broad active (13) | Repressive (6) | Other acetylation and H2A.Z (11) | Accessibility (3) | Single-end (41) |
+|---|---|---|---|---|---|---|
+| Model alone, recorded, frozen factors | 0.208 | 0.383 | 0.336 | 0.245 | 0.375 | 0.292 |
+| Model alone, uniform cap, no shrinkage | 0.197 | 0.310 | 0.313 | 0.220 | 0.372 | 0.255 |
+| Plain blend 0.25, recorded | 0.178 | 0.241 | 0.308 | 0.235 | 0.378 | 0.224 |
+| Mean-matched 0.25, recorded | 0.192 | 0.220 | 0.292 | 0.187 | 0.375 | 0.211 |
+| Plain blend 0.25, run-type cap | 0.188 | 0.280 | 0.282 | 0.249 | 0.378 | 0.244 |
+| Mean-matched 0.25, run-type cap | 0.188 | 0.262 | 0.276 | 0.221 | 0.375 | 0.235 |
+| Plain blend 0.25, run-type cap, no shrinkage | 0.200 | 0.236 | 0.339 | 0.197 | 0.375 | |
+| Mean-matched 0.25, run-type cap, no shrinkage | 0.188 | 0.180 | 0.310 | 0.167 | 0.372 | |
+
+The loss on sharp active marks that the projection showed (0.024) is 0.014 at the recorded depth and zero at the run-type cap (0.1875 against 0.1882). The gain sits in the broad active marks and in the other acetylation marks. Repressive marks get worse without shrinkage for both blends.
+
+### 8.4 The paired-end and the mixed-run-type experiment
+
+Board value of the experiment (rank among 11 entries over 12; 0.083 is first), with the genome-wide correlation and squared error.
+
+| Arm | Paired-end H3K9ac: board value, correlation, squared error | Mixed H3K4me2: board value, correlation, squared error |
+|---|---|---|
+| Model alone, recorded, frozen factors | 0.083, 0.761, 4.42 | 0.333, 0.565, 5.78 |
+| Model alone, uniform cap, no shrinkage | 0.083, 0.757, 4.71 | 0.333, 0.571, 2.93 |
+| Plain blend 0.25, recorded (equal to its run-type cap arm for H3K9ac) | 0.417, 0.770, 6.78 | 0.283, 0.614, 2.85 |
+| Mean-matched 0.25, recorded | 0.183, 0.762, 5.29 | 0.333, 0.618, 3.59 |
+| Mean-matched 0.625, recorded | 0.142, 0.767, 5.01 | 0.333, 0.599, 3.67 |
+| Plain blend 0.25, run-type cap | 0.417, 0.770, 6.78 | 0.083, 0.622, 0.74 |
+| Mean-matched 0.25, run-type cap | 0.183, 0.762, 5.29 | 0.100, 0.625, 0.87 |
+| Plain blend 0.25, run-type cap, no shrinkage | 0.350, 0.770, 5.56 | 0.283, 0.622, 1.96 |
+| Mean-matched 0.25, run-type cap, no shrinkage | 0.083, 0.762, 4.11 | 0.283, 0.625, 2.40 |
+
+- Paired-end H3K9ac: the plain blend puts the experiment at rank 5 (0.417). The mean-matched blend puts it at about rank 2 (0.183) with shrinkage and at rank 1 (0.083) without, the same as the model alone, with a lower squared error than the model alone (4.11 against 4.42) and a higher rank correlation (0.253 against 0.139). The run-type cap leaves this experiment at its recorded depth; under the uniform cap the model alone fell to 0.408 or 0.475 on it.
+- Mixed H3K4me2: the cap is the fix (squared error 2.85 to 0.74 for the plain blend). The mean match costs little there (0.100 against 0.083 at the cap). Our rendering treats this library as single-end.
+
+### 8.5 The mean match with the core-space ridge (pilot chromosomes only)
+
+The core-space ridges exist only on the pilot chromosomes, for 35 validation experiments and all training libraries. Difference to the mean-matched blend with today's ridge, share 0.25 (SE); uniform cap. Source: `tables/s3_pilot_capped.tsv`, `tables/s3_pilot_recorded.tsv`.
+
+| Set | Correlation, capped | Error at the factor, capped | Error without shrinkage, capped |
+|---|---|---|---|
+| 29 clean single-end training libraries | +0.004 (0.002) | 0.000 (0.007) | +0.033 (0.021) |
+| 33 single-end validation experiments | +0.001 (0.002) | +0.019 (0.028) | +0.096 (0.090) |
+| Paired-end H3K9ac, validation | 0.782 against 0.760 | 0.639 against 0.666 | 0.496 against 0.529 |
+| Paired-end DNase-seq, training | 0.789 against 0.776 | 0.559 against 0.610 | 0.464 against 0.514 |
+| Paired-end H3K4me1, training | 0.586 against 0.585 | 0.743 against 0.747 | 0.664 against 0.665 |
+| Mixed H3K4me2, validation | 0.645 against 0.663 | 1.55 against 1.35 | 4.47 against 3.96 |
+
+The two fixes together are a tie on single-end targets and better on all three paired-end proxies (two clearly, one by nothing). This is the only place where the core-space ridge adds something beyond the mean match. It rests on three experiments and on pilot chromosomes.
+
+### 8.6 Which ridges were refitted
+
+Eleven of 43 validation ridges were refitted genome-wide without the defective H3K4me3 library: the two experiments of the myeloma cell line; the four that used that cell line as a fit cell (H4K20me1 in three cell types, H3K79me2 in one); four more whose fit rows name it as a neighbor cell; and the third H3K4me3 target. In the four fit-cell cases the defective track is the H3K4me3 input of one of the five regressors whenever the target cell has an H3K4me3 training track, so those ridges were affected. I did not measure how much each of the four moved. The other 32 keep the stored genome-wide ridge; there the defective library can enter only as one of about 30 members of the H3K4me3 cross-cell average.
+
+### 8.7 Verification by a second route
+
+- Baseline: one experiment below the cap (H3K27ac), scored on this code path as the plain blend with the stored board's own factors, gave a score file that is byte-identical to the stored board's file (`capsweep/w_0.25/scores/validation_C04M16.tsv`). A first probe that held the ridge's core in single precision agreed to 1.2e-7 relative; the code was corrected before the arrays ran.
+- Ranking: the same ranking script reproduces the two stored boards from their score files (0.2557 for the stored plain blend, 0.2957 for the model alone), and reproduces the diagnosis lead's four model-alone means (0.2957, 0.2867, 0.2774, 0.2622) from its score files.
+- The frozen scorer's own `collect` of the nine arm folders was submitted (`t434_xcell-blendfix_s3_gw_collect`, job 11651676) and was still pending when this section was written. Its `SUMMARY.md` files under `fir:/scratch/mforooz/t434/leads/xcell-blendfix/gwboard/<arm>/` are the third route. The official position sorts first on the second-best resample rank, then on the mean; this section quotes the mean.
+- Direction: the genome-wide differences agree in sign and size with the pilot projection of section 2.2 (-0.023 and -0.015 projected; -0.017 and -0.013 measured).
+
+### 8.8 Recommended recipe for the cross-cell step
+
+**Form**: the mean-matched blend. **Model share**: 0.25. **Ridges**: refitted without the defective H3K4me3 library. **Depth rule**: the run-type cap. **Shrinkage rule**: not settled here; with training-fitted factors the board mean is 0.2415, with no shrinkage 0.2089, and the diagnosis lead's training-library test should choose between them. The PI registers any change.
+
+Evidence for it.
+- First of 11 on the validation board under every tested depth and shrinkage rule, 0.036 to 0.078 ahead of the best rival at the run-type cap, against a noise of 0.005.
+- Below the plain blend in every one of four paired comparisons (0.9 to 1.9 SE each), and ahead of it on 17 experiments against 7 at the run-type cap.
+- It repairs the paired-end H3K9ac experiment (rank 5 to rank 1 or 2) without any number from the target, and never lost to the model alone on the three paired-end proxies of section 2.4.
+- No fitted parameter; the share was confirmed on training libraries; zero-shot use is unchanged (level 2 of the PI's scale).
+
+Evidence against it, and limits.
+- No single paired difference to the plain blend reaches 2 SE. The claim "better than the plain blend" is a consistent direction, not a measured gain. The claim "not worse, and safer on the paired-end experiment" is what the data support.
+- The tag cap makes both blends slightly worse on this board at training-fitted factors (+0.014 to +0.017). The cap is justified by the processing of the official tracks, not by this board.
+- Repressive marks get worse without shrinkage (0.276 to 0.310).
+- One model seed set and one validation set; the factors come from one fold model seed on pilot chromosomes.
+
+Untested for paired-end targets.
+- Only three clean paired-end proxies exist, one per assay, and one mixed-run-type experiment that our rendering does not handle. No ATAC-seq. No paired-end experiment above the 60 million cap, so the run-type cap itself is untested on the scored side.
+- The mean match corrects the level of the ridge's core, not its dependence on the processing of the target cell's input libraries. The core-space ridge addresses that and helped on the paired-end proxies (8.5), but it has no genome-wide score.
+- The step that would measure all of this is the fold model that leaves out the 17 other non-single-end training libraries (about 130 CPU-h, training included); it was not in scope.
+
+## Verification by a second route (sections 1 to 7)
 
 - The correlation of every scored row was recomputed from plain moments and equals the frozen scorer's value to 2e-12 (727 rows).
 - The stage-1 scores reproduce two independent earlier results: the blind-risk check on H3K9ac (model 0.752, plain blend 0.708 on the pilot chromosomes with the stored ridge) and the shrinkage lead's share scores on the two paired-end training libraries (0.623 and 0.776; 0.500 and 0.563).
@@ -154,8 +274,8 @@ Place on the PI's scale: level 2 (an agnostic model plus a separate cross-cell s
 
 ## Compute
 
-Fir only. Reserved 85.5 CPU-h of the 90 CPU-h cap (the extra 20 CPU-h were not used); used about 45 CPU-h. Ledger: `JOBS.tsv`. No job is running. Files on Fir are only under `/scratch/mforooz/t434/leads/xcell-blendfix/`.
+Fir only. Sections 1 to 7: reserved 85.5 CPU-h; used about 45 CPU-h. With section 8: reserved 294.0 CPU-h of the raised cap of 300; used about 185 CPU-h (estimated from elapsed times). Ledger: `JOBS.tsv`. One job was still pending when this was written: the frozen scorer's own `collect` of the nine arm folders (`t434_xcell-blendfix_s3_gw_collect`, 0.5 CPU-h). Files on Fir are only under `/scratch/mforooz/t434/leads/xcell-blendfix/`.
 
 ## TL;DR
 
-The paired-end H3K9ac failure of the blend had two parts. The loss of correlation was one defective input library and disappears when the ridge is refitted without it. The loss of height is real: the ridge is not fitted in the processing-free core space and its core is too low (mean 0.62 to 0.85 of the model's, where both should be 1). Multiplying the ridge's core by one number so that its mean matches the model's, with no fitted parameter, keeps the full validation gain of the blend (projected board 0.233 against 0.256, and 0.241 against 0.255 at the capped depth; ties that lean better) and never lost to the model alone on the three paired-end proxies, where the plain blend lost twice. The shape-only blend is safe against the ridge's height but keeps only about half the gain and failed where the model's own height was wrong. The evidence for paired-end safety is three experiments and a projected board, so the next step is a genome-wide board of the mean-matched blend (about 60 CPU-h), and after that a fold model that leaves out the remaining paired-end training libraries (about 130 CPU-h).
+The genome-wide validation board confirms the mean-matched blend. In it the ridge's core is multiplied by one number, sum(model core) / sum(ridge core), which needs nothing from the target experiment; the blend at model share 0.25 is otherwise unchanged. It ranks first of 11 under every tested rule: 0.2243 at the recorded depth and 0.2415 at the run-type cap with training-fitted shrinkage (plain blend 0.2407 and 0.2546; model alone 0.2957 to 0.2622), and 0.2089 at the run-type cap without shrinkage. It moves the paired-end H3K9ac experiment from rank 5 under the plain blend to rank 1 or 2. Its lead over the plain blend is a consistent direction of 1 to 2 SE, not a measured gain; its safety on paired-end targets rests on three experiments. The share 0.25 holds on training libraries and on validation. Open items for the PI: the shrinkage rule (training-fitted or none), and whether to fund the fold model that would test paired-end targets properly (about 130 CPU-h). The sections 1 to 7 above explain the mechanism: the earlier correlation loss was one defective input library, and the height loss comes from a ridge that is not fitted in the core space.
