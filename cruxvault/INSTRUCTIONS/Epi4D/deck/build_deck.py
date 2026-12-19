@@ -21,7 +21,7 @@ Inputs (vault-relative):
                                                       DNase-seq: timing, projection (DATA.f)
   INSTRUCTIONS/Epi4D/conversion_check/results/*.tsv   the development-set conversion results
 
-Seven checks fail the build:
+Eight checks fail the build:
   1. each constant's quote must occur in its source file, and hold the value;
   2. each count of the reduction must equal the VISION.md table row that states it (or
      the row of the three-source split report, for the per-year counts);
@@ -34,7 +34,10 @@ Seven checks fail the build:
      from the frozen rule, must equal its table, and the pass counts, the Mint-ChIP-seq count and
      the variable-read-length counts must equal VISION.md (DATA.k feeds the result figures);
   7. the source-detection test (VISION.md section 8): every AUC of the result slide, recomputed from the
-     srcdet_*.tsv tables, and the paired-end count of the kept ChIP-Atlas measurements (status block).
+     srcdet_*.tsv tables, and the paired-end count of the kept ChIP-Atlas measurements (section 6);
+  8. the third round (VISION.md sections 4, 7, 8 and 14): the verdicts of the third fresh batch, the controls
+     and the variable-read-length pairs, recomputed from the frozen rule; the source-detection values before and
+     after the mate-aware step; the bigWig sizes; the kept-control count; the count after the 6 dropped tracks.
 
 Two source shorthands are expanded here (the deck source stays readable):
   @@name@@   a name or label that holds a digit (H3K4me3)  -> a data-src="literal" span
@@ -410,7 +413,64 @@ for W, ab in (("100", "a"), ("1000", "b")):
     assert len(v) == num("sd_two_n") and f"{(v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2:.3f}" == c[f"sd_two_{ab}"], W
 ch = sorted(float(x["auc"]) for x in cct("srcdet_chrom_auc.tsv") if x["comparison"] == "main" and x["fset"] == "norm" and x["group"] == "main")
 assert f"{(ch[(len(ch) - 1) // 2] + ch[len(ch) // 2]) / 2:.3f}" == c["sd_chrom"]
-k_ = {"held": held, "fresh": f1 + f2, "fixes": fixes}
+# ---- check 8: the third round, the mate-aware step (VISION.md sections 4, 7, 8 and 14) ------------------
+# Every verdict of the third fresh batch and of the two extra checks is recomputed from the frozen rule; the
+# source-detection values before and after the fix, the bigWig sizes and the kept-control count are recomputed.
+for name in ("matefix_fresh3_pairs.tsv", "matefix_control_pairs.tsv", "matefix_varlen_pairs.tsv"):
+    for x in cct(name):
+        rl[x["srx"]] = dict(assay=x["assay"], layout=x["layout"], rl=int(float(x["read_length"])),
+                            mint=x.get("enc_assay_title") == "Mint-ChIP-seq")
+f3 = pairs("matefix_fresh3_verdict.tsv", batch=3)
+assert not any(p["mint"] for p in f3)
+f3pe = [p for p in f3 if p["layout"] == "PE"]
+assert (len(f3), sum(p["pass"] for p in f3), len(f3pe), sum(p["pass"] for p in f3pe)) == tuple(
+    num(k) for k in ("f3_n", "f3_pass", "f3_pe_n", "f3_pe_pass"))
+conv3 = conv + f3                                                        # conventional ChIP-seq over three fresh batches
+assert (len(conv3), sum(p["pass"] for p in conv3)) == (num("conv3_n"), num("conv3_pass"))
+ctf = [p for p in f3 if not p["pass"]]
+assert len(ctf) == 1 and ctf[0]["assay"] == "CTCF" and f"{ctf[0]['t3']:.2f}" == c["ctcf_fail"]
+ctl = pairs("matefix_control_verdict.tsv")
+assert (len(ctl), sum(p["pass"] for p in ctl)) == (num("ctl_n"), num("ctl_pass"))
+vl = pairs("matefix_varlen_verdict.tsv")
+assert (len(vl), sum(p["t2"] <= 1 and lo_bg <= p["b2"] <= hi_bg for p in vl), sum(p["pass"] for p in vl)) == (num("vl_n"), num("vl_t2"), num("vl_pass"))
+assert sorted(f"{p['b3']:.2f}" for p in vl if not p["pass"]) == [c["vl_bg_a"], c["vl_bg_b"]]
+mfa = {(x["comparison"], x["method"], x["layout"], x["W"]): x for x in cct("matefix_srcdet_auc.tsv")}
+for lay in ("PE", "SE"):
+    for W, ab in (("100", "a"), ("1000", "b")):
+        x = mfa[("main", "lr", lay, W)]
+        assert f"{float(x['auc_median_before']):.3f}" == c[f"sd_{lay.lower()}_{ab}"]          # the first run, unchanged
+        assert f"{float(x['auc_median_after']):.3f}" == c[f"sd2_{lay.lower()}_{ab}"]
+for W, ab in (("100", "a"), ("1000", "b")):
+    assert f"{float(mfa[('ctrl_b_countspace', 'lr', 'PE', W)]['auc_median_after']):.3f}" == c[f"sd2_conv_{ab}"]
+mfc = {(x["comparison"], x["layout"]): x for x in cct("matefix_srcdet_chrom.tsv")}
+lay_of = {x["srx"]: x["layout"] for x in cct("srcdet_pairs.tsv")}
+chm = [x for x in cct("srcdet_chrom_auc.tsv") if x["comparison"] == "main" and x["fset"] == "norm" and x["group"] == "main"]
+for lay in ("PE", "SE"):
+    v = sorted(float(x["auc"]) for x in chm if lay_of[x["srx"]] == lay)
+    med = (v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2               # recomputed from the first-run table
+    assert f"{med:.3f}" == f"{float(mfc[('main', lay)]['before']):.3f}" == c[f"sd_chr_{lay.lower()}"], lay
+    assert f"{float(mfc[('main', lay)]['after']):.3f}" == c[f"sd2_chr_{lay.lower()}"], lay
+shr = {(x["W"], x["feature"], x["layout"], x["when"]): x for x in cct("matefix_srcdet_shares.tsv")}
+ex = lambda w: float(shr[("1000", "odd", "PE", w)]["converted"]) - float(shr[("1000", "odd", "PE", w)]["reference"])
+assert f"{round(100 * (1 - ex('after') / ex('before')))}%" == c["odd_fall"]
+f3s = {x["srx"]: x for x in cct("matefix_fresh3_srcdet.tsv") if x["W"] == "1000" and x["comparison"] == "main"}
+f3a = {f3s[s]["assay"]: f"{float(f3s[s]['auc_lr']):.2f}" for s in f3s if f3s[s]["layout"] == "PE" and f3s[s]["assay"] in ("CTCF", "POLR2A")}
+assert (f3a["CTCF"], f3a["POLR2A"]) == (c["f3_ctcf_auc"], c["f3_pol_auc"])
+dts = [x for name in ("matefix_fresh3_dtable.tsv", "matefix_control_dtable.tsv", "matefix_varlen_dtable.tsv") for x in cct(name)]
+assert (sum(x["d_route"] == "C" for x in dts), len(dts)) == (num("streams_fail"), num("streams_n"))
+bw = {}
+for name in ("dev_pairs.tsv", "heldout_list.tsv", "fresh_list.tsv", "fresh2_list.tsv", "matefix_fresh3_pairs.tsv", "matefix_control_pairs.tsv"):
+    for x in cct(name):
+        if x.get("ca_bw_bytes"):
+            bw[x["srx"]] = int(float(x["ca_bw_bytes"]))
+bv = sorted(bw.values())
+bmed = (bv[(len(bv) - 1) // 2] + bv[len(bv) // 2]) / 2
+assert (len(bv), round(bv[0] / 1e6), round(bv[-1] / 1e6), round(bmed / 1e6)) == tuple(num(k) for k in ("bw_n", "bw_lo", "bw_hi", "bw_med"))
+assert round(num("pool_ca") * num("bw_med") / 1e6, 1) == num("mirror_tb")
+assert sum(x["assay"] == "control" for x in kr) == num("ctl_kept") == sum(assay["control"][b][2] for b in B)
+assert assay["control"]["test"][2] == num("ctl_test")
+assert num("ca_chip") - num("var_strong") == num("conv_kept")                  # agent decision al: 6 tracks dropped
+k_ = {"held": held, "fresh": f1 + f2, "fixes": fixes, "f3": f3}
 
 r["sum"] = {"red_kept": red["panel"] - red["removed"],         # computed here, shown on slides
             "pool_kept_bam_pct": None}

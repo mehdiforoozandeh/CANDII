@@ -322,33 +322,33 @@
     <div class="wrap">
       <div class="kicker">dataset vision · final</div>
       <h1>@@Epi4D@@: train on all data that existed at a date, test on the data that came after</h1>
-      <p class="sub">A corpus of genome-wide count tracks from three equal sources, ENCODE, EpiATLAS and ChIP-Atlas, for the large CANDI model and its competitors. This deck records the <span id="nDec"></span> decisions of ##rulings_date## to ##r20_date##. Max Libbrecht approved the plan on the condition that the conversion recipe is reliable, and Mehdi confirmed each decision. One item is pending: the paired-end decoder.</p>
+      <p class="sub">A corpus of genome-wide count tracks from three equal sources, ENCODE, EpiATLAS and ChIP-Atlas, for the large CANDI model and its competitors. This deck records the <span id="nDec"></span> decisions of ##rulings_date## to ##r29_date##. Max Libbrecht approved the plan on the condition that the conversion recipe is reliable, and Mehdi confirmed each decision. No item is pending.</p>
       <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> &nbsp;·&nbsp; <kbd>n</kbd> shows the speaker notes</p>
-      <aside class="notes"><p>The deck is the short form of the vision file, which is final except for one marked item. Every number is read from that file, from its evidence reports, or from the tables of the three-source split and the conversion check.</p></aside>
+      <aside class="notes"><p>The deck is the short form of the vision file, which is final. Every number is read from that file, from its evidence reports, or from the tables of the three-source split and the conversion check.</p></aside>
     </div>
   </section>
 
   <!-- 2 · MOTIVATION · status and TL;DR
-       job      where the plan stands: approved, decided, one item pending, what comes next
-       source   VISION.md, the status block and sections 8 and 14; DECISIONS.md, the rulings of 2026-12-18
+       job      where the plan stands: approved, decided, final, what comes next
+       source   VISION.md, the status block and sections 7, 8 and 14; DECISIONS.md, the rulings of 2026-12-18 and 2026-12-19
        numbers  constants from DATA; the count of decisions (computed)
        cut      the notes -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Motivation</span>status · TL;DR</div>
-      <h2>The plan is approved and final, except one pending item: the paired-end decoder</h2>
+      <h2>The plan is approved and final; no item is pending</h2>
       <div class="cards six">
         <div class="card" style="--c:var(--train)"><div class="rl">Approved</div><p><b>Max Libbrecht approved the plan</b>, on the condition that the ChIP-Atlas conversion recipe is reliable and passes our checks.</p></div>
         <div class="card" style="--c:var(--train)"><div class="rl">Decided</div><p><b>Each of the <span class="nDec2"></span> decisions is confirmed as recommended.</b> The last slide holds the record.</p></div>
-        <div class="card" style="--c:var(--test)"><div class="rl">Pending</div><p><b>The paired-end decoder.</b> The recipe is final for single-end ChIP-seq. ##pe_kept## of the ##ca_chip## kept ChIP-Atlas tracks are paired-end; for them a mate-aware decoder is in development.</p></div>
-        <div class="card" style="--c:var(--val)"><div class="rl">Result</div><p><b>The source-detection test</b> found a trace of the conversion, mostly in paired-end data: area under the curve ##sd_pe_b## paired-end, ##sd_se_b## single-end, ##sd_null_b## for the null.</p></div>
+        <div class="card" style="--c:var(--train)"><div class="rl">Frozen</div><p><b>The conversion recipe, with a mate-aware step for paired-end data.</b> Conventional ChIP-seq passed ##conv3_pass## of ##conv3_n## fresh held-out pairs over three batches.</p></div>
+        <div class="card" style="--c:var(--val)"><div class="rl">Result</div><p><b>The paired-end trace fell to near chance:</b> area under the curve ##sd_pe_b## before the fix, ##sd2_pe_b## after, ##sd_null_b## for the null. A trace remains in some experiments.</p></div>
         <div class="card" style="--c:var(--train)"><div class="rl">Decided</div><p><b>The anchor set:</b> ##anc_n## ChIP-Atlas test experiments, also aligned from FASTQ, so that every model is scored on both forms.</p></div>
-        <div class="card" style="--c:var(--baseline)"><div class="rl">Next</div><p><b>A build plan</b>: clusters, steps, checkpoints, time, verification and quality control. Nothing large starts before it is written.</p></div>
+        <div class="card" style="--c:var(--baseline)"><div class="rl">Next</div><p><b>A build plan</b> with three gates: a quality score per converted track, a retry rule for failed streams, and a pilot of about ##pilot_n## tracks.</p></div>
       </div>
       <div class="dec">
-        <div><b>TL;DR</b>The vision is final: a time split over three equal sources, one count space, and a conversion recipe for ChIP-Atlas ChIP-seq. The only open item is the paired-end form of the recipe. The next document is the build plan.</div>
+        <div><b>TL;DR</b>The vision is final: a time split over three equal sources, one count space, and a frozen conversion recipe for ChIP-Atlas ChIP-seq. Its known limits are written down, and the build plan must hold the gates against them. The next document is the build plan.</div>
       </div>
-      <aside class="notes"><p>Max approved on one condition: the conversion recipe must be reliable and pass our checks. Mehdi then confirmed every decision of the checklist. The source-detection test found that a classifier can tell converted paired-end tracks from exact ones, so the recipe was reopened for paired-end data only. The fix is a decoder that places the two reads of a fragment together. It will be tested by a rerun of the source-detection test and by a third fresh batch under the frozen pass rule.</p></aside>
+      <aside class="notes"><p>Max approved on one condition: the conversion recipe must be reliable and pass our checks. Mehdi then confirmed every decision of the checklist. The source-detection test found that a classifier can tell converted paired-end tracks from exact ones, so the recipe was reopened for paired-end data only. The fix pairs sparse reads into fragments before it gives them a strand. After the fix, the paired-end trace fell to near chance, and a third fresh batch passed ##f3_pass## of ##f3_n## pairs. Mehdi then froze the recipe and moved the open problems into known limits and gates of the build plan.</p></aside>
     </div>
   </section>
 
@@ -638,7 +638,7 @@
       <h2>ChIP-Atlas serves coverage and no reads; three steps convert it to our count space</h2>
       <div class="fig wide tall" id="figRecipe"></div>
       <ul class="pts sm">
-        <li><b>Frozen for conventional ChIP-seq</b> on ##r20_date##. The conversion check added three fixes: a mask of near-repeat regions, a fragment length per experiment, and a read span taken from the coverage. <span class="flag">Pending</span> The paired-end form waits for a mate-aware decoder.</li>
+        <li><b>Frozen for conventional ChIP-seq</b> on ##r20_date##, with three fixes: a mask of near-repeat regions, a fragment length per experiment, and a read span taken from the coverage. <b>Frozen again on ##r29_date##</b> with a mate-aware step for paired-end data: sparse reads are paired into fragments, left read plus, right read minus. A control gets the fragment length of its ChIP experiment.</li>
         <li><b>The first recipe</b> placed a box on each read center. In one simulation (single-end ##sim_read## bp reads, ##sim_frag## bp fragments; no real data), it blurred narrow peaks by about ##blur## bins: summit ratio ##summit##, normalized error ##nerr## against a replicate floor of ##nfloor##. The frozen recipe gives each read a strand and extends it in one direction.</li>
       </ul>
       <aside class="notes"><p>The bigWig has no strand. The recipe gives each read a strand from the reads near it, and it extends the read by the fragment length of its own experiment. That length comes from the first five million reads of the experiment, streamed from the sequence archive. The depth is the read mass in uniquely mappable bins, and bins of low mappability are masked. The simulation tested the first recipe, a box on each read center.</p></aside>
@@ -744,7 +744,7 @@
   </section>
 
   <!-- 26 · DISCUSSION · the ruling that ends the check, and what was not checked
-       job      the ruling, its scope, what followed, the two pending classes, and the fragment-length route
+       job      the ruling, its scope, what followed, the two classes scored later, and the fragment-length route
        source   VISION.md section 7 (result, items 6 and 7); DECISIONS.md, the ruling on the end of the check
        numbers  constants from DATA
        cut      the sixth card -->
@@ -755,15 +755,15 @@
       <div class="cards six">
         <div class="card" style="--c:var(--train)"><div class="rl">Frozen</div><p><b>The recipe of ##rec_date##, plus three fixes:</b> the near-repeat mask, the fragment length per experiment, and the read span from the coverage.</p></div>
         <div class="card" style="--c:var(--val)"><div class="rl">Out of scope</div><p><b>Mint-ChIP-seq.</b> ##mint_kept## of the ##ca_chip## kept ChIP-Atlas ChIP-seq and control tracks were found to be Mint-ChIP-seq. A track found later is dropped.</p></div>
-        <div class="card" style="--c:var(--test)"><div class="rl">Then</div><p><b>Approved, and reopened for paired-end data.</b> Max approved the plan on this condition. The source-detection test then reopened the recipe for paired-end data only.</p></div>
-        <div class="card" style="--c:var(--baseline)"><div class="rl">Pending</div><p><b>Input controls.</b> A control will get the fragment length of its ChIP experiment. Controls are scored in the job set of the paired-end decoder.</p></div>
-        <div class="card" style="--c:var(--baseline)"><div class="rl">Pending</div><p><b>Strongly variable read length.</b> ##var_n## kept tracks (##var_pct##) have variable read length. In ##var_strong##, the mean length is more than ##var_strong_pct## off the listed length. They are scored in the same job set. The other marks (@@H3K79me2, H3K4me2, H3K9ac, H2AFZ, H4K20me1@@) had no eligible pair.</p></div>
+        <div class="card" style="--c:var(--test)"><div class="rl">Then</div><p><b>Approved, reopened, frozen again.</b> Max approved the plan on this condition. The source-detection test reopened the recipe for paired-end data, and the mate-aware step closed it on ##r29_date##.</p></div>
+        <div class="card" style="--c:var(--baseline)"><div class="rl">Scored later</div><p><b>Input controls: ##ctl_pass## of ##ctl_n## passed</b>, under a rule that fits controls badly. They stay; a control gets the fragment length of its ChIP experiment, and the pilot checks them with a rule made for controls.</p></div>
+        <div class="card" style="--c:var(--baseline)"><div class="rl">Scored later</div><p><b>Strongly variable read length: ##vl_pass## of ##vl_n## passed.</b> ##var_n## kept tracks (##var_pct##) have variable read length; in ##var_strong##, the mean is more than ##var_strong_pct## off the listed length. These ##var_strong## are dropped.</p></div>
         <div class="card" style="--c:var(--baseline)"><div class="rl">Decided</div><p><b>The fragment length at full scale:</b> cross-correlation of the first ##d_reads## million reads, @@MACS2@@ fallback. Projected: ##d_ch_lo## to ##d_ch_hi## core-hours and ##d_tb## TB streamed, none stored.</p></div>
       </div>
       <div class="dec">
         <div><b>TL;DR</b>The conversion check passed for conventional ChIP-seq. Mint-ChIP-seq, the class that failed, was not found among the kept tracks. The large ChIP-Atlas download is a step of the build plan.</div>
       </div>
-      <aside class="notes"><p>The decision options were to freeze and exclude Mint-ChIP-seq, to freeze after one more check on input controls and variable read length, or to keep fixing Mint-ChIP-seq. Mehdi chose the first, because the failing class was not found in the data that the recipe will convert.</p></aside>
+      <aside class="notes"><p>The decision options were to freeze and exclude Mint-ChIP-seq, to freeze after one more check on input controls and variable read length, or to keep fixing Mint-ChIP-seq. Mehdi chose the first, because the failing class was not found in the data that the recipe will convert. The two classes that this ruling left unchecked were scored in the third round. The other marks (@@H3K79me2, H3K4me2, H3K9ac, H2AFZ, H4K20me1@@) had no eligible pair in any batch.</p></aside>
     </div>
   </section>
 
@@ -787,21 +787,45 @@
 
   <!-- 28 · RESULTS · the source-detection test (ruling 21, safeguard 1)
        job      can a classifier tell a converted track from the exact track of the same reads; where the trace is
-       claim    a trace exists, mostly in paired-end data, and it comes from the conversion, not from the ChIP-Atlas pipeline
-       source   VISION.md section 8 (result of the source-detection test); conversion_check/SOURCE_DETECTION.md;
-                conversion_check/results/srcdet_*.tsv (build_deck.py check 7 recomputes every value)
+       claim    the trace was mostly in paired-end data and came from the conversion; the mate-aware step lowered it to near chance
+       source   VISION.md section 8 (both results of the source-detection test); conversion_check/SOURCE_DETECTION.md, MATEFIX.md;
+                conversion_check/results/srcdet_*.tsv, matefix_srcdet_*.tsv (build_deck.py checks 7 and 8 recompute every value)
        numbers  constants from DATA
        cut      the notes -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Results</span>the source-detection test</div>
-      <h2>A classifier can tell converted paired-end tracks from exact ones; single-end tracks are close to chance</h2>
+      <h2>The mate-aware step lowered the paired-end trace of the conversion to near chance</h2>
       <div class="chartbox fig wide tall" id="figSrcdet"></div>
       <ul class="pts sm">
-        <li><b>Paired-end signature:</b> the share of odd bin values rose from ##sd_odd_ref## to ##sd_odd_t3##, and the share of zero bins fell from ##sd_zero_ref## to ##sd_zero_t3##. Inferred cause, not tested: the recipe places the two reads of a fragment independently, so their coupling is lost.</li>
-        <li><span class="flag">Pending</span> A mate-aware decoder for paired-end data, then a rerun of this test and a third fresh batch under the frozen pass rule.</li>
+        <li><b>Cause, confirmed on ##cause_ok## of ##cause_n## pairs:</b> the recipe gave the two reads of a fragment independent strands. After the fix, the excess of odd bin values fell by ##odd_fall##, and whole chromosomes went from ##sd_chr_pe## to ##sd2_chr_pe##.</li>
+        <li><b>Still there:</b> the single-end trace (tracks unchanged; the retrained classifier finds more of it), and a paired-end trace where few reads pair, for example a fresh @@POLR2A@@ pair at ##f3_pol_auc##.</li>
       </ul>
-      <aside class="notes"><p>The area under the curve is the chance that a converted window outranks a reference window; one half is chance. The classifier was trained on all pairs but one and scored on the pair it never saw, over ##sd_pairs## pairs. The pipeline-alone row compares the real ChIP-Atlas track with our own reads through the same recipe, so it isolates what the ChIP-Atlas pipeline adds. The two grey rows give the scale: the difference between paired-end and single-end ENCODE references, which training already holds, and two different experiments of one assay. With one vector per whole chromosome, the main value was ##sd_chrom##. Not checked: whether the trace changes the results of a trained model.</p></aside>
+      <aside class="notes"><p>The area under the curve is the chance that a converted window outranks a reference window; one half is chance. The classifier was trained on all pairs but one and scored on the pair it never saw, over ##sd_pairs## pairs. The pipeline-alone row compares the real ChIP-Atlas track with our own reads through the same recipe, so it isolates what the ChIP-Atlas pipeline adds. The two grey rows give the scale: the difference between paired-end and single-end ENCODE references, which training already holds, and two different experiments of one assay. With one vector per whole chromosome, the main value was ##sd_chrom##. Before the fix, the paired-end signature was a higher share of odd bin values (##sd_odd_ref## to ##sd_odd_t3##) and fewer zero bins (##sd_zero_ref## to ##sd_zero_t3##). The fix pairs sparse reads into fragments before the strand draw. Not checked: whether the trace changes the results of a trained model.</p></aside>
+    </div>
+  </section>
+
+  <!-- 29 · DISCUSSION · known limits of the recipe, and the gates of the build plan (rulings 29 and 30)
+       job      each known limit of the frozen recipe beside the requirement of the build plan that guards it
+       claim    the recipe is frozen with its limits written down; the build plan must hold a gate for each
+       source   VISION.md section 7 (known limits of the recipe) and section 14 (requirements on the build plan);
+                DECISIONS.md, rulings 29 and 30 and agent row al; build_deck.py check 8 recomputes the counts
+       numbers  constants from DATA
+       cut      the notes -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>decision · known limits and gates</div>
+      <h2>Known limits and what the build plan must hold</h2>
+      <table class="dtable grid">
+        <tr><th>known limit of the frozen recipe</th><th>gate in the build plan</th></tr>
+        <tr><td>A trace remains where few reads pair: a fresh @@POLR2A@@ pair at ##f3_pol_auc##. The single-end trace is unchanged.</td><td>A quality score per converted track: source-detection score and background ratio, thresholds fixed before the pilot.</td></tr>
+        <tr><td>One fresh @@CTCF@@ pair failed on the ChIP-Atlas file, ##ctcf_fail## x floor; cause not found.</td><td>The same score, and the anchor set of ##anc_n## test experiments in both forms.</td></tr>
+        <tr><td>Fragment-length streams failed for ##streams_fail## of ##streams_n## experiments.</td><td>A retry rule, and a log of the method that gave each fragment length.</td></tr>
+        <tr><td>Input controls passed ##ctl_pass## of ##ctl_n##, under a rule that fits them badly.</td><td>About ##pilot_ctl## control pairs in the pilot, with a rule made for controls.</td></tr>
+        <tr><td>Strongly variable read length passed ##vl_pass## of ##vl_n##.</td><td>The ##var_strong## kept tracks of this class are dropped.</td></tr>
+        <tr><td>Paired-end broad marks and five other marks were never tested fresh.</td><td>A pilot of about ##pilot_n## tracks over assay, layout and read length.</td></tr>
+      </table>
+      <aside class="notes"><p>Mehdi froze the recipe on ##r29_date## rather than run another round of diagnosis, because each round fixed one cause and found another. The limits are written into the vision file, and the build plan must hold a gate against each. The input controls stay: a control gets the fragment length of its ChIP experiment. Mint-ChIP-seq stays out of scope.</p></aside>
     </div>
   </section>
 
@@ -964,17 +988,17 @@
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Discussion</span>open items and limitations</div>
-      <h2>These questions and limitations stay open; none of them blocks the build plan</h2>
+      <h2>These evidence gaps and limitations stay open; none of them blocks the build plan</h2>
       <div class="cards six nine">
         <div class="card"><div class="rl">Your question</div><p><b>Does the weight of a view matter, or only its presence?</b> No experiment has tested it. A synthetic-data share sweep was flat from ##sw_lo## to ##sw_hi##; the copy harm grew with the share. The cheapest test: ##wt_runs## small trainings.</p></div>
         <div class="card"><div class="rl">Library strength</div><p>The dominant unpredictable factor: a ##cv_strength##-fold spread inside an assay. No recorded covariate predicts it, so no view can teach it.</p></div>
         <div class="card"><div class="rl">Names</div><p>The cell-state names are not harmonized across the three sources. The merged-name totals and the strata will change when they are.</p></div>
         <div class="card"><div class="rl">Copies not detected</div><p>##red_epi_ctrl## EpiATLAS records have controlled-access accessions only, so a ChIP-Atlas copy of them cannot be found by accession. A test at the level of the sample was not run.</p></div>
         <div class="card"><div class="rl">Undated</div><p>##und_c## ChIP-Atlas experiments in scope have no date in the GEO archive. Dates from the European archive were not fetched. They stay out of validation and test.</p></div>
-        <div class="card"><div class="rl">Pending</div><p><b>The paired-end recipe.</b> A mate-aware decoder, then a rerun of the source-detection test and a third fresh batch under the frozen rule. Both pass rules are frozen.</p></div>
+        <div class="card"><div class="rl">The recipe</div><p><b>Frozen, with known limits.</b> A trace remains in some experiments, and controls need their own check. Each limit has a gate in the build plan (the slide on known limits).</p></div>
         <div class="card"><div class="rl">The cost of the cap</div><p>In train, the cap drops ##cap_drop## of the ##cap_pool## ENCODE and EpiATLAS measurements. "No cap in training" was offered and not chosen; the cap is confirmed.</p></div>
-        <div class="card"><div class="rl">Evidence is thin</div><p>The run-type verdict comes from ##rt_tracks## tracks. The mappability input is untested in the model. Input controls are scored with the paired-end decoder.</p></div>
-        <div class="card"><div class="rl">Not measured</div><p>The recipe run time with the near-repeat mask, and the archive stream rate, for ##ca_chip## ChIP-Atlas ChIP-seq and control measurements; the core-hours of a full ENCODE pipeline run; for the FASTQ route, the queue wait and download rate at ##fq_n## jobs; the cost of each competitor; the AlphaGenome track lists.</p></div>
+        <div class="card"><div class="rl">Evidence is thin</div><p>The run-type verdict comes from ##rt_tracks## tracks. The mappability input is untested in the model. Paired-end broad marks were not tested in a fresh batch.</p></div>
+        <div class="card"><div class="rl">Not measured</div><p>The recipe run time with the near-repeat mask and the mate-aware step, and the archive stream rate, for ##ca_chip## ChIP-Atlas ChIP-seq and control measurements; the core-hours of a full ENCODE pipeline run; for the FASTQ route, the queue wait and download rate at ##fq_n## jobs; the cost of each competitor; the AlphaGenome track lists.</p></div>
       </div>
       <aside class="notes"><p>The first card is the question you asked. The evidence points both ways, so it needs its own small experiment.</p></aside>
     </div>
@@ -991,7 +1015,7 @@
       <h2>What comes next: the vision is final, then a build plan, then its execution</h2>
       <div class="fig wide tall" id="figNext"></div>
       <p class="note">No large download, file processing or build step starts before the build plan is written.</p>
-      <aside class="notes"><p>Mehdi set this order on ##r20_date##. The build has many steps, so it needs a plan with checkpoints before compute is spent. The plan chooses the clusters: Nibi, Fir, Solar, or a parallel build that is merged. The mirror must come early, because ChIP-Atlas plans to archive the current files.</p></aside>
+      <aside class="notes"><p>Mehdi set this order on ##r20_date##, and on ##r29_date## he added the gates of the build plan: a quality score per converted track, a retry rule for failed fragment-length streams, and a pilot before full scale. The build has many steps, so it needs a plan with checkpoints before compute is spent. The plan chooses the clusters: Nibi, Fir, Solar, or a parallel build that is merged. The mirror must come early, because ChIP-Atlas plans to archive the current files.</p></aside>
     </div>
   </section>
 
@@ -1075,12 +1099,12 @@ const ASK=[
   ['Units on both sides',['A unit with tracks on both sides','of a boundary is split by track','date. Three reporting strata.'],0],
   ['The ChIP-Atlas route',['ChIP-seq: bigWig files in all three','splits; the conversion check passed.',`Scope: ${C('scope_min')} or more panel assays.`],0],
   ['Count space',['The fragment-extended pileup, for','every source. ChIP-Atlas ChIP-seq','is converted by a recipe.'],0],
-  ['The conversion check',[`${C('chk_tracks')} tracks per experiment, and a`,'frozen pass rule. Passed for',`conventional ChIP-seq: ${C('conv_pass')} of ${C('conv_n')}.`],0],
+  ['The conversion check',[`${C('chk_tracks')} tracks per experiment, and a`,'frozen pass rule. Passed for',`conventional ChIP-seq: ${C('conv3_pass')} of ${C('conv3_n')}.`],0],
   ['The check comes first',['Nothing large was downloaded from','ChIP-Atlas ChIP-seq before the','check passed: a fact, met.'],1],
   ['Augmentation',['Fixed rules first. A view is built','only on proof. A view and its','source share no reads.'],0],
   [['Which measurements','the cap keeps'],['Same-donor pairs with a technical','contrast first. Donor: not a covariate.'],1],
   [['ChIP-Atlas ATAC-seq','and DNase-seq'],['Aligned by us from FASTQ, with',`adapter trimming: ${C('fq_n')} measurements.`],1],
-  [['The recipe for','ChIP-seq'],['Final for single-end. Paired-end:','pending a mate-aware decoder.'],1],
+  [['The recipe for','ChIP-seq'],['Frozen, with a mate-aware paired-end','step. Controls kept, own check.'],1],
   ['The anchor set',[`${C('anc_n')} test experiments, also aligned`,'from FASTQ, so every model is','scored on both forms.'],1],
 ];
 put('nDec', ASK.length); document.querySelectorAll('.nDec2').forEach(e=>{e.textContent=ASK.length;});
@@ -1093,7 +1117,7 @@ function figAsk(){
     s+=ML(x+44,y+32,tl,'f17b','start','#2a2a2a',20)+ML(x+16,y+57+20*(tl.length-1),l,'f14','start','#3a3a3a',19);});
   const nr=Math.ceil(ASK.length/4), last=ASK.length%4;   /* the legend takes the free cells of the last row */
   const y=last?6+(nr-1)*(h+rg)+h/2-4:6+nr*(h+rg), x=last?last*(w+g):0;
-  const lg=[`All ${ASK.length} decided, ${C('rulings_date')} to ${C('r20_date')}.`,'The plan is approved, on the condition','that the conversion recipe is reliable.'];
+  const lg=[`All ${ASK.length} decided, ${C('rulings_date')} to ${C('r29_date')}.`,'The plan is approved, on the condition','that the conversion recipe is reliable.'];
   s+=RC(x,y-24,18,18,TR,'rx="3"')+`<path d="M${x+4},${y-15} l4,4 l7,-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`+T(x+28,y-10,'DECIDED','f13b','start',TR)+ML(x,y+14,lg,'f13','start',MUT,17);
   return svg(1160,last?6+nr*(h+rg)-rg+2:y+40,s);
 }
@@ -1461,7 +1485,7 @@ put('shiftText',`Inside ENCODE, the median depth moves from ${R.shift.train.ENCO
     return `<path d="${d}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2"/>`;};
   const steps=[['De-normalize to integers',['coverage x N / 1e6, where N is 1e6 over','the smallest nonzero value']],
                ['Recover the read positions',['difference the coverage along the','genome: a rise is a read start, a fall an end']],
-               ['Strand, then extend',['a strand per read, from the nearby reads;','a fragment length per experiment']]];
+               ['Strand, then extend',['a strand from nearby reads or a mate;','a fragment length per experiment']]];
   steps.forEach(([t,cap],i)=>{const ox=340+i*280;
     s+=`<circle cx="${ox+14}" cy="24" r="14" fill="${ACC}"/>`+T(ox+14,30,i+1,'f15b','middle','#fff')+T(ox+36,30,t,'f15b');
     s+=ML(ox,270,cap,'f13','start','#3a3a3a',17);
@@ -1489,11 +1513,11 @@ put('shiftText',`Inside ENCODE, the median depth moves from ${R.shift.train.ENCO
   const b=(x,y,w,h,t,sub,col,extra='')=>BX(x,y,w,h,col,'#fff',extra)+T(x+w/2,y+26,t,'f17b','middle',col===HAIR?INK:col)+ML(x+w/2,y+48,sub,'f13','middle','#3a3a3a',16);
   s+=b(0,30,210,92,'The pass rule is frozen',[`${C('r17_date')}, before any`,'held-out result'],HAIR);
   s+=AR(212,76,246,76);
-  s+=b(250,30,290,92,'The conversion check: passed',['for conventional ChIP-seq:',`${C('conv_pass')} of ${C('conv_n')} fresh held-out pairs`],TR);
+  s+=b(250,30,290,92,'The conversion check: passed',['for conventional ChIP-seq:',`${C('conv3_pass')} of ${C('conv3_n')} fresh held-out pairs`],TR);
   s+=AR(542,76,588,76);
   s+=RC(592,6,12,140,ACC,'rx="4"')+T(598,166,'GATE: the build plan','f13b','middle',ACC);
   s+=AR(606,76,686,76);
-  s+=b(690,30,470,92,`Mirror the ${C('pool_ca')} bigWig files in scope`,[`about ${C('mirror_tb')} TB; then convert the ChIP-seq and control`,`tracks by the recipe: ${C('ca_chip')} measurements after the cap`],CHA);
+  s+=b(690,30,470,92,`Mirror the ${C('pool_ca')} bigWig files in scope`,[`about ${C('mirror_tb')} TB; then convert the ChIP-seq and control`,`tracks by the recipe: ${C('conv_kept')} measurements`],CHA);
   s+=T(925,20,'nothing large before the build plan','f13b','middle',CHA);
   s+=LN(430,124,430,186,'#8a867e',1.8,'marker-end="url(#ar)"')+T(440,160,'excluded','f14b','start',VA);
   s+=BX(250,190,360,52,VA,'#fff','stroke-dasharray="7 5"')+T(430,212,'Mint-ChIP-seq is out of scope','f15b','middle',VA)+T(430,231,`${C('mint_kept')} of the ${C('ca_chip')} kept tracks; a later find is dropped`,'f13','middle',MUT);
@@ -1795,11 +1819,11 @@ const verdict=(x,y,p)=>{const e=p.t2>1||p.t3>1, b=bgOut(p);
   let s=''; const y0=10,bh=262;
   const stage=(x,w,n,t,lines,col,fill,done)=>BX(x,y0,w,bh,col,fill)+`<circle cx="${x+26}" cy="${y0+30}" r="15" fill="${col}"/>`
     +T(x+26,y0+36,done?'✓':n,'f17b','middle','#fff')+T(x+50,y0+36,t,'f17b','start',INK)+ML(x+18,y0+72,lines,'f14','start','#2a2a2a',21);
-  s+=stage(0,250,1,'Finalize the vision',['Done: this file is final.','Pending, one item: the','paired-end decoder, its','source-detection rerun, and','a third fresh batch.','Controls and variable read','length run in the same jobs.'],TR,'#eef4f3',true);
+  s+=stage(0,250,1,'Finalize the vision',['Done: this file is final.','No item is pending.','The recipe is frozen','with its known limits.','The build plan must hold','a gate for each limit.'],TR,'#eef4f3',true);
   s+=AR(252,y0+bh/2,282,y0+bh/2);
   s+=stage(286,590,2,'Write the build plan',['Clusters: Nibi, Fir, Solar, or a parallel build that is merged.','Steps, checkpoints, time estimates, verification, quality control.','The steps it orders:'],ACC,'#fff',false);
-  const steps=[`mirror the ${C('pool_ca')} bigWig files, early`,`fragment length; convert ${C('ca_chip')} tracks`,`align the ${C('fq_n')} ATAC-seq, DNase-seq`,'run the run-type experiment','join dates; harmonize names','redraw the split; leak joins',`align the ${C('anc_n')} anchor experiments`,'build the corpus'];
-  steps.forEach((t,i)=>{const cx=304+(i%2)*284, cy=y0+150+Math.floor(i/2)*26; s+=`<circle cx="${cx+4}" cy="${cy-5}" r="3.5" fill="${ACC}"/>`+T(cx+14,cy,t,'f14','start','#2a2a2a');});
+  const steps=[`mirror the ${C('pool_ca')} bigWig files, early`,`a pilot of about ${C('pilot_n')} tracks, ${C('pilot_ctl')} controls`,`fragment length; convert ${C('conv_kept')} tracks`,'a quality score per converted track',`align the ${C('fq_n')} ATAC-seq, DNase-seq`,'run the run-type experiment','join dates; harmonize names','redraw the split; leak joins',`align the ${C('anc_n')} anchor experiments`,'build the corpus'];
+  steps.forEach((t,i)=>{const cx=304+(i%2)*284, cy=y0+140+Math.floor(i/2)*24; s+=`<circle cx="${cx+4}" cy="${cy-5}" r="3.5" fill="${ACC}"/>`+T(cx+14,cy,t,'f14','start','#2a2a2a');});
   s+=AR(878,y0+bh/2,908,y0+bh/2);
   s+=stage(912,248,3,'Execute the plan',['Each step runs with its','checkpoint and its','quality control.'],MUT,'#fff',false);
   s+=T(0,y0+bh+30,`The mirror must end inside the archive window: ChIP-Atlas plans to archive the current files after about ${C('archive_months')} months.`,'f14','start','#3a3a3a');
@@ -1810,8 +1834,10 @@ const verdict=(x,y,p)=>{const e=p.t2>1||p.t3>1, b=bgOut(p);
   const SE=TR, PE=TE, x0=470, x1=1130, lo=0.4, hi=1.0, xs=v=>x0+(x1-x0)*(v-lo)/(hi-lo), rh=30, y0=40;
   const rows=[['null: one half of the reference reads against the other',`${C('sd_pairs')} pairs`,'null',INK],
               ['main: converted track against the reference, all pairs',`${C('sd_pairs')} pairs`,'main',INK],
-              ['main, single-end pairs',`${C('sd_se_n')} pairs`,'se',SE],
-              ['main, paired-end pairs',`${C('sd_pe_n')} pairs`,'pe',PE],
+              ['main, single-end pairs, before the fix',`${C('sd_se_n')} pairs`,'se',SE],
+              ['main, paired-end pairs, before the fix',`${C('sd_pe_n')} pairs`,'pe',PE],
+              ['main, paired-end pairs, after the mate-aware step',`${C('sd_pe_n')} pairs`,'pe',PE,'sd2_pe'],
+              ['main, single-end pairs, classifier retrained',`${C('sd_se_n')} pairs`,'se',SE,'sd2_se'],
               ['the conversion alone: our reads through the recipe',`${C('sd_pairs')} pairs`,'conv',INK],
               ['the ChIP-Atlas pipeline alone',`${C('sd_pairs')} pairs`,'pipe',INK],
               ['scale: paired-end against single-end references',`${C('sd_pairs')} references`,'lay',MUT],
@@ -1821,12 +1847,12 @@ const verdict=(x,y,p)=>{const e=p.t2>1||p.t3>1, b=bgOut(p);
   s+=LN(xs(0.5),y0-14,xs(0.5),y0+rows.length*rh,ACC,2,'stroke-dasharray="6 4"')+T(xs(0.5),y0-20,'chance','f13b','middle',ACC);
   s+=T((x0+x1)/2,y0+rows.length*rh+38,'median area under the curve, held-out pairs (0.5 = chance)','f13','middle',MUT);
   rows.forEach(([lab,n,k,col],i)=>{const y=y0+i*rh+rh/2;
-    if(i===6) s+=LN(0,y-rh/2,x1,y-rh/2,'#cfccc6',1.2,'stroke-dasharray="3 4"');
+    if(i===8) s+=LN(0,y-rh/2,x1,y-rh/2,'#cfccc6',1.2,'stroke-dasharray="3 4"');
     s+=T(0,y+5,lab,(k==='se'||k==='pe')?'f14b':'f14','start',col===MUT?MUT:col)+T(x0-14,y+5,n,'f13','end',MUT);
-    const a=V('sd_'+k+'_a'), b=V('sd_'+k+'_b');
+    const pre=rows[i][4]||('sd_'+k), a=V(pre+'_a'), b=V(pre+'_b');
     s+=LN(xs(a),y,xs(b),y,col,1.6,'opacity=".5"');
     s+=`<circle cx="${xs(a)}" cy="${y}" r="6.5" fill="#fff" stroke="${col}" stroke-width="2.2"/>`+`<circle cx="${xs(b)}" cy="${y}" r="6.5" fill="${col}"/>`;
-    s+=b>0.93?T(xs(a)-12,y+5,C('sd_'+k+'_b'),'f13b','end',col):T(xs(b)+12,y+5,C('sd_'+k+'_b'),'f13b','start',col);});
+    s+=b>0.93?T(xs(a)-12,y+5,C(pre+'_b'),'f13b','end',col):T(xs(b)+12,y+5,C(pre+'_b'),'f13b','start',col);});
   const ly=y0+rows.length*rh+58;
   s+=`<circle cx="${x0}" cy="${ly-4}" r="6" fill="#fff" stroke="${INK}" stroke-width="2"/>`+T(x0+12,ly+1,`${C('sd_win_a')} kb windows`,'f13','start',MUT);
   s+=`<circle cx="${x0+150}" cy="${ly-4}" r="6" fill="${INK}"/>`+T(x0+162,ly+1,`${C('sd_win_b')} kb windows (value shown)`,'f13','start',MUT);

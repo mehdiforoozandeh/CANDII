@@ -114,7 +114,7 @@ co_fq_gb	22	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall tim
 lk_chip	159	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_atac	10	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_sn	222	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
-rulings_date	2026-12-16	V	PI rulings 1 to 16 of 2026-12-16, rulings 17 to 19 of 2026-12-17 and rulings 20 to 28 of 2026-12-18 are in force
+rulings_date	2026-12-16	V	PI rulings 1 to 16 of 2026-12-16, rulings 17 to 19 of 2026-12-17, rulings 20 to 28 of 2026-12-18 and rulings 29 to 30 of 2026-12-19 are in force
 cap	3	V	At most 3 measurements are kept per cell state x assay
 pool_bam	12,140	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
 pool_bam_dated	11,796	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
@@ -169,8 +169,8 @@ fail_val	1,378	V	1,378 + 6,267 measurements
 fail_test	6,267	V	1,378 + 6,267 measurements
 chk_lo	2	V	The check was designed to fetch its 2 to 5 experiments
 calib	10,742	V	is the 10,742 removed experiments with a BAM-backed copy in the pool
-mirror_tb	1.5	V	12,255 in-scope experiments x 120 MB = about 1.5 TB
-co_bw_mb	120	V	about 120 MB per experiment [one file measured]
+mirror_tb	5.2	V	12,255 in-scope experiments x 425 MB = about 5.2 TB
+co_bw_mb	120	V	about 120 MB per experiment [one file measured; R1]
 co_bw_read	0.1	V	under 0.1 core-hour each to read
 vw_list	5,392	V	The counts are for the 5,392 measurements of the 2026-12-04 build list
 vw_pairs	270	V	| under 0.1 core-hour [m, one file] | under 270 [d] | 1.3 TB [d] |
@@ -214,7 +214,7 @@ gw_below	six	V	all six ChIP-seq pairs are below their noise floor
 gw_atac	3.4	V	(3.4 times genome-wide)
 p_bg_lo	0.8	V	background variance over mean, recipe over reference | 0.8 to 1.4 | decides |
 p_bg_hi	1.4	V	background variance over mean, recipe over reference | 0.8 to 1.4 | decides |
-r20_date	2026-12-18	V	rulings 20 to 28 of 2026-12-18 are in force
+r20_date	2026-12-18	V	rulings 20 to 28 of 2026-12-18 and rulings 29 to 30 of 2026-12-19 are in force
 ho_pass	4	V	Held-out set: 4 of 8 ChIP-seq experiments passed
 ho_n	8	V	Held-out set: 4 of 8 ChIP-seq experiments passed
 f1_pass	4	V	In the first batch, 4 of 6 pairs passed.
@@ -295,3 +295,46 @@ sd_odd_t3	0.536	V	The share of odd bin values among nonzero bins rose from 0.478
 sd_zero_ref	0.172	V	The share of zero bins fell from 0.172 to 0.122
 sd_zero_t3	0.122	V	The share of zero bins fell from 0.172 to 0.122
 sd_chrom	0.756	V	the main median AUC was 0.756
+r29_date	2026-12-19	V	rulings 29 to 30 of 2026-12-19 are in force
+bw_n	34	V	The 34 ChIP-Atlas bigWig files of the conversion check were 123 to 881 MB, median 425 MB
+bw_lo	123	V	The 34 ChIP-Atlas bigWig files of the conversion check were 123 to 881 MB, median 425 MB
+bw_hi	881	V	The 34 ChIP-Atlas bigWig files of the conversion check were 123 to 881 MB, median 425 MB
+bw_med	425	V	The 34 ChIP-Atlas bigWig files of the conversion check were 123 to 881 MB, median 425 MB
+ctl_kept	1,281	V	After the cap, 1,281 of the 11,166 kept ChIP-Atlas measurements are input controls
+ctl_test	786	V	because 786 of the test measurements are ChIP-Atlas controls
+conv_kept	10,935	V	After the drop, 10,935 kept ChIP-Atlas ChIP-seq and control tracks are converted.
+f3_pass	4	V	**4 of 5 pairs passed, and 3 of 4 paired-end pairs.**
+f3_n	5	V	**4 of 5 pairs passed, and 3 of 4 paired-end pairs.**
+f3_pe_pass	3	V	**4 of 5 pairs passed, and 3 of 4 paired-end pairs.**
+f3_pe_n	4	V	**4 of 5 pairs passed, and 3 of 4 paired-end pairs.**
+conv3_pass	13	V	**Conventional ChIP-seq over the three fresh batches: 13 of 15 pairs passed**
+conv3_n	15	V	**Conventional ChIP-seq over the three fresh batches: 13 of 15 pairs passed**
+ctcf_fail	4.26	V	**One fresh paired-end CTCF pair failed** on the real ChIP-Atlas track (4.26 x floor)
+ctl_pass	0	V	**Input controls: 0 of 3 passed with the recipe d, and 1 of 3 with the reference d.**
+ctl_n	3	V	**Input controls: 0 of 3 passed with the recipe d, and 1 of 3 with the reference d.**
+ctl_oracle	1	V	**Input controls: 0 of 3 passed with the recipe d, and 1 of 3 with the reference d.**
+vl_t2	3	V	**Strongly variable read length: track 2 passed on 3 of 3, and the pair on 1 of 3.**
+vl_pass	1	V	**Strongly variable read length: track 2 passed on 3 of 3, and the pair on 1 of 3.**
+vl_bg_a	0.51	V	on the track 3 background ratio (0.51 and 0.63)
+vl_bg_b	0.63	V	on the track 3 background ratio (0.51 and 0.63)
+sd2_pe_a	0.512	V	| main: converted track against reference | paired-end, 9 pairs | 0.681 / 0.872 | 0.512 / 0.521 | 0.991 | 0.437 |
+sd2_pe_b	0.521	V	| main: converted track against reference | paired-end, 9 pairs | 0.681 / 0.872 | 0.512 / 0.521 | 0.991 | 0.437 |
+sd_chr_pe	0.991	V	| main: converted track against reference | paired-end, 9 pairs | 0.681 / 0.872 | 0.512 / 0.521 | 0.991 | 0.437 |
+sd2_chr_pe	0.437	V	| main: converted track against reference | paired-end, 9 pairs | 0.681 / 0.872 | 0.512 / 0.521 | 0.991 | 0.437 |
+sd2_se_a	0.548	V	| main: converted track against reference | single-end, 13 pairs | 0.528 / 0.565 | 0.548 / 0.628 | 0.715 | 0.741 |
+sd2_se_b	0.628	V	| main: converted track against reference | single-end, 13 pairs | 0.528 / 0.565 | 0.548 / 0.628 | 0.715 | 0.741 |
+sd_chr_se	0.715	V	| main: converted track against reference | single-end, 13 pairs | 0.528 / 0.565 | 0.548 / 0.628 | 0.715 | 0.741 |
+sd2_chr_se	0.741	V	| main: converted track against reference | single-end, 13 pairs | 0.528 / 0.565 | 0.548 / 0.628 | 0.715 | 0.741 |
+sd2_conv_a	0.500	V	| conversion alone: track 2 against reference | paired-end | 0.682 / 0.889 | 0.500 / 0.505 | 0.958 | 0.752 |
+sd2_conv_b	0.505	V	| conversion alone: track 2 against reference | paired-end | 0.682 / 0.889 | 0.500 / 0.505 | 0.958 | 0.752 |
+odd_fall	81%	V	The excess share of odd bin values fell by 81% (0.057 to 0.011 at 25 kb windows)
+f3_ctcf_auc	0.77	V	0.77 for the CTCF pair, and 0.92 for the POLR2A pair
+f3_pol_auc	0.92	V	0.77 for the CTCF pair, and 0.92 for the POLR2A pair
+f3_pol_paired	5%	V	the step paired only 5% of the reads
+streams_fail	7	V	Fragment-length streams from the sequence archive failed or stopped early for 7 experiments
+streams_n	11	V	7 of the 11 experiments of the third round took the fallback d
+pilot_n	100	V	**A pilot of about 100 tracks before full scale**
+pilot_ctl	10	V	**About 10 input-control pairs in the pilot**
+vl_n	3	V	**Strongly variable read length: track 2 passed on 3 of 3, and the pair on 1 of 3.**
+cause_ok	2	V	It was confirmed on 2 of 3 paired-end pairs.
+cause_n	3	V	It was confirmed on 2 of 3 paired-end pairs.

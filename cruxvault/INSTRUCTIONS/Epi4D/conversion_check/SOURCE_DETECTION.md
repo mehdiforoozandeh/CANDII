@@ -119,7 +119,7 @@ Inside one experiment, a classifier can learn its converted track. Across experi
 
 ### 4.3 Track level
 
-One feature vector per chromosome, 23 chromosomes per track, LOPO, normalized features (`results/srcdet_chrom_auc.tsv`): main median 0.756 (0.128 to 1.000), paired-end 0.975, single-end 0.739; (a) 0.496; (b) 0.875; (c) 0.773. Raw features: main 0.849. So a classifier that sees a whole chromosome can tell most converted tracks. The pipeline-only control separates at this level too, through nearmask and the depth shares (section 5.3).
+One feature vector per chromosome, 23 chromosomes per track, LOPO, normalized features (`results/srcdet_chrom_auc.tsv`): main median 0.756 (0.128 to 1.000), paired-end 0.975, single-end 0.739; (a) 0.496; (b) 0.875; (c) 0.773. Raw features: main 0.849. (Correction, 2026-12-19: the paired-end and single-end values here and in section 2 were quoted as 0.975 and 0.739; the medians of `results/srcdet_chrom_auc.tsv` over the 9 paired-end and 13 single-end main pairs are 0.9905 and 0.7146, which `MATEFIX.md` section 5 reports as 0.990 and 0.715.) So a classifier that sees a whole chromosome can tell most converted tracks. The pipeline-only control separates at this level too, through nearmask and the depth shares (section 5.3).
 
 ### 4.4 Pairs outside the main set
 
