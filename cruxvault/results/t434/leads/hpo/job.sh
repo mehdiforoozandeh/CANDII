@@ -8,7 +8,8 @@
 #   job.sh predcheck <run> <seed>  one track of a finished run predicted with 2 threads into $W/cores_check,
 #                                  compared with the stored cores of the 6-thread single-process layout
 #   job.sh full <run> <seed>       full training ($W/configs/<run>.json)
-#   job.sh fullscore <run> <seed>  the finished full run on chr1, chr8, chr21 (CPUs / 2 processes of
+#   job.sh fullresume <run> <seed> as full; a finished run exits at once, an unfinished one resumes
+#   job.sh fullscore <run> <seed>  the finished full run on chr8, chr21 (CPUs / 2 processes of
 #                                  2 threads), then scores of the run and of the three stored
 #                                  seeds of the unchanged model -> $W/score/<run>__*.tsv
 # No blind data is read: the split is `val`, the truth cache is the validation cache.
@@ -88,7 +89,7 @@ for f in sorted(glob.glob(new + "/*.h5")):
 open(out, "w").write("\n".join(res) + "\n"); print("\n".join(res))
 PY
     ;;
-  full)
+  full|fullresume)
     train
     cp "$RUN/run.json" "$W/score/$RUNNAME.run.json" ;;
   fullscore)
@@ -99,21 +100,21 @@ PY
     for w in $(seq 0 $((P - 1))); do
       ( for i in $(seq "$w" "$P" $((N - 1))); do
           python -m tools.t434.core predict --kit "$KIT" --run "$RUN" --tables "$T13" \
-            --evalset "$EV" --split val --targets "$TG" --task-id "$i" --chroms chr1,chr8,chr21 \
+            --evalset "$EV" --split val --targets "$TG" --task-id "$i" --chroms chr8,chr21 \
             --out "$W/cores" || echo "PREDICT FAILED task $i"
         done ) > "$W/logs/${RUNNAME}_s${SEED}_predict_$w.log" 2>&1 &
     done
     wait
     lap predict
     export OMP_NUM_THREADS="$CPUS"
-    python "$W/code/score_trial.py" "$KIT" "$TG" chr1,chr8,chr21 \
+    python "$W/code/score_trial.py" "$KIT" "$TG" chr8,chr21 \
       "$W/cores/$RUNNAME/seed$SEED/val" "$W/score/${RUNNAME}__s$SEED.tsv"
     for k in 0 1 2; do
       [ -s "$W/score/base_full__s$k.tsv" ] || python "$W/code/score_trial.py" "$KIT" "$TG" \
-        chr1,chr8,chr21 "/scratch/mforooz/t434/cores/base_mm_nd_trainonly/seed$k/val" \
+        chr8,chr21 "/scratch/mforooz/t434/cores/base_mm_nd_trainonly/seed$k/val" \
         "$W/score/base_full__s$k.tsv"
     done
     lap score ;;
-  *) echo "mode must be smoke, trial, long, predcheck, full or fullscore" >&2; exit 2 ;;
+  *) echo "mode must be smoke, trial, long, fullresume, predcheck, full or fullscore" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"

@@ -16,7 +16,7 @@
   },
   "fullscore": {
    "cpus": 12,
-   "time": "4:00:00"
+   "time": "3:30:00"
   },
   "predcheck": {
    "cpus": 2,
@@ -25,6 +25,10 @@
   "long": {
    "cpus": 6,
    "time": "3:00:00"
+  },
+  "fullresume": {
+   "cpus": 12,
+   "time": "7:00:00"
   }
  }
 }

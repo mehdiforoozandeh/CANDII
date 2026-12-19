@@ -262,7 +262,7 @@ def ssh(cmd: str, check: bool = True) -> str:
 
 
 def submit(name: str, trial: str, seed: int, kind: str, cfg: dict | None, dry: bool,
-           depend: str = "", tl: str = "") -> str:
+           depend: str = "", tl: str = "", dep_type: str = "afterok") -> str:
     """Reserve, write the config, sbatch. Every argument is made by this script."""
     if not NAME_RE.match(name) or not TRIAL_RE.match(trial) or kind not in RES["kinds"] \
             or not isinstance(seed, int) or not re.fullmatch(r"[0-9]*", depend):
@@ -276,10 +276,10 @@ def submit(name: str, trial: str, seed: int, kind: str, cfg: dict | None, dry: b
         sys.exit(f"refused: the job name {name} is already in a JOBS.tsv")
     if reserved() + cap > BUDGET:
         raise Rejected(f"budget: {reserved():.1f} reserved + {cap} would pass {BUDGET:.0f} CPU-h")
-    run = f"{trial}_full" if kind in ("full", "fullscore") else trial
+    run = f"{trial}_full" if kind in ("full", "fullscore", "fullresume") else trial
     line = (f"sbatch --parsable --account=def-maxwl --gres=none --export=ALL --exclude={EXCL} "
             f"--job-name={name} --cpus-per-task={cpus} --mem={cpus * 4000}M --time={tl} "
-            + (f"--dependency=afterok:{depend} " if depend else "")
+            + (f"--dependency={dep_type}:{depend} " if depend else "")
             + f"--output={W}/logs/%x_%j.out {W}/code/job.sh {kind} {run} {seed}")
     if dry:
         print(f"DRY (+{cap} CPU-h, reserved {reserved():.1f}) {line}")
@@ -426,6 +426,9 @@ def cmd_round(a):
 
 
 def cmd_full(a):
+    """Full 20,000-step run of a trial's config, a chained resume job (afterany: resumes from the
+    checkpoint if the first job timed out, exits at once if the run is done) and the scoring
+    job (afterok of the resume job)."""
     src = [r for r in rows(TRIALS) if r["trial"] == a.trial and r["kind"] == "trial"]
     if len(src) != 1:
         sys.exit(f"no trial {a.trial}")
@@ -433,10 +436,17 @@ def cmd_full(a):
     n, ratio = check_ceilings(p)
     name = f"t434_hpo_full_{a.trial}_s{a.seed}"
     jid = submit(name, a.trial, a.seed, "full", build_config(p, FULL_WINDOWS), a.dry_run)
-    if jid not in ("DRY", "SUBMIT_FAILED"):
+    if jid in ("DRY", "SUBMIT_FAILED"):
+        if a.dry_run:
+            submit(f"t434_hpo_fullresume_{a.trial}_s{a.seed}", a.trial, a.seed, "fullresume", None, True)
+            submit(f"t434_hpo_fullscore_{a.trial}_s{a.seed}", a.trial, a.seed, "fullscore", None, True)
+        return
+    record_trial(a.trial, src[0]["round"], src[0]["agent"], a.seed, "full", p, n, ratio, name)
+    j2 = submit(f"t434_hpo_fullresume_{a.trial}_s{a.seed}", a.trial, a.seed, "fullresume", None,
+                False, depend=jid, dep_type="afterany")
+    if j2.isdigit():
         submit(f"t434_hpo_fullscore_{a.trial}_s{a.seed}", a.trial, a.seed, "fullscore", None, False,
-               depend=jid)
-        record_trial(a.trial, src[0]["round"], src[0]["agent"], a.seed, "full", p, n, ratio, name)
+               depend=j2)
 
 
 GROUP_FILE = REPO / "cruxvault/results/t434/room_diag/availability_noceil_w0.625.tsv"
