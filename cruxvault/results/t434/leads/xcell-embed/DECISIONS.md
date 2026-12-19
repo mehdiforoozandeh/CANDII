@@ -87,3 +87,16 @@ result existed.
    submission command.** The command was `bash submit_full.sh` (five `sbatch` calls on Fir over
    ssh). No part of it ran. I did not retry it by another route. The parent agent or the PI must
    run it or allow it.
+
+9. **2026-12-19. The PI ran `bash submit_full.sh`; the chain finished and was verified from its
+   files before any table was built.** Training: `DONE` holds 160000, no `CAPPED`, `run.json` has
+   `done: true`, 20,000 steps, 5 h 9 min of training on one node, no resume. The audit of the run
+   passed (every embedding row was trained; the least-used row had 3.8% of windows). 43 finished
+   cores with the own row, 43 with the unknown row, 43 score files, each with all five variants.
+   Used: about 112 CPU-h of 168.4 reserved (`sacct` elapsed times).
+
+10. **2026-12-19. The verdict uses only the two sets that the rule names (all 43, the 21
+    rich-cell experiments) and the two measures of the yardstick.** `analyze.py` also prints mark
+    groups, the other 22 experiments and four secondary measures. These are reported as
+    exploratory, because 14 subsets by 2 measures by 3 contrasts give 84 tests and the rule was
+    written for two sets.

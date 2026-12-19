@@ -1,3 +1,8 @@
 name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_xcell-embed_smoke	fir	11612160		12	0:30:00	6.0	2026-12-18T22:12:52Z
 t434_xcell-embed_smoke_check	fir	11616764		2	0:12:00	0.4	2026-12-18T22:45:31Z
+t434_xcell-embed_train_s0	fir	11617297		12	8:00:00	96.0	2026-12-18T22:47:43Z
+t434_xcell-embed_derive	fir	11617301		2	0:10:00	0.3	2026-12-18T22:47:46Z
+t434_xcell-embed_predict_own	fir	11617305	0-42%12	2	0:22:00	31.5	2026-12-18T22:47:47Z
+t434_xcell-embed_predict_unknown	fir	11617309	0-42%12	2	0:22:00	31.5	2026-12-18T22:47:50Z
+t434_xcell-embed_score	fir	11617314	0-3	2	0:20:00	2.7	2026-12-18T22:47:52Z

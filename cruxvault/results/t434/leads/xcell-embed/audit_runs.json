@@ -1,0 +1,298 @@
+{
+ "tables": {
+  "tables": "/project/6014832/mforooz/ONION/tables/eic_v1_3",
+  "evalset": "/project/6014832/mforooz/ONION/eval/eic_v1_3/evalset.json",
+  "evalset_tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+  "n_cells": 51,
+  "index": {
+   "C01": 1,
+   "C02": 2,
+   "C03": 3,
+   "C04": 4,
+   "C05": 5,
+   "C06": 6,
+   "C07": 7,
+   "C08": 8,
+   "C09": 9,
+   "C10": 10,
+   "C11": 11,
+   "C12": 12,
+   "C13": 13,
+   "C14": 14,
+   "C15": 15,
+   "C16": 16,
+   "C17": 17,
+   "C18": 18,
+   "C19": 19,
+   "C20": 20,
+   "C21": 21,
+   "C22": 22,
+   "C23": 23,
+   "C24": 24,
+   "C25": 25,
+   "C26": 26,
+   "C27": 27,
+   "C28": 28,
+   "C29": 29,
+   "C30": 30,
+   "C31": 31,
+   "C32": 32,
+   "C33": 33,
+   "C34": 34,
+   "C35": 35,
+   "C36": 36,
+   "C37": 37,
+   "C38": 38,
+   "C39": 39,
+   "C40": 40,
+   "C41": 41,
+   "C42": 42,
+   "C43": 43,
+   "C44": 44,
+   "C45": 45,
+   "C46": 46,
+   "C47": 47,
+   "C48": 48,
+   "C49": 49,
+   "C50": 50,
+   "C51": 51
+  },
+  "scored_cells": {
+   "C02": {
+    "id": 2,
+    "scored_items": 63,
+    "training_assays": 7
+   },
+   "C03": {
+    "id": 3,
+    "scored_items": 31,
+    "training_assays": 7
+   },
+   "C04": {
+    "id": 4,
+    "scored_items": 31,
+    "training_assays": 6
+   },
+   "C09": {
+    "id": 9,
+    "scored_items": 31,
+    "training_assays": 6
+   },
+   "C10": {
+    "id": 10,
+    "scored_items": 31,
+    "training_assays": 5
+   },
+   "C12": {
+    "id": 12,
+    "scored_items": 62,
+    "training_assays": 10
+   },
+   "C13": {
+    "id": 13,
+    "scored_items": 31,
+    "training_assays": 7
+   },
+   "C16": {
+    "id": 16,
+    "scored_items": 32,
+    "training_assays": 4
+   },
+   "C17": {
+    "id": 17,
+    "scored_items": 128,
+    "training_assays": 23
+   },
+   "C18": {
+    "id": 18,
+    "scored_items": 62,
+    "training_assays": 19
+   },
+   "C20": {
+    "id": 20,
+    "scored_items": 58,
+    "training_assays": 8
+   },
+   "C23": {
+    "id": 23,
+    "scored_items": 128,
+    "training_assays": 26
+   },
+   "C24": {
+    "id": 24,
+    "scored_items": 62,
+    "training_assays": 12
+   },
+   "C25": {
+    "id": 25,
+    "scored_items": 80,
+    "training_assays": 9
+   },
+   "C27": {
+    "id": 27,
+    "scored_items": 124,
+    "training_assays": 19
+   },
+   "C29": {
+    "id": 29,
+    "scored_items": 31,
+    "training_assays": 6
+   },
+   "C31": {
+    "id": 31,
+    "scored_items": 57,
+    "training_assays": 8
+   },
+   "C32": {
+    "id": 32,
+    "scored_items": 96,
+    "training_assays": 19
+   },
+   "C34": {
+    "id": 34,
+    "scored_items": 31,
+    "training_assays": 10
+   },
+   "C36": {
+    "id": 36,
+    "scored_items": 31,
+    "training_assays": 7
+   },
+   "C37": {
+    "id": 37,
+    "scored_items": 57,
+    "training_assays": 3
+   },
+   "C45": {
+    "id": 45,
+    "scored_items": 58,
+    "training_assays": 4
+   },
+   "C46": {
+    "id": 46,
+    "scored_items": 128,
+    "training_assays": 19
+   },
+   "C47": {
+    "id": 47,
+    "scored_items": 57,
+    "training_assays": 4
+   },
+   "C48": {
+    "id": 48,
+    "scored_items": 44,
+    "training_assays": 4
+   }
+  },
+  "checks": {
+   "served": {
+    "pass": true,
+    "unknown_cells": [],
+    "missing_measurements": []
+   },
+   "no_leak": {
+    "pass": true,
+    "scored_train_rows": []
+   }
+  }
+ },
+ "runs": [
+  {
+   "run": "/scratch/mforooz/t434/leads/xcell-embed/runs/base_mm_nd_cellemb/seed0",
+   "seed": 0,
+   "checks": {
+    "config": {
+     "pass": true,
+     "problems": []
+    },
+    "trained": {
+     "pass": true,
+     "untrained_rows": [],
+     "share": {
+      "unknown": 0.054113,
+      "C02": 0.066423,
+      "C03": 0.061468,
+      "C04": 0.106575,
+      "C09": 0.048413,
+      "C10": 0.105809,
+      "C12": 0.049361,
+      "C13": 0.096579,
+      "C16": 0.068359,
+      "C17": 0.072294,
+      "C18": 0.050006,
+      "C20": 0.062586,
+      "C23": 0.04231,
+      "C24": 0.050791,
+      "C25": 0.053706,
+      "C27": 0.075151,
+      "C29": 0.078654,
+      "C31": 0.038148,
+      "C32": 0.072666,
+      "C34": 0.075056,
+      "C36": 0.054804,
+      "C37": 0.074073,
+      "C45": 0.097209,
+      "C46": 0.066223,
+      "C47": 0.086385,
+      "C48": 0.125738
+     },
+     "share_min_all_rows": 0.038148
+    }
+   },
+   "windows_per_row": {
+    "unknown": 3110,
+    "1": 3067,
+    "C02": 3041,
+    "C03": 3055,
+    "C04": 3001,
+    "5": 3021,
+    "6": 3139,
+    "7": 2996,
+    "8": 3022,
+    "C09": 2998,
+    "C10": 3036,
+    "11": 3117,
+    "C12": 3064,
+    "C13": 2992,
+    "14": 3026,
+    "15": 3017,
+    "C16": 3082,
+    "C17": 3121,
+    "C18": 3134,
+    "19": 3030,
+    "C20": 3097,
+    "21": 3110,
+    "22": 3110,
+    "C23": 3085,
+    "C24": 3082,
+    "C25": 3055,
+    "26": 3225,
+    "C27": 3071,
+    "28": 3057,
+    "C29": 3156,
+    "30": 3093,
+    "C31": 3070,
+    "C32": 3173,
+    "33": 3067,
+    "C34": 3106,
+    "35": 2996,
+    "C36": 3093,
+    "C37": 3033,
+    "38": 3083,
+    "39": 3192,
+    "40": 3045,
+    "41": 3092,
+    "42": 3089,
+    "43": 2994,
+    "44": 3105,
+    "C45": 3007,
+    "C46": 3065,
+    "C47": 3106,
+    "C48": 3107,
+    "49": 3232,
+    "50": 2990,
+    "51": 3145
+   }
+  }
+ ]
+}
