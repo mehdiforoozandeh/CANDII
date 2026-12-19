@@ -2,6 +2,7 @@
 # Job body of the miniCANDI hyperparameter search. Runs on Fir from
 # /scratch/mforooz/t434/leads/hpo/code; submitted only by gate.py. Writes only under $W.
 #   job.sh smoke <run> <seed>      300-step training of the base config, 3 targets on chr21, scores
+#   job.sh long <run> <seed>       same as trial, with a config of 5,000 steps (the proxy test)
 #   job.sh trial <run> <seed>      proxy training ($W/configs/<run>.json), all 43 validation
 #                                  targets on chr21 (one process), scores -> $W/score/<run>.tsv
 #   job.sh predcheck <run> <seed>  one track of a finished run predicted with 2 threads into $W/cores_check,
@@ -46,7 +47,7 @@ train() {
   lap train
 }
 case "$MODE" in
-  smoke|trial)
+  smoke|trial|long)
     TG=$W/code/targets.tsv; [ "$MODE" = smoke ] && TG=$W/code/targets_smoke.tsv
     train
     # prediction: CPUS/2 processes of 2 threads, each takes every P-th target (same code path and
@@ -113,6 +114,6 @@ PY
         "$W/score/base_full__s$k.tsv"
     done
     lap score ;;
-  *) echo "mode must be smoke, trial, predcheck, full or fullscore" >&2; exit 2 ;;
+  *) echo "mode must be smoke, trial, long, predcheck, full or fullscore" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"

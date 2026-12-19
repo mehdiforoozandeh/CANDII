@@ -63,6 +63,7 @@ RES = json.loads((HERE / "resources.json").read_text())
 PROXY_WINDOWS = RES["proxy_windows"]
 FULL_WINDOWS = 160000
 SMOKE_WINDOWS = 2400
+LONG_WINDOWS = 40000
 MAX_REQUEST_BYTES = 4096
 TRIAL_RE = re.compile(r"^(r[0-9]{1,2}_[0-9]{1,3}|smoke_[0-9]{1,2})$")
 NAME_RE = re.compile(r"^t434_hpo_[a-z0-9_]{1,40}$")
@@ -344,6 +345,20 @@ def cmd_predcheck(a):
     submit(f"t434_hpo_predcheck_{trial}", trial, 0, "predcheck", None, a.dry_run)
 
 
+def cmd_long(a):
+    """The config of an earlier trial (or r0_1 = base) trained for 5,000 steps: a test of the proxy."""
+    src = [r for r in rows(TRIALS) if r["trial"] == a.source and r["kind"] == "trial"]
+    if len(src) != 1:
+        sys.exit(f"no trial {a.source}")
+    p = validate_params(json.loads(src[0]["params_json"]))
+    n, ratio = check_ceilings(p)
+    trial = f"r{a.round}_{next_n(a.round)}"
+    name = f"t434_hpo_{trial}"
+    jid = submit(name, trial, 0, "long", build_config(p, LONG_WINDOWS), a.dry_run)
+    if jid != "DRY":
+        record_trial(trial, a.round, f"long_of_{a.source}", 0, "trial5k", p, n, ratio, name)
+
+
 def cmd_base(a):
     n, ratio = check_ceilings({})
     trial = f"r0_{next_n(0)}"
@@ -417,7 +432,7 @@ GROUPS = ("sharp active", "broad active", "repressive", "accessibility")
 def cmd_collect(a):
     """Fetch the per-trial score tables and build scores_round<K>.tsv."""
     grp = {r["experiment"]: r["group"] for r in rows(GROUP_FILE)}
-    tr = [r for r in rows(TRIALS) if r["round"] == str(a.round) and r["kind"] == "trial"]
+    tr = [r for r in rows(TRIALS) if r["round"] == str(a.round) and r["kind"] in ("trial", "trial5k")]
     if not tr:
         sys.exit("no trial in this round")
     (HERE / "score").mkdir(exist_ok=True)
@@ -555,6 +570,9 @@ def main():
     s.set_defaults(fn=cmd_smoke)
     s = sub.add_parser("predcheck"); s.add_argument("--trial", required=True)
     s.add_argument("--dry-run", action="store_true"); s.set_defaults(fn=cmd_predcheck)
+    s = sub.add_parser("long"); s.add_argument("--source", required=True)
+    s.add_argument("--round", type=int, required=True)
+    s.add_argument("--dry-run", action="store_true"); s.set_defaults(fn=cmd_long)
     s = sub.add_parser("base"); s.add_argument("--seed", type=int, required=True)
     s.add_argument("--dry-run", action="store_true"); s.set_defaults(fn=cmd_base)
     s = sub.add_parser("round"); s.add_argument("--round", type=int, required=True)

@@ -9,3 +9,10 @@ r1_5	1	agent0	0	trial	660b45a912850122	1003673	1.175	t434_hpo_r1_5	{"n_levels": 
 r1_6	1	agent0	0	trial	6dbdd0becfa17e35	993615	1.000	t434_hpo_r1_6	{"mask_prob_hi": 0.9, "mask_prob_lo": 0.4}
 r1_7	1	agent0	0	trial	621f335ec23a1821	983731	0.934	t434_hpo_r1_7	{"film_placement": "all"}
 r1_8	1	agent0	0	trial	276abe28af6ac263	1420641	1.255	t434_hpo_r1_8	{"param_budget": 1400000.0}
+r0_3	0	base	2	trial	44136fa355b3678a	993615	1.000	t434_hpo_r0_3	{}
+r2_1	2	agent0	0	trial	303131ed2561c779	1420641	1.255	t434_hpo_r2_1	{"lr": 0.002, "param_budget": 1400000.0}
+r2_2	2	agent0	0	trial	d6b55f12ea8dd5ba	1377479	1.164	t434_hpo_r2_2	{"lr": 0.002, "n_attn_layers": 3, "param_budget": 1400000.0}
+r2_3	2	agent0	0	trial	249baed449c792ec	993615	1.000	t434_hpo_r2_3	{"lr": 0.003}
+r2_4	2	agent0	0	trial	62daf03879dd0e34	1420641	1.255	t434_hpo_r2_4	{"lr": 0.002, "param_budget": 1450000.0, "weight_decay": 0.05}
+r2_5	2	long_of_r0_1	0	trial5k	44136fa355b3678a	993615	1.000	t434_hpo_r2_5	{}
+r2_6	2	long_of_r2_1	0	trial5k	303131ed2561c779	1420641	1.255	t434_hpo_r2_6	{"lr": 0.002, "param_budget": 1400000.0}

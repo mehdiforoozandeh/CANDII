@@ -82,3 +82,26 @@ Base seed 0: 0.5052; base seed 1: 0.5131; sigma 0.0056; a win is above 0.5052 + 
 | r1_7 | covariates at every site | 0.4992 | -0.006 | 0.232 | -0.220 | tie |
 | r1_5 | 3 levels | 0.4948 | -0.010 | 0.077 | -0.185 | tie (lower) |
 | r1_4 | kernel 9 | 0.4889 | -0.016 | 0.230 | -0.177 | lower, beyond noise |
+
+## Caution on the proxy, and the earlier full-length test of a bigger model
+A 2,500-step proxy favors settings that learn faster (a higher learning rate, a larger model). That advantage can vanish at 20,000 steps.
+The earlier full-length test (lead on a bigger model, `cruxvault/results/t434/leads/bigger-model/RESULT.md`, branch `origin/exp/t434-lead-bigger-model`): a model of 4,005,705 parameters, one seed, 20,000 steps, tied with the three seeds of the base model on the pilot board (projected board value 0.2830 against 0.2731 to 0.3050). Its linear correlation was +0.002 above the base (seed noise 0.006) and its held-out loss was equal (1.2487 against 1.2498 to 1.2511).
+This does not agree with my proxy result for 1.4 million parameters (+0.024 correlation at 2,500 steps). The two tests differ in size and in length, but the proxy gain from size is the kind that can vanish at full length. So I test the proxy itself in round 2: the base and the 1.4 million parameters + learning rate 0.002 setting, each at 5,000 steps (the base is compared with the 2,500-step base and the 5,000-step gain with the 2,500-step gain).
+
+## Round 2 plan (written before any round 2 score)
+Rankings: every table from here on gives the correlation-only ranking and the ranking with the squared-error guard, the guard judged against three base seeds (seed 2 is run in this round; the guard threshold is the larger of 0.1 and 3 times the standard deviation of the three base seeds in that group).
+Budget, reserved: so far 176.8; base seed 2, 12.0; four trials, 4 x 12.0 = 48.0; two 5,000-step runs, 2 x 18.0 = 36.0; total 272.8. Finals 216.0 (2 full runs 168.0 + scoring 48.0). Sum 488.8 of 500. The trial limit is now 2:00 (12 CPU-h; round 1 took at most 1:26).
+| trial | setting | reason (before the score) |
+|---|---|---|
+| base seed 2 | none | third noise point for the proxy score and for the squared-error guard |
+| r2_1 | 1.4M parameters + learning rate 0.002 | the two largest correlation gains of round 1 together; do they add up |
+| r2_2 | r2_1 + 3 transformer layers | the third gain on top, to see whether the gains add up |
+| r2_3 | learning rate 0.003 | the learning-rate gain (0.002) may continue; a short proxy may over-reward it |
+| r2_4 | 1.45M parameters + learning rate 0.002 + weight decay 0.05 | weight decay was the one setting that kept the repressive squared error at the base level; does it repair the cost of the other two |
+| r2_5 | base, 5,000 steps | proxy test: reference of the length test |
+| r2_6 | r2_1 setting, 5,000 steps | proxy test: does the gain of r2_1 over the base persist at twice the length |
+I dropped the combination of 1.4M and 3 layers (it is covered by r2_2) and the 4-layer test.
+
+Prediction layout check (job 11782320, `score/r0_1.predcheck.txt`): one chr21 track predicted with 2 threads in the 3-process layout equals the stored 6-thread single-process core exactly (1,868,399 bins; maximum absolute difference 0, correlation 1.00000000). So the layout change moves no score, and round 0 and later rounds are comparable. One track only.
+
+Submitted (names t434_hpo_<id>): base seed 2 = r0_3 (job 11783211); r2_1 1.4M + lr 0.002 (11783217); r2_2 = r2_1 + 3 layers, 1,377,479 parameters (11783225); r2_3 lr 0.003 (11783231); r2_4 (11783234); r2_5 base 5,000 steps (11783241); r2_6 r2_1 setting 5,000 steps (11783247). Note: r2_4 asked for 1.45M, but the width fit gives the same model as r2_1 (1,420,641 parameters), so r2_4 is r2_1 plus weight decay 0.05. Reserved total 272.8 of 500.
