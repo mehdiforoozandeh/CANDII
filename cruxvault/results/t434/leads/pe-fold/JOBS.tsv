@@ -1,0 +1,10 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_pe-fold_pe0_average	fir	RESERVED	-	4	0:30:00	2.00	-
+t434_pe-fold_pe0_verify	fir	RESERVED	-	1	0:15:00	0.25	-
+t434_pe-fold_pe0_train_s0	fir	RESERVED	-	12	7:00:00	84.00	-
+t434_pe-fold_ridge	fir	RESERVED	0-1	7	0:45:00	10.50	-
+t434_pe-fold_core	fir	RESERVED	0-5	2	1:30:00	18.00	-
+t434_pe-fold_score_rec	fir	RESERVED	-	3	0:40:00	2.00	-
+t434_pe-fold_score_cap	fir	RESERVED	-	3	0:40:00	2.00	-
+t434_pe-fold_oldprox_rec	fir	RESERVED	-	3	0:15:00	0.75	-
+t434_pe-fold_oldprox_cap	fir	RESERVED	-	3	0:15:00	0.75	-

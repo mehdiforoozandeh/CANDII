@@ -1,0 +1,12 @@
+target	assay	cell	mark_group	track	run_type	depth_reads	scored
+ENCSR851EBF.pooled.uniform.base	ATAC-seq	C20	accessibility	C20M01	paired-ended	37024952	1
+ENCSR499RMZ.pooled.uniform.base	H2AFZ	C25	sharp_active	C25M03	mixed	80673800	1
+ENCSR474VGQ.pooled.uniform.base	H3K27me3	C25	repressive	C25M17	mixed	68791017	1
+ENCSR835YBD.pooled.uniform.base	H3K36me3	C25	broad_active	C25M18	mixed	60955585	1
+ENCSR847UJW.pooled.uniform.base	H3K79me2	C25	broad_active	C25M25	mixed	84117584	1
+ENCSR790QWJ.pooled.uniform.base	H4K20me1	C25	broad_active	C25M32	mixed	64960403	1
+ENCSR559IFS.pooled.uniform.base	H2AFZ	C31	sharp_active	C31M03	paired-ended	96769702	1
+ENCSR562JTY.pooled.uniform.base	H3K36me3	C31	broad_active	C31M18	paired-ended	105976072	1
+ENCSR692HIO.pooled.uniform.base	H3K4me2	C31	sharp_active	C31M21	paired-ended	100559554	1
+ENCSR327OGS.pooled.uniform.base	H3K9ac	C31	sharp_active	C31M26	mixed	68351386	1
+ENCSR210NKB.pooled.uniform.base	ATAC-seq	C45	accessibility	C45M01	paired-ended	71899930	1
