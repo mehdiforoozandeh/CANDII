@@ -1,7 +1,8 @@
 # A staged DNA encoder with max pooling: design, rule and result
 
 Status on 2026-12-19: sections 2 to 5 (earlier evidence, design, cost, decision rule) were written
-and committed before any score existed. Sections 1 and 6 to 9 are filled after the run.
+and committed before any score existed. Sections 1 and 6 to 9 were written after the run. The
+squared-error numbers are provisional (section 9, first item).
 
 Terms. The **DNA encoder** is the part of miniCANDI that turns the one-hot DNA of a window (25,600
 bases) into one feature vector per 25 bp bin. The **base encoder** is the encoder of the unchanged
@@ -15,7 +16,14 @@ acetylation marks and H2A.Z, repressive marks, accessibility.
 
 ## 1. The answer in three sentences
 
-_To be written after the run._
+The staged encoder did not add value by the rule written before the scores: on the 43 validation
+experiments the correlation with the observed track changed by -0.002 (seed noise 0.005) at 25 bp
+and by -0.006 (seed noise 0.010) at 1 kb, and no mark group gained. The diagnostic for the
+hypothesis found no gain in sharp marks or inside peaks; the one sign in the hypothesized direction
+is a gain of +0.009 in cell types with few training assays, which a loss of -0.014 in rich cell
+types cancels. Pooling late and with a maximum, in the form that Borzoi and AlphaGenome use, does
+not make the DNA input useful to this model at this size, so the base encoder stays; this is one
+seed and it gives a direction, not a measured effect.
 
 ## 2. What was already measured about the DNA input
 
@@ -151,16 +159,157 @@ is larger than any gain this test can show. It is the next step only if the rule
 
 ## 6. Result
 
-_To be written after the run._
+Run: seed 0, 20,000 steps, 160,000 windows, 1,018,783 parameters, no resume, 17,143 s of training
+on 12 CPUs (0.86 s a step; `run_dnaenc_s0.json`). The baseline seeds took 0.34, 0.49 and 0.95 s a
+step on their nodes, so the node hides the encoder's cost; the network-only factor on one Fir
+node was 1.20 (`time_step.json`). All 43 experiments were predicted and scored. Tables:
+`summary.tsv`, `verdict.tsv`, `by_experiment.tsv`, built by `analyze.py` from the 43 files in
+`score/`.
+
+Gain: the staged run minus the mean of baseline seeds 0, 1 and 2, averaged over the experiments
+of the set. SE: over experiments. Correlation: higher is better. Log of squared error over
+variance: lower is better; +0.10 is about 10% more squared error.
+
+### 6.1 The rule
+
+| Rule | Set | Value | Seed noise | Result |
+|---|---|---|---|---|
+| 1. Correlation gain above 2 x seed noise | All 43 | -0.0022 | 0.0052 | fails |
+| 2. No group loses more than 2 x seed noise in correlation | 5 mark groups | largest loss -0.0152 (other acetylation marks and H2A.Z, seed noise 0.0085) | | holds |
+| 3. No group loses more than 5% in squared error outside 2 x seed noise | Repressive (6) | +0.100 | 0.018 | fails (provisional, section 9) |
+| 3. | The four other groups | | | holds |
+
+Rule 1 fails and no mark group gains above 2 times its seed noise. **Verdict: no value.**
+18 of 43 experiments have a higher correlation with the staged encoder.
+
+### 6.2 The comparison, all 43 experiments
+
+| Measure | Baseline, mean of 3 seeds | Staged encoder | Gain | SE | Seed noise |
+|---|---|---|---|---|---|
+| Correlation, 25 bp | 0.5610 | 0.5588 | -0.0022 | 0.0036 | 0.0052 |
+| Correlation, 1 kb | 0.6902 | 0.6841 | -0.0061 | 0.0034 | 0.0099 |
+| Log squared error over variance, 25 bp | +0.055 | +0.130 | +0.075 | 0.036 | 0.247 |
+| Log squared error over variance, 1 kb | +0.020 | +0.115 | +0.095 | 0.045 | 0.295 |
+| Rank correlation, 25 bp | 0.1903 | 0.1972 | +0.0069 | 0.0036 | 0.0265 |
+| Held-out loss of training (count likelihood, 128 windows) | 1.2511, 1.2501, 1.2498 | 1.2517 | | | |
+
+Every row is a tie. The three seed pairs behind the seed noise of the first row: -0.0013, +0.0039,
++0.0052.
+
+Second route for the headline. Each chromosome apart: chr8 -0.0013 (seed noise 0.0050), chr21
+-0.0039 (seed noise 0.0059). The paired difference with baseline seed 0, which shares the start
+and the batches: -0.0014. The rank correlation and the held-out loss do not use the rendered
+height. All agree that there is no gain.
+
+### 6.3 By mark group, 25 bp
+
+| Group (n) | Correlation: baseline | Gain | SE | Seed noise | Log squared error: gain | SE | Seed noise |
+|---|---|---|---|---|---|---|---|
+| Sharp active (12) | 0.703 | -0.0022 | 0.0026 | 0.0032 | +0.227 | 0.074 | 0.142 |
+| Broad active (13) | 0.518 | -0.0022 | 0.0067 | 0.0064 | -0.028 | 0.058 | 0.774 |
+| Other acetylation marks and H2A.Z (11) | 0.608 | -0.0152 | 0.0063 | 0.0085 | +0.031 | 0.044 | 0.049 |
+| Repressive (6) | 0.274 | +0.0079 | 0.0082 | 0.0484 | +0.100 | 0.112 | 0.018 |
+| Accessibility (1) | 0.623 | +0.079 | none | 0.210 | -0.077 | none | 0.089 |
+
+No group gains in correlation. The other acetylation marks lose 1.8 times their seed noise
+(2.4 SE). The one accessibility experiment is inside its own seed noise, which is very large.
+
+### 6.4 The diagnostic for the hypothesis
+
+| Where motif-level information should help | Measure | Gain | SE | Seed noise | Reading |
+|---|---|---|---|---|---|
+| (a) Sharp active and accessibility (13) | Correlation, 25 bp | +0.0040 | 0.0067 | 0.0182 | no gain |
+| (a) Broad active and repressive (19), the contrast | Correlation, 25 bp | +0.0010 | 0.0053 | 0.0159 | no gain, and no contrast with the row above |
+| (b) Inside the top 5% of observed bins, all 43 | Correlation | -0.0055 | 0.0032 | 0.0053 | no gain |
+| (b) The same, sharp active and accessibility (13) | Correlation | +0.0032 | 0.0067 | 0.0182 | no gain |
+| (b) Share of the top 5% observed bins that are in the top 5% predicted, all 43 | Share | +0.0065 | 0.0028 | 0.0111 | no gain |
+| (c) Cell types with 12 or fewer training assays (22) | Correlation, 25 bp | +0.0085 | 0.0046 | 0.0038 | a gain of 2.2 times the seed noise, 1.8 SE |
+| (c) Cell types with more than 12 training assays (21) | Correlation, 25 bp | -0.0135 | 0.0045 | 0.0080 | a loss of 1.7 times the seed noise, 3.0 SE |
+
+The hypothesis asked for (a), (b) and (c) to point the same way. (a) and (b) show nothing. (c)
+points the hypothesized way: the staged encoder helps a little where the model has few measured
+assays and hurts where it has many. The two effects cancel on the 43. At 1 kb the gain of the
+low-assay set is +0.003 (seed noise 0.013), so the sign does not hold at the coarser scale. I read
+(c) as a weak direction that one seed cannot confirm.
+
+### 6.5 Peak height
+
+The staged run predicts taller peaks than baseline seed 0: the mean of the top 1% of core values
+is 26% higher (median over experiments) and the median best slope (the multiplier of the
+prediction that fits the observed track; 1 is the right height) is 0.67 against 1.01. This is the
+source of the squared-error losses in section 6.3. See section 9, first item, before using it.
 
 ## 7. What this means for the recipe (proposal)
 
-_To be written after the run._
+- **No recipe change.** The key `dna_encoder` stays off. The code is behind the flag, the
+  unchanged model is bit-identical, and the tests are in place if a later test wants the encoder.
+- **On the PI's hypothesis.** The test separates two readings of the earlier nulls. Reading 1: the
+  DNA adds little beyond the counts of the same cell and the cross-cell average. Reading 2: the
+  base encoder discards the motif information by averaging first. A miniature of the reference
+  design that keeps base resolution through two stages and pools with a maximum gave no gain, so
+  this run supports reading 1 at this model size and this amount of training. It does not show
+  that a large sequence model would add nothing: the sources use encoders more than a thousand
+  times larger, trained on thousands of tracks.
+- **Cost.** The staged encoder adds 2.5% parameters and a factor of 1.20 to the network's
+  training step. Cost is not the reason to leave it out; the missing gain is.
 
 ## 8. Next steps with cost
 
-_To be written after the run._
+1. Wait for the separate diagnosis of the peak-height shift (section 9, first item). It decides
+   whether the squared-error rows of this report stand. No cost in this lead.
+2. Not proposed: more seeds of this arm (about 90 CPU-h each with scoring). The correlation is a
+   tie with a small SE (0.0036), and the diagnostic gave one weak sign out of three.
+3. Optional, only if the PI wants to follow sign (c): two more seeds of the staged encoder and
+   the comparison restricted to the 22 experiments in cell types with 12 or fewer assays, about
+   180 CPU-h. The zero-shot setting (a cell type with one or two assays) is where a DNA gain would
+   matter most, and the validation set does not test it well.
+4. Not proposed in this pass: the projected board score. With a correlation tie it cannot show a
+   gain above its one-seed spread of 0.03 to 0.05.
 
 ## 9. What I could not determine
 
-_To be written after the run._
+- **The peak-height shift is unexplained, and the squared-error conclusions are provisional.**
+  This run and the cell-type embedding run of 2026-12-18 changed unrelated parts of the model, and
+  both show the same shift against the baseline seeds: taller peaks (median best slope 0.67 in
+  both; 1.01, 0.77 and 0.93 for baseline seeds 0, 1 and 2) and a correlation of the unrendered
+  core that is higher by about 0.02 (+0.021 here, SE 0.004, seed noise 0.002; +0.022 there). Two
+  unrelated changes that give the same shift point to a common cause outside both changes, for
+  example a difference between the training code that produced the baseline seeds and the code of
+  this week's runs. I did not test this. A separate diagnosis is running. Until it reports, these
+  statements are provisional: every squared-error row of sections 6.2 and 6.3, the failure of rule
+  3 in the repressive group, and section 6.5.
+- **What does not depend on the height shift.** The correlation of the rendered track at 25 bp
+  and 1 kb, on chr8 and on chr21 (a correlation does not change with a constant multiplier,
+  although a change of peak shape could move it); the rank correlation; the correlation inside
+  peaks and the top-5% overlap; the held-out count loss of training, which is a tie. Rule 1 and
+  the verdict "no value" rest on these alone. If the diagnosis finds that this week's runs differ
+  from the baseline seeds in training, the fair baseline for the correlation rows changes too, and
+  the comparison needs a baseline retrained with the current code.
+- One seed. The run shares the start and the batches of baseline seed 0, but the training paths
+  separate, so the paired difference is not much tighter than the difference to the three-seed mean.
+- chr1 was not scored, nothing is genome-wide, and no board score was computed.
+- Accessibility has one experiment with a model prediction. The hypothesis names accessibility
+  first, and this validation set cannot test it.
+- The axis of the RMS normalization in AlphaGenome 2 is not stated in the paper. I used the
+  standard form (over the channels of each position).
+- Other miniatures were not tried: more stages, wider channels, a condition inside the encoder,
+  reverse-complement augmentation. The PI asked for one encoder.
+- Whether the encoder would help a model that sees fewer assays of the cell (the zero-shot case).
+
+Compute: 178.6 CPU-h reserved of the cap of 180 (`JOBS.tsv`); about 92 CPU-h used (training 58.7,
+the idle resume job 0.9, the smoke job 5.5, predictions and scoring 26.5). No job is running. Files
+on Fir are under `/scratch/mforooz/t434/leads/dna-encoder/` only.
+
+What failed: two of 43 prediction tasks hit their 22-minute limit on slow nodes and were rerun
+with a 45-minute limit; they then took under 5 minutes each.
+
+**TL;DR:** A miniature of the AlphaGenome 2 sequence encoder (convolutions at 1 bp and 5 bp, max
+pooling to 25 bp at the end, 27,945 parameters, model +2.5%) replaced the base encoder in one
+seed-0 run of the candidate recipe. On 43 validation experiments the correlation changed by -0.002
+at 25 bp (seed noise 0.005) and -0.006 at 1 kb (seed noise 0.010); no mark group gained, and
+sharp marks and peaks showed no gain. The verdict by the rule written before the scores is "no
+value", so the base encoder stays and the recipe does not change. One weak sign fits the
+hypothesis: +0.009 in cell types with few training assays, cancelled by -0.014 in rich cell types.
+The squared-error numbers are provisional, because this run shares an unexplained peak-height
+shift with another run of this week; a separate diagnosis is running, and the verdict does not
+rest on those numbers.
