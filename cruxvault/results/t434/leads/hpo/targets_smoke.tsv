@@ -1,0 +1,4 @@
+track	measurement_id	cell	assay	assay_class	route	depth_reads	read_length	run_type	dedup	extsize	class_control_extsize
+C02M22	ENCSR234YIU.pooled.uniform.base	C02	H3K4me3	narrow_histone	chip	22286014.0	36.0	single-ended	1	190.0	154.0
+C03M02	ENCSR080PZL.pooled.uniform.base	C03	DNase-seq	accessibility_dnase	dnase	43584083.0	36.0	single-ended	1	150.0	
+C09M20	ENCSR887ESB.pooled.native.base	C09	H3K4me1	broad_histone	chip	36901218.0	36.0	single-ended	1	225.0	178.0

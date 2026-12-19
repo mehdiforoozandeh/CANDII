@@ -38,6 +38,12 @@ output, tests/test_minicandi_tune_rung4.py): `n_levels` (2 to 5, default N_LEVEL
 bottleneck stride is 2**n_levels, channels follow LEVEL_MULT, and the width is refitted to
 `param_budget`) and `attn_dropout` (default 0.0; the dropout of the bottleneck transformer layers).
 
+Search keys (t434 hyperparameter search, default-off; absent = today's model, parameter for
+parameter and output for output, tests/test_minicandi_hpo_keys.py): `n_attn_layers` (1 to 4,
+default N_ATTN_LAYERS = 2), `n_heads` (1, 2 or 4, default N_HEADS = 4) and `conv_kernel` (3, 5, 7 or 9, default 5; the
+kernel of the ConvBlocks of the count tower and of the decoder; the DNA tower keeps 5). With no
+`width` in the config the width is refitted to `param_budget`, as for `n_levels`.
+
 Recipe switches (t370 C1, default = today's model, which builds nothing new):
 `film_placement` (ends | encoder | decoder | bottleneck | all, `tools/minicandi/trunk_film.py`):
 FiLM from the pooled (C, C') embedding on `count_tower.blocks` (not the DNA tower), on `dec1` and
@@ -178,10 +184,10 @@ def _cfg(config: dict) -> dict:
 class _Tower(nn.Module):
     """[N, C0, L] -> skips [level i: [N, C_i, L / 2**i]] and the bottom [N, C_n, L / 2**n]."""
 
-    def __init__(self, chans: tuple):
+    def __init__(self, chans: tuple, kernel: int = 5):
         super().__init__()
         n = len(chans) - 1
-        self.blocks = nn.ModuleList(ConvBlock(chans[i], chans[i]) for i in range(n))
+        self.blocks = nn.ModuleList(ConvBlock(chans[i], chans[i], kernel) for i in range(n))
         self.down = nn.ModuleList(Downsample(chans[i], chans[i + 1]) for i in range(n))
 
     def forward(self, x: torch.Tensor, films: list | None = None):
@@ -266,6 +272,13 @@ class Model(MiniCandi):
                              f"{attn_dropout} not in [0, 1)")
         chans = tuple(width * m for m in LEVEL_MULT[:nl + 1])
         self.chans = chans
+        # t434 search keys, default-off (absent = N_ATTN_LAYERS, N_HEADS and kernel 5)
+        n_attn = int(cfg.get("n_attn_layers", N_ATTN_LAYERS))
+        n_heads = int(cfg.get("n_heads", N_HEADS))
+        kern = int(cfg.get("conv_kernel", 5))
+        if not 1 <= n_attn <= 4 or n_heads not in (1, 2, 4) or kern not in (3, 5, 7, 9):
+            raise ValueError(f"rung 4: n_attn_layers {n_attn} not in 1..4, n_heads {n_heads} not "
+                             f"in (1, 2, 4) or conv_kernel {kern} not in (3, 5, 7, 9)")
         tokens = self.injection == "tokens"
         d_model = chans[-1]
         # t370 C1 switches (defaults = today's model)
@@ -294,7 +307,7 @@ class Model(MiniCandi):
         # towers
         early = self.fusion == "early"
         self.stem = nn.Conv1d(A * (D_TRACK + 1) + (chans[0] if early else 0), chans[0], 1)
-        self.count_tower = _Tower(chans)
+        self.count_tower = _Tower(chans, kern)
         if early:
             self.dna = DnaTower(self.dna_mode, chans[0], **kw["dna"])
         elif self.dna_mode != "off":
@@ -312,9 +325,9 @@ class Model(MiniCandi):
             self.dna = DnaTower("off", chans[0])
 
         # bottleneck attention
-        layer = nn.TransformerEncoderLayer(d_model, N_HEADS, 2 * d_model, dropout=attn_dropout,
+        layer = nn.TransformerEncoderLayer(d_model, n_heads, 2 * d_model, dropout=attn_dropout,
                                            activation="gelu", batch_first=True, norm_first=True)
-        self.attn = nn.TransformerEncoder(layer, N_ATTN_LAYERS, enable_nested_tensor=False)
+        self.attn = nn.TransformerEncoder(layer, n_attn, enable_nested_tensor=False)
 
         # decoder with skips steered by the output covariates
         self.out_inj = CovariateInjector(self.injection, d_model if tokens else D_HEAD, K_META,
@@ -328,9 +341,9 @@ class Model(MiniCandi):
         self.steer = nn.ModuleList(
             G(d_steer, 2 * skip_w[i], torch.cat([torch.ones(skip_w[i]), torch.zeros(skip_w[i])]))
             for i in range(nl))
-        self.dec1 = nn.ModuleList(ConvBlock(chans[i] + skip_w[i], chans[i])
+        self.dec1 = nn.ModuleList(ConvBlock(chans[i] + skip_w[i], chans[i], kern)
                                   for i in range(nl))
-        self.dec2 = nn.ModuleList(ConvBlock(chans[i], chans[i]) for i in range(nl))
+        self.dec2 = nn.ModuleList(ConvBlock(chans[i], chans[i], kern) for i in range(nl))
 
         # head
         self.to_head = nn.Linear(chans[0], D_HEAD)
@@ -351,7 +364,7 @@ class Model(MiniCandi):
             if "encoder" in self.film_sites:
                 ch += list(chans[:nl])
             if "bottleneck" in self.film_sites:
-                ch += [d_model] * N_ATTN_LAYERS
+                ch += [d_model] * n_attn
             if "decoder" in self.film_sites:
                 ch += [chans[i] for i in reversed(range(nl)) for _ in range(2)]
             self.trunk_film = TrunkFiLM(2 * D_COV, ch)
