@@ -1,0 +1,10 @@
+run	n_experiments	core_top1_over_seed0_median	share_of_experiments_above_seed0	core_mean_over_seed0_median	size_at_top_over_seed0_median	r_core_mean	r_logcore_mean	r_rendered_mean	best_slope_median	log_mse_over_var_mean	rendered_top1_over_observed_top1_median	rendered_at_observed_peaks_over_observed_median
+base_s0	43	1.000	0.00	1.000	1.000	0.5331	0.2239	0.5546	1.007	-0.047	0.560	0.367
+base_s1	43	1.097	0.53	0.986	1.301	0.5292	0.2370	0.5536	0.745	0.195	0.635	0.383
+base_s2	43	1.101	0.67	0.973	1.003	0.5296	0.2267	0.5586	0.929	-0.013	0.594	0.332
+xs_ms	33	1.147	1.00	0.992	0.981	0.5268	0.2351	0.5333	0.731	-0.062	0.670	0.377
+xs_mi	27	1.096	0.67	1.015	0.972	0.5205	0.2446	0.5465	0.924	-0.074	0.572	0.324
+embed	43	1.364	0.98	1.037	1.027	0.5531	0.2567	0.5622	0.705	0.153	0.842	0.429
+dna	43	1.254	1.00	1.009	1.073	0.5504	0.2420	0.5543	0.694	0.112	0.681	0.421
+coarsefx	43	1.340	1.00	1.035	0.898	0.5485	0.2508	0.5623	0.704	0.260	0.870	0.569
+big	43	1.446	1.00	1.055	0.888	0.5407	0.2369	0.5592	0.593	0.233	1.063	0.505
