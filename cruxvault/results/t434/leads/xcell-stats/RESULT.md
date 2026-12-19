@@ -18,9 +18,9 @@ statistic of the same values adds value. Two variants are tested, each with one 
 
 - `tools/minicandi/cross_stats.py` (new file): the configuration key `cross_cell_stats`
   (`mean_std` or `median_iqr`), the builder of the statistics files, and the reader.
-- `tools/minicandi/dataset.py`, lines 283, 736 to 737 and 1372 to 1378: with the key set, a window
+- `tools/minicandi/dataset.py`, lines 283, 735 to 736 and 1372 to 1378: with the key set, a window
   carries `avg` (mean or median) and `avg_spread` (standard deviation or interquartile range).
-- `tools/minicandi/rungs/unet.py`, lines 131, 239 to 252 and 425 to 427: with the key set, the model
+- `tools/minicandi/rungs/unet.py`, lines 131, 240 to 253 and 424 to 426: with the key set, the model
   has one more input reader, Linear(1, 8), on log(1 + spread), added to the per-assay features beside
   the reader of the average. It has 16 parameters. Its weights start at zero and its construction
   does not draw random numbers, so the other weights start exactly as in the unchanged model.
