@@ -43,3 +43,21 @@ score existed.
 6. **2026-12-19. The projected board score is left out of this pass.** The brief asks for it.
    Its seed spread on the pilot (0.03 to 0.05) is larger than any gain one seed can show, and the
    tool for it lives on another lead's branch. It is the first next step if the rule passes.
+
+7. **2026-12-19. Smoke result: pass (`smoke_check.json`, `time_step.json`).** On one Fir node with
+   12 threads the network-only training step took 0.245 s for the unchanged model and 0.293 s
+   with the staged encoder, a factor of 1.20 (the laptop gave 1.55). The 300-step training took
+   580 s; after the first 50 steps the rate was 1.63 s a step (406 s for 250 steps, `log.jsonl`).
+   This rate includes data loading, which is the larger part: the embedding-probe lead's smoke of
+   the unchanged architecture ran 1.29 s a step over the same steps and its full run then averaged
+   0.93 s a step. The first loss equals the first loss of baseline seed 0 (1.1745712757110596), so
+   the run sees the same first batch. The baseline core predicted with this kit equals the stored
+   core exactly (largest difference 0.0). A chr21 core prediction took 3 min 47 s with the staged
+   encoder and 3 min 41 s with the base encoder, so prediction is not slower.
+
+8. **2026-12-19. Full-run reservation: training 12 CPUs for 9 h (108 CPU-h) and a chained resume
+   job of 2 h (24); 43 prediction tasks of 2 CPUs and 22 minutes (31.5); scoring (3.3).** Projection
+   of the training: 1.63 s a step x 0.72 (the smoke-to-full ratio of the embedding-probe lead) is
+   1.17 s a step, 6.5 h, 78 CPU-h; at the smoke rate with no speed-up 9.1 h, 109 CPU-h. Both are
+   under the stop line of 150 CPU-h. The two jobs together cover 11 h (1.98 s a step). Total
+   reserved with the smoke job: 174.8 of 180 CPU-h (`JOBS.tsv`).
