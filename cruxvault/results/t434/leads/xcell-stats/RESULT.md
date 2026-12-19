@@ -74,6 +74,47 @@ correlation at 25 bp, or its squared error at 25 bp rises by more than 5%. Other
 gain. A secondary table gives the paired difference to baseline seed 0 (same starting weights and
 same order of training windows) with its standard error over experiments.
 
+## Second comparison: can the new input replace the ridge blend? (fixed before any score)
+
+The PI's hope (2026-12-19): the new inputs give the cross-cell benefit that the blend with the
+neighbor-cell ridge regression gives today, so that the blend can be removed. The ridge regression
+is a linear model that predicts the target assay from the same cell type's other assays and from
+other cell types. This comparison was added to the plan before any score existed.
+
+Data: the same 43 validation experiments and chromosomes 8 and 21. Every track is rendered at the
+tag cap of its run type (at most 30 million tags for ChIP-seq, 50 million for DNase-seq and
+ATAC-seq), with no shrinkage (no multiplier fitted on any data). For the unchanged model (seeds 0,
+1, 2) and for each variant, three forms are scored:
+
+- (a) the model alone;
+- (b) the plain blend at model share 0.25: expm1(0.25 log1p(model) + 0.75 log1p(ridge));
+- (c) the mean-matched blend at model share 0.25: the same after the ridge track is multiplied by
+  one number so that its mean equals the model's mean.
+
+The ridge of each experiment is the one that the blend-fix lead refitted without the defective
+library where such a refit exists, else the stored validation ridge. Both are read only. Nothing is
+fitted here. An experiment without a ridge file is named and left out of forms (b) and (c).
+
+Reported per variant, as the mean over experiments with its standard error (SE) over experiments,
+for the correlation and the squared error (log ratio), at 25 bp and 1 kb, on all experiments and by
+mark group:
+
+1. variant alone minus baseline with blend (baseline = mean of the three seeds; for form (b) and
+   for form (c)). This answers: does the new input replace the ridge?
+2. variant with blend minus variant alone. This answers: what does the ridge still add?
+3. For reference: baseline with blend minus baseline alone (what the ridge adds today).
+
+Rule. **The ridge can be removed** for a variant if, on all 43 experiments at 25 bp and against
+both blend forms: (i) the variant alone is not worse than the baseline with blend by more than 2 SE
+in correlation and not worse by more than 2 SE in squared error; and (ii) the gain of the blend on
+the variant (item 2) is inside 2 SE in correlation and in squared error. Otherwise the ridge
+stays. One seed per variant: the verdict is a direction.
+
+Limits stated in advance: squared error without shrinkage depends on track height, and the frozen
+recipe fits a shrinkage factor per form on training libraries; this comparison does not. The means
+for the mean-matched form are taken over chromosomes 8 and 21, not over the genome. The board value
+is not computed.
+
 ## Deviations from the brief
 
 - Scoring uses chromosomes 8 and 21, not chromosomes 1, 8 and 21. Chromosome 1 more than doubles

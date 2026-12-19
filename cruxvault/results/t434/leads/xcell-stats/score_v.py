@@ -9,8 +9,18 @@ Each core is rendered at the experiment's recorded processing with the frozen re
 ceiling, then compared with the validation truth at 25 bp and after averaging both over consecutive
 blocks of 40 scored bins (1 kb; blocks are cut per chromosome on the blacklist-deleted grid and the
 trailing remainder is dropped). A variant whose core file is absent is skipped. Reads no blind data
-and fits nothing."""
-import csv, dataclasses, json, math, sys, time
+and fits nothing.
+
+Second comparison (does the new input replace the ridge blend?), same experiments and chromosomes,
+rendering at the tag cap of the run type (at most 30 million tags for ChIP-seq, 50 million for
+DNase-seq and ATAC-seq), no shrinkage, for every variant:
+  model          the model's core alone
+  plain          expm1(0.25 log1p(model core) + 0.75 log1p(ridge core))   (tools.t434.fusion.blend_v)
+  meanmatched    the same after the ridge core is multiplied by mean(model core) / mean(ridge core)
+The ridge of an experiment is the blend-fix lead's refit without the defective library where one
+exists (11 experiments), else the stored validation ridge; both are read only. An experiment with no
+ridge file gets no blend entry and is named in the output."""
+import csv, dataclasses, json, math, os, sys, time
 from pathlib import Path
 import numpy as np
 import h5py
@@ -60,6 +70,12 @@ def rank(a):
     return rankdata(a)
 
 
+BF = f"{T}/leads/xcell-blendfix/ridge_basend/val_pilot"
+RSTORE = f"{T}/valboard/cores_late/_ridge/base_mm_nd_trainonly/val"
+TAG_CAP = {"chip": 30e6, "dnase": 50e6, "atac": 50e6}
+W_MODEL = 0.25
+from tools.t434 import fusion as F
+
 with open(f"{W}/code/targets.tsv") as fh:
     TROWS = {r["track"]: r for r in csv.DictReader(fh, delimiter="\t")}
 recipe = json.loads(Path(f"{KIT}/cruxvault/results/t434/recipe/recipe_v1.json").read_text())
@@ -75,21 +91,19 @@ for TRACK in TRACKS:
     proc = R.processing_for(row, recipe["processing"]["validation"], None)
     if proc.control != "none":
         proc = dataclasses.replace(proc, control=recipe["control"])
+    capped = dataclasses.replace(proc, tags=min(proc.tags, TAG_CAP[R.route_of(row["assay_class"])]))
     avg = h5py.File(AVGCTL, "r") if proc.control == "mixed" else None
     truth = C.load_truth(CACHE, TRACK)
     res = {"track": TRACK, "assay": row["assay"], "assay_class": row["assay_class"],
-           "run_type": row["run_type"], "chroms": CHROMS, "variants": {}, "core": {}}
-    for name, store in STORES.items():
-        path = Path(store) / f"{TRACK}.h5"
-        if not path.is_file() or not Path(str(path) + ".done").exists():
-            continue
-        attrs, core = R.load_core(path, CHROMS)
-        cell = attrs.get("cell", row.get("cell", ""))
-        res["cell"] = cell
-        xs, ys, vs, vk = [], [], [], []
-        for c in CHROMS:
-            v, n, ctl = core[c]
-            sig = R.render(np.asarray(v, np.float64), n, ctl, proc, math.inf,
+           "run_type": row["run_type"], "chroms": CHROMS, "tags_recorded": float(proc.tags),
+           "tags_capped": float(capped.tags), "variants": {}, "core": {}, "blend": {}}
+
+    def measure(cell, core, parts, pr):
+        """Measures of one core (list of per-chromosome arrays) rendered at processing `pr`."""
+        xs, ys_ = [], []
+        for c, v in zip(CHROMS, parts):
+            _, n, ctl = core[c]
+            sig = R.render(np.asarray(v, np.float64), n, ctl, pr, math.inf,
                            R._avg_ctl(avg, c, cell)).astype(np.float64)
             keep = np.ones(sig.shape[0], bool)
             ids = bl.get(c)
@@ -100,26 +114,68 @@ for TRACK in TRACKS:
             if abs(x.size - y.size) > 1:
                 raise SystemExit(f"{TRACK} {c}: {x.size} vs {y.size} bins")
             L = min(x.size, y.size)
-            xs.append(x[:L]); ys.append(y[:L]); vs.append(np.asarray(v, np.float64))
-            vk.append(np.asarray(v, np.float64)[keep][:L])
-        X, Y = np.concatenate(xs), np.concatenate(ys)
+            xs.append(x[:L]); ys_.append(y[:L])
+        X, Y = np.concatenate(xs), np.concatenate(ys_)
         m = fin(X, Y)
-        for c, x, y in zip(CHROMS, xs, ys):
+        for c, x, y in zip(CHROMS, xs, ys_):
             m["r_" + c] = fin(x, y)["r"]
-        # second route, without the rendering code: the unrendered core against the truth
-        m["r_core"] = fin(np.concatenate(vk), Y)["r"]
-        k = fin(np.concatenate([pool(x) for x in xs]), np.concatenate([pool(y) for y in ys]))
+        k = fin(np.concatenate([pool(x) for x in xs]), np.concatenate([pool(y) for y in ys_]))
         m["r_1kb"], m["mse_over_var_1kb"] = k["r"], k["mse_over_var"]
         m["mse"] = m["mse_over_var"] * float(Y.var())
+        return m, X, Y, [x.size for x in xs]
+
+    rpath = Path(BF) / "pred/full/counts" / f"{TRACK}.h5"
+    res["ridge_source"] = "refit without the defective library"
+    if not rpath.is_file():
+        rpath = Path(RSTORE) / "pred/full/counts" / f"{TRACK}.h5"
+        res["ridge_source"] = "stored validation ridge"
+    if not rpath.is_file():
+        rpath, res["ridge_source"] = None, "missing"
+    d = F.target_d(dict(row, track=TRACK))
+    for name, store in STORES.items():
+        path = Path(store) / f"{TRACK}.h5"
+        if not path.is_file() or not Path(str(path) + ".done").exists():
+            continue
+        attrs, core = R.load_core(path, CHROMS)
+        cell = attrs.get("cell", row.get("cell", ""))
+        res["cell"] = cell
+        parts = [np.asarray(core[c][0], np.float64) for c in CHROMS]
+        m, X, Y, lens = measure(cell, core, parts, proc)
+        # second route, without the rendering code: the unrendered core against the truth
+        vk = []
+        for c, v, L in zip(CHROMS, parts, lens):
+            keep = np.ones(v.shape[0], bool)
+            ids = bl.get(c)
+            if ids is not None and len(ids):
+                keep[ids[ids < v.shape[0]]] = False
+            vk.append(v[keep][:L])
+        m["r_core"] = fin(np.concatenate(vk), Y)["r"]
         m["spearman"] = fin(rank(X), rank(Y))["r"]
         res["variants"][name] = m
-        vv = np.concatenate(vs)
+        vv = np.concatenate(parts)
         res["core"][name] = {"mean": float(vv.mean()),
                              "top1pct_mean": float(np.sort(vv)[-max(1, vv.size // 100):].mean())}
-    if not NEED or any(a not in res["variants"] for a in NEED + ["base_s0", "base_s1", "base_s2"]):
+        # second comparison: model alone and the two blends at the tag cap
+        cuts = np.cumsum([p.size for p in parts])[:-1]
+        vm = np.maximum(vv, 0.0)
+        forms = {"model": vm}
+        if rpath is not None:
+            vr = np.concatenate([F.ridge_core(rpath, c, d, core[c][0].shape[0]) for c in CHROMS])
+            forms["plain"] = F.blend_v(vm, vr, W_MODEL).astype(np.float64)
+            forms["meanmatched"] = F.blend_v(vm, vr * (vm.mean() / max(vr.mean(), 1e-12)),
+                                             W_MODEL).astype(np.float64)
+            res["core"][name]["ridge_mean"] = float(vr.mean())
+        res["blend"][name] = {}
+        for form, v in forms.items():
+            mb, _, _, _ = measure(cell, core, np.split(v, cuts), capped)
+            res["blend"][name][form] = {k: mb[k] for k in ("n", "r", "mse_over_var", "mse", "r_1kb",
+                                                           "mse_over_var_1kb", "mean_x", "mean_y",
+                                                           "best_slope")}
+    if (not NEED and not os.environ.get("XS_ALLOW_BASE_ONLY")) or any(a not in res["variants"] for a in NEED + ["base_s0", "base_s1", "base_s2"]):
         print(f"INCOMPLETE {TRACK} {sorted(res['variants'])}: nothing written", flush=True)
         continue
     tmp = OUT / f"{TRACK}.json.tmp"
     tmp.write_text(json.dumps(res, indent=1) + "\n")
     tmp.rename(dst)
-    print(f"DONE {TRACK} {sorted(res['variants'])} {time.time() - t0:.0f}s", flush=True)
+    print(f"DONE {TRACK} {sorted(res['variants'])} ridge: {res['ridge_source']} {time.time() - t0:.0f}s",
+          flush=True)

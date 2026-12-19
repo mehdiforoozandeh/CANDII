@@ -51,3 +51,23 @@ score existed.
     (`cross_stats.py check`: the reader against a direct computation on six random training
     windows, with the ranges of the channels), times the new channels per window, and predicts the
     stored baseline (seed 0) with this kit to prove the same code path.
+12. **2026-12-19. The first smoke jobs failed after 1 s: my error.** The index of the smoke target
+    was passed as an environment variable on the laptop, and it did not reach the job on Fir. It is
+    now an argument of the job script. The 8 CPU-h of the two failed jobs stay counted as reserved.
+    The new smoke jobs use 4 CPUs and 200 training steps (3 CPU-h each at 45 minutes).
+13. **2026-12-19. The statistics folder holds 36 files, not 35.** The 36th is the control track
+    (`chipseq-control`), which the existing average file also holds as its 36th group. The build
+    took at most 13 min 36 s per task and 44 GB.
+14. **2026-12-19. Rulings of the coordinator.** Scoring on chromosomes 8 and 21 inside the cap of
+    230 CPU-h: approved. Training limit 6 h 30 min: approved; a run that times out is reported, not
+    resumed.
+15. **2026-12-19. Second comparison against the ridge blend, added at the PI's request before any
+    score (`RESULT.md`, section "Second comparison").** Options for the scorer: (a) the blend-fix
+    lead's script with the frozen scorer's eight measures and training-fitted shrinkage factors;
+    (b) this lead's own scoring script with the same blend functions (`tools.t434.fusion.blend_v`,
+    `ridge_core`), the same ridge files, the tag cap, and no shrinkage. Chose (b): (a) reads the
+    three-seed ensemble core from a fixed path and scores three pilot chromosomes, so it does not
+    score single seeds or the new runs without a patch, and its shrinkage factors were fitted for the
+    unchanged model only. Cost: the scoring array grows from 5 to 20 renderings per experiment; it
+    is reserved at 4 tasks of 1 CPU. A test job scores two experiments for the three baseline seeds
+    now (0.7 CPU-h) to prove the script and to time it.

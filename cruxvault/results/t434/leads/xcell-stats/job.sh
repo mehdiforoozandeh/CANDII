@@ -1,7 +1,7 @@
 #!/bin/bash
 # Job body of the cross-cell statistics lead. Runs on Fir from /scratch/mforooz/t434/leads/xcell-stats/code.
 #   job.sh build <per> <out dir> [chroms]   array task i: the statistics files of assays i*per .. (cross_stats.py build)
-#   job.sh smoke <meanstd|medianiqr>        300-step training of one variant, a chr21 core of one track,
+#   job.sh smoke <meanstd|medianiqr> <target index> [windows]   200-step training of one variant, a chr21 core of one track,
 #                                           smoke_check.py (the mean+std task also runs the dataset check
 #                                           and predicts the stored baseline seed 0 with this kit)
 #   job.sh predict <meanstd|medianiqr> <per>   array task i: cores of targets i*per .. on chr8 and chr21
@@ -46,7 +46,7 @@ case "$MODE" in
       --task "$TASK" --per "$PER" ${CH:+--chroms "$CH"} ;;
   smoke)
     V=${2:?variant}; S=$W/smoke; SR=$S/runs/base_mm_nd_xstats_$V/seed0
-    ST=${SMOKE_TASK:?index of the smoke target in targets.tsv}
+    ST=${3:?index of the smoke target in targets.tsv}; NW=${4:-1600}
     kit_env
     mkdir -p "$SR"
     if [ "$V" = meanstd ]; then
@@ -56,7 +56,7 @@ case "$MODE" in
       echo "TIMING check s=$(($(date +%s) - T0))"
     fi
     [ -f "$SR/DONE" ] || python tools/minicandi/train.py --config "$W/code/config_$V.json" --tables "$T13" \
-      --seed 0 --out "$SR" --device cpu --workers $(( ${SLURM_CPUS_PER_TASK:-1} - 1 )) --max-windows 2400
+      --seed 0 --out "$SR" --device cpu --workers $(( ${SLURM_CPUS_PER_TASK:-1} - 1 )) --max-windows "$NW"
     echo "TIMING train s=$(($(date +%s) - T0))"
     core "$SR" "$S/cores" chr21 "$ST"
     [ "$V" != meanstd ] || core "$BASE" "$S/cores" chr21 "$ST"
@@ -77,6 +77,10 @@ case "$MODE" in
     kit_env
     mapfile -t ALL < <(tail -n +2 "$TG" | cut -f1)
     python "$W/code/score_v.py" "$KIT" "$W/score" "${ALL[@]:$((TASK * PER)):$PER}" ;;
+  scoretest)   # the scorer on the three baseline seeds only, two experiments (a test of the script)
+    kit_env
+    mapfile -t ALL < <(tail -n +2 "$TG" | cut -f1)
+    XS_ALLOW_BASE_ONLY=1 python "$W/code/score_v.py" "$KIT" "$W/score_test" "${ALL[@]:0:1}" "${ALL[@]:20:1}" ;;
   *) echo "mode must be build, smoke, predict or score" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u) total s=$(($(date +%s) - T0))"

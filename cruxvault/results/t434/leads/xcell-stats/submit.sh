@@ -66,7 +66,7 @@ case "${1:-}" in
     [ -n "$ST" ] || die "no H3K9ac target"
     X=""; [ -z "${DEP:-}" ] || X="--kill-on-invalid-dep=yes --dependency=afterok:$DEP"
     for V in meanstd medianiqr; do
-      SMOKE_TASK=$ST submit "t434_xcell-stats_smoke_$V$SX" - 1 6 "${TL:-0:45:00}" 24000M "$X" "$JB" smoke "$V"
+      submit "t434_xcell-stats_smoke_$V$SX" - 1 4 "${TL:-0:45:00}" 16000M "$X" "$JB" smoke "$V" "$ST"
     done ;;
   full)
     upload
@@ -76,10 +76,13 @@ case "${1:-}" in
       submit "t434_xcell-stats_train_$V$SX" - 1 12 "${TL_TRAIN:?TL_TRAIN}" 48000M "--output=$RUN/train_%j.out" \
         "$KIT/slurm/minicandi/train.sh" "$KIT" "$W/code/config_$V.json" "$T13" 0 "$RUN" cpu
       TR=$(recorded "t434_xcell-stats_train_$V$SX")
-      submit "t434_xcell-stats_predict_$V$SX" "0-10%6" 11 2 "${TL_PRED:-1:15:00}" 8000M \
+      submit "t434_xcell-stats_predict_$V$SX" "0-10%6" 11 2 "${TL_PRED:?TL_PRED}" 8000M \
         "--kill-on-invalid-dep=yes --dependency=afterok:${TR:-0}" "$JB" predict "$V" 4
       P="${P:-}:$(recorded "t434_xcell-stats_predict_$V$SX")"
     done
-    submit "t434_xcell-stats_score$SX" "0-3" 4 2 "${TL_SCORE:-0:25:00}" 8000M "--dependency=afterany$P" "$JB" score 11 ;;
+    submit "t434_xcell-stats_score$SX" "0-3" 4 "${CPU_SCORE:-1}" "${TL_SCORE:?TL_SCORE}" 4000M "--dependency=afterany$P" "$JB" score 11 ;;
+  scoretest)
+    upload
+    submit "t434_xcell-stats_scoretest$SX" - 1 2 "${TL:-0:20:00}" 8000M "" "$JB" scoretest ;;
   *) die "mode: timing, build, smoke or full" ;;
 esac
