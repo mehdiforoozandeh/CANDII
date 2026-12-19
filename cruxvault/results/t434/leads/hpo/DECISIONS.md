@@ -63,3 +63,9 @@ external models; the winner is selected on the validation experiments; about 500
    characters, over budget, duplicate). Reran the model tests: 13 in `test_minicandi_hpo_keys.py`
    and 389 in the rung, golden, recipe, film and head tests, all pass, so a config with the new
    keys absent builds the base model.
+
+10. **2026-12-19. Proxy 2,500 steps; trial prediction in 3 processes x 2 threads.** Options: 5,000-step proxy (about 8 trials), 2,500 steps (11 to 13 trials). Chose 2,500 for trial count. Prediction layout change gives identical cores (max difference 0 on a tested track) and cut prediction from 5,300 to 2,700 s.
+
+11. **2026-12-19. Squared-error guard changed after round 1 scores were seen** (Amendment 1 in RESULT.md): raw one-run squared error no longer blocks; the height-matched value log(1 - r^2) does. Reason: the height-shift diagnosis. Both readings are reported.
+
+12. **2026-12-19. Reruns of timed-out trials use the exact training resume**, under new job names, with five slow nodes excluded; cap 545 CPU-h.
