@@ -1,0 +1,4 @@
+cls	srx	enc_exp	assay	layout	read_length	ca_spots	ca_pct_mapped	ca_pct_dup	ca_bw_bytes	cell_type	n_eligible	enc_rep	enc_bam	enc_bam_bytes	enc_biosample	enc_assay_title	enc_run_type	enc_mapped_rl	enc_pipeline
+control_SE	SRX3322735	ENCSR814CUB	control	SE	50.0	48519781.0	97.3	14.3	417790442	k562	576	1	ENCFF213BZN	1637315081	K562	Control ChIP-seq		50	;1.5.1
+control_PE	SRX16499314	ENCSR796QVL	control	PE	101.0	36637287.0	97.8	5.1	644618518	k562	590	1	ENCFF811SJJ	4006617475	K562	Control ChIP-seq		101	1.4.0
+control_SE2	SRX10478470	ENCSR606GRT	control	SE	75.0	21744404.0	98.2	6.1	222348454	k562	576	1	ENCFF805JAE	967435372	K562	Control ChIP-seq		75	;1.6.1

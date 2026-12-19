@@ -273,7 +273,7 @@ def plus_minus_boxes(L, d, mode):
     raise ValueError(mode)
 
 
-def local_plus_share(n, pos, L, d, smooth=51, prior=0.0):
+def local_plus_share(n, pos, L, d, smooth=51, prior=0.0, counts=False):
     """P(+) for the reads at positions pos: the read count in a smooth-bp window at pos + (d - L), over that
     count plus the count at pos - (d - L). The opposite-strand reads of a plus read's fragments sit at
     l + d - L; those of a minus read's fragments sit at l - (d - L)."""
@@ -283,6 +283,8 @@ def local_plus_share(n, pos, L, d, smooth=51, prior=0.0):
     h = smooth // 2
     win = lambda c: cs[np.clip(c + h + 1, 0, G)] - cs[np.clip(c - h, 0, G)]  # noqa: E731
     right = win(pos + g); left = win(pos - g)
+    if counts:                  # the strand evidence itself: reads in both windows (MATEFIX.md, sparse gate)
+        return right + left
     if prior:                   # pseudo-count: prior x the chromosome's mean read count per window
         a = prior * cs[-1] / G * smooth
         return (right + a) / (right + left + 2 * a)
@@ -314,6 +316,91 @@ def extend_bins(n: np.ndarray, L: int, d: int, mode: str, variant: str, seed: in
         raise ValueError(variant)
     k = rng.binomial(n[pos], p).astype(np.float64)
     x = pile_centres(pos + op, wp, G, k) + pile_centres(pos + om, wm, G, cnt - k)
+    return np.rint(x).astype(np.int32)
+
+
+MATE_RULES = ("fifo", "near")
+MATE_DEFAULT = dict(rule="fifo", lo_f=0.75, hi_f=1.5, gate=2, sparse_k=2)   # chosen by measurement, MATEFIX.md section 3
+
+
+@njit(cache=True)
+def _mate_pair(pos, cnt, lo, hi, target, rule, pp, gate, elig):
+    """Pair decoded reads of paired-end data into fragments (MATEFIX.md section 3). pos: sorted positions with
+    cnt > 0 reads. Sweep left to right; a read at x pairs with an open (unpaired) read at y when lo <= x - y <= hi
+    (x - y = fragment length - L). rule 0 (fifo): the oldest open read first; rule 1 (near): the open read whose
+    x - y is closest to target first. The left read of a pair becomes a plus read, the right read a minus read.
+    gate 1 (sign): a pair forms only when it agrees with the local strand evidence pp (localp1 P(+) per position),
+    i.e. pp[y] >= 0.5 >= pp[x]. gate 2 (sparse): only reads with elig[.] true take part (sparse strand evidence).
+    Returns per position: plus reads (kp), minus reads (km), unpaired reads (rem)."""
+    m = pos.size
+    kp = np.zeros(m, np.int64)
+    km = np.zeros(m, np.int64)
+    rem = cnt.astype(np.int64).copy()
+    head = 0
+    for j in range(m):
+        x = pos[j]
+        while head < j and (x - pos[head] > hi or rem[head] == 0):
+            head += 1
+        c = rem[j]
+        if (gate == 1 and pp[j] > 0.5) or (gate == 2 and not elig[j]):
+            rem[j] = c
+            continue
+        if rule == 0:
+            i = head
+            while c > 0 and i < j and x - pos[i] >= lo:
+                if rem[i] > 0 and (gate == 0 or (gate == 1 and pp[i] >= 0.5) or (gate == 2 and elig[i])):
+                    t = rem[i] if rem[i] < c else c
+                    rem[i] -= t; kp[i] += t; km[j] += t; c -= t
+                i += 1
+        else:
+            while c > 0:
+                best = -1
+                bd = 1 << 40
+                i = head
+                while i < j and x - pos[i] >= lo:
+                    if rem[i] > 0 and x - pos[i] <= hi and (gate == 0 or (gate == 1 and pp[i] >= 0.5) or (gate == 2 and elig[i])):
+                        dd = abs(x - pos[i] - target)
+                        if dd < bd:
+                            bd = dd; best = i
+                    i += 1
+                if best < 0:
+                    break
+                t = rem[best] if rem[best] < c else c
+                rem[best] -= t; kp[best] += t; km[j] += t; c -= t
+        rem[j] = c
+    return kp, km, rem
+
+
+def mate_window(L, d, lo_f, hi_f):
+    """Allowed x - y of a mate pair, from fragment lengths lo_f x d .. hi_f x d, never below L + 1 - L = 1."""
+    return max(int(round(lo_f * d)) - L, 1), max(int(round(hi_f * d)) - L, 1)
+
+
+def extend_bins_pe(n: np.ndarray, L: int, d: int, seed: int = 0, rule: str = "fifo", lo_f: float = 0.5,
+                   hi_f: float = 2.0, prior: float = 1.0, gate: int = 0, sparse_k: int = 1, stats: dict | None = None):
+    """Mate-aware ChIP-seq extension for paired-end data (MATEFIX.md section 3). The decoded reads are paired
+    into fragments (_mate_pair); a paired read takes the strand its place in the pair gives (left = plus, right =
+    minus); an unpaired read gets the strand of variant localp<prior> by a binomial draw, as in extend_bins. With
+    gate 1, a pair forms only when its strands agree with the localp<prior> evidence (left P(+) >= 0.5 >= right P(+)).
+    With gate 2, only reads with sparse strand evidence pair: at most sparse_k reads in the two 51 bp windows at
+    l + (d - L) and l - (d - L) together (the windows of local_plus_share). Boxes
+    and pileup as in extend_bins (plus [l, l + d), minus [l + L - d, l + L))."""
+    G = n.size
+    pos = np.flatnonzero(n)
+    cnt = n[pos].astype(np.int64)
+    lo, hi = mate_window(L, d, lo_f, hi_f)
+    p = local_plus_share(n, pos, L, d, prior=prior)
+    elig = (local_plus_share(n, pos, L, d, prior=0.0, counts=True) <= sparse_k) if gate == 2 else np.ones(pos.size, np.bool_)
+    kp, km, rem = _mate_pair(pos.astype(np.int64), cnt, lo, hi, (d - L), MATE_RULES.index(rule), p, int(gate), elig)
+    rng = np.random.default_rng(seed)
+    ku = rng.binomial(rem, p)
+    plus = (kp + ku).astype(np.float64)
+    (op, wp), (om, wm) = plus_minus_boxes(L, d, "chip")
+    x = pile_centres(pos + op, wp, G, plus) + pile_centres(pos + om, wm, G, cnt - plus)
+    if stats is not None:
+        stats.update(reads=int(cnt.sum()), paired_reads=int(2 * kp.sum()), unpaired_reads=int(rem.sum()),
+                     mate_window=[lo, hi], rule=rule, gate=int(gate), sparse_k=sparse_k)
+        stats["_kp"], stats["_km"], stats["_pos"], stats["_plus"] = kp, km, pos, plus
     return np.rint(x).astype(np.int32)
 
 

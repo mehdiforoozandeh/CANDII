@@ -127,6 +127,17 @@ Full record: `FRESH2.md`. The recipe was revised once more (the decoder span fro
 - **H3K27ac Mint-ChIP-seq (SRX11167263) fails track 3 by a small margin** (1.02x the floor, background 0.92); d is within 5%, and the reference's own d does not rescue it (1.07x). The cause was not found.
 - **Production size**: 0 of the 10,941 kept ChIP-Atlas ChIP-seq and control measurements are Mint-ChIP-seq (ENA text; no kept measurement has an ENCODE link). 2,306 (21.1%) have variable read length in ENA metadata; the knee rule handles them from the bigWig. A FASTQ fallback for Mint-ChIP-seq would cover 0 kept measurements.
 
+## Paired-end mate fix and third fresh batch (2026-12-19)
+
+Full record: `MATEFIX.md`. The source-detection test (`SOURCE_DETECTION.md`) found a trace in paired-end tracks: the odd share of bin counts was too high and the zero share too low. The recipe was revised once more for paired-end ChIP-seq only (`METHODS.md` section 3, step 5, revision of 2026-12-19), written down, and then tested on a third fresh batch under the frozen rule.
+
+- **The cause is confirmed.** The recipe drew the strand of each mate of a fragment independently, so the two mates lost their coupling. Giving the recipe the true strands removed the trace on 2 of 3 paired-end pairs (25 kb AUC 0.98 to 0.60 and 0.95 to 0.46). The POLR2A pair has a second cause, likely its short d.
+- **The fix.** Reads with sparse strand evidence (at most 2 reads in the two `localp1` windows) are paired into fragments of 0.75 d to 1.5 d; the left read of a pair is plus and the right read minus. Reads in peaks keep the `localp1` draw. This was chosen among 22 candidates on 5 spent pairs; ungated pairing raised the nMSE in peaks up to 2.8 times the floor.
+- **Regression: no pass became a fail** (13 of 15 before and after). Paired-end nMSE over the floor moved by at most 0.006, and the background ratio by at most 0.068, inside the band. Single-end output is bit-identical (115 of 115 arrays on 3 pairs).
+- **Source detection after the fix.** Paired-end AUC fell from 0.681 / 0.872 to 0.512 / 0.521 (2.5 kb / 25 kb), near the conversion-only control (0.500 / 0.505); the whole-chromosome AUC fell from 0.990 to 0.437. The odd-share excess fell by 81% and the zero-share deficit by 50%. The single-end AUC rose from 0.565 to 0.628 at 25 kb with unchanged tracks: the classifier now finds more of the single-end trace.
+- **Third fresh batch: 4 of 5 pairs pass; 3 of 4 paired-end pairs pass.** The fail (CTCF PE, track 3 at 4.26 times the floor) occurs with every strand rule and with the reference d, so it is not from the fix; its reference has almost no signal (half-against-half Pearson 0.077). No broad-mark paired-end pair met the selection rule. The two H3K27ac pairs score 0.49 to 0.57 in the source-detection test; the POLR2A pair stays detectable (0.86 / 0.92), because few of its reads pair.
+- **Extra checks.** Input controls: 0 of 3 pass with the recipe d, 1 of 3 with the reference d; controls have few peak bins and no ENCODE fragment length. Variable read length (runs of 49 and 96 bp): track 2 passes on 3 of 3, and the pair on 1 of 3; the two histone fails are on the track 3 background ratio (0.51 and 0.63), cause not found.
+
 ## Which failures were fixed, and the gain of each
 
 Each step below adds one fix to the previous one. The values are medians over the six ChIP-seq pairs, for track 3: nMSE over its floor, peak mass ratio, summit ratio. Sources: `results/variants_pilot.tsv` (first row), `results/variants_it3.tsv` (other rows).

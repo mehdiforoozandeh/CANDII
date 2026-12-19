@@ -1,0 +1,4 @@
+srx	assay	layout	read_length	bam	set	cls	run	run_reads	n_runs	run_fastq_bytes	url1	url2	enc_exp
+SRX9350345	H3K4me3	SE	73		varlen	histone	SRR12884498	4236745	2	186716497	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR128/098/SRR12884498/SRR12884498.fastq.gz		
+SRX9350346	H3K27ac	SE	73		varlen	histone	SRR12884500	5780525	2	258280777	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR128/000/SRR12884500/SRR12884500.fastq.gz		
+SRX4001804	POLR2A	SE	72		varlen	tf	SRR7071225	10483107	3	498553805	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR707/005/SRR7071225/SRR7071225.fastq.gz		

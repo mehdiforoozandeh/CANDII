@@ -1,0 +1,4 @@
+srx	assay	layout	read_length	xcor_cls	d_median	mint	mint_source	macs_d	macs_d_source	d_model	model_rule	n_stream_reads	routeB_prefix	d_routeB	d_route	d_reason	d_recipe
+SRX3322735	control	SE	50	tf	150	0	ENCODE assay_title=Control ChIP-seq	142	chipatlas_log	150	target_median	0			C	stream gave 0 reads (< 2000000)	150
+SRX16499314	control	PE	101	tf	150	0	ENCODE assay_title=Control ChIP-seq	179	chipatlas_log	150	target_median	0			C	stream gave 0 reads (< 2000000)	150
+SRX10478470	control	SE	75	tf	150	0	ENCODE assay_title=Control ChIP-seq	78	chipatlas_log	150	target_median	0			C	stream gave 0 reads (< 2000000)	150

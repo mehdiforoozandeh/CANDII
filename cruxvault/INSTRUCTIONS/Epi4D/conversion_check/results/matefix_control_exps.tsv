@@ -1,0 +1,4 @@
+srx	assay	layout	read_length	bam	set	cls	run	run_reads	n_runs	run_fastq_bytes	url1	url2	enc_exp
+SRX3322735	control	SE	50		control	tf	SRR6213969	27242241	2	913949354	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR621/009/SRR6213969/SRR6213969.fastq.gz		ENCSR814CUB
+SRX16499314	control	PE	101		control	tf	SRR20470889	36637287	1	2004149835;2400416568	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR204/089/SRR20470889/SRR20470889_1.fastq.gz	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR204/089/SRR20470889/SRR20470889_2.fastq.gz	ENCSR796QVL
+SRX10478470	control	SE	75		control	tf	SRR14107608	21744404	1	895786291	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR141/008/SRR14107608/SRR14107608.fastq.gz		ENCSR606GRT

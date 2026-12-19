@@ -1,0 +1,17 @@
+W	feature	layout	when	n	converted	reference	pairs_converted_higher
+100	odd	PE	before	9	0.5385	0.4942	8
+100	odd	SE	before	13	0.6050	0.6038	8
+100	zero	PE	before	9	0.1261	0.1647	0
+100	zero	SE	before	13	0.2736	0.2640	10
+1000	odd	PE	before	9	0.5514	0.4941	8
+1000	odd	SE	before	13	0.6415	0.6420	6
+1000	zero	PE	before	9	0.1782	0.2244	0
+1000	zero	SE	before	13	0.3580	0.3487	9
+100	odd	PE	after	9	0.5039	0.4942	7
+100	odd	SE	after	13	0.6050	0.6038	8
+100	zero	PE	after	9	0.1428	0.1647	1
+100	zero	SE	after	13	0.2736	0.2640	10
+1000	odd	PE	after	9	0.5050	0.4941	5
+1000	odd	SE	after	13	0.6415	0.6420	6
+1000	zero	PE	after	9	0.2009	0.2244	1
+1000	zero	SE	after	13	0.3580	0.3487	9

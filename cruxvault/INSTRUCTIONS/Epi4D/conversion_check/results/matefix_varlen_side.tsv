@@ -1,0 +1,13 @@
+srx	assay	layout	kind	floor_nmse	t2_nmse_over_floor	t2_bg_varmean	t2_verdict	t3_nmse_over_floor	t3_bg_varmean	t3_verdict	pair_verdict
+SRX4001804	POLR2A	SE	assay	0.1484	0.440	0.936	pass	0.329	1.002	pass	pass
+SRX4001804	POLR2A	SE	model	0.1484	0.440	0.936	pass	0.329	1.002	pass	pass
+SRX4001804	POLR2A	SE	median	0.1484	0.440	0.936	pass	0.329	1.002	pass	pass
+SRX4001804	POLR2A	SE	oracle	0.1484	0.258	1.008	pass	0.313	0.996	pass	pass
+SRX9350345	H3K4me3	SE	assay	1.868	0.970	1.164	pass	0.620	0.515	fail	fail
+SRX9350345	H3K4me3	SE	model	1.868	0.970	1.164	pass	0.620	0.515	fail	fail
+SRX9350345	H3K4me3	SE	median	1.868	0.357	1.090	pass	0.556	0.626	fail	fail
+SRX9350345	H3K4me3	SE	oracle	1.868	0.394	1.031	pass	0.592	0.733	fail	fail
+SRX9350346	H3K27ac	SE	assay	1.6	0.439	1.174	pass	0.583	0.629	fail	fail
+SRX9350346	H3K27ac	SE	model	1.6	0.439	1.174	pass	0.583	0.629	fail	fail
+SRX9350346	H3K27ac	SE	median	1.6	0.539	1.197	pass	0.596	0.613	fail	fail
+SRX9350346	H3K27ac	SE	oracle	1.6	0.373	1.028	pass	0.612	0.749	fail	fail

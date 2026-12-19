@@ -1,0 +1,26 @@
+cls	srx	enc	result
+control_SE	SRX16495486	ENCSR103IXF	no replicate with exactly these runs (0)
+control_SE	SRX10187592	ENCSR120ITZ	no replicate with exactly these runs (0)
+control_SE	SRX10475581	ENCSR076IYM	no replicate with exactly these runs (0)
+control_SE	SRX10475207	ENCSR233WMP	no replicate with exactly these runs (0)
+control_SE	SRX13008751	ENCSR874WOQ	no replicate with exactly these runs (0)
+control_SE	SRX3010246	ENCSR979XBX	no replicate with exactly these runs (0)
+control_SE	SRX10475861	ENCSR318RRK	no replicate with exactly these runs (0)
+control_SE	SRX16495315	ENCSR003FJP	no replicate with exactly these runs (0)
+control_SE	SRX10475541	ENCSR795YGE	no replicate with exactly these runs (0)
+control_SE	SRX10475802	ENCSR846POB	no replicate with exactly these runs (0)
+control_SE	SRX3322735	ENCSR814CUB	ok
+control_PE	SRX16499314	ENCSR796QVL	ok
+control_SE2	SRX16495486	ENCSR103IXF	no replicate with exactly these runs (0)
+control_SE2	SRX10187592	ENCSR120ITZ	no replicate with exactly these runs (0)
+control_SE2	SRX10475581	ENCSR076IYM	no replicate with exactly these runs (0)
+control_SE2	SRX10475207	ENCSR233WMP	no replicate with exactly these runs (0)
+control_SE2	SRX13008751	ENCSR874WOQ	no replicate with exactly these runs (0)
+control_SE2	SRX3010246	ENCSR979XBX	no replicate with exactly these runs (0)
+control_SE2	SRX10475861	ENCSR318RRK	no replicate with exactly these runs (0)
+control_SE2	SRX16495315	ENCSR003FJP	no replicate with exactly these runs (0)
+control_SE2	SRX10475541	ENCSR795YGE	no replicate with exactly these runs (0)
+control_SE2	SRX10475802	ENCSR846POB	no replicate with exactly these runs (0)
+control_SE2	SRX13005524	ENCSR119AVG	no replicate with exactly these runs (0)
+control_SE2	SRX10187515	ENCSR519UXW	no replicate with exactly these runs (0)
+control_SE2	SRX10478470	ENCSR606GRT	ok

@@ -80,7 +80,30 @@ CLASSES_FRESH2 = [
     ("fresh2_histone_PE", ["H3K4me1", "H3K27me3", "H3K4me3", "H3K27ac", "H3K9me3"], "PE", (36, 151), "nomint"),
     ("fresh2_other", ["H3K79me2", "H3K4me2", "H3K9ac", "H2AFZ", "H4K20me1"], "SE", (36, 101), "nomint"),
 ]
+# Third fresh held-out batch (MATEFIX.md), drawn after the mate-aware paired-end decoder was written into METHODS.md
+# section 3. Seed 20261219. Six paired-end conventional ChIP-seq slots (two transcription factor, two narrow mark, two
+# broad mark; the second slot of a class tries the assays in another order, and a pair already taken is skipped) and
+# one single-end slot as a no-change control. Mint-ChIP-seq is excluded (ruling 20). Every spent experiment
+# (development, held-out, ChIP-Atlas-only held-out, first and second fresh batch), its cell type, and the
+# fragment-length calibration set are excluded (usage: select_pairs.py fresh3 pairs_all2.tsv.gz OUTDIR MINT_LIST).
+CLASSES_FRESH3 = [
+    ("fresh3_TF_PE1", ["CTCF", "POLR2A"], "PE", (36, 151), "nomint"),
+    ("fresh3_TF_PE2", ["POLR2A", "CTCF"], "PE", (36, 151), "nomint"),
+    ("fresh3_narrow_PE1", ["H3K27ac", "H3K4me3", "H3K9ac", "H3K4me2", "H2AFZ"], "PE", (36, 151), "nomint"),
+    ("fresh3_narrow_PE2", ["H3K4me3", "H3K27ac", "H3K4me2", "H3K9ac", "H2AFZ"], "PE", (36, 151), "nomint"),
+    ("fresh3_broad_PE1", ["H3K27me3", "H3K36me3", "H3K4me1", "H3K9me3", "H3K79me2", "H4K20me1"], "PE", (36, 151), "nomint"),
+    ("fresh3_broad_PE2", ["H3K36me3", "H3K9me3", "H3K4me1", "H3K27me3", "H4K20me1", "H3K79me2"], "PE", (36, 151), "nomint"),
+    ("fresh3_SE_control", ["H3K4me3", "H3K27ac", "H3K4me1", "H3K36me3", "H3K27me3", "H3K9me3", "CTCF", "POLR2A"], "SE",
+     (36, 101), "nomint"),
+]
+# Input-control check (MATEFIX.md, reported apart): ENCODE-linked ChIP input experiments, same pair rule, seed 20261219.
+CLASSES_CONTROL = [
+    ("control_SE", ["control"], "SE", (36, 101), "nomint"),
+    ("control_PE", ["control"], "PE", (36, 151), "nomint"),
+    ("control_SE2", ["control"], "SE", (36, 101), "nomint"),
+]
 MINT_EXP = set()   # ENCODE experiments with assay_title Mint-ChIP-seq (fresh2 only)
+DRY = False        # count the eligible rows of each class only (no API call); used to check a rebuilt table
 CHECK_BAM_FASTQS = False   # fresh2 on: the reference BAM must derive only from FASTQs of the SRX's SRA runs
 
 
@@ -156,6 +179,10 @@ def pick(ce, classes, seed, exclude_exp=(), exclude_cell=(), log=None):
                 m &= pd.Series([set(str(a).split(";")) == set(str(b).split(";"))
                                 for a, b in zip(ce.runs_ca, ce.runs_enc)], index=ce.index)
         c = ce[m]
+        if DRY:
+            print(name, "eligible", int(m.sum()), flush=True)
+            out.append(dict(cls=name, n_eligible=int(m.sum())))
+            continue
         # assay order inside a class is a preference: the first assay is tried first
         order = []
         for a in assays:
@@ -187,7 +214,40 @@ def pick(ce, classes, seed, exclude_exp=(), exclude_cell=(), log=None):
     return pd.DataFrame(out)
 
 
-if __name__ == "__main__" and sys.argv[1] == "fresh2":
+def load_excluded(src, outdir, used_files):
+    """Candidate table without the calibration, ChIP-Atlas-only and used experiments; returns (ce, used, cal)."""
+    ce = pd.read_csv(src, sep="\t", low_memory=False)
+    ce["cell_type"] = ce["cell_key"]
+    used = pd.concat([pd.read_csv(f"{outdir}/{f}", sep="\t") for f in used_files])
+    cal = pd.read_csv(f"{outdir}/fraglen_calib.tsv", sep="\t")
+    cao = pd.read_csv(f"{outdir}/caonly_pairs.tsv", sep="\t")
+    return ce[~ce.exp_id_ca.isin(set(cal.srx) | set(cao.srx) | set(used.srx))], used, cal
+
+
+if __name__ == "__main__" and sys.argv[1] in ("verify", "fresh3", "control"):
+    # verify: eligible-row counts of the fresh and fresh2 classes on a (rebuilt) table, no API call (MATEFIX.md 6.1)
+    src, outdir, mint_list = sys.argv[2:5]
+    MINT_EXP |= set(pd.read_csv(mint_list, sep="\t").enc_exp)
+    if sys.argv[1] == "verify":
+        DRY = True
+        ce, used, cal = load_excluded(src, outdir, ("dev_pairs.tsv", "heldout_pairs.tsv"))
+        a = pick(ce, CLASSES_FRESH, 20261217, exclude_exp=set(used.enc_exp) | set(cal.enc_exp.dropna()),
+                 exclude_cell=set(used.cell_type))
+        ce, used, cal = load_excluded(src, outdir, ("dev_pairs.tsv", "heldout_pairs.tsv", "fresh_pairs.tsv"))
+        b = pick(ce, CLASSES_FRESH2, 20261218, exclude_exp=set(used.enc_exp) | set(cal.enc_exp.dropna()),
+                 exclude_cell=set(used.cell_type))
+        pd.concat([a, b]).to_csv(f"{outdir}/verify_counts.tsv", sep="\t", index=False)
+    else:
+        CHECK_BAM_FASTQS = True
+        ce, used, cal = load_excluded(src, outdir, ("dev_pairs.tsv", "heldout_pairs.tsv", "fresh_pairs.tsv",
+                                                    "fresh2_pairs.tsv") + (("fresh3_pairs.tsv",) if sys.argv[1] == "control" else ()))
+        log = []
+        classes = CLASSES_FRESH3 if sys.argv[1] == "fresh3" else CLASSES_CONTROL
+        got = pick(ce, classes, 20261219, exclude_exp=set(used.enc_exp) | set(cal.enc_exp.dropna()),
+                   exclude_cell=set(used.cell_type), log=log)
+        got.to_csv(f"{outdir}/{sys.argv[1]}_pairs.tsv", sep="\t", index=False)
+        pd.DataFrame(log).to_csv(f"{outdir}/select_log_{sys.argv[1]}.tsv", sep="\t", index=False)
+elif __name__ == "__main__" and sys.argv[1] == "fresh2":
     src, outdir, mint_list = sys.argv[2:5]
     CHECK_BAM_FASTQS = True
     MINT_EXP |= set(pd.read_csv(mint_list, sep="\t").enc_exp)

@@ -156,6 +156,9 @@ def main():
                     "knee (recipe.knee_L) on the last chromosome, from the metadata read length; it replaces the modal "
                     "span of the BAM (track 2) and best_L (track 3) for the decoder, the mask class and the boxes "
                     "(FRESH2.md; METHODS.md section 3, step 3)")
+    ap.add_argument("--mate-aware", action="store_true", help="paired-end ChIP-seq only: variant localp1 of track 2 and "
+                    "track 3 pairs the decoded reads into fragments (recipe.extend_bins_pe with recipe.MATE_DEFAULT; "
+                    "MATEFIX.md; METHODS.md section 3, step 5). Single-end pairs are not touched")
     ap.add_argument("--mapq-mask-dir", default="", help="directory of lowmapq_k<K>.bed.gz (xs_mask.py, gap 6); decoded "
                     "reads whose leftmost base is masked are dropped (METHODS.md section 3, step 4b)")
     a = ap.parse_args()
@@ -174,7 +177,8 @@ def main():
     N_ref = sum(s.mapped for s in bam.get_index_statistics())
     mn = R.min_nonzero(bw, ["chr21"])
     N_ca = 1e6 / mn
-    meta = dict(srx=a.srx, enc_bam=row.enc_bam, assay=row.assay, cls=cls, mode=mode, layout=row.layout,
+    mate = bool(a.mate_aware and pe and mode == "chip")
+    meta = dict(srx=a.srx, enc_bam=row.enc_bam, mate_aware=(dict(R.MATE_DEFAULT) if mate else None), assay=row.assay, cls=cls, mode=mode, layout=row.layout,
                 N_ref=N_ref, N_ca=N_ca, ca_min_nonzero=mn, ca_bw_header_min=float(bw.header()["minVal"]),
                 ca_spots=float(row.ca_spots), chroms={}, timing={})
     print(f"[{time.strftime('%T')}] {a.srx} {row.assay} {row.layout} N_ref={N_ref} N_ca={N_ca:.1f}", flush=True)
@@ -319,6 +323,14 @@ def main():
     meta["autocorr_t3_head"] = est_acc["t3"][:600].round(1).tolist()
 
     dkinds = {"assay": d_assay, "oracle": d_ref}
+
+    def ext(tk, n, L, d, v, i):
+        if mate and v == "localp1" and not tk.startswith("t3cap"):
+            sx = {}
+            x = R.extend_bins_pe(n, L, int(d), seed=i + 17, stats=sx, **R.MATE_DEFAULT)
+            meta["chroms"][c].setdefault("mate", {})[f"{tk}_{d}"] = {k: v for k, v in sx.items() if not k.startswith("_")}
+            return x
+        return R.extend_bins(n, L, int(d), mode, v, seed=i + 17, frag_for_local=int(d))
     for c in chroms:
         tc = time.time()
         G = bam.get_reference_length(c)
@@ -345,12 +357,12 @@ def main():
                 for i, v in enumerate(variants):
                     if tk.startswith("t3cap") and v not in a.cap_variants:
                         continue
-                    res[f"{tk}_{v}_{dk}|{c}"] = R.extend_bins(n, L, int(d), mode, v, seed=i + 17, frag_for_local=int(d))
+                    res[f"{tk}_{v}_{dk}|{c}"] = ext(tk, n, L, d, v, i)
             if mode == "chip" and not tk.startswith("t3cap"):
                 for dk, d in extra.items():
                     for i, v in enumerate(variants):
                         if v in a.extra_variants.split(","):
-                            res[f"{tk}_{v}_{dk}|{c}"] = R.extend_bins(n, L, int(d), mode, v, seed=i + 17, frag_for_local=int(d))
+                            res[f"{tk}_{v}_{dk}|{c}"] = ext(tk, n, L, d, v, i)
         meta["timing"][f"extend_{c}"] = time.time() - tc
         print(f"[{time.strftime('%T')}] extended {c} in {time.time() - tc:.0f}s", flush=True)
     ts = time.time()
