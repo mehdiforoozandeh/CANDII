@@ -16,3 +16,4 @@ r2_3	2	agent0	0	trial	249baed449c792ec	993615	1.000	t434_hpo_r2_3	{"lr": 0.003}
 r2_4	2	agent0	0	trial	62daf03879dd0e34	1420641	1.255	t434_hpo_r2_4	{"lr": 0.002, "param_budget": 1450000.0, "weight_decay": 0.05}
 r2_5	2	long_of_r0_1	0	trial5k	44136fa355b3678a	993615	1.000	t434_hpo_r2_5	{}
 r2_6	2	long_of_r2_1	0	trial5k	303131ed2561c779	1420641	1.255	t434_hpo_r2_6	{"lr": 0.002, "param_budget": 1400000.0}
+r2_1	2	agent0	0	full	303131ed2561c779	1420641	1.255	t434_hpo_full_r2_1_s0	{"lr": 0.002, "param_budget": 1400000.0}
