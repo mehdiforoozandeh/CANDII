@@ -215,4 +215,76 @@ Baseline judged fair: the model alone of the same fold model on the same library
 - Squared error at a training-fitted shrinkage factor, and the frozen scorer's eight measures, were not computed. The mean-match scale uses 3 chromosomes, not 23.
 - The per-library table of the model head (extension size and removed reads) still lists the left-out libraries, as in both earlier folds.
 
+## 8. Follow-up: does the model's core mean tell which blend form to use? (no training)
+
+Asked after sections 0 to 7. Script `pe_followup.py`; tables `tables/followup_*.tsv`. Parts 8.1 and 8.3 use stored scores only and needed no job.
+
+**Targets.** 99 libraries with a stored model core, a stored ridge core and stored scores of the three forms: (1) 43 validation experiments under the recipe's three-seed model (41 single-end, 1 paired-end, 1 mixed); (2) 45 left-out training libraries of the existing library fold under its seed-0 fold model (43 single-end, 2 paired-end); (3) the 11 libraries of this report (5 paired-end, 6 mixed). 84 are single-end and 15 are not single-end. Only 2 of the 15 were predicted by the recipe's own model. The **model core mean** is the mean of the model core over chr1, chr8 and chr21; a core has mean 1 by definition. The **scale** is the factor of the mean-matched blend, that is, model core mean / ridge core mean.
+
+### 8.1 Core means by run type
+
+| run type | n | model core mean: median (range) | above 1.2 | ridge core mean, median | scale: median (range) |
+|---|---|---|---|---|---|
+| single-end, validation, three-seed model | 41 | 0.92 (0.78 to 1.16) | 0 | 0.80 | 1.17 (0.73 to 2.38) |
+| single-end, existing fold | 43 | 0.94 (0.61 to 1.25) | 1 | 0.80 | 1.18 (0.75 to 2.23) |
+| not single-end, all three sets | 15 | 1.14 (0.81 to 1.75) | 7 | 0.80 | 1.33 (0.97 to 1.95) |
+| of these: paired-end | 8 | 1.13 (0.81 to 1.75) | 3 | - | - |
+| of these: mixed | 7 | 1.21 (0.90 to 1.40) | 4 | - | - |
+| of these: histone | 12 | 1.23 (0.90 to 1.75) | 7 | - | - |
+| of these: ATAC-seq and DNase-seq | 3 | 0.89 (0.81 to 0.94) | 0 | - | - |
+
+- The model core mean is higher on targets that are not single-end: 7 of 15 are above 1.2, against 1 of 84 single-end targets. The ridge core mean does not move with run type (median 0.80 in every row), so the scale is larger on these targets because the model's level is higher.
+- The two validation targets that are not single-end, under the recipe's own three-seed model, are at 1.14 (paired-end H3K9ac) and 1.25 (mixed H3K4me2). They are inside the range of the fold models. This is 2 targets.
+- The accessibility targets (2 ATAC-seq, 1 DNase-seq, all paired-end) have a core mean below 1 and a scale of 1.01 to 1.18. The high level is a property of the histone targets.
+
+### 8.2 Does the core mean predict the height of the model alone?
+
+Height of the model alone = its best slope at the run-type tag cap, no shrinkage. A slope below 1 means that the rendering is too tall.
+
+| targets | n | Pearson r of ln(core mean) with ln(best slope) | Spearman | Spearman of abs ln(core mean) with height error |
+|---|---|---|---|---|
+| single-end | 84 | -0.25 | -0.18 | +0.02 |
+| not single-end | 15 | -0.56 | -0.54 | +0.47 |
+| all | 99 | -0.34 | -0.26 | +0.09 |
+
+- The direction is as expected: a higher core mean goes with a rendering that is too tall. The relation is weak. On single-end targets the core mean explains about 6% of the variance of the log slope (0.25 squared). On the 15 targets that are not single-end it explains about 31%; with n = 15 the 95% interval of that correlation is about -0.83 to -0.07.
+- The core mean does not separate the tall targets from the low ones. Among the 15: of the 7 with a core mean above 1.2, 5 are too tall (slope below 1) and 2 are too low (slopes 1.84 and 2.29). Of the 8 with a core mean of 1.2 or less, 4 are too tall and 4 are too low.
+
+### 8.3 A rule on the core mean, tested
+
+**Rule.** Use the mean-matched blend when the model core mean is between 0.8 and 1.2; else use the plain blend. The rule needs no target data. The band and four other candidates were written before the script ran, and all were scored in one run. The scores of 11 of the 15 targets were known before the rule existed. This is a fit check, not a registered test (`DECISIONS.md` entry 15).
+
+Height error of the rule minus height error of the plain blend, at the run-type tag cap (SE in parentheses; negative is better). The last column is the same difference for "always mean-matched".
+
+| targets | n | mean-matched by the rule | rule minus plain | always mean-matched minus plain |
+|---|---|---|---|---|
+| not single-end, all three sets | 15 | 8 | -0.016 (0.064) | +0.011 (0.122) |
+| of these: paired-end | 8 | 5 | -0.040 (0.108) | +0.181 (0.165) |
+| the 11 libraries of this report | 11 | 6 | +0.037 (0.063) | +0.025 (0.152) |
+| single-end | 84 | 78 | -0.035 (0.035) | -0.024 (0.037) |
+| validation, three-seed model | 43 | 41 | -0.113 (0.056) | -0.105 (0.056) |
+| existing fold | 45 | 39 | +0.028 (0.038) | +0.054 (0.044) |
+| all | 99 | 86 | -0.032 (0.031) | -0.018 (0.036) |
+
+- **The rule did not work.** On the 15 targets that are not single-end it changed the height error by -0.016 (SE 0.064) against the plain blend. That is no measurable difference. No other band did better beyond 1 SE (`tables/followup_rules.tsv`; best: band 0.8 to 1.3, -0.061, SE 0.084).
+- The rule only removed the worst case of "always mean-matched" on paired-end targets (+0.181 became -0.040, n = 8, both within 2 SE of zero).
+- r: the mean-matched blend keeps its small gain over the plain blend in every set (+0.004, SE 0.001, n = 99). The rule gives up part of that gain on the targets that it sends to the plain blend.
+- Per target, the core mean does not order the outcome. With a core mean of 1.29 and of 1.40 (two mixed libraries) the mean-matched blend was far better in height (-0.80, -0.68). With 1.35, 1.65 and 1.75 (three paired-end libraries) it was far worse (+0.66, +0.36, +0.75). With 1.12 it was worse (+0.49); with 1.14 it was better (-0.64).
+
+**The quantity that decides the form.** The plain blend lowers the rendering: its best slope is 1.24 to 7.75 times the model's slope on the 12 histone targets that are not single-end (median 1.57). The mean-matched blend keeps the model's height: its slope is 0.72 to 2.91 times the model's (median 0.97). So the plain blend is the better form where the model alone is too tall, and the mean-matched blend is the better form where the model alone is too low. This held on 13 of the 15 targets. Whether the model is too tall on a target is known only from the truth of that target, and the core mean predicts it weakly (section 8.2). A rule without target data therefore cannot choose the form per target from the core mean alone.
+
+### 8.4 Blind targets: our own predictions only
+
+Both stored prediction sets exist on the Nibi cluster and were not changed: the mean core of the three seeds of the blind model (102 files, `/scratch/mforooz/t434/cores/base_mm_nd_trainval_blindavg/ens_arithmetic/blind/`) and the ridge prediction of each of the 51 blind targets (`/scratch/mforooz/t434/blind1/cores_late/_ridge/base_mm_nd_trainval/blind/pred/full/counts/`). One read-only job (`blind_means.py`) computes the model core mean, the ridge core mean and the scale per blind target. It opens no truth track, renders nothing and scores nothing.
+
+**Status (2026-12-19 13:25 UTC): the job is submitted and waits in the queue (job 30743662, `JOBS.tsv`). No blind number is in this report yet.** The table of 51 targets by assay and run type will replace this paragraph.
+
+### 8.5 What this means for the form question
+
+1. The level of the model is higher on histone targets that are not single-end (section 8.1). This is the signal that section 5 asked for, and it is present under the recipe's own model on the 2 validation targets that exist.
+2. The core mean is not a usable switch between the two blend forms (section 8.3). The evidence for any per-target rule rests on 15 targets in 5 cell types, under three different models; the 12 histone targets are in 2 cell types, both myeloma cell lines.
+3. The choice between the forms on paired-end targets is a choice between two errors. The mean-matched blend keeps the model's height, so it is wrong where the model is too tall (5 of 8 paired-end targets). The plain blend lowers every target by a factor of 1.2 or more, so it is wrong where the model is correct or too low (3 of 8). On the 8 paired-end targets the mean height error was 0.61 for the plain blend and 0.80 for the mean-matched blend (difference +0.181, SE 0.165: not separated).
+
 **TL;DR:** The fold model left out 12 non-single-end training libraries and scored 11 (9 histone in two myeloma cell lines, 2 ATAC-seq). Under the registered rule both blends at model share 0.25 are safe on histone targets: r rises by +0.042 (plain) and +0.049 (mean-matched), SE 0.018, with no change of height error beyond 2 SE. Split by run type, the mean-matched blend made heights worse than the model alone and than the plain blend on all 3 paired-end histone libraries, because it copies the model's level and this model's level was 2 to 3 times too tall there; on the 6 mixed libraries it tied or helped. On ATAC-seq both blends raised r by about +0.08 and tied each other. So the correlation gain of the cross-cell step holds on non-single-end targets, and the claim that the mean-matched form is the height-safe form on paired-end targets does not hold in this fold. The open question for the recipe is whether the recipe's own model has the same level error on paired-end targets; its core mean on those targets can be read without new training.
+
+**TL;DR of section 8:** The model's core mean is higher on histone targets that are not single-end (7 of 15 above 1.2, against 1 of 84 single-end targets), and the ridge's is not. The core mean predicts the height of the model alone only weakly (r = -0.56 on 15 targets, -0.25 on 84 single-end targets). A rule that picks the mean-matched blend only inside the band 0.8 to 1.2 changed the height error by -0.016 (SE 0.064) against the plain blend on the 15 targets, so it did not work. The form that is better on a target follows whether the model alone is too tall there, which needs the truth. The blind core means are pending on one read-only job.
