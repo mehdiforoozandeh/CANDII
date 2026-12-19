@@ -87,7 +87,8 @@ case "$MODE" in
     ST=$X/store$TAG
     [ "$LAB" = coarse ] || ST=$X/store_$LAB$TAG
     ARMRUN=$X/runs/$RN/seed0
-    [ -s "$ARMRUN/DONE" ] || { echo "$ARMRUN has no DONE" >&2; exit 2; }
+    # a 7th argument `partial` predicts from the checkpoint of an unfinished run (the shape gate)
+    [ -s "$ARMRUN/DONE" ] || [ "${7:-}" = partial ] || { echo "$ARMRUN has no DONE" >&2; exit 2; }
     mkdir -p "$ST/$RN/seed0/val"
     if [ "$RN" = base_mm_nd_trainonly_coarse ]; then
       ln -sfn seed0 "$ST/$RN/ens_arithmetic"

@@ -18,8 +18,8 @@ X=/scratch/mforooz/t434/leads/coarse-loss
 O=/project/def-maxwl/mforooz/ONION
 D=$REPO/cruxvault/results/t434/leads/coarse-loss
 JOBS=$D/JOBS.tsv
-CAPMAX=284   # 130, plus 10 for the fix and its check, plus 144 for the retrain (PI ruling 2026-12-18)
-EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30132
+CAPMAX=365   # 130, plus 10 for the fix and its check, plus 225 for the retrain (raised 2026-12-19)
+EXCL=fc30606,fc30625,fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30132
 DRY=${DRY_RUN:-0}; SX=${SUFFIX:-}
 JB=$KIT/slurm/t434/coarse_loss_job.sh
 die() { echo "submit_coarse_loss: $*" >&2; exit 2; }
@@ -103,6 +103,25 @@ case "${1:-}" in
       "$X/code/coarse_loss_job.sh" armsub "$KIT" chr21 _chr21 "$RN" fixed
     T2=$(recorded "t434_coarse-loss_fx_arm_chr21$SX")
     submit "t434_coarse-loss_fx_diag$SX" - 1 1 0:15:00 4000M "--dependency=afterany:$T2" \
+      "$X/code/diag_job.sh" diag_shape_fixed.tsv "$X/store_fixed_chr21/$RN/seed0/val" ;;
+  fxgate)     # the shape gate on the unfinished retrain's checkpoint: 4 targets on chr21, own store
+    RN=base_mm_nd_trainonly_coarse_fixed
+    [ "$DRY" = 1 ] || rsync -e 'ssh -o BatchMode=yes' "$REPO/slurm/t434/coarse_loss_job.sh" "$D/diag_shape.py" "$D/diag_job.sh" "$H:$X/code/" || die "upload failed"
+    submit "t434_coarse-loss_fxp_arm_chr21$SX" "${GATE_TASKS:?GATE_TASKS}" 4 2 0:10:00 8000M "" \
+      "$X/code/coarse_loss_job.sh" armsub "$KIT" chr21 _chr21 "$RN" fixedpartial partial
+    T2=$(recorded "t434_coarse-loss_fxp_arm_chr21$SX")
+    submit "t434_coarse-loss_fxp_diag$SX" - 1 1 0:15:00 4000M "--dependency=afterany:$T2" \
+      "$X/code/diag_job.sh" diag_shape_fixedpartial.tsv "$X/store_fixedpartial_chr21/$RN/seed0/val" ;;
+  fxresume)   # continue the retrain, then by dependency the chr21 scoring and the diagnostic
+    RN=base_mm_nd_trainonly_coarse_fixed
+    [ "$DRY" = 1 ] || rsync -e 'ssh -o BatchMode=yes' "$REPO/slurm/t434/coarse_loss_job.sh" "$D/diag_shape.py" "$D/diag_job.sh" "$H:$X/code/" || die "upload failed"
+    submit "t434_coarse-loss_fx_train_r1$SX" - 1 12 "${TL:-4:00:00}" 48000M "" \
+      "$KIT/slurm/minicandi/train.sh" "$KIT" "$X/configs/$RN.json" "$O/tables/eic_v1_3" 0 "$X/runs/$RN/seed0" cpu
+    T1=$(recorded "t434_coarse-loss_fx_train_r1$SX")
+    submit "t434_coarse-loss_fx_arm_chr21_b$SX" "0-42%12" 43 2 0:10:00 8000M "--dependency=afterok:$T1" \
+      "$X/code/coarse_loss_job.sh" armsub "$KIT" chr21 _chr21 "$RN" fixed
+    T2=$(recorded "t434_coarse-loss_fx_arm_chr21_b$SX")
+    submit "t434_coarse-loss_fx_diag_b$SX" - 1 1 0:15:00 4000M "--dependency=afterany:$T2" \
       "$X/code/diag_job.sh" diag_shape_fixed.tsv "$X/store_fixed_chr21/$RN/seed0/val" ;;
   train)
     # the config is written after the probe (its weight comes from probe.json), so it travels

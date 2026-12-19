@@ -169,3 +169,13 @@ All dated 2026-12-18. Each entry gives the choice, the options, and the reason.
     busy, not waiting: the node gave less work per CPU-second. The node had 186 of 192 CPUs
     allocated. The cause is not proven. The chained chr21 array was cancelled by the scheduler
     and the diagnostic failed on the missing predictions. The coordinator decides the resume.
+
+22. **Shape gate on the unfinished retrain (step 16,372 of 20,000): passed; resume submitted.**
+    `diag_shape_fixedpartial.tsv` (in that file the arm named `coarse` is the retrain's
+    checkpoint): lag-1 autocorrelation of the stored chr21 prediction 0.995 (H3K36me3), 0.992
+    (H3K27me3), 0.995 (H3K4me3) and 0.992 (DNase-seq), against 0.994 to 0.996 for the unchanged
+    model and 0.00 to 0.27 for the first coarse run. The variation of the mean with the position
+    inside an 8-bin block is 0.0003 to 0.0008, as for the unchanged model. The gate was fixed
+    at 0.9. Approved by the coordinator on 2026-12-19: resume at 12 CPUs x 4:00 with fc30606 and
+    fc30625 excluded, then by dependency the chr21 scoring and the diagnostic on the finished
+    model; cap of the retrain 225 CPU-h reserved.
