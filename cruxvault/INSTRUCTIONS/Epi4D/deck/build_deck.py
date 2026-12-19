@@ -21,7 +21,7 @@ Inputs (vault-relative):
                                                       DNase-seq: timing, projection (DATA.f)
   INSTRUCTIONS/Epi4D/conversion_check/results/*.tsv   the development-set conversion results
 
-Six checks fail the build:
+Seven checks fail the build:
   1. each constant's quote must occur in its source file, and hold the value;
   2. each count of the reduction must equal the VISION.md table row that states it (or
      the row of the three-source split report, for the per-year counts);
@@ -32,7 +32,9 @@ Six checks fail the build:
      conversion-check tables give: counts, mapping rates, the cost projection, the dev results;
   6. the result of the conversion check (VISION.md section 7): every pair verdict, recomputed
      from the frozen rule, must equal its table, and the pass counts, the Mint-ChIP-seq count and
-     the variable-read-length counts must equal VISION.md (DATA.k feeds the result figures).
+     the variable-read-length counts must equal VISION.md (DATA.k feeds the result figures);
+  7. the source-detection test (VISION.md section 8): every AUC of the result slide, recomputed from the
+     srcdet_*.tsv tables, and the paired-end count of the kept ChIP-Atlas measurements (status block).
 
 Two source shorthands are expanded here (the deck source stays readable):
   @@name@@   a name or label that holds a digit (H3K4me3)  -> a data-src="literal" span
@@ -382,6 +384,32 @@ assert round(ms_[len(ms_) // 2 - 1] / 2 + ms_[len(ms_) // 2] / 2, 2) == num("res
 # ruling 21 (VISION.md section 8): the anchor allocation, from the assay classes
 anc_chip = [a for a, x in assay.items() if x["testable_bam"] and a not in CUT and a != "control"]
 assert len(anc_chip) * num("anc_min") + len(only_ca) * num("anc_hi") == num("anc_n")
+# ---- check 7: the source-detection test (VISION.md section 8) and the paired-end count (status block) ----
+# Every AUC on the result slide is recomputed from the source-detection tables, and the paired-end count from
+# the ChIP-Atlas layout column of the kept-measurement table.
+assert (sum(x["layout_ca"] == "PE" for x in kr), f"{100 * sum(x['layout_ca'] == 'PE' for x in kr) / len(kr):.1f}%") == (
+    num("pe_kept"), c["pe_kept_pct"])
+sds = {(x["W"], x["comparison"]): x for x in cct("srcdet_auc_summary.tsv")
+       if x["fset"] == "norm" and x["method"] == "lr" and x["stratum"] == "all"}
+for comp, k in (("ctrl_a_halves", "null"), ("main", "main"), ("ctrl_b_countspace", "conv"), ("ctrl_c_pipeline", "pipe")):
+    for W, ab in (("100", "a"), ("1000", "b")):
+        x = sds[(W, comp)]
+        assert int(x["count"]) == num("sd_pairs") and f"{float(x['median']):.3f}" == c[f"sd_{k}_{ab}"], (comp, W)
+lopo = [x for x in cct("srcdet_auc_lopo.tsv") if x["comparison"] == "main" and x["fset"] == "norm" and x["method"] == "lr"
+        and x["group"] == "main" and x["stratum"] == "all"]
+for lay in ("SE", "PE"):
+    for W, ab in (("100", "a"), ("1000", "b")):
+        v = sorted(float(x["auc"]) for x in lopo if x["W"] == W and x["layout"] == lay)
+        assert len(v) == num(f"sd_{lay.lower()}_n")
+        assert f"{(v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2:.3f}" == c[f"sd_{lay.lower()}_{ab}"], (lay, W)
+lyt = {x["W"]: x for x in cct("srcdet_layout.tsv") if x["fset"] == "norm"}
+assert (f"{float(lyt['100']['auc_pooled']):.3f}", f"{float(lyt['1000']['auc_pooled']):.3f}") == (c["sd_lay_a"], c["sd_lay_b"])
+for W, ab in (("100", "a"), ("1000", "b")):
+    v = sorted(float(x["auc"]) for x in cct("srcdet_within.tsv")
+               if x["W"] == W and x["fset"] == "norm" and x["comparison"] == "ctrl_d_between_experiments")
+    assert len(v) == num("sd_two_n") and f"{(v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2:.3f}" == c[f"sd_two_{ab}"], W
+ch = sorted(float(x["auc"]) for x in cct("srcdet_chrom_auc.tsv") if x["comparison"] == "main" and x["fset"] == "norm" and x["group"] == "main")
+assert f"{(ch[(len(ch) - 1) // 2] + ch[len(ch) // 2]) / 2:.3f}" == c["sd_chrom"]
 k_ = {"held": held, "fresh": f1 + f2, "fixes": fixes}
 
 r["sum"] = {"red_kept": red["panel"] - red["removed"],         # computed here, shown on slides

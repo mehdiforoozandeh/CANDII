@@ -114,7 +114,7 @@ co_fq_gb	22	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall tim
 lk_chip	159	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_atac	10	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
 lk_sn	222	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
-rulings_date	2026-12-16	V	PI rulings 1 to 16 of 2026-12-16, rulings 17 to 19 of 2026-12-17 and ruling 20 of 2026-12-18 are in force
+rulings_date	2026-12-16	V	PI rulings 1 to 16 of 2026-12-16, rulings 17 to 19 of 2026-12-17 and rulings 20 to 28 of 2026-12-18 are in force
 cap	3	V	At most 3 measurements are kept per cell state x assay
 pool_bam	12,140	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
 pool_bam_dated	11,796	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
@@ -214,7 +214,7 @@ gw_below	six	V	all six ChIP-seq pairs are below their noise floor
 gw_atac	3.4	V	(3.4 times genome-wide)
 p_bg_lo	0.8	V	background variance over mean, recipe over reference | 0.8 to 1.4 | decides |
 p_bg_hi	1.4	V	background variance over mean, recipe over reference | 0.8 to 1.4 | decides |
-r20_date	2026-12-18	V	ruling 20 of 2026-12-18 are in force
+r20_date	2026-12-18	V	rulings 20 to 28 of 2026-12-18 are in force
 ho_pass	4	V	Held-out set: 4 of 8 ChIP-seq experiments passed
 ho_n	8	V	Held-out set: 4 of 8 ChIP-seq experiments passed
 f1_pass	4	V	In the first batch, 4 of 6 pairs passed.
@@ -252,7 +252,7 @@ mint_d	120	V	the fallback gave 120 bp against ENCODE's 240 bp
 mint_d_ref	240	V	the fallback gave 120 bp against ENCODE's 240 bp
 rec_date	2026-12-16	V	the recipe of 2026-12-16, plus the near-repeat mask
 r21_date	2026-12-18	V	**Ruling 21: a residual trace of the conversion** (PI, 2026-12-18)
-anc_n	300	V	The proposed size is about 300 experiments.
+anc_n	300	V	The size is 300 experiments (ruling 26).
 anc_min	20	V	Each testable ChIP-seq assay gets at least 20 anchor experiments.
 anc_hi	40	V	An assay whose test set is 97% or more ChIP-Atlas gets 40
 anc_ch_lo	1,100	V	for 300 experiments about 1,100 to 3,200 core-hours
@@ -266,3 +266,32 @@ res_mass_n	9	V	The mass ratio in peak bins was below 1 in 9 of 10 pairs
 res_mass_med	0.98	V	0.87 to 1.02, median 0.98
 eic_blind	51	V	all 51 blind experiments were paired-end
 eic_se	90%	V	about 90% of the training tracks were single-end
+pe_kept	3,700	V	3,700 of the 10,941 kept ChIP-Atlas ChIP-seq and control measurements (33.8%) are paired-end
+pe_kept_pct	33.8%	V	3,700 of the 10,941 kept ChIP-Atlas ChIP-seq and control measurements (33.8%) are paired-end
+sd_pairs	22	V	The test used the 22 main pairs of the conversion check
+sd_se_n	13	V	conventional ChIP-seq with a sound reference, 13 single-end and 9 paired-end
+sd_pe_n	9	V	conventional ChIP-seq with a sound reference, 13 single-end and 9 paired-end
+sd_win_a	2.5	V	Each track was cut into windows of 2.5 kb (100 bins) and 25 kb (1,000 bins)
+sd_win_b	25	V	Each track was cut into windows of 2.5 kb (100 bins) and 25 kb (1,000 bins)
+sd_null_a	0.499	V	| control: one half of the reference reads against the other half | 22 | 0.499 | 0.498 |
+sd_null_b	0.498	V	| control: one half of the reference reads against the other half | 22 | 0.499 | 0.498 |
+sd_main_a	0.555	V	| main: converted track against reference, all pairs | 22 | 0.555 | 0.622 |
+sd_main_b	0.622	V	| main: converted track against reference, all pairs | 22 | 0.555 | 0.622 |
+sd_se_a	0.528	V	| main, single-end pairs | 13 | 0.528 | 0.565 |
+sd_se_b	0.565	V	| main, single-end pairs | 13 | 0.528 | 0.565 |
+sd_pe_a	0.681	V	| main, paired-end pairs | 9 | 0.681 | 0.872 |
+sd_pe_b	0.872	V	| main, paired-end pairs | 9 | 0.681 | 0.872 |
+sd_conv_a	0.551	V	against reference | 22 | 0.551 | 0.604 |
+sd_conv_b	0.604	V	against reference | 22 | 0.551 | 0.604 |
+sd_pipe_a	0.521	V	| pipeline alone: track 3 against track 2 | 22 | 0.521 | 0.558 |
+sd_pipe_b	0.558	V	| pipeline alone: track 3 against track 2 | 22 | 0.521 | 0.558 |
+sd_lay_a	0.716	V	| scale: paired-end against single-end ENCODE references | 22 | 0.716 | 0.890 |
+sd_lay_b	0.890	V	| scale: paired-end against single-end ENCODE references | 22 | 0.716 | 0.890 |
+sd_two_n	28	V	| scale: two ENCODE experiments of one assay, inside one pair | 28 couples | 0.968 | 1.000 |
+sd_two_a	0.968	V	| scale: two ENCODE experiments of one assay, inside one pair | 28 couples | 0.968 | 1.000 |
+sd_two_b	1.000	V	| scale: two ENCODE experiments of one assay, inside one pair | 28 couples | 0.968 | 1.000 |
+sd_odd_ref	0.478	V	The share of odd bin values among nonzero bins rose from 0.478 to 0.536
+sd_odd_t3	0.536	V	The share of odd bin values among nonzero bins rose from 0.478 to 0.536
+sd_zero_ref	0.172	V	The share of zero bins fell from 0.172 to 0.122
+sd_zero_t3	0.122	V	The share of zero bins fell from 0.172 to 0.122
+sd_chrom	0.756	V	the main median AUC was 0.756

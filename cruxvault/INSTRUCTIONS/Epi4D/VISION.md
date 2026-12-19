@@ -2,7 +2,7 @@
 title: Epi4D vision
 kind: vision
 created: 2026-12-16
-status: PI rulings 1 to 16 of 2026-12-16, rulings 17 to 19 of 2026-12-17 and ruling 20 of 2026-12-18 are in force; ruling 21 of the same day adds three safeguards; no build plan yet
+status: final, approved by Max Libbrecht on the condition of ruling 22; PI rulings 1 to 16 of 2026-12-16, rulings 17 to 19 of 2026-12-17 and rulings 20 to 28 of 2026-12-18 are in force; one item pending, the paired-end decoder (ruling 28); the build plan comes next (ruling 23)
 decisions: "[[DECISIONS]]"
 request: "[[zero]]"
 earlier_record: "[[BigDataSet-Dec01/SPEC]]"
@@ -10,9 +10,13 @@ earlier_record: "[[BigDataSet-Dec01/SPEC]]"
 
 # Epi4D vision
 
-This file fixes the direction of the Epi4D dataset. The rulings are logged in `DECISIONS.md` in this folder. Sources are cited by short name (R1 to R7, A1 to A3, B1, B2, REPORT, METHODS, DIAGNOSIS, FRAGLEN, CAONLY, FRESH, FRESH2, Max 28, SPEC, DESIGN, BACKGROUND). Section 16 gives each path.
+This file fixes the direction of the Epi4D dataset. The rulings are logged in `DECISIONS.md` in this folder. Sources are cited by short name (R1 to R7, A1 to A3, B1, B2, REPORT, METHODS, DIAGNOSIS, FRAGLEN, CAONLY, FRESH, FRESH2, SRCDET, Max 28, SPEC, DESIGN, BACKGROUND). Section 16 gives each path.
 
 ENCODE, EpiATLAS and ChIP-Atlas are planned as equal sources (ruling 11). Every size, table and figure shows all three. The split counts are from R6, which applied one set of rules to all three.
+
+**Status (2026-12-18): final.** Max Libbrecht approved the plan on the condition that the ChIP-Atlas conversion recipe is reliable and passes our requirement checks (ruling 22). The PI confirmed each of the 15 items of the decision checklist as recommended (ruling 24). Rulings 1 to 28 are in force. The next document is the build plan (ruling 23, section 14).
+
+> **Pending: paired-end decoder (ruling 28).** This is the one item of this file that is not final. The conversion recipe is final for single-end ChIP-seq. For paired-end ChIP-seq, a mate-aware decoder is in development, i.e. a decoder that places the two reads of a fragment together. After it, the source-detection test (section 8) is run again, and a third fresh held-out batch is scored under the frozen pass rule (section 7). The same job set scores two classes that were not checked: input controls, and tracks with strongly variable read length. 3,700 of the 10,941 kept ChIP-Atlas ChIP-seq and control measurements (33.8%) are paired-end in the ChIP-Atlas metadata (`conversion_check/results/fresh2_kept_readlength.tsv`, column `layout_ca`). Section 6 carries the same mark.
 
 ## 1. The claim and the units
 
@@ -70,7 +74,7 @@ The table counts measurements after the redundancy rule, the scope rule and the 
 - **Inclusion rule.** A cell state enters if it has 3 or more panel assays, in every source. ChIP-Atlas single-cell libraries are out.
 - **Cap.** At most 3 measurements are kept per cell state x assay. The cap is applied inside each time band (agent decision).
 - **Which measurements the cap keeps (ruling 14): same donor, technical contrast.** The rule first keeps measurements of one donor that differ in run type, read length or depth, so that the model sees a covariate change while the biology stays fixed. It then fills the remaining picks with measurements that add a technical value not yet picked. Lab and source are not used. ChIP-Atlas records no donor, so for ChIP-Atlas the rule uses the technical contrast only. The rule is deterministic, and the number kept per unit, assay and band does not depend on it (R6, section 3a).
-- **Open: the cost of the cap.** In train, the cap drops 4,181 of the 8,232 ENCODE and EpiATLAS measurements. The PI was offered "no cap in training" and did not choose it.
+- **The cost of the cap.** In train, the cap drops 4,181 of the 8,232 ENCODE and EpiATLAS measurements. The PI was offered "no cap in training" and did not choose it. Ruling 24 confirmed the cap.
 
 | source | pool in scope | units | after the cap inside each band |
 |---|---|---|---|
@@ -94,7 +98,7 @@ One measurement is kept per set of reads. The BAM-backed copy wins: ENCODE, then
 | ... linked to an ENCODE or EpiATLAS record outside the pool | 967 |
 | ... with no read-set link | 673 |
 
-- The last two rows, 1,640 experiments, have no copy in the pool. Keeping them is an option for the PI.
+- The last two rows, 1,640 experiments, have no copy in the pool. They stay removed (agent decision on the two detection methods, logged in `DECISIONS.md`; the PI can reverse it).
 - **Not detectable by accession.** 6,148 of 7,764 EpiATLAS records, including all 3,445 of BLUEPRINT, carry controlled-access accessions only. A keyword search found 5 ChIP-Atlas experiments of BLUEPRINT, none in scope. A sample-level test was not run.
 - **Not collapsed.** Re-uploads inside ChIP-Atlas: at most 1,658 experiments over all of ChIP-Atlas.
 - **ENCODE against EpiATLAS.** Records that share reads count once, and ENCODE is kept. 59 probable duplicate pairs between ENCODE and the Roadmap part of EpiATLAS cannot be linked and are still in the pool (R5).
@@ -179,7 +183,7 @@ A **group** is one unit and one assay. The table takes the kept training measure
 - Ruling 14 quoted 239 groups in the pool and 174 under the earlier rule. Those counts treated an unknown run type or read length as a value. With that definition, the new rule keeps 237 of the 239. The other 2 are pairs of a known and an unknown value only.
 - Only 168 of the 1,101 training groups hold a clean pair. The covariate-correction signal inside ENCODE and EpiATLAS is therefore small, and the views of section 9 stay its main source.
 
-## 6. Count space (ruling 8)
+## 6. Count space and the conversion recipe (rulings 8, 20, 25 and 28)
 
 Epi4D fixes one model space: the fragment-extended pileup of the ENCODE convention. Each read is extended from its 5' start by the fragment length. The bin value is the number of extended reads that cover the bin center, base 25i + 12. For ATAC-seq and DNase-seq, a 150 bp window centered on the cut replaces the read. The ruling of 2026-12-01 (SPEC, section 4) stands.
 
@@ -197,18 +201,21 @@ Reason (B2, section 4): the model output is already the MACS2 pileup, so every p
 - **ENCODE and EpiATLAS** are counted exactly from reads. The same scan also stores stranded read starts and unextended coverage.
 - **ChIP-Atlas ATAC-seq and DNase-seq** are aligned by us from FASTQ (ruling 17) and counted exactly from our reads.
 - **ChIP-Atlas ChIP-seq.** A bigWig is de-normalized to integer coverage: coverage x N / 1e6, where N = 1e6 / the smallest nonzero value. The **conversion recipe** then converts it (METHODS, section 3). The PI froze it for conventional ChIP-seq on 2026-12-18 (ruling 20, section 7). It has six steps.
+
+  > **Pending: paired-end decoder (ruling 28).** The recipe below is final for single-end ChIP-seq. The source-detection test (section 8) found a trace of the conversion in paired-end data, and ruling 28 reopened the recipe for paired-end data only. A mate-aware decoder for paired-end ChIP-seq is in development. It will be followed by a rerun of the source-detection test and by a third fresh held-out batch under the frozen pass rule. The same job set scores input controls and tracks with strongly variable read length. The recipe is therefore not final for the 3,700 paired-end measurements counted in the status block at the top of this file.
+
   1. The decoder span L is set from the coverage itself, i.e. the read span that the decoder assumes. The decoded read count falls in a step each time L passes a common read span, and L is set just above the last large step.
   2. The decoder recovers the leftmost base of each read from the rises and falls of the coverage.
   3. A read that starts in the near-repeat mask of its read length is dropped. The mask holds every base where an error-free read of that length aligns with a mapping quality below 30, or with a second hit nearly as good as the best. Mapping quality (MAPQ) is the aligner's confidence in the reported position.
   4. Each read gets a strand from the reads near it.
-  5. Each read is extended from its 5' end by the fragment length d of its experiment, and the pileup is sampled at the bin center. d comes from the strand cross-correlation of the first 5 million reads of the experiment, i.e. the correlation of plus-strand and minus-strand read starts against their shift, which peaks at d. We stream these reads from the European Nucleotide Archive (ENA), align them, and apply the ENCODE rule. The fallback is a model of the MACS2 fragment length that ChIP-Atlas publishes per experiment.
+  5. Each read is extended from its 5' end by the fragment length d of its experiment, and the pileup is sampled at the bin center. d comes from the strand cross-correlation of the first 5 million reads of the experiment, i.e. the correlation of plus-strand and minus-strand read starts against their shift, which peaks at d. We stream these reads from the European Nucleotide Archive (ENA), align them, and apply the ENCODE rule. The fallback is a model of the MACS2 fragment length that ChIP-Atlas publishes per experiment. Ruling 25 fixed this route for the full scale; section 10 gives its cost.
   6. The track carries two depths: N, and the read mass in uniquely mappable bins. Bins of low mappability are masked.
 
   Every ChIP-Atlas track carries a pipeline covariate.
 
-**Known limits.** The recipe is frozen for conventional ChIP-seq only. Mint-ChIP-seq, i.e. the barcoded, multiplexed ChIP-seq protocol that ENCODE lists under that name, is out of its scope (ruling 20). The first recipe placed a box on each read center. In one simulation (B2, section 2: one simulation with single-end 50 bp reads and 200 bp fragments; no real data), that recipe kept the mass and the background distribution, and it blurred narrow peaks by about 3 bins: the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006. The frozen recipe gives each read a strand and extends it in one direction. On the six ChIP-seq development pairs, the fixes of development (a fragment length per target, depth by mappable mass, and the strand rule) raised the median summit ratio from 0.63 to 0.94 (REPORT, "Which failures were fixed"). The cut-centered window was not simulated.
+**Known limits.** Mint-ChIP-seq, i.e. the barcoded, multiplexed ChIP-seq protocol that ENCODE lists under that name, is out of its scope (ruling 20). The first recipe placed a box on each read center. In one simulation (B2, section 2: one simulation with single-end 50 bp reads and 200 bp fragments; no real data), that recipe kept the mass and the background distribution, and it blurred narrow peaks by about 3 bins: the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006. The frozen recipe gives each read a strand and extends it in one direction. On the six ChIP-seq development pairs, the fixes of development (a fragment length per target, depth by mappable mass, and the strand rule) raised the median summit ratio from 0.63 to 0.94 (REPORT, "Which failures were fixed"). The cut-centered window was not simulated.
 
-## 7. ChIP-Atlas: two routes, and the conversion check as the first gate (rulings 5, 9, 13 and 17 to 20)
+## 7. ChIP-Atlas: two routes, and the conversion check as the first gate (rulings 5, 9, 13, 17 to 20, 22 and 28)
 
 **What it serves.** One bigWig, peak files and metadata per experiment. It serves no BAM, no p-value track and no count file. The bigWig is reads-per-million coverage of full reads at base resolution, from Bowtie2 with no MAPQ filter, `samtools rmdup` and no fragment extension (R1, sections 1 and 2).
 
@@ -222,9 +229,9 @@ Reason (B2, section 4): the model output is already the MACS2 pileup, so every p
 
 **Not measured for the FASTQ route** (R7): (1) the queue wait when 225 jobs request 1,800 cores at once; (2) the download rate with 225 concurrent streams; (3) single-end and DNase-seq experiments, because all three timed experiments are paired-end ATAC-seq; (4) the step from BAM to the count track.
 
-**Ruling 13: the conversion check is the first gate.** Nothing large is downloaded or processed from ChIP-Atlas before it passes. Under ruling 17, the gate applies to ChIP-seq only. The check was designed to fetch its 2 to 5 experiments and a small sample of the linked experiments. As run, it scored 8 development pairs (6 of them ChIP-seq), 8 held-out ChIP-seq experiments and 13 fresh ChIP-seq pairs. The mirror of the 12,255 in-scope bigWig files comes after a pass. **The check passed for conventional ChIP-seq on 2026-12-18 (ruling 20, below). The gate is therefore open for ChIP-seq once Max approves this plan.**
+**Ruling 13: the conversion check is the first gate.** Nothing large is downloaded or processed from ChIP-Atlas before it passes. Under ruling 17, the gate applies to ChIP-seq only. The check was designed to fetch its 2 to 5 experiments and a small sample of the linked experiments. As run, it scored 8 development pairs (6 of them ChIP-seq), 8 held-out ChIP-seq experiments and 13 fresh ChIP-seq pairs. The mirror of the 12,255 in-scope bigWig files comes after a pass. **The check passed for conventional ChIP-seq on 2026-12-18 (ruling 20, below), and Max Libbrecht approved the plan on that condition (ruling 22). The mirror and the conversion are steps of the build plan (ruling 23). Ruling 28 reopened the recipe for paired-end data (section 6).**
 
-**The tension.** ChIP-Atlas is reprocessing all experiments with a new pipeline, and plans to archive the current files after a dual-serving window of about 6 months (R1, section 2). The mirror must finish before the archive, and the mirror waits for the approval. The mirror must therefore start soon after it.
+**The tension.** ChIP-Atlas is reprocessing all experiments with a new pipeline, and plans to archive the current files after a dual-serving window of about 6 months (R1, section 2). The mirror must finish before the archive. The build plan must therefore put the mirror early.
 
 **The calibration set** is the 10,742 removed experiments with a BAM-backed copy in the pool (section 4a): the same reads in both processings.
 
@@ -271,15 +278,15 @@ The pass rule is **frozen** (PI, 2026-12-17; ruling 18). It was revised once bef
 5. **Two fresh held-out batches** (FRESH, FRESH2). Each fix was written down before its batch was drawn, and the frozen rule was not changed. In the first batch, 4 of 6 pairs passed. In the second batch, 5 of 7 pairs passed. Two independent scripts agreed on every verdict.
    - **Conventional ChIP-seq passed 9 of 10 pairs.** The 1 fail (H3K9me3 single-end 36 bp, first batch) had a defective reference: the ENCODE BAM merged two more FASTQ files, 38.2% of its reads, that ChIP-Atlas never had. Against a reference of the experiment's own reads, both tracks passed at 0.71 and 0.65 x floor. That rescore is a diagnosis only, and the verdict stays fail. The second batch therefore required every FASTQ of the reference to belong to the experiment.
    - **Mint-ChIP-seq passed 1 of 3 pairs.** The pass is the pair of the first batch after the decoder fix, so it was no longer fresh. In the second batch, the H3K36me3 pair failed on its fragment length (the fallback gave 120 bp against ENCODE's 240 bp). The H3K27ac pair failed track 3 at 1.02 x floor, for a cause that was not found.
-6. **Ruling 20** (PI, 2026-12-18). The recipe is frozen for conventional ChIP-seq: the recipe of 2026-12-16, plus the near-repeat mask, the fragment length per experiment, and the decoder span from the coverage. Mint-ChIP-seq is out of the recipe's scope. 0 of the 10,941 kept ChIP-Atlas ChIP-seq and control measurements were found to be Mint-ChIP-seq (ENA text; no kept measurement has an ENCODE link). Any track that is later identified as Mint-ChIP-seq is dropped. **The conversion check therefore passed for conventional ChIP-seq. The gate of ruling 13 is open for ChIP-seq once Max approves this plan.**
+6. **Ruling 20** (PI, 2026-12-18). The recipe is frozen for conventional ChIP-seq: the recipe of 2026-12-16, plus the near-repeat mask, the fragment length per experiment, and the decoder span from the coverage. Mint-ChIP-seq is out of the recipe's scope. 0 of the 10,941 kept ChIP-Atlas ChIP-seq and control measurements were found to be Mint-ChIP-seq (ENA text; no kept measurement has an ENCODE link). Any track that is later identified as Mint-ChIP-seq is dropped. **The conversion check therefore passed for conventional ChIP-seq. Max Libbrecht approved the plan on this condition (ruling 22). The source-detection test of ruling 21 then found a trace in paired-end data (section 8), and ruling 28 reopened the recipe for paired-end data only (section 6).**
 7. **Not checked.**
-   - Input controls. The intent is to give a control the d of its ChIP experiment. No control was scored.
-   - ChIP-Atlas-only experiments with strongly variable read length. 2,306 of the 10,941 kept measurements (21.1%) have variable read length in the ENA metadata. In 6 of them, the mean read length differs from the listed length by more than 5%. No such experiment was scored.
+   - Input controls. The intent is to give a control the d of its ChIP experiment. No control was scored. They are scored in the job set of ruling 28 (section 6).
+   - ChIP-Atlas-only experiments with strongly variable read length. 2,306 of the 10,941 kept measurements (21.1%) have variable read length in the ENA metadata. In 6 of them, the mean read length differs from the listed length by more than 5%. No such experiment was scored. They are scored in the job set of ruling 28 (section 6).
    - The "other mark" class (H3K79me2, H3K4me2, H3K9ac, H2AFZ, H4K20me1) had no eligible pair in either fresh batch. Single-end reads of 100 bp or longer were not scored.
-   - The cost of d per experiment at full scale. Per experiment, it took 478 to 1,089 s of wall time on 16 CPUs (FRESH). The projection for about 11,000 tracks is about 2.3 TB streamed from ENA, none of it stored, and 6,500 to 29,000 core-hours, depending on how the jobs are packed (FRAGLEN). Some streams stopped early, for a cause that was not checked, and the ENA rate at the full scale was not tested.
+   - The cost of d per experiment at full scale. Ruling 25 chose the route (section 6, step 5). Per experiment, it took 478 to 1,089 s of wall time on 16 CPUs (FRESH). The projection for about 11,000 tracks is about 2.3 TB streamed from ENA, none of it stored, and 6,500 to 29,000 core-hours, depending on how the jobs are packed (FRAGLEN). Some streams stopped early, for a cause that was not checked, and the ENA rate at the full scale was not tested.
 8. **Residual differences on the fresh pairs** (`results/fresh_metrics.tsv` and `results/fresh2_metrics.tsv`, the rows of track 3, `t3_localp1_assay@mm`, of the 10 conventional pairs). On the real ChIP-Atlas track, the background variance ratio was above 1 in 10 of 10 pairs: 1.04 to 1.67, median 1.13. The value 1.67 is the pair with the defective reference; the other nine were 1.04 to 1.27, inside the band of the frozen rule. The mass ratio in peak bins was below 1 in 9 of 10 pairs: 0.87 to 1.02, median 0.98. This row is reported and does not decide. Nine of the 10 pairs passed both deciding rows. Still, each of the two differences had the same sign in 9 or 10 of the 10 pairs. A converted track can therefore differ from an exact track in a small systematic way. Ruling 21 (section 8) adds three safeguards against it.
 
-## 8. The processing shift between train and test
+## 8. The processing shift between train and test (rulings 21 and 26)
 
 Kept measurements (R6, section 8). The ENCODE and EpiATLAS depth is the catalogue read count, known for 32% to 86% of the rows. The ChIP-Atlas depth is the read count before mapping, a different quantity.
 
@@ -315,11 +322,11 @@ What already limits the risk:
 **Against the ENCODE Imputation Challenge.** In the challenge, all 51 blind experiments were paired-end, and about 90% of the training tracks were single-end (A2, section 2b). The processing of the blind set was thus nearly absent from training. A corrected blind truth, made by a single-end reprocessing, came only after the scoring (A2, section 1). In Epi4D, the converted form is 45% of train, and the anchor set below holds test experiments in both forms.
 
 **Three safeguards (ruling 21).**
-1. **A source-detection test.** A classifier is trained to separate converted tracks from ENCODE-processed tracks of the same experiments, on the scored pairs of the conversion check. It is running now, and it has no result yet. Its result will show whether a trace is detectable, and which features carry it.
-2. **An anchor set in the test split.** The anchor set is ChIP-Atlas ChIP-seq test experiments that we also align from FASTQ with the ENCODE read filters, as for the reference of the ChIP-Atlas-only experiments of the conversion check (fastp, Bowtie2, MAPQ 30, flag 1804, Picard duplicate marking; CAONLY). Each anchor experiment then has two forms, the converted track and the exact track, and every model is scored against both. The proposed size is about 300 experiments. The size is for Max to approve.
-   - **Allocation rule (proposal).** Each testable ChIP-seq assay gets at least 20 anchor experiments. An assay whose test set is 97% or more ChIP-Atlas gets 40, because for these four assays the anchor set is nearly the only exact test. The control, the train-only assays, and ATAC-seq and DNase-seq (already exact, ruling 17) get none. The anchors are drawn at random inside each assay, from the conventional ChIP-seq test experiments with FASTQ in ENA, before any model is scored. That gives 7 x 20 + 4 x 40 = 300 experiments.
+1. **A source-detection test.** A classifier is trained to separate converted tracks from ENCODE-processed tracks of the same experiments, on the scored pairs of the conversion check. It was run on 2026-12-18. The result is below.
+2. **An anchor set in the test split.** The anchor set is ChIP-Atlas ChIP-seq test experiments that we also align from FASTQ with the ENCODE read filters, as for the reference of the ChIP-Atlas-only experiments of the conversion check (fastp, Bowtie2, MAPQ 30, flag 1804, Picard duplicate marking; CAONLY). Each anchor experiment then has two forms, the converted track and the exact track, and every model is scored against both. The size is 300 experiments (ruling 26).
+   - **Allocation (ruling 26).** Each testable ChIP-seq assay gets at least 20 anchor experiments. An assay whose test set is 97% or more ChIP-Atlas gets 40, because for these four assays the anchor set is nearly the only exact test. The control, the train-only assays, and ATAC-seq and DNase-seq (already exact, ruling 17) get none. The anchors are drawn at random inside each assay, from the conventional ChIP-seq test experiments with FASTQ in ENA, before any model is scored. That gives 7 x 20 + 4 x 40 = 300 experiments.
    - **What agreement means.** On the anchor set, the value of each metric on the converted form and on the exact form agree within the noise floor of that metric, i.e. its spread over training seeds. The ranking of the models is the same on both forms, except for pairs of models whose difference is within that floor.
-   - We will also score each anchor pair by the frozen pass rule of section 7. This enlarges the conversion check from 10 fresh conventional pairs to about 300 pairs of the test split.
+   - We will also score each anchor pair by the frozen pass rule of section 7. This enlarges the conversion check from 10 fresh conventional pairs to 300 pairs of the test split.
 3. **A reporting rule.** Every headline result is given three ways: on all test, on the ENCODE and EpiATLAS test subset, and on the anchor set in both forms. A claim that holds on converted tracks only is not made.
 
 | assay | test, ChIP-Atlas | test, ENCODE + EpiATLAS | anchor experiments |
@@ -338,6 +345,30 @@ What already limits the risk:
 | **all 11** | **5,467** | **930** | **300** |
 
 The test counts are from section 3. The anchor experiments are 5.5% of the ChIP-Atlas ChIP-seq test measurements of these assays.
+
+**Result of the source-detection test** (2026-12-18; SRCDET). The test used the 22 main pairs of the conversion check: conventional ChIP-seq with a sound reference, 13 single-end and 9 paired-end. Each track was cut into windows of 2.5 kb (100 bins) and 25 kb (1,000 bins), and each window was described by shape features with the mean removed (normalized features). A logistic-regression classifier was validated leave-one-pair-out, i.e. it never saw the experiment that it scored. The main comparison is the real ChIP-Atlas track through the recipe (track 3) against the ENCODE reference thinned to the same depth. AUC, the area under the ROC curve, is the chance that a converted window outranks a reference window; 0.5 is chance.
+
+| comparison | pairs | AUC, 2.5 kb windows | AUC, 25 kb windows |
+|---|---|---|---|
+| control: one half of the reference reads against the other half | 22 | 0.499 | 0.498 |
+| main: converted track against reference, all pairs | 22 | 0.555 | 0.622 |
+| main, single-end pairs | 13 | 0.528 | 0.565 |
+| main, paired-end pairs | 9 | 0.681 | 0.872 |
+| conversion alone: our BAM through the recipe (track 2) against reference | 22 | 0.551 | 0.604 |
+| pipeline alone: track 3 against track 2 | 22 | 0.521 | 0.558 |
+| scale: paired-end against single-end ENCODE references | 22 | 0.716 | 0.890 |
+| scale: two ENCODE experiments of one assay, inside one pair | 28 couples | 0.968 | 1.000 |
+
+Each value is a median AUC over held-out pairs (`conversion_check/results/srcdet_auc_summary.tsv`, `srcdet_auc_lopo.tsv`), except the two scale rows. The paired-end against single-end row is a pooled AUC over all 22 references (`srcdet_layout.tsv`). The two-experiment row is trained and tested inside one couple, on two halves of the chromosomes (`srcdet_within.tsv`), so it is an upper bound.
+
+- **A trace exists, and it is mostly in paired-end data.** On single-end pairs the AUC is 0.528 and 0.565, near the control. On paired-end pairs it is 0.681 and 0.872. The paired-end value is of the same size as the difference between paired-end and single-end ENCODE references, 0.716 and 0.890, a processing difference that training already holds.
+- **The trace comes from the count-space conversion.** The conversion alone gives nearly the same AUC as the main comparison. The ChIP-Atlas pipeline alone gives 0.521 and 0.558. Depth is not the tell: against the full-depth reference, the AUC was 0.556 and 0.623.
+- **The paired-end signature** (25 kb windows, Cohen's d, i.e. the mean difference over the pooled standard deviation). The share of odd bin values among nonzero bins rose from 0.478 to 0.536 (d 2.00, higher in 8 of 9 paired-end pairs). The share of zero bins fell from 0.172 to 0.122 (d -0.61, lower in 9 of 9). In single-end pairs, the one consistent sign is a small loss of autocorrelation at a lag of 7 bins, about one fragment length (d -0.20, 13 of 13 pairs).
+- **Inferred cause, not tested directly.** The reference extends each of the two mates of a fragment by d. When the fragment length is close to d, the two boxes nearly coincide, so the counts move in steps of 2. The recipe decodes the two mates as independent reads and gives each its own strand, so this mate coupling is lost. The mechanism was inferred from the features. A direct test, for example a reference built with one box per fragment, was not run.
+- **Whole chromosomes.** With one feature vector per chromosome, the main median AUC was 0.756, and the pipeline-only comparison 0.773 (`srcdet_chrom_auc.tsv`). At this level the ChIP-Atlas read set also separates, through a small excess of mass near the near-repeat mask.
+- **Not checked.** Whether the mate-aware decoder removes the paired-end trace. Whether the trace changes the results of a trained model; the AUC is only the upper limit of what a separate classifier finds. Input controls, ATAC-seq and DNase-seq, single-end reads of 100 bp or longer, and the "other mark" class (no pair). Two experiments of the same cell type (no two pairs share one). Windows other than 2.5 kb and 25 kb, and nonlinear classifiers.
+
+Ruling 28 followed from this result (section 6, pending mark).
 
 **Correction.** The earlier "run type" effect sizes are duplicate-removal effects for histone marks. Single-end duplicate removal keys on strand and 5' position, so it saturates in dense peaks. Paired-end removal keys on both mate positions. On 6 histone tracks, paired-end data with its own rule equaled single-end data with removal off within 0.04 log2 of peak height. Switching the single-end rule off moved H3K4me3 by 1.33 log2. For the one DNase-seq track, 0.70 log2 is unassigned. No ATAC-seq track has the arms (B1, sections 0 to 2).
 
@@ -373,7 +404,7 @@ A **view** is an extra measurement made from the same reads with one covariate c
 
 **Training rule.** A view and its source come from disjoint halves of the reads. Views that share reads made the model copy its input. With two views at 48% of the training rows, the gap-closed score, a measure of covariate correction, fell from 0.377 to 0.018 (A3, section 0).
 
-**The 2 x 2 experiment runs first** (B1, section 4). Its pass rule is proposed, to be frozen by the PI before any result is seen.
+**The 2 x 2 experiment** (B1, section 4). Its pass rule is frozen as written below (ruling 27). The experiment is a step of the build plan, and it runs before any view of this kind is built.
 
 | item | value |
 |---|---|
@@ -398,19 +429,20 @@ The paired-end to single-end view is built for DNase-seq and ATAC-seq only on a 
 |---|---|---|
 | ENCODE + EpiATLAS, view list of 2026-12-04 | 1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB. For the 5,972 measurements of section 5: not recomputed | R4, section 2 |
 | the same under ruling 10 | 1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]. Download: not recomputed | R4, section 2 |
-| ChIP-Atlas bigWig, after the conversion check passes | about 120 MB per experiment [one file measured]; 12,255 in-scope experiments x 120 MB = about 1.5 TB [d]; under 0.1 core-hour each to read | R1, section 4; R6, section 2 |
+| the mirror of the ChIP-Atlas bigWig files (a step of the build plan) | about 120 MB per experiment [one file measured]; 12,255 in-scope experiments x 120 MB = about 1.5 TB [d]; under 0.1 core-hour each to read | R1, section 4; R6, section 2 |
 | the recipe on the 10,941 ChIP-Atlas ChIP-seq and control measurements | 241 to 325 s of wall time per bigWig on one core, 9.5 to 9.6 GB of memory [m, without the near-repeat mask]; 10,941 x 241 to 325 s = about 730 to 990 core-hours [d] | REPORT, "Cost per bigWig" |
-| the fragment length per experiment, the same measurements | 478 to 1,089 s of wall time per experiment on 16 CPUs [m, 6 experiments]; for about 11,000 tracks, about 2.3 TB streamed and not stored, and 6,500 to 29,000 core-hours, depending on how the jobs are packed [d] | FRESH, section 6; FRAGLEN, section 9 |
+| the fragment length per experiment, the same measurements (ruling 25: cross-correlation of the first 5 million reads, MACS2 fallback) | 478 to 1,089 s of wall time per experiment on 16 CPUs [m, 6 experiments]; for about 11,000 tracks, about 2.3 TB streamed and not stored, and 6,500 to 29,000 core-hours, depending on how the jobs are packed [d] | FRESH, section 6; FRAGLEN, section 9 |
 | ChIP-Atlas ATAC-seq and DNase-seq from FASTQ (ruling 17) | 225 measurements, 847 GB of FASTQ. Measured on 3 paired-end ATAC-seq experiments; projected: 527 hours of 8-core jobs, i.e. 4,219 core-hours, of which the download is 235 hours; longest job 16.3 hours; queue wait median 22 min. Not measured: the items of section 7 | R7 |
-| the anchor set of ruling 21: about 300 ChIP-Atlas ChIP-seq test experiments aligned from FASTQ (section 8) | alignment and filters: 13 min 19 s to 39 min 56 s of wall time per experiment on 16 CPUs, i.e. 3.6 to 10.6 core-hours [m, 4 ChIP-seq experiments on Fir]; for 300 experiments about 1,100 to 3,200 core-hours [d]. FASTQ: 1.3 to 4.9 GB per experiment [m]; for 300 about 0.4 to 1.5 TB [d]. Not measured: the download inside compute jobs (the four FASTQ files were fetched on the login node, because the ENA connection dropped in compute jobs), and the step from BAM to the count track | CAONLY, "Cost" and "Failed attempts" |
+| the anchor set of rulings 21 and 26: 300 ChIP-Atlas ChIP-seq test experiments aligned from FASTQ (section 8) | alignment and filters: 13 min 19 s to 39 min 56 s of wall time per experiment on 16 CPUs, i.e. 3.6 to 10.6 core-hours [m, 4 ChIP-seq experiments on Fir]; for 300 experiments about 1,100 to 3,200 core-hours [d]. FASTQ: 1.3 to 4.9 GB per experiment [m]; for 300 about 0.4 to 1.5 TB [d]. Not measured: the download inside compute jobs (the four FASTQ files were fetched on the login node, because the ENA connection dropped in compute jobs), and the step from BAM to the count track | CAONLY, "Cost" and "Failed attempts" |
 | the conversion check | done (2026-12-18). For the first fresh batch and the spent pairs, 40 to 46 min per pair on 40 CPUs held for 86 to 96 GB of memory | FRESH, section 6 |
+| the source-detection test | done (2026-12-18). Rebuild of the arrays of 27 pairs: 26 to 44 min per pair on 30 CPUs and 120 GB; 61 GB of arrays kept on Fir | SRCDET, sections 3.2 and 9 |
 | full ENCODE pipeline from FASTQ | median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall time per experiment; about 22 GB of FASTQ | `cruxvault/tasks/t111_re_run_the_48_eic_blind_tracks_pair.md`, lines 56 to 57 |
 
 The 13.4 hour median was measured on 50 leader jobs and is wall time. Max 28 multiplies 17,735 x 13.4 and calls the product "core-hours" in error (R1, section 4).
 
 5,421 (the scope capped over all dates), 5,392 (its build list) and 5,420 (the budget basis) name nearly the same set (R4, sections 2 and 5).
 
-Open: (1) the core-hours of a full ENCODE pipeline run from FASTQ; (2) the cost of each competitor on the full corpus; (3) for the 10,941 ChIP-Atlas ChIP-seq and control measurements, the recipe run time with the near-repeat mask and the ENA stream rate at full scale; (4) for the FASTQ route of ruling 17, the queue wait and the download rate at 225 jobs, single-end and DNase-seq runs, and the step from BAM to the count track.
+Not measured: (1) the core-hours of a full ENCODE pipeline run from FASTQ; (2) the cost of each competitor on the full corpus; (3) for the 10,941 ChIP-Atlas ChIP-seq and control measurements, the recipe run time with the near-repeat mask and the ENA stream rate at full scale; (4) for the FASTQ route of ruling 17, the queue wait and the download rate at 225 jobs, single-end and DNase-seq runs, and the step from BAM to the count track.
 
 ## 11. What the dates mean
 
@@ -422,7 +454,7 @@ ENCODE dates are submission dates. All other dates are public-release dates, whi
 |---|---|---|
 | sequence encoder of the settled design (Nucleotide Transformer v2) | trained on genomes and no tracks; no leak. Flashzoi is an ablation arm only | R2, section 1 |
 | Borzoi family (Enformer, Borzoi, Flashzoi) | checked by ENCODE accession join, with the date as the fallback (agent decision). The 2018-07-12 date holds for ChIP-seq and DNase-seq only. 159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession; their overlap with ChIP-Atlas will be computed in the redraw | R2 |
-| AlphaGenome | open. No date cutoff is documented, and its track lists were not obtained. Until the lists are joined, a comparison on the test set is not prospective | R2, section 4 |
+| AlphaGenome | not done. No date cutoff is documented, and its track lists were not obtained. Until the lists are joined, a comparison on the test set is not prospective | R2, section 4 |
 
 ## 13. What this file supersedes, and what stays
 
@@ -435,17 +467,23 @@ ENCODE dates are submission dates. All other dates are public-release dates, whi
 | the pick rule of the cap (spread over lab, run type, read length, donor and source) | superseded by ruling 14 |
 | the count convention (SPEC, section 4); released BAMs as the base for ENCODE and EpiATLAS; the cap of 3; the scope rule of 3 or more panel assays; the view constraints (old DECISIONS row 6); the reproducibility design (DESIGN, sections 2 and 3) | unchanged |
 
-## 14. Next steps, in order
+## 14. What comes next (ruling 23)
 
-1. Done: the conversion check passed for conventional ChIP-seq (rulings 18 to 20, section 7). Running now: the source-detection test of ruling 21 (section 8); it has no result yet. Max approves this plan and the size of the anchor set.
-2. After the approval, mirror the 12,255 in-scope ChIP-Atlas bigWig files, before ChIP-Atlas archives them.
-3. Compute the fragment length per experiment, and convert the 10,941 kept ChIP-Atlas ChIP-seq and control tracks by the frozen recipe. Drop any track that is identified as Mint-ChIP-seq.
-4. Align the 225 ChIP-Atlas ATAC-seq and DNase-seq measurements from FASTQ on Fir (ruling 17). This step does not wait for the conversion check.
-5. Run the 2 x 2 run-type experiment, with the pass rule frozen first.
-6. Join the dates into our catalogue, harmonize the cell-state names across the three sources, and apply the redundancy rule.
-7. Redraw the split by date, with the cap inside each band, and run both leak joins.
-8. Draw the anchor set from the ChIP-Atlas ChIP-seq test experiments, at the size that Max approves (ruling 21, section 8). Align it from FASTQ on Fir, and score each anchor pair by the frozen pass rule.
-9. Build.
+The work has three stages, in order.
+
+1. **This file is final.** The one exception is the pending paired-end decoder of ruling 28 (the status block at the top, and section 6).
+2. **A build plan.** It fixes the clusters (Nibi, Fir, Solar, or a parallel build that is merged), the steps, the checkpoints, the time estimates, the verification, and the quality control. It orders at least these steps:
+   - mirror the 12,255 in-scope ChIP-Atlas bigWig files, before ChIP-Atlas archives them;
+   - compute the fragment length per experiment (ruling 25), and convert the 10,941 kept ChIP-Atlas ChIP-seq and control tracks by the recipe, dropping any track that is identified as Mint-ChIP-seq;
+   - align the 225 ChIP-Atlas ATAC-seq and DNase-seq measurements from FASTQ (ruling 17);
+   - run the 2 x 2 run-type experiment under its frozen pass rule (ruling 27);
+   - join the dates into our catalogue, harmonize the cell-state names across the three sources, and apply the redundancy rule;
+   - redraw the split by date, with the cap inside each band, and run both leak joins;
+   - draw the 300 anchor experiments (ruling 26), align them from FASTQ, and score each anchor pair by the frozen pass rule;
+   - build the corpus.
+3. **Execution of the build plan.**
+
+No large download, file processing or build step starts before the build plan is written.
 
 ## 15. The PI's questions (`zero.md`)
 
@@ -457,18 +495,18 @@ ENCODE dates are submission dates. All other dates are public-release dates, whi
 | H4K20me1: leave it out? | It stays. It is train-only: the three sources hold 8 test measurements in 4 units. | 3 |
 | Cell states that cross the cutoff? | Split by track date, with three reporting strata. | 5 |
 | How big are train, validation and test? | 908 / 15 / 7,376, 353 / 14 / 1,996 and 1,192 / 15 / 7,766 units / assay types / measurements over the three sources. Units are 283, 96, 110 cell types plus 625, 257, 1,082 ChIP-Atlas cell states. | 5 |
-| Which measurements does the cap of 3 keep? | Same donor, technical contrast: pairs of one donor that differ in run type, read length or depth come first. In train, 168 groups hold such a pair, and the rule keeps all 168 (the earlier rule kept 118). Open: the cap drops 4,181 of 8,232 ENCODE and EpiATLAS training measurements. | 4, 5a |
+| Which measurements does the cap of 3 keep? | Same donor, technical contrast: pairs of one donor that differ in run type, read length or depth come first. In train, 168 groups hold such a pair, and the rule keeps all 168 (the earlier rule kept 118). The cap drops 4,181 of 8,232 ENCODE and EpiATLAS training measurements; ruling 24 confirmed it. | 4, 5a |
 | Is donor a model covariate? | No. It is a grouping key for the cap and for noise-floor pairs only. | 9 |
 | Is the same experiment counted twice? | No. One measurement per set of reads; 12,382 ChIP-Atlas experiments were removed. | 4a |
 | Do we augment, and how much? | Rules first, views on proof: 3 fixed rules, 3 read-level views on every measurement that has reads (ENCODE, EpiATLAS), and the natural pairs. | 9 |
-| Does the weight of a view matter, or only its presence? | Open. No experiment has tested it; 9 small trainings would. | 9 |
+| Does the weight of a view matter, or only its presence? | Not tested. 9 small trainings would test it. | 9 |
 | Does ChIP-Atlas have p-values or counts? | Neither. It has reads-per-million coverage, which de-normalizes to integer coverage. | 6, 7 |
-| Cost of measurements and augmentations? | About 1.04 job-hours per measurement under ruling 10; views in section 9. Aligning the 225 ChIP-Atlas ATAC-seq and DNase-seq measurements from FASTQ: about 4,200 core-hours. Competitor cost: open. | 7, 9, 10 |
-| A test set the sequence encoder did not see? | The settled encoder saw no tracks. The Borzoi family is checked by accession join. AlphaGenome track lists: open. | 12 |
+| Cost of measurements and augmentations? | About 1.04 job-hours per measurement under ruling 10; views in section 9. Aligning the 225 ChIP-Atlas ATAC-seq and DNase-seq measurements from FASTQ: about 4,200 core-hours. Competitor cost: not measured. | 7, 9, 10 |
+| A test set the sequence encoder did not see? | The settled encoder saw no tracks. The Borzoi family is checked by accession join. AlphaGenome track lists: not obtained yet. | 12 |
 | Final assay list, two iterations? | Version 1 is the core panel. Version 2 adds low-coverage targets later. | 2, 3 |
 | A chronological train, validation, test split? | Yes, with no exception so far. | 5 |
-| ChIP-Atlas format and compatibility? | ChIP-seq: bigWig, converted to the fragment-extended pileup by the frozen recipe. The conversion check passed for conventional ChIP-seq: 9 of 10 fresh held-out pairs. Mint-ChIP-seq is out of scope, and none was found among the kept measurements. The large download starts after Max approves. ATAC-seq and DNase-seq: aligned by us from FASTQ, because ChIP-Atlas mapped only about half of their reads. | 6, 7 |
-| Can a trace of the conversion confound train and test? | The conversion check alone cannot exclude it. Ruling 21 adds a source-detection test (running, no result yet), an anchor set of about 300 test experiments in both forms (size for Max to approve), and a three-way report of every headline result. | 7, 8 |
+| ChIP-Atlas format and compatibility? | ChIP-seq: bigWig, converted to the fragment-extended pileup by the recipe. The conversion check passed for conventional ChIP-seq: 9 of 10 fresh held-out pairs. Mint-ChIP-seq is out of scope, and none was found among the kept measurements. The recipe for paired-end ChIP-seq is pending (ruling 28). The large download is a step of the build plan. ATAC-seq and DNase-seq: aligned by us from FASTQ, because ChIP-Atlas mapped only about half of their reads. | 6, 7 |
+| Can a trace of the conversion confound train and test? | The conversion check alone cannot exclude it. The source-detection test found a small trace in single-end data (AUC 0.528 and 0.565) and a larger one in paired-end data (0.681 and 0.872); ruling 28 targets the paired-end trace. Ruling 21 also adds an anchor set of 300 test experiments in both forms (ruling 26) and a three-way report of every headline result. | 7, 8 |
 
 ## 16. Evidence
 
@@ -488,6 +526,7 @@ The reports and scripts are in `cruxvault/INSTRUCTIONS/Epi4D/evidence/`. They we
 | FRAGLEN | `conversion_check/FRAGLEN.md` | the fragment length per experiment: established tools, the routes, their accuracy, the tolerance, and the cost at scale |
 | CAONLY | `conversion_check/HELDOUT_CAONLY.md`; `results/caonly_aln_<SRX>.txt` | the four held-out ChIP-Atlas-only experiments: our alignment from FASTQ with the ENCODE read filters, and its measured cost on Fir |
 | FRESH | `conversion_check/FRESH.md`; `results/fresh_verdict.tsv`, `results/fresh_step0_verdict.tsv` | the first fresh held-out batch, the 14 spent pairs, the defective reference, the decoder fault, and the cost per experiment |
+| SRCDET | `conversion_check/SOURCE_DETECTION.md`; tables `conversion_check/results/srcdet_*.tsv` | the source-detection test of ruling 21: design, AUC per comparison, the features that carry the trace, and what was not checked |
 | FRESH2 | `conversion_check/FRESH2.md`; `results/fresh2_verdict.tsv`, `results/fresh2_regress.tsv` | the second fresh held-out batch, the decoder span from the coverage, the regression on the 20 spent pairs, and the Mint-ChIP-seq and read-length counts among the kept measurements |
 | A1, A2 | `evidence/A1_covariates_repo.md`, `evidence/A2_covariates_max.md` | sources for the covariate evidence, ours and Max's |
 | A3 | `evidence/A3_covariate_value_ttc.md` | covariate value, handling class, view costs, the packages not chosen (section 4) |
