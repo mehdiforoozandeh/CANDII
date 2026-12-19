@@ -128,6 +128,7 @@ from minicandi.contract import (A, CONTROL_INDEX, K_META, LOG2_DEPTH_COL, MiniCa
 from minicandi.covariates import drop_field_indices, model_covariates, scramble_mode  # noqa: E402
 from minicandi.read_start import STRANDS, strand_output  # noqa: E402
 from minicandi import cross_cell as XC  # noqa: E402
+from minicandi import cross_stats as XS  # noqa: E402
 from minicandi.dna_fusion import DnaCrossAttn, DnaFiLM, fusion_of, without_fusion  # noqa: E402
 from minicandi.trunk_film import TrunkFiLM, placement_of, pooled_condition, sites_of  # noqa: E402
 
@@ -235,6 +236,21 @@ class Model(MiniCandi):
                 self.xcell_mid = XC.CrossCellMid(self.chans[-1], A, k, N_HEADS,
                                                  cfg.get("cross_cell_mid_start", "gate"))
             self.xcell_fusion = fusion
+
+        # t434 cross-cell statistics inputs: a reader of the spread channel beside the Average
+        # reader, built last, zero at the start and without a draw from the generator, so the
+        # other weights start as the base model's. Absent key: nothing is built.
+        self.spread_in = None
+        if XS.enabled(cfg):
+            XS.validate(cfg)
+            if self.injection == "tokens" or self.in_sub != 1:
+                raise NotApplicable("rung 4: cross_cell_stats is built for one 25 bp channel "
+                                    "without tokens injection")
+            rng_state = torch.get_rng_state()
+            self.spread_in = nn.Linear(1, D_TRACK)
+            nn.init.zeros_(self.spread_in.weight)
+            nn.init.zeros_(self.spread_in.bias)
+            torch.set_rng_state(rng_state)
 
     # ------------------------------------------------------------------ construction
     def _build(self, cfg: dict, width: int) -> None:
@@ -405,6 +421,9 @@ class Model(MiniCandi):
             h = h + self.avg_in(torch.log1p(mix)[..., None])
         elif self.average_input:
             h = h + self.avg_in(torch.log1p(batch["avg"].float().clamp_min(0))[..., None])
+            if self.spread_in is not None:                           # t434: std or IQR channel
+                h = h + self.spread_in(
+                    torch.log1p(batch["avg_spread"].float().clamp_min(0))[..., None])
         h_track = torch.cat([h, vis[..., None].to(h.dtype)], dim=-1)      # [B, L, A, d+1]
 
         # t370 C1: the pooled (C, C') condition of the trunk FiLM and of skip_film = c_cprime

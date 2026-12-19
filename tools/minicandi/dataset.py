@@ -280,6 +280,7 @@ from candi.store.reader import CorpusStore, GenomeView, _HandlePool  # noqa: E40
 from minicandi import contract as C  # noqa: E402
 from minicandi.covariates import CovariateEncoder, load_covariates_json  # noqa: E402
 from minicandi import cross_cell as XC  # noqa: E402
+from minicandi import cross_stats as XS  # noqa: E402
 from minicandi.extra_data import Expression, RnaTracks, cell_index, revcomp_window  # noqa: E402
 from minicandi.extra_inputs import N_GENES  # noqa: E402
 
@@ -731,6 +732,8 @@ class OnionDataset(IterableDataset):
         self.rna = self.expression = self.cell_ids = None
         # t409 cross-cell context; absent = None and no batch key
         self.xcell = XC.NeighbourPool(self, cfg) if XC.enabled(cfg) else None
+        # t434 cross-cell statistics inputs; absent = today's batches
+        self.cross_stats = XS.validate(cfg) if XS.enabled(cfg) else None
         self.aug_revcomp = bool(cfg.get("aug_revcomp"))
         if self.aug_revcomp and (cfg.get("dna") == "precomputed" or self.dna_emb_path is not None):
             raise ValueError("aug_revcomp with a frozen DNA embedding (dna = precomputed or "
@@ -1367,7 +1370,12 @@ class OnionDataset(IterableDataset):
         if self.dna_emb_path is not None:
             win["x_dna_emb"] = torch.from_numpy(self.dna_emb(chrom, start_bin, L))
         if avg if avg is not None else self.config.get("average_input"):
-            win["avg"] = torch.from_numpy(self.average(cell, chrom, start_bin, L))
+            if self.cross_stats is None:
+                win["avg"] = torch.from_numpy(self.average(cell, chrom, start_bin, L))
+            else:                              # t434: (center, spread) of the same cell set
+                center, spread = XS.window(self, cell, chrom, start_bin, L)
+                win["avg"] = torch.from_numpy(center)
+                win["avg_spread"] = torch.from_numpy(spread)
         if self.xcell is not None:
             win.update(self.xcell.window(cell, list(inputs), chrom, start_bin, L,
                                          C.TRACK_INDEX, C.A))
