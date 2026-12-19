@@ -187,3 +187,10 @@ All dated 2026-12-18. Each entry gives the choice, the options, and the reason.
     chr1 and chr8 only, merged with the chr21 scores (correlations do not add across renders, so
     this was rejected), or all three again (10% more prediction). The limit of 0:35 keeps the
     retrain at 225 CPU-h reserved; the earlier arrays of this size took at most 0:32.
+
+24. **Rerun of three timed-out scoring tasks (2026-12-19).** Tasks 33, 34 and 35 of the
+    three-chromosome array hit 0:35 during prediction on two slow nodes (chr1 alone took 1,320 s
+    there), so no prediction of theirs was kept. They are one H4K20me1, one H3K36me3 and one
+    H3K9me3 experiment. Rerun under a new name at 1:00 per task (6.0 CPU-h; the coordinator
+    raised the retrain cap from 225 to 231). The interim tables `pilot40fixed_*.tsv` hold the 40
+    scored experiments against the three baseline seeds restricted to the same 40.
