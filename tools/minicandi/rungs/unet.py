@@ -205,7 +205,10 @@ class Model(MiniCandi):
         self.config = dict(config or {})
         width = cfg.get("width")
         if width is None:
-            width = fit_width(without_fusion(cfg))         # A11: the base width in every arm
+            # A11 and `dna_encoder`: the base width in every arm (the width search reads the
+            # config without the key; the 10% budget check below still sees the built model)
+            width = fit_width({k: v for k, v in without_fusion(cfg).items()
+                               if k != "dna_encoder"})
         self._build(cfg, int(width))
         budget = float(cfg["param_budget"])
         if "width" not in (config or {}) and cfg.get("dna_fusion") is None \

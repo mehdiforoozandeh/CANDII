@@ -49,6 +49,11 @@ from t146.model import onehot  # noqa: E402
 
 INJECTION_MODES = ("concat", "film", "tokens", "adaln_zero")
 DNA_MODES = ("own", "off", "shuffled", "precomputed")
+#: `dna_encoder` values (t434 lead dna-encoder; absent or null = today's DnaTower, bit for bit)
+DNA_ENCODERS = ("staged",)
+#: staged encoder: channels at 1 bp and at 5 bp, and the max-pool factor after each stage
+STAGED_CHANNELS = (32, 48)
+STAGED_POOLS = (5, 5)
 MASK_MODES = ("token", "drop")
 TRANSFORMS = ("offset", "log1p", "asinh", "anscombe", "pearson", "local_ratio", "quantile", "raw",
               "soft_clip")
@@ -176,6 +181,13 @@ def component_kwargs(cfg: dict) -> dict:
                              f"does not apply")
     # res_bp (chunk RM): only off the default, so a default config gives the same kwargs
     res_kw = {} if res == RES else {"res_bp": res}
+    enc = cfg.get("dna_encoder")              # absent or null: the same kwargs as before the key
+    if enc is not None:
+        _check(enc, DNA_ENCODERS, "dna_encoder")
+        if cfg.get("dna") not in ("own", "shuffled"):
+            raise NotApplicable(f"dna_encoder = {enc} reads bases: it needs dna = own or "
+                                f"shuffled, got {cfg.get('dna')!r}")
+        dna = {**dna, "encoder": enc}
     return {"injector": {"embedding": emb, "null_vector": p > 0.0},
             "covariate_dropout": p,
             "dna": {**dna, **res_kw},
@@ -256,6 +268,34 @@ class CovariateInjector(nn.Module):
 # ---------------------------------------------------------------------------------------------
 
 
+class _RmsNorm(nn.Module):
+    """[N, C, L] -> the same, x / sqrt(mean over C of x^2 + eps) * scale + offset (per channel).
+    No batch statistics."""
+
+    def __init__(self, c: int, eps: float = 1e-5):
+        super().__init__()
+        self.scale = nn.Parameter(torch.ones(1, c, 1))
+        self.offset = nn.Parameter(torch.zeros(1, c, 1))
+        self.eps = eps
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return x * torch.rsqrt(x.pow(2).mean(dim=1, keepdim=True) + self.eps) * self.scale \
+            + self.offset
+
+
+class _NormActConv(nn.Module):
+    """[N, C_in, L] -> [N, C_out, L]: RMS norm -> GELU -> Conv1d (same padding). The conv block
+    of the AlphaGenome 2 sequence encoder, without the condition FiLM."""
+
+    def __init__(self, c_in: int, c_out: int, kernel: int = 5):
+        super().__init__()
+        self.norm = _RmsNorm(c_in)
+        self.conv = nn.Conv1d(c_in, c_out, kernel, padding=kernel // 2)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.conv(F.gelu(self.norm(x)))
+
+
 class DnaTower(nn.Module):
     """x_dna uint8 [B, L*res_bp] -> float [B, L, d_out] (res_bp = 25 unless the config sets it).
 
@@ -268,11 +308,23 @@ class DnaTower(nn.Module):
     precomputed  frozen per-bin sequence-model vectors float [B, L, d_emb] (the dataset's
               `x_dna_emb`) -> LayerNorm(d_emb) -> Linear(d_emb, d_out); no convolution on bases,
               so each output bin reads only its own vector. `d_emb` is required.
+
+    `encoder = "staged"` (config key `dna_encoder`; modes own and shuffled; default None = the
+    tower above) replaces "conv -> GELU -> AvgPool(25) -> 1x1 conv" by a miniature of the
+    AlphaGenome 2 sequence encoder, which reaches 25 bp at its end by max pooling:
+        1 bp   Conv1d(4, c0, 15);  x = x + block(x)
+        5 bp   MaxPool(5);  x = block(c0 -> c1)(x) + zero-pad(x);  x = x + block(x)
+        25 bp  MaxPool(5);  block(c1 -> d_out, kernel 1)
+    with block = RMS norm -> GELU -> Conv1d(kernel 5) and (c0, c1) = STAGED_CHANNELS. The modules
+    are built without moving the global RNG past the base tower's own draws, so every module built
+    after the DnaTower starts from the same weights as in the base model with the same seed.
     """
 
     def __init__(self, mode: str, d_out: int, channels: int = 32, kernel: int = 15,
-                 shuffle_seed: int = 0, d_emb: int | None = None, res_bp: int = RES):
+                 shuffle_seed: int = 0, d_emb: int | None = None, res_bp: int = RES,
+                 encoder: str | None = None):
         super().__init__()
+        self.encoder = None if encoder is None else _check(encoder, DNA_ENCODERS, "dna_encoder")
         self.mode = _check(mode, DNA_MODES, "dna")
         self.d_out = d_out
         self.shuffle_seed = shuffle_seed
@@ -283,6 +335,22 @@ class DnaTower(nn.Module):
             self.d_emb = int(d_emb)
             self.norm = nn.LayerNorm(self.d_emb)
             self.proj = nn.Linear(self.d_emb, d_out)
+        elif mode != "off" and self.encoder == "staged":
+            if self.res_bp != STAGED_POOLS[0] * STAGED_POOLS[1]:
+                raise ValueError(f"dna_encoder = staged pools by {STAGED_POOLS}: res_bp must be "
+                                 f"{STAGED_POOLS[0] * STAGED_POOLS[1]}, got {self.res_bp}")
+            # the base tower's two layers, drawn and dropped: the global RNG then stands where it
+            # stands in the base model, and the staged layers below are drawn off to the side
+            nn.Conv1d(4, channels, kernel)
+            nn.Conv1d(channels, d_out, 1)
+            rng = torch.get_rng_state()
+            c0, c1 = STAGED_CHANNELS
+            self.stem = nn.Conv1d(4, c0, kernel, padding=kernel // 2)
+            self.stem_block = _NormActConv(c0, c0)
+            self.grow = _NormActConv(c0, c1)
+            self.block = _NormActConv(c1, c1)
+            self.proj = _NormActConv(c1, d_out, 1)
+            torch.set_rng_state(rng)
         elif mode != "off":
             self.conv1 = nn.Conv1d(4, channels, kernel, padding=kernel // 2)
             self.pool = nn.AvgPool1d(self.res_bp, self.res_bp)
@@ -306,6 +374,14 @@ class DnaTower(nn.Module):
             gen = None if self.training else torch.Generator().manual_seed(self.shuffle_seed)
             perm = torch.randperm(L, generator=gen).to(x_dna.device)
             codes = x_dna.reshape(B, L, R)[:, perm].reshape(B, n_bp)
+        if self.encoder == "staged":
+            h = self.stem(onehot(codes))                                  # [B, c0, n_bp]
+            h = h + self.stem_block(h)
+            h = F.max_pool1d(h, STAGED_POOLS[0])                          # [B, c0, n_bp / 5]
+            h = self.grow(h) + F.pad(h, (0, 0, 0, STAGED_CHANNELS[1] - STAGED_CHANNELS[0]))
+            h = h + self.block(h)
+            h = self.proj(F.max_pool1d(h, STAGED_POOLS[1]))               # [B, d_out, L]
+            return h.transpose(1, 2)
         h = self.conv2(self.pool(F.gelu(self.conv1(onehot(codes)))))
         return h.transpose(1, 2)
 
