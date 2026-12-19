@@ -22,6 +22,7 @@ BRANCH_FILES = [
     ("origin/exp/t434-lead-xcell-blendfix", "cruxvault/results/t434/leads/xcell-blendfix/factors_gw.json", "blendfix_factors_gw.json"),
     ("origin/exp/t434-lead-xcell-blendfix", "cruxvault/results/t434/leads/xcell-blendfix/RESULT.md", "blendfix_RESULT.md"),
     ("origin/exp/t434-lead-xcell-diagnosis", "cruxvault/results/t434/leads/xcell-diagnosis/RESULT.md", "diagnosis_RESULT.md"),
+    ("origin/exp/t434-lead-height-shift", "cruxvault/results/t434/leads/height-shift/DIAGNOSIS.md", "heightshift_DIAGNOSIS.md"),
 ]
 snap = {"branch_files": []}
 for br, path, name in BRANCH_FILES:

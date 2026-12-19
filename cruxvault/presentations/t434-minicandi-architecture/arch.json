@@ -558,7 +558,7 @@
     "nearest"
    ]
   },
-  "fusion_weight_in_code": 0.625,
+  "fusion_weight_in_code": 0.25,
   "acc_d": 150.0,
   "avg_ext": 150.0,
   "corrected_tags": {
@@ -572,7 +572,15 @@
    "atac": 100000000
   },
   "blind_acc_window_bp": 73.0,
-  "validation_branch_has_cap": false,
+  "tag_cap_step_in_code": true,
+  "tag_cap_applied_in_materialize": true,
+  "tag_cap_keyed_by_recipe": true,
+  "tag_cap_tags": {
+   "chip_single": 30000000.0,
+   "chip_paired": 60000000.0,
+   "dnase": 50000000.0,
+   "atac": 50000000.0
+  },
   "mark_groups": {
    "H3K4me3": "sharp active",
    "H3K27ac": "sharp active",

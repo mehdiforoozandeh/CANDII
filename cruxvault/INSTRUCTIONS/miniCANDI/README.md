@@ -1,7 +1,28 @@
-# miniCANDI: architecture deck and the five tests in progress
+# miniCANDI: architecture deck and the five tests ordered before the recipe closed
 
-This folder is the single entry point for the miniCANDI architecture and for the tests that run
-before the recipe is final. It was set up on 2026-12-19 at the PI's request.
+This folder is the single entry point for the miniCANDI architecture and for the tests that ran
+before the recipe was closed. It was set up on 2026-12-19 at the PI's request.
+
+**The recipe is final as of 2026-12-19, and it is in the code.** Three-seed arithmetic mean; a
+run-type tag cap of 30 million tags for ChIP-seq, 60 million for paired-end ChIP-seq and 50 million
+for accessibility; a mean-matched blend with the neighbour-cell ridge regression at model share
+0.25, with the regressions refitted without the defective paired-end H3K4me3 library; and no
+shrinkage step. It lives in `cruxvault/results/t434/recipe/recipe_v2.json`, a new file beside the
+frozen version 1, which could not be edited because the blind registration names it by the hash of
+its contents. Version 2 is **not** registered. Its list of fitted steps is empty, so the recipe
+fits nothing and reads no scored rendering: the rule that no step is fitted on target data holds by
+construction. The deck states all of this and gives the argument for dropping the shrinkage step.
+The deck's build script checks thirteen of these facts against the code and the recipe file, and
+refuses to build if any one of them disagrees.
+
+**The largest open item is not in the recipe.** The data tables silently dropped most of the
+accessibility data: of 38 accessibility training experiments only 20 had a primary processed view,
+and of 3 validation experiments only 1. Fourteen of the 18 missing training experiments have been
+recovered from disk, taking the training pool from 20 to 34. A retrain on the fixed tables is
+approved and pending, so every accessibility number measured so far is superseded by it. The
+recovery does **not** make accessibility a headline assay: the entry rule needs 3 validation tracks
+with pseudoreplicate halves from 3 distinct cells, and the enzymatic accessibility assay reaches 2.
+Accessibility stays reported apart unless one further experiment is built.
 
 The folder holds **copies**. Each copy has one source of truth, named below. The script `sync.sh`
 (run from the worktree root, no arguments) refreshes every copy. `SNAPSHOT_TIME.txt` gives the time
@@ -10,10 +31,16 @@ from. Do not edit a copy; edit the source and run `sync.sh`.
 
 ## 1. The architecture deck
 
-- Open `architecture_deck/index.html` in a browser. It is one self-contained file: 26 slides, three
+- Open `architecture_deck/index.html` in a browser. It is one self-contained file: 30 slides, three
   levels of detail, five animations, from the inputs to the four leaderboards.
-- It describes the **candidate recipe**, that is, the recipe that is about to be finalized and whose
-  challenge results go into the paper. The older registered recipe appears on one slide only.
+- It describes the **final recipe**, whose challenge results go into the paper. The older frozen
+  recipe appears on one slide only. The recipe is final but not yet registered, and three choices
+  around it are open: whether to build the accessibility experiment that was never built, whether
+  the genome-wide board runs in one pass or staged, and what to do if accessibility stays one
+  validation track short.
+- Four slides were added on 2026-12-19: why the shrinkage step was dropped, the accessibility data
+  bug, how to read any squared error now that peak height is known to move between training runs,
+  and the verdicts of the five tests below.
 - `architecture_deck/SOURCES.md` names the file behind every number on a slide.
   `architecture_deck/arch.json` holds the tensor shapes and parameter counts from one real forward
   pass of the model.
@@ -27,14 +54,22 @@ from. Do not edit a copy; edit the source and run `sync.sh`.
 Each test has its own folder here, with its report (`RESULT.md`, where it exists), its decision log
 (`DECISIONS.md`), its job ledger (`JOBS.tsv`), its scripts and its tables. Each test wrote its pass
 rule before it read a score. Status below is of 2026-12-19; the reports are the current record.
+Four of the five are finished and none of them changed the recipe.
+
+One reading rule applies to every squared-error number in these folders. Three retrains of the
+unchanged model have peaks 26 to 36 per cent taller than the stored first seed, and the height
+moves by 26 to 47 per cent while the held-out loss stays between 1.249 and 1.252. A squared error
+from one training run is therefore read height-matched, or with its best slope beside it, never
+bare. Correlation verdicts are unaffected. A control retrain of the unchanged model is running to
+separate run-to-run variation from an effect of an arm; its result is not in yet.
 
 | test | folder | question | status on 2026-12-19 | source branch |
 |---|---|---|---|---|
-| Hyperparameter search | `hyperparameter_search/` | Do other settings of the same architecture (width, depth, learning rate, and so on) score better? | Round 2 interim: the unchanged model trained twice as long (0.529) equals the best tuned short trial (0.530), so the tuned gains look like faster learning only. The deciding run (tuned settings at twice the length) is being completed. Full runs not started. | `exp/t434-lead-hpo` |
-| Sequence encoder redesign | `sequence_encoder_redesign/` | Does a staged encoder at base resolution with max pooling, after the design of Borzoi and AlphaGenome, use the DNA input better than one convolution and an average? | FINISHED 2026-12-19. No gain: correlation -0.002 on 43 experiments (seed noise 0.005); no mark group gains. No recipe change. Squared-error rows are provisional until an open check of a common peak-height shift in this week's retrains reports. | `exp/t434-lead-dna-encoder` |
-| Cross-cell statistics as inputs | `cross_cell_statistics_inputs/` | Does a second statistic across cell types (standard deviation, or median and interquartile range) add value, and can it replace the ridge regression blend? | FINISHED 2026-12-19. No value: correlation -0.005 (mean + standard deviation) and -0.008 (median + interquartile range) on 43 experiments, seed noise 0.003. They do not replace the ridge regression: the blend adds the same +0.04 on top of either variant. No recipe change. | `exp/t434-lead-xcell-stats` |
-| Paired-end fold | `paired_end_fold/` | Is the mean-matched blend safe on paired-end targets, as on the blind boards? | FINISHED 2026-12-19 (a no-training follow-up check runs). Both blends raise correlation on the 9 histone libraries (+0.04 to +0.05) and on the 2 ATAC-seq libraries (+0.08). On the 3 paired-end histone libraries the mean-matched blend has worse heights than the plain blend, so its height advantage on paired-end targets is not supported. | `exp/t434-lead-pe-fold` |
-| Coarse-scale loss | `coarse_scale_loss/` | Does a loss term at 200 bp, 1 kb and 5 kb improve the broad and repressive marks? | FINISHED 2026-12-19. Board score unchanged (0.279 against 0.280). Broad active marks gain about 0.02 in correlation; repressive marks do not move; sharp marks lose height (squared error +34%). No recipe change. | `exp/t434-lead-coarse-loss` |
+| Hyperparameter search | `hyperparameter_search/` | Do other settings of the same architecture (width, depth, learning rate, and so on) score better? | IN PROGRESS. Round 2 complete: one setting (1.4M parameters with a higher learning rate) is +0.0145 over the unchanged model at 5,000 steps, 2.7 seed deviations, and the gain shrank by a third as the run lengthened. One full-length run of that setting is the deciding test; no finalist is chosen. | `exp/t434-lead-hpo` |
+| Sequence encoder redesign | `sequence_encoder_redesign/` | Does a staged encoder at base resolution with max pooling, after the design of Borzoi and AlphaGenome, use the DNA input better than one convolution and an average? | FINISHED 2026-12-19. No gain: correlation -0.0022 on 43 experiments (seed noise 0.0052); no mark group gains. No recipe change. Its squared-error rows stay provisional: peak height is now known to move between training runs. | `exp/t434-lead-dna-encoder` |
+| Cross-cell statistics as inputs | `cross_cell_statistics_inputs/` | Does a second statistic across cell types (standard deviation, or median and interquartile range) add value, and can it replace the ridge regression blend? | FINISHED 2026-12-19. No value: correlation -0.0045 (mean + standard deviation, seed noise 0.0027) and -0.0082 (median + interquartile range) on 43 experiments. They do not replace the ridge regression: either variant alone sits 0.039 to 0.043 below the unchanged model with the blend, and the blend adds +0.035 to +0.044 on top of either variant. No recipe change. | `exp/t434-lead-xcell-stats` |
+| Paired-end fold | `paired_end_fold/` | Is the mean-matched blend safe on paired-end targets, as on the blind boards? | FINISHED 2026-12-19. Both blends raise correlation over the 9 left-out histone libraries: the plain blend by +0.042 and the mean-matched blend by +0.049, standard error 0.018. On the 3 paired-end histone libraries the mean-matched blend has worse heights than the plain blend, so its height advantage on paired-end targets is not supported. The PI chose the mean-matched form anyway, on the board result and the blind-target evidence. | `exp/t434-lead-pe-fold` |
+| Coarse-scale loss | `coarse_scale_loss/` | Does a loss term at 200 bp, 1 kb and 5 kb improve the broad and repressive marks? | FINISHED 2026-12-19. Board score unchanged (0.279 against 0.280). Broad active marks gain +0.022 in correlation as trained, in that lead's own tables, and +0.008 when peak heights are matched, which is the height-shift lead's reading. Repressive marks do not move; sharp marks lose height. No recipe change. | `exp/t434-lead-coarse-loss` |
 
 ### Notes on each test
 

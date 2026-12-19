@@ -1,60 +1,68 @@
 # State (t434). Rewritten, never appended. Cap 5 KB.
 
 ## Goal now
-Final miniCANDI recipe first on EIC validation, MOESM2, the imputation-correction-calibration
-board (required) and MOESM4 (expected). Beyond rank: the PI wants better predictions and better
-calibrated distributions FROM THE MODEL (D97: no calibration fitted on scored experiments).
+Final miniCANDI recipe on EIC validation, MOESM2, the imputation-correction-calibration board
+and MOESM4. The PI wants better calibrated, higher quality predictions FROM THE MODEL; no recipe
+step fitted on target data (D97). Main agent is Opus 5; every subagent is Opus 5 (D140).
 
-## Where (2026-12-18)
-Branch exp/t434-final-recipe (PR 88, the PI merges). Recipe v1 frozen; NOT yet re-registered.
-Validation board, genome-wide, 45 experiments: blend share sweep final, best model share 0.25
-(0.2539; frozen recipe at 0.625 scores 0.2683; best rival about 0.269). Ceiling and shrinkage
-sweeps flat. No ceiling. Blind registration, entry and collect WAIT for the leads (D101).
-Blind blend at 0.625 is done on Nibi; it must be redone if the share changes.
-Imputation board row = the 3-seed ensemble alone (store ens3 scored; not stamped yet).
-Deck of the three diagnoses: cruxvault/presentations/t434-room-for-improvement/index.html.
+## Where (2026-12-19, late)
+Branch exp/t434-final-recipe (PR 88, the PI merges). Blind registration HELD by the PI.
+The PI is AWAY for an extended period. Nothing needing their judgement proceeds.
 
-## Leads (D100, D103, D104, D105). Rules: cruxvault/results/t434/leads/COMMON.md.
-Each lead: own worktree ../../../.orchestrate-wt/CANDII/t434-<slug>, branch exp/t434-lead-<slug>,
-result cruxvault/results/t434/leads/<slug>/RESULT.md. I merge the branches; none merged yet.
-DONE: rendering (keep integer rendering); ridge split (cruxvault/results/t434/xcell_attn/
-RIDGE_SPLIT.md: gain = same-cell assays fitted with the cross-cell mean; nearest cell types add
-0.002); quick attention after prediction lost to the ridge; headroom (+NEAREST.md: broad and
-repressive marks not noise-limited, model at plain-average level; only H3K9me3 has an unused
-neighbour signal); calibration head on the frozen model (null); seen-against-unseen check
-(the gap is libraries the model fitted against never fitted); design round synthetic-libraries
-(DESIGN.md: the model looks up each library's level and strength through 6 identity covariates;
-strength of an unseen library is not identifiable).
-DROPPED: attention inside the model (code on its branch, no run).
-RUNNING on Fir (agents wait on their jobs and report to the main agent):
-- masking: leave-one mask retrain, slow, resume job chained; thinning rule from training experiments.
-- dnase-fills: one seed gave +0.008 on the board mean; seeds 1 and 2 running; flag + blind-list check.
-- coarse-loss: one seed training. bigger-model: trained, predicting, scoring chained.
-- calibration: one fold of the cross-fitted model (190 fitted, 47 left out of 237 training libraries).
-- synthetic-libraries agent: anonymous targets (one seed, same fold) + measurement layer, no training.
-- strength-targets: strength-randomised targets, one seed, same fold.
-- shrink-train: shrinkage fitted on the 47 left-out training libraries, then the pilot board.
-Opus 5.5 is blocked by its safeguard on this project: use Fable for agents.
-If an agent is lost: resume it with SendMessage (agent ids are in the session transcript), or start
-a replacement that first reviews the worktree, JOBS.tsv and sacct.
+### The recipe is SETTLED and going into code
+Three-seed arithmetic mean; run-type tag cap (30 M reads single-end and mixed ChIP-seq, 60 M tags
+paired-end, 50 M accessibility); mean-matched blend with the neighbour-cell ridge at model share
+0.25, ridges refitted without the defective paired-end H3K4me3 library; NO SHRINKAGE (D144).
+Validation board without shrinkage: 0.20889, rank 1 of 11, best rival 0.28648, board noise 0.005.
+Implementation agent a26eeeec3d473d67e is putting it into tools/t434/recipe.py and fusion.py.
+Note: the tag cap was never in recipe.py, only in the blend lead's gwboard.py; recipe_v1.json is
+stale on three counts (D145).
 
-## Budget
-PI limit 9000 CPU-h (raised 2026-12-18, D106). Main ledger 5071; lead caps add about 1626 at worst
-case; actual use is far lower. Lead ledgers live in the lead worktrees, not in the main gate.
+### The accessibility data bug is now the main event (D148, D151, D153)
+The data tables silently dropped 18 of 38 accessibility training experiments and 2 of 3 validation
+ones: they exist only as single-end ablation rows and never become targets or training rows.
+14 of the 18 are complete on disk (12 on Nibi, 2 on Fir). Recovering them takes the accessibility
+training pool from 20 experiments to 34, and within the enzymatic assay from 16 to 30 qualifying
+training tracks, for about 30 CPU-h with no alignment and no new reads. The PI ruled: fix the
+table AND RETRAIN. Every accessibility result of this run was tuned on a crippled pool.
+COUPLING THE PI DOES NOT YET KNOW (D153): their acceptance of the new board definition assumed
+accessibility reaches 3 qualifying validation tracks. The recovery reaches 2. Only the never-built
+experiment supplies the third cell, and it is dropped from this round on cost. So D146 is
+contingent, accessibility stays reported apart, and the two decisions go back to the PI together.
 
-## Next, in order
-1. Relay each lead result; verify the branch and report exist before quoting.
-2. When leads settle: one final recipe for the PI to register (share, DNase-seq targets,
-   shrinkage source), then blind blend (if the share changed), entry, collect on Nibi.
-3. Merge lead branches into exp/t434-final-recipe (merge, no rebase); refresh the deck.
-4. Still owed: stamp the imputation board row; restamp rows from icc/ROW_LABELS.md; GOALS.md
-   upkeep; the longrun audit that the hook announced.
+## Running now
+- Control retrain of the unchanged model on Fir, 3-job chain, 127.33 CPU-h reserved, reading rule
+  fixed in advance and coded so it cannot report a fourth outcome. My wait: brdnyx1lb.
+- Hyperparameter search, full-length run: training and resume COMPLETED, scoring still RUNNING.
+  My wait: bsx1683ki. Win rule written before any score, in the hpo lead's RESULT.md.
+- Data agent ab5dcda65e3c7afbd: first Globus transfer verified on Fir; starting the table rebuild
+  and four more tape recalls (17.45 GiB to move, 9.33 GiB of it still on tape across 4 archives).
+- Recipe implementation agent a26eeeec3d473d67e.
+
+## Budget, the binding constraint
+Limit 9,000. USED 6,611.6 (tools.t434.budget project), about 2,388 left. The ledger sum of 10,917
+is every reservation ever written, NOT spend; do not quote it. Measured reservations ahead:
+rebuild 30, retrain three seeds 264, genome-wide board at 44 targets about 1,689. Subtotal 1,983,
+headroom 405, against the 452 the last board pass spent on retries alone. The never-built
+experiment's 2,688 worst case does not fit alongside the retrain under any arrangement.
+The genome-wide board is HELD at a gate before submission for exactly this reason.
+
+## Transfer route (D150)
+Globus CLI 3.45.0 on Fir at ~/globus_cli_env. The PI authenticated once and consented to both
+collections. Mapped collection ids (NOT the endpoint ids): Nibi
+07baf15f-d7fd-4b6a-bf8a-5b5ef2e229d3, Fir 8dec4129-9ab4-451d-a45f-5b4b8471f7a3. Sessions expire;
+if one asks for consent again, STOP and tell the PI. Never authenticate for them.
 
 ## Do not
-- Do not rebuild the blind tables, eval set or freeze file. Do not run the blind set on Fir.
-- Do not clear the ensemble folder. Do not mint a registration; the PI registers.
-- Do not score /scratch/mforooz/t434/icc_recipe/ens3_calibrated_nb (forbidden by D97).
-- No track identifiers, task ids or decision codes in text for the PI.
+- Do not merge or push to main; PR 88 is the PI's. No force-push, delete or overwrite unshown.
+- Do not run the blind set, rebuild the blind tables or freeze file, or mint a registration.
+- Do not score /scratch/mforooz/t434/icc_recipe/ens3_calibrated_nb (D97).
+- Do not write to Nibi scratch (over quota: 5,791 GiB of 1,024 GiB) or under /scratch/maxwl/.
+  Never delete to make room.
+- No task ids, decision codes, job ids, cell line short names or accessions in PI text.
 
-## Open asks to the PI
-None.
+## Waiting for the PI
+(i) The never-built accessibility experiment: build it or not, once the merge-step probe gives a
+    real cost instead of the 2,688 worst case. It alone makes accessibility enter the headline.
+(ii) The genome-wide board: one pass or staged, given 405 of headroom.
+(iii) What to do if accessibility stops one validation track short of the headline.

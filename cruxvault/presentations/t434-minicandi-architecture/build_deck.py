@@ -34,24 +34,65 @@ def Q(rel, quote, value):
 
 S = "presentations/t434-minicandi-architecture/"
 BF, DG = S + "sources/blendfix_RESULT.md", S + "sources/diagnosis_RESULT.md"
+HS = S + "sources/heightshift_DIAGNOSIS.md"
 DEC, LOG, STATE = (S + f"sources/longrun_{n}.md" for n in ("DECISIONS", "LOG", "STATE"))
 RISK, MAXC, BOARDS = "results/t434/BLIND_RISK_CHECKS.md", "results/t434/MAX_RECIPE_COMPARISON.md", "results/t434/boards/BOARDS.md"
 
 A = json.loads(text(S + "arch.json"))
 K, P = A["const"], A["pipeline"]
 LB = json.loads(text(S + "sources/leaderboard_rows.json"))
-RCP = json.loads(text("results/t434/recipe/recipe_v1.json"))
+RCP = json.loads(text("results/t434/recipe/recipe_v1.json"))        # the earlier FROZEN recipe
+RCP2 = json.loads(text("results/t434/recipe/recipe_v2.json"))       # the FINAL recipe of this deck
 GW = {r["arm"]: r for r in csv.DictReader(io.StringIO(text(S + "sources/blendfix_gw_board.tsv")), delimiter="\t")}
 assert K["steps"] * K["batch_size"] == K["windows_seen"] and A["params_total"] == sum(b["params"] for b in A["blocks"])
-assert P["validation_branch_has_cap"] is False and P["fusion_weight_in_code"] == RCP["cross_cell"]["weight"]
+M = 1_000_000
+#: The run-type tag cap as the blend lead's report states it. The tripwire below checks the code
+#: and the recipe file against these three numbers, so the deck, the report, the recipe file and
+#: tools/t434/recipe.py must all agree before the deck builds.
+cap = ("**Run-type cap**: rendering at no more than 30 million tags for single-end and mixed ChIP-seq, 60 million for "
+       "paired-end ChIP-seq, 50 million for accessibility")
+num_cap_se, num_cap_pe, num_cap_acc = (int(Q(S + "sources/blendfix_RESULT.md", cap, v)) for v in ("30", "60", "50"))
+
+# Tripwire: the deck must describe the recipe that is in the code and in the recipe file. Each
+# check names one step the deck states on a slide. arch_probe.py reads the left-hand side out of
+# tools/t434/recipe.py and tools/t434/fusion.py; the right-hand side is recipe_v2.json, the final
+# recipe. The tag cap is read where it lives, that is the apply_tag_cap step called from
+# cmd_materialize under the recipe's `tag_cap` key, and not by searching processing_for, which
+# uses min() for an unrelated cap. If any check fails, the code and the deck disagree: read the
+# code, then change the slide. Do not relax a check to make the build pass.
+CHOSEN_SHARE = float(Q(S + "sources/blendfix_RESULT.md", "**Model share**: 0.25.", "0.25"))
+TC = RCP2["tag_cap"]
+RECIPE_CHECKS = {
+    "the run-type tag cap step is in the recipe code": P["tag_cap_step_in_code"],
+    "the rendering applies it": P["tag_cap_applied_in_materialize"],
+    "the recipe file switches it, rather than the code hardcoding it": P["tag_cap_keyed_by_recipe"],
+    "the recipe file asks for the run-type rule": TC["rule"] == "run_type",
+    "code and recipe file agree on the four caps": P["tag_cap_tags"] == {
+        "chip_single": TC["values"]["chip"], "chip_paired": TC["chip_paired"],
+        "dnase": TC["values"]["dnase"], "atac": TC["values"]["atac"]},
+    "the caps are the ones the deck states": P["tag_cap_tags"] == {
+        "chip_single": num_cap_se * M, "chip_paired": num_cap_pe * M,
+        "dnase": num_cap_acc * M, "atac": num_cap_acc * M},
+    "the blend is late, mean-matched, at the chosen model share": (
+        RCP2["cross_cell"] == {"mode": "late", "weight": CHOSEN_SHARE, "mean_match": True, "store": ""}),
+    "the code blends at the same share": P["fusion_weight_in_code"] == CHOSEN_SHARE,
+    "there is no shrinkage step": RCP2["height"] == {"rule": "none", "rho": {}},
+    "there is no per-assay ceiling": RCP2["cap"]["rule"] == "none",
+    "there is no fitted distribution step": RCP2["icc_distribution"] == "none",
+    "the recipe fits nothing at all": RCP2["fits"] == {},
+    "the seeds are the three the deck names": RCP2["seeds"] == RCP["seeds"],
+}
+broken = [k for k, ok in RECIPE_CHECKS.items() if not ok]
+assert not broken, ("the deck and the recipe disagree:\n  " + "\n  ".join(broken) +
+                    "\nRerun arch_probe.py, read tools/t434/recipe.py and recipe_v2.json, then fix the slide.")
 
 CAND, NONE = "mean-matched 0.25, run-type cap, training-fitted", "mean-matched 0.25, run-type cap, no shrinkage"
 PLAIN = "plain blend 0.25, run-type cap, training-fitted"
-ARMS = [("Model alone, uniform tag cap, training-fitted shrinkage", "model alone, uniform cap, training-fitted factors (diagnosis lead)", "model"),
+ARMS = [("Model alone, uniform tag cap, shrinkage", "model alone, uniform cap, training-fitted factors (diagnosis lead)", "model"),
         ("Model alone, uniform tag cap, no shrinkage", "model alone, uniform cap, no shrinkage (diagnosis lead)", "model"),
-        ("Plain blend, run-type tag cap, training-fitted shrinkage", PLAIN, "plain"),
-        ("Candidate: mean-matched blend, run-type tag cap, training-fitted shrinkage", CAND, "cand"),
-        ("Candidate without shrinkage", NONE, "cand")]
+        ("Plain blend, run-type tag cap, shrinkage", PLAIN, "plain"),
+        ("The same recipe with the shrinkage step kept", CAND, "with"),
+        ("Final recipe: mean-matched blend, run-type tag cap, no shrinkage", NONE, "cand")]
 gw = [{"label": lab, "kind": kind, "board": float(GW[a]["board"]), "rank": int(GW[a]["rank"]),
        "rival": float(GW[a]["rival"]), "rival_name": GW[a]["best_rival"].split("_")[0]} for lab, a, kind in ARMS]
 assert GW[CAND]["vs"] == PLAIN and all(int(GW[a]["rank"]) == 1 for a in (CAND, NONE))
@@ -96,17 +137,28 @@ for md in LB["icc_schema_metrics"]:
 n_trails = sum(r["verdict"] == "trails" for r in icc)
 
 fac = "are 0.617 (sharp active), 0.490 (broad active), 0.341 (repressive), 0.740 (accessibility)"
-cap = ("**Run-type cap**: rendering at no more than 30 million tags for single-end and mixed ChIP-seq, 60 million for "
-       "paired-end ChIP-seq, 50 million for accessibility")
 capev = "42 of 57 deep single-end training tracks sit at 30.0 M; 3 of 3 readable paired-end training tracks sit at 60.0 M"
-ns = "the squared error was lower in 29 of 45 left-out training libraries, but the mean log ratio was +0.024"
 scale = "the scale had a median of 1.17 (range 0.72 to 2.32; above 1 in 35)"
-M = 1_000_000
+# Long prose quotes of the newest decisions, the height-shift diagnosis and the data-bug counts.
+SHRQ = "largest change over 43 experiments 2.3872137794311854e-08 in gwcorr, 7.06287108000192e-08 in gwspear"
+CAPQ = "factors 0.40 to 0.63 inside the rho range 0.34 to 0.74"
+REPQ = "The repressive-mark loss 0.27639 to 0.30972 is 0.42 SE on 6 experiments"
+SEQQ = "correlation -0.0022 (seed noise 0.0052) at 25 bp"
+XCQ = "mean + standard deviation -0.0045 in correlation (seed noise 0.0027"
+XCBQ = "a variant alone is 0.039 to 0.043 below the unchanged model with blend"
+XCAQ = "the blend adds the same +0.035 to +0.044 on top of a variant"
+PEQ = "plain blend r +0.042 (SE 0.018), mean-matched +0.049 (0.018)"
+HTQ = "retrains are 26% to 36% taller than the peaks of baseline seed 0"
+HTMQ = "the height can move by 26% to 47% while the held-out loss stays at 1.249 to 1.252"
+SLQ = "best slope 1.008, 0.771, 0.929 for baseline seeds 0, 1, 2"
+ACCQ = "38 distinct TRAINING experiments present in some form but only 20 with a primary view"
+ENZQ = "Training was never the constraint: 16 becoming 30 against a threshold of 5"
+ENTQ = "at least 3 validation tracks with pseudoreplicate halves from at least 3 cells, at least 5 training tracks"
 num = {  # numbers the figures and animations draw (render code formats them)
     "share": float(Q(BF, "**Model share**: 0.25.", "0.25")),
     "factors": {"sharp active": float(Q(BF, fac, "0.617")), "broad active": float(Q(BF, fac, "0.490")),
                 "repressive": float(Q(BF, fac, "0.341")), "accessibility": float(Q(BF, fac, "0.740"))},
-    "cap_se": int(Q(BF, cap, "30")), "cap_pe_tags": int(Q(BF, cap, "60")), "cap_acc": int(Q(BF, cap, "50")),
+    "cap_se": num_cap_se, "cap_pe_tags": num_cap_pe, "cap_acc": num_cap_acc,
     "cap_blind": {k: v // M for k, v in P["blind_recorded_cap_tags"].items()}, "cap_corrected": {k: v // M for k, v in P["corrected_tags"].items()},
     "blind_acc_window": P["blind_acc_window_bp"], "n_exp": int(Q(BF, "45 validation experiments, 11 entries", "45")),
     "n_entries": int(Q(BF, "45 validation experiments, 11 entries", "11")),
@@ -125,8 +177,9 @@ t = {
     "wd": f"{K['weight_decay']:g}", "warmup": f"{K['warmup_steps']:,}", "lr_floor": f"{100 * K['lr_floor']:g}%",
     "clip": f"{K['grad_clip']:g}", "windows_seen": f"{K['windows_seen']:,}", "steps": f"{K['steps']:,}",
     "pearson_batches": K["pearson_batches"], "n_seeds": len(RCP["seeds"]),
-    "n_train_lib": Q(STATE, "190 fitted, 47 left out of 237 training libraries", "237"),
     "share": f"{num['share']:g}", "frozen_share": f"{RCP['cross_cell']['weight']:g}", "frozen_ceils": frozen_ceils,
+    "recipe_version": RCP2["version"], "frozen_version": RCP["version"],
+    "recipe_sha": hashlib.sha256((VAULT / "results/t434/recipe/recipe_v2.json").read_bytes()).hexdigest(),
     "n_refit": {"Eleven": 11}[Q(BF, "Eleven of 43 validation ridges", "Eleven")], "n_val_pred": Q(BF, "Eleven of 43 validation ridges", "43"),
     "scale_med": Q(BF, scale, "1.17"), "scale_lo": Q(BF, scale, "0.72"), "scale_hi": Q(BF, scale, "2.32"),
     "cap_se": num["cap_se"], "cap_acc": num["cap_acc"], "cap_se_at": Q(DG, capev, "42"), "cap_se_n": Q(DG, capev, "57"),
@@ -134,30 +187,68 @@ t = {
     "noise": f"{num['noise']:g}", "n_exp": num["n_exp"], "n_entries": num["n_entries"],
     "n_measures_val": num["n_measures_val"], "n_measures_blind": num["n_measures_blind"],
     "n_blind": num["n_blind"], "n_blind_pub": num["n_blind_pub"],
-    "gw_cand": f"{float(GW[CAND]['board']):.4f}", "gw_none": f"{float(GW[NONE]['board']):.4f}",
+    "gw_cand": f"{float(GW[CAND]['board']):.5f}", "gw_none": f"{float(GW[NONE]['board']):.5f}",
     "gw_diff": f"{float(GW[CAND]['diff']):+.3f}", "gw_se": f"{float(GW[CAND]['se']):.3f}",
-    "gw_rep_cand": f"{float(GW[CAND]['repressive']):.3f}", "gw_rep_none": f"{float(GW[NONE]['repressive']):.3f}",
+    "gw_gap_cand": f"{float(GW[CAND]['gap_to_best_rival']):+.5f}", "gw_gap_none": f"{float(GW[NONE]['gap_to_best_rival']):+.5f}",
+    "gw_rep_cand": f"{float(GW[CAND]['repressive']):.5f}", "gw_rep_none": f"{float(GW[NONE]['repressive']):.5f}",
+    "tie": Q(BF, "A difference below about 0.02 is a tie", "0.02"),
     "icc_pos": num["icc_pos"], "icc_rows": num["icc_rows"], "icc_trails": n_trails, "icc_headline": len(icc),
     "icc_regions": num["icc_regions"], "icc_targets": num["icc_targets"],
-    "ns_better": Q(BF, ns, "29"), "ns_n": Q(BF, ns, "45"), "ns_log": Q(BF, ns, "+0.024"),
-    "pe_proxies": Q(BF, "from 3 to about 20", "3"), "pe_after": Q(BF, "from 3 to about 20", "20"),
-    "pe_left": Q(BF, "the 17 other non-single-end training libraries", "17"),
-    "pe_cost": Q(BF, "about 130 CPU-h, training included", "130"),
-    "cs_missing": Q(BF, "8 of 43 validation experiments lack the core-space ridge", "8"),
     "ridge_low": Q(BF, "median of 0.85 on 85 single-end targets", "0.85"),
     "share_train_best": Q(LOG, "best share 0.375, flat from 0 to 0.5", "0.375"),
     "share_flat_hi": Q(LOG, "best share 0.375, flat from 0 to 0.5", "0.5"),
     "cor_chip": num["cap_corrected"]["chip"], "cor_acc": num["cap_corrected"]["atac"],
-    "dnase_gain": Q(LOG, "improve the validation board mean by 0.0076", "0.0076"),
-    "coarse_kb": Q(LOG, "5 kb correlation on repressive marks rose by 0.065", "5"),
-    "coarse_gain": Q(LOG, "5 kb correlation on repressive marks rose by 0.065", "0.065"),
-    "coarse_step": f"{int(Q(DEC, 'timed out at step 16372', '16372')):,}",
+    # --- why the shrinkage step was dropped (the affine argument and the board cost) ---
+    "shr_corr": Q(DEC, SHRQ, "2.3872137794311854e-08"), "shr_spear": Q(DEC, SHRQ, "7.06287108000192e-08"),
+    "shr_rankloss": Q(DEC, "the largest loss is the squared error at the top 1% of observed bins, 2.04651 rank positions", "2.04651"),
+    "cap_fac_lo": Q(DEC, CAPQ, "0.40"), "cap_fac_hi": Q(DEC, CAPQ, "0.63"),
+    "rho_lo": Q(DEC, CAPQ, "0.34"), "rho_hi": Q(DEC, CAPQ, "0.74"),
+    "rep_se": Q(DEC, REPQ, "0.42"), "rep_n": Q(DEC, REPQ, "6"),
+    # --- the four tests the principal investigator ordered ---
+    "seq_corr": Q(LOG, SEQQ, "-0.0022"), "seq_noise": Q(LOG, SEQQ, "0.0052"),
+    "xc_ms": Q(DEC, XCQ, "-0.0045"), "xc_noise": Q(DEC, XCQ, "0.0027"),
+    "xc_mi": Q(DEC, "median + interquartile range -0.0082", "-0.0082"),
+    "xc_below_lo": Q(DEC, XCBQ, "0.039"), "xc_below_hi": Q(DEC, XCBQ, "0.043"),
+    "xc_add_lo": Q(DEC, XCAQ, "+0.035"), "xc_add_hi": Q(DEC, XCAQ, "+0.044"),
+    "coarse_broad": Q(LOG, "broad active marks Pearson +0.022 at 25 bp", "+0.022"),
+    "coarse_hm": Q(DEC, "coarse-scale broad-mark gain falls to +0.008 height-matched", "+0.008"),
+    "pe_plain": Q(LOG, PEQ, "+0.042"), "pe_mm": Q(LOG, PEQ, "+0.049"), "pe_se": Q(LOG, PEQ, "0.018"),
+    "pe_n_hist": Q(LOG, "Histone (9)", "9"),
+    # --- peak height varies between training runs ---
+    "ht_lo": Q(HS, HTQ, "26"), "ht_hi": Q(HS, HTQ, "36"),
+    "ht_mv_hi": Q(HS, HTMQ, "47"), "loss_lo": Q(HS, HTMQ, "1.249"), "loss_hi": Q(HS, HTMQ, "1.252"),
+    "slope0": Q(HS, SLQ, "1.008"), "slope1": Q(HS, SLQ, "0.771"), "slope2": Q(HS, SLQ, "0.929"),
+    # --- the accessibility data bug and its recovery ---
+    "acc_train_any": Q(DEC, ACCQ, "38"), "acc_train_prim": Q(DEC, ACCQ, "20"),
+    "acc_val_any": Q(DEC, "3 validation experiments with only 1", "3"),
+    "acc_val_prim": Q(DEC, "3 validation experiments with only 1", "1"),
+    "acc_miss_train": Q(DEC, "18 training and 2 validation accessibility experiments exist only as single-end ablation rows", "18"),
+    "acc_recovered": Q(DEC, "Of the 18 training, 14 are complete on disk", "14"),
+    "acc_pool_new": Q(DEC, "The accessibility training pool is 20 experiments today and becomes 34", "34"),
+    "acc_enz_from": Q(DEC, ENZQ, "16"), "acc_enz_to": Q(DEC, ENZQ, "30"),
+    "entry_val": Q(DEC, ENTQ, "3 validation tracks"), "entry_cells": Q(DEC, ENTQ, "3 cells"),
+    "acc_val_reached": Q(DEC, "2 after the on-disk recovery, and reaches 3 only with the never-built experiment", "2"),
+    # --- the three remaining open choices ---
+    "board_pass": Q(DEC, "genome-wide validation board at 45 targets about 1,689", "1,689"),
+    "board_headroom": Q(DEC, "Subtotal 1,983 of the 2,388 remaining, headroom 405", "405"),
+    "board_retries": Q(DEC, "405 of headroom against 452 of expected retries", "452"),
+    "one_target": Q(DEC, "costs about 46 CPU-h, not a second full pass of about 1,689", "46"),
+    "build_lo": Q(DEC, "whether that build is a 240 CPU-h job or a 2,688 one", "240"),
+    "build_hi": Q(DEC, "whether that build is a 240 CPU-h job or a 2,688 one", "2,688"),
+    "board_targets_now": Q(DEC, "the validation board is 44 targets with one experiment still filled", "44"),
 }
-Q(BF, "Only three clean paired-end proxies exist", "three"); Q(BF, "better on all three paired-end proxies", "three")
-Q(LOG, "the blind set has 0 such experiments", "0"); Q(LOG, "the two model-predicted experiments improve the validation board mean", "two")
 assert int(GW[CAND]["n_scored"]) == int(t["n_val_pred"])
-Q(BF, "It came from one defective input library", "one"); Q(BF, "never lost to the model alone on the three paired-end proxies", "three"); Q(DG, "0.52 times the observed count on validation and 0.45 times", "0.52")
-Q(STATE, "Blind registration, entry and collect WAIT for the leads", "WAIT")
+Q(BF, "It came from one defective input library", "one"); Q(DG, "0.52 times the observed count on validation and 0.45 times", "0.52")
+Q(STATE, "Blind registration HELD by the PI", "HELD")
+Q(STATE, "The recipe is SETTLED and going into code", "SETTLED")
+# Claims the deck states in words, each held to a line of the record.
+Q(DEC, "m + rho (x - m)", "rho"); Q(DEC, "making all six worse", "six")
+Q(DEC, "fix the table AND RETRAIN", "RETRAIN"); Q(DEC, "IMP_MIN_VAL, IMP_MIN_CELLS, IMP_MIN_TRAIN = 3, 3, 5", "3, 3, 5")
+Q(DEC, "the blend form is MEAN-MATCHED, one form for all targets, with the neighbour-cell regressions refitted without the defective paired-end H3K4me3 library", "MEAN-MATCHED")
+Q(DEC, "shrinkage is DROPPED ENTIRELY from the final recipe", "DROPPED ENTIRELY")
+Q(DEC, "this holds only while the run-type tag cap stays in the recipe", "only")
+Q(DEC, "the control retrain of the unchanged model is APPROVED and started", "APPROVED")
+Q(DEC, "changes no target's input list", "input list")
 t = {k: str(v) for k, v in t.items()}
 
 src_path = HERE / "deck_src.html"

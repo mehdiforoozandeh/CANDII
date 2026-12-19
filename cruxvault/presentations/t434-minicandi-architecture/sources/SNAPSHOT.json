@@ -23,8 +23,14 @@
    "branch": "origin/exp/t434-lead-xcell-diagnosis",
    "path": "cruxvault/results/t434/leads/xcell-diagnosis/RESULT.md",
    "commit": "a1ad46a12d315731e24d559d7ed60d3ee62e4dc5"
+  },
+  {
+   "copy": "sources/heightshift_DIAGNOSIS.md",
+   "branch": "origin/exp/t434-lead-height-shift",
+   "path": "cruxvault/results/t434/leads/height-shift/DIAGNOSIS.md",
+   "commit": "3b8d22b19bca9d49375325829878ad50b74bd5a9"
   }
  ],
  "longrun_copied_from": "cruxvault/INSTRUCTIONS/t434_final_recipe/run_state/longrun/{DECISIONS,LOG,STATE}.md",
- "leaderboard_head": "69c9be28c2bf92ab0cb050b45d5cd3c37389c9bc"
+ "leaderboard_head": "5216a30636f9a87101c530bd0754f5bb70bf774f"
 }

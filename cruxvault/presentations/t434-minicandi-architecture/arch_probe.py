@@ -136,7 +136,19 @@ arch["pipeline"] = {
     "fusion_weight_in_code": FU.WEIGHT, "acc_d": RC.ACC_D, "avg_ext": RC.AVG_EXT,
     "corrected_tags": RC.CORRECTED_TAGS, "blind_recorded_cap_tags": RC.PIPELINE_2019[RC.PIPELINE_2019_DEFAULT]["cap_tags"],
     "blind_acc_window_bp": RC.PIPELINE_2019[RC.PIPELINE_2019_DEFAULT]["acc_window_bp"],
-    "validation_branch_has_cap": "min(" in inspect.getsource(RC.processing_for).split('elif kind == "validation":')[1].split("else:")[0],
+    # The run-type tag cap. It does NOT live in processing_for: that function already uses min()
+    # for the 2019 pipeline constant on blind rows, so searching it for min() was never a sound
+    # test. The cap is its own step, apply_tag_cap, called from cmd_materialize under the recipe's
+    # `tag_cap` key, so that it applies to blind rows as well as validation ones and can be
+    # switched off by the recipe file. These four facts are read where the step really is, and
+    # the last of them exercises the function instead of reading it.
+    "tag_cap_step_in_code": callable(getattr(RC, "apply_tag_cap", None)),
+    "tag_cap_applied_in_materialize": "apply_tag_cap(" in inspect.getsource(RC.cmd_materialize),
+    "tag_cap_keyed_by_recipe": 'recipe.get("tag_cap"' in inspect.getsource(RC.cmd_materialize),
+    "tag_cap_tags": {"chip_single": RC.cap_tags_for(RC.CHIP_CLASSES[0], "single"),
+                     "chip_paired": RC.cap_tags_for(RC.CHIP_CLASSES[0], "paired"),
+                     "dnase": RC.cap_tags_for("accessibility_dnase", "single"),
+                     "atac": RC.cap_tags_for("accessibility_atac", "single")},
     "mark_groups": RC.T6.TARGET_GROUP,
 }
 (HERE / "arch.json").write_text(json.dumps(arch, indent=1) + "\n")
