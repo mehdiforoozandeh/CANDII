@@ -81,4 +81,5 @@ cruxvault/results/*
 !cruxvault/results/t399/
 !cruxvault/results/t370/
 /.longrun
+!cruxvault/results/t407/
 !cruxvault/results/t408/

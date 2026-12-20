@@ -12,6 +12,16 @@
 #               sparse-set prediction afterok, then the validation scoring afterok); ids -> JOBS.txt
 #   2. pending  the board missing and a job live -> `PENDING <ids>`, exit 0
 #   3. pull     board_validation.tsv of entry sparse_dropout_seed0_sparse_v131 here; `PULLED <n> files`
+#               Steps 0-3 run only while board_validation.tsv is missing, so a finished folder
+#               reruns as a check and never reaches the cluster.
+#   4. baseline the S1 sparse entry's board and decomposition, and the r_mu_obs index and job
+#               script of the dropout arm -> rsync from Fir (paths at BASE_* below)
+#   5. compare  compare_vs_sparse.tsv missing -> compare_vs_sparse.py, arm decomposition skipped
+#               ("-"), so the table carries gwcorr and gwspear only
+#   6. manifest MANIFEST.tsv missing -> hash every output
+#   7. check    always: re-hash every MANIFEST.tsv row, print MISMATCH, exit 1 on any
+# Hand-written records (JOBS.txt, compare_vs_sparse.py) are not outputs; the script never writes
+# compare_vs_sparse.py and only appends job ids to JOBS.txt in step 1.
 # Retry 1 (2026-12-08): attempt 0 (JOBS.txt lines *_a0, kit .../fir/kit) failed in training on the
 # eic_v1_3 Average; its lines stay as the record. Retry 1 uses kit_r1, tables eic_v1_3_1 and the
 # eic_v1_3_1 Average (submit_dropout.sh); its lines are train, predict, scorewrap, kit.
@@ -28,6 +38,14 @@ H=fir
 KIT=/scratch/mforooz/t406/P1/fir/kit_r1
 WHEELS=/project/def-maxwl/mforooz/onion_kit/wheels
 ENTRY=/scratch/mforooz/t406/entry/sparse_dropout_seed0_sparse_v131
+BASE_BOARD=/scratch/mforooz/t406/entry/val_t401_seed0_sparse/board_validation.tsv
+BASE_DECOMP=/scratch/mforooz/t406/sparse_diag/fir/decomposition/decomposition_val.tsv
+RMUOBS=/scratch/mforooz/t406/arm_rmuobs/dropout/index.tsv
+RMUOBS_JOB=/scratch/mforooz/t406/arm_rmuobs/job.sh
+PY=/Users/mforooz/miniforge3/envs/candii/bin/python
+OUTS=(board_validation.tsv baseline_board_validation_sparse.tsv
+      baseline_decomposition_val_sparse.tsv rmuobs_index.tsv rmuobs_job.sh
+      compare_vs_sparse.tsv)
 
 remote() {  # remote <command>
   local rc=0
@@ -40,6 +58,27 @@ remote() {  # remote <command>
 }
 jobline() { [ -f JOBS.txt ] && awk -F'\t' -v k="$1" '$1==k{print $2}' JOBS.txt | tail -1 || true; }
 states() { remote "sacct -j $1 -X -n -o State" </dev/null | tr -s ' \n' ' '; }
+
+sha() {  # sha <file> -> hex digest (macOS shasum or GNU sha256sum)
+  if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1
+  else shasum -a 256 "$1" | cut -d' ' -f1; fi
+}
+
+pull() {  # pull <remote abs path> <local path>
+  [ -s "$2" ] && return 0
+  local rc=0
+  rsync -a -e 'ssh -o BatchMode=yes' "$H:$1" "$2" || rc=$?
+  if [ "$rc" = 69 ] || [ "$rc" = 255 ]; then
+    echo "ssh $H exited $rc: the tunnel is down. Run 'hpc up $H', then rerun." >&2; exit "$rc"
+  fi
+  [ "$rc" = 0 ] || { echo "rsync $H:$1 failed" >&2; exit 1; }
+  echo "pulled $2"
+}
+
+# steps 0-3: only while the arm's own board is missing
+if [ -s board_validation.tsv ]; then
+  echo "0-3 entry: have board_validation.tsv"
+else
 
 # 0. kit
 SHA=$(git -C "$REPO" log -1 --format=%H -- tools/minicandi slurm/t406/submit_dropout.sh)
@@ -85,3 +124,41 @@ fi
 # 3. pull
 rsync -a -e 'ssh -o BatchMode=yes' "$H:$ENTRY/board_validation.tsv" board_validation.tsv
 echo "PULLED 1 files"
+fi
+
+# 4. baseline
+pull "$BASE_BOARD" baseline_board_validation_sparse.tsv
+pull "$BASE_DECOMP" baseline_decomposition_val_sparse.tsv
+pull "$RMUOBS" rmuobs_index.tsv
+pull "$RMUOBS_JOB" rmuobs_job.sh
+echo "4 baseline: 4 outputs present"
+
+# 5. compare
+if [ ! -s compare_vs_sparse.tsv ]; then
+  "$PY" compare_vs_sparse.py sparse_dropout board_validation.tsv - \
+    baseline_board_validation_sparse.tsv baseline_decomposition_val_sparse.tsv \
+    compare_vs_sparse.tsv > /dev/null
+  echo "5 compare: wrote compare_vs_sparse.tsv"
+fi
+
+# 6. manifest
+if [ ! -s MANIFEST.tsv ]; then
+  {
+    printf 'path\tbytes\tsha256\twhere\n'
+    for f in "${OUTS[@]}"; do
+      printf '%s\t%s\t%s\tgit\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(sha "$f")"
+    done
+  } > MANIFEST.tsv.tmp
+  mv MANIFEST.tsv.tmp MANIFEST.tsv
+  echo "6 manifest: wrote MANIFEST.tsv"
+fi
+
+# 7. check
+bad=0; n=0
+while IFS=$'\t' read -r path bytes want where; do
+  [ "$path" = path ] && continue
+  n=$((n + 1))
+  if [ "$(sha "$path")" != "$want" ]; then echo "MISMATCH $path ($where)"; bad=$((bad + 1)); fi
+done < MANIFEST.tsv
+echo "7 check: $((n - bad)) of $n outputs match MANIFEST.tsv"
+[ "$bad" = 0 ]
