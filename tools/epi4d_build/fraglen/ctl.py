@@ -102,7 +102,10 @@ for s in mine:
         continue
     rs = sorted(by.get(s, []), key=lambda r: int(r["attempt"]))
     ok = [r for r in rs if r["status"] == "ok"]
-    nm = [r for r in rs if r["status"] == "nomax"]
+    for r in rs:   # an alignment error on >= 2 M streamed reads is not a stream failure (records before 13:15 UTC)
+        if r["status"] == "fail" and r["reason"].startswith("alignment or cross") and int(r["reads"]) >= NMIN:
+            r["status"] = "alnfail"
+    nm = [r for r in rs if r["status"] in ("nomax", "alnfail")]
     fails = [r for r in rs if r["status"] == "fail"]
     last = rs[-1] if rs else None
     if ok:
@@ -116,6 +119,14 @@ for s in mine:
     rows.append(dict(srx=s, d=d, d_route=route, d_reason=why, attempts=len(rs), run=r["run"], reads=r["reads"],
                      cluster=CL, finished_utc=r["finished_utc"]))
 done = {r["srx"] for r in rows}
+if not DRY:
+    with open(f"{W}/state/queue.lock", "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        ql = open(f"{W}/state/queue.tsv").readlines()
+        keep = [l for l in ql if l.split("\t")[0] not in done]
+        if len(keep) < len(ql):
+            open(f"{W}/state/queue.tsv", "w").writelines(keep)
+            say("dropped", len(ql) - len(keep), "queued units that are already final")
 
 # worker arrays of this route
 arrays = [l.split()[0] for l in open(f"{W}/state/arrays.txt")] if os.path.exists(f"{W}/state/arrays.txt") else []

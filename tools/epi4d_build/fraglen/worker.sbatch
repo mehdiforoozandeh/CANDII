@@ -48,6 +48,7 @@ record() {  # write the attempt record atomically: srx attempt run reads status 
 nu=0
 while :; do
   [ $nu -ge ${MAXUNITS:-1000000} ] && { echo "MAXUNITS reached; stop"; break; }; nu=$((nu + 1))
+  [ -e $W/state/STOP_${SLURM_ARRAY_JOB_ID:-x} ] && { echo "stop file; stop"; break; }
   [ $(date +%s) -ge ${DEADLINE:-1797852300} ] && { echo "time box (hour 24) reached; stop"; break; }
   left=$(( WALL - ($(date +%s) - T0) ))
   [ $left -lt 4500 ] && { echo "less than 75 min left; stop"; break; }
@@ -73,8 +74,12 @@ while :; do
      while :; do
        curl -s -L --connect-timeout 60 --speed-limit 20000 --speed-time 180 --max-time 2700 -A "$UA" -r ${off}- \
          -w '%{stderr}%{size_download} %{http_code}' "$URL" 2> $T/c; rc=$?
-       read -r b code < <(tr -d '\n' < $T/c; echo); off=$((off + ${b:-0}))
+       read -r b code < <(tr -d '\n' < $T/c; echo)
+       [ "${b:-0}" -le 1000 ] && [ "${code:-0}" -ge 400 ] || off=$((off + ${b:-0}))
        echo "$rc $code ${b:-0}" >> $T/curl.log
+       if [ "${b:-0}" -le 1000 ] && [ "${code:-0}" -ge 400 ]; then   # refused (ENA 403 on some Nibi nodes)
+         k=$((k + 1)); [ $k -ge 4 ] && break; off=0; sleep 60; continue
+       fi
        { [ $rc -eq 0 ] || [ $rc -eq 23 ]; } && break
        if [ "${b:-0}" -gt 0 ]; then k=0; else k=$((k + 1)); fi
        { [ $k -ge 3 ] || [ $(( $(date +%s) - ts )) -ge 2700 ]; } && break
@@ -92,7 +97,12 @@ while :; do
   fi
   TR=$(( L > 50 ? L - 50 : 0 ))
   bowtie2 -p $NCPU --reorder -3 $TR -x $IDX -U $T/r1.fq 2> $T/bt2.log | samtools view -b -o $T/r1.bam -
-  t2=$(date +%s); tail -1 $T/bt2.log; echo "ALIGN seconds=$((t2 - t1))"
+  brc=${PIPESTATUS[0]}
+  t2=$(date +%s); tail -1 $T/bt2.log; echo "ALIGN seconds=$((t2 - t1)) rc=$brc"
+  if [ $brc -ne 0 ]; then   # e.g. a colorspace or malformed FASTQ: the same reads fail again, so no retry
+    record $SRX $K "$RUN" $n1 alnfail "bowtie2 failed (exit $brc): $(grep -m1 -i 'error' $T/bt2.log | tr -d '\"\\' | cut -c1-120)" null null $((t1 - t0)) $((t2 - t1)) 0 $bytes
+    rm -rf $T; continue
+  fi
   NS=$(( n1 >= NMAX ? NMAX : NMIN ))
   $PY $W/code/fraglen_fastq.py $T/r1.bam $(( L < 50 ? L : 50 )) $CLS $NS $W/out/$SRX.a$K.xcor.json > $T/py.log 2>&1
   t3=$(date +%s)
