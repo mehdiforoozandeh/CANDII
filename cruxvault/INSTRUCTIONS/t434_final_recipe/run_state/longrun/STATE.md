@@ -23,8 +23,10 @@ over the other 43: worse on 18, better on 17, 8 tied, paired mean +0.186 rank pl
 EXACTLY 0.00, 95% CI [-0.653, +1.030] containing zero. THE CAUSE IS A MISSING DEPTH CAP: the
 earlier entry had a 20 M ChIP cap, recipe v1 has none, and that cap alone measured -1.09 mean
 combined rank on the same model and seed, six times our gap and directional where ours is not.
-RECIPE V2 HAS A TAG CAP AND HAS NEVER BEEN SCORED ON VALIDATION. Say the final recipe is unscored,
-never that the work went backwards. NEVER MIX THE SCALES: the earlier figures carry no Average
+RECIPE V2 HAS A TAG CAP AND HAS NEVER BEEN SCORED ON VALIDATION. Stronger still (D190): v1 is
+AHEAD on both quality measures, median nMSE 0.8124 against 0.8271 and median gwcorr 0.6269 against
+0.6123, and loses only on a coarse discrete rank. Say the final recipe is unscored, never that the
+work went backwards. Do NOT stamp the validation row until recipe v2 runs on the retrained model. NEVER MIX THE SCALES: the earlier figures carry no Average
 fills and the 0.2552/0.2739 pair does. valboard.py already headlines the all-45 number with no
 assay filter, so the summary change is a run, not a change.
 
@@ -67,7 +69,8 @@ ac697b1d864d08ba6 (the regression), Fir and Nibi sweeps still out.
 (2) The signal stage inherits the build's shape: 7 days and 150 GB for under an hour of work.
 (3) The submission script's 7.5 h projection for the never-built experiment is sevenfold wrong.
 (4) A job can exit in 69 s REPORTING SUCCESS when a missing tool is skipped rather than fatal.
-(5) The bit-exactness test is RED on a stale pin, so the tripwire is blind during the retrain.
+(5) The bit-exactness test was red on ONE COSMETIC KEY that short-circuited the weight comparison;
+    fixed, and under it today's code trains BIT-IDENTICAL weights to the base tree (D189).
 (6) Both /project filesystems are nearly out of FILE COUNT: stage every build to /scratch.
 
 ## Budget
