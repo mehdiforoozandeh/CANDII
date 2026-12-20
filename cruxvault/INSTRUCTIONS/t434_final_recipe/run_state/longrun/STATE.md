@@ -57,10 +57,6 @@ genome-wide board at 45 targets about 1,689, headroom then ~285 against the 452 
 spent on retries alone. THE GENOME-WIDE BOARD IS HELD BEFORE SUBMISSION. Adding ONE validation
 target later costs about 46, but only because it changes no target's inputs (D156, archived).
 
-## Tape archives (D166, archived)
-Intact, not damaged: 14 of 23 are on tape with blocks=1 on disk. Extracting one directly burns hours
-and fails with a read error that looks like data loss. Check the block count first; it forces no recall.
-
 ## Do not
 - No merge or push to main (PR 88 is the PI's); no force-push, delete or overwrite unshown.
 - No blind set, blind tables, freeze file or registration. No scoring of icc_recipe/ens3_calibrated_nb (D97).
