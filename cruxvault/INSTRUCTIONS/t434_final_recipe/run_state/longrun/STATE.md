@@ -52,12 +52,11 @@ average it in. TRIMMING CHANGES THIS RATE BY UP TO A FACTOR OF SEVEN, so an untr
 and a pipeline number are different quantities (D225).
 
 ## ENCSR191FOV IS PARKED, ON A MEASUREMENT (D227)
-Its own trimmed rate is 1,752.1 s per million pairs, 17% PAST a dead line FIXED IN WRITING
-BEFORE ANY PROBE EXISTED, so the alignment alone is 188.5 h against a 168 h ceiling. A kill
-mid-call loses the whole call (D217), so the one call that must fit in one reservation does not,
-and the three-job split has nothing to split. Dead by arithmetic, not by a margin. The method
-control misses 8.4% LOW and correcting by it makes the case WORSE (1,913; 205.9 h); both numbers
-are on record. THE UNTRIMMED PROBE SAID 245 AND WOULD HAVE RECOMMENDED THE RUN: trimming costs
+Its own trimmed rate is 1,752.1 s per million, 17% PAST a dead line FIXED IN WRITING BEFORE ANY
+PROBE EXISTED: 188.5 h of alignment against a 168 h ceiling. A kill mid-call loses the whole
+call (D217), so the one call that must fit in one reservation does not, and the three-job split
+has nothing to split. Dead by arithmetic. The method control misses 8.4% LOW and correcting by
+it makes the case WORSE (1,913; 205.9 h). THE UNTRIMMED PROBE SAID 245 AND WOULD HAVE RECOMMENDED THE RUN: trimming costs
 THIS library a factor of SEVEN (34.4% of reads carry adapter) and the control 2.3% (0.0%). SO
 1,752 IS SPECIFIC TO THIS LIBRARY AND DOES NOT TRANSFER. The concern was UNDERSTATED, not
 overblown: at 1,485.4 it would have fitted with ~8 h to spare. The dataset proceeds at 33 OF 34
