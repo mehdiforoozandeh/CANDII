@@ -1,0 +1,7 @@
+tracks	5 (SRX10976518 SRX11167171 SRX136977 SRX3322800 SRX6367365; bigWig md5 = Solar CP1b MD5)
+arrays compared	230
+arrays identical (sha256 of dtype, shape and bytes)	230
+verdict	Nibi passes CP1b: bit-identical to the Fir D1 gate outputs
+Nibi environment	/scratch/mforooz/epi4d_build/fraglen/venv (python 3.11.5, numpy 2.4.2, numba 0.65.1, pyBigWig 0.3.25, pandas 3.0.5, scipy 1.17.1)
+masks and QC refs	sha256 identical to Fir ref/masks and ref/qc
+job	Nibi 30859674 (code 42f950a7)
