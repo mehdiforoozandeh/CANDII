@@ -64,6 +64,15 @@ had run at least 50.785 h of a ~50-hour step when the NODE FAILED at 52.382 h, s
 essentially finished. IF IT DIES AGAIN, RESUBMIT, DO NOT RESIZE. Median fragment 123 bp against
 36 bp reads, so the short-read hypothesis is measured, not guessed.
 
+## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE replicate
+Needs 133.2 h of single-threaded merging against a 168 h ceiling. The PI rejected that margin and
+asked for faster routes. SOLAR IS CLOSED (D199): same 7-day ceiling, proven three ways, plus no
+container runtime, no reference index, a likely slower core and an unbacked-up 91%-full volume.
+TWO ROUTES LEFT, both being checked: chunk the reads and align in parallel (sound only if the
+fragment-length inference is global rather than per chunk), and job resumption (if the workflow
+engine's caching works for us, a 7-day attempt that dies resumes after the slow step). ENCSR191FOV
+is the ONLY build still blocked, so a resumption route has to work once, on one experiment.
+
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
 five builds and for raising the limit; nothing is fetched, staged or submitted without it.
