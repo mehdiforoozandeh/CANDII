@@ -12,7 +12,8 @@
 # Second pass: EPI4D_UNITS (units file) and EPI4D_CATALOGUE (catalogue dir), both relative to the
 # kit, and EPI4D_FRAGLENS (absolute path) override the first-pass defaults.
 # EPI4D_POOL=fetch|count runs tools/epi4d_build/encode_pool.py instead (<unit list> = the pool's
-# queue.tsv; EPI4D_POOL_HOURS = the job's wall time in hours; EPI4D_STREAMS = fetch streams).
+# queue.tsv; EPI4D_POOL_HOURS = the job's wall time in hours; EPI4D_STREAMS = fetch streams;
+# EPI4D_BUFFER_TB = the staged-bytes cap in TB).
 set -uo pipefail
 KIT=${1:?kit}; CFG=${2:?config}; LIST=${3:?unit list}; PAR=${4:-3}; KEEP=${5:-}
 IDX=${SLURM_ARRAY_TASK_ID:?not an array task}
@@ -51,7 +52,8 @@ export PYTHONPATH="$KIT/tools" EPI4D_CODE_COMMIT=$(basename "$KIT")
 echo "== epi4d_encode task $IDX job ${SLURM_JOB_ID:-} restart ${SLURM_RESTART_COUNT:-0} host $(hostname) $(date -u +%FT%TZ)"
 if [ -n "${EPI4D_POOL:-}" ]; then  # fetch or count pool task: <unit list> is the pool queue.tsv
   python "$KIT/tools/epi4d_build/encode_pool.py" "$EPI4D_POOL" --kit "$KIT" --queue "$LIST" \
-    --pool "$(dirname "$LIST")" --par "$PAR" ${EPI4D_STREAMS:+--streams "$EPI4D_STREAMS"}
+    --pool "$(dirname "$LIST")" --par "$PAR" ${EPI4D_STREAMS:+--streams "$EPI4D_STREAMS"} \
+    ${EPI4D_BUFFER_TB:+--buffer "${EPI4D_BUFFER_TB}e12"}
   rc=$?; echo "== pool $EPI4D_POOL end rc=$rc $(date -u +%FT%TZ)"; exit $rc
 fi
 if [ "${EPI4D_GATE:-0}" = 1 ]; then  # gate (b) on a kept measurement: <unit list> holds measurement ids
