@@ -3,6 +3,40 @@ title: accessibility recovery -- live state for whoever picks this up
 updated: 2026-12-20
 ---
 
+# THREE CORRECTIONS, 2026-12-20. Read these before you read anything else on this page.
+
+Three claims that drove the plan were wrong. Each is corrected below and again at the passage
+that carries it. The rest of this page still has the old wording in places, so trust these three
+over anything further down that disagrees.
+
+**1. The merge rate is PER REPLICATE, not per experiment.** The 1,238 s per million pairs was
+measured on ENCSR437AYW, and ENCSR437AYW has exactly ONE biological replicate: its six FASTQs are
+all bio_rep 1 and its three mate-1 files sum to 144,075,431 pairs, which is the figure the
+measurement used. So that number could never have told the two readings apart. The pipeline
+settles it: `dnase.wdl` scatters `dnase_replicate.wdl` per replicate, and
+`merge_mark_and_filter_bams` runs inside that scatter. The reading comes from the pipeline
+definition, not from the number. **Consequence: the earlier statement that two experiments each
+needed over 130 hours of merging was wrong.** ENCSR921NMD has two replicates, so its critical path
+is the larger one at 83.6 h, and three of the four builds go from impossible to routine. Only
+ENCSR191FOV, which has a single replicate of 387,382,517 pairs, still needs 5.55 days of merging
+however it is scheduled.
+
+**2. The 28-day partition was NEVER available to us.** The earlier session read `MaxTime` from
+`sinfo`, which shows neither a partition's state nor the submit filter. Tested rather than read:
+Fir refuses any job over 7 days for `def-maxwl`, and every `*_b6` partition on Fir is
+`State=DOWN`; Nibi has nothing above 7 days. Reading a capability from a listing instead of
+testing it is the same error as reading a number from a comment.
+
+**3. "Replicate 2 only" was true of the corpus store, NOT of the portal.** The portal holds both
+biological replicates of BOTH fetch experiments, released, on GRCh38, from the matching pipeline
+generation. That claim was one of the reasons given for rejecting the corpus-store shortcut. The
+reason was wrong. The rejection still stands on its other grounds: the store holds binned 25 bp
+counts and no alignment, so it can never produce the arms, and its provenance anchors are gone.
+
+Decisions D197 to D201 in `.longrun/DECISIONS.md` carry these in full.
+
+---
+
 # Where this stands
 
 Read `RECOVERY.md` first for the findings, then this page for what is running and what is next.
@@ -87,7 +121,13 @@ biosample `H9_nonrep`, and that folder holds exactly three files, `counts.h5`, `
 263,293,552, read length 36, run type paired-ended, file accession ENCFF291ZMA, biosample
 ENCBS113LZP, lab, platform, assembly, and three p-value transform settings. The manifest records
 NO filter settings, no pipeline name and no pipeline version, so our filter settings cannot be
-compared with its own. Its three provenance anchors are all gone from disk: `source_root`
+compared with its own. **CORRECTED 2026-12-20, see correction 3 at the top of this page: the "one released file,
+biological replicate 2 only" clause below is true of the STORE and false of the PORTAL. The
+portal holds both replicates of this experiment, released, on GRCh38, from pipeline 3.0.0-alpha.2
+(ENCFF352ZON and ENCFF574XOG unfiltered, ENCFF206ALY and ENCFF291ZMA filtered). The store's own
+manifest cites ENCFF291ZMA, which is indeed replicate 2's FILTERED file, and that is where the
+claim came from. The rejection of the store stands on its other two grounds, which are untouched.**
+Its three provenance anchors are all gone from disk: `source_root`
 (`/project/6014832/mforooz/DATA_CANDI_MERGED`) and both files in `metadata_csvs`. **Provenance
 cannot be recovered, so by the standing rule we align rather than trust.** Two further
 disqualifications hold independently: the store carries binned 25 bp counts and never an
@@ -137,6 +177,15 @@ on wall-time limits chosen from the build script's own projection, and RECOVERY.
 projection wrong by SEVENFOLD for short-read accessibility libraries. The next person will reach
 for the same projection. Do not. Size from the measured merge rate instead.
 
+**CORRECTED 2026-12-20, see correction 1 at the top of this page. The paragraph below scales the
+measured rate by an experiment's TOTAL pairs. That is wrong: the rate is per replicate, because
+ENCSR437AYW has only one replicate and the pipeline merges inside a per-replicate scatter. Its
+"over 130 h" for ENCSR921NMD and "over 148 h" for ENCSR191FOV are both superseded. The real
+figures, from the ENCODE catalog's own read counts: ENCSR921NMD has two replicates of
+243,059,461 and 133,366,279 pairs, so its critical path is 83.6 h; ENCSR191FOV has ONE replicate
+of 387,382,517 pairs, not the 426 M scaled from gigabytes, so it needs 133.2 h. The conclusion
+that ENCSR191FOV does not fit 7 days survives. The conclusion for ENCSR921NMD does not.**
+
 The measurement: the merge step of ENCSR437AYW, at 144,075,431 pairs, ran over 50 hours twice
 without finishing, which puts the rate above 1,250 s per million pairs. Scaled, ENCSR921NMD
 (376.4 M pairs) needs over 130 h and ENCSR191FOV (about 426 M pairs, scaled from 20.247 GB at the
@@ -145,8 +194,12 @@ merge step alone, so neither fits Nibi's 7-day partition with any margin. Probe 
 give the exact rate; at 38 min it was still inside the merge step for 2 M pairs, which is already
 a lower bound above 1,020 s per million pairs and rising.
 
-**RULING 2026-12-20: both self-aligned experiments go to Fir's 28-day partition, and every output
-stages to `/scratch`.** Sizing to survive beats sizing to hope: a job that dies on day seven costs
+**WITHDRAWN 2026-12-20, see correction 2 at the top of this page. There is no 28-day partition
+available to `def-maxwl` on either cluster, so the first half of this ruling cannot be executed.
+The `/scratch` half stands and is unaffected.**
+
+**RULING 2026-12-20, FIRST HALF WITHDRAWN: both self-aligned experiments go to Fir's 28-day
+partition, and every output stages to `/scratch`.** Sizing to survive beats sizing to hope: a job that dies on day seven costs
 the whole seven days plus the queue wait. The project filesystem is near its file-count limit and
 fails as a quota error while terabytes stay free, so nothing large is written there.
 
