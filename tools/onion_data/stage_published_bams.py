@@ -160,6 +160,15 @@ def main(argv=None):
     p.add_argument("--pipeline-version", default=PIPELINE_VERSION)
     p.add_argument("--dry-run", action="store_true", help="print the plan; download nothing")
     p.add_argument("--force", action="store_true", help="restage over an existing ALIGN_DONE")
+    p.add_argument("--substitute-experiment", default=None, metavar="ENCSRxxxxxx",
+                   help="take the alignments from THIS experiment instead of the one the build "
+                        "list names, and record the substitution in arm.json. Use only when the "
+                        "named experiment is archived with no reusable alignment and the "
+                        "substitute matches it on the PI's identity test, which is the DONOR.")
+    p.add_argument("--substitution-reason", default="",
+                   help="why the substitute is the same track: state the donor and biosample.")
+    p.add_argument("--substitution-difference", default="",
+                   help="what is KNOWN TO DIFFER: library, read length, depth.")
     a = p.parse_args(argv)
 
     row = FU.get_row(FU.read_build_list(a.build_list), a.row)
@@ -171,7 +180,14 @@ def main(argv=None):
         log(f"{out}/ALIGN_DONE exists; nothing to do (use --force to restage)")
         return 0
 
-    reps = plan(read_catalog(a.catalog, exp), a.assembly, a.pipeline_version)
+    src_exp = a.substitute_experiment or exp
+    if a.substitute_experiment:
+        if not (a.substitution_reason and a.substitution_difference):
+            die("--substitute-experiment needs --substitution-reason and "
+                "--substitution-difference. A substitution that does not say why it is the same "
+                "track, and what differs, is not reviewable a year from now.")
+        log(f"SUBSTITUTION: the build list names {exp}; taking alignments from {src_exp}")
+    reps = plan(read_catalog(a.catalog, src_exp), a.assembly, a.pipeline_version)
     total = sum(int(r[k]["file_size"]) for r in reps for k in ("unfiltered", "filtered"))
     log(f"{exp} row {a.row}: {len(reps)} replicate(s), {total / 2**30:.1f} GiB into {out}")
     for r in reps:
@@ -246,7 +262,18 @@ def main(argv=None):
         "platforms": sorted({x for r in reps for x in r["platforms"]}),
         "dedup": "on", "mapq_threshold": MAPQ_THRESH,
         "mixed_run_types": "",
-        "source_kind": "published_alignment",
+        "source_kind": ("published_alignment_substituted" if a.substitute_experiment
+                        else "published_alignment"),
+        "substitution": ({
+            "challenge_accession": exp,
+            "accession_used": src_exp,
+            "why_the_same_track": a.substitution_reason,
+            "known_differences": a.substitution_difference,
+            "rule": ("Track identity normally follows the accession the challenge used. This row "
+                     "breaks that rule deliberately, because the challenge's accession is "
+                     "archived with no alignment from our pipeline generation. Anyone reading "
+                     "this row must treat it as the substitute, not as the named accession."),
+        } if a.substitute_experiment else None),
         "source": {f"rep{r['rep']}": {
             "bio_rep": r["bio_rep"],
             "unfiltered": {k: r["unfiltered"][k] for k in ("file", "md5", "file_size")},

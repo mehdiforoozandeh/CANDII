@@ -703,3 +703,98 @@ anything technical:
 
 The gate loosens by about 12,768 when the ENCSR437AYW build and signal pair finishes, because a
 pending job is charged its full cap. Nothing needs refetching: 111 GiB sits on `/scratch` intact.
+
+---
+
+# 2026-12-20 22:00 UTC: the adrenal gland row is filled by substitution, and WHY the two builds were set to self-build
+
+## Row 280 (ENCSR191FOV): fetching, and the ruling named the wrong file
+
+Job **30853815** (`t434_dnase_fetch280`) stages the replacement's published alignment.
+
+**The ruling (D238) named ENCFF303KPU, which is the FILTERED file, and the filtered file alone
+cannot fill this row.** Rows 280 and 56 both ask for `nodedup` and `mapq0`, and
+`align_views.py:805-806` SKIPS an arm when the source has no unfiltered BAM, printing "needs the
+unfiltered BAM". Taking only ENCFF303KPU would have produced base and the three depth arms and
+silently dropped two of the six expected measurements. This is D180's rule and D187 restates it.
+
+The fix needed no new ruling: **ENCSR277KRY also publishes a released 3.0.0-alpha.2 GRCh38
+unfiltered alignment, ENCFF379FSZ, 12,086,609,259 bytes, md5 68af1d5dc5114294257ebf9ad2e47192.**
+So the fetch takes ENCFF379FSZ as the source of record and ENCFF303KPU as the published-track
+check, which is the same shape as the other two fetches. ENCFF303KPU's md5 in our catalog,
+0e9836cdf335ca392621e1b4f74515da, matches the figure in the ruling exactly, which confirms the
+catalog and the portal agree.
+
+ENCSR277KRY has ONE biological replicate, 4 FASTQs in 2 pairs, paired-ended 76 bp, 125,623,365
+pairs before filtering against the 90,248,589 the ruling quotes after it.
+
+**The substitution is recorded in the row's own `arm.json`, not only in the decision log.** The
+staging kit gained `--substitute-experiment`, and it REFUSES unless both
+`--substitution-reason` and `--substitution-difference` are given, so a substitution can never be
+silent. `arm.json` carries `source_kind: published_alignment_substituted` and a `substitution`
+block naming the challenge's accession, the accession used, the donor and biosample match as the
+justification, the different library and read length as the known difference, and a plain
+statement that this row deliberately breaks the follow-the-challenge-accession rule.
+
+**One gap, flagged rather than fixed.** `align_views.run_notes()` copies only a fixed set of
+`arm.json` keys into each `provenance.json`, and `substitution` is not one of them. So the
+substitution is visible in `arm.json` beside the measurements but does NOT propagate into every
+measurement's own provenance. Carrying it through needs one line in `run_notes`, in a file two
+builds are currently running from, so it was not added unilaterally.
+
+## WHY ENCSR437AYW AND ENCSR921NMD WERE SET TO SELF-BUILD. It was not an oversight.
+
+Read from our own selection code, which is where the reason had to be.
+
+**The build list NEVER consults the portal for reusable alignments on a DNase row.**
+`build_list.py:74-78` is a STATIC map from assay class to pipeline:
+`"accessibility_dnase": "dnase-seq-pipeline v3.0.0"`. Every accessibility row is set to
+self-build by construction, before any experiment is examined. The only published-BAM route in
+the kit is `NATIVE_PIPELINE = "native-redacted-bam"`, and `is_native_bam()` gates it on
+`output_type == "redacted unfiltered alignments"`, which is a specific ChIP case under PI ruling
+16. **No code path asks "does this experiment have a reusable published alignment?"** So the
+answer to "why were these set to self-build" is that nothing ever chose it: the question was
+never put.
+
+Two further reasons kept ENCSR437AYW from being revisited once the fetch route existed:
+
+1. It was ALREADY RUNNING when the fetch route was worked out, and this page recorded it as
+   "Already running, leave alone".
+2. D187 DID examine published files today, and it names **ENCFF552WGU**, which is exactly the
+   file now proposed for ENCSR437AYW. It rejected the set for three reasons. Two of them are
+   about the old store's BINNED COUNTS and do not apply to a BAM at all. The third, "each is
+   built from ONE replicate ... where our pipeline pools replicates", is **vacuous for
+   ENCSR437AYW, which has only one biological replicate**: all six of its FASTQs are bio_rep 1,
+   measured today. There is nothing to pool. **And D187 never mentions ENCFF473ZMQ**, the
+   released 3.0.0-alpha.2 GRCh38 UNFILTERED alignment of the same experiment, 13,581,058,603
+   bytes. The unfiltered file was never considered, so the arms objection was never tested.
+
+## Verdict on the two running builds
+
+**ENCSR437AYW (row 56, 30813320_56, 12:11 elapsed): the published alignment CAN replace the
+build, and no substitution argument is needed.**
+- Same accession the challenge named. Released, not superseded.
+- Both files exist at our own pipeline generation: ENCFF473ZMQ unfiltered (13.58 GB) and
+  ENCFF552WGU filtered (8.40 GB), both released, GRCh38, 3.0.0-alpha.2.
+- One biological replicate, so the pooling objection is vacuous.
+- The signal pass is NOT a blocker: `build_signal` works from the half tagAligns, which are
+  regenerated from the unfiltered BAM, so row 56's `signal+pr1_signal+pr2_signal` is reachable
+  by the fetch route. This was the most plausible technical disqualification and it does not hold.
+- WHAT WE LOSE: the alignment is ENCODE's at 3.0.0-alpha.2 rather than ours at v3.0.0, the same
+  difference already accepted for ENCSR275ICP and ENCSR269SIA; and the pipeline-tagAlign
+  line-count cross-check, which the fetch route always gives up. Nothing else.
+
+**ENCSR921NMD (row 113, 30817556_113, 10:35 elapsed): the build is NOT clearly unnecessary, and
+this one is a genuine substitution.**
+- Its OWN accession has no reusable alignment. Every GRCh38 file it publishes is the ENCODE3
+  generation, "DNase-HS pipeline paired-end - Version 2". That was a real recorded decision in
+  D180, not an oversight.
+- Only the superseding ENCSR000EOT carries 3.0.0-alpha.2 files, so taking them breaks the
+  follow-the-challenge-accession rule, exactly as row 280 does.
+- The replacement is materially different in shape: its replicate 2 unfiltered file is 2.35 GB
+  against replicate 1's 26.74 GB, and D239 records mapped read lengths of 50 and 36. ENCSR921NMD
+  itself is 243.1 M and 133.4 M pairs, both 36 bp. So this is not the same depth profile.
+- Its build is 10.5 h into a job whose merge critical path is the larger replicate at 83.6 h.
+
+**Recommendation: substitute for ENCSR437AYW, hold ENCSR921NMD.** No job was cancelled, held or
+touched; that decision is the PI's.
