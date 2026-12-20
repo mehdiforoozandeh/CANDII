@@ -102,5 +102,19 @@ minutes or fails. `stat -c %b` on the 23 tars of `scratch_archive_2026-11-17`:
 
 A naive `tar -x` against an offline tar is not reliable. One such read ran two hours and then
 failed with `Cannot read: No data available` / `At beginning of tape, quitting now`, exit 2, with
-nothing extracted. **That is the offline state, not damage**: the file is intact, its size is
-right, and nothing reported corruption. An offline tar needs a staging request before extraction.
+nothing extracted.
+
+**That is the offline state, not damage, and it was proved rather than inferred.** Three
+measurements on the same tar:
+
+- `lfs hsm_state` returns `(0x00000009) exists archived, archive_id:1`. The flags are
+  `HS_EXISTS | HS_ARCHIVED`, with no `lost` and no `dirty` flag, so the copy is intact.
+- reading the first 1 MB with `dd` **succeeded**, in 711.677 s at 1.5 kB/s. The same read of an
+  on-disk tar took 0.254845 s at 4.1 MB/s, about 2,800 times faster. The slow read is the recall
+  latency, not an error.
+- after that read the tar's block count went from 1 to 421,965,896, so the recall completed and
+  the file is now on disk.
+
+So a patient reader does trigger and complete the recall; the earlier two-hour failure was the
+recall not finishing before `tar` gave up. The lesson is to stage an offline tar first, or expect
+a single read to take tens of minutes before the first byte. Nothing in this archive set is lost.
