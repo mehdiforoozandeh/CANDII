@@ -74,6 +74,20 @@ UNFILTERED, FILTERED = "unfiltered alignments", "alignments"
 #: fastq_dnase.MAPQ_THRESH and align_views.BASE_MAPQ["dnase"] are both 10. Read from the code,
 #: not assumed: an earlier version of this file guessed 0 and was wrong.
 MAPQ_THRESH = 10
+#: The ChIP route (--pipeline chip): ENCODE's ChIP-seq pipeline is chip-seq-pipeline2, and its
+#: base MAPQ threshold is align_views.BASE_MAPQ["chip"] = 30 (chip.wdl `mapq_thresh`).
+CHIP_PIPELINE_NAME = "chip-seq-pipeline2"
+CHIP_MAPQ_THRESH = 30
+
+
+CHIP_NOTES = (
+    "ENCODE's own released ChIP-seq alignments, fetched not rebuilt (t434). Per align_views.py: "
+    "base and the three depth arms are built from rep<k>.filtered.bam, ENCODE's published "
+    "filtered alignment; nodedup and mapq0 re-run OUR chip-seq-pipeline2 v2.2.2 filter on "
+    "rep<k>.unfiltered.bam. So base against those two arms also carries any difference between "
+    "ENCODE's filter at the recorded pipeline_version and ours. Run type and read length in `reps` "
+    "were MEASURED from the fetched BAMs; `catalog_paired_end` keeps what the FASTQ metadata said. "
+    "The control is the build list's control_experiment, unchanged.")
 
 
 def log(msg):
@@ -144,6 +158,32 @@ def count_bam(path) -> dict:
     return out
 
 
+def measured_read_length(path, n=200000) -> int:
+    """The longest read among the first n records of a BAM. ENCODE4 ChIP may crop reads before
+    alignment (ENCSR539TKY: 76 bp FASTQs, 36 bp mapped), so the FASTQ length is not the answer."""
+    p = subprocess.run(f"samtools view {path} | head -n {n} | awk '{{print length($10)}}' "
+                       f"| sort -n | tail -1", shell=True, capture_output=True, text=True)
+    if p.returncode != 0 or not p.stdout.strip():
+        die(f"cannot measure the read length of {path}: {p.stderr.strip()[:300]}")
+    return int(p.stdout.strip())
+
+
+def run_type_verdict(pipeline, catalog_pe, measured_pe) -> str | None:
+    """None when the fetched BAM's run type is acceptable, else the reason to refuse.
+    DNase: the BAM must match the catalog (fastq_dnase aligns every released run as sequenced).
+    ChIP: a paired catalog with a single-end BAM is accepted and recorded, because ENCODE4 ChIP
+    aligns a replicate single-end when its mates are cropped or archived (ENCSR539TKY rep2: mate 2
+    archived; rep1: cropped to 36 bp). A single-end catalog with a paired BAM is never explained,
+    so it refuses on both routes."""
+    if measured_pe == catalog_pe:
+        return None
+    if pipeline == "chip" and catalog_pe and not measured_pe:
+        return None
+    return (f"the catalog implies paired_end={catalog_pe} but the BAM says {measured_pe}. The "
+            f"fetched file is not what the metadata describes. Nothing was written; take this to "
+            f"the PI.")
+
+
 def plan(rows, assembly, pipeline_version) -> list[dict]:
     """One entry per biological replicate, in replicate-number order; rep<k> is the k-th."""
     bios = sorted({r["bio_reps"] for r in rows
@@ -169,6 +209,10 @@ def main(argv=None):
     p.add_argument("--catalog", default=CATALOG)
     p.add_argument("--assembly", default=ASSEMBLY)
     p.add_argument("--pipeline-version", default=PIPELINE_VERSION)
+    p.add_argument("--pipeline", choices=("dnase", "chip"), default="dnase",
+                   help="dnase (default) or chip: the ChIP route writes chip-seq-pipeline2's "
+                        "arm.json (MAPQ 30, the row's assay) and measures run type and read length "
+                        "from the fetched BAM")
     p.add_argument("--dry-run", action="store_true", help="print the plan; download nothing")
     p.add_argument("--force", action="store_true", help="restage over an existing ALIGN_DONE")
     p.add_argument("--substitute-experiment", default=None, metavar="ENCSRxxxxxx",
@@ -241,37 +285,47 @@ def main(argv=None):
     for r in reps:
         r["counts"] = count_bam(out / f"rep{r['rep']}.unfiltered.bam")
         measured_pe = r["counts"]["records_paired"] > 0
+        r["catalog_paired_end"] = r["paired_end"]
         log(f"  rep{r['rep']}: {r['counts']['records_total']} records, "
             f"{r['counts']['records_paired']} paired, "
             f"{r['counts']['records_unpaired']} unpaired; "
             f"catalog says paired_end={r['paired_end']}, BAM says {measured_pe}")
-        if measured_pe != r["paired_end"]:
-            die(f"rep{r['rep']} (bio_rep {r['bio_rep']}): the catalog implies paired_end="
-                f"{r['paired_end']} but the BAM holds {r['counts']['records_paired']} paired "
-                f"records of {r['counts']['records_total']}. The fetched file is not what the "
-                f"metadata describes. Nothing was written; take this to the PI.")
+        why = run_type_verdict(a.pipeline, r["paired_end"], measured_pe)
+        if why:
+            die(f"rep{r['rep']} (bio_rep {r['bio_rep']}, {r['counts']['records_paired']} paired "
+                f"of {r['counts']['records_total']} records): {why}")
+        if a.pipeline == "chip":     # the BAM is the authority on what the views will read
+            r["paired_end"] = measured_pe
+            r["read_length"] = measured_read_length(out / f"rep{r['rep']}.filtered.bam")
+            log(f"  rep{r['rep']}: ChIP route, measured paired_end={measured_pe}, "
+                f"read length {r['read_length']} bp")
 
     # arm.json in fastq_dnase.arm_record's form, key for key, so align_views cannot tell a
     # fetched replicate from a built one. A replicate holding BOTH paired and single-end runs is
     # ordinary here: the DNase pipeline aligns each and merges them into one BAM.
     pe = [r["paired_end"] for r in reps]
+    chip = a.pipeline == "chip"
     armj = {
         "experiment": exp, "unit": row["unit"], "arm": "base", "layer": "uniform",
-        "assay": "DNase-seq", "assay_class": "accessibility_dnase",
+        "assay": row["assay"] if chip else "DNase-seq",
+        "assay_class": row["assay_class"] if chip else "accessibility_dnase",
         "eic_track": row.get("eic_track", ""), "build_list_row": row["row"],
-        "pipeline": PIPELINE_NAME, "pipeline_version": a.pipeline_version,
-        "pipeline_type": "dnase", "image": "", "image_digest": "",
+        "pipeline": CHIP_PIPELINE_NAME if chip else PIPELINE_NAME,
+        "pipeline_version": a.pipeline_version,
+        "pipeline_type": FU.pipeline_key(row)[1] if chip else "dnase",
+        "image": "", "image_digest": "",
         "workflow": "none (published alignment fetched, not rebuilt)",
         "products": [f"rep{r['rep']}" for r in reps],
         "reps": [{"rep": r["rep"], "bio_rep": r["bio_rep"], "read_length": r["read_length"],
                   "paired_end": r["paired_end"], "se_fastqs": r["se_fastqs"],
-                  "pe_pairs": r["pe_pairs"], "measured": r["counts"]} for r in reps],
+                  "pe_pairs": r["pe_pairs"], "measured": r["counts"],
+                  "catalog_paired_end": r["catalog_paired_end"]} for r in reps],
         "arm_knob": "", "arm_value": "", "paired_end_per_rep": pe, "crop_length": 0,
         "run_type": ("paired-ended" if all(pe) else "single-ended" if not any(pe) else "mixed"),
         "read_length": min(r["read_length"] for r in reps),
         "read_lengths_source": sorted({x for r in reps for x in r["read_lengths"]}),
         "platforms": sorted({x for r in reps for x in r["platforms"]}),
-        "dedup": "on", "mapq_threshold": MAPQ_THRESH,
+        "dedup": "on", "mapq_threshold": CHIP_MAPQ_THRESH if chip else MAPQ_THRESH,
         "mixed_run_types": "",
         "source_kind": ("published_alignment_substituted" if a.substitute_experiment
                         else "published_alignment"),
@@ -290,7 +344,7 @@ def main(argv=None):
             "unfiltered": {k: r["unfiltered"][k] for k in ("file", "md5", "file_size")},
             "filtered": {k: r["filtered"][k] for k in ("file", "md5", "file_size")},
             "assembly": a.assembly} for r in reps},
-        "notes": ("ENCODE's own released alignments, fetched not rebuilt (D180/D196). Per "
+        "notes": CHIP_NOTES if chip else ("ENCODE's own released alignments, fetched not rebuilt (D180/D196). Per "
                   "align_views.py: base, the three depth arms, nodedup and signal are built from "
                   "rep<k>.filtered.bam, which is ENCODE's published filtered alignment; only mapq0 "
                   "re-runs our filter, on rep<k>.unfiltered.bam. So base against mapq0 also carries "
