@@ -16,13 +16,12 @@ seed. The search run was a TIE; the retrain runs the UNCHANGED configuration.
 
 ### THE REGRESSION DISSOLVED, AND REVERSED (D183, D190, in LOG.md)
 The organizers' all-45 statistic was computed on every board run and nobody read it. Recipe v1
-placed 2 of 11 and our earlier entry 1 of 11, which looked like a regression and is not. The two
-Average-filled tracks are BYTE-IDENTICAL in both. Paired over the other 43: mean +0.186 rank
-places, MEDIAN 0.00, CI [-0.6535, 1.03]. On QUALITY v1 is AHEAD: median nMSE 0.8124 against
-0.8271, median gwcorr 0.6269 against 0.6123; it loses only on a coarse discrete rank. CAUSE: the
-earlier entry had a 20 M ChIP depth cap worth -1.09 mean combined rank on the same model and seed.
-RECIPE V2 HAS A CAP AND IS UNSCORED HERE. Never say the work went backwards. Do not stamp the
-validation row until v2 runs on the retrained model. Never mix the two scales (fills vs no fills).
+placed 2 of 11 and our earlier entry 1 of 11, which is NOT a regression: the two filled tracks are
+byte-identical in both, the paired median over the other 43 is exactly 0.00 with CI [-0.65, 1.03],
+and on QUALITY v1 is AHEAD (median nMSE 0.8124 vs 0.8271, gwcorr 0.6269 vs 0.6123). The cause is a
+missing 20 M depth cap, worth -1.09 mean combined rank on the same model and seed. RECIPE V2 HAS A
+CAP AND IS UNSCORED HERE. Never say the work went backwards; do not stamp the validation row until
+v2 runs on the retrained model; never mix the two scales (fills vs no fills).
 
 ### THE FIVE ARE NAMED (D186, in LOG.md); THREE ARE BUILDING
 C02M02 ENCSR191FOV, C15M02 ENCSR269SIA, C18M02 ENCSR275ICP, C24M02 ENCSR921NMD, C50M02 ENCSR437AYW
