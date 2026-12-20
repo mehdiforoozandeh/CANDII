@@ -15,20 +15,17 @@ paired-end, 50 M accessibility); mean-matched blend with the neighbour-cell ridg
 at a fixed seed, so arm height shifts are real. The search run was a TIE; the retrain runs the
 UNCHANGED configuration.
 
-### THE REGRESSION DISSOLVED (D183)
-The organizers' all-45 statistic has been computed on EVERY board run and nobody read it. On it
-recipe v1 placed 2 of 11 at 0.273889 and our earlier entry 1 of 11 at 0.255185, which looked like a
-regression. It is not one. The two Average-filled tracks are BYTE-IDENTICAL in both entries. Paired
-over the other 43: worse on 18, better on 17, 8 tied, paired mean +0.186 rank places, MEDIAN
-EXACTLY 0.00, 95% CI [-0.653, +1.030] containing zero. THE CAUSE IS A MISSING DEPTH CAP: the
-earlier entry had a 20 M ChIP cap, recipe v1 has none, and that cap alone measured -1.09 mean
-combined rank on the same model and seed, six times our gap and directional where ours is not.
-RECIPE V2 HAS A TAG CAP AND HAS NEVER BEEN SCORED ON VALIDATION. Stronger still (D190): v1 is
-AHEAD on both quality measures, median nMSE 0.8124 against 0.8271 and median gwcorr 0.6269 against
-0.6123, and loses only on a coarse discrete rank. Say the final recipe is unscored, never that the
-work went backwards. Do NOT stamp the validation row until recipe v2 runs on the retrained model. NEVER MIX THE SCALES: the earlier figures carry no Average
-fills and the 0.2552/0.2739 pair does. valboard.py already headlines the all-45 number with no
-assay filter, so the summary change is a run, not a change.
+### THE REGRESSION DISSOLVED, AND REVERSED (D183, D190)
+The organizers' all-45 statistic has been computed on every board run and nobody read it. On it
+recipe v1 placed 2 of 11 and our earlier entry 1 of 11, which looked like a regression. It is not.
+The two Average-filled tracks are BYTE-IDENTICAL in both entries. Paired over the other 43: mean
++0.186 rank places, MEDIAN EXACTLY 0.00, 95% CI [-0.6535, 1.03] containing zero. On QUALITY v1 is
+AHEAD: median nMSE 0.8124 against 0.8271, median gwcorr 0.6269 against 0.6123. It loses only on a
+coarse discrete rank statistic. THE CAUSE IS A MISSING DEPTH CAP: the earlier entry had a 20 M ChIP
+cap worth -1.09 mean combined rank on the same model and seed, six times our gap and directional
+where ours is not. RECIPE V2 HAS A CAP AND HAS NEVER BEEN SCORED HERE. Say the final recipe is
+unscored, never that the work went backwards. Do NOT stamp the validation row until v2 runs on the
+retrained model. NEVER MIX THE SCALES: the earlier figures carry no Average fills, this pair does.
 
 ### The five: ROUTE SETTLED, SPEND NOT APPROVED (D180, D187)
 None is lost. THREE are fetched from the portal (same aligner, version and pipeline generation, and
