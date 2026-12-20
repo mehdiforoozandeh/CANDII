@@ -35,7 +35,7 @@ track test, which EXISTS NOWHERE; `--check-refilter` is NOT it.
 ### NO PROCESSED COPY CAN SUBSTITUTE (D187, D193, in LOG.md)
 All three clusters hold 25 bp counts for nearly every challenge accessibility experiment; none
 can stand in, being BINNED, ONE replicate where we pool, and other pipelines. Use them as the
-CHECK, with the organizers' tracks at /project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/.
+CHECK, against the organizers' tracks at /project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/.
 
 ## Nine traps found (D181 D185 D188 D191 D197 D199 D200 D205 D216, in LOG.md)
 Each looked like coverage and was not. NO GUARD STAYS RED. Never read a capability from a
@@ -44,10 +44,11 @@ fraction strictly between 0 and 1 means MIXED, never paired with noise (D218). T
 number from the MAXIMUM across the register AND every rotated part (D216).
 
 ## THE MEASURED RATE (D194, D200, D201, D203, in LOG.md)
-The slow step is `bwa sampe`, NOT samtools merge, with NO threading option: 99.4% of ONE core
-against four allocated. IT IS PER REPLICATE, so the LARGEST REPLICATE decides whether a job
-fits, never the total (my own error, D206). Across 11 builds the 36 bp rate spans 361 to 1,582 s
-per million pairs. The probe's 1,238 used different flags, node and library: never average it in.
+The slow step is `bwa sampe`, NOT samtools merge, with NO threading option: 99.5% of ONE core
+against four allocated, writing 313 KB/s. IT IS PER REPLICATE, so the LARGEST REPLICATE decides
+whether a job fits, never the total (my error, D206). Across 11 builds the 36 bp rate spans 361
+to 1,582 s per million pairs. The probe's 1,238 used other flags, node and library: never
+average it in. The live build measured 1,485.4, SECOND-WORST of five comparable builds.
 
 ## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE 36 bp replicate
 IT IS A TRAINING EXPERIMENT (D208), one of 34, NOT the validation one: it touches neither the
