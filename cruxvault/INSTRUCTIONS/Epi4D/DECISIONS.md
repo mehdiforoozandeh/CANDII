@@ -2,7 +2,7 @@
 title: Epi4D decision record, 2026-12-16
 kind: decision log
 created: 2026-12-16
-status: PI rulings 1 to 48 in force (ruling 44 changes the cutoff of ruling 36); the build started 2026-12-20 11:25 UTC (ruling 38 replaces ruling 31); rulings 31 to 38 and agent rows ap to bc were made for BUILD_PLAN.md
+status: PI rulings 1 to 49 in force (ruling 44 changes the cutoff of ruling 36); the build started 2026-12-20 11:25 UTC (ruling 38 replaces ruling 31); rulings 31 to 38 and agent rows ap to bc were made for BUILD_PLAN.md
 vision: "[[VISION]]"
 earlier_record: "[[BigDataSet-Dec01/DECISIONS]]"
 ---
@@ -65,6 +65,7 @@ Rows 1 to 7 are the first pass. Rows 8 to 10 followed the covariate, run-type an
 | 46 | pilot gate | the PI approves the conversion of every track ahead of the pilot report, on the condition that no pilot stop rule (as amended by ruling 45) fires; if one fires, the build stops for the PI | approve unless a stop rule fires (chosen); wait for the report; stop | the downloads deadline (ruling 42) leaves no time for a second gate round-trip at night | PI, 2026-12-20 | CP3 of BUILD_PLAN.md |
 | 47 | ChIP-Atlas ATAC-seq and DNase-seq pipeline | after the current pass and inside the week, the 225 tracks are redone with the standard ENCODE-DCC pipelines (atac-seq-pipeline for ATAC-seq, dnase-seq-pipeline for DNase-seq); the current bowtie2 counts stay as the fallback until the redo passes its checks | redo after the current pass (chosen); keep the current counts; redo now | the PI rule of 2026-09-17: every reprocessing uses the most standard ENCODE-DCC pipeline for the assay | PI, 2026-12-20 | ruling 17 (adds the pipeline) |
 | 48 | Fir /project file slots | after the build, the five cold Fir /project folders of the PI (EpiDenoise, t81_pred_B, runs, t49_baselines, t128; about 114K files, about 2.2 TB) are packed into archives on /nearline and the originals are removed, once the PI has seen the exact list; DATA_CANDI_MERGED is not packed | after the build, list first (chosen); now; never | the corpus moves to Fir /project only when file slots are free (ruling 40) | PI, 2026-12-20 | ruling 40 |
+| 49 | control rule of ruling 34 under ruling 45 | the background-ratio part of the frozen control rule becomes a recorded score; a control pair passes on its Pearson part alone. The pilot's control check then reads 10 of 10 (as written it read 7 of 10, every fail a background ratio of 0.65 to 0.70, all three single-end runs of 49 to 51 bp) | apply ruling 45 (chosen); stop the build; apply and tag short single-end tracks | the band is the score ruling 45 found unreliable; every pair passed the Pearson part (r 0.63 to 0.88) | PI, 2026-12-20 | amends ruling 34 |
 
 ## Agent decisions (logged, 2026-12-16; reversible)
 
