@@ -65,19 +65,23 @@ while :; do
   if [ -z "$URL" ]; then
     n1=0; bytes=0; why="no ENA FASTQ URL for run $RUN"
   else
-    # The stream resumes with an HTTP range request where it broke, up to 5 times, so a dropped connection costs
-    # no reads; the bytes reach gzip in order. curl exits 23 when head has its reads and closes the pipe.
-    (trap '' PIPE; off=0; k=0
+    # The stream resumes with an HTTP range request where it broke, so a dropped connection costs no reads; the
+    # bytes reach gzip in order. ENA closes Nibi connections after about 15 MB (curl exit 18, 2026-12-20), so the
+    # stream resumes while it makes progress: it stops after 3 resumes in a row with no byte, or after 2700 s.
+    # curl exits 23 when head has its reads and closes the pipe.
+    (trap '' PIPE; off=0; k=0; ts=$(date +%s)
      while :; do
        curl -s -L --connect-timeout 60 --speed-limit 20000 --speed-time 180 --max-time 2700 -A "$UA" -r ${off}- \
          -w '%{stderr}%{size_download} %{http_code}' "$URL" 2> $T/c; rc=$?
        read -r b code < <(tr -d '\n' < $T/c; echo); off=$((off + ${b:-0}))
        echo "$rc $code ${b:-0}" >> $T/curl.log
-       { [ $rc -eq 0 ] || [ $rc -eq 23 ] || [ $k -ge 5 ]; } && break
-       k=$((k + 1)); sleep 10
+       { [ $rc -eq 0 ] || [ $rc -eq 23 ]; } && break
+       if [ "${b:-0}" -gt 0 ]; then k=0; else k=$((k + 1)); fi
+       { [ $k -ge 3 ] || [ $(( $(date +%s) - ts )) -ge 2700 ]; } && break
+       sleep 2
      done) | gzip -dc 2>/dev/null | head -n $((4 * NMAX)) > $T/r1.fq
     n1=$(( $(wc -l < $T/r1.fq) / 4 ))
-    bytes=$(awk '{s += $3} END {print s + 0}' $T/curl.log); code=$(awk '{printf "%s%s", sep, $1 "/" $2; sep = ","}' $T/curl.log)
+    bytes=$(awk '{s += $3} END {print s + 0}' $T/curl.log); code=$(awk '{c[$1 "/" $2]++} END {for (x in c) printf "%s%s x%d", sep, x, c[x]; sep = ","}' $T/curl.log)
     why="stream stopped at $n1 reads (curl exit/http: $code)"
   fi
   t1=$(date +%s); echo "STREAM reads=$n1 bytes=$bytes seconds=$((t1 - t0))"
