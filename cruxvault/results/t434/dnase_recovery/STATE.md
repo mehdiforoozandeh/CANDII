@@ -838,3 +838,25 @@ Facts measured before staging:
   length measured from the BAM.
 Batch: one array, `slurm` script `/scratch/mforooz/t434_fetch/fill_named.sh`, 10 tasks, %5,
 4 CPUs, 4 h, cap 160 CPU-h. It is submitted only after the row 56 cancellation opens the gate.
+
+## 2026-12-20 23:30 UTC: submissions after the row 56 cancellation
+
+- The coordinator cancelled 30813320_56 and 30813322. The cancelled build's run dir was renamed to
+  `work/ENCSR437AYW/base.cancelled_30813320` (kept, not deleted). The fetched run dir moved into
+  `work/ENCSR437AYW/base`.
+- Gate `--add 1600`: committed 21441.6 + 1600 = 23041.6 of 28000, open. Submitted: row 56 views
+  (stage 30855812, build 30855814 at 1 d, signal 30855817); row 132 views (stage 30855822, build
+  30855824 at 2 d, because the script projects 17.7 h). Row 396 build 30817573 released.
+- GATE INCIDENT, the fill array 30855856. The gate command crashed with a ValueError, because two
+  JOBS.tsv rows I wrote had `-` in place of the time and the cap. My shell chain read the exit
+  code of `tail`, not of the gate, so the submission went ahead UNGATED. I fixed the two rows
+  (12:00:00, 24 CPU-h, the stage script's header) and re-ran the gate: committed 23025.6 + 160 =
+  23185.6 of 28000, open. The submission would have passed. From now on the gate runs alone and
+  its exit code is checked before any sbatch.
+- Coordinator rulings: (1) the nine DNase experiments keep their pooled base from our alignment;
+  the replicate and derived views come from the fetched files, and each fetched pooled filtered
+  read count is compared with our pooled base. (2) C25M22 is taken whole from ENCODE (both
+  replicates, single-end, 36 bp crop, a recorded known difference), staged into `work/`.
+  (3) Fragment length: ENCODE's published value for the alignment the counts come from. Commit
+  6adee00a: arm.json carries `published_qc` per replicate; extended_counts rule 0 `published`
+  wins; align_views.chip_fraglen reads it first. C25M22: 210 (rep1), 260 (rep2), pooled 235.
