@@ -1,9 +1,9 @@
 #!/bin/bash
 # Step E status: done / failed / running counts of measurements and units on Nibi and Solar.
 #   tools/epi4d_build/status_encode.sh
-for spec in "nibi:/scratch/mforooz/epi4d_build/encode:mforooz" "solar:/project/compbio-lab/mfa76/epi4d_build/encode:mfa76"; do
+for spec in "fir:/scratch/mforooz/epi4d_build/encode:mforooz" "nibi:/scratch/mforooz/epi4d_build/encode:mforooz" "solar:/project/compbio-lab/mfa76/epi4d_build/encode:mfa76"; do
   IFS=: read -r CL ROOT USR <<<"$spec"
-  ssh -o BatchMode=yes -o ConnectTimeout=20 "$CL" "
+  ssh -o BatchMode=yes -o ConnectTimeout=20 "$CL" 2>/dev/null "
     S=$ROOT/status
     md=\$(ls \$S 2>/dev/null | grep -v '\.prep\.' | grep -c '\.done$'); mf=\$(ls \$S 2>/dev/null | grep -v '\.prep\.' | grep -c '\.fail$')
     ud=\$(ls \$S/units 2>/dev/null | grep -c '\.done$'); uf=\$(ls \$S/units 2>/dev/null | grep -c '\.fail$')
