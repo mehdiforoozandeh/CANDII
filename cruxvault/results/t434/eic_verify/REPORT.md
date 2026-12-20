@@ -95,3 +95,32 @@ Measured cost:
 - The remote screen is network-bound, at about 2.5 s per file.
 
 A cheaper equivalent exists. The pilot chromosomes chr1, chr8 and chr21 cover about 14% of the genome, so they cost about 10 CPU-h for all tracks. A disagreement large enough to matter shows on any chromosome. We recommend those three chromosomes for every track, and genome-wide only for flagged tracks.
+
+## 5. Addendum (2026-12-20): C02M02 tested from reads, and where the re-extension inputs live
+
+**C02M02 (`identity.c02.tsv`, Fir job 12100206).** We fetched four alignments with the project's fetcher (`fastq_uniform.fetch_many`); all were md5-checked. They are staged at Fir `/scratch/mforooz/onion/work_candidates/C02M02_identity/`, which no table reads. Each BAM was filtered as the challenge did (`-F 1804 -f 2 -q 30`). Every mate was extended as DNase-seq reads are (shift -75, extension 150), and we scored it on chr21.
+
+| source | Pearson | Spearman | Pearson, 50 M cap | mean ratio |
+|---|---|---|---|---|
+| named ENCSR191FOV, ENCFF730MFU (2018 filtered) | **0.887** | **0.830** | 0.892 | 1.80 |
+| named ENCSR191FOV, ENCFF621NOA (2016 filtered) | 0.795 | 0.658 | 0.796 | 2.29 |
+| named ENCSR191FOV, ENCFF013QBP (2018 unfiltered) | 0.672 | 0.787 | 0.631 | 0.93 |
+| successor ENCSR277KRY, ENCFF303KPU | 0.725 | **0.371** | 0.726 | 5.52 |
+
+For scale, the reference points are:
+- a track's own experiment: Pearson 0.92 to 0.93;
+- another donor's adrenal experiment (old store): Pearson 0.65;
+- another cell type: Pearson 0.34.
+
+The named experiment's 2018 read set reproduces C02M02 almost at the own-experiment level. The successor does not: its Spearman of 0.37 is the lowest of all candidates, and its peaks are 5.5 times too tall.
+
+One open inconsistency: after the same filter, the "filtered" ENCFF730MFU keeps 461.6 M reads, while its "unfiltered" partner ENCFF013QBP keeps 292.7 M. This needs a look at the files' own flags before either file becomes a source.
+
+**Re-extension inputs for the 92 fragment-length-sensitive experiments (`tagalign_census_fraglen.tsv`).** Every tagAlign that the extended-count store read for these experiments is on disk on Fir, under `/scratch/mforooz/t400/work/onion/work/`:
+
+| inputs | tagAligns | size | on disk |
+|---|---|---|---|
+| treatment, 92 experiments | 2,072 | 153.5 GB | 2,072 |
+| control, 31 experiments | 492 | 50.7 GB | 492 |
+
+None needs tape. The Nibi nearline tars (`onion-work__*`) also hold copies. The Fir files are dated 2026-11-12, so Fir's 60-day scratch purge puts them at risk from about 2027-01-11.

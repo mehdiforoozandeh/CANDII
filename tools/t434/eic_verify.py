@@ -364,15 +364,19 @@ def identity(a):
                     t = t * ACCESS_D / (float(c["read_length"]) + BIN)
                 n_t = float(c["depth_reads"]) if c.get("depth_reads") else tot / per_read
                 info["depth_used"] = int(n_t)
-                y = counts_route(t, n_t, "dnase", ACCESS_D, cap=CAP if a.cap else None)
-                rname = "counts_cap50" if a.cap else "counts"
+                ys = {"counts": counts_route(t, n_t, "dnase", ACCESS_D)}
+                if a.cap:                                        # --cap adds the 50 M-read route
+                    ys["counts_cap50"] = counts_route(t, n_t, "dnase", ACCESS_D, cap=CAP)
+            if c["kind"] == "signal_h5":
+                ys = {rname: y}
         except Exception as exc:  # noqa: BLE001 - one bad candidate must not hide the others
             res.append({**info, "status": f"error: {exc}"})
             continue
-        n = min(y.size, pub.size)
-        blk = load_blacklist(a.blacklist, a.chrom, n)
-        res.append({**info, "route": rname, **compare(y[:n], pub[:n], a.chrom, blk)})
-        print(tr, c["candidate"], res[-1]["pearson"], flush=True)
+        for rname, y in ys.items():
+            n = min(y.size, pub.size)
+            blk = load_blacklist(a.blacklist, a.chrom, n)
+            res.append({**info, "route": rname, **compare(y[:n], pub[:n], a.chrom, blk)})
+            print(tr, c["candidate"], rname, res[-1]["pearson"], flush=True)
     write_rows(res, out / f"identity.{a.tag}.tsv")
 
 
