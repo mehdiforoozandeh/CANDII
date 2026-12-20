@@ -7,8 +7,9 @@ once whether the dataset is complete: at N = T it is. The published challenge ha
 import csv
 import sys
 
+PREFIX = sys.argv[2] if len(sys.argv) > 2 else "eic_v1_5"
 rows = list(csv.DictReader(open(sys.argv[1] + "/measurements.tsv"), delimiter="\t"))
 train = [r for r in rows if r["assay"] == "DNase-seq" and r["in_eic"] == "train"]
 total = len({r["experiment"] for r in train})
 primary = len({r["experiment"] for r in train if r["measurement_id"].endswith(".base")})
-print(f"eic_v1_5_acc{primary}of{total}")
+print(f"{PREFIX}_acc{primary}of{total}")

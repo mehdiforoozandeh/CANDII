@@ -119,13 +119,19 @@ step "5 point the tables at the extension store"
   --tables $R/tables/eic_v1_4fd --store $EXTNEW --ext-table $R/tables/ext_v1_5.tsv \
   --out $R/tables/eic_v1_5 || exit 1
 
+step "5b keep the head's own line for any row this rebuild was not asked to change"
+# A whole rebuild reverts measurements an earlier correction rebuilt into their own stores.
+# The superset check is what caught it; this stage makes the property exact.
+[ -d $R/tables/eic_v1_5r ] || python3 $R/restore_head_rows.py $HEAD $R/tables/eic_v1_5 \
+  $R/tables/eic_v1_5r $AUDITDIR/affected_measurements.tsv || exit 1
+
 step "6 drop the control experiments no experiment cites, and name the version from the data"
-NAME=$(python3 $R/version_label.py $R/tables/eic_v1_5) || exit 1
+NAME=$(python3 $R/version_label.py $R/tables/eic_v1_5r) || exit 1
 echo "version label computed from the data: $NAME"
 NEW=$R/tables/$NAME
-[ -d $NEW ] || python -m tools.t406.filter_controls build --base $R/tables/eic_v1_5 \
+[ -d $NEW ] || python -m tools.t406.filter_controls build --base $R/tables/eic_v1_5r \
   --out $NEW --dropped-tsv $R/tables/dropped_controls.tsv || exit 1
-python -m tools.t406.filter_controls verify --base $R/tables/eic_v1_5 --out $NEW || exit 1
+python -m tools.t406.filter_controls verify --base $R/tables/eic_v1_5r --out $NEW || exit 1
 python3 $R/row_provenance.py $NEW > $NEW/row_provenance.tsv || exit 1
 
 step "7 check_dataset, against the current production head"
