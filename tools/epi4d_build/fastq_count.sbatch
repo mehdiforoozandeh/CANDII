@@ -41,6 +41,7 @@ rm -f $C/dl/$U.raw.bam $C/dl/$U.raw.bam.md5ok        # the hard link only
 R=$C/work/$MID/gate/reproduction.json
 if [ $rc -eq 0 ] && [ -s $R ] && python -c "import json,sys;sys.exit(0 if json.load(open('$R'))['gate_b']['pass'] else 1)"; then
   rm -rf $B/dl/$U
+  rm -f $C/work/$MID/gate/gate_b/*.bdg      # the MACS2 pileups of gate (b), about 1 GB each; the verdict stays
   [ "$ROUTE" = G ] && rm -f $B/bam/$U.raw.bam
   led counted "gate_b pass; mid $MID"
 else
