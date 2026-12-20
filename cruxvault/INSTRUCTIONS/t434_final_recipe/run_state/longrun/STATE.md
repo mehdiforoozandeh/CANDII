@@ -33,15 +33,13 @@ valboard.py ALREADY headlines the organizers' all-45 number with no assay filter
 change is a run, not a change; the nine-assay macro never existed in the validation board path.
 
 ### The five missing experiments: ROUTE SETTLED, SPEND NOT APPROVED (D180)
-None is lost. Two that looked absent are archived and superseded, not deleted. IDENTITY: always the
-accession the challenge used, never the superseding one. THREE are fetched (same aligner, same
-version, same pipeline generation, and they include the two most expensive); TWO are aligned here
-(2017-2018 generation, different adapter trimming). FETCH THE UNFILTERED FILE AS SOURCE OF RECORD:
-base view and BOTH counterfactual arms come from re-running our filter on it with one setting
-changed, so the filtered file cannot produce the arms. Fetch the filtered one too, as a CHECK: our
-regenerated filtered file against theirs is the PI's reproduce-the-published-track test at the
-alignment level. Route is a STAGING STEP under the names the downstream expects, NO new workflow code.
-Cost about 6,300 reserved, under 3,000 estimated; 17,900 if all five must be aligned.
+None is lost; two that looked absent are archived and superseded. IDENTITY: always the accession
+the challenge used. THREE are fetched (same aligner, version and pipeline generation, and they
+include the two most expensive); TWO are aligned here (2017-2018 generation, different adapter
+trimming). FETCH THE UNFILTERED FILE AS SOURCE OF RECORD: base view and both arms come from
+re-running our filter on it, so the filtered file cannot produce the arms; fetch the filtered one
+too as a CHECK against our regenerated one. Route is a STAGING STEP, NO new workflow code.
+About 6,300 reserved and under 3,000 estimated; 17,900 if all five must be aligned.
 
 ### WHAT SOLAR HOLDS, bounded (D184)
 25 bp binned counts for 46 of the 47 challenge accessibility experiments exist at
