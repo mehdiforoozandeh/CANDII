@@ -287,3 +287,129 @@ do the same for each counterfactual arm. So staging means writing, into
 `/scratch/mforooz/onion/work/<experiment>/base/`: `rep<k>.unfiltered.bam`, `rep<k>.filtered.bam`,
 `arm.json` and `ALIGN_DONE`. Then `build_row.sh` runs unchanged: its align step skips, its views
 step does the work. No workflow code changes, which is what D180 asked for.
+
+---
+
+# WHERE THIS STANDS AT THE END OF 2026-12-20. Read this before you do anything.
+
+**No build was submitted this session. Two separate things stop it, and only one of them is about science.**
+
+## STOP 1: the submission is blocked locally. This is the live blocker.
+
+The ENCSR921NMD submission was fully prepared and dry-run clean. The real `sbatch` was refused by
+this session's permission system (the Claude Code auto mode classifier) as a destructive action.
+Under the standing instruction the refusal was not retried, split, or routed through another
+tool. Nothing is wrong with the command, the kit or the cluster. The PI has to allow build
+submission before any of this moves. See D201.
+
+The exact command, verified by dry run, ready to run as-is from a Nibi login node:
+
+```
+cd /project/def-maxwl/mforooz/onion_kit/T434C23b && \
+ONION_TIME=7-00:00:00 ONION_MEM=150000M bash slurm/onion_data/build_row.sh submit \
+  /project/def-maxwl/mforooz/onion_kit/T434C23b \
+  /project/def-maxwl/mforooz/ONION/eic/build_list.tsv 2 50 2 113
+```
+
+Its dry run printed: `row 113 ENCSR921NMD pooled base: 8 measurement(s) to build`, a stage array
+and a build array at 7 days and 150000M, and NO signal pass, which confirms the
+`expected_measurements` reading. Ignore the line it also prints, "752.9 M reads, projected 18.0 h
+LONG, limit 3-00:00:00": that is the build script's own projection and it is the sevenfold-wrong
+one. `ONION_TIME` overrides it.
+
+## STOP 2: the 28-day partition does not exist for us. This kills the approved routing.
+
+Measured twice, independently (D197). Fir refuses any job over 7 days for `def-maxwl`, with the
+message "This job exceeds the maximum walltime of 7.0 days on fir", and every `*_b6` partition on
+Fir is `State=DOWN`. Nibi has no partition above 7 days at all. **Seven days is the hard ceiling
+on both clusters.** The 28-day figure in the earlier ruling was the partition's `MaxTime` read
+from `sinfo`, which shows neither the partition state nor the submit filter. Other accounts run
+34-day jobs on Fir, so the privilege exists and we do not hold it.
+
+## The four builds, restated against what is actually possible
+
+Read counts below are the ENCODE catalog's own `read_count` column, per file, summed over mate 1.
+They are measurements, not the GB scaling D193 used.
+
+| experiment | row | replicates | pairs | route | fits 7 days? |
+|---|---|---|---|---|---|
+| ENCSR921NMD | 113 | 2 (243,059,461 + 133,366,279) | 376,425,740 | align here | YES. Critical path is the larger replicate's merge, 83.6 h; 129.2 h even if Cromwell serialises both. READY TO SUBMIT, blocked only by STOP 1. |
+| ENCSR275ICP | 132 | 2 | - | fetch published alignments | YES, short. Needs a staging step that does not exist yet. |
+| ENCSR269SIA | 396 | 2 | - | fetch published alignments | YES, short. Needs the same staging step. |
+| ENCSR191FOV | 280 | **1** (387,382,517) | 387,382,517 | align here | **NO.** One replicate, so the merge is 133.2 h or 5.55 days however it is scheduled, leaving about 30 h for trimming, alignment, duplicate marking, filtering and views inside 168 h. This is the "sizing to hope" the ruling forbids. It needs a decision. |
+
+**Why the replicate count decides this (D198).** The 1,238 s per million pairs was measured on
+ENCSR437AYW, and ENCSR437AYW has exactly ONE biological replicate: its six FASTQs are all
+bio_rep 1 and its three mate-1 files sum to 144,075,431 pairs, the figure D194 used. So that
+measurement cannot tell per-experiment scaling from per-replicate scaling. The pipeline settles
+it: `dnase.wdl` scatters `dnase_replicate.wdl` per replicate and `merge_mark_and_filter_bams`
+runs inside that scatter. The rate is per replicate.
+
+## Shape change for ENCSR921NMD: give it 150 GB (D199)
+
+This REVERSES the line in RECOVERY.md saying only the billion-read experiment needs that shape.
+That line was written when ENCSR269SIA was going to be aligned here. It is on the fetch route now
+and never reaches duplicate marking. Duplicate marking runs per replicate, ENCSR921NMD's larger
+replicate is 486.1 M reads, and the recorded Picard failure happened after reading 308 M records
+at the release default `-Xmx12G`. 486 M is well above the 308 M that already failed. `ONION_MEM=150000M`
+buys `-Xmx58G`. It is billed like about 38 cores, 6,384 CPU-h reserved against 2,688.
+
+## Budget
+
+`python -m tools.t434.budget gate --add 6384` returned OPEN: committed 19,640.4 plus 6,384 is
+26,024.4 of 28,000. Committed is well above the 6,763.6 of D196 because `gate` charges a pending
+or running job at its cap, and the ENCSR437AYW build and signal jobs hold 6,384 each. Both release
+when they finish. The two fetch builds reserve about 1,344 together, which still fits.
+**ENCSR191FOV's roughly 3,864 does NOT fit on top of all that today.** It fits once ENCSR437AYW's
+pair releases.
+
+## The fetch staging step: designed, NOT written
+
+The portal files were identified and the code contract was read. Nobody has written the staging
+script yet. What it must do, for each of ENCSR275ICP and ENCSR269SIA:
+
+Download, per biological replicate, the released GRCh38 `unfiltered alignments` and `alignments`
+from pipeline `DNase-seq pipeline 3.0.0-alpha.2`, then write into
+`/scratch/mforooz/onion/work/<experiment>/base/`: `rep<k>.unfiltered.bam`, `rep<k>.filtered.bam`,
+`arm.json` and `ALIGN_DONE`. Then `build_row.sh` runs unchanged: `fastq_dnase.py:756` skips the
+align step because `ALIGN_DONE` exists, and the views step does the real work.
+
+The accessions, from the ENCODE catalog, all released, all GRCh38, 119.1 GB in all:
+
+| experiment | rep | unfiltered | filtered |
+|---|---|---|---|
+| ENCSR275ICP | 1 | ENCFF352ZON, 13.95 GB | ENCFF206ALY, 8.01 GB |
+| ENCSR275ICP | 2 | ENCFF574XOG, 20.09 GB | ENCFF291ZMA, 8.86 GB |
+| ENCSR269SIA | 1 | ENCFF910NWW, 24.67 GB | ENCFF989WNS, 13.95 GB |
+| ENCSR269SIA | 2 | ENCFF381UWT, 21.61 GB | ENCFF671CNQ, 7.95 GB |
+
+`arm.json` must carry at least the keys `align_views.py:1514-1535` reads: `reps` (a list of
+`{rep, bio_rep, read_length}`), `paired_end_per_rep` (all true here), `run_type`, `read_length`,
+`platforms`, `pipeline`, `pipeline_version`, `image_digest`, `mapq_threshold`, and
+`mixed_run_types` for `run_notes`. Copy the shape from any completed run dir under
+`nibi:/scratch/mforooz/onion/work/ENCSR*/base/arm.json`. One open question nobody has answered:
+line 1521 sets `pipeline_ta` to `rep<k>.tagAlign.gz`, which the fetch route does not produce.
+Find out whether anything actually reads it before you assume it can be omitted.
+
+## Fir's stack is built and verified, and currently has no purpose (D200)
+
+Everything the DNase route needs now exists on Fir and each piece was checked two ways: the kit at
+`/scratch/mforooz/onion_kit/T434FIR1` with a `/project` symlink, both Caper jars md5-matching
+Nibi, a caper 2.3.2 and python 3.11.5 venv at `/scratch/mforooz/onion/caper_venv` symlinked to the
+path `build_row.sh` hardcodes, the build list and the 81 MB ENCODE catalog sha256-matching Nibi,
+the pipeline image pulled by its pinned digest with `bwa 0.7.12-r1039` inside, and the 8 unpacked
+references matching Nibi byte for byte. Fir compute nodes reach the ENCODE portal at over 500 MB/s,
+measured. It cost 16.25 CPU-h. It is ready and unusable for its purpose until STOP 2 is resolved.
+It is NOT wasted if long-run privilege is granted, or if anything else ever needs to align on Fir.
+
+## The next three things, in order
+
+1. The PI allows build submission. Then run the ENCSR921NMD command above, verbatim.
+2. Decide ENCSR191FOV (see "What I need from you" in the session report). The options are: ask
+   Alliance support for long-run privilege on `def-maxwl` for Fir; run it at 7 days and accept a
+   real chance of losing 7 days and about 2,700 CPU-h; or drop it from this round, which costs the
+   training pool one accessibility experiment and leaves the other three recoveries intact.
+3. Write the fetch staging step and submit rows 132 and 396.
+
+Nothing in any of this touches the recipe. It stays the three-seed arithmetic mean, the run-type
+tag cap, the mean-matched blend with the neighbour-cell ridge at model share 0.25, and no shrinkage.
