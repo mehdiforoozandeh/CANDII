@@ -59,9 +59,14 @@ parks 400-500 GB and its I/O on the shared filesystem, UNMEASURED.
 THE RATE IS MEASURED, NOT WAITED FOR: 1,485.4 s per million pairs over five consecutive batches,
 spread 1,423 to 1,549. NEAR THE BAD END of our 361-to-1,582 range: it removes the hope. That is
 6.66 days of alignment alone and about 169 h overall AGAINST A 168 H CEILING, so D202(A)'s
-second condition FAILS and the build STAYS HELD. THE ONE LIVE ROUTE (D208): 169 does not fit in
-168 for ONE job but may for TWO, since resumption frees a build from one reservation. It turns
-on whether a kill MID-CALL leaves useful state; if that call simply restarts, the route is dead.
+second condition FAILS and the build STAYS HELD. A KILL MID-CALL LOSES THE WHOLE CALL, MEASURED (D217), so the
+alignment must finish in ONE reservation and the split is THREE jobs, not two. One reservation
+misses by ~40 min (3.09 + 159.83 + 5.74 = 168.66 h against 168). The middle job's margin is 7.7 h,
+4.8%, against within-run variation ALREADY AT 4.3%. The failure is DETERMINISTIC: too slow fails
+identically every time, resumption cannot help, each attempt costs ~2,600 CPU-h and buys nothing.
+A ONE-HOUR PROBE on its OWN reads with the pipeline's flags decides it. THRESHOLD SET BEFORE THE
+RESULT: under 1,400 s per million the route is reasonable, near 1,500 or above it is DEAD. The
+shared-filesystem worry is RETIRED: the aligner is 99.5% of one core and writes 313 KB/s.
 
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
