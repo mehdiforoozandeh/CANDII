@@ -562,3 +562,29 @@ will loosen by about 12,768 CPU-h the moment that pair finishes**, which is the 
 between a reservation and a spend. This reservation-against-spend confusion has distorted every
 estimate on this work, so state which one you mean whenever you quote a number here. ENCSR191FOV's
 roughly 3,864 does not fit today and will fit easily afterwards.
+
+## CORRECTION: `--check-refilter` is NOT the reproduce-the-published-track test
+
+Read from `align_views.py:761-779`. I called `--check-refilter` the PI's test in an earlier note
+on this page and in a report. That was wrong, and the mistake would have let a weaker check stand
+in for the one the PI asked for.
+
+What `--check-refilter` actually does: it re-runs OUR filter on the unfiltered BAM with the base
+settings a second time, counts the tagAlign lines, and compares them with the base view's own
+line count. It writes `REFILTER_CHECK.json` with `lines_refilter`, `lines_base` and `equal`, and
+it dies when they differ. It never reads `src["path"]`, the portal's filtered BAM, except as a
+precondition that the path exists. So it is an INTERNAL consistency check that our arm filter
+command is the pipeline's filter command. It is worth running and it proves nothing about ENCODE.
+
+**The PI's reproduce-the-published-track test is not implemented anywhere.** Comparing our
+regenerated filtered BAM against the portal's published filtered BAM is a comparison nobody has
+written. It is owed for ENCSR275ICP and ENCSR269SIA, it is the reason the portal's filtered files
+were fetched at all (D180), and it matters here specifically because our pipeline is v3.0.0 while
+the fetched files are 3.0.0-alpha.2.
+
+Writing it needs one thing the normal build throws away: `align_views._filtered_bam` deletes its
+intermediate filtered BAM (`shutil.rmtree(fdir)`), so the comparison has to regenerate it rather
+than pick it up. The staged inputs are both on disk and nothing needs refetching. Plan the
+comparison as record counts, counts after dropping flag 0x400, and a read-name set comparison on
+one chromosome, and record the result as evidence for the requirement rather than as a check that
+passed.
