@@ -1,0 +1,6 @@
+srx	assay	layout	read_length	xcor_cls	d_median	mint	mint_source	macs_d	macs_d_source	d_model	model_rule	n_stream_reads	routeB_prefix	d_routeB	d_route	d_reason	d_recipe
+SRX3322772	CTCF	PE	101	tf	180	0	ENCODE assay_title=TF ChIP-seq	161	chipatlas_log	151	fit	1901536			C	stream gave 1901536 reads (< 2000000)	151
+SRX5457523	POLR2A	PE	76	tf	132	0	ENCODE assay_title=TF ChIP-seq	115	chipatlas_log	90	fit	5000000	5000000	82.0	B	route B, prefix 5000000	82
+SRX3322717	H3K27ac	PE	101	histone	215	0	ENCODE assay_title=Histone ChIP-seq	312	chipatlas_log	350	split	5000000	5000000	346.0	B	route B, prefix 5000000	346
+SRX3322164	H3K27ac	PE	101	histone	215	0	ENCODE assay_title=Histone ChIP-seq	322	chipatlas_log	350	split	3569617	2000000	356.0	B	route B, prefix 2000000	356
+SRX134745	H3K4me3	SE	36	histone	200	0	ENCODE assay_title=Histone ChIP-seq	175	chipatlas_log	170	fit	5000000	5000000	166.0	B	route B, prefix 5000000	166

@@ -1,0 +1,8 @@
+cls	srx	enc_exp	assay	layout	read_length	ca_spots	ca_pct_mapped	ca_pct_dup	ca_bw_bytes	cell_type	n_eligible	enc_rep	enc_bam	enc_bam_bytes	enc_biosample	enc_assay_title	enc_run_type	enc_mapped_rl	enc_pipeline
+fresh2_mint_narrow	SRX11167263	ENCSR398QLU	H3K27ac	PE	67.0	43739553.0	98.1	39.3	313662674	cd8tcells	4	1	ENCFF816ZWO	2153055878	CD8-positive, alpha-beta memory T cell	Mint-ChIP-seq		76	1.5.0;1.8.0
+fresh2_mint_broad	SRX11159914	ENCSR245KON	H3K36me3	PE	67.0	56325289.0	93.0	12.3	764779867	naturalkillertcells	1	1	ENCFF572SKH	4048889038	immature natural killer cell	Mint-ChIP-seq		76	1.5.1;1.8.0
+fresh2_repressive_SE36	SRX136977	ENCSR035QNZ	H3K9me3	SE	36.0	26846439.0	96.1	11.6	180212452	pancreas	110	1	ENCFF689IUG	769949374	pancreas	Histone ChIP-seq		36	;1.6.1
+fresh2_TF_PE	SRX3322195	ENCSR401ORC	POLR2A	PE	101.0	51845134.0	96.6	35.6	621391996	vagina	39	1	ENCFF170ZWT	3492848800	vagina	TF ChIP-seq		100	;1.6.1
+fresh2_TF_SE	SRX2636093	ENCSR619IUE	CTCF	SE	50.0	49210707.0	55.0	26.8	156145574	bipolarspindleneurons	306	2	ENCFF104MGD	621642308	bipolar neuron	TF ChIP-seq		50	;1.5.1
+fresh2_histone_SE	SRX3010209	ENCSR785DJD	H3K4me3	SE	76.0	29913678.0	98.3	10.2	191574571	gastrocnemiusmedialis	752	1	ENCFF301NCN	1240577144	gastrocnemius medialis	Histone ChIP-seq		76	;1.5.1
+fresh2_histone_PE	SRX13006714	ENCSR358AOC	H3K4me1	PE	101.0	58047158.0	98.7	24.6	810854834	motorneurons	35	2	ENCFF882MMT	3952341567	motor neuron	Histone ChIP-seq		100	1.6.1

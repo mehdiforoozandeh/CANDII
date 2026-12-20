@@ -1,0 +1,61 @@
+cls	srx	enc	result
+broad_SE36	SRX2156946	ENCSR511OIE	no replicate with exactly these runs (0)
+broad_SE36	SRX213495	ENCSR954ZUG	ok
+H3K4me3_SE50-76	SRX13006438	ENCSR235BES	no replicate with exactly these runs (0)
+H3K4me3_SE50-76	SRX2636010	ENCSR515PKY	ok
+H3K27ac_SE	SRX16500135	ENCSR262JRZ	no replicate with exactly these runs (0)
+H3K27ac_SE	SRX16500212	ENCSR278JAH	no replicate with exactly these runs (0)
+H3K27ac_SE	SRX13007802	ENCSR402JWL	no replicate with exactly these runs (0)
+H3K27ac_SE	SRX10187637	ENCSR137ZID	no replicate with exactly these runs (0)
+H3K27ac_SE	SRX16495806	ENCSR138TQF	no replicate with exactly these runs (0)
+H3K27ac_SE	SRX13008868	ENCSR884SIF	no replicate with exactly these runs (0)
+H3K27ac_SE	SRX10187520	ENCSR531VWS	ok
+H3K27ac_PE	SRX13005491	ENCSR324IEM	no replicate with exactly these runs (0)
+H3K27ac_PE	SRX11167677	ENCSR787HDF	no replicate with exactly these runs (0)
+H3K27ac_PE	SRX10976518	ENCSR637ISS	ok
+CTCF_SE	SRX13008451	ENCSR961SKY	no replicate with exactly these runs (0)
+CTCF_SE	SRX16499853	ENCSR819WDZ	no replicate with exactly these runs (0)
+CTCF_SE	SRX13006772	ENCSR089NBS	no replicate with exactly these runs (0)
+CTCF_SE	SRX16499968	ENCSR837OOH	no replicate with exactly these runs (0)
+CTCF_SE	SRX13006695	ENCSR188XCX	no replicate with exactly these runs (0)
+CTCF_SE	SRX13007982	ENCSR585JVS	no replicate with exactly these runs (0)
+CTCF_SE	SRX16498392	ENCSR984IUE	no replicate with exactly these runs (0)
+CTCF_SE	SRX10976492	ENCSR145HBC	no replicate with exactly these runs (0)
+CTCF_SE	SRX7509461	ENCSR542SCB	no replicate with exactly these runs (0)
+CTCF_SE	SRX13006799	ENCSR094PSL	no replicate with exactly these runs (0)
+CTCF_SE	SRX7509294	ENCSR230ORT	ok
+POLR2A_PE	SRX3322800	ENCSR930CPA	ok
+ATAC_PE	SRX13006641	ENCSR345XUN	ok
+DNase_PE	SRX10475140	ENCSR730IHD	ok
+held_H3K9me3_SE	SRX2410031	ENCSR936UEX	ok
+held_H3K4me1_SE	SRX7509260	ENCSR158WBG	no replicate with exactly these runs (0)
+held_H3K4me1_SE	SRX2409784	ENCSR529YKU	ok
+held_H3K4me3_PE	SRX2523874	ENCSR482UTI	no released GRCh38 alignments BAM for the replicate
+held_H3K4me3_PE	SRX16497284	ENCSR950ICX	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX16500203	ENCSR482TGI	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX2523842	ENCSR075AVX	no released GRCh38 alignments BAM for the replicate
+held_H3K4me3_PE	SRX11165384	ENCSR278QHR	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX11162314	ENCSR158UEK	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX16495814	ENCSR139UDI	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX11166920	ENCSR584QLZ	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX13006708	ENCSR065QAA	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX11163478	ENCSR461QMZ	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX11167106	ENCSR578KKD	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX11161907	ENCSR923EGO	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX16499899	ENCSR245YME	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX16499876	ENCSR822WVQ	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX11168474	ENCSR293ESL	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX13009007	ENCSR729UZM	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX13006709	ENCSR065QAA	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX11162548	ENCSR068ZVD	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX16495369	ENCSR038NSJ	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX13008228	ENCSR697TWR	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX16499680	ENCSR406DUQ	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX11163539	ENCSR019BOC	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX16495756	ENCSR720WUX	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX11162551	ENCSR068ZVD	no replicate with exactly these runs (0)
+held_H3K4me3_PE	SRX16495427	ENCSR070AET	no replicate with exactly these runs (0)
+held_CTCF_PE	SRX3322641	ENCSR492ZIW	ok
+held_ATAC_PE	SRX10660956	ENCSR096VEO	ok
+held_H3K36me3_SE	SRX7509345	ENCSR333HMT	no replicate with exactly these runs (0)
+held_H3K36me3_SE	SRX2156857	ENCSR000FCV	ok

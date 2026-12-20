@@ -1,0 +1,4 @@
+srx	assay	layout	read_length	xcor_cls	d_median	mint	mint_source	macs_d	macs_d_source	d_model	model_rule	n_stream_reads	routeB_prefix	d_routeB	d_route	d_reason	d_recipe
+SRX9350345	H3K4me3	SE	73	histone	200	0	ENA experiment_title/library_name/library_construction_protocol	288	chipatlas_log	263	fit	942612			C	stream gave 942612 reads (< 2000000)	263
+SRX9350346	H3K27ac	SE	73	histone	215	0	ENA experiment_title/library_name/library_construction_protocol	239	chipatlas_log	205	split	108876			C	stream gave 108876 reads (< 2000000)	205
+SRX4001804	POLR2A	SE	72	tf	132	0	ENA experiment_title/library_name/library_construction_protocol	210	chipatlas_log	132	target_median	1498553			C	stream gave 1498553 reads (< 2000000)	132

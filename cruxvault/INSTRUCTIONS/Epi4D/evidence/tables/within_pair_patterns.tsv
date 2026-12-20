@@ -1,0 +1,23 @@
+scope	sources	pattern	groups	share
+train	ENCODE + EpiATLAS	donor	187	0.17
+train	ENCODE + EpiATLAS	source + lab + donor + platform + layout + year	80	0.073
+train	ENCODE + EpiATLAS	donor + year	71	0.064
+train	ENCODE + EpiATLAS	none of these	49	0.045
+train	ENCODE + EpiATLAS	source + lab + donor + platform + layout + read_length + year + depth by 2x or more	41	0.037
+train	ENCODE + EpiATLAS	donor + depth by 2x or more	38	0.035
+train	ChIP-Atlas	none of these	432	0.731
+train	ChIP-Atlas	depth by 2x or more	71	0.12
+train	ChIP-Atlas	read_length	56	0.095
+train	ChIP-Atlas	read_length + depth by 2x or more	32	0.054
+all splits	ENCODE + EpiATLAS	donor	216	0.148
+all splits	ENCODE + EpiATLAS	donor + year	133	0.091
+all splits	ENCODE + EpiATLAS	source + lab + donor + platform + layout + read_length + year + depth by 2x or more	97	0.066
+all splits	ENCODE + EpiATLAS	none of these	75	0.051
+all splits	ENCODE + EpiATLAS	source + lab + donor + platform + layout + year	73	0.05
+all splits	ENCODE + EpiATLAS	donor + depth by 2x or more	49	0.034
+all splits	ChIP-Atlas	none of these	1701	0.704
+all splits	ChIP-Atlas	read_length	239	0.099
+all splits	ChIP-Atlas	depth by 2x or more	219	0.091
+all splits	ChIP-Atlas	layout + read_length	147	0.061
+all splits	ChIP-Atlas	read_length + depth by 2x or more	85	0.035
+all splits	ChIP-Atlas	layout + read_length + depth by 2x or more	16	0.007

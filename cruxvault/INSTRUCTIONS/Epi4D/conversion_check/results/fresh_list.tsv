@@ -1,0 +1,7 @@
+cls	srx	enc_exp	assay	layout	read_length	ca_spots	ca_pct_mapped	ca_pct_dup	ca_bw_bytes	cell_type	n_eligible	enc_rep	enc_bam	enc_bam_bytes	enc_biosample	enc_assay_title	enc_run_type	enc_mapped_rl	enc_pipeline
+fresh_CTCF_PE	SRX3322964	ENCSR970UZD	CTCF	PE	101.0	38323122.0	95.5	4.0	655851230	lung	32	1	ENCFF827ULG	3912602958	upper lobe of left lung	TF ChIP-seq		100	;1.5.1
+fresh_POLR2A_PE	SRX5457440	ENCSR844PVS	POLR2A	PE	76.0	54861574.0	95.3	6.8	881189935	breastepithelium	15	1	ENCFF212ORP	4479340422	breast epithelium	TF ChIP-seq		76	;1.6.1
+fresh_repressive_SE	SRX2156897	ENCSR189AGR	H3K9me3	SE	36.0	55480848.0	95.5	7.8	346416449	ocily1	477	2	ENCFF510IPL	2307969303	OCI-LY1	Histone ChIP-seq		36	;1.6.1
+fresh_TF_SE	SRX7509663	ENCSR846JKO	CTCF	SE	76.0	39982710.0	98.4	7.2	369038055	aorta	329	1	ENCFF443NBQ	1828087764	ascending aorta	TF ChIP-seq		76	;1.5.1
+fresh_histone_PE2	SRX3322469	ENCSR391NPE	H3K27ac	PE	101.0	25587334.0	98.1	3.1	432201926	22rv1	918	2	ENCFF176QGA	3817174606	22Rv1	Histone ChIP-seq		100	;1.5.1
+fresh_histone_PE3	SRX11167171	ENCSR469QEM	H3K36me3	PE	67.0	55024555.0	91.7	12.4	739705053	cd4tcells	887	1	ENCFF031IQQ	4828775406	CD4-positive, alpha-beta memory T cell	Mint-ChIP-seq		76	1.5.0;1.8.0

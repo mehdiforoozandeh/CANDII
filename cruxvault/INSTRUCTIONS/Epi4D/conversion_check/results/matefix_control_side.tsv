@@ -1,0 +1,13 @@
+srx	assay	layout	kind	floor_nmse	t2_nmse_over_floor	t2_bg_varmean	t2_verdict	t3_nmse_over_floor	t3_bg_varmean	t3_verdict	pair_verdict
+SRX10478470	control	SE	assay	1.736	1.185	1.142	fail	0.912	1.251	pass	fail
+SRX10478470	control	SE	model	1.736	1.185	1.142	fail	0.912	1.251	pass	fail
+SRX10478470	control	SE	median	1.736	1.185	1.142	fail	0.912	1.251	pass	fail
+SRX10478470	control	SE	oracle	1.736	1.033	1.171	fail	0.840	1.133	pass	fail
+SRX16499314	control	PE	assay	1.475	0.269	0.880	pass	1.454	1.014	fail	fail
+SRX16499314	control	PE	model	1.475	0.269	0.880	pass	1.454	1.014	fail	fail
+SRX16499314	control	PE	median	1.475	0.269	0.880	pass	1.454	1.014	fail	fail
+SRX16499314	control	PE	oracle	1.475	0.093	0.997	pass	1.279	0.970	fail	fail
+SRX3322735	control	SE	assay	1.826	7.618	1.606	fail	0.441	0.647	fail	fail
+SRX3322735	control	SE	model	1.826	7.618	1.606	fail	0.441	0.647	fail	fail
+SRX3322735	control	SE	median	1.826	7.618	1.606	fail	0.441	0.647	fail	fail
+SRX3322735	control	SE	oracle	1.826	0.181	1.038	pass	0.181	1.059	pass	pass

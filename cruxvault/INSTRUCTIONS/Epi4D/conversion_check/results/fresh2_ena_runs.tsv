@@ -1,0 +1,8 @@
+srx	assay	layout	read_length	bam	set	cls	run	run_reads	n_runs	run_fastq_bytes	url1	url2	enc_exp
+SRX11167263	H3K27ac	PE	67		fresh2	histone	SRR14845945	11183074	4	491340150;424932092	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR148/045/SRR14845945/SRR14845945_1.fastq.gz	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR148/045/SRR14845945/SRR14845945_2.fastq.gz	ENCSR398QLU
+SRX11159914	H3K36me3	PE	67		fresh2	histone	SRR14831324	49429110	5	1843381712;1583906929	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR148/024/SRR14831324/SRR14831324_1.fastq.gz	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR148/024/SRR14831324/SRR14831324_2.fastq.gz	ENCSR245KON
+SRX136977	H3K9me3	SE	36		fresh2	histone	SRR458459	26846439	1	1024389529	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR458/SRR458459/SRR458459.fastq.gz		ENCSR035QNZ
+SRX3322195	POLR2A	PE	101		fresh2	tf	SRR6213060	51845134	1	2755045352;3188766719	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR621/000/SRR6213060/SRR6213060_1.fastq.gz	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR621/000/SRR6213060/SRR6213060_2.fastq.gz	ENCSR401ORC
+SRX2636093	CTCF	SE	50		fresh2	tf	SRR5339025	49210707	1	1441258102	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR533/005/SRR5339025/SRR5339025.fastq.gz		ENCSR619IUE
+SRX3010209	H3K4me3	SE	76		fresh2	histone	SRR5833104	15086867	2	694037846	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR583/004/SRR5833104/SRR5833104.fastq.gz		ENCSR785DJD
+SRX13006714	H3K4me1	PE	101		fresh2	histone	SRR16809427	58047158	1	2749006349;2837721729	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR168/027/SRR16809427/SRR16809427_1.fastq.gz	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR168/027/SRR16809427/SRR16809427_2.fastq.gz	ENCSR358AOC

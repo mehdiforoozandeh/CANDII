@@ -48,3 +48,6 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 | Evidence folder `cruxvault/results/t400_encsr806xiu/` | reuse `results/t400/`; new folder | The id t400 was issued twice (ENCODE counts, and this check). `results/t400/` is frozen evidence of the other task. |
 | Task file copied from implementation/t390-eic-blind-scoring | new crux task; copy | The task already existed on that branch; a second task would add a third t400. |
 | No store row rebuilt or deleted | rebuild now; report only | The brief needs the PI's yes for any rebuild or delete. |
+## 2026-12-13 -- EIC blind entries may use each blind experiment's recorded processing (PI ruling)
+- PI ruling, agreed with Max: an EIC blind entry may use each blind experiment's recorded processing metadata (run type, depth, fragment length, deduplication, read length). Reason: the organizers would have released these covariates to any entrant who asked; they were unpublished only because no one thought them important.
+- This replaces the t406 fair-protocol rule "no target's own metadata" (`tools/t406/fair_protocol.py`, class-typical covariates). The other fairness rules stand: EIC data only (plus augmentation and synthetic data), choose on validation, one blind score per passing fix.

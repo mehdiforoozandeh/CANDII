@@ -1,0 +1,933 @@
+{
+ "assay": {
+  "ATAC-seq": {
+   "test": [
+    66,
+    0,
+    179
+   ],
+   "test_units": [
+    39,
+    103
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    73,
+    64,
+    245
+   ],
+   "train": [
+    51,
+    0,
+    22
+   ],
+   "validation": [
+    51,
+    0,
+    13
+   ]
+  },
+  "CTCF": {
+   "test": [
+    68,
+    0,
+    179
+   ],
+   "test_units": [
+    47,
+    130
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    273,
+    72,
+    247
+   ],
+   "train": [
+    198,
+    0,
+    75
+   ],
+   "validation": [
+    26,
+    0,
+    46
+   ]
+  },
+  "DNase-seq": {
+   "test": [
+    114,
+    0,
+    0
+   ],
+   "test_units": [
+    56,
+    0
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    248,
+    127,
+    114
+   ],
+   "train": [
+    241,
+    0,
+    7
+   ],
+   "validation": [
+    123,
+    0,
+    4
+   ]
+  },
+  "H2AFZ": {
+   "test": [
+    0,
+    0,
+    9
+   ],
+   "test_units": [
+    0,
+    7
+   ],
+   "testable": false,
+   "testable_bam": false,
+   "total": [
+    85,
+    0,
+    9
+   ],
+   "train": [
+    51,
+    0,
+    34
+   ],
+   "validation": [
+    0,
+    0,
+    0
+   ]
+  },
+  "H3K27ac": {
+   "test": [
+    137,
+    12,
+    1301
+   ],
+   "test_units": [
+    82,
+    951
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    1021,
+    335,
+    1450
+   ],
+   "train": [
+    204,
+    197,
+    620
+   ],
+   "validation": [
+    47,
+    12,
+    276
+   ]
+  },
+  "H3K27me3": {
+   "test": [
+    136,
+    9,
+    841
+   ],
+   "test_units": [
+    83,
+    640
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    861,
+    280,
+    986
+   ],
+   "train": [
+    231,
+    189,
+    441
+   ],
+   "validation": [
+    36,
+    11,
+    233
+   ]
+  },
+  "H3K36me3": {
+   "test": [
+    130,
+    9,
+    234
+   ],
+   "test_units": [
+    79,
+    163
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    634,
+    109,
+    373
+   ],
+   "train": [
+    243,
+    206,
+    185
+   ],
+   "validation": [
+    44,
+    13,
+    52
+   ]
+  },
+  "H3K4me1": {
+   "test": [
+    132,
+    9,
+    718
+   ],
+   "test_units": [
+    78,
+    515
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    946,
+    192,
+    859
+   ],
+   "train": [
+    227,
+    197,
+    522
+   ],
+   "validation": [
+    45,
+    12,
+    135
+   ]
+  },
+  "H3K4me2": {
+   "test": [
+    3,
+    0,
+    158
+   ],
+   "test_units": [
+    1,
+    119
+   ],
+   "testable": true,
+   "testable_bam": false,
+   "total": [
+    178,
+    17,
+    161
+   ],
+   "train": [
+    51,
+    0,
+    127
+   ],
+   "validation": [
+    0,
+    0,
+    17
+   ]
+  },
+  "H3K4me3": {
+   "test": [
+    134,
+    9,
+    1250
+   ],
+   "test_units": [
+    78,
+    925
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    1125,
+    345,
+    1393
+   ],
+   "train": [
+    291,
+    211,
+    623
+   ],
+   "validation": [
+    46,
+    11,
+    288
+   ]
+  },
+  "H3K79me2": {
+   "test": [
+    0,
+    0,
+    57
+   ],
+   "test_units": [
+    0,
+    45
+   ],
+   "testable": true,
+   "testable_bam": false,
+   "total": [
+    84,
+    8,
+    57
+   ],
+   "train": [
+    49,
+    0,
+    35
+   ],
+   "validation": [
+    0,
+    0,
+    8
+   ]
+  },
+  "H3K9ac": {
+   "test": [
+    3,
+    0,
+    142
+   ],
+   "test_units": [
+    1,
+    115
+   ],
+   "testable": true,
+   "testable_bam": false,
+   "total": [
+    174,
+    33,
+    145
+   ],
+   "train": [
+    98,
+    0,
+    76
+   ],
+   "validation": [
+    0,
+    0,
+    33
+   ]
+  },
+  "H3K9me3": {
+   "test": [
+    131,
+    8,
+    472
+   ],
+   "test_units": [
+    79,
+    307
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    543,
+    136,
+    611
+   ],
+   "train": [
+    220,
+    193,
+    130
+   ],
+   "validation": [
+    37,
+    12,
+    87
+   ]
+  },
+  "H4K20me1": {
+   "test": [
+    3,
+    0,
+    5
+   ],
+   "test_units": [
+    1,
+    3
+   ],
+   "testable": false,
+   "testable_bam": false,
+   "total": [
+    47,
+    2,
+    8
+   ],
+   "train": [
+    42,
+    0,
+    5
+   ],
+   "validation": [
+    0,
+    0,
+    2
+   ]
+  },
+  "POLR2A": {
+   "test": [
+    0,
+    0,
+    115
+   ],
+   "test_units": [
+    0,
+    79
+   ],
+   "testable": true,
+   "testable_bam": false,
+   "total": [
+    202,
+    26,
+    115
+   ],
+   "train": [
+    99,
+    0,
+    103
+   ],
+   "validation": [
+    0,
+    0,
+    26
+   ]
+  },
+  "control": {
+   "test": [
+    195,
+    12,
+    786
+   ],
+   "test_units": [
+    100,
+    577
+   ],
+   "testable": true,
+   "testable_bam": true,
+   "total": [
+    882,
+    250,
+    993
+   ],
+   "train": [
+    355,
+    207,
+    320
+   ],
+   "validation": [
+    64,
+    11,
+    175
+   ]
+  }
+ },
+ "kept": {
+  "all": 17138,
+  "bam": 5972,
+  "chipatlas": 11166
+ },
+ "membership": {
+  "bam": {
+   "001": 24,
+   "010": 1,
+   "011": 16,
+   "100": 178,
+   "101": 26,
+   "110": 35,
+   "111": 44
+  },
+  "chipatlas": {
+   "001": 1082,
+   "010": 257,
+   "100": 625
+  }
+ },
+ "names": {
+  "match": 39,
+  "pool": 330
+ },
+ "red": {
+  "accession": 11804,
+  "accession_only": 427,
+  "blueprint": 3445,
+  "both": 11377,
+  "epi_controlled": 6148,
+  "epi_records": 7764,
+  "in_pool": 10742,
+  "no_link": 673,
+  "out_pool": 967,
+  "panel": 115504,
+  "removed": 12382,
+  "study": 11955,
+  "study_only": 578
+ },
+ "scope": {
+  "bulk_kept": 68804,
+  "control_states": 995,
+  "controls": 1457,
+  "experiments": 12255,
+  "names": 510,
+  "non_control": 10798,
+  "states": 2012,
+  "studies": 590
+ },
+ "shift": {
+  "test": {
+   "ChIP-Atlas": {
+    "depth": 31.9,
+    "depth_known": 100.0,
+    "n": 6446,
+    "pe": 41.5,
+    "short": 3.8,
+    "unknown": 0.0
+   },
+   "ENCODE": {
+    "depth": 81.4,
+    "depth_known": 75.6,
+    "n": 1252,
+    "pe": 72.1,
+    "short": 0.4,
+    "unknown": 0.0
+   },
+   "EpiATLAS": {
+    "depth": 90.3,
+    "depth_known": 32.4,
+    "n": 68,
+    "pe": 100.0,
+    "short": 0.0,
+    "unknown": 0.0
+   },
+   "all three": {
+    "depth": 35.5,
+    "depth_known": 95.5,
+    "n": 7766,
+    "pe": 46.9,
+    "short": 3.2,
+    "unknown": 0.0
+   }
+  },
+  "train": {
+   "ChIP-Atlas": {
+    "depth": 32.0,
+    "depth_known": 100.0,
+    "n": 3325,
+    "pe": 25.1,
+    "short": 21.4,
+    "unknown": 0.0
+   },
+   "ENCODE": {
+    "depth": 45.1,
+    "depth_known": 72.3,
+    "n": 2651,
+    "pe": 12.7,
+    "short": 57.0,
+    "unknown": 22.7
+   },
+   "EpiATLAS": {
+    "depth": 30.9,
+    "depth_known": 86.0,
+    "n": 1400,
+    "pe": 31.6,
+    "short": 11.9,
+    "unknown": 0.0
+   },
+   "all three": {
+    "depth": 33.9,
+    "depth_known": 87.4,
+    "n": 7376,
+    "pe": 21.9,
+    "short": 30.8,
+    "unknown": 8.2
+   }
+  },
+  "validation": {
+   "ChIP-Atlas": {
+    "depth": 28.6,
+    "depth_known": 100.0,
+    "n": 1395,
+    "pe": 23.9,
+    "short": 4.2,
+    "unknown": 0.0
+   },
+   "ENCODE": {
+    "depth": 137.1,
+    "depth_known": 63.6,
+    "n": 519,
+    "pe": 62.6,
+    "short": 0.8,
+    "unknown": 0.0
+   },
+   "EpiATLAS": {
+    "depth": 66.6,
+    "depth_known": 48.8,
+    "n": 82,
+    "pe": 91.5,
+    "short": 0.0,
+    "unknown": 0.0
+   },
+   "all three": {
+    "depth": 34.2,
+    "depth_known": 88.4,
+    "n": 1996,
+    "pe": 36.8,
+    "short": 3.1,
+    "unknown": 0.0
+   }
+  }
+ },
+ "size": {
+  "test": {
+   "ChIP-Atlas": {
+    "a": 14,
+    "controls": 786,
+    "cs": 1082,
+    "ct": 0,
+    "m": 6446,
+    "merged": 299,
+    "names": 299,
+    "units": 1082
+   },
+   "ENCODE": {
+    "a": 12,
+    "controls": 195,
+    "cs": 0,
+    "ct": 106,
+    "m": 1252,
+    "merged": 106,
+    "names": 0,
+    "units": 106
+   },
+   "ENCODE + EpiATLAS": {
+    "a": 12,
+    "controls": 207,
+    "cs": 0,
+    "ct": 110,
+    "m": 1320,
+    "merged": 110,
+    "names": 0,
+    "units": 110
+   },
+   "EpiATLAS": {
+    "a": 6,
+    "controls": 12,
+    "cs": 0,
+    "ct": 4,
+    "m": 68,
+    "merged": 4,
+    "names": 0,
+    "units": 4
+   },
+   "all three": {
+    "a": 15,
+    "controls": 993,
+    "cs": 1082,
+    "ct": 110,
+    "m": 7766,
+    "merged": 392,
+    "names": 299,
+    "units": 1192
+   }
+  },
+  "train": {
+   "ChIP-Atlas": {
+    "a": 15,
+    "controls": 320,
+    "cs": 625,
+    "ct": 0,
+    "m": 3325,
+    "merged": 208,
+    "names": 208,
+    "units": 625
+   },
+   "ENCODE": {
+    "a": 15,
+    "controls": 355,
+    "cs": 0,
+    "ct": 216,
+    "m": 2651,
+    "merged": 216,
+    "names": 0,
+    "units": 216
+   },
+   "ENCODE + EpiATLAS": {
+    "a": 15,
+    "controls": 562,
+    "cs": 0,
+    "ct": 283,
+    "m": 4051,
+    "merged": 283,
+    "names": 0,
+    "units": 283
+   },
+   "EpiATLAS": {
+    "a": 6,
+    "controls": 207,
+    "cs": 0,
+    "ct": 116,
+    "m": 1400,
+    "merged": 116,
+    "names": 0,
+    "units": 116
+   },
+   "all three": {
+    "a": 15,
+    "controls": 882,
+    "cs": 625,
+    "ct": 283,
+    "m": 7376,
+    "merged": 469,
+    "names": 208,
+    "units": 908
+   }
+  },
+  "validation": {
+   "ChIP-Atlas": {
+    "a": 14,
+    "controls": 175,
+    "cs": 257,
+    "ct": 0,
+    "m": 1395,
+    "merged": 91,
+    "names": 91,
+    "units": 257
+   },
+   "ENCODE": {
+    "a": 9,
+    "controls": 64,
+    "cs": 0,
+    "ct": 88,
+    "m": 519,
+    "merged": 88,
+    "names": 0,
+    "units": 88
+   },
+   "ENCODE + EpiATLAS": {
+    "a": 9,
+    "controls": 75,
+    "cs": 0,
+    "ct": 96,
+    "m": 601,
+    "merged": 96,
+    "names": 0,
+    "units": 96
+   },
+   "EpiATLAS": {
+    "a": 6,
+    "controls": 11,
+    "cs": 0,
+    "ct": 9,
+    "m": 82,
+    "merged": 9,
+    "names": 0,
+    "units": 9
+   },
+   "all three": {
+    "a": 14,
+    "controls": 250,
+    "cs": 257,
+    "ct": 96,
+    "m": 1996,
+    "merged": 182,
+    "names": 91,
+    "units": 353
+   }
+  }
+ },
+ "strata": {
+  "test": {
+   "ChIP-Atlas": {
+    "n": 5660,
+    "names": 218,
+    "new": 3080,
+    "new_assay": 675,
+    "repeat": 1905
+   },
+   "ENCODE": {
+    "n": 1057,
+    "names": 38,
+    "new": 452,
+    "new_assay": 163,
+    "repeat": 442
+   },
+   "EpiATLAS": {
+    "n": 56,
+    "names": 1,
+    "new": 3,
+    "new_assay": 15,
+    "repeat": 38
+   },
+   "all three": {
+    "n": 6773,
+    "names": 257,
+    "new": 3535,
+    "new_assay": 853,
+    "repeat": 2385
+   }
+  },
+  "validation": {
+   "ChIP-Atlas": {
+    "n": 1220,
+    "names": 52,
+    "new": 488,
+    "new_assay": 168,
+    "repeat": 564
+   },
+   "ENCODE": {
+    "n": 455,
+    "names": 16,
+    "new": 69,
+    "new_assay": 74,
+    "repeat": 312
+   },
+   "EpiATLAS": {
+    "n": 71,
+    "names": 1,
+    "new": 6,
+    "new_assay": 1,
+    "repeat": 64
+   },
+   "all three": {
+    "n": 1746,
+    "names": 69,
+    "new": 563,
+    "new_assay": 243,
+    "repeat": 940
+   }
+  }
+ },
+ "undated": {
+  "C": 777,
+  "E": 92,
+  "P": 252,
+  "late": [
+   78,
+   25
+  ]
+ },
+ "year": [
+  {
+   "C": 8,
+   "E": 5,
+   "P": 0,
+   "y": 2009
+  },
+  {
+   "C": 69,
+   "E": 428,
+   "P": 64,
+   "y": 2010
+  },
+  {
+   "C": 36,
+   "E": 668,
+   "P": 43,
+   "y": 2011
+  },
+  {
+   "C": 97,
+   "E": 243,
+   "P": 3,
+   "y": 2012
+  },
+  {
+   "C": 463,
+   "E": 271,
+   "P": 6,
+   "y": 2013
+  },
+  {
+   "C": 242,
+   "E": 191,
+   "P": 41,
+   "y": 2014
+  },
+  {
+   "C": 417,
+   "E": 123,
+   "P": 53,
+   "y": 2015
+  },
+  {
+   "C": 673,
+   "E": 390,
+   "P": 1015,
+   "y": 2016
+  },
+  {
+   "C": 1008,
+   "E": 277,
+   "P": 31,
+   "y": 2017
+  },
+  {
+   "C": 860,
+   "E": 118,
+   "P": 144,
+   "y": 2018
+  },
+  {
+   "C": 847,
+   "E": 456,
+   "P": 82,
+   "y": 2019
+  },
+  {
+   "C": 1602,
+   "E": 568,
+   "P": 68,
+   "y": 2020
+  },
+  {
+   "C": 1718,
+   "E": 302,
+   "P": 0,
+   "y": 2021
+  },
+  {
+   "C": 1184,
+   "E": 382,
+   "P": 0,
+   "y": 2022
+  },
+  {
+   "C": 1011,
+   "E": 0,
+   "P": 0,
+   "y": 2023
+  },
+  {
+   "C": 828,
+   "E": 0,
+   "P": 0,
+   "y": 2024
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+cls	srx	enc	result
+fresh3_TF_PE1	SRX3322772	ENCSR727HME	ok
+fresh3_TF_PE2	SRX5457523	ENCSR403USE	ok
+fresh3_narrow_PE1	SRX3322717	ENCSR910PDW	ok
+fresh3_narrow_PE2	SRX2523874	ENCSR482UTI	no released GRCh38 alignments BAM for the replicate
+fresh3_narrow_PE2	SRX2523867	ENCSR427BKJ	no released GRCh38 alignments BAM for the replicate
+fresh3_narrow_PE2	SRX2523842	ENCSR075AVX	no released GRCh38 alignments BAM for the replicate
+fresh3_narrow_PE2	SRX2523911	ENCSR945BBR	no released GRCh38 alignments BAM for the replicate
+fresh3_narrow_PE2	SRX2523885	ENCSR650OZF	no released GRCh38 alignments BAM for the replicate
+fresh3_narrow_PE2	SRX3322164	ENCSR279KIX	ok
+fresh3_broad_PE1	SRX2636070	ENCSR562JTY	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE1	SRX2630365	ENCSR236YPE	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE1	SRX2630364	ENCSR236YPE	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE1	SRX2636071	ENCSR562JTY	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE1	SRX2630455	ENCSR011CSR	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE1	SRX2630375	ENCSR249YGG	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE1	SRX2630374	ENCSR249YGG	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE1	SRX2630456	ENCSR011CSR	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE1	SRX2636063	ENCSR555TAX	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE1	SRX2636064	ENCSR555TAX	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE2	SRX2636070	ENCSR562JTY	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE2	SRX2630365	ENCSR236YPE	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE2	SRX2630364	ENCSR236YPE	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE2	SRX2636071	ENCSR562JTY	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE2	SRX2636063	ENCSR555TAX	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE2	SRX2636064	ENCSR555TAX	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE2	SRX2630455	ENCSR011CSR	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE2	SRX2630375	ENCSR249YGG	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE2	SRX2630374	ENCSR249YGG	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_broad_PE2	SRX2630456	ENCSR011CSR	BAM FASTQ without an SRA run of the SRX (2 of 2)
+fresh3_SE_control	SRX10977560	ENCSR901EDL	no replicate with exactly these runs (0)
+fresh3_SE_control	SRX134745	ENCSR792IJA	ok

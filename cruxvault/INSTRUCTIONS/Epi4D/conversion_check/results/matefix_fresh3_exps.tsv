@@ -1,0 +1,6 @@
+srx	assay	layout	read_length	bam	set	cls	run	run_reads	n_runs	run_fastq_bytes	url1	url2	enc_exp
+SRX3322772	CTCF	PE	101		fresh3	tf	SRR6214007	37592061	1	2051655731;2274094993	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR621/007/SRR6214007/SRR6214007_1.fastq.gz	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR621/007/SRR6214007/SRR6214007_2.fastq.gz	ENCSR727HME
+SRX5457523	POLR2A	PE	76		fresh3	tf	SRR8660341	34310977	1	1561727191;1600330307	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR866/001/SRR8660341/SRR8660341_1.fastq.gz	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR866/001/SRR8660341/SRR8660341_2.fastq.gz	ENCSR403USE
+SRX3322717	H3K27ac	PE	101		fresh3	histone	SRR6213949	41122702	1	3462160251;3598001238	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR621/009/SRR6213949/SRR6213949_1.fastq.gz	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR621/009/SRR6213949/SRR6213949_2.fastq.gz	ENCSR910PDW
+SRX3322164	H3K27ac	PE	101		fresh3	histone	SRR6213027	27858683	1	2674091971;2797800435	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR621/007/SRR6213027/SRR6213027_1.fastq.gz	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR621/007/SRR6213027/SRR6213027_2.fastq.gz	ENCSR279KIX
+SRX134745	H3K4me3	SE	36		fresh3	histone	SRR449612	24038205	1	922963857	http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR449/SRR449612/SRR449612.fastq.gz		ENCSR792IJA

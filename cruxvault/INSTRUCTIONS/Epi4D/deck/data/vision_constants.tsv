@@ -1,0 +1,340 @@
+key	value	file	quote
+panel_n	15	V	The panel is 15 assays plus the ChIP input control
+panel_all	16	V	All 16 stay
+t1	2018-07-12	V	| train | before 2018-07-12 |
+t2	2020-01-01	V	| test | from 2020-01-01 |
+old_plan_date	2026-12-04	V	the view list of 2026-12-04
+v2_targets	802	V	ChIP-Atlas holds 802 targets with more than 5 experiments
+v2_min_exp	5	V	802 targets with more than 5 experiments
+v2_exps	33,906	V	33,906 experiments in all
+scope_min	3	V	A cell state enters if it has 3 or more panel assays
+bin	25	V	value of a 25 bp bin
+groups_with	102	V	102 of the 106 groups had data by the end of 2016
+groups_all	106	V	102 of the 106 groups had data by the end of 2016
+groups_year	2016	V	102 of the 106 groups had data by the end of 2016
+ca_nodate	15,014	V	15,014 ChIP-Atlas panel experiments have no GEO date
+eic_beat	21	V	beat 21 of 23 entrants
+eic_n	23	V	beat 21 of 23 entrants
+macs_diff	0	V	exact: 0 of 123,530,780 bins differ from MACS2
+macs_bins	123,530,780	V	exact: 0 of 123,530,780 bins differ from MACS2
+cut_window	150	V	a 150 bp window centered on the cut replaces the read
+rl_range	4.2x	V	a 4.2x range from 36 to 150 bp
+rl_lo	36	V	a 4.2x range from 36 to 150 bp
+rl_hi	150	V	a 4.2x range from 36 to 150 bp
+pearson_plain	0.831	V	Pearson 0.831, or 0.921 with a box spread
+pearson_box	0.921	V	Pearson 0.831, or 0.921 with a box spread
+blur	3	V	blurred narrow peaks by about 3 bins
+summit	0.80	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
+nerr	0.27	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
+nfloor	0.006	V	the summit ratio was 0.80 and the normalized error 0.27, against a replicate floor of 0.006
+sim_read	50	V	one simulation with single-end 50 bp reads and 200 bp fragments
+sim_frag	200	V	one simulation with single-end 50 bp reads and 200 bp fragments
+archive_months	6	V	a dual-serving window of about 6 months
+chk_tracks	Three	V	Three tracks are compared per experiment
+chk_n	5	V	| 5 experiments |
+chk_fastq_only	2	V	| 2 experiments only | the H3K4me3 and the ATAC-seq |
+chk_e1	36	V	single-end 36 bp broad mark
+chk_e2	50	V	single-end 50 bp H3K4me3
+chk_e3	75	V	single-end 75 bp H3K27ac
+chk_flank	1	V	flank bins within 1 kb of a peak
+p_int_tol	0.01	V	within 0.01 of an integer | 0.999 or more |
+p_int	0.999	V	within 0.01 of an integer | 0.999 or more |
+p_span	5%	V	reads with a span other than the modal span | 5% or less |
+p_rebuild	99%	V	bases where rebuilt coverage equals the input | 99% or more |
+p_mass_lo	0.95	V	mass ratio, recipe over reference, per stratum | 0.95 to 1.05 |
+p_mass_hi	1.05	V	mass ratio, recipe over reference, per stratum | 0.95 to 1.05 |
+p_summit_lo	0.85	V	median summit ratio | 0.85 to 1.15 |
+p_summit_hi	1.15	V	median summit ratio | 0.85 to 1.15 |
+p_logp	2	V	peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more |
+p_pearson	0.95	V	peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more |
+p_f1	0.85	V	peak overlap F1 at -log10 p of 2 or more | 0.95 or more, 0.85 or more |
+rt_hist	6	V	On 6 histone tracks
+rt_equal	0.04	V	within 0.04 log2 of peak height
+rt_k4	1.33	V	Switching the single-end rule off moved H3K4me3 by 1.33 log2
+rt_dnase	0.70	V	For the one DNase-seq track, 0.70 log2 is unassigned
+rt_tracks	7	V	three cells, on the 7 tracks of the earlier counterfactual study
+x_runs	3	V	3 x 13.4 = 40 hours of leader wall time, plus 1.7 job-hours
+x_each	13.4	V	3 x 13.4 = 40 hours of leader wall time, plus 1.7 job-hours
+x_wall	40	V	3 x 13.4 = 40 hours of leader wall time, plus 1.7 job-hours
+x_jobh	1.7	V	3 x 13.4 = 40 hours of leader wall time, plus 1.7 job-hours
+x_top	1%	V	log2 ratio of top-1% peak height
+x_dup	0.10	V	absolute R of 0.10 or less
+x_run	0.25	V	absolute R of 0.25 or more
+jobhour_cpu	4	V	one wall hour of a 4-CPU job
+cv_depth_ok	16	V	the model followed a depth change on 16 of 16 targets
+cv_true	98%	V	the formula gave 98% of the H3K4me3 effect from true counts
+cv_model	51%	V	inside the small model it gave 51% for H3K4me3 and 0% for DNase-seq
+cv_dnase	0%	V	inside the small model it gave 51% for H3K4me3 and 0% for DNase-seq
+cv_crop_lo	0.997	V	a crop left coverage per read unchanged (ratio 0.997 to 1.007)
+cv_crop_hi	1.007	V	a crop left coverage per read unchanged (ratio 0.997 to 1.007)
+cv_strength	2.5	V	a 2.5-fold spread inside an assay
+vw_half_each	0.075	V	| 5,392 | 0.075 [m] | 404 [d] | 0 |
+vw_half	404	V	| 5,392 | 0.075 [m] | 404 [d] | 0 |
+vw_thin_each	0.052	V	| 5,392 | 0.052 for all three [m] | 280 [d] | 0 |
+vw_thin	280	V	| 5,392 | 0.052 for all three [m] | 280 [d] | 0 |
+vw_thin_a	50%	V	depth thinning to 50%, 25%, 10%
+vw_thin_b	25%	V	depth thinning to 50%, 25%, 10%
+vw_thin_c	10%	V	depth thinning to 50%, 25%, 10%
+vw_mix_a	25%	V	control mixing 25%, 50%
+vw_mix_b	50%	V	control mixing 25%, 50%
+vw_mix_n	4,097	V	| 4,097 [m] | 0.07 [m, 16 units] | 287 [d] | 0 |
+vw_mix_each	0.07	V	| 4,097 [m] | 0.07 [m, 16 units] | 287 [d] | 0 |
+vw_mix	287	V	| 4,097 [m] | 0.07 [m, 16 units] | 287 [d] | 0 |
+vw_pe_n	1,787	V	| 1,787 over all assays [m]; the accessibility subset not measured |
+vw_pe_each	0.84	V	| 0.84 per replicate [m, 2 replicates] | 1,501 over all assays [d] | at least 7.7 TB [d] |
+vw_pe	1,501	V	| 0.84 per replicate [m, 2 replicates] | 1,501 over all assays [d] | at least 7.7 TB [d] |
+vw_pe_dl	7.7	V	| 0.84 per replicate [m, 2 replicates] | 1,501 over all assays [d] | at least 7.7 TB [d] |
+vw_crop_a	36	V	| crop to 36 bp, 50 bp | not built |
+vw_crop_b	50	V	| crop to 36 bp, 50 bp | not built |
+vw_crop	6,660	V	| 6,660 builds [m] | not measured | bound 6,660 [a] | 0 |
+vw_nodup_n	1,041	V	| 1,041 [m] | 0.912 [m] | 949 [d] | unfiltered BAMs |
+vw_nodup_each	0.912	V	| 1,041 [m] | 0.912 [m] | 949 [d] | unfiltered BAMs |
+vw_nodup	949	V	| 1,041 [m] | 0.912 [m] | 949 [d] | unfiltered BAMs |
+vw_mapq_n	539	V	| 539 [m] | 1.108 [m] | 597 [d] | unfiltered BAMs |
+vw_mapq_each	1.108	V	| 539 [m] | 1.108 [m] | 597 [d] | unfiltered BAMs |
+vw_mapq	597	V	| 539 [m] | 1.108 [m] | 597 [d] | unfiltered BAMs |
+sw_lo	0.10	V	a synthetic-data share sweep was flat from 0.10 to 0.39
+sw_hi	0.39	V	a synthetic-data share sweep was flat from 0.10 to 0.39
+wt_shares	3	V	3 shares x 3 seeds = 9 small-model trainings
+wt_seeds	3	V	3 shares x 3 seeds = 9 small-model trainings
+wt_runs	9	V	3 shares x 3 seeds = 9 small-model trainings
+co_old_lo	1.49	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_old_hi	1.56	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_old_tot_lo	8,080	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_old_tot_hi	8,450	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_n	5,420	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_dl	30.13	V	1.49 to 1.56 job-hours per measurement; 8,080 to 8,450 job-hours for 5,420 measurements; download 30.13 TB
+co_cut_a	0.179	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]
+co_cut_b	0.271	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]
+co_new	1.04	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]
+co_new_tot	5,640	V	1.49 - 0.179 (no duplicate removal, MAPQ 0) - 0.271 (paired-end to single-end, until proof) = 1.04 job-hours per measurement; about 5,640 job-hours [d]
+co_fq_med	13.4	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall time per experiment; about 22 GB of FASTQ
+co_fq_max	30.6	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall time per experiment; about 22 GB of FASTQ
+co_fq_gb	22	V	median 13.4 hours, maximum 30.6 hours, of pipeline-leader wall time per experiment; about 22 GB of FASTQ
+lk_chip	159	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
+lk_atac	10	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
+lk_sn	222	V	159 GEO ChIP, 10 GEO ATAC and 222 single-nucleus ATAC targets have no ENCODE accession
+rulings_date	2026-12-16	V	PI rulings 1 to 16 of 2026-12-16, rulings 17 to 19 of 2026-12-17, rulings 20 to 28 of 2026-12-18 and rulings 29 to 30 of 2026-12-19 are in force
+cap	3	V	At most 3 measurements are kept per cell state x assay
+pool_bam	12,140	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
+pool_bam_dated	11,796	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
+units_bam	330	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
+kept_bam	5,972	V	ENCODE + EpiATLAS | 12,140 experiments (11,796 dated) | 330 cell types | 5,972 |
+pool_ca	12,255	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+pool_ca_dated	11,478	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+states_ca	2,012	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+names_ca	510	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+studies_ca	590	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+kept_ca	11,166	V	ChIP-Atlas | 12,255 experiments (11,478 dated) | 2,012 cell states, 510 cell-type names, 590 studies | 11,166 |
+pool_all	24,395	V	| all three | 24,395 (23,274 dated) | 2,342 | 17,138 |
+pool_all_dated	23,274	V	| all three | 24,395 (23,274 dated) | 2,342 | 17,138 |
+units_all	2,342	V	| all three | 24,395 (23,274 dated) | 2,342 | 17,138 |
+kept_all	17,138	V	| all three | 24,395 (23,274 dated) | 2,342 | 17,138 |
+ca_controls	1,457	V	1,457 controls in 995 states
+ca_control_states	995	V	1,457 controls in 995 states
+red_panel	115,504	V	| ChIP-Atlas panel experiments (115,504) | count |
+red_nocopy	1,640	V	The last two rows, 1,640 experiments, have no copy in the pool
+red_epi_ctrl	6,148	V	6,148 of 7,764 EpiATLAS records, including all 3,445 of BLUEPRINT, carry controlled-access accessions only
+red_epi_all	7,764	V	6,148 of 7,764 EpiATLAS records, including all 3,445 of BLUEPRINT, carry controlled-access accessions only
+red_blueprint	3,445	V	6,148 of 7,764 EpiATLAS records, including all 3,445 of BLUEPRINT, carry controlled-access accessions only
+red_reup	1,658	V	at most 1,658 experiments over all of ChIP-Atlas
+red_pairs	59	V	59 probable duplicate pairs between ENCODE and the Roadmap part of EpiATLAS
+red_disagree	1,005	R6	The two methods disagreed on 578 + 427 = 1,005 experiments
+scope_bulk	68,804	R6	| bulk, named, not redundant panel experiments | 68,804 |
+multi_band	121	V	121 of the 324 dated ENCODE + EpiATLAS cell types hold more than one band
+dated_ct	324	V	121 of the 324 dated ENCODE + EpiATLAS cell types hold more than one band
+names_match	39	V	39 of the 330 ENCODE + EpiATLAS cell types equal an in-scope ChIP-Atlas name
+names_all	330	V	39 of the 330 ENCODE + EpiATLAS cell types equal an in-scope ChIP-Atlas name
+share_train	45%	V	ChIP-Atlas is 45% of train, 70% of validation and 83% of test
+share_val	70%	V	ChIP-Atlas is 45% of train, 70% of validation and 83% of test
+share_test	83%	V	ChIP-Atlas is 45% of train, 70% of validation and 83% of test
+und_e	92	V	Undated in scope: 92 ENCODE, 252 EpiATLAS and 777 ChIP-Atlas experiments (48 states)
+und_p	252	V	Undated in scope: 92 ENCODE, 252 EpiATLAS and 777 ChIP-Atlas experiments (48 states)
+und_c	777	V	Undated in scope: 92 ENCODE, 252 EpiATLAS and 777 ChIP-Atlas experiments (48 states)
+late_a	78	R6	ChIP-Atlas holds 78 more kept measurements in 2025 and 25 in 2026
+late_b	25	R6	ChIP-Atlas holds 78 more kept measurements in 2025 and 25 in 2026
+late_ya	2025	R6	ChIP-Atlas holds 78 more kept measurements in 2025 and 25 in 2026
+late_yb	2026	R6	ChIP-Atlas holds 78 more kept measurements in 2025 and 25 in 2026
+only_ca_year	2023	V	From 2023 on, every measurement is a ChIP-Atlas track
+last_enc	2022-11-23	V	ENCODE ends on 2022-11-23 and EpiATLAS on 2020-09-01
+last_epi	2020-09-01	V	ENCODE ends on 2022-11-23 and EpiATLAS on 2020-09-01
+testable_n	13	V	**13 of 15 assays are testable.**
+test_min_m	10	V	with 10 or more test measurements in 5 or more units
+test_min_u	5	V	with 10 or more test measurements in 5 or more units
+testable_bam	9	R6	9 are testable from ENCODE + EpiATLAS alone
+ca_share4	97%	V	97% or more of the test measurements are ChIP-Atlas tracks
+depth_known_lo	32%	V	known for 32% to 86% of the rows
+depth_known_hi	86%	V	known for 32% to 86% of the rows
+fail_val	1,378	V	1,378 + 6,267 measurements
+fail_test	6,267	V	1,378 + 6,267 measurements
+chk_lo	2	V	The check was designed to fetch its 2 to 5 experiments
+calib	10,742	V	is the 10,742 removed experiments with a BAM-backed copy in the pool
+mirror_tb	5.2	V	12,255 in-scope experiments x 425 MB = about 5.2 TB
+co_bw_mb	120	V	about 120 MB per experiment [one file measured; R1]
+co_bw_read	0.1	V	under 0.1 core-hour each to read
+vw_list	5,392	V	The counts are for the 5,392 measurements of the 2026-12-04 build list
+vw_pairs	270	V	| under 0.1 core-hour [m, one file] | under 270 [d] | 1.3 TB [d] |
+vw_pairs_dl	1.3	V	| under 0.1 core-hour [m, one file] | under 270 [d] | 1.3 TB [d] |
+vw_built_sum	1,241	V	under 404 + 280 + 287 + 270 = 1,241 [d]
+cp_share	48%	V	With two views at 48% of the training rows
+cp_s0	0.377	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_s1	0.272	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_s2	0.018	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_x0	0%	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_x1	27%	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_x2	48%	A3	gap closed 0.377 at 0%, 0.272 at 27%, 0.018 at 48%
+cp_fall	0.018	V	fell from 0.377 to 0.018
+cp_shared	96%	A3	about 96% shared reads
+cap_drop	4,181	V	In train, the cap drops 4,181 of the 8,232 ENCODE and EpiATLAS measurements
+cap_pool	8,232	V	In train, the cap drops 4,181 of the 8,232 ENCODE and EpiATLAS measurements
+r17_date	2026-12-17	V	rulings 17 to 19 of 2026-12-17
+pipe_train	45%	V	45% of train and 81% of test pass through the ChIP-Atlas pipeline
+pipe_test	81%	V	45% of train and 81% of test pass through the ChIP-Atlas pipeline
+fq_n	225	V	The route covers 225 kept measurements: 214 ATAC-seq (22 train, 13 validation, 179 test) and 11 DNase-seq (7 train, 4 validation, 0 test).
+fq_atac	214	V	The route covers 225 kept measurements: 214 ATAC-seq (22 train, 13 validation, 179 test)
+fq_dnase	11	V	and 11 DNase-seq (7 train, 4 validation, 0 test).
+ca_chip	10,941	V	for the 10,941 ChIP-Atlas ChIP-seq and control measurements, the recipe run time
+ca_map_atac	54.5	V	ChIP-Atlas mapped 54.5% of the ATAC-seq reads and 52.9% of the DNase-seq reads
+ca_map_dnase	52.9	V	ChIP-Atlas mapped 54.5% of the ATAC-seq reads and 52.9% of the DNase-seq reads
+our_map_lo	99.0	V	Our alignment mapped 99.0% to 99.3% of the reads of three ATAC-seq experiments
+our_map_hi	99.3	V	Our alignment mapped 99.0% to 99.3% of the reads of three ATAC-seq experiments
+atac_floor	4.0	V	the ATAC-seq bigWig was 4.0 times its noise floor
+fq_gb	847	V	uses 847 GB of FASTQ: 527 hours of 8-core jobs, i.e. 4,219 core-hours. The download is 235 of the 527 hours.
+fq_jobh	527	V	uses 847 GB of FASTQ: 527 hours of 8-core jobs, i.e. 4,219 core-hours. The download is 235 of the 527 hours.
+fq_cores	8	V	uses 847 GB of FASTQ: 527 hours of 8-core jobs, i.e. 4,219 core-hours. The download is 235 of the 527 hours.
+fq_coreh	4,219	V	uses 847 GB of FASTQ: 527 hours of 8-core jobs, i.e. 4,219 core-hours. The download is 235 of the 527 hours.
+fq_dl_h	235	V	uses 847 GB of FASTQ: 527 hours of 8-core jobs, i.e. 4,219 core-hours. The download is 235 of the 527 hours.
+fq_max	16.3	V	The longest job is 16.3 hours, and no job is over 24 hours.
+fq_q_med	22	V	The queue wait of our CPU jobs on Fir had a median of 22 min over the 14 days before 2026-12-16.
+dev_before	2.75	V	the median normalized error of the real ChIP-Atlas track fell from 2.75 to 0.43 times the noise floor
+dev_after	0.43	V	the median normalized error of the real ChIP-Atlas track fell from 2.75 to 0.43 times the noise floor
+dev_below	Five	V	Five of the six pairs are below their noise floor.
+gw_after	0.58	V	Genome-wide, the median error of the final recipe is 0.58 times the noise floor
+gw_below	six	V	all six ChIP-seq pairs are below their noise floor
+gw_atac	3.4	V	(3.4 times genome-wide)
+p_bg_lo	0.8	V	background variance over mean, recipe over reference | 0.8 to 1.4 | decides |
+p_bg_hi	1.4	V	background variance over mean, recipe over reference | 0.8 to 1.4 | decides |
+r20_date	2026-12-18	V	rulings 20 to 28 of 2026-12-18 and rulings 29 to 30 of 2026-12-19 are in force
+ho_pass	4	V	Held-out set: 4 of 8 ChIP-seq experiments passed
+ho_n	8	V	Held-out set: 4 of 8 ChIP-seq experiments passed
+f1_pass	4	V	In the first batch, 4 of 6 pairs passed.
+f1_n	6	V	In the first batch, 4 of 6 pairs passed.
+f2_pass	5	V	In the second batch, 5 of 7 pairs passed.
+f2_n	7	V	In the second batch, 5 of 7 pairs passed.
+conv_pass	9	V	Conventional ChIP-seq passed 9 of 10 pairs.
+conv_n	10	V	Conventional ChIP-seq passed 9 of 10 pairs.
+mint_pass	1	V	Mint-ChIP-seq passed 1 of 3 pairs.
+mint_n	3	V	Mint-ChIP-seq passed 1 of 3 pairs.
+mint_kept	0	V	0 of the 10,941 kept ChIP-Atlas ChIP-seq and control measurements were found to be Mint-ChIP-seq
+var_n	2,306	V	2,306 of the 10,941 kept measurements (21.1%) have variable read length
+var_pct	21.1%	V	2,306 of the 10,941 kept measurements (21.1%) have variable read length
+var_strong	6	V	In 6 of them, the mean read length differs from the listed length by more than 5%.
+var_strong_pct	5%	V	In 6 of them, the mean read length differs from the listed length by more than 5%.
+run_dev	8	V	As run, it scored 8 development pairs (6 of them ChIP-seq), 8 held-out ChIP-seq experiments and 13 fresh ChIP-seq pairs.
+run_ho	8	V	8 held-out ChIP-seq experiments and 13 fresh ChIP-seq pairs.
+run_fresh	13	V	8 held-out ChIP-seq experiments and 13 fresh ChIP-seq pairs.
+mapq	30	V	ChIP-Atlas keeps reads with MAPQ below 30, and ENCODE drops them.
+d_reads	5	V	d per experiment from the first 5 million reads
+d_s_lo	478	V	it took 478 to 1,089 s of wall time on 16 CPUs
+d_s_hi	1,089	V	it took 478 to 1,089 s of wall time on 16 CPUs
+d_cpus	16	V	it took 478 to 1,089 s of wall time on 16 CPUs
+d_tb	2.3	V	about 2.3 TB streamed from ENA, none of it stored
+d_ch_lo	6,500	V	and 6,500 to 29,000 core-hours, depending on how the jobs are packed
+d_ch_hi	29,000	V	and 6,500 to 29,000 core-hours, depending on how the jobs are packed
+rc_lo	730	V	= about 730 to 990 core-hours [d]
+rc_hi	990	V	= about 730 to 990 core-hours [d]
+ref_extra	38.2%	V	two more FASTQ files, 38.2% of its reads, that ChIP-Atlas never had
+dec_before	1.36	V	the decoder made 1.36 reads per true read
+dec_after	1.00	V	it decoded 1.00 reads per true read
+d_med	200	V	the reference d was 255 bp against the target median of 200 bp
+d_ref	255	V	the reference d was 255 bp against the target median of 200 bp
+mint_d	120	V	the fallback gave 120 bp against ENCODE's 240 bp
+mint_d_ref	240	V	the fallback gave 120 bp against ENCODE's 240 bp
+rec_date	2026-12-16	V	the recipe of 2026-12-16, plus the near-repeat mask
+r21_date	2026-12-18	V	**Ruling 21: a residual trace of the conversion** (PI, 2026-12-18)
+anc_n	300	V	The size is 300 experiments (ruling 26).
+anc_min	20	V	Each testable ChIP-seq assay gets at least 20 anchor experiments.
+anc_hi	40	V	An assay whose test set is 97% or more ChIP-Atlas gets 40
+anc_ch_lo	1,100	V	for 300 experiments about 1,100 to 3,200 core-hours
+anc_ch_hi	3,200	V	for 300 experiments about 1,100 to 3,200 core-hours
+anc_tb_lo	0.4	V	for 300 about 0.4 to 1.5 TB
+anc_tb_hi	1.5	V	for 300 about 0.4 to 1.5 TB
+res_bg_n	10	V	the background variance ratio was above 1 in 10 of 10 pairs
+res_bg_lo	1.04	V	the other nine were 1.04 to 1.27
+res_bg_hi	1.27	V	the other nine were 1.04 to 1.27
+res_mass_n	9	V	The mass ratio in peak bins was below 1 in 9 of 10 pairs
+res_mass_med	0.98	V	0.87 to 1.02, median 0.98
+eic_blind	51	V	all 51 blind experiments were paired-end
+eic_se	90%	V	about 90% of the training tracks were single-end
+pe_kept	3,700	V	3,700 of the 10,941 kept ChIP-Atlas ChIP-seq and control measurements (33.8%) are paired-end
+pe_kept_pct	33.8%	V	3,700 of the 10,941 kept ChIP-Atlas ChIP-seq and control measurements (33.8%) are paired-end
+sd_pairs	22	V	The test used the 22 main pairs of the conversion check
+sd_se_n	13	V	conventional ChIP-seq with a sound reference, 13 single-end and 9 paired-end
+sd_pe_n	9	V	conventional ChIP-seq with a sound reference, 13 single-end and 9 paired-end
+sd_win_a	2.5	V	Each track was cut into windows of 2.5 kb (100 bins) and 25 kb (1,000 bins)
+sd_win_b	25	V	Each track was cut into windows of 2.5 kb (100 bins) and 25 kb (1,000 bins)
+sd_null_a	0.499	V	| control: one half of the reference reads against the other half | 22 | 0.499 | 0.498 |
+sd_null_b	0.498	V	| control: one half of the reference reads against the other half | 22 | 0.499 | 0.498 |
+sd_main_a	0.555	V	| main: converted track against reference, all pairs | 22 | 0.555 | 0.622 |
+sd_main_b	0.622	V	| main: converted track against reference, all pairs | 22 | 0.555 | 0.622 |
+sd_se_a	0.528	V	| main, single-end pairs | 13 | 0.528 | 0.565 |
+sd_se_b	0.565	V	| main, single-end pairs | 13 | 0.528 | 0.565 |
+sd_pe_a	0.681	V	| main, paired-end pairs | 9 | 0.681 | 0.872 |
+sd_pe_b	0.872	V	| main, paired-end pairs | 9 | 0.681 | 0.872 |
+sd_conv_a	0.551	V	against reference | 22 | 0.551 | 0.604 |
+sd_conv_b	0.604	V	against reference | 22 | 0.551 | 0.604 |
+sd_pipe_a	0.521	V	| pipeline alone: track 3 against track 2 | 22 | 0.521 | 0.558 |
+sd_pipe_b	0.558	V	| pipeline alone: track 3 against track 2 | 22 | 0.521 | 0.558 |
+sd_lay_a	0.716	V	| scale: paired-end against single-end ENCODE references | 22 | 0.716 | 0.890 |
+sd_lay_b	0.890	V	| scale: paired-end against single-end ENCODE references | 22 | 0.716 | 0.890 |
+sd_two_n	28	V	| scale: two ENCODE experiments of one assay, inside one pair | 28 couples | 0.968 | 1.000 |
+sd_two_a	0.968	V	| scale: two ENCODE experiments of one assay, inside one pair | 28 couples | 0.968 | 1.000 |
+sd_two_b	1.000	V	| scale: two ENCODE experiments of one assay, inside one pair | 28 couples | 0.968 | 1.000 |
+sd_odd_ref	0.478	V	The share of odd bin values among nonzero bins rose from 0.478 to 0.536
+sd_odd_t3	0.536	V	The share of odd bin values among nonzero bins rose from 0.478 to 0.536
+sd_zero_ref	0.172	V	The share of zero bins fell from 0.172 to 0.122
+sd_zero_t3	0.122	V	The share of zero bins fell from 0.172 to 0.122
+sd_chrom	0.756	V	the main median AUC was 0.756
+r29_date	2026-12-19	V	rulings 29 to 30 of 2026-12-19 are in force
+bw_n	34	V	The 34 ChIP-Atlas bigWig files of the conversion check were 123 to 881 MB, median 425 MB
+bw_lo	123	V	The 34 ChIP-Atlas bigWig files of the conversion check were 123 to 881 MB, median 425 MB
+bw_hi	881	V	The 34 ChIP-Atlas bigWig files of the conversion check were 123 to 881 MB, median 425 MB
+bw_med	425	V	The 34 ChIP-Atlas bigWig files of the conversion check were 123 to 881 MB, median 425 MB
+ctl_kept	1,281	V	After the cap, 1,281 of the 11,166 kept ChIP-Atlas measurements are input controls
+ctl_test	786	V	because 786 of the test measurements are ChIP-Atlas controls
+conv_kept	10,935	V	After the drop, 10,935 kept ChIP-Atlas ChIP-seq and control tracks are converted.
+f3_pass	4	V	**4 of 5 pairs passed, and 3 of 4 paired-end pairs.**
+f3_n	5	V	**4 of 5 pairs passed, and 3 of 4 paired-end pairs.**
+f3_pe_pass	3	V	**4 of 5 pairs passed, and 3 of 4 paired-end pairs.**
+f3_pe_n	4	V	**4 of 5 pairs passed, and 3 of 4 paired-end pairs.**
+conv3_pass	13	V	**Conventional ChIP-seq over the three fresh batches: 13 of 15 pairs passed**
+conv3_n	15	V	**Conventional ChIP-seq over the three fresh batches: 13 of 15 pairs passed**
+ctcf_fail	4.26	V	**One fresh paired-end CTCF pair failed** on the real ChIP-Atlas track (4.26 x floor)
+ctl_pass	0	V	**Input controls: 0 of 3 passed with the recipe d, and 1 of 3 with the reference d.**
+ctl_n	3	V	**Input controls: 0 of 3 passed with the recipe d, and 1 of 3 with the reference d.**
+ctl_oracle	1	V	**Input controls: 0 of 3 passed with the recipe d, and 1 of 3 with the reference d.**
+vl_t2	3	V	**Strongly variable read length: track 2 passed on 3 of 3, and the pair on 1 of 3.**
+vl_pass	1	V	**Strongly variable read length: track 2 passed on 3 of 3, and the pair on 1 of 3.**
+vl_bg_a	0.51	V	on the track 3 background ratio (0.51 and 0.63)
+vl_bg_b	0.63	V	on the track 3 background ratio (0.51 and 0.63)
+sd2_pe_a	0.512	V	| main: converted track against reference | paired-end, 9 pairs | 0.681 / 0.872 | 0.512 / 0.521 | 0.991 | 0.437 |
+sd2_pe_b	0.521	V	| main: converted track against reference | paired-end, 9 pairs | 0.681 / 0.872 | 0.512 / 0.521 | 0.991 | 0.437 |
+sd_chr_pe	0.991	V	| main: converted track against reference | paired-end, 9 pairs | 0.681 / 0.872 | 0.512 / 0.521 | 0.991 | 0.437 |
+sd2_chr_pe	0.437	V	| main: converted track against reference | paired-end, 9 pairs | 0.681 / 0.872 | 0.512 / 0.521 | 0.991 | 0.437 |
+sd2_se_a	0.548	V	| main: converted track against reference | single-end, 13 pairs | 0.528 / 0.565 | 0.548 / 0.628 | 0.715 | 0.741 |
+sd2_se_b	0.628	V	| main: converted track against reference | single-end, 13 pairs | 0.528 / 0.565 | 0.548 / 0.628 | 0.715 | 0.741 |
+sd_chr_se	0.715	V	| main: converted track against reference | single-end, 13 pairs | 0.528 / 0.565 | 0.548 / 0.628 | 0.715 | 0.741 |
+sd2_chr_se	0.741	V	| main: converted track against reference | single-end, 13 pairs | 0.528 / 0.565 | 0.548 / 0.628 | 0.715 | 0.741 |
+sd2_conv_a	0.500	V	| conversion alone: track 2 against reference | paired-end | 0.682 / 0.889 | 0.500 / 0.505 | 0.958 | 0.752 |
+sd2_conv_b	0.505	V	| conversion alone: track 2 against reference | paired-end | 0.682 / 0.889 | 0.500 / 0.505 | 0.958 | 0.752 |
+odd_fall	81%	V	The excess share of odd bin values fell by 81% (0.057 to 0.011 at 25 kb windows)
+f3_ctcf_auc	0.77	V	0.77 for the CTCF pair, and 0.92 for the POLR2A pair
+f3_pol_auc	0.92	V	0.77 for the CTCF pair, and 0.92 for the POLR2A pair
+f3_pol_paired	5%	V	the step paired only 5% of the reads
+streams_fail	7	V	Fragment-length streams from the sequence archive failed or stopped early for 7 experiments
+streams_n	11	V	7 of the 11 experiments of the third round took the fallback d
+pilot_n	100	V	**A pilot of about 100 tracks before full scale**
+pilot_ctl	10	V	**About 10 input-control pairs in the pilot**
+vl_n	3	V	**Strongly variable read length: track 2 passed on 3 of 3, and the pair on 1 of 3.**
+cause_ok	2	V	It was confirmed on 2 of 3 paired-end pairs.
+cause_n	3	V	It was confirmed on 2 of 3 paired-end pairs.

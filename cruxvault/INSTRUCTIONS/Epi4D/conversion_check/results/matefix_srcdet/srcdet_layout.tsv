@@ -1,0 +1,5 @@
+W	fset	auc_pooled	auc_pair_median_score
+100	raw	0.7056	0.8376
+100	norm	0.7162	0.8632
+1000	raw	0.8911	0.9316
+1000	norm	0.8902	0.9316

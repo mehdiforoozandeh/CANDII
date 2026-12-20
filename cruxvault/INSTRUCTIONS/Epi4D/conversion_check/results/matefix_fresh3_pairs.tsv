@@ -1,0 +1,6 @@
+cls	srx	enc_exp	assay	layout	read_length	ca_spots	ca_pct_mapped	ca_pct_dup	ca_bw_bytes	cell_type	n_eligible	enc_rep	enc_bam	enc_bam_bytes	enc_biosample	enc_assay_title	enc_run_type	enc_mapped_rl	enc_pipeline
+fresh3_TF_PE1	SRX3322772	ENCSR727HME	CTCF	PE	101.0	37592061.0	98.0	9.5	662284990	legskin	34	1	ENCFF550LMD	3644892036	lower leg skin	TF ChIP-seq		100	;1.5.1
+fresh3_TF_PE2	SRX5457523	ENCSR403USE	POLR2A	PE	76.0	34310977.0	90.8	2.7	580522172	sigmoidcolon	34	1	ENCFF715OHF	2643943753	sigmoid colon	TF ChIP-seq		76	;1.6.1
+fresh3_narrow_PE1	SRX3322717	ENCSR910PDW	H3K27ac	PE	101.0	41122702.0	98.9	5.1	588616570	prostateepithelialcells	19	2	ENCFF544ZNG	5772709985	epithelial cell of prostate	Histone ChIP-seq		100	;1.5.1
+fresh3_narrow_PE2	SRX3322164	ENCSR279KIX	H3K27ac	PE	101.0	27858683.0	97.6	2.7	405425817	c42	19	1	ENCFF743JLF	4557044929	C4-2B	Histone ChIP-seq		100	;1.5.1
+fresh3_SE_control	SRX134745	ENCSR792IJA	H3K4me3	SE	36.0	24038205.0	90.6	33.9	122959477	intestinesmall	1635	1	ENCFF807NYZ	477706059	small intestine	Histone ChIP-seq		36	;1.5.1
