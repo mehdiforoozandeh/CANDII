@@ -96,9 +96,12 @@ def quota(pool: Path) -> tuple[float, int]:
     u = {"K": 2**10, "M": 2**20, "G": 2**30, "T": 2**40}
     used, cap = float(m[1]) * u[m[2]], float(m[3]) * u[m[4]]
     files = int(float(m[5]) * {"": 1, "K": 1000, "M": 10**6}[m[6]])
-    tmp = q.with_suffix(".part")
-    tmp.write_text(json.dumps({"t": time.time(), "free": cap - used, "files": files}))
-    tmp.replace(q)
+    tmp = q.with_name(f"quota.{os.getpid()}.{os.uname().nodename}.part")  # one per process
+    try:
+        tmp.write_text(json.dumps({"t": time.time(), "free": cap - used, "files": files}))
+        tmp.replace(q)
+    except OSError:
+        pass
     return cap - used, files
 
 
