@@ -14,7 +14,7 @@ Provenance: PI doc, PI, agent proposal approved.
 | G6 | P0 | A: the 300 anchor experiments in both forms, scored by the frozen pass rule | BUILD_PLAN.md s4; VISION s14 (e) | PI doc | open | |
 | G7 | P0 | D1: production converter, bit-identical to build_pair.py on the 15 spent pairs | BUILD_PLAN.md s4 | PI doc | open | |
 | G8 | P0 | D3, F4: QC score per converted track, thresholds frozen before the pilot; failing tracks kept | BUILD_PLAN.md s8; VISION s14 (a); ruling 33 | PI | open | |
-| G9 | P0 | C1: the build list and the split redraw by date, both leak joins | BUILD_PLAN.md s4 | PI doc | open | |
+| G9 | P0 | C1: the build list and the split redraw by date, both leak joins | BUILD_PLAN.md s4 | PI doc | done | configs/epi4d_build/ (11,159 tracks; split 7,376 / 1,993 / 7,762; CP2 max move -0.15%; 0 leak hits in validation and test), commit e2800add |
 | G10 | P0 | CP1b: bit-identical calibration tracks across Fir, Nibi and Solar | BUILD_PLAN.md s2 | PI doc | open | |
 | G11 | P0 | P and CP3: pilot of about 90 tracks + 10 control pairs; report to the PI at about hour 14; conversion waits for the PI's yes | BUILD_PLAN.md s9; VISION s14 (c), (d); ruling 35 | PI | open | |
 | G12 | P0 | F3: convert the 10,935 kept ChIP-Atlas tracks; controls take the d of their ChIP experiment | BUILD_PLAN.md s4 | PI doc | open | |
