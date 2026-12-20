@@ -33,11 +33,15 @@ mkdir -p "$E4_WORK" "$E4_DL" "$E4_READS" "$E4_STORE" "$E4_ROOT/tmp"
 export HOME="$E4_ROOT/home" TMPDIR="$E4_ROOT/tmp" PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1
 mkdir -p "$HOME" "$TMPDIR"
 export SINGULARITY_CACHEDIR="$TMPDIR/sing" APPTAINER_CACHEDIR="$TMPDIR/sing"
-if [ "$E4_CLUSTER" = nibi ]; then
+if [ "$E4_CLUSTER" = nibi ] || [ "$E4_CLUSTER" = fir ]; then
   type module >/dev/null 2>&1 || { set +u; source /etc/profile >/dev/null 2>&1; set -u; }
   set +u; module load apptainer/1.4.5 >/dev/null 2>&1; set -u
 fi
-set +u; source "$E4_CONDA_SH" && conda activate "$E4_ENV_COUNTS"; rc=$?; set -u
+if [ -z "$E4_CONDA_SH" ]; then  # Fir: an existing virtualenv (env_counts), no conda
+  set +u; module load python/3.10 >/dev/null 2>&1; source "$E4_ENV_COUNTS/bin/activate"; rc=$?; set -u
+else
+  set +u; source "$E4_CONDA_SH" && conda activate "$E4_ENV_COUNTS"; rc=$?; set -u
+fi
 [ $rc -eq 0 ] || { echo "encode_job.sh: conda activate $E4_ENV_COUNTS failed" >&2; exit 2; }
 export PYTHONPATH="$KIT/tools" EPI4D_CODE_COMMIT=$(basename "$KIT")
 echo "== epi4d_encode task $IDX job ${SLURM_JOB_ID:-} restart ${SLURM_RESTART_COUNT:-0} host $(hostname) $(date -u +%FT%TZ)"

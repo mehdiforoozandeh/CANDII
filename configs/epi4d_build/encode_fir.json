@@ -1,0 +1,27 @@
+{
+  "cluster": "fir",
+  "root": "/scratch/mforooz/epi4d_build/encode",
+  "store": "/scratch/mforooz/epi4d_build/encode/store",
+  "work": "/scratch/mforooz/epi4d_build/encode/work",
+  "dl": "/scratch/mforooz/epi4d_build/encode/dl",
+  "reads": "/scratch/mforooz/epi4d_build/encode/reads",
+  "logs": "/scratch/mforooz/epi4d_build/encode/logs",
+  "code": "/scratch/mforooz/epi4d_build/encode/code",
+  "runtime": "apptainer",
+  "runtime_version": "apptainer/1.4.5 (Fir module)",
+  "sif": "/scratch/mforooz/epi4d_build/encode/images/chip-seq-pipeline_v2.2.2.sif",
+  "sif_sha256": "74f1e9c494b3830eafb7a90da2a159ec0ccc97b38d48727a11751259632ccf04",
+  "image_ref": "docker://encodedcc/chip-seq-pipeline@sha256:acc1cdbeba69a87da2158862c8ca4696ecf24099dfdcbf89d9a3e9d1a0b42982",
+  "chrsz": "/scratch/mforooz/epi4d_build/encode/ref/GRCh38_EBV.chrom.sizes.tsv",
+  "umap_k36": "",
+  "umap_k50": "",
+  "conda_sh": "",
+  "env_counts": "/project/def-maxwl/mforooz/candi_venv",
+  "env_macs": "",
+  "sbatch_flags": [
+    "--account=def-maxwl"
+  ],
+  "threads": 4,
+  "download_streams": 4,
+  "status_root": "/scratch/mforooz/epi4d_build/encode"
+}
