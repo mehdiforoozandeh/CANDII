@@ -41,6 +41,12 @@ re-running our filter on it, so the filtered file cannot produce the arms; fetch
 too as a CHECK against our regenerated one. Route is a STAGING STEP, NO new workflow code.
 About 6,300 reserved and under 3,000 estimated; 17,900 if all five must be aligned.
 
+### THE FIVE ARE NAMED (D186): C02M02 ENCSR191FOV, C15M02 ENCSR269SIA, C18M02 ENCSR275ICP,
+C24M02 ENCSR921NMD, C50M02 ENCSR437AYW (validation). Confirmed independently by a sweep that was
+not told the set. C18M02 may already have a paired-end track in the PI's own store (ENCFF291ZMA,
+depth 263,293,552): check before aligning it. C24M02's raw reads are LIVE on Nibi scratch; C50M02's
+tar now reads as on disk after a failed restore earlier today. Nibi /project is NEAR FULL.
+
 ### WHAT SOLAR HOLDS, bounded (D184)
 25 bp binned counts for 46 of the 47 challenge accessibility experiments exist at
 /project/compbio-lab/<biosample>/<assay>/signal_DSF1_res25/, plus all 45 validation and 267
