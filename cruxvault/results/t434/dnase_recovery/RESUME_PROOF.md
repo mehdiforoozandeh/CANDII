@@ -244,3 +244,42 @@ unknown that decides the route, and it removes the guess. It does **not** remove
 variation of plus or minus 4.3 per cent measured on the live build, against a job-B margin of
 4.8 per cent. A result of 1,380 is therefore a pass with almost no room, and will be reported in
 those words.
+
+# The control, and what its ratio may and may not carry
+
+The probe aligns raw reads. The pipeline aligns reads that `cutadapt` has shortened. To find out
+whether that difference matters, the identical probe procedure ran on ENCSR437AYW, the experiment
+whose in-pipeline rate we had already measured on the live build. Job 30821472, COMPLETED
+2026-12-20 08:46 EST (every timestamp in this section is EST, the cluster's own frame).
+
+Seven clean batch intervals of 262,144 pairs each, in seconds: 362, 331, 346, 362, 346, 347, 346.
+Mean 348.6 s, standard deviation 10.7 s. The first interval is excluded because it carries the
+index preload, and the ninth batch holds one pair, the remainder of the 2,097,153 subsampled.
+
+| control, ENCSR437AYW | s per million pairs |
+|---|---|
+| mean of 7 intervals | **1,329.7** |
+| standard deviation | 41.0, which is 3.1 per cent |
+| fastest interval | 1,262.7 |
+| slowest interval | 1,380.9 |
+| whole run including index load | 1,350.4, an upper bound |
+
+## The assumption the conversion rests on, stated plainly
+
+The in-pipeline rate for the same experiment is higher than the probe's. Converting a probe
+reading into in-pipeline terms therefore needs a ratio, and that ratio is doing real work in the
+ruling. It rests on an assumption that is **not** obviously safe:
+
+> The trimmed-to-untrimmed slowdown is proportional, and roughly the same from one experiment to
+> the next.
+
+That holds only if the two libraries carry similar amounts of adapter, which is a property of
+their insert-size distributions. Two libraries with different insert sizes will not be biased by
+the same factor. We have a reason to believe the **direction** of the correction, because
+`cutadapt` shortens reads and shorter reads multi-map more and draw more Smith-Waterman rescue.
+We have no measurement that its **magnitude** transfers to ENCSR191FOV.
+
+What this means for a result near a line: if the converted number lands close to 1,400 or close
+to 1,500, the ratio's own uncertainty is part of the answer, and the honest report is that the
+probe did not settle the route. The threshold above is not moved to accommodate it. The
+conversion is reported with its spread, never as a point.
