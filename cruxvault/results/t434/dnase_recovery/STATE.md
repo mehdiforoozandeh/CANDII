@@ -870,3 +870,16 @@ read them; `work/ENCSR191FOV/` is empty. The row's six measurements are listed i
 ENCSR191FOV's own 2018 alignments (ENCFF730MFU filtered, ENCFF013QBP unfiltered, on Fir under
 `work_candidates/C02M02_identity/`) WAITS for the reproduction agent's explanation of why the
 filtered file holds more reads after the same filter (461.6 M) than the unfiltered one (292.7 M).
+
+## 2026-12-20: leukemia cell-line row C24M02 (ENCSR921NMD), D250
+
+Filled from the named experiment's own ARCHIVED 2018 ENCODE3 alignments ("DNase-HS pipeline
+paired-end - Version 2"; catalog pipeline_version empty). Dry run, clean: 2 replicates, 40.1 GiB
+into `work_fetch/ENCSR921NMD/base`: rep1 unfiltered ENCFF162YGR 13.52 GiB + filtered ENCFF538GKX
+11.27 GiB; rep2 unfiltered ENCFF371IMB 8.35 GiB + filtered ENCFF299TOZ 6.94 GiB. No published
+fragment length in the catalog for these files. The tool gained `--file-status` (default
+released). The successor ENCSR000EOT is REJECTED; its candidate files moved to
+`work_rejected/ENCSR921NMD_from_ENCSR000EOT/`. The row's EIGHT measurement ids (pooled base,
+br1, br2, three depth arms, nodedup, mapq0) are in `eic_audit/affected_measurements.tsv`.
+Staging waits for the 2018 file-pair diagnosis (Fir job 12102122). The running build
+30817556_113 is untouched; the coordinator cancels it after this row is staged, counted and fit.

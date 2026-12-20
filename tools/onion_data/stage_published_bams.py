@@ -111,7 +111,7 @@ def read_catalog(path, experiment) -> list[dict]:
     return rows
 
 
-def pick(rows, bio_rep, output_type, assembly, pipeline_version) -> dict:
+def pick(rows, bio_rep, output_type, assembly, pipeline_version, status="released") -> dict:
     """The one released BAM of this replicate, output type and pipeline version. Refuses on 0 or
     2+, because a silent choice here would stage a different experiment under the same name."""
     hits = [r for r in rows
@@ -119,10 +119,10 @@ def pick(rows, bio_rep, output_type, assembly, pipeline_version) -> dict:
             and r["output_type"] == output_type
             and r["assembly"] == assembly
             and r["bio_reps"] == bio_rep
-            and r["status"] == "released"
+            and r["status"] == status
             and r["pipeline_version"] == pipeline_version]
     if len(hits) != 1:
-        die(f"bio_rep {bio_rep} {output_type} {assembly} {pipeline_version}: expected 1 released "
+        die(f"bio_rep {bio_rep} {output_type} {assembly} {pipeline_version!r}: expected 1 {status} "
             f"file, found {len(hits)}: {[h['file'] for h in hits]}. Staging stopped; nothing was "
             f"written. Check the catalog before you relax any of these filters.")
     return hits[0]
@@ -205,18 +205,18 @@ def pooled_frag_len(reps) -> int | None:
     return int(round(sum(float(v) for v in vals) / len(vals)))
 
 
-def plan(rows, assembly, pipeline_version) -> list[dict]:
+def plan(rows, assembly, pipeline_version, status="released") -> list[dict]:
     """One entry per biological replicate, in replicate-number order; rep<k> is the k-th."""
     bios = sorted({r["bio_reps"] for r in rows
                    if r["file_format"] == "bam" and r["assembly"] == assembly
-                   and r["pipeline_version"] == pipeline_version and r["status"] == "released"},
+                   and r["pipeline_version"] == pipeline_version and r["status"] == status},
                   key=lambda b: int(b))
     if not bios:
-        die(f"no released {assembly} BAMs at pipeline version {pipeline_version}")
+        die(f"no {status} {assembly} BAMs at pipeline version {pipeline_version!r}")
     out = []
     for k, bio in enumerate(bios, start=1):
-        unf = pick(rows, bio, UNFILTERED, assembly, pipeline_version)
-        fil = pick(rows, bio, FILTERED, assembly, pipeline_version)
+        unf = pick(rows, bio, UNFILTERED, assembly, pipeline_version, status)
+        fil = pick(rows, bio, FILTERED, assembly, pipeline_version, status)
         out.append({"rep": k, "bio_rep": int(bio), "unfiltered": unf, "filtered": fil,
                     "published_qc": published_qc(fil), **replicate_facts(rows, bio)})
     return out
@@ -234,6 +234,10 @@ def main(argv=None):
                    help="dnase (default) or chip: the ChIP route writes chip-seq-pipeline2's "
                         "arm.json (MAPQ 30, the row's assay) and measures run type and read length "
                         "from the fetched BAM")
+    p.add_argument("--file-status", default="released",
+                   help="catalog status of the files to stage. 'archived' only by PI ruling: the "
+                        "named experiment's own 2018 ENCODE3 alignments (D249, D250), whose "
+                        "catalog pipeline_version is empty, so pass --pipeline-version ''")
     p.add_argument("--dry-run", action="store_true", help="print the plan; download nothing")
     p.add_argument("--force", action="store_true", help="restage over an existing ALIGN_DONE")
     p.add_argument("--substitute-experiment", default=None, metavar="ENCSRxxxxxx",
@@ -263,7 +267,7 @@ def main(argv=None):
                 "--substitution-difference. A substitution that does not say why it is the same "
                 "track, and what differs, is not reviewable a year from now.")
         log(f"SUBSTITUTION: the build list names {exp}; taking alignments from {src_exp}")
-    reps = plan(read_catalog(a.catalog, src_exp), a.assembly, a.pipeline_version)
+    reps = plan(read_catalog(a.catalog, src_exp), a.assembly, a.pipeline_version, a.file_status)
     total = sum(int(r[k]["file_size"]) for r in reps for k in ("unfiltered", "filtered"))
     log(f"{exp} row {a.row}: {len(reps)} replicate(s), {total / 2**30:.1f} GiB into {out}")
     for r in reps:
@@ -368,6 +372,8 @@ def main(argv=None):
             "bio_rep": r["bio_rep"],
             "unfiltered": {k: r["unfiltered"][k] for k in ("file", "md5", "file_size")},
             "filtered": {k: r["filtered"][k] for k in ("file", "md5", "file_size")},
+            "encode_pipeline": r["filtered"].get("pipeline", ""),
+            "file_status": a.file_status,
             "assembly": a.assembly} for r in reps},
         "notes": CHIP_NOTES if chip else ("ENCODE's own released alignments, fetched not rebuilt (D180/D196). Per "
                   "align_views.py: base, the three depth arms, nodedup and signal are built from "
