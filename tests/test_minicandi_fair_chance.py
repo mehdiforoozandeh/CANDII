@@ -47,8 +47,14 @@ def tables(tmp_path_factory):
     return td
 
 
+# Provenance keys, not results. `dropped_defective` joined the summary in t403 (a7177f36,
+# 2026-12-03), long after BASE_SHA, and records which defective files the dataset skipped; it
+# is not part of what chunk FC must leave unchanged.
+_PROVENANCE = ("wall_seconds", "git_sha", "host", "dropped_defective")
+
+
 def _strip(d: dict) -> dict:
-    return {k: v for k, v in d.items() if k not in ("wall_seconds", "git_sha", "host")}
+    return {k: v for k, v in d.items() if k not in _PROVENANCE}
 
 
 def _log(out: Path) -> list:
@@ -70,12 +76,15 @@ def test_default_off_is_bit_identical_to_the_tree_before(tables, tmp_path):
     spec.loader.exec_module(before)
     a = T.train(dict(SMALL), tables, 0, tmp_path / "now", log_every=1)
     b = before.train(dict(SMALL), tables, 0, tmp_path / "before", log_every=1)
-    assert _strip(a) == _strip(b) and "heldout" not in a
+    # One assert per comparison: `and` would short-circuit and leave the rest unexercised.
+    assert _strip(a) == _strip(b)
+    assert "heldout" not in a
     assert _log(tmp_path / "now") == _log(tmp_path / "before")
     assert not any("heldout_loss" in r or "exclude_rejections" in r for r in _log(tmp_path / "now"))
     sa = torch.load(tmp_path / "now" / "ckpt.pt", weights_only=False)["state_dict"]
     sb = torch.load(tmp_path / "before" / "ckpt.pt", weights_only=False)["state_dict"]
-    assert sa.keys() == sb.keys() and all(torch.equal(sa[k], sb[k]) for k in sa)
+    assert sa.keys() == sb.keys()
+    assert all(torch.equal(sa[k], sb[k]) for k in sa)
 
 
 def test_heldout_batches_are_the_same_for_every_run_seed(tables, tmp_path):
