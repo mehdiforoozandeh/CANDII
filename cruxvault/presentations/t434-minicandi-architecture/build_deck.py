@@ -47,6 +47,7 @@ BF, DG = S + "sources/blendfix_RESULT.md", S + "sources/diagnosis_RESULT.md"
 HS = S + "sources/heightshift_DIAGNOSIS.md"
 DEC, LOG, STATE = (S + f"sources/longrun_{n}.md" for n in ("DECISIONS", "LOG", "STATE"))
 RISK, MAXC, BOARDS = "results/t434/BLIND_RISK_CHECKS.md", "results/t434/MAX_RECIPE_COMPARISON.md", "results/t434/boards/BOARDS.md"
+CLR = "results/t434/leads/coarse-loss/RESULT.md"      # the coarse-scale loss lead's primary record
 
 A = json.loads(text(S + "arch.json"))
 K, P = A["const"], A["pipeline"]
@@ -164,10 +165,16 @@ ENZQ = "Training was never the constraint: 16 becoming 30 against a threshold of
 ENTQ = "at least 3 validation tracks with pseudoreplicate halves from at least 3 cells, at least 5 training tracks"
 # The coarse-scale loss, re-read as trained at the same seed after training was shown to be
 # deterministic, and the narrowed height rule that allows that reading.
-CL1 = "broad-active gain restored to +0.0192 / +0.0233 / +0.0218 at 25 bp / 1 kb"
-CL2 = "/ 5 kb (13 experiments, paired SE 0.005 to 0.007), larger than the baseline's whole across-seed"
-CL3 = "spread of 0.0148; sharp-mark squared error worse by +34% to +46% and now REAL, not an artefact."
-CL4 = "Board tied either way, 0.279 against 0.280."
+CL25 = "| broad active | 13 | 25 bp | +0.0219 | +0.0192 | 0.0047 | 11 / 2 |"
+CL1K = "| broad active | 13 | 1 kb | +0.0255 | +0.0233 | 0.0067 | 11 / 2 |"
+CL5K = "| broad active | 13 | 5 kb | +0.0194 | +0.0218 | 0.0072 | 10 / 3 |"
+CLSH = "| sharp active | 12 | +34.2% | +36.7% | 11.2% |"
+CLO5 = "promoters +39.8%, gene bodies +35.7%, enhancers +46.1%, top 1% of observed bins +33.4%, top 1% of"
+CLSP = "the three baseline seeds differ from each other by at most 0.0148 at any scale, while"
+CLBD = "seed 0 alone 0.272, the mean of three seeds 0.280, the coarse arm 0.279."
+CLHT = "run's peaks are 1.34 to 1.35 times taller than baseline seed 0's"
+CLDC = "The term's broad-mark gain is about 43% rank ordering and about 57% height."
+CLCOST = "The cost of +34% to +46% in squared error on the 12 sharp active"
 HPQ = "ONE validation experiment carrying a quarter of the score with a seed SD of 0.1054,"
 HPN = "which is why the noise is 0.0209 and not 0.0027"
 num = {  # numbers the figures and animations draw (render code formats them)
@@ -226,13 +233,17 @@ t = {
     "xc_mi": QR("median + interquartile range -0.0082", "-0.0082"),
     "xc_below_lo": QR(XCBQ, "0.039"), "xc_below_hi": QR(XCBQ, "0.043"),
     "xc_add_lo": QR(XCAQ, "+0.035"), "xc_add_hi": QR(XCAQ, "+0.044"),
-    "cl_25": Q(STATE, CL1, "+0.0192"), "cl_1kb": Q(STATE, CL1, "+0.0233"), "cl_5kb": Q(STATE, CL1, "+0.0218"),
-    "cl_kb1": Q(STATE, CL1, "1 kb"), "cl_kb5": Q(STATE, CL2, "5 kb"),
-    "cl_n": Q(STATE, CL2, "13"), "cl_se_lo": Q(STATE, CL2, "0.005"), "cl_se_hi": Q(STATE, CL2, "0.007"),
-    "cl_spread": Q(STATE, CL3, "0.0148"), "cl_mse_lo": Q(STATE, CL3, "+34%"), "cl_mse_hi": Q(STATE, CL3, "+46%"),
-    "cl_board_arm": Q(STATE, CL4, "0.279"), "cl_board_base": Q(STATE, CL4, "0.280"),
-    "cl_rank_share": Q(STATE, "the broad gain is ~40%", "40"),
-    "cl_height_share": Q(STATE, "rank ordering and ~60% peak height, both the term's doing.", "60"),
+    "cl_25": Q(CLR, CL25, "+0.0192"), "cl_1kb": Q(CLR, CL1K, "+0.0233"), "cl_5kb": Q(CLR, CL5K, "+0.0218"),
+    "cl_kb1": Q(CLR, CL1K, "1 kb"), "cl_kb5": Q(CLR, CL5K, "5 kb"),
+    "cl_n": Q(CLR, CL25, "13"), "cl_se_lo": Q(CLR, CL25, "0.0047"), "cl_se_hi": Q(CLR, CL5K, "0.0072"),
+    "cl_spread": Q(CLR, CLSP, "0.0148"),
+    "cl_mse_lo": Q(CLR, CLCOST, "+34%"), "cl_mse_hi": Q(CLR, CLCOST, "+46%"),
+    "cl_sharp_n": Q(CLR, CLSH, "12"), "cl_sharp_mse": Q(CLR, CLSH, "+36.7%"), "cl_sharp_se": Q(CLR, CLSH, "11.2%"),
+    "cl_prom": Q(CLR, CLO5, "+39.8%"), "cl_gene": Q(CLR, CLO5, "+35.7%"), "cl_enh": Q(CLR, CLO5, "+46.1%"),
+    "cl_obs1": Q(CLR, CLO5, "+33.4%"), "cl_pred1": Q(CLR, "predicted bins +38.0%.", "+38.0%"),
+    "cl_height_lo": Q(CLR, CLHT, "1.34"), "cl_height_hi": Q(CLR, CLHT, "1.35"),
+    "cl_board_seed0": Q(CLR, CLBD, "0.272"), "cl_board_base": Q(CLR, CLBD, "0.280"), "cl_board_arm": Q(CLR, CLBD, "0.279"),
+    "cl_rank_share": Q(CLR, CLDC, "43"), "cl_height_share": Q(CLR, CLDC, "57"),
     "hp_noise": Q(STATE, "a gain of 1.0730 seed noise against a pre-written threshold", "1.0730"),
     "hp_thresh": QR("1.072971650657464 seed noise against the pre-written threshold of 2", "2"),
     "hp_acc_sd": Q(STATE, HPQ, "0.1054"),
@@ -278,6 +289,8 @@ QR("The height-matching rule is NARROWED to comparisons ACROSS DIFFERENT SEEDS",
 QR("Same-seed comparisons are read as trained with no height correction", "as trained")
 Q(STATE, "VERDICT UNCHANGED: no recipe change, now on a measured", "UNCHANGED")
 QR("It gained correlation in ALL FOUR mark groups", "ALL FOUR")
+Q(CLR, "Under determinism the coarse term produced that", "determinism")
+Q(CLR, "correction to +0.008 recorded in", "+0.008")
 t = {k: str(v) for k, v in t.items()}
 
 src_path = HERE / "deck_src.html"
