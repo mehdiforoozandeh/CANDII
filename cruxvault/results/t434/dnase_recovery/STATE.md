@@ -214,3 +214,76 @@ has been blurring our own comparisons.
 **The recipe itself is unchanged by anything found here**: three-seed arithmetic mean, the
 run-type tag cap, the mean-matched blend with the neighbour-cell ridge at model share 0.25, and
 no shrinkage.
+
+---
+
+# 2026-12-20, execution session: two facts checked on the clusters change the route
+
+Both were read from the clusters today, after the approval. Neither was known when the plan was
+written. Neither is a reason to stop; both change what the work costs.
+
+## FACT 1: Fir has NO DNase alignment stack. The 28-day route needs it built first.
+
+The approval sends ENCSR921NMD and ENCSR191FOV to Fir's 28-day partition. Fir does have one:
+`cpubase_bycore_b6`, 28 days, BY CORE, so a 16-core job is billed 16 cores and not a whole node.
+That part holds. What does NOT hold is the assumption that the pipeline could run there. Read on
+Fir on 2026-12-20, every path by `ls`:
+
+| what the DNase route needs | Nibi | Fir |
+|---|---|---|
+| kit | `/project/def-maxwl/mforooz/onion_kit/T434C23b`, 158 MB | ABSENT |
+| build list | `/project/def-maxwl/mforooz/ONION/eic/build_list.tsv` | ABSENT (`ONION/eic/` holds only `published/`) |
+| ENCODE file catalog | `ONION/catalog/encode/files.tsv`, 81 MB | not checked, assume absent |
+| pipeline image + release tarball | `ONION/pipelines/dnase/`, 1.19 GB sif | ABSENT (`ONION/pipelines/` does not exist) |
+| unpacked references | `/scratch/mforooz/onion/pipelines/dnase/refs`, 8.0 GB | ABSENT |
+| Caper venv (`build_row.sh` sources `$EIC/caper_venv`) | `/project/def-maxwl/mforooz/EIC_REPRO/003_pipeline/caper_venv`, 560 MB | ABSENT (`EIC_REPRO/` does not exist on Fir at all) |
+| Cromwell and womtool jars | `~/.caper/{cromwell,womtool}_jar`, 253 MB + 176 MB | ABSENT (`~/.caper` does not exist) |
+| the reads | ENCSR921NMD: 8 files, 17 GB, verified | ABSENT (`/scratch/mforooz/onion/fastq/` holds only ENCSR000JGO) |
+
+So every accessibility alignment this project has ever run, ran on Nibi. Standing the stack up on
+Fir is a real task, not a flag. Most of it can be REBUILT from the internet on a Fir login node
+rather than moved between clusters, which is the cheap route: `fastq_dnase.py setup` pulls the
+image, the release tarball and the ENCODE4 reference set ENCSR083JOX itself, and the two jars are
+public downloads. Only the reads need Globus, and even those can be re-fetched from the portal.
+`build_row.sh` hardcodes the Caper venv path, so Fir needs its own venv at a path the script can
+find. Fir's `/project` is at 4,983,000 of 5,000,000 FILES, so nothing large or file-heavy goes
+there; `/scratch` on Fir is at 704k of 1,000k files and 7.6 of 19 TB, which is room.
+
+## FACT 2: the portal has BOTH replicates of BOTH fetch experiments, released, on GRCh38
+
+Read from `nibi:/project/def-maxwl/mforooz/ONION/catalog/encode/files.tsv`, which is the ENCODE
+file catalog this project already keeps. Filtering to BAMs of the two experiments:
+
+| experiment | bio rep | unfiltered alignment | filtered alignment | pipeline | status |
+|---|---|---|---|---|---|
+| ENCSR275ICP | 1 | ENCFF352ZON, 13.95 GB | ENCFF206ALY, 8.01 GB | DNase-seq pipeline 3.0.0-alpha.2 | released |
+| ENCSR275ICP | 2 | ENCFF574XOG, 20.09 GB | ENCFF291ZMA, 8.86 GB | DNase-seq pipeline 3.0.0-alpha.2 | released |
+| ENCSR269SIA | 1 | ENCFF910NWW, 24.67 GB | ENCFF989WNS, 13.95 GB | DNase-seq pipeline 3.0.0-alpha.2 | released |
+| ENCSR269SIA | 2 | ENCFF381UWT, 21.61 GB | ENCFF671CNQ, 7.95 GB | DNase-seq pipeline 3.0.0-alpha.2 | released |
+
+**This corrects D193 point (1) on one count.** D193 recorded ENCSR275ICP as "one released file,
+biological replicate 2 only". That is true of the PI's corpus store, whose manifest cites
+ENCFF291ZMA, which is indeed replicate 2's FILTERED alignment. It is NOT true of the portal: both
+replicates have released GRCh38 unfiltered and filtered alignments. The rest of D193 point (1)
+stands untouched -- the store is still unusable, because it holds binned 25 bp counts and no
+alignment, and its provenance anchors are gone. The fetch route was never in doubt; what changes
+is that it can produce `br1`, `br2` and `pooled`, which rows 132 and 396 all ask for.
+
+**Pipeline version, stated plainly because it is a comparability claim.** These files were made
+by `DNase-seq pipeline 3.0.0-alpha.2`. We run `v3.0.0`. Same major release and the same pipeline
+generation, which is the test D180 applied, but it is an alpha tag and not our exact tag. The
+reproduce-the-published-track check (our regenerated filtered BAM against the portal's) is the
+measurement that settles whether that difference matters, and it is already part of the route.
+
+Download volume for the fetch route, to Nibi `/scratch`: 119.1 GB in 8 files.
+
+## How the fetch route plugs in, read from the code
+
+`fastq_dnase.py:756` skips the align step when the run directory holds `ALIGN_DONE`.
+`align_views.py:1512-1520` then requires `ALIGN_DONE` and `arm.json`, and builds its sources as
+`{"kind": "bam", "path": <rundir>/rep<k>.filtered.bam, "unfiltered": <rundir>/rep<k>.unfiltered.bam}`.
+`align_views.py:744` re-runs our own filter on the unfiltered BAM for the base view, and 805-820
+do the same for each counterfactual arm. So staging means writing, into
+`/scratch/mforooz/onion/work/<experiment>/base/`: `rep<k>.unfiltered.bam`, `rep<k>.filtered.bam`,
+`arm.json` and `ALIGN_DONE`. Then `build_row.sh` runs unchanged: its align step skips, its views
+step does the work. No workflow code changes, which is what D180 asked for.
