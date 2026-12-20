@@ -1,0 +1,37 @@
+accessibility_only       count_crps                                     anc=1.1686 plain=1.1478 sd=0.0602 [1.1130,1.2173] z=0.3
+accessibility_only       count_crps_oracle_scaled                       anc=1.1013 plain=1.0956 sd=0.0518 [1.0646,1.1554] z=0.1
+accessibility_only       count_crps_scale_error                         anc=0.0673 plain=0.0522 sd=0.0085 [0.0462,0.0619] z=1.8
+accessibility_only       count_crps_skill_vs_position_average           anc=0.2187 plain=0.2395 sd=0.0602 [0.1700,0.2743] z=-0.3
+accessibility_only       pit_deviation_pooled                           anc=0.0561 plain=0.0601 sd=0.0035 [0.0561,0.0622] z=-1.2
+accessibility_only       pit_deviation_worst_stratum                    anc=0.1455 plain=0.1370 sd=0.0169 [0.1267,0.1565] z=0.5
+accessibility_only       predicted_over_replicate_variance              anc=3.2331 plain=3.5644 sd=1.0317 [2.6953,4.7046] z=-0.3
+predicted_control        count_crps                                     anc=0.8100 plain=0.8348 sd=0.0133 [0.8196,0.8437] z=-1.9
+predicted_control        count_crps_oracle_scaled                       anc=0.8100 plain=0.8215 sd=0.0167 [0.8032,0.8359] z=-0.7
+predicted_control        count_crps_scale_error                         anc=-0.0001 plain=0.0134 sd=0.0048 [0.0078,0.0163] z=-2.8
+predicted_control        count_crps_skill_vs_position_average           anc=0.2953 plain=0.2704 sd=0.0133 [0.2615,0.2856] z=1.9
+predicted_control        pit_deviation_pooled                           anc=0.0133 plain=0.0199 sd=0.0048 [0.0144,0.0228] z=-1.4
+predicted_control        pit_deviation_worst_stratum                    anc=0.0423 plain=0.0825 sd=0.0355 [0.0560,0.1229] z=-1.1
+predicted_control        predicted_over_replicate_variance              anc=1.0765 plain=0.9364 sd=0.0074 [0.9280,0.9419] z=18.9
+predicted_over_replicate_variance_robust median_of_targets                              anc=1.8998 plain=2.1151 sd=0.2127 [1.8954,2.3201] z=-1.0
+predicted_over_replicate_variance_robust ratio_of_means                                 anc=5.2921 plain=5.1785 sd=0.7146 [4.6984,5.9997] z=0.2
+r_spec                   counts_log1p                                   anc=0.3651 plain=0.3707 sd=0.0018 [0.3688,0.3724] z=-3.1
+specific_variance_recovered_above_noise counts_log1p                                   anc=0.5106 plain=0.5082 sd=0.0087 [0.4983,0.5144] z=0.3
+--- top level
+correction_crps_depth_only                     anc=1.0304 plain=1.0304 sd=0.0000 [1.0304,1.0304] z=0.0 n=102
+correction_crps_model                          anc=0.8364 plain=0.8073 sd=0.0128 [0.7978,0.8219] z=2.3 n=102
+correction_crps_model_oracle_scaled            anc=0.8121 plain=0.7873 sd=0.0095 [0.7795,0.7979] z=2.6 n=102
+correction_crps_pseudoreplicate_floor          anc=0.9351 plain=0.9351 sd=0.0000 [0.9351,0.9351] z=0.0 n=102
+correction_gap_closed_vs_depth_only_never_trained anc=2.5217 plain=3.0543 sd=0.1981 [2.8256,3.1719] z=-2.7 n=102
+count_crps                                     anc=1.3366 plain=1.2919 sd=0.0402 [1.2578,1.3363] z=1.1 n=43
+count_crps_oracle_scaled                       anc=1.2328 plain=1.2098 sd=0.0108 [1.2022,1.2221] z=2.1 n=43
+count_crps_scale_error                         anc=0.1038 plain=0.0821 sd=0.0297 [0.0556,0.1142] z=0.7 n=43
+count_crps_skill_vs_position_average           anc=0.2260 plain=0.2707 sd=0.0402 [0.2263,0.3047] z=-1.1 n=43
+depth_law_abs_log2_error_never_trained         anc=0.2174 plain=0.1951 sd=0.0346 [0.1609,0.2300] z=0.6 n=102
+pit_deviation_pooled                           anc=0.0462 plain=0.0431 sd=0.0074 [0.0368,0.0513] z=0.4 n=43
+pit_deviation_worst_stratum                    anc=0.1103 plain=0.0991 sd=0.0020 [0.0973,0.1013] z=5.5 n=43
+predicted_over_replicate_variance              anc=4.1754 plain=4.2402 sd=0.4470 [3.8383,4.7216] z=-0.1 n=43
+subset_pairs_gap_closed                        anc=1.5972 plain=1.6715 sd=0.0389 [1.6291,1.7056] z=-1.9 n=516
+n_targets 43
+n_regions 256
+regime leave_one_assay_out
+noise_floor pseudoreplicate_halves
