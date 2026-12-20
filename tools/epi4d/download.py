@@ -43,8 +43,13 @@ def fetch(row, dl_dir) -> dict:
     want_bytes = int(row["bytes"]) if str(row.get("bytes", "")).isdigit() else None
     for attempt in (1, 2):
         t0 = time.time()
-        r = subprocess.run(["curl", "-fsSL", "--retry", "3", "-A", "generic-client", "-o",
-                            dst + ".part", row["url"]])
+        if os.path.exists(dst + ".part"):
+            os.remove(dst + ".part")
+        # IHEC closes long transfers (curl 18, 2026-12-20): retry every error and resume the
+        # partial file (-C -); the md5 below still decides
+        r = subprocess.run(["curl", "-fsSL", "--retry", "8", "--retry-all-errors", "--retry-delay",
+                            "15", "-C", "-", "-A", "generic-client", "-o", dst + ".part",
+                            row["url"]])
         wall = time.time() - t0
         if r.returncode != 0:
             continue
