@@ -9,10 +9,10 @@ Branch exp/t434-final-recipe (PR 88, the PI merges). Blind hold LIFTED (D172).
 
 ### The recipe is SETTLED and IN CODE (e6a393ae, 824fa839)
 Three-seed mean; run-type tag cap (30 M single-end/mixed ChIP, 60 M paired ChIP, 50 M
-accessibility); mean-matched blend with the neighbour-cell ridge at model share
-0.25; NO SHRINKAGE. recipe_v2.json sha256 ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f,
-`fits` map EMPTY, so D97 holds. Deck 30 slides, verified. Training is DETERMINISTIC at a fixed
-seed. The search run was a TIE; the retrain runs the UNCHANGED configuration.
+accessibility); mean-matched blend with the neighbour-cell ridge at model share 0.25; NO
+SHRINKAGE. recipe_v2.json sha256 ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f,
+`fits` map EMPTY, so D97 holds. Deck 30 slides + a PDF. Training is DETERMINISTIC at a fixed seed.
+The search run was a TIE; the retrain runs the UNCHANGED configuration.
 
 ### THE REGRESSION DISSOLVED, AND REVERSED (D183, D190, in LOG.md)
 The organizers' all-45 statistic was computed on every board run and nobody read it. Recipe v1
