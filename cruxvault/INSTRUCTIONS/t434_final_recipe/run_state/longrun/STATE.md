@@ -49,19 +49,19 @@ fits, never the total (my own error, D206). Across 11 builds the 36 bp rate span
 per million pairs. The probe's 1,238 used different flags, node and library: never average it in.
 
 ## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE 36 bp replicate
-THREE OF FOUR FASTER ROUTES ARE CLOSED. Solar: same 7-day ceiling, proven three ways (D199).
-Chunking: the aligner seeds its generator ONCE PER PROCESS and consumes it sequentially, so chunk
-boundaries change which repeat copy every multi-mapping read lands at (D200). More cores: `bwa
-sampe` has no threading option (D200). RESUME does not work today either, proven by the live build
-re-running 69 min of finished work on its third attempt, but it CAN be made to work with a small
-config change, now being built and PROVEN by killing a small build and showing a cache hit (D201).
-PI RULING D202: AN OVERNIGHT WATCHER MAY LAUNCH IT WITHOUT WAKING HIM, AND MAY RESUBMIT A
-NODE FAULT ONCE (never twice, and never anything that is not a node fault). COMMIT IT ONLY WHEN BOTH LAND: proven resume, and the live build's clean in-pipeline rate.
-TWO BREAK-EVEN RATES, from the catalog (D203): the under-4.5-day
-condition PASSES BELOW 1,003.7 s per million pairs; the 7-day ceiling BREAKS ABOVE 1,561.3. Of our
-eleven measured rates SEVEN PASS, FOUR FAIL. Resumption is disproved at scale: 1,545 caching
-records on the whole cluster, ZERO hits, and the fix is in the code but OFF and used by no run,
-so it needs a build deliberately run twice. The rate arrives late 2026-12-20 at the earliest. Neither is on the critical path; the two cheap builds land first.
+IT IS A TRAINING EXPERIMENT (D208), one of 34, NOT the validation one: it touches neither the
+entry rule nor the headline count. We routed it all day as if the dataset depended on it.
+ALL FOUR FASTER ROUTES CLOSED (D199, D200, D201). RESUMPTION IS NOW PROVED ON DISK (D207): a
+build killed by its time limit resumed and reused exactly the 8 calls it had finished, the
+aligner among them; a completed one hit 15 of 15. Behind a switch, OFF by default, live builds
+untouched. File count a non-issue, a resubmission nearly free (hits soft-link), but a first run
+parks 400-500 GB and its I/O on the shared filesystem, UNMEASURED.
+THE RATE IS MEASURED, NOT WAITED FOR: 1,485.4 s per million pairs over five consecutive batches,
+spread 1,423 to 1,549. NEAR THE BAD END of our 361-to-1,582 range: it removes the hope. That is
+6.66 days of alignment alone and about 169 h overall AGAINST A 168 H CEILING, so D202(A)'s
+second condition FAILS and the build STAYS HELD. THE ONE LIVE ROUTE (D208): 169 does not fit in
+168 for ONE job but may for TWO, since resumption frees a build from one reservation. It turns
+on whether a kill MID-CALL leaves useful state; if that call simply restarts, the route is dead.
 
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
