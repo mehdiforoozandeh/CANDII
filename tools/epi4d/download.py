@@ -41,15 +41,15 @@ def fetch(row, dl_dir) -> dict:
                 "attempts": 0, "skipped": True}
     os.makedirs(dl_dir, exist_ok=True)
     want_bytes = int(row["bytes"]) if str(row.get("bytes", "")).isdigit() else None
-    for attempt in (1, 2):
+    # IHEC closes long transfers (curl 18) and serves no byte ranges (Accept-Ranges: none), so a
+    # failed transfer restarts from the first byte: up to 4 transfers, at most 2 md5 mismatches
+    bad = 0
+    for attempt in (1, 2, 3, 4):
         t0 = time.time()
         if os.path.exists(dst + ".part"):
             os.remove(dst + ".part")
-        # IHEC closes long transfers (curl 18, 2026-12-20): retry every error and resume the
-        # partial file (-C -); the md5 below still decides
         r = subprocess.run(["curl", "-fsSL", "--retry", "8", "--retry-all-errors", "--retry-delay",
-                            "15", "-C", "-", "-A", "generic-client", "-o", dst + ".part",
-                            row["url"]])
+                            "15", "-A", "generic-client", "-o", dst + ".part", row["url"]])
         wall = time.time() - t0
         if r.returncode != 0:
             continue
@@ -61,7 +61,10 @@ def fetch(row, dl_dir) -> dict:
             return {"file": name, "bytes": os.path.getsize(dst), "wall_s": round(wall, 2),
                     "md5_ok": True, "attempts": attempt, "skipped": False}
         os.remove(dst)
-    raise RuntimeError(f"{name}: download or md5 failed twice")
+        bad += 1
+        if bad == 2:
+            break
+    raise RuntimeError(f"{name}: download or md5 failed ({bad} md5 mismatches in 4 transfers)")
 
 
 def main(argv=None) -> int:

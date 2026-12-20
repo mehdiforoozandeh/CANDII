@@ -11,6 +11,8 @@
 # path unpacks that tar of the same tree (same absolute path, so no relocation) before it starts.
 # Second pass: EPI4D_UNITS (units file) and EPI4D_CATALOGUE (catalogue dir), both relative to the
 # kit, and EPI4D_FRAGLENS (absolute path) override the first-pass defaults.
+# EPI4D_POOL=fetch|count runs tools/epi4d_build/encode_pool.py instead (<unit list> = the pool's
+# queue.tsv; EPI4D_POOL_HOURS = the job's wall time in hours; EPI4D_STREAMS = fetch streams).
 set -uo pipefail
 KIT=${1:?kit}; CFG=${2:?config}; LIST=${3:?unit list}; PAR=${4:-3}; KEEP=${5:-}
 IDX=${SLURM_ARRAY_TASK_ID:?not an array task}
@@ -47,6 +49,11 @@ fi
 [ $rc -eq 0 ] || { echo "encode_job.sh: conda activate $E4_ENV_COUNTS failed" >&2; exit 2; }
 export PYTHONPATH="$KIT/tools" EPI4D_CODE_COMMIT=$(basename "$KIT")
 echo "== epi4d_encode task $IDX job ${SLURM_JOB_ID:-} restart ${SLURM_RESTART_COUNT:-0} host $(hostname) $(date -u +%FT%TZ)"
+if [ -n "${EPI4D_POOL:-}" ]; then  # fetch or count pool task: <unit list> is the pool queue.tsv
+  python "$KIT/tools/epi4d_build/encode_pool.py" "$EPI4D_POOL" --kit "$KIT" --queue "$LIST" \
+    --pool "$(dirname "$LIST")" --par "$PAR" ${EPI4D_STREAMS:+--streams "$EPI4D_STREAMS"}
+  rc=$?; echo "== pool $EPI4D_POOL end rc=$rc $(date -u +%FT%TZ)"; exit $rc
+fi
 if [ "${EPI4D_GATE:-0}" = 1 ]; then  # gate (b) on a kept measurement: <unit list> holds measurement ids
   MID=$(sed -n "$((IDX + 1))p" "$LIST")
   STATUS=$(python3 -c "import json;c=json.load(open('$CFG'));print(c.get('status_root') or c['root'])")

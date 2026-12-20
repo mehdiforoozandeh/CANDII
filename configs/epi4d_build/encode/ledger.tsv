@@ -164,69 +164,69 @@ E0161	fir	6	14656985676	planned
 E0162	fir	6	14411116615	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0163	fir	6	13775085252	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0164	fir	6	13669809218	planned
-E0165	fir	6	13127059151	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
-E0166	fir	6	12580545252	planned
-E0167	fir	6	12182203354	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0168	fir	6	12126135116	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
+E0165	fir	6	13127059151	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E0166	fir	6	12580545252	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E0167	fir	6	12182203354	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E0168	fir	6	12126135116	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
 E0169	fir	6	12027793757	planned
-E0170	fir	6	11909457971	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
-E0171	fir	6	11799120350	planned
-E0172	fir	6	11235573972	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0173	fir	6	11157863183	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
-E0174	fir	6	11028812015	planned
-E0175	fir	6	10950835189	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
+E0170	fir	6	11909457971	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E0171	fir	6	11799120350	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E0172	solar	6	11235573972	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0173	solar	6	11157863183	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0174	solar	6	11028812015	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0175	solar	6	10950835189	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0176	fir	6	10775151388	planned
 E0177	fir	6	10599288266	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0178	fir	6	10560661769	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0179	fir	6	10380329233	planned
-E0180	fir	6	10219247465	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
+E0179	solar	6	10380329233	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0180	solar	6	10219247465	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0181	fir	6	10123743814	planned
-E0182	fir	6	10088295552	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0183	fir	6	10062261566	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0184	fir	6	9993751609	planned
-E0185	fir	6	9985901139	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0186	fir	6	9979539704	planned
-E0187	fir	6	9947311246	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0188	fir	6	9823893472	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0189	fir	6	9803236765	planned
+E0182	solar	6	10088295552	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0183	solar	6	10062261566	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0184	solar	6	9993751609	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0185	solar	6	9985901139	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0186	solar	6	9979539704	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0187	solar	6	9947311246	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0188	solar	6	9823893472	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0189	solar	6	9803236765	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0190	fir	6	9533417361	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0191	fir	6	9514211886	planned
-E0192	fir	6	9509216566	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0191	solar	6	9514211886	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0192	solar	6	9509216566	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0193	fir	6	9466858607	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0194	fir	6	9398887320	planned
 E0195	fir	6	9267133632	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0196	fir	6	9262083966	planned
-E0197	fir	6	9208267576	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0197	solar	6	9208267576	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0198	fir	6	8972983203	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0199	fir	6	8859290365	planned
-E0200	fir	6	8847558596	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
+E0200	solar	6	8847558596	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0201	fir	6	8643156376	planned
 E0202	fir	6	8623041588	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0203	fir	6	8459736075	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0204	fir	6	8297207259	planned
-E0205	fir	6	8236723546	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
+E0205	solar	6	8236723546	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0206	fir	6	8223655276	planned
-E0207	fir	6	8096855792	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0207	solar	6	8096855792	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0208	fir	6	8033267383	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0209	fir	6	7791307052	planned
-E0210	fir	6	7655836565	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0211	fir	6	7632505064	planned
+E0210	solar	6	7655836565	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0211	solar	6	7632505064	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0212	fir	6	7619784782	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0213	fir	6	7104829854	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0214	fir	6	7013464220	planned
 E0215	fir	6	6974180125	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0216	fir	6	6906815666	planned
-E0217	fir	6	6703687996	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0217	solar	6	6703687996	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0218	fir	6	6572140282	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0219	fir	6	6446287856	planned
 E0220	fir	6	6395739507	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0221	fir	6	6216757098	planned
+E0221	solar	6	6216757098	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0222	fir	6	6080809878	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0223	fir	6	5941405375	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
+E0223	solar	6	5941405375	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0224	fir	6	5858928718	planned
-E0225	fir	6	5676443525	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
+E0225	solar	6	5676443525	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0226	fir	6	5609120355	planned
-E0227	fir	6	5400032824	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0227	solar	6	5400032824	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0228	fir	6	5386142743	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0229	fir	6	5365958158	planned
 E0230	fir	6	5299907135	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
@@ -248,57 +248,57 @@ E0245	fir	6	3514014351	moved from solar at hour 1.9 (Solar egress about 25 to 50
 E0246	fir	6	3350778168	planned
 E0247	fir	6	3338985238	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0248	fir	6	3325708416	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0249	fir	6	3215674610	planned
+E0249	solar	6	3215674610	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0250	fir	6	3209029549	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0251	fir	6	3188131115	planned
+E0251	solar	6	3188131115	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0252	fir	6	3185861297	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0253	fir	6	3149682476	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0254	fir	6	3113467127	planned
+E0254	solar	6	3113467127	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0255	fir	6	3094346590	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0256	fir	6	3068706149	planned
+E0256	solar	6	3068706149	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0257	fir	6	3016878907	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0258	fir	6	2981686248	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0259	fir	6	2953521847	planned
+E0259	solar	6	2953521847	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0260	fir	6	2910943292	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0261	fir	6	2892190800	planned
+E0261	solar	6	2892190800	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0262	fir	6	2879347528	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0263	fir	6	2878746848	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0264	fir	6	2847395472	planned
+E0264	solar	6	2847395472	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0265	fir	6	2831409128	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0266	fir	6	2810115906	planned
+E0266	solar	6	2810115906	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0267	fir	6	2733520063	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0268	fir	6	2604273240	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0269	fir	6	2599961723	planned
+E0269	solar	6	2599961723	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0270	fir	6	2468045769	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0271	fir	6	2417867201	planned
+E0271	solar	6	2417867201	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0272	fir	6	2403714622	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0273	fir	6	2386695428	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0274	fir	6	2384095528	planned
+E0274	solar	6	2384095528	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0275	fir	6	2363888770	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0276	fir	6	2346914480	planned
+E0276	solar	6	2346914480	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0277	fir	6	2248895340	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0278	fir	6	2168533947	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0279	fir	6	2100654973	planned
+E0279	solar	6	2100654973	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0280	fir	6	2052081969	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0281	fir	6	2032468046	planned
+E0281	solar	6	2032468046	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0282	fir	6	2018112793	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0283	fir	6	2009414107	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0284	fir	6	1997352518	planned
+E0284	solar	6	1997352518	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0285	fir	6	1991472104	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0286	fir	6	1961540307	planned
+E0286	solar	6	1961540307	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0287	fir	6	1961322347	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0288	fir	6	1950934694	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0289	fir	6	1943514231	planned
+E0289	solar	6	1943514231	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0290	fir	6	1922302138	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0291	fir	6	1916130171	planned
+E0291	solar	6	1916130171	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0292	fir	6	1915270289	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0293	fir	6	1894322172	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0294	fir	6	1875687109	planned
+E0294	solar	6	1875687109	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0295	fir	6	1869107662	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0296	fir	6	1844560817	planned
+E0296	solar	6	1844560817	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0297	fir	6	1710433085	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0298	fir	6	1630093047	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0299	fir	6	1603758977	planned
+E0299	solar	6	1603758977	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0300	fir	6	1199334899	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0301	fir	5	171269339919	planned
 E0302	fir	5	162982384244	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
@@ -325,77 +325,77 @@ E0322	fir	5	26881467772	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0323	fir	5	19959864651	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0324	fir	5	18089569697	planned
 E0325	fir	5	15626876060	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0326	fir	5	12270541809	planned
+E0326	fir	5	12270541809	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
 E0327	fir	5	11745456641	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0328	fir	5	11717567316	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0329	fir	5	10928245990	planned
+E0329	solar	5	10928245990	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0330	fir	5	9179005008	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0331	fir	5	8984754403	planned
+E0331	solar	5	8984754403	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0332	fir	5	8823652776	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0333	fir	5	8334432577	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0334	fir	5	8163878044	planned
-E0335	fir	5	7966750390	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0336	fir	5	7759966465	planned
+E0333	solar	5	8334432577	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0334	solar	5	8163878044	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0335	solar	5	7966750390	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0336	solar	5	7759966465	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0337	fir	5	7563144533	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0338	fir	5	7551994935	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0339	fir	5	7350746704	planned
-E0340	fir	5	7205362640	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0341	fir	5	7002271198	planned
+E0338	solar	5	7551994935	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0339	solar	5	7350746704	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0340	solar	5	7205362640	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0341	solar	5	7002271198	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0342	fir	5	6797603289	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0343	fir	5	6724691264	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0344	fir	5	6685685882	planned
-E0345	fir	5	6550533001	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0346	fir	5	6426473110	planned
+E0344	solar	5	6685685882	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0345	solar	5	6550533001	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0346	solar	5	6426473110	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0347	fir	5	6393946490	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0348	fir	5	6296918479	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0349	fir	5	6211763845	planned
-E0350	fir	5	6084202797	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0351	fir	5	6039069443	planned
+E0349	solar	5	6211763845	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0350	solar	5	6084202797	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0351	solar	5	6039069443	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0352	fir	5	5811109115	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0353	fir	5	5748973490	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0354	fir	5	5321217444	planned
+E0354	solar	5	5321217444	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0355	fir	5	5221344302	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0356	fir	5	4730848176	planned
-E0357	fir	5	4522193699	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0356	solar	5	4730848176	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0357	solar	5	4522193699	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0358	fir	5	4482268661	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0359	fir	5	4173948941	planned
+E0359	solar	5	4173948941	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0360	fir	5	4097549978	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0361	fir	5	4068571835	planned
+E0361	solar	5	4068571835	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0362	fir	5	4051255456	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0363	fir	5	3975356021	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0364	fir	5	3795464536	planned
+E0364	solar	5	3795464536	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0365	fir	5	3637880827	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0366	fir	5	3455258726	planned
+E0366	solar	5	3455258726	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0367	fir	5	3423641723	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0368	fir	5	3177569704	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0369	fir	5	3068061379	planned
+E0369	solar	5	3068061379	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0370	fir	5	3010438308	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0371	fir	5	2958481955	planned
+E0371	solar	5	2958481955	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0372	fir	5	2787078944	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0373	fir	5	2471698305	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0374	fir	5	2438745029	planned
+E0374	solar	5	2438745029	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0375	fir	5	2382399939	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0376	fir	5	2311942212	planned
+E0376	solar	5	2311942212	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0377	fir	5	2302826009	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0378	fir	5	2277313584	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0379	fir	5	2261393890	planned
+E0379	solar	5	2261393890	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0380	fir	5	2249733140	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0381	fir	5	2193068516	planned
+E0381	solar	5	2193068516	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0382	fir	5	2163299309	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0383	fir	5	2114329897	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0384	fir	5	2065769400	planned
+E0384	solar	5	2065769400	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0385	fir	5	2022109170	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0386	fir	5	1997264701	planned
+E0386	solar	5	1997264701	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0387	fir	5	1957916845	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0388	fir	5	1944306097	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0389	fir	5	1866236264	planned
+E0389	solar	5	1866236264	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0390	fir	5	1863030676	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0391	fir	5	1848909089	planned
+E0391	solar	5	1848909089	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0392	fir	5	1735373337	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0393	fir	5	1710351242	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0394	fir	5	1698327143	planned
+E0394	solar	5	1698327143	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0395	fir	5	1665201720	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0396	fir	5	1662507379	planned
+E0396	solar	5	1662507379	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0397	fir	5	1510480877	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0398	fir	5	1414145531	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E0399	fir	4	143307234459	planned
@@ -420,63 +420,63 @@ E0417	fir	4	17056164511	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0418	fir	4	16688924218	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E0419	fir	4	15132382997	planned
 E0420	fir	4	14486091913	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0421	fir	4	11570709548	planned
+E0421	solar	4	11570709548	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0422	fir	4	11557686251	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0423	fir	4	11232448857	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0424	fir	4	10599572728	planned
+E0424	solar	4	10599572728	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0425	fir	4	9775480947	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0426	fir	4	9390754639	planned
+E0426	solar	4	9390754639	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0427	fir	4	8785257682	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0428	fir	4	8684087837	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0429	fir	4	8380341189	planned
+E0429	solar	4	8380341189	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0430	fir	4	8218201760	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0431	fir	4	7923592478	planned
+E0431	solar	4	7923592478	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0432	fir	4	7593656990	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0433	fir	4	6628515001	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0434	fir	4	6343856570	planned
+E0434	solar	4	6343856570	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0435	fir	4	6172608196	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0436	fir	4	6007470202	planned
+E0436	solar	4	6007470202	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0437	fir	4	5598225425	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0438	fir	4	5505293078	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0439	fir	4	5503970262	planned
+E0439	solar	4	5503970262	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0440	fir	4	5225994420	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0441	fir	4	5162975875	planned
+E0441	solar	4	5162975875	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0442	fir	4	4449858822	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0443	fir	4	3961889374	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0444	fir	4	3748847176	planned
-E0445	fir	4	3223798914	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0446	fir	4	3135628536	planned
+E0444	solar	4	3748847176	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0445	solar	4	3223798914	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0446	solar	4	3135628536	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0447	fir	4	3022341338	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0448	fir	4	2706027348	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0449	fir	4	2643753669	planned
+E0449	solar	4	2643753669	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0450	fir	4	2412157651	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0451	fir	4	2403296501	planned
+E0451	solar	4	2403296501	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0452	fir	4	2332691056	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0453	fir	4	2298632890	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0454	fir	4	2159323691	planned
+E0454	solar	4	2159323691	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0455	fir	4	2023861074	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0456	fir	4	1999547580	planned
+E0456	solar	4	1999547580	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0457	fir	4	1902280749	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0458	fir	4	1834808923	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0459	fir	4	1821744996	planned
+E0459	solar	4	1821744996	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0460	fir	4	1795287001	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0461	fir	4	1783361528	planned
+E0461	solar	4	1783361528	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0462	fir	4	1718923687	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0463	fir	4	1696565995	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0464	fir	4	1667269273	planned
+E0464	solar	4	1667269273	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0465	fir	4	1631171912	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0466	fir	4	1604727206	planned
-E0467	fir	4	1579431556	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0466	solar	4	1604727206	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0467	solar	4	1579431556	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0468	fir	4	1521663333	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0469	fir	4	1504767950	planned
+E0469	solar	4	1504767950	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0470	fir	4	1448944241	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0471	fir	4	1258062169	planned
-E0472	fir	4	1231664158	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0471	solar	4	1258062169	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0472	solar	4	1231664158	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0473	fir	4	1204900963	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0474	fir	4	1183916159	planned
+E0474	solar	4	1183916159	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0475	fir	4	1152463588	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0476	fir	4	831706242	planned
-E0477	fir	4	563557136	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0476	solar	4	831706242	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0477	solar	4	563557136	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0478	fir	3	136141760150	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E0479	fir	3	106709040687	planned
 E0480	fir	3	105608074295	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
@@ -505,48 +505,48 @@ E0502	fir	3	14818182038	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0503	fir	3	14774235968	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E0504	fir	3	14272113499	planned
 E0505	fir	3	13224675621	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0506	fir	3	11885535509	planned
-E0507	fir	3	10692035317	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0506	fir	3	11885535509	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E0507	solar	3	10692035317	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0508	fir	3	9062795156	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0509	fir	3	8679679326	planned
+E0509	solar	3	8679679326	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0510	fir	3	8332889935	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0511	fir	3	7529122257	planned
-E0512	fir	3	7145189838	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0511	solar	3	7529122257	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0512	solar	3	7145189838	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0513	fir	3	7034504148	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0514	fir	3	6910293284	planned
-E0515	fir	3	6409146476	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0516	fir	3	6344930071	planned
-E0517	fir	3	5313000362	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0514	solar	3	6910293284	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0515	solar	3	6409146476	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0516	solar	3	6344930071	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0517	solar	3	5313000362	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0518	fir	3	5101616209	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0519	fir	3	5017140165	planned
+E0519	solar	3	5017140165	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0520	fir	3	4116377191	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0521	fir	3	4115087174	planned
-E0522	fir	3	3967794321	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0521	solar	3	4115087174	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0522	solar	3	3967794321	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0523	fir	3	3763082435	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0524	fir	3	3095998108	planned
+E0524	solar	3	3095998108	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0525	fir	3	2779520289	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0526	fir	3	2560148329	planned
-E0527	fir	3	2448288173	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0526	solar	3	2560148329	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0527	solar	3	2448288173	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0528	fir	3	2151973414	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0529	fir	3	2131543136	planned
+E0529	solar	3	2131543136	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0530	fir	3	1991203254	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0531	fir	3	1852821097	planned
-E0532	fir	3	1731927090	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0531	solar	3	1852821097	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0532	solar	3	1731927090	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0533	fir	3	1726728559	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0534	fir	3	1719346099	planned
+E0534	solar	3	1719346099	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0535	fir	3	1663229123	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0536	fir	3	1629856309	planned
-E0537	fir	3	1463907500	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0536	solar	3	1629856309	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0537	solar	3	1463907500	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0538	fir	3	1444810648	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0539	fir	3	1420063389	planned
+E0539	solar	3	1420063389	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0540	fir	3	1289139449	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0541	fir	3	1235643634	planned
-E0542	fir	3	1194412619	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0541	solar	3	1235643634	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0542	solar	3	1194412619	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0543	fir	3	1186190281	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0544	fir	3	1176347522	planned
+E0544	solar	3	1176347522	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0545	fir	3	1171244336	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0546	fir	3	1066234272	planned
-E0547	fir	3	918828795	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0546	solar	3	1066234272	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0547	solar	3	918828795	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0548	fir	3	749783083	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E0549	fir	2	100548144865	planned
 E0550	fir	2	88634551293	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
@@ -587,114 +587,114 @@ E0584	fir	2	19647036838	planned
 E0585	fir	2	19259644931	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E0586	fir	2	18071958480	planned
 E0587	fir	2	17612593313	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0588	fir	2	12259530913	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0589	fir	2	12181466335	planned
-E0590	fir	2	11305640168	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0591	fir	2	10860215602	planned
-E0592	fir	2	10410669020	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0593	fir	2	10286398514	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0594	fir	2	9984398428	planned
-E0595	fir	2	9306111228	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0596	fir	2	8853648102	planned
-E0597	fir	2	8801841162	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0598	fir	2	8614166636	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0599	fir	2	8128521576	planned
-E0600	fir	2	7874766725	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0601	fir	2	7802743987	planned
-E0602	fir	2	7360951029	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0603	fir	2	7174800460	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0604	fir	2	7062238182	planned
-E0605	fir	2	6843882779	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0606	fir	2	6806131630	planned
-E0607	fir	2	6729242050	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0608	fir	2	6629062328	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0609	fir	2	6555696100	planned
-E0610	fir	2	6191989861	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0611	fir	2	5683560788	planned
-E0612	fir	2	5572294678	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0613	fir	2	5218184719	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0614	fir	2	5150611320	planned
-E0615	fir	2	5102864074	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0616	fir	2	5002221791	planned
-E0617	fir	2	4873141622	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0618	fir	2	4464374527	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0619	fir	2	4458912716	planned
-E0620	fir	2	4439622038	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0621	fir	2	4426633442	planned
-E0622	fir	2	4421280042	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0623	fir	2	4413938755	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0624	fir	2	4381048916	planned
-E0625	fir	2	4360090131	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0626	fir	2	4215817833	planned
-E0627	fir	2	4075266682	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0628	fir	2	4028280788	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0629	fir	2	4028154734	planned
-E0630	fir	2	3990208657	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0631	fir	2	3976020775	planned
-E0632	fir	2	3950883704	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0633	fir	2	3936302427	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0634	fir	2	3933940987	planned
-E0635	fir	2	3895357880	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0636	fir	2	3861369902	planned
-E0637	fir	2	3767424320	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0638	fir	2	3712574414	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0639	fir	2	3712520159	planned
-E0640	fir	2	3632319186	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0641	fir	2	3588588324	planned
-E0642	fir	2	3496055193	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0643	fir	2	3390280183	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0644	fir	2	3350422458	planned
-E0645	fir	2	3347435076	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0646	fir	2	3225560857	planned
-E0647	fir	2	3111815770	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0648	fir	2	3111311425	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0649	fir	2	2962711342	planned
-E0650	fir	2	2943036914	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0651	fir	2	2935675081	planned
-E0652	fir	2	2833560204	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0653	fir	2	2613701100	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0654	fir	2	2573279169	planned
-E0655	fir	2	2521585650	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0656	fir	2	2511506771	planned
-E0657	fir	2	2420211831	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0658	fir	2	2397187415	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0659	fir	2	2389770550	planned
-E0660	fir	2	2299840507	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0661	fir	2	2017303873	planned
-E0662	fir	2	1945912708	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0663	fir	2	1914603782	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0664	fir	2	1826508881	planned
-E0665	fir	2	1784187768	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0666	fir	2	1727486811	planned
-E0667	fir	2	1722777856	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0668	fir	2	1648264536	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0669	fir	2	1481609312	planned
-E0670	fir	2	1339137529	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0671	fir	2	1324987051	planned
-E0672	fir	2	1277239458	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0673	fir	2	1273760833	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0674	fir	2	1245036713	planned
-E0675	fir	2	1212775327	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0676	fir	2	1198549215	planned
-E0677	fir	2	1174811129	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0678	fir	2	1157260515	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
+E0588	fir	2	12259530913	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E0589	fir	2	12181466335	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E0590	solar	2	11305640168	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0591	solar	2	10860215602	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0592	solar	2	10410669020	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0593	solar	2	10286398514	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0594	solar	2	9984398428	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0595	solar	2	9306111228	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0596	solar	2	8853648102	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0597	solar	2	8801841162	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0598	solar	2	8614166636	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0599	solar	2	8128521576	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0600	solar	2	7874766725	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0601	solar	2	7802743987	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0602	solar	2	7360951029	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0603	solar	2	7174800460	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0604	solar	2	7062238182	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0605	solar	2	6843882779	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0606	solar	2	6806131630	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0607	solar	2	6729242050	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0608	solar	2	6629062328	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0609	solar	2	6555696100	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0610	solar	2	6191989861	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0611	solar	2	5683560788	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0612	solar	2	5572294678	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0613	solar	2	5218184719	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0614	solar	2	5150611320	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0615	solar	2	5102864074	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0616	solar	2	5002221791	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0617	solar	2	4873141622	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0618	solar	2	4464374527	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0619	solar	2	4458912716	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0620	solar	2	4439622038	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0621	solar	2	4426633442	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0622	solar	2	4421280042	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0623	solar	2	4413938755	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0624	solar	2	4381048916	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0625	solar	2	4360090131	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0626	solar	2	4215817833	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0627	solar	2	4075266682	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0628	solar	2	4028280788	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0629	solar	2	4028154734	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0630	solar	2	3990208657	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0631	solar	2	3976020775	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0632	solar	2	3950883704	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0633	solar	2	3936302427	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0634	solar	2	3933940987	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0635	solar	2	3895357880	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0636	solar	2	3861369902	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0637	solar	2	3767424320	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0638	solar	2	3712574414	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0639	solar	2	3712520159	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0640	solar	2	3632319186	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0641	solar	2	3588588324	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0642	solar	2	3496055193	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0643	solar	2	3390280183	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0644	solar	2	3350422458	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0645	solar	2	3347435076	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0646	solar	2	3225560857	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0647	solar	2	3111815770	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0648	solar	2	3111311425	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0649	solar	2	2962711342	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0650	solar	2	2943036914	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0651	solar	2	2935675081	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0652	solar	2	2833560204	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0653	solar	2	2613701100	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0654	solar	2	2573279169	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0655	solar	2	2521585650	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0656	solar	2	2511506771	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0657	solar	2	2420211831	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0658	solar	2	2397187415	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0659	solar	2	2389770550	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0660	solar	2	2299840507	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0661	solar	2	2017303873	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0662	solar	2	1945912708	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0663	solar	2	1914603782	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0664	solar	2	1826508881	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0665	solar	2	1784187768	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0666	solar	2	1727486811	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0667	solar	2	1722777856	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0668	solar	2	1648264536	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0669	solar	2	1481609312	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0670	solar	2	1339137529	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0671	solar	2	1324987051	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0672	solar	2	1277239458	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0673	solar	2	1273760833	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0674	solar	2	1245036713	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0675	solar	2	1212775327	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0676	solar	2	1198549215	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0677	solar	2	1174811129	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0678	solar	2	1157260515	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0679	nibi	2	1146975012	probe
-E0680	fir	2	1091225786	planned
-E0681	fir	2	1058104499	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0682	fir	2	1053607676	planned
-E0683	fir	2	1019147233	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0684	fir	2	989641969	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0685	fir	2	962532123	planned
-E0686	fir	2	945471474	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0687	fir	2	902387701	planned
-E0688	fir	2	894543635	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0689	fir	2	825624628	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0690	fir	2	815446496	planned
-E0691	fir	2	798357271	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0692	fir	2	736277805	planned
-E0693	fir	2	631641802	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0694	fir	2	584662065	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0695	fir	2	500591363	planned
+E0680	solar	2	1091225786	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0681	solar	2	1058104499	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0682	solar	2	1053607676	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0683	solar	2	1019147233	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0684	solar	2	989641969	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0685	solar	2	962532123	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0686	solar	2	945471474	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0687	solar	2	902387701	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0688	solar	2	894543635	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0689	solar	2	825624628	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0690	solar	2	815446496	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0691	solar	2	798357271	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0692	solar	2	736277805	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0693	solar	2	631641802	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0694	solar	2	584662065	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E0695	solar	2	500591363	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E0696	fir	1	96595011341	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E0697	fir	1	94346845293	planned
 E0698	fir	1	93057267424	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
@@ -1068,570 +1068,570 @@ E1065	fir	1	13321966477	moved from solar at hour 1.8 (Solar egress about 25 to 5
 E1066	fir	1	13304636769	planned
 E1067	fir	1	13302877010	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E1068	fir	1	13231941727	planned
-E1069	fir	1	13190042904	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1070	fir	1	13180617919	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1071	fir	1	13175740754	planned
-E1072	fir	1	13160671123	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1073	fir	1	13133987431	planned
-E1074	fir	1	13130674743	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1075	fir	1	13126570835	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1076	fir	1	13113081606	planned
-E1077	fir	1	13093390204	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1078	fir	1	13040074882	planned
-E1079	fir	1	13005425351	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1080	fir	1	12972348905	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1081	fir	1	12949133771	planned
-E1082	fir	1	12877495433	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
+E1069	fir	1	13190042904	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1070	fir	1	13180617919	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1071	fir	1	13175740754	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1072	fir	1	13160671123	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1073	fir	1	13133987431	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1074	fir	1	13130674743	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1075	fir	1	13126570835	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1076	fir	1	13113081606	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1077	fir	1	13093390204	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1078	fir	1	13040074882	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1079	fir	1	13005425351	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1080	fir	1	12972348905	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1081	fir	1	12949133771	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1082	fir	1	12877495433	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
 E1083	nibi	1	12857207346	probe
-E1084	fir	1	12838890078	planned
-E1085	fir	1	12834357909	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1086	fir	1	12788375782	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1087	fir	1	12760803870	planned
-E1088	fir	1	12721961699	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1089	fir	1	12719339594	planned
-E1090	fir	1	12647104693	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1091	fir	1	12616042850	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1092	fir	1	12612890679	planned
-E1093	fir	1	12587220230	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1094	fir	1	12482510164	planned
-E1095	fir	1	12481974803	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1096	fir	1	12471631963	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1097	fir	1	12455797353	planned
-E1098	fir	1	12451247247	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1099	fir	1	12440592918	planned
-E1100	fir	1	12425984023	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1101	fir	1	12375393888	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1102	fir	1	12367486154	planned
-E1103	fir	1	12343158798	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1104	fir	1	12335983879	planned
-E1105	fir	1	12310136690	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1106	fir	1	12292770652	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1107	fir	1	12267816994	planned
-E1108	fir	1	12201358810	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1109	fir	1	12180535374	planned
-E1110	fir	1	12153617678	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1111	fir	1	12109253869	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1112	fir	1	12108325427	planned
-E1113	fir	1	12101165953	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1114	fir	1	12024171341	planned
-E1115	fir	1	12017865080	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1116	fir	1	11992855073	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1117	fir	1	11982722383	planned
-E1118	fir	1	11956671576	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1119	fir	1	11933590262	planned
-E1120	fir	1	11930194085	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1121	fir	1	11918450847	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1122	fir	1	11901141377	planned
-E1123	fir	1	11852638920	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1124	fir	1	11835889433	planned
-E1125	fir	1	11834634038	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1126	fir	1	11822775036	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1127	fir	1	11819437549	planned
-E1128	fir	1	11799439432	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1129	fir	1	11779698482	planned
-E1130	fir	1	11766432923	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1131	fir	1	11687758834	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1132	fir	1	11664940930	planned
-E1133	fir	1	11617227241	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1134	fir	1	11609960274	planned
-E1135	fir	1	11608540228	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1136	fir	1	11585873259	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1137	fir	1	11577099836	planned
-E1138	fir	1	11534516070	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1139	fir	1	11497398029	planned
-E1140	fir	1	11459390078	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1141	fir	1	11457676053	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1142	fir	1	11445067702	planned
-E1143	fir	1	11431216150	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1144	fir	1	11404567328	planned
-E1145	fir	1	11380264461	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1146	fir	1	11321707598	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1147	fir	1	11321493367	planned
-E1148	fir	1	11318061119	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1149	fir	1	11292040767	planned
-E1150	fir	1	11292034831	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1151	fir	1	11265380486	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1152	fir	1	11196917199	planned
-E1153	fir	1	11099785582	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1154	fir	1	10930651520	planned
-E1155	fir	1	10889032921	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1156	fir	1	10887250211	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1157	fir	1	10886463081	planned
-E1158	fir	1	10871841707	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1159	fir	1	10781919122	planned
-E1160	fir	1	10763058758	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1161	fir	1	10735057678	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1162	fir	1	10694095004	planned
-E1163	fir	1	10607093413	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1164	fir	1	10594810175	planned
-E1165	fir	1	10537677415	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1166	fir	1	10430544896	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1167	fir	1	10383832773	planned
-E1168	fir	1	10369339733	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1169	fir	1	10357355614	planned
-E1170	fir	1	10351509708	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1171	fir	1	10320765658	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1172	fir	1	10276824247	planned
-E1173	fir	1	10236026474	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1174	fir	1	10219793297	planned
-E1175	fir	1	10185717996	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1176	fir	1	10149319360	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
+E1084	fir	1	12838890078	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1085	fir	1	12834357909	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1086	fir	1	12788375782	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1087	fir	1	12760803870	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1088	fir	1	12721961699	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1089	fir	1	12719339594	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1090	fir	1	12647104693	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1091	fir	1	12616042850	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1092	fir	1	12612890679	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1093	fir	1	12587220230	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1094	fir	1	12482510164	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1095	fir	1	12481974803	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1096	fir	1	12471631963	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1097	fir	1	12455797353	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1098	fir	1	12451247247	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1099	fir	1	12440592918	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1100	fir	1	12425984023	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1101	fir	1	12375393888	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1102	fir	1	12367486154	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1103	fir	1	12343158798	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1104	fir	1	12335983879	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1105	fir	1	12310136690	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1106	fir	1	12292770652	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1107	fir	1	12267816994	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1108	fir	1	12201358810	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1109	fir	1	12180535374	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1110	fir	1	12153617678	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1111	fir	1	12109253869	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1112	fir	1	12108325427	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1113	fir	1	12101165953	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1114	fir	1	12024171341	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1115	fir	1	12017865080	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1116	fir	1	11992855073	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1117	fir	1	11982722383	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1118	fir	1	11956671576	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1119	fir	1	11933590262	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1120	fir	1	11930194085	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1121	fir	1	11918450847	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1122	fir	1	11901141377	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1123	fir	1	11852638920	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1124	fir	1	11835889433	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1125	fir	1	11834634038	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1126	fir	1	11822775036	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1127	fir	1	11819437549	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1128	fir	1	11799439432	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1129	fir	1	11779698482	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1130	fir	1	11766432923	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1131	solar	1	11687758834	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1132	solar	1	11664940930	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1133	solar	1	11617227241	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1134	solar	1	11609960274	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1135	solar	1	11608540228	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1136	solar	1	11585873259	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1137	solar	1	11577099836	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1138	solar	1	11534516070	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1139	solar	1	11497398029	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1140	solar	1	11459390078	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1141	solar	1	11457676053	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1142	solar	1	11445067702	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1143	solar	1	11431216150	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1144	solar	1	11404567328	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1145	solar	1	11380264461	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1146	solar	1	11321707598	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1147	solar	1	11321493367	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1148	solar	1	11318061119	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1149	solar	1	11292040767	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1150	solar	1	11292034831	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1151	solar	1	11265380486	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1152	solar	1	11196917199	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1153	solar	1	11099785582	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1154	solar	1	10930651520	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1155	solar	1	10889032921	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1156	solar	1	10887250211	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1157	solar	1	10886463081	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1158	solar	1	10871841707	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1159	solar	1	10781919122	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1160	solar	1	10763058758	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1161	solar	1	10735057678	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1162	solar	1	10694095004	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1163	solar	1	10607093413	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1164	solar	1	10594810175	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1165	solar	1	10537677415	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1166	solar	1	10430544896	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1167	solar	1	10383832773	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1168	solar	1	10369339733	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1169	solar	1	10357355614	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1170	solar	1	10351509708	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1171	solar	1	10320765658	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1172	solar	1	10276824247	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1173	solar	1	10236026474	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1174	solar	1	10219793297	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1175	solar	1	10185717996	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1176	solar	1	10149319360	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E1177	nibi	1	9937308297	probe
-E1178	fir	1	9862425296	planned
-E1179	fir	1	9849178219	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1180	fir	1	9833164008	planned
-E1181	fir	1	9823355731	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1182	fir	1	9821651643	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1183	fir	1	9737289372	planned
-E1184	fir	1	9702637023	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1185	fir	1	9681339000	planned
-E1186	fir	1	9574744739	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1187	fir	1	9539397530	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1188	fir	1	9533391275	planned
-E1189	fir	1	9512266419	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1190	fir	1	9506509040	planned
-E1191	fir	1	9451496304	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1192	fir	1	9449923820	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1193	fir	1	9425573190	planned
-E1194	fir	1	9423345848	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1195	fir	1	9411383545	planned
-E1196	fir	1	9382871932	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1197	fir	1	9307435956	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1198	fir	1	9255556118	planned
-E1199	fir	1	9200260649	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1200	fir	1	9180904086	planned
-E1201	fir	1	9158467988	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1202	fir	1	9141341153	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1203	fir	1	9131872855	planned
-E1204	fir	1	9120641510	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1205	fir	1	9074995724	planned
-E1206	fir	1	9051643388	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1207	fir	1	8987027531	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1208	fir	1	8932512528	planned
-E1209	fir	1	8916105027	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1210	fir	1	8856298691	planned
-E1211	fir	1	8815076263	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1212	fir	1	8810424939	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1213	fir	1	8759179950	planned
-E1214	fir	1	8753607753	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1215	fir	1	8730817410	planned
-E1216	fir	1	8720856175	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1217	fir	1	8718961472	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1218	fir	1	8690936613	planned
-E1219	fir	1	8656152385	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1220	fir	1	8604370077	planned
+E1178	solar	1	9862425296	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1179	solar	1	9849178219	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1180	solar	1	9833164008	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1181	solar	1	9823355731	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1182	solar	1	9821651643	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1183	solar	1	9737289372	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1184	solar	1	9702637023	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1185	solar	1	9681339000	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1186	solar	1	9574744739	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1187	solar	1	9539397530	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1188	solar	1	9533391275	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1189	solar	1	9512266419	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1190	solar	1	9506509040	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1191	solar	1	9451496304	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1192	solar	1	9449923820	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1193	solar	1	9425573190	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1194	solar	1	9423345848	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1195	solar	1	9411383545	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1196	solar	1	9382871932	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1197	solar	1	9307435956	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1198	solar	1	9255556118	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1199	solar	1	9200260649	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1200	solar	1	9180904086	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1201	solar	1	9158467988	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1202	solar	1	9141341153	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1203	solar	1	9131872855	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1204	solar	1	9120641510	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1205	solar	1	9074995724	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1206	solar	1	9051643388	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1207	solar	1	8987027531	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1208	solar	1	8932512528	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1209	solar	1	8916105027	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1210	solar	1	8856298691	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1211	solar	1	8815076263	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1212	solar	1	8810424939	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1213	solar	1	8759179950	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1214	solar	1	8753607753	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1215	solar	1	8730817410	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1216	solar	1	8720856175	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1217	solar	1	8718961472	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1218	solar	1	8690936613	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1219	solar	1	8656152385	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1220	solar	1	8604370077	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E1221	nibi	1	8467084803	probe
-E1222	fir	1	8436548712	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1223	fir	1	8330950346	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1224	fir	1	8238276939	planned
-E1225	fir	1	8237568265	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1226	fir	1	8215779947	planned
-E1227	fir	1	8121602395	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1228	fir	1	8050817503	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1229	fir	1	8039616828	planned
-E1230	fir	1	7996124814	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1231	fir	1	7829810644	planned
-E1232	fir	1	7791659329	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1233	fir	1	7780523583	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1234	fir	1	7741991631	planned
-E1235	fir	1	7583405223	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1236	fir	1	7539277999	planned
-E1237	fir	1	7532553249	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1238	fir	1	7474380884	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1239	fir	1	7431722529	planned
-E1240	fir	1	7417358238	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1241	fir	1	7394141149	planned
-E1242	fir	1	7374449029	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1243	fir	1	7332961374	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1244	fir	1	7318025455	planned
-E1245	fir	1	7314309833	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1246	fir	1	7313648480	planned
-E1247	fir	1	7285461680	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1248	fir	1	7283540238	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1249	fir	1	7279523556	planned
-E1250	fir	1	7275777083	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1251	fir	1	7222506015	planned
-E1252	fir	1	7196743606	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1253	fir	1	7161616080	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1254	fir	1	7070752535	planned
-E1255	fir	1	7036245936	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1256	fir	1	7027461294	planned
-E1257	fir	1	6955683877	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1258	fir	1	6926296029	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1259	fir	1	6918970223	planned
-E1260	fir	1	6917289211	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1261	fir	1	6905513531	planned
-E1262	fir	1	6903060867	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1263	fir	1	6899956601	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1264	fir	1	6867206994	planned
-E1265	fir	1	6809699092	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1266	fir	1	6792183296	planned
-E1267	fir	1	6781210365	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1268	fir	1	6775845887	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1269	fir	1	6755398766	planned
-E1270	fir	1	6686745752	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1271	fir	1	6666352731	planned
-E1272	fir	1	6641974850	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1273	fir	1	6633649619	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1274	fir	1	6619987035	planned
-E1275	fir	1	6593321881	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1276	fir	1	6554933782	planned
-E1277	fir	1	6536778983	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1278	fir	1	6459723511	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1279	fir	1	6343542136	planned
-E1280	fir	1	6332236194	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1281	fir	1	6311389546	planned
-E1282	fir	1	6267756860	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1283	fir	1	6252075703	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1284	fir	1	6244475472	planned
-E1285	fir	1	6231870771	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1286	fir	1	6218696899	planned
-E1287	fir	1	6213506269	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1288	fir	1	6157642002	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1289	fir	1	6154659260	planned
-E1290	fir	1	6086716231	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1291	fir	1	6086455427	planned
-E1292	fir	1	6052522003	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1293	fir	1	6044127050	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1294	fir	1	6043622843	planned
-E1295	fir	1	6035047903	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1296	fir	1	6004394249	planned
-E1297	fir	1	6001771082	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1298	fir	1	5986820194	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1299	fir	1	5979169188	planned
-E1300	fir	1	5938225045	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1301	fir	1	5936066022	planned
-E1302	fir	1	5914602312	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1303	fir	1	5888675736	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1304	fir	1	5856552211	planned
-E1305	fir	1	5845630942	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1306	fir	1	5819618246	planned
-E1307	fir	1	5784512358	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1308	fir	1	5767936206	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1309	fir	1	5720476958	planned
-E1310	fir	1	5700808096	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1311	fir	1	5674206805	planned
-E1312	fir	1	5668293511	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1313	fir	1	5623352695	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1314	fir	1	5594963878	planned
-E1315	fir	1	5574141481	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1316	fir	1	5573545674	planned
-E1317	fir	1	5554270958	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1318	fir	1	5549907217	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1319	fir	1	5535274163	planned
-E1320	fir	1	5533326510	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1321	fir	1	5509607424	planned
-E1322	fir	1	5490820870	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1323	fir	1	5488089721	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1324	fir	1	5487302559	planned
-E1325	fir	1	5471451701	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1326	fir	1	5406500295	planned
-E1327	fir	1	5397023214	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1328	fir	1	5382036547	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1329	fir	1	5361244890	planned
-E1330	fir	1	5348371309	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1331	fir	1	5326636518	planned
-E1332	fir	1	5315613815	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1333	fir	1	5303562178	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1334	fir	1	5269574876	planned
-E1335	fir	1	5248596577	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1336	fir	1	5220798867	planned
-E1337	fir	1	5220481615	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1338	fir	1	5201770490	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1339	fir	1	5199014274	planned
-E1340	fir	1	5194677930	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1341	fir	1	5194523374	planned
-E1342	fir	1	5191954142	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1343	fir	1	5180562633	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1344	fir	1	5163106734	planned
-E1345	fir	1	5150067153	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1346	fir	1	5149606160	planned
-E1347	fir	1	5144392746	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1348	fir	1	5131418508	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1349	fir	1	5129083679	planned
-E1350	fir	1	5125869650	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1351	fir	1	5123417566	planned
-E1352	fir	1	5059934686	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1353	fir	1	5039550139	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1354	fir	1	5028461247	planned
-E1355	fir	1	4954965585	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1356	fir	1	4916587984	planned
-E1357	fir	1	4880047648	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1358	fir	1	4849973800	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1359	fir	1	4810858309	planned
-E1360	fir	1	4779307198	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1361	fir	1	4769406528	planned
-E1362	fir	1	4753188460	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1363	fir	1	4716326486	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1364	fir	1	4715219628	planned
-E1365	fir	1	4714231822	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1366	fir	1	4680968823	planned
-E1367	fir	1	4658540768	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1368	fir	1	4638163298	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1369	fir	1	4575296641	planned
-E1370	fir	1	4555166259	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1371	fir	1	4461497133	planned
-E1372	fir	1	4449572087	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1373	fir	1	4403642091	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1374	fir	1	4392293976	planned
-E1375	fir	1	4326681696	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1376	fir	1	4312402025	planned
-E1377	fir	1	4312238403	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1378	fir	1	4297857837	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1379	fir	1	4293509997	planned
-E1380	fir	1	4280043566	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1381	fir	1	4225743565	planned
-E1382	fir	1	4215413384	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1383	fir	1	4205901606	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1384	fir	1	4155906609	planned
-E1385	fir	1	4147789571	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1386	fir	1	4117406759	planned
-E1387	fir	1	4114692579	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1388	fir	1	4107445055	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1389	fir	1	4081878468	planned
-E1390	fir	1	4073027945	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1391	fir	1	4058738522	planned
-E1392	fir	1	4052514006	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1393	fir	1	4044711853	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1394	fir	1	4040648904	planned
-E1395	fir	1	4025077485	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1396	fir	1	4021117124	planned
-E1397	fir	1	3967780651	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1398	fir	1	3871052112	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1399	fir	1	3861439514	planned
-E1400	fir	1	3852842045	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1401	fir	1	3790296748	planned
-E1402	fir	1	3779701580	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1403	fir	1	3771064799	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1404	fir	1	3738600562	planned
-E1405	fir	1	3706888248	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1406	fir	1	3684459822	planned
-E1407	fir	1	3672617738	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1408	fir	1	3657143127	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1409	fir	1	3637520395	planned
-E1410	fir	1	3546635757	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1411	fir	1	3530521328	planned
-E1412	fir	1	3522918950	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1413	fir	1	3498848732	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1414	fir	1	3401840316	planned
-E1415	fir	1	3392992533	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1416	fir	1	3312864324	planned
-E1417	fir	1	3304442243	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1418	fir	1	3265805152	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1419	fir	1	3250407536	planned
-E1420	fir	1	3245563607	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1421	fir	1	3203069723	planned
-E1422	fir	1	3147382637	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1423	fir	1	3113869898	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1424	fir	1	3077610890	planned
-E1425	fir	1	3076230581	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1426	fir	1	3074931872	planned
-E1427	fir	1	3070954123	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1428	fir	1	3045530852	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1429	fir	1	3034732695	planned
-E1430	fir	1	3025723261	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1431	fir	1	3024968786	planned
-E1432	fir	1	2992849193	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1433	fir	1	2978942678	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1434	fir	1	2947598368	planned
-E1435	fir	1	2930691291	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1436	fir	1	2907069298	planned
-E1437	fir	1	2901247897	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1438	fir	1	2876411812	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1439	fir	1	2860770780	planned
-E1440	fir	1	2859059779	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1441	fir	1	2842545336	planned
-E1442	fir	1	2831569132	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1443	fir	1	2820951988	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1444	fir	1	2795061562	planned
-E1445	fir	1	2793606167	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1446	fir	1	2766371982	planned
-E1447	fir	1	2749684165	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1448	fir	1	2708443031	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1449	fir	1	2693761949	planned
-E1450	fir	1	2685899726	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1451	fir	1	2658436315	planned
-E1452	fir	1	2631232706	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1453	fir	1	2626508740	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1454	fir	1	2615334720	planned
-E1455	fir	1	2443796385	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1456	fir	1	2441877233	planned
+E1222	solar	1	8436548712	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1223	solar	1	8330950346	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1224	solar	1	8238276939	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1225	solar	1	8237568265	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1226	solar	1	8215779947	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1227	solar	1	8121602395	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1228	solar	1	8050817503	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1229	solar	1	8039616828	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1230	solar	1	7996124814	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1231	solar	1	7829810644	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1232	solar	1	7791659329	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1233	solar	1	7780523583	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1234	solar	1	7741991631	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1235	solar	1	7583405223	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1236	solar	1	7539277999	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1237	solar	1	7532553249	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1238	solar	1	7474380884	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1239	solar	1	7431722529	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1240	solar	1	7417358238	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1241	solar	1	7394141149	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1242	solar	1	7374449029	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1243	solar	1	7332961374	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1244	solar	1	7318025455	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1245	solar	1	7314309833	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1246	solar	1	7313648480	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1247	solar	1	7285461680	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1248	solar	1	7283540238	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1249	solar	1	7279523556	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1250	solar	1	7275777083	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1251	solar	1	7222506015	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1252	solar	1	7196743606	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1253	solar	1	7161616080	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1254	solar	1	7070752535	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1255	solar	1	7036245936	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1256	solar	1	7027461294	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1257	solar	1	6955683877	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1258	solar	1	6926296029	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1259	solar	1	6918970223	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1260	solar	1	6917289211	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1261	solar	1	6905513531	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1262	solar	1	6903060867	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1263	solar	1	6899956601	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1264	solar	1	6867206994	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1265	solar	1	6809699092	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1266	solar	1	6792183296	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1267	solar	1	6781210365	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1268	solar	1	6775845887	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1269	solar	1	6755398766	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1270	solar	1	6686745752	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1271	solar	1	6666352731	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1272	solar	1	6641974850	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1273	solar	1	6633649619	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1274	solar	1	6619987035	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1275	solar	1	6593321881	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1276	solar	1	6554933782	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1277	solar	1	6536778983	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1278	solar	1	6459723511	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1279	solar	1	6343542136	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1280	solar	1	6332236194	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1281	solar	1	6311389546	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1282	solar	1	6267756860	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1283	solar	1	6252075703	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1284	solar	1	6244475472	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1285	solar	1	6231870771	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1286	solar	1	6218696899	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1287	solar	1	6213506269	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1288	solar	1	6157642002	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1289	solar	1	6154659260	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1290	solar	1	6086716231	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1291	solar	1	6086455427	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1292	solar	1	6052522003	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1293	solar	1	6044127050	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1294	solar	1	6043622843	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1295	solar	1	6035047903	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1296	solar	1	6004394249	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1297	solar	1	6001771082	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1298	solar	1	5986820194	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1299	solar	1	5979169188	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1300	solar	1	5938225045	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1301	solar	1	5936066022	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1302	solar	1	5914602312	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1303	solar	1	5888675736	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1304	solar	1	5856552211	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1305	solar	1	5845630942	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1306	solar	1	5819618246	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1307	solar	1	5784512358	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1308	solar	1	5767936206	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1309	solar	1	5720476958	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1310	solar	1	5700808096	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1311	solar	1	5674206805	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1312	solar	1	5668293511	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1313	solar	1	5623352695	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1314	solar	1	5594963878	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1315	solar	1	5574141481	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1316	solar	1	5573545674	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1317	solar	1	5554270958	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1318	solar	1	5549907217	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1319	solar	1	5535274163	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1320	solar	1	5533326510	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1321	solar	1	5509607424	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1322	solar	1	5490820870	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1323	solar	1	5488089721	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1324	solar	1	5487302559	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1325	solar	1	5471451701	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1326	solar	1	5406500295	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1327	solar	1	5397023214	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1328	solar	1	5382036547	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1329	solar	1	5361244890	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1330	solar	1	5348371309	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1331	solar	1	5326636518	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1332	solar	1	5315613815	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1333	solar	1	5303562178	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1334	solar	1	5269574876	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1335	solar	1	5248596577	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1336	solar	1	5220798867	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1337	solar	1	5220481615	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1338	solar	1	5201770490	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1339	solar	1	5199014274	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1340	solar	1	5194677930	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1341	solar	1	5194523374	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1342	solar	1	5191954142	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1343	solar	1	5180562633	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1344	solar	1	5163106734	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1345	solar	1	5150067153	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1346	solar	1	5149606160	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1347	solar	1	5144392746	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1348	solar	1	5131418508	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1349	solar	1	5129083679	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1350	solar	1	5125869650	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1351	solar	1	5123417566	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1352	solar	1	5059934686	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1353	solar	1	5039550139	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1354	solar	1	5028461247	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1355	solar	1	4954965585	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1356	solar	1	4916587984	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1357	solar	1	4880047648	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1358	solar	1	4849973800	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1359	solar	1	4810858309	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1360	solar	1	4779307198	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1361	solar	1	4769406528	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1362	solar	1	4753188460	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1363	solar	1	4716326486	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1364	solar	1	4715219628	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1365	solar	1	4714231822	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1366	solar	1	4680968823	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1367	solar	1	4658540768	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1368	solar	1	4638163298	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1369	solar	1	4575296641	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1370	solar	1	4555166259	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1371	solar	1	4461497133	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1372	solar	1	4449572087	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1373	solar	1	4403642091	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1374	solar	1	4392293976	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1375	solar	1	4326681696	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1376	solar	1	4312402025	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1377	solar	1	4312238403	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1378	solar	1	4297857837	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1379	solar	1	4293509997	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1380	solar	1	4280043566	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1381	solar	1	4225743565	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1382	solar	1	4215413384	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1383	solar	1	4205901606	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1384	solar	1	4155906609	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1385	solar	1	4147789571	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1386	solar	1	4117406759	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1387	solar	1	4114692579	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1388	solar	1	4107445055	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1389	solar	1	4081878468	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1390	solar	1	4073027945	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1391	solar	1	4058738522	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1392	solar	1	4052514006	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1393	solar	1	4044711853	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1394	solar	1	4040648904	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1395	solar	1	4025077485	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1396	solar	1	4021117124	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1397	solar	1	3967780651	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1398	solar	1	3871052112	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1399	solar	1	3861439514	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1400	solar	1	3852842045	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1401	solar	1	3790296748	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1402	solar	1	3779701580	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1403	solar	1	3771064799	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1404	solar	1	3738600562	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1405	solar	1	3706888248	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1406	solar	1	3684459822	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1407	solar	1	3672617738	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1408	solar	1	3657143127	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1409	solar	1	3637520395	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1410	solar	1	3546635757	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1411	solar	1	3530521328	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1412	solar	1	3522918950	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1413	solar	1	3498848732	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1414	solar	1	3401840316	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1415	solar	1	3392992533	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1416	solar	1	3312864324	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1417	solar	1	3304442243	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1418	solar	1	3265805152	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1419	solar	1	3250407536	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1420	solar	1	3245563607	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1421	solar	1	3203069723	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1422	solar	1	3147382637	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1423	solar	1	3113869898	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1424	solar	1	3077610890	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1425	solar	1	3076230581	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1426	solar	1	3074931872	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1427	solar	1	3070954123	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1428	solar	1	3045530852	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1429	solar	1	3034732695	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1430	solar	1	3025723261	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1431	solar	1	3024968786	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1432	solar	1	2992849193	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1433	solar	1	2978942678	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1434	solar	1	2947598368	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1435	solar	1	2930691291	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1436	solar	1	2907069298	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1437	solar	1	2901247897	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1438	solar	1	2876411812	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1439	solar	1	2860770780	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1440	solar	1	2859059779	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1441	solar	1	2842545336	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1442	solar	1	2831569132	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1443	solar	1	2820951988	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1444	solar	1	2795061562	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1445	solar	1	2793606167	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1446	solar	1	2766371982	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1447	solar	1	2749684165	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1448	solar	1	2708443031	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1449	solar	1	2693761949	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1450	solar	1	2685899726	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1451	solar	1	2658436315	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1452	solar	1	2631232706	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1453	solar	1	2626508740	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1454	solar	1	2615334720	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1455	solar	1	2443796385	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1456	solar	1	2441877233	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E1457	nibi	1	2440941667	probe
-E1458	fir	1	2411088095	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1459	fir	1	2404225843	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1460	fir	1	2362733102	planned
-E1461	fir	1	2332141162	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1462	fir	1	2316322613	planned
-E1463	fir	1	2290407140	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1464	fir	1	2274786201	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1465	fir	1	2262638000	planned
-E1466	fir	1	2260909450	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1467	fir	1	2232076847	planned
-E1468	fir	1	2222880072	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1469	fir	1	2211750636	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1470	fir	1	2200761856	planned
-E1471	fir	1	2193357394	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1472	fir	1	2191526794	planned
-E1473	fir	1	2178080523	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1474	fir	1	2177260097	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1475	fir	1	2152977091	planned
-E1476	fir	1	2131037036	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1477	fir	1	2130325385	planned
-E1478	fir	1	2092580945	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1479	fir	1	1995360270	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1480	fir	1	1989942049	planned
-E1481	fir	1	1971514207	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1482	fir	1	1964128441	planned
-E1483	fir	1	1949326625	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1484	fir	1	1940836630	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1485	fir	1	1940445449	planned
-E1486	fir	1	1919040737	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1487	fir	1	1850037198	planned
-E1488	fir	1	1806553627	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1489	fir	1	1777239631	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1490	fir	1	1722341839	planned
-E1491	fir	1	1722142578	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1492	fir	1	1713413465	planned
-E1493	fir	1	1708935246	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1494	fir	1	1676977996	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1495	fir	1	1671627687	planned
-E1496	fir	1	1667160410	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1497	fir	1	1624243586	planned
-E1498	fir	1	1597643309	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1499	fir	1	1570471120	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1500	fir	1	1546502242	planned
-E1501	fir	1	1501735382	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1502	fir	1	1498074442	planned
-E1503	fir	1	1485450617	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1504	fir	1	1476381414	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1505	fir	1	1469440664	planned
-E1506	fir	1	1412171093	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1507	fir	1	1375038553	planned
-E1508	fir	1	1342203948	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1509	fir	1	1232564061	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1510	fir	1	1222943694	planned
-E1511	fir	1	1192142214	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1512	fir	1	1168863813	planned
-E1513	fir	1	1083360761	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1514	fir	1	1083272759	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1515	fir	1	1072560200	planned
-E1516	fir	1	1039518808	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1517	fir	1	1034263482	planned
-E1518	fir	1	1031811522	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1519	fir	1	1007021259	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1520	fir	1	951516204	planned
-E1521	fir	1	939559611	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
+E1458	solar	1	2411088095	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1459	solar	1	2404225843	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1460	solar	1	2362733102	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1461	solar	1	2332141162	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1462	solar	1	2316322613	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1463	solar	1	2290407140	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1464	solar	1	2274786201	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1465	solar	1	2262638000	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1466	solar	1	2260909450	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1467	solar	1	2232076847	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1468	solar	1	2222880072	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1469	solar	1	2211750636	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1470	solar	1	2200761856	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1471	solar	1	2193357394	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1472	solar	1	2191526794	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1473	solar	1	2178080523	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1474	solar	1	2177260097	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1475	solar	1	2152977091	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1476	solar	1	2131037036	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1477	solar	1	2130325385	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1478	solar	1	2092580945	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1479	solar	1	1995360270	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1480	solar	1	1989942049	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1481	solar	1	1971514207	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1482	solar	1	1964128441	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1483	solar	1	1949326625	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1484	solar	1	1940836630	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1485	solar	1	1940445449	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1486	solar	1	1919040737	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1487	solar	1	1850037198	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1488	solar	1	1806553627	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1489	solar	1	1777239631	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1490	solar	1	1722341839	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1491	solar	1	1722142578	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1492	solar	1	1713413465	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1493	solar	1	1708935246	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1494	solar	1	1676977996	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1495	solar	1	1671627687	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1496	solar	1	1667160410	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1497	solar	1	1624243586	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1498	solar	1	1597643309	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1499	solar	1	1570471120	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1500	solar	1	1546502242	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1501	solar	1	1501735382	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1502	solar	1	1498074442	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1503	solar	1	1485450617	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1504	solar	1	1476381414	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1505	solar	1	1469440664	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1506	solar	1	1412171093	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1507	solar	1	1375038553	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1508	solar	1	1342203948	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1509	solar	1	1232564061	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1510	solar	1	1222943694	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1511	solar	1	1192142214	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1512	solar	1	1168863813	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1513	solar	1	1083360761	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1514	solar	1	1083272759	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1515	solar	1	1072560200	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1516	solar	1	1039518808	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1517	solar	1	1034263482	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1518	solar	1	1031811522	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1519	solar	1	1007021259	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1520	solar	1	951516204	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1521	solar	1	939559611	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E1522	nibi	1	935405002	probe
-E1523	fir	1	914244803	planned
-E1524	fir	1	910289946	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1525	fir	1	896955382	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1526	fir	1	894966923	planned
-E1527	fir	1	847291101	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1528	fir	1	836566831	planned
+E1523	solar	1	914244803	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1524	solar	1	910289946	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1525	solar	1	896955382	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1526	solar	1	894966923	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1527	solar	1	847291101	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1528	solar	1	836566831	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E1529	nibi	1	821591076	probe
-E1530	fir	1	819290205	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1531	fir	1	799969702	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1532	fir	1	786947526	planned
-E1533	fir	1	774240409	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1534	fir	1	757875726	planned
-E1535	fir	1	751403798	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1536	fir	1	709564567	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1537	fir	1	702805054	planned
-E1538	fir	1	658652238	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1539	fir	1	650456728	planned
-E1540	fir	1	648963780	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1541	fir	1	626783447	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1542	fir	1	610643147	planned
-E1543	fir	1	599362587	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1544	fir	1	584560187	planned
-E1545	fir	1	576286209	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1546	fir	1	570516026	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1547	fir	1	569558487	planned
-E1548	fir	1	486428326	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1549	fir	1	474434111	planned
-E1550	fir	1	470492948	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1551	fir	1	459424665	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1552	fir	1	405984674	planned
-E1553	fir	1	396818790	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1554	fir	1	265409096	planned
-E1555	fir	1	204339116	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1556	fir	1	170182560	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
+E1530	solar	1	819290205	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1531	solar	1	799969702	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1532	solar	1	786947526	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1533	solar	1	774240409	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1534	solar	1	757875726	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1535	solar	1	751403798	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1536	solar	1	709564567	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1537	solar	1	702805054	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1538	solar	1	658652238	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1539	solar	1	650456728	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1540	solar	1	648963780	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1541	solar	1	626783447	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1542	solar	1	610643147	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1543	solar	1	599362587	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1544	solar	1	584560187	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1545	solar	1	576286209	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1546	solar	1	570516026	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1547	solar	1	569558487	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1548	solar	1	486428326	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1549	solar	1	474434111	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1550	solar	1	470492948	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1551	solar	1	459424665	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1552	solar	1	405984674	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1553	solar	1	396818790	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1554	solar	1	265409096	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1555	solar	1	204339116	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1556	solar	1	170182560	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E1557	fir	0	37591131141	planned
 E1558	fir	0	24028843851	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1559	fir	0	12612015124	planned
-E1560	fir	0	11629650901	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1561	fir	0	11579069953	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1562	fir	0	11423071775	planned
-E1563	fir	0	10874793083	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1564	fir	0	10539342231	planned
-E1565	fir	0	10318695560	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1566	fir	0	10239677366	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1567	fir	0	9906790258	planned
-E1568	fir	0	9720470983	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1569	fir	0	9525815220	planned
-E1570	fir	0	9355986627	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1571	fir	0	9318795120	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1572	fir	0	9171786954	planned
-E1573	fir	0	8458527747	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1574	fir	0	8377747131	planned
-E1575	fir	0	8225131269	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1576	fir	0	8098096334	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1577	fir	0	7713501390	planned
-E1578	fir	0	7199706322	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1579	fir	0	5911100534	planned
+E1559	fir	0	12612015124	back to fir at hour 10.6 (Solar share capped at 3.6 TB, 43 MB/s x 30 h with its own 0.9 TB)
+E1560	solar	0	11629650901	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1561	solar	0	11579069953	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1562	solar	0	11423071775	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1563	solar	0	10874793083	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1564	solar	0	10539342231	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1565	solar	0	10318695560	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1566	solar	0	10239677366	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1567	solar	0	9906790258	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1568	solar	0	9720470983	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1569	solar	0	9525815220	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1570	solar	0	9355986627	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1571	solar	0	9318795120	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1572	solar	0	9171786954	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1573	solar	0	8458527747	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1574	solar	0	8377747131	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1575	solar	0	8225131269	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1576	solar	0	8098096334	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1577	solar	0	7713501390	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1578	solar	0	7199706322	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1579	solar	0	5911100534	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E1580	nibi	0	5411177824	probe
-E1581	fir	0	5213516360	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1582	fir	0	3985505915	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1583	fir	0	3881465507	planned
-E1584	fir	0	3602076576	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1585	fir	0	3294415774	planned
-E1586	fir	0	3201453925	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1587	fir	0	3200584136	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1588	fir	0	3042792941	planned
-E1589	fir	0	3007696701	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1590	fir	0	2941767621	planned
-E1591	fir	0	2830686410	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1592	fir	0	2705821103	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1593	fir	0	2501781871	planned
-E1594	fir	0	2314879224	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1595	fir	0	2166805355	planned
-E1596	fir	0	2014055584	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1597	fir	0	1937324090	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1598	fir	0	1854499848	planned
-E1599	fir	0	1802693307	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1600	fir	0	1699148671	planned
-E1601	fir	0	1653289023	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1602	fir	0	1646813085	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1603	fir	0	1554166716	planned
-E1604	fir	0	1439633228	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1605	fir	0	1405443755	planned
-E1606	fir	0	1374761022	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1607	fir	0	1279484767	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1608	fir	0	1188822667	planned
-E1609	fir	0	1100826407	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1610	fir	0	1074873086	planned
-E1611	fir	0	1034356531	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1612	fir	0	976438764	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1613	fir	0	975582743	planned
+E1581	solar	0	5213516360	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1582	solar	0	3985505915	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1583	solar	0	3881465507	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1584	solar	0	3602076576	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1585	solar	0	3294415774	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1586	solar	0	3201453925	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1587	solar	0	3200584136	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1588	solar	0	3042792941	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1589	solar	0	3007696701	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1590	solar	0	2941767621	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1591	solar	0	2830686410	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1592	solar	0	2705821103	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1593	solar	0	2501781871	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1594	solar	0	2314879224	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1595	solar	0	2166805355	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1596	solar	0	2014055584	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1597	solar	0	1937324090	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1598	solar	0	1854499848	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1599	solar	0	1802693307	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1600	solar	0	1699148671	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1601	solar	0	1653289023	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1602	solar	0	1646813085	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1603	solar	0	1554166716	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1604	solar	0	1439633228	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1605	solar	0	1405443755	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1606	solar	0	1374761022	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1607	solar	0	1279484767	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1608	solar	0	1188822667	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1609	solar	0	1100826407	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1610	solar	0	1074873086	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1611	solar	0	1034356531	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1612	solar	0	976438764	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1613	solar	0	975582743	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 E1614	nibi	0	920008676	probe
-E1615	fir	0	914020141	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1616	fir	0	906725878	planned
-E1617	fir	0	773061225	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1618	fir	0	490835431	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1619	fir	0	463053876	planned
-E1620	fir	0	425449418	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1621	fir	0	420608737	planned
-E1622	fir	0	415590605	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1623	fir	0	413464888	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1624	fir	0	405486300	planned
-E1625	fir	0	351086764	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1626	fir	0	337160363	planned
-E1627	fir	0	317737941	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E1628	fir	0	310328285	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1629	fir	0	279128097	planned
-E1630	fir	0	202258166	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E1631	fir	0	201213819	planned
-E1632	fir	0	194176451	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E1615	solar	0	914020141	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1616	solar	0	906725878	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1617	solar	0	773061225	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1618	solar	0	490835431	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1619	solar	0	463053876	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1620	solar	0	425449418	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1621	solar	0	420608737	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1622	solar	0	415590605	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1623	solar	0	413464888	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1624	solar	0	405486300	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1625	solar	0	351086764	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1626	solar	0	337160363	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1627	solar	0	317737941	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1628	solar	0	310328285	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1629	solar	0	279128097	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1630	solar	0	202258166	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1631	solar	0	201213819	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
+E1632	solar	0	194176451	moved from fir at hour 10.5 (Fir compute egress about 224 MB/s; Solar adds about 43 MB/s for the 2026-12-22 download deadline)
 P0000	fir	7	25272825687	second pass phase A, Fir array 12003541
 P0001	fir	6	236351057505	second pass phase A, Fir array 12003541
 P0002	fir	6	70286561617	second pass phase A, Fir array 12003541
