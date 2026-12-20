@@ -1,8 +1,8 @@
 # State (t434). Rewritten, never appended. Cap 5 KB. 2026-12-20.
 
 ## Goal now
-Final miniCANDI recipe on EIC validation, MOESM2, the imputation-correction-calibration board
-and MOESM4. No recipe step fitted on target data (D97). Main agent and every subagent Opus 5.
+Final miniCANDI recipe on EIC validation, MOESM2, the correction-calibration board and MOESM4.
+No recipe step fitted on target data (D97). Main agent and every subagent Opus 5.
 
 ## Where
 Branch exp/t434-final-recipe (PR 88, the PI merges). Blind hold LIFTED (D172).
