@@ -606,9 +606,12 @@ them, all mine under the supervisor rule except the last, which is the PI's.
   derived table was rerun and reproduces byte for byte. Two artefacts do not: t401's matplotlib
   figure and its PDF, because both tools stamp their own version; the script's header says so
   and the steps are guarded, so a tracked folder still rechecks clean.
-- Open, for the PI: 5 tracked files are over the 1 MB cap, 4 in `results/closeout_E4` and 1 in
-  `results/closeout_D2`. All 5 are byte-identical on Nibi `/project` (CO-D2, CO-E4), so the cap's
-  remedy -- cluster copy plus a MANIFEST.tsv row -- costs nothing for 4 of them. The fifth,
-  `closeout_D2/layers_2026-11-18/layers.tsv` (4.3 MB, 22,801 rows), is f120's evidence, and the
-  folder holds no small digest of it. Untracking it would leave f120 citing an untracked file.
-  Not decided here: it is a judgment about what f120 rests on.
+- 5 tracked files were over the 1 MB cap, 4 in `results/closeout_E4` and 1 in
+  `results/closeout_D2`. All 5 are byte-identical on Nibi `/project` (CO-D2, CO-E4), verified by
+  sha256 before anything moved. Options: record an exception and keep them; untrack all 5 and
+  declare the findings supported anyway; untrack all 5 and keep f120's support exact. PI chose
+  the third on 2026-12-20 and said the second would have been refused. So: all 5 are now
+  MANIFEST.tsv rows on nibi with guarded pull steps, and `closeout_D2`'s runall.sh gained one
+  awk line that cuts the pooled rows of the 4.3 MB layers table into `layers_pooled.tsv` (20
+  rows, 5.5 KB), which holds every number f120 quotes to the digit. f120 cites the digest, so
+  its support did not change and is now auditable from git alone.
