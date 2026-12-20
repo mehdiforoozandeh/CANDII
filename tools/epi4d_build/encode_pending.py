@@ -257,6 +257,118 @@ def units() -> int:
     return 0
 
 
+def units3(all_dir: str) -> int:
+    """Foreman ruling of 2026-12-20: one rule for the whole corpus. `catalogue_p3` is catalogue_p2
+    with the control of every first-pass ChIP-seq measurement set by the t405 rule over the whole
+    build list (`build_spec_all.tsv` of `resolve`), and the inputs of any control that brings in.
+    `units_p3.tsv`: phase C rebuilds the ctlmix views of each measurement whose control changed
+    (store_p3); phase R recounts each control whose user set under catalogue_p3 differs from the one
+    it was counted with (first pass: catalogue; second pass phase A: catalogue_p2) (store_p3); phase
+    B is the pending-control counts of units_p2, now with the users of catalogue_p3 (main store).
+    `superseded.tsv` lists the outputs that phases C and R replace; the old files stay."""
+    from collections import Counter
+    A = Path(all_dir)
+    _, cat_b = read(OUT / "catalogue" / "build_spec.tsv")
+    bcols, p2_b = read(OUT / "catalogue_p2" / "build_spec.tsv")
+    icols, p2_i = read(OUT / "catalogue_p2" / "inputs.tsv")
+    _, all_b = read(A / "build_spec_all.tsv")
+    _, all_i = read(A / "inputs_all.tsv")
+    _, ms = read(OUT / "catalogue_p2" / "measurements.tsv")
+    _, u1 = read(OUT / "units.tsv")
+    _, u2 = read(OUT / "units_p2.tsv")
+    _, led = read(OUT / "ledger.tsv")
+    cls = {m["measurement_id"]: m["assay_class"] for m in ms}
+    m_by = {m["measurement_id"]: m for m in ms}
+    full = {r["measurement_id"]: r["control_unit"] for r in all_b}
+    old = {r["measurement_id"]: r["control_unit"] for r in cat_b}
+    changed = sorted(m for m in old if full.get(m, "") != old[m])
+    assert all(full[m] for m in changed), "a changed measurement lost its control"
+    p3_b = []
+    for r in p2_b:
+        r = dict(r)
+        if r["measurement_id"] in changed:
+            r["control_unit"] = full[r["measurement_id"]]
+        p3_b.append(r)
+
+    def users(rows):
+        u = {}
+        for r in rows:
+            if r["control_unit"]:
+                u.setdefault(r["control_unit"], set()).add(r["measurement_id"])
+        return u
+    U1, U2, U3 = users(cat_b), users(p2_b), users(p3_b)
+    have = {r["unit_id"] for r in p2_i}
+    p3_i = list(p2_i)
+    for r in all_i:
+        c = r["unit_id"]
+        if c in U3 and c not in have and r["in_scope"] == "0":
+            r = dict(r)
+            r["read_length_source"] = "inputs" if r.get("read_length") else ""
+            if not r.get("read_length"):
+                rl = [int(m_by[u]["read_length"]) for u in U3[c]
+                      if str(m_by[u]["read_length"]).isdigit()]
+                if rl:
+                    r["read_length"], r["read_length_source"] = str(min(rl)), "users_min"
+            p3_i.append(r)
+    p3_i.sort(key=lambda r: (r["unit_id"], r["file"]))
+    p3 = OUT / "catalogue_p3"
+    write(p3 / "build_spec.tsv", bcols, p3_b)
+    write(p3 / "inputs.tsv", icols, p3_i)
+    for t in ("measurements", "assays", "views", "cell_types", "groups"):
+        c, rows = read(OUT / "catalogue_p2" / f"{t}.tsv")
+        write(p3 / f"{t}.tsv", c, rows)
+
+    nb = Counter()
+    for r in p3_i:
+        nb[r["unit_id"]] += int(r["bytes"]) if r["bytes"].isdigit() else 0
+    where = {}
+    lc = {r["unit_id"]: r["cluster"] for r in led}
+    for u in u1:
+        for m in [x for x in u["members"].split(",") if x] + ([u["control"]] if u["control"] else []):
+            where[m] = lc.get(u["unit_id"], "")
+    p2a = {u["control"] for u in u2 if u["phase"] == "A" and u["control_kind"] == "control_built"}
+    out, sup = [], []
+    fam = {}
+    for m in changed:
+        fam.setdefault(full[m], []).append(m)
+        sup.append({"measurement_id": m, "views": "ctlmix25,ctlmix50", "old_cluster": where.get(m, ""),
+                    "old_store": "store", "new": "fir store_p3", "state": "rebuild submitted",
+                    "reason": f"control {old[m]} -> {full[m]} (t405 rule over the whole build list)"})
+    for c, us in sorted(fam.items()):
+        kind = "control_reprep" if c in cls else "control_prep_only"
+        out.append({"phase": "C", "control": c, "control_kind": kind, "members": ",".join(sorted(us)),
+                    "n_members": len(us), "views": "ctlmix25,ctlmix50",
+                    "bytes": nb[c] + sum(nb[u] for u in us)})
+    _, cat_m = read(OUT / "catalogue" / "measurements.tsv")
+    first = {m["measurement_id"] for m in cat_m if m["assay_class"] == "control"}
+    rec = sorted([c for c in first if U1.get(c, set()) != U3.get(c, set())]
+                 + [c for c in p2a if U2.get(c, set()) != U3.get(c, set())])
+    for c in rec:
+        out.append({"phase": "R", "control": c, "control_kind": "control_count", "members": "",
+                    "n_members": 0, "views": "", "bytes": nb[c]})
+        sup.append({"measurement_id": c, "views": "all", "old_cluster": where.get(c, "fir (p2 phase A)"),
+                    "old_store": "store", "new": "fir store_p3", "state": "recount waits for its users",
+                    "reason": f"users {len((U2 if c in p2a else U1).get(c, set()))} -> "
+                              f"{len(U3.get(c, set()))} (full build list)"})
+    for u in u2:
+        if u["phase"] == "B":
+            out.append({"phase": "B", "control": u["control"], "control_kind": "control_count",
+                        "members": "", "n_members": 0, "views": "", "bytes": nb[u["control"]]})
+    for i, u in enumerate(out):
+        u["unit_id"] = f"Q{i:04d}"
+    write(OUT / "units_p3.tsv", ["unit_id", "phase", "control", "control_kind", "n_members", "views",
+                                 "bytes", "members"], out)
+    (OUT / "units_fir_p3c.txt").write_text("".join(u["unit_id"] + "\n" for u in out if u["phase"] == "C"))
+    write(OUT / "superseded.tsv", ["measurement_id", "views", "old_cluster", "old_store", "new", "state",
+                                   "reason"], sup)
+    k = Counter(u["phase"] for u in out)
+    print(f"changed controls {len(changed)} in {len(fam)} families; recounts {len(rec)} "
+          f"(first pass {len(rec) - len([c for c in rec if c in p2a])}, p2 phase A "
+          f"{len([c for c in rec if c in p2a])}); units {dict(k)}; added outside-control inputs "
+          f"{len(p3_i) - len(p2_i)}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -268,9 +380,11 @@ def main(argv=None) -> int:
     r.add_argument("--offline", action="store_true")
     sub.add_parser("merge")
     sub.add_parser("units")
+    u3 = sub.add_parser("units3")
+    u3.add_argument("--all-dir", required=True, help="dir with build_spec_all.tsv, inputs_all.tsv")
     a = ap.parse_args(argv)
     return {"table": lambda: table(), "resolve": lambda: resolve(a), "merge": lambda: merge(),
-            "units": lambda: units()}[a.cmd]()
+            "units": lambda: units(), "units3": lambda: units3(a.all_dir)}[a.cmd]()
 
 
 if __name__ == "__main__":

@@ -188,7 +188,8 @@ def main(argv=None) -> int:
         if is_done(root, cfg, mid):
             return True
         fresh(cfg, mid)
-        rc, wall = sh(build + [mid] + common + ["--stage", "all"], logd / f"{uid}.{mid}.log")
+        mv = ["--views", unit["views"]] if unit.get("views") else []  # units_p3 phase C: ctlmix only
+        rc, wall = sh(build + [mid] + common + ["--stage", "all"] + mv, logd / f"{uid}.{mid}.log")
         ok = rc == 0
         marker(root, mid, ok, rc, wall, "all")
         if ok and mid not in keep:
