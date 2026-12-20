@@ -167,7 +167,8 @@ Root: [[candii]]
       - ◐ `h48` [H] [[h48_on_the_same_predictions_each_deviance_te|On the same predictions, each deviance term ranks miniCANDI arms like the current term of its goal and separates arms from seed noise at least as well]] — *leaning* · moderate · supports
     - ◐ `q78` [Q] [[q78_how_much_does_per_assay_dispersion_recal|**How much does per-assay dispersion recalibration after training improve calibration of the final miniCANDI when fitted on other cells, as a user must for imputed tracks?**]] — *leaning* · moderate
     - ◐ `q79` [Q] [[q79_do_the_final_minicandi_s_negative_binomi|**Do the final miniCANDI's negative binomial intervals cover large observed peaks, compared with a perfectly calibrated model under the same bin selection?**]] — *leaning* · moderate
-      - ○ `q93` [Q] [[q93_how_can_training_make_the_model_capture_|**How can training make the model capture large peaks accurately, without a post-hoc shrink of the predicted peaks?**]] — *open*
+      - ◐ `q93` [Q] [[q93_how_can_training_make_the_model_capture_|**How can training make the model capture large peaks accurately, without a post-hoc shrink of the predicted peaks?**]] — *leaning* · moderate
+        - ◐ `h131` [H] [[h131_adding_a_coarse_scale_term_to_the_traini|Adding a coarse-scale term to the training loss makes miniCANDI predict taller, better-ordered broad domains, which is a training-side route to peak height that needs no post-hoc shrink]] — *leaning* · moderate · mixed
     - ◐ `q80` [Q] [[q80_does_the_final_minicandi_follow_a_change|**Does the final miniCANDI follow a changed output covariate in the direction stated before the run?**]] — *leaning* · moderate
       - ○ `q92` [Q] [[q92_which_output_covariates_make_sense_as_pr|**Which output covariates make sense as prompts for an imputed experiment that was never done?**]] — *open*
     - ◐ `q81` [Q] [[q81_why_does_the_read_start_minicandi_lose_t|**Why does the read-start miniCANDI lose to the read-count version on imputation and calibration?**]] — *leaning* · moderate
@@ -190,7 +191,7 @@ Root: [[candii]]
 
 ## Dashboard
 
-- **Questions** (94): open 26 · leaning 55 · settled 13 · parked 0
-- **Hypotheses** (87): open 22 · leaning 44 · settled 15 · parked 6
-- **Confidence**: weak 29 · moderate 70 · strong 28
-- **Findings**: 223
+- **Questions** (94): open 25 · leaning 56 · settled 13 · parked 0
+- **Hypotheses** (88): open 22 · leaning 45 · settled 15 · parked 6
+- **Confidence**: weak 29 · moderate 72 · strong 28
+- **Findings**: 224
