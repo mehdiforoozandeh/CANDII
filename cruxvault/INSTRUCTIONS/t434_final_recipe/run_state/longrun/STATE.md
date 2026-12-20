@@ -33,12 +33,10 @@ replicate 1, which MIXES run types and whose single-end treatment is a PREDICTIO
 arm.json rather than a setting, and the refilter comparison against the portal's own filtered file,
 which is the PI's reproduce-the-published-track test at no extra download.
 
-### PROCESSED COPIES EXIST EVERYWHERE AND NONE CAN SUBSTITUTE (D187, D193, in LOG.md)
-All three clusters hold 25 bp counts for nearly every challenge accessibility experiment, and none
-can stand in: BINNED, so no read-level arms; ONE replicate where we pool; other pipelines. The
-PI's copy of ENCSR275ICP records NO filter settings and all three provenance anchors are gone, so
-comparability cannot be asked of it. USE THEM AS THE CHECK, with the organizers' tracks at
-/project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/.
+### NO PROCESSED COPY CAN SUBSTITUTE (D187, D193, in LOG.md)
+All three clusters hold 25 bp counts for nearly every challenge accessibility experiment; none can
+stand in, being BINNED (no read-level arms), ONE replicate where we pool, and other pipelines.
+Use them as the CHECK, with the organizers' tracks at /project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/.
 
 ## Six traps found today (D181, D185, D188, D191, D197, D199, all in LOG.md)
 Each looked like coverage and was not. Standing rule: NO GUARD STAYS RED. Also: never read a
