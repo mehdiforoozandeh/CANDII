@@ -45,9 +45,8 @@ listing or one submission test; the job history is authoritative.
 The slow step is `bwa sampe`, NOT samtools merge, and it has NO threading option: the probe shows
 99.4% of ONE core against four allocated. It is per replicate. Across our 11 completed builds the
 36 bp rate spans 361 to 1,582 s per million pairs (76 bp: 80 to 405). The probe's 1,238 was
-measured under different flags, node and library: NEVER average it with that table. Both past
-failures of the validation build are explained and neither was the data: one got a 1-day limit
-for a 50-hour step, the other lost a NODE at 52 h. If a build dies that way, RESUBMIT not RESIZE.
+measured under different flags, node and library: NEVER average it with that table. Both past failures of the validation build are explained and neither
+was the data: a 1-day limit for a 50-hour step, then a lost NODE at 52 h. RESUBMIT not RESIZE.
 
 ## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE 36 bp replicate
 THREE OF FOUR FASTER ROUTES ARE CLOSED. Solar: same 7-day ceiling, proven three ways (D199).
