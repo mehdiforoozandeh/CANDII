@@ -183,3 +183,34 @@ pass dropping off the four training experiments and by ENCSR921NMD needing no fe
 - The table chain still owed, as one run: covariate fill, recount, the patch version, the control
   filter, the evaluation set.
 - The principal investigator's notes mirror is not at the path our instructions record.
+
+## MEASURED: the merge step is 49.6 h, and the experiment IS buildable
+
+Probe job 30812254 (nibi), completed 2026-12-20. The merge step took 2,477 s for 2 M pairs,
+single-threaded, so 1,238 s per million. For all 144,075,431 pairs that is **49.6 h, about 2.07
+days, inside a 7-day limit** with three and a half days to spare. Single-threaded, so only about
+50 CPU-h. This supersedes the "partial read" note in the running-jobs table above.
+
+This settles the history of this experiment. The first attempt took the script's 7.5-hour
+projection, got a 1-day limit, and could never have finished a 50-hour step. The second had 7
+days and its merge step had run at least 50.785 h when the node failed at 52.382 h: it was not
+failing, it was hours from done and was killed by an unrelated hardware fault. **If the running
+build dies again, resubmit; do not resize.**
+
+The short-read explanation is now measured rather than guessed. The step's own inference reports
+a median fragment of 123 bp against 36 bp reads, so the mates nearly meet, and the pairing rescue
+does far more work than the read count alone predicts. That is why the script's projection is
+wrong by sevenfold for these libraries.
+
+## What this implies for the metric
+
+Accessibility carries a quarter of the board score on ONE validation experiment today, with a
+seed standard deviation five times the next largest group. That is why board noise is 0.0209
+rather than 0.0027, and why the hyperparameter search came back a tie at 1.073 noise units
+against a threshold of 2. Completing the accessibility validation set takes that group from one
+experiment to three, so the data fix is also the most direct available attack on the noise that
+has been blurring our own comparisons.
+
+**The recipe itself is unchanged by anything found here**: three-seed arithmetic mean, the
+run-type tag cap, the mean-matched blend with the neighbour-cell ridge at model share 0.25, and
+no shrinkage.
