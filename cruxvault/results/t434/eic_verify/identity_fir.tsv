@@ -1,0 +1,16 @@
+track	candidate	note	kind	path	depth_reads	rule	read_length
+C05M02	ENCSR000EMD_ours	control: own experiment, our counts	ext_h5	/scratch/mforooz/onion/measurements_ext/ENCSR000EMD.pooled.uniform.base/counts.h5			
+C05M02	ENCSR000EMD_oldstore	control: own experiment, old-store released alignment	npz_dir	/project/def-maxwl/mforooz/DATA_CANDI_EIC/T_BE2C/DNase-seq/signal_DSF1_res25		overlap	36
+C05M02	ENCSR000ENE_ours	negative: other cell type	ext_h5	/scratch/mforooz/onion/measurements_ext/ENCSR000ENE.pooled.uniform.base/counts.h5			
+C17M02	ENCSR794OFW_ours	named, our counts	ext_h5	/scratch/mforooz/onion/measurements_ext/ENCSR794OFW.pooled.uniform.base/counts.h5			
+C17M02	ENCSR951BNY_oldstore	other experiment same donor (old store file ENCFF579KRZ)	npz_dir	/project/def-maxwl/mforooz/DATA_CANDI_EIC/T_H1-hESC/DNase-seq/signal_DSF1_res25		overlap	101
+C24M02	ENCSR000EKS_oldstore	other experiment same donor (old store file ENCFF257HEE)	npz_dir	/project/def-maxwl/mforooz/DATA_CANDI_EIC/T_K562/DNase-seq/signal_DSF1_res25		overlap	20
+C35M02	ENCSR244ZEJ_ours	named, our counts	ext_h5	/scratch/mforooz/onion/measurements_ext/ENCSR244ZEJ.pooled.uniform.base/counts.h5			
+C35M02	ENCSR693UHT_oldstore	successor (old store file ENCFF225NCO)	npz_dir	/project/def-maxwl/mforooz/DATA_CANDI_EIC/T_omental_fat_pad/DNase-seq/signal_DSF1_res25		overlap	76
+C39M02	ENCSR700ILE_ours	named, our counts	ext_h5	/scratch/mforooz/onion/measurements_ext/ENCSR700ILE.pooled.uniform.base/counts.h5			
+C39M02	ENCSR506QJJ_oldstore	other experiment same donor (old store file ENCFF477YUQ)	npz_dir	/project/def-maxwl/mforooz/DATA_CANDI_EIC/T_SJCRH30/DNase-seq/signal_DSF1_res25		overlap	76
+C47M02	ENCSR490JVQ_ours	named, our counts	ext_h5	/scratch/mforooz/onion/measurements_ext/ENCSR490JVQ.pooled.uniform.base/counts.h5			
+C47M02	ENCSR909YET_oldstore	other donor ENCDO520EJG (old store file ENCFF824KSF)	npz_dir	/project/def-maxwl/mforooz/DATA_CANDI_EIC/T_upper_lobe_of_left_lung/DNase-seq/signal_DSF1_res25		overlap	76
+C49M02	ENCSR237WJY_ours	named, our counts	ext_h5	/scratch/mforooz/onion/measurements_ext/ENCSR237WJY.pooled.uniform.base/counts.h5			
+C49M02	ENCSR129BZE_oldstore	successor (old store file ENCFF130PVC)	npz_dir	/project/def-maxwl/mforooz/DATA_CANDI_EIC/T_uterus/DNase-seq/signal_DSF1_res25		overlap	76
+C02M02	ENCSR541JMK_oldstore	other donor ENCDO528BHB (old store file ENCFF646WNW)	npz_dir	/project/def-maxwl/mforooz/DATA_CANDI_EIC/T_adrenal_gland/DNase-seq/signal_DSF1_res25		overlap	76
