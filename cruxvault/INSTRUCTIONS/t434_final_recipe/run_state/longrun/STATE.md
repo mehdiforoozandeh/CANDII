@@ -31,8 +31,13 @@ None is lost. THREE are fetched from the portal (same aligner, version and pipel
 they include the two most expensive); TWO are aligned here (2017-2018 generation, different adapter
 trimming). IDENTITY: always the accession the challenge used, never the superseding one. FETCH THE
 UNFILTERED FILE AS SOURCE OF RECORD, since base and both arms come from re-running our filter on it;
-fetch the filtered one too, as a check. A STAGING STEP, NO new workflow code. About 6,300 reserved
-and under 3,000 estimated; 17,900 if all five must be aligned.
+fetch the filtered one too, as a check. A STAGING STEP, NO new workflow code. CORRECTED COST (D193): the three checks removed
+NO experiment. 9,048 reserved and about 5,255 estimated for the four still to approve. The merge
+step SCALES and is the whole wall time, discovered not predicted: the two we align ourselves need
+over 130 h and over 148 h of merging alone, so both go to FIR'S 28-DAY PARTITION, staging to
+/scratch. Only the validation row needs a signal pass (read from expected_measurements in
+build_list.tsv, not assumed). Two fetches fell away: one experiment's reads are live on Nibi
+scratch, the other's were fetched and md5-verified by the running build's own stage step.
 
 ### THE FIVE ARE NAMED (D186, in LOG.md)
 C02M02 ENCSR191FOV, C15M02 ENCSR269SIA, C18M02 ENCSR275ICP, C24M02 ENCSR921NMD, C50M02 ENCSR437AYW
@@ -65,6 +70,12 @@ ac697b1d864d08ba6 (the regression), Fir and Nibi sweeps still out.
 (5) The bit-exactness test was red on ONE COSMETIC KEY that short-circuited the weight comparison;
     fixed, and under it today's code trains BIT-IDENTICAL weights to the base tree (D189).
 (6) Both /project filesystems are nearly out of FILE COUNT: stage every build to /scratch.
+
+## ONE THING WAITING TO BE READ
+Probe 30812254 on Nibi prints the exact merge rate, the implied wall time and whether it fits, at
+`nibi:/home/mforooz/t434_dnase_probe/probe4_30812254.out`. At 39:35 it was still in the merge step
+for 2 M pairs, so the rate is already above 1,020 s per million and rising. READ THAT FILE; do not
+poll the scheduler. It refines the estimate, not the decision.
 
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
