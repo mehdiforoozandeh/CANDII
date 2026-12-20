@@ -45,12 +45,11 @@ CHECK, with the organizers' tracks at /project/def-maxwl/mforooz/DATA_EIC_SYNAPS
 Each looked like coverage and was not. NO GUARD STAYS RED. Never read a capability from a
 listing or one submission test; the job history is authoritative.
 
-## THE MEASURED RATE (D194, D200, D201, in LOG.md)
-The slow step is `bwa sampe`, NOT samtools merge, and it has NO threading option: the probe shows
-99.4% of ONE core against four allocated. It is per replicate. Across our 11 completed builds the
-36 bp rate spans 361 to 1,582 s per million pairs (76 bp: 80 to 405). The probe's 1,238 was
-measured under different flags, node and library: NEVER average it with that table. Both past failures of the validation build are explained and neither
-was the data: a 1-day limit for a 50-hour step, then a lost NODE at 52 h. RESUBMIT not RESIZE.
+## THE MEASURED RATE (D194, D200, D201, D203, in LOG.md)
+The slow step is `bwa sampe`, NOT samtools merge, with NO threading option: 99.4% of ONE core
+against four allocated. IT IS PER REPLICATE, so the LARGEST REPLICATE decides whether a job
+fits, never the total (my own error, D206). Across 11 builds the 36 bp rate spans 361 to 1,582 s
+per million pairs. The probe's 1,238 used different flags, node and library: never average it in.
 
 ## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE 36 bp replicate
 THREE OF FOUR FASTER ROUTES ARE CLOSED. Solar: same 7-day ceiling, proven three ways (D199).
