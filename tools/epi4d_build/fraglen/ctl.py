@@ -10,8 +10,15 @@
     route C for a stream failure, the worker arrays are held and state/PAUSED is written.
 (5) When units are due and no worker task is pending, a new worker array is submitted at the current throttle.
 (6) Writes tables/d_table_<cluster>.tsv (finished experiments) and tables/attempts_<cluster>.tsv.
---timebox (ruling 36): cancel this route's worker arrays, mark every unfinished experiment d_route C,
-d_reason "time box", write the final table.
+Since 2026-12-20 22:00 UTC downloads and alignments are separate pools (worker.sbatch MODE=dl, job name
+epi4d_fraglen_w, arrays in state/arrays.txt; MODE=aln, job name epi4d_fraglen_a, arrays in state/aarrays.txt). A
+downloaded unit waits in state/aq.tsv with its reads in reads/; an alignment claim (state/aclaims.log) older than
+2 h with no record goes back to aq.tsv while its reads file exists. Throttle, stop rule and doubling apply to the
+download pool; the alignment pool runs at state/athrottle (default 100).
+--timebox, or any run after DEADLINE (ruling 36 as moved by the PI on 2026-12-20: 2026-12-22 08:00 UTC): cancel the
+download arrays, and mark d_route C, d_reason "time box", every unfinished experiment with no reads on disk (no
+reads file, not in aq.tsv, no live alignment claim). Alignments of saved reads go on after the cutoff, and the
+controller keeps running until every unit is final.
 
 usage: ctl.py W CLUSTER [--timebox] [--dry]
 """
@@ -20,9 +27,9 @@ from datetime import datetime, timezone
 import pandas as pd
 
 W, CL = sys.argv[1], sys.argv[2]
-DEADLINE = 1797852300                     # 2026-12-21 11:25 UTC, hour 24 (ruling 36)
+DEADLINE = 1797926400                     # 2026-12-22 08:00 UTC (ruling 36 as moved by the PI, 2026-12-20)
 TIMEBOX, DRY = "--timebox" in sys.argv or time.time() >= DEADLINE, "--dry" in sys.argv
-CAP, ARRAY_N, NMIN = 288, 300, 2000000
+CAP, ARRAY_N, NMIN = 64, 300, 2000000     # CAP: download slots (each 4 fastq-dump ranges)
 now = time.time()
 utc = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 ts = lambda s: datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
@@ -49,6 +56,14 @@ def queue_append(lines):
             q.writelines(lines)
 
 
+def aqueued():
+    if not os.path.exists(f"{W}/state/aq.tsv"):
+        return []
+    with open(f"{W}/state/aq.tsv.lock", "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        return [l.rstrip("\n").split("\t") for l in open(f"{W}/state/aq.tsv") if l.strip()]
+
+
 def queued():
     with open(f"{W}/state/queue.lock", "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
@@ -69,7 +84,30 @@ for f in glob.glob(f"{W}/out/*.a[0-9].json"):
         say("bad record", f, repr(e)[:100])
 Q = queued()
 inq = {(s, int(k)) for s, k, _ in Q}
-newq = []
+AQ = aqueued()
+inaq = {(r[0], int(r[1])) for r in AQ}
+ondisk = {tuple(os.path.basename(f)[:-6].rsplit(".a", 1)) for f in glob.glob(f"{W}/reads/*.a[0-9].fq.gz")}
+ondisk = {(s, int(k)) for s, k in ondisk}
+aclaims = {}                       # (srx, k) -> (time, aq line) of the last alignment claim
+if os.path.exists(f"{W}/state/aclaims.log"):
+    for l in open(f"{W}/state/aclaims.log"):
+        p = l.rstrip("\n").split(" ", 3)
+        try:
+            f = p[3].split("\t"); aclaims[(f[0], int(f[1]))] = (ts(p[0]), p[3])
+        except (IndexError, ValueError):
+            continue
+newq, newaq = [], []
+for key, (t, line) in aclaims.items():   # an alignment that died: its reads go back to the alignment queue
+    if key not in A and key not in inaq and key in ondisk and now - t >= 7200:
+        newaq.append(line + "\n"); say("stale alignment claim", *key)
+if newaq and not DRY:
+    with open(f"{W}/state/aq.tsv.lock", "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        open(f"{W}/state/aq.tsv", "a").writelines(newaq)
+    for key, (t, line) in aclaims.items():
+        if line + "\n" in newaq:
+            open(f"{W}/state/aclaims.log", "a").write(f"{utc(now)} ctl-requeue {line}\n")
+downloaded = inaq | ondisk | set(aclaims)
 if os.path.exists(f"{W}/state/claims.log"):
     for l in open(f"{W}/state/claims.log"):
         p = l.split()
@@ -79,7 +117,7 @@ if os.path.exists(f"{W}/state/claims.log"):
             t, wkr, srx, k = ts(p[0]), p[1], p[3], int(p[5])
         except ValueError:
             continue
-        if (srx, k) in A or now - t < 7200:
+        if (srx, k) in A or (srx, k) in downloaded or now - t < 7200:
             continue
         r = dict(srx=srx, attempt=k, run=p[7] if len(p) > 7 else "", reads=0, status="fail",
                  reason="worker ended without result", d=None, prefix=None, t_stream=None, t_align=None,
@@ -138,17 +176,20 @@ live = [l.split() for l in sq.splitlines() if l.split() and l.split()[0] in arra
 n_run = sum(1 for _, st in live if st == "R"); n_pd = sum(1 for _, st in live if st == "PD")
 live_arrays = sorted({a for a, _ in live})
 
+aarrays = [l.split()[0] for l in open(f"{W}/state/aarrays.txt")] if os.path.exists(f"{W}/state/aarrays.txt") else []
+asq = sh(f"squeue -h -u $USER -n epi4d_fraglen_a -o '%F %t'") if aarrays else ""
+alive = [l.split() for l in asq.splitlines() if l.split() and l.split()[0] in aarrays]
+a_run = sum(1 for _, st in alive if st == "R"); a_pd = sum(1 for _, st in alive if st == "PD")
+inflight = {s for s, k in downloaded if (s, k) not in A}
 if TIMEBOX:
-    for a in arrays:
+    for a in live_arrays:
         sh(f"scancel {a}")
     for s in mine:
-        if s not in done:
+        if s not in done and s not in inflight:
             rs = by.get(s, [])
             rows.append(dict(srx=s, d="", d_route="C", d_reason="time box", attempts=len(rs),
                              run=(rs[-1]["run"] if rs else ""), reads=(rs[-1]["reads"] if rs else 0), cluster=CL,
                              finished_utc=utc(now)))
-    if os.path.exists(f"{W}/state/ctl_jobid"):
-        sh(f"scancel {open(f'{W}/state/ctl_jobid').read().strip()}")
     if not DRY:
         open(f"{W}/state/TIMEBOX_DONE", "w").write(utc(now) + "\n")
 
@@ -183,9 +224,17 @@ if not DRY:
 Q = queued()
 due = sum(1 for _, _, t in Q if int(t) <= now)
 if not TIMEBOX and due and n_pd == 0 and n_run < T and not os.path.exists(f"{W}/state/PAUSED"):
-    o = sh(f"cd {W} && sbatch --parsable --array=0-{ARRAY_N - 1}%{T} --export=ALL code/worker.sbatch")
+    o = sh(f"cd {W} && MODE=dl CLUSTER={CL} sbatch --parsable --job-name=epi4d_fraglen_w --mem=8000M --array=0-{ARRAY_N - 1}%{T} "
+           f"--export=ALL code/worker.sbatch")
     if o.strip():
         open(f"{W}/state/arrays.txt", "a").write(f"{o.strip().split(';')[0]} {utc(now)} throttle {T}\n")
+AT = int(open(f"{W}/state/athrottle").read()) if os.path.exists(f"{W}/state/athrottle") else 100
+AQ = aqueued()
+if AQ and a_pd == 0 and a_run < AT:
+    o = sh(f"cd {W} && MODE=aln CLUSTER={CL} sbatch --parsable --job-name=epi4d_fraglen_a --array=0-{ARRAY_N - 1}%{AT} "
+           f"--export=ALL code/worker.sbatch")
+    if o.strip():
+        open(f"{W}/state/aarrays.txt", "a").write(f"{o.strip().split(';')[0]} {utc(now)} throttle {AT}\n")
 
 # (6) tables
 D = pd.DataFrame(rows, columns=["srx", "d", "d_route", "d_reason", "attempts", "run", "reads", "cluster", "finished_utc"])
@@ -199,4 +248,5 @@ if not DRY:
     os.replace(f"{W}/tables/d_table.tsv.tmp", f"{W}/tables/d_table.tsv")
 say(f"units {len(mine)} final {len(D)} (B {int((D.d_route == 'B').sum())}, C {int((D.d_route == 'C').sum())}); "
     f"attempts {len(A)}; queue {len(Q)} (due {due}); workers running {n_run} pending {n_pd}; "
-    f"last hour {len(recent)} attempts, {nf} failed; throttle {T} ({action})")
+    f"last hour {len(recent)} attempts, {nf} failed; throttle {T} ({action}); "
+    f"aq {len(AQ)}, reads on disk {len(ondisk)}, aligners running {a_run} pending {a_pd} (throttle {AT})")
