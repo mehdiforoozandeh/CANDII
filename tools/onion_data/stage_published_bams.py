@@ -245,20 +245,38 @@ def plan_explicit(rows, filtered, unfiltered, assembly) -> list[dict]:
              "published_qc": published_qc(fil), **replicate_facts(rows, bio)}]
 
 
-def merge_parts(parts, out_bam):
-    """samtools merge -n of name-sorted parts (the DNase filter reads a name-sorted BAM). Refuses
-    unless every part's header says SO:queryname."""
-    for b in parts:
-        h = subprocess.run(["samtools", "view", "-H", str(b)], capture_output=True, text=True)
-        hd = [l for l in h.stdout.splitlines() if l.startswith("@HD")]
-        if not hd or "SO:queryname" not in hd[0]:
-            die(f"{b}: header {hd[:1]} is not SO:queryname; a name-sorted merge would be wrong")
+def sort_order(bam) -> str:
+    h = subprocess.run(["samtools", "view", "-H", str(bam)], capture_output=True, text=True)
+    hd = [l for l in h.stdout.splitlines() if l.startswith("@HD")]
+    so = [f[3:] for f in (hd[0].split("\t") if hd else []) if f.startswith("SO:")]
+    return so[0] if so else "unknown"
+
+
+def name_sorted_unfiltered(parts, out_bam, nth=4) -> str:
+    """Make `out_bam` the name-sorted unfiltered BAM that the DNase filter needs: stampipes
+    filter_reads.py reads mates as consecutive records ("must be sorted by name"). The v3.0.0
+    files are already SO:queryname. The 2018 ENCODE3 files are SO:coordinate (seen 2026-12-21 on
+    ENCFF013QBP, ENCFF482VGY, ENCFF162YGR), so they are merged and name-sorted here
+    (samtools sort -n, the same order the v3 pipeline's own name sort gives). Returns the command
+    run, or "" when nothing needed doing."""
+    orders = [sort_order(b) for b in parts]
     tmp = Path(str(out_bam) + ".tmp")
-    p = subprocess.run(["samtools", "merge", "-n", "-f", "-@", "4", str(tmp), *map(str, parts)],
-                       capture_output=True, text=True)
+    if all(o == "queryname" for o in orders):
+        if len(parts) == 1:
+            return ""
+        cmd = ["samtools", "merge", "-n", "-f", "-@", str(nth), str(tmp), *map(str, parts)]
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        how = " ".join(cmd)
+    else:
+        src = " ".join(map(str, parts))
+        how = (f"samtools merge -u -f -@ {nth} - {src} | samtools sort -n -@ {nth} -m 2G "
+               f"-T {tmp}.sorttmp -o {tmp} -")
+        p = subprocess.run(["bash", "-o", "pipefail", "-c", how], capture_output=True, text=True)
     if p.returncode != 0:
-        die(f"samtools merge -n failed rc={p.returncode}: {p.stderr.strip()[:300]}")
+        die(f"name-sorting the unfiltered BAM failed rc={p.returncode}: {p.stderr.strip()[:300]}")
     tmp.rename(out_bam)
+    log(f"{out_bam}: name-sorted from {len(parts)} part(s) with sort order(s) {orders}")
+    return how
 
 
 def main(argv=None):
@@ -355,22 +373,29 @@ def main(argv=None):
         items.append({"url": f["url"], "dest": str(out / f"rep{r['rep']}.filtered.bam"),
                       "md5": f["md5"], "bytes": int(f["file_size"])})
         parts = r.get("unfiltered_parts") or [r["unfiltered"]]
-        if len(parts) == 1:
-            items.append({"url": parts[0]["url"], "dest": str(out / f"rep{r['rep']}.unfiltered.bam"),
-                          "md5": parts[0]["md5"], "bytes": int(parts[0]["file_size"])})
-        else:
-            dests = [out / f"rep{r['rep']}.unfiltered.part{i}.{u['file']}.bam"
-                     for i, u in enumerate(parts, 1)]
-            items += [{"url": u["url"], "dest": str(d), "md5": u["md5"],
-                       "bytes": int(u["file_size"])} for u, d in zip(parts, dests)]
-            merges.append((dests, out / f"rep{r['rep']}.unfiltered.bam"))
+        final = out / f"rep{r['rep']}.unfiltered.bam"
+        if len(parts) == 1 and final.exists() and sort_order(final) == "queryname":
+            items.append({"url": parts[0]["url"], "dest": str(final), "md5": parts[0]["md5"],
+                          "bytes": int(parts[0]["file_size"])})
+            r["unfiltered_prep"] = ""
+            continue
+        if len(parts) == 1 and final.exists():
+            # staged before name-sorting existed: it IS the downloaded file, so keep it as part 1
+            final.rename(out / f"rep{r['rep']}.unfiltered.part1.{parts[0]['file']}.bam")
+        dests = [out / f"rep{r['rep']}.unfiltered.part{i}.{u['file']}.bam"
+                 for i, u in enumerate(parts, 1)]
+        items += [{"url": u["url"], "dest": str(d), "md5": u["md5"],
+                   "bytes": int(u["file_size"])} for u, d in zip(parts, dests)]
+        merges.append((r, dests, final))
     t0 = time.time()
     stats = FU.fetch_many(items)
     log(f"fetched: {json.dumps(stats)}")
-    for dests, merged in merges:
-        if not merged.exists():
-            merge_parts(dests, merged)
-        log(f"merged {len(dests)} unfiltered parents into {merged}")
+    for r, dests, final in merges:
+        if len(dests) == 1 and sort_order(dests[0]) == "queryname":
+            dests[0].rename(final)              # already what the filter needs
+            r["unfiltered_prep"] = ""
+        else:
+            r["unfiltered_prep"] = name_sorted_unfiltered(dests, final)
 
     # MEASURE before writing anything. The fetched BAM is the authority on its own run type;
     # the catalog only says what went in. A contradiction stops the run (2026-12-20, ENCSR269SIA).
@@ -440,7 +465,8 @@ def main(argv=None):
                            if len(r.get("unfiltered_parts") or [1]) == 1 else
                            {"merged_from": [{k: u[k] for k in ("file", "md5", "file_size")}
                                             for u in r["unfiltered_parts"]],
-                            "merge": "samtools merge -n (name-sorted)"}),
+                            "merge": "merged and name-sorted, see unfiltered_prep"}),
+            "unfiltered_prep": r.get("unfiltered_prep", ""),
             "filtered": {k: r["filtered"][k] for k in ("file", "md5", "file_size")},
             "encode_pipeline": r["filtered"].get("pipeline", ""),
             "file_status": a.file_status,

@@ -895,3 +895,16 @@ filter on the merge, count within 1% of ENCFF730MFU) written to PARITY.json and 
 failed check renames the merge away, so mapq0 is unavailable. The tool gained
 `--filtered-file` / `--unfiltered-files` for this one row. Scripts: `slurm/t434/stage2018.sh`,
 `slurm/t434/fill_named.sh`.
+
+## 2026-12-21 01:05 UTC: the 2018 unfiltered files are coordinate-sorted; restage 30861054
+
+Job 30859699: task 0 (C24M02) COMPLETED: rep1 486,118,922 records, rep2 266,732,558, all paired,
+matching the catalog. Task 1 (C02M02) REFUSED at the merge: ENCFF013QBP's header is
+SO:coordinate. Checked: ENCFF482VGY and ENCFF162YGR are SO:coordinate too; the 3.0.0-alpha.2
+files (ENCSR437AYW, ENCSR275ICP) are SO:queryname. stampipes filter_reads.py, which our mapq0
+arm and the parity check run, reads mates as consecutive records ("must be sorted by name"). So
+the C24M02 staging would have given a WRONG mapq0 arm. Fix in the tool: the unfiltered parts are
+merged and name-sorted (`samtools sort -n`), recorded as `unfiltered_prep` in arm.json. Rerun
+30861054 (gate: 23136.4 + 192 = 23328.4 of 28000, open) restages C24M02 with --force and stages
+C02M02 with the parity check. It runs the new tool from `/scratch/mforooz/t434_fetch/tool_v2/`,
+so the fill array's pending tasks keep the kit's copy until this run proves the change.
