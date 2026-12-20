@@ -46,7 +46,8 @@ Each looked like coverage and was not. Standing rule: NO GUARD STAYS RED. Also: 
 capability from a listing or from a single submission test; the job history is authoritative.
 
 ## THE MEASURED RATE (D194, in LOG.md)
-1,238 s per million pairs, single-threaded, PER REPLICATE not per experiment. Both past failures
+1,238 s per million pairs for `bwa sampe` (NOT samtools merge: D200 corrects the name), which is
+single-threaded with no threading option, and PER REPLICATE not per experiment. Both past failures
 of the validation build are explained and neither was the data: one got a 1-day limit for a
 50-hour step, the other had run at least 50.785 h of a ~50-hour step when the NODE FAILED. IF A
 BUILD DIES THAT WAY, RESUBMIT, DO NOT RESIZE. Median fragment 123 bp against 36 bp reads.
@@ -55,10 +56,14 @@ BUILD DIES THAT WAY, RESUBMIT, DO NOT RESIZE. Median fragment 123 bp against 36 
 Needs 133.2 h of single-threaded merging against a 168 h ceiling. The PI rejected that margin and
 asked for faster routes. SOLAR IS CLOSED (D199): same 7-day ceiling, proven three ways, plus no
 container runtime, no reference index, a likely slower core and an unbacked-up 91%-full volume.
-TWO ROUTES LEFT, both being checked: chunk the reads and align in parallel (sound only if the
-fragment-length inference is global rather than per chunk), and job resumption (if the workflow
-engine's caching works for us, a 7-day attempt that dies resumes after the slow step). ENCSR191FOV
-is the ONLY build still blocked, so a resumption route has to work once, on one experiment.
+THREE OF FOUR ROUTES ARE CLOSED. Solar: same ceiling (D199). Chunking: the aligner seeds its
+generator ONCE PER PROCESS and consumes it sequentially, so chunk boundaries change which repeat
+copy every multi-mapping read lands at, and the unfiltered alignment is the source of record for
+all three views (D200). More cores: the step is `bwa sampe`, which HAS NO THREADING OPTION, so its
+CPU allocation is irrelevant (D200). ONE ROUTE LEFT: job resumption. If the workflow engine's
+caching works for us, a 7-day attempt that dies resumes after the slow step and the retry is
+short, which makes the 34.8 h margin a risk we can take rather than a gamble. ENCSR191FOV is the
+ONLY build still blocked, so that route has to work once, on one experiment.
 
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
