@@ -536,3 +536,29 @@ job is charged its full cap, and the ENCSR437AYW build and signal jobs hold 6,38
 signal pass actually measures under an hour. **Any resubmission today will be refused by the
 gate.** It loosens by about 12,768 as soon as the ENCSR437AYW pair finishes. ENCSR191FOV's
 roughly 3,864 cannot be added until then, which costs nothing while it is held anyway.
+
+## 2026-12-20 11:18 UTC: the ENCSR269SIA build is HELD until its run type is measured
+
+The chain as first submitted would have let the views build consume `rep1.unfiltered.bam` before
+anyone checked the single-end prediction. That was wrong, and it is fixed:
+
+- `scontrol hold 30817573` -- the ENCSR269SIA views build is `JobHeldUser` and will not start.
+- Job **30817744** (`t434_dnase_runtype396`) runs `afterok:30817571`, so it fires the moment the
+  fetch lands, with no polling and no person in between. It counts records with flag 0x1 set in
+  both replicates' unfiltered BAMs and writes
+  `/scratch/mforooz/t434_fetch/RUNTYPE_CHECK.txt` with a `VERDICT=` line.
+
+**Release 30817573 only on `VERDICT=PASS`.** A non-zero paired count means the BAM holds paired
+records, the prediction in `arm.json` is false, and the experiment stops and goes to the PI at
+once. A track built on a mistaken run-type claim is worse than a missing one, because it looks
+finished. ENCSR275ICP (row 132) has no such ambiguity and is not held.
+
+## The budget figure is RESERVATIONS, not spend. Do not read it as a wall.
+
+`gate` reported committed 27,632.4 of 28,000 and so only 367.6 free. That number is reservations.
+`gate` charges every pending or running job its full `cpu_h_cap`, and the ENCSR437AYW build and
+signal jobs hold 6,384 each while the signal pass actually measures under an hour. **The figure
+will loosen by about 12,768 CPU-h the moment that pair finishes**, which is the difference
+between a reservation and a spend. This reservation-against-spend confusion has distorted every
+estimate on this work, so state which one you mean whenever you quote a number here. ENCSR191FOV's
+roughly 3,864 does not fit today and will fit easily afterwards.
