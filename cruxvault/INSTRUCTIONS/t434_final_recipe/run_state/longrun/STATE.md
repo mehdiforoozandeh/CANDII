@@ -62,12 +62,13 @@ measurement, do not kill it. Probe 30812254: partial read projects about 22 h fo
 inside the limit. Agents: data ab5dcda65e3c7afbd (handed back near context limit), blind
 ac697b1d864d08ba6 (the regression), Fir and Nibi sweeps still out.
 
-## The four traps found today (detail in D179, D181, D185)
-(1) fusion_job.sh:58 fell back to the v1 model share 0.625; NOW FIXED at source to 0.25.
+## Five traps found today (detail in D181, D185, D188)
+(1) fusion_job.sh:58 fell back to the v1 model share 0.625; FIXED at source to 0.25.
 (2) The signal stage inherits the build's shape: 7 days and 150 GB for under an hour of work.
 (3) The submission script's 7.5 h projection for the never-built experiment is sevenfold wrong.
 (4) A job can exit in 69 s REPORTING SUCCESS when a missing tool is skipped rather than fatal.
-(5) tests/test_minicandi_recipe_keys.py is RED on a stale BASE_SHA, so the tripwire is blind.
+(5) The bit-exactness test is RED on a stale pin, so the tripwire is blind during the retrain.
+(6) Both /project filesystems are nearly out of FILE COUNT: stage every build to /scratch.
 
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
