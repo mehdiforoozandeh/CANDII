@@ -17,6 +17,17 @@ filtered file anyway, as a CHECK: pass `ONION_VIEWS_ARGS=--check-refilter` and a
 compares our regenerated filtered BAM against the portal's. That is the PI's
 reproduce-the-published-track test applied at the alignment level, and it needs both files.
 
+RUN TYPE IS MEASURED, NEVER PREDICTED. The 2026-12-20 failure on ENCSR269SIA: the staging kit
+first reached for `fastq_uniform.MIXED_RUN_TYPE_NOTE`, which is the CHIP/ATAC kit's rule, and
+predicted a mixed replicate would be single-end. The measurement said otherwise in two ways --
+replicate 1 held 382,472,984 paired records among 454,180,589, and replicate 2 was 100% paired.
+The DNase kit never had that rule: `fastq_dnase.py:418-420` sets BOTH `pe_fastqs` and `se_fastqs`
+on one replicate, `concatenate_trim_and_align_fastqs.wdl` aligns each and returns an ARRAY, and
+`merge_mark_and_filter_bams.wdl` merges that array into one BAM. So a DNase replicate of mixed
+run types is a case the pipeline already understands, and `fastq_dnase.arm_record` already
+records it as `paired_end` plus the `se_fastqs` and `pe_pairs` counts. This kit now mirrors that
+record exactly, and counts the fetched BAM to confirm it before writing anything.
+
 `rep<k>.tagAlign.gz` is NOT produced here. `align_views.py:752` guards its use with
 `Path(pta).is_file()`, so the pipeline-tagAlign line-count cross-check is skipped on this route.
 That is the one check the fetch route gives up, and it is recorded rather than worked around.
@@ -35,6 +46,7 @@ import argparse
 import csv
 import json
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -48,10 +60,9 @@ ASSEMBLY = "GRCh38"
 PIPELINE_VERSION = "3.0.0-alpha.2"
 PIPELINE_NAME = "DNase-seq pipeline"
 UNFILTERED, FILTERED = "unfiltered alignments", "alignments"
-#: align_views.py:1536 falls back to BASE_MAPQ when arm.json has no mapq_threshold. The DNase
-#: pipeline's own filter keeps everything above 0, so the base view's threshold is 0; the `mapq0`
-#: arm is what varies it. Stated here because arm.json must carry it explicitly.
-BASE_MAPQ = 0
+#: fastq_dnase.MAPQ_THRESH and align_views.BASE_MAPQ["dnase"] are both 10. Read from the code,
+#: not assumed: an earlier version of this file guessed 0 and was wrong.
+MAPQ_THRESH = 10
 
 
 def log(msg):
@@ -89,39 +100,40 @@ def pick(rows, bio_rep, output_type, assembly, pipeline_version) -> dict:
     return hits[0]
 
 
-def replicate_facts(rows, bio_rep, mixed_rule="refuse") -> dict:
-    """Run type, read length and platform of a replicate, taken from its FASTQ rows. arm.json
-    records these and align_views.py passes them into every provenance.json."""
+def replicate_facts(rows, bio_rep) -> dict:
+    """What `fastq_dnase.arm_record` records for a replicate, derived the same way. A replicate
+    may hold BOTH paired and single-end runs; that is not an error and needs no rule. Mirrors
+    `fastq_dnase.py:418-420` and `:742`: a replicate with any paired run is paired_end."""
     fq = [r for r in rows if r["file_format"] == "fastq" and r["bio_reps"] == bio_rep]
     if not fq:
         die(f"bio_rep {bio_rep}: no FASTQ rows, so run type and read length cannot be recorded")
-    run_types = sorted({r["run_type"] for r in fq if r["run_type"]})
+    pe_mates = [r for r in fq if r["run_type"] == "paired-ended"]
+    se_files = [r for r in fq if r["run_type"] == "single-ended"]
     lengths = sorted({int(r["read_length"]) for r in fq if r["read_length"]})
-    if len(run_types) != 1 and mixed_rule == "single-end":
-        log(f"bio_rep {bio_rep}: mixed run types {run_types}; applying the kit's "
-            f"rule, the whole unit is recorded single-end. VERIFY against the BAM.")
-        return {"run_type": "single-ended", "read_length": min(lengths) if lengths else 0,
-                "read_lengths": lengths, "mixed": True,
-                "platforms": sorted({r["platform"] for r in fq if r["platform"]})}
-    if len(run_types) != 1:
-        # fastq_uniform.py:331-341 and MIXED_RUN_TYPE_NOTE: ENCODE4 aligned such a replicate
-        # single-end from mate 1, and the whole unit then goes single-end. That rule is about
-        # what OUR pipeline does to FASTQs. Here we are taking ENCODE's finished BAM, so the
-        # rule is a prediction about that BAM, not a setting we apply. It must be confirmed
-        # against the fetched file's own paired flags before the measurement is trusted.
-        die(f"bio_rep {bio_rep}: mixed run types {run_types}. The kit's rule "
-            f"(fastq_uniform.MIXED_RUN_TYPE_NOTE) says such a replicate is single-end from "
-            f"mate 1 and turns the whole unit single-end, but that rule describes our own "
-            f"alignment, not ENCODE's. Pass --mixed-run-types single-end to apply it, and then "
-            f"CHECK it against the fetched BAM (`samtools view -c -f 1`) before trusting the "
-            f"measurement. Staging stopped; nothing was written.")
-    return {"run_type": run_types[0],
+    return {"paired_end": bool(pe_mates),
+            "pe_pairs": len([r for r in pe_mates if r.get("paired_end") == "1"]),
+            "se_fastqs": len(se_files),
             "read_length": min(lengths) if lengths else 0,
             "read_lengths": lengths,
             "platforms": sorted({r["platform"] for r in fq if r["platform"]})}
 
 
-def plan(rows, assembly, pipeline_version, mixed_rule="refuse") -> list[dict]:
+def count_bam(path) -> dict:
+    """Records in a BAM, and how many carry flag 0x1 (read paired). This is the AUTHORITY on a
+    fetched file's run type. Needs samtools on PATH."""
+    out = {}
+    for key, args in (("records_total", []), ("records_paired", ["-f", "1"])):
+        p = subprocess.run(["samtools", "view", "-c", *args, str(path)],
+                           capture_output=True, text=True)
+        if p.returncode != 0:
+            die(f"samtools view -c {' '.join(args)} {path} failed rc={p.returncode}: "
+                f"{p.stderr.strip()[:300]}")
+        out[key] = int(p.stdout.strip())
+    out["records_unpaired"] = out["records_total"] - out["records_paired"]
+    return out
+
+
+def plan(rows, assembly, pipeline_version) -> list[dict]:
     """One entry per biological replicate, in replicate-number order; rep<k> is the k-th."""
     bios = sorted({r["bio_reps"] for r in rows
                    if r["file_format"] == "bam" and r["assembly"] == assembly
@@ -134,10 +146,7 @@ def plan(rows, assembly, pipeline_version, mixed_rule="refuse") -> list[dict]:
         unf = pick(rows, bio, UNFILTERED, assembly, pipeline_version)
         fil = pick(rows, bio, FILTERED, assembly, pipeline_version)
         out.append({"rep": k, "bio_rep": int(bio), "unfiltered": unf, "filtered": fil,
-                    **replicate_facts(rows, bio, mixed_rule)})
-    if any(r.get("mixed") for r in out):          # fastq_uniform.py:337-341: the unit follows
-        for r in out:
-            r["run_type"] = "single-ended"
+                    **replicate_facts(rows, bio)})
     return out
 
 
@@ -151,9 +160,6 @@ def main(argv=None):
     p.add_argument("--pipeline-version", default=PIPELINE_VERSION)
     p.add_argument("--dry-run", action="store_true", help="print the plan; download nothing")
     p.add_argument("--force", action="store_true", help="restage over an existing ALIGN_DONE")
-    p.add_argument("--mixed-run-types", choices=("refuse", "single-end"), default="refuse",
-                   help="a replicate mixing single-end and paired-end runs: refuse (default), or "
-                        "apply the kit's rule and record the whole unit single-end")
     a = p.parse_args(argv)
 
     row = FU.get_row(FU.read_build_list(a.build_list), a.row)
@@ -165,8 +171,7 @@ def main(argv=None):
         log(f"{out}/ALIGN_DONE exists; nothing to do (use --force to restage)")
         return 0
 
-    reps = plan(read_catalog(a.catalog, exp), a.assembly, a.pipeline_version,
-            a.mixed_run_types)
+    reps = plan(read_catalog(a.catalog, exp), a.assembly, a.pipeline_version)
     total = sum(int(r[k]["file_size"]) for r in reps for k in ("unfiltered", "filtered"))
     log(f"{exp} row {a.row}: {len(reps)} replicate(s), {total / 2**30:.1f} GiB into {out}")
     for r in reps:
@@ -190,25 +195,43 @@ def main(argv=None):
     stats = FU.fetch_many(items)
     log(f"fetched: {json.dumps(stats)}")
 
-    # arm.json: exactly the keys align_views.py:1514-1535 and run_notes() read, plus a `source`
-    # block naming every portal file, so provenance.json can be traced back to an accession.
-    run_types = sorted({r["run_type"] for r in reps})
+    # MEASURE before writing anything. The fetched BAM is the authority on its own run type;
+    # the catalog only says what went in. A contradiction stops the run (2026-12-20, ENCSR269SIA).
+    for r in reps:
+        r["counts"] = count_bam(out / f"rep{r['rep']}.unfiltered.bam")
+        measured_pe = r["counts"]["records_paired"] > 0
+        log(f"  rep{r['rep']}: {r['counts']['records_total']} records, "
+            f"{r['counts']['records_paired']} paired, "
+            f"{r['counts']['records_unpaired']} unpaired; "
+            f"catalog says paired_end={r['paired_end']}, BAM says {measured_pe}")
+        if measured_pe != r["paired_end"]:
+            die(f"rep{r['rep']} (bio_rep {r['bio_rep']}): the catalog implies paired_end="
+                f"{r['paired_end']} but the BAM holds {r['counts']['records_paired']} paired "
+                f"records of {r['counts']['records_total']}. The fetched file is not what the "
+                f"metadata describes. Nothing was written; take this to the PI.")
+
+    # arm.json in fastq_dnase.arm_record's form, key for key, so align_views cannot tell a
+    # fetched replicate from a built one. A replicate holding BOTH paired and single-end runs is
+    # ordinary here: the DNase pipeline aligns each and merges them into one BAM.
+    pe = [r["paired_end"] for r in reps]
     armj = {
-        "arm": "base",
+        "experiment": exp, "unit": row["unit"], "arm": "base", "layer": "uniform",
+        "assay": "DNase-seq", "assay_class": "accessibility_dnase",
+        "eic_track": row.get("eic_track", ""), "build_list_row": row["row"],
+        "pipeline": PIPELINE_NAME, "pipeline_version": a.pipeline_version,
+        "pipeline_type": "dnase", "image": "", "image_digest": "",
+        "workflow": "none (published alignment fetched, not rebuilt)",
         "products": [f"rep{r['rep']}" for r in reps],
-        "reps": [{"rep": r["rep"], "bio_rep": r["bio_rep"], "read_length": r["read_length"]}
-                 for r in reps],
-        "paired_end_per_rep": [r["run_type"] == "paired-ended" for r in reps],
-        "run_type": run_types[0] if len(run_types) == 1 else "mixed",
-        "mixed_run_types": (FU.MIXED_RUN_TYPE_NOTE + " [RECORDED FROM THE KIT'S RULE, NOT "
-                            "MEASURED FROM ENCODE'S BAM: verify with samtools view -c -f 1]"
-                            if any(r.get("mixed") for r in reps) else ""),
-        "read_length": {f"rep{r['rep']}": r["read_length"] for r in reps},
-        "platforms": sorted({p for r in reps for p in r["platforms"]}),
-        "pipeline": PIPELINE_NAME,
-        "pipeline_version": a.pipeline_version,
-        "image_digest": "",
-        "mapq_threshold": BASE_MAPQ,
+        "reps": [{"rep": r["rep"], "bio_rep": r["bio_rep"], "read_length": r["read_length"],
+                  "paired_end": r["paired_end"], "se_fastqs": r["se_fastqs"],
+                  "pe_pairs": r["pe_pairs"], "measured": r["counts"]} for r in reps],
+        "arm_knob": "", "arm_value": "", "paired_end_per_rep": pe, "crop_length": 0,
+        "run_type": ("paired-ended" if all(pe) else "single-ended" if not any(pe) else "mixed"),
+        "read_length": min(r["read_length"] for r in reps),
+        "read_lengths_source": sorted({x for r in reps for x in r["read_lengths"]}),
+        "platforms": sorted({x for r in reps for x in r["platforms"]}),
+        "dedup": "on", "mapq_threshold": MAPQ_THRESH,
+        "mixed_run_types": "",
         "source_kind": "published_alignment",
         "source": {f"rep{r['rep']}": {
             "bio_rep": r["bio_rep"],
@@ -217,9 +240,11 @@ def main(argv=None):
             "assembly": a.assembly} for r in reps},
         "notes": ("ENCODE's own released alignments, fetched not rebuilt (D180/D196). Base and "
                   "both counterfactual arms are produced here by re-running our filter on the "
-                  "unfiltered BAM. The filtered BAM is kept only as the reproduce-the-published-"
-                  "track check (--check-refilter). No rep<k>.tagAlign.gz exists on this route, so "
-                  "align_views' pipeline-tagAlign line-count cross-check is skipped."),
+                  "unfiltered BAM. The filtered BAM is kept only for the reproduce-the-published-"
+                  "track comparison, which is a separate owed test and is NOT --check-refilter. "
+                  "No rep<k>.tagAlign.gz exists on this route, so align_views' pipeline-tagAlign "
+                  "line-count cross-check is skipped. Every run type in `reps` was MEASURED from "
+                  "the fetched BAM, not inferred."),
         "staged_by": "tools/onion_data/stage_published_bams.py",
         "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
     }

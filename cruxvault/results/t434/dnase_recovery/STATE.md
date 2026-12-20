@@ -641,3 +641,65 @@ metadata. Job **30819446** (`t434_dnase_runtype132`) measures its two BAMs the s
 alongside the build. **If it reports anything other than 100% paired on both replicates, cancel
 30817572 and discard its measurements.** The result lands in
 `nibi:/scratch/mforooz/t434_fetch/RUNTYPE_CHECK.ENCSR275ICP.txt`.
+
+## 2026-12-20 12:05 UTC: the claim HOLDS, and it is bigger than it was put
+
+**Verified in the pipeline definition, not argued.** `concatenate_trim_and_align_fastqs.wdl`
+takes one `Replicate`, calls the paired workflow `if (defined(replicate.pe_fastqs))` and the
+single-end workflow `if (defined(replicate.se_fastqs))`, and returns
+`Array[File] name_sorted_bams = select_all([pe.name_sorted_bam, se.name_sorted_bam])`.
+`merge_mark_and_filter_bams.wdl` takes that array and merges it into ONE `unfiltered_bam`. So one
+replicate holding both kinds of run produces one BAM holding both kinds of record. **That is
+exactly the file we measured.**
+
+**It holds more strongly than stated: our own DNase kit already does this today.**
+`fastq_dnase.py:418-420` sets BOTH `rep["pe_fastqs"]` and `rep["se_fastqs"]` on the same
+replicate, with no collapse. `fastq_dnase.py:742` marks a replicate `paired_end` when it has ANY
+paired run. `fastq_dnase.arm_record` (`:754-755`) already records `se_fastqs` and `pe_pairs`
+per replicate beside `paired_end`, so the mixture is in the record.
+
+**So the bug was mine, and it was reaching for the wrong kit's rule.**
+`fastq_uniform.MIXED_RUN_TYPE_NOTE` is the CHIP/ATAC kit's rule and it says so in its own text
+("as ENCODE4's chip-seq-alignment-step v2 did"). ENCSR269SIA is a DNase experiment. The DNase kit
+never had that rule and never needed it. This is a representation gap in the staging code alone.
+It does NOT go to the PI, and ENCSR269SIA is not a question about what the track is.
+
+The correct record for ENCSR269SIA, by `fastq_dnase.arm_record`'s own derivation:
+rep1 `paired_end=True, pe_pairs=1, se_fastqs=2`; rep2 `paired_end=True, pe_pairs=2, se_fastqs=0`;
+`paired_end_per_rep=[True, True]`; `run_type="paired-ended"`. That agrees with the measurement.
+
+## A SECOND bug the rewrite found: ENCSR275ICP was building on wrong metadata
+
+The first version of the staging kit guessed `mapq_threshold = 0`. Both `fastq_dnase.MAPQ_THRESH`
+and `align_views.BASE_MAPQ["dnase"]` are **10**, read from the code. `align_views.py:1536` takes
+the value from `arm.json` when it is present, so the running build was using 0. It also wrote
+`read_length` as a dict where `fastq_dnase` writes an int, and omitted `assay`, `assay_class`,
+`eic_track`, `dedup`, `arm_knob` and `crop_length` entirely.
+
+**Job 30817572 was cancelled for this reason**, 20 minutes in. A build that records
+`mapq_threshold = 0` for a DNase track would have looked finished and been wrong, which is the
+same failure class as the run-type one and was caught the same way: by comparing against the
+code rather than against my own earlier assumption.
+
+## What the staging kit does now
+
+Rewritten to mirror `fastq_dnase.arm_record` key for key, so `align_views` cannot tell a fetched
+replicate from a built one. The `--mixed-run-types` flag is GONE, because it encoded the wrong
+kit's rule. In its place: **the kit counts every fetched BAM with `samtools view -c` and
+`-c -f 1` BEFORE it writes anything, records the counts in `arm.json` under each replicate's
+`measured` key, and refuses to write if the BAM contradicts the catalog.** Prediction is no
+longer in the path. Job **30819658** (`t434_dnase_restage`) reruns both experiments with
+`--force`; every BAM is already on disk and md5-verified, so it downloads nothing and only
+counts and rewrites.
+
+## BUDGET STOP: the two fetch builds cannot be resubmitted
+
+`gate --add 800` refuses: committed 27,578.8 plus 800 is 28,378.8 against the 28,000 limit.
+Raising the limit is a PI decision. Both fetch builds are therefore held at the gate, not by
+anything technical:
+
+- ENCSR275ICP (row 132): cancelled, needs resubmission after the restage.
+- ENCSR269SIA (row 396): job 30817573 still `JobHeldUser`, ready to release after the restage.
+
+The gate loosens by about 12,768 when the ENCSR437AYW build and signal pair finishes, because a
+pending job is charged its full cap. Nothing needs refetching: 111 GiB sits on `/scratch` intact.
