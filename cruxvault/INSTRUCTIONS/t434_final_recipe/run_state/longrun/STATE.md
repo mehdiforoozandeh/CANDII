@@ -45,13 +45,13 @@ C02M02 ENCSR191FOV, C15M02 ENCSR269SIA, C18M02 ENCSR275ICP, C24M02 ENCSR921NMD, 
 cut the five: C18M02 may have a paired-end track already; C24M02's reads may be live on scratch;
 C50M02's archive now reads as on disk after this morning's failed restore.
 
-### PROCESSED COPIES EXIST EVERYWHERE AND NONE CAN SUBSTITUTE (D187, in LOG.md)
+### PROCESSED COPIES EXIST EVERYWHERE AND NONE CAN SUBSTITUTE (D187, D193, in LOG.md)
 All three clusters hold 25 bp counts for essentially every challenge accessibility experiment, and
-none can stand in for the missing base view: BINNED, so no read-level arms; the Fir old-store ones
-use ONE replicate where we pool; other pipelines. Four of the five ARE paired-ended in the Fir old
-store, so the real tracks exist and were never run through our pipeline. USE THEM AS THE CHECK:
-with the organizers' tracks at /project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/ (267 + 45 + 51) they
-give the reproduce-the-published-track test with no download.
+none can stand in: BINNED, so no read-level arms; ONE replicate where we pool; other pipelines.
+The PI's own copy of ENCSR275ICP records NO filter settings and all three provenance anchors are
+gone from disk, so comparability cannot even be asked of it: unrecoverable provenance is a verdict,
+and we align it. USE THEM AS THE CHECK instead: with the organizers' tracks at
+/project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/ they give the reproduce-the-published-track test.
 
 ## Running
 Fir: table rebuild LANDED (2,780 rows, 0 failures, 50 min, 6.6 of 16 CPU-h, at
