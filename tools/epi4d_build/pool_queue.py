@@ -5,7 +5,7 @@ unit arrays are cancelled.
 
     python pool_queue.py --kit <kit> --root /scratch/mforooz/epi4d_build/encode --out <pool>/queue.tsv
 
-Running units are read from squeue (%K array index, %o command: its list file). Order: largest
+Running units are read from squeue (%F array job, %K index) and the array's sacct SubmitLine. Order: largest
 unit first, so the longest counts start early.
 """
 from __future__ import annotations
@@ -31,19 +31,24 @@ def rd(p):
 
 
 def running_units() -> set:
-    out = subprocess.run(["squeue", "-u", __import__("os").environ["USER"], "-h", "-r", "-t", "R,CG",
-                          "-o", "%j|%K|%o"], capture_output=True, text=True, check=True).stdout
-    run = set()
+    """Unit ids of running tasks: the list file from the array's sbatch line (sacct SubmitLine)."""
+    import os
+    out = subprocess.run(["squeue", "-u", os.environ["USER"], "-h", "-r", "-t", "R,CG",
+                          "-o", "%j|%F|%K"], capture_output=True, text=True, check=True).stdout
+    lists, run = {}, set()
     for line in out.splitlines():
-        name, idx, cmd = line.split("|", 2)
+        name, arr, idx = line.split("|")
         if not name.startswith("epi4d_enc") or not idx.isdigit():
             continue
-        args = cmd.split()
-        lst = next((x for x in args if x.endswith(".txt")), None)
-        if lst and Path(lst).exists():
-            ids = [x.strip() for x in open(lst) if x.strip()]
-            if int(idx) < len(ids):
-                run.add(ids[int(idx)])
+        if arr not in lists:
+            sl = subprocess.run(["sacct", "-j", arr, "-X", "-n", "-o", "SubmitLine%4000"],
+                                capture_output=True, text=True).stdout.split("\n")[0].split()
+            lst = next((x for x in sl if x.endswith(".txt")), None)
+            lists[arr] = [x.strip() for x in open(lst) if x.strip()] if lst and Path(lst).exists() else []
+            if not lists[arr]:
+                raise SystemExit(f"no list file for running array {arr} ({name})")
+        if int(idx) < len(lists[arr]):
+            run.add(lists[arr][int(idx)])
     return run
 
 
