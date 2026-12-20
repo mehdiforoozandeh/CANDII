@@ -89,7 +89,9 @@ if [ "$LAY" = PE ]; then
   bowtie2 -p 16 -X 2000 --mm -x $IDX -1 t1.fq -2 t2.fq 2> bt.log | samtools view -@ 2 -u - \
     | samtools sort -@ 8 -m 2G -T $D/srt -o raw.bam -; t align_sort
 else
-  fastp -w 16 -i in1.fq -o t1.fq -j fp.json -h /dev/null; t trim
+  AD=(); if [ -f $B/meta/$U.lowaln.txt ]; then A=$(python3 $B/code/detect_adapter.py in1.fq); echo "ADAPTER $U ${A:-none}"
+    [ -n "$A" ] && AD=(--adapter_sequence $A); fi
+  fastp -w 16 -i in1.fq -o t1.fq ${AD[@]+"${AD[@]}"} -j fp.json -h /dev/null; t trim
   rm -f in1.fq
   bowtie2 -p 16 --mm -x $IDX -U t1.fq 2> bt.log | samtools view -@ 2 -u - \
     | samtools sort -@ 8 -m 2G -T $D/srt -o raw.bam -; t align_sort
@@ -104,6 +106,16 @@ PRIM=$(samtools view -c -F 0x900 -@ 8 raw.bam)
 { echo "unit=$U"; echo "srx=$SRX"; echo "layout=$LAY"; echo "runs=$RUNS"; cat bt.log; echo "raw_records=$REC";
   echo "primary_records=$PRIM"; python3 -c "import json;d=json.load(open('fp.json'))['summary'];print('fastp_before_reads=%d fastp_after_reads=%d'%(d['before_filtering']['total_reads'],d['after_filtering']['total_reads']))";
   echo "bam_bytes=$(stat -c %s raw.bam)"; echo "bam_md5=$(md5sum raw.bam | cut -d' ' -f1)"; } > $ST.part
+# an alignment rate under 80% means adapters were not removed (fastp's single-end detection can miss a custom
+# adapter: SRX2236976 had 20 bp DNase tags followed by adapter, 0.00% aligned). The BAM is not kept and the unit
+# gets a second pass; its reads stay in dl/.
+RATE=$(grep -o '^[0-9.]*% overall alignment rate' bt.log | cut -d% -f1)
+# A single-end unit gets one second pass at once, with the adapter found by detect_adapter.py; a unit that is
+# still under 80% (or paired-end) is marked low_alignment and left for review.
+if awk -v r="$RATE" 'BEGIN{exit !(r < 80)}'; then
+  if [ "$LAY" = SE ] && [ ! -f $B/meta/$U.lowaln.txt ]; then mv $ST.part $B/meta/$U.lowaln.txt; led second_pass "$RATE%"
+    cd $B; rm -rf $D; exec bash $B/code/fastq_align.sbatch; fi
+  mv $ST.part $B/meta/$U.lowaln2.txt; led low_alignment "$RATE%"; exit 0; fi
 cp raw.bam $OUT.part; mv $OUT.part $OUT; mv $ST.part $ST
 t finish; led aligned "$(grep 'overall alignment rate' bt.log)"
 echo "end $(date -u)"
