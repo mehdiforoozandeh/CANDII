@@ -35,11 +35,11 @@ UNFILTERED FILE AS SOURCE OF RECORD, since base and both arms come from re-runni
 fetch the filtered one too, as a check. A STAGING STEP, NO new workflow code. About 6,300 reserved
 and under 3,000 estimated; 17,900 if all five must be aligned.
 
-### THE FIVE ARE NAMED (D186): C02M02 ENCSR191FOV, C15M02 ENCSR269SIA, C18M02 ENCSR275ICP,
-C24M02 ENCSR921NMD, C50M02 ENCSR437AYW (validation). Confirmed independently by a sweep that was
-not told the set. C18M02 may already have a paired-end track in the PI's own store (ENCFF291ZMA,
-depth 263,293,552): check before aligning it. C24M02's raw reads are LIVE on Nibi scratch; C50M02's
-tar now reads as on disk after a failed restore earlier today. Nibi /project is NEAR FULL.
+### THE FIVE ARE NAMED (D186, in LOG.md)
+C02M02 ENCSR191FOV, C15M02 ENCSR269SIA, C18M02 ENCSR275ICP, C24M02 ENCSR921NMD, C50M02 ENCSR437AYW
+(validation). Confirmed independently by a sweep not told the set. Three checks running that may
+cut the five: C18M02 may have a paired-end track already; C24M02's reads may be live on scratch;
+C50M02's archive now reads as on disk after this morning's failed restore.
 
 ### PROCESSED COPIES EXIST EVERYWHERE AND NONE CAN SUBSTITUTE (D187, in LOG.md)
 All three clusters hold 25 bp counts for essentially every challenge accessibility experiment, and
