@@ -175,16 +175,30 @@ def main(argv=None):
     total = sum(int(r[k]["file_size"]) for r in reps for k in ("unfiltered", "filtered"))
     log(f"{exp} row {a.row}: {len(reps)} replicate(s), {total / 2**30:.1f} GiB into {out}")
     for r in reps:
-        log(f"  rep{r['rep']} (bio_rep {r['bio_rep']}, {r['run_type']}, {r['read_length']} bp): "
+        log(f"  rep{r['rep']} (bio_rep {r['bio_rep']}, "
+            f"{'paired-ended' if r['paired_end'] else 'single-ended'} by catalog, "
+            f"{r['pe_pairs']} pe pair file(s), {r['se_fastqs']} se file(s), "
+            f"{r['read_length']} bp): "
             f"unfiltered {r['unfiltered']['file']} "
             f"{int(r['unfiltered']['file_size']) / 2**30:.2f} GiB, "
             f"filtered {r['filtered']['file']} "
             f"{int(r['filtered']['file_size']) / 2**30:.2f} GiB")
     if a.dry_run:
-        log("dry run: downloaded nothing, wrote nothing")
+        log("dry run: downloaded nothing, wrote nothing, removed nothing")
         return 0
 
     out.mkdir(parents=True, exist_ok=True)
+    # THE REFUSAL PATH MUST BE REAL. From here on this run owns the run dir, so the previous
+    # ALIGN_DONE and arm.json are removed NOW, before any check that can refuse. Otherwise a
+    # --force run that stops at the contradiction check below would leave the STALE, wrong
+    # record in place, and `fastq_dnase.py:756` would skip the align step and build from it.
+    # A refusal must leave the directory unmistakably un-staged, never stale.
+    for stale in ("ALIGN_DONE", "arm.json"):
+        f = out / stale
+        if f.exists():
+            f.unlink()
+            log(f"removed the previous {stale}; this run now owns {out}")
+
     items = []
     for r in reps:
         for kind in ("unfiltered", "filtered"):
