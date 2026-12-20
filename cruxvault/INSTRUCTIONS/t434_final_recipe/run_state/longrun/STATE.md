@@ -12,8 +12,8 @@ Three-seed arithmetic mean; run-type tag cap (30 M reads single-end and mixed Ch
 paired-end, 50 M accessibility); mean-matched blend with the neighbour-cell ridge at model share
 0.25; NO SHRINKAGE. recipe_v2.json sha256 ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f,
 `fits` map EMPTY, so D97 holds by construction. Deck 30 slides, verified. Training is DETERMINISTIC
-at a fixed seed (byte-identical checkpoint), so arm height shifts are real. Search run was a TIE,
-not adopted; the retrain runs the UNCHANGED configuration.
+at a fixed seed, so arm height shifts are real. The search run was a TIE; the retrain runs the
+UNCHANGED configuration.
 
 ### THE REGRESSION DISSOLVED (D183, D185)
 The organizers' all-45 statistic has been computed on EVERY board run and nobody read it. On it
