@@ -286,8 +286,23 @@ conversion is reported with its spread, never as a point.
 
 # The ruling: the route is dead, on a measured number
 
+> **Before quoting 1,752 s per million: this number belongs to ENCSR191FOV and to no other
+> experiment.** It is not a figure for 36 bp accessibility experiments in general. The whole
+> lesson of this measurement is that a per-library property, adapter readthrough caused by
+> fragments shorter than twice the read length, moves this rate by a factor of seven. The same
+> probe on ENCSR437AYW, also 36 bp accessibility, returns 1,360. Any other experiment must be
+> measured, not inferred from this one.
+
 All times EST. The reading below is against the threshold table above, which was committed
 before any probe number existed.
+
+**The threshold's provenance, stated so it can be checked rather than taken on trust.** The
+table of rulings was written and committed on 2026-12-20 in commit 94aed193, before
+ENCSR191FOV's own rate existed anywhere. The result landed at 1,752.1, which is **17 per cent
+past** the 1,500 line that commit fixed. No correction available to us brings it back: the
+method control's own 8.4 per cent miss pushes the number to 1,913, further past the line, and
+the within-run spread reaches down only to 1,644, still above it. The threshold was not moved
+after the fact, and the git history shows it was not.
 
 ## What was measured
 
@@ -363,10 +378,20 @@ at 1,752 the alignment does not fit in one reservation, where at the live build'
 fitted with about eight hours to spare. ENCSR191FOV is the slowest 36 bp library we have
 measured, not a reprieve.
 
+## This is not a verdict on resumption
+
+The resumption change stands on its own and nothing here touches it. It is diagnosed, written,
+and proved on disk with cache hits in a real metadata file; it sits behind `--resume-root`,
+which is off by default, so no live build is affected. It simply cannot rescue a call that does
+not fit in one reservation, because a kill mid-call loses the whole call. A later reader should
+not take this result as evidence that resumption failed or was the wrong thing to build.
+
 # The free test: does adapter readthrough predict the rate? No.
 
-Insert size explains ENCSR191FOV. Before that becomes a rule anybody trusts, it was tested on
-every build whose rate we have. Job 30827660 pulled the first 100,000 pairs of each
+**This test refuted the hypothesis that prompted it, and the hypothesis was mine.** Having found
+that readthrough explains why ENCSR191FOV is slow, I proposed it as a predictor we could read
+from metadata before committing a reservation. Before that could become a rule anybody trusts,
+it was tested on every build whose rate we have, and it is false. Job 30827660 pulled the first 100,000 pairs of each
 experiment's largest run, trimmed each with its own adapters, and recorded the adapter share.
 No alignment and no reservation. The eleven builds' BAMs and Cromwell logs are gone from both
 clusters, so their insert sizes could not be read after the fact; readthrough is the route that
@@ -401,3 +426,16 @@ What the table does support, stated no more strongly than it earns:
 3. **Something else drives the 4.4-fold spread among the 36 bp experiments, and we have not
    identified it.** Insert size is part of the story, not the story. Do not use readthrough to
    decide whether to commit a reservation.
+
+**The open question, left open rather than left silent.** Among the eight 36 bp experiments,
+adapter readthrough is flat, read length is identical, and the rate still spans 361.1 to
+1,582.4. Nothing we have measured accounts for that factor of 4.4. Candidates we have not
+tested include library complexity and duplication rate, the share of reads falling in repeats,
+and base quality, each of which changes how many candidate placements `bwa sampe` must score.
+Until one of them is measured, the only honest planning rule is the one below.
+
+**The one usable predictor we now have.** Read length separates the thirteen rows cleanly and
+without exception: every 76 bp experiment is faster than every 36 bp experiment, 79.5 to 404.7
+against 361.1 to 1,752.1. That is readable from the catalog before anything is staged. It
+bounds the regime; it does not give a rate, because within the 36 bp regime the spread is still
+4.4-fold and unexplained.
