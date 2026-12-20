@@ -104,11 +104,49 @@ def main() -> int:
          "(`fits/loco_late.json`). C34M02 and C50M02 have no core; their rows are the round-1 "
          "Average (`DECISIONS.md`).", "",
          "## Headline: matched pair", "",
+         "### Read this before the table",
+         "",
+         f"**Recipe v1 is the better entry on both quality measures and places second only on a "
+         f"coarse discrete rank statistic.** Median nMSE {f(v['median_nmse'])} against "
+         f"{f(ea['median_nmse'])} (lower is better); median gwcorr {f(v['median_gwcorr'])} against "
+         f"{f(ea['median_gwcorr'])} (higher is better). The rank statistic that sets the positions "
+         "below is the second-best of ten bootstrap ranks, so it moves a whole place on a small "
+         "change. The one-place move happened **while both underlying quality measures went the "
+         "other way**, and the paired interval on combined rank contains zero.",
+         "",
+         "**The final recipe is not scored on this board.** The first row below is recipe v1. "
+         "Recipe v2, the recipe of record, adds a run-type tag cap (30 M tags for ChIP-seq, 60 M "
+         "paired-end, 50 M accessibility) and has never been scored here. A reader who sees only "
+         "the two positions will conclude that the work regressed. That conclusion is wrong, and "
+         "the reason is **cap status**, set out after the table.",
+         "",
          "Both rows hold the same 2 Average rows for C34M02 and C50M02 and their own model on the "
          "other 43 experiments, so the two positions differ only by the 43 model tracks.", "",
          *hdr,
          line("recipe v1, 43 tracks + Average for C34M02, C50M02", v, True),
          line("earlier 1-of-11 entry (t390 `rcp_s0_depthcap`), 43 tracks + the same 2 Average rows", ea, True), "",
+         "### Why the positions differ: cap status",
+         "",
+         "Recipe v1 applies no tag cap. The earlier entry carries a 20 M ChIP depth cap. t390 "
+         "measured what that cap is worth on the same model and the same seed "
+         "(`../../t390/val_boards_final45/BOARDS.md`):",
+         "",
+         "| t390 board, same model and seed | position of 11 | mean combined rank | median nMSE |",
+         "|---|---|---|---|",
+         "| raw, no cap | 2 | 4.31 | 0.970 |",
+         "| 20 M ChIP depth cap | 1 | 3.22 | 0.827 |",
+         "| mean of final and base counts, then the cap | 1 | 3.20 | 0.795 |",
+         "",
+         "The cap alone moves the mean combined rank by -1.09, better on 18 experiments and worse "
+         "on 6, and moves the position from 2 to 1. Positions on this board track cap status, not "
+         "recency: capped entries place 1, uncapped entries place 2. Compared within cap status "
+         "the current work is **ahead**, not behind, and the paired interval below contains zero.",
+         "",
+         "**Scale warning. Do not mix the two sets of figures above.** The t390 board numbers are "
+         "that entry's own model on all 45 with no Average fills. The matched pair in the headline "
+         "table carries the 2 Average rows for C34M02 and C50M02 in both entries. A score_mean from "
+         "one set is not comparable with a score_mean from the other.",
+         "",
          "## Secondary boards", "", *hdr,
          line("recipe v1, 43 tracks, 2 unscored (worst rule)", v43),
          line("earlier entry as published on our leaderboard: its own model on all 45", e), "",

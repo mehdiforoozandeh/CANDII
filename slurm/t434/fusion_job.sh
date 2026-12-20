@@ -16,7 +16,7 @@
 # <chroms>: chr1,chr8,chr21 or all. [targets.tsv]: header with track, measurement_id, assay_class,
 # extsize (ChIP-seq d) or d_xcor_encode; default /scratch/mforooz/t434/fusion/targets_<split>.tsv.
 # Environment (defaults are Fir paths): KIT (/project/def-maxwl/mforooz/onion_kit/T434C16),
-# FUSED (<store>_late), WEIGHT (0.625), O (/project/def-maxwl/mforooz/ONION), TABLES ($O/tables/
+# FUSED (<store>_late), WEIGHT (0.25, the module default), O (/project/def-maxwl/mforooz/ONION), TABLES ($O/tables/
 # eic_v1_3), AVERAGE (/scratch/mforooz/onion/aux/eic_v1_3_average.h5), STEPS (ridge,blend: either
 # or both), LOOK (required for a blind blend: a registered look, gate open), SCORE_GRID, and for the
 # score step TRUTH_CACHE, AVG_CTL, PAVG (Fir t406 paths below).
@@ -55,7 +55,7 @@ TARGETS=${5:-/scratch/mforooz/t434/fusion/targets_${SPLIT}.tsv}
 TASK=${SLURM_ARRAY_TASK_ID:-0}
 KIT=${KIT:-/project/def-maxwl/mforooz/onion_kit/T434C16}
 FUSED=${FUSED:-${STORE%/}_late}
-WEIGHT=${WEIGHT:-0.625}
+WEIGHT=${WEIGHT:-0.25}   # the module default (tools/t434/fusion.py WEIGHT, PI 2026-12-19)
 O=${O:-/project/def-maxwl/mforooz/ONION}
 TABLES=${TABLES:-$O/tables/eic_v1_3}
 STEPS=${STEPS:-ridge,blend}

@@ -1,12 +1,12 @@
 #!/bin/bash
-# t434 C23 submitter: blind entry 1 (recipe v1 on EIC blind MOESM2 and MOESM4) with the train+val
-# model base_mm_nd_trainval, seeds 0-2. Runs on the laptop from the umbrella checkout; called by
+# t434 submitter: a blind entry (recipe vN on EIC blind MOESM2 and MOESM4) with the train+val
+# model, seeds 0-2. The folder argument blind<N> sets the looks (blind<N>_moesm2, blind<N>_moesm4)
+# and the job-name infix (b<N>). Runs on the laptop from the umbrella checkout; called by
 # cruxvault/results/t434/<folder>/runall.sh, which decides when each mode is due.
 #
-#   bash slurm/t434/submit_blind.sh <folder> [mode]        folder: blind1 (under R)
-#
+#   bash slurm/t434/submit_blind.sh <folder> [mode]        folder: blind1, blind2
 # Modes (Nibi unless noted). Every mode marked [blind] first runs the order check
-# (<folder>/order.py check: both looks registered, recipe v1 sha256, registration commit on
+# (<folder>/order.py check: both looks registered, the recipe sha256 the look registered, registration commit on
 # origin/exp/t434-final-recipe and older than every blind row of <folder>/JOBS.tsv) and needs the
 # gate stamp of each look on Nibi; a refusal exits 2 before any ssh.
 #   plan     (default) the order verdict, the blockers, and every command below; submits nothing
@@ -47,14 +47,18 @@ LEDGER=$D/JOBS.tsv
 [ -s "$D/targets.tsv" ] || die "$D/targets.tsv is missing"
 [ -f "$D/order.py" ] || die "$D/order.py is missing"
 NT=$(($(wc -l < "$D/targets.tsv") - 1))
-LOOKS=(blind1_moesm2 blind1_moesm4)
+# The looks and the job-name prefix follow the folder, so a second entry reuses no name.
+# blind1 -> blind1_moesm{2,4} and t434_b1_, blind2 -> blind2_moesm{2,4} and t434_b2_.
+[[ "$FOLDER" =~ ^blind[0-9]+$ ]] || die "folder must be blind<N>, not '$FOLDER'"
+LOOKS=("${FOLDER}_moesm2" "${FOLDER}_moesm4")
 LOOK=${LOOKS[0]}                     # the look the jobs name; both looks list every blind job
+BN=b${FOLDER#blind}                  # job-name infix: b1, b2, ...
 
 O=/project/def-maxwl/mforooz/ONION
 KITID=${KITID:-T434C23b}
 KIT=/project/def-maxwl/mforooz/onion_kit/$KITID
-RUN=base_mm_nd_trainval_blindavg     # run dir copies whose checkpoint reads the blind Average
-RECIPE_RUN=base_mm_nd_trainval       # recipe_v1.json trainval_run
+RECIPE_RUN=${RECIPE_RUN:-base_mm_nd_trainval}   # the recipe's trainval_run
+RUN=${RUN:-${RECIPE_RUN}_blindavg}   # run dir copies whose checkpoint reads the blind Average
 STORE=/scratch/mforooz/t434/cores
 W=/scratch/mforooz/t434/$FOLDER      # = submit_core.sh WORK
 VIEW=$W/store_view
@@ -73,6 +77,19 @@ export PYTHONPATH="$REPO/src:$REPO"
 plan() { [ -f "$D/plan.tsv" ] && awk -F'\t' -v k="$1" '$1==k{print $2}' "$D/plan.tsv" || true; }
 param() { local v; v=$(plan "$1"); echo "${v:-$2}"; }
 jobid() { [ -f "$LEDGER" ] && awk -F'\t' -v k="$1" 'NR>1 && $1==k{print $3}' "$LEDGER" | tail -1 || true; }
+# The blend weight comes from the recipe the folder's order.py pins, never from a default.
+# slurm/t434/fusion_job.sh still falls back to WEIGHT=0.625, the recipe v1 model share, and the
+# blend mode passed no WEIGHT, so a v2 folder would have blended at 0.625 instead of 0.25.
+RECIPE_FILE=${RECIPE_FILE:-$(awk -F'"' '/^RECIPE = REPO/ {print $2}' "$D/order.py")}
+[ -n "$RECIPE_FILE" ] && [ -s "$REPO/$RECIPE_FILE" ] || die "no recipe file from $D/order.py"
+WEIGHT=${WEIGHT:-$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["cross_cell"]["weight"])' "$REPO/$RECIPE_FILE")}
+
+after() {  # --dependency=afterok:<id of the named ledger job>, or nothing when it is not there.
+  # Chains blend -> entry -> collect so no stage waits on a person. A stage submitted on its own
+  # (a retry, or a resumed run whose earlier job has left the queue) gets no flag and runs at once.
+  local id; id=$(jobid "$1")
+  [ -n "$id" ] && echo "--dependency=afterok:$id" || true
+}
 record() {  # cluster name job_id array cpus time cap
   [ -f "$LEDGER" ] || printf 'name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n' > "$LEDGER"
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$2" "$1" "$3" "$4" "$5" "$6" "$7" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$LEDGER"
@@ -165,7 +182,7 @@ do_mode() {
       local rt; rt=$(param ridge_time 1:15:00)
       [ -n "${DRY_RUN:-}" ] || { remote fir "mkdir -p $W" >/dev/null
         rsync -a -e 'ssh -o BatchMode=yes' "$D/targets.tsv" "fir:$W/targets.tsv"; }
-      submit fir t434_b1_ridge "0-$((NT - 1))%12" 6 24000M "$rt" "STEPS=ridge KIT=$KIT FUSED=$FUSED" "$FJ" \
+      submit fir t434_${BN}_ridge "0-$((NT - 1))%12" 6 24000M "$rt" "STEPS=ridge KIT=$KIT FUSED=$FUSED" "$FJ" \
         -- "$STORE" "$RECIPE_RUN" blind all "$W/targets.tsv" ;;
     gate)
       guard
@@ -202,24 +219,26 @@ do_mode() {
       blind_guard
       local dep; dep=$(awk -F'\t' 'NR>1 && $1 ~ /^t434_core_/{printf "%s%s", s, $3; s=":"}' "$LEDGER" 2>/dev/null || true)
       if [ -z "$dep" ]; then [ -n "${DRY_RUN:-}" ] || die "no core array in $LEDGER"; dep="<core arrays>"; fi
-      submit nibi t434_b1_mean - 2 8000M "$(param mean_time 4:00:00)" "" "$CJ" --dependency=afterany:$dep -- \
+      submit nibi t434_${BN}_mean - 2 8000M "$(param mean_time 4:00:00)" "" "$CJ" --dependency=afterany:$dep -- \
         mean "$KIT" "$STORE" "$RUN" 0,1,2 blind arithmetic
       looks_update ;;
     blend)
       blind_guard
       [ -n "${DRY_RUN:-}" ] || remote nibi "mkdir -p $VIEW/$RECIPE_RUN && ln -sfn $STORE/$RUN/ens_arithmetic $VIEW/$RECIPE_RUN/ens_arithmetic" >/dev/null
-      submit nibi "t434_b1_blend${NAME_SUFFIX:-}" "0-$((NT - 1))%12" 2 8000M "$(param blend_time 1:00:00)" \
-        "STEPS=blend LOOK=$LOOK KIT=$KIT O=$O FUSED=$FUSED" "$FJ" -- "$VIEW" "$RECIPE_RUN" blind all "$W/targets.tsv"
+      submit nibi "t434_${BN}_blend${NAME_SUFFIX:-}" "0-$((NT - 1))%12" 2 8000M "$(param blend_time 1:00:00)" \
+        "STEPS=blend LOOK=$LOOK KIT=$KIT O=$O FUSED=$FUSED WEIGHT=$WEIGHT" "$FJ" $(after "t434_${BN}_mean") \
+        -- "$VIEW" "$RECIPE_RUN" blind all "$W/targets.tsv"
       looks_update ;;
     entry)
       blind_guard
       [ -n "${DRY_RUN:-}" ] || rsync -a -e 'ssh -o BatchMode=yes' "$D/targets.tsv" "nibi:$W/targets.tsv"
-      submit nibi t434_b1_entry "0-$((NT - 1))%12" 4 16000M "$(param entry_time 1:30:00)" "LOOK=$LOOK" "$BJ" -- \
-        entry "$KIT" "$ENTRY" "$FUSED" "$VIEW"
+      submit nibi t434_${BN}_entry "0-$((NT - 1))%12" 4 16000M "$(param entry_time 1:30:00)" "LOOK=$LOOK" "$BJ" \
+        $(after "t434_${BN}_blend") -- entry "$KIT" "$ENTRY" "$FUSED" "$VIEW"
       looks_update ;;
     collect)
       blind_guard
-      submit nibi t434_b1_collect - 2 8000M 1:00:00 "LOOK=$LOOK" "$BJ" -- collect "$KIT" "$ENTRY"
+      submit nibi t434_${BN}_collect - 2 8000M 1:00:00 "LOOK=$LOOK" "$BJ" $(after "t434_${BN}_entry") \
+        -- collect "$KIT" "$ENTRY"
       looks_update ;;
     *) die "$USAGE" ;;
   esac
