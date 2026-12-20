@@ -1,6 +1,6 @@
 # Accessibility recovery: 15 primary views the frozen tables record as never built
 
-Date: 2026-12-19. Cluster paths verified the same day.
+Date: 2026-12-19, extended 2026-12-20. Cluster paths verified on those days.
 
 ## What was wrong
 
@@ -50,6 +50,19 @@ experiment is built.
 Training was never the binding constraint: within DNase-seq the qualifying training pool goes
 from 16 to 30 against a threshold of 5.
 
+## Second reason the fix matters: the bug inflates the noise of the headline metric
+
+The accessibility group holds one validation experiment yet carries a quarter of the score. Its
+seed standard deviation is 0.1054, five times the next largest group, and that single-experiment
+group is why the metric's seed noise is 0.0209 rather than 0.0027. The full-length
+hyperparameter-search run of 2026-12-19 came back a tie for this reason: it gained correlation in
+all four mark groups but by 1.073 seed noise against a threshold of 2.
+
+So the dropped training data has been inflating the noise of the metric every experiment is
+judged by, not only weakening the predictions. This recovery takes the group from 1 qualifying
+validation track to 2, which should lower that variance. It is an independent reason to fix the
+table, separate from prediction quality.
+
 ## Cost of adding the third validation track later
 
 About 46 CPU-h reserved, not a second full board pass of about 1,689:
@@ -72,6 +85,22 @@ touches the training pool again, the 46 becomes 1,689.
 
 ## Data movement
 
-Three Globus transfers, Nibi to Fir, `--sync-level checksum`, 0 faults, 20,580,220,088 bytes in
+Four Globus transfers, Nibi to Fir, `--sync-level checksum`, 0 faults, 20,580,220,088 bytes in
 all. 26 of the 42 required half tagAligns came from four nearline archives (10,023,241,454 bytes);
 the recalls took about three minutes, not the hours first estimated.
+
+## Nearline archive state, for anyone who needs these tars again
+
+The archives differ in whether they are still on disk, and that decides whether a recall takes
+minutes or fails. `stat -c %b` on the 23 tars of `scratch_archive_2026-11-17`:
+
+- every `onion-work__*` tar reports 118 to 459 million blocks, so it is on disk. These recalled in
+  about three minutes.
+- every `onion-fastq__*` tar, both `t112_cf-fastqarms-harvest__*` groups and the large
+  `t112_cf__*` and `EIC_REPRO__000` tars report `blocks=1` against sizes of 26 GB to 338 GB, so
+  they are migrated to tape with no blocks on disk. 14 of the 23 are in this state.
+
+A naive `tar -x` against an offline tar is not reliable. One such read ran two hours and then
+failed with `Cannot read: No data available` / `At beginning of tape, quitting now`, exit 2, with
+nothing extracted. **That is the offline state, not damage**: the file is intact, its size is
+right, and nothing reported corruption. An offline tar needs a staging request before extraction.
