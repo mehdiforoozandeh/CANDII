@@ -1,6 +1,6 @@
 ---
 title: overnight watch, shift 2, 2026-12-20, against the PI's three rulings (D202)
-updated: 2026-12-20 07:00 EST
+updated: 2026-12-20 07:30 EST
 predecessor: OVERNIGHT_WATCH.md (shift 1, commit 31f3cf0c)
 ---
 
@@ -118,6 +118,41 @@ done to them.
 
 No submission was made or attempted, so the projection was not re-run and the figure stands where
 shift 1 left it at 6,785.2 of 28,000. The limit was not touched.
+
+# Second state read, 07:24 EST. One job left the queue; it was NOT resubmitted.
+
+A second read of `squeue` and `sacct` at 07:24:54 EST found ENCSR275ICP's build 30817572_132 gone
+from the queue. Its accounting record was read in full before any decision:
+
+```
+30817572_132|onion_build|CANCELLED by 3105363|exit 0:0|00:21:09|
+  start 2026-12-20T06:34:13|end 2026-12-20T06:55:22|node c697|reason Dependency
+30817572_132.batch|CANCELLED|exit 0:15
+```
+
+Its log ends `JOB 30817572 ON c697 CANCELLED AT 2026-12-20T06:55:22 DUE to SIGNAL Terminated`.
+
+Uid 3105363 is our own account, `mforooz`, confirmed with `id -u` on the cluster. So this was a
+deliberate `scancel` by a concurrent worker on the same account, not a node fault, not an
+out-of-memory kill, and not a wall-clock kill. The PI's failure ruling covers node faults only,
+so **no resubmission was made**. The cancel also looks intentional and already handled: the log
+shows the build had `6 row check(s) open, e.g. no HARVEST.tsv`, and at 07:07:44 the same account
+submitted job 30819658 `t434_dnase_restage`, 4 CPUs, 8000M, 4 h, running at 07:24. Resubmitting
+30817572_132 would have duplicated that restage.
+
+Other jobs at 07:24:54 EST, read once:
+
+| job | state | note |
+|---|---|---|
+| 30813320_56 | RUNNING 2:44:52 on c143 | ENCSR437AYW, still inside sampe |
+| 30817556_113 | RUNNING 1:09:28 on c397 | ENCSR921NMD build, healthy |
+| 30817573_[39 | PENDING, JobHeldUser | still held, correctly |
+| 30813322_[56 | PENDING, Dependency | signal step, waits on the build |
+| 30819658 | RUNNING 17:10 on c476 | another worker's restage, not ours to touch |
+
+The `epi4d_*` arrays belong to a different programme and were left alone.
+
+The SSH tunnel was up for every read. No command returned exit 69.
 
 # What I could not establish
 
