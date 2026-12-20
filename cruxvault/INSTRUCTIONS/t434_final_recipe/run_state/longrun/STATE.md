@@ -56,11 +56,13 @@ ac697b1d864d08ba6 (the regression), Fir and Nibi sweeps still out.
     fixed, and under it today's code trains BIT-IDENTICAL weights to the base tree (D189).
 (6) Both /project filesystems are nearly out of FILE COUNT: stage every build to /scratch.
 
-## ONE THING WAITING TO BE READ
-Probe 30812254 on Nibi prints the exact merge rate, the implied wall time and whether it fits, at
-`nibi:/home/mforooz/t434_dnase_probe/probe4_30812254.out`. At 39:35 it was still in the merge step
-for 2 M pairs, so the rate is already above 1,020 s per million and rising. READ THAT FILE; do not
-poll the scheduler. It refines the estimate, not the decision.
+## THE PROBE LANDED (D194)
+1,238 s per million pairs, single-threaded. The running validation build projects 49.6 h against
+its 7-day limit and FITS with 3.5 days of margin, costing about 50 CPU-h. Both past failures are
+explained and neither was the data: attempt one got a 1-day limit for a 50-hour step; attempt two
+had run at least 50.785 h of a ~50-hour step when the NODE FAILED at 52.382 h, so it was
+essentially finished. IF IT DIES AGAIN, RESUBMIT, DO NOT RESIZE. Median fragment 123 bp against
+36 bp reads, so the short-read hypothesis is measured, not guessed.
 
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
