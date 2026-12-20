@@ -277,6 +277,11 @@ written. Neither is a reason to stop; both change what the work costs.
 
 ## FACT 1: Fir has NO DNase alignment stack. The 28-day route needs it built first.
 
+**The stack was built and verified later the same day (D200). The 28-day route itself turned
+out not to exist for us (correction 2 at the top of this page). This section is kept because
+its inventory of what Fir lacked is the record of what had to be built, and because the
+file-count constraint it states still governs where anything new goes on Fir.**
+
 The approval sends ENCSR921NMD and ENCSR191FOV to Fir's 28-day partition. Fir does have one:
 `cpubase_bycore_b6`, 28 days, BY CORE, so a 16-core job is billed 16 cores and not a whole node.
 That part holds. What does NOT hold is the assumption that the pipeline could run there. Read on
@@ -452,8 +457,12 @@ Nibi, a caper 2.3.2 and python 3.11.5 venv at `/scratch/mforooz/onion/caper_venv
 path `build_row.sh` hardcodes, the build list and the 81 MB ENCODE catalog sha256-matching Nibi,
 the pipeline image pulled by its pinned digest with `bwa 0.7.12-r1039` inside, and the 8 unpacked
 references matching Nibi byte for byte. Fir compute nodes reach the ENCODE portal at over 500 MB/s,
-measured. It cost 16.25 CPU-h. It is ready and unusable for its purpose until STOP 2 is resolved.
-It is NOT wasted if long-run privilege is granted, or if anything else ever needs to align on Fir.
+measured. It cost 16.25 CPU-h.
+
+**Record it as READY AND IDLE, not as spent.** It is a standing capability: Fir can now align
+DNase experiments, which it could not do this morning. It becomes useful the moment long-run
+privilege is granted, and it is useful anyway whenever Nibi is busy, down, or short of quota.
+Nothing about it needs redoing.
 
 ## The next three things, in order
 
