@@ -146,6 +146,11 @@ for s in mine:
     for r in rs:   # an alignment error on >= 2 M streamed reads is not a stream failure (records before 13:15 UTC)
         if r["status"] == "fail" and r["reason"].startswith("alignment or cross") and int(r["reads"]) >= NMIN:
             r["status"] = "alnfail"
+        # bowtie2-align aborts (SIGABRT) of the combined ENA-stream worker (records with no "src", before 2026-12-20
+        # 22:00 UTC) are a worker defect, not a property of the reads: they do not count; requeue_alnfail.py retries them
+        if r["status"] == "alnfail" and "src" not in r and r["reason"].startswith("bowtie2 failed"):
+            r["status"] = "superseded"
+    rs = [r for r in rs if r["status"] != "superseded"]
     nm = [r for r in rs if r["status"] in ("nomax", "alnfail")]
     fails = [r for r in rs if r["status"] == "fail"]
     last = rs[-1] if rs else None
