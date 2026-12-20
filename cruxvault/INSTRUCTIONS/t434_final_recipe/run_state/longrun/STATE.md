@@ -22,16 +22,15 @@ vs 0.6123). The cause is a missing 20 M depth cap, worth -1.09 mean combined ran
 model and seed. RECIPE V2 HAS A CAP AND IS UNSCORED HERE. Never say the work went backwards; do
 not stamp the validation row until v2 runs on the retrained model; never mix the two scales.
 
-### THE FIVE (D186); TWO BUILDING, TWO WAITING ON HEADROOM, ONE HELD
-ENCSR437AYW built since this morning; ENCSR921NMD (30817556) runs. ENCSR275ICP and ENCSR269SIA
-are restaged and wait only on the budget RESERVATION, which frees when the validation pair ends;
-the agent resubmits them unasked. NEVER raise the limit. Their run types were PREDICTED and both
-predictions were FALSE (D205): one replicate mixes 191,236,492 pairs with 71,707,605 unpaired
-records in ONE file, and the rule would have called a wholly paired 442 M-record file unpaired.
-The gap was 12 lines of our staging code reaching for ANOTHER ASSAY'S rule (D206); that rewrite
-also caught a LIVE guessed mapping-quality threshold of 0 against the real 10. The kit now COUNTS
-every fetched file before writing. STILL OWED: the PI's reproduce-the-published-track test,
-which EXISTS NOWHERE; `--check-refilter` is NOT it.
+### THE FIVE (D186); ONE BUILT, ONE BUILDING, TWO ON HEADROOM, ONE HELD
+ENCSR437AYW built this morning; ENCSR921NMD (30817556) runs. ENCSR275ICP and ENCSR269SIA are
+restaged and wait only on the budget RESERVATION, which frees when the validation pair ends; the
+agent resubmits them unasked. NEVER raise the limit. Both their run types were PREDICTED and both
+predictions FALSE (D205): one replicate mixes 191,236,492 pairs with 71,707,605 unpaired records
+in ONE file. The gap was 12 lines of our staging code reaching for ANOTHER ASSAY'S rule (D206);
+that rewrite also caught a LIVE guessed mapping-quality threshold of 0 against the real 10. The
+kit now COUNTS every fetched file before writing. STILL OWED: the PI's reproduce-the-published-
+track test, which EXISTS NOWHERE; `--check-refilter` is NOT it.
 
 ### NO PROCESSED COPY CAN SUBSTITUTE (D187, D193, in LOG.md)
 All three clusters hold 25 bp counts for nearly every challenge accessibility experiment; none
