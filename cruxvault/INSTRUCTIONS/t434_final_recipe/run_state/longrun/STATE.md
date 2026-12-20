@@ -16,7 +16,7 @@ share 0.25; NO SHRINKAGE. recipe_v2.json `fits` map EMPTY, so D97 holds. V2 is U
 ### Dataset (D234, D237-D240)
 The store's missing list was FALSE for 112 of 148 entries; the rebuilt table holds 30 of 34
 digestion-assay training experiments (16 before). Gaps are filled from RELEASED ENCODE4
-v3.0.0 alignments, from the named experiment or its successor; substitutions ship as a
+v3.0.0 alignments, from the named experiment (its successor only if it reproduces the published track); substitutions ship as a
 documented OVERLAY, never an edit of the challenge table copy. The adrenal row comes from its NAMED experiment's 2018 ENCODE alignment (D249, reversing
 the successor); the challenge used the named experiments (D245, D248). Each row uses the
 fragment length published for its own alignment (D246).
