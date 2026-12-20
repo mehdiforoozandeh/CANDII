@@ -20,7 +20,8 @@ from datetime import datetime, timezone
 import pandas as pd
 
 W, CL = sys.argv[1], sys.argv[2]
-TIMEBOX, DRY = "--timebox" in sys.argv, "--dry" in sys.argv
+DEADLINE = 1797852300                     # 2026-12-21 11:25 UTC, hour 24 (ruling 36)
+TIMEBOX, DRY = "--timebox" in sys.argv or time.time() >= DEADLINE, "--dry" in sys.argv
 CAP, ARRAY_N, NMIN = 288, 300, 2000000
 now = time.time()
 utc = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -178,6 +179,10 @@ if not DRY:
     D.to_csv(f"{W}/tables/d_table_{CL}.tsv.tmp", sep="\t", index=False)
     os.replace(f"{W}/tables/d_table_{CL}.tsv.tmp", f"{W}/tables/d_table_{CL}.tsv")
     pd.DataFrame(list(A.values())).to_csv(f"{W}/tables/attempts_{CL}.tsv", sep="\t", index=False)
+    # the merged table: every cluster's partial table present in tables/ (a Solar partial is copied in, if any)
+    M = pd.concat([pd.read_csv(f, sep="\t", dtype=str) for f in sorted(glob.glob(f"{W}/tables/d_table_*.tsv"))])
+    M.drop_duplicates("srx").to_csv(f"{W}/tables/d_table.tsv.tmp", sep="\t", index=False)
+    os.replace(f"{W}/tables/d_table.tsv.tmp", f"{W}/tables/d_table.tsv")
 say(f"units {len(mine)} final {len(D)} (B {int((D.d_route == 'B').sum())}, C {int((D.d_route == 'C').sum())}); "
     f"attempts {len(A)}; queue {len(Q)} (due {due}); workers running {n_run} pending {n_pd}; "
     f"last hour {len(recent)} attempts, {nf} failed; throttle {T} ({action})")

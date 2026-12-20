@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --account=def-maxwl
 #SBATCH --job-name=epi4d_fraglen_w
-#SBATCH --time=8:00:00
-#SBATCH --cpus-per-task=8
-#SBATCH --mem=16000M
+#SBATCH --time=3:00:00
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=12000M
 #SBATCH --gres=none
 #SBATCH --output=/scratch/mforooz/epi4d_build/fraglen/logs/%x_%A_%a.out
 # Step F2 (BUILD_PLAN.md), route B of METHODS.md section 3 step 7, one worker of an array. A worker takes units
@@ -23,7 +23,7 @@ UA="epi4d-build/1.0 (academic research)"
 NMAX=5000000; NMIN=2000000
 CL=${CLUSTER:-nibi}
 Q=$W/state/queue.tsv; LOCK=$W/state/queue.lock
-T0=$(date +%s); WALL=$((8 * 3600)); NCPU=${SLURM_CPUS_PER_TASK:-8}
+T0=$(date +%s); WALL=$((3 * 3600)); NCPU=${SLURM_CPUS_PER_TASK:-4}
 ME="${SLURM_ARRAY_JOB_ID:-x}_${SLURM_ARRAY_TASK_ID:-0}"
 echo "worker $ME on $(hostname) start $(date -u +%FT%TZ)"
 
@@ -45,7 +45,10 @@ record() {  # write the attempt record atomically: srx attempt run reads status 
     "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$8" "$9" "${10}" "${11}" "${12}" "$CL" "$ME" "$(hostname)" "$(date -u +%FT%TZ)" > $f.tmp && mv $f.tmp $f
 }
 
+nu=0
 while :; do
+  [ $nu -ge ${MAXUNITS:-1000000} ] && { echo "MAXUNITS reached; stop"; break; }; nu=$((nu + 1))
+  [ $(date +%s) -ge ${DEADLINE:-1797852300} ] && { echo "time box (hour 24) reached; stop"; break; }
   left=$(( WALL - ($(date +%s) - T0) ))
   [ $left -lt 4500 ] && { echo "less than 75 min left; stop"; break; }
   u=$(claim); [ -z "$u" ] && { echo "no unit due; stop $(date -u +%FT%TZ)"; break; }
