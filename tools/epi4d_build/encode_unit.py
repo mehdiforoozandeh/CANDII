@@ -12,7 +12,8 @@ into the store; the prep downloads its BAMs, checks each md5, and deletes them w
 Markers under `<root>/status/`: `<mid>.done` or `<mid>.fail` (rc, wall seconds, host), and
 `units/<unit>.done` or `.fail`. A member with a `.done` marker is skipped, so a requeued task redoes
 only what is not done. After a measurement is done its work directory is reduced to `meta.json` and
-the step tables, and its kept reads are deleted (storage budget of BUILD_PLAN.md section 5), unless
+the step tables, and its kept reads are deleted; a measurement that is not done starts from an
+empty work directory (storage budget of BUILD_PLAN.md section 5), unless
 its id is in `--keep` (the gate (b) sample). The input BAMs of the unit that are still on disk are
 deleted when the unit ends, done or not.
 """
@@ -71,6 +72,14 @@ def reduce_work(cfg: dict, mid: str) -> None:
     shutil.rmtree(Path(cfg["reads"]) / mid, ignore_errors=True)
 
 
+def fresh(cfg: dict, mid: str) -> None:
+    """A measurement that is not done starts from an empty work directory: a step killed by a
+    cancel, a preemption or a time limit can leave a partial output that a rerun would take as
+    done."""
+    shutil.rmtree(Path(cfg["work"]) / mid, ignore_errors=True)
+    shutil.rmtree(Path(cfg["reads"]) / mid, ignore_errors=True)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--kit", required=True)
@@ -106,6 +115,7 @@ def main(argv=None) -> int:
     ok_ctl = True
     ctl_reads = [Path(cfg["reads"]) / ctl / "base.tagAlign.gz"] if ctl else []
     if ctl and not is_done(root, cfg, ctl + ".prep", ctl_reads):
+        fresh(cfg, ctl)
         if kind == "control_built":
             rc, wall = sh(build + [ctl] + common + ["--stage", "prep"], log)
         else:
@@ -116,6 +126,7 @@ def main(argv=None) -> int:
     def one(mid: str) -> bool:
         if is_done(root, cfg, mid):
             return True
+        fresh(cfg, mid)
         rc, wall = sh(build + [mid] + common + ["--stage", "all"], logd / f"{uid}.{mid}.log")
         ok = rc == 0
         marker(root, mid, ok, rc, wall, "all")
