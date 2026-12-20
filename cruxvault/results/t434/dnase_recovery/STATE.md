@@ -860,3 +860,13 @@ Batch: one array, `slurm` script `/scratch/mforooz/t434_fetch/fill_named.sh`, 10
   (3) Fragment length: ENCODE's published value for the alignment the counts come from. Commit
   6adee00a: arm.json carries `published_qc` per replicate; extended_counts rule 0 `published`
   wins; align_views.chip_fraglen reads it first. C25M22: 210 (rep1), 260 (rep2), pooled 235.
+
+## 2026-12-20: adrenal row C02M02 reversed (PI, D249)
+
+ENCSR277KRY is REJECTED in SUBSTITUTIONS.tsv. Its staged files left `work/`: they are now at
+`nibi:/scratch/mforooz/onion/work_rejected/ENCSR191FOV_from_ENCSR277KRY/base`, so no build can
+read them; `work/ENCSR191FOV/` is empty. The row's six measurements are listed in
+`eic_audit/affected_measurements.tsv`, the table agent's allowed-change file. The fill from
+ENCSR191FOV's own 2018 alignments (ENCFF730MFU filtered, ENCFF013QBP unfiltered, on Fir under
+`work_candidates/C02M02_identity/`) WAITS for the reproduction agent's explanation of why the
+filtered file holds more reads after the same filter (461.6 M) than the unfiltered one (292.7 M).
