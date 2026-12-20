@@ -1,14 +1,46 @@
 ---
 title: overnight watch, shift 2, 2026-12-20, against the PI's three rulings (D202)
-updated: 2026-12-20 07:30 EST
+updated: 2026-12-20 07:45 EST (corrections added after the shift closed)
 predecessor: OVERNIGHT_WATCH.md (shift 1, commit 31f3cf0c)
 ---
+
+# READ THIS FIRST: three corrections, 2026-12-20 ~07:45 EST, after the shift closed
+
+This shift's observations stand. Three of its conclusions do not. Another worker settled all
+three while this shift was watching. **Do not act on the paired-end conclusion below.**
+
+1. **ENCSR269SIA is not simply paired-end.** This shift concluded from the `bwa sampe` `@PG` line
+   that both replicates are paired-end and the arm should be rewritten that way. That is wrong.
+   Replicate 1 genuinely mixes 191,236,492 pairs with 71,707,605 unpaired records in one file,
+   because the upstream project aligned its paired runs as pairs and its single runs as singles
+   and then merged the two. Relabelling the arm paired-end would have swapped one wrong label for
+   another and silently dropped the unpaired reads from the counting rule. The actual fault was in
+   our staging code, which had borrowed another assay's counting rule; it now counts every fetched
+   file before it writes anything. Job 30819658, the restage this shift saw submitted at 07:07:44,
+   is that fix running.
+2. **The held build 30817573 must NOT be cancelled.** This shift recommended cancelling it. It is
+   waiting on the restage, and it gets released afterwards, not resubmitted. Its plan is correct.
+3. **The rate exists, and condition two fails outright.** This shift reported the rate as
+   unmeasurable before 20:15 EST. Another worker measured it from the running step instead of
+   waiting for the step to end: the aligner prints one line per batch, and five consecutive
+   batches give **1,485 seconds per million pairs**. For ENCSR191FOV that is 6.66 days of
+   alignment alone and about 169 hours overall, against the 168-hour limit. 1,485 is above the
+   1,003.7 break-even, so condition two fails. The answer is HOLD, now on measured evidence rather
+   than on an absent measurement. No evening watch is needed to apply ruling B.
+
+**One further correction to this shift's own wording.** It called correcting the arm "a recipe
+change ... not within this watch's authority". That was the wrong category. The recipe is the
+model and the steps after it, and none of those moved. This was staging code describing a file
+wrongly, which made it a worker's call, not the PI's.
+
+This shift is closed. Nothing further was submitted, released, cancelled or rewritten.
 
 # Verdict in one line
 
 Nothing was released, nothing was launched, nothing was resubmitted. The run-type check returned
-`VERDICT=FAIL`, so the held build of ENCSR269SIA stays held. The rate measurement did not arrive,
-so ruling B still holds on both conditions.
+`VERDICT=FAIL`, so the held build of ENCSR269SIA stays held. The rate measurement did not arrive
+during this shift, so ruling B was held on both conditions. It is still HOLD after the
+corrections above, and condition two now fails on a measured rate of 1,485 s per million pairs.
 
 # Job one: the run-type check FAILED. Build 30817573 was NOT released.
 
@@ -48,10 +80,19 @@ delaying it:
   point, with `-a 750 -n 10 -P`.
 
 So the single-end treatment recorded as a prediction in `arm.json` is false for both replicates.
-The build cannot simply be released later; the arm's run type has to be corrected first. That
-correction is a change to the experiment's recipe and is **not** within this watch's authority.
 
-# Job two: the rate still cannot be measured.
+**SUPERSEDED, see correction 1 at the top.** This shift went on to infer that both replicates are
+therefore paired-end, that the arm should be relabelled paired-end, and that the relabelling was a
+recipe change above a worker's authority. All three of those are wrong. Replicate 1 is genuinely
+mixed, the fault was in the staging code's counting rule, and the fix is the restage already
+running as job 30819658. The observations in this section are sound; the inference drawn from them
+is not.
+
+# Job two: the rate was not measured by THIS shift. See correction 3 at the top.
+
+**SUPERSEDED.** Another worker measured the rate from the running step, five consecutive aligner
+batch lines, at 1,485 s per million pairs. Condition two fails. The section below records only
+what this shift could see, which was a lower bound.
 
 The paired-end alignment step of ENCSR437AYW (job 30813320_56) is still inside `sampe`. Read from
 `/project/def-maxwl/mforooz/ONION/logs/build_30813320_56.out`:
