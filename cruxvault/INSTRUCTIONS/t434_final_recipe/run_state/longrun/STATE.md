@@ -43,15 +43,12 @@ regenerated filtered file against theirs is the PI's reproduce-the-published-tra
 alignment level. Route is a STAGING STEP under the names the downstream expects, NO new workflow code.
 Cost about 6,300 reserved, under 3,000 estimated; 17,900 if all five must be aligned.
 
-### WHAT SOLAR HOLDS, unverified and possibly decisive (D184)
-25 bp binned counts exist for 46 of the 47 challenge accessibility experiments at
-/project/compbio-lab/<biosample>/<assay>/signal_DSF1_res25/, built Apr 2024 from the portal's
-RELEASED FILTERED alignments, 23 chromosomes, no chrY or chrM, verified non-zero on chr21. Only
-C02M02 (ENCSR191FOV) is absent anywhere. ALSO: /project/compbio-lab/EIC/validation_data holds all
-45 validation bigwigs and training_data all 267. THE CATCH: built from FILTERED alignments, so by
-D180's finding they cannot produce the arms, and they were never checked against the challenge's own
-tracks. Treat as a possible shortcut for the BASE view only, never for the arms, and only after a
-reproduction check. The source BAMs are deleted; .failed markers there are wrong, do not trust them.
+### WHAT SOLAR HOLDS, bounded (D184)
+25 bp binned counts for 46 of the 47 challenge accessibility experiments exist at
+/project/compbio-lab/<biosample>/<assay>/signal_DSF1_res25/, plus all 45 validation and 267
+training bigwigs of the challenge's own distribution. Only C02M02 (ENCSR191FOV) is absent anywhere.
+BUT they were binned from FILTERED alignments, so by D180 they cannot produce the arms, and they
+were never checked against the challenge's tracks. Base view only, after a reproduction check.
 
 ## Running
 Fir: table rebuild LANDED (2,780 rows, 0 failures, 50 min, 6.6 of 16 CPU-h, at
@@ -62,13 +59,12 @@ measurement, do not kill it. Probe 30812254: partial read projects about 22 h fo
 inside the limit. Agents: data ab5dcda65e3c7afbd (handed back near context limit), blind
 ac697b1d864d08ba6 (the regression), Fir and Nibi sweeps still out.
 
-## The four traps found today, all live
-(1) fusion_job.sh:58 falls back to model share 0.625, the v1 value: a v2 pass would blend wrong and
-say nothing. Fixed in the submitter, NOT at source. (2) The signal stage inherits the build's shape:
-7 days and 150 GB for a stage that measures under an hour, 31,920 reserved across five builds.
-(3) The submission script projects 7.5 h for the never-built experiment against a measured 50 h plus:
-wrong by sevenfold, and every attempt built on it failed. (4) A job can exit in 69 s REPORTING
-SUCCESS when a missing tool is skipped rather than fatal.
+## The four traps found today (detail in D179, D181, D185)
+(1) fusion_job.sh:58 fell back to the v1 model share 0.625; NOW FIXED at source to 0.25.
+(2) The signal stage inherits the build's shape: 7 days and 150 GB for under an hour of work.
+(3) The submission script's 7.5 h projection for the never-built experiment is sevenfold wrong.
+(4) A job can exit in 69 s REPORTING SUCCESS when a missing tool is skipped rather than fatal.
+(5) tests/test_minicandi_recipe_keys.py is RED on a stale BASE_SHA, so the tripwire is blind.
 
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
