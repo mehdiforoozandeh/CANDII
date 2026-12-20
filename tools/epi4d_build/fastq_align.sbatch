@@ -5,11 +5,12 @@
 #SBATCH --mem=60G
 #SBATCH --time=24:00:00
 #SBATCH --requeue
+#SBATCH --tmp=200G
 #SBATCH --output=/scratch/mforooz/epi4d_build/fastq/logs/aln_%A_%a.out
 # Epi4D steps G and A (BUILD_PLAN.md section 4): one unit of fastq_units.tsv per array task.
 # The alignment of conversion_check/scripts/matefix_align.sbatch (HELDOUT_CAONLY.md, MATEFIX.md section 7):
-# wget FASTQ from ENA (md5 checked, resumable) -> fastp 0.24.0 -> bowtie2 2.5.4 (--mm; PE -X 2000), with two
-# changes: (1) the index is ENCODE's GRCh38_no_alt_analysis_set_GCA_000001405.15 (ENCFF110MCL), the reference of
+# the reads of every run (SRA Open Data on AWS, else ENA) -> fastp 0.24.0 -> bowtie2 2.5.4 (--mm; PE -X 2000), with two
+# changes: (0) the reads come from the SRA Open Data bucket (same reads; ENA is the fallback); (1) the index is ENCODE's GRCh38_no_alt_analysis_set_GCA_000001405.15 (ENCFF110MCL), the reference of
 # the ENCODE route, in place of the Ensembl index on CVMFS (R7: "not the Epi4D reference"); (2) every run of the
 # experiment is used, per mate for paired-end (matefix fixed this for single-end only).
 # Output: the unfiltered, coordinate-sorted BAM (the ENCODE "unfiltered" BAM). The ENCODE filter, the Tn5 shift,
@@ -18,12 +19,12 @@
 #   UNITS=<tsv> sbatch --array=0-524%K --export=ALL fastq_align.sbatch      (task i = data row i + 1)
 exec 2>&1
 set -euo pipefail
-module load StdEnv/2023 bowtie2/2.5.4 samtools/1.20 fastp/0.24.0 >/dev/null 2>&1
+module load StdEnv/2023 bowtie2/2.5.4 samtools/1.20 fastp/0.24.0 sra-toolkit/3.0.9 >/dev/null 2>&1
 B=/scratch/mforooz/epi4d_build/fastq; UNITS=${UNITS:-$B/code/fastq_units.tsv}
 IDX=$B/ref/GRCh38_no_alt_analysis_set_GCA_000001405.15.fasta
 UA="epi4d-build/0.1 (research script)"
 col(){ awk -F'\t' -v i=$((SLURM_ARRAY_TASK_ID+2)) -v c="$1" 'NR==1{for(k=1;k<=NF;k++)h[$k]=k} NR==i{print $h[c]}' $UNITS; }
-U=$(col unit); SRX=$(col srx); LAY=$(col layout); URLS=$(col urls); MD5=$(col md5s)
+U=$(col unit); SRX=$(col srx); LAY=$(col layout); URLS=$(col urls); MD5=$(col md5s); RUNS=$(col runs); RC=$(col read_count)
 OUT=$B/bam/$U.raw.bam; ST=$B/meta/$U.align.txt; L=$B/meta/ledger.d/$U.tsv
 mkdir -p $B/meta/ledger.d $B/dl/$U
 led(){ printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$U" "$1" "$(date -u +%FT%TZ)" "${SLURM_ARRAY_JOB_ID:-0}_${SLURM_ARRAY_TASK_ID:-0}" "$(hostname)" "${2:-}" > $L; }
@@ -32,30 +33,52 @@ echo "start $(date -u) $(hostname) $U $SRX $LAY restart=${SLURM_RESTART_COUNT:-0
 if [ -s $OUT ] && [ -s $ST ]; then echo "exists $OUT"; led aligned "exists"; exit 0; fi
 led running
 T0=$(date +%s); t(){ echo "TIME $U $1 $(( $(date +%s) - T0 ))"; T0=$(date +%s); }
-# ---- download: one wget per file, in parallel, resumable; md5 of every file
+# ---- download: each run from the SRA Open Data bucket on AWS (sra-pub-run-odp; 63 MB/s per stream from Nibi
+# against 1.7 to 3.4 MB/s from ENA, measured 2026-12-20), checked by vdb-validate; a run missing there comes
+# from ENA over http, md5 checked. The .sra files (or ENA FASTQ) stay in dl/<unit>/ until the count passes.
 cd $B/dl/$U
-i=0; pids=""; for u in ${URLS//;/ }; do i=$((i+1)); [ -f r$i.ok ] && continue
-  ( wget -q -c -t 50 --waitretry=30 --read-timeout=120 -U "$UA" -O r$i.fq.gz "$u" ) & pids="$pids $!"; done
-for p in $pids; do wait $p; done
-i=0; for m in ${MD5//;/ }; do i=$((i+1)); [ -f r$i.ok ] && continue
-  echo "$m  r$i.fq.gz" | md5sum -c - && touch r$i.ok || { rm -f r$i.fq.gz; led failed "md5 r$i"; exit 3; }; done
-N=$i; t download; du -sb . | sed "s/^/BYTES $U /"
-# ---- trim and align in node-local space
-D=$SLURM_TMPDIR/$U; mkdir -p $D; cd $D
+for R in ${RUNS//;/ }; do
+  [ -f $R.ok ] && continue
+  if curl -sSf --retry 5 -C - -o $R.sra.part https://sra-pub-run-odp.s3.amazonaws.com/sra/$R/$R && mv $R.sra.part $R.sra \
+     && { vdb-validate $R.sra > $R.val 2>&1; grep -q "is consistent" $R.val; }; then echo sra > $R.ok
+  else
+    rm -f $R.sra $R.sra.part; i=0
+    for u in ${URLS//;/ }; do i=$((i+1)); case $u in */$R/*) ;; *) continue;; esac
+      m=$(echo "$MD5" | tr ';' '\n' | sed -n ${i}p); f=$(basename $u)
+      wget -q -c -t 50 --waitretry=30 --read-timeout=120 -U "$UA" -O $f "$u"
+      echo "$m  $f" | md5sum -c - || { rm -f $f; led failed "md5 $f"; exit 3; }
+    done; echo ena > $R.ok
+  fi
+done
+t download; du -sb . | sed "s/^/BYTES $U /"; echo "SOURCES $U $(cat *.ok | sort | uniq -c | xargs)"
+# ---- FASTQ (uncompressed, node-local), all runs in accession order, per mate for paired-end
+D=$SLURM_TMPDIR/$U; mkdir -p $D/fq; cd $D
+for R in ${RUNS//;/ }; do
+  if [ "$(cat $B/dl/$U/$R.ok)" = sra ]; then
+    fasterq-dump --split-3 -e 8 -t $D/fq -O $D/fq $B/dl/$U/$R.sra >/dev/null
+  else
+    for f in $B/dl/$U/${R}*.fastq.gz; do zcat $f > $D/fq/$(basename $f .gz); done
+  fi
+  if [ "$LAY" = PE ]; then cat fq/${R}_1.fastq >> in1.fq; cat fq/${R}_2.fastq >> in2.fq
+  else if [ -f fq/$R.fastq ]; then cat fq/$R.fastq >> in1.fq; else cat fq/${R}_1.fastq >> in1.fq; fi; fi
+  rm -f fq/${R}*.fastq
+done
+SPOTS=$(( $(wc -l < in1.fq) / 4 )); echo "SPOTS $U $SPOTS ena_read_count $RC"
+# paired-end spots with one mate missing go to a third file (as at ENA) and are not aligned: allow 1%
+[ $(( SPOTS * 100 )) -ge $(( RC * 99 )) ] && [ "$SPOTS" -le "$RC" ] || { led failed "spots $SPOTS vs ENA read_count $RC"; exit 5; }
+t fastq
 if [ "$LAY" = PE ]; then
-  M1=""; M2=""; for k in $(seq 1 2 $N); do M1="$M1 $B/dl/$U/r$k.fq.gz"; M2="$M2 $B/dl/$U/r$((k+1)).fq.gz"; done
-  cat $M1 > in1.fq.gz; cat $M2 > in2.fq.gz
-  fastp -w 16 -i in1.fq.gz -I in2.fq.gz -o t1.fq.gz -O t2.fq.gz --detect_adapter_for_pe -j fp.json -h /dev/null; t trim
-  rm -f in1.fq.gz in2.fq.gz
-  bowtie2 -p 16 -X 2000 --mm -x $IDX -1 t1.fq.gz -2 t2.fq.gz 2> bt.log | samtools view -@ 2 -u - \
+  fastp -w 16 -i in1.fq -I in2.fq -o t1.fq -O t2.fq --detect_adapter_for_pe -j fp.json -h /dev/null; t trim
+  rm -f in1.fq in2.fq
+  bowtie2 -p 16 -X 2000 --mm -x $IDX -1 t1.fq -2 t2.fq 2> bt.log | samtools view -@ 2 -u - \
     | samtools sort -@ 8 -m 2G -T $D/srt -o raw.bam -; t align_sort
 else
-  cat $(seq -f "$B/dl/$U/r%g.fq.gz" 1 $N) > in1.fq.gz
-  fastp -w 16 -i in1.fq.gz -o t1.fq.gz -j fp.json -h /dev/null; t trim
-  rm -f in1.fq.gz
-  bowtie2 -p 16 --mm -x $IDX -U t1.fq.gz 2> bt.log | samtools view -@ 2 -u - \
+  fastp -w 16 -i in1.fq -o t1.fq -j fp.json -h /dev/null; t trim
+  rm -f in1.fq
+  bowtie2 -p 16 --mm -x $IDX -U t1.fq 2> bt.log | samtools view -@ 2 -u - \
     | samtools sort -@ 8 -m 2G -T $D/srt -o raw.bam -; t align_sort
 fi
+rm -f t1.fq t2.fq
 samtools quickcheck raw.bam
 REC=$(samtools view -c -@ 8 raw.bam)
 FPR=$(python3 -c "import json;d=json.load(open('fp.json'))['summary'];print(d['after_filtering']['total_reads'])")
