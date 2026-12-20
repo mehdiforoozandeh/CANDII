@@ -28,9 +28,9 @@
    "copy": "sources/heightshift_DIAGNOSIS.md",
    "branch": "origin/exp/t434-lead-height-shift",
    "path": "cruxvault/results/t434/leads/height-shift/DIAGNOSIS.md",
-   "commit": "3b8d22b19bca9d49375325829878ad50b74bd5a9"
+   "commit": "2af4b39f76654bc07e1bdae920ea714c5f9cc0cb"
   }
  ],
  "longrun_copied_from": "cruxvault/INSTRUCTIONS/t434_final_recipe/run_state/longrun/{DECISIONS,LOG,STATE}.md",
- "leaderboard_head": "5216a30636f9a87101c530bd0754f5bb70bf774f"
+ "leaderboard_head": "8613aa3baf268a73e1c9520d8f645c5c4cb4e9b7"
 }

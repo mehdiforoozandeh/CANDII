@@ -25,6 +25,16 @@ def text(rel):
     return p.read_bytes().decode("utf-8")
 
 
+def QR(quote, value):
+    """`value` as it stands inside `quote`, which must stand in the RUN-STATE REGISTER. That
+    register is two files only because it has a size cap: a settled row is moved from the
+    decisions in force to the archive without being changed. Quoting the pair means the deck does
+    not break when a row is archived, and still breaks if the claim is edited or deleted."""
+    assert any(quote in text(f) for f in (DEC, LOG)), f"run-state register: quote is gone: {quote!r}"
+    assert str(value) in quote, f"{value!r} not in {quote!r}"
+    return str(value)
+
+
 def Q(rel, quote, value):
     """`value` as it stands inside `quote`, which must stand in the file."""
     assert quote in text(rel), f"{rel}: quote is gone: {quote!r}"
@@ -148,12 +158,18 @@ XCQ = "mean + standard deviation -0.0045 in correlation (seed noise 0.0027"
 XCBQ = "a variant alone is 0.039 to 0.043 below the unchanged model with blend"
 XCAQ = "the blend adds the same +0.035 to +0.044 on top of a variant"
 PEQ = "plain blend r +0.042 (SE 0.018), mean-matched +0.049 (0.018)"
-HTQ = "retrains are 26% to 36% taller than the peaks of baseline seed 0"
-HTMQ = "the height can move by 26% to 47% while the held-out loss stays at 1.249 to 1.252"
 SLQ = "best slope 1.008, 0.771, 0.929 for baseline seeds 0, 1, 2"
 ACCQ = "38 distinct TRAINING experiments present in some form but only 20 with a primary view"
 ENZQ = "Training was never the constraint: 16 becoming 30 against a threshold of 5"
 ENTQ = "at least 3 validation tracks with pseudoreplicate halves from at least 3 cells, at least 5 training tracks"
+# The coarse-scale loss, re-read as trained at the same seed after training was shown to be
+# deterministic, and the narrowed height rule that allows that reading.
+CL1 = "broad-active gain restored to +0.0192 / +0.0233 / +0.0218 at 25 bp / 1 kb"
+CL2 = "/ 5 kb (13 experiments, paired SE 0.005 to 0.007), larger than the baseline's whole across-seed"
+CL3 = "spread of 0.0148; sharp-mark squared error worse by +34% to +46% and now REAL, not an artefact."
+CL4 = "Board tied either way, 0.279 against 0.280."
+HPQ = "ONE validation experiment carrying a quarter of the score with a seed SD of 0.1054,"
+HPN = "which is why the noise is 0.0209 and not 0.0027"
 num = {  # numbers the figures and animations draw (render code formats them)
     "share": float(Q(BF, "**Model share**: 0.25.", "0.25")),
     "factors": {"sharp active": float(Q(BF, fac, "0.617")), "broad active": float(Q(BF, fac, "0.490")),
@@ -195,60 +211,73 @@ t = {
     "icc_pos": num["icc_pos"], "icc_rows": num["icc_rows"], "icc_trails": n_trails, "icc_headline": len(icc),
     "icc_regions": num["icc_regions"], "icc_targets": num["icc_targets"],
     "ridge_low": Q(BF, "median of 0.85 on 85 single-end targets", "0.85"),
-    "share_train_best": Q(LOG, "best share 0.375, flat from 0 to 0.5", "0.375"),
-    "share_flat_hi": Q(LOG, "best share 0.375, flat from 0 to 0.5", "0.5"),
+    "share_train_best": QR("best share 0.375, flat from 0 to 0.5", "0.375"),
+    "share_flat_hi": QR("best share 0.375, flat from 0 to 0.5", "0.5"),
     "cor_chip": num["cap_corrected"]["chip"], "cor_acc": num["cap_corrected"]["atac"],
     # --- why the shrinkage step was dropped (the affine argument and the board cost) ---
-    "shr_corr": Q(DEC, SHRQ, "2.3872137794311854e-08"), "shr_spear": Q(DEC, SHRQ, "7.06287108000192e-08"),
-    "shr_rankloss": Q(DEC, "the largest loss is the squared error at the top 1% of observed bins, 2.04651 rank positions", "2.04651"),
-    "cap_fac_lo": Q(DEC, CAPQ, "0.40"), "cap_fac_hi": Q(DEC, CAPQ, "0.63"),
-    "rho_lo": Q(DEC, CAPQ, "0.34"), "rho_hi": Q(DEC, CAPQ, "0.74"),
-    "rep_se": Q(DEC, REPQ, "0.42"), "rep_n": Q(DEC, REPQ, "6"),
+    "shr_corr": QR(SHRQ, "2.3872137794311854e-08"), "shr_spear": QR(SHRQ, "7.06287108000192e-08"),
+    "shr_rankloss": QR("the largest loss is the squared error at the top 1% of observed bins, 2.04651 rank positions", "2.04651"),
+    "cap_fac_lo": QR(CAPQ, "0.40"), "cap_fac_hi": QR(CAPQ, "0.63"),
+    "rho_lo": QR(CAPQ, "0.34"), "rho_hi": QR(CAPQ, "0.74"),
+    "rep_se": QR(REPQ, "0.42"), "rep_n": QR(REPQ, "6"),
     # --- the four tests the principal investigator ordered ---
-    "seq_corr": Q(LOG, SEQQ, "-0.0022"), "seq_noise": Q(LOG, SEQQ, "0.0052"),
-    "xc_ms": Q(DEC, XCQ, "-0.0045"), "xc_noise": Q(DEC, XCQ, "0.0027"),
-    "xc_mi": Q(DEC, "median + interquartile range -0.0082", "-0.0082"),
-    "xc_below_lo": Q(DEC, XCBQ, "0.039"), "xc_below_hi": Q(DEC, XCBQ, "0.043"),
-    "xc_add_lo": Q(DEC, XCAQ, "+0.035"), "xc_add_hi": Q(DEC, XCAQ, "+0.044"),
-    "coarse_broad": Q(LOG, "broad active marks Pearson +0.022 at 25 bp", "+0.022"),
-    "coarse_hm": Q(DEC, "coarse-scale broad-mark gain falls to +0.008 height-matched", "+0.008"),
-    "pe_plain": Q(LOG, PEQ, "+0.042"), "pe_mm": Q(LOG, PEQ, "+0.049"), "pe_se": Q(LOG, PEQ, "0.018"),
-    "pe_n_hist": Q(LOG, "Histone (9)", "9"),
+    "seq_corr": QR(SEQQ, "-0.0022"), "seq_noise": QR(SEQQ, "0.0052"),
+    "xc_ms": QR(XCQ, "-0.0045"), "xc_noise": QR(XCQ, "0.0027"),
+    "xc_mi": QR("median + interquartile range -0.0082", "-0.0082"),
+    "xc_below_lo": QR(XCBQ, "0.039"), "xc_below_hi": QR(XCBQ, "0.043"),
+    "xc_add_lo": QR(XCAQ, "+0.035"), "xc_add_hi": QR(XCAQ, "+0.044"),
+    "cl_25": Q(STATE, CL1, "+0.0192"), "cl_1kb": Q(STATE, CL1, "+0.0233"), "cl_5kb": Q(STATE, CL1, "+0.0218"),
+    "cl_kb1": Q(STATE, CL1, "1 kb"), "cl_kb5": Q(STATE, CL2, "5 kb"),
+    "cl_n": Q(STATE, CL2, "13"), "cl_se_lo": Q(STATE, CL2, "0.005"), "cl_se_hi": Q(STATE, CL2, "0.007"),
+    "cl_spread": Q(STATE, CL3, "0.0148"), "cl_mse_lo": Q(STATE, CL3, "+34%"), "cl_mse_hi": Q(STATE, CL3, "+46%"),
+    "cl_board_arm": Q(STATE, CL4, "0.279"), "cl_board_base": Q(STATE, CL4, "0.280"),
+    "cl_rank_share": Q(STATE, "the broad gain is ~40%", "40"),
+    "cl_height_share": Q(STATE, "rank ordering and ~60% peak height, both the term's doing.", "60"),
+    "hp_noise": Q(STATE, "a gain of 1.0730 seed noise against a pre-written threshold", "1.0730"),
+    "hp_thresh": QR("1.072971650657464 seed noise against the pre-written threshold of 2", "2"),
+    "hp_acc_sd": Q(STATE, HPQ, "0.1054"),
+    "hp_noise_big": Q(STATE, HPN, "0.0209"), "hp_noise_small": Q(STATE, HPN, "0.0027"),
+    "pe_plain": QR(PEQ, "+0.042"), "pe_mm": QR(PEQ, "+0.049"), "pe_se": QR(PEQ, "0.018"),
+    "pe_n_hist": QR("Histone (9)", "9"),
     # --- peak height varies between training runs ---
-    "ht_lo": Q(HS, HTQ, "26"), "ht_hi": Q(HS, HTQ, "36"),
-    "ht_mv_hi": Q(HS, HTMQ, "47"), "loss_lo": Q(HS, HTMQ, "1.249"), "loss_hi": Q(HS, HTMQ, "1.252"),
     "slope0": Q(HS, SLQ, "1.008"), "slope1": Q(HS, SLQ, "0.771"), "slope2": Q(HS, SLQ, "0.929"),
     # --- the accessibility data bug and its recovery ---
-    "acc_train_any": Q(DEC, ACCQ, "38"), "acc_train_prim": Q(DEC, ACCQ, "20"),
-    "acc_val_any": Q(DEC, "3 validation experiments with only 1", "3"),
-    "acc_val_prim": Q(DEC, "3 validation experiments with only 1", "1"),
-    "acc_miss_train": Q(DEC, "18 training and 2 validation accessibility experiments exist only as single-end ablation rows", "18"),
-    "acc_recovered": Q(DEC, "Of the 18 training, 14 are complete on disk", "14"),
-    "acc_pool_new": Q(DEC, "The accessibility training pool is 20 experiments today and becomes 34", "34"),
-    "acc_enz_from": Q(DEC, ENZQ, "16"), "acc_enz_to": Q(DEC, ENZQ, "30"),
-    "entry_val": Q(DEC, ENTQ, "3 validation tracks"), "entry_cells": Q(DEC, ENTQ, "3 cells"),
-    "acc_val_reached": Q(DEC, "2 after the on-disk recovery, and reaches 3 only with the never-built experiment", "2"),
+    "acc_train_any": QR(ACCQ, "38"), "acc_train_prim": QR(ACCQ, "20"),
+    "acc_val_any": QR("3 validation experiments with only 1", "3"),
+    "acc_val_prim": QR("3 validation experiments with only 1", "1"),
+    "acc_miss_train": QR("18 training and 2 validation accessibility experiments exist only as single-end ablation rows", "18"),
+    "acc_recovered": QR("Of the 18 training, 14 are complete on disk", "14"),
+    "acc_pool_new": QR("The accessibility training pool is 20 experiments today and becomes 34", "34"),
+    "acc_enz_from": QR(ENZQ, "16"), "acc_enz_to": QR(ENZQ, "30"),
+    "entry_val": QR(ENTQ, "3 validation tracks"), "entry_cells": QR(ENTQ, "3 cells"),
+    "acc_val_reached": QR("2 after the on-disk recovery, and reaches 3 only with the never-built experiment", "2"),
     # --- the three remaining open choices ---
-    "board_pass": Q(DEC, "genome-wide validation board at 45 targets about 1,689", "1,689"),
-    "board_headroom": Q(DEC, "Subtotal 1,983 of the 2,388 remaining, headroom 405", "405"),
-    "board_retries": Q(DEC, "405 of headroom against 452 of expected retries", "452"),
-    "one_target": Q(DEC, "costs about 46 CPU-h, not a second full pass of about 1,689", "46"),
-    "build_lo": Q(DEC, "whether that build is a 240 CPU-h job or a 2,688 one", "240"),
-    "build_hi": Q(DEC, "whether that build is a 240 CPU-h job or a 2,688 one", "2,688"),
-    "board_targets_now": Q(DEC, "the validation board is 44 targets with one experiment still filled", "44"),
+    "board_pass": QR("genome-wide validation board at 45 targets about 1,689", "1,689"),
+    "board_headroom": QR("Subtotal 1,983 of the 2,388 remaining, headroom 405", "405"),
+    "board_retries": QR("405 of headroom against 452 of expected retries", "452"),
+    "one_target": QR("costs about 46 CPU-h, not a second full pass of about 1,689", "46"),
+    "build_lo": QR("whether that build is a 240 CPU-h job or a 2,688 one", "240"),
+    "build_hi": QR("whether that build is a 240 CPU-h job or a 2,688 one", "2,688"),
+    "board_targets_now": QR("the validation board is 44 targets with one experiment still filled", "44"),
 }
 assert int(GW[CAND]["n_scored"]) == int(t["n_val_pred"])
 Q(BF, "It came from one defective input library", "one"); Q(DG, "0.52 times the observed count on validation and 0.45 times", "0.52")
 Q(STATE, "Blind registration HELD by the PI", "HELD")
-Q(STATE, "The recipe is SETTLED and going into code", "SETTLED")
+Q(STATE, "The recipe is SETTLED and IN CODE", "SETTLED")
 # Claims the deck states in words, each held to a line of the record.
-Q(DEC, "m + rho (x - m)", "rho"); Q(DEC, "making all six worse", "six")
-Q(DEC, "fix the table AND RETRAIN", "RETRAIN"); Q(DEC, "IMP_MIN_VAL, IMP_MIN_CELLS, IMP_MIN_TRAIN = 3, 3, 5", "3, 3, 5")
-Q(DEC, "the blend form is MEAN-MATCHED, one form for all targets, with the neighbour-cell regressions refitted without the defective paired-end H3K4me3 library", "MEAN-MATCHED")
-Q(DEC, "shrinkage is DROPPED ENTIRELY from the final recipe", "DROPPED ENTIRELY")
-Q(DEC, "this holds only while the run-type tag cap stays in the recipe", "only")
-Q(DEC, "the control retrain of the unchanged model is APPROVED and started", "APPROVED")
-Q(DEC, "changes no target's input list", "input list")
+QR("m + rho (x - m)", "rho"); QR("making all six worse", "six")
+QR("fix the table AND RETRAIN", "RETRAIN"); QR("IMP_MIN_VAL, IMP_MIN_CELLS, IMP_MIN_TRAIN = 3, 3, 5", "3, 3, 5")
+QR("the blend form is MEAN-MATCHED, one form for all targets, with the neighbour-cell regressions refitted without the defective paired-end H3K4me3 library", "MEAN-MATCHED")
+QR("shrinkage is DROPPED ENTIRELY from the final recipe", "DROPPED ENTIRELY")
+QR("this holds only while the run-type tag cap stays in the recipe", "only")
+QR("the control retrain of the unchanged model is APPROVED and started", "APPROVED")
+QR("changes no target's input list", "input list")
+Q(STATE, "reproduced the stored seed 0 checkpoint BYTE-IDENTICALLY", "BYTE-IDENTICALLY")
+QR("run-to-run height variation at a fixed seed", "fixed seed")
+QR("The height-matching rule is NARROWED to comparisons ACROSS DIFFERENT SEEDS", "NARROWED")
+QR("Same-seed comparisons are read as trained with no height correction", "as trained")
+Q(STATE, "VERDICT UNCHANGED: no recipe change, now on a measured", "UNCHANGED")
+QR("It gained correlation in ALL FOUR mark groups", "ALL FOUR")
 t = {k: str(v) for k, v in t.items()}
 
 src_path = HERE / "deck_src.html"

@@ -449,3 +449,212 @@ Lead total: 362 CPU-h reserved of 371 allowed (130, plus 10 for the fix and its 
 for the retrain; `JOBS.tsv`). Used about 252 CPU-h (elapsed time x CPUs from `sacct`): the first
 run 98, the corrected run 154 (training 96.0 + 6.4, three-chromosome prediction and scoring 45.6,
 chr21 prediction and scoring 5.4, checks 0.4). No job is running.
+
+## 11. Reopened under the narrowed height-matching rule (2026-12-20)
+
+This section was written after the lead closed. It uses only data already on disk. No job was
+submitted for it.
+
+### Why the result was reopened
+
+A control retrain of the unchanged configuration at seed 0 finished on 2026-12-19. It trained for
+seven hours from scratch, on a different node and with a different code kit, and produced a
+checkpoint byte-identical to the stored seed 0 checkpoint. I verified both files myself: md5
+`bf0a08290e10e916ca760afd4ad13a74` for
+`fir:/scratch/mforooz/t434/leads/height-shift/ctrl/runs/base_mm_nd_trainonly_ctrl/seed0/ckpt.pt`
+and for `fir:/project/def-maxwl/mforooz/ONION/runs_t434/base_mm_nd_trainonly/seed0/ckpt.pt`. The
+control's height ratio to stored seed 0 is 1.000 on chr8 and on chr21, with no experiment taller
+(`fir:/scratch/mforooz/t434/leads/height-shift/ctrl/ctrl_reading.tsv`). Training is deterministic
+at a fixed seed.
+
+The PI ruled on 2026-12-20 that the height-matching rule of
+`../height-shift/DIAGNOSIS.md` is narrowed to comparisons across different seeds. Same-seed
+comparisons are read as trained, because the runs are identical by construction. The three stored
+baseline seeds genuinely differ, so comparisons across them still need the correction.
+
+### The seed, from the run records
+
+The corrected coarse run is a same-seed run with baseline seed 0.
+
+- `fir:/scratch/mforooz/t434/leads/coarse-loss/runs/base_mm_nd_trainonly_coarse_fixed/seed0/run.json`
+  records `seed = 0`, `heldout.seed = 20261115` and
+  `tables_sha256 = 8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068`. The three
+  baselines at `fir:/project/def-maxwl/mforooz/ONION/runs_t434/base_mm_nd_trainonly/seed{0,1,2}/run.json`
+  carry seeds 0, 1 and 2 and the identical `tables_sha256`.
+- At step 1 the corrected coarse run logs `parts.main = 1.1745712757110596`, which is exactly
+  baseline seed 0's step-1 `loss`. Baseline seed 1 logs 1.4441728591918945 at the same step. The
+  initial weights and the batch order are those of baseline seed 0.
+
+So the contrast "corrected coarse run minus baseline seed 0" carries no run-to-run noise. Every
+difference in it was caused by the coarse-scale term.
+
+One complication follows. The comparator of sections 9 and 10 is the mean of seeds 0, 1 and 2,
+which is one third same-seed and two thirds across-seed. The narrowed rule names height matching
+for the across-seed part, and no height-matched mean-of-three figure exists: the swap was run
+against baseline seed 0 only (`../height-shift/DIAGNOSIS.md`, section 4, item 5). The reading the
+narrowed rule fully licenses is therefore the same-seed one, against baseline seed 0, as trained.
+Both readings are given below.
+
+### The as-trained figures, both readings
+
+From `pilotfixed_scores.tsv`, rows with `chrom_set = pooled` (chr1, chr8 and chr21; frozen scorer;
+43 experiments). The "vs mean of 3" column reproduces the tables of section 10, including their
+convention of averaging log ratios over seeds. Standard errors are paired over the experiments of
+a group. The same-seed column has no seed noise, so its standard error is sampling noise over
+experiments only.
+
+Pearson correlation, effect in correlation units:
+
+| group | n | scale | vs mean of 3 seeds | vs seed 0, as trained | paired SE | better / worse vs seed 0 |
+|---|---|---|---|---|---|---|
+| broad active | 13 | 25 bp | +0.0219 | +0.0192 | 0.0047 | 11 / 2 |
+| broad active | 13 | 1 kb | +0.0255 | +0.0233 | 0.0067 | 11 / 2 |
+| broad active | 13 | 5 kb | +0.0194 | +0.0218 | 0.0072 | 10 / 3 |
+| repressive | 6 | 25 bp | +0.0032 | +0.0319 | 0.0142 | 5 / 1 |
+| repressive | 6 | 1 kb | -0.0004 | +0.0365 | 0.0224 | 5 / 1 |
+| repressive | 6 | 5 kb | -0.0078 | +0.0300 | 0.0247 | 5 / 1 |
+| sharp active | 12 | 25 bp | +0.0025 | +0.0028 | 0.0060 | 6 / 6 |
+| sharp active | 12 | 5 kb | +0.0031 | +0.0027 | 0.0061 | 7 / 5 |
+| other acetylation and H2A.Z | 11 | 25 bp | -0.0142 | -0.0141 | 0.0072 | 3 / 8 |
+| other acetylation and H2A.Z | 11 | 5 kb | -0.0126 | -0.0098 | 0.0056 | 3 / 8 |
+| accessibility | 1 | 25 bp | +0.1042 | -0.0044 | not defined | 0 / 1 |
+| all | 43 | 25 bp | +0.0066 | +0.0073 | 0.0041 | 25 / 18 |
+| all | 43 | 5 kb | +0.0026 | +0.0090 | 0.0049 | 25 / 18 |
+
+Squared error at 25 bp, mean log ratio in percent, positive is worse:
+
+| group | n | vs mean of 3 seeds | vs seed 0, as trained | paired SE |
+|---|---|---|---|---|
+| sharp active | 12 | +34.2% | +36.7% | 11.2% |
+| broad active | 13 | +1.7% | +18.4% | 15.4% |
+| repressive | 6 | +6.6% | +6.8% | 10.1% |
+| all | 43 | +10.8% | +17.0% | 6.2% |
+
+The five other squared-error measures of the sharp active marks move together. Against seed 0:
+promoters +39.8%, gene bodies +35.7%, enhancers +46.1%, top 1% of observed bins +33.4%, top 1% of
+predicted bins +38.0%.
+
+Projected board score, from `pilotfixed_per_experiment.tsv`, lower is better: all 45 experiments,
+seed 0 alone 0.272, the mean of three seeds 0.280, the coarse arm 0.279. Against seed 0 that is
++0.0066 with a paired SE of 0.0204, a tie. There is no board gain under either reading.
+
+### The figure the narrowed rule names
+
+On the broad active marks the term's effect at seed 0 is **+0.019 at 25 bp, +0.023 at 1 kb and
++0.022 at 5 kb**, over 13 experiments, with paired standard errors of 0.005 to 0.007. The
+correction to +0.008 recorded in `../height-shift/DIAGNOSIS.md` is withdrawn for this arm.
+
+The gain is larger than the entire across-seed spread of the baseline. On broad active Pearson
+correlation the three baseline seeds differ from each other by at most 0.0148 at any scale, while
+the term's same-seed effect is 0.019 to 0.023.
+
+The repressive marks go the other way. Baseline seeds 1 and 2 sit +0.054 and +0.059 above seed 0
+at 5 kb, which is about twice the term's same-seed effect of +0.030 there. Seed 0 is a
+low-repressive seed, as `../height-shift/DIAGNOSIS.md` section 1.2 already recorded. Against the
+mean of three seeds the repressive effect is -0.008 at 5 kb. The term gives no repressive gain
+that survives a change of seed.
+
+### The sharp-mark cost is real
+
+The diagnosis called the term's sharp-mark loss "height only". That is correct as a statement of
+mechanism and wrong as a dismissal.
+
+I recomputed the swap by mark group from the 43 per-experiment files at
+`fir:/scratch/mforooz/t434/leads/height-shift/swap/*.json` (chr8 and chr21, that lead's own
+scorer, so not the same bins or the same scorer as the tables above). The committed
+`../height-shift/swap_summary.tsv` aggregates only "all" and "sharp active", so the broad active
+figures quoted in that lead's prose are in no tracked table. The recomputation confirms them.
+
+| group | variant | n | rendered Pearson vs seed 0 | SE | squared error, log ratio |
+|---|---|---|---|---|---|
+| broad active | as trained | 13 | +0.0199 | 0.0049 | +35.7% |
+| broad active | order of the coarse run, heights of seed 0 | 13 | +0.0083 | 0.0033 | -0.4% |
+| broad active | order of seed 0, heights of the coarse run | 13 | +0.0109 | 0.0046 | +36.4% |
+| sharp active | as trained | 12 | +0.0023 | 0.0063 | +54.7% |
+| sharp active | order of the coarse run, heights of seed 0 | 12 | +0.0045 | 0.0038 | -1.8% |
+
+The sharp-mark squared error is carried entirely by the value distribution of the core. The coarse
+run's peaks are 1.34 to 1.35 times taller than baseline seed 0's
+(`../height-shift/DIAGNOSIS.md`, section 1.3). Under determinism the coarse term produced that
+height shift and nothing else could have. A real change that the term makes to the model's output
+is not an artefact to remove. The cost of +34% to +46% in squared error on the 12 sharp active
+experiments stays on the ledger.
+
+The narrowing also settles the diagnosis's own open question. Its candidate 2, variation between
+runs of one global height factor, is falsified by the byte-identical control. Its candidate 1, the
+arms themselves, is what remains. Each arm's height shift belongs to that arm.
+
+### What the term does, decomposed
+
+For a same-seed arm the swap is not a correction. It is a decomposition of a real effect into two
+parts: the rank order of the bins, which is where the peaks are, and the marginal distribution of
+core values, which is how tall they are. Both parts are the term's doing.
+
+On the broad active marks the total effect is +0.0199. The ordering part is +0.0083 and the height
+part is +0.0109, and the two sum to +0.0192 against a total of +0.0199, so the decomposition is
+close to additive. The term's broad-mark gain is about 43% rank ordering and about 57% height.
+
+That is a sharper description of what a coarse-scale loss term does to this model than "it trades
+sharp marks for broad ones". The term makes the model predict taller, better-ordered broad
+domains, and the same taller prediction costs squared error where the marks are sharp.
+
+### Verdict after the reopening
+
+**No change to the recipe or the model.** The verdict of sections 1 and 10 stands. The rule change
+makes the case stronger, not weaker, and it moved the two halves of the trade in opposite
+directions at once:
+
+1. The broad active gain is restored from +0.008 to +0.019 at 25 bp, and it is larger than the
+   whole across-seed spread of the baseline.
+2. The sharp-mark cost of +34% to +46% in squared error is restored as a real effect of the term,
+   where the diagnosis had excused it as height.
+3. The board does not move under either reading: 0.279 against 0.280 for the mean of three seeds,
+   and against 0.272 for seed 0 alone.
+
+The decision rule of section 8 was fixed before the result and never used height matching, so the
+narrowing does not touch it. Its condition 1 is met narrowly on one group and its condition 3
+fails, and its named outcome for that case is unchanged.
+
+The trade is now measured on both sides rather than resting on a null.
+
+### What would have to be true for the term to belong in the recipe
+
+All four, in my judgment:
+
+1. The sharp-mark squared error rise is removed without losing the broad gain. The swap shows the
+   rise is a pure rescaling of the core, so either a halved weight removes it, or a height
+   calibration that comes from the model removes it. A calibration fitted on the target experiment
+   is barred (PI, 2026-12-18).
+2. The broad active gain holds at a second and a third seed. One seed measures the term's effect
+   at seed 0 exactly and says nothing about the next seed. The interaction of seed and arm is
+   unmeasured. **This is the binding condition and it is open, not queued.** The PI ruled on
+   2026-12-20 that no second seed will be trained: the board does not move under either reading,
+   so a second seed could not change the recipe, and the remaining budget is committed to the
+   retrain on the rebuilt tables.
+3. The gain survives the frozen recipe's blend at model share 0.25, which shrinks any model-side
+   effect. Both arms were scored as the model alone.
+4. The board moves. At present it does not.
+
+### Scope of the withdrawal, for other leads
+
+The embedding probe and the sequence encoder are same-seed runs at seed 0 as well
+(`../height-shift/DIAGNOSIS.md`, section 1.2, the row on training as a second method). Their
+height-matched statements are therefore decompositions too, not corrections. Neither verdict turns
+on it: both arms were ties as trained and ties height-matched, so the two readings agree. The
+verdicts of those two leads are safe as written.
+
+The hyperparameter search is a separate case and is treated in the amendment to
+`../height-shift/DIAGNOSIS.md`, section 2.
+
+### What I could not establish
+
+1. A height-matched comparison against the mean of three seeds. It does not exist. The swap files
+   hold pairwise swaps against baseline seed 0 only.
+2. Whether the broad active gain holds at another seed. One seed exists.
+   `fir:/scratch/mforooz/t434/leads/coarse-loss/runs/` holds exactly two coarse runs, both seed 0,
+   one with the defective term and one with the corrected term.
+3. Whether a height calibration taken from the model removes the sharp-mark cost. Not measured.
+4. The effect inside the frozen recipe's blend. Not measured.
+5. `pilotfixed_per_experiment.tsv` labels 3 experiments "accessibility" where the tables of
+   section 10 say 1. The other 2 are the unchanged fills. This affects the accessibility board row
+   only.

@@ -109,11 +109,11 @@ Height-matched differences below are "order of the run, heights of seed 0, minus
 
 | Lead | Correlation verdict | Squared-error statement | Change |
 |---|---|---|---|
-| Embedding probe | Stands. Tie as trained (+0.007, SE 0.006) and height-matched (-0.000, SE 0.004). Own row against unknown row is inside one run and is not touched. | "Worse by 0.21" is height only (+0.010 height-matched). | The gain on repressive marks (+0.057) is seed 0 being low, as that lead wrote. |
-| DNA encoder | Stands: no value. Height-matched -0.005 (SE 0.004). | The loss on sharp marks (+0.29) is height only (-0.06 height-matched). | None for the verdict. |
-| Coarse-scale loss | Weakened. The gain on broad active marks is +0.020 as trained (12 of 13 experiments) and +0.008 (SE 0.003, 10 of 13) height-matched, against seed 0 only. | The loss on sharp marks (+0.55 here, +34% in that lead's table) is height only (-0.02 height-matched). | "Trades sharp-mark error for broad-mark correlation" is not shown. The term gives at most a small broad-mark gain. No recipe change either way. |
+| Embedding probe | Stands. Tie as trained (+0.007, SE 0.006) and height-matched (-0.000, SE 0.004). Own row against unknown row is inside one run and is not touched. | "Worse by 0.21" is height only (+0.010 height-matched). | The gain on repressive marks (+0.057) is seed 0 being low, as that lead wrote. This arm is same-seed too, so its height-matched values are decompositions, not corrections (2026-12-20). The verdict does not turn on it: the arm is a tie under both readings. |
+| DNA encoder | Stands: no value. Height-matched -0.005 (SE 0.004). | The loss on sharp marks (+0.29) is height only (-0.06 height-matched). | None for the verdict. This arm is same-seed too, so its height-matched values are decompositions, not corrections (2026-12-20). The verdict does not turn on it: the arm is a tie under both readings. |
+| Coarse-scale loss | **Withdrawn for this arm on 2026-12-20, and only for this arm, because the arm is same-seed.** The coarse run is seed 0 and training is deterministic at a fixed seed (the control retrain of section 3, read in section 4), so the as-trained gain of +0.020 on broad active marks (12 of 13 experiments) is caused by the term and is read as trained. The height-matched +0.008 (SE 0.003, 10 of 13) is the rank-ordering part of that gain, not a corrected value. | **Withdrawn on the same ground.** The loss on sharp marks (+0.55 here, +34% in that lead's table) is height in mechanism (-0.02 height-matched), but the taller peaks are the term's own doing, so the loss is real. | "Trades sharp-mark error for broad-mark correlation" is shown, with both sides measured. See `../coarse-loss/RESULT.md` section 11. No recipe change either way. |
 | Cross-cell statistics | Not affected by a kit effect. | Its two runs are 11% and 16% taller, so their squared errors carry a height part of about +0.03 to +0.10. | Compare squared errors height-matched. |
-| Hyperparameter search | The proxy rounds compare runs of this week with each other and are not affected. | The rule for finalists allows a loss of 5% in squared error against the stored seeds. Height alone moves the squared error by 20% to 35% (and by 25% between baseline seeds 0 and 1). | Judge the finalists on correlation and on height-matched squared error. |
+| Hyperparameter search | The proxy rounds compare runs of this week with each other and are not affected. | The rule for finalists allows a loss of 5% in squared error against the stored seeds. Height alone moves the squared error by 20% to 35% (and by 25% between baseline seeds 0 and 1). | **Narrowed on 2026-12-20 to across-seed comparisons, as for the coarse-scale loss.** Judge a finalist against a different seed on correlation and on height-matched squared error. Judge a same-seed finalist as trained: determinism makes its height a reproducible property of that configuration, so a raw worsening counts against the setting. **The finished verdict does not change and needs no recomputing.** The full-length run came back a tie, 1.072971650657464 seed noise against a threshold of 2, and the guard's threshold is built on across-seed spread, which determinism does not touch. |
 | Model with four times the parameters | Not checked beyond this table. | It is the tallest run (1.46); its squared error is +0.28 as trained and -0.01 height-matched. | Same as above. |
 
 Proposal (the PI decides): a squared error of one run against the stored seeds is not a
@@ -121,8 +121,9 @@ measure of the change under test. Report it height-matched, or report the best s
 
 ## 3. The cheapest decisive test
 
-**A control retrain of the unchanged configuration, seed 0, with a current kit.** Not run: it is
-above my cap. Cost: training about 63 CPU-h used (96 reserved, 12 CPUs for 8 hours), prediction of
+**A control retrain of the unchanged configuration, seed 0, with a current kit.** Not run by this
+lead: it was above my cap. It was run on 2026-12-19 and its reading is in section 4, item 1.
+Cost: training about 63 CPU-h used (96 reserved, 12 CPUs for 8 hours), prediction of
 43 experiments on chromosomes 8 and 21 about 16 CPU-h used (32 reserved), scoring with `fam.py`
 0.5 CPU-h. Total about 80 CPU-h used, 128 reserved.
 
@@ -135,7 +136,16 @@ Reading, fixed now. Height of the control against stored baseline seed 0:
 
 ## 4. What I could not verify
 
-1. Which candidate of section 1.3 is true. This needs the control retrain.
+1. Which candidate of section 1.3 is true. This needs the control retrain. **Settled on
+   2026-12-19 by that retrain: candidate 1, the arms themselves.** The control trained seven hours
+   from scratch, on another node and with another code kit, and produced a checkpoint
+   byte-identical to stored baseline seed 0, md5 `bf0a08290e10e916ca760afd4ad13a74` for both. Its
+   height ratio is 1.000 on chromosomes 8 and 21 with no experiment taller
+   (`ctrl/ctrl_reading.tsv` on Fir under
+   `/scratch/mforooz/t434/leads/height-shift/ctrl/`). Training is deterministic at a fixed seed,
+   so candidate 2 is falsified and the height shift of each arm belongs to that arm. The
+   height-matching rule of this diagnosis is narrowed to across-seed comparisons (PI, 2026-12-20);
+   see the amended rows of section 2.
 2. Why the height can move by 26% to 47% while the held-out loss stays at 1.249 to 1.252.
    Deduplication does not hide it. I did not measure the predicted size or the loss at the peaks.
 3. The cross-cell statistics runs had 36 and 27 of 43 stored cores when my job ran.
@@ -160,7 +170,15 @@ one effect: the cores of the three retrains have peaks 26% to 36% taller than ba
 Giving seed 0 the heights of a retrain reproduces the symptoms, and giving a retrain the heights of
 seed 0 removes them. The kit, the data, the hardware, the prediction path, the scorers and the
 rendering are ruled out; two retrains made with a current kit are only 11% and 16% taller. The
-correlation verdicts of the embedding probe and the DNA encoder stand; the broad-mark gain of the
-coarse-scale loss falls from +0.020 to +0.008, and its sharp-mark loss is height only. Whether the
-arms cause the taller peaks or the height varies between runs needs one control retrain of the
-unchanged configuration (about 80 CPU-h used, 128 reserved), which I did not run.
+correlation verdicts of the embedding probe and the DNA encoder stand. Whether the arms cause the
+taller peaks or the height varies between runs needs one control retrain of the unchanged
+configuration (about 80 CPU-h used, 128 reserved), which I did not run.
+
+**Amended 2026-12-20.** The control retrain was run and reproduced baseline seed 0 byte for byte
+(section 4, item 1), so training is deterministic at a fixed seed and the arms cause the taller
+peaks. The height-matching rule is narrowed to across-seed comparisons. For the coarse-scale loss,
+which is a same-seed arm, the cut of the broad-mark gain from +0.020 to +0.008 and the reading of
+its sharp-mark loss as height only are both withdrawn: the term caused the taller peaks, so both
+sides of its trade are real. The withdrawal is for that arm, on the ground that it is same-seed,
+and not for across-seed comparisons, where this diagnosis's correction still holds. The reopened
+reading is `../coarse-loss/RESULT.md` section 11.

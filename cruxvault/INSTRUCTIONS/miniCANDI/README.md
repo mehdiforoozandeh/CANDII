@@ -38,9 +38,9 @@ from. Do not edit a copy; edit the source and run `sync.sh`.
   around it are open: whether to build the accessibility experiment that was never built, whether
   the genome-wide board runs in one pass or staged, and what to do if accessibility stays one
   validation track short.
-- Four slides were added on 2026-12-19: why the shrinkage step was dropped, the accessibility data
-  bug, how to read any squared error now that peak height is known to move between training runs,
-  and the verdicts of the five tests below.
+- Four slides were added on 2026-12-19 and two of them corrected on 2026-12-20: why the shrinkage
+  step was dropped, the accessibility data bug, how to read a squared error now that training is
+  known to be deterministic at a fixed seed, and the verdicts of the five tests below.
 - `architecture_deck/SOURCES.md` names the file behind every number on a slide.
   `architecture_deck/arch.json` holds the tensor shapes and parameter counts from one real forward
   pass of the model.
@@ -54,22 +54,24 @@ from. Do not edit a copy; edit the source and run `sync.sh`.
 Each test has its own folder here, with its report (`RESULT.md`, where it exists), its decision log
 (`DECISIONS.md`), its job ledger (`JOBS.tsv`), its scripts and its tables. Each test wrote its pass
 rule before it read a score. Status below is of 2026-12-19; the reports are the current record.
-Four of the five are finished and none of them changed the recipe.
+All five are finished and none of them changed the recipe.
 
-One reading rule applies to every squared-error number in these folders. Three retrains of the
-unchanged model have peaks 26 to 36 per cent taller than the stored first seed, and the height
-moves by 26 to 47 per cent while the held-out loss stays between 1.249 and 1.252. A squared error
-from one training run is therefore read height-matched, or with its best slope beside it, never
-bare. Correlation verdicts are unaffected. A control retrain of the unchanged model is running to
-separate run-to-run variation from an effect of an arm; its result is not in yet.
+One reading rule applies to every squared-error number in these folders, and it was narrowed on
+2026-12-20. The control retrain of the unchanged model came back byte-identical to the stored first
+seed, so training is deterministic at a fixed seed and there is no run-to-run height drift. A
+comparison **at the same seed** is therefore read as trained, with no height correction: the runs
+are identical by construction, so a height difference is the arm's doing. A comparison **across
+seeds** still needs height matching, because the three stored baseline seeds have median best
+slopes 1.008164741256609, 0.77066181928343536 and 0.92917231236245423. Correlation verdicts are
+unaffected either way.
 
 | test | folder | question | status on 2026-12-19 | source branch |
 |---|---|---|---|---|
-| Hyperparameter search | `hyperparameter_search/` | Do other settings of the same architecture (width, depth, learning rate, and so on) score better? | IN PROGRESS. Round 2 complete: one setting (1.4M parameters with a higher learning rate) is +0.0145 over the unchanged model at 5,000 steps, 2.7 seed deviations, and the gain shrank by a third as the run lengthened. One full-length run of that setting is the deciding test; no finalist is chosen. | `exp/t434-lead-hpo` |
+| Hyperparameter search | `hyperparameter_search/` | Do other settings of the same architecture (width, depth, learning rate, and so on) score better? | FINISHED 2026-12-20. TIE, so the setting is NOT adopted: the full-length run gained correlation in all four mark groups but by 1.0730 times the seed noise, against a threshold of 2 written before the run. The noise it is judged against is dominated by accessibility, which holds one validation experiment, carries a quarter of the score, and has a seed SD of 0.1054; that is why the noise is 0.0209 and not 0.0027. The data bug inflates the yardstick as well as the predictions. The pending retrain runs the UNCHANGED configuration. | `exp/t434-lead-hpo` |
 | Sequence encoder redesign | `sequence_encoder_redesign/` | Does a staged encoder at base resolution with max pooling, after the design of Borzoi and AlphaGenome, use the DNA input better than one convolution and an average? | FINISHED 2026-12-19. No gain: correlation -0.0022 on 43 experiments (seed noise 0.0052); no mark group gains. No recipe change. Its squared-error rows stay provisional: peak height is now known to move between training runs. | `exp/t434-lead-dna-encoder` |
 | Cross-cell statistics as inputs | `cross_cell_statistics_inputs/` | Does a second statistic across cell types (standard deviation, or median and interquartile range) add value, and can it replace the ridge regression blend? | FINISHED 2026-12-19. No value: correlation -0.0045 (mean + standard deviation, seed noise 0.0027) and -0.0082 (median + interquartile range) on 43 experiments. They do not replace the ridge regression: either variant alone sits 0.039 to 0.043 below the unchanged model with the blend, and the blend adds +0.035 to +0.044 on top of either variant. No recipe change. | `exp/t434-lead-xcell-stats` |
 | Paired-end fold | `paired_end_fold/` | Is the mean-matched blend safe on paired-end targets, as on the blind boards? | FINISHED 2026-12-19. Both blends raise correlation over the 9 left-out histone libraries: the plain blend by +0.042 and the mean-matched blend by +0.049, standard error 0.018. On the 3 paired-end histone libraries the mean-matched blend has worse heights than the plain blend, so its height advantage on paired-end targets is not supported. The PI chose the mean-matched form anyway, on the board result and the blind-target evidence. | `exp/t434-lead-pe-fold` |
-| Coarse-scale loss | `coarse_scale_loss/` | Does a loss term at 200 bp, 1 kb and 5 kb improve the broad and repressive marks? | FINISHED 2026-12-19. Board score unchanged (0.279 against 0.280). Broad active marks gain +0.022 in correlation as trained, in that lead's own tables, and +0.008 when peak heights are matched, which is the height-shift lead's reading. Repressive marks do not move; sharp marks lose height. No recipe change. | `exp/t434-lead-coarse-loss` |
+| Coarse-scale loss | `coarse_scale_loss/` | Does a loss term at 200 bp, 1 kb and 5 kb improve the broad and repressive marks? | FINISHED 2026-12-19, RE-READ 2026-12-20 under the narrowed rule. The runs are same-seed with baseline seed 0, so the as-trained figures stand and the height-matched +0.008 is WITHDRAWN. Broad active marks gain +0.0192, +0.0233 and +0.0218 at 25 bp, 1 kb and 5 kb over 13 experiments (paired SE 0.005 to 0.007), larger than the baseline's whole across-seed spread of 0.0148. Sharp-mark squared error is worse by +34% to +46%, and that cost is real: the term makes the peaks taller. Board tied either way, 0.279 against 0.280. Verdict unchanged at no recipe change, now resting on a measured trade. About 40% of the broad gain is rank ordering and 60% is peak height. | `exp/t434-lead-coarse-loss` |
 
 ### Notes on each test
 
