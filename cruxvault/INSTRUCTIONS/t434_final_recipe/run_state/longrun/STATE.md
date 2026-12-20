@@ -23,15 +23,14 @@ missing 20 M depth cap, worth -1.09 mean combined rank on the same model and see
 CAP AND IS UNSCORED HERE. Never say the work went backwards; do not stamp the validation row until
 v2 runs on the retrained model; never mix the two scales (fills vs no fills).
 
-### THE FIVE ARE NAMED (D186, in LOG.md); THREE ARE BUILDING
-C02M02 ENCSR191FOV, C15M02 ENCSR269SIA, C18M02 ENCSR275ICP, C24M02 ENCSR921NMD, C50M02 ENCSR437AYW
-(validation). ENCSR437AYW has been building since this morning. ENCSR921NMD (30817556, 16 CPU,
-150000M, 7 d), ENCSR275ICP (30817572) and ENCSR269SIA (30817573) went out on Nibi, each chained
-afterok to its own stage or fetch job, no signal pass. Last of the three: plan against 2026-12-27.
-TWO CHECKS OWED before the fetch pair counts as finished: a paired-flag count on ENCSR269SIA's
-replicate 1, which MIXES run types and whose single-end treatment is a PREDICTION flagged in
-arm.json rather than a setting, and the refilter comparison against the portal's own filtered file,
-which is the PI's reproduce-the-published-track test at no extra download.
+### THE FIVE ARE NAMED (D186); THREE ARE BUILDING
+ENCSR191FOV, ENCSR269SIA, ENCSR275ICP, ENCSR921NMD, ENCSR437AYW (validation). ENCSR437AYW has
+built since this morning. ENCSR921NMD (30817556, 16 CPU, 150000M, 7 d), ENCSR275ICP (30817572)
+and ENCSR269SIA (30817573) are on Nibi, each chained afterok to its own stage or fetch job, no
+signal pass. Last of the three: plan against 2026-12-27. TWO CHECKS OWED on the fetch pair: a
+paired-flag count on ENCSR269SIA's replicate 1, which MIXES run types and whose single-end
+treatment is a PREDICTION flagged in arm.json, and the refilter comparison against the portal's
+own filtered file, which is the PI's reproduce-the-published-track test at no extra download.
 
 ### NO PROCESSED COPY CAN SUBSTITUTE (D187, D193, in LOG.md)
 All three clusters hold 25 bp counts for nearly every challenge accessibility experiment; none can
