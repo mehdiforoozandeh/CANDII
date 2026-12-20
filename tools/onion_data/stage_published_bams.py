@@ -87,7 +87,10 @@ CHIP_NOTES = (
     "rep<k>.unfiltered.bam. So base against those two arms also carries any difference between "
     "ENCODE's filter at the recorded pipeline_version and ours. Run type and read length in `reps` "
     "were MEASURED from the fetched BAMs; `catalog_paired_end` keeps what the FASTQ metadata said. "
-    "The control is the build list's control_experiment, unchanged.")
+    "The control is the build list's control_experiment, unchanged. FRAGMENT LENGTH (PI ruling "
+    "2026-12-20): ENCODE's published cross-correlation frag_len of each filtered alignment is in "
+    "`published_frag_len_per_rep`, and their rounded mean (chip.wdl fraglen_mean) in "
+    "`published_frag_len_pooled`; any count extension must read these, never our own xcor.")
 
 
 def log(msg):
@@ -184,6 +187,24 @@ def run_type_verdict(pipeline, catalog_pe, measured_pe) -> str | None:
             f"the PI.")
 
 
+def published_qc(filtered_row) -> dict:
+    """ENCODE's QC published WITH the filtered alignment (the catalog's copy of the portal's
+    quality metrics). PI ruling 2026-12-20: every measurement uses the fragment length ENCODE
+    published for the alignment its counts come from; for ChIP that is this cross-correlation
+    `frag_len`. Empty strings stay empty: a missing value is never filled with an estimate here."""
+    return {k: (filtered_row.get(k) or "").strip()
+            for k in ("frag_len", "nsc", "rsc", "mapped_reads")} | {"file": filtered_row["file"]}
+
+
+def pooled_frag_len(reps) -> int | None:
+    """chip.wdl `fraglen_mean`: the rounded mean of the replicates' xcor fragment lengths. None
+    when any replicate has no published value."""
+    vals = [r["published_qc"]["frag_len"] for r in reps]
+    if not vals or not all(vals):
+        return None
+    return int(round(sum(float(v) for v in vals) / len(vals)))
+
+
 def plan(rows, assembly, pipeline_version) -> list[dict]:
     """One entry per biological replicate, in replicate-number order; rep<k> is the k-th."""
     bios = sorted({r["bio_reps"] for r in rows
@@ -197,7 +218,7 @@ def plan(rows, assembly, pipeline_version) -> list[dict]:
         unf = pick(rows, bio, UNFILTERED, assembly, pipeline_version)
         fil = pick(rows, bio, FILTERED, assembly, pipeline_version)
         out.append({"rep": k, "bio_rep": int(bio), "unfiltered": unf, "filtered": fil,
-                    **replicate_facts(rows, bio)})
+                    "published_qc": published_qc(fil), **replicate_facts(rows, bio)})
     return out
 
 
@@ -253,7 +274,8 @@ def main(argv=None):
             f"unfiltered {r['unfiltered']['file']} "
             f"{int(r['unfiltered']['file_size']) / 2**30:.2f} GiB, "
             f"filtered {r['filtered']['file']} "
-            f"{int(r['filtered']['file_size']) / 2**30:.2f} GiB")
+            f"{int(r['filtered']['file_size']) / 2**30:.2f} GiB, "
+            f"published frag_len {r['published_qc']['frag_len'] or 'none'}")
     if a.dry_run:
         log("dry run: downloaded nothing, wrote nothing, removed nothing")
         return 0
@@ -319,7 +341,10 @@ def main(argv=None):
         "reps": [{"rep": r["rep"], "bio_rep": r["bio_rep"], "read_length": r["read_length"],
                   "paired_end": r["paired_end"], "se_fastqs": r["se_fastqs"],
                   "pe_pairs": r["pe_pairs"], "measured": r["counts"],
-                  "catalog_paired_end": r["catalog_paired_end"]} for r in reps],
+                  "catalog_paired_end": r["catalog_paired_end"],
+                  "published_qc": r["published_qc"]} for r in reps],
+        "published_frag_len_per_rep": [r["published_qc"]["frag_len"] for r in reps],
+        "published_frag_len_pooled": pooled_frag_len(reps),
         "arm_knob": "", "arm_value": "", "paired_end_per_rep": pe, "crop_length": 0,
         "run_type": ("paired-ended" if all(pe) else "single-ended" if not any(pe) else "mixed"),
         "read_length": min(r["read_length"] for r in reps),

@@ -798,3 +798,43 @@ this one is a genuine substitution.**
 
 **Recommendation: substitute for ENCSR437AYW, hold ENCSR921NMD.** No job was cancelled, held or
 touched; that decision is the PI's.
+
+## 2026-12-20 22:40 UTC: widened scope, the named-experiment fills (MANIFEST_GAPS.tsv)
+
+Selection: split train or val, `fill_route = named`, released ENCODE4 alignments of the NAMED
+experiment. Blind rows and successor-only rows are out of scope (coordinator). It gives 9 DNase
+experiments plus C25M22:
+
+| row | experiment | track | gap | reps | GiB (dry run) |
+|---|---|---|---|---|---|
+| 394 | ENCSR000ENI | C08M02 | replicate + derived | 2 | 43.8 |
+| 389 | ENCSR620QNS | C19M02 | replicate + derived | 2 | 43.7 |
+| 232 | ENCSR070CMW | C20M02 | derived | 1 | 25.6 |
+| 337 | ENCSR731QLJ | C27M02 | derived | 1 | 42.9 |
+| 387 | ENCSR859CZM | C33M02 | derived | 1 | 44.8 |
+| 384 | ENCSR620WAR | C40M02 | replicate + derived | 2 | 34.1 |
+| 391 | ENCSR000FEK | C41M02 | replicate + derived | 2 | 42.5 |
+| 395 | ENCSR000EQB | C44M02 | replicate + derived | 2 | 48.2 |
+| 216 | ENCSR978QUT | C45M02 | derived | 1 | 19.5 |
+| 117 | ENCSR539TKY | C25M22 H3K4me3 | pooled omits rep 2 | 2 | 2.2 |
+
+ENCSR269SIA (row 396) and ENCSR275ICP (row 132) are the other two replicate gaps; they are
+already staged. Not fillable from the named experiment (successor only, out of scope):
+C24M02 ENCSR921NMD, C47M02 ENCSR490JVQ (replicate gaps); C35M02 ENCSR244ZEJ, C49M02
+ENCSR237WJY, and C24M02/C47M02 again (derived gaps).
+
+Facts measured before staging:
+- None of the ten has its own BAMs left in `work/` (keep_bam 0, 0 BAMs on disk). The arms
+  cannot come from our own alignment. So each experiment is staged WHOLE from ENCODE's
+  alignment into a SEPARATE tree, `/scratch/mforooz/onion/work_fetch/<exp>/base`; no existing
+  run dir is touched. Whether the fetched tree's pooled base replaces the existing pooled base
+  (from our FASTQ alignment) is an open question for the coordinator; views are not built yet.
+- C25M22: ENCODE4 v1.6.1 aligned BOTH replicates single-end at 36 bp (rep1 FASTQs are 76 bp
+  paired; rep2's mate-2 files are archived). Our build used rep1 only, 76 bp paired. Staging
+  both replicates from ENCODE gives one consistent alignment, but rep1 then carries ENCODE's
+  36 bp crop, against the audit's decision (b) to keep full-length reads. The ledger's own
+  file accession for C25M22 is ENCFF790PIQ, which is replicate 2 alone.
+- The tool gained a ChIP route (commit 41acc18f): MAPQ 30, the row's assay, run type and read
+  length measured from the BAM.
+Batch: one array, `slurm` script `/scratch/mforooz/t434_fetch/fill_named.sh`, 10 tasks, %5,
+4 CPUs, 4 h, cap 160 CPU-h. It is submitted only after the row 56 cancellation opens the gate.

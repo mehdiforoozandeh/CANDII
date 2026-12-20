@@ -28,3 +28,13 @@ def test_chip_accepts_a_paired_catalog_with_a_single_end_bam():
 def test_both_routes_refuse_a_single_end_catalog_with_a_paired_bam():
     for pipe in ("dnase", "chip"):
         assert S.run_type_verdict(pipe, False, True) is not None
+
+
+def test_pooled_frag_len_is_the_rounded_mean_of_the_published_values():
+    reps = [{"published_qc": {"frag_len": "210"}}, {"published_qc": {"frag_len": "260"}}]
+    assert S.pooled_frag_len(reps) == 235
+
+
+def test_pooled_frag_len_is_none_when_a_replicate_has_no_published_value():
+    reps = [{"published_qc": {"frag_len": "210"}}, {"published_qc": {"frag_len": ""}}]
+    assert S.pooled_frag_len(reps) is None

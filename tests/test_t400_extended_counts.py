@@ -275,3 +275,30 @@ def test_fraglen_of_a_replicate_follows_its_pipeline_replicate(tmp_path):
     assert got["G.br3.uniform.base"]["detail"] == "base/rep2"
     assert got["G.pooled.uniform.base"]["extsize"] == 168
     assert (got["H.br2.uniform.base"]["extsize"], got["H.br3.uniform.base"]["extsize"]) == (170, 130)
+
+
+def test_fraglen_of_a_fetched_alignment_is_the_published_value(tmp_path):
+    """PI ruling 2026-12-20: a run staged from ENCODE's alignment (ENCSR539TKY: published xcor
+    210 and 260) uses ENCODE's published fragment length, even when our own xcor file exists."""
+    from onion_data import extended_counts as EC
+    cols = ["measurement_id", "experiment", "assay", "assay_class", "unit", "layer",
+            "control_measurement_id", "frag_len"]
+    rows = [[f"P.{u}.uniform.{a}", "P", "H3K4me3", "narrow_histone", u, "uniform", "", ""]
+            for u, a in (("br1", "base"), ("br2", "base"), ("pooled", "base"),
+                         ("pooled", "depth0.50"))]
+    tab = tmp_path / "tables"
+    tab.mkdir()
+    (tab / "measurements.tsv").write_text("\t".join(cols) + "\n"
+                                          + "".join("\t".join(r) + "\n" for r in rows))
+    d = tmp_path / "x" / "onion" / "work" / "P" / "base"
+    d.mkdir(parents=True)
+    (d / "rep1.xcor.qc").write_text("f.ta\t1\t999,300\t0.2\t1\t0.1\t1\t0.1\t1.1\t1.2\t1\n")
+    (d / "arm.json").write_text(json.dumps({"reps": [
+        {"rep": 1, "bio_rep": 1, "published_qc": {"frag_len": "210"}},
+        {"rep": 2, "bio_rep": 2, "published_qc": {"frag_len": "260"}}]}))
+    got = {r["measurement_id"]: r for r in EC.fraglen_rows(tab, tmp_path / "x")}
+    assert got["P.br1.uniform.base"]["extsize"] == 210
+    assert got["P.br2.uniform.base"]["extsize"] == 260
+    assert got["P.pooled.uniform.base"]["extsize"] == 235
+    assert got["P.pooled.uniform.depth0.50"]["extsize"] == 235
+    assert got["P.pooled.uniform.base"]["source"] == "published"

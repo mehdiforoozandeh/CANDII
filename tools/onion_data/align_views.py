@@ -1119,8 +1119,13 @@ def chip_fraglen(cfg, cost) -> dict:
     metadata when it has them; else the pipeline's own xcor task on each replicate's nodedup read
     set (its xcor input for a BAM start, chip.wdl `bam2ta_no_dedup`)."""
     vals, how = [], ""
+    aj = Path(cfg.get("rundir") or "") / "arm.json"
+    if cfg.get("rundir") and aj.is_file():    # a fetched alignment: ENCODE's published value wins
+        pub = json.loads(aj.read_text()).get("published_frag_len_per_rep") or []
+        if pub and all(pub):
+            vals, how = [int(round(float(v))) for v in pub], f"published_frag_len_per_rep in {aj}"
     md = cfg.get("run_metadata")
-    if md and Path(md).is_file():
+    if not vals and md and Path(md).is_file():
         meta = json.loads(Path(md).read_text())
         calls = {}
         for c in meta.get("calls", {}).get("chip.xcor", []):
