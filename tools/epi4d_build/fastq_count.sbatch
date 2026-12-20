@@ -22,6 +22,10 @@ led(){ printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$U" "$1" "$(date -u +%FT%TZ)" "${SLURM
 echo "start $(date -u) $(hostname) $U restart=${SLURM_RESTART_COUNT:-0}"
 [ -s $B/bam/$U.raw.bam ] && [ -s $B/meta/$U.align.txt ] || { led waiting "not aligned"; exit 0; }
 led counting
+# the runtime of the ENCODE route (its epi4d_env.sh loads apptainer/1.4.5); caches and tmp in our own folder
+module load apptainer/1.4.5 >/dev/null 2>&1
+export APPTAINER_CACHEDIR=$C/cache/apptainer APPTAINER_TMPDIR=$C/cache/apptainer_tmp TMPDIR=$C/tmp PYTHONNOUSERSITE=1
+mkdir -p $APPTAINER_CACHEDIR $APPTAINER_TMPDIR $TMPDIR
 source /scratch/mforooz/epi4d/env/miniforge/etc/profile.d/conda.sh && conda activate /scratch/mforooz/epi4d/env/miniforge/envs/epi4d_py
 export PYTHONPATH=$KIT/tools PYTHONUNBUFFERED=1
 MID=$(python $KIT/tools/epi4d_build/fastq_catalogue.py $UNITS $U $B/meta/$U.align.txt \
