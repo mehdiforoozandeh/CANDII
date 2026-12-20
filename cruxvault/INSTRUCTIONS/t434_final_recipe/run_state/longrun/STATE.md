@@ -8,8 +8,8 @@ and MOESM4. No recipe step fitted on target data (D97). Main agent and every sub
 Branch exp/t434-final-recipe (PR 88, the PI merges). Blind hold LIFTED (D172).
 
 ### The recipe is SETTLED and IN CODE (e6a393ae, 824fa839)
-Three-seed arithmetic mean; run-type tag cap (30 M reads single-end and mixed ChIP-seq, 60 M tags
-paired-end, 50 M accessibility); mean-matched blend with the neighbour-cell ridge at model share
+Three-seed mean; run-type tag cap (30 M single-end/mixed ChIP, 60 M paired ChIP, 50 M
+accessibility); mean-matched blend with the neighbour-cell ridge at model share
 0.25; NO SHRINKAGE. recipe_v2.json sha256 ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f,
 `fits` map EMPTY, so D97 holds. Deck 30 slides, verified. Training is DETERMINISTIC at a fixed
 seed. The search run was a TIE; the retrain runs the UNCHANGED configuration.
