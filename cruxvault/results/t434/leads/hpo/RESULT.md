@@ -177,3 +177,126 @@ Full-run rule (rule 5, restated):
 5. Squared-error guard (Amendment 1): never judged on the raw value alone. The height-matched squared error, mean of log(1 - r^2) per group, must not be worse than the three-seed mean by more than the larger of 0.05 and 3 seed standard deviations, in any group. The raw log squared error over variance and the median best slope are printed beside it (a slope below 1 means peaks too tall; the diagnosis of the height shift says this alone moves squared error by 20% to 35%).
 6. Verdict: win = 3, 4 and 5 all hold. Tie = gain inside 2 seed noise. A gain that fails 4 or 5 is reported as a mixed result with the failing group named.
 7. Selection used the validation experiments (the winner was picked from 21 proxy runs scored on the same 43 validation experiments), so any validation gain is optimistic. The full run is one seed. A win is a direction; adopting the setting in the recipe is the PI's decision.
+
+## Full run: the result (2026-12-20)
+Jobs, all COMPLETED, not to be resubmitted: training 11821343 (02:30:34, 12 CPUs), resume
+11821348 (00:00:42, it found the run finished), prediction and scoring 11821353 (02:08:51).
+`score/r2_1_full.run.json`: param_count 1420641, steps 20000, windows_seen 160000, seed 0,
+n_resumes 0, last_heldout_loss 1.2464044972615689, host fc30611. Scores:
+`score/r2_1_full__s0.tsv`, `score/base_full__s0.tsv`, `s1`, `s2`. One scorer for all four, as
+rule 1 requires: `job.sh fullscore` calls the same `score_trial.py` with the same targets file
+and the same `chr8,chr21` for the run and for the three stored base seeds
+(`/scratch/mforooz/t434/cores/base_mm_nd_trainonly/seed{0,1,2}/val`). `full_rule.py` recomputes
+every figure below from those four tables; its group means use the same group file and the same
+expressions as `analyze.py`, which was written before the result existed.
+
+### Verdict: TIE
+Rule 3 does not hold. The gain is 1.0730 seed noise, and the rule needs more than 2. Rules 4 and
+5 both hold, in every group, so there is no failing group to name.
+
+### Rule 3, the score
+Group-mean correlation (mean of the four mark-group means):
+
+| run | group-mean correlation |
+|---|---|
+| r2_1_full seed 0 | 0.55184390124457527 |
+| base seed 0 | 0.54978125418417167 |
+| base seed 1 | 0.5080889725991441 |
+| base seed 2 | 0.5304967875789004 |
+| base mean | 0.52945567145407202 |
+| base standard deviation (sample, n = 3) | 0.02086563030512955 |
+
+Gain 0.022388229790503256. Seed noise 0.02086563030512955. Gain in seed noise: 1.072971650657464.
+The threshold is 2, so this is a tie under rule 6.
+
+### Rule 4, the group guard (correlation)
+A group fails if its delta is below -2 times its own seed standard deviation. Every group gained.
+
+| group | n | full run | base mean | base SD | delta | delta / SD |
+|---|---|---|---|---|---|---|
+| sharp active | 12 | 0.70463184309010374 | 0.70248561846252522 | 0.0016266753252537375 | +0.0021462246275785191 | +1.3194 |
+| broad active | 13 | 0.52463155813650775 | 0.51797568248167469 | 0.0032175495305602222 | +0.0066558756548330544 | +2.0686 |
+| repressive | 6 | 0.29920073215214704 | 0.2741515605471076 | 0.026516011707932937 | +0.025049171605039444 | +0.9447 |
+| accessibility | 1 | 0.67891147159954246 | 0.62320982432498073 | 0.10538752548818293 | +0.055701647274561727 | +0.5285 |
+
+Base seeds per group: sharp active 0.70428135459637808, 0.70206479485576023,
+0.70111070593543734; broad active 0.51780543609227092, 0.51484663593804914,
+0.52127497541470391; repressive 0.24369949476291092, 0.29213488268798904, 0.28662030419042284;
+accessibility 0.73333873128512661, 0.52330957691477809, 0.61298116477503739.
+
+### Rule 5, the squared-error guard
+Height-matched squared error, mean of log(1 - r^2) per group. Lower is better. A group fails if
+its delta is above max(0.05, 3 SD). Every group improved, so none is near its threshold.
+
+| group | full run | base mean | base SD | delta | threshold | pass |
+|---|---|---|---|---|---|---|
+| sharp active | -0.81742968990340592 | -0.80601896038384124 | 0.0022373614365724728 | -0.011410729519564677 | 0.050000000000000003 | yes |
+| broad active | -0.40473219871397598 | -0.39139322889540978 | 0.0035372140404775557 | -0.013338969818566193 | 0.050000000000000003 | yes |
+| repressive | -0.10934382174923458 | -0.089596892758438837 | 0.016819612792460685 | -0.019746928990795748 | 0.050458838377382055 | yes |
+| accessibility | -0.61789275462171023 | -0.52097570422077977 | 0.22993914605450186 | -0.09691705040093046 | 0.6898174381635056 | yes |
+
+The raw figure and the median best slope beside it, as rule 5 requires. Raw is the mean of
+log(squared error over variance) per group.
+
+| group | raw, full run | raw, base mean | raw, base seeds | median best slope, full run | median best slope, base seeds |
+|---|---|---|---|---|---|
+| sharp active | 0.24025987925096678 | 0.22301717243515551 | 0.16204981710507968, 0.20269639338907908, 0.30430530681130774 | 0.62932027190677609 | 0.68201004834753443, 0.60700718506451667, 0.52455292745805238 |
+| broad active | 0.59404671243306473 | 0.16771004232054296 | -0.05690529307876073, 0.66698192384464294, -0.10694650380425337 | 0.46723540334424851 | 0.84234355183128773, 0.32153746843293862, 1.1177711615959658 |
+| repressive | 0.4682871120970355 | 0.16795043193334849 | 0.15756975025748404, 0.17022320636910251, 0.17605833917345895 | 0.47395475661851816 | 0.81181239960291895, 0.93628485138133122, 0.80859576639995057 |
+| accessibility | -0.38587936601108291 | -0.28480946024006765 | -0.31965645995148873, -0.23096691768771896, -0.30380500308099528 | 2.2206189855229037 | 3.3090656022293845, 1.9571492019525585, 2.2033551402123499 |
+
+Over all 43 experiments: height-matched -0.50744445378083647 against a base mean of
+-0.49306256377189328; raw 0.23710674487336492 against a base mean of 0.054977913366098301;
+median best slope 0.61554980454243879 against 1.008164741256609, 0.77066181928343536,
+0.92917231236245423. The raw figure is worse in every group and the slope is below every base
+seed. The run's peaks are taller than the base's, and the height-matched figure says the shape
+is better once that height is absorbed. This is the split Amendment 1 was written to keep
+visible, and it is the whole of the raw worsening I can see here.
+
+### What the determinism result of 2026-12-20 does to Amendment 1
+A control retrain of the unchanged model at seed 0 reproduced the stored seed 0 checkpoint
+byte-identically. Amendment 1 was motivated by a worry that peak height drifts between reruns of
+the same configuration. That worry is now falsified in the rerun-at-fixed-seed form, so one of
+the amendment's motivations is gone. It is not falsified in the across-seed form, which is the
+form the amendment's threshold actually uses: the three stored base seeds have median best
+slopes 1.008164741256609, 0.77066181928343536 and 0.92917231236245423, a spread of 0.24 in
+slope at one unchanged configuration. So the amendment's seed-standard-deviation threshold keeps
+its basis, and I did not change it. What determinism does change is the reading of the raw
+figure: the candidate's low slope (0.61554980454243879 over all experiments, below every base
+seed) is a reproducible property of this configuration at this seed, not rerun noise, so the raw
+worsening should be read as a real calibration shift of the candidate and not dismissed. That
+reading makes Amendment 1 more conservative here, not less: the guard still passes, and the raw
+figure that the amendment keeps beside it is now trustworthy enough to count against the
+setting. Changing the amendment is the PI's call; I applied it as written.
+
+### Two readings of rule 2 I had to choose between
+The rule says "the 43 validation experiments" in clause 1 and "the four mark-group means" in
+clause 2. These do not agree. 11 of the 43 experiments sit in a fifth group in the group file
+`cruxvault/results/t434/room_diag/availability_noceil_w0.625.tsv`, "other acetylation / H2A.Z"
+(C17M04, C17M19, C23M03, C23M07, C23M34, C27M03, C27M13, C32M08, C32M12, C46M10, C46M35). They
+enter no mark group, so the score rests on 32 of the 43. I took the reading that `analyze.py`
+and `gate.py` implement, both written before the score existed, and both the source of every
+proxy number earlier in this file. The three readings:
+
+| reading | full run | base mean | base SD | gain / SD | rule 3 |
+|---|---|---|---|---|---|
+| four mark-group means (applied) | 0.55184390124457527 | 0.52945567145407202 | 0.02086563030512955 | 1.0730 | tie |
+| five group means | 0.56229227810246918 | 0.5452048533663757 | 0.017366568995282515 | 0.9839 | tie |
+| flat mean over all 43 | 0.56732213670332021 | 0.56097320633933001 | 0.0026932857484947823 | 2.3573 | win |
+
+The flat mean is not an allowed reading: clause 2 defines the score as the mean of the four
+mark-group means, and I may not substitute a metric. I record it because it is the one reading
+that flips the verdict, and because it shows where the verdict comes from. The group-mean score
+is dominated by its small groups. Accessibility holds one experiment, C03M02 (DNase-seq), and
+its seed standard deviation 0.10538752548818293 is 5 times the next largest. Weighting that one
+experiment as a quarter of the score is what makes the seed noise 0.0209 instead of 0.0027.
+
+### What this does not establish
+One seed, one configuration, one full-length run. The setting was picked from 21 proxy runs
+scored on the same 43 validation experiments, so any validation gain is optimistic; rule 7 says
+so, written before the score. The gain is positive in all four groups and in every reading, but
+it is inside the seed noise of the metric the rule names, so the run does not show that the
+setting beats the unchanged model at full length. It also does not show the setting is worse.
+A second seed of the candidate would give the full-length arm its own noise instead of borrowing
+the base's; nothing here was run to decide that. Adopting the setting in the recipe is the PI's
+decision.
