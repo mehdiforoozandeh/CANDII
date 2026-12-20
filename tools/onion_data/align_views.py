@@ -805,7 +805,13 @@ def build_readsets(cfg: dict, unit: str, src: dict, cost: Cost) -> dict:
         if done(a):
             out[a] = done(a)
             continue
-        if src["kind"] != "bam" or not src.get("unfiltered"):
+        dnase_nodedup_from_filtered = (a == "nodedup" and dnase and src["kind"] == "bam"
+                                       and bool(src.get("path")))
+        if src["kind"] != "bam" or not (src.get("unfiltered") and Path(src["unfiltered"]).is_file()
+                                        or dnase_nodedup_from_filtered):
+            # A fetched 2018 row whose "unfiltered" file is not the filtered file's parent stages
+            # the filtered file alone (D249, D250): DNase nodedup still comes from it; mapq0 is
+            # recorded as unavailable by this skip.
             print(f"[align_views] {exp} {unit}: arm {a} skipped: needs the unfiltered BAM "
                   f"(source is a {src['kind']})", flush=True)
             continue
@@ -825,9 +831,10 @@ def build_readsets(cfg: dict, unit: str, src: dict, cost: Cost) -> dict:
         r = _named_split(cfg, cost, unit, a, bam, drop_dups=dnase and a != "nodedup")
         if fdir:
             shutil.rmtree(fdir, ignore_errors=True)
+        sbam = src["path"] if dnase_nodedup_from_filtered and not (
+            src.get("unfiltered") and Path(src["unfiltered"]).is_file()) else src["unfiltered"]
         record(a, {"arm": a, **r, **prov,
-                   "source": {"kind": "bam", "path": str(src["unfiltered"]),
-                              "md5": records.md5_file(src["unfiltered"])}})
+                   "source": {"kind": "bam", "path": str(sbam), "md5": records.md5_file(sbam)}})
     return out
 
 
