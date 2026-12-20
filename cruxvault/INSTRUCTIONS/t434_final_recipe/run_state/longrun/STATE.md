@@ -28,8 +28,12 @@ ENCSR921NMD (30817556) and ENCSR275ICP (30817572) run on Nibi, the latter measur
 by 30819446. Plan against 2026-12-27. ENCSR269SIA IS STOPPED (D205): its run-type prediction was
 false on BOTH replicates, caught before the build started, 63.5 GiB download intact. Replicate 1
 mixes 191,236,492 pairs with 71,707,605 unpaired records in ONE file; replicate 2 is wholly
-paired. Fix the REPRESENTATION, never drop the unpaired reads, never realign (412 M pairs). COUNT
-every fetched experiment before writing its run type. STILL OWED: the PI's reproduce-the-
+paired. The gap was 12 lines of our staging code, which had reached for
+ANOTHER ASSAY'S rule (D206); our accessibility kit already handles mixed replicates. That rewrite
+also caught a LIVE bug: a guessed mapping-quality threshold of 0 against the real 10, which
+cancelled the ENCSR275ICP build 20 min in. The kit now COUNTS every fetched file before writing
+and refuses on a contradiction. Both fetch builds wait only on the budget RESERVATION, which
+frees when the validation pair ends; the agent resubmits them unasked. NEVER raise the limit. STILL OWED: the PI's reproduce-the-
 published-track test, which EXISTS NOWHERE; `--check-refilter` is NOT it.
 
 ### NO PROCESSED COPY CAN SUBSTITUTE (D187, D193, in LOG.md)
