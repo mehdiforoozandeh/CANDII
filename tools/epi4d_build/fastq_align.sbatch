@@ -42,13 +42,21 @@ rget(){ local url=$1 out=$2 size k a b pids=""
   size=$(curl -sSfI --retry 5 "$url" | awk 'tolower($1)=="content-length:"{print $2+0}' | tail -1)
   [ -n "$size" ] && [ "$size" -gt 0 ] || return 1
   for k in $(seq 0 $((NR-1))); do a=$(( size*k/NR )); b=$(( size*(k+1)/NR - 1 ))
-    ( for try in 1 2 3 4 5 6; do have=$(stat -c %s $out.p$k 2>/dev/null || echo 0)
+    ( trap - EXIT ERR   # a range subshell must not run the unit's exit trap (it marked live units failed)
+      for try in 1 2 3 4 5 6; do have=$(stat -c %s $out.p$k 2>/dev/null || echo 0)
         [ $have -ge $((b-a+1)) ] && exit 0
         curl -sS --retry 5 --speed-limit 50000 --speed-time 120 -r $((a+have))-$b "$url" >> $out.p$k && continue
         sleep 20; done; [ $(stat -c %s $out.p$k) -ge $((b-a+1)) ] ) & pids="$pids $!"; done
   for k in $pids; do wait $k || return 1; done
   cat $(seq -f "$out.p%g" 0 $((NR-1))) > $out.part && [ $(stat -c %s $out.part) -eq $size ] || return 1
   mv $out.part $out; rm -f $out.p*; }
+# the ENA FASTQ of run $1 into $B/dl/$U (ranged, md5 checked); used when the SRA copy is missing or unreadable
+ena_fetch(){ local R=$1 i=0 u m f
+  for u in ${URLS//;/ }; do i=$((i+1)); case $u in */$R/*) ;; *) continue;; esac
+    m=$(echo "$MD5" | tr ';' '\n' | sed -n ${i}p); f=$B/dl/$U/$(basename $u)
+    rget "$u" $f || { led failed "download $f"; exit 3; }
+    echo "$m  $f" | md5sum -c - || { rm -f $f; led failed "md5 $f"; exit 3; }
+  done; echo ena > $B/dl/$U/$R.ok; }
 # ---- download: each run from the SRA Open Data bucket on AWS (sra-pub-run-odp; on the Nibi login node 61 MB/s
 # per stream against 1.7 to 3.4 MB/s from ENA, 2026-12-20), checked by vdb-validate; a run missing there comes
 # from ENA over http, md5 checked. The .sra files (or ENA FASTQ) stay in dl/<unit>/ until the count passes.
@@ -58,12 +66,7 @@ for R in ${RUNS//;/ }; do
   if rget https://sra-pub-run-odp.s3.amazonaws.com/sra/$R/$R $R.sra \
      && { vdb-validate $R.sra > $R.val 2>&1; grep -q "is consistent" $R.val; }; then echo sra > $R.ok
   else
-    rm -f $R.sra $R.sra.part; i=0
-    for u in ${URLS//;/ }; do i=$((i+1)); case $u in */$R/*) ;; *) continue;; esac
-      m=$(echo "$MD5" | tr ';' '\n' | sed -n ${i}p); f=$(basename $u)
-      rget "$u" $f || { led failed "download $f"; exit 3; }
-      echo "$m  $f" | md5sum -c - || { rm -f $f; led failed "md5 $f"; exit 3; }
-    done; echo ena > $R.ok
+    rm -f $R.sra $R.sra.part; ena_fetch $R
   fi
 done
 t download; du -sb . | sed "s/^/BYTES $U /"; echo "SOURCES $U $(cat *.ok | sort | uniq -c | xargs)"
@@ -71,7 +74,9 @@ t download; du -sb . | sed "s/^/BYTES $U /"; echo "SOURCES $U $(cat *.ok | sort 
 D=$SLURM_TMPDIR/$U; mkdir -p $D/fq; cd $D
 for R in ${RUNS//;/ }; do
   if [ "$(cat $B/dl/$U/$R.ok)" = sra ]; then
-    fasterq-dump --split-3 -e 8 -t $D/fq -O $D/fq $B/dl/$U/$R.sra >/dev/null
+    # fasterq-dump 3.0.9 segfaulted on one 2024 run (SRR28859254): fall back to ENA for that run
+    fasterq-dump --split-3 -e 8 -t $D/fq -O $D/fq $B/dl/$U/$R.sra >/dev/null || { echo "DUMPFAIL $U $R"; rm -f fq/${R}*;
+      rm -f $B/dl/$U/$R.sra; ena_fetch $R; for f in $B/dl/$U/${R}*.fastq.gz; do zcat $f > $D/fq/$(basename $f .gz); done; }
   else
     for f in $B/dl/$U/${R}*.fastq.gz; do zcat $f > $D/fq/$(basename $f .gz); done
   fi
