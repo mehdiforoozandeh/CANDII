@@ -1,7 +1,7 @@
 #!/bin/bash
 # Submit the pilot conversion array on one cluster (run ON that cluster, after pilot_prep.py wrote the job lists).
 #   pilot_submit.sh fir|solar CODE_DIR [throttle]
-# Fir: def-maxwl, 4 CPUs / 16 GB (10.0 GB peak measured on the D1 gate). Solar: compbio-lab-long; the
+# Fir: def-maxwl, 5 CPUs / 20 GB (convert 10.0 GB, QC 13.5 GB peak measured). Solar: compbio-lab-long; the
 # preemptible cs-gpu-research partition is used with --requeue when SOLAR_PART=cs-gpu-research.
 set -euo pipefail
 CL=$1; CODE=$2; TH=${3:-45}

@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=epi4d_pilot_conv
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=16000M
+#SBATCH --cpus-per-task=5
+#SBATCH --mem=20000M
 #SBATCH --time=1:30:00
 #SBATCH --requeue
 # Pilot step P (BUILD_PLAN.md section 9): one pilot track per array task: the bigWig (mirror copy, else fetched),
