@@ -65,11 +65,20 @@ while :; do
   if [ -z "$URL" ]; then
     n1=0; bytes=0; why="no ENA FASTQ URL for run $RUN"
   else
-    (trap '' PIPE; curl -s -L --retry 3 --connect-timeout 60 --speed-limit 20000 --speed-time 180 --max-time 2700 \
-       -A "$UA" -w '%{stderr}%{size_download} %{http_code}' "$URL" 2> $T/bytes1 \
-       | gzip -dc 2>/dev/null | head -n $((4 * NMAX)) > $T/r1.fq)
-    n1=$(( $(wc -l < $T/r1.fq) / 4 )); read -r bytes code < <(tr -d '\n' < $T/bytes1; echo)
-    bytes=${bytes:-0}; why="stream stopped at $n1 reads (http ${code:-?})"
+    # The stream resumes with an HTTP range request where it broke, up to 5 times, so a dropped connection costs
+    # no reads; the bytes reach gzip in order. curl exits 23 when head has its reads and closes the pipe.
+    (trap '' PIPE; off=0; k=0
+     while :; do
+       curl -s -L --connect-timeout 60 --speed-limit 20000 --speed-time 180 --max-time 2700 -A "$UA" -r ${off}- \
+         -w '%{stderr}%{size_download} %{http_code}' "$URL" 2> $T/c; rc=$?
+       read -r b code < <(tr -d '\n' < $T/c; echo); off=$((off + ${b:-0}))
+       echo "$rc $code ${b:-0}" >> $T/curl.log
+       { [ $rc -eq 0 ] || [ $rc -eq 23 ] || [ $k -ge 5 ]; } && break
+       k=$((k + 1)); sleep 10
+     done) | gzip -dc 2>/dev/null | head -n $((4 * NMAX)) > $T/r1.fq
+    n1=$(( $(wc -l < $T/r1.fq) / 4 ))
+    bytes=$(awk '{s += $3} END {print s + 0}' $T/curl.log); code=$(awk '{printf "%s%s", sep, $1 "/" $2; sep = ","}' $T/curl.log)
+    why="stream stopped at $n1 reads (curl exit/http: $code)"
   fi
   t1=$(date +%s); echo "STREAM reads=$n1 bytes=$bytes seconds=$((t1 - t0))"
   if [ $n1 -lt $NMIN ]; then
