@@ -205,7 +205,13 @@ def control_measurement(cat, unit: str) -> dict:
     else:
         raise SystemExit(f"{unit}: no filtered, noseq or unfiltered BAM in inputs.tsv")
     a = cat.assays.get("control")
+    # the noseq repair needs a read length (reads.noseq_read_length): the shortest input
+    # read_length when every input row has one, else empty (Epi4D build, step E)
+    rls = [r.get("read_length", "") for r in rows]
+    rl = str(min(int(x) for x in rls)) if rls and all(str(x).isdigit() and int(x) > 0
+                                                          for x in rls) else ""
     return {"measurement_id": unit, "assay": "control", "assay_class": "control",
+            "read_length": rl,
             "assay_row": dict(a) if a is not None else None, "base_source": bs,
             "inputs": [dict(r) for r in rows], "control_unit": "", "control_inputs": [],
             "views": ["base"], "pe2se_source": "", "users": users,

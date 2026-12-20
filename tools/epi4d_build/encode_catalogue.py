@@ -94,13 +94,23 @@ def main() -> int:
             print(f"FAIL control {c} has no inputs rows", file=sys.stderr)
             return 1
 
-    # inputs: the build list (in_scope 1) and the outside controls (in_scope 0)
+    # inputs: the build list (in_scope 1) and the outside controls (in_scope 0). An outside control
+    # row with no read_length (96 EpiATLAS noseq controls) takes the shortest read_length of the
+    # built ChIP-seq measurements that use it; the noseq repair needs one (read_length_source).
+    by_mid = {m["measurement_id"]: m for m in build}
     iout = []
     for mid in sorted(ids | set(users)):
         for r in inputs[mid]:
             r = dict(r)
             r["in_scope"] = "1" if mid in ids else "0"
+            r["read_length_source"] = "inputs" if r.get("read_length") else ""
+            if mid not in ids and not r.get("read_length"):
+                rl = [int(by_mid[u]["read_length"]) for u in users[mid]
+                      if str(by_mid[u]["read_length"]).isdigit()]
+                if rl:
+                    r["read_length"], r["read_length_source"] = str(min(rl)), "users_min"
             iout.append(r)
+    icols = icols + ["read_length_source"]
     iout.sort(key=lambda r: (r["unit_id"], r["file"]))
     cat = OUT / "catalogue"
     write(cat / "measurements.tsv", mcols, sorted(build, key=lambda r: r["measurement_id"]))
