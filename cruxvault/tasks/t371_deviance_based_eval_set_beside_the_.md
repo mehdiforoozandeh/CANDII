@@ -24,7 +24,7 @@ gives the best miniCANDI recipe a depth-invariant count eval set at close-out
 
 <!-- required before `done`, and the engine checks it resolves. Either form:
      - [Deduped table](results/dedupe/table.tsv)   - [[wiki/candi-datasets]] -->
-- [Merged in bf32fbab](INSTRUCTIONS/peeling_the_onion/onion deviance eval set.md)
+- [Merged in bf32fbab](INSTRUCTIONS/peeling_the_onion/onion%20deviance%20eval%20set.md)
 
 ## Evidence
 
