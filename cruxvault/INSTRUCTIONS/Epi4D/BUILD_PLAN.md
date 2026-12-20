@@ -18,7 +18,7 @@ Each number is marked [m] measured, [d] derived from measured numbers with the a
 | item | value |
 |---|---|
 | clusters | Nibi does every step that downloads. Fir converts, scores and holds the corpus. Solar has no part (ruling 31) |
-| wall time, plan approval to verified corpus | about 4 weeks [d]: 1.5 weeks of code and catalogue, 1 week of pilot with a PI gate, 1.5 weeks at full scale (section 7) |
+| wall time, plan approval to verified corpus | 4.6 weeks if nothing goes wrong; **8.3 weeks realistic, i.e. a verified corpus on 2027-02-17**; 11.3 weeks if a pilot stop rule fires (section 7a) |
 | core-hours, Nibi | about 34,100 to 57,800 [d] |
 | core-hours, Fir | about 2,500 to 3,000 for the conversion, plus the QC score and the store build [u] |
 | peak storage, Nibi /scratch | about 9.5 TB of build data on top of the 5.8 TB in use, i.e. 15.3 TB of the 20 TB limit [d] |
@@ -152,6 +152,26 @@ For scale: the whole group used 79,307 core-hours on Fir from 2025-10 to 2026-10
 | 2 to 3 | P, then **CP3, PI gate** | the pilot report (section 9). Stop rules in section 9 |
 | 3 to 4 | F2, F3, F4, G, E, A, X | **CP4, each batch of about 1,000 tracks.** Job failures, the fail fraction of the QC score, the stream failures and the storage against the stop rules of sections 5 and 8. **CP5, anchors scored.** **CP6, 2 x 2 verdict** |
 | 4 | T, S | **CP7, corpus verified.** `python -m candi.store verify` exits 0; every track of the build list is present or listed as missing with a reason; the manifest has the pipeline covariate, the d route, the QC score, the lab, the release date and the strength value per track |
+
+## 7a. Calendar
+
+The table assumes approval on Monday 2026-12-21. The best case adds the work of section 7 end to end with no wait. The realistic case adds the waits that this project has met before.
+
+| phase | steps | best case | realistic | slow case |
+|---|---|---|---|---|
+| code and catalogue | D1 to D6, C1, CP1, CP2 | 2026-12-21 to 2027-01-01 | 2026-12-21 to 2027-01-08 | 2026-12-21 to 2027-01-15 |
+| mirror | M | 2027-01-04 to 2027-01-06 | 2027-01-11 to 2027-01-15 | 2027-01-18 to 2027-01-29 |
+| pilot | P | 2027-01-04 to 2027-01-08 | 2027-01-11 to 2027-01-19 | 2027-01-18 to 2027-02-05 |
+| PI gate | CP3 | 2027-01-11 | 2027-01-20 to 2027-01-22 | 2027-02-08 to 2027-02-10 |
+| full scale | F2 to F4, G, E, A, X, CP4 to CP6 | 2027-01-12 to 2027-01-20 | 2027-01-25 to 2027-02-10 | 2027-02-11 to 2027-03-03 |
+| transfer and store | T, S, CP7 | 2027-01-21 to 2027-01-22 | 2027-02-11 to 2027-02-17 | 2027-03-04 to 2027-03-10 |
+| **verified corpus** | | **2027-01-22, 4.6 weeks** | **2027-02-17, 8.3 weeks** | **2027-03-10, 11.3 weeks** |
+
+**Why the realistic case is longer.** (1) The holiday closure, 2026-12-24 to 2027-01-01 (assumed), halves the work on code and the speed of the PI's answers. (2) The p90 queue wait on Nibi is 10.2 h [m], so each step of the pilot can wait about a day. (3) Each round of the conversion check needed one or two reruns of failed jobs; the realistic case allows one rerun of the pilot's failed jobs. (4) Subagents stopped twice at the 5-hour usage limit while their cluster jobs ran (the handoff of 2026-12-19). (5) The realistic case allows one pause at CP4 of about 2 days for the PI. The fragment-length streams (3.7 days at 18 streams) set the length of the full-scale phase.
+
+**The slow case** is one pilot stop rule (section 9) that fires, one round of fixes, and a second pilot of the failed stratum. It adds about 3 weeks.
+
+**Purge dates.** The research outputs on Fir /scratch can purge from about 2027-02-14; step D5 rescues what production needs in the first week. Build outputs written to Fir /scratch in late January can purge from late March, so step S must finish by then in every case.
 
 ## 8. Quality control and stop rules
 

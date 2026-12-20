@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="prezit-arc" content="paper">
+<title>Epi4D build plan: for approval</title>
+
+<!--
+  Epi4D build plan deck · the PAPER ARC (prezit) · the short form of ../BUILD_PLAN.md, for the PI's approval.
+
+  arc      motivation -> method -> results -> discussion (prezit references/paper-arc.md)
+  build    python build_deck.py  ->  index.html beside this file (build.sh also checks and renders the PDF)
+  numbers  every number comes from DATA, which build_deck.py embeds from
+             data/plan_constants.tsv   constants, each checked against the sentence of ../BUILD_PLAN.md that holds it
+             ../BUILD_PLAN.md          the calendar table (section 7a) and the pilot strata (section 9), parsed
+  typed    panel letters; step names that hold a digit (between two pairs of at-signs); the geometry of the
+           schematics; the axis ticks of the charts. A number in prose is its constant key between two pairs of hash signs.
+  notes    every slide carries speaker notes (press n). Print gives one slide per page, no notes.
+-->
+<script type="application/json" id="deck-sources">__SOURCES__</script>
+<style>
+  :root{
+    /* --- chrome ------------------------------------------------------- */
+    --paper:#faf9f7;
+    --ink:#1a1a1a;
+    --muted:#77736c;
+    --faint:#a6a29a;
+    --hair:#e6e3dd;
+    --accent:#b5462e;
+
+    /* --- semantic series colours -------------------------------------- */
+    /* One colour per arm, reused identically in chart, legend and bullets.
+       Rename the tokens to your arms; never colour by chart. */
+    --baseline:#8d8f98;
+    --arm-a:#3f7d7a;
+    --arm-b:#b5462e;
+
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow:hidden;
+  }
+
+  #progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);
+    width:0;transition:width .5s ease;z-index:50}
+
+  #deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:5.5vh 8vw 8.5vh;   /* bottom pad clears the fixed foot / counter / nav */
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s ease;   /* fade only — no slide, no zoom */
+  }
+  .slide.active{opacity:1;visibility:visible;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+
+  .wrap{width:100%;max-width:1160px;margin:0 auto}
+
+  /* --- typography ----------------------------------------------------- */
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:22px}
+  h1{font-family:var(--serif);font-weight:400;line-height:1.12;
+    font-size:clamp(30px,4.6vw,58px);letter-spacing:-.01em}
+  h2{font-weight:600;line-height:1.14;font-size:clamp(24px,3.4vw,42px);
+    letter-spacing:-.015em;margin-bottom:26px}
+  .lead{font-family:var(--serif);font-weight:400;line-height:1.32;
+    font-size:clamp(22px,2.9vw,36px);letter-spacing:-.005em}
+  .sub{color:var(--muted);font-size:clamp(15px,1.5vw,19px);line-height:1.5;
+    margin-top:22px;max-width:56ch}
+  .note{color:var(--faint);font-size:13px;line-height:1.5;margin-top:26px}
+
+  ul.pts{list-style:none;margin-top:26px;max-width:70ch}
+  ul.pts li{position:relative;padding-left:26px;margin:14px 0;
+    font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:.62em;
+    width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  ul.pts li b{color:var(--ink);font-weight:600}
+  .em{color:var(--accent);font-weight:600}
+
+  ul.pts.lg li{font-size:clamp(16px,1.65vw,21px);margin:11px 0}
+  ul.pts.cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 48px;
+    max-width:none;margin-top:18px}
+  @media (max-width:900px){ul.pts.cols{grid-template-columns:1fr}}
+
+  /* numbers the vault owns render in tabular figures so a --refresh that
+     changes a digit does not reflow the sentence around it */
+  [data-src],[data-derived]{font-variant-numeric:tabular-nums;font-weight:600}
+
+  /* --- lineage chain -------------------------------------------------- */
+  .chain{display:flex;align-items:stretch;gap:0;margin-top:34px;flex-wrap:wrap}
+  .node{flex:1;min-width:180px;border:1px solid var(--hair);border-radius:10px;
+    padding:18px 20px;background:#fff}
+  .node .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:8px}
+  .node .txt{font-size:15px;line-height:1.4;color:#2a2a2a}
+  .node.now{border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+  .node.now .lab{color:var(--accent)}
+  .arrow{display:flex;align-items:center;padding:0 12px;color:var(--faint);font-size:20px}
+
+  /* --- method pipeline ------------------------------------------------ */
+  .pipe{display:flex;align-items:flex-start;gap:0;margin-top:22px;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;padding:14px 16px;text-align:left}
+  .step .n{font-family:var(--serif);font-size:22px;color:var(--accent);line-height:1}
+  .step .t{font-size:14.5px;line-height:1.4;color:#2a2a2a;margin-top:8px}
+  .psep{color:var(--faint);font-size:18px;padding:24px 4px 0}
+
+  /* --- target callout ------------------------------------------------- */
+  .target{border-left:3px solid var(--accent);background:#fff;border-radius:0 8px 8px 0;
+    padding:16px 22px;margin-top:6px}
+  .target .tlab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:8px}
+  .target .ttxt{font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  .target .ttxt b{color:var(--ink);font-weight:600}
+
+  .cols2{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;margin-top:26px;
+    align-items:start}
+  @media (max-width:900px){.cols2{grid-template-columns:1fr}}
+  .blk .blab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;margin-bottom:14px}
+
+  /* --- chips: a short fixed list, when a table would be overkill ------ */
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{border:1px solid var(--hair);background:#fff;border-radius:8px;padding:10px 14px;line-height:1.2}
+  .chip .cn{font-size:15px;font-weight:600;color:var(--ink)}
+  .chip .cc{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+
+  /* --- tables --------------------------------------------------------- */
+  table.dtable{border-collapse:collapse;width:100%;font-size:15px}
+  table.dtable th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;text-align:left;padding:0 14px 10px 0;
+    border-bottom:1px solid var(--hair)}
+  table.dtable td{padding:11px 14px 11px 0;border-bottom:1px solid var(--hair);
+    color:#333;line-height:1.35}
+  table.dtable td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  table.dtable td.num{font-variant-numeric:tabular-nums}
+  table.dtable td .role{color:var(--muted);font-size:13px}
+
+  /* --- chart ---------------------------------------------------------- */
+  .chartbox{margin:8px 0}
+  .fig{display:flex;justify-content:center}
+  /* Cap chart height so a tall figure can never crowd out its caption bullets.
+     A full-width chart + a legend + four two-line bullets + a footnote is the
+     ceiling for one slide — check the fit after every content edit. */
+  .fig svg{width:100%;height:auto;max-height:44vh;display:block}
+  .fig.wide svg{max-width:1160px}
+  .fig.mid svg{max-width:960px}
+  .legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px;justify-content:center;
+    font-size:15px;color:var(--muted)}
+  .legend.big{font-size:16px;gap:30px}
+  .legend .item{display:flex;align-items:center;gap:9px}
+  .legend .sw{width:16px;height:16px;border-radius:3px;flex:none}
+
+  /* SVG text lives in viewBox units and gets scaled DOWN when the svg is placed
+     in a column — so everything here is sized for a projector, ~1.5x what looks
+     right on a laptop. Do not shrink these to taste. */
+  .axlbl{font:500 17px var(--sans);fill:#3a3a3a}
+  .ptitle{font:600 22px var(--sans);fill:#1a1a1a;letter-spacing:.02em}
+  .psub{font:400 14px var(--sans);fill:#8a8a8a}
+  .tick{font:400 15px var(--sans);fill:#9a9a9a}
+  .val{font:600 16px var(--sans)}
+  .cap{font:400 14px var(--sans);fill:#9a9a9a}
+  .grid{stroke:#ececea;stroke-width:1}
+  .axis{stroke:#cfccc6;stroke-width:1.2}
+  .zero{stroke:#bbb;stroke-width:1.6;stroke-dasharray:5 4}
+  .sep{stroke:#e6e3dd;stroke-width:1}
+  .barval{font:600 20px var(--sans)}
+  .mult{font:600 19px var(--sans);fill:#1a1a1a}
+  .xlab{font:600 22px var(--sans);fill:#1a1a1a}
+  .xsub{font:400 15px var(--sans);fill:#8a8a8a}
+  .ylab{font:500 18px var(--sans);fill:#8a8a8a}
+
+  /* --- chrome --------------------------------------------------------- */
+  .foot{position:fixed;bottom:20px;left:8vw;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--faint)}
+  .count{position:fixed;bottom:20px;right:8vw;font-size:12px;color:var(--faint);
+    font-variant-numeric:tabular-nums}
+  .nav{position:fixed;bottom:16px;right:calc(8vw + 64px);display:flex;gap:6px}
+  .nav button{border:1px solid var(--hair);background:#fff;color:var(--muted);
+    width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;
+    transition:border-color .2s,color .2s}
+  .nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .hint{margin-top:40px;font-size:12px;color:var(--faint)}
+  kbd{font-family:var(--sans);border:1px solid var(--hair);border-bottom-width:2px;
+    border-radius:4px;padding:1px 6px;font-size:11px;color:var(--muted);background:#fff}
+
+  /* --- speaker notes ---------------------------------------------------
+     Optional: an <aside class="notes"> inside a slide, written in <p> (an <li>
+     there counts toward the slide's 7 units). Hidden; `n` overlays the active
+     slide's notes; print puts them under each slide. A deck without notes is
+     unaffected. */
+  aside.notes{display:none}
+  body.shownotes .slide.active aside.notes{display:block;position:fixed;left:7vw;right:7vw;
+    bottom:58px;max-height:52vh;overflow:auto;background:#fff;border:1px solid var(--hair);
+    border-left:4px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:16.5px;
+    line-height:1.55;color:#333;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  aside.notes::before{content:"Speaker notes · n to close";display:block;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  aside.notes p{margin:0 0 6px}
+
+  @media print{
+    body{overflow:visible}
+    #progress,.nav,.count,.hint{display:none}
+    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;
+      height:100vh;transition:none}
+    aside.notes{display:block;margin-top:18px;border-top:1px solid #bbb;padding-top:10px;
+      font-size:12.5px;line-height:1.5;color:#333}
+  }
+
+  /* --- paper arc ------------------------------------------------------ */
+  :root{--own:#3f7d7a;--eqc:#b5462e;--data:#3f7d7a;--model:#8d8f98;--noise:#a6a29a}
+  .kicker .sec{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;
+    border-radius:4px;margin-right:12px;letter-spacing:.14em}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+  @media (max-width:900px){.cards{grid-template-columns:1fr}}
+  .card{border:1px solid var(--hair);border-top:3px solid var(--c,var(--accent));background:#fff;
+    border-radius:8px;padding:16px 18px}
+  .card .rl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--accent));
+    font-weight:700;margin-bottom:8px}
+  .card p{font-size:clamp(14px,1.4vw,17px);line-height:1.45;color:#333}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panels>div{padding:0 14px}
+  .panels .fig svg{max-height:40vh}
+  .panels>div+div{border-left:1px solid var(--hair)}
+  @media (max-width:900px){.panels{grid-template-columns:1fr}.panels>div+div{border-left:0;border-top:1px solid var(--hair)}}
+  table.dtable td.run{color:var(--own);font-weight:600}
+  table.dtable td.off{color:var(--faint)}
+
+  /* --- Epi4D deck additions --------------------------------------------- */
+  :root{--train:#3f7d7a;--val:#c98a2b;--test:#b5462e}
+  h2{font-size:clamp(21px,2.5vw,32px);margin-bottom:16px;line-height:1.16}
+  .kicker{margin-bottom:14px}
+  [data-k]{font-variant-numeric:tabular-nums;font-weight:600}
+  .nm[data-src]{font-weight:inherit}
+  .note{margin-top:12px;font-size:14px;color:var(--muted)}
+  ul.pts{margin-top:10px;max-width:none}
+  ul.pts li{margin:7px 0;font-size:clamp(14px,1.3vw,16.5px);line-height:1.42}
+  ul.pts.sm li{font-size:clamp(13px,1.2vw,15px);margin:6px 0}
+  .fig svg{max-height:40vh}
+  .fig.tall svg{max-height:50vh}
+  .fig.xtall svg{max-height:60vh}
+  svg text{font-family:var(--sans)}
+  .f13{font-size:13px}.f13b{font-size:13px;font-weight:700;letter-spacing:.08em}
+  .f14{font-size:14px}.f14b{font-size:14px;font-weight:600}
+  .f15{font-size:15px}.f15b{font-size:15px;font-weight:600}
+  .f17b{font-size:17px;font-weight:600}.f20b{font-size:20px;font-weight:600}
+  .f26b{font-size:26px;font-weight:600}.f30b{font-size:30px;font-weight:600}
+  /* the TL;DR box under a decision slide */
+  .dec{display:block;margin-top:12px;
+    border:1px solid var(--hair);border-left:4px solid var(--accent);border-radius:8px;background:#fff}
+  .dec>div{padding:10px 16px;font-size:16px;line-height:1.42;color:#222}
+  .dec>div+div{border-left:1px solid var(--hair)}
+  .dec b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:3px}
+  .badge{display:inline-block;color:#fff;border-radius:4px;padding:1px 7px;font-size:12px;
+    font-weight:600;letter-spacing:.02em;margin-right:4px;white-space:nowrap}
+  table.dtable.grid{font-size:13.5px}
+  table.dtable.grid td{padding:8px 12px 8px 0;vertical-align:top;line-height:1.36}
+  table.dtable.grid td:first-child{white-space:normal;min-width:150px}
+  table.dtable.grid tr.chosen td{background:#f6e7e2}
+  table.dtable.grid tr.chosen td:first-child{box-shadow:inset 4px 0 0 var(--accent);padding-left:10px}
+  table.dtable.tight td{padding:6px 12px 6px 0}
+  table.dtable td.thr{font-weight:600;color:var(--ink);white-space:nowrap}
+  .cards{margin-top:8px}
+  .card p{font-size:clamp(13px,1.25vw,15.5px);line-height:1.42}
+  .card p b{color:var(--ink)}
+  .cards.six{gap:12px}
+  .cards.six .card{padding:11px 14px}
+  .cards.six .card .rl{margin-bottom:5px}
+  .cards.six .card p{font-size:clamp(12.5px,1.15vw,14.5px);line-height:1.38}
+  .fig.full svg{max-height:70vh}
+  .flag{display:inline-block;background:var(--accent);color:#fff;border-radius:4px;padding:1px 8px;
+    font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+  .cards.eight{grid-template-columns:repeat(4,1fr)}
+  .cards.nine{grid-template-columns:repeat(3,1fr)}
+  .pn{display:none}
+  @page{size:1280px 720px;margin:0}
+  @media print{
+    html,body{height:auto;width:1280px;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #deck{position:static}
+    .slide{position:relative;inset:auto;width:1280px;height:720px;overflow:hidden;opacity:1;
+      visibility:visible;break-after:page;page-break-after:always;transition:none}
+    .slide:last-child{break-after:auto;page-break-after:auto}
+    aside.notes{display:none}
+    .foot{display:none}
+    .cards{grid-template-columns:repeat(3,1fr) !important}
+    .cards.eight{grid-template-columns:repeat(4,1fr) !important}
+    .cards.nine{grid-template-columns:repeat(3,1fr) !important}
+    .panels,.cols2{grid-template-columns:1fr 1fr !important}
+    .pn{display:block;position:absolute;left:102px;right:102px;bottom:18px;font-size:11px;
+      letter-spacing:.14em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between}
+  }
+</style>
+<style>
+  :root{--nibi:#4a6fa5;--fir:#3f7d7a}
+  .f12{font-size:12px}
+  .two{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;align-items:start;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+  <!-- TITLE
+       job      the plan as a headline, and what the deck asks for
+       source   BUILD_PLAN.md sections 1 and 7a
+       numbers  the realistic end date, from DATA
+       cut      the nav hint -->
+  <section class="slide active">
+    <div class="wrap">
+      <div class="kicker">dataset build plan · for approval</div>
+      <h1>@@Epi4D@@ build plan: Nibi downloads, Fir converts, and the corpus is verified by ##real_end## in the realistic case</h1>
+      <p class="sub">This deck is the short form of the build plan (stage two of the three stages that the PI set: vision, plan, execution). No build step has started. The deck asks for one decision: approve the plan, or change it.</p>
+      <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> &nbsp;·&nbsp; <kbd>n</kbd> shows the speaker notes</p>
+      <aside class="notes"><p>Every number in this deck is read from the build plan by the build script, which fails when a number and its sentence in the plan disagree.</p></aside>
+    </div>
+  </section>
+
+  <!-- MOTIVATION · TL;DR
+       job      the plan on one slide
+       source   BUILD_PLAN.md section 1
+       numbers  totals from DATA
+       cut      detail of each card (later slides) -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Motivation</span>the plan on one slide</div>
+      <h2>Two clusters, a pilot with a gate, about two months of calendar time</h2>
+      <div class="cards six">
+        <div class="card" style="--c:var(--nibi)"><div class="rl">Where</div><p><b>Nibi does every download</b>; Fir converts, scores and holds the corpus. Solar has no part.</p></div>
+        <div class="card" style="--c:var(--nibi)"><div class="rl">Cost</div><p><b>##nibi_lo## to ##nibi_hi## core-hours on Nibi</b>, and about ##fir_lo## to ##fir_hi## on Fir, plus two steps not yet measured.</p></div>
+        <div class="card" style="--c:var(--nibi)"><div class="rl">Storage</div><p><b>Nibi /scratch peaks near the stop line of ##nibi_stop## TB</b>; Fir /project has almost no free file slots.</p></div>
+        <div class="card" style="--c:var(--accent)"><div class="rl">Time</div><p><b>Verified corpus by ##real_end## (realistic)</b>; ##best_end## if nothing goes wrong; ##slow_end## if the pilot fails a stop rule.</p></div>
+        <div class="card" style="--c:var(--accent)"><div class="rl">Gates</div><p><b>A pilot of about ##pilot_n## tracks and ##ctl_pairs## control pairs</b>, with stop rules fixed now and a PI gate before full scale.</p></div>
+        <div class="card" style="--c:var(--fir)"><div class="rl">Asks</div><p><b>Approve the plan</b>; raise or clean the Fir /project file quota; be available once for a Globus login.</p></div>
+      </div>
+      <div class="dec"><div><b>TL;DR</b>The build follows the vision file step by step. It measures every unmeasured rate in a pilot first, and it pauses for the PI at fixed checkpoints.</div></div>
+      <aside class="notes"><p>The two steps not yet measured are the quality score of each converted track and the store build. The pilot measures both before any full-scale step starts.</p></aside>
+    </div>
+  </section>
+
+  <!-- METHOD · what is built
+       job      the three routes into one count space, with their sizes
+       source   BUILD_PLAN.md section 4 (steps E, F3, G, A)
+       numbers  track counts from DATA
+       cut      the recipe steps (vision deck) -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>what is built</div>
+      <h2>Three routes bring the three sources into one count space</h2>
+      <div class="fig wide" id="figRoutes"></div>
+      <p class="note">The fragment-extended pileup is the count space of the vision file: each read is extended by the fragment length, and the pileup is read at the center of each bin. The anchor experiments are ChIP-Atlas test experiments in both forms, so that every model can be scored against exact tracks.</p>
+      <aside class="notes"><p>Only the ChIP-Atlas ChIP-seq route is approximate. Its recipe is frozen, and the build adds a quality score to each converted track.</p></aside>
+    </div>
+  </section>
+
+  <!-- METHOD · where
+       job      which cluster does what, and why, as a schematic
+       source   BUILD_PLAN.md section 2
+       numbers  download rates and queue waits from DATA
+       cut      the evidence paths -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>which cluster does what</div>
+      <h2>Nibi fetches because its compute nodes can download; Fir converts and keeps the corpus</h2>
+      <div class="fig wide" id="figClusters"></div>
+      <p class="note">Globus (the research data transfer service) moves the mirror and the count tracks from Nibi to Fir once. Solar has no part, because it cannot send data to Fir or Nibi without a two-factor login.</p>
+      <aside class="notes"><p>The Fir rate was measured by Max. The Nibi rates are Max's measurements of ENCODE downloads with many tasks at once. The queue waits are our own jobs over the last two weeks.</p></aside>
+    </div>
+  </section>
+
+  <!-- METHOD · steps
+       job      the order of the steps and their dependencies, as a flow
+       source   BUILD_PLAN.md section 4
+       numbers  none (step names hold digits and are literal)
+       cut      the gate of each code step -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>steps and dependencies</div>
+      <h2>Code first, then a pilot and a PI gate, then the full build in parallel on both clusters</h2>
+      <div class="fig wide tall" id="figSteps"></div>
+      <aside class="notes"><p>The mirror starts with the pilot and does not wait for the gate, because ChIP-Atlas will archive the current files at a date that is not known. The mirror only downloads, so the pilot cannot change it.</p></aside>
+    </div>
+  </section>
+
+  <!-- RESULTS (a) · calendar
+       job      the realistic calendar, with the best and the slow case
+       source   BUILD_PLAN.md section 7a
+       numbers  every date from DATA.cal and DATA.c
+       cut      the per-phase reasons (next slide) -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(a) calendar</div>
+      <h2>Realistic: a verified corpus on ##real_end##, ##real_wk## weeks after approval</h2>
+      <div class="fig wide tall" id="figGantt"></div>
+      <p class="note">The calendar assumes approval on ##approve_date##. The holiday closure is assumed. The slow case is one pilot stop rule that fires, one round of fixes and a second pilot.</p>
+      <aside class="notes"><p>The fragment-length streams set the length of the full-scale phase, because the plan allows only a modest number of streams at once against the sequence archive.</p></aside>
+    </div>
+  </section>
+
+  <!-- RESULTS (b) · why the realistic case is longer
+       job      the waits that turn the best case into the realistic case
+       source   BUILD_PLAN.md section 7a
+       numbers  constants from DATA
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(b) why the realistic case is longer</div>
+      <h2>Five waits that this project has met before add about four weeks to the best case</h2>
+      <div class="cards">
+        <div class="card"><div class="rl">Holidays</div><p><b>The holiday closure</b> halves the work on code and the speed of the PI's answers.</p></div>
+        <div class="card"><div class="rl">Queue</div><p><b>The @@p90@@ queue wait on Nibi is ##nibi_qp90## h</b> (nine jobs in ten start sooner), so each pilot step can wait about a day.</p></div>
+        <div class="card"><div class="rl">Reruns</div><p><b>Each round of the conversion check needed one or two reruns</b> of failed jobs; the realistic case allows one rerun in the pilot.</p></div>
+        <div class="card"><div class="rl">Usage limit</div><p><b>Subagents stopped twice at the usage limit</b> while their cluster jobs ran, and results sat unread for hours.</p></div>
+        <div class="card"><div class="rl">PI pauses</div><p><b>One pause at a batch checkpoint</b>, about two days for the PI to look at a flagged batch.</p></div>
+        <div class="card"><div class="rl">Streams</div><p><b>The fragment-length streams take ##streams_days## days</b> at ##max_streams## streams at once, and set the full-scale phase.</p></div>
+      </div>
+      <div class="dec"><div><b>Purge dates</b>Research outputs on Fir /scratch can purge from about ##purge_date##. The first week copies the masks and the classifier that production needs to safe storage.</div></div>
+      <aside class="notes"><p>The best case is the sum of the work with no wait. It is the number to beat, not the number to plan on.</p></aside>
+    </div>
+  </section>
+
+  <!-- RESULTS (c) · compute
+       job      core-hours per step and cluster, against a year of group use
+       source   BUILD_PLAN.md section 6
+       numbers  ranges per step from DATA
+       cut      the arithmetic of each row (in the plan) -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(c) compute</div>
+      <h2>Counting ENCODE and EpiATLAS is the largest cost; the fragment length is the most uncertain</h2>
+      <div class="fig wide" id="figCost"></div>
+      <p class="note">A bar is the range of a step: from the measured rate at its best to its upper estimate. The whole group used ##group_year## core-hours on Fir in one year. The build is about half of that, spread over two clusters. The quality score and the store build are not measured yet.</p>
+      <aside class="notes"><p>The fragment-length range is wide because the cost depends on how the jobs are packed: the alignment uses many cores for a short time, and the cross-correlation uses one core for longer.</p></aside>
+    </div>
+  </section>
+
+  <!-- RESULTS (d) · storage
+       job      peak storage against each limit; the file-quota blocker
+       source   BUILD_PLAN.md section 5
+       numbers  sizes from DATA
+       cut      the file counts per item -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(d) storage</div>
+      <h2>Both scratch spaces fit with a margin; the Fir /project file quota does not</h2>
+      <div class="fig wide" id="figStorage"></div>
+      <p class="note">The ENCODE and EpiATLAS BAM files arrive in rolling waves, and each is deleted after its track is verified, so the full download never sits on disk at once. The size of one count track is not measured yet; the pilot stops the build if it is above ##track_gb## GB.</p>
+      <aside class="notes"><p>The corpus itself needs few files, about three per unit. The problem is that Fir project space is already almost out of file slots, so even a small corpus needs a cleanup or a larger quota.</p></aside>
+    </div>
+  </section>
+
+  <!-- RESULTS (e) · pilot
+       job      what the pilot draws, what it measures, and when it stops the build
+       source   BUILD_PLAN.md section 9
+       numbers  strata from DATA.pilot; thresholds from DATA.c
+       cut      the extra routes of the pilot -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(e) the pilot</div>
+      <h2>The pilot measures every missing rate, and five stop rules keep a bad result from reaching full scale</h2>
+      <div class="two">
+        <div><table class="dtable tight" id="tabPilot"></table>
+          <p class="note">Also in the pilot: a few ENCODE, EpiATLAS, FASTQ and anchor experiments, the first files of the mirror, and one Globus transfer, to measure their rates.</p></div>
+        <div class="fig" id="figStops"></div>
+      </div>
+      <aside class="notes"><p>The tracks are drawn with a fixed seed before any is opened. A random draw would hold almost no tracks of the rare assays or of long reads.</p></aside>
+    </div>
+  </section>
+
+  <!-- RESULTS (f) · quality control
+       job      the three gates of the vision file, as fixed rules
+       source   BUILD_PLAN.md section 8; rulings of 2026-12-20
+       numbers  thresholds from DATA
+       cut      the global stop rules (in the plan) -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(f) quality control</div>
+      <h2>Every converted track gets a score and stays; the build pauses when failures become unusual</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--fir)"><div class="rl">Score per converted track</div><p><b>Fails</b> when the source-detection score (a classifier's probability that the track is converted) is above the ##qc_pct##th percentile of exact tracks, or the background ratio is outside ##bg_lo## to ##bg_hi##. <b>A failing track is kept with its scores</b>; the PI decides later whether it enters training and testing.</p></div>
+        <div class="card" style="--c:var(--fir)"><div class="rl">Watching the fail fraction</div><p><b>Pause and show the PI</b> when a batch of about ##batch## tracks fails above the larger of ##watch_pct##% and twice the pilot rate, or one assay, layout or read-length class fails above ##class_pct##%.</p></div>
+        <div class="card" style="--c:var(--nibi)"><div class="rl">Fragment-length streams</div><p><b>Retry a failed stream up to ##retries## more times</b>, spaced, at most ##max_streams## at once; then the fallback model. Each track logs its route and reason. Pause above ##routec_pct##% fallbacks for stream failure.</p></div>
+      </div>
+      <div class="dec"><div><b>Input controls, frozen rule</b>A control pair passes when its background ratio against the ENCODE copy is within ##bg_lo## to ##bg_hi##, and its genome-wide correlation is at least nine tenths of the ENCODE half-against-half correlation. Fewer than ##ctl_pass## of ##ctl_pairs## passing pairs stops the build.</div></div>
+      <aside class="notes"><p>The PI chose to keep failing tracks and decide later. The build therefore watches the fail fraction instead of dropping tracks, and pauses when the fraction looks unusual.</p></aside>
+    </div>
+  </section>
+
+  <!-- DISCUSSION · requirements
+       job      each requirement of the vision file mapped to a step: the grid
+       source   BUILD_PLAN.md section 10
+       numbers  none
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>the seven requirements of the vision file</div>
+      <h2>Each requirement of the vision file maps to a named step</h2>
+      <table class="dtable grid">
+        <tr><th>requirement</th><th>step</th><th>how</th></tr>
+        <tr><td>(a) quality score per converted track</td><td>@@D3@@, @@F4@@</td><td>two scores, thresholds frozen before the pilot; failing tracks kept and watched</td></tr>
+        <tr><td>(b) retry rule for streams</td><td>@@D2@@, @@F2@@</td><td>spaced retries, then the fallback model; the route and reason logged per track</td></tr>
+        <tr><td>(c) pilot of about a hundred tracks</td><td>P</td><td>drawn over assay, layout and read length; five stop rules; a PI gate</td></tr>
+        <tr><td>(d) control pairs in the pilot</td><td>P</td><td>the frozen control rule above</td></tr>
+        <tr><td>(e) anchor set in both forms</td><td>A, S</td><td>aligned from FASTQ, scored by the frozen pass rule; the store carries both forms</td></tr>
+        <tr><td>(f) the run-type experiment</td><td>X</td><td>under its frozen pass rule, on Nibi</td></tr>
+        <tr><td>(g) ChIP-Atlas ATAC-seq and DNase-seq from FASTQ</td><td>G</td><td>aligned and counted on Nibi</td></tr>
+      </table>
+      <aside class="notes"><p>The mirror, the catalogue and the corpus, which the vision file also lists, are the steps M, the catalogue step and S.</p></aside>
+    </div>
+  </section>
+
+  <!-- DISCUSSION · limitations and asks
+       job      what is not measured, the risks, and the three asks
+       source   BUILD_PLAN.md sections 5, 7, 11
+       numbers  counts from DATA
+       cut      the full list of unmeasured rates (in the plan) -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>limitations and what approval needs</div>
+      <h2>Ten rates are still unmeasured; the pilot measures them, and three asks wait on the PI</h2>
+      <table class="dtable tight">
+            <tr><th>limitation</th><th>guard</th></tr>
+            <tr><td style="white-space:normal">##not_measured## rates not measured (recipe with the mask, track size, transfer rates, queue at scale)</td><td>the pilot, before full scale</td></tr>
+            <tr><td style="white-space:normal">ChIP-Atlas may switch to its new pipeline</td><td>a file from the new pipeline is not converted; above ##v2_pct##% the build stops</td></tr>
+            <tr><td style="white-space:normal">the mirror size came from a sample of ##mirror_n## files: ##mirror_tb## ± ##mirror_pm## TB, not ##vision_tb## TB</td><td>each file checked against its listed size</td></tr>
+            <tr><td style="white-space:normal">a step runs over its estimate</td><td>pause at ##overrun## times its upper estimate</td></tr>
+          </table>
+        <div class="cards">
+          <div class="card" style="--c:var(--accent)"><div class="rl">Ask (i)</div><p><b>Approve the plan</b>, or name what to change.</p></div>
+          <div class="card" style="--c:var(--accent)"><div class="rl">Ask (ii)</div><p><b>Fir /project file slots:</b> ##fir_files_used## of ##fir_files_q## are used, and the corpus needs about ##corpus_files##. A cleanup or a larger quota is needed before the store build.</p></div>
+          <div class="card" style="--c:var(--accent)"><div class="rl">Ask (iii)</div><p><b>One Globus login</b> when the pilot starts, for the transfer from Nibi to Fir.</p></div>
+        </div>
+      <aside class="notes"><p>Approval starts the code week. No download starts before the code passes its own checks.</p></aside>
+    </div>
+  </section>
+
+</div>
+
+<div class="foot">Epi4D build plan · for approval</div>
+<div class="nav"><button id="prev" aria-label="previous">&larr;</button><button id="next" aria-label="next">&rarr;</button></div>
+<div class="count"><span id="cur"></span> / <span id="tot"></span></div>
+
+<script>
+/* Every number comes from DATA (build_deck.py): DATA.c constants quoted from BUILD_PLAN.md,
+   DATA.cal the calendar of section 7a, DATA.pilot the strata of section 9.
+   Geometry of the schematics is the only typed number. */
+const DATA = __DATA__;
+const C=k=>{const v=DATA.c[k]; if(v===undefined) throw new Error('no constant '+k); return v;};
+const V=k=>parseFloat(C(k).replace(/,/g,''));
+const N=v=>typeof v==='number'?v.toLocaleString('en-US'):v;
+const put=(id,html)=>{const e=document.getElementById(id); if(e) e.innerHTML=html;};
+const NIBI='#4a6fa5',FIR='#3f7d7a',ACC='#b5462e',MUT='#77736c',FAINT='#a6a29a',HAIR='#e6e3dd',INK='#1a1a1a',CHA='#6b8f3a',WARN='#c98a2b';
+const DEFS=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a867e"/></marker>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#bdb9b1" stroke-width="3"/></pattern></defs>`;
+const svg=(W,H,s)=>`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${DEFS}${s}</svg>`;
+const T=(x,y,s,cls='f14',a='start',fill='#2a2a2a',extra='')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${a}" fill="${fill}" ${extra}>${s}</text>`;
+const ML=(x,y,lines,cls='f14',a='start',fill='#2a2a2a',lh=19)=>lines.map((l,i)=>T(x,y+i*lh,l,cls,a,fill)).join('');
+const RC=(x,y,w,h,fill,extra='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${fill}" ${extra}/>`;
+const BX=(x,y,w,h,col=HAIR,fill='#fff',extra='')=>RC(x,y,w,h,fill,`rx="9" stroke="${col}" stroke-width="1.8" ${extra}`);
+const LN=(x1,y1,x2,y2,col='#cfccc6',w=1.2,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" ${extra}/>`;
+const AR=(x1,y1,x2,y2)=>LN(x1,y1,x2,y2,'#8a867e',1.8,'marker-end="url(#ar)"');
+const box=(x,y,w,h,t,sub,col,tc)=>BX(x,y,w,h,col)+T(x+w/2,y+(sub.length?24:h/2+6),t,'f15b','middle',tc||col)+sub.map((l,i)=>T(x+w/2,y+44+i*17,l,'f13','middle',MUT)).join('');
+
+/* ---- three routes ---- */
+(function(){
+  let s='';
+  s+=box(0,10,230,70,'ENCODE, EpiATLAS',['released BAM files'],NIBI,INK);
+  s+=box(0,110,230,70,'ChIP-Atlas ChIP-seq',['bigWig files'],CHA,INK);
+  s+=box(0,210,230,70,'ChIP-Atlas ATAC, DNase',['FASTQ files'],CHA,INK);
+  s+=box(300,10,300,70,'count every read',[`${C('encode_n')} measurements, exact`],FIR,INK);
+  s+=box(300,110,300,70,'fragment length, then the recipe',[`${C('kept_ca')} tracks, approximate`],WARN,INK);
+  s+=box(300,210,300,70,'align, then count every read',[`${C('fq_n')} measurements, exact`],FIR,INK);
+  s+=AR(232,45,296,45)+AR(232,145,296,145)+AR(232,245,296,245);
+  s+=BX(680,60,300,170,ACC)+T(830,120,'one count space','f20b','middle',ACC)+ML(830,148,['the fragment-extended pileup,','per bin',`about ${C('corpus_tracks')} tracks`],'f15','middle');
+  s+=AR(602,45,676,110)+AR(602,145,676,145)+AR(602,245,676,190);
+  s+=BX(1000,90,160,110,ACC,'#fff','stroke-dasharray="6 4"')+ML(1080,128,['anchor set',`${C('anc_n')} test`,'experiments,','both forms'],'f14b','middle',INK,18);
+  put('figRoutes',svg(1160,290,s));
+})();
+
+/* ---- clusters ---- */
+(function(){
+  let s='';
+  s+=BX(0,10,420,300,NIBI)+T(20,42,'Nibi · fetch and count','f20b','start',NIBI);
+  ML(0,0,[]);
+  s+=ML(20,74,['bigWig mirror (all in-scope files)','fragment-length streams from the archive','FASTQ alignments (ATAC, DNase, anchors)','ENCODE and EpiATLAS BAMs, counted','the run-type experiment'],'f15','start','#2a2a2a',26);
+  s+=T(20,226,`compute nodes download ${C('nibi_dl')} MB/s per task,`,'f14','start',MUT)+T(20,246,`${C('nibi_agg')} MB/s over many tasks`,'f14','start',MUT);
+  s+=T(20,282,`median queue wait ${C('q_nibi')} min`,'f14','start',MUT);
+  s+=AR(424,140,560,140)+T(492,126,'Globus','f15b','middle',INK)+T(492,164,'once','f13','middle',MUT);
+  s+=BX(566,10,420,300,FIR)+T(586,42,'Fir · convert, score, keep','f20b','start',FIR);
+  s+=ML(586,74,['conversion of the bigWig files','quality score per track','anchor scoring','the corpus store','mirror archive on tape (nearline)'],'f15','start','#2a2a2a',26);
+  s+=T(586,226,`compute nodes download ${C('fir_dl')} MB/s`,'f14','start',MUT)+T(586,246,'(not usable for downloads)','f14','start',MUT);
+  s+=T(586,282,`median queue wait ${C('q_fir')} min`,'f14','start',MUT);
+  s+=BX(1010,110,150,80,FAINT,'#fff','stroke-dasharray="6 5"')+T(1085,146,'Solar','f17b','middle',MUT)+T(1085,168,'no part','f13','middle',MUT);
+  put('figClusters',svg(1160,320,s));
+})();
+
+/* ---- steps flow ---- */
+(function(){
+  let s='';
+  const st=(x,y,w,t,sub,col)=>BX(x,y,w,58,col)+T(x+w/2,y+24,t,'f15b','middle',col)+T(x+w/2,y+44,sub,'f13','middle',MUT);
+  s+=T(0,16,'week one: code, no download','f13b','start',MUT);
+  ['D1 converter','D2 fragment length','D3 quality score','D4 adapt old code','D5 rescue artifacts','D6 resolve inputs'].forEach((t,i)=>{s+=st(0,26+i*64,190,t.split(' ')[0],t.split(' ').slice(1).join(' '),INK);});
+  s+=LN(198,55,198,345,'#8a867e',1.8)+AR(198,121,250,121)+AR(198,281,250,281);
+  s+=st(256,92,190,'C1 · catalogue','dates, names, split',INK)+st(256,252,190,'M · mirror','starts with the pilot',NIBI);
+  s+=AR(450,121,500,170);
+  s+=st(506,150,170,'P · pilot','about a hundred tracks',ACC);
+  s+=AR(680,180,716,180);
+  s+=BX(720,148,100,64,ACC,'#f6e7e2')+T(770,176,'CP3','f15b','middle',ACC)+T(770,196,'PI gate','f13','middle',ACC);
+  s+=AR(824,180,858,180);
+  s+=T(864,16,'full scale, in parallel','f13b','start',MUT);
+  [['F2 fragment length','Nibi',NIBI],['F3 convert','Fir',FIR],['F4 quality score','Fir',FIR],['G FASTQ route','Nibi',NIBI],['E ENCODE, EpiATLAS','Nibi',NIBI],['A anchor set','Nibi, Fir',NIBI],['X run-type experiment','Nibi',NIBI]].forEach(([t,c,col],i)=>{
+    s+=st(864,26+i*50,190,t.split(' ')[0]+' · '+c,t.split(' ').slice(1).join(' '),col).replace('height="58"','height="44"').replace(/y="(\d+)" class="f13"/,(m,y)=>`y="${+y-6}" class="f13"`);});
+  s+=AR(1058,200,1084,200)+BX(1088,160,72,80,ACC)+T(1124,196,'T, S','f15b','middle',ACC)+T(1124,216,'corpus','f13','middle',MUT);
+  put('figSteps',svg(1160,420,s));
+})();
+
+/* ---- calendar (Gantt) ---- */
+(function(){
+  const d=x=>Date.parse(x+'T00:00:00Z'), day=864e5;
+  const t0=d(C('approve_date')), t1=d(C('slow_end'))+5*day;
+  const x0=230,W=900,X=t=>x0+(t-t0)/(t1-t0)*W;
+  let s='';
+  /* weekly grid with month labels */
+  for(let t=t0;t<=t1;t+=7*day){const dt=new Date(t); s+=LN(X(t),30,X(t),330,HAIR)+T(X(t),24,dt.toISOString().slice(5,10),'f12','middle',MUT);}
+  /* holiday closure (assumed) */
+  const h0=d(C('approve_date'))+3*day,h1=h0+8*day; s+=RC(X(h0),30,X(h1)-X(h0),300,'#f1efe9')+T((X(h0)+X(h1))/2,344,'holiday closure','f12','middle',MUT);
+  const pg=d(C('purge_date')); s+=LN(X(pg),30,X(pg),330,ACC,1.4,'stroke-dasharray="4 4"')+T(X(pg)+6,42,'Fir scratch purge risk','f12','start',ACC);
+  DATA.cal.forEach((r,i)=>{const y=44+i*46;
+    s+=T(0,y+20,r.phase,'f15b')+T(0,y+37,r.steps,'f12','start',MUT);
+    const bar=(k,dy,h,fill,extra)=>RC(X(d(r[k][0])),y+dy,Math.max(5,X(d(r[k][1])+day)-X(d(r[k][0]))),h,fill,extra);
+    s+=bar('best',2,7,FAINT,'rx="2"')+bar('real',12,18,ACC,'rx="3"')+bar('slow',33,7,'url(#hatch)',`rx="2" stroke="${FAINT}"`);});
+  const ys=44+DATA.cal.length*46+4;
+  [['best_end','best case',FAINT],['real_end','realistic',ACC],['slow_end','slow case',INK]].forEach(([k,lab,col],i)=>{
+    const x=X(d(C(k))+day); s+=`<path d="M${x},${ys} l-7,-12 h14 z" fill="${col}"/>`+T(x,ys+18,lab,'f13b','middle',col)+T(x,ys+34,C(k),'f13','middle',col);});
+  s+=RC(0,378,16,7,FAINT)+T(22,386,'best case','f13','start',MUT)+RC(120,374,16,14,ACC)+T(142,386,'realistic','f13','start',MUT)+RC(236,378,16,7,'url(#hatch)',`stroke="${FAINT}"`)+T(258,386,'slow case','f13','start',MUT);
+  put('figGantt',svg(1160,396,s));
+})();
+
+/* ---- compute ---- */
+(function(){
+  const rows=[['E · ENCODE and EpiATLAS counting','Nibi',V('ch_e'),V('ch_e'),NIBI],['F2 · fragment length','Nibi',V('ch_f2_lo'),V('ch_f2_hi'),NIBI],
+    ['G · ATAC-seq and DNase-seq from FASTQ','Nibi',V('ch_g_lo'),V('ch_g_hi'),NIBI],['A · anchor set','Nibi, Fir',V('ch_a_lo'),V('ch_a_hi'),NIBI],
+    ['F3 · conversion (charged)','Fir',V('ch_f3_lo'),V('ch_f3_hi'),FIR],['M · mirror','Nibi',0,V('ch_m_lo'),NIBI]];
+  const x0=380,W=720,mx=30000,X=v=>x0+v/mx*W; let s='';
+  for(let v=0;v<=mx;v+=5000) s+=LN(X(v),10,X(v),rows.length*50+14,HAIR)+T(X(v),rows.length*50+32,N(v),'f12','middle',MUT);
+  rows.forEach(([n,cl,lo,hi,col],i)=>{const y=14+i*50;
+    s+=T(0,y+20,n,'f15b')+T(0,y+38,cl,'f13','start',MUT);
+    s+=RC(X(0),y+8,Math.max(3,X(lo)-X(0)),22,col,'rx="3"')+(hi>lo?RC(X(lo),y+8,X(hi)-X(lo),22,col,'rx="3" opacity=".35"'):'');
+    s+=T(X(hi)+8,y+24,lo===hi?N(lo):N(lo)+' to '+N(hi),'f14','start',INK);});
+  s+=T(X(mx/2),rows.length*50+54,'core-hours (the light part of a bar is the range up to the upper estimate)','f13','middle',MUT);
+  s+=BX(0,rows.length*50+68,1160,44,HAIR)+T(16,rows.length*50+96,`Nibi total ${C('nibi_lo')} to ${C('nibi_hi')} core-hours · Fir total ${C('fir_lo')} to ${C('fir_hi')}, plus the quality score and the store build (not measured)`,'f15b','start',INK);
+  put('figCost',svg(1160,rows.length*50+116,s));
+})();
+
+/* ---- storage ---- */
+(function(){
+  let s=''; const x0=220,W=880,mx=21,X=v=>x0+v/mx*W;
+  const stack=(y,label,sub,parts,lines)=>{let o=T(0,y+22,label,'f15b')+T(0,y+40,sub,'f13','start',MUT),x=0;
+    parts.forEach(([n,v,col,op])=>{o+=RC(X(x),y+6,X(x+v)-X(x)-1,34,col,`opacity="${op}"`)+(X(x+v)-X(x)>44?T((X(x)+X(x+v))/2,y+28,n,'f12','middle','#fff'):''); x+=v;});
+    lines.forEach(([v,lab,col])=>{o+=LN(X(v),y-4,X(v),y+50,col,2.2)+T(X(v),y-8,lab,'f12','middle',col);}); return o+T(X(x)+6,y+50,x.toFixed(1)+' TB','f13b','start',INK);};
+  for(let v=0;v<=20;v+=5) s+=T(X(v),290,v+' TB','f12','middle',MUT);
+  s+=stack(40,'Nibi /scratch','peak during the build',[['in use',V('nibi_used'),FAINT,1],['mirror',V('s_mirror'),NIBI,1],['BAMs',V('s_bam'),NIBI,.7],['',V('s_fq')+V('s_anc'),NIBI,.5],['tracks',V('s_tracks'),NIBI,.35]],
+    [[V('nibi_stop'),'stop new downloads',WARN],[V('nibi_limit'),'limit',ACC]]);
+  s+=stack(150,'Fir /scratch','peak during the build',[['mirror copy',V('f_mirror'),FIR,1],['converted',V('f_conv'),FIR,.7],['tracks',V('f_tracks'),FIR,.45]],[[V('fir_free'),'free space',ACC]]);
+  s+=BX(0,306,1160,56,ACC,'#f6e7e2')+T(16,330,`Fir /project file slots: ${C('fir_files_used')} of ${C('fir_files_q')} used; the corpus needs about ${C('corpus_files')} files.`,'f15b','start',ACC)+T(16,350,'Space fits; file slots do not without a cleanup or a larger quota (ask ii).','f14','start',INK);
+  put('figStorage',svg(1160,366,s));
+})();
+
+/* ---- pilot table and stop rules ---- */
+put('tabPilot','<tr><th>stratum</th><th>tracks</th></tr>'+DATA.pilot.map(r=>`<tr><td style="white-space:normal">${r.stratum}</td><td style="white-space:nowrap">${r.tracks.replace(' kept tracks, plus the',' kept tracks +').replace(' control pairs below',' control pairs')}</td></tr>`).join(''));
+(function(){
+  const rules=[`fewer than ${C('ctl_pass')} of ${C('ctl_pairs')} control pairs pass`,`more than ${C('pilot_qc')}% of tracks fail the quality score`,
+    `more than ${C('routec_pct')}% of streams end on the fallback`,`the recipe takes over ${C('recipe_x')}× its measured ${C('recipe_s')} s`,`a count track is over ${C('track_gb')} GB`];
+  let s=T(0,22,'STOP AND GO TO THE PI WHEN','f13b','start',ACC);
+  rules.forEach((r,i)=>{const y=40+i*58; s+=BX(0,y,540,48,ACC)+T(20,y+30,`(${i+1})`,'f15b','start',ACC)+T(56,y+30,r,'f15');});
+  put('figStops',svg(540,330,s));
+})();
+
+/* print: a footer with the slide number on each page */
+document.querySelectorAll('.slide').forEach((e,i,a)=>{const d=document.createElement('div'); d.className='pn';
+  d.innerHTML=`<span>Epi4D build plan · for approval</span><span>${i+1} / ${a.length}</span>`; e.appendChild(d);});
+document.querySelectorAll('[data-k]').forEach(e=>{let v=DATA; e.dataset.k.split('.').forEach(p=>{v=v[p];}); e.textContent=N(v);});
+
+const slides=[...document.querySelectorAll('.slide')];
+const tot=slides.length; let cur=0;
+document.getElementById('tot').textContent=tot;
+function show(i){
+  cur=Math.max(0,Math.min(tot-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('cur').textContent=cur+1;
+  document.getElementById('progress').style.width=((cur+1)/tot*100)+'%';
+}
+const next=()=>show(cur+1), prev=()=>show(cur-1);
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+window.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0);}
+  else if(e.key==='End'){show(tot-1);}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();document.body.classList.toggle('shownotes');}
+  else if(e.key==='Escape'){document.body.classList.remove('shownotes');}
+});
+show(0);
+</script>
+</body>
+</html>

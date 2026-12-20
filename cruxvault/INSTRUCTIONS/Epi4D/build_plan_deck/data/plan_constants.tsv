@@ -1,0 +1,77 @@
+key	value	quote
+mirror_files	12,255	| bigWig mirror | 12,255 files, 3.90 TB ± 0.28 TB
+mirror_tb	3.90	12,255 files, 3.90 TB ± 0.28 TB
+mirror_pm	0.28	3.90 TB ± 0.28 TB
+mirror_n	400	[m, 400 random files, section 3]
+vision_tb	5.2	The mirror is 3.90 TB, not 5.2 TB.
+nibi_dl	40 to 50	Nibi compute nodes download at 40 to 50 MB/s per task
+nibi_agg	240	and 240 MB/s over 24 tasks
+fir_dl	0.11	Fir compute nodes reached 0.11 MB/s
+q_fir	10.8	median 10.8 min, against 30.3 min on Nibi
+q_nibi	30.3	median 10.8 min, against 30.3 min on Nibi
+kept_ca	10,935	Convert the 10,935 ChIP-Atlas ChIP-seq and control tracks
+streams	9,654	Fragment length for the 9,654 ChIP experiments of the build list
+encode_n	5,972	5,972 x 1.04 job-hours = 6,211 job-hours x 4 = 24,843
+fq_n	225	Align the 225 ChIP-Atlas ATAC-seq and DNase-seq measurements from FASTQ
+anc_n	300	Draw the 300 anchor experiments (ruling 26)
+corpus_tracks	17,138	about 17,138 tracks x 90 MB = 1.5 TB
+units	2,342	2,342 x 3 = 7,000 [d]
+ch_m_lo	100	| M, mirror | Nibi | under 100 |
+ch_f2_lo	5,700	| F2, fragment length | Nibi | 5,700 to 25,500 |
+ch_f2_hi	25,500	| F2, fragment length | Nibi | 5,700 to 25,500 |
+ch_f3_lo	2,520	840 to 990 CPU; 2,520 to 2,960 charged
+ch_f3_hi	2,960	840 to 990 CPU; 2,520 to 2,960 charged
+ch_g_lo	2,340	| G, ATAC-seq and DNase-seq | Nibi | 2,340 to 4,220 |
+ch_g_hi	4,220	| G, ATAC-seq and DNase-seq | Nibi | 2,340 to 4,220 |
+ch_e	24,840	| E, ENCODE and EpiATLAS | Nibi | 24,840 |
+ch_a_lo	1,080	| A, anchor set | Nibi, Fir | 1,080 to 3,180
+ch_a_hi	3,180	| A, anchor set | Nibi, Fir | 1,080 to 3,180
+nibi_lo	34,100	| **Nibi total** | | **about 34,100 to 57,800** [d] |
+nibi_hi	57,800	| **Nibi total** | | **about 34,100 to 57,800** [d] |
+fir_lo	2,500	| **Fir total** | | **about 2,500 to 3,000, plus F4 and S** [d, u] |
+fir_hi	3,000	| **Fir total** | | **about 2,500 to 3,000, plus F4 and S** [d, u] |
+group_year	79,307	the whole group used 79,307 core-hours on Fir
+s_mirror	3.90	| bigWig mirror | 3.90 TB | section 3 [m]
+s_bam	3	| ENCODE and EpiATLAS BAMs in flight | 3 TB at most
+s_fq	0.5	| ATAC-seq and DNase-seq FASTQ in flight | 0.5 TB
+s_anc	0.2	| anchor FASTQ in flight | 0.2 TB
+s_tracks	1.9	| count tracks of E, G and A | 1.9 TB
+nibi_used	5.8	5.8 TB in use on 2026-12-20
+nibi_limit	20	Nibi /scratch (limit 20 TB per the PI
+nibi_stop	18	no new download starts while Nibi /scratch is above 18 TB
+fir_free	11.4	Fir /scratch (11.4 TiB and 296K files free on 2026-12-20
+f_mirror	3.48	| working copy of the mirror (kept tracks) | 3.48 TB
+f_conv	3.3	| converted tracks | 3.3 TB
+f_tracks	1.9	| count tracks copied from Nibi | 1.9 TB
+fir_files_used	4,983K	Fir /project holds 4,983K of its 5,000K file slots (99.7%)
+fir_files_q	5,000K	Fir /project holds 4,983K of its 5,000K file slots (99.7%)
+corpus_files	7,000	2,342 x 3 = 7,000 [d]
+pilot_n	90	**about 90 kept tracks**, plus the 10 control pairs below
+ctl_pairs	10	plus the 10 control pairs below
+ctl_pass	8	If fewer than 8 of 10 pairs pass, the build stops before full scale
+qc_pct	95	A track fails when its score is above the 95th percentile
+bg_lo	0.8	A track fails outside 0.8 to 1.4, the band of the frozen pass rule
+bg_hi	1.4	A track fails outside 0.8 to 1.4, the band of the frozen pass rule
+watch_pct	10	above max(10%, 2 x p0), or when one assay, layout or read-length class fails above 25%
+class_pct	25	above max(10%, 2 x p0), or when one assay, layout or read-length class fails above 25%
+batch	1,000	At full scale, a batch of about 1,000 tracks is unusual
+retries	2	is retried up to 2 more times, at least 1 hour apart, at most 18 streams at once
+max_streams	18	is retried up to 2 more times, at least 1 hour apart, at most 18 streams at once
+routec_pct	25	if more than 25% of a batch ends on route C for a stream failure
+recipe_x	3	the recipe with the mask and the mate-aware step takes more than 3 times the 325 s measured without them
+recipe_s	325	the recipe with the mask and the mate-aware step takes more than 3 times the 325 s measured without them
+track_gb	0.5	a count track is larger than 0.5 GB per measurement
+pilot_qc	10	more than 10% of the pilot tracks fail the QC score
+v2_pct	1	if more than 1% of the files are v2, stop and ask
+overrun	1.5	the core-hours of a step pass 1.5 times its upper estimate in section 6
+nibi_qp90	10.2	The p90 queue wait on Nibi is 10.2 h [m]
+streams_days	3.7	The fragment-length streams (3.7 days at 18 streams)
+approve_date	2026-12-21	The table assumes approval on Monday 2026-12-21.
+best_end	2027-01-22	**2027-01-22, 4.6 weeks**
+best_wk	4.6	**2027-01-22, 4.6 weeks**
+real_end	2027-02-17	**2027-02-17, 8.3 weeks**
+real_wk	8.3	**2027-02-17, 8.3 weeks**
+slow_end	2027-03-10	**2027-03-10, 11.3 weeks**
+slow_wk	11.3	**2027-03-10, 11.3 weeks**
+purge_date	2027-02-14	The research outputs on Fir /scratch can purge from about 2027-02-14
+not_measured	10	10. The time of `build-biosample` per unit for 2,342 units.
