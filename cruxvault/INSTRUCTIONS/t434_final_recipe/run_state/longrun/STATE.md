@@ -49,21 +49,16 @@ measured under different flags, node and library: NEVER average it with that tab
 failures of the validation build are explained and neither was the data: one got a 1-day limit
 for a 50-hour step, the other lost a NODE at 52 h. If a build dies that way, RESUBMIT not RESIZE.
 
-## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE replicate
-Needs 133.2 h of single-threaded merging against a 168 h ceiling. The PI rejected that margin and
-asked for faster routes. SOLAR IS CLOSED (D199): same 7-day ceiling, proven three ways, plus no
-container runtime, no reference index, a likely slower core and an unbacked-up 91%-full volume.
-THREE OF FOUR ROUTES ARE CLOSED. Solar: same ceiling (D199). Chunking: the aligner seeds its
-generator ONCE PER PROCESS and consumes it sequentially, so chunk boundaries change which repeat
-copy every multi-mapping read lands at, and the unfiltered alignment is the source of record for
-all three views (D200). More cores: the step is `bwa sampe`, which HAS NO THREADING OPTION, so its
-CPU allocation is irrelevant (D200). RESUME DOES NOT WORK TODAY EITHER (D201): caching is on and
-can never hit, proven by the live build re-running 69 min of finished work on its third attempt.
-It CAN be made to work with a small config change, now being built and PROVEN by killing a small
-build and showing a cache hit. AND THE RATE IS UNCERTAIN: across our own 11 builds the 36 bp rate
-spans 361 to 1,582 s per million, 4.4-fold; at the worst, this experiment's alignment ALONE is
-7.10 days, past the ceiling with nothing else. So ENCSR191FOV is committed only when BOTH land:
-proven resume, and the live build's clean in-pipeline rate. Neither is on the critical path.
+## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE 36 bp replicate
+THREE OF FOUR FASTER ROUTES ARE CLOSED. Solar: same 7-day ceiling, proven three ways (D199).
+Chunking: the aligner seeds its generator ONCE PER PROCESS and consumes it sequentially, so chunk
+boundaries change which repeat copy every multi-mapping read lands at (D200). More cores: `bwa
+sampe` has no threading option (D200). RESUME does not work today either, proven by the live build
+re-running 69 min of finished work on its third attempt, but it CAN be made to work with a small
+config change, now being built and PROVEN by killing a small build and showing a cache hit (D201).
+COMMIT THIS BUILD ONLY WHEN BOTH LAND: proven resume, and the live build's clean in-pipeline rate.
+At the worst rate we have measured its alignment ALONE is 7.10 days, past the ceiling with nothing
+else in the job. Neither is on the critical path; the two cheap builds land first.
 
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
