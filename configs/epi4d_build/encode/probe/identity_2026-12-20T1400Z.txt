@@ -1,0 +1,6 @@
+fir: 162 files
+nibi: 108 files
+solar: 150 files
+fir vs nibi: 108 files in both, 108 equal, 0 differ
+fir vs solar: 150 files in both, 150 equal, 0 differ
+nibi vs solar: 108 files in both, 108 equal, 0 differ
