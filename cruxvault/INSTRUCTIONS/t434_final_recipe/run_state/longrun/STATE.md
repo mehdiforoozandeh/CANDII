@@ -51,22 +51,15 @@ measurement, do not kill it. Probe 30812254: partial read projects about 22 h fo
 inside the limit. Agents: data ab5dcda65e3c7afbd (handed back near context limit), blind
 ac697b1d864d08ba6 (the regression), Fir and Nibi sweeps still out.
 
-## Five traps found today (detail in D181, D185, D188)
-(1) fusion_job.sh:58 fell back to the v1 model share 0.625; FIXED at source to 0.25.
-(2) The signal stage inherits the build's shape: 7 days and 150 GB for under an hour of work.
-(3) The submission script's 7.5 h projection for the never-built experiment is sevenfold wrong.
-(4) A job can exit in 69 s REPORTING SUCCESS when a missing tool is skipped rather than fatal.
-(5) The bit-exactness test was red on ONE COSMETIC KEY that short-circuited the weight comparison;
-    fixed, and under it today's code trains BIT-IDENTICAL weights to the base tree (D189).
-(6) Both /project filesystems are nearly out of FILE COUNT: stage every build to /scratch.
+## Six traps found today (D181, D185, D188, D191, D197, D199, all in LOG.md)
+Each looked like coverage and was not. Standing rule: NO GUARD STAYS RED. Also: never read a
+capability from a listing or from a single submission test; the job history is authoritative.
 
-## THE PROBE LANDED (D194)
-1,238 s per million pairs, single-threaded. The running validation build projects 49.6 h against
-its 7-day limit and FITS with 3.5 days of margin, costing about 50 CPU-h. Both past failures are
-explained and neither was the data: attempt one got a 1-day limit for a 50-hour step; attempt two
-had run at least 50.785 h of a ~50-hour step when the NODE FAILED at 52.382 h, so it was
-essentially finished. IF IT DIES AGAIN, RESUBMIT, DO NOT RESIZE. Median fragment 123 bp against
-36 bp reads, so the short-read hypothesis is measured, not guessed.
+## THE MEASURED RATE (D194, in LOG.md)
+1,238 s per million pairs, single-threaded, PER REPLICATE not per experiment. Both past failures
+of the validation build are explained and neither was the data: one got a 1-day limit for a
+50-hour step, the other had run at least 50.785 h of a ~50-hour step when the NODE FAILED. IF A
+BUILD DIES THAT WAY, RESUBMIT, DO NOT RESIZE. Median fragment 123 bp against 36 bp reads.
 
 ## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE replicate
 Needs 133.2 h of single-threaded merging against a 168 h ceiling. The PI rejected that margin and
