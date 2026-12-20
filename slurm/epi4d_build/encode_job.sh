@@ -5,6 +5,8 @@
 #
 # The task index picks the unit from <unit list> (one unit id per line). The environment is the
 # existing t405 one of the cluster (config keys conda_sh, env_counts, sif); nothing is installed.
+# With EPI4D_GATE=1 the task runs `epi4d build <id> --stage count --gates` (gate (b) and gate (a))
+# on the measurement id at line IDX+1 of <unit list>; its work directory must still exist.
 # With EPI4D_ENV_TAR set (Solar preemptible nodes), a node that lacks the conda tree at the config's
 # path unpacks that tar of the same tree (same absolute path, so no relocation) before it starts.
 set -uo pipefail
@@ -39,6 +41,16 @@ set +u; source "$E4_CONDA_SH" && conda activate "$E4_ENV_COUNTS"; rc=$?; set -u
 [ $rc -eq 0 ] || { echo "encode_job.sh: conda activate $E4_ENV_COUNTS failed" >&2; exit 2; }
 export PYTHONPATH="$KIT/tools" EPI4D_CODE_COMMIT=$(basename "$KIT")
 echo "== epi4d_encode task $IDX job ${SLURM_JOB_ID:-} restart ${SLURM_RESTART_COUNT:-0} host $(hostname) $(date -u +%FT%TZ)"
+if [ "${EPI4D_GATE:-0}" = 1 ]; then  # gate (b) on a kept measurement: <unit list> holds measurement ids
+  MID=$(sed -n "$((IDX + 1))p" "$LIST")
+  STATUS=$(python3 -c "import json;c=json.load(open('$CFG'));print(c.get('status_root') or c['root'])")
+  mkdir -p "$STATUS/gates"
+  python -m epi4d build "$MID" --config "$CFG" --catalogue "$KIT/configs/epi4d_build/encode/catalogue" \
+    --stage count --gates > "$STATUS/gates/$MID.log" 2>&1
+  rc=$?
+  cp "$E4_WORK/$MID/gates.json" "$STATUS/gates/$MID.gates.json" 2>/dev/null
+  echo "== gate $MID rc=$rc $(date -u +%FT%TZ)"; exit $rc
+fi
 python "$KIT/tools/epi4d_build/encode_unit.py" --kit "$KIT" --config "$CFG" \
   --units "$KIT/configs/epi4d_build/encode/units.tsv" --list "$LIST" --index "$IDX" --par "$PAR" \
   ${KEEP:+--keep "$KEEP"}
