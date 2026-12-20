@@ -69,7 +69,11 @@ import h5py
 import numpy as np
 
 TOOLS = Path(__file__).resolve().parents[1]
-for _p in (TOOLS, TOOLS / "t112", TOOLS / "onion_eval"):
+# NOT TOOLS / "onion_eval": that directory holds ladder.py, which shadows the tools/t118 `ladder`
+# package that minicandi.contract imports, and the shadowing breaks any process that resolves
+# imports afresh from this sys.path (a spawned DataLoader worker). Import its modules through the
+# package instead, as `onion_eval.<module>`.
+for _p in (TOOLS, TOOLS / "t112"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
@@ -133,7 +137,7 @@ def chip_mean(vals) -> int:
 
 def fraglen_rows(tables, xcor_root, side_table=None) -> list[dict]:
     """One ext row per measurement of `tables` (module doc, FRAGLEN)."""
-    from signal_from_counts import load_fraglen_table
+    from onion_eval.signal_from_counts import load_fraglen_table
     rows = read_tsv(Path(tables) / "measurements.tsv")
     side = load_fraglen_table(side_table) if side_table else {}
     by_id = {r["measurement_id"]: r for r in rows}

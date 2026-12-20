@@ -6,8 +6,13 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools" / "onion_eval"))
-import apply_rescoring_rules as A  # noqa: E402
+# `tools`, never `tools/onion_eval`: on the package directory itself, `tools/onion_eval/ladder.py`
+# becomes a top-level module named `ladder` and shadows the `tools/t118/ladder` package that
+# `minicandi.contract` imports. pytest imports every test module before it runs any test, so this
+# path outlived the file and killed the spawned DataLoader workers of test_minicandi_train.py.
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+from onion_eval import apply_rescoring_rules as A  # noqa: E402
 
 KEYS = A.KEYS
 

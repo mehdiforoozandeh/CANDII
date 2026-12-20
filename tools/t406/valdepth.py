@@ -26,8 +26,10 @@ import numpy as np
 from scipy.stats import rankdata, spearmanr
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "tools" / "onion_eval"))
-import eic_score as E  # noqa: E402
+# `tools`, not `tools/onion_eval`: the latter puts its ladder.py on sys.path as a top-level
+# `ladder`, which shadows the tools/t118 `ladder` package that minicandi.contract imports.
+sys.path.insert(0, str(REPO / "tools"))
+from onion_eval import eic_score as E  # noqa: E402
 
 M9 = E.MEASURES9
 M8 = [m for m in M9 if m != "msevar"]          # MOESM6 msevar is not reproduced (score_entry.py)

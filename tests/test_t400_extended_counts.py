@@ -16,7 +16,8 @@ import numpy as np
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-for _p in (REPO / "tools", REPO / "tools" / "t112", REPO / "tools" / "onion_eval"):
+# not REPO / "tools" / "onion_eval": its ladder.py shadows the tools/t118 `ladder` package
+for _p in (REPO / "tools", REPO / "tools" / "t112"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
