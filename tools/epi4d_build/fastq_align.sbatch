@@ -29,6 +29,8 @@ OUT=$B/bam/$U.raw.bam; ST=$B/meta/$U.align.txt; L=$B/meta/ledger.d/$U.tsv
 mkdir -p $B/meta/ledger.d $B/dl/$U
 led(){ printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$U" "$1" "$(date -u +%FT%TZ)" "${SLURM_ARRAY_JOB_ID:-0}_${SLURM_ARRAY_TASK_ID:-0}" "$(hostname)" "${2:-}" > $L; }
 trap 'led failed "line $LINENO rc $?"' ERR
+# any other exit (set -u, a signal) while the ledger says running is a failure
+trap '[ "$(cut -f2 $L 2>/dev/null)" = running ] && led failed "exit $?"' EXIT
 echo "start $(date -u) $(hostname) $U $SRX $LAY restart=${SLURM_RESTART_COUNT:-0}"
 if [ -s $OUT ] && [ -s $ST ]; then echo "exists $OUT"; led aligned "exists"; exit 0; fi
 led running
@@ -99,7 +101,7 @@ FPR=$(python3 -c "import json;d=json.load(open('fp.json'))['summary'];print(d['a
 # every trimmed read is one primary record (unmapped included); secondary alignments are not written by bowtie2 -k1
 PRIM=$(samtools view -c -F 0x900 -@ 8 raw.bam)
 [ "$PRIM" -eq "$FPR" ] || { led failed "primary $PRIM != fastp $FPR"; exit 4; }
-{ echo "unit=$U"; echo "srx=$SRX"; echo "layout=$LAY"; echo "files=$N"; cat bt.log; echo "raw_records=$REC";
+{ echo "unit=$U"; echo "srx=$SRX"; echo "layout=$LAY"; echo "runs=$RUNS"; cat bt.log; echo "raw_records=$REC";
   echo "primary_records=$PRIM"; python3 -c "import json;d=json.load(open('fp.json'))['summary'];print('fastp_before_reads=%d fastp_after_reads=%d'%(d['before_filtering']['total_reads'],d['after_filtering']['total_reads']))";
   echo "bam_bytes=$(stat -c %s raw.bam)"; echo "bam_md5=$(md5sum raw.bam | cut -d' ' -f1)"; } > $ST.part
 cp raw.bam $OUT.part; mv $OUT.part $OUT; mv $ST.part $ST
