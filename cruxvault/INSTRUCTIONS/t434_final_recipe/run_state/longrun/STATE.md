@@ -14,30 +14,15 @@ accessibility); mean-matched blend with the neighbour-cell ridge at model share
 `fits` map EMPTY, so D97 holds. Deck 30 slides, verified. Training is DETERMINISTIC at a fixed
 seed. The search run was a TIE; the retrain runs the UNCHANGED configuration.
 
-### THE REGRESSION DISSOLVED, AND REVERSED (D183, D190)
-The organizers' all-45 statistic has been computed on every board run and nobody read it. On it
-recipe v1 placed 2 of 11 and our earlier entry 1 of 11, which looked like a regression. It is not.
-The two Average-filled tracks are BYTE-IDENTICAL in both entries. Paired over the other 43: mean
-+0.186 rank places, MEDIAN EXACTLY 0.00, 95% CI [-0.6535, 1.03] containing zero. On QUALITY v1 is
-AHEAD: median nMSE 0.8124 against 0.8271, median gwcorr 0.6269 against 0.6123. It loses only on a
-coarse discrete rank statistic. THE CAUSE IS A MISSING DEPTH CAP: the earlier entry had a 20 M ChIP
-cap worth -1.09 mean combined rank on the same model and seed, six times our gap and directional
-where ours is not. RECIPE V2 HAS A CAP AND HAS NEVER BEEN SCORED HERE. Say the final recipe is
-unscored, never that the work went backwards. Do NOT stamp the validation row until v2 runs on the
-retrained model. NEVER MIX THE SCALES: the earlier figures carry no Average fills, this pair does.
-
-### The five: ROUTE SETTLED, SPEND NOT APPROVED (D180, D187)
-None is lost. THREE are fetched from the portal (same aligner, version and pipeline generation, and
-they include the two most expensive); TWO are aligned here (2017-2018 generation, different adapter
-trimming). IDENTITY: always the accession the challenge used, never the superseding one. FETCH THE
-UNFILTERED FILE AS SOURCE OF RECORD, since base and both arms come from re-running our filter on it;
-fetch the filtered one too, as a check. A STAGING STEP, NO new workflow code. CORRECTED COST (D193): the three checks removed
-NO experiment. 9,048 reserved and about 5,255 estimated for the four still to approve. The merge
-step SCALES and is the whole wall time, discovered not predicted: the two we align ourselves need
-over 130 h and over 148 h of merging alone, so both go to FIR'S 28-DAY PARTITION, staging to
-/scratch. Only the validation row needs a signal pass (read from expected_measurements in
-build_list.tsv, not assumed). Two fetches fell away: one experiment's reads are live on Nibi
-scratch, the other's were fetched and md5-verified by the running build's own stage step.
+### THE REGRESSION DISSOLVED, AND REVERSED (D183, D190, in LOG.md)
+The organizers' all-45 statistic was computed on every board run and nobody read it. Recipe v1
+placed 2 of 11 and our earlier entry 1 of 11, which looked like a regression and is not. The two
+Average-filled tracks are BYTE-IDENTICAL in both. Paired over the other 43: mean +0.186 rank
+places, MEDIAN 0.00, CI [-0.6535, 1.03]. On QUALITY v1 is AHEAD: median nMSE 0.8124 against
+0.8271, median gwcorr 0.6269 against 0.6123; it loses only on a coarse discrete rank. CAUSE: the
+earlier entry had a 20 M ChIP depth cap worth -1.09 mean combined rank on the same model and seed.
+RECIPE V2 HAS A CAP AND IS UNSCORED HERE. Never say the work went backwards. Do not stamp the
+validation row until v2 runs on the retrained model. Never mix the two scales (fills vs no fills).
 
 ### THE FIVE ARE NAMED (D186, in LOG.md)
 C02M02 ENCSR191FOV, C15M02 ENCSR269SIA, C18M02 ENCSR275ICP, C24M02 ENCSR921NMD, C50M02 ENCSR437AYW
