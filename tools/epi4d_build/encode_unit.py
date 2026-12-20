@@ -16,6 +16,13 @@ the step tables, and its kept reads are deleted; a measurement that is not done 
 empty work directory (storage budget of BUILD_PLAN.md section 5), unless
 its id is in `--keep` (the gate (b) sample). The input BAMs of the unit that are still on disk are
 deleted when the unit ends, done or not.
+
+Second pass (the pending rows, `encode_pending.py units`; `--catalogue` names its catalogue) adds
+two control kinds. `control_reprep`: a control that another unit counts; only its prep runs here,
+for the ctlmix views of the members. `control_count`: a control whose ChIP-seq users were built in
+other units, maybe on other clusters; each user without a prep meta.json in this work directory gets
+one that holds only its `fraglen`, read from `--fraglens` (the `fraglen` of the user's store
+meta.json, collected from every cluster), and then the control runs `--stage all`.
 """
 from __future__ import annotations
 
@@ -80,6 +87,55 @@ def fresh(cfg: dict, mid: str) -> None:
     shutil.rmtree(Path(cfg["reads"]) / mid, ignore_errors=True)
 
 
+def count_control(root, cfg, a, cat, uid, ctl, build, common, log) -> int:
+    """A `control_count` unit: stage the users' fraglen, then `--stage all` of the control."""
+    sys.path.insert(0, f"{a.kit}/tools")
+    from epi4d import catalogue as _cat
+    users = _cat.load(cat).users(ctl)
+    fl = {}
+    if a.fraglens:
+        with open(a.fraglens, newline="") as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                if r["fraglen"] not in ("", "None"):
+                    fl[r["measurement_id"]] = (int(float(r["fraglen"])), r.get("cluster", ""))
+    work = Path(cfg["work"])
+    missing = []
+    for u in users:
+        if (work / u / "meta.json").exists():
+            continue
+        if u not in fl:
+            missing.append(u)
+            continue
+        (work / u).mkdir(parents=True, exist_ok=True)
+        (work / u / "meta.json").write_text(json.dumps(
+            {"fraglen": fl[u][0], "staged_from": f"store meta.json on {fl[u][1]}"}) + "\n")
+    ok = False
+    if missing:
+        print(f"unit {uid}: {len(missing)} of {len(users)} users have no fraglen: "
+              f"{','.join(missing)}", flush=True)
+        marker(root, ctl, False, -1, 0, "users without fraglen")
+    elif is_done(root, cfg, ctl):
+        ok = True
+    else:
+        fresh(cfg, ctl)
+        rc, wall = sh(build + [ctl] + common + ["--stage", "all"], log)
+        ok = rc == 0
+        marker(root, ctl, ok, rc, wall, "all")
+        if ok:
+            reduce_work(cfg, ctl)
+    dl = Path(cfg["dl"])
+    with open(Path(cat) / "inputs.tsv", newline="") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if r["unit_id"] == ctl:
+                for p in (dl / r["file"], dl / (r["file"] + ".md5ok"), dl / (r["file"] + ".part")):
+                    p.unlink(missing_ok=True)
+    (root / "status" / "units" / f"{uid}.{'done' if ok else 'fail'}").write_text(
+        json.dumps({"results": {ctl: ok}, "users": len(users), "missing_fraglen": missing,
+                    "host": socket.gethostname()}) + "\n")
+    print(f"unit {uid} {'done' if ok else 'FAILED'}", flush=True)
+    return 0 if ok else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--kit", required=True)
@@ -89,10 +145,13 @@ def main(argv=None) -> int:
     ap.add_argument("--index", type=int, required=True)
     ap.add_argument("--par", type=int, default=3)
     ap.add_argument("--keep", default="")
+    ap.add_argument("--catalogue", default="configs/epi4d_build/encode/catalogue",
+                    help="catalogue directory, relative to the kit")
+    ap.add_argument("--fraglens", default="", help="TSV measurement_id, fraglen, cluster")
     a = ap.parse_args(argv)
     cfg = json.load(open(a.config))
     root = Path(cfg.get("status_root") or cfg["root"])  # shared storage: markers and logs
-    cat = f"{a.kit}/configs/epi4d_build/encode/catalogue"
+    cat = f"{a.kit}/{a.catalogue}"
     ids = [x.strip() for x in open(a.list) if x.strip()]
     uid = ids[a.index]
     with open(a.units, newline="") as f:
@@ -112,11 +171,13 @@ def main(argv=None) -> int:
     for s in ("done", "fail"):
         (root / "status" / "units" / f"{uid}.{s}").unlink(missing_ok=True)
 
+    if kind == "control_count":
+        return count_control(root, cfg, a, cat, uid, ctl, build, common, log)
     ok_ctl = True
     ctl_reads = [Path(cfg["reads"]) / ctl / "base.tagAlign.gz"] if ctl else []
     if ctl and not is_done(root, cfg, ctl + ".prep", ctl_reads):
         fresh(cfg, ctl)
-        if kind == "control_built":
+        if kind in ("control_built", "control_reprep"):
             rc, wall = sh(build + [ctl] + common + ["--stage", "prep"], log)
         else:
             rc, wall = sh([py, f"{a.kit}/slurm/epi4d/submit.py", "prep-control", ctl] + common, log)
@@ -152,7 +213,7 @@ def main(argv=None) -> int:
     elif ctl and kind == "control_built":
         marker(root, ctl, False, -1, 0, "control prep failed")
         results[ctl] = False
-    if ctl and all(results.values()):
+    if ctl and all(results.values()) and ok_ctl:
         if ctl not in keep:
             reduce_work(cfg, ctl)
     # the unit's BAMs that are still on disk (a failed prep leaves them)

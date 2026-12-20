@@ -1,0 +1,31 @@
+measurement_id	uid	source	assay	reason
+ENCODE.ENCSR012LAX.pooled	ENCODE|ENCSR012LAX	ENCODE	control	no ENCODE GRCh38 analysis with a released filtered BAM
+ENCODE.ENCSR041UZZ.pooled	ENCODE|ENCSR041UZZ	ENCODE	H3K27ac	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR255SDP.pooled	ENCODE|ENCSR255SDP	ENCODE	control	no ENCODE GRCh38 analysis with a released filtered BAM
+ENCODE.ENCSR313GUP.pooled	ENCODE|ENCSR313GUP	ENCODE	H3K36me3	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR314BEX.pooled	ENCODE|ENCSR314BEX	ENCODE	H3K27ac	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR315IRO.pooled	ENCODE|ENCSR315IRO	ENCODE	H3K27ac	our_filter needs the unfiltered BAM; none released for replicates [(1,), (2,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR324JDC.pooled	ENCODE|ENCSR324JDC	ENCODE	H3K27ac	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR336PTS.pooled	ENCODE|ENCSR336PTS	ENCODE	CTCF	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR354HOM.pooled	ENCODE|ENCSR354HOM	ENCODE	control	no ENCODE GRCh38 analysis with a released filtered BAM
+ENCODE.ENCSR374OSU.pooled	ENCODE|ENCSR374OSU	ENCODE	H3K27me3	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR399JUL.pooled	ENCODE|ENCSR399JUL	ENCODE	control	no ENCODE GRCh38 analysis with a released filtered BAM
+ENCODE.ENCSR545PPX.pooled	ENCODE|ENCSR545PPX	ENCODE	control	no ENCODE GRCh38 analysis with a released filtered BAM
+ENCODE.ENCSR568EZU.pooled	ENCODE|ENCSR568EZU	ENCODE	H3K9me3	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR620AZM.pooled	ENCODE|ENCSR620AZM	ENCODE	H3K27ac	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR666TFS.pooled	ENCODE|ENCSR666TFS	ENCODE	H3K27ac	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR726WVB.pooled	ENCODE|ENCSR726WVB	ENCODE	H3K27ac	our_filter needs the unfiltered BAM; none released for replicates [(1,), (2,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR747HAM.pooled	ENCODE|ENCSR747HAM	ENCODE	H3K27ac	our_filter needs the unfiltered BAM; none released for replicates [(1,), (2,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR770OIC.pooled	ENCODE|ENCSR770OIC	ENCODE	control	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR780OZE.pooled	ENCODE|ENCSR780OZE	ENCODE	CTCF	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR850YHJ.pooled	ENCODE|ENCSR850YHJ	ENCODE	DNase-seq	no released GRCh38 BAM
+ENCODE.ENCSR883QMZ.pooled	ENCODE|ENCSR883QMZ	ENCODE	H3K4me3	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR892HPQ.pooled	ENCODE|ENCSR892HPQ	ENCODE	H3K27ac	our_filter needs the unfiltered BAM; none released for replicates [(1,), (2,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR931WLE.pooled	ENCODE|ENCSR931WLE	ENCODE	H3K27ac	our_filter needs the unfiltered BAM; none released for replicates [(1,), (2,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR941WHT.pooled	ENCODE|ENCSR941WHT	ENCODE	H3K27me3	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR957UQS.pooled	ENCODE|ENCSR957UQS	ENCODE	H3K4me3	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR957XEV.pooled	ENCODE|ENCSR957XEV	ENCODE	H3K4me3	our_filter needs the unfiltered BAM; none released for replicates [(1,), (2,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR962AKF.pooled	ENCODE|ENCSR962AKF	ENCODE	H3K4me3	our_filter needs the unfiltered BAM; none released for replicates [(1,), (2,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR966QUX.pooled	ENCODE|ENCSR966QUX	ENCODE	H3K4me3	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR971ETA.pooled	ENCODE|ENCSR971ETA	ENCODE	H3K27ac	our_filter needs the unfiltered BAM; none released for replicates [(1,)] of ENCODE4 v1.7.0 GRCh38
+ENCODE.ENCSR974EGY.pooled	ENCODE|ENCSR974EGY	ENCODE	H3K9me3	our_filter needs the unfiltered BAM; none released for replicates [(1,), (2,)] of ENCODE4 v1.7.0 GRCh38
