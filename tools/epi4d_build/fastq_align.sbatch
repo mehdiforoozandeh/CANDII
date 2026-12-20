@@ -30,7 +30,7 @@ mkdir -p $B/meta/ledger.d $B/dl/$U
 led(){ printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$U" "$1" "$(date -u +%FT%TZ)" "${SLURM_ARRAY_JOB_ID:-0}_${SLURM_ARRAY_TASK_ID:-0}" "$(hostname)" "${2:-}" > $L; }
 trap 'led failed "line $LINENO rc $?"' ERR
 # any other exit (set -u, a signal) while the ledger says running is a failure
-trap '[ "$(cut -f2 $L 2>/dev/null)" = running ] && led failed "exit $?"' EXIT
+trap 'rc=$?; [ "$(cut -f2 $L 2>/dev/null)" = running ] && led failed "exit $rc"; rm -rf ${SLURM_TMPDIR:-/nonexistent}/$U' EXIT
 echo "start $(date -u) $(hostname) $U $SRX $LAY restart=${SLURM_RESTART_COUNT:-0}"
 if [ -s $OUT ] && [ -s $ST ]; then echo "exists $OUT"; led aligned "exists"; exit 0; fi
 led running
