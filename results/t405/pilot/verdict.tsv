@@ -1,0 +1,8 @@
+rule	value	limit	fires
+1 control pairs passing (Pearson part, ruling 49)	10 of 10	fewer than 8	no
+2 QC fail share (source detection; background ratio recorded only, ruling 45)	24 of 90 = 26.7%	above 36%	no
+3 route C for a stream failure	0 of 90 (16 route C, all "no route B result yet")	above 25%	no
+4 recipe time with mask and mate-aware step, max	634 s (median 441 s)	975 s	no
+5 count track size, max	0.131 GB (median 0.060 GB)	0.5 GB	no
+verdict	no stop rule fires; full conversion approved by ruling 46		
+note	decoded reads over N outside 0.98-1.02 on 15 of 90 (0.923-1.122; 12 PE with L 150-151 or 75-76, 2 SE with L above L0)	per-track check, not a stop rule	
