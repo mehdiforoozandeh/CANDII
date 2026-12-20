@@ -10,7 +10,7 @@ Inputs (configs/epi4d_build/inputs/, provenance in inputs/README.md):
                                          equal evidence/tables/R6_chipatlas_in_scope_experiments.tsv.gz, asserted)
   measurement_dates.tsv.gz               Max's sprint 28 ENCODE + EpiATLAS pool with dates (12,140 rows)
   leak_targets.tsv.gz                    ENCODE experiment and GEO sample ids of the Enformer and Borzoi target lists
-  ena_filereport_replacements.tsv        ENA run metadata of tracks that enter the kept list in this redraw
+  ena_run_metadata_c1.tsv                ENA run metadata (portal search) of route G tracks and tracks with no read length
 Repo tables: the survey (BigDataSet-Dec01/metadata/1_survey_all_experiments.tsv.gz), the R6 tables, and
 conversion_check/results/fresh2_kept_readlength.tsv (ENA layout, mean read length, Mint-ChIP-seq text flag).
 
@@ -231,20 +231,31 @@ def main():
     k['date'] = k.date.dt.strftime('%Y-%m-%d')
     k['band_r6'] = cs.set_index('exp_id').band.reindex(k.exp_id).values
     k['kept_r6'] = cs.set_index('exp_id').kept.reindex(k.exp_id).astype(bool).values
-    # replacements: ENA metadata from the batched filereport pass (inputs/ena_filereport_replacements.tsv)
-    rep_path = os.path.join(INP, 'ena_filereport_replacements.tsv')
+    # ENA run metadata of this step (one batched portal search, inputs/ena_run_metadata_c1.tsv): route G tracks, kept
+    # tracks with no read length in fresh2_kept_readlength, and any track that enters the kept list in this redraw
     new_ids = set(k.exp_id[~k.kept_r6])
-    if new_ids and os.path.exists(rep_path):
-        fr = pd.read_csv(rep_path, sep='\t')
-        fr = fr[fr.experiment_accession.isin(new_ids)]
-        fr['rl'] = fr.base_count / fr.read_count / np.where(fr.library_layout == 'PAIRED', 2, 1)
-        fr['var'] = (fr.base_count % fr.read_count) != 0
-        g = fr.groupby('experiment_accession').agg(lay=('library_layout', 'first'), rl=('rl', 'mean'), var=('var', 'max'))
-        m = k.exp_id.isin(g.index)
-        k.loc[m, 'layout'] = g.lay.reindex(k.exp_id[m]).values
-        k.loc[m, 'layout_source'] = 'ENA filereport (this step)'
-        k.loc[m, 'read_length_ena_mean'] = g.rl.reindex(k.exp_id[m]).round(3).values
-        k.loc[m, 'variable_read_length'] = g['var'].reindex(k.exp_id[m]).astype(int).values
+    k['ena_fastq_public'] = (rl.runs_with_reads.reindex(k.exp_id).fillna(0) > 0).astype(int).values
+    k['note'] = ''
+    fr = pd.read_csv(os.path.join(INP, 'ena_run_metadata_c1.tsv'), sep='\t')
+    missing = (new_ids | set(k.exp_id[k.route == 'G']) | set(k.exp_id[k.read_length_ena_mean.isna()])) - set(fr.experiment_accession)
+    assert not missing, ('run the ENA pass for', sorted(missing))
+    fr = fr[fr.experiment_accession.isin(set(k.exp_id))]
+    pos = fr.read_count > 0
+    fr['rl'] = np.where(pos, fr.base_count / fr.read_count.where(pos, 1) / np.where(fr.library_layout == 'PAIRED', 2, 1), np.nan)
+    fr['var'] = pos & ((fr.base_count % fr.read_count.where(pos, 1)) != 0)
+    g = fr.groupby('experiment_accession').agg(lay=('library_layout', 'first'), rl=('rl', 'mean'), var=('var', 'max'),
+                                               pub=('read_count', lambda v: int((v > 0).any())))
+    m = k.exp_id.isin(g.index)
+    k.loc[m, 'layout'] = g.lay.reindex(k.exp_id[m]).values
+    k.loc[m, 'layout_source'] = 'ENA portal search (this step)'
+    k.loc[m, 'read_length_ena_mean'] = g.rl.reindex(k.exp_id[m]).round(3).values
+    k.loc[m, 'variable_read_length'] = g['var'].reindex(k.exp_id[m]).astype(int).values
+    k.loc[m, 'ena_fastq_public'] = g.pub.reindex(k.exp_id[m]).values
+    nofq = (k.ena_fastq_public == 0)
+    k.loc[nofq & (k.route == 'F'), 'note'] = 'ENA lists the run with 0 reads: no stream (d by route C); no read length in ChIP-Atlas or ENA'
+    k.loc[nofq & (k.route == 'G'), 'note'] = 'ENA lists the run with 0 reads: FASTQ route cannot run'
+    bad = k.exp_id.isin(new_ids) & (k.variable_read_length == 1)
+    assert not bad.any(), ('a new entry has variable read length; check agent row al', sorted(k.exp_id[bad]))
     # controls <-> ChIP experiments: ChIP-Atlas calls peaks with no control (R1 section 2), so it records no pairing.
     # Pair inside the exact cell state (agent row k): same layout first, then the nearest read length, then the
     # nearest SRX number (experiments deposited together), then the smaller id.
@@ -273,7 +284,7 @@ def main():
     k.loc[m, 'chip_srxs_naming_it'] = k.loc[m, 'srx'].map(naming).fillna('').values
     cols = ['srx', 'route', 'assay', 'state_id', 'state', 'cell_key', 'cell_type', 'study', 'condition', 'gsm', 'runs', 'date',
             'band_r6', 'band', 'kept_r6', 'layout', 'layout_source', 'read_length_listed', 'read_length_ena_mean', 'variable_read_length',
-            'reads', 'input_control_srx', 'all_controls_of_state', 'chip_srxs_naming_it', 'd_from_chip_srx']
+            'reads', 'ena_fastq_public', 'note', 'input_control_srx', 'all_controls_of_state', 'chip_srxs_naming_it', 'd_from_chip_srx']
     k = k.rename(columns={})[cols].sort_values(['route', 'state_id', 'assay', 'srx'])
     k['kept_r6'] = k.kept_r6.astype(int)
     k.to_csv(os.path.join(OUT, 'build_list_chipatlas.tsv'), sep='\t', index=False)
@@ -324,7 +335,7 @@ def main():
     # ---------------------------------------------------------------- counts.tsv (CAM terms) and per-assay testable status
     def cam(df, unitcol):
         nc = df[df.assay != 'control']
-        return dict(units=df[unitcol].nunique(), assay_types=nc.assay.nunique(), measurements=len(df), controls=int((df.assay == 'control').sum()))
+        return dict(units=df[unitcol].nunique(), cell_type_names_exact=df.cell_key.nunique(), assay_types=nc.assay.nunique(), measurements=len(df), controls=int((df.assay == 'control').sum()))
 
     def table(ep, ca):
         rows = []
