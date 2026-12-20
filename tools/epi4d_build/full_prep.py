@@ -1,5 +1,6 @@
 """Full-scale conversion (step F3), job list of one batch on one cluster: every route-F track of the build list
-whose bigWig is in this cluster's mirror, whose fragment length d is final, and that has no QC sidecar yet.
+whose bigWig is in this cluster's mirror, whose fragment length d is final, that has no QC sidecar yet, and
+that no earlier batch listed (--retry lists those again, for failed tasks).
 
 usage: full_prep.py BUILD_LIST.tsv D_TABLE.tsv MIRROR_DIR CLUSTER WORKDIR BATCH [--done-dirs D1,D2] [--max N]
 
@@ -19,6 +20,7 @@ for k in ("build_list", "d_table", "mirror", "cluster", "workdir", "batch"):
     ap.add_argument(k)
 ap.add_argument("--done-dirs", default="")
 ap.add_argument("--max", type=int, default=0)
+ap.add_argument("--retry", action="store_true", help="also list tracks of earlier batches that have no QC sidecar")
 a = ap.parse_args()
 B = pd.read_csv(a.build_list, sep="\t", dtype={"srx": str, "d_from_chip_srx": str})
 B = B[B.route == "F"]
@@ -29,6 +31,9 @@ done = set()
 for d in [x for x in a.done_dirs.split(",") if x] + [f"{a.workdir}/out"]:
     if os.path.isdir(d):
         done |= {f[:-8] for f in os.listdir(d) if f.endswith(".qc.json")}
+ja = f"{a.workdir}/jobs_all.tsv"
+if not a.retry and os.path.exists(ja):     # a track of an earlier batch may still be queued: never list it twice
+    done |= set(pd.read_csv(ja, sep="\t", dtype={"srx": str}).srx)
 lay = {"SINGLE": "SE", "PAIRED": "PE"}
 rows, wait, nobw = [], 0, 0
 for r in B.itertuples():
@@ -52,7 +57,6 @@ os.makedirs(f"{a.workdir}/lists", exist_ok=True)
 if len(O):
     O[["srx", "assay", "layout", "read_length", "d", "d_route"]].to_csv(f"{a.workdir}/lists/{a.batch}.txt", sep=" ",
                                                                      index=False, header=False)
-    ja = f"{a.workdir}/jobs_all.tsv"
     O.to_csv(ja, sep="\t", index=False, mode="a", header=not os.path.exists(ja))
 print(f"route F listed {len(B)}; in this mirror {len(have & set(B.srx))}; done {len(done & set(B.srx))}; "
       f"no bigWig here {nobw}; waiting for d {wait}; batch {a.batch}: {len(O)}")
