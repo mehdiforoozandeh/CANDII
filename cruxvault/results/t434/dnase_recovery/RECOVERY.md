@@ -144,3 +144,42 @@ cost is accepted and is on the record here. What softens it: the control filter 
 ChIP-seq and the recovery acts on accessibility, so the two remain partly separable after the
 fact by looking at the assay groups apart. The 15 corrected rows are a third, smaller term and
 are not separable this way.
+
+## The build script's own time projection is wrong for these experiments, by sevenfold
+
+When it submits the never-built validation accessibility experiment, the build script prints
+"288.2 M reads, projected 7.5 h" and would give the job a 1-day limit by default. The merge step
+of that experiment then ran over 50 hours, twice, without finishing. The first attempt took that
+default and timed out; the second got 7 days and died of a node fault at 52.382 hours.
+
+**Do not take that projection for a short-read accessibility experiment.** The projection is
+driven by read count, and these libraries are 36 bp paired reads, which makes the single-threaded
+pairing step far slower per read than the projection assumes. Override the limit explicitly.
+Every attempt built on the projection was going to fail however many times it was retried, which
+is why the next attempt is a different shape rather than another throw of the same dice.
+
+## The duplicate-marking failure had a named cause and a fix already in our code
+
+The largest of these experiments died four times in duplicate marking with "GC overhead limit
+exceeded". That is Java heap exhaustion, not the operating system killing the job: the logs
+record no kill, and the peak resident memory was well under the job's allocation. The pipeline
+sets that stage's heap from the job's memory request, and the default gives it 12 GB against a
+billion-read library; it read 308 million records and then thrashed.
+
+`tools/onion_data/fastq_dnase.py` already documents and implements the fix, written against this
+very experiment: a job requesting at least 150 GB makes the pipeline choose a larger profile for
+that stage, 65 GB with a 58 GB heap. That path had never been exercised on it.
+
+**Size only that experiment this way.** These clusters bill memory as cores, so a 150 GB request
+is charged like roughly 38 cores whatever it uses. The other experiments in this group failed on
+time, not memory, and the ordinary 62.5 GB shape bills about 16. A job sized for another
+experiment's failure mode costs two and a half times as much and fixes nothing.
+
+Related: the signal pass inherits whatever memory and wall time the build submission is given.
+Historically it completes in 18 minutes to about an hour at the ordinary shape. Giving it the
+build's 7-day, 150 GB shape reserves about 6,384 CPU-h for under an hour of work. Set its shape
+separately.
+
+The validation build submitted on 2026-12-20 carries the oversized shape for both stages, because
+it went out before this was understood. Its reservation is not a measurement of what that build
+needs.
