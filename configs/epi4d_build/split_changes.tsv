@@ -1,0 +1,8 @@
+date	source	exp_id	assay	split_r6	split_new	reason
+2026-12-20	ChIP-Atlas	SRX4001798	POLR2A	validation	removed	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+2026-12-20	ChIP-Atlas	SRX4001802	POLR2A	validation	removed	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+2026-12-20	ChIP-Atlas	SRX4001804	POLR2A	validation	removed	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+2026-12-20	ChIP-Atlas	SRX9350344	H3K4me1	test	removed	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+2026-12-20	ChIP-Atlas	SRX9350345	H3K4me3	test	removed	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+2026-12-20	ChIP-Atlas	SRX9350346	H3K27ac	test	removed	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+2026-12-20	ChIP-Atlas	SRX9350347	CTCF	test	removed	cell state below the scope rule after the removals above (3+ non-control panel assays)

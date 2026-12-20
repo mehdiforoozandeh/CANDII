@@ -51,3 +51,12 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 ## 2026-12-13 -- EIC blind entries may use each blind experiment's recorded processing (PI ruling)
 - PI ruling, agreed with Max: an EIC blind entry may use each blind experiment's recorded processing metadata (run type, depth, fragment length, deduplication, read length). Reason: the organizers would have released these covariates to any entrant who asked; they were unpublished only because no one thought them important.
 - This replaces the t406 fair-protocol rule "no target's own metadata" (`tools/t406/fair_protocol.py`, class-typical covariates). The other fairness rules stand: EIC data only (plus augmentation and synthetic data), choose on validation, one blind score per passing fix.
+
+## 2026-12-20 -- Epi4D build step C1 (catalogue, split redraw)
+
+| choice | options | reason |
+|---|---|---|
+| Redraw from the R6 per-experiment table plus Max's dates table, after asserting that the R6 scope and cap are reproduced exactly | rerun three_source_split.py from the raw survey, GEO dates and experimentList | Same rules and code (contrast_cap copied verbatim); the assert proves the inputs equal R6; minutes instead of re-fetching 390 MB |
+| Removals (row al, Mint-ChIP-seq, leaks) leave the pool before scope and cap are applied again, so a capped group can refill and a state can fall below scope | remove after the cap (no refill) | VISION section 4: "the build plan applies the drop before it redraws the split, so the redraw applies the scope rule" |
+| Leak joins: ENCODE accession join (EpiATLAS through the survey read-set component) and GEO sample join (ChIP-Atlas), against Enformer and Borzoi targets; a validation or test hit leaves the pool | flag only | A hit is not prospective (VISION section 12); there were 0 hits, so the choice changed nothing |
+| ChIP-Atlas records no control per ChIP experiment (peaks are called with no control). A ChIP track's input control and a control's d source are paired inside the exact cell state: same layout, then nearest read length, then nearest SRX number, then smaller id | median d of the state; no pairing | Ruling 30 says "its ChIP experiment" (singular); agent row k already ties controls to states by exact match |

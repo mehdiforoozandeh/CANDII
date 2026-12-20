@@ -1,0 +1,8 @@
+source	id	assay	state	band	reason
+ChIP-Atlas	SRX4001798	POLR2A	macrophages | PRJNA401748 | mdm mock	validation	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+ChIP-Atlas	SRX4001802	POLR2A	macrophages | PRJNA401748 | dns1 mdm	validation	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+ChIP-Atlas	SRX4001804	POLR2A	macrophages | PRJNA401748 | ifnb mdm	validation	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+ChIP-Atlas	SRX9350344	H3K4me1	hepg2 | PRJNA486548 | g2	test	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+ChIP-Atlas	SRX9350345	H3K4me3	hepg2 | PRJNA486548 | g2	test	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+ChIP-Atlas	SRX9350346	H3K27ac	hepg2 | PRJNA486548 | g2	test	agent row al: runs of strongly variable read length (mean read length >5% off the listed length)
+ChIP-Atlas	SRX9350347	CTCF	hepg2 | PRJNA486548 | g2	test	cell state below the scope rule after the removals above (3+ non-control panel assays)

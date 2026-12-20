@@ -1,0 +1,39 @@
+{
+ "cp2": {
+  "split_totals": {
+   "train": "7376 (R6 7376, +0.000%)",
+   "validation": "1993 (R6 1996, -0.150%)",
+   "test": "7762 (R6 7766, -0.052%)"
+  },
+  "any_total_moves_over_5pct": false,
+  "assays_changing_testable_status": []
+ },
+ "leak": {
+  "ENCODE + EpiATLAS train: experiments in a target list": 2415,
+  "ENCODE + EpiATLAS validation: experiments in a target list": 0,
+  "ENCODE + EpiATLAS test: experiments in a target list": 0,
+  "ENCODE + EpiATLAS undated: experiments in a target list": 76,
+  "ChIP-Atlas train: experiments in a target list": 0,
+  "ChIP-Atlas validation: experiments in a target list": 0,
+  "ChIP-Atlas test: experiments in a target list": 0,
+  "ChIP-Atlas undated: experiments in a target list": 0,
+  "ENCODE + EpiATLAS validation/test with a date before 2018-07-12 (date fallback)": 0,
+  "Borzoi CATlas snATAC targets (222) and FANTOM5/recount3: no ENCODE or GEO id; ChIP-Atlas single-cell libraries are out of scope": "not joinable"
+ },
+ "removed_by_reason": {
+  "agent row al: runs of strongly variable read length (mean read length >5% off the listed length)": 6,
+  "cell state below the scope rule after the removals above (3+ non-control panel assays)": 1
+ },
+ "chipatlas_kept_by_route": {
+  "F": 10934,
+  "G": 225
+ },
+ "chipatlas_new_entries": [],
+ "controls_without_chip_in_state": 0,
+ "chip_without_control_in_state": 4700,
+ "log": [
+  "step 1: R6 reproduced: ChIP-Atlas kept 11166 ; ENCODE + EpiATLAS kept {'test': 1320, 'train': 4051, 'validation': 601}",
+  "step 2: Mint-ChIP-seq experiments among the 12,255 in scope: 0 []",
+  "step 3: leak joins {\"ENCODE + EpiATLAS train: experiments in a target list\": 2415, \"ENCODE + EpiATLAS validation: experiments in a target list\": 0, \"ENCODE + EpiATLAS test: experiments in a target list\": 0, \"ENCODE + EpiATLAS undated: experiments in a target list\": 76, \"ChIP-Atlas train: experiments in a target list\": 0, \"ChIP-Atlas validation: experiments in a target list\": 0, \"ChIP-Atlas test: experiments in a target list\": 0, \"ChIP-Atlas undated: experiments in a target list\": 0, \"ENCODE + EpiATLAS validation/test with a date before 2018-07-12 (date fallback)\": 0, \"Borzoi CATlas snATAC targets (222) and FANTOM5/recount3: no ENCODE or GEO id; ChIP-Atlas single-cell libraries are out of scope\": \"not joinable\"}"
+ ]
+}
