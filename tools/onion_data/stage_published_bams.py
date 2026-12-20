@@ -222,6 +222,45 @@ def plan(rows, assembly, pipeline_version, status="released") -> list[dict]:
     return out
 
 
+def plan_explicit(rows, filtered, unfiltered, assembly) -> list[dict]:
+    """One replicate from NAMED files, for a row whose catalog holds several pairs of the same
+    pipeline (ENCSR191FOV: the filtered ENCFF730MFU has two unfiltered parents on different
+    flowcells, ENCFF013QBP and ENCFF482VGY; diagnosis in the reproduction report, section 6).
+    Every named file must be a GRCh38 BAM of this experiment, of the right output type, and of
+    one biological replicate."""
+    by = {r["file"]: r for r in rows}
+    want = [(filtered, FILTERED)] + [(u, UNFILTERED) for u in unfiltered]
+    for acc, ot in want:
+        r = by.get(acc)
+        if r is None or r["file_format"] != "bam" or r["assembly"] != assembly \
+                or r["output_type"] != ot:
+            die(f"{acc}: not a {assembly} '{ot}' BAM of this experiment in the catalog")
+    bios = {by[a]["bio_reps"] for a, _ in want}
+    if len(bios) != 1:
+        die(f"named files span biological replicates {sorted(bios)}; one replicate only")
+    bio = bios.pop()
+    fil = by[filtered]
+    return [{"rep": 1, "bio_rep": int(bio), "filtered": fil, "unfiltered": by[unfiltered[0]],
+             "unfiltered_parts": [by[u] for u in unfiltered],
+             "published_qc": published_qc(fil), **replicate_facts(rows, bio)}]
+
+
+def merge_parts(parts, out_bam):
+    """samtools merge -n of name-sorted parts (the DNase filter reads a name-sorted BAM). Refuses
+    unless every part's header says SO:queryname."""
+    for b in parts:
+        h = subprocess.run(["samtools", "view", "-H", str(b)], capture_output=True, text=True)
+        hd = [l for l in h.stdout.splitlines() if l.startswith("@HD")]
+        if not hd or "SO:queryname" not in hd[0]:
+            die(f"{b}: header {hd[:1]} is not SO:queryname; a name-sorted merge would be wrong")
+    tmp = Path(str(out_bam) + ".tmp")
+    p = subprocess.run(["samtools", "merge", "-n", "-f", "-@", "4", str(tmp), *map(str, parts)],
+                       capture_output=True, text=True)
+    if p.returncode != 0:
+        die(f"samtools merge -n failed rc={p.returncode}: {p.stderr.strip()[:300]}")
+    tmp.rename(out_bam)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--build-list", required=True)
@@ -238,6 +277,12 @@ def main(argv=None):
                    help="catalog status of the files to stage. 'archived' only by PI ruling: the "
                         "named experiment's own 2018 ENCODE3 alignments (D249, D250), whose "
                         "catalog pipeline_version is empty, so pass --pipeline-version ''")
+    p.add_argument("--filtered-file", default=None, metavar="ENCFF",
+                   help="one-replicate rows only: name the filtered alignment, with "
+                        "--unfiltered-files, instead of picking by pipeline version")
+    p.add_argument("--unfiltered-files", default=None, metavar="ENCFF[,ENCFF]",
+                   help="its unfiltered parent(s); two or more are merged (samtools merge -n) "
+                        "into rep1.unfiltered.bam")
     p.add_argument("--dry-run", action="store_true", help="print the plan; download nothing")
     p.add_argument("--force", action="store_true", help="restage over an existing ALIGN_DONE")
     p.add_argument("--substitute-experiment", default=None, metavar="ENCSRxxxxxx",
@@ -267,16 +312,24 @@ def main(argv=None):
                 "--substitution-difference. A substitution that does not say why it is the same "
                 "track, and what differs, is not reviewable a year from now.")
         log(f"SUBSTITUTION: the build list names {exp}; taking alignments from {src_exp}")
-    reps = plan(read_catalog(a.catalog, src_exp), a.assembly, a.pipeline_version, a.file_status)
-    total = sum(int(r[k]["file_size"]) for r in reps for k in ("unfiltered", "filtered"))
+    if bool(a.filtered_file) != bool(a.unfiltered_files):
+        die("--filtered-file and --unfiltered-files go together")
+    if a.filtered_file:
+        reps = plan_explicit(read_catalog(a.catalog, src_exp), a.filtered_file,
+                             a.unfiltered_files.split(","), a.assembly)
+    else:
+        reps = plan(read_catalog(a.catalog, src_exp), a.assembly, a.pipeline_version,
+                    a.file_status)
+    total = sum(int(r["filtered"]["file_size"]) + sum(int(u["file_size"]) for u in
+                (r.get("unfiltered_parts") or [r["unfiltered"]])) for r in reps)
     log(f"{exp} row {a.row}: {len(reps)} replicate(s), {total / 2**30:.1f} GiB into {out}")
     for r in reps:
         log(f"  rep{r['rep']} (bio_rep {r['bio_rep']}, "
             f"{'paired-ended' if r['paired_end'] else 'single-ended'} by catalog, "
             f"{r['pe_pairs']} pe pair file(s), {r['se_fastqs']} se file(s), "
             f"{r['read_length']} bp): "
-            f"unfiltered {r['unfiltered']['file']} "
-            f"{int(r['unfiltered']['file_size']) / 2**30:.2f} GiB, "
+            f"unfiltered {'+'.join(u['file'] for u in (r.get('unfiltered_parts') or [r['unfiltered']]))} "
+            f"{sum(int(u['file_size']) for u in (r.get('unfiltered_parts') or [r['unfiltered']])) / 2**30:.2f} GiB, "
             f"filtered {r['filtered']['file']} "
             f"{int(r['filtered']['file_size']) / 2**30:.2f} GiB, "
             f"published frag_len {r['published_qc']['frag_len'] or 'none'}")
@@ -296,15 +349,28 @@ def main(argv=None):
             f.unlink()
             log(f"removed the previous {stale}; this run now owns {out}")
 
-    items = []
+    items, merges = [], []
     for r in reps:
-        for kind in ("unfiltered", "filtered"):
-            f = r[kind]
-            items.append({"url": f["url"], "dest": str(out / f"rep{r['rep']}.{kind}.bam"),
-                          "md5": f["md5"], "bytes": int(f["file_size"])})
+        f = r["filtered"]
+        items.append({"url": f["url"], "dest": str(out / f"rep{r['rep']}.filtered.bam"),
+                      "md5": f["md5"], "bytes": int(f["file_size"])})
+        parts = r.get("unfiltered_parts") or [r["unfiltered"]]
+        if len(parts) == 1:
+            items.append({"url": parts[0]["url"], "dest": str(out / f"rep{r['rep']}.unfiltered.bam"),
+                          "md5": parts[0]["md5"], "bytes": int(parts[0]["file_size"])})
+        else:
+            dests = [out / f"rep{r['rep']}.unfiltered.part{i}.{u['file']}.bam"
+                     for i, u in enumerate(parts, 1)]
+            items += [{"url": u["url"], "dest": str(d), "md5": u["md5"],
+                       "bytes": int(u["file_size"])} for u, d in zip(parts, dests)]
+            merges.append((dests, out / f"rep{r['rep']}.unfiltered.bam"))
     t0 = time.time()
     stats = FU.fetch_many(items)
     log(f"fetched: {json.dumps(stats)}")
+    for dests, merged in merges:
+        if not merged.exists():
+            merge_parts(dests, merged)
+        log(f"merged {len(dests)} unfiltered parents into {merged}")
 
     # MEASURE before writing anything. The fetched BAM is the authority on its own run type;
     # the catalog only says what went in. A contradiction stops the run (2026-12-20, ENCSR269SIA).
@@ -370,7 +436,11 @@ def main(argv=None):
         } if a.substitute_experiment else None),
         "source": {f"rep{r['rep']}": {
             "bio_rep": r["bio_rep"],
-            "unfiltered": {k: r["unfiltered"][k] for k in ("file", "md5", "file_size")},
+            "unfiltered": ({k: r["unfiltered"][k] for k in ("file", "md5", "file_size")}
+                           if len(r.get("unfiltered_parts") or [1]) == 1 else
+                           {"merged_from": [{k: u[k] for k in ("file", "md5", "file_size")}
+                                            for u in r["unfiltered_parts"]],
+                            "merge": "samtools merge -n (name-sorted)"}),
             "filtered": {k: r["filtered"][k] for k in ("file", "md5", "file_size")},
             "encode_pipeline": r["filtered"].get("pipeline", ""),
             "file_status": a.file_status,

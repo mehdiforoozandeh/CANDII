@@ -883,3 +883,15 @@ released). The successor ENCSR000EOT is REJECTED; its candidate files moved to
 br1, br2, three depth arms, nodedup, mapq0) are in `eic_audit/affected_measurements.tsv`.
 Staging waits for the 2018 file-pair diagnosis (Fir job 12102122). The running build
 30817556_113 is untouched; the coordinator cancels it after this row is staged, counted and fit.
+
+## 2026-12-21 00:20 UTC: the two 2018 rows staged (job 30859699), after the file-pair diagnosis
+
+Gate `--add 96`: committed 23133.3 + 96 = 23229.3 of 28000, open (exit code checked).
+Task 0, C24M02: the unfiltered files are proper parents (identity 0.966), normal route, both
+files per replicate, into `work_fetch/ENCSR921NMD/base`. Task 1, C02M02: filtered ENCFF730MFU
+with its two unfiltered parents ENCFF013QBP + ENCFF482VGY (different flowcells), merged by
+`samtools merge -n` into `work/ENCSR191FOV/base/rep1.unfiltered.bam`; then a parity check (our
+filter on the merge, count within 1% of ENCFF730MFU) written to PARITY.json and arm.json. A
+failed check renames the merge away, so mapq0 is unavailable. The tool gained
+`--filtered-file` / `--unfiltered-files` for this one row. Scripts: `slurm/t434/stage2018.sh`,
+`slurm/t434/fill_named.sh`.
