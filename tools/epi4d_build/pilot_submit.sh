@@ -15,7 +15,7 @@ else
   export REF=/project/compbio-lab/mfa76/epi4d_build/ref MIRROR=/project/compbio-lab/mfa76/epi4d_build/mirror/bw
   EXTRA="-A compbio-lab -p ${SOLAR_PART:-compbio-lab-long}"
 fi
-export CODE LIST=$W/pilot/pilot_jobs_$CL.txt E4_CLUSTER=$CL
+export CODE LIST=${LIST_OVERRIDE:-$W/pilot/pilot_jobs_$CL.txt} E4_CLUSTER=$CL
 N=$(wc -l < $LIST)
 mkdir -p $W/logs $W/pilot/out
 sbatch --parsable $EXTRA --array=0-$((N-1))%$TH --export=ALL --output=$W/logs/pilot_%A_%a.out \
