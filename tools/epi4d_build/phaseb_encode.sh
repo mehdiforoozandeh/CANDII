@@ -68,3 +68,7 @@ PY
   echo "phase $PH: submitted $N units (list $P/units_p3${PH}_$STAMP.txt)"
 done
 cp "$TMP/fraglens.tsv" "$E/p2_fraglens.tsv"
+# the Fir pool: queue again any unit whose fetch or count failed (new key), then its status
+ssh -o BatchMode=yes fir "R=$R; K=\$(ls -td \$R/code/*/ | head -1); K=\${K%/}; module load python/3.10 >/dev/null 2>&1
+  python3 \$K/tools/epi4d_build/pool_queue.py --kit \$K --root \$R --out \$R/pool/queue.tsv
+  python3 \$K/tools/epi4d_build/encode_pool.py status --queue \$R/pool/queue.tsv --pool \$R/pool"

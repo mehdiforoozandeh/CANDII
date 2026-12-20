@@ -39,7 +39,8 @@ def running_units() -> set:
     lists, run = {}, set()
     for line in out.splitlines():
         name, arr, idx = line.split("|")
-        if not name.startswith("epi4d_enc") or not idx.isdigit():
+        if not name.startswith("epi4d_enc") or not idx.isdigit() \
+                or name.startswith(("epi4d_enc_fetch", "epi4d_enc_count")):  # pool tasks
             continue
         if arr not in lists:
             sl = subprocess.run(["sacct", "-j", arr, "-X", "-n", "-o", "SubmitLine%4000"],
