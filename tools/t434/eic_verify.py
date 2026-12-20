@@ -131,17 +131,22 @@ def load_blacklist(path, chrom, n):
 def reads_pileup(kind, path, chrom, clen, flags="-F 1804 -q 30"):
     """Bin-centre pileup of one chromosome straight from reads, and the genome-wide read count.
 
-    `tagalign`: comma-separated gzipped tagAligns (one line = one read, BED6). `bam`: a BAM read
-    through `samtools view -u <flags> | bedtools bamtobed` (each mate one read, as the pipelines'
-    tagAligns hold them). DNase-seq rule: shift -75, extsize 150 around the 5' end, i.e. +
+    `tagalign`: comma-separated gzipped tagAligns (one line = one read, BED6). `bam`: comma-separated BAMs
+    (replicates pooled), each read through `samtools view -u <flags> | bedtools bamtobed` (each mate
+    one read, as the pipelines' tagAligns hold them). DNase-seq rule: shift -75, extsize 150 around the 5' end, i.e. +
     strand [start-75, start+75), - strand [end-75, end+75), start clipped at 0; bin i counts the
     fragments covering base 25 i + 12 (the store's extended-count rule, t400).
     """
     import subprocess
     if kind == "tagalign":
         src = "gzip -dc " + " ".join(path.split(","))
-    else:
-        src = f"samtools view -u {flags} {path} | bedtools bamtobed -i stdin"
+    else:                       # several BAMs are pooled; `flags` may be one per BAM, `;`-separated
+        bams = path.split(",")
+        fl = flags.split(";") if ";" in flags else [flags] * len(bams)
+        if len(fl) != len(bams):
+            raise ValueError(f"{len(bams)} BAMs but {len(fl)} flag sets")
+        src = "{ " + " ".join(f"samtools view -u {f} {b} | bedtools bamtobed -i stdin;"
+                              for b, f in zip(bams, fl)) + " }"
     awk = (f"awk -v c={chrom} 'BEGIN{{OFS=\"\\t\"}} {{n++}} $1==c {{print $2,$3,$6}} "
            "END{print n > \"/dev/stderr\"}'")
     pr = subprocess.run(["bash", "-o", "pipefail", "-c", f"{src} | {awk}"],

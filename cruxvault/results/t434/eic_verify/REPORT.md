@@ -124,3 +124,24 @@ One open inconsistency: after the same filter, the "filtered" ENCFF730MFU keeps 
 | control, 31 experiments | 492 | 50.7 GB | 492 |
 
 None needs tape. The Nibi nearline tars (`onion-work__*`) also hold copies. The Fir files are dated 2026-11-12, so Fir's 60-day scratch purge puts them at risk from about 2027-01-11.
+
+## 6. Addendum: C24M02 (K562 DNase-seq) from reads, and the adrenal file inconsistency
+
+**C24M02 (`identity.k562.tsv`, Fir job 12102122).** We staged 8 alignments with `fetch_many`; all were md5-checked: 84.8 GB in 243 s, at Fir `/scratch/mforooz/onion/work_candidates/C24M02_identity/`. Replicates were pooled, the challenge filter was applied (paired files: `-F 1804 -f 2 -q 30`; single-end or mixed files: `-F 1804 -q 30`), and each source was scored on chr21.
+
+| source | Pearson | Spearman | Pearson, 50 M cap | Spearman, 50 M cap |
+|---|---|---|---|---|
+| named ENCSR921NMD, unfiltered ENCFF162YGR + ENCFF371IMB (2018) | **0.966** | **0.858** | 0.966 | 0.760 |
+| named ENCSR921NMD, filtered ENCFF538GKX + ENCFF299TOZ (2018) | 0.949 | 0.854 | 0.948 | 0.775 |
+| successor ENCSR000EOT, unfiltered ENCFF325RTP + ENCFF860XAE (2020) | 0.906 | 0.645 | 0.906 | 0.577 |
+| successor ENCSR000EOT, filtered ENCFF205FNC + ENCFF425WDA (2020) | 0.896 | 0.633 | 0.895 | 0.574 |
+
+A track's own experiment scores Pearson 0.92 to 0.93 on this test. The named experiment's archived alignments reproduce C24M02 above that level. So the row can be filled from them without the running build.
+
+**The adrenal "filtered keeps more than unfiltered" result (`bamdiag_C02M02.txt`).** This is not a filtering anomaly. The two files are not a matched pair:
+- According to the portal, ENCFF730MFU (`dnase-filter-pe-step-v-2-0`) derives from TWO unfiltered alignments: ENCFF013QBP and ENCFF482VGY.
+- The flowcells confirm it. In the first 2 M records, ENCFF730MFU holds reads from HISEQ-2500-1:128 (337,173 reads) and HISEQ-2500-1:93 (21,561 reads). ENCFF013QBP has neither flowcell.
+- The flagstats agree. ENCFF730MFU holds 496.5 M reads, all properly paired. ENCFF013QBP holds 553.9 M reads, of which only 343.3 M (62%) are properly paired. So `-f 2` keeps fewer reads from ENCFF013QBP than ENCFF730MFU holds.
+- The full unfiltered input of the named experiment is ENCFF013QBP + ENCFF482VGY. ENCFF013QBP alone scored 0.672 in section 5 for this reason.
+- Neither file carries duplicate flags: flagstat reports 0 duplicates in both.
+- Read names differ in format: ENCFF013QBP keeps a `#barcode` suffix that the filtered file drops. So a name-level comparison between the two files matched 0 names by construction.

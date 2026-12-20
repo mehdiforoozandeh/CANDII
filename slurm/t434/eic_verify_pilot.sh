@@ -15,6 +15,7 @@ python -m venv --system-site-packages "$SLURM_TMPDIR/venv"
 source "$SLURM_TMPDIR/venv/bin/activate"
 pip install --no-index -q h5py
 cd "$CODE"
-/usr/bin/time -v python eic_verify.py pilot --tables "$TABLES" --synapse "$SYN" --measurements "$MEAS" \
+TIME=""; [ -x /usr/bin/time ] && TIME="/usr/bin/time -v"
+$TIME python eic_verify.py pilot --tables "$TABLES" --synapse "$SYN" --measurements "$MEAS" \
     --tracks "$TRACKS" --chrom chr21 --depth-check --blacklist "$CODE/hg38.blacklist.bed.gz" \
     --tag "$TAG" --out "$OUT" "$@"
