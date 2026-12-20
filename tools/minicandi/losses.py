@@ -61,6 +61,19 @@ leaves the loss bit-identical to the loss above.
                                under conditional independence, Amendment 3 section C), over the
                                blocks of k consecutive bins that the loss mask covers whole; a
                                trailing L mod k bins are dropped. part `multiscale_<k>`.
+  loss_multiscale_weight       (float, default 1.0) multiplies every multiscale term. At 1.0 the
+                               loss is bit-identical to the loss without this key. A list gives
+                               one weight per entry of `loss_multiscale`, in order.
+  loss_multiscale_detach_n     (bool, default false) true: the pooled size is built from n.detach(),
+                               so the multiscale terms train the mean only and leave the per-bin
+                               dispersion to the per-bin term (t434 coarse-loss lead).
+                               The pooled size still depends on how mu is spread inside a block,
+                               so a gradient reaches mu through it (it rewards a spiky mean).
+  loss_multiscale_fixed_size   (bool, default false) true: the pooled size is a constant, built
+                               from mu.detach() and n.detach(). Each block term then depends on
+                               the prediction through the block sum of mu only: its gradient is
+                               the same for every bin of a block, so moving the mean between the
+                               bins of a block at a fixed sum does not change the term.
 
 Per-window loss weights (pinned interface I, chunk TR). A batch from a `train_regions` sampler
 carries `w_window` float32 [B]. Every per-bin loss of window b is then multiplied by w_window[b] in
@@ -130,6 +143,16 @@ def check_config(config: dict) -> None:
     ks = config.get("loss_multiscale") or []
     if not all(isinstance(k, int) and not isinstance(k, bool) and k >= 2 for k in ks):
         raise ValueError(f"loss_multiscale {ks!r} must be a list of integers >= 2")
+    mw = config.get("loss_multiscale_weight", 1.0)
+    mwl = mw if isinstance(mw, list) else [mw]
+    if (not all(isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0 for x in mwl)
+            or (isinstance(mw, list) and len(mw) != len(ks))):
+        raise ValueError(f"loss_multiscale_weight {mw!r} must be a number >= 0, or a list of "
+                         f"them with one entry per block size of loss_multiscale")
+    if not isinstance(config.get("loss_multiscale_detach_n", False), bool):
+        raise ValueError("loss_multiscale_detach_n must be a bool")
+    if not isinstance(config.get("loss_multiscale_fixed_size", False), bool):
+        raise ValueError("loss_multiscale_fixed_size must be a bool")
     be = config.get("loss_bin_equal", False)
     if not isinstance(be, bool):
         raise ValueError(f"loss_bin_equal {be!r} must be a bool")
@@ -255,11 +278,14 @@ def _block_sum(x, k: int, dim: int = 1):
     return x[..., :nb * k].reshape(*x.shape[:-1], nb, k).sum(-1).movedim(-1, dim)
 
 
-def multiscale_nll(n, mu, y, mask, k: int, w=None):
+def multiscale_nll(n, mu, y, mask, k: int, w=None, fixed_size: bool = False):
     """Mean NB NLL of the k-bin sums of y under `pool_nb(mu, n, k)` over the blocks that `mask`
     covers whole; a zero with a graph when there is none. `w` [B]: each block of window b is
-    weighted by w[b]; the denominator stays the block count."""
+    weighted by w[b]; the denominator stays the block count. `fixed_size`: the pooled size is a
+    constant (from mu.detach() and n.detach()); only the pooled mean carries a gradient."""
     mu_p, n_p = pool_nb(mu, n, k)
+    if fixed_size:
+        n_p = pool_nb(mu.detach(), n.detach(), k)[1]
     y_p = _block_sum(y.to(mu.dtype), k)
     full = _block_sum(mask.to(torch.int64), k) == k
     if not full.any():
@@ -365,10 +391,15 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
         shape = shape_nll(out["mu"], y, mask, ww)
         parts["shape"] = float(shape.detach())
         loss = loss + sw * shape
-    for kb in config.get("loss_multiscale") or []:
-        ms = multiscale_nll(out["n"], out["mu"], y, mask, int(kb), ww)
+    mws = config.get("loss_multiscale_weight", 1.0)
+    n_ms = out["n"].detach() if config.get("loss_multiscale_detach_n", False) else out["n"]
+    fixed = bool(config.get("loss_multiscale_fixed_size", False))
+    for i, kb in enumerate(config.get("loss_multiscale") or []):
+        mw = float(mws[i] if isinstance(mws, list) else mws)
+        ms = (multiscale_nll(n_ms, out["mu"], y, mask, int(kb), ww, fixed_size=True) if fixed
+              else multiscale_nll(n_ms, out["mu"], y, mask, int(kb), ww))
         parts[f"multiscale_{int(kb)}"] = float(ms.detach())
-        loss = loss + ms
+        loss = loss + (ms if mw == 1.0 else mw * ms)
     if "mu_base" in out:
         if "y_base" not in batch or "c_base" not in batch:
             raise KeyError("a two-step output needs batch['y_base'] and batch['c_base']")
