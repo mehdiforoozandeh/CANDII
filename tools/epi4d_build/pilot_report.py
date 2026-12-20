@@ -18,6 +18,10 @@ import numpy as np
 import pandas as pd
 
 jobs, outdirs, ctrl, out_tsv, out_json = sys.argv[1:6]
+# thresholds are applied here, from the raw scores (qc.json keeps srcdet_score, bg_ratio, bg_varmean, mappable_mass), so
+# a PI ruling on a threshold needs no rerun: SRCDET_MAX (default: the frozen srcdet_p95) and BG_BAND ("lo,hi")
+SRCDET_MAX = float(os.environ.get("SRCDET_MAX", "0.55142"))
+BG_LO, BG_HI = map(float, os.environ.get("BG_BAND", "0.8,1.4").split(","))
 J = pd.read_csv(jobs, sep="\t")
 rows = []
 for r in J.itertuples():
@@ -35,7 +39,10 @@ for r in J.itertuples():
             if os.path.exists(q):
                 s = json.load(open(q))
                 row.update(status="scored", srcdet_score=s["srcdet_score"], bg_ratio=s["bg_ratio"],
-                           fail_srcdet=s["fail_srcdet"], fail_bg=s["fail_bg"], qc_fail=s["qc_fail"], qc_s=s["qc_seconds"])
+                           bg_varmean=s["bg_varmean"], mappable_mass=s["mappable_mass"], qc_s=s["qc_seconds"],
+                           fail_srcdet=bool(s["srcdet_score"] > SRCDET_MAX),
+                           fail_bg=bool(not (BG_LO <= s["bg_ratio"] <= BG_HI)))
+                row["qc_fail"] = row["fail_srcdet"] or row["fail_bg"]
             break
     if r.v2:
         row["status"] = "v2 pipeline, not converted"
@@ -46,6 +53,7 @@ sc = T[T.status == "scored"]
 C = pd.read_csv(ctrl, sep="\t") if os.path.exists(ctrl) else pd.DataFrame(columns=["srx", "pass"])
 stream_fail = J.d_reason.astype(str).str.contains("stream|attempt", case=False) & (J.d_route == "C")
 S = {
+    "thresholds_applied": dict(srcdet_max=SRCDET_MAX, bg_band=[BG_LO, BG_HI]),
     "tracks_drawn": int(len(T)), "tracks_scored": int(len(sc)),
     "1_control_pairs_pass": f"{int(C['pass'].sum())} of {len(C)}", "1_stop": bool(len(C) and C["pass"].sum() < 8),
     "2_qc_fail_share": float(sc.qc_fail.mean()) if len(sc) else None,

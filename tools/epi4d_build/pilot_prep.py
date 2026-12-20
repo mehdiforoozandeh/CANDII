@@ -22,14 +22,15 @@ ap.add_argument("draw"); ap.add_argument("build_list"); ap.add_argument("outdir"
 a = ap.parse_args()
 P = pd.read_csv(a.draw, sep="\t")
 B = pd.read_csv(a.build_list, sep="\t").set_index("srx")
-DT = pd.read_csv(a.d_table, sep="\t").set_index("srx") if a.d_table and os.path.exists(a.d_table) else None
+DT = pd.read_csv(a.d_table, sep="\t", dtype={"srx": str}).drop_duplicates("srx").set_index("srx") if a.d_table and os.path.exists(a.d_table) else None
 lay = {"SINGLE": "SE", "PAIRED": "PE"}
 
 
 def d_of(srx):
-    if DT is not None and srx in DT.index and pd.notna(DT.loc[srx].get("d_recipe")):
+    dcol = "d" if DT is not None and "d" in DT.columns else "d_recipe"     # streams table: d; check tables: d_recipe
+    if DT is not None and srx in DT.index and pd.notna(DT.loc[srx].get(dcol)) and str(DT.loc[srx].get(dcol)) != "":
         r = DT.loc[srx]
-        return int(r.d_recipe), str(r.get("d_route", "B")), str(r.get("d_reason", ""))
+        return int(round(float(r[dcol]))), str(r.get("d_route", "B")), str(r.get("d_reason", ""))
     b = B.loc[srx]
     c = RC.route_c(srx, b.assay, b.layout, int(b.read_length_listed))
     return c["d"], "C", f"pilot: no route B result yet ({c['d_rule']}, MACS2 d {c['macs_d']})"
