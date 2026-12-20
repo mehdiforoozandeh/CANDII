@@ -588,3 +588,56 @@ than pick it up. The staged inputs are both on disk and nothing needs refetching
 comparison as record counts, counts after dropping flag 0x400, and a read-name set comparison on
 one chromosome, and record the result as evidence for the requirement rather than as a check that
 passed.
+
+## 2026-12-20 11:34 UTC: THE RUN-TYPE CHECK FAILED. ENCSR269SIA IS STOPPED.
+
+Job 30817744 measured both unfiltered BAMs with `samtools view -c -f 1`. The prediction in
+`arm.json` is **false, and false in two different ways**. Full output:
+`nibi:/scratch/mforooz/t434_fetch/RUNTYPE_CHECK.txt`.
+
+| replicate | total records | records with flag 0x1 (paired) | what that means |
+|---|---|---|---|
+| rep1 | 454,180,589 | 382,472,984 | **MIXED inside one BAM**: 191,236,492 pairs plus 71,707,605 unpaired records |
+| rep2 | 442,757,274 | 442,757,274 | **100% paired-ended** |
+
+So ENCODE did not do what the kit's rule predicted. Replicate 1 was not collapsed to single-end:
+ENCODE aligned its paired runs as pairs with `bwa sampe` and its single-end runs as singles, and
+merged both into ONE BAM. Replicate 2, which has no single-end runs at all, is wholly paired and
+was never going to be single-end. The rule's second clause, that one mixed replicate turns the
+WHOLE unit single-end, is the more clearly wrong of the two: it would have mislabelled a
+442-million-record fully paired BAM as single-ended.
+
+The header confirms the route rather than inferring it. Both replicates carry
+`@PG ID:bwa PN:bwa VN:0.7.12-r1039 CL:bwa sampe -a 750 -n 10 -P ...`, which is paired-end
+alignment, from a Cromwell run under `caper_out_09302020`.
+
+**Why this matters and why the build was held.** `arm.json`'s `paired_end_per_rep` feeds
+`align_views.py:1515-1527`, which sets each source's `paired_end` and `run_type`. Those change
+the filter command, the tagAlign rule (one line per read against two per pair) and the covariates
+written into every `provenance.json`. The build would have finished and produced measurements
+that looked complete and were wrong. Job 30817573 was `scontrol hold`-ed before the fetch landed,
+so it never started and nothing downstream consumed the file. The 63.5 GiB download is intact and
+nothing needs refetching.
+
+**This is the one case where the kit's own rule does not transfer to the fetch route, and it is
+now measured rather than argued.** The rule (`fastq_uniform.MIXED_RUN_TYPE_NOTE`) describes what
+OUR pipeline does to raw reads. It says nothing about what ENCODE did, and here ENCODE did
+something else. Any future fetch of a published alignment must MEASURE the run type from the BAM.
+The staging kit's default is already to refuse a mixed replicate, which was the right default.
+
+**What ENCSR269SIA needs before it can build.** A representation of a replicate that is mixed
+INSIDE one BAM. The run dir currently declares one run type per replicate, and `align_views`
+carries one `paired_end` boolean per source. Whether the pipeline can express "both" for a single
+replicate, or whether that replicate must be split into its paired and unpaired parts, is a
+question for the PI, because it decides what the track IS, not merely how it is built. The
+experiment is stopped at that question.
+
+## ENCSR275ICP: measuring it too, in parallel
+
+Its build (30817572_132) was already RUNNING when the ENCSR269SIA result landed, so cancelling it
+would have thrown away work on the safer case: the catalog shows both its replicates purely
+paired-ended with no mixing, so no rule was applied and the declaration came straight from the
+metadata. Job **30819446** (`t434_dnase_runtype132`) measures its two BAMs the same way,
+alongside the build. **If it reports anything other than 100% paired on both replicates, cancel
+30817572 and discard its measurements.** The result lands in
+`nibi:/scratch/mforooz/t434_fetch/RUNTYPE_CHECK.ENCSR275ICP.txt`.
