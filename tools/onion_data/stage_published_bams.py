@@ -10,12 +10,23 @@ How it plugs in. `fastq_dnase.py:756` skips the align step when the run dir hold
 `{"path": rep<k>.filtered.bam, "unfiltered": rep<k>.unfiltered.bam}`. So after this script runs,
 `build_row.sh` behaves normally: its align step is a no-op and its views step does the work.
 
-WHY THE UNFILTERED FILE IS THE SOURCE OF RECORD (D180). `align_views.py` builds the base view AND
-both counterfactual arms by re-running OUR filter on the unfiltered BAM with one setting changed.
-The filtered file cannot produce the arms, because the arms need reads it has removed. We take the
-filtered file anyway, as a CHECK: pass `ONION_VIEWS_ARGS=--check-refilter` and align_views
-compares our regenerated filtered BAM against the portal's. That is the PI's
-reproduce-the-published-track test applied at the alignment level, and it needs both files.
+WHICH FILE FEEDS WHICH MEASUREMENT. Read from align_views.py, 2026-12-20; this corrects D180,
+which said every view comes from re-running our filter on the unfiltered BAM. That is false for
+DNase whenever a filtered BAM is present:
+  base            align_views.py:741-743 reads rep<k>.filtered.bam DIRECTLY, no re-filter.
+  depth0.50/0.25/0.125  thinned from base, so also from rep<k>.filtered.bam.
+  nodedup         align_views.py:814-818 reads rep<k>.filtered.bam with flag 0x400 kept.
+  mapq0           align_views.py:820 re-runs OUR filter (dnase_filter_command, min_mapq 0) on
+                  rep<k>.unfiltered.bam. The only view that reads the unfiltered file.
+  signal          from the base halves, so from rep<k>.filtered.bam.
+So on this route rep<k>.filtered.bam is ENCODE's published filtered alignment and is the source of
+five of the six measurements; it is NOT merely a check. The unfiltered file is still required,
+because without it align_views.py:805 skips BOTH nodedup and mapq0. Consequence for the arms:
+base comes from ENCODE's filter at 3.0.0-alpha.2 and mapq0 from ours at v3.0.0, so base against
+mapq0 differs by the mapq setting AND by any difference between the two filters.
+`--check-refilter` measures exactly that second term: on this route it re-runs OUR base filter on
+the unfiltered file and compares its line count with base, which is ENCODE's filtered file, so it
+is a count-level test of our filter against ENCODE's published output.
 
 RUN TYPE IS MEASURED, NEVER PREDICTED. The 2026-12-20 failure on ENCSR269SIA: the staging kit
 first reached for `fastq_uniform.MIXED_RUN_TYPE_NOTE`, which is the CHIP/ATAC kit's rule, and
@@ -279,13 +290,14 @@ def main(argv=None):
             "unfiltered": {k: r["unfiltered"][k] for k in ("file", "md5", "file_size")},
             "filtered": {k: r["filtered"][k] for k in ("file", "md5", "file_size")},
             "assembly": a.assembly} for r in reps},
-        "notes": ("ENCODE's own released alignments, fetched not rebuilt (D180/D196). Base and "
-                  "both counterfactual arms are produced here by re-running our filter on the "
-                  "unfiltered BAM. The filtered BAM is kept only for the reproduce-the-published-"
-                  "track comparison, which is a separate owed test and is NOT --check-refilter. "
-                  "No rep<k>.tagAlign.gz exists on this route, so align_views' pipeline-tagAlign "
-                  "line-count cross-check is skipped. Every run type in `reps` was MEASURED from "
-                  "the fetched BAM, not inferred."),
+        "notes": ("ENCODE's own released alignments, fetched not rebuilt (D180/D196). Per "
+                  "align_views.py: base, the three depth arms, nodedup and signal are built from "
+                  "rep<k>.filtered.bam, which is ENCODE's published filtered alignment; only mapq0 "
+                  "re-runs our filter, on rep<k>.unfiltered.bam. So base against mapq0 also carries "
+                  "any difference between ENCODE's 3.0.0-alpha.2 filter and ours at v3.0.0; "
+                  "--check-refilter measures that at the line-count level. No rep<k>.tagAlign.gz "
+                  "exists on this route, so the pipeline-tagAlign cross-check is skipped. Every run "
+                  "type in `reps` was MEASURED from the fetched BAM, not inferred."),
         "staged_by": "tools/onion_data/stage_published_bams.py",
         "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
     }
