@@ -12,9 +12,9 @@ E0009	fir	13	16723577056	planned
 E0010	solar	12	233291358166	planned
 E0011	fir	12	132218120257	planned
 E0012	nibi	12	125207558109	planned
-E0013	solar	12	80491246661	planned
+E0013	fir	12	80491246661	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0014	fir	12	61867469724	planned
-E0015	solar	12	61625315760	planned
+E0015	fir	12	61625315760	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0016	fir	12	58495399932	planned
 E0017	nibi	12	49020051178	planned
 E0018	solar	12	47485972878	planned
@@ -22,7 +22,7 @@ E0019	fir	12	40550293042	planned
 E0020	solar	12	32053037413	planned
 E0021	fir	12	25492333523	planned
 E0022	nibi	12	19672478343	planned
-E0023	solar	12	19315479459	planned
+E0023	fir	12	19315479459	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0024	fir	12	17364423025	planned
 E0025	solar	12	5006613342	planned
 E0026	fir	11	74273472050	planned
@@ -47,37 +47,37 @@ E0044	fir	9	41418070066	planned
 E0045	solar	9	25476733344	planned
 E0046	fir	9	17894597784	planned
 E0047	nibi	9	3640744530	planned
-E0048	solar	8	107327329851	planned
+E0048	fir	8	107327329851	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0049	fir	8	59884851322	planned
 E0050	solar	8	57720607318	planned
 E0051	fir	8	55857506981	planned
 E0052	fir	8	47449359967	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0053	solar	8	41498861366	planned
+E0053	fir	8	41498861366	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0054	fir	8	32381152068	planned
-E0055	solar	8	16619120903	planned
+E0055	fir	8	16619120903	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0056	fir	7	52247163087	planned
 E0057	fir	7	43986565228	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0058	solar	7	42902757236	planned
+E0058	fir	7	42902757236	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0059	fir	7	42354064259	planned
 E0060	solar	7	40303254387	planned
 E0061	fir	7	39714340907	planned
 E0062	fir	7	37487953218	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0063	solar	7	36120926248	planned
+E0063	fir	7	36120926248	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0064	fir	7	35715421722	planned
-E0065	solar	7	33186999349	planned
+E0065	fir	7	33186999349	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0066	fir	7	32471856298	planned
 E0067	fir	7	29635274471	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0068	solar	7	28715647663	planned
+E0068	fir	7	28715647663	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0069	fir	7	28430352024	planned
-E0070	solar	7	27244253091	planned
+E0070	fir	7	27244253091	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0071	fir	7	26897422426	planned
 E0072	fir	7	26654373530	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0073	solar	7	26157938791	planned
+E0073	fir	7	26157938791	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0074	fir	7	25065152815	planned
-E0075	solar	7	24556542487	planned
+E0075	fir	7	24556542487	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0076	fir	7	21936834666	planned
 E0077	fir	7	21515121695	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0078	solar	7	21513020009	planned
+E0078	fir	7	21513020009	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0079	fir	7	20954124518	planned
 E0080	solar	7	20365210247	planned
 E0081	fir	7	18982181717	planned
@@ -87,9 +87,9 @@ E0084	fir	7	16589720115	planned
 E0085	solar	7	8708011205	planned
 E0086	fir	7	8171997925	planned
 E0087	fir	7	4145324390	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0088	solar	7	3470062510	planned
+E0088	fir	7	3470062510	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0089	fir	7	2768274297	planned
-E0090	solar	7	2763523421	planned
+E0090	fir	7	2763523421	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0091	fir	6	242778422459	planned
 E0092	fir	6	238509287186	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0093	solar	6	228934648683	planned
@@ -99,10 +99,10 @@ E0096	fir	6	212840665079	planned
 E0097	fir	6	184965930926	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0098	solar	6	175183621921	planned
 E0099	fir	6	160396701376	planned
-E0100	solar	6	156883366445	planned
+E0100	fir	6	156883366445	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0101	fir	6	153597980984	planned
 E0102	fir	6	145070481787	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0103	solar	6	138646682419	planned
+E0103	fir	6	138646682419	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0104	fir	6	136139651346	planned
 E0105	solar	6	131833695357	planned
 E0106	fir	6	125081000866	planned
@@ -137,42 +137,42 @@ E0134	fir	6	53728208427	planned
 E0135	solar	6	52430363200	planned
 E0136	fir	6	50643483044	planned
 E0137	fir	6	50585588847	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0138	solar	6	50144975682	planned
+E0138	fir	6	50144975682	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0139	fir	6	47679389432	planned
-E0140	solar	6	46798715107	planned
+E0140	fir	6	46798715107	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0141	fir	6	37932160138	planned
 E0142	fir	6	34822582685	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0143	solar	6	32374555605	planned
+E0143	fir	6	32374555605	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0144	fir	6	31903016292	planned
-E0145	solar	6	31554798409	planned
+E0145	fir	6	31554798409	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0146	fir	6	30825490079	planned
 E0147	fir	6	30333453921	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0148	solar	6	29213780504	planned
+E0148	fir	6	29213780504	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0149	fir	6	27160134396	planned
-E0150	solar	6	21565112256	planned
+E0150	fir	6	21565112256	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0151	fir	6	21279098221	planned
 E0152	fir	6	20099606085	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0153	solar	6	19458636021	planned
+E0153	fir	6	19458636021	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0154	fir	6	18940840289	planned
-E0155	solar	6	18119405091	planned
+E0155	fir	6	18119405091	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0156	fir	6	17718868159	planned
 E0157	fir	6	16913441123	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0158	solar	6	16716195489	planned
+E0158	fir	6	16716195489	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0159	fir	6	15989714799	planned
-E0160	solar	6	15512962018	planned
+E0160	fir	6	15512962018	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0161	fir	6	14656985676	planned
 E0162	fir	6	14411116615	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0163	solar	6	13775085252	planned
+E0163	fir	6	13775085252	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0164	fir	6	13669809218	planned
-E0165	solar	6	13127059151	planned
+E0165	fir	6	13127059151	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0166	fir	6	12580545252	planned
 E0167	fir	6	12182203354	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0168	solar	6	12126135116	planned
+E0168	fir	6	12126135116	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0169	fir	6	12027793757	planned
-E0170	solar	6	11909457971	planned
+E0170	fir	6	11909457971	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0171	fir	6	11799120350	planned
 E0172	fir	6	11235573972	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0173	solar	6	11157863183	planned
+E0173	fir	6	11157863183	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0174	fir	6	11028812015	planned
 E0175	fir	6	10950835189	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0176	fir	6	10775151388	planned
