@@ -51,24 +51,18 @@ to 1,582 s per million pairs. The probe's 1,238 used other flags, node and libra
 average it in. The live build measured 1,485.4, SECOND-WORST of five comparable builds.
 
 ## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE 36 bp replicate
-IT IS A TRAINING EXPERIMENT (D208), one of 34, NOT the validation one: it touches neither the
-entry rule nor the headline count. We routed it all day as if the dataset depended on it.
-ALL FOUR FASTER ROUTES CLOSED (D199, D200, D201). RESUMPTION IS NOW PROVED ON DISK (D207): a
-build killed by its time limit resumed and reused exactly the 8 calls it had finished, the
-aligner among them; a completed one hit 15 of 15. Behind a switch, OFF by default, live builds
-untouched. File count a non-issue, a resubmission nearly free (hits soft-link), but a first run
-parks 400-500 GB and its I/O on the shared filesystem, UNMEASURED.
-THE RATE IS MEASURED, NOT WAITED FOR: 1,485.4 s per million pairs over five consecutive batches,
-spread 1,423 to 1,549. NEAR THE BAD END of our 361-to-1,582 range: it removes the hope. That is
-6.66 days of alignment alone and about 169 h overall AGAINST A 168 H CEILING, so D202(A)'s
-second condition FAILS and the build STAYS HELD. A KILL MID-CALL LOSES THE WHOLE CALL, MEASURED (D217), so the
-alignment must finish in ONE reservation and the split is THREE jobs, not two. One reservation
-misses by ~40 min (3.09 + 159.83 + 5.74 = 168.66 h against 168). The middle job's margin is 7.7 h,
-4.8%, against within-run variation ALREADY AT 4.3%. The failure is DETERMINISTIC: too slow fails
-identically every time, resumption cannot help, each attempt costs ~2,600 CPU-h and buys nothing.
-A ONE-HOUR PROBE on its OWN reads with the pipeline's flags decides it. THRESHOLD SET BEFORE THE
-RESULT: under 1,400 s per million the route is reasonable, near 1,500 or above it is DEAD. The
-shared-filesystem worry is RETIRED: the aligner is 99.5% of one core and writes 313 KB/s.
+It is a TRAINING experiment, one of 34, NOT the validation one: it touches neither the entry
+rule nor the headline count (D208). ALL FOUR FASTER ROUTES CLOSED (D199, D200, D201, D207).
+RESUMPTION IS PROVED ON DISK (D207) and behind a switch, OFF by default, so live builds are
+untouched; a resubmission is nearly free (hits soft-link), file count a non-issue.
+BUT A KILL MID-CALL LOSES THE WHOLE CALL, MEASURED (D217), so the alignment must finish in ONE
+reservation and the split is THREE jobs. One reservation misses by ~40 min: 3.09 + 159.83 +
+5.74 = 168.66 h against 168. The middle job's margin is 7.7 h, 4.8%, against within-run
+variation ALREADY AT 4.3%. The failure is DETERMINISTIC: too slow fails identically every time,
+resumption cannot help (the call never reaches a return code, so never caches), and each attempt
+costs ~2,600 CPU-h and buys nothing. A ONE-HOUR PROBE on its OWN reads with the pipeline's flags
+decides it. THRESHOLD SET BEFORE THE RESULT: under 1,400 s per million the route is reasonable;
+near 1,500 or above it is DEAD AND RECORDED AS DEAD. 1,380 is a pass with almost no room.
 
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
