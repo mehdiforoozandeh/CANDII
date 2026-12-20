@@ -35,9 +35,9 @@ every fetched experiment before writing its run type. STILL OWED: the PI's repro
 published-track test, which EXISTS NOWHERE; `--check-refilter` is NOT it.
 
 ### NO PROCESSED COPY CAN SUBSTITUTE (D187, D193, in LOG.md)
-All three clusters hold 25 bp counts for nearly every challenge accessibility experiment; none can
-stand in, being BINNED (no read-level arms), ONE replicate where we pool, and other pipelines.
-Use them as the CHECK, with the organizers' tracks at /project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/.
+All three clusters hold 25 bp counts for nearly every challenge accessibility experiment; none
+can stand in, being BINNED, ONE replicate where we pool, and other pipelines. Use them as the
+CHECK, with the organizers' tracks at /project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/.
 
 ## Seven traps found (D181, D185, D188, D191, D197, D199, D200, in LOG.md)
 Each looked like coverage and was not. NO GUARD STAYS RED. Never read a capability from a
