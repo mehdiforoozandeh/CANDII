@@ -28,14 +28,13 @@ never that the work went backwards. NEVER MIX THE SCALES: the earlier figures ca
 fills and the 0.2552/0.2739 pair does. valboard.py already headlines the all-45 number with no
 assay filter, so the summary change is a run, not a change.
 
-### The five missing experiments: ROUTE SETTLED, SPEND NOT APPROVED (D180)
-None is lost; two that looked absent are archived and superseded. IDENTITY: always the accession
-the challenge used. THREE are fetched (same aligner, version and pipeline generation, and they
-include the two most expensive); TWO are aligned here (2017-2018 generation, different adapter
-trimming). FETCH THE UNFILTERED FILE AS SOURCE OF RECORD: base view and both arms come from
-re-running our filter on it, so the filtered file cannot produce the arms; fetch the filtered one
-too as a CHECK against our regenerated one. Route is a STAGING STEP, NO new workflow code.
-About 6,300 reserved and under 3,000 estimated; 17,900 if all five must be aligned.
+### The five: ROUTE SETTLED, SPEND NOT APPROVED (D180, D187)
+None is lost. THREE are fetched from the portal (same aligner, version and pipeline generation, and
+they include the two most expensive); TWO are aligned here (2017-2018 generation, different adapter
+trimming). IDENTITY: always the accession the challenge used, never the superseding one. FETCH THE
+UNFILTERED FILE AS SOURCE OF RECORD, since base and both arms come from re-running our filter on it;
+fetch the filtered one too, as a check. A STAGING STEP, NO new workflow code. About 6,300 reserved
+and under 3,000 estimated; 17,900 if all five must be aligned.
 
 ### THE FIVE ARE NAMED (D186): C02M02 ENCSR191FOV, C15M02 ENCSR269SIA, C18M02 ENCSR275ICP,
 C24M02 ENCSR921NMD, C50M02 ENCSR437AYW (validation). Confirmed independently by a sweep that was
