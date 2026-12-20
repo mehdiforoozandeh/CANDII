@@ -1,0 +1,24 @@
+# Rows this rebuild IS allowed to change relative to the production head.
+#
+# WHY. A whole rebuild reads the measurement directories as they stand, so it silently reverts
+# any measurement an earlier correction rebuilt into its own store. The rebuild therefore holds
+# the head's line for every row it was not asked to change (slurm/t434/eic_rebuild/
+# restore_head_rows.py). That guard would also block changes we intend, so every intended
+# change is written here, by the decision that makes it, before the rebuild runs.
+#
+# COLUMNS
+#   pattern   an experiment accession (every measurement of it) or one full measurement_id
+#   status    landed  = the new source is in place; the rebuilt line stands
+#             pending = the decision expects this to change, but the new source is NOT in place
+#                       yet, so the head's line is still held. The stage prints these, so a row
+#                       that never flips is visible rather than silent.
+#   decision  the decision that put the row here
+#   why       what is changing, and what it is changing to
+#   date      when the row was written
+#
+# The processing audit's own rows are NOT listed here. The stage reads
+# results/t434/eic_audit/affected_measurements.tsv directly for those.
+pattern	status	decision	why	date
+ENCSR539TKY	pending	D246(3)	The one histone experiment missing its second replicate is taken whole from ENCODE's published processing, its own published alignment, both replicates single-end cropped to 36 bp. Its pooled measurement is then rebuilt from both replicates. Until that alignment is staged and counted, the head's line (the earlier single-replicate correction) stands.	2026-12-20
+ENCSR437AYW	pending	D246(1)	The validation experiment is built from its own released ENCODE4 alignment (288,150,860 records, all paired, md5-checked) instead of our own build, which was cancelled. The rows change once that alignment is counted.	2026-12-20
+ENCSR191FOV	pending	D249	The adrenal accessibility row C02M02 is filled from the named experiment's own 2018 ENCODE alignments (ENCFF730MFU filtered, ENCFF013QBP unfiltered), reversing the substitution by its successor. The rows change once those alignments are counted.	2026-12-20

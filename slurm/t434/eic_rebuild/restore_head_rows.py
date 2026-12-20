@@ -15,6 +15,7 @@ means the rebuild is reverting work and someone must look.
 
     python3 restore_head_rows.py <head tables> <new tables> <out tables> <affected_measurements.tsv>
 """
+import collections
 import csv
 import json
 import os
@@ -22,10 +23,25 @@ import shutil
 import sys
 
 HEAD, NEW, OUT, AUDIT = sys.argv[1:5]
+ALLOWED = sys.argv[5] if len(sys.argv) > 5 else ""
 if os.path.exists(OUT):
     sys.exit(f"{OUT} exists; a tables version is written once")
 
 audit = {r["measurement_id"] for r in csv.DictReader(open(AUDIT), delimiter="\t")}
+
+landed, pending = {}, {}
+if ALLOWED:
+    lines = [ln for ln in open(ALLOWED).read().splitlines() if not ln.startswith("#")]
+    for r in csv.DictReader(lines, delimiter="\t"):
+        (landed if r["status"] == "landed" else pending)[r["pattern"]] = r
+
+
+def allowed_by_decision(mid):
+    """A pattern is an experiment accession or one full measurement id."""
+    for pat, r in landed.items():
+        if mid == pat or mid.split(".")[0] == pat:
+            return r
+    return None
 
 head_lines = open(os.path.join(HEAD, "measurements.tsv")).read().splitlines()
 new_lines = open(os.path.join(NEW, "measurements.tsv")).read().splitlines()
@@ -36,10 +52,13 @@ cols = header.split("\t")
 idx = cols.index("measurement_id")
 head = {ln.split("\t")[idx]: ln for ln in head_lines[1:]}
 
-out, restored = [header], []
+out, restored, let_through = [header], [], []
 for ln in new_lines[1:]:
     mid = ln.split("\t")[idx]
-    if mid in head and mid not in audit and head[mid] != ln:
+    if mid in head and head[mid] != ln and (mid in audit or allowed_by_decision(mid)):
+        d = allowed_by_decision(mid)
+        let_through.append((mid, "the processing audit" if mid in audit else d["decision"]))
+    if mid in head and mid not in audit and not allowed_by_decision(mid) and head[mid] != ln:
         out.append(head[mid])
         a, b = head[mid].split("\t"), ln.split("\t")
         restored.append((mid, [cols[i] for i in range(len(cols)) if a[i] != b[i]]))
@@ -55,6 +74,8 @@ for f in sorted(os.listdir(NEW)):
 open(os.path.join(tmp, "measurements.tsv"), "w").write("\n".join(out) + "\n")
 info = json.load(open(os.path.join(NEW, "build_info.json")))
 info["restored_from_head"] = [m for m, _ in restored]
+info["changes_allowed"] = sorted({r for _, r in let_through})
+info["changes_pending"] = sorted(pending)
 info["restored_from_head_rule"] = (
     "a row the head holds keeps the head's line unless the processing audit listed it")
 json.dump(info, open(os.path.join(tmp, "build_info.json"), "w"), indent=1)
@@ -68,6 +89,18 @@ with open(os.path.join(tmp, "CHANGES.md"), "a") as fh:
         fh.write(f"- `{m}`: {', '.join(c)}\n")
 os.replace(tmp, OUT)
 
-print(f"wrote {OUT}: {len(restored)} rows kept from the head, {len(out) - 1} rows in all")
+print(f"wrote {OUT}: {len(out) - 1} rows in all; {len(let_through)} changed rows allowed, "
+      f"{len(restored)} kept from the head")
+by_reason = collections.Counter(r for _, r in let_through)
+for reason, n in by_reason.most_common():
+    print(f"  allowed {n:4d} rows, by {reason}")
+for m, r in let_through[:10]:
+    if r != "the processing audit":
+        print(f"    allowed {m}, by {r}")
 for m, c in restored:
     print(f"  kept {m}: would have changed {', '.join(c)}")
+for pat, r in pending.items():
+    n = sum(1 for ln in new_lines[1:] if ln.split("\t")[idx].split(".")[0] == pat
+            or ln.split("\t")[idx] == pat)
+    print(f"  PENDING {pat} ({r['decision']}): {n} rows still hold the head's line, because "
+          f"the new source is not in place yet")

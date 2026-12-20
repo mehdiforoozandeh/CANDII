@@ -123,7 +123,8 @@ step "5b keep the head's own line for any row this rebuild was not asked to chan
 # A whole rebuild reverts measurements an earlier correction rebuilt into their own stores.
 # The superset check is what caught it; this stage makes the property exact.
 [ -d $R/tables/eic_v1_5r ] || python3 $R/restore_head_rows.py $HEAD $R/tables/eic_v1_5 \
-  $R/tables/eic_v1_5r $AUDITDIR/affected_measurements.tsv || exit 1
+  $R/tables/eic_v1_5r $AUDITDIR/affected_measurements.tsv \
+  $KIT/cruxvault/results/t434/eic_complete/ALLOWED_CHANGES.tsv || exit 1
 
 step "6 drop the control experiments no experiment cites, and name the version from the data"
 NAME=$(python3 $R/version_label.py $R/tables/eic_v1_5r) || exit 1
