@@ -475,3 +475,64 @@ Nothing about it needs redoing.
 
 Nothing in any of this touches the recipe. It stays the three-seed arithmetic mean, the run-type
 tag cap, the mean-matched blend with the neighbour-cell ridge at model share 0.25, and no shrinkage.
+
+---
+
+# 2026-12-20 11:10 UTC: THREE OF THE FOUR ARE AWAY. The PI allowed submission.
+
+STOP 1 is cleared. ENCSR191FOV is held, and other agents are checking four faster routes for it.
+
+| experiment | row | stage/fetch job | build job | cluster | partition | shape |
+|---|---|---|---|---|---|---|
+| ENCSR921NMD | 113 | 30817555 | 30817556 | nibi | cpubase_bycore_b5 | 16 CPU, 150000M, 7-00:00:00 |
+| ENCSR275ICP | 132 | 30817570 | 30817572 | nibi | cpubase_bycore_b5 | 16 CPU, default mem, 1-00:00:00 |
+| ENCSR269SIA | 396 | 30817571 | 30817573 | nibi | cpubase_bycore_b5 | 16 CPU, default mem, 3-00:00:00 |
+
+Every build is `afterok` on its own stage or fetch job, so nothing waits on a person. The 150000M
+on row 113 is D199: duplicate marking runs per replicate and its larger replicate is 486.1 M
+reads, above the 308 M that already thrashed Picard at the default heap. Rows 132 and 396 do no
+alignment and no duplicate marking, so they take the ordinary shape. No signal pass was submitted
+for any of the three, which `expected_measurements` confirms.
+
+## Estimate for the last of the three
+
+ENCSR921NMD is the long pole. Its merge critical path is the larger replicate, 243,059,461 pairs
+at the measured 1,238 s per million, so 83.6 h. If Cromwell serialises the two replicate merges
+instead of scattering them it is 129.2 h. Add about 4 h of trimming and alignment and an
+unmeasured duplicate-marking, filter and views tail. **Earliest honest finish 2026-12-25, and
+2026-12-27 is the figure to plan against.** Rows 132 and 396 should land on 2026-12-21, since
+their fetches are 47.4 and 63.5 GiB at the ~57 MB/s this cluster measures against the portal.
+
+## TWO THINGS TO CHECK BEFORE THESE MEASUREMENTS ARE TRUSTED
+
+**1. ENCSR269SIA's run type is a PREDICTION, not a measurement.** Its biological replicate 1
+genuinely mixes run types: two single-ended FASTQs (79,732,049 and 6,216,006 reads) and one
+paired-ended pair (225,100,553 pairs). Replicate 2 is wholly paired-ended. The kit's own rule
+(`fastq_uniform.MIXED_RUN_TYPE_NOTE`, applied at `fastq_uniform.py:331-341`) says ENCODE4 aligned
+such a replicate single-end from mate 1 and then turns the WHOLE unit single-end. The staging kit
+refuses this case by default and applied the rule only because it was asked explicitly, with
+`--mixed-run-types single-end`. **That rule describes what OUR pipeline does to FASTQs. Here we
+took ENCODE's finished BAM, so the rule is a prediction about that BAM.** Confirm it once the
+file is on disk:
+
+```
+samtools view -c -f 1 /scratch/mforooz/onion/work/ENCSR269SIA/base/rep1.unfiltered.bam
+```
+
+A non-zero count means the BAM holds paired records and `arm.json` is wrong for that replicate.
+`arm.json` carries the claim flagged in its own `mixed_run_types` field, so it is not silent.
+
+**2. The reproduce-the-published-track check was NOT run with these builds.** `--check-refilter`
+was deliberately left off. Our pipeline is v3.0.0 and the fetched files are 3.0.0-alpha.2, so a
+mismatch is plausible, and a mismatch inside the build would kill a build that had already spent
+its download. The portal's filtered BAMs are staged beside the unfiltered ones, so the check can
+be run afterwards at no extra download. **It is owed, and it is the PI's test, so do not record
+these two experiments as finished until it has run.**
+
+## The budget is nearly closed
+
+`gate` reports committed 27,632.4 of 28,000, leaving 367.6. That is because a pending or running
+job is charged its full cap, and the ENCSR437AYW build and signal jobs hold 6,384 each while the
+signal pass actually measures under an hour. **Any resubmission today will be refused by the
+gate.** It loosens by about 12,768 as soon as the ENCSR437AYW pair finishes. ENCSR191FOV's
+roughly 3,864 cannot be added until then, which costs nothing while it is held anyway.
