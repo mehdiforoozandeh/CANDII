@@ -6,7 +6,7 @@ title: Every interval includes zero on 4 to 15 cells, the form is one-sided, the
 parent: q58
 confidence: weak
 why: Every interval includes zero on 4 to 15 cells, the form is one-sided, the cells differ from the lower rung, and the two-sided form leaves no estimable pair.
-evidence: results/closeout_D2/layers_2026-11-18/layers.tsv, results/closeout_E4/ladder_two_sided_2026-11-18/COMPARE.md
+evidence: results/closeout_D2/layers_2026-11-18/layers_pooled.tsv, results/closeout_E4/ladder_two_sided_2026-11-18/COMPARE.md
 created: "2026-11-18T16:22:33"
 updated: "2026-11-18T16:22:33"
 ---

@@ -1,2 +1,4 @@
 path	bytes	sha256	where
 co_d2_prep_27601259.log	29163	b5957bdcc40b1c1f6bed81fcfe2670fe1ebadc8c1a9104ef8196aee3fe6b816e	git
+layers_2026-11-18/layers_pooled.tsv	5520	9b40837b861ce1dc7b75a20871992348669f5f52aab2105f77a5be1e9d6d562f	git
+layers_2026-11-18/layers.tsv	4276554	b1cef169b17583f2289d57e3d47b8ef64b9c36c9f02a1e58724721bb61975085	nibi:/project/def-maxwl/mforooz/ONION/CO-D2/layers/layers.tsv
