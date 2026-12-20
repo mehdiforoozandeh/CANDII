@@ -9,6 +9,8 @@
 # on the measurement id at line IDX+1 of <unit list>; its work directory must still exist.
 # With EPI4D_ENV_TAR set (Solar preemptible nodes), a node that lacks the conda tree at the config's
 # path unpacks that tar of the same tree (same absolute path, so no relocation) before it starts.
+# Second pass: EPI4D_UNITS (units file) and EPI4D_CATALOGUE (catalogue dir), both relative to the
+# kit, and EPI4D_FRAGLENS (absolute path) override the first-pass defaults.
 set -uo pipefail
 KIT=${1:?kit}; CFG=${2:?config}; LIST=${3:?unit list}; PAR=${4:-3}; KEEP=${5:-}
 IDX=${SLURM_ARRAY_TASK_ID:?not an array task}
@@ -56,8 +58,9 @@ if [ "${EPI4D_GATE:-0}" = 1 ]; then  # gate (b) on a kept measurement: <unit lis
   echo "== gate $MID rc=$rc $(date -u +%FT%TZ)"; exit $rc
 fi
 python "$KIT/tools/epi4d_build/encode_unit.py" --kit "$KIT" --config "$CFG" \
-  --units "$KIT/configs/epi4d_build/encode/units.tsv" --list "$LIST" --index "$IDX" --par "$PAR" \
-  ${KEEP:+--keep "$KEEP"}
+  --units "$KIT/${EPI4D_UNITS:-configs/epi4d_build/encode/units.tsv}" --list "$LIST" --index "$IDX" \
+  --par "$PAR" --catalogue "${EPI4D_CATALOGUE:-configs/epi4d_build/encode/catalogue}" \
+  ${EPI4D_FRAGLENS:+--fraglens "$EPI4D_FRAGLENS"} ${KEEP:+--keep "$KEEP"}
 rc=$?
 echo "== end rc=$rc $(date -u +%FT%TZ)"
 exit $rc

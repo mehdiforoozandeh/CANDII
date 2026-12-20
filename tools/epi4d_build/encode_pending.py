@@ -4,7 +4,8 @@ cover (`configs/epi4d_build/encode/pending.tsv`), with the t405 inputs code and 
     python tools/epi4d_build/encode_pending.py table            # laptop: writes pending_resolve/
     python tools/epi4d_build/encode_pending.py resolve --cache <dir> --units <survey units.tsv> \
         --dir <pending_resolve dir>                             # cluster login node (network)
-    python tools/epi4d_build/encode_pending.py merge            # laptop: inputs_pending.tsv etc.
+    python tools/epi4d_build/encode_pending.py merge            # inputs_pending.tsv etc.
+    python tools/epi4d_build/encode_pending.py units            # laptop: catalogue_p2, units_p2
 
 `table` writes `pending_resolve/measurements.tsv`: the 4,893 measurements of the build catalogue
 plus the 1,079 pending rows, the latter in the t405 measurements format (measurement_id from
@@ -20,6 +21,18 @@ an empty 10% sample (`sample10` is 0 in the build catalogue). Writes `inputs_all
 `merge` keeps the rows of the pending measurements: `inputs_pending.tsv` (their inputs, and the
 inputs of any control outside the build list that they use and that the catalogue lacks) and
 `unbuildable.tsv` (a pending row the t405 rules cannot resolve, with the t405 reason).
+
+`units` writes `catalogue_p2/` (the build catalogue plus the resolved pending measurements: their
+build_spec rows with the views of ruling 10, their inputs replacing any first-pass rows of the same
+unit) and `units_p2.tsv`. The first-pass build_spec rows are kept as they are. Units: a pending
+ChIP-seq measurement joins the unit of its control. The control kind is `control_built` when the
+control is pending and every user is pending (prep, members, count); `control_reprep` when the
+control is counted elsewhere (a first-pass control, or a pending control with first-pass users),
+which preps it for the ctlmix views only; `control_prep_only` for a control outside the build list.
+A pending control with first-pass users gets a `control_count` unit (`phase` B): it runs after
+every user is done, with the users' fraglen from the stores (`collect_fraglens` in
+`phaseb_encode.sh`). An outside-control inputs row with no read length takes the shortest read
+length of its users (the first-pass rule, `read_length_source` users_min).
 """
 from __future__ import annotations
 
@@ -138,6 +151,112 @@ def merge() -> int:
     return 0
 
 
+VIEWS_ALL = ["base", "depth50", "depth25", "depth10"]
+VIEWS_CTL = ["ctlmix25", "ctlmix50"]
+CHIP = ("narrow_histone", "broad_histone", "TF")
+
+
+def units() -> int:
+    cat = OUT / "catalogue"
+    p2 = OUT / "catalogue_p2"
+    mcols, old_m = read(cat / "measurements.tsv")
+    bcols, old_b = read(cat / "build_spec.tsv")
+    icols, old_i = read(cat / "inputs.tsv")
+    _, all_m = read(PR / "measurements.tsv")
+    _, pspec = read(PR / "build_spec_pending.tsv")
+    _, pins = read(OUT / "inputs_pending.tsv")
+    built = {m["measurement_id"] for m in old_m}
+    pend = {r["measurement_id"] for r in pspec}
+    m_by = {m["measurement_id"]: m for m in all_m}
+    new_m = old_m + [m_by[x] for x in sorted(pend)]
+    cls = {m["measurement_id"]: m["assay_class"] for m in new_m}
+    new_b = list(old_b)
+    for r in pspec:
+        r = dict(r)
+        v = list(VIEWS_ALL) + (VIEWS_CTL if cls[r["measurement_id"]] in CHIP and r["control_unit"] else [])
+        r.update(views=",".join(v), sample10="0", pe2se_source="")
+        new_b.append(r)
+    users = {}
+    for r in new_b:
+        if r["control_unit"]:
+            users.setdefault(r["control_unit"], []).append(r["measurement_id"])
+    cols = list(dict.fromkeys(icols + list(pins[0].keys())))
+    new_i = [r for r in old_i if r["unit_id"] not in pend]
+    for r in pins:
+        r = dict(r)
+        r["read_length_source"] = "inputs" if r.get("read_length") else ""
+        if r["in_scope"] == "0" and not r.get("read_length"):
+            rl = [int(m_by[u]["read_length"]) for u in users.get(r["unit_id"], [])
+                  if str(m_by[u]["read_length"]).isdigit()]
+            if rl:
+                r["read_length"], r["read_length_source"] = str(min(rl)), "users_min"
+        new_i.append(r)
+    new_i.sort(key=lambda r: (r["unit_id"], r["file"]))
+    write(p2 / "measurements.tsv", mcols, sorted(new_m, key=lambda r: r["measurement_id"]))
+    write(p2 / "build_spec.tsv", bcols, sorted(new_b, key=lambda r: r["measurement_id"]))
+    write(p2 / "inputs.tsv", cols, new_i)
+    for t in ("assays", "views", "cell_types", "groups"):
+        c, rows = read(cat / f"{t}.tsv")
+        write(p2 / f"{t}.tsv", c, rows)
+
+    nb = {}
+    for r in new_i:
+        nb[r["unit_id"]] = nb.get(r["unit_id"], 0) + (int(r["bytes"]) if r["bytes"].isdigit() else 0)
+    fam = {}
+    lone = []
+    for r in pspec:
+        mid, c = r["measurement_id"], r["control_unit"]
+        if cls[mid] == "control":
+            continue
+        if c:
+            fam.setdefault(c, []).append(mid)
+        else:
+            lone.append(mid)
+    out = []
+    for c, us in fam.items():
+        old_users = [u for u in users.get(c, []) if u in built]
+        if c in pend and not old_users:
+            kind = "control_built"
+        elif c in pend or c in built:
+            kind = "control_reprep"
+        else:
+            kind = "control_prep_only"
+        out.append({"control": c, "control_kind": kind, "phase": "A", "members": ",".join(sorted(us)),
+                    "n_members": len(us), "bytes": nb.get(c, 0) + sum(nb.get(u, 0) for u in us)})
+    for mid in sorted(pend):
+        if cls[mid] != "control":
+            continue
+        old_users = [u for u in users.get(mid, []) if u in built]
+        if old_users:
+            out.append({"control": mid, "control_kind": "control_count", "phase": "B", "members": "",
+                        "n_members": 0, "bytes": nb.get(mid, 0)})
+        elif mid not in fam:
+            out.append({"control": mid, "control_kind": "control_built", "phase": "A",
+                        "members": "", "n_members": 0, "bytes": nb.get(mid, 0)})
+    for mid in sorted(lone):
+        out.append({"control": "", "control_kind": "none", "phase": "A", "members": mid,
+                    "n_members": 1, "bytes": nb.get(mid, 0)})
+    out.sort(key=lambda u: (u["phase"], -u["n_members"], -u["bytes"], u["control"] or u["members"]))
+    for i, u in enumerate(out):
+        u["unit_id"] = f"P{i:04d}"
+    write(OUT / "units_p2.tsv", ["unit_id", "phase", "control", "control_kind", "n_members", "bytes",
+                                 "members"], out)
+    for ph in ("A", "B"):
+        (OUT / f"units_fir_p2{ph.lower()}.txt").write_text(
+            "".join(u["unit_id"] + "\n" for u in out if u["phase"] == ph))
+    covered = set()
+    for u in out:
+        covered |= set(filter(None, u["members"].split(",")))
+        if u["control_kind"] in ("control_built", "control_count"):
+            covered.add(u["control"])
+    assert covered == pend, (len(covered), len(pend), sorted(pend - covered)[:5])
+    from collections import Counter
+    k = Counter((u["phase"], u["control_kind"]) for u in out)
+    print(f"units {len(out)} cover {len(covered)} pending measurements; "
+          f"{sum(u['bytes'] for u in out) / 1e12:.2f} TB; kinds {dict(sorted(k.items()))}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -148,8 +267,10 @@ def main(argv=None) -> int:
     r.add_argument("--units", required=True)
     r.add_argument("--offline", action="store_true")
     sub.add_parser("merge")
+    sub.add_parser("units")
     a = ap.parse_args(argv)
-    return {"table": lambda: table(), "resolve": lambda: resolve(a), "merge": lambda: merge()}[a.cmd]()
+    return {"table": lambda: table(), "resolve": lambda: resolve(a), "merge": lambda: merge(),
+            "units": lambda: units()}[a.cmd]()
 
 
 if __name__ == "__main__":
