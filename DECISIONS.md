@@ -573,3 +573,42 @@ Integration round, conflicts and checks (2026-12-12):
 
 ## 2026-12-13 -- t434 final EIC recipe: PI decision record (alacarte, 14 forks)
 Full record with reasons: `cruxvault/INSTRUCTIONS/final_recipe/RECIPE_DECISIONS.md`. PI approved about 6,000 CPU-h, staged, on Fir, Nibi and Solar (Solar allowed for parallel work when Fir/Nibi queues stall).
+
+## 2026-12-20 -- t435: clearing the results-folder contract test
+The guard `tests/test_results_folders.py` had been red on 4 named faults. Each named fault was
+only the first one pytest reached, and behind them were 10 more. Decisions taken while clearing
+them, all mine under the supervisor rule except the last, which is the PI's.
+
+- `results/t371/compare/_x`: a dangling symlink to a Fir run directory, no MANIFEST.tsv row and
+  written by no step of runall.sh. Options: track the target, keep the symlink, drop it. Dropped
+  it: it was committed by accident and the folder's hashes do not change.
+- t371's `## Output` link: the engine's link grammar rejects a path with spaces, so it recorded
+  the path as `[Merged`. Options: rename the note, add a wikilink, encode the spaces. Encoded
+  them as `%20`, the convention t152 already uses. The output still does not resolve, as ~180
+  other tasks' outputs do not; that is an engine limit, not this folder's defect.
+- `results/t412_libvar/MANIFEST.tsv` had a row escaping the folder
+  (`../../../tools/t412/fits/libvar_params.json`). The file is byte-identical to the folder's own
+  copy, which is already a row. Options: keep the row, track the outside file, drop the row.
+  Dropped it and moved the guarantee into step 2 of runall.sh, which now checks the copy.
+- f142 cites `results/t370/control/control_read.md`, which existed nowhere. The note is tracked
+  at `INSTRUCTIONS/t370_recipe/results/control/control_read.md` and holds the numbers f142
+  quotes. Options: repoint the finding, or put the file where the finding says. Put it there, so
+  no finding record changes, and gave `results/t370` the runall.sh and MANIFEST.tsv it lacked
+  (it was tracked only at `recal_study/` depth).
+- f422's evidence `results/t399/p256_anchor_vs_3seed.txt` was uncommitted in the eic-entry
+  worktree; its mtime is the minute f422 was created and it holds f422's numbers. Copied it in.
+  This closes the "known, not fixed here" note of the 2026-12-12 integration round.
+- `results/t399`, `t401`, `t407`, `t412`, `t412_v6_r8` were tracked with no MANIFEST.tsv, three
+  of them with no `!` line either, so they were tracked against their own ignore rule. Options:
+  untrack them (the rule's literal remedy), or convert them. Converted all five: four hold a
+  finding's evidence or a PI-facing report, and Fir, Nibi and Solar all answered, so every
+  source could be verified by hash against the tracked copy before it went into a script. Every
+  derived table was rerun and reproduces byte for byte. Two artefacts do not: t401's matplotlib
+  figure and its PDF, because both tools stamp their own version; the script's header says so
+  and the steps are guarded, so a tracked folder still rechecks clean.
+- Open, for the PI: 5 tracked files are over the 1 MB cap, 4 in `results/closeout_E4` and 1 in
+  `results/closeout_D2`. All 5 are byte-identical on Nibi `/project` (CO-D2, CO-E4), so the cap's
+  remedy -- cluster copy plus a MANIFEST.tsv row -- costs nothing for 4 of them. The fifth,
+  `closeout_D2/layers_2026-11-18/layers.tsv` (4.3 MB, 22,801 rows), is f120's evidence, and the
+  folder holds no small digest of it. Untracking it would leave f120 citing an untracked file.
+  Not decided here: it is a judgment about what f120 rests on.
