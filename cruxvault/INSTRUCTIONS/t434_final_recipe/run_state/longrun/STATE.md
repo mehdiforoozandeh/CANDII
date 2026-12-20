@@ -27,10 +27,12 @@ v2 runs on the retrained model; never mix the two scales (fills vs no fills).
 ENCSR191FOV, ENCSR269SIA, ENCSR275ICP, ENCSR921NMD, ENCSR437AYW (validation). ENCSR437AYW has
 built since this morning. ENCSR921NMD (30817556, 16 CPU, 150000M, 7 d), ENCSR275ICP (30817572)
 and ENCSR269SIA (30817573) are on Nibi, each chained afterok to its own stage or fetch job, no
-signal pass. Last of the three: plan against 2026-12-27. TWO CHECKS OWED on the fetch pair: a
-paired-flag count on ENCSR269SIA's replicate 1, which MIXES run types and whose single-end
-treatment is a PREDICTION flagged in arm.json, and the refilter comparison against the portal's
-own filtered file, which is the PI's reproduce-the-published-track test at no extra download.
+signal pass. Last of the three: plan against 2026-12-27. ENCSR269SIA IS STOPPED (D205): its run-type prediction was
+false on BOTH replicates, caught before the build started, 63.5 GiB download intact. Replicate 1
+mixes 191,236,492 pairs with 71,707,605 unpaired records in ONE file; replicate 2 is wholly
+paired. Fix the REPRESENTATION, never drop the unpaired reads, never realign (412 M pairs). COUNT
+every fetched experiment before writing its run type. STILL OWED: the PI's reproduce-the-
+published-track test, which EXISTS NOWHERE; `--check-refilter` is NOT it.
 
 ### NO PROCESSED COPY CAN SUBSTITUTE (D187, D193, in LOG.md)
 All three clusters hold 25 bp counts for nearly every challenge accessibility experiment; none can
