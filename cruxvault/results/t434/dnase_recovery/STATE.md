@@ -37,7 +37,10 @@ went 1 -> 2 of 3. The remainder is exactly the five above.
 | what | where | id | note |
 |---|---|---|---|
 | validation build, chained stage/build/signal | nibi | 30813318, 30813320, 30813322 | 7-day limit. OVER-PROVISIONED at 150 GB on both stages; its reservation is NOT a measurement of need. Do not kill it. |
-| merge-step probe | nibi | 30812254 | at 20 min it was ~18 min into the merge step for 2 M pairs, projecting ~22 h for all 144 M, inside 7 days. Partial read. |
+| merge-step probe | nibi | 30812254 | NOT LANDED at 36 min, 3-hour limit. Alignment of its 2 M pairs took 110 s; everything since is the merge step, so the rate is already above 910 s per million pairs. It prints the exact rate and the projection when it ends. |
+
+As of 04:53 local on 2026-12-20 the ENCSR437AYW build was in adapter trimming, about 13 min in.
+Its stage step already fetched and md5-verified its 6 read files, so that download is spent.
 
 ## The arms decide which file we may fetch
 
@@ -75,35 +78,93 @@ accession the challenge used, never the superseding one**; fetch from the origin
 keep the superseding accession as context only. If the original's files ever differ from what the
 challenge used, stop and report -- that is a finding about the dataset.
 
-## Three checks that could shrink this further, NOT YET DONE
+## Three checks, DONE on 2026-12-20. The five stay five
 
-1. ENCSR275ICP may already exist as a paired-end track in the principal investigator's store on
-   the other cluster (from ENCFF291ZMA, depth 263,293,552, chr21 sum 6,878,616, 44% of bins
-   non-zero). Verify its provenance against what our pipeline produces before believing it: the
-   counts being present is not the processing matching, and that store was built from a source
-   path that no longer exists.
-2. ENCSR921NMD's raw reads are live on our own scratch, 8 compressed read files under the
-   staging tree. No fetch needed.
-3. ENCSR437AYW's reads are in an archive tar that now reads as on disk. The earlier restore
-   failed while it was still on tape. Retry before fetching from the portal.
+**1. ENCSR275ICP in the principal investigator's store: REJECTED, align it instead.** The store
+at `nibi:/scratch/maxwl/epi_imputation/s07/data/CANDI_STORE/merged` holds ENCSR275ICP under
+biosample `H9_nonrep`, and that folder holds exactly three files, `counts.h5`, `peaks.h5` and
+`pval.h5`. Its whole recorded provenance for the track is the manifest entry: assay, depth
+263,293,552, read length 36, run type paired-ended, file accession ENCFF291ZMA, biosample
+ENCBS113LZP, lab, platform, assembly, and three p-value transform settings. The manifest records
+NO filter settings, no pipeline name and no pipeline version, so our filter settings cannot be
+compared with its own. Its three provenance anchors are all gone from disk: `source_root`
+(`/project/6014832/mforooz/DATA_CANDI_MERGED`) and both files in `metadata_csvs`. **Provenance
+cannot be recovered, so by the standing rule we align rather than trust.** Two further
+disqualifications hold independently: the store carries binned 25 bp counts and never an
+alignment, so it cannot produce the two arms; and it is one released file, which D187 records
+from Fir as biological replicate 2 only, where our pipeline pools replicates. The portal
+metadata interface returns HTTP 403 to this machine, so the replicate claim rests on the Fir
+record alone and was not confirmed a second way.
+
+**2. ENCSR921NMD's reads: CONFIRMED live on Nibi, no fetch needed.** They sit at
+`nibi:/scratch/mforooz/onion/fastq/ENCSR921NMD/`, 8 files, 17 GB. Every file size matches
+`files.json` exactly, and the 8 accessions match build-list row 113 one for one
+(ENCFF216UWS, ENCFF366SRX, ENCFF554QLE, ENCFF568LMO, ENCFF601JYM, ENCFF696KMQ, ENCFF802RTN,
+ENCFF819UEM). They are paired-ended, 36 bp, two biological replicates, 376,425,740 pairs in all.
+They were staged on 2026-11-27 with the note "no released FASTQ; archived FASTQs used", which
+agrees with the archived-and-superseded portal state. Fir holds no copy: its
+`/scratch/mforooz/onion/fastq/` holds only ENCSR000JGO, which is the unrelated folder the earlier
+sweep saw.
+
+**3. ENCSR437AYW's reads: ALREADY ON DISK, and no restore is needed or wanted.** The validation
+build's own stage step (job 30813318_56) fetched them from the portal at 04:35 to 04:37 local on
+2026-12-20, 6 files and 6.926 GB in 121 s, and md5-verified every one. Sizes on disk match
+`files.json` exactly, the 6 accessions match build-list row 56 one for one, and the total is
+144,075,431 pairs, which is the 288.2 M reads the build script quotes. The archive tar
+`/nearline/6014832/mforooz/scratch_archive_2026-11-17/onion-fastq__002.tar` is now fully on disk
+(blocks 421,965,896 against size 216,046,510,080) and `lfs hsm_state` reports
+`exists archived` with no lost and no dirty flag, so a restore WOULD work now. I did not run it:
+the reads it would deliver are already present and md5-verified, and extracting a 216 GB tar
+spends file count we do not have. The patient-read lesson in RECOVERY.md stands for the next tar.
 
 ## Shapes, corrected
 
 Memory is billed as cores at ~4 GB each, so a 150 GB request charges like ~38 cores whatever it
 uses. Only the billion-read experiment (ENCSR269SIA) has a demonstrated memory problem and needs
-that shape; the others failed on TIME and take the ordinary 62.5 GB / 16-core shape. The signal
-pass inherits the build's memory and wall time, which is wrong: it measures 18 min to about 1 h
-historically, so 16 cores and a 12-hour limit. That correction alone saves ~31,000 CPU-h of
-reservation across five builds.
+that shape; the others failed on TIME and take the ordinary 62.5 GB / 16-core shape.
 
-Position: about 6,300 reserved and under 3,000 estimated if the staging route is approved;
-about 17,900 reserved if all five must be aligned.
+**Only the validation experiment needs a signal pass.** Read from `build_list.tsv`:
+`expected_measurements` on row 56 (ENCSR437AYW) asks for `signal+pr1_signal+pr2_signal`, and rows
+280, 396, 132 and 113 ask for `counts+pr1+pr2` only. So the signal pass is a cost of ENCSR437AYW
+alone, and it is already running at the oversized shape.
+
+**The merge step is the whole wall time, and it scales.** The merge step of ENCSR437AYW, at
+144,075,431 pairs, ran over 50 hours twice without finishing, which puts the rate above 1,250 s
+per million pairs. Scaled, ENCSR921NMD (376.4 M pairs) needs over 130 h and ENCSR191FOV
+(about 426 M pairs, scaled from 20.247 GB at the 0.0475 GB per million pairs these libraries
+measure) needs over 148 h. Both exceed 5 days of merge step alone, so neither fits Nibi's 7-day
+partition with any margin. **Submit those two to Fir's 28-day partition.** Probe 30812254 will
+give the exact rate; at 36 min it was still inside the merge step for 2 M pairs, which is already
+a lower bound of 910 s per million pairs and rising.
+
+## Position, corrected 2026-12-20
+
+Reserved is the worst case these clusters hold against the allocation; estimated actual is what
+the work should use. Completed accessibility builds measured 7:23 to 47:19 of wall time.
+
+| experiment | route | reserved CPU-h | estimated actual CPU-h |
+|---|---|---|---|
+| ENCSR437AYW (val) | aligning here, RUNNING, committed | 12,792 | ~2,700 |
+| ENCSR275ICP | fetch the alignment | 408 | ~65 |
+| ENCSR269SIA | fetch the alignment | 936 | ~230 |
+| ENCSR921NMD | align here, reads on disk, Fir 10-day limit | 3,840 | ~2,320 |
+| ENCSR191FOV | align here, fetch reads first, Fir 10-day limit | 3,864 | ~2,640 |
+| **still to approve (the four)** | | **9,048** | **~5,255** |
+
+This is ABOVE the 6,300 reserved and under 3,000 estimated that this page carried before. The
+rise is the merge-step scaling above, not a change of route. It is partly offset by the signal
+pass dropping off the four training experiments and by ENCSR921NMD needing no fetch.
 
 ## Constraints in force
 
-- Everything is HELD pending the principal investigator: nothing fetched, staged or submitted.
-- The group's project filesystem on the other cluster is near full (4,553 of 4,657 GB, 453k of
-  500k files). Stage large files to scratch, never there.
+- Everything is HELD pending the principal investigator: nothing new is fetched, staged or
+  submitted. The one exception is the ENCSR437AYW build already running, whose own stage step
+  fetched that experiment's reads on 2026-12-20. Nothing else was fetched.
+- BOTH project filesystems are near their FILE COUNT limit, which fails as a quota error while
+  terabytes stay free: Fir at 4,983,000 of 5,000,000 files, and the group's project filesystem on
+  Nibi at 4,553 of 4,657 GB and 453k of 500k files. Stage every build to `/scratch`.
+- Never reuse a job name already in `JOBS.tsv`. That ledger is read by `tools/t434/budget.py`, so
+  it takes job rows only and nothing else.
 - The superset check compares against the CURRENT PRODUCTION HEAD, not the branch point, so that
   intended removals cancel on both sides. The rule is: zero removed, zero changed, N added.
 - The table chain still owed, as one run: covariate fill, recount, the patch version, the control
