@@ -1,71 +1,68 @@
-# State (t434). Rewritten, never appended. Cap 5 KB.
+# State (t434). Rewritten, never appended. Cap 5 KB. 2026-12-20.
 
 ## Goal now
-Final miniCANDI recipe on EIC validation, MOESM2, the imputation-correction-calibration board
-and MOESM4. Better calibrated, higher quality predictions FROM THE MODEL; no recipe step fitted
-on target data (D97). Main agent and every subagent are Opus 5 (D140).
+Final miniCANDI recipe on EIC validation, MOESM2, the correction-calibration board and MOESM4.
+No recipe step fitted on target data (D97). Main agent and every subagent Opus 5.
 
-## Where (2026-12-20)
-Branch exp/t434-final-recipe (PR 88, the PI merges). Blind registration HELD by the PI.
+## Where
+Branch exp/t434-final-recipe (PR 88, the PI merges). Blind hold LIFTED (D172).
 
 ### The recipe is SETTLED and IN CODE (e6a393ae, 824fa839)
-Three-seed arithmetic mean; run-type tag cap (30 M reads single-end and mixed ChIP-seq, 60 M tags
-paired-end, 50 M accessibility); mean-matched blend with the neighbour-cell ridge at model share
-0.25; NO SHRINKAGE (D144). recipe_v2.json sha256 ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f,
-its `fits` map EMPTY, so D97 holds by construction. Validation board without shrinkage: 0.20889,
-rank 1 of 11, best rival 0.28648, board noise 0.005. Deck at 30 slides, rebuilt and verified.
+Three-seed mean; run-type tag cap (30 M single-end/mixed ChIP, 60 M paired ChIP, 50 M
+accessibility); mean-matched blend with the neighbour-cell ridge at model share 0.25; NO
+SHRINKAGE. recipe_v2.json sha256 ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f,
+`fits` map EMPTY, so D97 holds. Deck 30 slides + a PDF. Training is DETERMINISTIC at a fixed seed.
+The search run was a TIE; the retrain runs the UNCHANGED configuration.
 
-### TRAINING IS DETERMINISTIC AT A FIXED SEED (D162, archived in LOG.md)
-The control retrain reproduced the stored seed 0 checkpoint BYTE-IDENTICALLY (md5
-bf0a08290e10e916ca760afd4ad13a74) after 7 h from scratch on a different node with a different kit.
-So there is no run-to-run height drift; the arms' height shifts are real effects OF THE ARMS.
-PI narrowed the height-matching rule to ACROSS-SEED comparisons only (D163). Coarse-scale loss
-reopened on stored runs: broad-active gain restored to +0.0192 / +0.0233 / +0.0218 at 25 bp / 1 kb
-/ 5 kb (13 experiments, paired SE 0.005 to 0.007), larger than the baseline's whole across-seed
-spread of 0.0148; sharp-mark squared error worse by +34% to +46% and now REAL, not an artefact.
-Board tied either way, 0.279 against 0.280. VERDICT UNCHANGED: no recipe change, now on a measured
-trade. The swap analysis was a mediation analysis, not confounder control: the broad gain is ~40%
-rank ordering and ~60% peak height, both the term's doing.
+### THE REGRESSION DISSOLVED, AND REVERSED (D183, D190, in LOG.md)
+The organizers' all-45 statistic was computed on every board run and nobody read it. Recipe v1
+placed 2 of 11 and our earlier entry 1 of 11, which is NOT a regression: the two filled tracks are
+byte-identical in both, the paired median over the other 43 is exactly 0.00 with CI [-0.65, 1.03],
+and on QUALITY v1 is AHEAD (median nMSE 0.8124 vs 0.8271, gwcorr 0.6269 vs 0.6123). The cause is a
+missing 20 M depth cap, worth -1.09 mean combined rank on the same model and seed. RECIPE V2 HAS A
+CAP AND IS UNSCORED HERE. Never say the work went backwards; do not stamp the validation row until
+v2 runs on the retrained model; never mix the two scales (fills vs no fills).
 
-### Hyperparameter search full run: TIE, NOT ADOPTED (D164, archived)
-0.55184 against a base mean of 0.52946, a gain of 1.0730 seed noise against a pre-written threshold
-of 2. Gained in all four mark groups, passed both guards everywhere. The metric's noise is dominated
-by accessibility: ONE validation experiment carrying a quarter of the score with a seed SD of 0.1054,
-five times the next largest, which is why the noise is 0.0209 and not 0.0027. DECIDED: the retrain
-runs the UNCHANGED configuration, so any movement is attributable to the recovered data alone.
+### THE FIVE ARE NAMED (D186); THREE ARE BUILDING
+ENCSR191FOV, ENCSR269SIA, ENCSR275ICP, ENCSR921NMD, ENCSR437AYW (validation). ENCSR437AYW has
+built since this morning. ENCSR921NMD (30817556, 16 CPU, 150000M, 7 d), ENCSR275ICP (30817572)
+and ENCSR269SIA (30817573) are on Nibi, each chained afterok to its own stage or fetch job, no
+signal pass. Last of the three: plan against 2026-12-27. TWO CHECKS OWED on the fetch pair: a
+paired-flag count on ENCSR269SIA's replicate 1, which MIXES run types and whose single-end
+treatment is a PREDICTION flagged in arm.json, and the refilter comparison against the portal's
+own filtered file, which is the PI's reproduce-the-published-track test at no extra download.
 
-### The accessibility data bug (D148, D153)
-The tables dropped 18 of 38 accessibility training experiments and 2 of 3 validation ones; 112 of
-the 148 rows recorded "not built" are complete on disk. 14 training experiments recovered, taking
-the pool from 20 to 34 (enzymatic assay 16 to 30 qualifying training tracks against a threshold of 5).
-20.58 GB moved Nibi to Fir by Globus, 0 faults, verified in place. PI ruled: fix the tables AND
-RETRAIN. CONTINGENCY THE PI NOW KNOWS: the recovery reaches 2 of the 3 qualifying validation tracks
-the entry rule needs, so the new board definition does not take effect and accessibility stays
-reported apart. Only the never-built experiment supplies the third cell.
+### NO PROCESSED COPY CAN SUBSTITUTE (D187, D193, in LOG.md)
+All three clusters hold 25 bp counts for nearly every challenge accessibility experiment; none can
+stand in, being BINNED (no read-level arms), ONE replicate where we pool, and other pipelines.
+Use them as the CHECK, with the organizers' tracks at /project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/.
 
-## Running now
-- Fir 11957700 corrected table build RUNNING (16 CPU-h); 11958036 portal staging of the probe's
-  reads PENDING (6 CPU-h). My wait: b4l1dn839. The earlier dry run failed because OUR chain omitted
-  fill_covariates.py, not because a row changed (D165).
-- Data agent ab5dcda65e3c7afbd (rebuild, probe), deck agent af3f1b53e2a334218 (coarse-loss
-  corrections), coarse-loss agent a676f1c4683f4b03b (write-up and rule amendments).
+## Seven traps found (D181, D185, D188, D191, D197, D199, D200, in LOG.md)
+Each looked like coverage and was not. NO GUARD STAYS RED. Never read a capability from a
+listing or one submission test; the job history is authoritative.
 
-## Budget, the binding constraint
-Limit 9,000. USED 6,740.0 (tools.t434.budget project), about 2,238 left after the two live jobs.
-The ledger sum is reservations, NOT spend; never quote it. Ahead: retrain three seeds 264,
-genome-wide board at 45 targets about 1,689, headroom then ~285 against the 452 the last board pass
-spent on retries alone. THE GENOME-WIDE BOARD IS HELD BEFORE SUBMISSION. Adding ONE validation
-target later costs about 46, but only because it changes no target's inputs (D156, archived).
+## THE MEASURED RATE (D194, D200, D201, in LOG.md)
+The slow step is `bwa sampe`, NOT samtools merge, and it has NO threading option: the probe shows
+99.4% of ONE core against four allocated. It is per replicate. Across our 11 completed builds the
+36 bp rate spans 361 to 1,582 s per million pairs (76 bp: 80 to 405). The probe's 1,238 was
+measured under different flags, node and library: NEVER average it with that table. Both past failures of the validation build are explained and neither
+was the data: a 1-day limit for a 50-hour step, then a lost NODE at 52 h. RESUBMIT not RESIZE.
 
-## Do not
-- No merge or push to main (PR 88 is the PI's); no force-push, delete or overwrite unshown.
-- No blind set, blind tables, freeze file or registration. No scoring of icc_recipe/ens3_calibrated_nb (D97).
-- Nothing written to Nibi scratch (over quota) or under /scratch/maxwl/. Never delete to make room.
-- No task id, decision code, job id, cell line name or accession in PI-facing text. No crux terms.
+## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE 36 bp replicate
+THREE OF FOUR FASTER ROUTES ARE CLOSED. Solar: same 7-day ceiling, proven three ways (D199).
+Chunking: the aligner seeds its generator ONCE PER PROCESS and consumes it sequentially, so chunk
+boundaries change which repeat copy every multi-mapping read lands at (D200). More cores: `bwa
+sampe` has no threading option (D200). RESUME does not work today either, proven by the live build
+re-running 69 min of finished work on its third attempt, but it CAN be made to work with a small
+config change, now being built and PROVEN by killing a small build and showing a cache hit (D201).
+PI RULING D202: AN OVERNIGHT WATCHER MAY LAUNCH IT WITHOUT WAKING HIM, AND MAY RESUBMIT A
+NODE FAULT ONCE (never twice, and never anything that is not a node fault). COMMIT IT ONLY WHEN BOTH LAND: proven resume, and the live build's clean in-pipeline rate.
+TWO BREAK-EVEN RATES, from the catalog (D203): the under-4.5-day
+condition PASSES BELOW 1,003.7 s per million pairs; the 7-day ceiling BREAKS ABOVE 1,561.3. Of our
+eleven measured rates SEVEN PASS, FOUR FAIL. Resumption is disproved at scale: 1,545 caching
+records on the whole cluster, ZERO hits, and the fix is in the code but OFF and used by no run,
+so it needs a build deliberately run twice. The rate arrives late 2026-12-20 at the earliest. Neither is on the critical path; the two cheap builds land first.
 
-## Waiting on the PI
-1. Whether to build the never-built accessibility experiment, once the probe gives a real cost
-   against the 2,688 CPU-h worst case. It alone puts accessibility into the headline.
-2. Whether the genome-wide board runs in one pass or staged. My recommendation: staged.
-3. What to say if accessibility stays one validation track short. My recommendation: report it
-   apart AND state the data bug plainly in the paper.
+## Budget
+Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
+five builds and for raising the limit; nothing is fetched, staged or submitted without it.

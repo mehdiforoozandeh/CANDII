@@ -50,8 +50,17 @@ for f in sorted(glob.glob(str(REPO / "leaderboard/schema_rows/eic.challenge/*/mi
      "icc_position_command": "python tools/leaderboard.py position --board icc.p256 --method miniCANDI-ensemble3",
      "eic_minicandi_rows": eic}, indent=1, sort_keys=True) + "\n")
 import shutil
+RS = REPO / "cruxvault/INSTRUCTIONS/t434_final_recipe/run_state/longrun"
 for name in ("DECISIONS.md", "LOG.md", "STATE.md"):          # the run-state files change often: keep the copy read here
-    shutil.copyfile(REPO / "cruxvault/INSTRUCTIONS/t434_final_recipe/run_state/longrun" / name, OUT / f"longrun_{name}")
+    shutil.copyfile(RS / name, OUT / f"longrun_{name}")
+# The log rotates when it grows: an older part holds settled rows word for word. Copy every part,
+# or a rotation silently drops claims the deck quotes and the build breaks for the wrong reason.
+for old_part in sorted(OUT.glob("longrun_LOG-*.md")):
+    old_part.unlink()
+snap["log_parts"] = []
+for part in sorted((RS / "log").glob("LOG-*.md")):
+    shutil.copyfile(part, OUT / f"longrun_{part.name}")
+    snap["log_parts"].append(f"sources/longrun_{part.name}")
 snap["longrun_copied_from"] = "cruxvault/INSTRUCTIONS/t434_final_recipe/run_state/longrun/{DECISIONS,LOG,STATE}.md"
 snap["leaderboard_head"] = git("rev-parse", "HEAD").decode().strip()
 (OUT / "SNAPSHOT.json").write_text(json.dumps(snap, indent=1) + "\n")

@@ -30,7 +30,7 @@ def QR(quote, value):
     register is two files only because it has a size cap: a settled row is moved from the
     decisions in force to the archive without being changed. Quoting the pair means the deck does
     not break when a row is archived, and still breaks if the claim is edited or deleted."""
-    assert any(quote in text(f) for f in (DEC, LOG)), f"run-state register: quote is gone: {quote!r}"
+    assert any(quote in text(f) for f in REGISTER), f"run-state register: quote is gone: {quote!r}"
     assert str(value) in quote, f"{value!r} not in {quote!r}"
     return str(value)
 
@@ -46,6 +46,12 @@ S = "presentations/t434-minicandi-architecture/"
 BF, DG = S + "sources/blendfix_RESULT.md", S + "sources/diagnosis_RESULT.md"
 HS = S + "sources/heightshift_DIAGNOSIS.md"
 DEC, LOG, STATE = (S + f"sources/longrun_{n}.md" for n in ("DECISIONS", "LOG", "STATE"))
+# The log rotates when it grows. An older part holds settled rows word for word, so the register is
+# every part as well as the two live files; without them a rotation reads as a deleted claim.
+REGISTER = [DEC, LOG] + sorted(
+    (HERE / "sources").glob("longrun_LOG-*.md"), key=lambda p: p.name
+)
+REGISTER = [p if isinstance(p, str) else S + f"sources/{p.name}" for p in REGISTER]
 RISK, MAXC, BOARDS = "results/t434/BLIND_RISK_CHECKS.md", "results/t434/MAX_RECIPE_COMPARISON.md", "results/t434/boards/BOARDS.md"
 CLR = "results/t434/leads/coarse-loss/RESULT.md"      # the coarse-scale loss lead's primary record
 
@@ -244,10 +250,10 @@ t = {
     "cl_height_lo": Q(CLR, CLHT, "1.34"), "cl_height_hi": Q(CLR, CLHT, "1.35"),
     "cl_board_seed0": Q(CLR, CLBD, "0.272"), "cl_board_base": Q(CLR, CLBD, "0.280"), "cl_board_arm": Q(CLR, CLBD, "0.279"),
     "cl_rank_share": Q(CLR, CLDC, "43"), "cl_height_share": Q(CLR, CLDC, "57"),
-    "hp_noise": Q(STATE, "a gain of 1.0730 seed noise against a pre-written threshold", "1.0730"),
+    "hp_noise": QR("a gain of 1.0730 seed noise against a pre-written threshold of 2", "1.0730"),
     "hp_thresh": QR("1.072971650657464 seed noise against the pre-written threshold of 2", "2"),
-    "hp_acc_sd": Q(STATE, HPQ, "0.1054"),
-    "hp_noise_big": Q(STATE, HPN, "0.0209"), "hp_noise_small": Q(STATE, HPN, "0.0027"),
+    "hp_acc_sd": QR(HPQ, "0.1054"),
+    "hp_noise_big": QR(HPN, "0.0209"), "hp_noise_small": QR(HPN, "0.0027"),
     "pe_plain": QR(PEQ, "+0.042"), "pe_mm": QR(PEQ, "+0.049"), "pe_se": QR(PEQ, "0.018"),
     "pe_n_hist": QR("Histone (9)", "9"),
     # --- peak height varies between training runs ---
@@ -267,13 +273,20 @@ t = {
     "board_headroom": QR("Subtotal 1,983 of the 2,388 remaining, headroom 405", "405"),
     "board_retries": QR("405 of headroom against 452 of expected retries", "452"),
     "one_target": QR("costs about 46 CPU-h, not a second full pass of about 1,689", "46"),
-    "build_lo": QR("whether that build is a 240 CPU-h job or a 2,688 one", "240"),
-    "build_hi": QR("whether that build is a 240 CPU-h job or a 2,688 one", "2,688"),
+    "held_pairs": QR("ENCSR191FOV is 387,382,517 pairs in ONE replicate", "387,382,517"),
+    "rate_pass": QR("the under-4.5-day condition PASSES BELOW 1,003.7 s per million pairs", "1,003.7"),
+    "rate_break": QR("the 7-day ceiling BREAKS ENTIRELY ABOVE 1,561.3", "1,561.3"),
+    "read_len": QR("36 bp runs cost 361 to 1,582 s per million pairs", "36"),
+    "rate_lo": QR("36 bp runs cost 361 to 1,582 s per million pairs", "361"),
+    "rate_hi": QR("36 bp runs cost 361 to 1,582 s per million pairs", "1,582"),
+    "rate_n_pass": QR("Against our eleven measured rates SEVEN PASS AND FOUR FAIL", "SEVEN"),
+    "rate_n_fail": QR("Against our eleven measured rates SEVEN PASS AND FOUR FAIL", "FOUR"),
+    "cache_records": QR("there are 1,545 call-caching records and ZERO hits", "1,545"),
     "board_targets_now": QR("the validation board is 44 targets with one experiment still filled", "44"),
 }
 assert int(GW[CAND]["n_scored"]) == int(t["n_val_pred"])
 Q(BF, "It came from one defective input library", "one"); Q(DG, "0.52 times the observed count on validation and 0.45 times", "0.52")
-Q(STATE, "Blind registration HELD by the PI", "HELD")
+QR("The entry is still unregistered, which is what the slides say", "unregistered")
 Q(STATE, "The recipe is SETTLED and IN CODE", "SETTLED")
 # Claims the deck states in words, each held to a line of the record.
 QR("m + rho (x - m)", "rho"); QR("making all six worse", "six")
@@ -283,11 +296,11 @@ QR("shrinkage is DROPPED ENTIRELY from the final recipe", "DROPPED ENTIRELY")
 QR("this holds only while the run-type tag cap stays in the recipe", "only")
 QR("the control retrain of the unchanged model is APPROVED and started", "APPROVED")
 QR("changes no target's input list", "input list")
-Q(STATE, "reproduced the stored seed 0 checkpoint BYTE-IDENTICALLY", "BYTE-IDENTICALLY")
+QR("reproduced the stored seed 0 checkpoint BYTE-IDENTICALLY", "BYTE-IDENTICALLY")
 QR("run-to-run height variation at a fixed seed", "fixed seed")
 QR("The height-matching rule is NARROWED to comparisons ACROSS DIFFERENT SEEDS", "NARROWED")
 QR("Same-seed comparisons are read as trained with no height correction", "as trained")
-Q(STATE, "VERDICT UNCHANGED: no recipe change, now on a measured", "UNCHANGED")
+QR("the VERDICT IS UNCHANGED with no recipe change", "UNCHANGED")
 QR("It gained correlation in ALL FOUR mark groups", "ALL FOUR")
 Q(CLR, "Under determinism the coarse term produced that", "determinism")
 Q(CLR, "correction to +0.008 recorded in", "+0.008")

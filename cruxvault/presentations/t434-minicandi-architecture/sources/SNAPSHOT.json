@@ -31,6 +31,10 @@
    "commit": "2af4b39f76654bc07e1bdae920ea714c5f9cc0cb"
   }
  ],
+ "log_parts": [
+  "sources/longrun_LOG-20261218T093954Z.md",
+  "sources/longrun_LOG-20261220T113036Z.md"
+ ],
  "longrun_copied_from": "cruxvault/INSTRUCTIONS/t434_final_recipe/run_state/longrun/{DECISIONS,LOG,STATE}.md",
- "leaderboard_head": "8613aa3baf268a73e1c9520d8f645c5c4cb4e9b7"
+ "leaderboard_head": "42665de50e353525ab7207ed799db3995d30aab6"
 }

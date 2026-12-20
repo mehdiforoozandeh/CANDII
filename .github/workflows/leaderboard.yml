@@ -26,6 +26,8 @@ on:
       - "tools/leaderboard.py"
       - "tools/eic_board.py"
       - ".github/workflows/leaderboard.yml"
+      - "cruxvault/presentations/t434-minicandi-architecture/index.html"
+      - "cruxvault/presentations/t434-minicandi-architecture/minicandi-architecture.pdf"
 
 permissions:
   contents: read
@@ -54,6 +56,15 @@ jobs:
         run: |
           python tools/eic_board.py build --out _site
           python tools/leaderboard.py build --out _site/legacy
+      # the architecture deck, copied as built: it is self-contained, so there is nothing to
+      # compile. Its numbers are checked by `crux deck --verify` before it is committed, not here.
+      - name: copy the architecture deck into _site/
+        run: |
+          mkdir -p _site/decks/minicandi-architecture
+          cp cruxvault/presentations/t434-minicandi-architecture/index.html \
+             _site/decks/minicandi-architecture/index.html
+          cp cruxvault/presentations/t434-minicandi-architecture/minicandi-architecture.pdf \
+             _site/decks/minicandi-architecture/minicandi-architecture.pdf
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
