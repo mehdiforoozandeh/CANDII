@@ -43,10 +43,16 @@ not told the set. C18M02 may already have a paired-end track in the PI's own sto
 depth 263,293,552): check before aligning it. C24M02's raw reads are LIVE on Nibi scratch; C50M02's
 tar now reads as on disk after a failed restore earlier today. Nibi /project is NEAR FULL.
 
-### WHAT SOLAR HOLDS, bounded (D184)
-25 bp binned counts for 46 of the 47 challenge accessibility experiments, plus all 45 validation
-and 267 training bigwigs. But they came from FILTERED alignments, so by D180 they cannot produce
-the arms, and were never checked against the challenge's tracks. Base view only, after a check.
+### PROCESSED COPIES EXIST EVERYWHERE AND NONE CAN SUBSTITUTE (D184, D187)
+All three clusters hold 25 bp counts for essentially every challenge accessibility experiment, and
+NONE can stand in for the missing base view: they are BINNED, so they cannot produce the read-level
+arms; the Fir old-store ones use ONE replicate where we pool; and they come from other pipelines.
+Four of the five ARE paired-ended in the Fir old store, which confirms the real tracks exist and
+were never run through our pipeline. USE THEM AS THE CHECK: with the organizers' bigwigs at
+/project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/ (267 + 45 + 51) they give the PI's
+reproduce-the-published-track test with no download. STAGE EVERY BUILD TO SCRATCH: both project
+filesystems are nearly out of FILE COUNT (Fir 4,983 K of 5,000 K), which fails as a quota error
+while terabytes remain free (D188).
 
 ## Running
 Fir: table rebuild LANDED (2,780 rows, 0 failures, 50 min, 6.6 of 16 CPU-h, at
