@@ -89,7 +89,7 @@ def pick(rows, bio_rep, output_type, assembly, pipeline_version) -> dict:
     return hits[0]
 
 
-def replicate_facts(rows, bio_rep) -> dict:
+def replicate_facts(rows, bio_rep, mixed_rule="refuse") -> dict:
     """Run type, read length and platform of a replicate, taken from its FASTQ rows. arm.json
     records these and align_views.py passes them into every provenance.json."""
     fq = [r for r in rows if r["file_format"] == "fastq" and r["bio_reps"] == bio_rep]
@@ -97,15 +97,31 @@ def replicate_facts(rows, bio_rep) -> dict:
         die(f"bio_rep {bio_rep}: no FASTQ rows, so run type and read length cannot be recorded")
     run_types = sorted({r["run_type"] for r in fq if r["run_type"]})
     lengths = sorted({int(r["read_length"]) for r in fq if r["read_length"]})
+    if len(run_types) != 1 and mixed_rule == "single-end":
+        log(f"bio_rep {bio_rep}: mixed run types {run_types}; applying the kit's "
+            f"rule, the whole unit is recorded single-end. VERIFY against the BAM.")
+        return {"run_type": "single-ended", "read_length": min(lengths) if lengths else 0,
+                "read_lengths": lengths, "mixed": True,
+                "platforms": sorted({r["platform"] for r in fq if r["platform"]})}
     if len(run_types) != 1:
-        die(f"bio_rep {bio_rep}: mixed run types {run_types}; this kit does not handle that")
+        # fastq_uniform.py:331-341 and MIXED_RUN_TYPE_NOTE: ENCODE4 aligned such a replicate
+        # single-end from mate 1, and the whole unit then goes single-end. That rule is about
+        # what OUR pipeline does to FASTQs. Here we are taking ENCODE's finished BAM, so the
+        # rule is a prediction about that BAM, not a setting we apply. It must be confirmed
+        # against the fetched file's own paired flags before the measurement is trusted.
+        die(f"bio_rep {bio_rep}: mixed run types {run_types}. The kit's rule "
+            f"(fastq_uniform.MIXED_RUN_TYPE_NOTE) says such a replicate is single-end from "
+            f"mate 1 and turns the whole unit single-end, but that rule describes our own "
+            f"alignment, not ENCODE's. Pass --mixed-run-types single-end to apply it, and then "
+            f"CHECK it against the fetched BAM (`samtools view -c -f 1`) before trusting the "
+            f"measurement. Staging stopped; nothing was written.")
     return {"run_type": run_types[0],
             "read_length": min(lengths) if lengths else 0,
             "read_lengths": lengths,
             "platforms": sorted({r["platform"] for r in fq if r["platform"]})}
 
 
-def plan(rows, assembly, pipeline_version) -> list[dict]:
+def plan(rows, assembly, pipeline_version, mixed_rule="refuse") -> list[dict]:
     """One entry per biological replicate, in replicate-number order; rep<k> is the k-th."""
     bios = sorted({r["bio_reps"] for r in rows
                    if r["file_format"] == "bam" and r["assembly"] == assembly
@@ -118,7 +134,10 @@ def plan(rows, assembly, pipeline_version) -> list[dict]:
         unf = pick(rows, bio, UNFILTERED, assembly, pipeline_version)
         fil = pick(rows, bio, FILTERED, assembly, pipeline_version)
         out.append({"rep": k, "bio_rep": int(bio), "unfiltered": unf, "filtered": fil,
-                    **replicate_facts(rows, bio)})
+                    **replicate_facts(rows, bio, mixed_rule)})
+    if any(r.get("mixed") for r in out):          # fastq_uniform.py:337-341: the unit follows
+        for r in out:
+            r["run_type"] = "single-ended"
     return out
 
 
@@ -132,6 +151,9 @@ def main(argv=None):
     p.add_argument("--pipeline-version", default=PIPELINE_VERSION)
     p.add_argument("--dry-run", action="store_true", help="print the plan; download nothing")
     p.add_argument("--force", action="store_true", help="restage over an existing ALIGN_DONE")
+    p.add_argument("--mixed-run-types", choices=("refuse", "single-end"), default="refuse",
+                   help="a replicate mixing single-end and paired-end runs: refuse (default), or "
+                        "apply the kit's rule and record the whole unit single-end")
     a = p.parse_args(argv)
 
     row = FU.get_row(FU.read_build_list(a.build_list), a.row)
@@ -143,7 +165,8 @@ def main(argv=None):
         log(f"{out}/ALIGN_DONE exists; nothing to do (use --force to restage)")
         return 0
 
-    reps = plan(read_catalog(a.catalog, exp), a.assembly, a.pipeline_version)
+    reps = plan(read_catalog(a.catalog, exp), a.assembly, a.pipeline_version,
+            a.mixed_run_types)
     total = sum(int(r[k]["file_size"]) for r in reps for k in ("unfiltered", "filtered"))
     log(f"{exp} row {a.row}: {len(reps)} replicate(s), {total / 2**30:.1f} GiB into {out}")
     for r in reps:
@@ -177,7 +200,9 @@ def main(argv=None):
                  for r in reps],
         "paired_end_per_rep": [r["run_type"] == "paired-ended" for r in reps],
         "run_type": run_types[0] if len(run_types) == 1 else "mixed",
-        "mixed_run_types": "" if len(run_types) == 1 else ",".join(run_types),
+        "mixed_run_types": (FU.MIXED_RUN_TYPE_NOTE + " [RECORDED FROM THE KIT'S RULE, NOT "
+                            "MEASURED FROM ENCODE'S BAM: verify with samtools view -c -f 1]"
+                            if any(r.get("mixed") for r in reps) else ""),
         "read_length": {f"rep{r['rep']}": r["read_length"] for r in reps},
         "platforms": sorted({p for r in reps for p in r["platforms"]}),
         "pipeline": PIPELINE_NAME,
