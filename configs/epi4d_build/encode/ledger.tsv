@@ -1632,3 +1632,622 @@ E1629	fir	0	279128097	planned
 E1630	fir	0	202258166	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E1631	fir	0	201213819	planned
 E1632	fir	0	194176451	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+P0000	fir	7	25272825687	second pass phase A, Fir array 12003541
+P0001	fir	6	236351057505	second pass phase A, Fir array 12003541
+P0002	fir	6	70286561617	second pass phase A, Fir array 12003541
+P0003	fir	6	59520556581	second pass phase A, Fir array 12003541
+P0004	fir	6	36525957929	second pass phase A, Fir array 12003541
+P0005	fir	6	28943926616	second pass phase A, Fir array 12003541
+P0006	fir	6	23197444299	second pass phase A, Fir array 12003541
+P0007	fir	6	23166095571	second pass phase A, Fir array 12003541
+P0008	fir	6	13196720607	second pass phase A, Fir array 12003541
+P0009	fir	6	11355809366	second pass phase A, Fir array 12003541
+P0010	fir	6	10680154309	second pass phase A, Fir array 12003541
+P0011	fir	6	10675505039	second pass phase A, Fir array 12003541
+P0012	fir	6	9372583289	second pass phase A, Fir array 12003541
+P0013	fir	6	9247084603	second pass phase A, Fir array 12003541
+P0014	fir	6	9223132241	second pass phase A, Fir array 12003541
+P0015	fir	6	8913932352	second pass phase A, Fir array 12003541
+P0016	fir	6	8088578827	second pass phase A, Fir array 12003541
+P0017	fir	6	7193258914	second pass phase A, Fir array 12003541
+P0018	fir	6	6222646593	second pass phase A, Fir array 12003541
+P0019	fir	6	3506295535	second pass phase A, Fir array 12003541
+P0020	fir	5	202239024471	second pass phase A, Fir array 12003541
+P0021	fir	5	106277304538	second pass phase A, Fir array 12003541
+P0022	fir	5	57874016128	second pass phase A, Fir array 12003541
+P0023	fir	5	55286070609	second pass phase A, Fir array 12003541
+P0024	fir	5	34164345865	second pass phase A, Fir array 12003541
+P0025	fir	5	25672003867	second pass phase A, Fir array 12003541
+P0026	fir	5	24547334621	second pass phase A, Fir array 12003541
+P0027	fir	5	20643088182	second pass phase A, Fir array 12003541
+P0028	fir	5	17157593097	second pass phase A, Fir array 12003541
+P0029	fir	5	11486647411	second pass phase A, Fir array 12003541
+P0030	fir	5	9706856707	second pass phase A, Fir array 12003541
+P0031	fir	5	7688411035	second pass phase A, Fir array 12003541
+P0032	fir	5	7386688016	second pass phase A, Fir array 12003541
+P0033	fir	5	6250946085	second pass phase A, Fir array 12003541
+P0034	fir	5	4655783070	second pass phase A, Fir array 12003541
+P0035	fir	5	3969622351	second pass phase A, Fir array 12003541
+P0036	fir	5	2559919309	second pass phase A, Fir array 12003541
+P0037	fir	5	2452940205	second pass phase A, Fir array 12003541
+P0038	fir	5	1659853965	second pass phase A, Fir array 12003541
+P0039	fir	5	1545347899	second pass phase A, Fir array 12003541
+P0040	fir	4	92683054904	second pass phase A, Fir array 12003541
+P0041	fir	4	59722719745	second pass phase A, Fir array 12003541
+P0042	fir	4	58670281379	second pass phase A, Fir array 12003541
+P0043	fir	4	56467687860	second pass phase A, Fir array 12003541
+P0044	fir	4	51874900528	second pass phase A, Fir array 12003541
+P0045	fir	4	51769209384	second pass phase A, Fir array 12003541
+P0046	fir	4	50805005869	second pass phase A, Fir array 12003541
+P0047	fir	4	47159031146	second pass phase A, Fir array 12003541
+P0048	fir	4	46501614458	second pass phase A, Fir array 12003541
+P0049	fir	4	44869354908	second pass phase A, Fir array 12003541
+P0050	fir	4	41881954531	second pass phase A, Fir array 12003541
+P0051	fir	4	38717593882	second pass phase A, Fir array 12003541
+P0052	fir	4	30526779660	second pass phase A, Fir array 12003541
+P0053	fir	4	29191819450	second pass phase A, Fir array 12003541
+P0054	fir	4	21931157147	second pass phase A, Fir array 12003541
+P0055	fir	4	16814565633	second pass phase A, Fir array 12003541
+P0056	fir	4	13235766986	second pass phase A, Fir array 12003541
+P0057	fir	4	8920470319	second pass phase A, Fir array 12003541
+P0058	fir	4	6625933654	second pass phase A, Fir array 12003541
+P0059	fir	4	5838700835	second pass phase A, Fir array 12003541
+P0060	fir	4	5757308256	second pass phase A, Fir array 12003541
+P0061	fir	4	5086413164	second pass phase A, Fir array 12003541
+P0062	fir	4	2453488858	second pass phase A, Fir array 12003541
+P0063	fir	4	1935996305	second pass phase A, Fir array 12003541
+P0064	fir	4	1871130536	second pass phase A, Fir array 12003541
+P0065	fir	4	1807893007	second pass phase A, Fir array 12003541
+P0066	fir	4	1789558147	second pass phase A, Fir array 12003541
+P0067	fir	4	1486456796	second pass phase A, Fir array 12003541
+P0068	fir	4	1102138381	second pass phase A, Fir array 12003541
+P0069	fir	3	131981406309	second pass phase A, Fir array 12003541
+P0070	fir	3	111129318809	second pass phase A, Fir array 12003541
+P0071	fir	3	105914256441	second pass phase A, Fir array 12003541
+P0072	fir	3	65534370758	second pass phase A, Fir array 12003541
+P0073	fir	3	45006194364	second pass phase A, Fir array 12003541
+P0074	fir	3	41621518102	second pass phase A, Fir array 12003541
+P0075	fir	3	38597701929	second pass phase A, Fir array 12003541
+P0076	fir	3	38265418875	second pass phase A, Fir array 12003541
+P0077	fir	3	38210235167	second pass phase A, Fir array 12003541
+P0078	fir	3	37808267956	second pass phase A, Fir array 12003541
+P0079	fir	3	37351151630	second pass phase A, Fir array 12003541
+P0080	fir	3	34583453196	second pass phase A, Fir array 12003541
+P0081	fir	3	34216230481	second pass phase A, Fir array 12003541
+P0082	fir	3	33292303001	second pass phase A, Fir array 12003541
+P0083	fir	3	31520472305	second pass phase A, Fir array 12003541
+P0084	fir	3	31073646511	second pass phase A, Fir array 12003541
+P0085	fir	3	30878254880	second pass phase A, Fir array 12003541
+P0086	fir	3	19518193887	second pass phase A, Fir array 12003541
+P0087	fir	3	16694576971	second pass phase A, Fir array 12003541
+P0088	fir	3	14024326784	second pass phase A, Fir array 12003541
+P0089	fir	3	11890879902	second pass phase A, Fir array 12003541
+P0090	fir	3	11021858974	second pass phase A, Fir array 12003541
+P0091	fir	3	6842526081	second pass phase A, Fir array 12003541
+P0092	fir	3	4437773355	second pass phase A, Fir array 12003541
+P0093	fir	3	4207293309	second pass phase A, Fir array 12003541
+P0094	fir	3	3248034049	second pass phase A, Fir array 12003541
+P0095	fir	3	1737000458	second pass phase A, Fir array 12003541
+P0096	fir	3	1523221553	second pass phase A, Fir array 12003541
+P0097	fir	3	1477776018	second pass phase A, Fir array 12003541
+P0098	fir	3	1172927097	second pass phase A, Fir array 12003541
+P0099	fir	3	1165433001	second pass phase A, Fir array 12003541
+P0100	fir	3	1163588729	second pass phase A, Fir array 12003541
+P0101	fir	2	46779385300	second pass phase A, Fir array 12003541
+P0102	fir	2	36711755840	second pass phase A, Fir array 12003541
+P0103	fir	2	35946091487	second pass phase A, Fir array 12003541
+P0104	fir	2	32585454334	second pass phase A, Fir array 12003541
+P0105	fir	2	31889765570	second pass phase A, Fir array 12003541
+P0106	fir	2	30458318659	second pass phase A, Fir array 12003541
+P0107	fir	2	30344436456	second pass phase A, Fir array 12003541
+P0108	fir	2	30153125087	second pass phase A, Fir array 12003541
+P0109	fir	2	29778569478	second pass phase A, Fir array 12003541
+P0110	fir	2	26768122377	second pass phase A, Fir array 12003541
+P0111	fir	2	26572597533	second pass phase A, Fir array 12003541
+P0112	fir	2	24694289836	second pass phase A, Fir array 12003541
+P0113	fir	2	23093671498	second pass phase A, Fir array 12003541
+P0114	fir	2	21049181002	second pass phase A, Fir array 12003541
+P0115	fir	2	20930171168	second pass phase A, Fir array 12003541
+P0116	fir	2	20620232840	second pass phase A, Fir array 12003541
+P0117	fir	2	20493920809	second pass phase A, Fir array 12003541
+P0118	fir	2	18085243654	second pass phase A, Fir array 12003541
+P0119	fir	2	14004427178	second pass phase A, Fir array 12003541
+P0120	fir	2	12841308615	second pass phase A, Fir array 12003541
+P0121	fir	2	12390033518	second pass phase A, Fir array 12003541
+P0122	fir	2	10528683395	second pass phase A, Fir array 12003541
+P0123	fir	2	10158400304	second pass phase A, Fir array 12003541
+P0124	fir	2	9576713309	second pass phase A, Fir array 12003541
+P0125	fir	2	9552109347	second pass phase A, Fir array 12003541
+P0126	fir	2	9477369194	second pass phase A, Fir array 12003541
+P0127	fir	2	9168962893	second pass phase A, Fir array 12003541
+P0128	fir	2	8263564409	second pass phase A, Fir array 12003541
+P0129	fir	2	7907811612	second pass phase A, Fir array 12003541
+P0130	fir	2	7498267927	second pass phase A, Fir array 12003541
+P0131	fir	2	7374568488	second pass phase A, Fir array 12003541
+P0132	fir	2	5815862783	second pass phase A, Fir array 12003541
+P0133	fir	2	5180342549	second pass phase A, Fir array 12003541
+P0134	fir	2	3415242197	second pass phase A, Fir array 12003541
+P0135	fir	2	3076629560	second pass phase A, Fir array 12003541
+P0136	fir	2	2971265386	second pass phase A, Fir array 12003541
+P0137	fir	2	2861050257	second pass phase A, Fir array 12003541
+P0138	fir	2	2653196215	second pass phase A, Fir array 12003541
+P0139	fir	2	2519097539	second pass phase A, Fir array 12003541
+P0140	fir	2	2300845151	second pass phase A, Fir array 12003541
+P0141	fir	2	2259052107	second pass phase A, Fir array 12003541
+P0142	fir	2	1524527606	second pass phase A, Fir array 12003541
+P0143	fir	2	1247665775	second pass phase A, Fir array 12003541
+P0144	fir	2	1242527305	second pass phase A, Fir array 12003541
+P0145	fir	2	962069964	second pass phase A, Fir array 12003541
+P0146	fir	2	939273805	second pass phase A, Fir array 12003541
+P0147	fir	2	906741863	second pass phase A, Fir array 12003541
+P0148	fir	2	853672998	second pass phase A, Fir array 12003541
+P0149	fir	2	770773615	second pass phase A, Fir array 12003541
+P0150	fir	2	741489167	second pass phase A, Fir array 12003541
+P0151	fir	2	590923183	second pass phase A, Fir array 12003541
+P0152	fir	2	466900535	second pass phase A, Fir array 12003541
+P0153	fir	1	77933317184	second pass phase A, Fir array 12003541
+P0154	fir	1	68693827111	second pass phase A, Fir array 12003541
+P0155	fir	1	65810890819	second pass phase A, Fir array 12003541
+P0156	fir	1	60475773349	second pass phase A, Fir array 12003541
+P0157	fir	1	59313614936	second pass phase A, Fir array 12003541
+P0158	fir	1	58034978324	second pass phase A, Fir array 12003541
+P0159	fir	1	49363607770	second pass phase A, Fir array 12003541
+P0160	fir	1	48523287396	second pass phase A, Fir array 12003541
+P0161	fir	1	47757545833	second pass phase A, Fir array 12003541
+P0162	fir	1	44348118578	second pass phase A, Fir array 12003541
+P0163	fir	1	34047337912	second pass phase A, Fir array 12003541
+P0164	fir	1	33478001927	second pass phase A, Fir array 12003541
+P0165	fir	1	32831537154	second pass phase A, Fir array 12003541
+P0166	fir	1	31979731870	second pass phase A, Fir array 12003541
+P0167	fir	1	30661699516	second pass phase A, Fir array 12003541
+P0168	fir	1	29119631974	second pass phase A, Fir array 12003541
+P0169	fir	1	28173029856	second pass phase A, Fir array 12003541
+P0170	fir	1	27831986938	second pass phase A, Fir array 12003541
+P0171	fir	1	27060134017	second pass phase A, Fir array 12003541
+P0172	fir	1	26948233348	second pass phase A, Fir array 12003541
+P0173	fir	1	26465498597	second pass phase A, Fir array 12003541
+P0174	fir	1	26172142030	second pass phase A, Fir array 12003541
+P0175	fir	1	25091693599	second pass phase A, Fir array 12003541
+P0176	fir	1	24783038619	second pass phase A, Fir array 12003541
+P0177	fir	1	24509726941	second pass phase A, Fir array 12003541
+P0178	fir	1	24462417362	second pass phase A, Fir array 12003541
+P0179	fir	1	24374573637	second pass phase A, Fir array 12003541
+P0180	fir	1	23912436834	second pass phase A, Fir array 12003541
+P0181	fir	1	22584421633	second pass phase A, Fir array 12003541
+P0182	fir	1	22486976219	second pass phase A, Fir array 12003541
+P0183	fir	1	21620067544	second pass phase A, Fir array 12003541
+P0184	fir	1	21355390047	second pass phase A, Fir array 12003541
+P0185	fir	1	21061122568	second pass phase A, Fir array 12003541
+P0186	fir	1	21009494358	second pass phase A, Fir array 12003541
+P0187	fir	1	20887244852	second pass phase A, Fir array 12003541
+P0188	fir	1	20460230844	second pass phase A, Fir array 12003541
+P0189	fir	1	20407125928	second pass phase A, Fir array 12003541
+P0190	fir	1	20307770212	second pass phase A, Fir array 12003541
+P0191	fir	1	19896122563	second pass phase A, Fir array 12003541
+P0192	fir	1	19361680718	second pass phase A, Fir array 12003541
+P0193	fir	1	19287639934	second pass phase A, Fir array 12003541
+P0194	fir	1	18940635748	second pass phase A, Fir array 12003541
+P0195	fir	1	18671382532	second pass phase A, Fir array 12003541
+P0196	fir	1	18620291111	second pass phase A, Fir array 12003541
+P0197	fir	1	18588415429	second pass phase A, Fir array 12003541
+P0198	fir	1	18586038530	second pass phase A, Fir array 12003541
+P0199	fir	1	18583583551	second pass phase A, Fir array 12003541
+P0200	fir	1	18538048512	second pass phase A, Fir array 12003541
+P0201	fir	1	18382591861	second pass phase A, Fir array 12003541
+P0202	fir	1	18161787085	second pass phase A, Fir array 12003541
+P0203	fir	1	17793542490	second pass phase A, Fir array 12003541
+P0204	fir	1	17636125176	second pass phase A, Fir array 12003541
+P0205	fir	1	17443249739	second pass phase A, Fir array 12003541
+P0206	fir	1	17333484809	second pass phase A, Fir array 12003541
+P0207	fir	1	17171406510	second pass phase A, Fir array 12003541
+P0208	fir	1	17157644238	second pass phase A, Fir array 12003541
+P0209	fir	1	17013607735	second pass phase A, Fir array 12003541
+P0210	fir	1	17002341761	second pass phase A, Fir array 12003541
+P0211	fir	1	16988390875	second pass phase A, Fir array 12003541
+P0212	fir	1	16863274387	second pass phase A, Fir array 12003541
+P0213	fir	1	16831539260	second pass phase A, Fir array 12003541
+P0214	fir	1	16637018022	second pass phase A, Fir array 12003541
+P0215	fir	1	16500231055	second pass phase A, Fir array 12003541
+P0216	fir	1	16461672652	second pass phase A, Fir array 12003541
+P0217	fir	1	16408035406	second pass phase A, Fir array 12003541
+P0218	fir	1	16374247083	second pass phase A, Fir array 12003541
+P0219	fir	1	16272284223	second pass phase A, Fir array 12003541
+P0220	fir	1	16237393084	second pass phase A, Fir array 12003541
+P0221	fir	1	16149685625	second pass phase A, Fir array 12003541
+P0222	fir	1	15982984004	second pass phase A, Fir array 12003541
+P0223	fir	1	15958935572	second pass phase A, Fir array 12003541
+P0224	fir	1	15828876491	second pass phase A, Fir array 12003541
+P0225	fir	1	15612593389	second pass phase A, Fir array 12003541
+P0226	fir	1	15408658937	second pass phase A, Fir array 12003541
+P0227	fir	1	15360317099	second pass phase A, Fir array 12003541
+P0228	fir	1	14887329138	second pass phase A, Fir array 12003541
+P0229	fir	1	14743120212	second pass phase A, Fir array 12003541
+P0230	fir	1	14658735393	second pass phase A, Fir array 12003541
+P0231	fir	1	14634396660	second pass phase A, Fir array 12003541
+P0232	fir	1	14622262382	second pass phase A, Fir array 12003541
+P0233	fir	1	14499787457	second pass phase A, Fir array 12003541
+P0234	fir	1	14456533432	second pass phase A, Fir array 12003541
+P0235	fir	1	14417370454	second pass phase A, Fir array 12003541
+P0236	fir	1	13989254241	second pass phase A, Fir array 12003541
+P0237	fir	1	13836938665	second pass phase A, Fir array 12003541
+P0238	fir	1	13800437638	second pass phase A, Fir array 12003541
+P0239	fir	1	13781526374	second pass phase A, Fir array 12003541
+P0240	fir	1	13769082719	second pass phase A, Fir array 12003541
+P0241	fir	1	13710735776	second pass phase A, Fir array 12003541
+P0242	fir	1	13665763394	second pass phase A, Fir array 12003541
+P0243	fir	1	13599949645	second pass phase A, Fir array 12003541
+P0244	fir	1	13552966860	second pass phase A, Fir array 12003541
+P0245	fir	1	13479418413	second pass phase A, Fir array 12003541
+P0246	fir	1	13438648488	second pass phase A, Fir array 12003541
+P0247	fir	1	13247027401	second pass phase A, Fir array 12003541
+P0248	fir	1	13218601506	second pass phase A, Fir array 12003541
+P0249	fir	1	13076383644	second pass phase A, Fir array 12003541
+P0250	fir	1	13042239099	second pass phase A, Fir array 12003541
+P0251	fir	1	13029174252	second pass phase A, Fir array 12003541
+P0252	fir	1	12973732475	second pass phase A, Fir array 12003541
+P0253	fir	1	12918305215	second pass phase A, Fir array 12003541
+P0254	fir	1	12726815871	second pass phase A, Fir array 12003541
+P0255	fir	1	12705492519	second pass phase A, Fir array 12003541
+P0256	fir	1	12606978627	second pass phase A, Fir array 12003541
+P0257	fir	1	12569585487	second pass phase A, Fir array 12003541
+P0258	fir	1	12285341932	second pass phase A, Fir array 12003541
+P0259	fir	1	12201678168	second pass phase A, Fir array 12003541
+P0260	fir	1	12086609259	second pass phase A, Fir array 12003541
+P0261	fir	1	11949660185	second pass phase A, Fir array 12003541
+P0262	fir	1	11908116408	second pass phase A, Fir array 12003541
+P0263	fir	1	11838284918	second pass phase A, Fir array 12003541
+P0264	fir	1	11629976180	second pass phase A, Fir array 12003541
+P0265	fir	1	11427531202	second pass phase A, Fir array 12003541
+P0266	fir	1	11186312528	second pass phase A, Fir array 12003541
+P0267	fir	1	11157883585	second pass phase A, Fir array 12003541
+P0268	fir	1	10882011700	second pass phase A, Fir array 12003541
+P0269	fir	1	10811326155	second pass phase A, Fir array 12003541
+P0270	fir	1	10722301811	second pass phase A, Fir array 12003541
+P0271	fir	1	10652276779	second pass phase A, Fir array 12003541
+P0272	fir	1	10503258855	second pass phase A, Fir array 12003541
+P0273	fir	1	10398390394	second pass phase A, Fir array 12003541
+P0274	fir	1	9978798100	second pass phase A, Fir array 12003541
+P0275	fir	1	9464780561	second pass phase A, Fir array 12003541
+P0276	fir	1	9320573987	second pass phase A, Fir array 12003541
+P0277	fir	1	9199195609	second pass phase A, Fir array 12003541
+P0278	fir	1	9126612869	second pass phase A, Fir array 12003541
+P0279	fir	1	9110438960	second pass phase A, Fir array 12003541
+P0280	fir	1	9037162771	second pass phase A, Fir array 12003541
+P0281	fir	1	8933340078	second pass phase A, Fir array 12003541
+P0282	fir	1	8913937664	second pass phase A, Fir array 12003541
+P0283	fir	1	8842011498	second pass phase A, Fir array 12003541
+P0284	fir	1	8830762058	second pass phase A, Fir array 12003541
+P0285	fir	1	8808578607	second pass phase A, Fir array 12003541
+P0286	fir	1	8780152510	second pass phase A, Fir array 12003541
+P0287	fir	1	8742482662	second pass phase A, Fir array 12003541
+P0288	fir	1	8609279133	second pass phase A, Fir array 12003541
+P0289	fir	1	8387190645	second pass phase A, Fir array 12003541
+P0290	fir	1	8333318702	second pass phase A, Fir array 12003541
+P0291	fir	1	7934690200	second pass phase A, Fir array 12003541
+P0292	fir	1	7884719597	second pass phase A, Fir array 12003541
+P0293	fir	1	7847642752	second pass phase A, Fir array 12003541
+P0294	fir	1	7830959404	second pass phase A, Fir array 12003541
+P0295	fir	1	7584929438	second pass phase A, Fir array 12003541
+P0296	fir	1	7219586799	second pass phase A, Fir array 12003541
+P0297	fir	1	7177173243	second pass phase A, Fir array 12003541
+P0298	fir	1	7045257829	second pass phase A, Fir array 12003541
+P0299	fir	1	6925752290	second pass phase A, Fir array 12003541
+P0300	fir	1	6804416310	second pass phase A, Fir array 12003541
+P0301	fir	1	6673895664	second pass phase A, Fir array 12003541
+P0302	fir	1	6659471212	second pass phase A, Fir array 12003541
+P0303	fir	1	6414847799	second pass phase A, Fir array 12003541
+P0304	fir	1	6282652841	second pass phase A, Fir array 12003541
+P0305	fir	1	6259217389	second pass phase A, Fir array 12003541
+P0306	fir	1	6043104677	second pass phase A, Fir array 12003541
+P0307	fir	1	5933310170	second pass phase A, Fir array 12003541
+P0308	fir	1	5809179695	second pass phase A, Fir array 12003541
+P0309	fir	1	5770838073	second pass phase A, Fir array 12003541
+P0310	fir	1	5750459352	second pass phase A, Fir array 12003541
+P0311	fir	1	5659820155	second pass phase A, Fir array 12003541
+P0312	fir	1	5649819091	second pass phase A, Fir array 12003541
+P0313	fir	1	5584499712	second pass phase A, Fir array 12003541
+P0314	fir	1	5514550496	second pass phase A, Fir array 12003541
+P0315	fir	1	5440754139	second pass phase A, Fir array 12003541
+P0316	fir	1	5403309173	second pass phase A, Fir array 12003541
+P0317	fir	1	5392852382	second pass phase A, Fir array 12003541
+P0318	fir	1	5329372777	second pass phase A, Fir array 12003541
+P0319	fir	1	5129431546	second pass phase A, Fir array 12003541
+P0320	fir	1	5057498318	second pass phase A, Fir array 12003541
+P0321	fir	1	5053093307	second pass phase A, Fir array 12003541
+P0322	fir	1	5004219533	second pass phase A, Fir array 12003541
+P0323	fir	1	4921360691	second pass phase A, Fir array 12003541
+P0324	fir	1	4866446263	second pass phase A, Fir array 12003541
+P0325	fir	1	4690100732	second pass phase A, Fir array 12003541
+P0326	fir	1	4681081277	second pass phase A, Fir array 12003541
+P0327	fir	1	4636483534	second pass phase A, Fir array 12003541
+P0328	fir	1	4612033421	second pass phase A, Fir array 12003541
+P0329	fir	1	4491978614	second pass phase A, Fir array 12003541
+P0330	fir	1	4452018740	second pass phase A, Fir array 12003541
+P0331	fir	1	4153005614	second pass phase A, Fir array 12003541
+P0332	fir	1	4112911992	second pass phase A, Fir array 12003541
+P0333	fir	1	4091306109	second pass phase A, Fir array 12003541
+P0334	fir	1	4036518624	second pass phase A, Fir array 12003541
+P0335	fir	1	3937037490	second pass phase A, Fir array 12003541
+P0336	fir	1	3930224492	second pass phase A, Fir array 12003541
+P0337	fir	1	3919715611	second pass phase A, Fir array 12003541
+P0338	fir	1	3833639417	second pass phase A, Fir array 12003541
+P0339	fir	1	3832268546	second pass phase A, Fir array 12003541
+P0340	fir	1	3739572568	second pass phase A, Fir array 12003541
+P0341	fir	1	3715005016	second pass phase A, Fir array 12003541
+P0342	fir	1	3700791526	second pass phase A, Fir array 12003541
+P0343	fir	1	3655475412	second pass phase A, Fir array 12003541
+P0344	fir	1	3610337523	second pass phase A, Fir array 12003541
+P0345	fir	1	3585369221	second pass phase A, Fir array 12003541
+P0346	fir	1	3322355042	second pass phase A, Fir array 12003541
+P0347	fir	1	3278328896	second pass phase A, Fir array 12003541
+P0348	fir	1	3130699078	second pass phase A, Fir array 12003541
+P0349	fir	1	3040882481	second pass phase A, Fir array 12003541
+P0350	fir	1	2920560407	second pass phase A, Fir array 12003541
+P0351	fir	1	2919362754	second pass phase A, Fir array 12003541
+P0352	fir	1	2914152283	second pass phase A, Fir array 12003541
+P0353	fir	1	2868370757	second pass phase A, Fir array 12003541
+P0354	fir	1	2799017076	second pass phase A, Fir array 12003541
+P0355	fir	1	2786935590	second pass phase A, Fir array 12003541
+P0356	fir	1	2779676677	second pass phase A, Fir array 12003541
+P0357	fir	1	2725952493	second pass phase A, Fir array 12003541
+P0358	fir	1	2722709902	second pass phase A, Fir array 12003541
+P0359	fir	1	2625027761	second pass phase A, Fir array 12003541
+P0360	fir	1	2620008110	second pass phase A, Fir array 12003541
+P0361	fir	1	2612043328	second pass phase A, Fir array 12003541
+P0362	fir	1	2569201430	second pass phase A, Fir array 12003541
+P0363	fir	1	2538877445	second pass phase A, Fir array 12003541
+P0364	fir	1	2422923189	second pass phase A, Fir array 12003541
+P0365	fir	1	2402174192	second pass phase A, Fir array 12003541
+P0366	fir	1	2363240092	second pass phase A, Fir array 12003541
+P0367	fir	1	2244443154	second pass phase A, Fir array 12003541
+P0368	fir	1	2166281712	second pass phase A, Fir array 12003541
+P0369	fir	1	2091363741	second pass phase A, Fir array 12003541
+P0370	fir	1	2045824904	second pass phase A, Fir array 12003541
+P0371	fir	1	1952199404	second pass phase A, Fir array 12003541
+P0372	fir	1	1951113925	second pass phase A, Fir array 12003541
+P0373	fir	1	1894352523	second pass phase A, Fir array 12003541
+P0374	fir	1	1846904291	second pass phase A, Fir array 12003541
+P0375	fir	1	1819396481	second pass phase A, Fir array 12003541
+P0376	fir	1	1781866330	second pass phase A, Fir array 12003541
+P0377	fir	1	1672856777	second pass phase A, Fir array 12003541
+P0378	fir	1	1611671342	second pass phase A, Fir array 12003541
+P0379	fir	1	1581515607	second pass phase A, Fir array 12003541
+P0380	fir	1	1563210794	second pass phase A, Fir array 12003541
+P0381	fir	1	1484708221	second pass phase A, Fir array 12003541
+P0382	fir	1	1482974360	second pass phase A, Fir array 12003541
+P0383	fir	1	1479993687	second pass phase A, Fir array 12003541
+P0384	fir	1	1374901156	second pass phase A, Fir array 12003541
+P0385	fir	1	1372160066	second pass phase A, Fir array 12003541
+P0386	fir	1	1346472672	second pass phase A, Fir array 12003541
+P0387	fir	1	1219208493	second pass phase A, Fir array 12003541
+P0388	fir	1	1108126756	second pass phase A, Fir array 12003541
+P0389	fir	1	978380447	second pass phase A, Fir array 12003541
+P0390	fir	1	944493454	second pass phase A, Fir array 12003541
+P0391	fir	1	942120857	second pass phase A, Fir array 12003541
+P0392	fir	1	905146052	second pass phase A, Fir array 12003541
+P0393	fir	1	880638187	second pass phase A, Fir array 12003541
+P0394	fir	1	835207090	second pass phase A, Fir array 12003541
+P0395	fir	1	829647263	second pass phase A, Fir array 12003541
+P0396	fir	1	785231169	second pass phase A, Fir array 12003541
+P0397	fir	1	784341014	second pass phase A, Fir array 12003541
+P0398	fir	1	776503734	second pass phase A, Fir array 12003541
+P0399	fir	1	749193896	second pass phase A, Fir array 12003541
+P0400	fir	1	738028297	second pass phase A, Fir array 12003541
+P0401	fir	1	716273809	second pass phase A, Fir array 12003541
+P0402	fir	1	704963824	second pass phase A, Fir array 12003541
+P0403	fir	1	697825215	second pass phase A, Fir array 12003541
+P0404	fir	1	697150168	second pass phase A, Fir array 12003541
+P0405	fir	1	695310141	second pass phase A, Fir array 12003541
+P0406	fir	1	687356738	second pass phase A, Fir array 12003541
+P0407	fir	1	640747740	second pass phase A, Fir array 12003541
+P0408	fir	1	633470083	second pass phase A, Fir array 12003541
+P0409	fir	1	620176849	second pass phase A, Fir array 12003541
+P0410	fir	1	612921017	second pass phase A, Fir array 12003541
+P0411	fir	1	611142208	second pass phase A, Fir array 12003541
+P0412	fir	1	610490841	second pass phase A, Fir array 12003541
+P0413	fir	1	577964690	second pass phase A, Fir array 12003541
+P0414	fir	1	565047315	second pass phase A, Fir array 12003541
+P0415	fir	1	480577294	second pass phase A, Fir array 12003541
+P0416	fir	1	360465286	second pass phase A, Fir array 12003541
+P0417	fir	0	21600984587	second pass phase A, Fir array 12003541
+P0418	fir	0	17684513778	second pass phase A, Fir array 12003541
+P0419	fir	0	17351788120	second pass phase A, Fir array 12003541
+P0420	fir	0	13790820853	second pass phase A, Fir array 12003541
+P0421	fir	0	13623819549	second pass phase A, Fir array 12003541
+P0422	fir	0	12866646391	second pass phase A, Fir array 12003541
+P0423	fir	0	12710482273	second pass phase A, Fir array 12003541
+P0424	fir	0	11817895654	second pass phase A, Fir array 12003541
+P0425	fir	0	11605380829	second pass phase A, Fir array 12003541
+P0426	fir	0	10963525458	second pass phase A, Fir array 12003541
+P0427	fir	0	10867046816	second pass phase A, Fir array 12003541
+P0428	fir	0	10734600451	second pass phase A, Fir array 12003541
+P0429	fir	0	10410948619	second pass phase A, Fir array 12003541
+P0430	fir	0	10239909493	second pass phase A, Fir array 12003541
+P0431	fir	0	9950250086	second pass phase A, Fir array 12003541
+P0432	fir	0	9584667088	second pass phase A, Fir array 12003541
+P0433	fir	0	9508244097	second pass phase A, Fir array 12003541
+P0434	fir	0	9449918353	second pass phase A, Fir array 12003541
+P0435	fir	0	9353956747	second pass phase A, Fir array 12003541
+P0436	fir	0	9067084062	second pass phase A, Fir array 12003541
+P0437	fir	0	8849936815	second pass phase A, Fir array 12003541
+P0438	fir	0	8711773265	second pass phase A, Fir array 12003541
+P0439	fir	0	8505703199	second pass phase A, Fir array 12003541
+P0440	fir	0	8503636186	second pass phase A, Fir array 12003541
+P0441	fir	0	8403222668	second pass phase A, Fir array 12003541
+P0442	fir	0	8230825778	second pass phase A, Fir array 12003541
+P0443	fir	0	7994305503	second pass phase A, Fir array 12003541
+P0444	fir	0	7933322734	second pass phase A, Fir array 12003541
+P0445	fir	0	7910695377	second pass phase A, Fir array 12003541
+P0446	fir	0	7476347806	second pass phase A, Fir array 12003541
+P0447	fir	0	7402736384	second pass phase A, Fir array 12003541
+P0448	fir	0	7354484635	second pass phase A, Fir array 12003541
+P0449	fir	0	7272243617	second pass phase A, Fir array 12003541
+P0450	fir	0	7186582404	second pass phase A, Fir array 12003541
+P0451	fir	0	6537044715	second pass phase A, Fir array 12003541
+P0452	fir	0	6468980054	second pass phase A, Fir array 12003541
+P0453	fir	0	6169433942	second pass phase A, Fir array 12003541
+P0454	fir	0	6103020398	second pass phase A, Fir array 12003541
+P0455	fir	0	5571964666	second pass phase A, Fir array 12003541
+P0456	fir	0	5257259982	second pass phase A, Fir array 12003541
+P0457	fir	0	4900866632	second pass phase A, Fir array 12003541
+P0458	fir	0	4712478216	second pass phase A, Fir array 12003541
+P0459	fir	0	4230062328	second pass phase A, Fir array 12003541
+P0460	fir	0	3716053584	second pass phase A, Fir array 12003541
+P0461	fir	0	2944205027	second pass phase A, Fir array 12003541
+P0462	fir	0	2679094240	second pass phase A, Fir array 12003541
+P0463	fir	0	2353973774	second pass phase A, Fir array 12003541
+P0464	fir	0	2243330251	second pass phase A, Fir array 12003541
+P0465	fir	0	1966911084	second pass phase A, Fir array 12003541
+P0466	fir	0	1784037139	second pass phase A, Fir array 12003541
+P0467	fir	0	1682107936	second pass phase A, Fir array 12003541
+P0468	fir	0	1487615926	second pass phase A, Fir array 12003541
+P0469	fir	0	1403272241	second pass phase A, Fir array 12003541
+P0470	fir	0	1338716407	second pass phase A, Fir array 12003541
+P0471	fir	0	1335404646	second pass phase A, Fir array 12003541
+P0472	fir	0	1334211360	second pass phase A, Fir array 12003541
+P0473	fir	0	1293878833	second pass phase A, Fir array 12003541
+P0474	fir	0	1277904346	second pass phase A, Fir array 12003541
+P0475	fir	0	1187297631	second pass phase A, Fir array 12003541
+P0476	fir	0	1052886911	second pass phase A, Fir array 12003541
+P0477	fir	0	998675698	second pass phase A, Fir array 12003541
+P0478	fir	0	967435372	second pass phase A, Fir array 12003541
+P0479	fir	0	963279994	second pass phase A, Fir array 12003541
+P0480	fir	0	959938769	second pass phase A, Fir array 12003541
+P0481	fir	0	958060764	second pass phase A, Fir array 12003541
+P0482	fir	0	909240885	second pass phase A, Fir array 12003541
+P0483	fir	0	878092327	second pass phase A, Fir array 12003541
+P0484	fir	0	802163480	second pass phase A, Fir array 12003541
+P0485	fir	0	766581057	second pass phase A, Fir array 12003541
+P0486	fir	0	734345401	second pass phase A, Fir array 12003541
+P0487	fir	0	660374582	second pass phase A, Fir array 12003541
+P0488	fir	0	658097917	second pass phase A, Fir array 12003541
+P0489	fir	0	622496109	second pass phase A, Fir array 12003541
+P0490	fir	0	622496109	second pass phase A, Fir array 12003541
+P0491	fir	0	616969998	second pass phase A, Fir array 12003541
+P0492	fir	0	611031453	second pass phase A, Fir array 12003541
+P0493	fir	0	41998636764	second pass phase B (control count after its users), phaseb_encode.sh
+P0494	fir	0	39333022701	second pass phase B (control count after its users), phaseb_encode.sh
+P0495	fir	0	34353517392	second pass phase B (control count after its users), phaseb_encode.sh
+P0496	fir	0	34046268888	second pass phase B (control count after its users), phaseb_encode.sh
+P0497	fir	0	28747376431	second pass phase B (control count after its users), phaseb_encode.sh
+P0498	fir	0	25835509951	second pass phase B (control count after its users), phaseb_encode.sh
+P0499	fir	0	25194163054	second pass phase B (control count after its users), phaseb_encode.sh
+P0500	fir	0	24229392838	second pass phase B (control count after its users), phaseb_encode.sh
+P0501	fir	0	23026682708	second pass phase B (control count after its users), phaseb_encode.sh
+P0502	fir	0	18479353953	second pass phase B (control count after its users), phaseb_encode.sh
+P0503	fir	0	17589422724	second pass phase B (control count after its users), phaseb_encode.sh
+P0504	fir	0	15985719444	second pass phase B (control count after its users), phaseb_encode.sh
+P0505	fir	0	14399527281	second pass phase B (control count after its users), phaseb_encode.sh
+P0506	fir	0	14356305598	second pass phase B (control count after its users), phaseb_encode.sh
+P0507	fir	0	13755970370	second pass phase B (control count after its users), phaseb_encode.sh
+P0508	fir	0	12447234445	second pass phase B (control count after its users), phaseb_encode.sh
+P0509	fir	0	12446643584	second pass phase B (control count after its users), phaseb_encode.sh
+P0510	fir	0	12285533375	second pass phase B (control count after its users), phaseb_encode.sh
+P0511	fir	0	12227671654	second pass phase B (control count after its users), phaseb_encode.sh
+P0512	fir	0	12123235674	second pass phase B (control count after its users), phaseb_encode.sh
+P0513	fir	0	11931455314	second pass phase B (control count after its users), phaseb_encode.sh
+P0514	fir	0	11652428859	second pass phase B (control count after its users), phaseb_encode.sh
+P0515	fir	0	11603566572	second pass phase B (control count after its users), phaseb_encode.sh
+P0516	fir	0	10760189192	second pass phase B (control count after its users), phaseb_encode.sh
+P0517	fir	0	10695086431	second pass phase B (control count after its users), phaseb_encode.sh
+P0518	fir	0	10627336442	second pass phase B (control count after its users), phaseb_encode.sh
+P0519	fir	0	10525862707	second pass phase B (control count after its users), phaseb_encode.sh
+P0520	fir	0	10310176009	second pass phase B (control count after its users), phaseb_encode.sh
+P0521	fir	0	10180810348	second pass phase B (control count after its users), phaseb_encode.sh
+P0522	fir	0	9747337143	second pass phase B (control count after its users), phaseb_encode.sh
+P0523	fir	0	9411551553	second pass phase B (control count after its users), phaseb_encode.sh
+P0524	fir	0	9233994749	second pass phase B (control count after its users), phaseb_encode.sh
+P0525	fir	0	8745200328	second pass phase B (control count after its users), phaseb_encode.sh
+P0526	fir	0	8742928876	second pass phase B (control count after its users), phaseb_encode.sh
+P0527	fir	0	8613261674	second pass phase B (control count after its users), phaseb_encode.sh
+P0528	fir	0	8499755394	second pass phase B (control count after its users), phaseb_encode.sh
+P0529	fir	0	8434087007	second pass phase B (control count after its users), phaseb_encode.sh
+P0530	fir	0	8276827022	second pass phase B (control count after its users), phaseb_encode.sh
+P0531	fir	0	8120314491	second pass phase B (control count after its users), phaseb_encode.sh
+P0532	fir	0	8083668974	second pass phase B (control count after its users), phaseb_encode.sh
+P0533	fir	0	8071517684	second pass phase B (control count after its users), phaseb_encode.sh
+P0534	fir	0	7436793929	second pass phase B (control count after its users), phaseb_encode.sh
+P0535	fir	0	7318444979	second pass phase B (control count after its users), phaseb_encode.sh
+P0536	fir	0	7266368907	second pass phase B (control count after its users), phaseb_encode.sh
+P0537	fir	0	7194562362	second pass phase B (control count after its users), phaseb_encode.sh
+P0538	fir	0	6759363587	second pass phase B (control count after its users), phaseb_encode.sh
+P0539	fir	0	6467771311	second pass phase B (control count after its users), phaseb_encode.sh
+P0540	fir	0	6307852048	second pass phase B (control count after its users), phaseb_encode.sh
+P0541	fir	0	6124001604	second pass phase B (control count after its users), phaseb_encode.sh
+P0542	fir	0	5790170041	second pass phase B (control count after its users), phaseb_encode.sh
+P0543	fir	0	5198972218	second pass phase B (control count after its users), phaseb_encode.sh
+P0544	fir	0	5150646618	second pass phase B (control count after its users), phaseb_encode.sh
+P0545	fir	0	5010596687	second pass phase B (control count after its users), phaseb_encode.sh
+P0546	fir	0	4990360717	second pass phase B (control count after its users), phaseb_encode.sh
+P0547	fir	0	4910886918	second pass phase B (control count after its users), phaseb_encode.sh
+P0548	fir	0	4894672118	second pass phase B (control count after its users), phaseb_encode.sh
+P0549	fir	0	4857837641	second pass phase B (control count after its users), phaseb_encode.sh
+P0550	fir	0	4811709070	second pass phase B (control count after its users), phaseb_encode.sh
+P0551	fir	0	4506045502	second pass phase B (control count after its users), phaseb_encode.sh
+P0552	fir	0	4219053147	second pass phase B (control count after its users), phaseb_encode.sh
+P0553	fir	0	4200656725	second pass phase B (control count after its users), phaseb_encode.sh
+P0554	fir	0	4181693819	second pass phase B (control count after its users), phaseb_encode.sh
+P0555	fir	0	3991535708	second pass phase B (control count after its users), phaseb_encode.sh
+P0556	fir	0	3984771596	second pass phase B (control count after its users), phaseb_encode.sh
+P0557	fir	0	3890928249	second pass phase B (control count after its users), phaseb_encode.sh
+P0558	fir	0	3882313030	second pass phase B (control count after its users), phaseb_encode.sh
+P0559	fir	0	3874776545	second pass phase B (control count after its users), phaseb_encode.sh
+P0560	fir	0	3697631075	second pass phase B (control count after its users), phaseb_encode.sh
+P0561	fir	0	3638317525	second pass phase B (control count after its users), phaseb_encode.sh
+P0562	fir	0	3487536540	second pass phase B (control count after its users), phaseb_encode.sh
+P0563	fir	0	3483783330	second pass phase B (control count after its users), phaseb_encode.sh
+P0564	fir	0	3452319038	second pass phase B (control count after its users), phaseb_encode.sh
+P0565	fir	0	3441358180	second pass phase B (control count after its users), phaseb_encode.sh
+P0566	fir	0	3362189090	second pass phase B (control count after its users), phaseb_encode.sh
+P0567	fir	0	2964833622	second pass phase B (control count after its users), phaseb_encode.sh
+P0568	fir	0	2939644092	second pass phase B (control count after its users), phaseb_encode.sh
+P0569	fir	0	2937202305	second pass phase B (control count after its users), phaseb_encode.sh
+P0570	fir	0	2930267084	second pass phase B (control count after its users), phaseb_encode.sh
+P0571	fir	0	2926356195	second pass phase B (control count after its users), phaseb_encode.sh
+P0572	fir	0	2872339427	second pass phase B (control count after its users), phaseb_encode.sh
+P0573	fir	0	2642454459	second pass phase B (control count after its users), phaseb_encode.sh
+P0574	fir	0	2610969368	second pass phase B (control count after its users), phaseb_encode.sh
+P0575	fir	0	2546688359	second pass phase B (control count after its users), phaseb_encode.sh
+P0576	fir	0	2545697913	second pass phase B (control count after its users), phaseb_encode.sh
+P0577	fir	0	2518228528	second pass phase B (control count after its users), phaseb_encode.sh
+P0578	fir	0	2510207738	second pass phase B (control count after its users), phaseb_encode.sh
+P0579	fir	0	2508721020	second pass phase B (control count after its users), phaseb_encode.sh
+P0580	fir	0	2500906570	second pass phase B (control count after its users), phaseb_encode.sh
+P0581	fir	0	2474649175	second pass phase B (control count after its users), phaseb_encode.sh
+P0582	fir	0	2346444951	second pass phase B (control count after its users), phaseb_encode.sh
+P0583	fir	0	2299226994	second pass phase B (control count after its users), phaseb_encode.sh
+P0584	fir	0	2162196172	second pass phase B (control count after its users), phaseb_encode.sh
+P0585	fir	0	2082196742	second pass phase B (control count after its users), phaseb_encode.sh
+P0586	fir	0	2011217732	second pass phase B (control count after its users), phaseb_encode.sh
+P0587	fir	0	1997727778	second pass phase B (control count after its users), phaseb_encode.sh
+P0588	fir	0	1974632120	second pass phase B (control count after its users), phaseb_encode.sh
+P0589	fir	0	1852274380	second pass phase B (control count after its users), phaseb_encode.sh
+P0590	fir	0	1807648370	second pass phase B (control count after its users), phaseb_encode.sh
+P0591	fir	0	1639387988	second pass phase B (control count after its users), phaseb_encode.sh
+P0592	fir	0	1557156335	second pass phase B (control count after its users), phaseb_encode.sh
+P0593	fir	0	1352446898	second pass phase B (control count after its users), phaseb_encode.sh
+P0594	fir	0	1308247087	second pass phase B (control count after its users), phaseb_encode.sh
+P0595	fir	0	1223846051	second pass phase B (control count after its users), phaseb_encode.sh
+P0596	fir	0	912519602	second pass phase B (control count after its users), phaseb_encode.sh
+P0597	fir	0	899665061	second pass phase B (control count after its users), phaseb_encode.sh
+P0598	fir	0	800008806	second pass phase B (control count after its users), phaseb_encode.sh
+P0599	fir	0	742623814	second pass phase B (control count after its users), phaseb_encode.sh
+P0600	fir	0	700503639	second pass phase B (control count after its users), phaseb_encode.sh
+P0601	fir	0	642018440	second pass phase B (control count after its users), phaseb_encode.sh
+P0602	fir	0	578611907	second pass phase B (control count after its users), phaseb_encode.sh
+P0603	fir	0	511931897	second pass phase B (control count after its users), phaseb_encode.sh
+P0604	fir	0	493338405	second pass phase B (control count after its users), phaseb_encode.sh
+P0605	fir	0	490193712	second pass phase B (control count after its users), phaseb_encode.sh
+P0606	fir	0	480665381	second pass phase B (control count after its users), phaseb_encode.sh
+P0607	fir	0	458603074	second pass phase B (control count after its users), phaseb_encode.sh
+P0608	fir	0	455013537	second pass phase B (control count after its users), phaseb_encode.sh
+P0609	fir	0	416380641	second pass phase B (control count after its users), phaseb_encode.sh
+P0610	fir	0	409659990	second pass phase B (control count after its users), phaseb_encode.sh
+P0611	fir	0	396944514	second pass phase B (control count after its users), phaseb_encode.sh
+P0612	fir	0	367387406	second pass phase B (control count after its users), phaseb_encode.sh
+P0613	fir	0	365972630	second pass phase B (control count after its users), phaseb_encode.sh
+P0614	fir	0	356321476	second pass phase B (control count after its users), phaseb_encode.sh
+P0615	fir	0	338228985	second pass phase B (control count after its users), phaseb_encode.sh
+P0616	fir	0	327069958	second pass phase B (control count after its users), phaseb_encode.sh
+P0617	fir	0	311311121	second pass phase B (control count after its users), phaseb_encode.sh
+P0618	fir	0	84442930	second pass phase B (control count after its users), phaseb_encode.sh
