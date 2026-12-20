@@ -45,12 +45,13 @@ comparability cannot be asked of it. USE THEM AS THE CHECK, with the organizers'
 Each looked like coverage and was not. Standing rule: NO GUARD STAYS RED. Also: never read a
 capability from a listing or from a single submission test; the job history is authoritative.
 
-## THE MEASURED RATE (D194, in LOG.md)
-1,238 s per million pairs for `bwa sampe` (NOT samtools merge: D200 corrects the name), which is
-single-threaded with no threading option, and PER REPLICATE not per experiment. Both past failures
-of the validation build are explained and neither was the data: one got a 1-day limit for a
-50-hour step, the other had run at least 50.785 h of a ~50-hour step when the NODE FAILED. IF A
-BUILD DIES THAT WAY, RESUBMIT, DO NOT RESIZE. Median fragment 123 bp against 36 bp reads.
+## THE MEASURED RATE (D194, D200, D201, in LOG.md)
+The slow step is `bwa sampe`, NOT samtools merge, and it has NO threading option: the probe shows
+99.4% of ONE core against four allocated. It is per replicate. Across our 11 completed builds the
+36 bp rate spans 361 to 1,582 s per million pairs (76 bp: 80 to 405). The probe's 1,238 was
+measured under different flags, node and library: NEVER average it with that table. Both past
+failures of the validation build are explained and neither was the data: one got a 1-day limit
+for a 50-hour step, the other lost a NODE at 52 h. If a build dies that way, RESUBMIT not RESIZE.
 
 ## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE replicate
 Needs 133.2 h of single-threaded merging against a 168 h ceiling. The PI rejected that margin and
