@@ -12948,3 +12948,6 @@ please alacarte
 sleep soon
 what's blocked
 full board
+current retrain
+entrants trained
+matches exactly
