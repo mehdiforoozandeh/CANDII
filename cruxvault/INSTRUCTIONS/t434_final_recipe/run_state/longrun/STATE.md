@@ -50,19 +50,23 @@ whether a job fits, never the total (my error, D206). Across 11 builds the 36 bp
 to 1,582 s per million pairs. The probe's 1,238 used other flags, node and library: never
 average it in. The live build measured 1,485.4, SECOND-WORST of five comparable builds.
 
-## THE HELD BUILD: ENCSR191FOV, 387,382,517 pairs in ONE 36 bp replicate
-It is a TRAINING experiment, one of 34, NOT the validation one: it touches neither the entry
-rule nor the headline count (D208). ALL FOUR FASTER ROUTES CLOSED (D199, D200, D201, D207).
-RESUMPTION IS PROVED ON DISK (D207) and behind a switch, OFF by default, so live builds are
-untouched; a resubmission is nearly free (hits soft-link), file count a non-issue.
-BUT A KILL MID-CALL LOSES THE WHOLE CALL, MEASURED (D217), so the alignment must finish in ONE
-reservation and the split is THREE jobs. One reservation misses by ~40 min: 3.09 + 159.83 +
-5.74 = 168.66 h against 168. The middle job's margin is 7.7 h, 4.8%, against within-run
-variation ALREADY AT 4.3%. The failure is DETERMINISTIC: too slow fails identically every time,
-resumption cannot help (the call never reaches a return code, so never caches), and each attempt
-costs ~2,600 CPU-h and buys nothing. A ONE-HOUR PROBE on its OWN reads with the pipeline's flags
-decides it. THRESHOLD SET BEFORE THE RESULT: under 1,400 s per million the route is reasonable;
-near 1,500 or above it is DEAD AND RECORDED AS DEAD. 1,380 is a pass with almost no room.
+## ENCSR191FOV IS PARKED, ON A MEASUREMENT (D227)
+Its own trimmed rate is 1,752.1 s per million pairs, 17% PAST a dead line FIXED IN WRITING
+BEFORE ANY PROBE EXISTED, so the alignment alone is 188.5 h against a 168 h ceiling. A kill
+mid-call loses the whole call (D217), so the one call that must fit in one reservation does not,
+and the three-job split has nothing to split. Dead by arithmetic, not by a margin. The method
+control misses 8.4% LOW and correcting by it makes the case WORSE (1,913; 205.9 h); both numbers
+are on record. THE UNTRIMMED PROBE SAID 245 AND WOULD HAVE RECOMMENDED THE RUN: trimming costs
+THIS library a factor of SEVEN (34.4% of reads carry adapter) and the control 2.3% (0.0%). SO
+1,752 IS SPECIFIC TO THIS LIBRARY AND DOES NOT TRANSFER. The concern was UNDERSTATED, not
+overblown: at 1,485.4 it would have fitted with ~8 h to spare. The dataset proceeds at 33 OF 34
+accessibility training experiments; it touches neither the entry rule nor the headline count.
+AN ALLOCATION WITHOUT THE CEILING IS THE PI'S ALONE, offered, not a blocker. Parking is
+reversible. RESUMPTION IS UNAFFECTED: proved, behind a switch that is off, and simply unable to
+rescue a call that does not fit.
+PREDICTOR REFUTED (D228): readthrough does NOT predict the rate -- the highest-readthrough
+experiments are the FASTEST. READ LENGTH separates cleanly and is the one usable predictor.
+Something else drives the 4.4-fold spread among short-read builds and WE HAVE NOT FOUND IT.
 
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
