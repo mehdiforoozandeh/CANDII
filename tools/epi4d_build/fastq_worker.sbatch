@@ -12,6 +12,13 @@
 #   PLAN=<file> UNITS=<tsv> sbatch --array=0-<n-1> --time=<h> --export=ALL fastq_worker.sbatch
 set -u
 B=/scratch/mforooz/epi4d_build/fastq
-for i in $(sed -n "$((SLURM_ARRAY_TASK_ID+1))p" ${PLAN:?}); do
-  SLURM_ARRAY_TASK_ID=$i bash $B/code/fastq_align.sbatch || echo "unit row $i failed rc $?"
+# a private copy: an edit of the script on /scratch while bash reads it broke 4 units in flight (2026-12-20)
+cp $B/code/fastq_align.sbatch $SLURM_TMPDIR/align.sh
+# two rounds: the second retries a unit whose ledger says failed (its downloads are kept, so it resumes)
+for round in 1 2; do
+  for i in $(sed -n "$((SLURM_ARRAY_TASK_ID+1))p" ${PLAN:?}); do
+    U=$(awk -F'\t' -v i=$((i+2)) 'NR==i{print $1}' ${UNITS:?})
+    [ $round = 2 ] && [ "$(cut -f2 $B/meta/ledger.d/$U.tsv 2>/dev/null)" != failed ] && continue
+    SLURM_ARRAY_TASK_ID=$i bash $SLURM_TMPDIR/align.sh || echo "unit row $i failed rc $?"
+  done
 done
