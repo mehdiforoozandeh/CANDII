@@ -48,11 +48,9 @@ depth 263,293,552): check before aligning it. C24M02's raw reads are LIVE on Nib
 tar now reads as on disk after a failed restore earlier today. Nibi /project is NEAR FULL.
 
 ### WHAT SOLAR HOLDS, bounded (D184)
-25 bp binned counts for 46 of the 47 challenge accessibility experiments exist at
-/project/compbio-lab/<biosample>/<assay>/signal_DSF1_res25/, plus all 45 validation and 267
-training bigwigs of the challenge's own distribution. Only C02M02 (ENCSR191FOV) is absent anywhere.
-BUT they were binned from FILTERED alignments, so by D180 they cannot produce the arms, and they
-were never checked against the challenge's tracks. Base view only, after a reproduction check.
+25 bp binned counts for 46 of the 47 challenge accessibility experiments, plus all 45 validation
+and 267 training bigwigs. But they came from FILTERED alignments, so by D180 they cannot produce
+the arms, and were never checked against the challenge's tracks. Base view only, after a check.
 
 ## Running
 Fir: table rebuild LANDED (2,780 rows, 0 failures, 50 min, 6.6 of 16 CPU-h, at
