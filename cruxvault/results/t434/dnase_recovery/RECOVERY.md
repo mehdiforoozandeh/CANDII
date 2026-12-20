@@ -118,3 +118,29 @@ measurements on the same tar:
 So a patient reader does trigger and complete the recall; the earlier two-hour failure was the
 recall not finishing before `tar` gave up. The lesson is to stage an offline tar first, or expect
 a single read to take tens of minutes before the first byte. Nothing in this archive set is lost.
+
+## Two costing facts that are easy to lose and expensive to rediscover
+
+**The two blind boards are one prediction pass, not two.** The blind board carries two truths,
+the challenge organizers' original processing and their renormalized one, and both score the
+same set of predictions. The second truth is a scoring stage. Anyone who budgets two prediction
+passes for it will over-reserve by about 3,344 CPU-h.
+
+**The neighbour-cell ridge does not survive a retrain, even though it is not the model.** It is
+fit on the training tables. This recovery changes the training tables, so the ridge has to be
+refitted along with everything that descends from the checkpoints. On the blind board that is
+383 CPU-h that looks reusable and is not. The rival methods and the naive baselines, by
+contrast, genuinely are unaffected and are not recomputed.
+
+## What the combined rebuild costs in attribution
+
+The principal investigator ruled on 2026-12-20 that one rebuild carries all three changes
+together: the 14 recovered accessibility experiments, the control filter that drops the 9
+uncited background-control experiments, and the 15 corrected rows. One rebuild, one retrain.
+They weighed the best final model against clean attribution and took the model.
+
+So any movement in the scores after this retrain cannot be assigned to the recovery alone. That
+cost is accepted and is on the record here. What softens it: the control filter acts on
+ChIP-seq and the recovery acts on accessibility, so the two remain partly separable after the
+fact by looking at the assay groups apart. The 15 corrected rows are a third, smaller term and
+are not separable this way.

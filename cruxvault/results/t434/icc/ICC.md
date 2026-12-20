@@ -1,5 +1,16 @@
 # t434 C9: ICC scores of the base (train-only, 3 seeds)
 
+> **The `cpu_h_cap` column of this folder's `JOBS.tsv` is written to a different convention
+> than the other ledgers of this run, and it understates the reservation. Treat the scheduler
+> as the authority for any cost taken from this folder.** Elsewhere in the run that column is
+> tasks x CPUs x time limit. Here it is neither that nor the measured time. Worked example,
+> checked against `sacct` on 2026-12-20: the prediction job `10527932` is recorded as 28, while
+> the scheduler shows 8 CPUs against a 6 hour limit, which is 48 reserved, and 4 h 35 m elapsed,
+> which is 36.7 used. The rows are left exactly as written, because rewriting them would be
+> correcting history after the fact, and the note cannot go at the head of the TSV itself
+> because `tools/t434/budget.py` requires the first line to be the column header. Forecasts made
+> from this folder before 2026-12-20 are low by roughly a third.
+
 Run `O/runs_t434/base_mm_nd_trainonly/seed{0,1,2}`, scored on the 256-region confirmation set, same-view pass (eval set sha256 `4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb`), by `slurm/t434/submit_icc.sh` (job ids: `JOBS.tsv`). The two reference arms are t408's 3 seeds each (`cruxvault/results/t408/summary.json`): miniCANDI head (t401) and Max's head (t408). Values are the scorer's `macro`, as t408's `summarize.py` reads them. Mean ± SD is over 3 seeds (sample SD).
 
 Noise rule: a difference counts only when |base mean - arm mean| > 2 x the larger of the two seed SDs; else it is a tie. Direction `ge1` is a lower-bound check: >= 1 passes, and only pass against fail counts.

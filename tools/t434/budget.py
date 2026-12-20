@@ -39,7 +39,7 @@ ALLOW_BLIND = os.environ.get("T434_BUDGET_ALLOW_BLIND") == "1"
 # unreachable cluster is charged its full reservations, the strict upper bound. Add an entry only
 # on a fresh PI ruling, and clear it the moment the cluster answers.
 BLIND_PROJECTION: dict[str, float] = {}
-LIMIT_CPU_H = 9000.0  # raised from 7000 by the PI, 2026-12-18 (D106)
+LIMIT_CPU_H = 11000.0  # raised from 9000 by the PI, 2026-12-20; 7000 -> 9000 on 2026-12-18 (D106)
 COLS = ["name", "cluster", "job_id", "array", "cpus", "time_limit", "cpu_h_cap", "submitted_utc"]
 CLUSTERS = ("fir", "nibi", "solar")
 ALWAYS = ("fir", "nibi")
