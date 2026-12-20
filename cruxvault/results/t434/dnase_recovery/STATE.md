@@ -123,19 +123,32 @@ Memory is billed as cores at ~4 GB each, so a 150 GB request charges like ~38 co
 uses. Only the billion-read experiment (ENCSR269SIA) has a demonstrated memory problem and needs
 that shape; the others failed on TIME and take the ordinary 62.5 GB / 16-core shape.
 
-**Only the validation experiment needs a signal pass.** Read from `build_list.tsv`:
-`expected_measurements` on row 56 (ENCSR437AYW) asks for `signal+pr1_signal+pr2_signal`, and rows
-280, 396, 132 and 113 ask for `counts+pr1+pr2` only. So the signal pass is a cost of ENCSR437AYW
-alone, and it is already running at the oversized shape.
+**Only the validation experiment needs a signal pass. This is the downward correction, and it
+weighs as much as the upward one below.** It is READ, not assumed. The source is the
+`expected_measurements` column of `/project/def-maxwl/mforooz/ONION/eic/build_list.tsv`, one row
+per experiment. Row 56 (ENCSR437AYW, the validation experiment) asks for
+`signal+pr1_signal+pr2_signal`. Rows 280, 396, 132 and 113 (the four training experiments) ask
+for `counts+pr1+pr2` only. So the signal pass is a cost of ENCSR437AYW alone, and that one is
+already running. Do not budget a signal pass for a training row without re-reading that column.
 
-**The merge step is the whole wall time, and it scales.** The merge step of ENCSR437AYW, at
-144,075,431 pairs, ran over 50 hours twice without finishing, which puts the rate above 1,250 s
-per million pairs. Scaled, ENCSR921NMD (376.4 M pairs) needs over 130 h and ENCSR191FOV
-(about 426 M pairs, scaled from 20.247 GB at the 0.0475 GB per million pairs these libraries
-measure) needs over 148 h. Both exceed 5 days of merge step alone, so neither fits Nibi's 7-day
-partition with any margin. **Submit those two to Fir's 28-day partition.** Probe 30812254 will
-give the exact rate; at 36 min it was still inside the merge step for 2 M pairs, which is already
-a lower bound of 910 s per million pairs and rising.
+**The merge step is the whole wall time, it scales, and it was DISCOVERED rather than predicted.
+Read this before you size any job here.** Four attempts in this experiment family have now died
+on wall-time limits chosen from the build script's own projection, and RECOVERY.md measures that
+projection wrong by SEVENFOLD for short-read accessibility libraries. The next person will reach
+for the same projection. Do not. Size from the measured merge rate instead.
+
+The measurement: the merge step of ENCSR437AYW, at 144,075,431 pairs, ran over 50 hours twice
+without finishing, which puts the rate above 1,250 s per million pairs. Scaled, ENCSR921NMD
+(376.4 M pairs) needs over 130 h and ENCSR191FOV (about 426 M pairs, scaled from 20.247 GB at the
+0.0475 GB per million pairs these libraries measure) needs over 148 h. Both exceed 5 days of
+merge step alone, so neither fits Nibi's 7-day partition with any margin. Probe 30812254 will
+give the exact rate; at 38 min it was still inside the merge step for 2 M pairs, which is already
+a lower bound above 1,020 s per million pairs and rising.
+
+**RULING 2026-12-20: both self-aligned experiments go to Fir's 28-day partition, and every output
+stages to `/scratch`.** Sizing to survive beats sizing to hope: a job that dies on day seven costs
+the whole seven days plus the queue wait. The project filesystem is near its file-count limit and
+fails as a quota error while terabytes stay free, so nothing large is written there.
 
 ## Position, corrected 2026-12-20
 
