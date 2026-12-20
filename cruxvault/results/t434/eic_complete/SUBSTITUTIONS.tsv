@@ -1,0 +1,11 @@
+# EIC substitution overlay. PI ruling 2026-08-04, restated in D240(c): the published challenge
+# table copy is NEVER edited. Every track we fill from an accession other than the one the
+# challenge named ships here, as a separate documented overlay, one row each.
+#
+# status values: candidate = fetched, NOT yet shown to reproduce the published track;
+#                verified   = reproduces the published track;
+#                rejected   = does not reproduce it, do not use.
+# A row stays `candidate` until the verification step rules on it. Nothing downstream may treat
+# a candidate as the entrants' track.
+eic_track	build_list_row	challenge_accession	challenge_status	accession_used	files_used	why	known_differences	status	ruled_by
+C02M02	280	ENCSR191FOV	archived, no alignment at our pipeline generation (every GRCh38 file is ENCODE3 "DNase-HS pipeline paired-end - Version 2")	ENCSR277KRY	ENCFF379FSZ (unfiltered alignments, GRCh38, 3.0.0-alpha.2, 12086609259 B, md5 68af1d5dc5114294257ebf9ad2e47192) as the source of record; ENCFF303KPU (alignments, 6374298055 B, md5 0e9836cdf335ca392621e1b4f74515da) as the published-track check	PI ruling D238. Same donor ENCDO845WKR and biosample ENCBS371OZD as the named experiment, BUT D240(c) records C02M02 as one of seven defective challenge rows and says C02M02 holds material from a DIFFERENT DONOR than the experiment named, so the donor match does NOT establish a match to the entrants' track.	different library (ENCLB202KDD against ENCLB513BBP + ENCLB707WVL) at 76 bp against 36 bp: the same biological sample resequenced. Up to three distinct sources are in play (the named experiment, its successor, and whatever the challenge's own track holds) and none is yet shown to be the entrants'.	candidate	PI, 2026-12-20 (D238, corrected by D240c)
