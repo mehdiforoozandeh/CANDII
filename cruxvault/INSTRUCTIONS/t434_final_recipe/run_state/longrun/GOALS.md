@@ -4,9 +4,9 @@ Source: cruxvault/INSTRUCTIONS/final_recipe/RECIPE_DECISIONS.md (RD) and the PI'
 
 | id | requirement (verbatim or RD fork) | source | tier | status | evidence |
 |---|---|---|---|---|---|
-| G1 | "#1 on EIC validation" | chat | P0 | open | 2026-12-19: candidate recipe 0.2415 genome-wide, rank 1 of 11 (best rival 0.2778); not yet in recipe code |
-| G2 | "#1 on ... MOESM2" | chat | P0 | open | blind entry waits; registration held by the PI |
-| G3 | "#1 on ... MOESM4 (if ... doesn't make sense with our architecture, we can skip that)" | chat | P1 | open | blind entry waits; registration held by the PI |
+| G1 | "#1 on EIC validation" | chat | P0 | open | recipe v2 in code, UNSCORED; headline is all 45 tracks (D177); scored after the complete dataset (G39) |
+| G2 | "#1 on ... MOESM2" | chat | P0 | open | blind entry waits; hold lifted (D172) |
+| G3 | "#1 on ... MOESM4 (if ... doesn't make sense with our architecture, we can skip that)" | chat | P1 | open | blind entry waits; hold lifted (D172) |
 | G4 | "#1 on ... ICC board" | chat | P0 | open | |
 | G5 | "finalizing the recipe" (one frozen recipe, documented) | chat | P0 | open | [RECIPE.md](cruxvault/results/t434/recipe/RECIPE.md) |
 | G6 | fork 1: register each line before its score; amendments; disclose every look; post-hoc results labelled | RD 1 | P0 | open | [PREREG.md](cruxvault/results/t434/prereg/PREREG.md) |
@@ -26,20 +26,21 @@ Source: cruxvault/INSTRUCTIONS/final_recipe/RECIPE_DECISIONS.md (RD) and the PI'
 | G20 | fork 14: ICC regime in tools/leaderboard.py, ablations + t408 + eDICE, ChromImpute, Avocado, Average; 2x seed SD noise floor; each rival covers imputation fully, correction as "no correction", and calibration with a validation-fitted NB dispersion | RD 14 | P0 | open | |
 | G21 | fork 14: EIC regime (validation, MOESM2, MOESM4 positions) | RD 14 | P0 | open | |
 | G22 | constraint: EIC data only, plus augmentation and synthetic data; choose on validation; blind metadata allowed | RD | P0 | in force | |
-| G23 | constraint: 9,000 CPU-h limit (D106); Solar when queues stall | RD, D106 | P0 | in force | tools/t434/budget.py |
+| G23 | constraint: compute limit, raised by the PI 9,000 -> 11,000 -> 17,000 -> 28,000 (2026-12-20); Solar closed by its 7-day ceiling (D199) | RD, D106, PI 2026-12-20 | P0 | in force | tools/t434/budget.py LIMIT_CPU_H |
 | G24 | fork 11 heterochromatin fix | RD 11 | P3 | deferred | |
 | G25 | synthetic or augmented training libraries against the seen-against-unseen library gap: anonymous targets, strength-randomised targets, measurement layer without training (one seed each) | RD 12, D104, D105 | P1 | open | exp/t434-lead-synthetic-libraries DESIGN.md |
 | G26 | "our goal must be to get better calibrated and higher quality predictions out of the model"; no calibration fitted on the scored experiment | chat 2026-12-18, D97 | P0 | open | leads/calibration RESULT.md (branch) |
 | G27 | shrinkage fitted on training data, not validation data ("target data is not available in real world") | chat 2026-12-18, D105 | P1 | open | exp/t434-lead-shrink-train |
 | G28 | lead programme (D100, D103): rendering done, headroom done, attention dropped; masking, DNase-seq targets, coarse-scale loss, bigger model running | chat, D100 | P1 | open | 2026-12-19: coarse-scale loss, paired-end fold, sequence encoder final; see G32 |
-| G29 | blind registration, entry and collect wait for the leads; one recipe for the PI to register | D91, D101 | P0 | open | held by the PI 2026-12-19; candidate recipe in STATE.md |
+| G29 | blind registration, entry and collect wait for the leads; one recipe for the PI to register | D91, D101 | P0 | open | hold lifted (D172); candidate recipe in STATE.md |
 | G30 | "please keep this as the main architecture deck that we come back to. keep it updated and then finally use it as reference when we are writing the paper" | chat 2026-12-19, D137 | P1 | open | cruxvault/presentations/t434-minicandi-architecture/ |
 | G31 | "cruxvault/INSTRUCTIONS/miniCANDI please put here the minicandi architecture deck and all other information" | chat 2026-12-19, D137 | P1 | open | cruxvault/INSTRUCTIONS/miniCANDI/README.md |
 | G32 | tests before finalizing: paired-end fold, cross-cell statistics as inputs (hope: replace the ridge blend), redesigned sequence encoder, hyperparameter search | chat 2026-12-19 | P1 | open | fold and encoder final; statistics interim (ridge stays); search in round 2 |
 | G33 | "alacarte all remaining options that we have until finalizing the minicandi formula and get the final EIC leaderboard results" | chat 2026-12-19 | P0 | open | waits for the PI and for G32 |
-| G34 | Fable for write/run subagents, Sonnet for the search ("Fable, standing"; "use sonnet for it here in claude code") | chat 2026-12-19, D137 | P1 | open | in force |
+| G34 | Fable for write/run subagents, Sonnet for the search | chat 2026-12-19, D137 | P1 | superseded | D140: every subagent Opus (PI 2026-12-19) |
 | G35 | "do this for all remaining tracks that we need in order to finalize EIC dataset" (fill from published alignments rather than build) | chat 2026-12-20 | P0 | open | D240 |
 | G36 | "check the format (fragment extended pile-ups) to be correct ... we have correctly used the metadata ... for fragment extension, we have used the published fragment size per experiment" | chat 2026-12-20 | P0 | open | |
 | G37 | "after the full EIC data is built, do a full pass and check over it ... matches the published EIC data (e.g. we can reproduce the exact published tracks)" | chat 2026-12-20 | P0 | open | |
 | G38 | "a short /prezit deck of the EIC dataset that we built, how we processed it, how it differs from the published EIC tracks ... why didn't we just use the published data (we need count space for candi), how are we sure that we have done a good and fair job" | chat 2026-12-20 | P1 | open | waits G35-G37 |
 | G39 | "after this, we can start the minicandi training and scoring on all 4 leaderboards as initially planned" | chat 2026-12-20 | P0 | open | waits G35-G38; supersedes the provisional retrain (D231) |
+| G40 | "we want to keep trying until we get what we want" | RECIPE_DECISIONS.md line 3 | P1 | in force | standing intent |

@@ -1,73 +1,46 @@
 # State (t434). Rewritten, never appended. Cap 5 KB. 2026-12-20.
 
-## Goal now
-Final miniCANDI recipe on EIC validation, MOESM2, the correction-calibration board and MOESM4.
-No recipe step fitted on target data (D97). Main agent and every subagent Opus 5.
+## Goal now (G35-G39, D240)
+Complete EIC dataset (all 363 tracks), processing audited against each experiment's own
+metadata, verified by regenerating the challenge's published tracks, a dataset deck, THEN
+train and score the four boards. No training before that. The provisional retrain is DROPPED.
 
 ## Where
-Branch exp/t434-final-recipe (PR 88, the PI merges). Blind hold LIFTED (D172).
+Branch exp/t434-final-recipe (PR 88, the PI merges). Blind hold LIFTED (D172). Subagents Opus
+(D140). Compute limit 28,000 CPU-h in tools/t434/budget.py; NEVER raise it, PI only.
 
 ### The recipe is SETTLED and IN CODE (e6a393ae, 824fa839)
-Three-seed mean; run-type tag cap (30 M single-end/mixed ChIP, 60 M paired ChIP, 50 M
-accessibility); mean-matched blend with the neighbour-cell ridge at model share 0.25; NO
-SHRINKAGE. recipe_v2.json sha256 ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f,
-`fits` map EMPTY, so D97 holds. Deck 30 slides + a PDF. Training is DETERMINISTIC at a fixed seed.
-The search run was a TIE; the retrain runs the UNCHANGED configuration.
+Three-seed mean; run-type tag cap; mean-matched blend with the neighbour-cell ridge at model
+share 0.25; NO SHRINKAGE. recipe_v2.json `fits` map EMPTY, so D97 holds. V2 is UNSCORED.
 
-### THE REGRESSION DISSOLVED, AND REVERSED (D183, D190, in LOG.md)
-Recipe v1 placed 2 of 11, our earlier entry 1 of 11: NOT a regression. The two filled tracks are
-byte-identical in both, the paired median over the other 43 is exactly 0.00, and on QUALITY v1
-is AHEAD (median nMSE 0.8124 vs 0.8271, gwcorr 0.6269 vs 0.6123). The cause is a missing 20 M
-depth cap, worth -1.09 mean combined rank at the same model and seed. V2 HAS A CAP AND IS
-UNSCORED HERE. Never say the work went backwards; do not stamp the validation row until v2 runs
-on the retrained model; never mix the two scales.
+### Dataset (D234, D237-D240)
+The store's missing list was FALSE for 112 of 148 entries; the rebuilt table holds 30 of 34
+digestion-assay training experiments (16 before). Gaps are filled from RELEASED ENCODE4
+v3.0.0 alignments, from the named experiment or its successor; substitutions ship as a
+documented OVERLAY, never an edit of the challenge table copy. The adrenal row (C02M02) is
+fetched from its successor by PI ruling, BUT it is one of SEVEN DEFECTIVE ROWS whose published
+track may hold another donor's material: the reproduction test decides the right source.
+A running build STOPS only after its published replacement is fetched, counted and fit (D240b).
 
-### THE FIVE (D186): ONE BUILT, ONE BUILDING, TWO ON HEADROOM, ONE PARKED
-ENCSR437AYW built; ENCSR921NMD (30817556) runs. ENCSR275ICP and ENCSR269SIA are restaged and
-wait only on the budget RESERVATION, which frees when the validation pair ends; the agent
-resubmits them unasked. NEVER raise the limit. Both their run types were PREDICTED and both
-predictions FALSE (D205): one replicate mixes 191,236,492 pairs with 71,707,605 unpaired records
-in ONE file. The gap was 12 lines of our staging code reaching for ANOTHER ASSAY'S rule (D206);
-that rewrite also caught a LIVE guessed mapping-quality threshold of 0 against the real 10. The
-kit now COUNTS every fetched file before writing. STILL OWED: the PI's reproduce-the-published-
-track test, which EXISTS NOWHERE; `--check-refilter` is NOT it.
+### Work in flight
+Census of every gap with its fetch source -> results/t434/eic_complete/MANIFEST_GAPS.tsv.
+Fetching: one writer, the staging agent; it also judges whether the two self-builds
+(validation ENCSR437AYW, ENCSR921NMD) can be replaced.
+Processing audit (fragment length vs ENCODE's per-experiment value, run type, read length,
+MAPQ 10, duplicates, controls, build, blacklist) -> results/t434/eic_audit/AUDIT.md.
+Reproduction of the published tracks, chr21 pilot first -> results/t434/eic_verify/.
+Table chain proven end to end as a one-command rerun; it reruns on the complete dataset.
 
-### NO PROCESSED COPY CAN SUBSTITUTE (D187, D193, in LOG.md)
-All three clusters hold 25 bp counts for nearly every challenge accessibility experiment; none
-can stand in, being BINNED, ONE replicate where we pool, and other pipelines. Use them as the
-CHECK, against the organizers' tracks at /project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/.
+### Limits on "reproduce exactly" (D240d)
+Corrected blind tracks and the organizers' quantile normalisation are not public: exactness is
+testable on training, validation and uncorrected blind tracks only.
 
-## Traps found (D181 D185 D188 D191 D197 D199 D200 D205 D216 D230, in LOG.md)
-Each looked like coverage and was not. NO GUARD STAYS RED. Never read a capability from a
-listing or one submission test; the job history is authoritative. COUNT, never predict (D218).
-ONE ASSERTION PER ASSERT: `and` short-circuits, so a cosmetic mismatch silenced a bit-exactness
-check for 17 days, twice in one day (D230). The suite is GREEN, 8377 pass (D229).
-
-## THE MEASURED RATE (D194, D200, D201, D203, D225, in LOG.md)
-The slow step is `bwa sampe`, NOT samtools merge, with NO threading option: 99.5% of ONE core
-of four allocated, writing 313 KB/s. IT IS PER REPLICATE, so the LARGEST REPLICATE decides
-whether a job fits, never the total (my error, D206). Across 11 builds the short-read rate
-spans 361 to 1,582 s per million. The probe's 1,238 used other flags, node and library: never
-average it in. TRIMMING CHANGES THIS RATE BY UP TO A FACTOR OF SEVEN, so an untrimmed number
-and a pipeline number are different quantities (D225).
-
-## ENCSR191FOV IS PARKED, ON A MEASUREMENT (D227)
-Its own trimmed rate is 1,752.1 s per million, 17% PAST a dead line FIXED IN WRITING BEFORE ANY
-PROBE EXISTED: 188.5 h of alignment against a 168 h ceiling. A kill mid-call loses the whole
-call (D217), so the one call that must fit in one reservation does not, and the three-job split
-has nothing to split. Dead by arithmetic. The method control misses 8.4% LOW and correcting by
-it makes the case WORSE (1,913; 205.9 h). THE UNTRIMMED PROBE SAID 245 AND WOULD HAVE RECOMMENDED THE RUN: trimming costs
-THIS library a factor of SEVEN (34.4% of reads carry adapter) and the control 2.3% (0.0%). SO
-1,752 IS SPECIFIC TO THIS LIBRARY AND DOES NOT TRANSFER. The concern was UNDERSTATED, not
-overblown: at 1,485.4 it would have fitted with ~8 h to spare. The dataset proceeds at 33 OF 34
-accessibility training experiments; it touches neither the entry rule nor the headline count.
-AN ALLOCATION WITHOUT THE CEILING IS THE PI'S ALONE, offered, not a blocker. Parking is
-reversible. RESUMPTION IS UNAFFECTED: proved, behind a switch that is off, and simply unable to
-rescue a call that does not fit.
-PREDICTOR REFUTED (D228): readthrough does NOT predict the rate -- the highest-readthrough
-experiments are the FASTEST. READ LENGTH separates cleanly and is the one usable predictor.
-Something else drives the 4.4-fold spread among short-read builds and WE HAVE NOT FOUND IT.
+## Traps (in LOG.md)
+NO GUARD STAYS RED. The job history is the authority, never a listing (D185, D235: Fir's
+122-day partition is refused at submission). COUNT, never predict (D218). ONE ASSERTION PER
+ASSERT (D230). CHECK WHAT IS ALREADY PUBLISHED OR ON DISK BEFORE COMPUTING (D234, D237).
+The aligner is single-threaded and the LARGEST REPLICATE decides fit (D206, D225).
 
 ## Budget
-Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
-five builds and for raising the limit; nothing is fetched, staged or submitted without it.
+Limit 28,000; real spend ~7,113; committed ~27,585 because three 6,384 reservations of the
+two running builds and a pending signal pass count in full until they end.
