@@ -784,3 +784,15 @@ def test_renote_backfills_kf2_rows_and_is_idempotent(driver, capsys, monkeypatch
 def test_run_notes_carry_the_java_heap():
     heap = {"input": "dnase_align_only.machine_sizes.mark = large2x-alt", "xmx_gb": 58}
     assert AV.run_notes({"java_heap": heap})["java_heap"] == heap
+
+
+def test_run_notes_carry_a_substitution_and_only_when_there_is_one():
+    """t434: a row staged from another accession than the challenge named must say so in every
+    measurement's provenance.json. A row with no substitution (the staging kit writes
+    `"substitution": null`) gains no key, so every existing provenance stays byte-identical."""
+    sub = {"challenge_accession": "ENCSR191FOV", "accession_used": "ENCSR277KRY",
+           "why_the_same_track": "candidate only", "known_differences": "76 bp against 36 bp",
+           "rule": "overlay; the challenge table copy is never edited"}
+    assert AV.run_notes({"mixed_run_types": "", "substitution": sub})["substitution"] == sub
+    assert "substitution" not in AV.run_notes({"mixed_run_types": "", "substitution": None})
+    assert AV.run_notes({"mixed_run_types": "x"}) == {"mixed_run_types": "x"}

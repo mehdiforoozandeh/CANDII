@@ -1631,6 +1631,12 @@ def run_notes(armj: dict) -> dict:
         notes["mates_not_released"] = unreleased
     if armj.get("java_heap"):
         notes["java_heap"] = armj["java_heap"]
+    if armj.get("substitution"):
+        # t434: a row filled from another accession than the one the challenge named (written by
+        # stage_published_bams.py --substitute-experiment; overlay row in
+        # cruxvault/results/t434/eic_complete/SUBSTITUTIONS.tsv). Every measurement of the row
+        # carries it, so nobody reading one provenance.json can mistake it for the named accession.
+        notes["substitution"] = armj["substitution"]
     if armj.get("adapter_source"):
         notes["adapter_source"] = armj["adapter_source"]
         notes["adapter_kind"] = armj.get("adapter_kind", {})
