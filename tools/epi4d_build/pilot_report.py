@@ -22,6 +22,8 @@ jobs, outdirs, ctrl, out_tsv, out_json = sys.argv[1:6]
 # a PI ruling on a threshold needs no rerun: SRCDET_MAX (default: the frozen srcdet_p95) and BG_BAND ("lo,hi")
 SRCDET_MAX = float(os.environ.get("SRCDET_MAX", "0.55142"))
 BG_LO, BG_HI = map(float, os.environ.get("BG_BAND", "0.8,1.4").split(","))
+# stop rule 2 limit: 10% in BUILD_PLAN section 9; 0.36 under PI ruling 45 (the fail share of converted calibration tracks)
+QC_FAIL_MAX = float(os.environ.get("QC_FAIL_MAX", "0.10"))
 J = pd.read_csv(jobs, sep="\t")
 rows = []
 for r in J.itertuples():
@@ -53,11 +55,11 @@ sc = T[T.status == "scored"]
 C = pd.read_csv(ctrl, sep="\t") if os.path.exists(ctrl) else pd.DataFrame(columns=["srx", "pass"])
 stream_fail = J.d_reason.astype(str).str.contains("stream|attempt", case=False) & (J.d_route == "C")
 S = {
-    "thresholds_applied": dict(srcdet_max=SRCDET_MAX, bg_band=[BG_LO, BG_HI]),
+    "thresholds_applied": dict(srcdet_max=SRCDET_MAX, bg_band=[BG_LO, BG_HI], qc_fail_max=QC_FAIL_MAX),
     "tracks_drawn": int(len(T)), "tracks_scored": int(len(sc)),
     "1_control_pairs_pass": f"{int(C['pass'].sum())} of {len(C)}", "1_stop": bool(len(C) and C["pass"].sum() < 8),
     "2_qc_fail_share": float(sc.qc_fail.mean()) if len(sc) else None,
-    "2_stop": bool(len(sc) and sc.qc_fail.mean() > 0.10),
+    "2_stop": bool(len(sc) and sc.qc_fail.mean() > QC_FAIL_MAX),
     "2_fail_by_reason": dict(srcdet=int(sc.fail_srcdet.sum()), bg=int(sc.fail_bg.sum())) if len(sc) else None,
     "3_route_C_stream_failure_share": float(stream_fail.mean()),
     "3_route_C_any_share": float((J.d_route == "C").mean()), "3_stop": bool(stream_fail.mean() > 0.25),
