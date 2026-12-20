@@ -11,7 +11,7 @@ It was built read-only. No job was submitted, and nothing on a cluster was chang
 | `CENSUS.tsv` | 363 | One row per challenge track: portal status, donor, replicates, table presence, views present, gap classes. |
 | `MANIFEST_GAPS.tsv` | 169 | One row per gap, per source experiment, per biological replicate: candidate filtered and unfiltered alignments with accession, status, analysis, size, md5, read length, run type and mapped counts; ChIP control availability; `fill_route`. |
 | `DEFECTIVE_CANDIDATES.tsv` | 174 | For the 7 defective challenge rows: every candidate source experiment, per replicate, with donor, biosample, library and alignments. It does not rank the candidates; the verification step decides which one is right. |
-| `build/` | | The scripts that made the three tables (`build.py`, `defective.py`, `ana.py`) and the on-disk check (`statcheck.sh`). |
+| `scripts/` | | The scripts that made the three tables (`build.py`, `defective.py`, `ana.py`) and the on-disk check (`statcheck.sh`). |
 
 ## Ground truth read
 
