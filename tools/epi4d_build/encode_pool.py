@@ -159,6 +159,7 @@ def fetch_main(a) -> int:
     queue = read_queue(a.queue)
     reclaim(pool)
     while True:
+        queue = read_queue(a.queue)  # re-read: pool_queue.py may append units (a retry key)
         if time_left(a.hours) < 2 * 3600:
             print("fetch: wall time left below 2 h, stop", flush=True)
             return 0
@@ -204,6 +205,7 @@ def count_main(a) -> int:
     queue = read_queue(a.queue)
     reclaim(pool)
     while True:
+        queue = read_queue(a.queue)
         if time_left(a.hours) < 6 * 3600:
             print("count: wall time left below 6 h, stop", flush=True)
             return 0

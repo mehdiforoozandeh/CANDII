@@ -5,7 +5,8 @@ unit arrays are cancelled.
 
     python pool_queue.py --kit <kit> --root /scratch/mforooz/epi4d_build/encode --out <pool>/queue.tsv
 
-Running units are read from squeue (%F array job, %K index) and the array's sacct SubmitLine. Order: largest
+Rerun it at any time: the pool tasks re-read the queue, and a failed unit comes back under a new
+key. Running units are read from squeue (%F array job, %K index) and the array's sacct SubmitLine. Order: largest
 unit first, so the longest counts start early.
 """
 from __future__ import annotations
@@ -52,6 +53,16 @@ def running_units() -> set:
     return run
 
 
+def key_for(pool: Path, base: str) -> str:
+    """The unit's pool key: a unit whose fetch or count failed gets a new key (`_r1`, `_r2`, ...),
+    so the pool takes it again; a key in progress keeps its name."""
+    key, n = base, 0
+    while ((pool / "fetch" / f"{key}.fail").exists() or (pool / "count" / f"{key}.fail").exists()):
+        n += 1
+        key = f"{base}_r{n}"
+    return key
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--kit", required=True)
@@ -74,7 +85,7 @@ def main() -> int:
                 continue
             if (st / f"{uid}.done").exists() or uid in run:
                 continue
-            rows.append({"key": f"{pre}_{uid}", "config": cfg, "units": units, "catalogue": cat,
+            rows.append({"key": key_for(Path(a.out).parent, f"{pre}_{uid}"), "config": cfg, "units": units, "catalogue": cat,
                          "unit_id": uid, "bytes": u["bytes"]})
     rows.sort(key=lambda r: -int(r["bytes"]))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
