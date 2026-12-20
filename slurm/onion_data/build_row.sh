@@ -49,6 +49,11 @@ EIC=/project/def-maxwl/mforooz/EIC_REPRO/003_pipeline   # read only: Caper venv,
 WORK="${ONION_WORK:-/scratch/mforooz/onion/work}"
 OUT="${ONION_OUT:-/scratch/mforooz/onion/measurements}"
 FQ="${ONION_FASTQ_ROOT:-/scratch/mforooz/onion/fastq}"
+# ONION_RESUME_ROOT (DNase only): keep Cromwell's execution tree and metadata DB here instead of
+# in $SLURM_TMPDIR, so a job killed by the wall-time limit or a node fault resumes from the last
+# finished call. Unset is the old behaviour. The tree is deleted below once the align step
+# succeeds, so it holds disk and file count only while a build is unfinished.
+RESUME="${ONION_RESUME_ROOT:-}"
 
 if [ "${1:-}" = submit ]; then
   KIT="${2:?usage: build_row.sh submit <kit> <build list> <priority|all> [conc] [stage conc] [rows]}"
@@ -163,8 +168,9 @@ elif [ "$KIND" = dnase ]; then
     export PYTHONUNBUFFERED=1 PYTHONNOUSERSITE=1
     export APPTAINER_CACHEDIR="$SLURM_TMPDIR/apptainer_cache" APPTAINER_TMPDIR="$SLURM_TMPDIR/apptainer_tmp"
     mkdir -p "$APPTAINER_CACHEDIR" "$APPTAINER_TMPDIR"
+    RES=(); [ -n "$RESUME" ] && RES=(--resume-root "$RESUME")
     cd "$KIT" && python tools/onion_data/fastq_dnase.py run --build-list "$BL" --row "$ROW" \
-      --work "$WORK" --tmp "$SLURM_TMPDIR/align" --fastq-root "$FQ" )
+      --work "$WORK" --tmp "$SLURM_TMPDIR/align" --fastq-root "$FQ" "${RES[@]}" )
   rc=$?
 else
   rc=0
@@ -173,10 +179,19 @@ T1=$(date +%s)
 echo "=== align step exit=$rc wall_s=$((T1 - T0)) $(date -u)"
 [ "$rc" -eq 0 ] || finish "$rc"
 rm -rf "$SLURM_TMPDIR/align"
-# a row whose arm does not exist for the experiment (NOT_APPLICABLE, written by the align step)
-# builds nothing: no views and no verify (verify fails on an experiment with no measurement yet)
 UNIT=$(field unit); ARM=$(field arm)
 RD="$WORK/$EXP/$ARM"; [ "$UNIT" = pooled ] || RD="$WORK/$EXP/$UNIT.$ARM"
+# the align step succeeded, so its Cromwell tree is spent: reclaim the disk and the file count.
+# Only on success -- on a failure it is the thing the resubmission resumes from.
+if [ -n "$RESUME" ] && [ "$KIND" = dnase ]; then
+  RDIR="$RESUME/$EXP.$(basename "$RD")"
+  if [ -d "$RDIR" ]; then
+    echo "[resume] align done; removing $RDIR ($(du -sh "$RDIR" 2>/dev/null | cut -f1), $(find "$RDIR" 2>/dev/null | wc -l) files)"
+    rm -rf "$RDIR"
+  fi
+fi
+# a row whose arm does not exist for the experiment (NOT_APPLICABLE, written by the align step)
+# builds nothing: no views and no verify (verify fails on an experiment with no measurement yet)
 if [ "$KIND" != native ] && [ -f "$RD/NOT_APPLICABLE" ]; then
   echo "=== row $ROW: $RD/NOT_APPLICABLE; nothing to build, verify skipped"
   finish 0

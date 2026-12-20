@@ -47,6 +47,10 @@ so align_views.py reads both alike:
 FASTQs are read from the shared staging dir `<fastq root>/<experiment>/` (fastq_uniform.py stage),
 fetched there if absent, and deleted once every build-list row of the experiment verifies.
 Cromwell runs in `--tmp` (the job's `$SLURM_TMPDIR`); only the files above reach `--work`.
+With `--resume-root` (env `ONION_RESUME_ROOT`) Cromwell's execution tree and its metadata
+database move to `<resume root>/<experiment>.<run dir name>` instead, which is the only way a
+resubmitted job can reuse finished calls. See `caper_conf`. `build_row.sh` deletes that tree
+after a successful align step, so it costs disk and file count only while a build is unfinished.
 """
 from __future__ import annotations
 
@@ -677,17 +681,38 @@ def cmd_setup(a):
 
 # --- run ---------------------------------------------------------------------------------------
 
-def caper_conf(tmp, max_tasks) -> str:
-    return "\n".join([
+def caper_conf(tmp, max_tasks, resume=None) -> str:
+    """Caper config. Default: Cromwell runs entirely in `tmp` and nothing survives the job.
+
+    With `resume` (a directory on a shared filesystem, one per build), Cromwell's execution root
+    and its metadata database both move there, which is what makes call caching able to hit on a
+    resubmission. Caper's default DB is `in-memory` (caper 2.3.2 cromwell_backend.py DEFAULT_DB),
+    so without `db=file` the CALL_CACHING_* tables die with the JVM and every call of a resubmitted
+    workflow is a Cache Miss even though Cromwell reports ReadAndWriteCache.
+    """
+    root = f"{resume}" if resume else f"{tmp}"
+    lines = [
         "backend=local",
-        f"local-out-dir={tmp}/cromwell_out",
-        f"local-loc-dir={tmp}/cromwell_loc",
+        f"local-out-dir={root}/cromwell_out",
+        f"local-loc-dir={root}/cromwell_loc",
         f"cromwell={CROMWELL}",
         f"womtool={WOMTOOL}",
         f"max-concurrent-tasks={max_tasks}",
         "disable-auto-update-check=True",
-        "",
-    ])
+    ]
+    if resume:
+        # HSQLDB is single-writer, so the path is per build (caller gives a per-build `resume`).
+        lines += ["db=file", f"file-db={root}/cromwell_db"]
+    return "\n".join(lines + [""])
+
+
+def resume_dir(resume_root, experiment, out_name):
+    """Per-build Cromwell state directory, or None when resume is off (the default)."""
+    if not resume_root:
+        return None
+    d = Path(resume_root) / f"{experiment}.{out_name}"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
 
 
 def find_metadata(out_root) -> dict:
@@ -822,20 +847,25 @@ def cmd_run(a):
     inp_path.write_text(json.dumps(inp, indent=1) + "\n")
 
     root = unpack_pipeline(Path(a.pipeline_dir) / TARBALL_NAME, tmp / "pipeline")
+    resume = resume_dir(a.resume_root, experiment, out.name)
+    cromwell_out = (resume or tmp) / "cromwell_out"
     conf = tmp / "caper.conf"
-    conf.write_text(caper_conf(tmp, a.max_concurrent_tasks))
+    conf.write_text(caper_conf(tmp, a.max_concurrent_tasks, resume=resume))
+    if resume:
+        log(f"resume on: Cromwell state in {resume} (db=file, call caching can hit)")
     sif = Path(a.pipeline_dir) / SIF_NAME
     # Caper binds only the common roots of the input JSON's paths, so a task cannot follow the
     # soft link Cromwell makes to an upstream call's output under cromwell_out (smoke 26818194:
     # "pigz: abort: read error on concatenated.fastq.gz"). Apptainer adds these binds too.
-    binds = sorted({str(tmp), os.path.realpath(tmp), "/scratch", "/project"})
+    binds = sorted({str(tmp), os.path.realpath(tmp), "/scratch", "/project"}
+                   | ({str(resume), os.path.realpath(resume)} if resume else set()))
     env = dict(os.environ, APPTAINER_BINDPATH=",".join(binds),
                SINGULARITY_BINDPATH=",".join(binds))
     sh(["caper", "run", WRAPPER_NAME, "-c", str(conf), "-b", "local", "-i", str(inp_path),
         "--singularity", str(sif), "--str-label", f"{experiment}_{out.name}"], cwd=root, env=env)
     t_aligned = time.time()
 
-    md = find_metadata(tmp / "cromwell_out")
+    md = find_metadata(cromwell_out)
     if md.get("status") != "Succeeded":
         die(f"workflow status {md.get('status')}")
     outs = md["outputs"]
@@ -932,6 +962,10 @@ def main(argv=None):
     s.add_argument("--scratch-refs", default=SCRATCH_REFS)
     s.add_argument("--tmp", default=os.environ.get("SLURM_TMPDIR", "/tmp"))
     s.add_argument("--max-concurrent-tasks", type=int, default=2)
+    s.add_argument("--resume-root", default=os.environ.get("ONION_RESUME_ROOT") or None,
+                   help="keep Cromwell's execution tree and metadata DB under this directory, "
+                        "one subdirectory per build, so a resubmitted job reuses finished calls. "
+                        "Unset (the default) is the old behaviour: everything in --tmp, no resume.")
     s.add_argument("--dry-run", action="store_true")
     s.add_argument("--force", action="store_true")
     a = p.parse_args(argv)
