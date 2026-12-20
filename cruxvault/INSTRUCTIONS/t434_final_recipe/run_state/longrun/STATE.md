@@ -15,22 +15,18 @@ paired-end, 50 M accessibility); mean-matched blend with the neighbour-cell ridg
 at a fixed seed, so arm height shifts are real. The search run was a TIE; the retrain runs the
 UNCHANGED configuration.
 
-### THE REGRESSION DISSOLVED (D183, D185)
+### THE REGRESSION DISSOLVED (D183)
 The organizers' all-45 statistic has been computed on EVERY board run and nobody read it. On it
-recipe v1 placed 2 of 11 at 0.273889 and our earlier entry placed 1 of 11 at 0.255185, which looked
-like a regression. IT IS NOT ONE. (1) The two Average-filled tracks carry BYTE-IDENTICAL rows in
-both entries, so the gap lives only in the 43 that are our model. (2) Paired over those 43: v1 worse
-on 18, better on 17, 8 tied, paired mean +0.186 rank places, MEDIAN EXACTLY 0.00, 95% bootstrap CI
-[-0.653, +1.030] containing zero. No model regression. (3) THE CAUSE IS A MISSING DEPTH CAP. The
-earlier entry carried a 20 M ChIP cap; recipe v1 carries NO cap. An earlier one-variable contrast on
-the SAME model and SAME seed measured the cap alone at -1.09 mean combined rank, better on 18 and
-worse on 6, moving position 2 to 1: about six times our gap and directional where ours is not.
-Positions track cap status, not recency: capped 0.2394 and 0.2406 place 1, uncapped 0.2739 (v1) and
-0.2893 place 2. RECIPE V2 ADDS A RUN-TYPE TAG CAP AND HAS NEVER BEEN SCORED ON VALIDATION. So the
-true statement is that the final recipe is unscored on this board, not that the work went backwards.
-NEVER MIX THE TWO SCALES: the earlier figures carry no Average fills and the 0.2552/0.2739 pair does.
-valboard.py ALREADY headlines the organizers' all-45 number with no assay filter, so the summary
-change is a run, not a change; the nine-assay macro never existed in the validation board path.
+recipe v1 placed 2 of 11 at 0.273889 and our earlier entry 1 of 11 at 0.255185, which looked like a
+regression. It is not one. The two Average-filled tracks are BYTE-IDENTICAL in both entries. Paired
+over the other 43: worse on 18, better on 17, 8 tied, paired mean +0.186 rank places, MEDIAN
+EXACTLY 0.00, 95% CI [-0.653, +1.030] containing zero. THE CAUSE IS A MISSING DEPTH CAP: the
+earlier entry had a 20 M ChIP cap, recipe v1 has none, and that cap alone measured -1.09 mean
+combined rank on the same model and seed, six times our gap and directional where ours is not.
+RECIPE V2 HAS A TAG CAP AND HAS NEVER BEEN SCORED ON VALIDATION. Say the final recipe is unscored,
+never that the work went backwards. NEVER MIX THE SCALES: the earlier figures carry no Average
+fills and the 0.2552/0.2739 pair does. valboard.py already headlines the all-45 number with no
+assay filter, so the summary change is a run, not a change.
 
 ### The five missing experiments: ROUTE SETTLED, SPEND NOT APPROVED (D180)
 None is lost; two that looked absent are archived and superseded. IDENTITY: always the accession
