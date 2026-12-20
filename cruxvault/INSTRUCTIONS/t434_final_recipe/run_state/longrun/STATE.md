@@ -15,13 +15,12 @@ SHRINKAGE. recipe_v2.json sha256 ebd720fae7342c740f71b26ae45797b8f84a3f640d97749
 The search run was a TIE; the retrain runs the UNCHANGED configuration.
 
 ### THE REGRESSION DISSOLVED, AND REVERSED (D183, D190, in LOG.md)
-The organizers' all-45 statistic was computed on every board run and nobody read it. Recipe v1
-placed 2 of 11 and our earlier entry 1 of 11, which is NOT a regression: the two filled tracks are
-byte-identical in both, the paired median over the other 43 is exactly 0.00 with CI [-0.65, 1.03],
-and on QUALITY v1 is AHEAD (median nMSE 0.8124 vs 0.8271, gwcorr 0.6269 vs 0.6123). The cause is a
-missing 20 M depth cap, worth -1.09 mean combined rank on the same model and seed. RECIPE V2 HAS A
-CAP AND IS UNSCORED HERE. Never say the work went backwards; do not stamp the validation row until
-v2 runs on the retrained model; never mix the two scales (fills vs no fills).
+Recipe v1 placed 2 of 11 and our earlier entry 1 of 11, which is NOT a regression: the two
+filled tracks are byte-identical in both, the paired median over the other 43 is exactly 0.00
+with CI [-0.65, 1.03], and on QUALITY v1 is AHEAD (median nMSE 0.8124 vs 0.8271, gwcorr 0.6269
+vs 0.6123). The cause is a missing 20 M depth cap, worth -1.09 mean combined rank at the same
+model and seed. RECIPE V2 HAS A CAP AND IS UNSCORED HERE. Never say the work went backwards; do
+not stamp the validation row until v2 runs on the retrained model; never mix the two scales.
 
 ### THE FIVE ARE NAMED (D186); THREE ARE BUILDING
 ENCSR191FOV, ENCSR269SIA, ENCSR275ICP, ENCSR921NMD, ENCSR437AYW (validation). ENCSR437AYW has
