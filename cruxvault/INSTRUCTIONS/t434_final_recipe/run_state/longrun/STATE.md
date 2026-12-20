@@ -37,9 +37,9 @@ All three clusters hold 25 bp counts for nearly every challenge accessibility ex
 stand in, being BINNED (no read-level arms), ONE replicate where we pool, and other pipelines.
 Use them as the CHECK, with the organizers' tracks at /project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/.
 
-## Six traps found today (D181, D185, D188, D191, D197, D199, all in LOG.md)
-Each looked like coverage and was not. Standing rule: NO GUARD STAYS RED. Also: never read a
-capability from a listing or from a single submission test; the job history is authoritative.
+## Seven traps found (D181, D185, D188, D191, D197, D199, D200, in LOG.md)
+Each looked like coverage and was not. NO GUARD STAYS RED. Never read a capability from a
+listing or one submission test; the job history is authoritative.
 
 ## THE MEASURED RATE (D194, D200, D201, in LOG.md)
 The slow step is `bwa sampe`, NOT samtools merge, and it has NO threading option: the probe shows
