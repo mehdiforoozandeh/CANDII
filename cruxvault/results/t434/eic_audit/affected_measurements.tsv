@@ -1,0 +1,348 @@
+measurement_id	in_eic	eic_track	issue	stored	correct	fix
+ENCSR442DGE.br3.uniform.base	train	C17M24	fragment length from the wrong replicate	115	220	rerun extended_counts fraglen + run (code fixed)
+ENCSR883AQJ.br3.uniform.base	val	C17M29	fragment length from the wrong replicate	240	205	rerun extended_counts fraglen + run (code fixed)
+ENCSR061NWO.pooled.native.base	train	C13M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR061NWO.pooled.native.depth0.125	train	C13M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR061NWO.pooled.native.depth0.25	train	C13M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR061NWO.pooled.native.depth0.50	train	C13M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR061NWO.pooled.native.mapq0	train	C13M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR061NWO.pooled.native.nodedup	train	C13M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR144NDE.pooled.native.base	train	C04M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR144NDE.pooled.native.depth0.125	train	C04M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR144NDE.pooled.native.depth0.25	train	C04M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR144NDE.pooled.native.depth0.50	train	C04M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR144NDE.pooled.native.mapq0	train	C04M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR144NDE.pooled.native.nodedup	train	C04M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR160CPS.pooled.native.base	train	C29M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 140 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR160CPS.pooled.native.depth0.125	train	C29M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 140 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR160CPS.pooled.native.depth0.25	train	C29M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 140 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR160CPS.pooled.native.depth0.50	train	C29M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 140 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR160CPS.pooled.native.mapq0	train	C29M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 140 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR160CPS.pooled.native.nodedup	train	C29M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 140 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR162MGR.pooled.native.base	val	C36M18	native layer: fragment length not the published one (side_table)	205	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR162MGR.pooled.native.depth0.125	val	C36M18	native layer: fragment length not the published one (side_table)	205	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR162MGR.pooled.native.depth0.25	val	C36M18	native layer: fragment length not the published one (side_table)	205	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR162MGR.pooled.native.depth0.50	val	C36M18	native layer: fragment length not the published one (side_table)	205	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR162MGR.pooled.native.mapq0	val	C36M18	native layer: fragment length not the published one (side_table)	205	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR162MGR.pooled.native.nodedup	val	C36M18	native layer: fragment length not the published one (side_table)	205	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR223APP.pooled.native.base	train	C09M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 235 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR223APP.pooled.native.depth0.125	train	C09M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 235 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR223APP.pooled.native.depth0.25	train	C09M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 235 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR223APP.pooled.native.depth0.50	train	C09M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 235 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR223APP.pooled.native.mapq0	train	C09M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 235 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR223APP.pooled.native.nodedup	train	C09M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 235 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR241JLU.pooled.native.base	val	C10M17	native layer: fragment length not the published one (side_table)	170	ENCODE3 185 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR241JLU.pooled.native.depth0.125	val	C10M17	native layer: fragment length not the published one (side_table)	170	ENCODE3 185 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR241JLU.pooled.native.depth0.25	val	C10M17	native layer: fragment length not the published one (side_table)	170	ENCODE3 185 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR241JLU.pooled.native.depth0.50	val	C10M17	native layer: fragment length not the published one (side_table)	170	ENCODE3 185 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR241JLU.pooled.native.mapq0	val	C10M17	native layer: fragment length not the published one (side_table)	170	ENCODE3 185 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR241JLU.pooled.native.nodedup	val	C10M17	native layer: fragment length not the published one (side_table)	170	ENCODE3 185 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR241PXI.pooled.native.base	val	C29M29	native layer: fragment length not the published one (side_table)	120	ENCODE3 120 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR241PXI.pooled.native.depth0.125	val	C29M29	native layer: fragment length not the published one (side_table)	120	ENCODE3 120 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR241PXI.pooled.native.depth0.25	val	C29M29	native layer: fragment length not the published one (side_table)	120	ENCODE3 120 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR241PXI.pooled.native.depth0.50	val	C29M29	native layer: fragment length not the published one (side_table)	120	ENCODE3 120 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR241PXI.pooled.native.mapq0	val	C29M29	native layer: fragment length not the published one (side_table)	120	ENCODE3 120 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR241PXI.pooled.native.nodedup	val	C29M29	native layer: fragment length not the published one (side_table)	120	ENCODE3 120 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR244MNY.pooled.native.base	train	C10M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 155 / ENCODE4 150	needs a published-value rule, then recount
+ENCSR244MNY.pooled.native.depth0.125	train	C10M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 155 / ENCODE4 150	needs a published-value rule, then recount
+ENCSR244MNY.pooled.native.depth0.25	train	C10M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 155 / ENCODE4 150	needs a published-value rule, then recount
+ENCSR244MNY.pooled.native.depth0.50	train	C10M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 155 / ENCODE4 150	needs a published-value rule, then recount
+ENCSR244MNY.pooled.native.mapq0	train	C10M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 155 / ENCODE4 150	needs a published-value rule, then recount
+ENCSR244MNY.pooled.native.nodedup	train	C10M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 155 / ENCODE4 150	needs a published-value rule, then recount
+ENCSR249AWJ.pooled.native.base	train	C04M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 225 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR249AWJ.pooled.native.depth0.125	train	C04M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 225 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR249AWJ.pooled.native.depth0.25	train	C04M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 225 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR249AWJ.pooled.native.depth0.50	train	C04M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 225 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR249AWJ.pooled.native.mapq0	train	C04M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 225 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR249AWJ.pooled.native.nodedup	train	C04M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 225 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR287YDU.pooled.native.base	train	C29M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 145 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR287YDU.pooled.native.depth0.125	train	C29M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 145 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR287YDU.pooled.native.depth0.25	train	C29M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 145 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR287YDU.pooled.native.depth0.50	train	C29M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 145 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR287YDU.pooled.native.mapq0	train	C29M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 145 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR287YDU.pooled.native.nodedup	train	C29M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 145 / ENCODE4 130	needs a published-value rule, then recount
+ENCSR324JDC.pooled.native.base	train	C13M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 170 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR324JDC.pooled.native.depth0.125	train	C13M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 170 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR324JDC.pooled.native.depth0.25	train	C13M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 170 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR324JDC.pooled.native.depth0.50	train	C13M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 170 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR324JDC.pooled.native.mapq0	train	C13M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 170 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR324JDC.pooled.native.nodedup	train	C13M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 170 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR333VFQ.pooled.native.base	train	C09M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 225 / ENCODE4 230	needs a published-value rule, then recount
+ENCSR333VFQ.pooled.native.depth0.125	train	C09M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 225 / ENCODE4 230	needs a published-value rule, then recount
+ENCSR333VFQ.pooled.native.depth0.25	train	C09M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 225 / ENCODE4 230	needs a published-value rule, then recount
+ENCSR333VFQ.pooled.native.depth0.50	train	C09M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 225 / ENCODE4 230	needs a published-value rule, then recount
+ENCSR333VFQ.pooled.native.mapq0	train	C09M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 225 / ENCODE4 230	needs a published-value rule, then recount
+ENCSR333VFQ.pooled.native.nodedup	train	C09M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 225 / ENCODE4 230	needs a published-value rule, then recount
+ENCSR365DWX.pooled.native.base	train	C29M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 120 / ENCODE4 120	needs a published-value rule, then recount
+ENCSR365DWX.pooled.native.depth0.125	train	C29M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 120 / ENCODE4 120	needs a published-value rule, then recount
+ENCSR365DWX.pooled.native.depth0.25	train	C29M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 120 / ENCODE4 120	needs a published-value rule, then recount
+ENCSR365DWX.pooled.native.depth0.50	train	C29M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 120 / ENCODE4 120	needs a published-value rule, then recount
+ENCSR365DWX.pooled.native.mapq0	train	C29M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 120 / ENCODE4 120	needs a published-value rule, then recount
+ENCSR365DWX.pooled.native.nodedup	train	C29M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 120 / ENCODE4 120	needs a published-value rule, then recount
+ENCSR368YPC.pooled.native.base	train	C36M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 205 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR368YPC.pooled.native.depth0.125	train	C36M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 205 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR368YPC.pooled.native.depth0.25	train	C36M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 205 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR368YPC.pooled.native.depth0.50	train	C36M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 205 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR368YPC.pooled.native.mapq0	train	C36M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 205 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR368YPC.pooled.native.nodedup	train	C36M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 205 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR372OTD.pooled.native.base	train	C13M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR372OTD.pooled.native.depth0.125	train	C13M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR372OTD.pooled.native.depth0.25	train	C13M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR372OTD.pooled.native.depth0.50	train	C13M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR372OTD.pooled.native.mapq0	train	C13M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR372OTD.pooled.native.nodedup	train	C13M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR420IOA.pooled.native.base	train	C04M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 210 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR420IOA.pooled.native.depth0.125	train	C04M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 210 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR420IOA.pooled.native.depth0.25	train	C04M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 210 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR420IOA.pooled.native.depth0.50	train	C04M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 210 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR420IOA.pooled.native.mapq0	train	C04M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 210 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR420IOA.pooled.native.nodedup	train	C04M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 210 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR430RVP.pooled.native.base	val	C04M16	native layer: fragment length not the published one (side_table)	220	ENCODE3 210 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR430RVP.pooled.native.depth0.125	val	C04M16	native layer: fragment length not the published one (side_table)	220	ENCODE3 210 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR430RVP.pooled.native.depth0.25	val	C04M16	native layer: fragment length not the published one (side_table)	220	ENCODE3 210 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR430RVP.pooled.native.depth0.50	val	C04M16	native layer: fragment length not the published one (side_table)	220	ENCODE3 210 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR430RVP.pooled.native.mapq0	val	C04M16	native layer: fragment length not the published one (side_table)	220	ENCODE3 210 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR430RVP.pooled.native.nodedup	val	C04M16	native layer: fragment length not the published one (side_table)	220	ENCODE3 210 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR449FFA.pooled.native.base	train	C10M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 190 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR449FFA.pooled.native.depth0.125	train	C10M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 190 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR449FFA.pooled.native.depth0.25	train	C10M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 190 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR449FFA.pooled.native.depth0.50	train	C10M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 190 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR449FFA.pooled.native.mapq0	train	C10M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 190 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR449FFA.pooled.native.nodedup	train	C10M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 190 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR482QXO.pooled.native.base	train	C36M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 195 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR482QXO.pooled.native.depth0.125	train	C36M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 195 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR482QXO.pooled.native.depth0.25	train	C36M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 195 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR482QXO.pooled.native.depth0.50	train	C36M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 195 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR482QXO.pooled.native.mapq0	train	C36M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 195 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR482QXO.pooled.native.nodedup	train	C36M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 195 / ENCODE4 195	needs a published-value rule, then recount
+ENCSR495GRN.pooled.native.base	train	C04M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 200 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR495GRN.pooled.native.depth0.125	train	C04M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 200 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR495GRN.pooled.native.depth0.25	train	C04M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 200 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR495GRN.pooled.native.depth0.50	train	C04M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 200 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR495GRN.pooled.native.mapq0	train	C04M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 200 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR495GRN.pooled.native.nodedup	train	C04M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 200 / ENCODE4 210	needs a published-value rule, then recount
+ENCSR499IIR.pooled.native.base	train	C10M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 160 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR499IIR.pooled.native.depth0.125	train	C10M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 160 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR499IIR.pooled.native.depth0.25	train	C10M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 160 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR499IIR.pooled.native.depth0.50	train	C10M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 160 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR499IIR.pooled.native.mapq0	train	C10M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 160 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR499IIR.pooled.native.nodedup	train	C10M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 160 / ENCODE4 170	needs a published-value rule, then recount
+ENCSR517CFV.pooled.native.base	train	C29M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 145 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR517CFV.pooled.native.depth0.125	train	C29M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 145 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR517CFV.pooled.native.depth0.25	train	C29M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 145 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR517CFV.pooled.native.depth0.50	train	C29M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 145 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR517CFV.pooled.native.mapq0	train	C29M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 145 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR517CFV.pooled.native.nodedup	train	C29M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 145 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR580WRV.br1.native.base	train	C09M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 220 / ENCODE4 220	needs a published-value rule, then recount
+ENCSR580WRV.br2.native.base	train	C09M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 225 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR580WRV.pooled.native.base	train	C09M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 222 / ENCODE4 222	needs a published-value rule, then recount
+ENCSR580WRV.pooled.native.depth0.125	train	C09M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 222 / ENCODE4 222	needs a published-value rule, then recount
+ENCSR580WRV.pooled.native.depth0.25	train	C09M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 222 / ENCODE4 222	needs a published-value rule, then recount
+ENCSR580WRV.pooled.native.depth0.50	train	C09M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 222 / ENCODE4 222	needs a published-value rule, then recount
+ENCSR580WRV.pooled.native.mapq0	train	C09M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 222 / ENCODE4 222	needs a published-value rule, then recount
+ENCSR580WRV.pooled.native.nodedup	train	C09M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 222 / ENCODE4 222	needs a published-value rule, then recount
+ENCSR581UGC.pooled.native.base	train	C13M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 180 / ENCODE4 180	needs a published-value rule, then recount
+ENCSR581UGC.pooled.native.depth0.125	train	C13M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 180 / ENCODE4 180	needs a published-value rule, then recount
+ENCSR581UGC.pooled.native.depth0.25	train	C13M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 180 / ENCODE4 180	needs a published-value rule, then recount
+ENCSR581UGC.pooled.native.depth0.50	train	C13M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 180 / ENCODE4 180	needs a published-value rule, then recount
+ENCSR581UGC.pooled.native.mapq0	train	C13M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 180 / ENCODE4 180	needs a published-value rule, then recount
+ENCSR581UGC.pooled.native.nodedup	train	C13M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 180 / ENCODE4 180	needs a published-value rule, then recount
+ENCSR615HXA.pooled.native.base	train	C36M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 180 / ENCODE4 190	needs a published-value rule, then recount
+ENCSR615HXA.pooled.native.depth0.125	train	C36M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 180 / ENCODE4 190	needs a published-value rule, then recount
+ENCSR615HXA.pooled.native.depth0.25	train	C36M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 180 / ENCODE4 190	needs a published-value rule, then recount
+ENCSR615HXA.pooled.native.depth0.50	train	C36M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 180 / ENCODE4 190	needs a published-value rule, then recount
+ENCSR615HXA.pooled.native.mapq0	train	C36M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 180 / ENCODE4 190	needs a published-value rule, then recount
+ENCSR615HXA.pooled.native.nodedup	train	C36M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 180 / ENCODE4 190	needs a published-value rule, then recount
+ENCSR702RZM.br1.native.base	train	C09M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 210 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR702RZM.br2.native.base	train	C09M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 240 / ENCODE4 230	needs a published-value rule, then recount
+ENCSR702RZM.pooled.native.base	train	C09M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 225 / ENCODE4 228	needs a published-value rule, then recount
+ENCSR702RZM.pooled.native.depth0.125	train	C09M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 225 / ENCODE4 228	needs a published-value rule, then recount
+ENCSR702RZM.pooled.native.depth0.25	train	C09M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 225 / ENCODE4 228	needs a published-value rule, then recount
+ENCSR702RZM.pooled.native.depth0.50	train	C09M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 225 / ENCODE4 228	needs a published-value rule, then recount
+ENCSR702RZM.pooled.native.mapq0	train	C09M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 225 / ENCODE4 228	needs a published-value rule, then recount
+ENCSR702RZM.pooled.native.nodedup	train	C09M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 225 / ENCODE4 228	needs a published-value rule, then recount
+ENCSR724GUS.br1.native.base	train	C09M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 230 / ENCODE4 245	needs a published-value rule, then recount
+ENCSR724GUS.br2.native.base	train	C09M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 235 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR724GUS.pooled.native.base	train	C09M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 232 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR724GUS.pooled.native.depth0.125	train	C09M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 232 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR724GUS.pooled.native.depth0.25	train	C09M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 232 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR724GUS.pooled.native.depth0.50	train	C09M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 232 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR724GUS.pooled.native.mapq0	train	C09M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 232 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR724GUS.pooled.native.nodedup	train	C09M16	native layer: fragment length not the published one (assay_median)	191	ENCODE3 232 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR786DQB.pooled.native.base	train	C04M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 210 / ENCODE4 220	needs a published-value rule, then recount
+ENCSR786DQB.pooled.native.depth0.125	train	C04M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 210 / ENCODE4 220	needs a published-value rule, then recount
+ENCSR786DQB.pooled.native.depth0.25	train	C04M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 210 / ENCODE4 220	needs a published-value rule, then recount
+ENCSR786DQB.pooled.native.depth0.50	train	C04M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 210 / ENCODE4 220	needs a published-value rule, then recount
+ENCSR786DQB.pooled.native.mapq0	train	C04M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 210 / ENCODE4 220	needs a published-value rule, then recount
+ENCSR786DQB.pooled.native.nodedup	train	C04M18	native layer: fragment length not the published one (assay_median)	178	ENCODE3 210 / ENCODE4 220	needs a published-value rule, then recount
+ENCSR787CAJ.pooled.native.base	train	C10M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR787CAJ.pooled.native.depth0.125	train	C10M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR787CAJ.pooled.native.depth0.25	train	C10M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR787CAJ.pooled.native.depth0.50	train	C10M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR787CAJ.pooled.native.mapq0	train	C10M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR787CAJ.pooled.native.nodedup	train	C10M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 185 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR813ULW.pooled.native.base	train	C29M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 135 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR813ULW.pooled.native.depth0.125	train	C29M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 135 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR813ULW.pooled.native.depth0.25	train	C29M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 135 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR813ULW.pooled.native.depth0.50	train	C29M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 135 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR813ULW.pooled.native.mapq0	train	C29M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 135 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR813ULW.pooled.native.nodedup	train	C29M20	native layer: fragment length not the published one (assay_median)	179	ENCODE3 135 / ENCODE4 145	needs a published-value rule, then recount
+ENCSR817QHX.pooled.native.base	val	C13M20	native layer: fragment length not the published one (side_table)	130	ENCODE3 130 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR817QHX.pooled.native.depth0.125	val	C13M20	native layer: fragment length not the published one (side_table)	130	ENCODE3 130 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR817QHX.pooled.native.depth0.25	val	C13M20	native layer: fragment length not the published one (side_table)	130	ENCODE3 130 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR817QHX.pooled.native.depth0.50	val	C13M20	native layer: fragment length not the published one (side_table)	130	ENCODE3 130 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR817QHX.pooled.native.mapq0	val	C13M20	native layer: fragment length not the published one (side_table)	130	ENCODE3 130 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR817QHX.pooled.native.nodedup	val	C13M20	native layer: fragment length not the published one (side_table)	130	ENCODE3 130 / ENCODE4 135	needs a published-value rule, then recount
+ENCSR849NQE.pooled.native.base	train	C13M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 145 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR849NQE.pooled.native.depth0.125	train	C13M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 145 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR849NQE.pooled.native.depth0.25	train	C13M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 145 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR849NQE.pooled.native.depth0.50	train	C13M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 145 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR849NQE.pooled.native.mapq0	train	C13M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 145 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR849NQE.pooled.native.nodedup	train	C13M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 145 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR866UQO.pooled.native.base	train	C36M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR866UQO.pooled.native.depth0.125	train	C36M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR866UQO.pooled.native.depth0.25	train	C36M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR866UQO.pooled.native.depth0.50	train	C36M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR866UQO.pooled.native.mapq0	train	C36M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR866UQO.pooled.native.nodedup	train	C36M17	native layer: fragment length not the published one (assay_median)	170	ENCODE3 200 / ENCODE4 185	needs a published-value rule, then recount
+ENCSR887ESB.br1.native.base	val	C09M20	native layer: fragment length not the published one (side_table)	225	ENCODE3 210 / ENCODE4 225	needs a published-value rule, then recount
+ENCSR887ESB.br2.native.base	val	C09M20	native layer: fragment length not the published one (side_table)	225	ENCODE3 240 / ENCODE4 245	needs a published-value rule, then recount
+ENCSR887ESB.pooled.native.base	val	C09M20	native layer: fragment length not the published one (side_table)	225	ENCODE3 225 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR887ESB.pooled.native.depth0.125	val	C09M20	native layer: fragment length not the published one (side_table)	225	ENCODE3 225 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR887ESB.pooled.native.depth0.25	val	C09M20	native layer: fragment length not the published one (side_table)	225	ENCODE3 225 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR887ESB.pooled.native.depth0.50	val	C09M20	native layer: fragment length not the published one (side_table)	225	ENCODE3 225 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR887ESB.pooled.native.mapq0	val	C09M20	native layer: fragment length not the published one (side_table)	225	ENCODE3 225 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR887ESB.pooled.native.nodedup	val	C09M20	native layer: fragment length not the published one (side_table)	225	ENCODE3 225 / ENCODE4 235	needs a published-value rule, then recount
+ENCSR957UQS.pooled.native.base	train	C13M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR957UQS.pooled.native.depth0.125	train	C13M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR957UQS.pooled.native.depth0.25	train	C13M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR957UQS.pooled.native.depth0.50	train	C13M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR957UQS.pooled.native.mapq0	train	C13M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR957UQS.pooled.native.nodedup	train	C13M22	native layer: fragment length not the published one (assay_median)	188	ENCODE3 160 / ENCODE4 160	needs a published-value rule, then recount
+ENCSR969DAF.pooled.native.base	train	C36M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR969DAF.pooled.native.depth0.125	train	C36M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR969DAF.pooled.native.depth0.25	train	C36M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR969DAF.pooled.native.depth0.50	train	C36M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR969DAF.pooled.native.mapq0	train	C36M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR969DAF.pooled.native.nodedup	train	C36M26	native layer: fragment length not the published one (assay_median)	155	ENCODE3 135 / ENCODE4 140	needs a published-value rule, then recount
+ENCSR980XMX.pooled.native.base	train	C36M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 135 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR980XMX.pooled.native.depth0.125	train	C36M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 135 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR980XMX.pooled.native.depth0.25	train	C36M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 135 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR980XMX.pooled.native.depth0.50	train	C36M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 135 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR980XMX.pooled.native.mapq0	train	C36M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 135 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR980XMX.pooled.native.nodedup	train	C36M29	native layer: fragment length not the published one (assay_median)	200	ENCODE3 135 / ENCODE4 205	needs a published-value rule, then recount
+ENCSR055YMD.pooled.native.base	train	C04CTL	native control: extsize derived from native treatments (control_mean)	220	recompute after A2	recount after A2
+ENCSR055YMD.pooled.native.depth0.125	train	C04CTL	native control: extsize derived from native treatments (control_mean)	220	recompute after A2	recount after A2
+ENCSR055YMD.pooled.native.depth0.25	train	C04CTL	native control: extsize derived from native treatments (control_mean)	220	recompute after A2	recount after A2
+ENCSR055YMD.pooled.native.depth0.50	train	C04CTL	native control: extsize derived from native treatments (control_mean)	220	recompute after A2	recount after A2
+ENCSR055YMD.pooled.native.mapq0	train	C04CTL	native control: extsize derived from native treatments (control_mean)	220	recompute after A2	recount after A2
+ENCSR055YMD.pooled.native.nodedup	train	C04CTL	native control: extsize derived from native treatments (control_mean)	220	recompute after A2	recount after A2
+ENCSR405VDU.pooled.native.base	train	C09CTL	native control: extsize derived from native treatments (control_mean)	225	recompute after A2	recount after A2
+ENCSR405VDU.pooled.native.depth0.125	train	C09CTL	native control: extsize derived from native treatments (control_mean)	225	recompute after A2	recount after A2
+ENCSR405VDU.pooled.native.depth0.25	train	C09CTL	native control: extsize derived from native treatments (control_mean)	225	recompute after A2	recount after A2
+ENCSR405VDU.pooled.native.depth0.50	train	C09CTL	native control: extsize derived from native treatments (control_mean)	225	recompute after A2	recount after A2
+ENCSR405VDU.pooled.native.mapq0	train	C09CTL	native control: extsize derived from native treatments (control_mean)	225	recompute after A2	recount after A2
+ENCSR405VDU.pooled.native.nodedup	train	C09CTL	native control: extsize derived from native treatments (control_mean)	225	recompute after A2	recount after A2
+ENCSR585UEE.pooled.native.base	train	C36CTL	native control: extsize derived from native treatments (control_mean)	205	recompute after A2	recount after A2
+ENCSR585UEE.pooled.native.depth0.125	train	C36CTL	native control: extsize derived from native treatments (control_mean)	205	recompute after A2	recount after A2
+ENCSR585UEE.pooled.native.depth0.25	train	C36CTL	native control: extsize derived from native treatments (control_mean)	205	recompute after A2	recount after A2
+ENCSR585UEE.pooled.native.depth0.50	train	C36CTL	native control: extsize derived from native treatments (control_mean)	205	recompute after A2	recount after A2
+ENCSR585UEE.pooled.native.mapq0	train	C36CTL	native control: extsize derived from native treatments (control_mean)	205	recompute after A2	recount after A2
+ENCSR585UEE.pooled.native.nodedup	train	C36CTL	native control: extsize derived from native treatments (control_mean)	205	recompute after A2	recount after A2
+ENCSR674ANR.pooled.native.base	train	C29CTL	native control: extsize derived from native treatments (control_mean)	120	recompute after A2	recount after A2
+ENCSR674ANR.pooled.native.depth0.125	train	C29CTL	native control: extsize derived from native treatments (control_mean)	120	recompute after A2	recount after A2
+ENCSR674ANR.pooled.native.depth0.25	train	C29CTL	native control: extsize derived from native treatments (control_mean)	120	recompute after A2	recount after A2
+ENCSR674ANR.pooled.native.depth0.50	train	C29CTL	native control: extsize derived from native treatments (control_mean)	120	recompute after A2	recount after A2
+ENCSR674ANR.pooled.native.mapq0	train	C29CTL	native control: extsize derived from native treatments (control_mean)	120	recompute after A2	recount after A2
+ENCSR674ANR.pooled.native.nodedup	train	C29CTL	native control: extsize derived from native treatments (control_mean)	120	recompute after A2	recount after A2
+ENCSR749PIF.pooled.native.base	train	C10CTL	native control: extsize derived from native treatments (control_mean)	170	recompute after A2	recount after A2
+ENCSR749PIF.pooled.native.depth0.125	train	C10CTL	native control: extsize derived from native treatments (control_mean)	170	recompute after A2	recount after A2
+ENCSR749PIF.pooled.native.depth0.25	train	C10CTL	native control: extsize derived from native treatments (control_mean)	170	recompute after A2	recount after A2
+ENCSR749PIF.pooled.native.depth0.50	train	C10CTL	native control: extsize derived from native treatments (control_mean)	170	recompute after A2	recount after A2
+ENCSR749PIF.pooled.native.mapq0	train	C10CTL	native control: extsize derived from native treatments (control_mean)	170	recompute after A2	recount after A2
+ENCSR749PIF.pooled.native.nodedup	train	C10CTL	native control: extsize derived from native treatments (control_mean)	170	recompute after A2	recount after A2
+ENCSR770VVH.pooled.native.base	train	C13CTL	native control: extsize derived from native treatments (control_mean)	130	recompute after A2	recount after A2
+ENCSR770VVH.pooled.native.depth0.125	train	C13CTL	native control: extsize derived from native treatments (control_mean)	130	recompute after A2	recount after A2
+ENCSR770VVH.pooled.native.depth0.25	train	C13CTL	native control: extsize derived from native treatments (control_mean)	130	recompute after A2	recount after A2
+ENCSR770VVH.pooled.native.depth0.50	train	C13CTL	native control: extsize derived from native treatments (control_mean)	130	recompute after A2	recount after A2
+ENCSR770VVH.pooled.native.mapq0	train	C13CTL	native control: extsize derived from native treatments (control_mean)	130	recompute after A2	recount after A2
+ENCSR770VVH.pooled.native.nodedup	train	C13CTL	native control: extsize derived from native treatments (control_mean)	130	recompute after A2	recount after A2
+ENCSR837ART.pooled.native.base	train		native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR837ART.pooled.native.depth0.125	train		native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR837ART.pooled.native.depth0.25	train		native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR837ART.pooled.native.depth0.50	train		native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR837ART.pooled.native.mapq0	train		native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR837ART.pooled.native.nodedup	train		native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR928GAG.pooled.native.base	train	C13CTL	native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR928GAG.pooled.native.depth0.125	train	C13CTL	native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR928GAG.pooled.native.depth0.25	train	C13CTL	native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR928GAG.pooled.native.depth0.50	train	C13CTL	native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR928GAG.pooled.native.mapq0	train	C13CTL	native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR928GAG.pooled.native.nodedup	train	C13CTL	native control: extsize derived from native treatments (assay_median)	158	recompute after A2	recount after A2
+ENCSR327OGS.pooled.uniform.base	train	C31M26	pooled depth_fragments uses first replicate lines per fragment	34175693	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR327OGS.pooled.uniform.crop36	train	C31M26	pooled depth_fragments uses first replicate lines per fragment	33331635	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR327OGS.pooled.uniform.crop50	train	C31M26	pooled depth_fragments uses first replicate lines per fragment	33837923	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR327OGS.pooled.uniform.depth0.125	train	C31M26	pooled depth_fragments uses first replicate lines per fragment	4271961	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR327OGS.pooled.uniform.depth0.25	train	C31M26	pooled depth_fragments uses first replicate lines per fragment	8543924	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR327OGS.pooled.uniform.depth0.50	train	C31M26	pooled depth_fragments uses first replicate lines per fragment	17087848	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR327OGS.pooled.uniform.mapq0	train	C31M26	pooled depth_fragments uses first replicate lines per fragment	38707073	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR327OGS.pooled.uniform.nodedup	train	C31M26	pooled depth_fragments uses first replicate lines per fragment	36719395	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR327OGS.pooled.uniform.se	train	C31M26	pooled depth_fragments uses first replicate lines per fragment	50703036	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR474VGQ.pooled.uniform.base	train	C25M17	pooled depth_fragments uses first replicate lines per fragment	34395508	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR474VGQ.pooled.uniform.crop36	train	C25M17	pooled depth_fragments uses first replicate lines per fragment	33074066	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR474VGQ.pooled.uniform.crop50	train	C25M17	pooled depth_fragments uses first replicate lines per fragment	33836267	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR474VGQ.pooled.uniform.depth0.125	train	C25M17	pooled depth_fragments uses first replicate lines per fragment	4299438	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR474VGQ.pooled.uniform.depth0.25	train	C25M17	pooled depth_fragments uses first replicate lines per fragment	8598877	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR474VGQ.pooled.uniform.depth0.50	train	C25M17	pooled depth_fragments uses first replicate lines per fragment	17197754	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR474VGQ.pooled.uniform.mapq0	train	C25M17	pooled depth_fragments uses first replicate lines per fragment	40726644	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR474VGQ.pooled.uniform.nodedup	train	C25M17	pooled depth_fragments uses first replicate lines per fragment	49549661	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR474VGQ.pooled.uniform.se	train	C25M17	pooled depth_fragments uses first replicate lines per fragment	55660595	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR499RMZ.pooled.uniform.base	train	C25M03	pooled depth_fragments uses first replicate lines per fragment	40336900	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR499RMZ.pooled.uniform.crop36	train	C25M03	pooled depth_fragments uses first replicate lines per fragment	39831896	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR499RMZ.pooled.uniform.crop50	train	C25M03	pooled depth_fragments uses first replicate lines per fragment	40132862	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR499RMZ.pooled.uniform.depth0.125	train	C25M03	pooled depth_fragments uses first replicate lines per fragment	5042113	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR499RMZ.pooled.uniform.depth0.25	train	C25M03	pooled depth_fragments uses first replicate lines per fragment	10084226	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR499RMZ.pooled.uniform.depth0.50	train	C25M03	pooled depth_fragments uses first replicate lines per fragment	20168450	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR499RMZ.pooled.uniform.mapq0	train	C25M03	pooled depth_fragments uses first replicate lines per fragment	46497820	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR499RMZ.pooled.uniform.nodedup	train	C25M03	pooled depth_fragments uses first replicate lines per fragment	42094992	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR499RMZ.pooled.uniform.se	train	C25M03	pooled depth_fragments uses first replicate lines per fragment	51881861	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR536SZD.pooled.uniform.base	train	C31M11	pooled depth_fragments uses first replicate lines per fragment	87023026	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR536SZD.pooled.uniform.crop36	train	C31M11	pooled depth_fragments uses first replicate lines per fragment	84550401	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR536SZD.pooled.uniform.crop50	train	C31M11	pooled depth_fragments uses first replicate lines per fragment	86013777	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR536SZD.pooled.uniform.depth0.125	train	C31M11	pooled depth_fragments uses first replicate lines per fragment	10877880	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR536SZD.pooled.uniform.depth0.25	train	C31M11	pooled depth_fragments uses first replicate lines per fragment	21755757	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR536SZD.pooled.uniform.depth0.50	train	C31M11	pooled depth_fragments uses first replicate lines per fragment	43511515	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR536SZD.pooled.uniform.mapq0	train	C31M11	pooled depth_fragments uses first replicate lines per fragment	100545054	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR536SZD.pooled.uniform.nodedup	train	C31M11	pooled depth_fragments uses first replicate lines per fragment	96526547	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR536SZD.pooled.uniform.se	train	C31M11	pooled depth_fragments uses first replicate lines per fragment	63774741	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR790QWJ.pooled.uniform.base	train	C25M32	pooled depth_fragments uses first replicate lines per fragment	32480201	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR790QWJ.pooled.uniform.crop36	train	C25M32	pooled depth_fragments uses first replicate lines per fragment	32080865	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR790QWJ.pooled.uniform.crop50	train	C25M32	pooled depth_fragments uses first replicate lines per fragment	32309513	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR790QWJ.pooled.uniform.depth0.125	train	C25M32	pooled depth_fragments uses first replicate lines per fragment	4060025	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR790QWJ.pooled.uniform.depth0.25	train	C25M32	pooled depth_fragments uses first replicate lines per fragment	8120050	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR790QWJ.pooled.uniform.depth0.50	train	C25M32	pooled depth_fragments uses first replicate lines per fragment	16240101	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR790QWJ.pooled.uniform.mapq0	train	C25M32	pooled depth_fragments uses first replicate lines per fragment	37478736	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR790QWJ.pooled.uniform.nodedup	train	C25M32	pooled depth_fragments uses first replicate lines per fragment	35182791	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR790QWJ.pooled.uniform.se	train	C25M32	pooled depth_fragments uses first replicate lines per fragment	38500726	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR835YBD.pooled.uniform.base	train	C25M18	pooled depth_fragments uses first replicate lines per fragment	30477792	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR835YBD.pooled.uniform.crop36	train	C25M18	pooled depth_fragments uses first replicate lines per fragment	29872644	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR835YBD.pooled.uniform.crop50	train	C25M18	pooled depth_fragments uses first replicate lines per fragment	30219391	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR835YBD.pooled.uniform.depth0.125	train	C25M18	pooled depth_fragments uses first replicate lines per fragment	3809724	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR835YBD.pooled.uniform.depth0.25	train	C25M18	pooled depth_fragments uses first replicate lines per fragment	7619448	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR835YBD.pooled.uniform.depth0.50	train	C25M18	pooled depth_fragments uses first replicate lines per fragment	15238897	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR835YBD.pooled.uniform.mapq0	train	C25M18	pooled depth_fragments uses first replicate lines per fragment	35186997	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR835YBD.pooled.uniform.nodedup	train	C25M18	pooled depth_fragments uses first replicate lines per fragment	32766368	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR835YBD.pooled.uniform.se	train	C25M18	pooled depth_fragments uses first replicate lines per fragment	41185095	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR847UJW.pooled.uniform.base	train	C25M25	pooled depth_fragments uses first replicate lines per fragment	42058792	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR847UJW.pooled.uniform.crop36	train	C25M25	pooled depth_fragments uses first replicate lines per fragment	40825023	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR847UJW.pooled.uniform.crop50	train	C25M25	pooled depth_fragments uses first replicate lines per fragment	41575195	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR847UJW.pooled.uniform.depth0.125	train	C25M25	pooled depth_fragments uses first replicate lines per fragment	5257348	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR847UJW.pooled.uniform.depth0.25	train	C25M25	pooled depth_fragments uses first replicate lines per fragment	10514698	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR847UJW.pooled.uniform.depth0.50	train	C25M25	pooled depth_fragments uses first replicate lines per fragment	21029397	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR847UJW.pooled.uniform.mapq0	train	C25M25	pooled depth_fragments uses first replicate lines per fragment	47632599	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR847UJW.pooled.uniform.nodedup	train	C25M25	pooled depth_fragments uses first replicate lines per fragment	44983972	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR847UJW.pooled.uniform.se	train	C25M25	pooled depth_fragments uses first replicate lines per fragment	61197259	sum of replicate fragments	rebuild covariate (code fixed); counts unaffected
+ENCSR131IUA.br2.uniform.base	train	C17CTL	QC covariates (nrf, pbc1, pbc2) are biological replicate 3s		rep<k> of the run	rebuild tables (code fixed)
+ENCSR131IUA.br3.uniform.base	train	C17CTL	QC covariates empty		rep<k> of the run	rebuild tables (code fixed)
+ENCSR442DGE.br3.uniform.base	train	C17M24	QC covariates (nsc, rsc, frag_len, nrf, pbc1, pbc2) empty		rep<k> of the run	rebuild tables (code fixed)
+ENCSR883AQJ.br3.uniform.base	val	C17M29	QC covariates (nsc, rsc, frag_len, nrf, pbc1, pbc2) empty		rep<k> of the run	rebuild tables (code fixed)

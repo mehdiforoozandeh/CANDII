@@ -550,9 +550,10 @@ def read_h5(path, chroms=None) -> dict:
         return {c: f[c][()] for c in (chroms or list(f.keys()))}
 
 
-def counts_attrs(mid, n_lines, lpu) -> dict:
+def counts_attrs(mid, n_lines, lpu, n_fragments=None) -> dict:
     return {"schema": 1, "measurement_id": mid, "depth_reads": int(n_lines),
-            "depth_fragments": int(n_lines // lpu), "resolution": RES,
+            "depth_fragments": int(n_lines // lpu if n_fragments is None else n_fragments),
+            "resolution": RES,
             "counting_rule": records.COUNT_RULE}
 
 
@@ -589,7 +590,8 @@ def arm_fields(arm: str, base: dict) -> dict:
 
 
 def make_meta(cfg: dict, unit: str, arm: str, depth_reads: int, lpu: int, *, has_signal: bool,
-              counts_path, sha256: str, src: dict | None = None) -> dict:
+              counts_path, sha256: str, src: dict | None = None,
+              depth_fragments: int | None = None) -> dict:
     from minicandi import contract as C
     from minicandi.dataset import MEASUREMENT_COLUMNS
     exp, layer = cfg["experiment"], cfg["layer"]
@@ -616,7 +618,8 @@ def make_meta(cfg: dict, unit: str, arm: str, depth_reads: int, lpu: int, *, has
         "reads_subset_of": (base_mid if arm.startswith("depth")
                             else pooled_base if arm == label == "base" and unit != "pooled"
                             and re.fullmatch(r"br\d+", unit) else ""),
-        "depth_reads": str(depth_reads), "depth_fragments": str(depth_reads // lpu),
+        "depth_reads": str(depth_reads),
+        "depth_fragments": str(depth_reads // lpu if depth_fragments is None else depth_fragments),
         "run_type": run_type, "read_length": str(read_length),
         "pipeline": cfg.get("pipeline_name") or PIPELINE_NAME[cfg["pipeline"]],
         "pipeline_version": (cfg.get("pipeline_version")
@@ -829,8 +832,12 @@ def build_readsets(cfg: dict, unit: str, src: dict, cost: Cost) -> dict:
 
 
 def write_measurement(cfg, unit, arm, halves_counts: dict, half_tas: dict, half_lines: dict,
-                      cost: Cost, extra_prov: dict, signal=None, src=None, lpu=None) -> str:
-    """Stage one measurement dir under `out/.<mid>.partial`, then rename it into place."""
+                      cost: Cost, extra_prov: dict, signal=None, src=None, lpu=None,
+                      half_fragments: dict | None = None) -> str:
+    """Stage one measurement dir under `out/.<mid>.partial`, then rename it into place.
+
+    `half_fragments` ({half: fragments}) overrides `lines // lpu` for a pooled read set whose
+    replicates differ in lines per fragment (a paired-end replicate pooled with a single-end one)."""
     mid = measurement_id(cfg["experiment"], unit, cfg["layer"], arm)
     final = Path(cfg["out"]) / mid
     stage = Path(cfg["out"]) / f".{mid}.partial"
@@ -843,10 +850,12 @@ def write_measurement(cfg, unit, arm, halves_counts: dict, half_tas: dict, half_
     for c, v in counts.items():
         if v.size and int(v.max()) > np.iinfo(np.uint32).max:
             raise SystemExit(f"{mid} {c}: count overflows uint32")
-    write_h5(stage / "counts.h5", counts, counts_attrs(mid, n_total, lpu), np.uint32)
+    hf = half_fragments
+    n_frag = None if hf is None else hf["pr1"] + hf["pr2"]
+    write_h5(stage / "counts.h5", counts, counts_attrs(mid, n_total, lpu, n_frag), np.uint32)
     for h in HALVES:
-        write_h5(stage / f"{h}.h5", halves_counts[h], counts_attrs(mid, half_lines[h], lpu),
-                 np.uint32)
+        write_h5(stage / f"{h}.h5", halves_counts[h],
+                 counts_attrs(mid, half_lines[h], lpu, None if hf is None else hf[h]), np.uint32)
     if signal:
         for name, arr in signal.items():
             write_h5(stage / name, arr, {"schema": 1, "measurement_id": mid, "resolution": RES,
@@ -854,7 +863,7 @@ def write_measurement(cfg, unit, arm, halves_counts: dict, half_tas: dict, half_
                      np.float32)
     meta = make_meta(cfg, unit, arm, n_total, lpu, has_signal=bool(signal),
                      counts_path=final / "counts.h5", sha256=sha256_file(stage / "counts.h5"),
-                     src=src)
+                     src=src, depth_fragments=n_frag)
     (stage / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     prov = {
         "schema": 1, "measurement_id": mid, "experiment": cfg["experiment"], "unit": unit,
@@ -918,6 +927,7 @@ def build(cfg: dict) -> dict:
         if not todo and not pooled:
             continue
         acc, lines, tas = {}, {h: 0 for h in HALVES}, {h: [] for h in HALVES}
+        frags = {h: 0 for h in HALVES}
         for u, src in zip(units, sources):
             if arm not in rs[u] or not (u in todo or pooled):
                 continue
@@ -946,6 +956,7 @@ def build(cfg: dict) -> dict:
                         c: (acc[h][c].astype(np.uint64) + hc[h][c]).astype(np.uint32)
                         for c in acc[h]}
                     lines[h] += rs[u][arm]["lines"][h]
+                    frags[h] += rs[u][arm]["lines"][h] // cfg["_src_lpu"][u]
                     tas[h].append(rs[u][arm][h])
             del hc
         if pooled:
@@ -960,8 +971,11 @@ def build(cfg: dict) -> dict:
             if not (cfg["signal"] and arm == "base" and sig is None):
                 if sig:
                     extra["signal"] = sig.pop("_prov")
+                # depth_fragments sums each replicate's own lines per fragment: a paired-end
+                # replicate pooled with a single-end one has no single lpu (ENCSR499RMZ)
                 written.append(write_measurement(cfg, "pooled", arm, acc, tas, lines, cost, extra,
-                                                 sig, lpu=cfg["_src_lpu"][units[0]]))
+                                                 sig, lpu=cfg["_src_lpu"][units[0]],
+                                                 half_fragments=frags))
 
     rec = {"experiment": exp, "build_list_row": cfg.get("build_list_row"), "written": written,
            "signal_pending": pending, "steps": cost.steps,

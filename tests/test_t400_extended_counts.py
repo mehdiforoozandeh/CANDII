@@ -244,3 +244,34 @@ def test_fraglen_rules(tmp_path):
     assert got["D.pooled.uniform.base"]["source"] == "assay_median"
     s = got["S.pooled.uniform.base"]
     assert (s["shift"], s["extsize"]) == (-75, 150)
+
+
+def test_fraglen_of_a_replicate_follows_its_pipeline_replicate(tmp_path):
+    """ENCSR442DGE has biological replicates 1 and 3; its run numbers them rep1 and rep2. br3 must
+    take rep2's fragment length (220, ENCODE's published value), not fall through to the side
+    table (115) as eic_v1_3 did. With arm.json the run's own record decides."""
+    from onion_data import extended_counts as EC
+    cols = ["measurement_id", "experiment", "assay", "assay_class", "unit", "layer",
+            "control_measurement_id", "frag_len"]
+    rows = [[f"G.{u}.uniform.base", "G", "H3K79me1", "broad_histone", u, "uniform", "", ""]
+            for u in ("br1", "br3", "pooled")]
+    rows += [[f"H.{u}.uniform.base", "H", "H3K79me1", "broad_histone", u, "uniform", "", ""]
+             for u in ("br2", "br3")]
+    tab = tmp_path / "tables"
+    tab.mkdir()
+    (tab / "measurements.tsv").write_text("\t".join(cols) + "\n"
+                                          + "".join("\t".join(r) + "\n" for r in rows))
+    x = tmp_path / "x" / "onion" / "work"
+    for exp, reps in (("G", (115, 220)), ("H", (130, 170))):
+        d = x / exp / "base"
+        d.mkdir(parents=True)
+        for i, v in enumerate(reps, 1):
+            (d / f"rep{i}.xcor.qc").write_text(f"f.ta\t1\t{v},300\t0.2\t1\t0.1\t1\t0.1\t1.1\t1.2\t1\n")
+    # H: arm.json says rep1 is replicate 3 and rep2 is replicate 2 (the record beats the rank)
+    (x / "H" / "base" / "arm.json").write_text(json.dumps(
+        {"reps": [{"rep": 1, "bio_rep": 3}, {"rep": 2, "bio_rep": 2}]}))
+    got = {r["measurement_id"]: r for r in EC.fraglen_rows(tab, tmp_path / "x")}
+    assert (got["G.br1.uniform.base"]["extsize"], got["G.br3.uniform.base"]["extsize"]) == (115, 220)
+    assert got["G.br3.uniform.base"]["detail"] == "base/rep2"
+    assert got["G.pooled.uniform.base"]["extsize"] == 168
+    assert (got["H.br2.uniform.base"]["extsize"], got["H.br3.uniform.base"]["extsize"]) == (170, 130)
