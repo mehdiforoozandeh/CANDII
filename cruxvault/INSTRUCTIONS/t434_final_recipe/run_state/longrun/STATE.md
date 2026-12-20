@@ -56,7 +56,8 @@ boundaries change which repeat copy every multi-mapping read lands at (D200). Mo
 sampe` has no threading option (D200). RESUME does not work today either, proven by the live build
 re-running 69 min of finished work on its third attempt, but it CAN be made to work with a small
 config change, now being built and PROVEN by killing a small build and showing a cache hit (D201).
-COMMIT THIS BUILD ONLY WHEN BOTH LAND: proven resume, and the live build's clean in-pipeline rate.
+PI RULING D202: AN OVERNIGHT WATCHER MAY LAUNCH IT WITHOUT WAKING HIM, AND MAY RESUBMIT A
+NODE FAULT ONCE (never twice, and never anything that is not a node fault). COMMIT IT ONLY WHEN BOTH LAND: proven resume, and the live build's clean in-pipeline rate.
 At the worst rate we have measured its alignment ALONE is 7.10 days, past the ceiling with nothing
 else in the job. Neither is on the critical path; the two cheap builds land first.
 
