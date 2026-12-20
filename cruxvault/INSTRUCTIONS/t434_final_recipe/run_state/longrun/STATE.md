@@ -22,19 +22,16 @@ vs 0.6123). The cause is a missing 20 M depth cap, worth -1.09 mean combined ran
 model and seed. RECIPE V2 HAS A CAP AND IS UNSCORED HERE. Never say the work went backwards; do
 not stamp the validation row until v2 runs on the retrained model; never mix the two scales.
 
-### THE FIVE (D186); TWO BUILDING, ONE STOPPED
-ENCSR191FOV, ENCSR269SIA, ENCSR275ICP, ENCSR921NMD, ENCSR437AYW (validation). ENCSR437AYW has built since this morning;
-ENCSR921NMD (30817556) and ENCSR275ICP (30817572) run on Nibi, the latter measured in parallel
-by 30819446. Plan against 2026-12-27. ENCSR269SIA IS STOPPED (D205): its run-type prediction was
-false on BOTH replicates, caught before the build started, 63.5 GiB download intact. Replicate 1
-mixes 191,236,492 pairs with 71,707,605 unpaired records in ONE file; replicate 2 is wholly
-paired. The gap was 12 lines of our staging code, which had reached for
-ANOTHER ASSAY'S rule (D206); our accessibility kit already handles mixed replicates. That rewrite
-also caught a LIVE bug: a guessed mapping-quality threshold of 0 against the real 10, which
-cancelled the ENCSR275ICP build 20 min in. The kit now COUNTS every fetched file before writing
-and refuses on a contradiction. Both fetch builds wait only on the budget RESERVATION, which
-frees when the validation pair ends; the agent resubmits them unasked. NEVER raise the limit. STILL OWED: the PI's reproduce-the-
-published-track test, which EXISTS NOWHERE; `--check-refilter` is NOT it.
+### THE FIVE (D186); TWO BUILDING, TWO WAITING ON HEADROOM, ONE HELD
+ENCSR437AYW built since this morning; ENCSR921NMD (30817556) runs. ENCSR275ICP and ENCSR269SIA
+are restaged and wait only on the budget RESERVATION, which frees when the validation pair ends;
+the agent resubmits them unasked. NEVER raise the limit. Their run types were PREDICTED and both
+predictions were FALSE (D205): one replicate mixes 191,236,492 pairs with 71,707,605 unpaired
+records in ONE file, and the rule would have called a wholly paired 442 M-record file unpaired.
+The gap was 12 lines of our staging code reaching for ANOTHER ASSAY'S rule (D206); that rewrite
+also caught a LIVE guessed mapping-quality threshold of 0 against the real 10. The kit now COUNTS
+every fetched file before writing. STILL OWED: the PI's reproduce-the-published-track test,
+which EXISTS NOWHERE; `--check-refilter` is NOT it.
 
 ### NO PROCESSED COPY CAN SUBSTITUTE (D187, D193, in LOG.md)
 All three clusters hold 25 bp counts for nearly every challenge accessibility experiment; none
