@@ -1,0 +1,4 @@
+protected=cruxvault/INSTRUCTIONS/Epi4D
+job_prefix=epi4d_
+cluster_exec=hpc run
+pi_files=
