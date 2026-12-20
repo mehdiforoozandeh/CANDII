@@ -83,10 +83,13 @@ def quota(pool: Path) -> tuple[float, int]:
             return d["free"], d["files"]
     except Exception:  # noqa: BLE001
         pass
-    out = subprocess.run(["diskusage_report"], capture_output=True, text=True).stdout
+    exe = "/cvmfs/soft.computecanada.ca/custom/bin/computecanada/diskusage_report"
+    out = subprocess.run([exe if os.path.exists(exe) else "diskusage_report"], capture_output=True,
+                         text=True).stdout
     line = next((x for x in out.splitlines() if "/scratch" in x), "")
     m = re.search(r"([\d.]+)\s*([KMGT])iB/\s*([\d.]+)\s*([KMGT])iB\s+([\d.]+)([KM]?)/", line)
     if not m:
+        print(f"quota: cannot parse diskusage_report: {line!r} {out[-300:]!r}", flush=True)
         return 0.0, 10**9  # unknown: treat as full, so the fetch waits
     u = {"K": 2**10, "M": 2**20, "G": 2**30, "T": 2**40}
     used, cap = float(m[1]) * u[m[2]], float(m[3]) * u[m[4]]
