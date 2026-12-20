@@ -58,8 +58,11 @@ re-running 69 min of finished work on its third attempt, but it CAN be made to w
 config change, now being built and PROVEN by killing a small build and showing a cache hit (D201).
 PI RULING D202: AN OVERNIGHT WATCHER MAY LAUNCH IT WITHOUT WAKING HIM, AND MAY RESUBMIT A
 NODE FAULT ONCE (never twice, and never anything that is not a node fault). COMMIT IT ONLY WHEN BOTH LAND: proven resume, and the live build's clean in-pipeline rate.
-At the worst rate we have measured its alignment ALONE is 7.10 days, past the ceiling with nothing
-else in the job. Neither is on the critical path; the two cheap builds land first.
+TWO BREAK-EVEN RATES, from the catalog (D203): the under-4.5-day
+condition PASSES BELOW 1,003.7 s per million pairs; the 7-day ceiling BREAKS ABOVE 1,561.3. Of our
+eleven measured rates SEVEN PASS, FOUR FAIL. Resumption is disproved at scale: 1,545 caching
+records on the whole cluster, ZERO hits, and the fix is in the code but OFF and used by no run,
+so it needs a build deliberately run twice. The rate arrives late 2026-12-20 at the earliest. Neither is on the critical path; the two cheap builds land first.
 
 ## Budget
 Tool reads 17,000; I said 18,000 on the record. Used about 6,743. PI APPROVAL OUTSTANDING for the
