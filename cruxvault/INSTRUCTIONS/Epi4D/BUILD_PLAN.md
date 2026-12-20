@@ -2,7 +2,7 @@
 title: Epi4D build plan
 kind: build plan
 created: 2026-12-20
-status: draft for PI review, revised 2026-12-20 for a 48-hour target (one week at most); no build step has started (ruling 23)
+status: approved 2026-12-20 (ruling 39), running since 2026-12-20 11:25 UTC; amended the same evening by rulings 42 to 44 (download deadline, downloads first, fragment-length cutoff)
 vision: "[[VISION]]"
 decisions: "[[DECISIONS]]"
 ---
@@ -10,6 +10,8 @@ decisions: "[[DECISIONS]]"
 # Epi4D build plan
 
 This file is the plan to build the dataset that `VISION.md` fixes. It is stage 2 of ruling 23. No step of it has started. Rulings 31 to 38 and agent rows ap to bc of `DECISIONS.md` were made for this plan. Ruling 38 (three clusters in parallel) replaces ruling 31. Ruling 35 changes the order of `VISION.md` section 14: downloads and fragment-length streams start at hour 0, before the pilot; conversion waits for the pilot gate. `VISION.md` itself is not edited.
+
+**Amendment, 2026-12-20 evening (rulings 42 to 44).** (1) Every download finishes by **2026-12-22 08:00 UTC** (the start of Tuesday in Vancouver); processing may run over the break. (2) Downloads win any resource they share with processing: on Fir the ENCODE downloads come first; each stream is split into a download part (the first 5 M reads saved to disk) and an alignment part; bigWig conversion is CPU only and runs at full speed after the pilot gate. (3) The fragment-length cutoff moves from hour 24 to 2026-12-22 08:00 UTC; the time-box job is rescheduled to that time. Where this note and a later section disagree on the cutoff hour or on download order, this note wins.
 
 **Target (PI, 2026-12-20): a verified corpus 48 hours after the start; one week is the limit.** Hour 0 is the moment the PI approves the plan and the three tunnels are up.
 
@@ -21,7 +23,7 @@ Each number is marked [m] measured, [d] derived from measured numbers with the a
 |---|---|
 | clusters | Fir, Nibi and Solar build at the same time, each on the routes its network allows; one aggregation step on Fir merges the outputs (ruling 38) |
 | target | verified corpus at hour 48; one week at most (section 7) |
-| critical path | the fragment-length streams from ENA (time-boxed at hour 24, ruling 36), then the conversion, the transfer to Fir and the store build |
+| critical path | the fragment-length streams from ENA (time-boxed at 2026-12-22 08:00 UTC, ruling 44), then the conversion, the transfer to Fir and the store build |
 | core-hours, all clusters | about 36,600 to 60,800 [d, section 6]; the same at any speed |
 | peak concurrency | about 1,200 to 2,000 cores over hours 10 to 40 [d]: 36,600 to 60,800 core-hours over a window of about 30 hours |
 | peak storage | Fir /scratch about 6.5 TB, Nibi /scratch about 5 TB of new data, Solar /project about 3 TB [d, section 5] |
@@ -133,12 +135,12 @@ The core-hours do not change with the deadline; the deadline sets how many cores
 
 | hour | work | checkpoint, with its check and stop rule |
 |---|---|---|
-| 0 to 1 | H0, R; downloads and streams start | **CP0, rates.** If ENA fails above 18 streams, the time box of hour 24 bounds the loss. If ChIP-Atlas throttles below 30 MB/s in all, the mirror moves to the critical path (12 h becomes up to 36 h) |
+| 0 to 1 | H0, R; downloads and streams start | **CP0, rates.** If ENA fails above 18 streams, the time box (2026-12-22 08:00 UTC, ruling 44) bounds the loss. If ChIP-Atlas throttles below 30 MB/s in all, the mirror moves to the critical path (12 h becomes up to 36 h) |
 | 0 to 8 | D1 to D5, C1 | **CP1, code.** D1 bit-identical on the 15 spent pairs; tests green. Stop rule: the recipe is not changed; a mismatch is fixed before CP1b |
 | 6 to 10 | CP1b | **CP1b, identity across clusters.** A cluster with a different array leaves that route |
 | 10 to 14 | P; E, G, A start | **CP2, split redrawn.** If a split total moves more than 5% or an assay changes its testable status, the PI sees it at CP3 |
 | 14 to 16 | **CP3, PI gate** | the pilot report and its five stop rules (section 9) |
-| 16 to 40 | F3, F4, T per batch; TB at hour 24 | **CP4, every batch of about 1,000 tracks**: job failures, the QC fail fraction (section 8), stream failures, storage stop rules. **CP5, anchors scored** at about hour 38 |
+| 16 to 40 | F3, F4, T per batch; TB at 2026-12-22 08:00 UTC (ruling 44) | **CP4, every batch of about 1,000 tracks**: job failures, the QC fail fraction (section 8), stream failures, storage stop rules. **CP5, anchors scored** at about hour 38 |
 | 38 to 48 | S, CP7 | **CP7, verified corpus**: `verify` exits 0; every track of the build list is present or listed as missing with a reason; the manifest holds the pipeline covariate, the d route, the QC scores, the lab, the release date and the strength value per track |
 | 48 to 168 | X, N, AR; reruns | **CP6, the 2 x 2 verdict**; the final reporting strata; the mirror archive verified |
 
@@ -149,7 +151,7 @@ The core-hours do not change with the deadline; the deadline sets how many cores
 | a pilot stop rule fires, one round of fixes, a second pilot of the failed stratum | about 1 to 2 days | conversion waits; downloads and streams continue |
 | the PI answers the gate late | hour for hour | |
 | the queue gives fewer cores (the Nibi p90 wait is 10.2 h [m]) | up to about 1 day | units move to the cluster whose jobs start (section 2) |
-| ChIP-Atlas or ENA throttles | up to about 1 day | the time box holds the streams at hour 24; the mirror runs longer |
+| ChIP-Atlas or ENA throttles | up to about 1 day | the time box holds the streams at 2026-12-22 08:00 UTC (ruling 44); the mirror runs longer |
 | a batch fails at CP4 | about 0.5 to 1 day | that batch is rerun; the others continue |
 
 The research outputs on Fir /scratch can purge from about 2027-02-14; step H0 copies the masks and the classifier to Solar and Nibi in the first hour.
@@ -162,7 +164,7 @@ The research outputs on Fir /scratch can purge from about 2027-02-14; step H0 co
 
 A track that fails is kept, with both scores in the manifest; the PI decides later whether such tracks enter training and testing (ruling 33). The build watches the fail fraction. The pilot fixes the expected fraction p0. At full scale, a batch of about 1,000 tracks is unusual when its fail fraction is above max(10%, 2 x p0), or when one assay, layout or read-length class fails above 25% (agent row at). Then the build pauses, and the PI gets the counts and examples before more tracks are converted.
 
-**Requirement (b): retry rule for streams (agent row aq).** A stream that fails, or gives fewer than 2,000,000 reads, is retried up to 2 more times, at least 1 hour apart. The concurrency starts at 18 streams per cluster and is doubled each hour while fewer than 10% of streams fail (agent row az). **Time box (ruling 36):** at hour 24, every ChIP experiment that still has no route B result takes route C, with `d_reason` "time box". The second retry takes the next-largest run of the experiment when the experiment has one. After 3 failed attempts, route C gives d. Each track records `d_route` (B or C), `d_reason` (for example "stream stopped at 1.9 M reads"), `attempts`, and the run used. Stop rule: if more than 25% of a batch ends on route C for a stream failure, the build pauses and the cause is examined before more streams run.
+**Requirement (b): retry rule for streams (agent row aq).** A stream that fails, or gives fewer than 2,000,000 reads, is retried up to 2 more times, at least 1 hour apart. The concurrency starts at 18 streams per cluster and is doubled each hour while fewer than 10% of streams fail (agent row az). **Time box (ruling 36, cutoff moved by ruling 44):** at 2026-12-22 08:00 UTC, every ChIP experiment whose reads are not on disk takes route C; one whose reads are on disk keeps its measured fragment length, with `d_reason` "time box". The second retry takes the next-largest run of the experiment when the experiment has one. After 3 failed attempts, route C gives d. Each track records `d_route` (B or C), `d_reason` (for example "stream stopped at 1.9 M reads"), `attempts`, and the run used. Stop rule: if more than 25% of a batch ends on route C for a stream failure, the build pauses and the cause is examined before more streams run.
 
 **Requirement (d): the control rule (ruling 34, frozen).** A control pair passes when its background ratio against the ENCODE copy is within 0.8 to 1.4, and its genome-wide Pearson correlation at 25 bp, outside bins of low mappability, is at least 0.9 times the half-against-half correlation of the ENCODE copy. If fewer than 8 of 10 pairs pass, the build stops before full scale and the controls go back to the PI.
 
