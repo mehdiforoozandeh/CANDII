@@ -37,11 +37,11 @@ All three clusters hold 25 bp counts for nearly every challenge accessibility ex
 can stand in, being BINNED, ONE replicate where we pool, and other pipelines. Use them as the
 CHECK, against the organizers' tracks at /project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/.
 
-## Nine traps found (D181 D185 D188 D191 D197 D199 D200 D205 D216, in LOG.md)
+## Traps found (D181 D185 D188 D191 D197 D199 D200 D205 D216 D230, in LOG.md)
 Each looked like coverage and was not. NO GUARD STAYS RED. Never read a capability from a
-listing or one submission test; the job history is authoritative. COUNT, never predict: a paired
-fraction strictly between 0 and 1 means MIXED, never paired with noise (D218). Take a decision
-number from the MAXIMUM across the register AND every rotated part (D216).
+listing or one submission test; the job history is authoritative. COUNT, never predict (D218).
+ONE ASSERTION PER ASSERT: `and` short-circuits, so a cosmetic mismatch silenced a bit-exactness
+check for 17 days, twice in one day (D230). The suite is GREEN, 8377 pass (D229).
 
 ## THE MEASURED RATE (D194, D200, D201, D203, D225, in LOG.md)
 The slow step is `bwa sampe`, NOT samtools merge, with NO threading option: 99.5% of ONE core
