@@ -35,21 +35,11 @@ arm.json rather than a setting, and the refilter comparison against the portal's
 which is the PI's reproduce-the-published-track test at no extra download.
 
 ### PROCESSED COPIES EXIST EVERYWHERE AND NONE CAN SUBSTITUTE (D187, D193, in LOG.md)
-All three clusters hold 25 bp counts for essentially every challenge accessibility experiment, and
-none can stand in: BINNED, so no read-level arms; ONE replicate where we pool; other pipelines.
-The PI's own copy of ENCSR275ICP records NO filter settings and all three provenance anchors are
-gone from disk, so comparability cannot even be asked of it: unrecoverable provenance is a verdict,
-and we align it. USE THEM AS THE CHECK instead: with the organizers' tracks at
-/project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/ they give the reproduce-the-published-track test.
-
-## Running
-Fir: table rebuild LANDED (2,780 rows, 0 failures, 50 min, 6.6 of 16 CPU-h, at
-/scratch/mforooz/t434_rebuild/tables/eic_v1_4; accessibility training base views 16 to 30 of 34,
-validation 1 to 2 of 3). Nibi: validation build 30813318 stage, 30813320 build, 30813322 signal,
-chained, 7-day limit, OVER-PROVISIONED at 150 GB on both stages: its reservation is NOT a
-measurement, do not kill it. Probe 30812254: partial read projects about 22 h for the merge step,
-inside the limit. Agents: data ab5dcda65e3c7afbd (handed back near context limit), blind
-ac697b1d864d08ba6 (the regression), Fir and Nibi sweeps still out.
+All three clusters hold 25 bp counts for nearly every challenge accessibility experiment, and none
+can stand in: BINNED, so no read-level arms; ONE replicate where we pool; other pipelines. The
+PI's copy of ENCSR275ICP records NO filter settings and all three provenance anchors are gone, so
+comparability cannot be asked of it. USE THEM AS THE CHECK, with the organizers' tracks at
+/project/def-maxwl/mforooz/DATA_EIC_SYNAPSE/.
 
 ## Six traps found today (D181, D185, D188, D191, D197, D199, all in LOG.md)
 Each looked like coverage and was not. Standing rule: NO GUARD STAYS RED. Also: never read a
