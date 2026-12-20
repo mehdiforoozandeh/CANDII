@@ -22,10 +22,10 @@ cause is a missing 20 M depth cap, worth -1.09 mean combined rank at the same mo
 RECIPE V2 HAS A CAP AND IS UNSCORED HERE. Never say the work went backwards; do not stamp the
 validation row until v2 runs on the retrained model; never mix the two scales.
 
-### THE FIVE (D186); ONE BUILT, ONE BUILDING, TWO ON HEADROOM, ONE HELD
-ENCSR437AYW built this morning; ENCSR921NMD (30817556) runs. ENCSR275ICP and ENCSR269SIA are
-restaged and wait only on the budget RESERVATION, which frees when the validation pair ends; the
-agent resubmits them unasked. NEVER raise the limit. Both their run types were PREDICTED and both
+### THE FIVE (D186): ONE BUILT, ONE BUILDING, TWO ON HEADROOM, ONE PARKED
+ENCSR437AYW built; ENCSR921NMD (30817556) runs. ENCSR275ICP and ENCSR269SIA are restaged and
+wait only on the budget RESERVATION, which frees when the validation pair ends; the agent
+resubmits them unasked. NEVER raise the limit. Both their run types were PREDICTED and both
 predictions FALSE (D205): one replicate mixes 191,236,492 pairs with 71,707,605 unpaired records
 in ONE file. The gap was 12 lines of our staging code reaching for ANOTHER ASSAY'S rule (D206);
 that rewrite also caught a LIVE guessed mapping-quality threshold of 0 against the real 10. The
