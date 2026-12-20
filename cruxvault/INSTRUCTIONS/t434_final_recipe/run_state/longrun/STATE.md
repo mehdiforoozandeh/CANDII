@@ -58,15 +58,13 @@ spent on retries alone. THE GENOME-WIDE BOARD IS HELD BEFORE SUBMISSION. Adding 
 target later costs about 46, but only because it changes no target's inputs (D156, archived).
 
 ## Tape archives (D166, archived)
-Intact, not damaged: 14 of 23 are migrated to tape with blocks=1 on disk. A direct extraction of an
-offline one burns hours and fails with a read error that looks like data loss. Check the block count
-first; it triggers no recall.
+Intact, not damaged: 14 of 23 are on tape with blocks=1 on disk. Extracting one directly burns hours
+and fails with a read error that looks like data loss. Check the block count first; it forces no recall.
 
 ## Do not
-- Do not merge or push to main; PR 88 is the PI's. No force-push, delete or overwrite unshown.
-- Do not run the blind set, rebuild the blind tables or freeze file, or mint a registration.
-- Do not score /scratch/mforooz/t434/icc_recipe/ens3_calibrated_nb (D97).
-- Do not write to Nibi scratch (over quota) or under /scratch/maxwl/. Never delete to make room.
+- No merge or push to main (PR 88 is the PI's); no force-push, delete or overwrite unshown.
+- No blind set, blind tables, freeze file or registration. No scoring of icc_recipe/ens3_calibrated_nb (D97).
+- Nothing written to Nibi scratch (over quota) or under /scratch/maxwl/. Never delete to make room.
 - No task id, decision code, job id, cell line name or accession in PI-facing text. No crux terms.
 
 ## Waiting on the PI
