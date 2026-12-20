@@ -283,3 +283,121 @@ What this means for a result near a line: if the converted number lands close to
 to 1,500, the ratio's own uncertainty is part of the answer, and the honest report is that the
 probe did not settle the route. The threshold above is not moved to accommodate it. The
 conversion is reported with its spread, never as a point.
+
+# The ruling: the route is dead, on a measured number
+
+All times EST. The reading below is against the threshold table above, which was committed
+before any probe number existed.
+
+## What was measured
+
+Four probes ran on the same 2,097,153 pairs per experiment, drawn by stride across every run,
+with the pipeline's flags `bwa sampe -a 750 -n 10 -P` in the pipeline's own container. The
+trimmed pair additionally ran the pipeline's own `cutadapt` first, with each experiment's own
+adapters as `fastq_dnase.py` resolves them and the pipeline's parameters.
+
+| probe | job | mean of clean intervals | s per million pairs | sd | range |
+|---|---|---|---|---|---|
+| ENCSR191FOV, untrimmed | 30825156 | 64.3 s | 245.2 | coarse, 15 s tick | 45 to 75 s |
+| ENCSR191FOV, **trimmed** | 30826242 | 459.3 s | **1,752.1** | 137.9, 7.9 per cent | 1,644 to 1,988 |
+| ENCSR437AYW, untrimmed | 30821472 | 348.6 s | 1,329.7 | 41.0, 3.1 per cent | 1,263 to 1,381 |
+| ENCSR437AYW, **trimmed** | 30826243 | 356.6 s | **1,360.2** | 20.2, 1.5 per cent | 1,335 to 1,381 |
+
+The trimmed figures are also recoverable as a total rather than a mean of intervals, which
+carries far less noise: ENCSR191FOV ran 3,215 s for its last seven batches, 1,835,008 pairs,
+which is 1,751.8 s per million, and ENCSR437AYW ran 2,496 s for 1,835,008 pairs, 1,360.2. The
+two routes agree to within 0.02 per cent, so the interval spread is the honest error bar and
+not an artefact of the sampler.
+
+## Reading it against the threshold
+
+**1,752 s per million. The route is dead, and it is recorded as dead on a measured number.**
+
+That is 17 per cent above the dead line, not near it, so the method's own residual does not
+reach the ruling. The alignment alone projects to **188.5 hours** over 387,382,517 pairs,
+against a **168 hour** ceiling for one reservation. A kill mid-call loses the whole call, so
+the three-job split has nothing left to split: the one call that must finish in a single
+reservation does not fit in one.
+
+## The method control, and its 8.4 per cent miss
+
+ENCSR437AYW trimmed returns 1,360.2 s per million against the **1,485.4** the real pipeline
+produced for that same experiment. The probe reads **8.4 per cent low**. The method is
+therefore close but not exact, and it is not validated outright. Correcting ENCSR191FOV by
+that factor moves it to 1,913 s per million and 205.9 hours, further from the threshold, not
+nearer. The ruling holds either way.
+
+## The trimming effect, and a correction to what I reported earlier
+
+| | reads carrying adapter | trimmed p25 | untrimmed | trimmed | change |
+|---|---|---|---|---|---|
+| ENCSR437AYW | 744, **0.0 per cent** | 36 bp | 1,329.7 | 1,360.2 | +2.3 per cent |
+| ENCSR191FOV | 721,825, **34.4 per cent** | 30 bp | 245.2 | 1,752.1 | **+615 per cent** |
+
+Trimming is worth nothing on one library and a factor of seven on the other, which is why no
+ratio measured on the first could be carried to the second.
+
+This corrects an earlier claim of mine. I attributed the 11.7 per cent gap between the
+untrimmed control (1,329.7) and the live build (1,485.4) to trimming. Trimming accounts for
+only 2.3 points of it, because that library carries no adapter. The remaining 8.4 per cent is
+an unexplained probe-to-pipeline residual, from the node, the subsample or the concatenation,
+and naming it as a trimming bias was wrong.
+
+## The mechanism, measured
+
+| | inferred insert size | maximum insert | median fragment |
+|---|---|---|---|
+| ENCSR437AYW | 129.4 plus or minus 51.3 | 488 bp | 130 bp |
+| ENCSR191FOV | 57.8 plus or minus 20.7 | 205 bp | 53 bp |
+
+ENCSR191FOV's fragments are shorter than twice its 36 bp read length, so its mates overlap and
+read into adapter. `cutadapt` then shortens a third of its reads, and shorter 36 bp reads
+multi-map far more, which is the work `bwa sampe` does.
+
+## What this does NOT mean
+
+A reader coming to this later should not take the untrimmed 245 as evidence that the seven-day
+concern was overblown. It was not. The arithmetic that produced it stands unchanged, every
+input to it was measured, and the concern turned out to be **understated** for this experiment:
+at 1,752 the alignment does not fit in one reservation, where at the live build's 1,485.4 it
+fitted with about eight hours to spare. ENCSR191FOV is the slowest 36 bp library we have
+measured, not a reprieve.
+
+# The free test: does adapter readthrough predict the rate? No.
+
+Insert size explains ENCSR191FOV. Before that becomes a rule anybody trusts, it was tested on
+every build whose rate we have. Job 30827660 pulled the first 100,000 pairs of each
+experiment's largest run, trimmed each with its own adapters, and recorded the adapter share.
+No alignment and no reservation. The eleven builds' BAMs and Cromwell logs are gone from both
+clusters, so their insert sizes could not be read after the fact; readthrough is the route that
+still works, and it is what insert size causes.
+
+| experiment | read length | reads with adapter | trimmed p25 | measured s per million |
+|---|---|---|---|---|
+| ENCSR903SKE | 76 | 40.0 per cent | 62 bp | 79.5 |
+| ENCSR090SMP | 76 | 50.0 per cent | 54 bp | 145.3 |
+| ENCSR306BHE | 76 | 73.5 per cent | 45 bp | 404.7 |
+| ENCSR000FFJ | 36 | 5.2 per cent | 36 bp | 361.1 |
+| ENCSR859CZM | 36 | 5.2 per cent | 36 bp | 433.3 |
+| ENCSR620WAR | 36 | 0.2 per cent | 36 bp | 444.5 |
+| ENCSR964MZQ | 36 | 6.5 per cent | 36 bp | 495.3 |
+| ENCSR070CMW | 36 | 0.0 per cent | 36 bp | 954.5 |
+| ENCSR490JVQ | 36 | 0.0 per cent | 36 bp | 1,020.7 |
+| ENCSR978QUT | 36 | 0.0 per cent | 36 bp | 1,137.4 |
+| ENCSR437AYW | 36 | 0.0 per cent | 36 bp | 1,485.4 |
+| ENCSR244ZEJ | 36 | 0.1 per cent | 36 bp | 1,582.4 |
+| ENCSR191FOV | 36 | 28.9 per cent | 32 bp | 1,752.1 |
+
+**The rule is false as a predictor, and the table says so plainly.** The three experiments with
+the **highest** readthrough, 40 to 73.5 per cent, are the three **fastest**, 79.5 to 404.7. They
+are also the three 76 bp experiments. Among the eight 36 bp experiments readthrough is flat at
+0.0 to 6.5 per cent while the rate spans 361.1 to 1,582.4, a factor of 4.4 that readthrough does
+not touch at all.
+
+What the table does support, stated no more strongly than it earns:
+1. **Read length is a strong predictor.** Every 76 bp experiment is faster than every 36 bp one.
+2. **Readthrough is a penalty on top of that baseline, not the baseline.** ENCSR191FOV is the
+   only 36 bp library with substantial readthrough and it is the slowest 36 bp library measured.
+3. **Something else drives the 4.4-fold spread among the 36 bp experiments, and we have not
+   identified it.** Insert size is part of the story, not the story. Do not use readthrough to
+   decide whether to commit a reservation.
