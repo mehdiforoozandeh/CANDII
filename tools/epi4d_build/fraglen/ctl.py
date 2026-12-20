@@ -75,7 +75,10 @@ if os.path.exists(f"{W}/state/claims.log"):
         p = l.split()
         if len(p) < 6:
             continue
-        t, wkr, srx, k = ts(p[0]), p[1], p[3], int(p[5])
+        try:   # concurrent appends from workers can tear a line ('026-12-20T18:10:19Z' crashed ctl from 19:06 UTC)
+            t, wkr, srx, k = ts(p[0]), p[1], p[3], int(p[5])
+        except ValueError:
+            continue
         if (srx, k) in A or now - t < 7200:
             continue
         r = dict(srx=srx, attempt=k, run=p[7] if len(p) > 7 else "", reads=0, status="fail",

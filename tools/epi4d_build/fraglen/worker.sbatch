@@ -13,16 +13,21 @@
 # the next-largest run when there is one), bowtie2 trimmed to 50 bp, fraglen_fastq.py (one cross-correlation:
 # the 5 M prefix, or 2 M when 2 M <= reads < 5 M), d = fraglen_xcor.smooth_argmax. A stream that fails or gives
 # fewer than 2 M reads goes back to the queue, due 1 h later, up to attempt 3 (agent row aq).
+# Source (2026-12-20 21:30 UTC): the reads come first from the SRA Open Data bucket on AWS (sra-pub-run-odp), by
+# fastq-dump -X of the same run (the same first reads, read 1 = _1 of --split-files); ENA streaming is the fallback
+# when the run is missing there or fastq-dump fails. ENA refused Nibi connections in bursts (curl exit 7).
+# OUT, Q, CLAIMS, PY and CLUSTER can be set in the environment (probe runs; the Fir pool).
 set -uo pipefail
 W=${W:-/scratch/mforooz/epi4d_build/fraglen}
-module load StdEnv/2023 python/3.11.5 bowtie2/2.5.4 samtools >/dev/null 2>&1
-PY=$W/venv/bin/python
+module load StdEnv/2023 python/3.11.5 bowtie2/2.5.4 samtools sra-toolkit/3.0.9 >/dev/null 2>&1
+PY=${PY:-$W/venv/bin/python}; OUT=${OUT:-$W/out}; SRC=${SRC:-s3}
 export PYTHONPATH=$W/code
 IDX=${IDX:-/cvmfs/ref.mugqic/genomes/species/Homo_sapiens.GRCh38/genome/bowtie2_index/Homo_sapiens.GRCh38}
 UA="epi4d-build/1.0 (academic research)"
 NMAX=5000000; NMIN=2000000
 CL=${CLUSTER:-nibi}
-Q=$W/state/queue.tsv; LOCK=$W/state/queue.lock
+Q=${Q:-$W/state/queue.tsv}; LOCK=$Q.lock; [ "$Q" = $W/state/queue.tsv ] && LOCK=$W/state/queue.lock
+CLAIMS=${CLAIMS:-$W/state/claims.log}
 T0=$(date +%s); WALL=$((3 * 3600)); NCPU=${SLURM_CPUS_PER_TASK:-4}
 ME="${SLURM_ARRAY_JOB_ID:-x}_${SLURM_ARRAY_TASK_ID:-0}"
 echo "worker $ME on $(hostname) start $(date -u +%FT%TZ)"
@@ -40,9 +45,9 @@ requeue() {  # srx next_attempt
   ( flock -w 600 9 && printf '%s\t%s\t%s\n' "$1" "$2" $(( $(date +%s) + 3600 )) >> $Q ) 9>$LOCK
 }
 record() {  # write the attempt record atomically: srx attempt run reads status reason d prefix ts ta tx bytes
-  local f=$W/out/$1.a$2.json
-  printf '{"srx":"%s","attempt":%s,"run":"%s","reads":%s,"status":"%s","reason":"%s","d":%s,"prefix":%s,"t_stream":%s,"t_align":%s,"t_xcor":%s,"bytes":%s,"cluster":"%s","worker":"%s","host":"%s","finished_utc":"%s"}\n' \
-    "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$8" "$9" "${10}" "${11}" "${12}" "$CL" "$ME" "$(hostname)" "$(date -u +%FT%TZ)" > $f.tmp && mv $f.tmp $f
+  local f=$OUT/$1.a$2.json
+  printf '{"srx":"%s","attempt":%s,"run":"%s","reads":%s,"status":"%s","reason":"%s","d":%s,"prefix":%s,"t_stream":%s,"t_align":%s,"t_xcor":%s,"bytes":%s,"src":"%s","cluster":"%s","worker":"%s","host":"%s","finished_utc":"%s"}\n' \
+    "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$8" "$9" "${10}" "${11}" "${12}" "$src" "$CL" "$ME" "$(hostname)" "$(date -u +%FT%TZ)" > $f.tmp && mv $f.tmp $f
 }
 
 nu=0
@@ -59,11 +64,25 @@ while :; do
   IFS=';' read -ra RA <<< "$RUNS"; IFS=';' read -ra UA_ <<< "$URLS"
   j=0; [ "$K" -ge 3 ] && [ ${#RA[@]} -gt 1 ] && j=1
   RUN=${RA[$j]:-}; URL=${UA_[$j]:-}
-  echo "$(date -u +%FT%TZ) $ME claim $SRX attempt $K run $RUN" >> $W/state/claims.log
+  echo "$(date -u +%FT%TZ) $ME claim $SRX attempt $K run $RUN" >> $CLAIMS
   echo "== $SRX attempt $K run $RUN $LAY L=$L $CLS $(date -u +%T)"
   T=${SLURM_TMPDIR:-/tmp}/$SRX.a$K; mkdir -p $T
-  t0=$(date +%s)
-  if [ -z "$URL" ]; then
+  t0=$(date +%s); src=none; n1=0
+  if [ "$SRC" = s3 ] && [ -n "$RUN" ]; then
+    # the first NMAX spots of the same run from the SRA Open Data bucket; a failed or timed-out dump falls back to ENA
+    timeout ${S3_TIMEOUT:-1800} fastq-dump -X $NMAX --split-files --skip-technical -O $T/s3 \
+      https://sra-pub-run-odp.s3.amazonaws.com/sra/$RUN/$RUN > $T/s3.log 2>&1; src_rc=$?
+    if [ $src_rc -eq 0 ] && [ -s $T/s3/${RUN}_1.fastq ]; then
+      mv $T/s3/${RUN}_1.fastq $T/r1.fq; src=s3
+      n1=$(( $(wc -l < $T/r1.fq) / 4 )); bytes=$(stat -c %s $T/r1.fq); why="SRA dump gave $n1 reads"
+    else
+      echo "S3 dump failed rc=$src_rc: $(tail -1 $T/s3.log | cut -c1-150); ENA fallback"
+    fi
+    rm -rf $T/s3
+  fi
+  if [ $src = s3 ]; then
+    :
+  elif [ -z "$URL" ]; then
     n1=0; bytes=0; why="no ENA FASTQ URL for run $RUN"
   else
     # The stream resumes with an HTTP range request where it broke, so a dropped connection costs no reads; the
@@ -85,11 +104,11 @@ while :; do
        { [ $k -ge 3 ] || [ $(( $(date +%s) - ts )) -ge 2700 ]; } && break
        sleep 2
      done) | gzip -dc 2>/dev/null | head -n $((4 * NMAX)) > $T/r1.fq
-    n1=$(( $(wc -l < $T/r1.fq) / 4 ))
+    src=ena; n1=$(( $(wc -l < $T/r1.fq) / 4 ))
     bytes=$(awk '{s += $3} END {print s + 0}' $T/curl.log); code=$(awk '{c[$1 "/" $2]++} END {for (x in c) printf "%s%s x%d", sep, x, c[x]; sep = ","}' $T/curl.log)
     why="stream stopped at $n1 reads (curl exit/http: $code)"
   fi
-  t1=$(date +%s); echo "STREAM reads=$n1 bytes=$bytes seconds=$((t1 - t0))"
+  t1=$(date +%s); echo "STREAM src=$src reads=$n1 bytes=$bytes seconds=$((t1 - t0))"
   if [ $n1 -lt $NMIN ]; then
     record $SRX $K "$RUN" $n1 fail "$why" null null $((t1 - t0)) 0 0 $bytes
     [ $K -lt 3 ] && requeue $SRX $((K + 1))
@@ -104,12 +123,12 @@ while :; do
     rm -rf $T; continue
   fi
   NS=$(( n1 >= NMAX ? NMAX : NMIN ))
-  $PY $W/code/fraglen_fastq.py $T/r1.bam $(( L < 50 ? L : 50 )) $CLS $NS $W/out/$SRX.a$K.xcor.json > $T/py.log 2>&1
+  $PY $W/code/fraglen_fastq.py $T/r1.bam $(( L < 50 ? L : 50 )) $CLS $NS $OUT/$SRX.a$K.xcor.json > $T/py.log 2>&1
   t3=$(date +%s)
   d=$($PY -c "
 import json, numpy as np, sys
 from fraglen_xcor import smooth_argmax
-j = json.load(open('$W/out/$SRX.a$K.xcor.json'))
+j = json.load(open('$OUT/$SRX.a$K.xcor.json'))
 d = smooth_argmax(np.array(j['by_n']['$NS']['cc_head']), min($L, 50), '$CLS')
 print('null' if d is None else d)" 2>>$T/py.log)
   if [ -z "$d" ]; then
