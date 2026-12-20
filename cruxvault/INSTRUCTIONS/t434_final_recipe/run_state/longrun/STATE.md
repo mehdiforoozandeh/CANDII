@@ -43,12 +43,13 @@ listing or one submission test; the job history is authoritative. COUNT, never p
 fraction strictly between 0 and 1 means MIXED, never paired with noise (D218). Take a decision
 number from the MAXIMUM across the register AND every rotated part (D216).
 
-## THE MEASURED RATE (D194, D200, D201, D203, in LOG.md)
+## THE MEASURED RATE (D194, D200, D201, D203, D225, in LOG.md)
 The slow step is `bwa sampe`, NOT samtools merge, with NO threading option: 99.5% of ONE core
-against four allocated, writing 313 KB/s. IT IS PER REPLICATE, so the LARGEST REPLICATE decides
-whether a job fits, never the total (my error, D206). Across 11 builds the 36 bp rate spans 361
-to 1,582 s per million pairs. The probe's 1,238 used other flags, node and library: never
-average it in. The live build measured 1,485.4, SECOND-WORST of five comparable builds.
+of four allocated, writing 313 KB/s. IT IS PER REPLICATE, so the LARGEST REPLICATE decides
+whether a job fits, never the total (my error, D206). Across 11 builds the short-read rate
+spans 361 to 1,582 s per million. The probe's 1,238 used other flags, node and library: never
+average it in. TRIMMING CHANGES THIS RATE BY UP TO A FACTOR OF SEVEN, so an untrimmed number
+and a pipeline number are different quantities (D225).
 
 ## ENCSR191FOV IS PARKED, ON A MEASUREMENT (D227)
 Its own trimmed rate is 1,752.1 s per million pairs, 17% PAST a dead line FIXED IN WRITING
