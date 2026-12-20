@@ -1,12 +1,14 @@
 """Step E ledger: assign the work units of `configs/epi4d_build/encode/units.tsv` to clusters.
 
-    python tools/epi4d_build/encode_ledger.py [--nibi 3 --solar 2] [--gate-n 30]
+    python tools/epi4d_build/encode_ledger.py [--shares solar:2,fir:2,nibi:1] [--gate-n 30]
 
 Writes `configs/epi4d_build/encode/ledger.tsv` (unit_id, cluster, n_members, bytes, state) and one
 unit list per cluster (`units_<cluster>.txt`, in the order of units.tsv: largest units first). The
 probe units (`probe_units.txt`) ran on both clusters; the ledger gives them to Nibi, state `probe`.
-The shares are a weighted round robin over the units in size order (default 3 Nibi : 2 Solar, the
-60% / 40% of BUILD_PLAN.md section 2), so each cluster gets a mix of large and small units.
+The shares are a weighted round robin over the units in size order, so each cluster gets a mix of
+large and small units. BUILD_PLAN.md section 2 starts at Nibi 60%, Solar 40%; the hour-1 rate probes
+(Nibi 0.3 MB/s per stream, Solar about 40 to 50 MB/s per node, Fir 63 MB/s per stream) moved the
+default to Solar 2 : Fir 2 : Nibi 1.
 `gate_sample.txt`: the gate (b) sample, a seeded draw of --gate-n measurements from the Nibi units
 (gates run on Nibi, whose work directories are on shared storage), plus every probe measurement.
 """
@@ -22,13 +24,14 @@ D = Path(__file__).resolve().parents[2] / "configs" / "epi4d_build" / "encode"
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--nibi", type=int, default=3)
-    ap.add_argument("--solar", type=int, default=2)
+    ap.add_argument("--shares", default="solar:2,fir:2,nibi:1")
     ap.add_argument("--gate-n", type=int, default=30)
     a = ap.parse_args()
     units = list(csv.DictReader(open(D / "units.tsv"), delimiter="\t"))
     probe = set((D / "probe_units.txt").read_text().split())
-    wheel = ["nibi"] * a.nibi + ["solar"] * a.solar
+    shares = [(c, int(n)) for c, n in (x.split(":") for x in a.shares.split(","))]
+    wheel = [c for c, n in shares for _ in range(n)]
+    wheel = [wheel[i] for i in sorted(range(len(wheel)), key=lambda i: (i % 2, i))]  # interleave
     rows, k = [], 0
     for u in units:
         if u["unit_id"] in probe:
@@ -42,7 +45,7 @@ def main() -> int:
         w = csv.DictWriter(f, list(rows[0]), delimiter="\t", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    for cl in ("nibi", "solar"):
+    for cl, _ in shares:
         ids = [r["unit_id"] for r in rows if r["cluster"] == cl and r["state"] == "planned"]
         (D / f"units_{cl}.txt").write_text("\n".join(ids) + "\n")
         nb = sum(int(r["bytes"]) for r in rows if r["cluster"] == cl and r["state"] == "planned")
