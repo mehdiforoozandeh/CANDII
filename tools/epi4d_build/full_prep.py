@@ -1,0 +1,58 @@
+"""Full-scale conversion (step F3), job list of one batch on one cluster: every route-F track of the build list
+whose bigWig is in this cluster's mirror, whose fragment length d is final, and that has no QC sidecar yet.
+
+usage: full_prep.py BUILD_LIST.tsv D_TABLE.tsv MIRROR_DIR CLUSTER WORKDIR BATCH [--done-dirs D1,D2] [--max N]
+
+d final: the d table row has a numeric d (route B). A control takes the d of its ChIP experiment (ruling 30,
+column d_from_chip_srx). Tracks without a final d wait for a later batch; after the cutoff of ruling 44
+(2026-12-22 08:00 UTC) a route C batch gives them d (not built here). Build-list order, so batches are reproducible.
+Writes WORKDIR/lists/BATCH.txt (srx assay layout read_length d d_route, space separated, for full_convert.sbatch)
+and appends the batch rows to WORKDIR/jobs_all.tsv (the columns of pilot_jobs_all.tsv, read by pilot_report.py).
+Prints the counts: listed, done, no bigWig, waiting for d, in this batch."""
+import argparse
+import os
+
+import pandas as pd
+
+ap = argparse.ArgumentParser()
+for k in ("build_list", "d_table", "mirror", "cluster", "workdir", "batch"):
+    ap.add_argument(k)
+ap.add_argument("--done-dirs", default="")
+ap.add_argument("--max", type=int, default=0)
+a = ap.parse_args()
+B = pd.read_csv(a.build_list, sep="\t", dtype={"srx": str, "d_from_chip_srx": str})
+B = B[B.route == "F"]
+DT = pd.read_csv(a.d_table, sep="\t", dtype={"srx": str}).drop_duplicates("srx", keep="last").set_index("srx")
+DT = DT[pd.to_numeric(DT.d, errors="coerce").notna()]
+have = {f[:-3] for f in os.listdir(a.mirror) if f.endswith(".bw")}
+done = set()
+for d in [x for x in a.done_dirs.split(",") if x] + [f"{a.workdir}/out"]:
+    if os.path.isdir(d):
+        done |= {f[:-8] for f in os.listdir(d) if f.endswith(".qc.json")}
+lay = {"SINGLE": "SE", "PAIRED": "PE"}
+rows, wait, nobw = [], 0, 0
+for r in B.itertuples():
+    if r.srx not in have:
+        nobw += 1
+        continue
+    if r.srx in done:
+        continue
+    src = r.d_from_chip_srx if r.assay == "control" else r.srx
+    if not isinstance(src, str) or src not in DT.index:
+        wait += 1
+        continue
+    t = DT.loc[src]
+    rows.append(dict(srx=r.srx, assay=r.assay, layout=lay[r.layout], read_length=int(r.read_length_listed),
+                     d=int(round(float(t.d))), d_route=str(t.d_route), d_reason=str(t.d_reason) if pd.notna(t.d_reason) else "",
+                     d_source_srx=src, log_ok=1, v2=0, cluster=a.cluster, batch=a.batch))
+O = pd.DataFrame(rows)
+if a.max and len(O) > a.max:
+    O = O.iloc[:a.max]
+os.makedirs(f"{a.workdir}/lists", exist_ok=True)
+if len(O):
+    O[["srx", "assay", "layout", "read_length", "d", "d_route"]].to_csv(f"{a.workdir}/lists/{a.batch}.txt", sep=" ",
+                                                                     index=False, header=False)
+    ja = f"{a.workdir}/jobs_all.tsv"
+    O.to_csv(ja, sep="\t", index=False, mode="a", header=not os.path.exists(ja))
+print(f"route F listed {len(B)}; in this mirror {len(have & set(B.srx))}; done {len(done & set(B.srx))}; "
+      f"no bigWig here {nobw}; waiting for d {wait}; batch {a.batch}: {len(O)}")
