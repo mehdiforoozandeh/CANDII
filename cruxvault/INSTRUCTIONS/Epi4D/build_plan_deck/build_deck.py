@@ -11,8 +11,8 @@ Inputs (vault-relative):
 
 Three checks fail the build:
   1. each constant's quote must occur in BUILD_PLAN.md (whitespace collapsed), and hold its value;
-  2. the calendar (section 7a) and the pilot strata (section 9) are parsed from their tables, and
-     the end dates of the calendar must equal the constants best_end, real_end and slow_end;
+  2. the step hours (section 4), the one-week fallback (section 7) and the pilot strata (section 9)
+     are parsed from their tables, and the verified corpus (CP7) must end at the target hour;
   3. every ##key## of the page must name a constant or a DATA path.
 
 Source shorthands of deck_src.html:
@@ -64,24 +64,27 @@ def table_after(heading):
     return rows[0], rows[1:]
 
 
-DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
-hdr, rows = table_after("## 7a. Calendar")
-assert hdr == ["phase", "steps", "best case", "realistic", "slow case"], hdr
-cal = []
+HOURS = re.compile(r"^(?:from )?(\d+)(?: to (\d+))?$")
+hdr, rows = table_after("## 4. Steps and dependencies")
+assert hdr[:4] == ["step", "what", "cluster", "hours"], hdr
+steps = []
 for r in rows:
-    if r[0].startswith("**verified corpus"):
-        ends = [DATE.findall(x)[0] for x in r[2:5]]
-        assert ends == [c["best_end"], c["real_end"], c["slow_end"]], ends
-        continue
-    span = lambda s: (DATE.findall(s) * 2)[:2]           # a one-day phase has one date
-    cal.append({"phase": r[0], "steps": r[1], "best": span(r[2]), "real": span(r[3]), "slow": span(r[4])})
-assert len(cal) == 6, len(cal)
+    m = HOURS.match(r[3])
+    assert m, f"step {r[0]}: hours not parsed: {r[3]!r}"
+    h0 = int(m.group(1)); h1 = int(m.group(2)) if m.group(2) else (None if r[3].startswith("from") else h0)
+    steps.append({"step": r[0].replace("**", ""), "cluster": r[2], "h0": h0, "h1": h1, "after": r[4]})
+assert len(steps) >= 15, len(steps)
+assert max(s["h1"] or 0 for s in steps if s["step"] == "CP7") == int(c["target_h"]), "CP7 must end at the target hour"
+
+hdr, rows = table_after("**The one-week fallback.**")
+assert hdr == ["event", "delay", "what happens"], hdr
+fallback = [{"event": r[0], "delay": r[1], "what": r[2]} for r in rows]
 
 hdr, rows = table_after("## 9. The pilot")
 assert hdr == ["stratum", "tracks"], hdr
 pilot = [{"stratum": r[0].replace("**", ""), "tracks": r[1].replace("**", "")} for r in rows]
 
-data = {"c": c, "cal": cal, "pilot": pilot}
+data = {"c": c, "steps": steps, "fallback": fallback, "pilot": pilot}
 
 # ---- the manifest ---------------------------------------------------------------------
 src_path = HERE / "deck_src.html"
@@ -106,4 +109,4 @@ out = src.replace("__SOURCES__", json.dumps(sources, sort_keys=True))
 out = out.replace("__DATA__", json.dumps(data, separators=(",", ":"), sort_keys=True))
 (HERE / "index.html").write_bytes(out.encode("utf-8"))
 print(f"wrote {HERE / 'index.html'}: {len(sources)} source file(s), {len(c)} constants checked, "
-      f"{len(cal)} calendar phases")
+      f"{len(steps)} steps, {len(fallback)} fallback events")

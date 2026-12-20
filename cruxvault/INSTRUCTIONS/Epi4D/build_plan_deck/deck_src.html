@@ -13,7 +13,7 @@
   build    python build_deck.py  ->  index.html beside this file (build.sh also checks and renders the PDF)
   numbers  every number comes from DATA, which build_deck.py embeds from
              data/plan_constants.tsv   constants, each checked against the sentence of ../BUILD_PLAN.md that holds it
-             ../BUILD_PLAN.md          the calendar table (section 7a) and the pilot strata (section 9), parsed
+             ../BUILD_PLAN.md          the step hours (section 4), the one-week fallback (section 7) and the pilot strata (section 9), parsed
   typed    panel letters; step names that hold a digit (between two pairs of at-signs); the geometry of the
            schematics; the axis ticks of the charts. A number in prose is its constant key between two pairs of hash signs.
   notes    every slide carries speaker notes (press n). Print gives one slide per page, no notes.
@@ -303,6 +303,10 @@
   .f12{font-size:12px}
   .two{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;align-items:start;margin-top:10px}
 </style>
+<style>
+  :root{--nibi:#4a6fa5;--fir:#3f7d7a;--sol:#8a6fb0}
+  .cards.four{grid-template-columns:repeat(4,1fr) !important}
+</style>
 </head>
 <body>
 <div id="progress"></div>
@@ -310,14 +314,14 @@
 
   <!-- TITLE
        job      the plan as a headline, and what the deck asks for
-       source   BUILD_PLAN.md sections 1 and 7a
-       numbers  the realistic end date, from DATA
+       source   BUILD_PLAN.md sections 1 and 7
+       numbers  the target hour, from DATA
        cut      the nav hint -->
   <section class="slide active">
     <div class="wrap">
       <div class="kicker">dataset build plan · for approval</div>
-      <h1>@@Epi4D@@ build plan: Nibi downloads, Fir converts, and the corpus is verified by ##real_end## in the realistic case</h1>
-      <p class="sub">This deck is the short form of the build plan (stage two of the three stages that the PI set: vision, plan, execution). No build step has started. The deck asks for one decision: approve the plan, or change it.</p>
+      <h1>@@Epi4D@@ build plan: Fir, Nibi and Solar build at once, and the corpus is verified ##target_h## hours after approval</h1>
+      <p class="sub">This deck is the short form of the build plan, revised for the PI's deadline: ##target_h## hours aimed, one week at most. No build step has started. The deck asks for one decision: approve the plan, or change it.</p>
       <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> &nbsp;·&nbsp; <kbd>n</kbd> shows the speaker notes</p>
       <aside class="notes"><p>Every number in this deck is read from the build plan by the build script, which fails when a number and its sentence in the plan disagree.</p></aside>
     </div>
@@ -331,23 +335,23 @@
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Motivation</span>the plan on one slide</div>
-      <h2>Two clusters, a pilot with a gate, about two months of calendar time</h2>
+      <h2>Three clusters in parallel, one aggregation on Fir, a pilot gate on day one</h2>
       <div class="cards six">
-        <div class="card" style="--c:var(--nibi)"><div class="rl">Where</div><p><b>Nibi does every download</b>; Fir converts, scores and holds the corpus. Solar has no part.</p></div>
-        <div class="card" style="--c:var(--nibi)"><div class="rl">Cost</div><p><b>##nibi_lo## to ##nibi_hi## core-hours on Nibi</b>, and about ##fir_lo## to ##fir_hi## on Fir, plus two steps not yet measured.</p></div>
-        <div class="card" style="--c:var(--nibi)"><div class="rl">Storage</div><p><b>Nibi /scratch peaks near the stop line of ##nibi_stop## TB</b>; Fir /project has almost no free file slots.</p></div>
-        <div class="card" style="--c:var(--accent)"><div class="rl">Time</div><p><b>Verified corpus by ##real_end## (realistic)</b>; ##best_end## if nothing goes wrong; ##slow_end## if the pilot fails a stop rule.</p></div>
-        <div class="card" style="--c:var(--accent)"><div class="rl">Gates</div><p><b>A pilot of about ##pilot_n## tracks and ##ctl_pairs## control pairs</b>, with stop rules fixed now and a PI gate before full scale.</p></div>
-        <div class="card" style="--c:var(--fir)"><div class="rl">Asks</div><p><b>Approve the plan</b>; raise or clean the Fir /project file quota; be available once for a Globus login.</p></div>
+        <div class="card" style="--c:var(--fir)"><div class="rl">Where</div><p><b>All three clusters build at once</b>, each on the routes its network reaches; one aggregation step on Fir merges the outputs.</p></div>
+        <div class="card" style="--c:var(--accent)"><div class="rl">Time</div><p><b>A verified corpus at hour ##target_h##</b>; one week (hour ##week_h##) is the limit.</p></div>
+        <div class="card" style="--c:var(--nibi)"><div class="rl">Cost</div><p><b>##tot_lo## to ##tot_hi## core-hours</b>, i.e. about ##cores_lo## to ##cores_hi## cores at once over Fir, Nibi and Solar.</p></div>
+        <div class="card" style="--c:var(--nibi)"><div class="rl">Critical path</div><p><b>The fragment-length streams from the sequence archive</b>, time-boxed at hour ##tb_h##; then conversion, transfer and the store build.</p></div>
+        <div class="card" style="--c:var(--accent)"><div class="rl">Gates</div><p><b>A pilot of ##pilot_n## tracks and ##ctl_pairs## control pairs</b> at hours ##p_h0## to ##p_h1##; the PI answers within ##gate_ans## hours.</p></div>
+        <div class="card" style="--c:var(--fir)"><div class="rl">Asks</div><p><b>Approve the plan</b>; free Fir /project file slots; be reachable at @@hour 0@@ and at the gate; tell Max about the compute burst.</p></div>
       </div>
-      <div class="dec"><div><b>TL;DR</b>The build follows the vision file step by step. It measures every unmeasured rate in a pilot first, and it pauses for the PI at fixed checkpoints.</div></div>
-      <aside class="notes"><p>The two steps not yet measured are the quality score of each converted track and the store build. The pilot measures both before any full-scale step starts.</p></aside>
+      <div class="dec"><div><b>TL;DR</b>Downloads and streams start at @@hour 0@@, before the pilot; only the conversion waits for the PI's gate. The run-type experiment and the name harmonization finish after the corpus, inside the week.</div></div>
+      <aside class="notes"><p>The order differs from the vision file, which put the pilot before any full-scale step. The PI ruled on this change; the vision file itself is not edited.</p></aside>
     </div>
   </section>
 
   <!-- METHOD · what is built
        job      the three routes into one count space, with their sizes
-       source   BUILD_PLAN.md section 4 (steps E, F3, G, A)
+       source   BUILD_PLAN.md section 2
        numbers  track counts from DATA
        cut      the recipe steps (vision deck) -->
   <section class="slide">
@@ -361,135 +365,128 @@
   </section>
 
   <!-- METHOD · where
-       job      which cluster does what, and why, as a schematic
+       job      which cluster does what, with the first shares, and the one aggregation
        source   BUILD_PLAN.md section 2
-       numbers  download rates and queue waits from DATA
-       cut      the evidence paths -->
+       numbers  shares and rates from DATA
+       cut      the ledger format -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Method</span>which cluster does what</div>
-      <h2>Nibi fetches because its compute nodes can download; Fir converts and keeps the corpus</h2>
+      <h2>Each cluster takes the routes its network reaches; units move to whichever cluster runs fastest</h2>
       <div class="fig wide" id="figClusters"></div>
-      <p class="note">Globus (the research data transfer service) moves the mirror and the count tracks from Nibi to Fir once. Solar has no part, because it cannot send data to Fir or Nibi without a two-factor login.</p>
-      <aside class="notes"><p>The Fir rate was measured by Max. The Nibi rates are Max's measurements of ENCODE downloads with many tasks at once. The queue waits are our own jobs over the last two weeks.</p></aside>
+      <p class="note">A work unit is one track: it downloads its own input and writes its own output, so it can run on any cluster. Units not yet started move between clusters at fixed hours. Each cluster first builds the same calibration tracks, and the arrays must be bit-identical across the three, or that cluster leaves the route.</p>
+      <aside class="notes"><p>The shares are first guesses. The rate probes of the first hour set them, and the ledger moves units away from a cluster whose queue is slow.</p></aside>
     </div>
   </section>
 
-  <!-- METHOD · steps
-       job      the order of the steps and their dependencies, as a flow
+  <!-- METHOD · why it fits
+       job      wall time per step at the planned concurrency: no step needs more than a day
+       source   BUILD_PLAN.md section 6
+       numbers  wall times from DATA
+       cut      the arithmetic of each row (in the plan) -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>why it fits in two days</div>
+      <h2>At full concurrency no step takes more than a day; the streams are the longest</h2>
+      <div class="fig wide" id="figWall"></div>
+      <p class="note">The first draft of this plan ran the steps one after another and spent a week on code before any job started. This plan starts every download at @@hour 0@@, writes the code with five agents in parallel, and runs every step as soon as its own inputs exist.</p>
+      <aside class="notes"><p>The stream time assumes about ##w_f2_streams## streams at once. Only ##start_streams## were ever measured, so the plan doubles the number each hour while failures stay low, and stops all streams at the time box.</p></aside>
+    </div>
+  </section>
+
+  <!-- RESULTS (a) · schedule
+       job      the hour-by-hour schedule, with the gates
        source   BUILD_PLAN.md section 4
-       numbers  none (step names hold digits and are literal)
-       cut      the gate of each code step -->
+       numbers  every hour from DATA.steps
+       cut      the dependency column (in the plan) -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Method</span>steps and dependencies</div>
-      <h2>Code first, then a pilot and a PI gate, then the full build in parallel on both clusters</h2>
-      <div class="fig wide tall" id="figSteps"></div>
-      <aside class="notes"><p>The mirror starts with the pilot and does not wait for the gate, because ChIP-Atlas will archive the current files at a date that is not known. The mirror only downloads, so the pilot cannot change it.</p></aside>
+      <div class="kicker"><span class="sec">Results</span>(a) the schedule</div>
+      <h2>Downloads start at @@hour 0@@, the PI's gate is at hour ##p_h1##, and the corpus is verified at hour ##target_h##</h2>
+      <div class="fig wide xtall" id="figGantt"></div>
+      <aside class="notes"><p>The exact routes (ENCODE and EpiATLAS counting, the FASTQ route, the anchor alignment) do not wait for the pilot gate, because they make no approximation. Only the conversion of the ChIP-Atlas bigWig files waits for it.</p></aside>
     </div>
   </section>
 
-  <!-- RESULTS (a) · calendar
-       job      the realistic calendar, with the best and the slow case
-       source   BUILD_PLAN.md section 7a
-       numbers  every date from DATA.cal and DATA.c
-       cut      the per-phase reasons (next slide) -->
-  <section class="slide">
-    <div class="wrap">
-      <div class="kicker"><span class="sec">Results</span>(a) calendar</div>
-      <h2>Realistic: a verified corpus on ##real_end##, ##real_wk## weeks after approval</h2>
-      <div class="fig wide tall" id="figGantt"></div>
-      <p class="note">The calendar assumes approval on ##approve_date##. The holiday closure is assumed. The slow case is one pilot stop rule that fires, one round of fixes and a second pilot.</p>
-      <aside class="notes"><p>The fragment-length streams set the length of the full-scale phase, because the plan allows only a modest number of streams at once against the sequence archive.</p></aside>
-    </div>
-  </section>
-
-  <!-- RESULTS (b) · why the realistic case is longer
-       job      the waits that turn the best case into the realistic case
-       source   BUILD_PLAN.md section 7a
-       numbers  constants from DATA
-       cut      none -->
-  <section class="slide">
-    <div class="wrap">
-      <div class="kicker"><span class="sec">Results</span>(b) why the realistic case is longer</div>
-      <h2>Five waits that this project has met before add about four weeks to the best case</h2>
-      <div class="cards">
-        <div class="card"><div class="rl">Holidays</div><p><b>The holiday closure</b> halves the work on code and the speed of the PI's answers.</p></div>
-        <div class="card"><div class="rl">Queue</div><p><b>The @@p90@@ queue wait on Nibi is ##nibi_qp90## h</b> (nine jobs in ten start sooner), so each pilot step can wait about a day.</p></div>
-        <div class="card"><div class="rl">Reruns</div><p><b>Each round of the conversion check needed one or two reruns</b> of failed jobs; the realistic case allows one rerun in the pilot.</p></div>
-        <div class="card"><div class="rl">Usage limit</div><p><b>Subagents stopped twice at the usage limit</b> while their cluster jobs ran, and results sat unread for hours.</p></div>
-        <div class="card"><div class="rl">PI pauses</div><p><b>One pause at a batch checkpoint</b>, about two days for the PI to look at a flagged batch.</p></div>
-        <div class="card"><div class="rl">Streams</div><p><b>The fragment-length streams take ##streams_days## days</b> at ##max_streams## streams at once, and set the full-scale phase.</p></div>
-      </div>
-      <div class="dec"><div><b>Purge dates</b>Research outputs on Fir /scratch can purge from about ##purge_date##. The first week copies the masks and the classifier that production needs to safe storage.</div></div>
-      <aside class="notes"><p>The best case is the sum of the work with no wait. It is the number to beat, not the number to plan on.</p></aside>
-    </div>
-  </section>
-
-  <!-- RESULTS (c) · compute
-       job      core-hours per step and cluster, against a year of group use
+  <!-- RESULTS (b) · compute
+       job      core-hours per step, and the burst they need
        source   BUILD_PLAN.md section 6
        numbers  ranges per step from DATA
        cut      the arithmetic of each row (in the plan) -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Results</span>(c) compute</div>
+      <div class="kicker"><span class="sec">Results</span>(b) compute</div>
       <h2>Counting ENCODE and EpiATLAS is the largest cost; the fragment length is the most uncertain</h2>
       <div class="fig wide" id="figCost"></div>
-      <p class="note">A bar is the range of a step: from the measured rate at its best to its upper estimate. The whole group used ##group_year## core-hours on Fir in one year. The build is about half of that, spread over two clusters. The quality score and the store build are not measured yet.</p>
-      <aside class="notes"><p>The fragment-length range is wide because the cost depends on how the jobs are packed: the alignment uses many cores for a short time, and the cross-correlation uses one core for longer.</p></aside>
+      <p class="note">A bar is the range of a step: from the measured rate at its best to its upper estimate. The core-hours are the same at any speed; the deadline only sets how many cores run at once. The whole group used ##group_year## core-hours on Fir in one year, so the burst lowers the group's fair-share priority for some weeks.</p>
+      <aside class="notes"><p>The quality score and the store build are not measured yet. The pilot measures the quality score; the store build is measured on its first units.</p></aside>
     </div>
   </section>
 
-  <!-- RESULTS (d) · storage
-       job      peak storage against each limit; the file-quota blocker
+  <!-- RESULTS (c) · storage
+       job      peak storage on each cluster against its free space; the file-quota blocker
        source   BUILD_PLAN.md section 5
        numbers  sizes from DATA
-       cut      the file counts per item -->
+       cut      the items of each peak -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Results</span>(d) storage</div>
-      <h2>Both scratch spaces fit with a margin; the Fir /project file quota does not</h2>
+      <div class="kicker"><span class="sec">Results</span>(c) storage</div>
+      <h2>All three working spaces fit with a margin; the Fir /project file quota does not</h2>
       <div class="fig wide" id="figStorage"></div>
-      <p class="note">The ENCODE and EpiATLAS BAM files arrive in rolling waves, and each is deleted after its track is verified, so the full download never sits on disk at once. The size of one count track is not measured yet; the pilot stops the build if it is above ##track_gb## GB.</p>
-      <aside class="notes"><p>The corpus itself needs few files, about three per unit. The problem is that Fir project space is already almost out of file slots, so even a small corpus needs a cleanup or a larger quota.</p></aside>
+      <p class="note">The ENCODE and EpiATLAS BAM files arrive in rolling waves, and each is deleted after its track is verified. The size of one count track is not measured yet; the pilot recommends a stop if it is above ##track_gb## GB.</p>
+      <aside class="notes"><p>The corpus needs few files, about three per unit. Fir project space is already almost out of file slots, so even a small corpus needs a cleanup or a larger quota before the store build.</p></aside>
     </div>
   </section>
 
-  <!-- RESULTS (e) · pilot
-       job      what the pilot draws, what it measures, and when it stops the build
+  <!-- RESULTS (d) · pilot
+       job      what the pilot draws and when it recommends a stop
        source   BUILD_PLAN.md section 9
        numbers  strata from DATA.pilot; thresholds from DATA.c
        cut      the extra routes of the pilot -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Results</span>(e) the pilot</div>
-      <h2>The pilot measures every missing rate, and five stop rules keep a bad result from reaching full scale</h2>
+      <div class="kicker"><span class="sec">Results</span>(d) the pilot, hours ##p_h0## to ##p_h1##</div>
+      <h2>The pilot measures the missing rates; the PI decides on its report within ##gate_ans## hours</h2>
       <div class="two">
         <div><table class="dtable tight" id="tabPilot"></table>
-          <p class="note">Also in the pilot: a few ENCODE, EpiATLAS, FASTQ and anchor experiments, the first files of the mirror, and one Globus transfer, to measure their rates.</p></div>
+          <p class="note">Also in the pilot: a few ENCODE, EpiATLAS, FASTQ and anchor experiments, and one transfer from each cluster to Fir. The tracks are spread over Fir and Solar, so both conversion sites are tested.</p></div>
         <div class="fig" id="figStops"></div>
       </div>
-      <aside class="notes"><p>The tracks are drawn with a fixed seed before any is opened. A random draw would hold almost no tracks of the rare assays or of long reads.</p></aside>
+      <aside class="notes"><p>The tracks are drawn with a fixed seed before any is opened. Downloads and streams keep running during the gate; only the conversion waits.</p></aside>
     </div>
   </section>
 
-  <!-- RESULTS (f) · quality control
-       job      the three gates of the vision file, as fixed rules
-       source   BUILD_PLAN.md section 8; rulings of 2026-12-20
+  <!-- RESULTS (e) · quality control
+       job      the gates of the vision file, as fixed rules
+       source   BUILD_PLAN.md section 8
        numbers  thresholds from DATA
        cut      the global stop rules (in the plan) -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Results</span>(f) quality control</div>
+      <div class="kicker"><span class="sec">Results</span>(e) quality control</div>
       <h2>Every converted track gets a score and stays; the build pauses when failures become unusual</h2>
       <div class="cards">
-        <div class="card" style="--c:var(--fir)"><div class="rl">Score per converted track</div><p><b>Fails</b> when the source-detection score (a classifier's probability that the track is converted) is above the ##qc_pct##th percentile of exact tracks, or the background ratio is outside ##bg_lo## to ##bg_hi##. <b>A failing track is kept with its scores</b>; the PI decides later whether it enters training and testing.</p></div>
+        <div class="card" style="--c:var(--fir)"><div class="rl">Score per converted track</div><p><b>Fails</b> when the source-detection score (a classifier's probability that the track is converted) is above the ##qc_pct##th percentile of exact tracks, or the background ratio is outside ##bg_lo## to ##bg_hi##. <b>A failing track is kept with its scores</b>; the PI decides later.</p></div>
         <div class="card" style="--c:var(--fir)"><div class="rl">Watching the fail fraction</div><p><b>Pause and show the PI</b> when a batch of about ##batch## tracks fails above the larger of ##watch_pct##% and twice the pilot rate, or one assay, layout or read-length class fails above ##class_pct##%.</p></div>
-        <div class="card" style="--c:var(--nibi)"><div class="rl">Fragment-length streams</div><p><b>Retry a failed stream up to ##retries## more times</b>, spaced, at most ##max_streams## at once; then the fallback model. Each track logs its route and reason. Pause above ##routec_pct##% fallbacks for stream failure.</p></div>
+        <div class="card" style="--c:var(--nibi)"><div class="rl">Fragment-length streams</div><p><b>Start at ##start_streams## streams per cluster and double each hour</b> while failures stay low; retry a failed stream up to ##retries## more times. <b>At hour ##tb_h## every experiment with no stream result takes the fallback model</b>, logged per track.</p></div>
       </div>
       <div class="dec"><div><b>Input controls, frozen rule</b>A control pair passes when its background ratio against the ENCODE copy is within ##bg_lo## to ##bg_hi##, and its genome-wide correlation is at least nine tenths of the ENCODE half-against-half correlation. Fewer than ##ctl_pass## of ##ctl_pairs## passing pairs stops the build.</div></div>
-      <aside class="notes"><p>The PI chose to keep failing tracks and decide later. The build therefore watches the fail fraction instead of dropping tracks, and pauses when the fraction looks unusual.</p></aside>
+      <aside class="notes"><p>The time box keeps the deadline in every case. A track whose fragment length came from the fallback model can be redone later, because its route is logged.</p></aside>
+    </div>
+  </section>
+
+  <!-- DISCUSSION · the one-week fallback
+       job      the events that push the end past the target, and what each costs
+       source   BUILD_PLAN.md section 7
+       numbers  rows from DATA.fallback
+       cut      none -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>the one-week fallback</div>
+      <h2>The two-day schedule has no slack; each known delay costs up to a day or two, and the week absorbs it</h2>
+      <table class="dtable grid" id="tabFallback"></table>
+      <div class="dec"><div><b>Purge date</b>Research outputs on Fir /scratch can purge from about ##purge_date##. The first hour copies the near-repeat masks and the classifier to Solar and Nibi.</div></div>
+      <aside class="notes"><p>The rate probes of the first hour measure the two largest risks, the sequence archive above the measured stream count and the parallel ChIP-Atlas rate, before most of the compute is spent.</p></aside>
     </div>
   </section>
 
@@ -505,39 +502,40 @@
       <table class="dtable grid">
         <tr><th>requirement</th><th>step</th><th>how</th></tr>
         <tr><td>(a) quality score per converted track</td><td>@@D3@@, @@F4@@</td><td>two scores, thresholds frozen before the pilot; failing tracks kept and watched</td></tr>
-        <tr><td>(b) retry rule for streams</td><td>@@D2@@, @@F2@@</td><td>spaced retries, then the fallback model; the route and reason logged per track</td></tr>
-        <tr><td>(c) pilot of about a hundred tracks</td><td>P</td><td>drawn over assay, layout and read length; five stop rules; a PI gate</td></tr>
-        <tr><td>(d) control pairs in the pilot</td><td>P</td><td>the frozen control rule above</td></tr>
+        <tr><td>(b) retry rule for streams</td><td>@@D2@@, @@F2@@, TB</td><td>spaced retries, then the time box and the fallback model; the route and reason logged per track</td></tr>
+        <tr><td>(c) pilot of about a hundred tracks</td><td>P</td><td>drawn over assay, layout and read length; five stop rules; the PI's gate</td></tr>
+        <tr><td>(d) control pairs in the pilot</td><td>P</td><td>the frozen control rule</td></tr>
         <tr><td>(e) anchor set in both forms</td><td>A, S</td><td>aligned from FASTQ, scored by the frozen pass rule; the store carries both forms</td></tr>
-        <tr><td>(f) the run-type experiment</td><td>X</td><td>under its frozen pass rule, on Nibi</td></tr>
-        <tr><td>(g) ChIP-Atlas ATAC-seq and DNase-seq from FASTQ</td><td>G</td><td>aligned and counted on Nibi</td></tr>
+        <tr><td>(f) the run-type experiment</td><td>X</td><td>under its frozen pass rule, on Nibi; finishes after the corpus, inside the week</td></tr>
+        <tr><td>(g) ChIP-Atlas ATAC-seq and DNase-seq from FASTQ</td><td>G</td><td>aligned and counted on Nibi and Solar</td></tr>
       </table>
       <aside class="notes"><p>The mirror, the catalogue and the corpus, which the vision file also lists, are the steps M, the catalogue step and S.</p></aside>
     </div>
   </section>
 
   <!-- DISCUSSION · limitations and asks
-       job      what is not measured, the risks, and the three asks
-       source   BUILD_PLAN.md sections 5, 7, 11
+       job      what is not measured, the risks, and the four asks
+       source   BUILD_PLAN.md sections 11 and 12
        numbers  counts from DATA
        cut      the full list of unmeasured rates (in the plan) -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Discussion</span>limitations and what approval needs</div>
-      <h2>Ten rates are still unmeasured; the pilot measures them, and three asks wait on the PI</h2>
+      <h2>##not_measured## rates are still unmeasured; the first hour and the pilot measure them, and four asks wait on the PI</h2>
       <table class="dtable tight">
-            <tr><th>limitation</th><th>guard</th></tr>
-            <tr><td style="white-space:normal">##not_measured## rates not measured (recipe with the mask, track size, transfer rates, queue at scale)</td><td>the pilot, before full scale</td></tr>
-            <tr><td style="white-space:normal">ChIP-Atlas may switch to its new pipeline</td><td>a file from the new pipeline is not converted; above ##v2_pct##% the build stops</td></tr>
-            <tr><td style="white-space:normal">the mirror size came from a sample of ##mirror_n## files: ##mirror_tb## ± ##mirror_pm## TB, not ##vision_tb## TB</td><td>each file checked against its listed size</td></tr>
-            <tr><td style="white-space:normal">a step runs over its estimate</td><td>pause at ##overrun## times its upper estimate</td></tr>
-          </table>
-        <div class="cards">
-          <div class="card" style="--c:var(--accent)"><div class="rl">Ask (i)</div><p><b>Approve the plan</b>, or name what to change.</p></div>
-          <div class="card" style="--c:var(--accent)"><div class="rl">Ask (ii)</div><p><b>Fir /project file slots:</b> ##fir_files_used## of ##fir_files_q## are used, and the corpus needs about ##corpus_files##. A cleanup or a larger quota is needed before the store build.</p></div>
-          <div class="card" style="--c:var(--accent)"><div class="rl">Ask (iii)</div><p><b>One Globus login</b> when the pilot starts, for the transfer from Nibi to Fir.</p></div>
-        </div>
-      <aside class="notes"><p>Approval starts the code week. No download starts before the code passes its own checks.</p></aside>
+        <tr><th>limitation</th><th>guard</th></tr>
+        <tr><td style="white-space:normal">the sequence archive was never tested above ##start_streams## streams at once</td><td>a rate probe in the first hour; the time box at hour ##tb_h##</td></tr>
+        <tr><td style="white-space:normal">the parallel ChIP-Atlas rate and the transfer rates to Fir are not measured</td><td>rate probes in the first hour; units move between clusters</td></tr>
+        <tr><td style="white-space:normal">three clusters, three software environments</td><td>bit-identical calibration tracks before any route runs</td></tr>
+        <tr><td style="white-space:normal">the mirror size came from a sample of ##mirror_n## files: ##mirror_tb## ± ##mirror_pm## TB, not ##vision_tb## TB</td><td>each file checked against its listed size</td></tr>
+      </table>
+      <div class="cards four">
+        <div class="card" style="--c:var(--accent)"><div class="rl">Ask (i)</div><p><b>Approve the plan</b>; @@hour 0@@ starts then.</p></div>
+        <div class="card" style="--c:var(--accent)"><div class="rl">Ask (ii)</div><p><b>Fir /project:</b> ##fir_files_used## of ##fir_files_q## file slots used; the corpus needs about ##corpus_files## by about hour ##s_need##.</p></div>
+        <div class="card" style="--c:var(--accent)"><div class="rl">Ask (iii)</div><p><b>Be reachable</b> for the tunnels at @@hour 0@@, one Solar approval, one Globus login, and the gate at hour ##p_h1##.</p></div>
+        <div class="card" style="--c:var(--accent)"><div class="rl">Ask (iv)</div><p><b>Tell Max</b> about the compute burst before @@hour 0@@.</p></div>
+      </div>
+      <aside class="notes"><p>The Solar approval is one two-factor login for the copy from Solar to Fir.</p></aside>
     </div>
   </section>
 
@@ -549,16 +547,15 @@
 
 <script>
 /* Every number comes from DATA (build_deck.py): DATA.c constants quoted from BUILD_PLAN.md,
-   DATA.cal the calendar of section 7a, DATA.pilot the strata of section 9.
-   Geometry of the schematics is the only typed number. */
+   DATA.steps the step hours of section 4, DATA.fallback the one-week fallback of section 7,
+   DATA.pilot the strata of section 9. Geometry of the schematics is the only typed number. */
 const DATA = __DATA__;
 const C=k=>{const v=DATA.c[k]; if(v===undefined) throw new Error('no constant '+k); return v;};
 const V=k=>parseFloat(C(k).replace(/,/g,''));
 const N=v=>typeof v==='number'?v.toLocaleString('en-US'):v;
 const put=(id,html)=>{const e=document.getElementById(id); if(e) e.innerHTML=html;};
-const NIBI='#4a6fa5',FIR='#3f7d7a',ACC='#b5462e',MUT='#77736c',FAINT='#a6a29a',HAIR='#e6e3dd',INK='#1a1a1a',CHA='#6b8f3a',WARN='#c98a2b';
-const DEFS=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a867e"/></marker>
-<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#bdb9b1" stroke-width="3"/></pattern></defs>`;
+const NIBI='#4a6fa5',FIR='#3f7d7a',SOL='#8a6fb0',ACC='#b5462e',MUT='#77736c',FAINT='#a6a29a',HAIR='#e6e3dd',INK='#1a1a1a',CHA='#6b8f3a',WARN='#c98a2b';
+const DEFS=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a867e"/></marker></defs>`;
 const svg=(W,H,s)=>`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${DEFS}${s}</svg>`;
 const T=(x,y,s,cls='f14',a='start',fill='#2a2a2a',extra='')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${a}" fill="${fill}" ${extra}>${s}</text>`;
 const ML=(x,y,lines,cls='f14',a='start',fill='#2a2a2a',lh=19)=>lines.map((l,i)=>T(x,y+i*lh,l,cls,a,fill)).join('');
@@ -584,93 +581,80 @@ const box=(x,y,w,h,t,sub,col,tc)=>BX(x,y,w,h,col)+T(x+w/2,y+(sub.length?24:h/2+6
   put('figRoutes',svg(1160,290,s));
 })();
 
-/* ---- clusters ---- */
+/* ---- three clusters and the aggregation ---- */
 (function(){
   let s='';
-  s+=BX(0,10,420,300,NIBI)+T(20,42,'Nibi · fetch and count','f20b','start',NIBI);
-  ML(0,0,[]);
-  s+=ML(20,74,['bigWig mirror (all in-scope files)','fragment-length streams from the archive','FASTQ alignments (ATAC, DNase, anchors)','ENCODE and EpiATLAS BAMs, counted','the run-type experiment'],'f15','start','#2a2a2a',26);
-  s+=T(20,226,`compute nodes download ${C('nibi_dl')} MB/s per task,`,'f14','start',MUT)+T(20,246,`${C('nibi_agg')} MB/s over many tasks`,'f14','start',MUT);
-  s+=T(20,282,`median queue wait ${C('q_nibi')} min`,'f14','start',MUT);
-  s+=AR(424,140,560,140)+T(492,126,'Globus','f15b','middle',INK)+T(492,164,'once','f13','middle',MUT);
-  s+=BX(566,10,420,300,FIR)+T(586,42,'Fir · convert, score, keep','f20b','start',FIR);
-  s+=ML(586,74,['conversion of the bigWig files','quality score per track','anchor scoring','the corpus store','mirror archive on tape (nearline)'],'f15','start','#2a2a2a',26);
-  s+=T(586,226,`compute nodes download ${C('fir_dl')} MB/s`,'f14','start',MUT)+T(586,246,'(not usable for downloads)','f14','start',MUT);
-  s+=T(586,282,`median queue wait ${C('q_fir')} min`,'f14','start',MUT);
-  s+=BX(1010,110,150,80,FAINT,'#fff','stroke-dasharray="6 5"')+T(1085,146,'Solar','f17b','middle',MUT)+T(1085,168,'no part','f13','middle',MUT);
-  put('figClusters',svg(1160,320,s));
+  const col=(x,name,c,lines,rate)=>BX(x,10,370,236,c)+T(x+18,42,name,'f20b','start',c)+ML(x+18,76,lines,'f15','start','#2a2a2a',27)+ML(x+18,206,rate,'f13','start',MUT,18);
+  s+=col(0,'Fir',FIR,[`bigWig: fetch, convert, score · ${C('sh_ca_fir')}%`,'ENCODE, EpiATLAS if its probe passes','anchor scoring','the aggregation (below)'],[`ChIP-Atlas ${C('ca_dl')} MB/s per stream`,'the archive dropped connections here']);
+  s+=col(395,'Nibi',NIBI,[`fragment-length streams · ${C('sh_ena_nibi')}%`,`ENCODE and EpiATLAS · ${C('sh_e_nibi')}%`,'FASTQ route and anchor set','run-type experiment'],[`${C('nibi_agg')} MB/s over many tasks`,'']);
+  s+=col(790,'Solar',SOL,[`bigWig: fetch, convert, score · ${C('sh_ca_sol')}%`,`fragment-length streams · ${C('sh_ena_sol')}%`,`ENCODE and EpiATLAS · ${C('sh_e_sol')}%`,'overflow of the FASTQ route'],[`ENCODE ${C('solar_dl')} MB/s; about ${C('solar_cores')}`,'cores or more']);
+  s+=BX(300,300,560,66,ACC,'#f6e7e2')+T(580,328,'one aggregation on Fir','f17b','middle',ACC)+T(580,350,'store build, manifest and verify: the one dataset','f14','middle',INK);
+  s+=AR(185,248,330,298)+AR(580,248,580,296)+T(592,276,'Globus','f14b','start',INK)+AR(975,248,830,298)+T(915,276,'copy over SSH','f14b','start',INK);
+  put('figClusters',svg(1160,372,s));
 })();
 
-/* ---- steps flow ---- */
+/* ---- wall time per step ---- */
 (function(){
-  let s='';
-  const st=(x,y,w,t,sub,col)=>BX(x,y,w,58,col)+T(x+w/2,y+24,t,'f15b','middle',col)+T(x+w/2,y+44,sub,'f13','middle',MUT);
-  s+=T(0,16,'week one: code, no download','f13b','start',MUT);
-  ['D1 converter','D2 fragment length','D3 quality score','D4 adapt old code','D5 rescue artifacts','D6 resolve inputs'].forEach((t,i)=>{s+=st(0,26+i*64,190,t.split(' ')[0],t.split(' ').slice(1).join(' '),INK);});
-  s+=LN(198,55,198,345,'#8a867e',1.8)+AR(198,121,250,121)+AR(198,281,250,281);
-  s+=st(256,92,190,'C1 · catalogue','dates, names, split',INK)+st(256,252,190,'M · mirror','starts with the pilot',NIBI);
-  s+=AR(450,121,500,170);
-  s+=st(506,150,170,'P · pilot','about a hundred tracks',ACC);
-  s+=AR(680,180,716,180);
-  s+=BX(720,148,100,64,ACC,'#f6e7e2')+T(770,176,'CP3','f15b','middle',ACC)+T(770,196,'PI gate','f13','middle',ACC);
-  s+=AR(824,180,858,180);
-  s+=T(864,16,'full scale, in parallel','f13b','start',MUT);
-  [['F2 fragment length','Nibi',NIBI],['F3 convert','Fir',FIR],['F4 quality score','Fir',FIR],['G FASTQ route','Nibi',NIBI],['E ENCODE, EpiATLAS','Nibi',NIBI],['A anchor set','Nibi, Fir',NIBI],['X run-type experiment','Nibi',NIBI]].forEach(([t,c,col],i)=>{
-    s+=st(864,26+i*50,190,t.split(' ')[0]+' · '+c,t.split(' ').slice(1).join(' '),col).replace('height="58"','height="44"').replace(/y="(\d+)" class="f13"/,(m,y)=>`y="${+y-6}" class="f13"`);});
-  s+=AR(1058,200,1084,200)+BX(1088,160,72,80,ACC)+T(1124,196,'T, S','f15b','middle',ACC)+T(1124,216,'corpus','f13','middle',MUT);
-  put('figSteps',svg(1160,420,s));
+  const rows=[['fragment-length streams','time box',0,V('w_f2'),NIBI],['ENCODE and EpiATLAS','download and count',0,V('w_e'),NIBI],['bigWig mirror','download',0,V('w_m'),FIR],
+    ['FASTQ route','align and count',0,V('w_g'),NIBI],['anchor set','align',0,V('w_a'),NIBI],['transfers to Fir','overlapped',V('w_t_lo'),V('w_t_hi'),FAINT],
+    ['store build','on Fir',V('w_s_lo'),V('w_s_hi'),FIR],['bigWig conversion','on Fir and Solar',0,V('w_f3'),FIR]];
+  const x0=330,W=780,mx=30,X=v=>x0+v/mx*W; let s='';
+  for(let v=0;v<=mx;v+=6) s+=LN(X(v),6,X(v),rows.length*42+10,HAIR)+T(X(v),rows.length*42+28,v+' h','f12','middle',MUT);
+  rows.forEach(([n,sub,lo,hi,col],i)=>{const y=10+i*42;
+    s+=T(0,y+16,n,'f15b')+T(0,y+33,sub,'f13','start',MUT);
+    s+=RC(X(0),y+6,X(lo||hi)-X(0),22,col,'rx="3"')+(lo?RC(X(lo),y+6,X(hi)-X(lo),22,col,'rx="3" opacity=".35"'):'');
+    s+=T(X(hi)+8,y+22,lo?`${lo} to ${hi} h`:`about ${hi} h`,'f14','start',INK);});
+  s+=T(X(mx/2),rows.length*42+48,'wall hours at the concurrency of the plan (light part: the range of the estimate)','f13','middle',MUT);
+  put('figWall',svg(1160,rows.length*42+56,s));
 })();
 
-/* ---- calendar (Gantt) ---- */
+/* ---- the schedule (Gantt in hours) ---- */
 (function(){
-  const d=x=>Date.parse(x+'T00:00:00Z'), day=864e5;
-  const t0=d(C('approve_date')), t1=d(C('slow_end'))+5*day;
-  const x0=230,W=900,X=t=>x0+(t-t0)/(t1-t0)*W;
-  let s='';
-  /* weekly grid with month labels */
-  for(let t=t0;t<=t1;t+=7*day){const dt=new Date(t); s+=LN(X(t),30,X(t),330,HAIR)+T(X(t),24,dt.toISOString().slice(5,10),'f12','middle',MUT);}
-  /* holiday closure (assumed) */
-  const h0=d(C('approve_date'))+3*day,h1=h0+8*day; s+=RC(X(h0),30,X(h1)-X(h0),300,'#f1efe9')+T((X(h0)+X(h1))/2,344,'holiday closure','f12','middle',MUT);
-  const pg=d(C('purge_date')); s+=LN(X(pg),30,X(pg),330,ACC,1.4,'stroke-dasharray="4 4"')+T(X(pg)+6,42,'Fir scratch purge risk','f12','start',ACC);
-  DATA.cal.forEach((r,i)=>{const y=44+i*46;
-    s+=T(0,y+20,r.phase,'f15b')+T(0,y+37,r.steps,'f12','start',MUT);
-    const bar=(k,dy,h,fill,extra)=>RC(X(d(r[k][0])),y+dy,Math.max(5,X(d(r[k][1])+day)-X(d(r[k][0]))),h,fill,extra);
-    s+=bar('best',2,7,FAINT,'rx="2"')+bar('real',12,18,ACC,'rx="3"')+bar('slow',33,7,'url(#hatch)',`rx="2" stroke="${FAINT}"`);});
-  const ys=44+DATA.cal.length*46+4;
-  [['best_end','best case',FAINT],['real_end','realistic',ACC],['slow_end','slow case',INK]].forEach(([k,lab,col],i)=>{
-    const x=X(d(C(k))+day); s+=`<path d="M${x},${ys} l-7,-12 h14 z" fill="${col}"/>`+T(x,ys+18,lab,'f13b','middle',col)+T(x,ys+34,C(k),'f13','middle',col);});
-  s+=RC(0,378,16,7,FAINT)+T(22,386,'best case','f13','start',MUT)+RC(120,374,16,14,ACC)+T(142,386,'realistic','f13','start',MUT)+RC(236,378,16,7,'url(#hatch)',`stroke="${FAINT}"`)+T(258,386,'slow case','f13','start',MUT);
-  put('figGantt',svg(1160,396,s));
+  const tb=V('tb_h'), end=V('target_h');
+  const x0=300,W=780,X=h=>x0+Math.min(h,end)/end*W, rh=24; let s='';
+  const kind=st=>/^CP/.test(st)?ACC:/^P$/.test(st)?WARN:/^(H0|D1|C1)/.test(st)?MUT:/^(M,|R$|TB|T$)/.test(st)?NIBI:/^X,/.test(st)?FAINT:FIR;
+  const steps=DATA.steps, H=steps.length*rh;
+  for(let h=0;h<=end;h+=6) s+=LN(X(h),28,X(h),36+H,HAIR)+T(X(h),20,h===0?'hour 0':h,'f12','middle',MUT);
+  s+=LN(X(tb),28,X(tb),36+H,NIBI,1.4,'stroke-dasharray="4 4"');
+  steps.forEach((r,i)=>{const y=36+i*rh, c=kind(r.step);
+    s+=T(0,y+16,r.step,'f14b')+T(150,y+16,r.cluster,'f12','start',MUT);
+    if(r.h1===null){ s+=RC(X(r.h0),y+5,X(tb)-X(r.h0),14,c,'rx="3"')+T(X(tb)+6,y+16,'streams stop at the time box; downloads run on','f12','start',MUT); }
+    else if(r.h1===r.h0){ const x=X(r.h0); s+=`<path d="M${x},${y+4} l8,8 l-8,8 l-8,-8 z" fill="${c}"/>`+T(x+12,y+16,'time box','f12','start',c); }
+    else { s+=RC(X(r.h0),y+5,Math.max(5,X(r.h1)-X(r.h0)),14,c,'rx="3"');
+      if(r.h1>end) s+=T(X(end)+6,y+16,`to hour ${r.h1}`,'f12','start',MUT); }});
+  const yl=44+H; [['code and preparation',MUT],['downloads and transfers',NIBI],['compute',FIR],['pilot',WARN],['checkpoint or gate',ACC],['after the corpus',FAINT]].forEach(([l,c],i)=>{s+=RC(i*190,yl,16,12,c,'rx="2"')+T(i*190+22,yl+11,l,'f13','start',MUT);});
+  put('figGantt',svg(1160,yl+20,s));
 })();
 
 /* ---- compute ---- */
 (function(){
-  const rows=[['E · ENCODE and EpiATLAS counting','Nibi',V('ch_e'),V('ch_e'),NIBI],['F2 · fragment length','Nibi',V('ch_f2_lo'),V('ch_f2_hi'),NIBI],
-    ['G · ATAC-seq and DNase-seq from FASTQ','Nibi',V('ch_g_lo'),V('ch_g_hi'),NIBI],['A · anchor set','Nibi, Fir',V('ch_a_lo'),V('ch_a_hi'),NIBI],
-    ['F3 · conversion (charged)','Fir',V('ch_f3_lo'),V('ch_f3_hi'),FIR],['M · mirror','Nibi',0,V('ch_m_lo'),NIBI]];
+  const rows=[['E · ENCODE and EpiATLAS counting','Nibi, Solar',V('ch_e'),V('ch_e'),NIBI],['F2 · fragment length','Nibi, Solar',V('ch_f2_lo'),V('ch_f2_hi'),NIBI],
+    ['G · ATAC-seq and DNase-seq from FASTQ','Nibi, Solar',V('ch_g_lo'),V('ch_g_hi'),NIBI],['A · anchor set','Nibi, Solar',V('ch_a_lo'),V('ch_a_hi'),NIBI],
+    ['F3 · conversion (charged)','Fir, Solar',V('ch_f3_lo'),V('ch_f3_hi'),FIR],['M · mirror','Fir, Solar',0,V('ch_m'),FIR]];
   const x0=380,W=720,mx=30000,X=v=>x0+v/mx*W; let s='';
   for(let v=0;v<=mx;v+=5000) s+=LN(X(v),10,X(v),rows.length*50+14,HAIR)+T(X(v),rows.length*50+32,N(v),'f12','middle',MUT);
   rows.forEach(([n,cl,lo,hi,col],i)=>{const y=14+i*50;
     s+=T(0,y+20,n,'f15b')+T(0,y+38,cl,'f13','start',MUT);
     s+=RC(X(0),y+8,Math.max(3,X(lo)-X(0)),22,col,'rx="3"')+(hi>lo?RC(X(lo),y+8,X(hi)-X(lo),22,col,'rx="3" opacity=".35"'):'');
-    s+=T(X(hi)+8,y+24,lo===hi?N(lo):N(lo)+' to '+N(hi),'f14','start',INK);});
+    s+=T(X(hi)+8,y+24,lo===hi?N(lo):(lo?N(lo)+' to ':'under ')+N(hi),'f14','start',INK);});
   s+=T(X(mx/2),rows.length*50+54,'core-hours (the light part of a bar is the range up to the upper estimate)','f13','middle',MUT);
-  s+=BX(0,rows.length*50+68,1160,44,HAIR)+T(16,rows.length*50+96,`Nibi total ${C('nibi_lo')} to ${C('nibi_hi')} core-hours · Fir total ${C('fir_lo')} to ${C('fir_hi')}, plus the quality score and the store build (not measured)`,'f15b','start',INK);
+  s+=BX(0,rows.length*50+68,1160,44,HAIR)+T(16,rows.length*50+96,`All clusters: ${C('tot_lo')} to ${C('tot_hi')} core-hours, i.e. about ${C('cores_lo')} to ${C('cores_hi')} cores at once; quality score and store build not measured`,'f15b','start',INK);
   put('figCost',svg(1160,rows.length*50+116,s));
 })();
 
 /* ---- storage ---- */
 (function(){
-  let s=''; const x0=220,W=880,mx=21,X=v=>x0+v/mx*W;
-  const stack=(y,label,sub,parts,lines)=>{let o=T(0,y+22,label,'f15b')+T(0,y+40,sub,'f13','start',MUT),x=0;
-    parts.forEach(([n,v,col,op])=>{o+=RC(X(x),y+6,X(x+v)-X(x)-1,34,col,`opacity="${op}"`)+(X(x+v)-X(x)>44?T((X(x)+X(x+v))/2,y+28,n,'f12','middle','#fff'):''); x+=v;});
-    lines.forEach(([v,lab,col])=>{o+=LN(X(v),y-4,X(v),y+50,col,2.2)+T(X(v),y-8,lab,'f12','middle',col);}); return o+T(X(x)+6,y+50,x.toFixed(1)+' TB','f13b','start',INK);};
-  for(let v=0;v<=20;v+=5) s+=T(X(v),290,v+' TB','f12','middle',MUT);
-  s+=stack(40,'Nibi /scratch','peak during the build',[['in use',V('nibi_used'),FAINT,1],['mirror',V('s_mirror'),NIBI,1],['BAMs',V('s_bam'),NIBI,.7],['',V('s_fq')+V('s_anc'),NIBI,.5],['tracks',V('s_tracks'),NIBI,.35]],
-    [[V('nibi_stop'),'stop new downloads',WARN],[V('nibi_limit'),'limit',ACC]]);
-  s+=stack(150,'Fir /scratch','peak during the build',[['mirror copy',V('f_mirror'),FIR,1],['converted',V('f_conv'),FIR,.7],['tracks',V('f_tracks'),FIR,.45]],[[V('fir_free'),'free space',ACC]]);
-  s+=BX(0,306,1160,56,ACC,'#f6e7e2')+T(16,330,`Fir /project file slots: ${C('fir_files_used')} of ${C('fir_files_q')} used; the corpus needs about ${C('corpus_files')} files.`,'f15b','start',ACC)+T(16,350,'Space fits; file slots do not without a cleanup or a larger quota (ask ii).','f14','start',INK);
-  put('figStorage',svg(1160,366,s));
+  let s=''; const x0=220,W=880,mx=21,X=v=>x0+v/mx*W, TIB=1.0995;
+  const row=(y,label,sub,parts,lines)=>{let o=T(0,y+22,label,'f15b')+T(0,y+40,sub,'f13','start',MUT),x=0;
+    parts.forEach(([n,v,col,op])=>{o+=RC(X(x),y+6,X(x+v)-X(x)-1,30,col,`opacity="${op}"`)+(X(x+v)-X(x)>60?T((X(x)+X(x+v))/2,y+26,n,'f12','middle','#fff'):''); x+=v;});
+    lines.forEach(([v,lab,col,dy])=>{o+=LN(X(v),y-2,X(v),y+42,col,2.2)+T(X(v),y-6+(dy||0),lab,'f12','middle',col);}); return o;};
+  for(let v=0;v<=20;v+=5) s+=T(X(v),300,v+' TB','f12','middle',MUT);
+  const ff=V('fir_free')*TIB;
+  s+=row(30,'Fir /scratch','peak, against free space',[['peak of the build',V('fir_peak'),FIR,1]],[[ff-V('fir_stop'),'stop writes',WARN],[ff,'free now',ACC,-12]]);
+  s+=row(115,'Nibi /scratch','in use + peak of the build',[['in use',V('nibi_used'),FAINT,1],['peak of the build',V('nibi_peak'),NIBI,1]],[[V('nibi_stop'),'stop downloads',WARN],[V('nibi_limit'),'limit',ACC,-12]]);
+  s+=row(200,'Solar /project','peak, against free space',[['peak',V('solar_peak'),SOL,1]],[[V('solar_free')-V('solar_stop'),'stop downloads',WARN],[V('solar_free'),'free now',ACC,-12]]);
+  s+=BX(0,316,1160,56,ACC,'#f6e7e2')+T(16,340,`Fir /project file slots: ${C('fir_files_used')} of ${C('fir_files_q')} used; the corpus needs about ${C('corpus_files')} files by about hour ${C('s_need')}.`,'f15b','start',ACC)+T(16,360,'Space fits; file slots do not without a cleanup or a larger quota (ask ii).','f14','start',INK);
+  put('figStorage',svg(1160,376,s));
 })();
 
 /* ---- pilot table and stop rules ---- */
@@ -678,10 +662,13 @@ put('tabPilot','<tr><th>stratum</th><th>tracks</th></tr>'+DATA.pilot.map(r=>`<tr
 (function(){
   const rules=[`fewer than ${C('ctl_pass')} of ${C('ctl_pairs')} control pairs pass`,`more than ${C('pilot_qc')}% of tracks fail the quality score`,
     `more than ${C('routec_pct')}% of streams end on the fallback`,`the recipe takes over ${C('recipe_x')}× its measured ${C('recipe_s')} s`,`a count track is over ${C('track_gb')} GB`];
-  let s=T(0,22,'STOP AND GO TO THE PI WHEN','f13b','start',ACC);
+  let s=T(0,22,'THE REPORT RECOMMENDS A STOP WHEN','f13b','start',ACC);
   rules.forEach((r,i)=>{const y=40+i*58; s+=BX(0,y,540,48,ACC)+T(20,y+30,`(${i+1})`,'f15b','start',ACC)+T(56,y+30,r,'f15');});
   put('figStops',svg(540,330,s));
 })();
+
+/* ---- the one-week fallback ---- */
+put('tabFallback','<tr><th>event</th><th>delay</th><th>what happens</th></tr>'+DATA.fallback.map(r=>`<tr><td>${r.event}</td><td style="white-space:nowrap">${r.delay}</td><td>${r.what||'the end moves by the same time'}</td></tr>`).join(''));
 
 /* print: a footer with the slide number on each page */
 document.querySelectorAll('.slide').forEach((e,i,a)=>{const d=document.createElement('div'); d.className='pn';
