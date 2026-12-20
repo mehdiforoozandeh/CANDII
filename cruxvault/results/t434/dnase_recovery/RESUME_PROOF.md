@@ -153,3 +153,94 @@ This is ENCSR437AYW's rate, not ENCSR191FOV's. Library complexity drives the 4.4
 seen across completed 36 bp builds, so ENCSR191FOV's own rate is still unknown. What the
 measurement removes is the hope that the live build would come in near the better half of that
 spread: it did not.
+
+---
+
+# A kill in the middle of a call loses that call
+
+Measured, not reasoned. This is the fact every route decision below rests on.
+
+Job 30819235 was killed by its wall-time limit at 07:01:20 EST. Nine calls had started. Eight had
+written an `rc` file; one, `merge`, had not, because it was in flight when the wall landed.
+
+In the resumption, job 30819809, `merge` came back a **Cache Miss** and ran again from the
+beginning, while all eight calls that had an `rc` came back as hits.
+
+So Cromwell's resumption granularity is the call, and a call is all or nothing. A kill in the
+middle of a 160-hour `bwa sampe` loses all 160 hours. **The alignment must finish inside one
+reservation.** Resumption moves the work that surrounds it across reservations; it cannot split
+the alignment itself.
+
+## What that means for ENCSR191FOV, in measured parts
+
+Every timestamp on this page is EST, which is what `sacct`, `squeue` and the build logs write.
+
+**Pre-alignment, 3.09 h.** On the live build, the driver's first line at 04:40:13 EST to `sampe`
+starting at 05:49:04 EST is 4,131 s, so 1.148 h for 144,075,431 pairs. Inside it `cutadapt` took
+504 s and the slower of the two `bwa aln` calls took 3,078 s; both scale with pairs. Scaled by
+387,382,517 / 144,075,431 = 2.6888, pre-alignment is 3.09 h.
+
+**Alignment, 159.83 h** at the live rate of 1,485.4 s per million pairs.
+
+**Post-alignment, 5.74 h.** ENCSR070CMW's non-sampe time was 4.23 h at 185,661,452 pairs
+(53.46 h wall minus 49.23 h of `sampe`). Its pre-alignment share scales to 1.48 h, leaving 2.75 h
+of post-alignment, which scales to 5.74 h.
+
+Total 168.66 h against a 168 h ceiling. **One reservation misses by about forty minutes.**
+
+## The three-reservation route, and its real margin
+
+Because the resume point must sit on a call boundary and `bwa sampe` is the only indivisible
+block, the arrangement is three reservations, not two:
+
+- **Job A**, about 4 h: concatenate, cutadapt, trim, both `bwa aln` calls, then killed a little
+  way into `sampe`. The lost part of `sampe` is cheap.
+- **Job B**, a full 7 days: replays the pre-alignment calls as hits in minutes, then gives almost
+  the whole reservation to `sampe`. Hashing its inputs is tens of gigabytes, so a few minutes.
+  Usable window about **167.5 h**.
+- **Job C**: replays everything including `sampe` as hits, runs the 5.74 h of post-alignment.
+
+Job B's margin over a 159.83 h call is **7.7 h, which is 4.8 per cent**.
+
+Three things weigh against that margin, in order:
+
+1. ENCSR191FOV's own rate is unknown, and our five completed single-call 36 bp builds ran at
+   361.1, 433.3, 954.5, 1137.4 and 1582.4 s per million pairs. At 1582.4 the alignment alone is
+   170.3 h and no single reservation holds it.
+2. Within-run variation alone is plus or minus 4.3 per cent, measured across five consecutive
+   batches of the live build, against a margin of 4.8 per cent.
+3. The failure is deterministic. A node fault is bad luck and one retry fixes it. An experiment
+   slower than about 1,540 s per million fails identically on every attempt, and resumption
+   cannot help, because the call never reaches an `rc` file and so never caches. Each attempt
+   costs a full 7-day reservation and about 2,600 CPU-h.
+
+**Where the live rate sits, stated so it cannot be mistaken for the typical case.** 1,485.4 s per
+million is second-worst of the five comparable builds, 94 per cent of the way from the best
+(361.1) to the worst (1582.4). It removes the hope that this experiment family runs near the good
+end of its own spread. It does not confirm a fear that it runs at the very worst.
+
+## The shared-filesystem cost, retired by measurement rather than skipped
+
+The step that holds the build for 160 hours is CPU-bound in the real pipeline, not only in the
+subsampled probe. The live `bwa sampe` process on its node read ELAPSED 5,746 s against CPU TIME
+5,719 s, which is 99.5 per cent of one core, and it writes `out.sam` at 464.8 bytes per pair,
+about 313 KB/s at this rate. There is nothing there for a slower filesystem to slow down. The
+exposure is confined to the post-alignment sorts and merges, 5.74 h, in the last reservation.
+No mid-sized filesystem benchmark was run, because this retires the question.
+
+# The threshold, fixed before the probe returns
+
+Recorded here on 2026-12-20, before ENCSR191FOV's own rate exists, so that neither side can move
+it afterwards.
+
+| probe result, s per million pairs | ruling |
+|---|---|
+| comfortably under 1,400 | the three-reservation route is reasonable; run it |
+| 1,400 to 1,500 | a pass with almost no room, and it must be reported as that, not as a pass |
+| near 1,500 or above | the route is dead, and it is recorded as dead on a measured number |
+
+What the probe settles and what it does not. It measures ENCSR191FOV's own reads, which is the
+unknown that decides the route, and it removes the guess. It does **not** remove the within-run
+variation of plus or minus 4.3 per cent measured on the live build, against a job-B margin of
+4.8 per cent. A result of 1,380 is therefore a pass with almost no room, and will be reported in
+those words.
