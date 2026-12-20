@@ -21,3 +21,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-20T22:49Z space watcher started; Solar copy script staged in job 518511; Solar lab-folder survey running
 - 2026-12-20T23:06Z Solar Globus Connect Personal registered and connected on cs-venus-03 (job 518511); Globus CLI installed on laptop; waiting for PI globus login
 - 2026-12-20T23:14Z Globus CLI logged in with consents for Nibi and Fir; Solar->Nibi tasks 34675581 (bw, 5,772 files) and 35a6be02 (encode store, 7,680 files) active at about 51 MB/s combined; rsync copy stopped; Solar lab tree: mfa76 2.17 TB, encode_data 2.13 TB, EIC 0.52 TB, Hi-C 0.12 TB
+- 2026-12-20T23:32Z local Solar mirror running in job 518531 (50 files in 2 min, 79 MB/s); encode_data on Solar: 2.1 TB, 1.07M files, all mfa76, 2024-2025, old CANDI ENCODE corpus; not deleted
