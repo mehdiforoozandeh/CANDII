@@ -33,19 +33,33 @@ echo "start $(date -u) $(hostname) $U $SRX $LAY restart=${SLURM_RESTART_COUNT:-0
 if [ -s $OUT ] && [ -s $ST ]; then echo "exists $OUT"; led aligned "exists"; exit 0; fi
 led running
 T0=$(date +%s); t(){ echo "TIME $U $1 $(( $(date +%s) - T0 ))"; T0=$(date +%s); }
-# ---- download: each run from the SRA Open Data bucket on AWS (sra-pub-run-odp; 63 MB/s per stream from Nibi
-# against 1.7 to 3.4 MB/s from ENA, measured 2026-12-20), checked by vdb-validate; a run missing there comes
+# ranged download: Nibi compute nodes get about 1 to 1.5 MB/s per connection (S3, ENA and ENCODE alike; 8 ranges
+# gave 11.8 MB/s, job 30819528, 2026-12-20), so each file is fetched as NR byte ranges in parallel, each resumable
+NR=${NR_RANGES:-16}
+rget(){ local url=$1 out=$2 size k a b pids=""
+  size=$(curl -sSfI --retry 5 "$url" | awk 'tolower($1)=="content-length:"{print $2+0}' | tail -1)
+  [ -n "$size" ] && [ "$size" -gt 0 ] || return 1
+  for k in $(seq 0 $((NR-1))); do a=$(( size*k/NR )); b=$(( size*(k+1)/NR - 1 ))
+    ( for try in 1 2 3 4 5 6; do have=$(stat -c %s $out.p$k 2>/dev/null || echo 0)
+        [ $have -ge $((b-a+1)) ] && exit 0
+        curl -sS --retry 5 --speed-limit 50000 --speed-time 120 -r $((a+have))-$b "$url" >> $out.p$k && continue
+        sleep 20; done; [ $(stat -c %s $out.p$k) -ge $((b-a+1)) ] ) & pids="$pids $!"; done
+  for k in $pids; do wait $k || return 1; done
+  cat $(seq -f "$out.p%g" 0 $((NR-1))) > $out.part && [ $(stat -c %s $out.part) -eq $size ] || return 1
+  mv $out.part $out; rm -f $out.p*; }
+# ---- download: each run from the SRA Open Data bucket on AWS (sra-pub-run-odp; on the Nibi login node 61 MB/s
+# per stream against 1.7 to 3.4 MB/s from ENA, 2026-12-20), checked by vdb-validate; a run missing there comes
 # from ENA over http, md5 checked. The .sra files (or ENA FASTQ) stay in dl/<unit>/ until the count passes.
 cd $B/dl/$U
 for R in ${RUNS//;/ }; do
   [ -f $R.ok ] && continue
-  if curl -sSf --retry 5 -C - -o $R.sra.part https://sra-pub-run-odp.s3.amazonaws.com/sra/$R/$R && mv $R.sra.part $R.sra \
+  if rget https://sra-pub-run-odp.s3.amazonaws.com/sra/$R/$R $R.sra \
      && { vdb-validate $R.sra > $R.val 2>&1; grep -q "is consistent" $R.val; }; then echo sra > $R.ok
   else
     rm -f $R.sra $R.sra.part; i=0
     for u in ${URLS//;/ }; do i=$((i+1)); case $u in */$R/*) ;; *) continue;; esac
       m=$(echo "$MD5" | tr ';' '\n' | sed -n ${i}p); f=$(basename $u)
-      wget -q -c -t 50 --waitretry=30 --read-timeout=120 -U "$UA" -O $f "$u"
+      rget "$u" $f || { led failed "download $f"; exit 3; }
       echo "$m  $f" | md5sum -c - || { rm -f $f; led failed "md5 $f"; exit 3; }
     done; echo ena > $R.ok
   fi
