@@ -84,8 +84,10 @@ def quota(pool: Path) -> tuple[float, int]:
     except Exception:  # noqa: BLE001
         pass
     exe = "/cvmfs/soft.computecanada.ca/custom/bin/computecanada/diskusage_report"
+    import pwd
+    env = dict(os.environ, HOME=pwd.getpwuid(os.getuid()).pw_dir)  # jobs set HOME under /scratch
     out = subprocess.run([exe if os.path.exists(exe) else "diskusage_report"], capture_output=True,
-                         text=True).stdout
+                         text=True, env=env).stdout
     line = next((x for x in out.splitlines() if "/scratch" in x), "")
     m = re.search(r"([\d.]+)\s*([KMGT])iB/\s*([\d.]+)\s*([KMGT])iB\s+([\d.]+)([KM]?)/", line)
     if not m:
