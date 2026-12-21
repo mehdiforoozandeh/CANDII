@@ -1,0 +1,11 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_nn_smoke	fir	12329545	-	6	1:00:00	6.0	2026-12-21T22:15:19Z
+t434_nn_ridge_shipped_probe	fir	12329568	0%12	4	1:00:00	4.0	2026-12-21T22:15:27Z
+t434_nn_ridge_top5_probe	fir	12329584	0%12	4	1:00:00	4.0	2026-12-21T22:15:35Z
+t434_nn_ridge_all_probe	fir	12329597	0%12	4	1:00:00	4.0	2026-12-21T22:15:44Z
+t434_nn_train_lxs_s0	fir	12329692	-	12	6:30:00	78.0	2026-12-21T22:15:59Z
+t434_nn_predict_lxs_s0	fir	12329709	0-42%12	2	0:40:00	57.3	2026-12-21T22:16:05Z
+t434_nn_train_lossbal_s0	fir	12329733	-	12	6:30:00	78.0	2026-12-21T22:16:16Z
+t434_nn_predict_lossbal_s0	fir	12329749	0-42%12	2	0:40:00	57.3	2026-12-21T22:16:23Z
+t434_nn_train_lxsbal_s0	fir	12329779	-	12	6:30:00	78.0	2026-12-21T22:16:32Z
+t434_nn_predict_lxsbal_s0	fir	12329801	0-42%12	2	0:40:00	57.3	2026-12-21T22:16:42Z
