@@ -1018,3 +1018,5 @@ still PENDING (it never started), so no base was built from an unchecked file. J
 marking, counting non-duplicate records. Gate 18034.6 + 384 = 18418.6 of 28000.
 
 Resubmitted as 30870919 (30870905 cancelled while pending) so task (a) KEEPS its marked BAM as rep1.filtered.dupmarked_here.bam.
+
+Check (a) in 30870919 FAILED: Picard RevertOriginalBaseQualitiesAndAddMateCigar refused ENCFF730MFU with "Missing first read of pair" (the filtered file holds mates whose partner was removed). DECISION: rerun (a) as classic Picard MarkDuplicates on the coordinate-sorted file with the pipeline's read-name regex (job 30874812); it needs no mate cigar. If the marked copy becomes base's source, this marking step is a recorded known difference from the pipeline's MarkDuplicatesWithMateCigar.
