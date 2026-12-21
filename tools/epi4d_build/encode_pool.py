@@ -22,8 +22,11 @@ file count stays under 950K. Otherwise it waits. A file `<pool>/PAUSE_FETCH` pau
 
 A claim holds its owner (SLURM job and task). `reclaim` drops the claims of owners that squeue no
 longer lists and that left no result, so another task takes the unit again; every task runs it
-when it starts and when it waits. A task stops claiming when its wall time left is below what a
-unit needs (fetch 2 h, count 6 h).
+when it starts, when it waits, and (fetch) every 10 min. The wall time left comes from squeue (a
+TimeLimit changed by scontrol counts). A fetch task takes only a unit whose largest file can land
+in the time left at the measured per-stream rate; a killed task leaves its .part files, which the
+next fetch of the unit restarts (IHEC serves no ranges), and its complete files with their .md5ok,
+which are kept. A count task stops claiming below 3 h left.
 """
 from __future__ import annotations
 
@@ -72,7 +75,29 @@ def result(d: Path, key: str) -> str:
 
 
 def time_left(hours: float) -> float:
+    """Seconds until the task's SLURM end time (squeue %e, so a TimeLimit changed by scontrol
+    counts), else `hours` after the start."""
+    j = os.environ.get("SLURM_JOB_ID")
+    if j:
+        out = subprocess.run(["squeue", "-h", "-j", j, "-o", "%e"], capture_output=True,
+                             text=True).stdout.strip()
+        try:
+            return time.mktime(time.strptime(out, "%Y-%m-%dT%H:%M:%S")) - time.time()
+        except ValueError:
+            pass
     return hours * 3600 - (time.time() - T0)
+
+
+STREAM_BPS = 0.35e6  # measured per-stream rate on Fir compute nodes, 2026-12-20 (0.35 to 0.55 MB/s)
+_MAXFILE: dict = {}
+
+
+def max_file(kit: str, q: dict) -> int:
+    """Bytes of the unit's largest input file (cached)."""
+    k = q["key"]
+    if k not in _MAXFILE:
+        _MAXFILE[k] = max([int(r["bytes"]) for r in unit_rows(kit, q) if r["bytes"].isdigit()] or [0])
+    return _MAXFILE[k]
 
 
 def quota(pool: Path) -> tuple[float, int]:
@@ -174,14 +199,21 @@ def fetch_main(a) -> int:
     reclaim(pool)
     while True:
         queue = read_queue(a.queue)  # re-read: pool_queue.py may append units (a retry key)
-        if time_left(a.hours) < 2 * 3600:
-            print("fetch: wall time left below 2 h, stop", flush=True)
+        left = time_left(a.hours)
+        if left < 1800:
+            print("fetch: wall time left below 30 min, stop", flush=True)
             return 0
         todo = [q for q in queue if not (pool / "fetch" / f"{q['key']}.claim").exists()]
         if not todo:
             print("fetch: queue done", flush=True)
             return 0
-        q = todo[0]
+        # a unit is taken only if its largest file can land before the time limit (one stream
+        # per file at the measured rate, with 30 min to spare); longer units wait for a long task
+        fit = [q for q in todo[:400] if max_file(a.kit, q) / STREAM_BPS < left - 1800]
+        if not fit:
+            print(f"fetch: no unit fits the {left / 3600:.1f} h left, stop", flush=True)
+            return 0
+        q = fit[0]
         need = int(q["bytes"])
         free, files = quota(pool)
         buf = staged_bytes(pool, queue)
@@ -194,6 +226,9 @@ def fetch_main(a) -> int:
             reclaim(pool)
             time.sleep(300)
             continue
+        if time.time() - getattr(fetch_main, "_rc", 0) > 600:  # stale claims of ended tasks
+            reclaim(pool)
+            fetch_main._rc = time.time()
         if not claim(pool / "fetch", q["key"]):
             continue
         cfg = json.load(open(f"{a.kit}/{q['config']}"))
@@ -221,7 +256,7 @@ def count_main(a) -> int:
     reclaim(pool)
     while True:
         queue = read_queue(a.queue)
-        if time_left(a.hours) < 6 * 3600:
+        if time_left(a.hours) < 3 * 3600:
             print("count: wall time left below 6 h, stop", flush=True)
             return 0
         ready = [q for q in queue if result(pool / "fetch", q["key"]) == "ok"
