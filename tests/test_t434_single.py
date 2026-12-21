@@ -69,3 +69,16 @@ def test_sources_file(tmp_path):
     p.write_text("source\tmembers\na\tx/seed0\na\tx/seed1\n")
     with pytest.raises(ValueError):
         S.read_sources(p)
+
+
+def test_top_anchor_sets_the_contrast_and_keeps_the_order_and_mean():
+    rng = np.random.default_rng(0)
+    x = rng.gamma(1.0, 2.0, 5000)
+    ref = np.sort(rng.gamma(1.0, 5.0, 3000))
+    out = S.top_anchor(x, ref)
+    assert out.mean() == pytest.approx(x.mean())
+    assert S.height(out) - out.mean() == pytest.approx(S.height(ref) - ref.mean())
+    assert S.pearson(out, x) == pytest.approx(1.0)
+    assert S.top_anchor(3.0 * x, ref) - (3.0 * x).mean() == pytest.approx(out - out.mean())
+    flat = np.ones(10)
+    assert S.top_anchor(flat, ref) is not None and np.array_equal(S.top_anchor(flat, ref), flat)

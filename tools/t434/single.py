@@ -9,7 +9,7 @@ Chromosomes chr1, chr8, chr21 (whole chromosomes). Truth: the validation truth c
 
     python -m tools.t434.single score --store S --sources sources.tsv --targets targets.tsv
         --task-id i --tables T --truth-cache C --avg-ctl A --out DIR [--chroms chr1,chr8,chr21]
-        [--no-tag-cap]
+        [--no-tag-cap] [--anchor-root PAVG]
     python -m tools.t434.single collect --rows DIR --reference NAME --singles a,b,c --out DIR2
 
 sources.tsv: columns `source`, `members`; members is a comma list of `<run>/seed<k>` folders of
@@ -22,6 +22,16 @@ r2_raw, mse1obs, `height` (mean of the top 1 % of the core v), `logv_sd` (sd of 
 and, for a source with several members: `member_r` (mean pairwise Pearson r of the members'
 rendered tracks), `member_r_logv` (the same on log(v + 1e-3)), `height_cv` (sd / mean of the
 members' heights), `member_mse_mean` (mean of the members' own mse).
+
+Height anchor (`--anchor-root`, a zero-training-cost stand-in for the ensemble's height
+averaging). The reference is `<PAVG>/<assay>/qref.npy`: the mean, over the TRAINING experiments
+of the assay, of their sorted signal values (t406 PF1b; no validation or blind track is a member).
+Each source then also gets two rows, named `<source>+qn` and `<source>+top`:
+  +qn   the rendered track is quantile-normalized to the reference (`tools.t406.pe_truth.qnorm`):
+        the order of the bins is the model's, every value comes from the training reference
+  +top  x' = m + b (x - m), m the track mean, b set so that (mean of the top 1 % of x') - m equals
+        the same contrast of the reference (`top_anchor`): one number per track
+Nothing is fitted on a scored experiment. `x_top` is the mean of the top 1 % of the rendered track.
 
 collect (laptop, stdlib): per source, the paired comparison with the reference source over the
 targets both have. PRIMARY = mean over targets of log(mse_source / mse_reference) (0 = tie, below
@@ -45,7 +55,7 @@ CHROMS = ("chr1", "chr8", "chr21")
 SUM_KEYS = ("n", "sx", "sy", "sxx", "syy", "sxy", "nt", "sx_t", "sy_t", "sxx_t", "syy_t", "sxy_t")
 COLS = ("track", "cell", "assay", "assay_class", "source", "n_members", "tags", "recorded_tags",
         *SUM_KEYS, "mse", "var_y", "r", "s", "r2_raw", "mse1obs", "height", "logv_sd", "member_r",
-        "member_r_logv", "height_cv", "member_mse_mean", "seconds")
+        "member_r_logv", "height_cv", "member_mse_mean", "x_top", "anchor", "seconds")
 SUMMARY_COLS = ("source", "n_targets", "log_mse_ratio", "log_mse_ratio_se", "d_r", "d_r_se",
                 "log_matched_ratio", "log_height_ratio", "nmse_median", "r_median", "r_mean",
                 "better_mse_targets", "verdict")
@@ -103,6 +113,18 @@ def height(v) -> float:
     return float(np.partition(v, v.size - k)[v.size - k:].mean())
 
 
+def top_anchor(x, ref):
+    """m + b (x - m): the contrast (mean of the top 1 % minus the mean) of x set to that of the
+    sorted reference `ref`. A flat track is returned unchanged."""
+    import numpy as np
+    x = np.asarray(x, np.float64)
+    ref = np.asarray(ref, np.float64)
+    m = float(x.mean())
+    cx = height(x) - m
+    cr = height(ref) - float(ref.mean())
+    return x if cx <= 0 else m + (cr / cx) * (x - m)
+
+
 def pearson(a, b) -> float:
     import numpy as np
     a = np.asarray(a, np.float64)
@@ -143,6 +165,14 @@ def cmd_score(a) -> int:
     cell = row.get("cell", "") or trow.get("cell", "")
     avg_ctl = {c: RC._avg_ctl(avg, c, cell) for c in chroms}
     cache: dict = {}
+    qref = top = None
+    if a.anchor_root:
+        from tools.t406.pe_truth import qnorm
+        qp = Path(a.anchor_root) / row["assay"] / "qref.npy"
+        if qp.is_file():
+            qref = np.load(qp)
+        else:
+            log(f"{tgt}: no training reference {qp}; no anchored rows")
 
     def member(m: str):
         """(core, rendered x on the scorer bins, y, log v flat, height, mse) of one member, or None."""
@@ -191,17 +221,24 @@ def cmd_score(a) -> int:
                      "member_r_logv": mean_pairs([g[3] for g in got], pearson),
                      "height_cv": statistics.stdev(hs) / statistics.mean(hs),
                      "member_mse_mean": statistics.mean(g[5] for g in got)}
-        acc = dict.fromkeys(SUM_KEYS, 0.0)
-        PX.add_sums(acc, x, y, y >= PX.top1_threshold(y))
-        m = PX.measures(acc)
-        var_y = acc["syy"] / acc["n"] - (acc["sy"] / acc["n"]) ** 2
-        rows[name] = {"track": tgt, "cell": cell, "assay": row["assay"], "assay_class": cls,
-                      "source": name, "n_members": len(members), "tags": proc.tags,
-                      "recorded_tags": recorded, **{k: repr(acc[k]) for k in SUM_KEYS},
-                      "mse": m["mse"], "var_y": var_y, "r": m["r"], "s": m["s"],
-                      "r2_raw": m["r2_raw"], "mse1obs": m.get("mse1obs"), "height": h,
-                      "logv_sd": float(lv.std()), **extra, "seconds": round(time.time() - t0, 1)}
-        log(f"{tgt}: {name} mse/var {m['mse'] / var_y:.4f} r {m['r']:.4f} height {h:.2f}")
+        if top is None:
+            top = y >= PX.top1_threshold(y)
+        variants = [(name, "", x)]
+        if qref is not None:
+            variants += [(f"{name}+qn", "qn", qnorm(x, qref)), (f"{name}+top", "top", top_anchor(x, qref))]
+        for vname, anchor, xv in variants:
+            acc = dict.fromkeys(SUM_KEYS, 0.0)
+            PX.add_sums(acc, xv, y, top)
+            m = PX.measures(acc)
+            var_y = acc["syy"] / acc["n"] - (acc["sy"] / acc["n"]) ** 2
+            rows[vname] = {"track": tgt, "cell": cell, "assay": row["assay"], "assay_class": cls,
+                           "source": vname, "n_members": len(members), "tags": proc.tags,
+                           "recorded_tags": recorded, **{k: repr(acc[k]) for k in SUM_KEYS},
+                           "mse": m["mse"], "var_y": var_y, "r": m["r"], "s": m["s"],
+                           "r2_raw": m["r2_raw"], "mse1obs": m.get("mse1obs"), "height": h,
+                           "logv_sd": float(lv.std()), **extra, "x_top": height(xv),
+                           "anchor": anchor, "seconds": round(time.time() - t0, 1)}
+            log(f"{tgt}: {vname} mse/var {m['mse'] / var_y:.4f} r {m['r']:.4f} height {h:.2f}")
         write_tsv(out, COLS, rows.values())
     write_tsv(out, COLS, rows.values())
     log(f"wrote {out}: {len(rows)} sources")
@@ -301,6 +338,7 @@ def main(argv=None) -> int:
     s.add_argument("--avg-ctl", required=True)
     s.add_argument("--chroms", default=",".join(CHROMS))
     s.add_argument("--no-tag-cap", action="store_true")
+    s.add_argument("--anchor-root", default=None)
     s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_score)
     c = sub.add_parser("collect")

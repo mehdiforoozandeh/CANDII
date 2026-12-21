@@ -14,7 +14,7 @@
 #       then their weight average -> $R/runs/sg_fork.soup/seed<base seed>
 #   submit_single.sh corerun <name> <run dir> <targets file> <chroms> <array> <time> [dep job name]
 #   submit_single.sh score <name> <store> <sources file> <targets file> <tables> <avg control> \
-#                    <out dir> <chroms> <array> <time> [dep job names, comma separated: afterany]
+#                    <out dir> <chroms> <array> <time> [dep job names, comma separated: afterany] [cap|notagcap] [anchor root]
 # ssh exit 69 or 255: the tunnel is down; run `hpc up fir`, then rerun.
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -103,9 +103,9 @@ case "$MODE" in
   score)
     NAME=${2:?name}; STORE=${3:?store}; SRC=${4:?sources}; TG=${5:?targets}; TB=${6:?tables}
     AVGCTL=${7:?avg control}; OUT=${8:?out}; CHROMS=${9:?chroms}; ARR=${10:?array}; TL=${11:?time}
-    DEP=${12:-}; FLAG=${13:-}
+    DEP=${12:-}; FLAG=${13:-cap}; ANCHOR=${14:-}
     submit "$NAME" "$ARR" 3 12000M "$TL" "$([ -z "$DEP" ] || deps afterany "$DEP")" "$R/logs/%x_%A_%a.out" -- \
-      "$KIT/slurm/t434/single_job.sh score $KIT $STORE $SRC $TG $TB $TC $AVGCTL $OUT $CHROMS $FLAG" ;;
+      "$KIT/slurm/t434/single_job.sh score $KIT $STORE $SRC $TG $TB $TC $AVGCTL $OUT $CHROMS $FLAG $ANCHOR" ;;
   fork)
     NAME=${2:?name}; B=${3:?base seed}; TL=${4:?time}; DEP=${5:-}
     CFG=$KIT/tools/minicandi/configs/t434/next_single/sg_fork_b$B.json

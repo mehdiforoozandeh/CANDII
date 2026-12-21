@@ -8,7 +8,7 @@
 #       slurm/t434/finalboard_job.sh core). Tried up to 3 times, 90 s apart; a finished
 #       chromosome is never recomputed.
 #   single_job.sh score <kit> <store> <sources.tsv> <targets.tsv> <tables> <truth cache> \
-#                       <avg control h5> <out dir> <chroms> [notagcap]
+#                       <avg control h5> <out dir> <chroms> [cap|notagcap] [anchor root]
 #       array task i = row i of targets.tsv: `tools.t434.single score` (scorer env, no torch).
 #   single_job.sh fork <kit> <config> <tables> <branch run root> <seeds a,b,c> <soup run dir>
 #       trains one branch per seed (slurm/minicandi/train.sh; the config's `init_from` names the
@@ -46,7 +46,7 @@ case "$MODE" in
     [ "$ok" = 1 ] || { echo "core predict failed 3 times" >&2; exit 1; } ;;
   score)
     STORE=${3:?store}; SRC=${4:?sources}; TG=${5:?targets}; TABLES=${6:?tables}; TC=${7:?truth cache}
-    AVGCTL=${8:?avg control}; OUT=${9:?out dir}; CHROMS=${10:?chroms}; CAP=${11:-}
+    AVGCTL=${8:?avg control}; OUT=${9:?out dir}; CHROMS=${10:?chroms}; CAP=${11:-cap}; ANCHOR=${12:-}
     set +eu
     source /etc/profile >/dev/null 2>&1
     module load StdEnv/2023 python/3.11 scipy-stack || exit 3
@@ -60,7 +60,8 @@ case "$MODE" in
     mkdir -p "$OUT"
     python -m tools.t434.single score --store "$STORE" --sources "$SRC" --targets "$TG" \
       --task-id "$TASK" --tables "$TABLES" --truth-cache "$TC" --avg-ctl "$AVGCTL" \
-      --chroms "$CHROMS" --out "$OUT" ${CAP:+--no-tag-cap} ;;
+      --chroms "$CHROMS" --out "$OUT" $([ "$CAP" != notagcap ] || echo --no-tag-cap) \
+      ${ANCHOR:+--anchor-root "$ANCHOR"} ;;
   fork)
     CFG=${3:?config}; TABLES=${4:?tables}; ROOT=${5:?branch run root}; SEEDS=${6:?seeds a,b,c}
     SOUP=${7:?soup run dir}
