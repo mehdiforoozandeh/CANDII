@@ -107,3 +107,48 @@ class WeightAverager:
 
     def load(self, st: dict) -> None:
         self.ema, self.swa, self.swa_n = dict(st["ema"]), st["swa"], int(st["swa_n"])
+
+
+def soup(ckpt_paths: list, out_dir) -> dict:
+    """The uniform average of several checkpoints of ONE architecture (a "soup"): float tensors are
+    averaged, every other tensor must be equal in all members and is copied. Meant for runs that
+    share most of their training (branches started with `init_from` from one checkpoint); weights
+    of unrelated runs do not average to a useful model. Writes `<out_dir>/ckpt.pt` (the pinned
+    dict; config, tables_sha256 and git_sha of the first member; windows_seen = the members' sum)
+    and returns it."""
+    from pathlib import Path
+    cks = [torch.load(Path(p), map_location="cpu", weights_only=False) for p in ckpt_paths]
+    if len(cks) < 2:
+        raise ValueError("soup: want at least 2 checkpoints")
+    first = cks[0]
+    sd = {}
+    for k, v in first["state_dict"].items():
+        vs = [c["state_dict"][k] for c in cks]
+        if any(x.shape != v.shape for x in vs):
+            raise ValueError(f"soup: {k} differs in shape between the members")
+        if v.is_floating_point():
+            sd[k] = torch.stack([x.double() for x in vs]).mean(0).to(v.dtype)
+        else:
+            if any(not torch.equal(x, v) for x in vs):
+                raise ValueError(f"soup: the non-float tensor {k} differs between the members")
+            sd[k] = v.clone()
+    if any(set(c["state_dict"]) != set(sd) or c["param_count"] != first["param_count"]
+           or c["tables_sha256"] != first["tables_sha256"] for c in cks):
+        raise ValueError("soup: the members differ in keys, parameter count or tables")
+    ck = dict(first, state_dict=sd, windows_seen=int(sum(c["windows_seen"] for c in cks)))
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    tmp = out / "ckpt.pt.tmp"
+    torch.save(ck, tmp)
+    tmp.replace(out / "ckpt.pt")
+    return ck
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="uniform average of checkpoints (soup)")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("ckpts", nargs="+")
+    a = ap.parse_args()
+    ck = soup(a.ckpts, a.out)
+    print(f"soup of {len(a.ckpts)} checkpoints -> {a.out}/ckpt.pt ({ck['param_count']} parameters)")

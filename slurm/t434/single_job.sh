@@ -10,10 +10,14 @@
 #   single_job.sh score <kit> <store> <sources.tsv> <targets.tsv> <tables> <truth cache> \
 #                       <avg control h5> <out dir> <chroms> [notagcap]
 #       array task i = row i of targets.tsv: `tools.t434.single score` (scorer env, no torch).
+#   single_job.sh fork <kit> <config> <tables> <branch run root> <seeds a,b,c> <soup run dir>
+#       trains one branch per seed (slurm/minicandi/train.sh; the config's `init_from` names the
+#       shared start), then averages the branches' weights (tools/minicandi/weight_average.py soup)
+#       into <soup run dir>/ckpt.pt.
 #SBATCH --account=def-maxwl
 #SBATCH --gres=none
 set -euo pipefail
-MODE=${1:?mode core|score}
+MODE=${1:?mode core|score|fork}
 KIT=${2:?kit}
 TASK=${SLURM_ARRAY_TASK_ID:-0}
 echo "=== t434 single $MODE job ${SLURM_JOB_ID:-local} task $TASK host=$(hostname) $(date -u)"
@@ -57,6 +61,19 @@ case "$MODE" in
     python -m tools.t434.single score --store "$STORE" --sources "$SRC" --targets "$TG" \
       --task-id "$TASK" --tables "$TABLES" --truth-cache "$TC" --avg-ctl "$AVGCTL" \
       --chroms "$CHROMS" --out "$OUT" ${CAP:+--no-tag-cap} ;;
-  *) echo "mode must be core or score" >&2; exit 2 ;;
+  fork)
+    CFG=${3:?config}; TABLES=${4:?tables}; ROOT=${5:?branch run root}; SEEDS=${6:?seeds a,b,c}
+    SOUP=${7:?soup run dir}
+    CK=()
+    for s in ${SEEDS//,/ }; do
+      bash "$KIT/slurm/minicandi/train.sh" "$KIT" "$CFG" "$TABLES" "$s" "$ROOT/seed$s" cpu
+      [ -e "$ROOT/seed$s/DONE" ] || { echo "branch seed $s did not finish" >&2; exit 1; }
+      CK+=("$ROOT/seed$s/ckpt.pt")
+    done
+    source "$SLURM_TMPDIR/venv/bin/activate"
+    cd "$KIT"
+    source "$KIT/slurm/_kit_pin.sh"
+    python tools/minicandi/weight_average.py --out "$SOUP" "${CK[@]}" ;;
+  *) echo "mode must be core, score or fork" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"

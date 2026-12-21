@@ -9,6 +9,10 @@
 #   submit_single.sh core <name> <run> <seed> <variant|raw> <targets file> <chroms> <array> <time> [dep job name]
 #       single_job.sh core, 2 CPUs per task. <variant> is a folder of <run dir>/avg; the model is
 #       read through the link $R/runs/<run>.<variant>/seed<seed>, made here.
+#   submit_single.sh fork <name> <base seed> <time> [dep job name]
+#       single_job.sh fork: three branches of sg_base seed <base seed> (config sg_fork_b<seed>),
+#       then their weight average -> $R/runs/sg_fork.soup/seed<base seed>
+#   submit_single.sh corerun <name> <run dir> <targets file> <chroms> <array> <time> [dep job name]
 #   submit_single.sh score <name> <store> <sources file> <targets file> <tables> <avg control> \
 #                    <out dir> <chroms> <array> <time> [dep job names, comma separated: afterany]
 # ssh exit 69 or 255: the tunnel is down; run `hpc up fir`, then rerun.
@@ -102,5 +106,17 @@ case "$MODE" in
     DEP=${12:-}; FLAG=${13:-}
     submit "$NAME" "$ARR" 3 12000M "$TL" "$([ -z "$DEP" ] || deps afterany "$DEP")" "$R/logs/%x_%A_%a.out" -- \
       "$KIT/slurm/t434/single_job.sh score $KIT $STORE $SRC $TG $TB $TC $AVGCTL $OUT $CHROMS $FLAG" ;;
-  *) echo "mode must be kit, train, core or score" >&2; exit 2 ;;
+  fork)
+    NAME=${2:?name}; B=${3:?base seed}; TL=${4:?time}; DEP=${5:-}
+    CFG=$KIT/tools/minicandi/configs/t434/next_single/sg_fork_b$B.json
+    remote "mkdir -p $R/runs/sg_fork_b$B && test -s $CFG"
+    submit "$NAME" - 12 48000M "$TL" "$([ -z "$DEP" ] || deps afterok "$DEP")" "$R/logs/%x_%j.out" -- \
+      "$KIT/slurm/t434/single_job.sh fork $KIT $CFG $TABLES $R/runs/sg_fork_b$B 10,11,12 $R/runs/sg_fork.soup/seed$B" ;;
+  corerun)   # core on an explicit run dir <...>/<run>/seed<k> (no variant link)
+    NAME=${2:?name}; RD=${3:?run dir}; TG=${4:?targets}; CHROMS=${5:?chroms}; ARR=${6:?array}
+    TL=${7:?time}; DEP=${8:-}
+    STORE=$R/cores; [ "$CHROMS" = chr1,chr8,chr21 ] || STORE=$R/cores_${CHROMS//,/_}
+    submit "$NAME" "$ARR" 2 8000M "$TL" "$([ -z "$DEP" ] || deps afterok "$DEP")" "$R/logs/%x_%A_%a.out" -- \
+      "$KIT/slurm/t434/single_job.sh core $KIT $RD $TG $STORE $TABLES $EV $CHROMS" ;;
+  *) echo "mode must be kit, train, core, corerun, fork or score" >&2; exit 2 ;;
 esac

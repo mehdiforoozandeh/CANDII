@@ -104,3 +104,28 @@ def test_resume_gives_the_same_averages(tables, tmp_path):
         a = torch.load(tmp_path / "one" / "avg" / n / "ckpt.pt", weights_only=False)["state_dict"]
         b = torch.load(tmp_path / "two" / "avg" / n / "ckpt.pt", weights_only=False)["state_dict"]
         assert all(torch.equal(a[k], b[k]) for k in a), n
+
+
+def test_soup_averages_floats_and_refuses_mismatches(tables, tmp_path):
+    from minicandi.weight_average import soup
+    cfg = dict(SMALL, weight_average={"snapshots": [0.5]})
+    T.train(dict(cfg), tables, 0, tmp_path / "base")
+    start = tmp_path / "base" / "avg" / "snap_0.5" / "ckpt.pt"
+    for s in (10, 11):
+        T.train(dict(SMALL, windows_seen=8, init_from=str(start)), tables, s, tmp_path / f"b{s}")
+    paths = [tmp_path / f"b{s}" / "ckpt.pt" for s in (10, 11)]
+    ck = soup(paths, tmp_path / "soup")
+    a, b = (torch.load(p, weights_only=False)["state_dict"] for p in paths)
+    assert any(not torch.equal(a[k], b[k]) for k in a)         # the branches diverged
+    for k, v in ck["state_dict"].items():
+        if v.is_floating_point():
+            assert torch.allclose(v, (a[k].double() + b[k].double()).div(2).to(v.dtype))
+    model, _ = R.load_run(tmp_path / "soup")
+    assert model.param_count() == ck["param_count"] and ck["windows_seen"] == 16
+    with pytest.raises(ValueError):
+        soup(paths[:1], tmp_path / "one")
+    bad = torch.load(paths[1], weights_only=False)
+    bad["tables_sha256"] = "x"
+    torch.save(bad, tmp_path / "bad.pt")
+    with pytest.raises(ValueError):
+        soup([paths[0], tmp_path / "bad.pt"], tmp_path / "bad")
