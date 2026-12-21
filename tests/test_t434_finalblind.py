@@ -119,7 +119,16 @@ def test_plan_reports_the_refusal_and_touches_nothing(box):
     core = next(ln for ln in p.stdout.splitlines() if "submit_core.sh" in ln)
     assert "STATS_TABLES=/scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34 " in core
     assert core.rstrip().endswith("submit_core.sh final_mm_nd_trainval_blindavg 0 blind all nibi blind2")
+    entry = next(ln for ln in p.stdout.splitlines() if "blind_job.sh" in ln and " entry " in ln)
+    assert "AVGCTL=/scratch/mforooz/t434/final/avg_control_v17.h5 sbatch" in entry
     untouched(box)
+
+
+def test_runall_moves_the_rebuilt_control_with_globus():
+    text = (ROOT / "cruxvault/results/t434/blind2/runall.sh").read_text()
+    assert "export AVGCTL=${AVGCTL:-/scratch/mforooz/t434/final/avg_control_v17.h5}" in text
+    assert 'globus_move avg_control "$AVGCTL"' in text
+    assert "t406/F3/avg_control.h5" not in text
 
 
 def test_run_goes_to_the_cluster_only_once_registered_and_pushed(box):

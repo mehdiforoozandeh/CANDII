@@ -53,6 +53,7 @@ export MMT=/scratch/mforooz/t434/final/runs/mm_tracks_eic_v1_7_acc34of34_nd.tsv
 TABLES=/scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34
 export STATS_TABLES=$TABLES
 export RIDGE_ENV="TABLES=$TABLES AVERAGE=/scratch/mforooz/t434_rebuild_v2/aux/eic_v1_7_acc34of34_average.h5"
+export AVGCTL=/scratch/mforooz/t434/final/avg_control_v17.h5   # control rebuilt on the new tables (D281)
 export RIDGE_TIME=2:00:00                    # as the validation ridge of the new tables
 export KIT_FIR=/project/def-maxwl/mforooz/onion_kit/$KITID_FIR
 AUX=/scratch/mforooz/t434/aux

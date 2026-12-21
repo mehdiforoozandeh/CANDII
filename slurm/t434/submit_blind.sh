@@ -234,7 +234,7 @@ do_mode() {
     entry)
       blind_guard
       [ -n "${DRY_RUN:-}" ] || rsync -a -e 'ssh -o BatchMode=yes' "$D/targets.tsv" "nibi:$W/targets.tsv"
-      submit nibi t434_${BN}_entry "0-$((NT - 1))%12" 4 16000M "$(param entry_time 1:30:00)" "LOOK=$LOOK" "$BJ" \
+      submit nibi t434_${BN}_entry "0-$((NT - 1))%12" 4 16000M "$(param entry_time 1:30:00)" "LOOK=$LOOK${AVGCTL:+ AVGCTL=$AVGCTL}" "$BJ" \
         $(after "t434_${BN}_blend") -- entry "$KIT" "$ENTRY" "$FUSED" "$VIEW"
       looks_update ;;
     collect)

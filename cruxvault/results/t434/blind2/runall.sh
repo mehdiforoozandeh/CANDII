@@ -64,7 +64,9 @@ TV_FIR=${TV_FIR:-$TV}                         # where Fir holds the trained seed
 BA=$O/runs_t434/${TVNAME}_blindavg
 AUX=/scratch/mforooz/t434/aux
 BAVG=$AUX/$BAVGNAME
-AVGCTL=/scratch/mforooz/t406/F3/avg_control.h5
+# class-average training control, rebuilt on tables eic_v1_7_acc34of34 (D281; Fir job 12318307).
+# Exported: submit_blind.sh passes it to blind_job.sh entry, whose default is the eic_v1_3 file.
+export AVGCTL=${AVGCTL:-/scratch/mforooz/t434/final/avg_control_v17.h5}
 TABLES_BLIND=/scratch/mforooz/t399/blind/tables/eic_v1_3_blind_t399_cap50M
 FREEZE=/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md
 W=/scratch/mforooz/t434/blind2
@@ -187,7 +189,7 @@ fi
 # P3 Globus (a person)
 miss=""
 remote nibi "test -s $BAVG" || miss="$miss fir:$BAVG (9.3 GB)"
-remote nibi "test -s $AVGCTL" || miss="$miss fir:$AVGCTL (12.6 GB)"
+remote nibi "test -s $AVGCTL" || miss="$miss fir:$AVGCTL (13.1 GB)"
 if [ -n "$miss" ]; then
   remote nibi "test -s $BAVG" || { remote fir "test -s $BAVG && test -s $BAVG.digest.json" || { echo "STOP: fir:$BAVG or its digest is missing" >&2; exit 1; }
     remote nibi "mkdir -p $AUX" >/dev/null; globus_move blind_average "$BAVG"; }
