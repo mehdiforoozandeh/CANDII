@@ -19,7 +19,7 @@
 #
 # Steps of one `run` pass, in order. Nothing here waits on a person once the looks are registered
 # and the freeze file names the three run copies (BLIND_REGISTRATION.md section 5).
-#   1 training   Fir: the three train+val jobs t434_final_tv_s<k> (final/JOBS.tsv) are COMPLETED
+#   1 training   Fir: the three train+val jobs t434_final_tv_s<k>[_r1] (final/JOBS.tsv) are COMPLETED
 #   2 ridge      Fir: submit_blind.sh blind2 ridge on kit T434AUDITFIX with TABLES and AVERAGE of
 #                the new tables (training rows only; 51 tasks)
 #   3 Average    Fir job t434_b2_avg_blind: the blind leave-one-cell-out Average of the new tables
@@ -98,7 +98,8 @@ order_check >&2 || die "the blind looks are not registered (cruxvault/results/t4
 
 # 1 training
 for s in 0 1 2; do
-  id=$(jobid "$TRAIN_LEDGER" t434_final_tv_s$s)
+  id=$(jobid "$TRAIN_LEDGER" t434_final_tv_s${s}_r1)   # the retry after the smoke fix, if recorded
+  [ -n "$id" ] || id=$(jobid "$TRAIN_LEDGER" t434_final_tv_s$s)
   [ -n "$id" ] || { echo "STOP: t434_final_tv_s$s is not in $TRAIN_LEDGER" >&2; exit 1; }
   st=$(state "$id")
   if live "$st"; then echo "PENDING training t434_final_tv_s$s ($id: $st)"; exit 0; fi

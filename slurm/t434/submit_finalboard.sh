@@ -136,16 +136,16 @@ dep() {
 # <env> is "K=V K=V" with no comma in a value (sbatch --export splits on commas; the values are
 # exported in the remote shell and --export=ALL carries them).
 submit() {
-  local ledger=$1 logs=$2 name=$3$SFX arr=$4 cpus=$5 mem=$6 tl=$7 envs=$8 deps=$9; shift 10
+  local ledger=$1 logs=$2 base=$3 name=$3$SFX arr=$4 cpus=$5 mem=$6 tl=$7 envs=$8 deps=$9; shift 10
   local have; have=$(awk -F'\t' -v k="$name" 'NR>1 && $1==k{print $3}' "$ledger" 2>/dev/null | tail -1 || true)
   if [ -n "$have" ]; then echo "$name: recorded $have, skip"; return 0; fi
   if [ -n "$SFX" ] && [ "$DRY" != 1 ]; then   # a rerun keeps an earlier job that is live or done
     local prev st
-    prev=$(awk -F'\t' -v k="$3" 'NR>1 && $1==k{print $3}' "$ledger" 2>/dev/null | tail -1 || true)
+    prev=$(awk -F'\t' -v k="$base" 'NR>1 && $1==k{print $3}' "$ledger" 2>/dev/null | tail -1 || true)
     if [ -n "$prev" ]; then
       st=$(remote "sacct -j $prev -X -n -P -o State" | awk '{print $1}' | sort -u | tr '\n' ' ')
       if [ -n "$st" ] && [ -z "$(echo "$st" | tr ' ' '\n' | grep -vE '^(PENDING|RUNNING|COMPLETED|)$')" ]; then
-        echo "$3: $prev is '$st', kept"; return 0
+        echo "$base: $prev is '$st', kept"; return 0
       fi
     fi
   fi
