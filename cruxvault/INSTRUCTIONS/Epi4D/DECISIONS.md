@@ -2,7 +2,7 @@
 title: Epi4D decision record, 2026-12-16
 kind: decision log
 created: 2026-12-16
-status: PI rulings 1 to 51 in force (ruling 44 changes the cutoff of ruling 36); the build started 2026-12-20 11:25 UTC (ruling 38 replaces ruling 31); rulings 31 to 38 and agent rows ap to bc were made for BUILD_PLAN.md
+status: PI rulings 1 to 52 in force (ruling 44 changes the cutoff of ruling 36); the build started 2026-12-20 11:25 UTC (ruling 38 replaces ruling 31); rulings 31 to 38 and agent rows ap to bc were made for BUILD_PLAN.md
 vision: "[[VISION]]"
 earlier_record: "[[BigDataSet-Dec01/DECISIONS]]"
 ---
@@ -68,6 +68,7 @@ Rows 1 to 7 are the first pass. Rows 8 to 10 followed the covariate, run-type an
 | 49 | control rule of ruling 34 under ruling 45 | the background-ratio part of the frozen control rule becomes a recorded score; a control pair passes on its Pearson part alone. The pilot's control check then reads 10 of 10 (as written it read 7 of 10, every fail a background ratio of 0.65 to 0.70, all three single-end runs of 49 to 51 bp) | apply ruling 45 (chosen); stop the build; apply and tag short single-end tracks | the band is the score ruling 45 found unreliable; every pair passed the Pearson part (r 0.63 to 0.88) | PI, 2026-12-20 | amends ruling 34 |
 | 50 | per-class QC rule of BUILD_PLAN.md section 8 | the per-class source-detection fail fraction is recorded and reported at each batch and in the final QC table; no class pauses | record only (chosen); re-base to 36%; keep 25% | ruling 33 keeps failing tracks with their scores, so a pause only delays them; the pilot measured 26.7% overall, POLR2A 57%, single-end 35% | PI, 2026-12-20 | BUILD_PLAN.md section 8 (class pause) |
 | 51 | the PI's old ENCODE data folder on Solar (/project/compbio-lab/encode_data: 2.1 TB, 1.07M files, 2024-2025, the old CANDI ENCODE corpus) | after the build: copy it to Nibi by Globus, pack it into a few archive files, store them on Fir /nearline, verify, then remove the Solar copy | after the build (chosen); keep it | frees 2.1 TB and 1.07M files of the shared lab quota on Solar; no full copy was found on Fir or Nibi, and Solar has no backups | PI, 2026-12-21 | none |
+| 52 | ENCODE downloads that miss the download deadline of ruling 42 (17 TB left at 2026-12-21 12:00 UTC; about 240 MB/s needed, 64 MB/s averaged) | keep downloading past 2026-12-22 08:00 UTC until every ENCODE measurement is fetched; the PI tells Max the ENCODE part lands late | keep going (chosen); stop at the deadline and record the rest as missing; ask Max first | loses no data; changes ruling 42 for the ENCODE stream only | PI, 2026-12-21 | 42 (ENCODE stream) |
 
 ## Agent decisions (logged, 2026-12-16; reversible)
 
