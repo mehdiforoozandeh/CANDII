@@ -222,8 +222,9 @@ def compare(ours, pub, chrom, blk):
         "max_pub": float(b.max()),
     }
     top = np.argsort(-np.abs(diff))[:TOP_K]
+    where = chrom if callable(chrom) else (lambda i: f"{chrom}:{i * BIN}-{(i + 1) * BIN}")
     out["top"] = ";".join(
-        f"{chrom}:{i * BIN}-{(i + 1) * BIN} pub={b[i]:.3f} ours={a[i]:.3f}"
+        f"{where(i)} pub={b[i]:.3f} ours={a[i]:.3f}"
         f"{' [blacklist]' if blk[i] else ''}" for i in top)
     return out
 
@@ -240,71 +241,141 @@ def pick_row(rows, track):
     return None
 
 
+def select_tracks(a, rows):
+    """Tracks to check: --tracks, else every track of --splits in the challenge's list, optionally
+    only those of --experiments; then this shard's share (--shard i/n, round robin)."""
+    if a.tracks:
+        tracks = a.tracks.split(",")
+    else:      # every track of the chosen splits in the challenge's own list, so a gap shows as a row
+        want = {"train": "training_data", "val": "validation_data", "blind": "blind_data"}
+        dt = {want[x] for x in a.splits.split(",")}
+        tracks = sorted(r["filename"] for r in read_tsv(a.named) if r["data_type"] in dt)
+    if a.experiments:
+        want = set(Path(a.experiments).read_text().split()) if Path(a.experiments).exists() \
+            else set(a.experiments.split(","))
+        nm = named_map(a.named)       # a track matches by its table row's experiment or its named one
+        tracks = [t for t in tracks if (pick_row(rows, t) or {}).get("experiment") in want
+                  or nm.get(t) in want]
+    if a.shard:
+        k, n = (int(x) for x in a.shard.split("/"))
+        tracks = tracks[k::n]
+    return tracks
+
+
+def named_map(path):
+    """EIC track -> the experiment the challenge's own table names (Additional file 5)."""
+    if not path or not Path(path).exists():
+        return {}
+    return {r["filename"]: r["experiment"] for r in read_tsv(path)}
+
+
 def pilot(a):
     t0 = time.time()
     tables = Path(a.tables)
     rows = read_tsv(tables / "measurements.tsv")
     by_id = {r["measurement_id"]: r for r in rows}
     ext = {r["measurement_id"]: r for r in read_tsv(tables / "ext.tsv")}
+    named = named_map(a.named)
+    chroms = a.chrom.split(",")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     res = []
-    for track in a.tracks.split(","):
+    for track in select_tracks(a, rows):
         ts = time.time()
         row = pick_row(rows, track)
         pubp = published_path(a.synapse, track, a.truth_dir)
         base = {"track": track, "chrom": a.chrom}
         if row is None or pubp is None:
-            res.append({**base, "route": "-", "status": f"missing row={row is not None} pub={pubp}"})
+            res.append({**base, "named_experiment": named.get(track, ""), "route": "-",
+                        "status": f"missing row={row is not None} pub={pubp}"})
             continue
-        pub = bin_bigwig(pubp, [a.chrom])[a.chrom]
-        cpath = h5_path(row["counts_path"])
-        t, attrs = read_chrom(cpath, a.chrom)
-        n = t.size
-        pub = pub[:n]
-        blk = load_blacklist(a.blacklist, a.chrom, n)
-        route = route_of(row["assay_class"])
-        n_t = float(attrs.get("depth_reads", row["depth_reads"]))
-        e = ext[row["measurement_id"]]
-        d = float(e["extsize"])
-        info = {**base, "measurement_id": row["measurement_id"], "experiment": row["experiment"],
-                "split": row["in_eic"], "assay": row["assay"], "assay_class": row["assay_class"],
-                "run_type": row["run_type"], "layer": row["layer"], "depth_reads": int(n_t),
-                "extsize": int(d), "ext_source": e["source"], "published": str(pubp)}
-        if a.depth_check:
-            gs = genome_sum(cpath)
-            info["depth_from_pileup"] = round(gs * BIN / d)      # sum(pileup) * 25 / d ~ N
-        ctl = n_c = d_c = None
-        routes = {}
-        if route == "chip":
-            cid = row["control_measurement_id"]
-            crow = by_id.get(cid)
-            if crow is not None:
-                ctl, cattrs = read_chrom(h5_path(crow["counts_path"]), a.chrom)
-                n_c = float(cattrs.get("depth_reads", crow["depth_reads"]))
-                d_c = float(ext[cid]["extsize"])
-                info.update(control=cid, control_depth_reads=int(n_c), control_extsize=int(d_c))
-            else:                      # blind testbed rows carry no control: signal route only
-                info["status"] = f"no control row ({cid or 'none'}): counts routes skipped"
-        if route != "chip" or ctl is not None:
-            routes["counts"] = counts_route(t, n_t, route, d, ctl, n_c, d_c)
-            routes["counts_cap50"] = counts_route(t, n_t, route, d, ctl, n_c, d_c, cap=CAP)
-        sig = Path(a.measurements) / row["measurement_id"] / "signal.h5"
-        if sig.exists():
-            routes["macs2_ours"] = read_chrom(sig, a.chrom)[0].astype(np.float64)
-        for name, y in routes.items():
-            res.append({**info, "route": name, "vs": "published", **compare(y, pub, a.chrom, blk)})
-        if "macs2_ours" in routes and "counts" in routes:   # how far the counts route is from our own base-resolution MACS2
-            res.append({**info, "route": "counts", "vs": "macs2_ours",
-                        **compare(routes["counts"], routes["macs2_ours"], a.chrom, blk)})
-        if a.save_arrays:
-            np.savez_compressed(out / f"{track}.{a.chrom}.npz", published=pub.astype(np.float32),
-                                **{k: v.astype(np.float32) for k, v in routes.items()})
+        try:
+            res.extend(one_track(a, track, row, pubp, by_id, ext, named, chroms, base, out))
+        except Exception as exc:  # noqa: BLE001 - one bad track must not hide the others
+            res.append({**base, "measurement_id": row["measurement_id"], "route": "-",
+                        "status": f"error: {type(exc).__name__}: {exc}"})
         for r in res:
             if r.get("track") == track:
                 r["seconds"] = round(time.time() - ts, 1)
         print(f"[{time.time() - t0:7.1f}s] {track} {row['measurement_id']} done", flush=True)
     write_rows(res, out / f"pilot.{a.tag}.tsv")
+
+
+def one_track(a, track, row, pubp, by_id, ext, named, chroms, base, out):
+    pubs = bin_bigwig(pubp, chroms)
+    cpath = h5_path(row["counts_path"])
+    route = route_of(row["assay_class"])
+    e = ext[row["measurement_id"]]
+    d = float(e["extsize"])
+    have_counts = Path(cpath).exists()     # a cluster without the count store still scores macs2_ours
+    attrs = read_chrom(cpath, chroms[0])[1] if have_counts else {}
+    n_t = float(attrs.get("depth_reads", row["depth_reads"]))
+    info = {**base, "measurement_id": row["measurement_id"], "experiment": row["experiment"],
+            "named_experiment": named.get(track, ""),
+            "is_named": int(named.get(track, "") == row["experiment"]) if named else "",
+            "split": row["in_eic"], "assay": row["assay"], "assay_class": row["assay_class"],
+            "run_type": row["run_type"], "layer": row["layer"], "depth_reads": int(n_t),
+            "extsize": int(d), "ext_source": e["source"], "published": str(pubp)}
+    if not have_counts:
+        info["status"] = f"no counts file here ({cpath}): counts routes skipped"
+    if a.depth_check and have_counts:
+        info["depth_from_pileup"] = round(genome_sum(cpath) * BIN / d)   # sum(pileup) * 25 / d ~ N
+    crow = None
+    if route == "chip":
+        cid = row["control_measurement_id"]
+        crow = by_id.get(cid)
+        if crow is not None:
+            n_c = float(read_chrom(h5_path(crow["counts_path"]), chroms[0])[1].get(
+                "depth_reads", crow["depth_reads"]))
+            d_c = float(ext[cid]["extsize"])
+            info.update(control=cid, control_depth_reads=int(n_c), control_extsize=int(d_c))
+        else:                          # blind testbed rows carry no control: signal route only
+            info["status"] = f"no control row ({cid or 'none'}): counts routes skipped"
+    sig = Path(a.measurements) / row["measurement_id"] / "signal.h5"
+    parts, pubc, blks, labels = {}, [], [], []
+    sig_ok = sig.exists()
+    for ch in chroms:
+        t = read_chrom(cpath, ch)[0] if have_counts else None
+        n = t.size if have_counts else read_chrom(sig, ch)[0].size
+        pubc.append(pubs[ch][:n])
+        blks.append(load_blacklist(a.blacklist, ch, n))
+        labels.append((ch, n))
+        r = {}
+        if have_counts and (route != "chip" or crow is not None):
+            ctl = read_chrom(h5_path(crow["counts_path"]), ch)[0] if crow is not None else None
+            kw = dict(ctl=ctl, n_c=n_c, d_c=d_c) if crow is not None else {}
+            r["counts"] = counts_route(t, n_t, route, d, **kw)
+            r["counts_cap50"] = counts_route(t, n_t, route, d, cap=CAP, **kw)
+        if sig_ok:
+            r["macs2_ours"] = read_chrom(sig, ch)[0].astype(np.float64)[:n]
+        for k, v in r.items():
+            parts.setdefault(k, []).append(v)
+    pub = np.concatenate(pubc)
+    blk = np.concatenate(blks)
+    routes = {k: np.concatenate(v) for k, v in parts.items() if len(v) == len(chroms)}
+    loc = Locator(labels)
+    res = [{**info, "route": name, "vs": "published", **compare(y, pub, loc, blk)}
+           for name, y in routes.items()]
+    if "macs2_ours" in routes and "counts" in routes:   # the counts route against our own MACS2
+        res.append({**info, "route": "counts", "vs": "macs2_ours",
+                    **compare(routes["counts"], routes["macs2_ours"], loc, blk)})
+    if a.save_arrays:
+        np.savez_compressed(out / f"{track}.{'_'.join(chroms)}.npz", published=pub.astype(np.float32),
+                            **{k: v.astype(np.float32) for k, v in routes.items()})
+    return res
+
+
+class Locator:
+    """Maps an index of chromosomes concatenated in order to 'chrom:start-end'."""
+
+    def __init__(self, labels):
+        self.names = [c for c, _ in labels]
+        self.starts = np.cumsum([0] + [n for _, n in labels])
+
+    def __call__(self, i):
+        k = int(np.searchsorted(self.starts, i, side="right") - 1)
+        j = int(i - self.starts[k])
+        return f"{self.names[k]}:{j * BIN}-{(j + 1) * BIN}"
 
 
 def write_rows(res, path):
@@ -471,6 +542,56 @@ def screen(a):
     write_rows(res, out / f"screen.{a.tag}.tsv")
 
 
+# ---------------------------------------------------------------------------------- summarize
+def summarize(a):
+    """One row per track from pilot tsvs: the counts route against the published track (our own
+    MACS2 where no counts route ran), the named-experiment check, and a flag with a first cause."""
+    rows = [r for f in a.inputs for r in read_tsv(f)]
+    fl = {}
+    for f in a.fraglen:            # pooled first: one ENCODE3/ENCODE4 value per measurement
+        for r in read_tsv(f):
+            fl.setdefault(r["measurement_id"], r)
+    out = []
+    for track in dict.fromkeys(r["track"] for r in rows):
+        rs = [r for r in rows if r["track"] == track]
+        pick = next((r for r in rs if r["route"] == "counts" and r.get("vs") == "published"), None) \
+            or next((r for r in rs if r["route"] == "macs2_ours" and r.get("vs") == "published"), None)
+        if pick is None:
+            out.append({"track": track, "named_experiment": rs[0].get("named_experiment", ""),
+                        "route": "-", "status": rs[0].get("status", "")})
+            continue
+        o = {k: pick.get(k, "") for k in ("track", "split", "assay", "assay_class", "layer", "run_type",
+                                         "experiment", "named_experiment", "is_named", "measurement_id")}
+        o["route"] = pick["route"]
+        for k in ("pearson", "spearman", "pearson_scored", "mean_ratio", "exact_frac"):
+            o[k] = float(pick[k]) if pick.get(k) else float("nan")
+        o["depth_reads"] = int(pick["depth_reads"]) if pick.get("depth_reads") else ""
+        o["extsize"] = pick.get("extsize", "")
+        f = fl.get(pick["measurement_id"], {})
+        e3 = f.get("encode3") or f.get("frag_len_encode3") or ""
+        e4 = f.get("encode4") or f.get("frag_len_encode4") or ""
+        o["fraglen_encode3"], o["fraglen_encode4"] = e3, e4
+        why = []
+        if o["pearson"] < a.threshold:
+            top = pick.get("top", "")
+            if pick["assay_class"].startswith(("narrow", "broad")) and e3 and o["extsize"] \
+                    and abs(float(e3) - float(o["extsize"])) > 5:
+                why.append(f"fragment length: ours {o['extsize']} vs ENCODE3 {e3}")
+            if o["pearson_scored"] - o["pearson"] > 0.05 or top.split(";")[0].endswith("[blacklist]"):
+                why.append(f"repeat pileup: Pearson {o['pearson_scored']:.3f} with the blacklist removed")
+            if o["depth_reads"] and o["depth_reads"] > 50e6:
+                why.append(f"subsample: {o['depth_reads'] / 1e6:.0f} M reads > 50 M cap")
+            if o["is_named"] == "0":
+                why.append("not the named experiment")
+            o["flag"] = "; ".join(why) or "unexplained"
+            o["top"] = ";".join(top.split(";")[:3])
+        else:
+            o["flag"] = ""
+        o["status"] = pick.get("status", "")
+        out.append(o)
+    write_rows(out, Path(a.out))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -479,8 +600,13 @@ def main(argv=None):
     q.add_argument("--synapse", required=True)
     q.add_argument("--truth-dir", default=None, help="read <track>.bigwig here instead (blind se truth)")
     q.add_argument("--measurements", required=True, help="root holding <id>/signal.h5")
-    q.add_argument("--tracks", required=True)
-    q.add_argument("--chrom", default="chr21")
+    q.add_argument("--tracks", default=None, help="comma list; default: every EIC track (--splits)")
+    q.add_argument("--splits", default="train,val,blind")
+    q.add_argument("--experiments", default=None, help="file or comma list: only these experiments")
+    q.add_argument("--shard", default=None, help="i/n: this task's round-robin share of the tracks")
+    q.add_argument("--named", default=str(HERE / "eic_published_accessions.tsv"),
+                   help="the challenge's track table (Additional file 5)")
+    q.add_argument("--chrom", default="chr21", help="one or a comma list, scored concatenated")
     q.add_argument("--blacklist", default=str(HERE / "hg38.blacklist.bed.gz"))
     q.add_argument("--depth-check", action="store_true", help="re-derive N from the genome-wide pileup")
     q.add_argument("--save-arrays", action="store_true")
@@ -504,6 +630,12 @@ def main(argv=None):
     q.add_argument("--tag", default="run")
     q.add_argument("--out", required=True)
     q.set_defaults(fn=screen)
+    q = sub.add_parser("summarize")
+    q.add_argument("inputs", nargs="+", help="pilot tsvs")
+    q.add_argument("--fraglen", nargs="*", default=[], help="eic_audit fraglen tables")
+    q.add_argument("--threshold", type=float, default=0.8)
+    q.add_argument("--out", required=True)
+    q.set_defaults(fn=summarize)
     a = p.parse_args(argv)
     a.fn(a)
 
