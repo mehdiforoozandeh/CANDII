@@ -26,7 +26,7 @@
  "train_halves": "pairs",
  "average_h5": "/scratch/mforooz/t434/aux/eic_v1_7_acc34of34_nd_trainval_average.h5",
  "model_file": "tools/minicandi/mm_head.py",
- "mm_track_table": "/project/def-maxwl/mforooz/ONION/runs_t434/mm_tracks_eic_v1_7_acc34of34_nd.tsv",
+ "mm_track_table": "/scratch/mforooz/t434/final/runs/mm_tracks_eic_v1_7_acc34of34_nd.tsv",
  "mm_ref_extsize": 150.0,
  "mm_dist": "gamma",
  "mm_size_rule": "moment",
