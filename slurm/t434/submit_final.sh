@@ -22,7 +22,7 @@
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/T434AUDITFIX   # training code identical to the branch, 162 of 162 files by md5; /project is at its file limit
+KIT=/scratch/mforooz/t434/final/kit_T434F2   # copy of T434AUDITFIX + the smoke fix (final_smoke.py, nd_views.py); /project is at its file limit
 O=/project/def-maxwl/mforooz/ONION
 T13=/scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34   # complete EIC dataset, D270
 RUNS=/scratch/mforooz/t434/final/runs   # not /project: its group file limit is full (4,999K of 5,000K)
@@ -45,6 +45,8 @@ COMMON="--account=def-maxwl --parsable --exclude=$EXCL --nice=100 --gres=none --
 JOBS=$REPO/cruxvault/results/t434/final/JOBS.tsv
 PY=(env PYTHONPATH="$REPO/src" /Users/mforooz/miniforge3/envs/candii/bin/python)
 DRY=${DRY_RUN:-0}
+SFX=${NAME_SUFFIX:-}   # _r1: retry after the smoke 12307206 failed on two eic_v1_3 expectations
+T17SHA=00b1d61e53d75f2a874d32907cffdfdcc5cdf0aa5e318157d265b10d2a4f7f60   # tables_sha256 of eic_v1_7_acc34of34
 
 remote() {
   local rc=0
@@ -104,16 +106,16 @@ submit t434_final_avg_to 3 3:00:00 12000M 9 "" "$LOGS/%x_%j.out" \
 submit t434_final_avg_tv 3 3:00:00 12000M 9 "" "$LOGS/%x_%j.out" \
   "$AVJ 'build --tables $T13 --config $CFG_TV --out $AVG_TV' 'digest --average $AVG_TV --out $AVG_TV.digest.json' 'check --tables $T13 --config $CFG_TV --mode train --average $AVG_TV --out $AUX/rolecheck_v17_nd_trainval_average.tsv'"
 # (blind Average deferred; see header)
-submit t434_final_smoke 2 1:00:00 8000M 2 "$(dep t434_final_avg_to t434_final_avg_tv)" "$LOGS/%x_%j.out" \
-  "$KIT/slurm/onion_kit/run.sh $KIT tools/t434/nd_views.py smoke --kit $KIT --tables $T13 --to-config $CFG_TO --tv-config $CFG_TV --base-run $BASE_RUN --track-table $TT --out $RUNS/final_smoke"
-SM=$(dep t434_final_smoke)
+submit t434_final_smoke$SFX 2 1:00:00 8000M 2 "$(dep t434_final_avg_to t434_final_avg_tv)" "$LOGS/%x_%j.out" \
+  "$KIT/slurm/onion_kit/run.sh $KIT tools/t434/nd_views.py smoke --kit $KIT --tables $T13 --to-config $CFG_TO --tv-config $CFG_TV --base-run $BASE_RUN --track-table $TT --out $RUNS/final_smoke$SFX --want-to 31 --want-tv 34 --expect-tables-sha256 $T17SHA"
+SM=$(dep t434_final_smoke$SFX)
 for s in 0 1 2; do
   OUT=$RUNS/final_mm_nd_trainonly/seed$s
-  submit t434_final_to_s$s 12 16:00:00 48000M 88 "$SM" "$OUT/train_%j.out" \
+  submit t434_final_to_s$s$SFX 12 16:00:00 48000M 88 "$SM" "$OUT/train_%j.out" \
     "$KIT/slurm/minicandi/train.sh $KIT $CFG_TO $T13 $s $OUT cpu"
 done
 for s in 0 1 2; do
   OUT=$RUNS/final_mm_nd_trainval/seed$s
-  submit t434_final_tv_s$s 12 16:00:00 48000M 88 "$SM" "$OUT/train_%j.out" \
+  submit t434_final_tv_s$s$SFX 12 16:00:00 48000M 88 "$SM" "$OUT/train_%j.out" \
     "$KIT/slurm/minicandi/train.sh $KIT $CFG_TV $T13 $s $OUT cpu"
 done
