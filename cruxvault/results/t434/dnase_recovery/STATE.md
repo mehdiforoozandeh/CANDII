@@ -940,3 +940,13 @@ audits our alignment against ENCODE's. No views build reads them until the coord
   recorded here as replicate-1-only. Views build: stage 30863696, build 30863697 (6 h; gate
   23206.8 + 120 = 23326.8 of 28000). Fir holds the same six replicate-1-only directories; they
   move aside there before the new ones are copied.
+
+## 2026-12-21 02:40 UTC: C24M02 views build
+
+The coordinator cancelled 30817556_113 (13 h 26 min). Its run dir was renamed to
+`work/ENCSR921NMD/base.cancelled_30817556` (kept). The staged 2018 files moved in from
+`work_fetch/`. align_views.py deployed to the Nibi kit T434C23b (md5 10b193ad..., equal to the
+branch; it carries the run_notes `substitution` key, the published fragment length rule and
+DNase nodedup from the filtered file). Views build: stage 30863844, build 30863845, 3 days;
+gate 17133.9 + 1176 = 18309.9 of 28000. If the mapq0 step runs out of memory, one resubmission
+with a larger Picard heap (coordinator ruling).
