@@ -145,6 +145,8 @@ NEW=$R/tables/$NAME
   --out $NEW --dropped-tsv $R/tables/dropped_controls.tsv || exit 1
 python -m tools.t406.filter_controls verify --base $R/tables/eic_v1_5r --out $NEW || exit 1
 python3 $R/row_provenance.py $NEW > $NEW/row_provenance.tsv || exit 1
+# every ext.tsv row must name the shift and extsize its counts.h5 was counted at (h5 attributes)
+python3 $R/e3_apply.py verify $NEW || { echo "EXT CHECK FAILED"; exit 1; }
 
 step "7 check_dataset, against the current production head"
 [ -e $R/genome ] || ln -s $O/genome $R/genome

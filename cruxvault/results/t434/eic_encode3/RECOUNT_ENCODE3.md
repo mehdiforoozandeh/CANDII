@@ -53,3 +53,9 @@ The same tool, route and mask were used as in the full pass (`../eic_verify/pilo
 - Over the 92 tracks, the size of the Pearson change correlates with the size of the length change (r = 0.81). The largest gains are where ENCODE4 and ENCODE3 differ most, for example C17M21 (435 to 108 bp, 0.832 to 0.975) and C18M23 (282 to 90 bp, 0.533 to 0.807).
 - One track fell by more than 0.05: C25M22 (ENCSR539TKY), from 0.967 to 0.842. The fragment length did not cause the drop. The two runs read different reads. The full pass scored the replicate-1-only counts (18.1 M reads, measurements_ext_t403). The new run scored the two-replicate rebuild (25.7 M reads). A control run on the two-replicate reads at the ENCODE4 length (260 bp) gave 0.843 (Fir 12183718). So the published C25M22 track matches replicate 1 alone much better than both replicates.
 - Without C25M22, 19 of 91 tracks fell, and only 1 fell by more than 0.02.
+
+## The control ENCSR720GSE: its length now (2026-12-21)
+- `check.tsv` and `side_encode3.tsv` are the D260 record. Their 8 ENCSR720GSE rows show 208 bp. D263 set 204 bp, and D265 set 209 bp (2087/10 = 208.7). The current record is `side_encode3_d265.tsv`.
+- The counts in Fir `measurements_ext_e3/ENCSR720GSE.*` were made at 209 bp by Fir 12195752 (02:26-02:29 MST). The tables use them.
+- Three reads of the counts agreed on 209 bp. First, the h5 attribute `ext_extsize` is 209 in all 8 files. Second, the counts' sha256 values equal the final table's. Third, the summed counts give the length directly: pooled base sum 984,888,155 / 117,808,925 fragments x 25 bp = 209.001. The superseded 208 bp counts (`measurements_superseded/ext_e3_replaced_by_D263`) give 980,175,354 / 117,808,925 x 25 = 208.001.
+- A scan of `eic_v1_7_acc34of34` found that all 2,771 rows of `ext.tsv` agree with the `ext_shift` and `ext_extsize` attributes of the counts.h5 each row points to.

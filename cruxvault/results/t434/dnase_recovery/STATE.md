@@ -1151,3 +1151,15 @@ nodedup arms of ENCSR083STA, 184LMY, 489NAM and 521AIV are in the same archive (
   (14,845.3 of 28,000 committed). Output goes to `/scratch/mforooz/t434/ext80/store`.
 - Next: 45/45 overlap gates, Globus into Fir `measurements_ext_audit`, chk.py, move the final
   tables to run3_aside/, gate 72, rerun the chain once as t434_eic_rebuild_v2d.
+
+## 2026-12-21 17:30: the control's 209 bp check, and a harder extsize guard
+- The coordinator reported that the 8 ENCSR720GSE rows say 209 bp in ext.tsv but point at 208 bp counts.
+  The claim did not hold. The counts were made at 209 bp: Fir 12195752, the h5 `ext_extsize` attribute, sha256 equal
+  to the final table's, and summed counts / fragments x 25 = 209.001 (the superseded 208 bp dirs give 208.001).
+  The likely source of the claim is the stale D260 rows in `eic_encode3/check.tsv` (208); RECOUNT_ENCODE3.md now says so.
+- All 2,771 rows of eic_v1_7_acc34of34 ext.tsv agree with their counts.h5 attributes.
+- The guard was still weak: `e3_apply.py link` compared only provenance.json's declared extsize.
+  It now also requires (1) the counts.h5 sha256 to equal its provenance's, and (2) the counts.h5
+  `ext_shift`/`ext_extsize` attributes to equal the merged table's row. A new `verify` subcommand checks every
+  ext.tsv row against its counts.h5 attributes; the chain runs it at stage 6 as a hard gate.
+  Test: tests/test_t434_e3_apply.py (6 pass; the old guard fails the 2 new link tests).
