@@ -20,8 +20,10 @@ for p in glob.glob(sys.argv[1]+"/*/meta.json"):
     except Exception: continue
     if f is not None: print(os.path.basename(os.path.dirname(p))+"\t"+str(f)+"\t"+sys.argv[2])'
 ssh -o BatchMode=yes fir "python3 -c '$PYC' /scratch/mforooz/epi4d_build/encode/store_p3 fir_p3; python3 -c '$PYC' /scratch/mforooz/epi4d_build/encode/store fir" > "$TMP/fir.tsv"
-ssh -o BatchMode=yes nibi "python3 -c '$PYC' /scratch/mforooz/epi4d_build/encode/store nibi" > "$TMP/nibi.tsv"
-ssh -o BatchMode=yes solar "python3 -c '$PYC' /project/compbio-lab/mfa76/epi4d_build/encode/store solar" > "$TMP/solar.tsv"
+# Nibi also holds the Solar store (Globus copy, 2026-12-21; Solar copy removed) and the Fir
+# stores moved off Fir /scratch (encode_from_fir); see configs/epi4d_build/encode/store_locations.tsv
+ssh -o BatchMode=yes nibi "python3 -c '$PYC' /scratch/mforooz/epi4d_build/encode/store nibi; python3 -c '$PYC' /scratch/mforooz/epi4d_build/from_solar/encode_store solar_on_nibi; python3 -c '$PYC' /scratch/mforooz/epi4d_build/encode_from_fir/store fir_on_nibi" > "$TMP/nibi.tsv"
+: > "$TMP/solar.tsv"
 # one row per measurement, store_p3 first
 { printf 'measurement_id\tfraglen\tcluster\n'; cat "$TMP"/fir.tsv "$TMP"/nibi.tsv "$TMP"/solar.tsv | awk -F'\t' '!s[$1]++'; } > "$TMP/fraglens.tsv"
 R=/scratch/mforooz/epi4d_build/encode
@@ -72,3 +74,12 @@ cp "$TMP/fraglens.tsv" "$E/p2_fraglens.tsv"
 ssh -o BatchMode=yes fir "R=$R; K=\$(ls -td \$R/code/*/ | head -1); K=\${K%/}; module load python/3.10 >/dev/null 2>&1
   python3 \$K/tools/epi4d_build/pool_queue.py --kit \$K --root \$R --out \$R/pool/queue.tsv
   python3 \$K/tools/epi4d_build/encode_pool.py status --queue \$R/pool/queue.tsv --pool \$R/pool"
+# Fir /scratch space (stop rule: no new download below 1.5 TB free): finish the Globus moves of
+# done store directories to Nibi, then pause the fetch pool below 2.5 TB free and resume above 3.0
+# TB free (lfs quota of the group, decimal TB; the quota is 19 TiB = 20.89 TB)
+python3 "$REPO/tools/epi4d_build/move_store.py" || true
+ssh -o BatchMode=yes fir "R=$R; used=\$(lfs quota -g \$USER /scratch | tail -1 | awk '{print \$2}')
+  free=\$(python3 -c \"print(round(20.89 - \$used * 1024 / 1e12, 2))\")
+  if python3 -c \"import sys; sys.exit(0 if \$free < 2.5 else 1)\"; then touch \$R/pool/PAUSE_FETCH; echo \"fir free \$free TB: fetch paused\";
+  elif python3 -c \"import sys; sys.exit(0 if \$free > 3.0 else 1)\"; then rm -f \$R/pool/PAUSE_FETCH; echo \"fir free \$free TB: fetch running\";
+  else echo \"fir free \$free TB: fetch state unchanged\"; fi"
