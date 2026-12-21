@@ -1016,3 +1016,5 @@ base built from it keeps them. DECISION: I cancelled the C02M02 views build 3087
 still PENDING (it never started), so no base was built from an unchecked file. Job 30870905:
 (a) MarkDuplicates on ENCFF730MFU, (b) the merged parents through the full filter with duplicate
 marking, counting non-duplicate records. Gate 18034.6 + 384 = 18418.6 of 28000.
+
+Resubmitted as 30870919 (30870905 cancelled while pending) so task (a) KEEPS its marked BAM as rep1.filtered.dupmarked_here.bam.
