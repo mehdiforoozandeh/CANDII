@@ -23,7 +23,7 @@ python -m venv --system-site-packages "$SLURM_TMPDIR/venv"; source "$SLURM_TMPDI
 pip install --no-index -q h5py
 # len  view-store  control-dir
 CONF="210 $D/c25m22_210 $D/store/ENCSR720GSE.pooled.uniform.base 204
-248 $D/c25m22_248 /scratch/mforooz/onion/measurements_ext_e3/ENCSR720GSE.pooled.uniform.base 208
+248 $D/c25m22_248 /scratch/mforooz/onion/measurements_superseded/ext_e3_replaced_by_D263/ENCSR720GSE.pooled.uniform.base 208
 260 /scratch/mforooz/onion/measurements_ext_t403 HEAD 210"
 echo "$CONF" | while read -r L VS CTL CL; do
   for V in base depth0.125 depth0.25 depth0.50 mapq0 nodedup; do

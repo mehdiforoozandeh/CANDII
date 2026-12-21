@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=t434_d263_ctl204
+#SBATCH --job-name=t434_d263_ctl204b
 #SBATCH --account=def-maxwl
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=48000M
@@ -12,6 +12,7 @@
 set -uo pipefail
 KIT=/project/def-maxwl/mforooz/onion_kit/T434LHPO
 E3=/scratch/mforooz/t434_rebuild/encode3_d263
+set +u; module load python/3.10.13; set -u
 virtualenv --no-download "$SLURM_TMPDIR/venv" >/dev/null &&
   source "$SLURM_TMPDIR/venv/bin/activate" &&
   pip install -q --no-index --upgrade pip &&
