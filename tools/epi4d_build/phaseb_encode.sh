@@ -86,3 +86,13 @@ ssh -o BatchMode=yes fir "R=$R; used=\$(lfs quota -g \$USER /scratch | tail -1 |
 # count pool throttle follows the fetched units that wait for a count (10 to 60 tasks)
 ssh -o BatchMode=yes fir "R=$R; cd \$R/pool; ok=\$(ls fetch | grep -c '\.ok\$'); dn=\$(ls count 2>/dev/null | grep -c -E '\.(done|fail)\$'); n=\$((ok - dn)); t=\$(( n < 10 ? 10 : (n > 60 ? 60 : n) ))
   for j in \$(squeue -u \$USER -h -n epi4d_enc_count -o %F | sort -u); do scontrol update JobId=\$j ArrayTaskThrottle=\$t; [ \$n -gt 0 ] && scontrol release \$j 2>/dev/null; done; echo \"count pool: \$n units wait, throttle \$t\""
+# keep the Fir download pool at 150 short tasks (--time 08:00:00, backfill; foreman 2026-12-21)
+# plus 10 long ones (2 days, for units whose largest file cannot land in 8 h) while units remain
+ssh -o BatchMode=yes fir "R=$R; K=\$(ls -td \$R/code/*/ | head -1); K=\${K%/}; cd \$R/pool
+  left=\$(python3 -c \"import csv,os;q=list(csv.DictReader(open('queue.tsv'),delimiter='\t'));print(sum(not os.path.exists('fetch/'+r['key']+'.claim') for r in q))\")
+  [ \"\$left\" -gt 0 ] || { echo 'fetch pool: no unit left to claim'; exit 0; }
+  export EPI4D_POOL=fetch EPI4D_STREAMS=8 EPI4D_BUFFER_TB=2.5
+  ns=\$(squeue -u \$USER -h -r -n epi4d_enc_fetch3,epi4d_enc_fetchS | wc -l); nl=\$(squeue -u \$USER -h -r -n epi4d_enc_fetchL | wc -l)
+  if [ \$ns -lt 150 ]; then EPI4D_POOL_HOURS=8 sbatch --export=ALL --account=def-maxwl --mem-per-cpu=3900M -c 1 -t 08:00:00 --array=0-\$((149-ns)) -J epi4d_enc_fetchS -o logs/%x_%A_%a.out \$K/slurm/epi4d_build/encode_job.sh \$K \$K/configs/epi4d_build/encode_fir.json \$R/pool/queue.tsv 3; fi
+  if [ \$nl -lt 10 ]; then EPI4D_POOL_HOURS=48 sbatch --export=ALL --account=def-maxwl --mem-per-cpu=3900M -c 1 -t 2-00:00:00 --array=0-\$((9-nl)) -J epi4d_enc_fetchL -o logs/%x_%A_%a.out \$K/slurm/epi4d_build/encode_job.sh \$K \$K/configs/epi4d_build/encode_fir.json \$R/pool/queue.tsv 3; fi
+  echo \"fetch pool: \$left units unclaimed; short tasks \$ns, long tasks \$nl before this run\""
