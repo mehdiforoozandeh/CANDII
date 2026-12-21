@@ -1,0 +1,66 @@
+{
+ "tables": "eic_v1_6_acc30of34",
+ "measurements_sha256": "1287a07cac08f0bc841bca88a7c5a8fb6fda96045a22eaef8bf57087d79e4ae6",
+ "rows": 2706,
+ "by_split": {
+  "train": {
+   "cell_types": 51,
+   "assay_types": 35,
+   "experiments": 267,
+   "challenge_tracks": 263,
+   "measurements": 1942,
+   "measurements_pooled_base": 263,
+   "measurements_replicate_base": 344,
+   "measurements_derived": 1335,
+   "control_experiments": 54,
+   "control_measurements": 348
+  },
+  "val": {
+   "cell_types": 26,
+   "assay_types": 22,
+   "experiments": 45,
+   "challenge_tracks": 44,
+   "measurements": 332,
+   "measurements_pooled_base": 44,
+   "measurements_replicate_base": 59,
+   "measurements_derived": 229,
+   "control_experiments": 1,
+   "control_measurements": 6
+  },
+  "blind": {
+   "cell_types": 4,
+   "assay_types": 7,
+   "experiments": 7,
+   "challenge_tracks": 7,
+   "measurements": 78,
+   "measurements_pooled_base": 7,
+   "measurements_replicate_base": 0,
+   "measurements_derived": 71,
+   "control_experiments": 0,
+   "control_measurements": 0
+  },
+  "all": {
+   "cell_types": 51,
+   "assay_types": 35,
+   "experiments": 319,
+   "challenge_tracks": 314,
+   "measurements": 2352,
+   "measurements_pooled_base": 314,
+   "measurements_replicate_base": 403,
+   "measurements_derived": 1635,
+   "control_experiments": 55,
+   "control_measurements": 354
+  }
+ },
+ "assay_types_by_class": {
+  "accessibility_atac": 1,
+  "accessibility_dnase": 1,
+  "broad_histone": 10,
+  "narrow_histone": 23
+ },
+ "rows_by_layer": {
+  "native": 278,
+  "testbed": 78,
+  "uniform": 2350
+ }
+}

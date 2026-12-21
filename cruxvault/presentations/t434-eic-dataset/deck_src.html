@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="prezit-arc" content="paper">
+<title>The EIC Dataset in Count Space</title>
+
+<!--
+  prezit · PAPER ARC · the EIC dataset deck (task t434, 2026-12-21).
+
+  arc      motivation -> method -> results -> discussion (references/paper-arc.md)
+  build    python build_deck.py  ->  index.html beside this file
+  numbers  every measured number comes from DATA, which build_deck.py reads from
+           results/t434/eic_dataset, eic_complete, eic_audit, dnase_recovery and eic_verify.
+           None is typed here. Typed design constants (data-src="literal"): 10 (log base),
+           25 (bp bin), 50 (M reads, the organizers' cap), 38 and 636 (blacklist regions),
+           1e-4 (exactness tolerance), 0.8 (the Pearson flag line). Chart tick labels and
+           the 5 bp agreement band are drawn by the render code.
+  notes    every slide carries speaker notes (press n).
+-->
+<script type="application/json" id="deck-sources">__SOURCES__</script>
+
+<style>
+  :root{
+    /* --- chrome ------------------------------------------------------- */
+    --paper:#faf9f7;
+    --ink:#1a1a1a;
+    --muted:#77736c;
+    --faint:#a6a29a;
+    --hair:#e6e3dd;
+    --accent:#b5462e;
+
+    /* --- semantic series colours -------------------------------------- */
+    /* One colour per arm, reused identically in chart, legend and bullets.
+       Rename the tokens to your arms; never colour by chart. */
+    --baseline:#8d8f98;
+    --arm-a:#3f7d7a;
+    --arm-b:#b5462e;
+
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow:hidden;
+  }
+
+  #progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);
+    width:0;transition:width .5s ease;z-index:50}
+
+  #deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:5.5vh 8vw 8.5vh;   /* bottom pad clears the fixed foot / counter / nav */
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s ease;   /* fade only — no slide, no zoom */
+  }
+  .slide.active{opacity:1;visibility:visible;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+
+  .wrap{width:100%;max-width:1160px;margin:0 auto}
+
+  /* --- typography ----------------------------------------------------- */
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:22px}
+  h1{font-family:var(--serif);font-weight:400;line-height:1.12;
+    font-size:clamp(30px,4.6vw,58px);letter-spacing:-.01em}
+  h2{font-weight:600;line-height:1.14;font-size:clamp(24px,3.4vw,42px);
+    letter-spacing:-.015em;margin-bottom:26px}
+  .lead{font-family:var(--serif);font-weight:400;line-height:1.32;
+    font-size:clamp(22px,2.9vw,36px);letter-spacing:-.005em}
+  .sub{color:var(--muted);font-size:clamp(15px,1.5vw,19px);line-height:1.5;
+    margin-top:22px;max-width:56ch}
+  .note{color:var(--faint);font-size:13px;line-height:1.5;margin-top:26px}
+
+  ul.pts{list-style:none;margin-top:26px;max-width:70ch}
+  ul.pts li{position:relative;padding-left:26px;margin:14px 0;
+    font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:.62em;
+    width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  ul.pts li b{color:var(--ink);font-weight:600}
+  .em{color:var(--accent);font-weight:600}
+
+  ul.pts.lg li{font-size:clamp(16px,1.65vw,21px);margin:11px 0}
+  ul.pts.cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 48px;
+    max-width:none;margin-top:18px}
+  @media (max-width:900px){ul.pts.cols{grid-template-columns:1fr}}
+
+  /* numbers the vault owns render in tabular figures so a --refresh that
+     changes a digit does not reflow the sentence around it */
+  [data-src],[data-derived]{font-variant-numeric:tabular-nums;font-weight:600}
+
+  /* --- lineage chain -------------------------------------------------- */
+  .chain{display:flex;align-items:stretch;gap:0;margin-top:34px;flex-wrap:wrap}
+  .node{flex:1;min-width:180px;border:1px solid var(--hair);border-radius:10px;
+    padding:18px 20px;background:#fff}
+  .node .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:8px}
+  .node .txt{font-size:15px;line-height:1.4;color:#2a2a2a}
+  .node.now{border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+  .node.now .lab{color:var(--accent)}
+  .arrow{display:flex;align-items:center;padding:0 12px;color:var(--faint);font-size:20px}
+
+  /* --- method pipeline ------------------------------------------------ */
+  .pipe{display:flex;align-items:flex-start;gap:0;margin-top:22px;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;padding:14px 16px;text-align:left}
+  .step .n{font-family:var(--serif);font-size:22px;color:var(--accent);line-height:1}
+  .step .t{font-size:14.5px;line-height:1.4;color:#2a2a2a;margin-top:8px}
+  .psep{color:var(--faint);font-size:18px;padding:24px 4px 0}
+
+  /* --- target callout ------------------------------------------------- */
+  .target{border-left:3px solid var(--accent);background:#fff;border-radius:0 8px 8px 0;
+    padding:16px 22px;margin-top:6px}
+  .target .tlab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:8px}
+  .target .ttxt{font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  .target .ttxt b{color:var(--ink);font-weight:600}
+
+  .cols2{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;margin-top:26px;
+    align-items:start}
+  @media (max-width:900px){.cols2{grid-template-columns:1fr}}
+  .blk .blab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;margin-bottom:14px}
+
+  /* --- chips: a short fixed list, when a table would be overkill ------ */
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{border:1px solid var(--hair);background:#fff;border-radius:8px;padding:10px 14px;line-height:1.2}
+  .chip .cn{font-size:15px;font-weight:600;color:var(--ink)}
+  .chip .cc{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+
+  /* --- tables --------------------------------------------------------- */
+  table.dtable{border-collapse:collapse;width:100%;font-size:15px}
+  table.dtable th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;text-align:left;padding:0 14px 10px 0;
+    border-bottom:1px solid var(--hair)}
+  table.dtable td{padding:11px 14px 11px 0;border-bottom:1px solid var(--hair);
+    color:#333;line-height:1.35}
+  table.dtable td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  table.dtable td.num{font-variant-numeric:tabular-nums}
+  table.dtable td .role{color:var(--muted);font-size:13px}
+
+  /* --- chart ---------------------------------------------------------- */
+  .chartbox{margin:8px 0}
+  .fig{display:flex;justify-content:center}
+  /* Cap chart height so a tall figure can never crowd out its caption bullets.
+     A full-width chart + a legend + four two-line bullets + a footnote is the
+     ceiling for one slide — check the fit after every content edit. */
+  .fig svg{width:100%;height:auto;max-height:44vh;display:block}
+  .fig.wide svg{max-width:1160px}
+  .fig.mid svg{max-width:960px}
+  .legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px;justify-content:center;
+    font-size:15px;color:var(--muted)}
+  .legend.big{font-size:16px;gap:30px}
+  .legend .item{display:flex;align-items:center;gap:9px}
+  .legend .sw{width:16px;height:16px;border-radius:3px;flex:none}
+
+  /* SVG text lives in viewBox units and gets scaled DOWN when the svg is placed
+     in a column — so everything here is sized for a projector, ~1.5x what looks
+     right on a laptop. Do not shrink these to taste. */
+  .axlbl{font:500 17px var(--sans);fill:#3a3a3a}
+  .ptitle{font:600 22px var(--sans);fill:#1a1a1a;letter-spacing:.02em}
+  .psub{font:400 14px var(--sans);fill:#8a8a8a}
+  .tick{font:400 15px var(--sans);fill:#9a9a9a}
+  .val{font:600 16px var(--sans)}
+  .cap{font:400 14px var(--sans);fill:#9a9a9a}
+  .grid{stroke:#ececea;stroke-width:1}
+  .axis{stroke:#cfccc6;stroke-width:1.2}
+  .zero{stroke:#bbb;stroke-width:1.6;stroke-dasharray:5 4}
+  .sep{stroke:#e6e3dd;stroke-width:1}
+  .barval{font:600 20px var(--sans)}
+  .mult{font:600 19px var(--sans);fill:#1a1a1a}
+  .xlab{font:600 22px var(--sans);fill:#1a1a1a}
+  .xsub{font:400 15px var(--sans);fill:#8a8a8a}
+  .ylab{font:500 18px var(--sans);fill:#8a8a8a}
+
+  /* --- chrome --------------------------------------------------------- */
+  .foot{position:fixed;bottom:20px;left:8vw;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--faint)}
+  .count{position:fixed;bottom:20px;right:8vw;font-size:12px;color:var(--faint);
+    font-variant-numeric:tabular-nums}
+  .nav{position:fixed;bottom:16px;right:calc(8vw + 64px);display:flex;gap:6px}
+  .nav button{border:1px solid var(--hair);background:#fff;color:var(--muted);
+    width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;
+    transition:border-color .2s,color .2s}
+  .nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .hint{margin-top:40px;font-size:12px;color:var(--faint)}
+  kbd{font-family:var(--sans);border:1px solid var(--hair);border-bottom-width:2px;
+    border-radius:4px;padding:1px 6px;font-size:11px;color:var(--muted);background:#fff}
+
+  /* --- speaker notes ---------------------------------------------------
+     Optional: an <aside class="notes"> inside a slide, written in <p> (an <li>
+     there counts toward the slide's 7 units). Hidden; `n` overlays the active
+     slide's notes; print puts them under each slide. A deck without notes is
+     unaffected. */
+  aside.notes{display:none}
+  body.shownotes .slide.active aside.notes{display:block;position:fixed;left:7vw;right:7vw;
+    bottom:58px;max-height:52vh;overflow:auto;background:#fff;border:1px solid var(--hair);
+    border-left:4px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:16.5px;
+    line-height:1.55;color:#333;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  aside.notes::before{content:"Speaker notes · n to close";display:block;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  aside.notes p{margin:0 0 6px}
+
+  @media print{
+    body{overflow:visible}
+    #progress,.nav,.count,.hint{display:none}
+    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;
+      height:100vh;transition:none}
+    aside.notes{display:block;margin-top:18px;border-top:1px solid #bbb;padding-top:10px;
+      font-size:12.5px;line-height:1.5;color:#333}
+  }
+
+  /* --- paper arc ------------------------------------------------------ */
+  :root{--own:#3f7d7a;--eqc:#b5462e;--data:#3f7d7a;--model:#8d8f98;--noise:#a6a29a}
+  .kicker .sec{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;
+    border-radius:4px;margin-right:12px;letter-spacing:.14em}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+  @media (max-width:900px){.cards{grid-template-columns:1fr}}
+  .card{border:1px solid var(--hair);border-top:3px solid var(--c,var(--accent));background:#fff;
+    border-radius:8px;padding:16px 18px}
+  .card .rl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--accent));
+    font-weight:700;margin-bottom:8px}
+  .card p{font-size:clamp(14px,1.4vw,17px);line-height:1.45;color:#333}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panels>div{padding:0 14px}
+  .panels .fig svg{max-height:40vh}
+  .panels>div+div{border-left:1px solid var(--hair)}
+  @media (max-width:900px){.panels{grid-template-columns:1fr}.panels>div+div{border-left:0;border-top:1px solid var(--hair)}}
+  table.dtable td.run{color:var(--own);font-weight:600}
+  table.dtable td.off{color:var(--faint)}
+  /* --- this deck ----------------------------------------------------- */
+  :root{--train:#3f7d7a;--val:#c28a2c;--blind:#5b6b8c;--pend:#b5462e;
+    --dnase:#b5462e;--atac:#d08a5a;--narrow:#3f7d7a;--broad:#5b6b8c;--noise:#a6a29a}
+  [data-src="literal"]{font-weight:inherit}
+  .kicker .sec{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;
+    border-radius:4px;margin-right:12px;letter-spacing:.14em}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+  .cards.two{grid-template-columns:1fr 1fr}
+  .card{border:1px solid var(--hair);border-top:3px solid var(--c,var(--accent));background:#fff;
+    border-radius:8px;padding:16px 18px}
+  .card .rl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--accent));
+    font-weight:700;margin-bottom:8px}
+  .card p{font-size:clamp(14px,1.4vw,17px);line-height:1.45;color:#333}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panels>div{padding:0 14px}
+  .panels .fig svg{max-height:40vh}
+  .panels>div+div{border-left:1px solid var(--hair)}
+  table.dtable td.pub{color:var(--muted)}
+  table.dtable td.our{color:var(--train);font-weight:600}
+  table.dtable{font-size:14.5px}
+  table.dtable td{padding:8px 14px 8px 0}
+  .chips .chip .cn{font-size:16px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+  <!-- 1 · TITLE
+       job      the dataset as a headline; its size in cell types, assay types and measurements
+       source   results/t434/eic_dataset/dataset_size.json, results/t434/eic_complete/CENSUS.tsv
+       numbers  DATA.challenge, DATA.size.all
+       cut      the nav hint -->
+  <section class="slide active">
+    <div class="wrap">
+      <div class="kicker">ENCODE Imputation Challenge dataset · lab meeting</div>
+      <h1>The challenge's own experiments, rebuilt in count space</h1>
+      <p class="sub">The challenge scored <span id="tTracks"></span> tracks over <span id="tCells"></span> cell types and <span id="tAssays"></span> assay types. Our tables hold <span id="tMeas"></span> measurements (plus <span id="tCtl"></span> control measurements) from <span id="tExps"></span> experiments.</p>
+      <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> &nbsp;·&nbsp; <kbd>n</kbd> shows the speaker notes</p>
+      <aside class="notes"><p>This deck covers what we built, how we processed it, how it differs from the challenge's published tracks, why we did not simply use those tracks, and how we know it is a faithful and fair copy. Every number is read from the result files when the deck is built.</p></aside>
+    </div>
+  </section>
+
+  <!-- 2 · MOTIVATION · why not the published tracks
+       job      the published value is a p-value; CANDI models counts; the step cannot be undone
+       source   eic_verify/REPORT.md §1 (the transform); CLAUDE.md (CANDI emits a Negative Binomial over counts)
+       numbers  none
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Motivation</span>why not the published tracks</div>
+      <h2>A published track is a p-value, and CANDI needs the counts underneath it</h2>
+      <div class="fig wide" id="figWhy"></div>
+      <ul class="pts">
+        <li>CANDI predicts a Negative Binomial distribution (a count model with extra variance) per bin, so it trains on counts and on the read depth.</li>
+        <li>The p-value mixes the signal, the control and the depth into one number, so the counts cannot be recovered from it.</li>
+      </ul>
+      <aside class="notes"><p>The organizers turned counts into a Poisson p-value against the control, with MACS, and published only that. Going back would need the control's local background and the depth at every position, which the file does not carry. So we rebuilt the counts from the same experiments.</p></aside>
+    </div>
+  </section>
+
+  <!-- 3 · METHOD · published track against our measurement (the deck's one table)
+       job      the differences in kind, row by row
+       source   eic_verify/REPORT.md §1, eic_audit/AUDIT.md §1 and §3.4, dnase_recovery/REBUILD.md
+       numbers  design constants only (literal)
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>what differs from the published tracks</div>
+      <h2>Same experiments, different product</h2>
+      <table class="dtable">
+        <thead><tr><th></th><th>published challenge track</th><th>our measurement</th></tr></thead>
+        <tbody>
+          <tr><td>a value is</td><td class="pub">−log<sub><span data-src="literal">10</span></sub> Poisson p-value against the control</td><td class="our">fragments covering the bin centre (an integer)</td></tr>
+          <tr><td>grid and file</td><td class="pub">base-pair bigWig, scored as <span data-src="literal">25</span> bp means</td><td class="our"><span data-src="literal">25</span> bp bins, one <span data-src="literal">HDF5</span> array per chromosome</td></tr>
+          <tr><td>depth</td><td class="pub">subsampled to <span data-src="literal">50</span> M reads, then hidden in the p-value</td><td class="our">every read kept; depth stored as a covariate</td></tr>
+          <tr><td>replicates</td><td class="pub">pooled only</td><td class="our">pooled, each replicate, and derived views (depth subsamples, duplicates kept, low mapping quality kept)</td></tr>
+          <tr><td>control</td><td class="pub">inside the p-value</td><td class="our">its own measurement</td></tr>
+          <tr><td>blacklist</td><td class="pub"><span data-src="literal">38</span> regions, at scoring</td><td class="our">none in the counts; ENCODE blacklist <span data-src="literal">v2</span> (<span data-src="literal">636</span> regions) as a mask</td></tr>
+        </tbody>
+      </table>
+      <aside class="notes"><p>The left column is what the organizers published. The right column is what each of our rows holds. A derived view is the same reads processed with one setting changed, which lets the model learn how processing moves a track.</p></aside>
+    </div>
+  </section>
+
+  <!-- 4 · METHOD · the size of the dataset
+       job      the dataset's shape: every challenge track on the cell-by-assay grid, by split, gaps marked
+       source   results/t434/eic_complete/CENSUS.tsv, results/t434/eic_dataset/dataset_size.json
+       numbers  DATA.grid, DATA.size, DATA.challenge
+       cut      the chips' second line -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>the size of the dataset</div>
+      <h2>Every challenge track, by cell type and assay type</h2>
+      <div class="fig wide" id="figGrid"></div>
+      <div class="chips" id="sizeChips" style="justify-content:center;margin-top:10px"></div>
+      <aside class="notes"><p>Each dot is one challenge track: a row is a cell type and a column an assay type. Filled dots exist in our data. The open red rings are the rows still building. The chips count cell types, assay types and measurements in each split of our tables; the blind tracks sit in a separate table on the second cluster.</p></aside>
+    </div>
+  </section>
+
+  <!-- 5 · METHOD · how we processed it
+       job      the processing chain as a schematic, and the three sources of rows
+       source   eic_audit/AUDIT.md §1 and §3, dnase_recovery/REBUILD.md, eic_dataset/dataset_size.json
+       numbers  DATA.size.layers; design constants (literal)
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>how we processed it</div>
+      <h2>ENCODE's own pipelines, then one count per bin</h2>
+      <div class="fig wide" id="figPipe"></div>
+      <div class="cards" id="layerCards"></div>
+      <aside class="notes"><p>Wherever we could, we ran ENCODE's current pipelines from the raw reads. Where the reads are protected or the experiment is archived, we started from ENCODE's own released alignment. The test-set rows come from the organizers' own released reads. The challenge's table is never edited; a different experiment could only stand in for a named one through a separate, documented overlay, and so far every candidate was rejected.</p></aside>
+    </div>
+  </section>
+
+  <!-- 6 · RESULTS · (a) our reads are ENCODE's reads
+       job      one claim, one figure as its evidence, one caveat
+       claim    our filtered read counts equal ENCODE's on most replicates, and every difference has a named cause
+       source   eic_audit/chip_readset_vs_encode.tsv, eic_audit/accessibility_readset_vs_encode.tsv, dnase_recovery/STATE.md
+       numbers  DATA.reads_chip, DATA.reads_acc, DATA.reads_dnase
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(a) read counts</div>
+      <h2>Our filtered read counts equal ENCODE's, read for read, on most replicates</h2>
+      <div class="fig wide" id="figReads"></div>
+      <ul class="pts">
+        <li>Any change in a filter setting (mapping quality, duplicates, genome) changes this count, so an exact match checks every setting at once.</li>
+        <li>The largest group of differences is reads that ENCODE cropped before aligning; we align full-length reads.</li>
+      </ul>
+      <aside class="notes"><p>Panel rows are three independent comparisons: the histone replicates against ENCODE's newest processing, the accessibility replicates, and a later read-for-read check of nine DNase experiments against ENCODE's released filtered files.</p></aside>
+    </div>
+  </section>
+
+  <!-- 7 · RESULTS · (b) fragment length
+       job      one claim, one figure as its evidence, one caveat
+       claim    our fragment lengths equal ENCODE4's published values; ENCODE4's differ from ENCODE3's on many experiments
+       source   eic_audit/fraglen_vs_encode.tsv
+       numbers  DATA.fraglen
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(b) fragment length</div>
+      <h2>Our fragment lengths equal ENCODE's published values; ENCODE's two releases disagree</h2>
+      <div class="chartbox panels"><div class="fig" id="figFlA"></div><div class="fig" id="figFlB"></div></div>
+      <ul class="pts">
+        <li>Fragment length sets how far each histone read is extended, so it shapes the track: (a) ours against ENCODE's newer release, (b) the newer release against the older one.</li>
+      </ul>
+      <aside class="notes"><p>The newer ENCODE release re-estimated many fragment lengths, often longer. The challenge's tracks were made in the older era, and their shapes match the older values. That is the trade-off on the discussion slide.</p></aside>
+    </div>
+  </section>
+
+  <!-- 8 · RESULTS · (c) the exact reproduction
+       job      one claim, one figure as its evidence, one caveat
+       claim    from the organizers' own reads, our pipeline reproduces their DNase track bin for bin
+       source   eic_verify/pilot.nibi_blind_se.tsv
+       numbers  DATA.blind
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(c) an exact reproduction</div>
+      <h2>Given the organizers' own reads, we reproduce their DNase track bin for bin</h2>
+      <div class="fig wide" id="figBlind"></div>
+      <ul class="pts">
+        <li>DNase-seq: <span id="tBlindEx"></span> of bins agree within <span data-src="literal">1e-4</span>, and the two means are equal (<span id="tBlindMean"></span>). So the transform from reads to the published value is exactly understood.</li>
+        <li>The histone tracks reach Pearson <span id="tBlindH"></span> but not exactness: these rows carry no control, which the organizers used.</li>
+      </ul>
+      <aside class="notes"><p>These are the blind test tracks, compared with the organizers' uncorrected single-end truth on three chromosomes. Because the reads are the organizers' own subsample, any difference left is in the processing, and for DNase there is none.</p></aside>
+    </div>
+  </section>
+
+  <!-- 9 · RESULTS · (d) every training and validation track reproduces from our counts
+       job      one claim, one figure as its evidence, one caveat
+       claim    our counts reproduce the published tracks of all built training and validation tracks; DNase's low raw values are two repeat pileups
+       source   eic_verify/full_pass.tsv
+       numbers  DATA.tracks, DATA.repro
+       cut      the third bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(d) the full reproduction</div>
+      <h2>From our own reads, the published tracks reproduce at a median Pearson of <span id="tPm"></span></h2>
+      <div class="chartbox panels"><div class="fig" id="figStrip"></div><div class="fig" id="figDn"></div></div>
+      <ul class="pts">
+        <li><span id="tUnderM"></span> of <span id="tN"></span> tracks fall under Pearson <span data-src="literal">0.8</span> (Pearson's correlation, over <span data-src="literal">25</span> bp bins of three chromosomes, blacklist <span data-src="literal">v2</span> removed).</li>
+        <li>(b) DNase-seq rises from <span id="tDnP"></span> to <span id="tDnPm"></span>: a nuclear copy of mitochondrial DNA and a centromeric satellite, both missing from the challenge's blacklist, dominate the raw value.</li>
+      </ul>
+      <aside class="notes"><p>Here the reads are ours, so the organizers' random subsample and their older fragment lengths add differences that the previous slide did not have. Our track is also somewhat higher on average than the published one, a bias we have not explained yet.</p></aside>
+    </div>
+  </section>
+
+  <!-- 10 · RESULTS · (e) identity
+       job      one claim, one figure as its evidence, one caveat
+       claim    every row is the experiment the challenge names, and even the lowest tracks beat every other cell type
+       source   eic_verify/full_pass.tsv (is_named), eic_verify/pilot.decoy.tsv
+       numbers  DATA.repro.named, DATA.decoy
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(e) identity</div>
+      <h2>Every row is the named experiment, and even the weakest tracks pass a decoy test</h2>
+      <div class="fig wide" id="figDecoy"></div>
+      <ul class="pts">
+        <li><span id="tNamed"></span> of <span id="tN2"></span> rows are the experiment the challenge names. A decoy (the same mark in another cell type) never comes close to the track's own experiment.</li>
+      </ul>
+      <aside class="notes"><p>For the ten tracks with the lowest agreement, we compared the published track with our counts of the same mark in two or three other cell types. If a low track were the wrong experiment, a decoy would score as well as it. None does.</p></aside>
+    </div>
+  </section>
+
+  <!-- 11 · DISCUSSION · the fragment-length trade-off
+       job      the PI's fragment-length ruling and its measured consequence, stated neutrally as options
+       source   eic_verify/full_pass.tsv (extsize, fraglen_encode3, pearson_masked); DECISIONS D246
+       numbers  DATA.fl_effect
+       cut      the third card -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>an open trade-off</div>
+      <h2>Fragment length: each alignment's own value, or the challenge-era value</h2>
+      <div class="cols2">
+        <div class="fig" id="figFlEffect"></div>
+        <div>
+          <div class="cards two" style="margin-top:0">
+            <div class="card" style="--c:var(--train)"><div class="rl">Current rule</div><p>Each row uses the length ENCODE published for the alignment its reads come from. The value and the reads stay consistent. Cost: tracks on the newer values differ in shape from the published ones.</p></div>
+            <div class="card" style="--c:var(--val)"><div class="rl">Alternative</div><p>Use the older, challenge-era values on every row. Shapes move closer to the published tracks. Cost: the value no longer describes the reads it extends, and those experiments are recounted.</p></div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes"><p>The current rule is a standing ruling. The chart shows its measured consequence: histone tracks whose length differs from the older release fall under the agreement line about three times as often. Both options are shown without a ranking.</p></aside>
+    </div>
+  </section>
+
+  <!-- 12 · DISCUSSION · what is pending, and the known differences
+       job      the five rows still building, and the limitations, each with its count
+       source   eic_complete/CENSUS.tsv, eic_complete/ALLOWED_CHANGES.tsv, eic_verify/full_pass.tsv, eic_verify/FULL_PASS.md
+       numbers  DATA.pending, DATA.repro.mean_ratio
+       cut      the last card -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>pending rows and limitations</div>
+      <h2><span id="tPendN"></span> rows are still building; the known differences are listed</h2>
+      <div class="cols2">
+        <div class="blk"><div class="blab">Pending</div><table class="dtable" id="pendTab"></table></div>
+        <div class="blk"><div class="blab">Limitations</div>
+          <ul class="pts" style="margin-top:0">
+            <li>Our track is <span id="tRatio"></span>× the published one on average, in every assay class; not yet explained.</li>
+            <li>The organizers' random subsample cannot be reproduced from our reads.</li>
+            <li>The two archived rows use ENCODE's older processing, recorded as a known difference.</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="notes"><p>All five pending rows are DNase-seq. Three come from the named experiment's released alignment; the two archived ones come from the named experiment's own older alignments, because those reproduce the published track better than any successor did. They enter the tables in a second pass, and the reproduction check reruns on them.</p></aside>
+    </div>
+  </section>
+
+</div>
+
+<div class="foot">EIC dataset · count space</div>
+<div class="nav"><button id="prev" aria-label="previous">&larr;</button><button id="next" aria-label="next">&rarr;</button></div>
+<div class="count"><span id="cur"></span> / <span id="tot"></span></div>
+
+<script>
+/* Every measured number below comes from DATA, which build_deck.py embeds from the result files.
+   Counts, shares and medians shown in prose are computed here or in the build, never typed. */
+const DATA = __DATA__;
+const put=(id,html)=>{const e=document.getElementById(id); if(e) e.innerHTML=html;};
+const fmt=n=>Number(n).toLocaleString('en-US');
+const pct=(a,b)=>Math.round(100*a/b)+'%';
+const S=DATA.size, C=DATA.challenge;
+const SPLITCOL={train:'var(--train)',val:'var(--val)',blind:'var(--blind)'};
+const SPLITNAME={train:'training',val:'validation',blind:'blind test'};
+
+/* ---- 1 · title numbers ---- */
+put('tTracks',C.tracks); put('tCells',C.cells); put('tAssays',C.assays);
+put('tMeas',fmt(S.all.measurements)); put('tCtl',fmt(S.all.control_measurements)); put('tExps',S.all.experiments);
+
+/* ---- 2 · why: reads -> counts -> p-value, and the step that cannot be undone ---- */
+put('figWhy',`<svg viewBox="0 0 1160 250" preserveAspectRatio="xMidYMid meet">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a968e"/></marker>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--pend)"/></marker></defs>
+  ${[['Reads','one experiment',20],['Filtered alignment','quality, duplicates',250],['Counts per bin','what CANDI models',500],['p-value track','what was published',880]].map(([a,b,x],i)=>
+    `<rect x="${x}" y="40" width="${i==3?260:210}" height="92" rx="10" fill="#fff" stroke="${i==2?'var(--train)':i==3?'var(--muted)':'var(--hair)'}" stroke-width="${i>=2?2.6:1.4}"/>
+     <text x="${x+(i==3?130:105)}" y="80" text-anchor="middle" class="xlab">${a}</text>
+     <text x="${x+(i==3?130:105)}" y="108" text-anchor="middle" class="xsub">${b}</text>`).join('')}
+  <line x1="232" y1="86" x2="246" y2="86" stroke="#9a968e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="462" y1="86" x2="496" y2="86" stroke="#9a968e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="712" y1="76" x2="876" y2="76" stroke="#9a968e" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="794" y="26" text-anchor="middle" class="psub">Poisson test against the control</text>
+  <line x1="876" y1="112" x2="716" y2="112" stroke="var(--pend)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+  <text x="796" y="140" text-anchor="middle" class="val" fill="var(--pend)">✕ cannot be undone</text>
+  <text x="796" y="166" text-anchor="middle" class="psub">needs the control's background and the depth</text>
+  <text x="605" y="205" text-anchor="middle" class="psub">plus depth, replicates and controls</text>
+  <text x="605" y="235" text-anchor="middle" class="val" fill="var(--train)">we rebuilt this level</text>
+</svg>`);
+
+/* ---- 4 · the grid of challenge tracks ---- */
+(function(){
+  const cells=[...new Set(DATA.grid.map(g=>g.t.slice(0,3)))].sort(), assays=[...new Set(DATA.grid.map(g=>g.t.slice(3)))].sort();
+  const W=1160,H=420,L=70,T=40,cw=(W-L-20)/assays.length, ch=(H-T-120)/cells.length; const aname={}; DATA.grid.forEach(g=>aname[g.t.slice(3)]=g.a);
+  const x=a=>L+cw*(assays.indexOf(a)+0.5), y=c=>T+ch*(cells.indexOf(c)+0.5);
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
+  s+=`<text x="${L}" y="24" class="psub">assay types (columns) · cell types (rows)</text>`;
+  assays.forEach(a=>{ s+=`<text transform="translate(${x(a)-3},${H-110}) rotate(55)" text-anchor="start" class="cap" style="font-size:12px">${aname[a]}</text>`;});
+  DATA.grid.forEach(g=>{
+    const cx=x(g.t.slice(3)), cy=y(g.t.slice(0,3)), r=Math.min(cw,ch)*0.42;
+    s+= g.p ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${SPLITCOL[g.s]}"/>`
+            : `<circle cx="${cx}" cy="${cy}" r="${r*1.35}" fill="none" stroke="var(--pend)" stroke-width="2.4"/>`;
+  });
+  put('figGrid', s+`</svg>`);
+  const chip=(k,lab)=>`<div class="chip" style="border-top:3px solid ${SPLITCOL[k]}"><div class="cn">${lab}: ${C.by_split[k]} challenge tracks</div>
+    <div class="cc">${k=='blind'?'separate table; '+S.blind.experiments+' test rows here':S[k].cell_types+' cell types · '+S[k].assay_types+' assay types · '+fmt(S[k].measurements)+' measurements'}</div></div>`;
+  put('sizeChips', chip('train','Training')+chip('val','Validation')+chip('blind','Blind test')+
+    `<div class="chip" style="border-top:3px solid var(--pend)"><div class="cn">Pending: ${DATA.pending.length} tracks</div><div class="cc">still building (open rings)</div></div>`);
+})();
+
+/* ---- 5 · the processing chain ---- */
+put('figPipe',`<svg viewBox="0 0 1160 170" preserveAspectRatio="xMidYMid meet">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a968e"/></marker></defs>
+  ${[['Raw reads','FASTQ'],['ENCODE pipeline','histone · DNase · ATAC'],['Filter','mapping quality, duplicates'],['Extend each read','histone: its fragment length · DNase, ATAC: a fixed window'],['Count per bin','fragments over each bin centre']].map(([a,b],i)=>{
+    const x=10+i*232; return `<rect x="${x}" y="30" width="206" height="96" rx="10" fill="#fff" stroke="${i==4?'var(--train)':'var(--hair)'}" stroke-width="${i==4?2.6:1.4}"/>
+    <text x="${x+103}" y="68" text-anchor="middle" class="xlab" style="font-size:19px">${a}</text>
+    <foreignObject x="${x+8}" y="78" width="190" height="46"><div xmlns="http://www.w3.org/1999/xhtml" style="font:400 13px var(--sans);color:#8a8a8a;text-align:center;line-height:1.25">${b}</div></foreignObject>
+    ${i<4?`<line x1="${x+208}" y1="78" x2="${x+229}" y2="78" stroke="#9a968e" stroke-width="2" marker-end="url(#ar2)"/>`:''}`;}).join('')}
+</svg>`);
+const LY=S.layers;
+put('layerCards',
+ `<div class="card" style="--c:var(--train)"><div class="rl">From reads · ${fmt(LY.uniform)} rows</div><p>ENCODE's current pipelines run by us from the raw reads.</p></div>
+  <div class="card" style="--c:var(--blind)"><div class="rl">From ENCODE's alignments · ${fmt(LY.native)} rows</div><p>Protected-donor and archived experiments: ENCODE's released alignment, filtered and counted by us.</p></div>
+  <div class="card" style="--c:var(--val)"><div class="rl">Organizers' reads · ${fmt(LY.testbed)} rows</div><p>Blind test rows from the organizers' own released, subsampled reads.</p></div>`);
+
+/* ---- 6 · read counts: stacked bars ---- */
+(function(){
+  const rows=[
+    ['Histone replicates', DATA.reads_chip.n, [[DATA.reads_chip.exact,'exact','var(--train)'],[DATA.reads_chip.other,'not exact (mostly ENCODE cropped reads)','var(--val)']]],
+    ['Accessibility replicates', DATA.reads_acc.n, [[DATA.reads_acc.exact,'exact','var(--train)'],[DATA.reads_acc.near,'within a few hundred reads','#8fb5b2'],[DATA.reads_acc.other,'no ENCODE comparison','var(--noise)']]],
+    ['Nine DNase experiments, re-checked', DATA.reads_dnase.n, [[DATA.reads_dnase.exact,'exact','var(--train)'],[DATA.reads_dnase.n-DATA.reads_dnase.exact,`off by ${DATA.reads_dnase_off.by} reads of ${(DATA.reads_dnase_off.of/1e6).toFixed(1)} M`,'#8fb5b2']]]];
+  const W=1160,L=330,R=30,rowH=88,H=40+rows.length*rowH;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
+  rows.forEach(([lab,n,parts],i)=>{
+    const y=24+i*rowH; let x=L; const sc=(W-L-R)/n;
+    s+=`<text x="${L-16}" y="${y+28}" text-anchor="end" class="axlbl">${lab}</text><text x="${L-16}" y="${y+50}" text-anchor="end" class="cap">${n} replicates</text>`;
+    parts.forEach(([k,name,col],j)=>{ if(!k) return; const w=k*sc;
+      s+=`<rect x="${x}" y="${y+8}" width="${w}" height="40" fill="${col}"/>`;
+      if(w>60) s+=`<text x="${x+8}" y="${y+35}" class="val" fill="#fff">${k}</text>`;
+      x+=w;});
+    s+=`<text x="${L}" y="${y+70}" class="cap">${parts.filter(p=>p[0]).map(([k,name,col])=>`<tspan style="fill:${col};font-weight:600">${k} ${name}</tspan>`).join('<tspan>  ·  </tspan>')}</text>`;
+  });
+  put('figReads', s+`</svg>`);
+})();
+
+/* ---- 7 · fragment length histograms ---- */
+function hist(title, vals, lo, hi, step, col, xlab, note){
+  const W=600,H=340,L=60,R=20,T=56,B=64, nb=Math.round((hi-lo)/step), cnt=new Array(nb).fill(0);
+  let out=0; vals.forEach(v=>{const k=Math.floor((v-lo)/step); if(k>=0&&k<nb) cnt[k]++; else out++;});
+  const mx=Math.max(...cnt), xx=v=>L+(v-lo)/(hi-lo)*(W-L-R), yy=c=>H-B-(H-T-B)*Math.sqrt(c/mx);
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><text x="10" y="28" class="ptitle" style="font-size:19px">${title}</text>
+    <text x="10" y="48" class="psub">${note}</text>`;
+  cnt.forEach((c,k)=>{ if(c) s+=`<rect x="${xx(lo+k*step)+1}" y="${yy(c)}" width="${Math.max(1,xx(lo+(k+1)*step)-xx(lo+k*step)-2)}" height="${H-B-yy(c)}" fill="${col}"/>`;});
+  s+=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" class="axis"/><line x1="${xx(0)}" y1="${T}" x2="${xx(0)}" y2="${H-B}" class="zero"/>`;
+  for(let t=lo;t<=hi;t+=step*4) s+=`<text x="${xx(t)}" y="${H-B+22}" text-anchor="middle" class="tick">${t}</text>`;
+  s+=`<text x="${(L+W-R)/2}" y="${H-12}" text-anchor="middle" class="cap">${xlab}${out?` · ${out} outside the axis`:''}</text>`;
+  return s+`</svg>`;
+}
+const F=DATA.fraglen;
+put('figFlA', hist('(a) ours minus ENCODE newer release', F.ours_minus_e4, -60, 60, 5, 'var(--train)', 'difference (bp), square-root height',
+  `${F.exact} of ${F.n} replicate and pooled rows exact; ${F.within5} within 5 bp`));
+put('figFlB', hist('(b) newer minus older ENCODE release', F.e4_minus_e3, -60, 240, 10, 'var(--val)', 'difference (bp), square-root height',
+  `${F.differ43} of ${F.n43} pooled experiments differ by more than 5 bp`));
+
+/* ---- 8 · blind tracks ---- */
+(function(){
+  const b=DATA.blind, W=1160,H=350,L=60,T=70,B=70, bw=(W-L-40)/b.length, yy=v=>T+(H-T-B)*(1-(v-0.8)/0.2);
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><text x="${L}" y="24" class="psub">Pearson against the organizers' single-end truth · share of bins exactly equal above each bar</text>`;
+  [0.8,0.9,1.0].forEach(t=>{s+=`<line x1="${L}" y1="${yy(t)}" x2="${W-30}" y2="${yy(t)}" class="grid"/><text x="${L-8}" y="${yy(t)+5}" text-anchor="end" class="tick">${t.toFixed(1)}</text>`;});
+  b.forEach((r,i)=>{const x=L+i*bw+bw*0.2, col=r.a=='DNase-seq'?'var(--dnase)':'var(--blind)';
+    s+=`<rect x="${x}" y="${yy(r.p)}" width="${bw*0.6}" height="${H-B-yy(r.p)}" fill="${col}"/>`;
+    s+=`<text x="${x+bw*0.3}" y="${yy(r.p)-10}" text-anchor="middle" class="val" fill="${col}">${(100*r.ex).toFixed(r.ex==1?0:1)}% exact</text>`;
+    s+=`<text x="${x+bw*0.3}" y="${H-B+24}" text-anchor="middle" class="axlbl" style="font-size:15px">${r.a}</text>`;
+    s+=`<text x="${x+bw*0.3}" y="${H-B+44}" text-anchor="middle" class="cap">Pearson ${r.p.toFixed(3)}</text>`;});
+  put('figBlind', s+`</svg>`);
+  const d=b.find(r=>r.a=='DNase-seq'), h=b.filter(r=>r.a!='DNase-seq').map(r=>r.p);
+  put('tBlindEx', (100*d.ex).toFixed(0)+'%'); put('tBlindMean', d.mo);
+  put('tBlindH', `${Math.min(...h).toFixed(2)} to ${Math.max(...h).toFixed(2)}`);
+})();
+
+/* ---- 9 · full reproduction: strip by class and split; DNase raw -> masked ---- */
+(function(){
+  const R=DATA.repro, groups=[['accessibility_dnase','DNase-seq','var(--dnase)'],['accessibility_atac','ATAC-seq','var(--atac)'],['narrow_histone','narrow histone','var(--narrow)'],['broad_histone','broad histone','var(--broad)']];
+  const W=600,H=360,L=215,Rr=20,T=50,B=50, xx=v=>L+Math.max(0,v)/1*(W-L-Rr);
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><text x="10" y="28" class="ptitle" style="font-size:19px">(a) every built track, blacklist v2 removed</text>`;
+  const rows=[]; groups.forEach(g=>['train','val'].forEach(sp=>{const ts=DATA.tracks.filter(t=>t.c==g[0]&&t.s==sp); if(ts.length) rows.push([g,sp,ts]);}));
+  const rh=(H-T-B)/rows.length;
+  [0,0.2,0.4,0.6,0.8,1].forEach(t=>{s+=`<line x1="${xx(t)}" y1="${T}" x2="${xx(t)}" y2="${H-B}" class="${t==0.8?'zero':'grid'}"/><text x="${xx(t)}" y="${H-B+22}" text-anchor="middle" class="tick">${t}</text>`;});
+  rows.forEach(([g,sp,ts],i)=>{const yc=T+rh*(i+0.5);
+    s+=`<text x="${L-10}" y="${yc+5}" text-anchor="end" class="axlbl" style="font-size:13px">${g[1]}, ${SPLITNAME[sp]}</text>`;
+    ts.forEach((t,k)=>{s+=`<circle cx="${xx(t.pm)}" cy="${yc+((k*37)%17-8)*rh/40}" r="3.6" fill="${g[2]}" fill-opacity="${sp=='val'?0.55:0.8}"/>`;});});
+  s+=`<text x="${(L+W-Rr)/2}" y="${H-10}" text-anchor="middle" class="cap">Pearson with the published track</text>`;
+  put('figStrip', s+`</svg>`);
+  const dn=DATA.tracks.filter(t=>t.c=='accessibility_dnase').sort((a,b)=>a.p-b.p);
+  let d=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><text x="10" y="28" class="ptitle" style="font-size:19px">(b) DNase-seq, raw against blacklist v2 removed</text>`;
+  const dh=(H-T-B)/dn.length;
+  [0,0.2,0.4,0.6,0.8,1].forEach(t=>{d+=`<line x1="${xx(t)}" y1="${T}" x2="${xx(t)}" y2="${H-B}" class="${t==0.8?'zero':'grid'}"/><text x="${xx(t)}" y="${H-B+22}" text-anchor="middle" class="tick">${t}</text>`;});
+  dn.forEach((t,i)=>{const yc=T+dh*(i+0.5);
+    d+=`<line x1="${xx(t.p)}" y1="${yc}" x2="${xx(t.pm)}" y2="${yc}" stroke="#d9d5ce" stroke-width="2"/><circle cx="${xx(t.p)}" cy="${yc}" r="3.4" fill="var(--noise)"/><circle cx="${xx(t.pm)}" cy="${yc}" r="3.8" fill="var(--dnase)"/>`;});
+  d+=`<text x="${L-10}" y="${T+14}" text-anchor="end" class="cap">grey: raw</text><text x="${L-10}" y="${T+34}" text-anchor="end" class="cap" style="fill:var(--dnase)">red: masked</text>`;
+  d+=`<text x="${(L+W-Rr)/2}" y="${H-10}" text-anchor="middle" class="cap">Pearson with the published track, one line per track</text>`;
+  put('figDn', d+`</svg>`);
+  put('tPm', R.pm.toFixed(2)); put('tUnderM', R.under_m); put('tN', R.n);
+  put('tDnP', R.dnase.p.toFixed(2)); put('tDnPm', R.dnase.pm.toFixed(2));
+})();
+
+/* ---- 10 · decoys ---- */
+(function(){
+  const D=DATA.decoy, W=1160,H=330,L=120,Rr=30,T=40,B=50, xx=v=>L+v*(W-L-Rr), rh=(H-T-B)/D.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><text x="${L}" y="24" class="psub">the ten published tracks our counts reproduce least well · Pearson, blacklist v2 removed</text>`;
+  [0,0.2,0.4,0.6].forEach(t=>{s+=`<line x1="${xx(t)}" y1="${T}" x2="${xx(t)}" y2="${H-B}" class="grid"/><text x="${xx(t)}" y="${H-B+22}" text-anchor="middle" class="tick">${t}</text>`;});
+  D.forEach((e,i)=>{const yc=T+rh*(i+0.5);
+    s+=`<text x="${L-12}" y="${yc+5}" text-anchor="end" class="axlbl" style="font-size:14px">${e.t}</text>`;
+    s+=`<line x1="${xx(Math.max(...e.dec))}" y1="${yc}" x2="${xx(e.own)}" y2="${yc}" stroke="#d9d5ce" stroke-width="2"/>`;
+    e.dec.forEach(v=>{s+=`<circle cx="${xx(v)}" cy="${yc}" r="5" fill="var(--noise)"/>`;});
+    s+=`<circle cx="${xx(e.own)}" cy="${yc}" r="7" fill="var(--train)"/>`;});
+  s+=`<text x="${W-Rr}" y="${H-8}" text-anchor="end" class="cap">teal: the track's own experiment · grey: the same mark in other cell types</text>`;
+  put('figDecoy', s+`</svg>`);
+  put('tNamed', DATA.repro.named); put('tN2', DATA.repro.n);
+})();
+
+/* ---- 11 · fragment-length consequence ---- */
+(function(){
+  const E=DATA.fl_effect, W=560,H=360,T=60,B=80, bars=[['length differs from the older release by more than 5 bp',E.differ_low,E.differ_n,'var(--val)'],['length agrees within 5 bp',E.agree_low,E.agree_n,'var(--train)']];
+  const yy=v=>T+(H-T-B)*(1-v/50);
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><text x="10" y="28" class="ptitle" style="font-size:19px">Histone tracks under Pearson 0.8</text>`;
+  bars.forEach(([lab,k,n,col],i)=>{const x=80+i*230, v=100*k/n;
+    s+=`<rect x="${x}" y="${yy(v)}" width="150" height="${H-B-yy(v)}" fill="${col}"/>`;
+    s+=`<text x="${x+75}" y="${yy(v)-12}" text-anchor="middle" class="barval" fill="${col}">${pct(k,n)}</text>`;
+    s+=`<text x="${x+75}" y="${H-B+24}" text-anchor="middle" class="cap">${k} of ${n} tracks</text>`;
+    s+=`<foreignObject x="${x-20}" y="${H-B+32}" width="190" height="44"><div xmlns="http://www.w3.org/1999/xhtml" style="font:400 13px var(--sans);color:#555;text-align:center;line-height:1.2">${lab}</div></foreignObject>`;});
+  s+=`<line x1="40" y1="${H-B}" x2="${W-20}" y2="${H-B}" class="axis"/>`;
+  put('figFlEffect', s+`</svg>`);
+})();
+
+/* ---- 12 · pending and limitations ---- */
+put('tPendN', DATA.pending.length);
+put('pendTab', `<thead><tr><th>track</th><th>cell type</th><th>source</th></tr></thead><tbody>`+
+  DATA.pending.map(p=>`<tr><td>${p.track}</td><td>${p.cell}${p.split=='val'?' (validation)':''}</td><td><span style="color:var(--pend)">pending</span> · ${p.archived?'named experiment\'s older ENCODE alignment':'named experiment\'s released alignment'}</td></tr>`).join('')+`</tbody>`);
+put('tRatio', DATA.repro.mean_ratio.toFixed(2));
+
+/* navigation and speaker notes — as in assets/deck.html */
+const slides=[...document.querySelectorAll('.slide')];
+const tot=slides.length; let cur=0;
+document.getElementById('tot').textContent=tot;
+function show(i){
+  cur=Math.max(0,Math.min(tot-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('cur').textContent=cur+1;
+  document.getElementById('progress').style.width=((cur+1)/tot*100)+'%';
+}
+const next=()=>show(cur+1), prev=()=>show(cur-1);
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+window.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0);}
+  else if(e.key==='End'){show(tot-1);}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();document.body.classList.toggle('shownotes');}
+  else if(e.key==='Escape'){document.body.classList.remove('shownotes');}
+});
+show(0);
+</script>
+</body>
+</html>
