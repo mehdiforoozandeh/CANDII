@@ -1,0 +1,6 @@
+built_on	location	content	since	note
+fir	fir:/scratch/mforooz/epi4d_build/encode/store	first and second pass measurements not yet moved	2026-12-20	
+fir	fir:/scratch/mforooz/epi4d_build/encode/store_p3	ctlmix rebuilds and control recounts (supersede, see superseded.tsv)	2026-12-20	
+fir	nibi:/scratch/mforooz/epi4d_build/encode_from_fir/store	done Fir measurements moved by Globus to free Fir /scratch (batch 1: 1,956 measurements, task 2c64d6a0-fcde-11f1-b042-0afff8405ccd)	2026-12-21	the Fir copy is deleted only after SUCCEEDED and equal counts and bytes
+nibi	nibi:/scratch/mforooz/epi4d_build/encode/store	Nibi-built measurements	2026-12-20	
+solar	nibi:/scratch/mforooz/epi4d_build/from_solar/encode_store	all Solar-built measurements (7,680 files, 284,414,077,872 bytes; Globus copy, checksums verified; Solar copy removed by the foreman); no rebuild	2026-12-21	

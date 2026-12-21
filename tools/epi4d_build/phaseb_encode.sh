@@ -20,8 +20,10 @@ for p in glob.glob(sys.argv[1]+"/*/meta.json"):
     except Exception: continue
     if f is not None: print(os.path.basename(os.path.dirname(p))+"\t"+str(f)+"\t"+sys.argv[2])'
 ssh -o BatchMode=yes fir "python3 -c '$PYC' /scratch/mforooz/epi4d_build/encode/store_p3 fir_p3; python3 -c '$PYC' /scratch/mforooz/epi4d_build/encode/store fir" > "$TMP/fir.tsv"
-ssh -o BatchMode=yes nibi "python3 -c '$PYC' /scratch/mforooz/epi4d_build/encode/store nibi" > "$TMP/nibi.tsv"
-ssh -o BatchMode=yes solar "python3 -c '$PYC' /project/compbio-lab/mfa76/epi4d_build/encode/store solar" > "$TMP/solar.tsv"
+# Nibi also holds the Solar store (Globus copy, 2026-12-21; Solar copy removed) and the Fir
+# stores moved off Fir /scratch (encode_from_fir); see configs/epi4d_build/encode/store_locations.tsv
+ssh -o BatchMode=yes nibi "python3 -c '$PYC' /scratch/mforooz/epi4d_build/encode/store nibi; python3 -c '$PYC' /scratch/mforooz/epi4d_build/from_solar/encode_store solar_on_nibi; python3 -c '$PYC' /scratch/mforooz/epi4d_build/encode_from_fir/store fir_on_nibi" > "$TMP/nibi.tsv"
+: > "$TMP/solar.tsv"
 # one row per measurement, store_p3 first
 { printf 'measurement_id\tfraglen\tcluster\n'; cat "$TMP"/fir.tsv "$TMP"/nibi.tsv "$TMP"/solar.tsv | awk -F'\t' '!s[$1]++'; } > "$TMP/fraglens.tsv"
 R=/scratch/mforooz/epi4d_build/encode
