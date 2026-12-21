@@ -92,7 +92,7 @@ E0089	fir	7	2768274297	planned
 E0090	fir	7	2763523421	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0091	fir	6	242778422459	planned
 E0092	fir	6	238509287186	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0093	fir	6	228934648683	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
+E0093	solar	6	228934648683	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0094	fir	6	224123512236	planned
 E0095	solar	6	215683287586	planned
 E0096	fir	6	212840665079	planned
@@ -104,12 +104,12 @@ E0101	fir	6	153597980984	planned
 E0102	fir	6	145070481787	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0103	fir	6	138646682419	moved from solar at hour 2.4 (pending on Solar; Solar egress about 25 to 50 MB/s)
 E0104	fir	6	136139651346	planned
-E0105	fir	6	131833695357	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
+E0105	solar	6	131833695357	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0106	fir	6	125081000866	planned
 E0107	fir	6	94456127804	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0108	solar	6	89614887431	planned
 E0109	fir	6	88363349786	planned
-E0110	fir	6	87145650470	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
+E0110	solar	6	87145650470	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0111	fir	6	85182706793	planned
 E0112	fir	6	84930346224	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0113	solar	6	83753467328	planned
@@ -300,12 +300,12 @@ E0297	fir	6	1710433085	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0298	fir	6	1630093047	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0299	fir	6	1603758977	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
 E0300	fir	6	1199334899	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0301	fir	5	171269339919	planned
+E0301	solar	5	171269339919	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0302	fir	5	162982384244	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0303	fir	5	92364288995	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0304	fir	5	77806039878	planned
+E0304	solar	5	77806039878	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0305	fir	5	61604256153	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
-E0306	fir	5	61294716230	planned
+E0306	solar	5	61294716230	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0307	fir	5	56947121424	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0308	fir	5	55089422570	moved from solar at hour 1.9 (Solar egress about 25 to 50 MB/s)
 E0309	fir	5	51197420748	planned
@@ -398,9 +398,9 @@ E0395	fir	5	1665201720	moved from solar at hour 1.8 (Solar egress about 25 to 50
 E0396	fir	5	1662507379	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
 E0397	fir	5	1510480877	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0398	fir	5	1414145531	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0399	fir	4	143307234459	planned
+E0399	solar	4	143307234459	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0400	fir	4	135675871757	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0401	fir	4	98500018669	planned
+E0401	solar	4	98500018669	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0402	fir	4	53856639133	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0403	fir	4	46725592004	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E0404	fir	4	42087889456	planned
@@ -478,10 +478,10 @@ E0475	fir	4	1152463588	moved from solar at hour 1.8 (Solar egress about 25 to 50
 E0476	fir	4	831706242	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
 E0477	fir	4	563557136	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
 E0478	fir	3	136141760150	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0479	fir	3	106709040687	planned
+E0479	solar	3	106709040687	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0480	fir	3	105608074295	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0481	fir	3	100722593038	planned
-E0482	fir	3	72458174980	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0481	solar	3	100722593038	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0482	solar	3	72458174980	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0483	fir	3	54508056102	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E0484	fir	3	46393773709	planned
 E0485	fir	3	41261937838	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
@@ -548,10 +548,10 @@ E0545	fir	3	1171244336	moved from solar at hour 1.8 (Solar egress about 25 to 50
 E0546	fir	3	1066234272	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
 E0547	fir	3	918828795	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
 E0548	fir	3	749783083	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0549	fir	2	100548144865	planned
+E0549	solar	2	100548144865	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0550	fir	2	88634551293	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0551	fir	2	83483334584	planned
-E0552	fir	2	79890994485	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
+E0551	solar	2	83483334584	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0552	solar	2	79890994485	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0553	fir	2	74835324482	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E0554	fir	2	57964782422	planned
 E0555	fir	2	52331384382	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
@@ -695,23 +695,23 @@ E0692	fir	2	736277805	moved from solar at hour 11.3 (Solar /project quota exceed
 E0693	fir	2	631641802	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
 E0694	fir	2	584662065	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
 E0695	fir	2	500591363	moved from solar at hour 11.3 (Solar /project quota exceeded since about 22:11 UTC)
-E0696	fir	1	96595011341	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0697	fir	1	94346845293	planned
-E0698	fir	1	93057267424	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0699	fir	1	91453860705	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0700	fir	1	91006359979	planned
-E0701	fir	1	88908427697	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0702	fir	1	85487054649	planned
-E0703	fir	1	84989028435	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0704	fir	1	76763667633	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0705	fir	1	75885557517	planned
-E0706	fir	1	74734804108	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0707	fir	1	74118474190	planned
-E0708	fir	1	70274796274	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
-E0709	fir	1	69744685054	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0710	fir	1	66367200002	planned
-E0711	fir	1	64228216344	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
-E0712	fir	1	62997753334	planned
+E0696	solar	1	96595011341	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0697	solar	1	94346845293	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0698	solar	1	93057267424	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0699	solar	1	91453860705	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0700	solar	1	91006359979	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0701	solar	1	88908427697	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0702	solar	1	85487054649	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0703	solar	1	84989028435	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0704	solar	1	76763667633	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0705	solar	1	75885557517	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0706	solar	1	74734804108	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0707	solar	1	74118474190	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0708	solar	1	70274796274	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0709	solar	1	69744685054	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0710	solar	1	66367200002	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0711	solar	1	64228216344	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
+E0712	solar	1	62997753334	moved to solar at hour 14.3 (largest Fir units; download and count on node-local disk; Solar encode folder capped at 0.8 TB; stores moved to Nibi by Globus)
 E0713	fir	1	60154299764	moved from nibi at hour 1.4 (Nibi egress 12 MB/s)
 E0714	fir	1	59869898570	moved from solar at hour 1.8 (Solar egress about 25 to 50 MB/s, Fir 445 MB/s)
 E0715	fir	1	57736497768	planned
