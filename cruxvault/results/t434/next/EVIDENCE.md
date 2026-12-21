@@ -234,3 +234,343 @@ model alone with the tag cap was already first by 0.013. The ensemble does not i
 on validation; it reduces seed risk, and it helped on Max's blind board and on our own board.
 The cheapest next step is to score the final models with and without each of the two steps.
 Max's newest sprints and the older vault were not read.
+
+## Addendum: Max's sprints and the older experiments
+
+Date: 2026-12-21. Read-only. No job was submitted and no code was changed. This addendum covers
+the two sources that section 0 lists as not read. Where it disagrees with the second-hand text
+above, this addendum is the direct reading.
+
+Path prefixes used below:
+
+- `MAX:` is Max's GitHub repository at commit `b07a2fe` (2026-12-20), folder
+  `projects/03_2026-10-20_epi_imputation/`, cloned to the session scratchpad.
+- `OLD:` is the read-only older vault `~/Desktop/research/libbrechteam@sfu/CANDI/cruxvault/`.
+- Paths with no prefix are in this repository under `cruxvault/results/`.
+
+### A0. What was read, and what was not
+
+| Source | Read |
+|---|---|
+| `MAX:notes/project_state.md` | The proposed new top synthesis of 2026-12-19 (`MAX:sprints/30_2026-12-19_break/31_2026-12-19_notes_refresh/output/proposed/notes/project_state.md`, lines 1 to 34) and the proposed `corrections.md` in full. The dated log of the live file was searched by keyword, not read in full. |
+| `MAX:notes/key_findings.md` | Part 1 sections 1, 2 and 10; Part 2 sections B, C, D, G, K, O (panel and ensemble items), X, Y, Z and AA in full. Other sections were searched by keyword. |
+| Sprint reports | The repository holds 14 `report.md` files, not 15. Read in full: sprints 26, 27, 29, 30, 31, 32, 33, 34. Read as summary plus the matching `key_findings.md` section: sprints 28, 24, 23, 19, 16, 04. Sprint 25 has no report (an `INSTRUCTIONS.md` only). Sprints before 16 have no `report.md`, except sprint 04. |
+| `MAX:sprints/27_2026-12-05_eic_recipe/report_details.md` | Section 4.6 on single trainings only (128 KB file, not read in full). |
+| `OLD:` | The front matter (title, status, verdict, metric) of all 83 hypothesis files; `h25`, `h27`, `h74` and synthesis `s1` in full; the Verifiables and Findings of 18 more hypotheses. Not read: `OLD:wiki/`, `OLD:raw/`, `OLD:results/` files other than through the hypothesis pages. |
+| `t412_covfx/` | `SUMMARY.md` in full. |
+| `t406/` | `CLOSEOUT_2026-12-12.md`, `STATE_2026-12-11.md`, the three `ideas/*.md`, `baselines/TCFLOOR_NOTES.txt`, `baselines/tcfloor.tsv`, `corrfix/CORRFIX.md` in full; the openings of `DIAGNOSIS.md`, `rankloss/RANKLOSS.md`, `shrink_blind/BLIND.md`, `iso/ISO.md`, `clamp/CLAMP.md`, `pconv/REPORT.md`; `retrain_pilots/compare_bin_equal_vs_sparse.tsv`. Not read: `ORCHESTRATE_PLAN_AND_LOG.md` (173 KB). |
+| `t390/` | The openings of `blind_diag/BLIND_DIAG.md` and `depth_rule/DEPTH_RULE.md`. The other 30 files were not read. |
+| `t370/` | The openings of `recal_study/recal_study.md`, `recal_study/peak_coverage.md`, `control/control_read.md`. |
+
+Decisions I made because the brief left them open:
+
+1. I read the proposed 2026-12-19 synthesis and not the live top section of `project_state.md`. Reason: the live one is dated 2026-11-14 and the notes-refresh report calls it out of date.
+2. For the six older sprint reports I read the summary and the `key_findings.md` section, not the full text (about 400 KB). Reason: they predate the challenge recipe, and their numbers were corrected later (`corrections.md`, entries L1 to L9).
+3. I appended only. I did not edit sections 0 to 11. The status rows for sources 3 and 4 in section 0 are now out of date.
+
+A caution on names. In Max's sprints 26, 27 and 29, "miniCANDI" is his own three trainings of the
+small model with his formula head (version 2) and the average-signal input
+(`MAX:notes/key_findings.md` section Y, "miniCANDI `avg_kd1_mm`"). They are not our final models.
+In sprints 30 to 34, "CANDI" is the full model with a Gaussian signal head, not the count head.
+
+### A1. What gave Max first place on the 2019 blind board, and the seed sensitivity
+
+Source for all of A1 unless stated: `MAX:sprints/27_2026-12-05_eic_recipe/report.md`, sections 2,
+3.2, 3.3 and the Summary table.
+
+The recipe has three steps. (1) Cap the predicted core value per assay: 640 for ATAC-seq, 5 for
+H3K27me3, no cap for the other six assays. (2) Render at each blind experiment's own processing:
+paired-end, 60 million tags, own fragment length. (3) Shrink toward the track mean by the
+correlation that the model reached on validation libraries of the same mark group (0.35 to 0.70).
+The input is the mean core value of three trainings. No neighbor blend is in the recipe.
+
+Which step carried the place:
+
+| Variant, three-training ensemble | Board score (lower is better) | Position of 26 |
+|---|---|---|
+| Final recipe, requested processing | 0.197 (ten resamples 0.191 to 0.201); best published entry 0.301 | 1 |
+| Same recipe, typical training processing | 0.285; best published entry 0.295 | 1, by 0.010 |
+| Plain point rendering, typical processing, no recipe (`MAX:sprints/26_2026-12-04_eic_render/report.md` section 4.4) | two of three trainings first, one 11th; the plain Average of training tracks 0.288 against 0.298, first | 1 for 2 of 3 |
+| Calibrated distribution in place of the point rendering (same file) | not given as a score | 11 to 21 |
+
+So the rendering at the requested processing produced the margin (0.285 to 0.197). The first
+place itself is weak evidence for the model: the plain Average of the training tracks also placed
+first with the same recipe (0.243 against 0.300, no cap; 0.242 with the cap). Max's own reading
+is that the board caps the cost of a bad track at 0.5 and that two of its nine measures are
+correlations, so it rewards a consistent middle (section 3.3; sprint 26 section 4.4).
+
+By assay group the ensemble was first on every H3K4me3 track, first on H3K27ac (0.088 against
+0.178) and first on broad marks (0.190 against 0.245), and at the cap of 0.5 on DNase-seq and
+ATAC-seq (section 3.3). On mean raw R2 it tied the best entry: 0.149 against 0.152, difference
+-0.003 [-0.054, +0.039] (section 3.2).
+
+Seed sensitivity:
+
+| Quantity | Training 1 | Training 2 | Training 3 | Ensemble | Source |
+|---|---|---|---|---|---|
+| Board score, final recipe | 0.332 (10th) | 0.219 (1st) | 0.217 (1st) | 0.197 (1st) | report 3.3 |
+| Mean raw R2 | 0.089 | 0.122 | 0.161 | 0.149 | `report_details.md` 4.6 |
+| H3K4me3 height as a share of the best height | 0.07 to 0.14 | 0.20 to 0.47 | 0.64 to 1.25 | not given | `report_details.md` 4.6 |
+| Pearson correlation with truth | 0.44 to 0.45 for all three | | | | `report_details.md` 4.6 |
+
+- The mean of the three single scores is 0.256. The ensemble's 0.197 is better than each member.
+- The three trainings place the signal equally well. They differ in peak height, ten-fold for H3K4me3, and seven of the nine board measures are squared errors. The tenth-placed training is 18th on H3K4me3 and 12th on H3K27ac, and second on broad marks.
+- When each track's height is set from the chromosomes that are not scored, the three trainings agree: 0.209, 0.223, 0.231 mean raw R2, against 0.091, 0.124, 0.165 with the shrink (48 tracks; `MAX:sprints/29_2026-12-09_recipe_prereg/report.md` section 3.3). So most of the seed effect is height.
+- Three more trainings of the same model were worse than the first three: correlation 0.528 against 0.560, median height ratio 1.84 against 1.29, and the mean core of all six was no better than that of the first three (sprint 29 report, section 3.7).
+- A library-strength number in the head cut the spread between trainings in log height from 0.37 to 0.16, with no change in correlation (0.561 against 0.560), and deviance explained fell by 0.025. Without the number the model renders weak libraries 14 to 29 times too tall (same section).
+
+Two risks that bear on our recipe version 2, which has no ceiling:
+
+- Without the cap the ensemble scored -4.74 mean raw R2 under the challenge's own scoring, and 0.145 with ENCODE's blacklist version 2 masked. ATAC-seq correlation without a cap was 0.111 unmasked and 0.608 masked. All 113 ATAC-seq bins above 640 lie in blacklist version 2; only 15 lie in the challenge's own blacklist of 686 bins, which is all that the board removes (sprint 29 report, section 3.5). One training had 249 ATAC-seq bins near 500,000 times the uniform level (sprint 26 report, section 3). Max did not check whether the training loss masks these regions.
+- On the training batch's own libraries the frozen recipe had a median raw R2 of +0.135 and a mean of -0.251; 16 of 79 sharp-assay libraries were rendered more than twice too tall. On the 31 validation libraries one training had median +0.07 and mean -1.54 (sprint 27 report, section 4). The blind sharp-assay libraries are all strong, so the blind board does not test this.
+
+### A2. The corrected-tracks board
+
+What Max tried, and where it placed:
+
+| Entry | Board score | Position of 26 | Source |
+|---|---|---|---|
+| A 3.1 M parameter CANDI (8 assays, Gaussian p-value head, mean of 3 seeds) plus a per-assay map `a + b x CANDI + c x Average`, fitted on training tracks only | 0.2287 against 0.2795 for the best entry; worst resample 0.236 against the runner-up's best 0.273 | 1 | `MAX:sprints/04-2026-10-28_eic/scripts/report/report.md` section 5; `MAX:notes/key_findings.md` sections B item 8 and K |
+| The same CANDI with no map | not given | 16 | same |
+| The same CANDI plus map on the original 2019 truth | 0.179 against 0.306 | 1 | same |
+| The same CANDI plus map on the single-end truth before quantile normalization | not given | 6 | sprint 04 report, S4 |
+| Formula-head predictions of the Average and of each small-model training, quantile-normalized with the organizers' method: point, calibrated at typical processing, calibrated at requested processing | not given | 17 to 19 (the challenge's Average baseline is 17 to 18) | `MAX:sprints/26_2026-12-04_eic_render/report.md` section 4.4 |
+
+A correction to section 3 above: the model behind the first place is not the full-size CANDI. It
+is a 3.1 M parameter CANDI trained on the challenge data with a p-value head
+(`MAX:notes/key_findings.md` section B item 8), close to miniCANDI in size.
+
+The map (`t406/baselines/TCFLOOR_NOTES.txt`, read from Max's code on Nibi): ordinary least
+squares of each training target's truth on [1, CANDI, leave-one-out Average] in raw -log10 p, on
+chr1, chr11 and chr21, for 133 training targets; then the unweighted mean of the coefficients per
+assay; then applied frozen to the blind tracks. Weights (CANDI / Average): H3K4me1 1.32 / 0.24,
+H3K27me3 0.94 / 0.41, H3K9me3 0.82 / 0.65, H3K27ac 0.65 / 0.32, H3K36me3 0.49 / 0.87, DNase-seq
+0.40 / 0.85, H3K4me3 0.10 / 0.98, ATAC-seq -0.07 / 0.87. Median correlation on the 2019 truth
+rose from 0.252 to 0.467 (`t406/baselines/tcfloor.tsv`). Max's caveats: the map is largely an
+ensemble with the Average; eight on/off choices per assay already reached first (0.2825); the
+same map applied to all 25 entries improved every one and raised the DNase-seq squared error for
+18 of 25 (`MAX:notes/key_findings.md` section C items 16 and 17). I found no application of this
+map to miniCANDI in Max's repository or in `t406/`. The PI ruled "skip" on it on 2026-12-11
+(`t406/STATE_2026-12-11.md`, "Max's ideas already tried").
+
+Why his formula-head entries stayed at 17 to 19. After quantile normalization every prediction had
+a negative R2 on the asinh scale against the corrected truth (-0.16 to -0.46). The normalization
+gives each bin a reference value by rank, separately inside and outside the track's peaks, so a
+prediction that calls the wrong bins peaks pays there. The share of bins called peaks, relative
+to the truth: point prediction 2.06 (Average) and 1.14 (small model); calibrated 0.45 and 0.32
+(sprint 26 report, S3 and S5). The requested processing changed nothing there (-0.001).
+
+What first place needs there, from the files:
+
+- The score to beat is 0.2795 in Max's table and 0.2765 in ours (`t406/rankloss/RANKLOSS.md`).
+- Our truth-matched entry was 9 of 26. Its median ranks on the corrected board were good for correlation on four histone marks (1 to 3) and poor for: background squared errors on broad marks (15 to 23), the top-1%-of-prediction error (7 to 25 by assay), Spearman on sharp marks and DNase-seq (21 to 23), and correlation and squared errors on H3K27me3 (18 to 20) (`t406/STATE_2026-12-11.md`, table).
+- The shrink gained 5 to 7 rank places on the background errors of the corrected board and lost 5 to 10 on the top-1%-of-truth error; the truth-matched render fixed peaks. "They were never combined" (`t406/shrink_blind/BLIND.md`; `t406/STATE_2026-12-11.md`).
+- Quantile normalization of our own entry was a tie on validation: +0.0064 [+0.0018, +0.0108] on the sparse set, -0.0041 [-0.0088, +0.0085] on the paired-end fold (`t406/corrfix/CORRFIX.md`). That test did not use the organizers' peak-aware normalization.
+- Max's first place there put the Average's shape and level under the weak assays. Our mean-matched ridge blend does a similar job per target. The part of his map that we have not tested is a per-assay model share fitted on training tracks in -log10 p (ours is one share, 0.25).
+
+### A3. One model in place of an ensemble; cross-cell information without a fixed neighbor list
+
+One model in place of an ensemble:
+
+- Not found: any test of distillation, weight averaging or a running weight average. I searched `MAX:notes/*.md` and all 14 reports for "distill", "weight averag" and "SWA". The one hit is a plan line, "ensembles and distillation", in the 2026-11-11 entry of `MAX:notes/project_state.md`. No later entry reports it.
+- Full CANDI: averaging N runs gains about +0.036 x (1 - 1/N) in his cell-type-specific correlation; five runs 0.333 against 0.303 for one (`MAX:notes/key_findings.md` section O). A different route reached the same score with different runs: networks trained on panels chosen with hindsight, then given panels ranked by the model's own prediction, 0.334; the two kinds averaged, 0.350 (same section). That route still runs three networks.
+- Small model: averaging three trainings raised deviance explained by +0.010 [+0.008, +0.014]. The disagreement between trainings is not a map of errors: ranking bins by it finds errors worse than ranking by the predicted mean (0.403 against 0.303, lower is better) (`MAX:notes/key_findings.md` section X, item of 2026-12-01 16:58).
+- The disagreement between runs is far too small to widen the intervals: 0.10 between runs against 0.44 within a run in the top decile of signal (`MAX:sprints/30_2026-12-19_break/30_2026-12-19_scorer_calibration/report.md` section 5).
+- From A1: on the 2019 board the ensemble's gain over a single training is mostly an average of peak heights. This suggests that a height anchor could replace the ensemble there. That is my inference; Max did not test it.
+
+Cross-cell information:
+
+- Max's full model reads a panel: attention over the 32 training cell types most similar to the target by accessibility. That is a neighbor list. It gained +0.056 over giving the reference tracks as input channels, "mostly from choosing similar references" (`MAX:notes/key_findings.md` Part 1 section 2).
+- The identity of the neighbors matters little at prediction time: a random panel cost -0.016 [-0.022, -0.010]; panel size had no effect (8 cells -0.005, 128 cells -0.005); a gate +0.001; ranking by RNA -0.004 (section O). Similarity by accessibility ranks references poorly (median Spearman 0.31 with the hindsight ranking).
+- About 60% of that model's lead over a cell-embedding model comes from the target cell's own tracks and about 40% from the panel; on H3K27ac about 85% from its own tracks (`MAX:notes/key_findings.md` Part 1 section 10).
+- A learned cell vector with no neighbor list lost: 0.082 [0.063, 0.101] below the panel model when accessibility is an input. With RNA-seq only it won by 0.044 [0.020, 0.072] in R2 (section 10; `corrections.md` L12).
+- The small model needed the cross-cell average as an input to get peak heights right and to beat the Average (`MAX:sprints/23_2026-11-28_planning/report.md`, Summary). That input has no neighbor list. Our model has it.
+- A cell type's distance to its nearest training cell type does not predict how well it is imputed: -0.10 [-0.27, +0.10] (`MAX:notes/key_findings.md` section X, line `dist`).
+- Older vault: predicting the residual over a leave-one-out cross-cell mean tied the raw target, +0.016 CRPS [-0.015, +0.049], and neither arm beat the cross-cell mean itself; both lost to it on blind (`OLD:s1_deviation_training_does_not_unlock_imput.md`). The gain of the residual arm grew with the number of cells in the reference: -2.6% at 3 to 9, +2.8% at 10 to 19, +6.4% at 20 to 34 (same file, a lead only). A cell-identity embedding was a null: +0.007 [-0.029, +0.063] (`OLD:h73_*.md`). An ontology code hurt zero-shot prediction 7.3 times less than a raw identity (`OLD:h70_*.md`).
+- t406: the late-fusion pilot gave +0.0119 [+0.0048, +0.0176] with model weight 0.625; the intermediate-fusion retrain (about 470 core-hours) was put on hold and never run (`t406/STATE_2026-12-11.md`; `t406/CLOSEOUT_2026-12-12.md`).
+
+### A4. Calibration and coverage (Max's sprints 30 to 34)
+
+Scope first. All of this is the full CANDI's Gaussian signal head on asinh(-log10 p), four runs
+combined, on targets in cell types held out of training. The count head's dispersion is dropped
+by his prediction-dumping code, so sprints 30 to 34 say nothing about a negative binomial head
+(`MAX:.../34_2026-12-19_calibration_full_benchmark/report.md` section 6).
+
+Coverage of the 50 / 80 / 90 / 95% intervals:
+
+| Setting | Coverage | Width of the 90% interval | Source |
+|---|---|---|---|
+| Model as is, 37 tracks, chr21 | 57.0 / 86.9 / 90.0 / 91.9 | 1.00 | sprint 30 report, section 4 |
+| Single runs, same set | 55.3 / 85.8 / 89.1 / 91.1 | not given | same |
+| Model as is, 283 tracks, 45 cell types, six chromosomes | 57.9 / 88.6 / 91.6 / 93.4 | 1.00 | sprint 34 report, section 2 |
+| One width factor for everything | 49.0 / 86.9 / 90.3 / 92.2 | 0.93 | sprint 34 report, S4 |
+| Empirical map of the standardized residual, no signal groups | 50.2 / 80.2 / 90.2 / 95.2 | 1.22 | same |
+| The same map in ten groups of predicted signal, fitted on other cell types | 49.8 / 79.9 / 89.9 / 95.0 | 1.24 | sprint 34 report, section 2 |
+| The same, fitted on other chromosomes | 49.9 / 79.9 / 89.9 / 94.9 | not given | same |
+| The same, fitted per depth group (post hoc) | 49.8 / 79.8 / 89.8 / 94.8 | 1.24 | sprint 34 report, section 4 |
+
+- The winning correction is one map for all assays: within each tenth of predicted signal, the interval ends are the percentiles of (measured - predicted) / predicted SD seen on the fitting cell types. It passed the two lines written before the fit (every level within 2 points; width at most 1.5 times). It failed the per-assay line: 8 / 9 / 13 / 13 of 15 assay types within 4 points at the four levels.
+- A width factor cannot work, because the shape is wrong: too wide in the middle, too narrow in the tails (sprint 32 report, section 3). Per-assay maps made coverage worse on four cell types: 40.5% and 37.7% at the 50% level (same section).
+- The spread across tracks does not shrink. After correction the middle half of tracks covers 39 to 62% at the 50% level and 87 to 95% at the 90% level. Each track has its own offset: mean -0.39 predicted SDs, 254 of 283 negative; the cell type explains 40% of its variance and the assay 12% (sprint 34 report, section 4).
+- Usable fragments (-0.57) and sequencing depth (-0.37) predict the offset, but a correction conditioned on depth changed nothing.
+- Where the corrected intervals still fail on chr21: active promoters 85.1% and active enhancers 86.8% at the 90% level; the weakest tenth of predicted signal 83.2% (sprint 33 report, sections 3 and 4). On the full set the weakest tenth covers 86.5% and the strongest 88.1%. Coverage by chromatin state was not run on the full set.
+- Of the reported 53.1% coverage in the top tenth of measured signal, 70 to 75% was selection on the measurement's own noise; the real shortfall is 8 to 10 points (sprint 32 report, section 5).
+- The stated variance matches the error about the underlying signal only below the median predicted signal (0.93 to 1.25 times); above it, it is 0.49 to 0.78 times (sprint 32 report, section 6).
+- More input does not narrow the intervals: two extra histone marks raised R2 by +0.039 and moved the predicted SD by -0.006 (sprint 30 report, section 5).
+- Ceilings on chr21: a single replicate beats the model by 0.255 [0.207, 0.304] in level-corrected R2 (35 targets); the model beats a second lab's experiment by 0.159 [0.108, 0.209] (27 targets) (sprint 30 report, section 6).
+
+Earlier results on counts, which are closer to our head:
+
+- Max, sprint 24, full CANDI, 283 targets: 90% intervals of the calibrated distribution cover 0.898 [0.892, 0.903] of held-out counts and 0.87 to 0.90 in every band of the prediction; "a negative binomial with one dispersion per stratum is as calibrated for counts"; the widths carry no information on where the model errs beyond the predicted mean (`MAX:notes/key_findings.md` section X).
+- Max, sprint 27, small model, blind tracks: 90% intervals hold 0.938 against 0.962 expected (0.923 to 0.965 across trainings); 0.580 at predicted H3K4me3 peaks (report, section 3.6).
+- Ours, `t370/recal_study/recal_study.md`: one dispersion factor per assay fitted on other cells moved the pooled PIT deviation from 0.0200 to 0.0185, with a range over three seeds of 0.0076 to 0.0091. That is a null, and it agrees with Max: a single width factor does not fix a shape error.
+- Older vault: the likelihood alone did not give coverage (about 78% of searched candidates failed the calibration floor; counts over-confident); explicit second-moment, CRPS or dispersion-cap terms recovered it (`OLD:h28_*.md`). The v1 model was reliable at 0.9 to 0.95 and over-confident below 0.5 (`OLD:h3_*.md`).
+
+A limit for our board 4: every calibration gain in Max's sprints is a step fitted after training
+on other cell types. Our recipe drops such a step by ruling (`t434/recipe/RECIPE.md`, cited in
+section 4 above). Whether a map fitted on training cell types only counts as "from the model" is
+a PI decision.
+
+### A5. Ideas Max tested, and ideas he proposed and did not test
+
+R2 is higher-is-better. Board score is lower-is-better. Brackets are his 95% intervals.
+
+| Idea | Where (`MAX:`) | Effect, with its noise | Verdict |
+|---|---|---|---|
+| Render at the requested processing, small-model ensemble, with cap and shrink | sprint 27 report 3.2, 3.3 | mean raw R2 +0.040 [+0.021, +0.054]; board 0.285 to 0.197 | works on the 2019 board |
+| The same with the plain Average | sprint 27 report 3.2 | -0.019 [-0.054, +0.013]; H3K4me3 gains, 33 broad tracks lose | no gain in R2; board first |
+| The same on the asinh scale with the calibrated distribution | sprint 26 report 4.1 | Average -0.010 [-0.025, +0.004]; small model +0.008 [-0.005, +0.020] | does not work |
+| The same with height removed | sprint 29 report 3.4 | +0.001 (ensemble), +0.006 (Average on 320 fresh tracks) | the processing changes height only |
+| Requested depth on 320 fresh tracks, with the shrink | sprint 29 report 3.4 | -0.041 floored mean | does not transfer |
+| Shrink by validation correlation against no shrink | sprint 29 report 3.1 | ahead in 2 of 5 transfer tests, behind in 3, never by more than 0.035; share of tracks below zero falls in all 5 (27% to 14%) | kept, no claim |
+| Slope per assay fitted on other libraries | sprint 29 report 3.1; sprint 27 report 3.5 | best plain mean in 4 of 5 tests, never the best floored mean; H3K4me3 slope 0.1 to 0.2 where blind needed 1.4 | does not transfer |
+| Slope from the target's chromosomes that are not scored | sprint 29 report 3.3 | ensemble 0.145 to 0.249, +0.104 [+0.071, +0.142], 48 of 51 tracks | works; uses target data, so our rule forbids it |
+| Slope predicted from the library's measured enrichment | sprint 29 report S6 | floored mean 0.30 against 0.19, labs held out | works; uses target reads |
+| Cap per assay | sprint 27 report 3.2; sprint 29 report 3.5 | ensemble -4.74 without, 0.149 with; under the ENCODE blacklist mask +0.0002 [-0.0003, +0.0007] | a stand-in for the blacklist |
+| H3K27me3 cap at 5 | sprint 27 report 3.3 | an extra shrink; costs 4 board places for the Average at typical processing | not a tower filter |
+| Ensemble of three against one training | sprint 27 report 3.2, 3.3 | +0.025 [+0.016, +0.032] raw R2; board 0.197 against a mean of 0.256 | works |
+| Six trainings against three | sprint 29 report 3.7 | mean core of six no better; second three worse (r 0.528 against 0.560) | no gain |
+| Library strength as a head input | sprint 29 report 3.7 | height spread 0.37 to 0.16; r 0.561 against 0.560; count deviance -0.025 | not adopted |
+| Calibrated distribution as the point prediction | sprint 27 report 3.1; sprint 26 report 4.3, 4.4 | raw R2 -0.307 at requested processing; asinh R2 +0.095; board 11th to 21st | fails on the raw scale and on the board |
+| Average rebuilt from reads without deduplication | sprint 27 report 3.5 | DNase-seq height 0.14 to 0.98; ATAC-seq and H3K9me3 wrecked by towers; board 7th | not a fix |
+| Deduplicate, then invert the kept-fraction formula | sprint 29 report 3.6 | +0.006 [-0.007, +0.018]; H3K4me3 0.447 to 0.494; DNase-seq height only 0.14 to 0.23 | no significant gain |
+| One height number per assay for the blind batch | sprint 27 report 4 | ensemble 0.149 to 0.189 (estimated) or 0.212 (exact); DNase-seq 0.121 to 0.51 to 0.57 | works; uses blind data |
+| Cell type's other libraries predict strength | sprint 29 report S6 | r +0.54, but a slope from it gives mean raw R2 -2.1 | does not work |
+| Lab as a covariate for the slope | sprint 29 report S1, line S5 | -0.016 [-0.132, +0.060] | does not work |
+| Recorded covariates beyond depth | proposed `project_state.md` point 5 | +0.002 R2 [-0.008, +0.011] | no value |
+| Observed control as the local background in rendering | `notes/key_findings.md` section X | -0.024 [-0.048, -0.004] on single-replicate tracks | hurts imputed tracks |
+| Rendering against a calibration curve with a depth term, fresh tracks | `corrections.md` L1 | +0.015 [-0.017, +0.053] shallow; -0.035 [-0.056, -0.006] deep | the formula head is not more accurate |
+| Deep requests rendered at typical depth | sprint 24 report, Summary | own depth minus typical depth: -0.038 [-0.068, -0.002] | supported for paired-end requests |
+| Training on the core value against p-values | `notes/key_findings.md` section X | -0.013 to -0.017 on pooled tracks; a tie on single-replicate tracks | possible small cost |
+| Coarser training loss (full CANDI) | `notes/key_findings.md` Part 1 section 2 | not given | did not help |
+| Conditioning on transcription-factor expression; noise as a regularizer | same | +0.011 to +0.024 at one seed; -0.000 [-0.005, +0.004] at two runs | did not reproduce |
+| Two-head loss | same | +0.008 to +0.009, inside run noise (SD 0.008) | not adopted |
+| Reference dropout 0.3 | `notes/key_findings.md` section O | -0.004 [-0.016, +0.007]; variant-effect score +0.096 | adopted for variant effects |
+| Panel size, gate, RNA ranking | section O | -0.005, -0.005, +0.001, -0.004 | no effect |
+| Panels ranked by the model's own prediction | section O | +0.030 [+0.015, +0.045] | works; needs three networks |
+| Sequence encoder (frozen Flashzoi) | Part 1 section 2; `corrections.md` L14 | about +0.04; +0.018 of it larger at loci the encoder trained on | works; part is leakage |
+| U-Net port with the sequence encoder | sprint 23 report, update box | small gain outside peaks; no difference in peaks or in R2; lower peaks | partial |
+| Correction map of the residual by predicted signal | sprint 34 report | see A4 | works on average, not per assay |
+
+Proposed by Max and not tested (each with where it is written):
+
+- Distillation of an ensemble into one model (`MAX:notes/project_state.md`, 2026-11-11 entry, "Next").
+- Masking ENCODE's blacklist in the training loss (`MAX:sprints/29_2026-12-09_recipe_prereg/prereg_draft.md` section 3.1, "Open").
+- A strength input that scales only the enrichment above background, with more than three trainings per arm and a rule for requests without the number (`prereg_draft.md` section 9, item 2).
+- A number of usable read positions per assay for DNase-seq in the head (`prereg_draft.md` section 9, item 3).
+- A DNase-seq core built from reads without deduplication and bounded by a cap, inside the recipe (sprint 27 report, section 6, next step 3).
+- Rescaling after rendered deduplication to exactly the requested read count (sprint 26 report, section 6, next step 1).
+- A check of the calibrated distribution's upper tail on the raw scale (same, next step 3).
+- An ensemble's own validation correlation as its shrink factor, and more than three trainings to measure the spread between ensembles (sprint 27 report, section 6, next step 4).
+- The frozen recipe on libraries that took part in no design choice, with our model (sprint 29 report, section 5; `prereg_draft.md` section 9, item 1). Every test on new libraries so far used the Average.
+- A predictive distribution with a floor at zero and a right tail, in place of the Gaussian (sprint 30 report, section 8).
+- A per-assay calibration map fitted on many cell types; coverage by chromatin state on the full set; calibration of the count head (sprint 34 report, section 6).
+- The fraction of reads in peaks as the per-library height number on blind libraries (sprint 27 report, section 4).
+
+### A6. Architecture and training changes tested before t434 (source B)
+
+Older vault (`OLD:`), the 42 M parameter CANDI and its sandbox versions. The verdict is the
+vault's own field. Numbers are given where the page has them.
+
+| Change | Page | Result | Verdict |
+|---|---|---|---|
+| Predict the residual over a leave-one-out cross-cell mean | `h74`, `s1` | +0.016 CRPS [-0.015, +0.049]; neither arm beats the cross-cell mean; both lose to it on blind (+0.164 and +0.109) | partial; the question is answered no |
+| Five harness fixes together (early stop, imputation-weighted loss and others) | `s1` | +0.039 [+0.0002, +0.090] | larger than the objective change; not a controlled test |
+| Early stopping | `s1` | held-out imputation was best at epoch 8 to 11 of 25, then got worse | adopted |
+| Cell-identity embedding | `h73` | +0.007 [-0.029, +0.063]; a random-identity control fails on blind | partial; null |
+| Ontology code in place of raw identity | `h70` | zero-shot harm 7.3 times smaller | partial |
+| More capacity | `h25` | decoder capacity helps denoising (+0.256 R2) and wrecks imputation; transformer capacity does the reverse | refuted |
+| Deviation from an average reference found by program search | `h27`, `h26` | crosses the vault's marginal baseline (score +0.018 over about 281 candidates); decoder GroupNorm and CRPS do not add | supported, later narrowed by `s1` |
+| Explicit calibration terms (second moment, CRPS, dispersion cap) | `h28` | recover coverage where the likelihood alone does not | partial |
+| Other signal likelihoods (Laplace, Student-t, Gamma, constant variance) | `h5` | implemented; no winner recorded | inconclusive |
+| One feature-wise modulation of the latent in place of one per decoder layer | `h18` | best multi-head run of its sweep | supported |
+| Decoders that decode only the queried assays | `h11` | built; no parity benchmark was run | partial |
+| Unified loss variants with assay reweighting | `h13` | trained; no winner recorded | inconclusive |
+| p-value head trained alone | `h16` | variance collapse | refuted |
+| Latent pretraining then frozen decoding | `h21`, `h22` | trails end-to-end training | refuted |
+| log1p input scaling; SGD | `h14` | removes late divergence, not the depth collapse | partial |
+| Gradient clipping | `h15` | needed at the full learning rate | supported |
+| No weight decay; decay on the trunk only | `h47`, `h51` | CRPS 1.495 to 1.341 with none; the trunk-only split is inside seed noise (+0.005 and -0.016) | partial; neutral |
+| Remove the fusion LayerNorm; change the conditioning gain 100-fold | `h75`, `h76` | held-out CRPS 0.431 / 0.436 / 0.440, 0.40 SD | refuted |
+| Platform and lab covariates | `h44`, `h60` | no covariate resolvable above 1.17 times the noise floor | refuted |
+| Per-assay conditioning for output steering | `h34` | 0.50 against 0.02 pooled | supported, on a testbed |
+| Still at the idea stage, never run | `h38`, `h39`, `h50`, `h52` to `h58`, `h79` to `h82` | foreground and background loss weights, per-assay output factor, conditioning dropout, grouped decoder, per-assay sequence prior, and others | no result |
+
+This repository, before t434:
+
+| Change | Where | Result | Verdict |
+|---|---|---|---|
+| Convolutional autoencoder, the same with attention, U-Net (three seeds each) | `t370/control/control_read.md` | held-out control skill 0.022, -0.020, 0.131 (seed ranges 0.019, 0.023, 0.017) | the U-Net wins; attention added to the autoencoder does not help |
+| Control as a shared head, with loss weight 4, or as a separate head (U-Net) | same | 0.131, 0.115, 0.134 | no difference beyond seed range |
+| Dispersion factor per assay fitted on other cells | `t370/recal_study/recal_study.md` | pooled PIT deviation 0.0200 to 0.0185; seed range 0.008 | null |
+| Loss with equal weight per bin | `t406/retrain_pilots/compare_bin_equal_vs_sparse.tsv` | correlation -0.0001 [-0.0086, +0.0101], 22 of 43 worse | null |
+| Rank-normalized inputs | `t406/ideas/model_training.md` (cites finding f97) | imputation fell 0.09 to 0.11 | refuted |
+| Input clamp at 30 SD | `t406/clamp/CLAMP.md` | 0.0013% of top-1% bins clipped | no retrain |
+| Target's own covariates at prediction | `t406/STATE_2026-12-11.md` | 17 of 26; class-typical covariates 16 and 15 of 26 | refuted |
+| Truth-matched render (60 M tags, class fragment length, mixed control) | same | 11 and 9 of 26 | best entry before t434 |
+| Linear shrink on blind | `t406/shrink_blind/BLIND.md` | 16 and 15, no change; see A2 | no position change |
+| Isotonic calibration; expected p-value render; mode render | `t406/CLOSEOUT_2026-12-12.md` | all failed the validation gate; expected p-value raw R2 -0.732 [-1.201, -0.299] | failed |
+| Mean scale 4 for broad marks before conversion | `t406/corrfix/CORRFIX.md` | correlation +0.0197 [+0.0113, +0.0326] on 6 fold targets; squared error +49 | partial |
+| Quantile-normalized entry | same | +0.0064 [+0.0018, +0.0108] sparse; -0.0041 [-0.0088, +0.0085] fold | partial |
+| Peak-raising maps | same | power 1.5: -0.031 and -0.045 | hurt |
+| Observed control in place of predicted | `t406/pconv/REPORT.md` | height unchanged; correlation -0.010 [-0.026, -0.002] | no gain |
+| Depth cap for the conversion | `t390/depth_rule/DEPTH_RULE.md` | best cap on training 20 M reads (mean nMSE 0.406 against 1.094 uncapped) | adopted then |
+| Covariate transforms for synthetic data | `t412_covfx/SUMMARY.md` | depth, read length, mapping quality and deduplication passed; run type, lab and platform, and library failed; the wired generator became less realistic (3 of 27 assays pass against 8 of 27) | mixed |
+
+Never tested before t434 and still listed: an auxiliary p-value head on the official training
+tracks; longer context for broad marks; a gradient-boosted tree member; a copy-number prior from
+the cell's control; a paired-end duplicate view for all experiments (`t406/ideas/*.md`); the
+per-mark level calibration to a typical truth enrichment, a heterochromatin-mark fix and
+DNase-seq scale matching (`t406/CLOSEOUT_2026-12-12.md`).
+
+### A7. The five leads I consider most promising
+
+| # | Lead | Board | Evidence | Cost |
+|---|---|---|---|---|
+| 1 | Before any blind look, count the ATAC-seq core bins above 640 in each final model and in their mean. If any exist, keep the ATAC-seq ceiling of 640, or set predictions to the track background inside ENCODE's blacklist version 2. | 2, and 3 for the three ATAC-seq tracks | Without a cap Max's ensemble scored -4.74; the challenge's board removes only 15 of the 113 tower bins (A1). Recipe version 2 has no ceiling. | Counting only, on stored cores (my estimate: under 5 CPU-h) |
+| 2 | Measure each final seed's H3K4me3 and H3K27ac height ratio on the paired-end fold and validation libraries, and compare one seed with the mean. Then test a per-assay height anchor per seed (match the seed's median height on training libraries to the Average's). | 1, 2 | The seeds place signal equally (r 0.44 to 0.45) and differ ten-fold in height; with height fixed they agree (0.209 to 0.231); one training in three was 10th (A1). The anchor is my proposal and is untested. | Rendering and scoring on about 30 stored libraries; about 30 CPU-h (my estimate) |
+| 3 | A per-assay model share in the blend, fitted on training tracks in -log10 p, scored on validation and on the corrected-board analog of the paired-end fold. | 3, and 1 | Max's only first place on the corrected board used this form; the Average took 0.85 to 0.98 of the weight on H3K4me3, ATAC-seq, DNase-seq and H3K36me3 (A2). Our single share is 0.25. Watch DNase-seq: the map raised its squared error for 18 of 25 entries. Needs the PI, who ruled "skip" on the plain map on 2026-12-11. | CPU only: predictions of training targets on three chromosomes, about 200 CPU-h (`t406/ideas/outputs_ensembles.md`) |
+| 4 | The neighbor-free blend: same-cell assays plus the cross-cell mean (lead 2 of section 10). | 1, 2, 3 | New support from Max: panel size has no effect, a random panel costs only 0.016, and 60% of the gain is the cell's own tracks (A3). In our files the 5 neighbors add 0.002. | About 30 CPU-h pilot, then one board |
+| 5 | One correction of the count distribution by tenth of predicted mean, pooled over assays, fitted on training cell types only: the percentiles of the randomized PIT per group. | 4 | The same form took Max's coverage from 57.9 / 88.6 / 91.6 / 93.4 to 49.8 / 79.9 / 89.9 / 95.0 across cell types, where a width factor and per-assay maps failed (A4). Our per-assay dispersion factor was a null. Not tested on a count head by anyone. It is a fitted step after training, so it needs a PI ruling. | CPU only on stored predictions; a few CPU-h (my estimate) |
+
+Not in the five, and why: distillation of three seeds into one model has no evidence from anyone
+(A3); a strength input needs target data at prediction time (A1); quantile normalization tied on
+our validation and Max's normalized entries placed 17 to 19 (A2).
+
+### A8. Items that need the PI (from this addendum only)
+
+1. Lead 3 reverses the ruling of 2026-12-11 to skip the per-assay map with the Average. A yes or no is needed before it runs.
+2. Lead 5 is a correction fitted after training on training cell types. A ruling is needed on whether that counts as calibration "from the model".
+3. Recipe version 2 has no ceiling. If lead 1 finds towers, the recipe changes before the blind look, and the registration text changes with it.
+
+**TL;DR (addendum):** Max's first place on the 2019 board came from rendering at each blind
+experiment's own processing (board 0.285 to 0.197), with a cap and a shrink; the board's rank
+statistic is kind, and the plain Average also placed first. Single trainings placed 1, 1 and 10
+because they differ ten-fold in H3K4me3 peak height while they place signal equally well, so the
+ensemble there is a height average. On the corrected board his formula-head entries placed 17 to
+19, and his one first place used a 3.1 M parameter CANDI with a per-assay map onto the training
+Average, which no one has applied to miniCANDI. Nobody tested distillation. His panel results say
+that neighbor identity matters little. His calibration sprints show that one pooled map by
+predicted signal fixes average coverage and a width factor does not, on a Gaussian head only.
+The next steps I would take are the ATAC-seq tower count, the per-seed height check, and a PI
+decision on the per-assay blend share and on a pooled calibration map.
