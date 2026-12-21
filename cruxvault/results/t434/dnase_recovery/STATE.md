@@ -1025,3 +1025,28 @@ Row 56 views 30855814: the views step exited 0 (4 h 3 min, peak anon 17.4 GB, no
 t434_verify56 passed: "ENCSR437AYW: 6 measurements, 0 failing". Signal was built in the views step (signal.h5, pr1_signal.h5, pr2_signal.h5); the signal pass 30855817 found the row built and exited 0. Synced to Fir (Globus 073209c3; 21 of 21 h5 md5 OK). ENCSR437AYW landed.
 
 Check (a) DONE (30874812): classic Picard MarkDuplicates on ENCFF730MFU flags 16,252,722 of 496,521,987 records (8,126,361 read-pair duplicates of 248,260,993 pairs examined, 6,244 optical): PERCENT_DUPLICATION 0.0327. So ENCFF730MFU was deduplicated by ENCODE3, with a 3.3% residual that our marker still catches. The marked copy is at work/ENCSR191FOV/base/rep1.filtered.dupmarked_here.bam. Check (b) still running.
+
+## 2026-12-21 morning: D263, D260 in the chain, C02M02 decided
+
+Decisions, all made by me under the coordinator's standing "make every open decision" brief:
+- C25M22 replicate 1 means the HEAD's t403 single-end build (18,110,245 reads; the 0.967
+  reproduction), not the 2026-11-13 paired build the coordinator's folder held (15,298,694
+  lines). Options: the 11-13 build, as instructed literally; or the t403 build. Reason: the head
+  and the reproduction both use t403, and REBUILD.md calls the 11-13 build the truncated replicate.
+  The t403 dirs were copied into measurements/ on both clusters. The 11-13 dirs went to
+  measurements_superseded/C25M22_replicate1_paired_2026-11-13/.
+- C25M22 D260 length: 248 (ENCODE3 pooled, the D260 rule for pooled rows). The alternative,
+  210 (replicate 1's own ENCODE3 value), would also move the control ENCSR720GSE. 248 was kept
+  and flagged to the coordinator. Recount Nibi 30893067 from the t403 reads.
+- D260 in the chain: stage 3c merges the ENCODE3 lengths; stage 4 links measurements_ext_e3
+  only when the gate reference sha256 equals the current counts.h5 and the extsize matches.
+  Otherwise the row is recounted. 864 D260 rows were flipped to landed; the 6 ENCSR539TKY rows
+  wait for the recount.
+- The rebuild runs in a fresh R (/scratch/mforooz/t434_rebuild_v2), with EXT=measurements_ext_audit
+  and EXTNEW=measurements_ext_v2. Reason: the old R is all skip-if-exists, and its store backs
+  eic_v1_6_acc30of34.
+- C02M02: (b) found 477,484,266 non-duplicate records against 496.5 M (-3.8%), so the 1% rule
+  fails and mapq0 is unavailable. (a) found 3.27% duplicates, which I counted as substantial, so
+  base uses the dup-marked ENCFF730MFU (base drops -F 1024; nodedup keeps everything). The
+  original is kept as rep1.filtered.ENCFF730MFU_original.bam. Views 30892895 (stage 30892894).
+- Row 132: views exit 0; verify_new 30892893.
