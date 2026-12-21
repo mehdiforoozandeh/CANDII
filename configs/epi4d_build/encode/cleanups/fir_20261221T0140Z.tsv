@@ -1,0 +1,776 @@
+path	bytes	reason
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/views/depth25.pr1.tagAlign.gz	71366536	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/views/base.pr2.tagAlign.gz	285475964	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/views/base.pr1.tagAlign.gz	285478247	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/views/depth25.tagAlign.gz	142736904	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/views/depth25.pr2.tagAlign.gz	71368689	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/views/depth10.pr1.tagAlign.gz	28548912	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/views/depth10.tagAlign.gz	57100070	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/views/depth50.tagAlign.gz	285499256	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/views/depth10.pr2.tagAlign.gz	28548153	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/views/depth50.pr2.tagAlign.gz	142751901	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/views/depth50.pr1.tagAlign.gz	142754621	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/rep1/base/base.tagAlign.gz	570951572	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/rep1/base/repaired.nodup.bam	1198452688	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001611513.pooled/pooled/base.tagAlign.gz	570951572	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/views/depth25.pr1.tagAlign.gz	72678479	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/views/base.pr2.tagAlign.gz	290872432	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/views/base.pr1.tagAlign.gz	290883281	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/views/depth25.tagAlign.gz	145363837	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/views/depth25.pr2.tagAlign.gz	72679972	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/views/depth10.pr1.tagAlign.gz	29062805	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/views/depth10.tagAlign.gz	58125457	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/views/depth50.tagAlign.gz	290839219	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/views/depth10.pr2.tagAlign.gz	29062087	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/views/depth50.pr2.tagAlign.gz	145421842	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/views/depth50.pr1.tagAlign.gz	145423080	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/rep1/base/base.tagAlign.gz	581756295	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/rep1/base/repaired.nodup.bam	1255119889	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001367724.pooled/pooled/base.tagAlign.gz	581756295	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332586.pooled/views/base.pr2.tagAlign.gz	139307037	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332586.pooled/views/base.pr1.tagAlign.gz	139309369	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332586.pooled/rep1/base/base.tagAlign.gz	278615723	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332586.pooled/rep1/base/repaired.nodup.bam	602472752	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332586.pooled/pooled/base.tagAlign.gz	278615723	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/views/depth25.pr1.tagAlign.gz	32592798	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/views/base.pr2.tagAlign.gz	130355226	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/views/base.pr1.tagAlign.gz	130351916	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/views/depth25.tagAlign.gz	50684654	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/views/depth25.pr2.tagAlign.gz	32597959	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/views/depth10.pr1.tagAlign.gz	13039277	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/views/depth10.tagAlign.gz	21169908	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/views/depth50.tagAlign.gz	97492970	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/views/depth10.pr2.tagAlign.gz	13041050	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/views/depth50.pr2.tagAlign.gz	65169572	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/views/depth50.pr1.tagAlign.gz	65171862	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/rep1/base/base.tagAlign.gz	186560539	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/rep1/base/repaired.nodup.bam	453439429	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/pooled/base.tagAlign.gz	186560539	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/views/depth25.pr1.tagAlign.gz	54025727	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/views/base.pr2.tagAlign.gz	216262501	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/views/base.pr1.tagAlign.gz	216262575	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/views/depth25.tagAlign.gz	108047041	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/views/depth25.pr2.tagAlign.gz	54024052	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/views/depth10.pr1.tagAlign.gz	21595699	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/views/depth10.tagAlign.gz	43192864	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/views/depth50.tagAlign.gz	216231002	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/views/depth10.pr2.tagAlign.gz	21594472	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/views/depth50.pr2.tagAlign.gz	108120340	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/views/depth50.pr1.tagAlign.gz	108114203	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/rep1/base/base.tagAlign.gz	432525369	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/rep1/base/repaired.nodup.bam	910673700	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719121.pooled/pooled/base.tagAlign.gz	432525369	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/views/depth25.pr1.tagAlign.gz	62654256	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/views/base.pr2.tagAlign.gz	250706332	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/views/base.pr1.tagAlign.gz	250705668	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/views/depth25.tagAlign.gz	125308236	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/views/depth25.pr2.tagAlign.gz	62649735	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/views/depth10.pr1.tagAlign.gz	25070625	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/views/depth10.tagAlign.gz	50136512	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/views/depth50.tagAlign.gz	250646751	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/views/depth10.pr2.tagAlign.gz	25072005	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/views/depth50.pr2.tagAlign.gz	125319581	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/views/depth50.pr1.tagAlign.gz	125325877	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/rep1/base/base.tagAlign.gz	501402209	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/rep1/base/repaired.nodup.bam	1084208548	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/pooled/base.tagAlign.gz	501402209	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/views/depth25.pr1.tagAlign.gz	29232055	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/views/base.pr2.tagAlign.gz	116808837	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/views/base.pr1.tagAlign.gz	116811461	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/views/depth25.tagAlign.gz	58465423	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/views/depth25.pr2.tagAlign.gz	29234709	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/views/depth10.pr1.tagAlign.gz	11699211	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/views/depth10.tagAlign.gz	23400684	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/views/depth50.tagAlign.gz	116850471	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/views/depth10.pr2.tagAlign.gz	11698863	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/views/depth50.pr2.tagAlign.gz	58425558	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/views/depth50.pr1.tagAlign.gz	58423415	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/rep1/base/base.tagAlign.gz	233621052	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/rep1/base/repaired.nodup.bam	498666943	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001719118.pooled/pooled/base.tagAlign.gz	233621052	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001300642.pooled/views/base.pr2.tagAlign.gz	262161641	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001300642.pooled/views/base.pr1.tagAlign.gz	262144167	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001300642.pooled/rep1/base/base.tagAlign.gz	524305987	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001300642.pooled/rep1/base/repaired.nodup.bam	1121763709	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001300642.pooled/pooled/base.tagAlign.gz	524305987	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/views/depth25.pr1.tagAlign.gz	35536992	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/views/base.pr2.tagAlign.gz	142106391	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/views/base.pr1.tagAlign.gz	142107162	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/views/depth25.tagAlign.gz	71074338	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/views/depth25.pr2.tagAlign.gz	35536597	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/views/depth10.pr1.tagAlign.gz	14219112	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/views/depth10.tagAlign.gz	28436804	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/views/depth50.tagAlign.gz	142108782	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/views/depth10.pr2.tagAlign.gz	14219518	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/views/depth50.pr2.tagAlign.gz	71055167	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/views/depth50.pr1.tagAlign.gz	71056117	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/rep1/base/base.tagAlign.gz	284205173	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/rep1/base/repaired.nodup.bam	613541822	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001332544.pooled/pooled/base.tagAlign.gz	284205173	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/views/depth25.pr1.tagAlign.gz	61099688	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/views/base.pr2.tagAlign.gz	244340756	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/views/base.pr1.tagAlign.gz	244343637	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/views/depth25.tagAlign.gz	122205975	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/views/depth25.pr2.tagAlign.gz	61104010	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/views/depth10.pr1.tagAlign.gz	24466899	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/views/depth10.tagAlign.gz	48936133	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/views/depth50.tagAlign.gz	244391137	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/views/depth10.pr2.tagAlign.gz	24470227	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/views/depth50.pr2.tagAlign.gz	122200119	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/views/depth50.pr1.tagAlign.gz	122190507	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/rep1/base/base.tagAlign.gz	488679586	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/rep1/base/repaired.nodup.bam	1043564709	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/pooled/base.tagAlign.gz	488679586	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/views/depth25.pr1.tagAlign.gz	62310737	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/views/base.pr2.tagAlign.gz	249262654	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/views/base.pr1.tagAlign.gz	249247753	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/views/depth25.tagAlign.gz	124617369	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/views/depth25.pr2.tagAlign.gz	62312253	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/views/depth10.pr1.tagAlign.gz	24921257	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/views/depth10.tagAlign.gz	49839192	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/views/depth50.tagAlign.gz	249215901	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/views/depth10.pr2.tagAlign.gz	24920804	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/views/depth50.pr2.tagAlign.gz	124604937	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/views/depth50.pr1.tagAlign.gz	124609160	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/rep1/base/base.tagAlign.gz	498506339	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/rep1/base/repaired.nodup.bam	1072954028	work: failed
+/scratch/mforooz/epi4d_build/encode/work/EpiATLAS.ctl_EGAR00001363222.pooled/pooled/base.tagAlign.gz	498506339	work: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001611513.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001611513.pooled/base.tagAlign.gz	570951572	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001367724.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001367724.pooled/base.tagAlign.gz	581756295	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001332586.pooled/base.tagAlign.gz.lines	9	reads: not done, not running
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001332586.pooled/base.tagAlign.gz	278615723	reads: not done, not running
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001483104_EGAR00001483105.pooled/base.tagAlign.gz	186560539	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001719121.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001719121.pooled/base.tagAlign.gz	432525369	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001218866_EGAR00001332630.pooled/base.tagAlign.gz	501402209	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001719118.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001719118.pooled/base.tagAlign.gz	233621052	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001300642.pooled/base.tagAlign.gz.lines	9	reads: not done, not running
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001300642.pooled/base.tagAlign.gz	524305987	reads: not done, not running
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001332544.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001332544.pooled/base.tagAlign.gz	284205173	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001202547_EGAR00001332458.pooled/base.tagAlign.gz	488679586	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001363222.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/reads/EpiATLAS.ctl_EGAR00001363222.pooled/base.tagAlign.gz	498506339	reads: failed
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF509MIX.bam	6149473840	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF126GJN.bam.part	3032047616	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF557RZJ.bam.part	2452234240	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF631QWP.bam.part	5640839168	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF338WOO.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF930GQW.bam.part	6103089152	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF868PAD.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF221AXP.bam.part	2607308800	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF934WSX.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF506SSO.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF360WRS.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF776KSR.bam	4624114466	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF995TGL.bam	5143252512	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF095VYO.bam.part	5333999616	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF156GJV.bam	5423676293	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF163FAG.bam.part	5102223360	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF718QIK.bam.part	4199120896	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF245LTU.bam	4471340935	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF210JWQ.bam.part	5462278144	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF938EZR.bam.part	5183406080	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF624SON.bam.part	6162669568	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF419EPM.bam.part	6547947520	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF806MCZ.bam.part	6013935616	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF713SNQ.bam.part	5754888192	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF562QFH.bam.part	5376557056	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF990NTS.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF870CBD.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF937LNA.bam.part	2356600832	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF616DYV.bam.part	5510471680	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF900PIY.bam	5908432018	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF882TYX.bam.part	5080539136	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF354DAF.bam	3684790610	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF692KLY.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF035LKS.bam.part	5089624064	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF165TQA.bam	3670830489	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF408GVF.bam.part	4630257664	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF686MOL.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF615QSS.bam.part	5705605120	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF572YCJ.bam.part	1463066624	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF667MPI.bam.part	5975728128	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF180XXD.bam.part	6870007808	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF538VJF.bam.part	5547786240	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF175LKV.bam	3251961843	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF505QJC.bam.part	5882798080	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF440SLA.bam.part	6874013696	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF813SIT.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF399QNV.bam.part	6562496512	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF874QSA.bam	1848670122	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF414BXK.bam.part	5708308480	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF008RTI.bam	3121723115	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF608JDU.bam.part	5724528640	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF233OXP.bam.part	5641715712	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF592RLQ.bam	6442579060	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF225GIF.bam.part	5946408960	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF175JIW.bam.part	6020775936	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF585QHK.bam.part	6909927424	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF429CWL.bam	5235565118	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF981FXV.bam.part	5718892544	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF870IRN.bam.part	6193258496	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF977VVO.bam.part	6058696704	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF744NTV.bam.part	5600600064	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF701LMZ.bam	4108086529	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF161KET.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF517CVR.bam.part	6548946944	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF358PEL.bam	4081977316	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF044QBK.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF598CZS.bam.part	6283952128	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF843FOV.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF911RKE.bam.part	5150605312	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF082ONC.bam.part	5448761344	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF434TVU.bam.part	4817690624	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF904DKV.bam	4038841378	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF213CMT.bam	4641353838	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF628KAU.bam.part	3147276288	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF617UHH.bam	5817651514	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF789NRH.bam.part	5046812672	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF260GYW.bam.part	6225690624	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF784OXC.bam.part	5678260224	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF771ACI.bam	6582627687	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF996VAM.bam	2132086513	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF552GIU.bam.part	4837154816	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF574HOG.bam	5257576587	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF939JOT.bam.part	5843001344	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF014GRU.bam.part	4887224320	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF532YDU.bam.part	5013938176	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF306CVL.bam	4584488037	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF870CBD.bam	1903239173	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF808XLS.bam.part	5105115136	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF361FZC.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF089MIV.bam	2932752922	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF615HWH.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF814IJP.bam.part	4749377536	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF925ACE.bam.part	6013870080	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF689PPM.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF586QCW.bam	5328002997	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF253FMQ.bam.part	5766045696	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF658MBG.bam.part	5698789376	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF995TGL.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF354HRW.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF705SVO.bam	4830089032	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF639AQK.bam.part	5704826880	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF053RTV.bam.part	6707863552	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF267JBO.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF888LZT.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF642IAD.bam	4556314833	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF500OKK.bam.part	6298140672	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF727ZNC.bam.part	7365705728	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF637CUB.bam.part	5621424128	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF075NRG.bam.part	5399625728	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF701LMZ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF335KDP.bam	3672008777	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF483TKL.bam.part	6435471360	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF888LZT.bam	4280907289	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF784EYG.bam.part	7113129984	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF364CCJ.bam.part	5787664384	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF311FFJ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF110PCL.bam.part	5859483648	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF607DTB.bam.part	7055646720	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF962FMH.bam.part	5432582144	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF881MZQ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF727HZF.bam.part	4628537344	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF216PXG.bam.part	2643173376	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF586QCW.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF437GVX.bam	2874108781	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF260QJK.bam.part	6654566400	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF776KSR.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF151CGO.bam.part	5411119104	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF756CWI.bam.part	5751095296	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF612QBR.bam	4411045861	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF311FFJ.bam	2809642121	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF867AYP.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF699MXB.bam.part	6041354240	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF160QXY.bam	2537925926	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF190ORF.bam	4907621092	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF346HDS.bam	5068557625	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF213CMT.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF730TDC.bam.part	322969600	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF692KLY.bam	3475529847	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF653JMK.bam.part	5215739904	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF230YVN.bam.part	5837594624	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF044QBK.bam	5842331511	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF077GLH.bam.part	7090970624	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF232WKB.bam.part	5725741056	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF429CWL.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF813CYJ.bam.part	227147776	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF439JTW.bam	4961752734	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF544ZNG.bam	5772709985	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF516EXA.bam.part	5635022848	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF579IIW.bam.part	5005099008	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF341XAT.bam.part	6038151168	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF087PJS.bam.part	3324403712	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF692NVV.bam.part	5825986560	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF553IVZ.bam.part	6745423872	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF042KJH.bam	2786885042	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF400GRZ.bam.part	6752174080	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF129VAR.bam	5525919316	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF601UEX.bam.part	5616754688	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF252PVM.bam.part	5496954880	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF348MQI.bam.part	5944320000	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF477DQP.bam	3711131801	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF220CLZ.bam	7329588612	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF414OKJ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF139DNQ.bam.part	5396176896	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF358QFM.bam.part	6344867840	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF868PAD.bam	2579836998	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF267JBO.bam	3046341991	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF302EPM.bam.part	2890145792	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF468VHT.bam.part	6141362176	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF683YBD.bam	4758896697	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF445YBG.bam.part	6646628352	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF949IUN.bam.part	5976686592	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF993GBO.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF372SZT.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF615HWH.bam	5484156035	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF209WGZ.bam	5114290083	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF645UDS.bam.part	5521424384	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF986JGH.bam	4286956536	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF444KDV.bam.part	2215264256	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF904DKV.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF632VUC.bam.part	5952331776	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF059UUX.bam	3811814839	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF981DKH.bam	6083917381	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF990VCP.bam.part	5854027776	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF527TMS.bam	5910614819	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF282BUW.bam.part	2315984896	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF675BHQ.bam.part	7102980096	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF839YZC.bam.part	6122430464	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF262HWC.bam.part	5931245568	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF678RHP.bam.part	6074990592	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF813SIT.bam	5314729282	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF449YZA.bam.part	5632524288	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF148SLA.bam.part	6159097856	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF705SVO.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF477DQP.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF355BVL.bam.part	5199380480	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF348JMW.bam.part	5009530880	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF342SNK.bam	5008034303	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF061CQZ.bam	3513401581	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF967AGY.bam.part	1781243904	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF346CSL.bam.part	5784371200	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF998UPR.bam.part	5772746752	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF144GBU.bam.part	6106857472	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF883ZZH.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF269ZER.bam.part	5020688384	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF440GRZ.bam.part	5863776256	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF617UHH.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF087AQH.bam	4767478258	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF055VJF.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF576GWJ.bam.part	5691154432	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF612QBR.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF422IPK.bam.part	5589303296	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF129VAR.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF190ORF.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF338WOO.bam	2864176682	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF042KJH.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF909EAU.bam.part	6143639552	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF213YSB.bam.part	6599909376	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF684THZ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF439JTW.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF225ISJ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF749YSX.bam.part	4641955840	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF900PIY.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF005CQM.bam.part	6772711424	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF059UUX.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF406KDL.bam.part	6281945088	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF469FAN.bam.part	7026647040	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF684THZ.bam	5151072703	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF437GVX.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF087AQH.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF270XXA.bam.part	7283449856	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF154GTM.bam.part	6055092224	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF771ACI.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF963PHD.bam.part	258514944	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF667GFM.bam.part	5912969216	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF603UDW.bam.part	4869947392	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF981DKH.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF369XCF.bam.part	6181429248	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF689PPM.bam	5142740115	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF040ZDW.bam.part	1162551296	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF362GZN.bam.part	2850414592	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF435KLK.bam.part	4708057088	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF354HRW.bam	4114601690	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF422LYM.bam.part	6458318848	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF700WSN.bam.part	2877399040	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF905GRP.bam.part	6838427648	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF276KAM.bam	1787170944	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF628IGU.bam.part	5182078976	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF032RWB.bam.part	6040444928	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF240ROG.bam.part	74784768	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF905UHD.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF488DMM.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF738WCB.bam.part	4418510848	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF255FGC.bam.part	6019817472	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF506SSO.bam	5114393124	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF934WSX.bam	4099330305	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF986JGH.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF940LWU.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF414OKJ.bam	3268257444	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF337YBN.bam.part	5395169280	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF073OWR.bam.part	6139723776	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF924FBQ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF887PLJ.bam.part	6208749568	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF579DGX.bam.part	6177431552	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF756HAV.bam.part	5653135360	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF362KUA.bam.part	5471862784	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF427UWH.bam.part	6067134464	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF348ZZE.bam.part	5002412032	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF683YBD.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF161KET.bam	2222650637	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF574HOG.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF849GSQ.bam.part	5389615104	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF120QUD.bam	4188900997	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF592RLQ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF789DOV.bam.part	2404827136	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF903WDG.bam	2884064826	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF291RTY.bam.part	5941313536	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF160QXY.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF003YYZ.bam.part	5851455488	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF734WAH.bam.part	821403648	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF849RTH.bam.part	4423041024	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF032MQM.bam	3498532212	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF645LHN.bam.part	5772165120	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF269MZL.bam.part	4863459328	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF253LIK.bam.part	6237020160	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF993GBO.bam	4512059704	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF360WRS.bam	5836766654	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF676HKP.bam.part	5413150720	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF089MIV.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF580MGU.bam.part	6205095936	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF335KDP.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF092KCH.bam.part	5243674624	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF083FDV.bam.part	5703344128	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF030NRZ.bam.part	6071541760	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF312LZE.bam.part	1945124864	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF354DAF.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF652GLQ.bam.part	5724667904	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF346URV.bam.part	6419382272	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF437BWZ.bam.part	5465153536	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF224KBU.bam.part	4865163264	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF413OPM.bam.part	5240586240	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF213GQK.bam.part	4594540544	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF488DMM.bam	3487868534	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF874QSA.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF102BEU.bam.part	6051389440	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF839AXB.bam	1308342053	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF903JBV.bam.part	6586966016	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF492YED.bam	5076822202	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF156GJV.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF492YED.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF252BRS.bam.part	2607079424	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF737KSB.bam.part	6282166272	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF686MOL.bam	4020306609	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF151THR.bam.part	6399475712	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF549DWN.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF245LTU.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF498TIE.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF924FBQ.bam	2729223334	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF544ZNG.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF640ZNR.bam.part	5865914368	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF754DLN.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF955LNM.bam	6172123595	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF408PEW.bam.part	6809051136	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF729NQX.bam.part	5626732544	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF018NLH.bam.part	5186461696	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF374YMM.bam.part	5467865088	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF306CVL.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF990NTS.bam	3355455281	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF114FWX.bam.part	6833143808	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF996VAM.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF294QAX.bam.part	6953410560	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF238BZZ.bam.part	6907265024	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF069WYK.bam.part	106840064	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF701BDT.bam.part	5894258688	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF830SIB.bam.part	5615763456	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF754DLN.bam	4049460237	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF220CLZ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF286AVT.bam.part	4831739904	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF925JLF.bam.part	5838594048	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF373EQP.bam.part	5581103104	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF955LNM.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF642IAD.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF416OAX.bam.part	5394440192	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF165TQA.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF761ZYL.bam.part	5603328000	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF342SNK.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF974NEA.bam.part	5631492096	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF361FZC.bam	2894395629	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF509MIX.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF209WGZ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF940LWU.bam	3752010242	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF330QFI.bam.part	6432563200	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF276KAM.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF549DWN.bam	2819298250	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF805NIW.bam.part	6180528128	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF264FVL.bam.part	5379891200	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF843FOV.bam	3870033463	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF883FMV.bam.part	2378039296	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF372SZT.bam	2945700325	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF120QUD.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF493ILL.bam.part	6376144896	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF725GWQ.bam.part	5787508736	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF061CQZ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF498TIE.bam	4097221504	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF513XAO.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF513XAO.bam	3953188494	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF789OZM.bam.part	703774720	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF883ZZH.bam	2675264403	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF543ZNY.bam.part	6369443840	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF290SKT.bam.part	7288668160	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF008RTI.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF527TMS.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF225ISJ.bam	4441640767	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF903WDG.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF346HDS.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF358PEL.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF839AXB.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF420ZEO.bam.part	7145095168	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF032MQM.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF867AYP.bam	3463234371	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF926KFU.bam.part	6434684928	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF892QJK.bam.part	4949483520	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF905UHD.bam	2760856081	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF520FHH.bam.part	5370748928	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF160GWI.bam.part	6172868608	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF881MZQ.bam	4928585969	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF175LKV.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF055VJF.bam	5197689747	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF049TQC.bam.part	6824624128	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF808QSL.bam.part	2259828736	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/dl/ENCFF433ELK.bam.part	5593260032	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001193438_EGAR00001332443.pooled/views/base.pr2.tagAlign.gz	197747366	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001193438_EGAR00001332443.pooled/views/base.pr1.tagAlign.gz	197741367	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001193438_EGAR00001332443.pooled/rep1/base/base.tagAlign.gz	395496292	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001193438_EGAR00001332443.pooled/rep1/base/repaired.nodup.bam	849414700	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001193438_EGAR00001332443.pooled/pooled/base.tagAlign.gz	395496292	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/views/depth25.pr1.tagAlign.gz	71219378	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/views/base.pr2.tagAlign.gz	284870196	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/views/base.pr1.tagAlign.gz	284875042	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/views/depth25.tagAlign.gz	142447023	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/views/depth25.pr2.tagAlign.gz	71219673	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/views/depth10.pr1.tagAlign.gz	28491244	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/views/depth10.tagAlign.gz	56978916	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/views/depth50.tagAlign.gz	284952236	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/views/depth10.pr2.tagAlign.gz	28492959	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/views/depth50.pr2.tagAlign.gz	142482487	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/views/depth50.pr1.tagAlign.gz	142477330	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/rep1/base/base.tagAlign.gz	569746721	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/rep1/base/repaired.nodup.bam	1225855701	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/work/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/pooled/base.tagAlign.gz	569746721	work: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/reads/EpiATLAS.ctl_EGAR00001193438_EGAR00001332443.pooled/base.tagAlign.gz.lines	9	reads: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/reads/EpiATLAS.ctl_EGAR00001193438_EGAR00001332443.pooled/base.tagAlign.gz	395496292	reads: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/reads/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/base.tagAlign.gz.lines	9	reads: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/reads/EpiATLAS.ctl_EGAR00001218886_EGAR00001332590.pooled/base.tagAlign.gz	569746721	reads: not done, not running
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF354OCR.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF279PIX.bam	5894345842	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF817OTA.bam	5966204391	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF168GPQ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF305NVI.bam.part	5843804160	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF934FXV.bam.part	5515476992	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF128WZG.bam.part	6484893696	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF667MPI.bam.part	5551669248	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF035LOJ.bam	4225368216	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF768KKJ.bam.part	379027456	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF618FNO.bam.part	4791869440	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF017MLV.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF018JYZ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF342ZVV.bam	4742116760	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF720CKC.bam	4386694114	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF953SEQ.bam.part	6566936576	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF259FIZ.bam	3743928330	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF989UFC.bam.part	6623404032	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF870YGP.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF309UCP.bam.part	5554716672	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF550CCQ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF534DCE.bam.part	5809430528	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF670ESU.bam.part	4975665152	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF028BBP.bam	6318203708	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF276WEH.bam	5572384748	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF899GZE.bam.part	2299183104	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF984SEE.bam.part	5075886080	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF703GYM.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF077FBI.bam.part	5859581952	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF825VIZ.bam.part	5785337856	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF933BKE.bam.part	3754483712	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF384LYA.bam.part	5314428928	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF768FJK.bam	5053660675	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF237LMR.bam.part	7420379136	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF571SZY.bam	2848758771	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF662DLX.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF400GRZ.bam.part	6585475072	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF349MYH.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF768CGU.bam.part	5656330240	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF727POP.bam	5083728032	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF090HCE.bam.part	4704010240	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF249NBA.bam.part	6567550976	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF550CCQ.bam	2850737626	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF119TQE.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF035LOJ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF543DPC.bam	4088661501	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF727POP.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF819PNT.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF058YTX.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF655QXJ.bam.part	424280064	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF444KDV.bam.part	2786910208	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF899OUS.bam.part	141647872	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF817OTA.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF332LMM.bam	2596049671	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF288CRW.bam	5488112849	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF309DUM.bam.part	4716740608	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF018JYZ.bam	5950250735	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF444SOZ.bam.part	6801195008	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF856PBZ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF586VGU.bam.part	5199364096	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF543DPC.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF989IZF.bam.part	5400395776	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF537MLW.bam.part	6043254784	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF778QNK.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF778QNK.bam	4825940719	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF227JNN.bam.part	6377472000	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF576HBX.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF752JDU.bam	4749748636	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF119GHI.bam.part	5452079104	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF271IHH.bam.part	6688423936	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF279PIX.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF342ZVV.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF288CRW.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF499LLS.bam.part	6154158080	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF870YGP.bam	3432472702	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF385QAZ.bam.part	5047508992	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF461RNZ.bam	3781017481	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF903RNU.bam.part	4666138624	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF856PBZ.bam	5397484345	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF362GZN.bam.part	2796740608	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF566RVJ.bam	6140699089	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF415TAS.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF276WEH.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF058YTX.bam	4190142971	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF991CYG.bam.part	4742856704	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF672OBL.bam	4876496660	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF566RVJ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF720CKC.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF270SZS.bam.part	3282378752	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF854FYZ.bam.part	5322006528	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF168GPQ.bam	2743753064	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF028BBP.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF017MLV.bam	4934660624	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF119TQE.bam	6044647409	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF148XWC.bam.part	5654216704	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF621DIE.bam.part	3973627904	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF571SZY.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF662DLX.bam	4943251573	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF752JDU.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF804MXV.bam.part	5472223232	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF834HWH.bam.part	6051053568	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF672OBL.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF840RYG.bam	4771301206	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF840RYG.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF354OCR.bam	6596852427	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF349MYH.bam	2973386117	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF461RNZ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF594JIW.bam.part	1538097152	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF298IDP.bam.part	5643739136	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF576HBX.bam	3128535145	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF515CJH.bam.part	6089408512	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF415TAS.bam	3612004452	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF332LMM.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF021LUF.bam.part	6341083136	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF259FIZ.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF125AFC.bam.part	5723709440	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF768FJK.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF017XHB.bam.part	6116253696	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF819PNT.bam	3591186997	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF703GYM.bam	4888491972	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p2/dl/ENCFF808QSL.bam.part	2082807808	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR894OYM.pooled/rep2/xcor/ta/ENCFF098QZJ.tagAlign.gz	151412764	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR894OYM.pooled/rep2/base/base.tagAlign.gz	151412764	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR894OYM.pooled/views/base.pr2.tagAlign.gz	223702997	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR894OYM.pooled/views/base.pr1.tagAlign.gz	223709496	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR894OYM.pooled/rep1/xcor/ta/ENCFF228JZS.tagAlign.gz	137311395	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR894OYM.pooled/rep1/base/base.tagAlign.gz	137311395	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR894OYM.pooled/pooled/base.tagAlign.gz	288724159	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR845WAQ.pooled/rep2/xcor/ta/ENCFF375FAV.tagAlign.gz	219662068	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR845WAQ.pooled/rep2/base/base.tagAlign.gz	219662068	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR845WAQ.pooled/views/base.pr2.tagAlign.gz	272696367	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR845WAQ.pooled/views/base.pr1.tagAlign.gz	272703605	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR845WAQ.pooled/rep1/xcor/ta/ENCFF974FZN.tagAlign.gz	164381300	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR845WAQ.pooled/rep1/base/base.tagAlign.gz	164381300	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR845WAQ.pooled/pooled/base.tagAlign.gz	384043368	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/rep2/xcor/ta/ENCFF902ALM.tagAlign.gz	182833831	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/rep2/base/base.tagAlign.gz	182833831	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/views/ctlmix25.tagAlign.gz	202218774	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/views/ctlmix50.tagAlign.gz	137468021	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/views/base.pr2.tagAlign.gz	188128707	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/views/ctlmix25.chip.SE.pr1.tagAlign.gz	141080959	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/views/base.pr1.tagAlign.gz	188135911	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/views/ctlmix25.chip.SE.pr2.tagAlign.gz	141082175	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/views/ctlmix50.chip.SE.tagAlign.gz	137468001	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/views/ctlmix25.chip.SE.tagAlign.gz	202218754	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/rep1/xcor/ta/ENCFF040TSP.tagAlign.gz	82843871	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/rep1/base/base.tagAlign.gz	82843871	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR634MAK.pooled/pooled/base.tagAlign.gz	265677702	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR804MAP.pooled/rep2/nodedup/ENCFF132BBB.filt.bam	310159404	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR804MAP.pooled/rep2/xcor/ta/ENCFF132BBB.filt.tagAlign.gz	126354487	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR804MAP.pooled/rep2/base/base.tagAlign.gz	124363412	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR804MAP.pooled/rep2/base/ENCFF132BBB.nodup.bam	290965099	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR804MAP.pooled/views/base.pr2.tagAlign.gz	202629792	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR804MAP.pooled/views/base.pr1.tagAlign.gz	202622736	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR804MAP.pooled/rep1/nodedup/ENCFF317FOM.filt.bam	391986035	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR804MAP.pooled/rep1/xcor/ta/ENCFF317FOM.filt.tagAlign.gz	166217902	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR804MAP.pooled/rep1/base/base.tagAlign.gz	164685669	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR804MAP.pooled/rep1/base/ENCFF317FOM.nodup.bam	383720394	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR804MAP.pooled/pooled/base.tagAlign.gz	289049081	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/rep2/xcor/ta/ENCFF013RDT.tagAlign.gz	194953537	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/rep2/base/base.tagAlign.gz	194953537	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/views/ctlmix25.tagAlign.gz	250642107	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/views/ctlmix50.tagAlign.gz	170334264	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/views/base.pr2.tagAlign.gz	230683497	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/views/ctlmix25.chip.SE.pr1.tagAlign.gz	172996186	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/views/base.pr1.tagAlign.gz	230679568	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/views/ctlmix25.chip.SE.pr2.tagAlign.gz	172995639	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/views/ctlmix50.chip.SE.tagAlign.gz	170334244	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/views/ctlmix25.chip.SE.tagAlign.gz	250642087	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/rep1/xcor/ta/ENCFF527MTC.tagAlign.gz	134556240	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/rep1/base/base.tagAlign.gz	134556240	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/work/ENCODE.ENCSR470PLJ.pooled/pooled/base.tagAlign.gz	329509777	work: failed
+/scratch/mforooz/epi4d_build/encode/p3/reads/ENCODE.ENCSR894OYM.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/p3/reads/ENCODE.ENCSR894OYM.pooled/base.tagAlign.gz	288724159	reads: failed
+/scratch/mforooz/epi4d_build/encode/p3/reads/ENCODE.ENCSR845WAQ.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/p3/reads/ENCODE.ENCSR845WAQ.pooled/base.tagAlign.gz	384043368	reads: failed
+/scratch/mforooz/epi4d_build/encode/p3/reads/ENCODE.ENCSR804MAP.pooled/base.tagAlign.gz.lines	9	reads: failed
+/scratch/mforooz/epi4d_build/encode/p3/reads/ENCODE.ENCSR804MAP.pooled/base.tagAlign.gz	289049081	reads: failed
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF394KMS.bam	2422974449	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF522FBF.bam	3685359149	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF693PGT.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF781UFS.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF176QFQ.bam.part	4909678592	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF315GMW.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF558ETK.bam	3845752548	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF693PGT.bam	4607088901	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF394KMS.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF315GMW.bam	5401723036	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF229MVG.bam	2587874298	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF568VJD.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF334GYE.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF522FBF.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF980GJI.bam	2225631753	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF334GYE.bam	4575916901	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF558ETK.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF074QAU.bam	3406090491	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF568VJD.bam	2546108666	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF229MVG.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF980GJI.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF175TLF.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF074QAU.bam.md5ok	33	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF520GBN.bam.part	5471076352	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF781UFS.bam	2515367927	dl: no running unit or live claim needs it
+/scratch/mforooz/epi4d_build/encode/p3/dl/ENCFF175TLF.bam	2984288390	dl: no running unit or live claim needs it

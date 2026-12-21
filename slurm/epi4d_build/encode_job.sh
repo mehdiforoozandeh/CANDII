@@ -49,6 +49,17 @@ else
 fi
 [ $rc -eq 0 ] || { echo "encode_job.sh: conda activate $E4_ENV_COUNTS failed" >&2; exit 2; }
 export PYTHONPATH="$KIT/tools" EPI4D_CODE_COMMIT=$(basename "$KIT")
+# Solar lab quota (foreman 2026-12-21): with EPI4D_CAP_TB set, wait (10 min steps, up to 12 h) while
+# our usage under EPI4D_CAP_DIR is within 0.1 TB of the cap; staged BAMs stay on node-local disk
+if [ -n "${EPI4D_CAP_TB:-}" ]; then
+  for i in $(seq 1 72); do
+    used=$(du -sb "${EPI4D_CAP_DIR:?EPI4D_CAP_DIR}" 2>/dev/null | cut -f1)
+    python3 -c "import sys; sys.exit(0 if ${used:-0} < (${EPI4D_CAP_TB} - 0.1) * 1e12 else 1)" && break
+    echo "== cap: ${used} bytes under $EPI4D_CAP_DIR, cap ${EPI4D_CAP_TB} TB: wait $(date -u +%FT%TZ)"
+    [ "$i" = 72 ] && { echo "== cap: still full after 12 h"; exit 75; }
+    sleep 600
+  done
+fi
 echo "== epi4d_encode task $IDX job ${SLURM_JOB_ID:-} restart ${SLURM_RESTART_COUNT:-0} host $(hostname) $(date -u +%FT%TZ)"
 if [ -n "${EPI4D_POOL:-}" ]; then  # fetch or count pool task: <unit list> is the pool queue.tsv
   python "$KIT/tools/epi4d_build/encode_pool.py" "$EPI4D_POOL" --kit "$KIT" --queue "$LIST" \
