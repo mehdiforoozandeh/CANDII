@@ -29,11 +29,16 @@ set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(cd "$HERE/../../../../.." && pwd)
 cd "$HERE"
+# T434_RIVAL_* (set by cruxvault/results/t434/final/rivals/runall.sh) run this driver for another
+# table version: outputs and JOBS.tsv go to $REPO/$T434_RIVAL_LEDGERS/<rival>, the kit is
+# $T434_RIVAL_KITDIR (never pushed), job names start with $T434_RIVAL_PREFIX.
+PFX=${T434_RIVAL_PREFIX:-t434_}
+[ -z "${T434_RIVAL_LEDGERS:-}" ] || { mkdir -p "$REPO/$T434_RIVAL_LEDGERS/edice"; cd "$REPO/$T434_RIVAL_LEDGERS/edice"; }
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/T434C12
-R=/scratch/mforooz/t434/rivals/edice
-AVG_STORE=/scratch/mforooz/t434/rivals/average/store
-EVSHA=4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb
+KIT=${T434_RIVAL_KITDIR:-/project/def-maxwl/mforooz/onion_kit/T434C12}
+R=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/edice
+AVG_STORE=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/average/store
+EVSHA=${T434_RIVAL_EVSHA:-4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb}
 CAP=${T434_C12_CAP:-$(awk -F'\t' '$1=="C12"{print $3}' "$REPO/tools/t434/budget_caps.tsv")}
 METRICS_EST=35.7
 STORE_CAP=16
@@ -75,17 +80,19 @@ fi
 
 # 0. kit
 if ! remote "test -f $KIT/competitors/edice/icc/run_icc.py"; then
+  [ -z "${T434_RIVAL_KITDIR:-}" ] || { echo "STOP: $KIT has no competitors/edice/icc/run_icc.py" >&2; exit 1; }
   (cd "$REPO" && bash tools/onion_kit/push_kit.sh --cluster fir T434C12) >&2
 fi
 # 1. probe
-if [ -z "$(jobid t434_edice_probe)" ]; then
-  J=$(bash "$ED" probe); echo "PENDING t434_edice_probe $J"; exit 0
+if [ -z "$(jobid ${PFX}edice_probe)" ]; then
+  J=$(bash "$ED" probe); echo "PENDING ${PFX}edice_probe $J"; exit 0
 fi
 # 2. batch
-if [ -z "$(jobid t434_edice_train)" ]; then
-  wait_ok t434_edice_probe
+if [ -z "$(jobid ${PFX}edice_train)" ]; then
+  wait_ok ${PFX}edice_probe
+  [ -z "${T434_RIVAL_PANEL_ONLY:-}" ] || { echo "edice: panel built by the probe; training is on the GPU path"; exit 0; }
   P=$(remote "cat $R/work/probe.json")
-  PC=$(cpu_h "$(jobid t434_edice_probe)")
+  PC=$(cpu_h "$(jobid ${PFX}edice_probe)")
   read -r SPS PS PSTEP < <(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(d["s_per_step"], d["predict_seconds_projected"], d["step"])' <<<"$P")
   read -r PH TH NEW < <(awk -v cap="$CAP" -v pc="$PC" -v sps="$SPS" -v ps="$PS" -v st=$STORE_CAP -v me=$METRICS_EST 'BEGIN{
     ph = int(1.3 * ps / 3600 + 0.999999) + 1
@@ -97,29 +104,29 @@ if [ -z "$(jobid t434_edice_train)" ]; then
   fi
   T=$(bash "$ED" train $((PSTEP + NEW)) "$TH")
   Q=$(bash "$ED" predict "$PH" "$T")
-  echo "PENDING t434_edice_train $T, t434_edice_predict $Q"; exit 0
+  echo "PENDING ${PFX}edice_train $T, ${PFX}edice_predict $Q"; exit 0
 fi
 # 3. store
-if [ -z "$(jobid t434_edice_store)" ]; then
-  wait_ok t434_edice_predict
+if [ -z "$(jobid ${PFX}edice_store)" ]; then
+  wait_ok ${PFX}edice_predict
   PF=""
   remote "test -f $AVG_STORE/PREDICTED_0of1.json" && PF="--pairs-from $AVG_STORE"
-  J=$(bash "$SC" store edice $PF); echo "PENDING t434_edice_store $J"; exit 0
+  J=$(bash "$SC" store edice $PF); echo "PENDING ${PFX}edice_store $J"; exit 0
 fi
 # 4. metrics
-if [ -z "$(jobid t434_edice_metrics)" ]; then
-  wait_ok t434_edice_store
+if [ -z "$(jobid ${PFX}edice_metrics)" ]; then
+  wait_ok ${PFX}edice_store
   U=$(cpu_h "$(all_ids)")
   PROJ=$(awk -v a="$U" -v b=$METRICS_EST 'BEGIN{printf "%.1f", a + b}')
   echo "measured $U CPU-h; projection with the metric phase $PROJ CPU-h (cap $CAP)" >&2
   awk -v p="$PROJ" -v c="$CAP" 'BEGIN{exit !(p <= c)}' \
     || { echo "STOP: projection $PROJ CPU-h > cap $CAP; nothing more submitted (T434_C12_CAP raises it)" >&2; exit 1; }
-  J=$(bash "$SC" metrics edice); echo "PENDING t434_edice_metrics $J"; exit 0
+  J=$(bash "$SC" metrics edice); echo "PENDING ${PFX}edice_metrics $J"; exit 0
 fi
 # 5. pull
 if [ ! -s scores/edice.json ]; then
-  M=$(jobid t434_edice_metrics); s=$(state "$M")
-  if live "$s"; then echo "PENDING t434_edice_metrics $M"; exit 0; fi
+  M=$(jobid ${PFX}edice_metrics); s=$(state "$M")
+  if live "$s"; then echo "PENDING ${PFX}edice_metrics $M"; exit 0; fi
   remote "test -f $R/score/SCORED" || { echo "metrics job $M: $s and no SCORED (fir:$R/logs)" >&2; exit 1; }
   mkdir -p scores
   TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT

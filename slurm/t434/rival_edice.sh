@@ -21,14 +21,17 @@ set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 PY=${PY:-/Users/mforooz/miniforge3/envs/candii/bin/python}
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/T434C12
+# T434_RIVAL_* variables point this script at another table version (cruxvault/results/t434/final/
+# RIVALS_REBUILD.md); the defaults are the eic_v1_3 board.
+PFX=${T434_RIVAL_PREFIX:-t434_}
+KIT=${T434_RIVAL_KITDIR:-/project/def-maxwl/mforooz/onion_kit/T434C12}
 O=/project/def-maxwl/mforooz/ONION
-EV=$O/eval/eic_v1_3/evalset.json
-RUN=$O/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0
-R=/scratch/mforooz/t434/rivals/edice
+EV=${T434_RIVAL_EV:-$O/eval/eic_v1_3/evalset.json}
+RUN=${T434_RIVAL_RUN:-$O/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0}
+R=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/edice
 EXCL=fc10713,fc10715,fc30132
 SB="--account=def-maxwl --gres=none --export=ALL --nice=100 --exclude=$EXCL"
-LEDGER=$REPO/cruxvault/results/t434/rivals/edice/JOBS.tsv
+LEDGER=$REPO/${T434_RIVAL_LEDGERS:-cruxvault/results/t434/rivals}/edice/JOBS.tsv
 CPUS=8
 MEM=32000M
 SCRIPT="competitors/edice/icc/run_icc.py"
@@ -68,16 +71,16 @@ MODE=${1:?usage: rival_edice.sh probe|train|predict ...}
 shift
 case "$MODE" in
   probe)
-    submit t434_edice_probe 4 32 \
+    submit ${PFX}edice_probe 4 32 \
       "$RUNPY probe --run $RUN --evalset $EV --work $R/work --steps 1000 --workers $CPUS" ;;
   train)
     S=${1:?steps}; HR=${2:?hours}
     [[ "$S" =~ ^[0-9]+$ && "$HR" =~ ^[0-9]+$ ]] || { echo "steps and hours are integers" >&2; exit 2; }
-    submit t434_edice_train "$HR" $((CPUS * HR)) "$RUNPY train --work $R/work --steps $S" ;;
+    submit ${PFX}edice_train "$HR" $((CPUS * HR)) "$RUNPY train --work $R/work --steps $S" ;;
   predict)
     HR=${1:?hours}; DEP=""
     [ -n "${2:-}" ] && DEP="--dependency=afterok:$2 --kill-on-invalid-dep=yes"
-    submit t434_edice_predict "$HR" $((CPUS * HR)) \
+    submit ${PFX}edice_predict "$HR" $((CPUS * HR)) \
       "$DEP $RUNPY predict --run $RUN --evalset $EV --work $R/work --out $R/pred" ;;
   *) echo "mode must be probe, train or predict" >&2; exit 2 ;;
 esac

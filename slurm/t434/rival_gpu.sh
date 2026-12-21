@@ -32,12 +32,15 @@ set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 PY=${PY:-/Users/mforooz/miniforge3/envs/candii/bin/python}
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/T434C11G
+# T434_RIVAL_* variables point this script at another table version (cruxvault/results/t434/final/
+# RIVALS_REBUILD.md); the defaults are the eic_v1_3 board.
+PFX=${T434_RIVAL_PREFIX:-t434_}
+KIT=${T434_RIVAL_KITDIR:-/project/def-maxwl/mforooz/onion_kit/T434C11G}
 O=/project/def-maxwl/mforooz/ONION
-EV=$O/eval/eic_v1_3/evalset.json
-BASE=$O/eval/eic_v1_3/baselines
-RUN=$O/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0
-C=/scratch/mforooz/t434/rivals
+EV=${T434_RIVAL_EV:-$O/eval/eic_v1_3/evalset.json}
+BASE=${T434_RIVAL_BASE:-$O/eval/eic_v1_3/baselines}
+RUN=${T434_RIVAL_RUN:-$O/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0}
+C=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}
 G=$C/gpu
 AV_PANEL=$C/avocado/panel
 ED_SRC=$C/edice/work
@@ -45,7 +48,7 @@ EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc3
 CPU_SB="--account=def-maxwl --gres=none --export=ALL --nice=100 --exclude=$EXCL"
 GRES=gpu:nvidia_h100_80gb_hbm3_1g.10gb:1
 GPU_SB="--account=def-maxwl --gres=$GRES --export=ALL --exclude=fc10713,fc10715"
-LDIR=${T434_C11G_LEDGER_DIR:-$REPO/cruxvault/results/t434/rivals/gpu}   # tests point it elsewhere
+LDIR=${T434_C11G_LEDGER_DIR:-$REPO/${T434_RIVAL_LEDGERS:-cruxvault/results/t434/rivals}/gpu}   # tests point it elsewhere
 LEDGER=$LDIR/JOBS.tsv
 GLEDGER=$LDIR/GPU.tsv
 SMOKE=${T434_C11G_SMOKE:-300}
@@ -101,31 +104,31 @@ case "$RIVAL" in avocado|edice) ;; *) echo "rival must be avocado or edice" >&2;
 R=$G/$RIVAL
 case "$MODE:$RIVAL" in
   probe:avocado)
-    submit t434_gpu_avocado_probe 1 40000M 2 2 1 "test -f $AV_PANEL/panel.json && $GENV" \
+    submit ${PFX}gpu_avocado_probe 1 40000M 2 2 1 "test -f $AV_PANEL/panel.json && $GENV" \
       "$RUNPY competitors/avocado/icc/icc.py train --panel $AV_PANEL --out $R/ckpt/probe.pt \
 --smoke-steps $SMOKE --eval-every 100000" ;;
   probe:edice)
-    submit t434_gpu_edice_probe 1 40000M 2 2 1 "$(edlink $R/probe) $GENV" \
+    submit ${PFX}gpu_edice_probe 1 40000M 2 2 1 "$(edlink $R/probe) $GENV" \
       "$RUNPY competitors/edice/icc/gpu.py probe --run $RUN --evalset $EV --work $R/probe \
 --steps $SMOKE" ;;
   train:avocado)
     EP=${1:?epochs}; HR=${2:?hours}
     [[ "$EP" =~ ^[0-9]+$ && "$HR" =~ ^[0-9]+$ ]] || { echo "epochs, hours: integers" >&2; exit 2; }
     MAXH=$(awk -v h="$HR" 'BEGIN{printf "%.1f", h - 0.5}')
-    submit t434_gpu_avocado_train 1 40000M "$HR" "$HR" 1 "mkdir -p $R/ckpt $R/logs && $GENV" \
+    submit ${PFX}gpu_avocado_train 1 40000M "$HR" "$HR" 1 "mkdir -p $R/ckpt $R/logs && $GENV" \
       "$RUNPY competitors/avocado/icc/icc.py train --panel $AV_PANEL --out $R/ckpt/avocado.pt \
 --epochs $EP --max-hours $MAXH --eval-every 1000 --log $R/logs/train.jsonl" ;;
   train:edice)
     S=${1:?steps}; HR=${2:?hours}
     [[ "$S" =~ ^[0-9]+$ && "$HR" =~ ^[0-9]+$ ]] || { echo "steps, hours: integers" >&2; exit 2; }
-    submit t434_gpu_edice_train 1 40000M "$HR" "$HR" 1 "$(edlink $R/work) $GENV" \
+    submit ${PFX}gpu_edice_train 1 40000M "$HR" "$HR" 1 "$(edlink $R/work) $GENV" \
       "$RUNPY competitors/edice/icc/gpu.py train --run $RUN --evalset $EV --work $R/work --steps $S" ;;
   predict:avocado)
-    submit t434_gpu_avocado_predict 16 64000M 4 24 0 "export OMP_NUM_THREADS=16 MKL_NUM_THREADS=16 &&" \
+    submit ${PFX}gpu_avocado_predict 16 64000M 4 24 0 "export OMP_NUM_THREADS=16 MKL_NUM_THREADS=16 &&" \
       "$(dep "${1:-}") $RUNPY competitors/avocado/icc/icc.py predict --run $RUN --evalset $EV \
 --panel $AV_PANEL --ckpt $R/ckpt/avocado.pt --out $R/pred" ;;
   predict:edice)
-    submit t434_gpu_edice_predict 8 32000M 3 24 0 "export OMP_NUM_THREADS=8 &&" \
+    submit ${PFX}gpu_edice_predict 8 32000M 3 24 0 "export OMP_NUM_THREADS=8 &&" \
       "$(dep "${1:-}") $RUNPY competitors/edice/icc/run_icc.py predict --run $RUN --evalset $EV \
 --work $R/work --out $R/pred" ;;
   store:*)
@@ -137,11 +140,11 @@ case "$MODE:$RIVAL" in
       esac
     done
     # OMP 1: the pair workers fork; no OpenMP pool may start before the fork
-    submit "t434_gpu_${RIVAL}_store" 8 32000M 4 16 0 "export OMP_NUM_THREADS=1 &&" \
+    submit "${PFX}gpu_${RIVAL}_store" 8 32000M 4 16 0 "export OMP_NUM_THREADS=1 &&" \
       "$RUNPY -m tools.t434.rival_store prepare$ARGS --pred $R/pred \
 --run $RUN --evalset $EV --dispersion $R/fit.json --out $R/store --workers 8" ;;
   metrics:*)
-    submit "t434_gpu_${RIVAL}_metrics" 20 80000M 3 36 0 \
+    submit "${PFX}gpu_${RIVAL}_metrics" 20 80000M 3 36 0 \
       "export ONION_SCORE_PHASE=metrics ONION_PRED_STORE=$R/store ONION_REFS_FROM=$BASE \
 ONION_SCORE_SAME_VIEW=1 ONION_KEEP_PRED_STORE=1 ONION_SCORE_WORKERS=16 ONION_STAGE=1 &&" \
       "$(dep "${1:-}") $KIT/slurm/onion_eval/score.sh $KIT $EV $R/score run $RUN" ;;

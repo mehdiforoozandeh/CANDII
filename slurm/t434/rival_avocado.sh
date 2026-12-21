@@ -25,14 +25,17 @@ set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 PY=${PY:-/Users/mforooz/miniforge3/envs/candii/bin/python}
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/T434C11
+# T434_RIVAL_* variables point this script at another table version (cruxvault/results/t434/final/
+# RIVALS_REBUILD.md); the defaults are the eic_v1_3 board.
+PFX=${T434_RIVAL_PREFIX:-t434_}
+KIT=${T434_RIVAL_KITDIR:-/project/def-maxwl/mforooz/onion_kit/T434C11}
 O=/project/def-maxwl/mforooz/ONION
-EV=$O/eval/eic_v1_3/evalset.json
-RUN=$O/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0
+EV=${T434_RIVAL_EV:-$O/eval/eic_v1_3/evalset.json}
+RUN=${T434_RIVAL_RUN:-$O/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0}
 EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238
 SB="--account=def-maxwl --gres=none --export=ALL --nice=100 --exclude=$EXCL"
-R=/scratch/mforooz/t434/rivals/avocado
-LEDGER=$REPO/cruxvault/results/t434/rivals/avocado/JOBS.tsv
+R=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/avocado
+LEDGER=$REPO/${T434_RIVAL_LEDGERS:-cruxvault/results/t434/rivals}/avocado/JOBS.tsv
 ICC="$KIT/slurm/onion_kit/run.sh $KIT competitors/avocado/icc/icc.py"
 SMOKE=${T434_C11_SMOKE:-40}
 
@@ -72,19 +75,19 @@ MODE=${1:?usage: rival_avocado.sh probe|train|predict ...}
 shift
 case "$MODE" in
   probe)
-    submit t434_avocado_probe 16 64000M 3:00:00 48 \
+    submit ${PFX}avocado_probe 16 64000M 3:00:00 48 \
       "$ICC probe --run $RUN --evalset $EV --panel $R/panel --out $R/ckpt/probe.pt \
 --smoke-steps $SMOKE --eval-every 100000" ;;
   train)
     CPUS=${1:?cpus}; HRS=${2:?hours}; EP=${3:?epochs}; CAP=${4:?cap}
     [[ "$CPUS" =~ ^[0-9]+$ && "$HRS" =~ ^[0-9]+$ && "$EP" =~ ^[0-9]+$ ]] || { echo "cpus, hours, epochs: integers" >&2; exit 2; }
     MAXH=$(awk -v h="$HRS" 'BEGIN{printf "%.1f", h - 0.5}')
-    submit t434_avocado_train "$CPUS" "$((CPUS * 4000))M" "$HRS:00:00" "$CAP" \
+    submit ${PFX}avocado_train "$CPUS" "$((CPUS * 4000))M" "$HRS:00:00" "$CAP" \
       "$ICC train --panel $R/panel --out $R/ckpt/avocado.pt --epochs $EP --max-hours $MAXH \
 --eval-every 250 --log $R/logs/train.jsonl" ;;
   predict)
     DEP=""; [ -n "${1:-}" ] && DEP="--dependency=afterok:$1 --kill-on-invalid-dep=yes"
-    submit t434_avocado_predict 16 64000M 4:00:00 24 \
+    submit ${PFX}avocado_predict 16 64000M 4:00:00 24 \
       "$DEP $ICC predict --run $RUN --evalset $EV --panel $R/panel --ckpt $R/ckpt/avocado.pt \
 --out $R/pred" ;;
   *) echo "mode must be probe, train or predict" >&2; exit 2 ;;

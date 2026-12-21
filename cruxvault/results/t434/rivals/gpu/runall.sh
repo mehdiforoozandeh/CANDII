@@ -25,11 +25,16 @@ set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(cd "$HERE/../../../../.." && pwd)
 cd "$HERE"
+# T434_RIVAL_* (set by cruxvault/results/t434/final/rivals/runall.sh) run this driver for another
+# table version: outputs and JOBS.tsv go to $REPO/$T434_RIVAL_LEDGERS/gpu, the kit is
+# $T434_RIVAL_KITDIR (never pushed), job names start with $T434_RIVAL_PREFIX.
+PFX=${T434_RIVAL_PREFIX:-t434_}
+[ -z "${T434_RIVAL_LEDGERS:-}" ] || { mkdir -p "$REPO/$T434_RIVAL_LEDGERS/gpu"; cd "$REPO/$T434_RIVAL_LEDGERS/gpu"; }
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/T434C11G
-G=/scratch/mforooz/t434/rivals/gpu
-AVG=/scratch/mforooz/t434/rivals/average/store
-EVSHA=4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb
+KIT=${T434_RIVAL_KITDIR:-/project/def-maxwl/mforooz/onion_kit/T434C11G}
+G=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/gpu
+AVG=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/average/store
+EVSHA=${T434_RIVAL_EVSHA:-4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb}
 GPU_H_MAX=24
 LOAD_H=0.5
 MARGIN=1.15
@@ -68,7 +73,7 @@ fi
 # 2. the projection: rival -> "epochs_or_steps hours" (also appends probe.tsv)
 project() {
   local rv=$1 p=$2 log spe rate sps unit full n hrs
-  log=$(remote "cat $G/logs/t434_gpu_${rv}_probe_$p.out")
+  log=$(remote "cat $G/logs/${PFX}gpu_${rv}_probe_$p.out")
   if [ "$rv" = avocado ]; then
     spe=$(printf '%s\n' "$log" | sed -n 's/.*\[train\] \([0-9]*\) steps\/epoch.*/\1/p' | tail -1)
     rate=$(printf '%s\n' "$log" | sed -n 's/.*\[smoke\] [0-9]* steps in [0-9]*s = \([0-9.]*\) steps\/s.*/\1/p' | tail -1)
@@ -97,7 +102,7 @@ project() {
 # 5. epochs actually trained, from the train job's log
 trained() {
   local rv=$1 t=$2 log
-  log=$(remote "cat $G/logs/t434_gpu_${rv}_train_$t.out")
+  log=$(remote "cat $G/logs/${PFX}gpu_${rv}_train_$t.out")
   if [ "$rv" = avocado ]; then
     local spe step
     spe=$(printf '%s\n' "$log" | sed -n 's/.*\[train\] \([0-9]*\) steps\/epoch.*/\1/p' | tail -1)
@@ -112,10 +117,10 @@ trained() {
 
 rival() {  # one rival's state machine; returns 0 when done, 1 while waiting
   local rv=$1 p t d s m
-  p=$(jobid t434_gpu_${rv}_probe)
+  p=$(jobid ${PFX}gpu_${rv}_probe)
   # errexit is off inside a function called from `||`: every step checks its own exit
   if [ -z "$p" ]; then p=$(bash "$SUB" probe "$rv") || exit 1; echo "PENDING probe $p"; return 1; fi
-  t=$(jobid t434_gpu_${rv}_train)
+  t=$(jobid ${PFX}gpu_${rv}_train)
   if [ -z "$t" ]; then
     wait_done "$p" "$rv probe" || return 1
     local nh; nh=$(project "$rv" "$p") || exit 1
@@ -123,14 +128,14 @@ rival() {  # one rival's state machine; returns 0 when done, 1 while waiting
     d=$(bash "$SUB" predict "$rv" "$t") || exit 1
     echo "PENDING train $t predict $d"; return 1
   fi
-  d=$(jobid t434_gpu_${rv}_predict)
-  s=$(jobid t434_gpu_${rv}_store)
+  d=$(jobid ${PFX}gpu_${rv}_predict)
+  s=$(jobid ${PFX}gpu_${rv}_store)
   if [ -z "$s" ]; then
     wait_done "$d" "$rv predict" || return 1
     local pf=""; remote "test -f $AVG/PREDICTED_0of1.json" && pf="--pairs-from $AVG"
     s=$(bash "$SUB" store "$rv" $pf) || exit 1; echo "PENDING store $s"; return 1
   fi
-  m=$(jobid t434_gpu_${rv}_metrics)
+  m=$(jobid ${PFX}gpu_${rv}_metrics)
   if [ -z "$m" ]; then
     wait_done "$s" "$rv store" || return 1
     m=$(bash "$SUB" metrics "$rv") || exit 1; echo "PENDING metrics $m"; return 1
@@ -157,6 +162,7 @@ rival() {  # one rival's state machine; returns 0 when done, 1 while waiting
 
 # 0. kit
 if ! remote "test -f $KIT/competitors/edice/icc/gpu.py"; then
+  [ -z "${T434_RIVAL_KITDIR:-}" ] || { echo "STOP: $KIT has no competitors/edice/icc/gpu.py" >&2; exit 1; }
   (cd "$REPO" && bash tools/onion_kit/push_kit.sh --cluster fir T434C11G) >&2
 fi
 done_all=1

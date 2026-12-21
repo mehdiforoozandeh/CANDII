@@ -27,16 +27,19 @@ set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 PY=${PY:-/Users/mforooz/miniforge3/envs/candii/bin/python}
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/T434C13
+# T434_RIVAL_* variables point this script at another table version (cruxvault/results/t434/final/
+# RIVALS_REBUILD.md); the defaults are the eic_v1_3 board.
+PFX=${T434_RIVAL_PREFIX:-t434_}
+KIT=${T434_RIVAL_KITDIR:-/project/def-maxwl/mforooz/onion_kit/T434C13}
 O=/project/def-maxwl/mforooz/ONION
-EV=$O/eval/eic_v1_3/evalset.json
-RUN=$O/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0
+EV=${T434_RIVAL_EV:-$O/eval/eic_v1_3/evalset.json}
+RUN=${T434_RIVAL_RUN:-$O/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0}
 JAR=/project/def-maxwl/mforooz/tools/ChromImpute.jar
 JAVA=/cvmfs/soft.computecanada.ca/easybuild/software/2023/x86-64-v3/Core/java/21.0.1/bin/java
 EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238
 SB="--account=def-maxwl --gres=none --export=ALL --nice=100 --exclude=$EXCL"
-R=/scratch/mforooz/t434/rivals/chromimpute
-LEDGER=$REPO/cruxvault/results/t434/rivals/chromimpute/JOBS.tsv
+R=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/chromimpute
+LEDGER=$REPO/${T434_RIVAL_LEDGERS:-cruxvault/results/t434/rivals}/chromimpute/JOBS.tsv
 ICC="$KIT/slurm/onion_kit/run.sh $KIT competitors/chromimpute/icc/icc.py run --run $RUN --evalset $EV \
 --work $R/work --out $R/pred --jar $JAR --java $JAVA --mx 3000M"
 
@@ -75,11 +78,11 @@ MODE=${1:?usage: rival_chromimpute.sh probe|full ...}
 shift
 case "$MODE" in
   probe)
-    submit t434_chromimpute_probe 8 32000M 3:00:00 24 "$ICC --workers 8 --probe" ;;
+    submit ${PFX}chromimpute_probe 8 32000M 3:00:00 24 "$ICC --workers 8 --probe" ;;
   full)
     CPUS=${1:?cpus}; HRS=${2:?hours}; CAP=${3:?cap}; NM=${4:-full}
     case "$NM" in full|full2) ;; *) echo "name must be full or full2" >&2; exit 2 ;; esac
     [[ "$CPUS" =~ ^[0-9]+$ && "$HRS" =~ ^[0-9]+$ && "$CAP" =~ ^[0-9]+$ ]] || { echo "cpus, hours, cap: integers" >&2; exit 2; }
-    submit "t434_chromimpute_$NM" "$CPUS" "$((CPUS * 4000))M" "$HRS:00:00" "$CAP" "$ICC --workers $CPUS" ;;
+    submit "${PFX}chromimpute_$NM" "$CPUS" "$((CPUS * 4000))M" "$HRS:00:00" "$CAP" "$ICC --workers $CPUS" ;;
   *) echo "mode must be probe or full" >&2; exit 2 ;;
 esac

@@ -35,11 +35,16 @@ set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(cd "$HERE/../../../../.." && pwd)
 cd "$HERE"
+# T434_RIVAL_* (set by cruxvault/results/t434/final/rivals/runall.sh) run this driver for another
+# table version: outputs and JOBS.tsv go to $REPO/$T434_RIVAL_LEDGERS/<rival>, the kit is
+# $T434_RIVAL_KITDIR (never pushed), job names start with $T434_RIVAL_PREFIX.
+PFX=${T434_RIVAL_PREFIX:-t434_}
+[ -z "${T434_RIVAL_LEDGERS:-}" ] || { mkdir -p "$REPO/$T434_RIVAL_LEDGERS/chromimpute"; cd "$REPO/$T434_RIVAL_LEDGERS/chromimpute"; }
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/T434C13
-R=/scratch/mforooz/t434/rivals/chromimpute
-AVG=/scratch/mforooz/t434/rivals/average/store
-EVSHA=4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb
+KIT=${T434_RIVAL_KITDIR:-/project/def-maxwl/mforooz/onion_kit/T434C13}
+R=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/chromimpute
+AVG=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/average/store
+EVSHA=${T434_RIVAL_EVSHA:-4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb}
 CAP=${T434_C13_CAP:-80}
 REST_EST=52
 FULL_CPUS=16
@@ -78,15 +83,16 @@ fi
 
 # 0. kit
 if ! remote "test -f $KIT/competitors/chromimpute/icc/icc.py"; then
+  [ -z "${T434_RIVAL_KITDIR:-}" ] || { echo "STOP: $KIT has no competitors/chromimpute/icc/icc.py" >&2; exit 1; }
   (cd "$REPO" && bash tools/onion_kit/push_kit.sh --cluster fir T434C13) >&2
 fi
 # 1. probe
-if [ -z "$(jobid t434_chromimpute_probe)" ]; then
+if [ -z "$(jobid ${PFX}chromimpute_probe)" ]; then
   J=$(bash "$CI" probe); echo "PENDING $J"; exit 0
 fi
-P=$(jobid t434_chromimpute_probe)
+P=$(jobid ${PFX}chromimpute_probe)
 # 2. full
-if [ -z "$(jobid t434_chromimpute_full)" ]; then
+if [ -z "$(jobid ${PFX}chromimpute_full)" ]; then
   need_done "$P" probe
   remote "cat $R/work/probe.json" > probe.json || { echo "probe $P: no $R/work/probe.json" >&2; exit 1; }
   REST=$(python3 "$REPO/competitors/chromimpute/icc/icc.py" project --probe-json probe.json --cpus $FULL_CPUS)
@@ -101,9 +107,9 @@ if [ -z "$(jobid t434_chromimpute_full)" ]; then
   CAPF=$(awk -v t="$REST" 'BEGIN{c = int(t); if (c < t) c++; print c}')
   J=$(bash "$CI" full $FULL_CPUS "$HRS" "$CAPF"); echo "PENDING $J"; exit 0
 fi
-F=$(jobid t434_chromimpute_full)
+F=$(jobid ${PFX}chromimpute_full)
 # 2b. full2: the resume after a TIMEOUT of full
-if [ -z "$(jobid t434_chromimpute_full2)" ]; then
+if [ -z "$(jobid ${PFX}chromimpute_full2)" ]; then
   s=$(state "$F")
   if live "$s"; then echo "PENDING $F"; exit 0; fi
   case "$s" in
@@ -116,28 +122,28 @@ if [ -z "$(jobid t434_chromimpute_full2)" ]; then
       echo "full $F TIMEOUT: probe+full $PC CPU-h; rest at most $REST; total $TOT (cap $CAP)" >&2
       awk -v a="$TOT" -v c="$CAP" 'BEGIN{exit !(a <= c)}' \
         || { echo "STOP: full2 projection above the cap; nothing more submitted (projection.tsv)" >&2; exit 1; }
-      H1=$(awk -F'\t' 'NR>1 && $1=="t434_chromimpute_full"{split($6, t, ":"); print t[1]}' JOBS.tsv)
+      H1=$(awk -F'\t' -v k="${PFX}chromimpute_full" 'NR>1 && $1==k{split($6, t, ":"); print t[1]}' JOBS.tsv)
       HRS=$(awk -v h="$H1" 'BEGIN{h = 2 * h; print (h > 24 ? 24 : h)}')
       CAPF=$(awk -v t="$REST" 'BEGIN{c = int(t); if (c < t) c++; print c}')
       J=$(bash "$CI" full $FULL_CPUS "$HRS" "$CAPF" full2); echo "PENDING $J"; exit 0 ;;
     *) echo "full job $F failed: $s (fir:$R/logs)" >&2; exit 1 ;;
   esac
 else
-  F=$(jobid t434_chromimpute_full2)
+  F=$(jobid ${PFX}chromimpute_full2)
 fi
 # 3. store
-if [ -z "$(jobid t434_chromimpute_store)" ]; then
+if [ -z "$(jobid ${PFX}chromimpute_store)" ]; then
   need_done "$F" full
   PF=""; remote "test -f $AVG/PREDICTED_0of1.json" && PF="--pairs-from $AVG"
   J=$(bash "$SUB" store chromimpute $PF); echo "PENDING $J"; exit 0
 fi
-S=$(jobid t434_chromimpute_store)
+S=$(jobid ${PFX}chromimpute_store)
 # 4. metrics
-if [ -z "$(jobid t434_chromimpute_metrics)" ]; then
+if [ -z "$(jobid ${PFX}chromimpute_metrics)" ]; then
   need_done "$S" store
   J=$(bash "$SUB" metrics chromimpute); echo "PENDING $J"; exit 0
 fi
-M=$(jobid t434_chromimpute_metrics)
+M=$(jobid ${PFX}chromimpute_metrics)
 # 5. pull
 if [ ! -s scores/chromimpute.json ]; then
   s=$(state "$M")

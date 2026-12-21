@@ -29,11 +29,16 @@ set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(cd "$HERE/../../../../.." && pwd)
 cd "$HERE"
+# T434_RIVAL_* (set by cruxvault/results/t434/final/rivals/runall.sh) run this driver for another
+# table version: outputs and JOBS.tsv go to $REPO/$T434_RIVAL_LEDGERS/<rival>, the kit is
+# $T434_RIVAL_KITDIR (never pushed), job names start with $T434_RIVAL_PREFIX.
+PFX=${T434_RIVAL_PREFIX:-t434_}
+[ -z "${T434_RIVAL_LEDGERS:-}" ] || { mkdir -p "$REPO/$T434_RIVAL_LEDGERS/avocado"; cd "$REPO/$T434_RIVAL_LEDGERS/avocado"; }
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/T434C11
-R=/scratch/mforooz/t434/rivals/avocado
-AVG=/scratch/mforooz/t434/rivals/average/store
-EVSHA=4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb
+KIT=${T434_RIVAL_KITDIR:-/project/def-maxwl/mforooz/onion_kit/T434C11}
+R=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/avocado
+AVG=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/average/store
+EVSHA=${T434_RIVAL_EVSHA:-4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb}
 CAP=${T434_C11_CAP:-$(awk -F'\t' '$1=="C11"{print $3}' "$REPO/tools/t434/budget_caps.tsv")}
 EPOCHS=${T434_C11_EPOCHS:-60}
 TRAIN_MAX=130
@@ -75,17 +80,20 @@ fi
 
 # 0. kit
 if ! remote "test -f $KIT/competitors/avocado/icc/icc.py"; then
+  [ -z "${T434_RIVAL_KITDIR:-}" ] || { echo "STOP: $KIT has no competitors/avocado/icc/icc.py" >&2; exit 1; }
   (cd "$REPO" && bash tools/onion_kit/push_kit.sh --cluster fir T434C11) >&2
 fi
 # 1. probe
-if [ -z "$(jobid t434_avocado_probe)" ]; then
+if [ -z "$(jobid ${PFX}avocado_probe)" ]; then
   J=$(bash "$AV" probe); echo "PENDING $J"; exit 0
 fi
-P=$(jobid t434_avocado_probe)
+P=$(jobid ${PFX}avocado_probe)
 # 2. train + predict
-if [ -z "$(jobid t434_avocado_train)" ]; then
+if [ -z "$(jobid ${PFX}avocado_train)" ]; then
   need_done "$P" probe
-  LOG=$(remote "cat $R/logs/t434_avocado_probe_$P.out")
+  # the GPU path (../gpu) trains on this panel; with PANEL_ONLY the CPU path ends here
+  [ -z "${T434_RIVAL_PANEL_ONLY:-}" ] || { echo "avocado: panel built by probe $P; training is on the GPU path"; exit 0; }
+  LOG=$(remote "cat $R/logs/${PFX}avocado_probe_$P.out")
   SPE=$(printf '%s\n' "$LOG" | sed -n 's/.*\[train\] \([0-9]*\) steps\/epoch.*/\1/p' | tail -1)
   RATE=$(printf '%s\n' "$LOG" | sed -n 's/.*\[smoke\] [0-9]* steps in [0-9]*s = \([0-9.]*\) steps\/s.*/\1/p' | tail -1)
   [ -n "$SPE" ] && [ -n "$RATE" ] || { echo "probe $P: no steps/epoch or steps/s in its log" >&2; exit 1; }
@@ -102,20 +110,20 @@ if [ -z "$(jobid t434_avocado_train)" ]; then
   T=$(bash "$AV" train $TRAIN_CPUS "$HRS" "$EPOCHS" "$CAPT")
   J=$(bash "$AV" predict "$T"); echo "PENDING $T $J"; exit 0
 fi
-D=$(jobid t434_avocado_predict)
+D=$(jobid ${PFX}avocado_predict)
 # 3. store
-if [ -z "$(jobid t434_avocado_store)" ]; then
+if [ -z "$(jobid ${PFX}avocado_store)" ]; then
   need_done "$D" predict
   PF=""; remote "test -f $AVG/PREDICTED_0of1.json" && PF="--pairs-from $AVG"
   J=$(bash "$SUB" store avocado $PF); echo "PENDING $J"; exit 0
 fi
-S=$(jobid t434_avocado_store)
+S=$(jobid ${PFX}avocado_store)
 # 4. metrics
-if [ -z "$(jobid t434_avocado_metrics)" ]; then
+if [ -z "$(jobid ${PFX}avocado_metrics)" ]; then
   need_done "$S" store
   J=$(bash "$SUB" metrics avocado); echo "PENDING $J"; exit 0
 fi
-M=$(jobid t434_avocado_metrics)
+M=$(jobid ${PFX}avocado_metrics)
 # 5. pull
 if [ ! -s scores/avocado.json ]; then
   s=$(state "$M")
