@@ -68,3 +68,37 @@ def test_target_and_dropped_library_are_never_read(world, tmp_path):  # noqa: F8
 def test_shipped_mode_needs_the_ontology(world, tmp_path):  # noqa: F811
     with pytest.raises(SystemExit):
         _fit(world, tmp_path, "shipped")
+
+
+def test_low_rank_code_finds_the_planted_partner_without_the_target(world, tmp_path, monkeypatch):  # noqa: F811
+    """V1 shares its X pattern with C01, and C01 shares its A pattern with V1. The cell code is
+    computed from X and Y alone, so it must weight C01 and beat the plain cross-cell mean on A."""
+    import json
+    d, data = world
+
+    def boom(*a, **k):
+        raise AssertionError("a similarity was computed")
+    monkeypatch.setattr(XR, "similarity", boom)
+    out = {}
+    for mode in ("all", "lowrank"):
+        NR.fit_target(mode, TARGET, d / "measurements.tsv", d / "average.h5", CHROMS,
+                      tmp_path / f"lr_{mode}", rank=6)
+        with h5py.File(tmp_path / f"lr_{mode}" / "pred/average_only/counts/V1MA.h5", "r") as f:
+            out[mode] = np.concatenate([f["mu"][c][:] for c in CHROMS])
+    truth = np.concatenate([data["V1_A"][0][c] for c in CHROMS]).astype(float)
+    r = {m: np.corrcoef(np.log1p(v), np.log1p(truth))[0, 1] for m, v in out.items()}
+    assert r["lowrank"] > r["all"] + 0.1, r
+    code = json.loads((tmp_path / "lr_lowrank" / "code" / "V1MA.json").read_text())["cells"]["V1"]
+    w = code["weights"]
+    assert max(w, key=w.get) == "C01" and "V1" not in w and code["assays_used"]
+    assert XR.lowrank is None and XR.features.__module__ == "tools.t406.xcell_regress"
+
+
+def test_low_rank_with_too_few_cells_is_the_mean(world):  # noqa: F811
+    d, _ = world
+    with NR.patched("lowrank") as xr:
+        s = xr.Store(d / "measurements.tsv", d / "average.h5", CHROMS)
+        lr = NR.LowRank(s, 3, n_sample=500)
+        plan = xr.Plan("V1", "Y", ["X"], {"X": "V1_X"}, {"V1"}, [])      # Y: one other cell type
+        assert np.allclose(lr.column(plan, "chr1"), np.log1p(s.average("Y", "chr1", {"V1"})))
+        assert "V1_A" not in s.reads

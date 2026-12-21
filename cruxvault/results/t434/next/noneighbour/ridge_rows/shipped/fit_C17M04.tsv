@@ -1,0 +1,6 @@
+track	role	cell	n_kept_available	similarity	k_eff	nearest_cells	r_fit_same_cell_average	r_fit_full	n_bins	sim_seconds	seconds
+C17M04	fit	C23	18	0.443884	3	C27,C46,C32	0.870496	0.871399	400000		
+C17M04	fit	C32	15	0.557259	3	C46,C27,C23	0.886822	0.887483	400000		
+C17M04	fit	C46	14	0.525383	3	C32,C27,C23	0.898588	0.898802	400000		
+C17M04	fit	C27	14	0.499032	3	C23,C46,C32	0.845508	0.847094	400000		
+C17M04	target	C17	23		3	C32,C46,C27				7.6	95.3

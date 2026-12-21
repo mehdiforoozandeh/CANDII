@@ -43,7 +43,7 @@ A candidate is judged on the two primary measures against the blended baseline o
 
 | Candidate | What it is | Needs at prediction time |
 |---|---|---|
-| Linear cross-assay skip (`lxs`) | The model gets the ridge's own path inside the network: one log-linear map per target assay from the visible assays of the same cell type and from the cross-cell mean, at 25 bp, shared by all cell types, trained with the model (`tools/minicandi/lxs_head.py`, 5,028 new weights). | The model alone. No ridge, no reference panel beyond the cross-cell mean that the model already reads. |
+| Linear cross-assay skip (`lxs`) | The model gets the ridge's own path inside the network: one log-linear map per target assay from the visible assays of the same cell type and from the cross-cell mean, at 25 bp, shared by all cell types, trained with the model (`tools/minicandi/lxs_head.py`, 5,072 new weights). | The model alone. No ridge, no reference panel beyond the cross-cell mean that the model already reads. |
 | Equal assay weight (`lossbal`) | The unchanged model trained with the same gradient scale for every assay (`loss_assay_weight = equal`), so that assays held by few cell types are not outweighed. | The model alone. |
 | Both (`lxsbal`) | The two changes together. | The model alone. |
 | Ridge, 5 fit cell types by shared assays (`top5`) | The recipe's ridge without its nearest-cell predictors and without any ranking of cell types: predictors are the same cell type's assays and the cross-cell mean; the 5 fit cell types are those with the most assays in common, ties by cell id (`tools/t434/nn_ridge.py`). | The blend stays. No neighbor definition. |

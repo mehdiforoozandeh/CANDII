@@ -1,10 +1,10 @@
 #!/bin/bash
 # Submit one step of the no-neighbor lead on Fir, from this folder (laptop).
 #   bash submit.sh kit                 copy kit_T434F2 to scratch and overlay this branch's new files (no job)
-#   bash submit.sh ridge <mode>        43 ridge fits on chr8 and chr21 (shipped | top5 | all); TL, CPUS
+#   bash submit.sh ridge <mode>        43 ridge fits on chr8 and chr21 (shipped | top5 | all | lowrank with RANK=k); TL, CPUS
 #   bash submit.sh smoke               the smoke job
 #   bash submit.sh train <arm> <seed>  training (waits on DEP when set), then 43 cores on chr8 and chr21
-#   bash submit.sh score               the proxy scorer over every finished core (DEP=<ids a:b> waits, afterany)
+#   bash submit.sh score               the proxy scorer over every finished core (DEP=<ids a:b> waits, afterany; OUTDIR=<name> under the work folder, default score)
 #   DRY_RUN=1 prints the sbatch lines. SUFFIX=<s> gives a fresh job name for a retry.
 # Every sbatch first passes `python -m tools.t434.budget gate --add <cpus x hours>`, then the lead's
 # own cap of 800 CPU-h reserved (JOBS.tsv); a recorded name is refused.
@@ -71,7 +71,7 @@ case "${1:-}" in
   ridge)
     M=${2:?mode}
     upload
-    submit "t434_nn_ridge_$M$SX" "${TASKS:-0-$((N - 1))}%12" "${NTASKS:-$N}" "${CPUS:-1}" "${TL:?TL}" "$(( ${CPUS:-1} * 4000 ))M" "" "$JB" ridge "$M" ;;
+    submit "t434_nn_ridge_$M$SX" "${TASKS:-0-$((N - 1))}%12" "${NTASKS:-$N}" "${CPUS:-1}" "${TL:?TL}" "$(( ${CPUS:-1} * 4000 ))M" "" "$JB" ridge "$M" ${RANK:-} ;;
   smoke)
     upload
     ST=$(awk -F'\t' 'NR>1 && $4=="H3K9ac"{print NR-2; exit}' targets.tsv)
@@ -95,6 +95,6 @@ case "${1:-}" in
   score)
     upload
     X=""; [ -z "${DEP:-}" ] || X="--dependency=afterany:$DEP"
-    submit "t434_nn_score$SX" "0-10" 11 1 "${TL:-0:45:00}" 4000M "$X" "$JB" score 4 ;;
+    submit "t434_nn_score$SX" "0-10" 11 1 "${TL:-0:45:00}" 4000M "$X" "$JB" score 4 "${OUTDIR:-score}" ;;
   *) die "mode: kit, ridge, smoke, train, predict or score" ;;
 esac

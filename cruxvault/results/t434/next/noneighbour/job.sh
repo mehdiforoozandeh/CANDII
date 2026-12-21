@@ -3,8 +3,9 @@
 #   job.sh smoke                     400 windows of each arm, a 16-window run of the unchanged config,
 #                                    one chr21 core per arm, smoke_check.py (exit 1 on a failed check)
 #   job.sh predict <arm> <seed>      array task i: the core of target i on chr8 and chr21
-#   job.sh ridge <mode>              array task i: tools.t434.nn_ridge of target i (shipped | top5 | all)
-#   job.sh score <per>               array task i: score_v.py on targets i*per ..
+#   job.sh ridge <mode> [rank]       array task i: tools.t434.nn_ridge of target i (shipped | top5 | all | lowrank;
+#                                    lowrank writes to ridge/lowrank<rank>)
+#   job.sh score <per> [out dir name]  array task i: score_v.py on targets i*per .. (default dir: score)
 #SBATCH --account=def-maxwl
 #SBATCH --gres=none
 set -euo pipefail
@@ -74,12 +75,13 @@ case "$MODE" in
     cd "$KIT"
     python -m tools.t434.nn_ridge --mode "$M" --targets "$TG" --task-id "$TASK" \
       --tables "$T13/measurements.tsv" --average "$AVG" --chroms chr8,chr21 \
-      --ontology "$KIT/cruxvault/results/t409/ontology.tsv" --out "$W/ridge/$M" ;;
+      --ontology "$KIT/cruxvault/results/t409/ontology.tsv" --rank "${3:-3}" \
+      --out "$W/ridge/$M$([ "$M" = lowrank ] && echo "${3:-3}" || true)" ;;
   score)
     PER=${2:?per}
     kit_env
     mapfile -t ALL < <(tail -n +2 "$TG" | cut -f1)
-    python "$W/code/score_v.py" "$KIT" "$W/score" "${ALL[@]:$((TASK * PER)):$PER}" ;;
+    python "$W/code/score_v.py" "$KIT" "$W/${3:-score}" "${ALL[@]:$((TASK * PER)):$PER}" ;;
   *) echo "mode must be smoke, predict, ridge or score" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u) total s=$(($(date +%s) - T0))"
