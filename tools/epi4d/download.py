@@ -41,16 +41,23 @@ def fetch(row, dl_dir) -> dict:
                 "attempts": 0, "skipped": True}
     os.makedirs(dl_dir, exist_ok=True)
     want_bytes = int(row["bytes"]) if str(row.get("bytes", "")).isdigit() else None
-    # IHEC closes long transfers (curl 18) and serves no byte ranges (Accept-Ranges: none), so a
-    # failed transfer restarts from the first byte: up to 4 transfers, at most 2 md5 mismatches
+    # Fir compute nodes see "transfer closed" (curl 18) on slow streams, about 9,300 times in
+    # 10 h on 2026-12-21; ENCODE (S3) and IHEC both answer byte ranges (HTTP 206), so every retry
+    # resumes the partial file at its byte offset (-C -). A server that refuses the resume (curl
+    # 33 or 36) gets the file again from byte 0. Up to 6 transfers, at most 2 md5 mismatches.
     bad = 0
-    for attempt in (1, 2, 3, 4):
+    resume = True
+    for attempt in range(1, 7):
         t0 = time.time()
-        if os.path.exists(dst + ".part"):
+        if not resume and os.path.exists(dst + ".part"):
             os.remove(dst + ".part")
-        r = subprocess.run(["curl", "-fsSL", "--retry", "8", "--retry-all-errors", "--retry-delay",
-                            "15", "-A", "generic-client", "-o", dst + ".part", row["url"]])
+        cmd = ["curl", "-fsSL", "--retry", "8", "--retry-all-errors", "--retry-delay", "15",
+               "-A", "generic-client", "-o", dst + ".part"]
+        r = subprocess.run(cmd + (["-C", "-"] if resume else []) + [row["url"]])
         wall = time.time() - t0
+        if r.returncode in (33, 36):
+            resume = False
+            continue
         if r.returncode != 0:
             continue
         os.replace(dst + ".part", dst)
@@ -61,10 +68,11 @@ def fetch(row, dl_dir) -> dict:
             return {"file": name, "bytes": os.path.getsize(dst), "wall_s": round(wall, 2),
                     "md5_ok": True, "attempts": attempt, "skipped": False}
         os.remove(dst)
+        resume = True
         bad += 1
         if bad == 2:
             break
-    raise RuntimeError(f"{name}: download or md5 failed ({bad} md5 mismatches in 4 transfers)")
+    raise RuntimeError(f"{name}: download or md5 failed ({bad} md5 mismatches in 6 transfers)")
 
 
 def main(argv=None) -> int:
