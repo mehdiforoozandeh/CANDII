@@ -1106,3 +1106,22 @@ Fix (mine): restore_head_rows.py now keeps the head's pairs for every held-back 
 pairs.tsv and pairs_shared_reads.tsv. The rebuild re-derived those pairs from the reverted source;
 26 ENCSR539TKY view pairs had moved into pairs_shared_reads. The vocabulary order is left to the
 coordinator. Run 3 (stages 5b-11): Fir 12245050; run 2 outputs are in run2_aside/.
+
+## 2026-12-21 16:40: REBUILD DONE, eic_v1_7_acc34of34 (Fir 12245050)
+Tables: Fir /scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34 (2,771 rows; head eic_v1_3_2
+2,683; gained 88, lost 0; experiments 374 = 374). Accessibility experiments with a primary view:
+DNase train 34/34 (head 16), DNase val 3/3 (head 1), blind 1/1, ATAC train 4/4. Primary views
+817 (head 776), 35,775,577,357 reads (head 26,986,804,831). Validation set: imputation targets 74
+(head 63), correction pairs 1,488 (1,480), replicate pairs 3,687 (3,134); problems 0. Average:
+aux/eic_v1_7_acc34of34_average.h5; the gate reproduced the head's average with 0 differing values.
+Superset check (restore_head_rows): allowed 1,124 changed rows = 852 D260 + 8 D260/D265 control
++ 264 processing audit; HELD BACK 15 = 6 ENCSR539TKY (D265, head lines kept) + 9 ENCSR806XIU (the
+t403 store experiment, as in the earlier rebuild); REVERSED ENCSR539TKY rows listed; PENDING none.
+Pairs naming a held-back row: 146 from the head, 118 rebuilt pairs dropped.
+check_dataset: FAIL, 3,308 violations, all known. 2,182 are the pre-existing halves condition
+(head vs itself 2,161). 1,126 = 1,124 allowed rows + 2 covariate vocabularies (`pipeline` and
+`pipeline_version`: the new values "DNase-seq pipeline" and "3.0.0-alpha.2" sort before the
+head's values, so the head's vocabulary is not a prefix). The vocabulary order is open.
+Dropped this pass: 45 ablation rows with read halves on no live cluster (20 known: ENCSR083STA,
+184LMY, 489NAM, 521AIV; 25 new: depth/mapq0/nodedup of ENCSR000ENI, 000EQB, 000FEK, 620QNS,
+731QLJ, whose 90 tagAligns are in the Nibi nearline tars onion-work__000/003/004). Base views kept.
