@@ -278,6 +278,11 @@ def count_main(a) -> int:
             reclaim(pool)
             time.sleep(120)
             continue
+        free, files = quota(pool)
+        if files > 960_000:  # the /scratch/mforooz project quota stops every write at 1,000,000 files
+            print(f"count wait: files {files} {time.strftime('%FT%TZ', time.gmtime())}", flush=True)
+            time.sleep(300)
+            continue
         q = ready[0]
         if not claim(pool / "count", q["key"]):
             continue
