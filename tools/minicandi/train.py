@@ -683,6 +683,7 @@ def train(config: dict, tables, seed: int, out, device: str = "cpu",
     def summary(done: bool, last: dict) -> dict:
         return {"config": cfg, "seed": int(seed), "git_sha": sha, "tables_sha256": tsha,
                 "tables": str(Path(tables).resolve()), "param_count": model.param_count(),
+                "covariate_vocab": ds.encoder.spec.get("vocab", {}),   # covariates.check_vocab
                 "dropped_defective": ds.dropped_defective,
                 "d_model": getattr(model, "d_model", None),
                 "flops_per_window": fpw, "flops_per_window_forward": fpw_fwd,

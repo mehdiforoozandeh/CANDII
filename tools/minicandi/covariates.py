@@ -88,6 +88,50 @@ def load_covariates_json(path) -> dict:
     return spec
 
 
+def training_vocab(run_dir) -> tuple:
+    """(vocab, source) the run at `run_dir` was trained with, or (None, reason).
+
+    A categorical id is 1 + the value's index in the vocabulary of the tables being read, so a
+    checkpoint is only meaningful with the vocabulary of its training tables. Sources, in order:
+    run.json `covariate_vocab` (written by train.py from 2026-12-21); `covariates_train.json` in
+    the run folder (a copy of the training tables' covariates.json, for a run moved to another
+    machine); covariates.json of the tables directory run.json names, when it exists here."""
+    run_dir = Path(run_dir)
+    info = {}
+    if (run_dir / "run.json").is_file():
+        info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    if isinstance(info.get("covariate_vocab"), dict):
+        return info["covariate_vocab"], f"{run_dir / 'run.json'} covariate_vocab"
+    beside = run_dir / "covariates_train.json"
+    if beside.is_file():
+        return load_covariates_json(beside)["vocab"], str(beside)
+    if info.get("tables") and (Path(info["tables"]) / "covariates.json").is_file():
+        p = Path(info["tables"]) / "covariates.json"
+        return load_covariates_json(p)["vocab"], str(p)
+    return None, (f"{run_dir}: no covariate_vocab in run.json, no covariates_train.json, and the "
+                  f"training tables {info.get('tables')!r} are not on this machine")
+
+
+def check_vocab(run_dir, tables_dir) -> str:
+    """Raise ValueError unless the tables at `tables_dir` encode every categorical covariate with
+    the ids the run was trained with; returns the source of the training vocabulary.
+
+    Found 2026-12-21 (cruxvault/results/t434/final/BLIND_TABLES_CHECK.md): tables eic_v1_7_acc34of34
+    add one value at the front of `pipeline` and `pipeline_version`, so the blind tables (built on
+    eic_v1_3) would have given every input row ids one lower than the model learned, silently."""
+    want, src = training_vocab(run_dir)
+    if want is None:
+        raise ValueError(f"cannot check the covariate vocabulary: {src}. Copy the training tables' "
+                         f"covariates.json to {Path(run_dir) / 'covariates_train.json'}.")
+    got = load_covariates_json(Path(tables_dir) / "covariates.json")["vocab"]
+    bad = [f for f in CATEGORICAL.values() if list(want.get(f, [])) != list(got.get(f, []))]
+    if bad:
+        d = "; ".join(f"{f}: trained {list(want.get(f, []))[:6]}, here {list(got.get(f, []))[:6]}" for f in bad)
+        raise ValueError(f"covariate vocabulary of {tables_dir} differs from the run's training "
+                         f"vocabulary ({src}) in {bad}: the categorical ids would shift. {d}")
+    return src
+
+
 def _num(v, col: str) -> float:
     if v is None or str(v).strip() == "":
         return NUMERIC[col][0]
