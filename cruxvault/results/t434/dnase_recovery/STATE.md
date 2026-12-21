@@ -926,3 +926,17 @@ measurements are not missing.
 - ENCSR269SIA, ENCSR275ICP: only pooled.se on both clusters; true gaps, being built.
 The fetched files stay in `work_fetch/` for the count comparison (job 30863635), which now
 audits our alignment against ENCODE's. No views build reads them until the coordinator rules.
+
+## 2026-12-21 02:10 UTC: sync of the nine, and the C25M22 views build
+
+- Coordinator approved both recommendations. Globus task ed6630a4-fcd6-11f1-85d5-02ffd6d4f209
+  (alliancecan#nibi to alliancecan#fir-globus, --verify-checksum) copies the 55 measurement
+  directories of the nine DNase experiments that Fir lacks; 18 of their 73 Nibi directories
+  already existed on Fir and are untouched. ALLOWED_CHANGES.tsv rows: the nine, status pending.
+- C25M22: the six replicate-1-only measurements the row rebuilds (pooled base, three depth arms,
+  nodedup, mapq0) moved to `nibi:/scratch/mforooz/onion/measurements_superseded/C25M22_replicate1_only/`.
+  DECISION: the three ablation arms se, crop36, crop50 stay in place. They come from replicate 1's
+  own reads, ENCODE's alignment cannot produce them, and moving them would drop rows; they are
+  recorded here as replicate-1-only. Views build: stage 30863696, build 30863697 (6 h; gate
+  23206.8 + 120 = 23326.8 of 28000). Fir holds the same six replicate-1-only directories; they
+  move aside there before the new ones are copied.
