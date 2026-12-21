@@ -38,6 +38,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -122,7 +123,7 @@ def quota(pool: Path) -> tuple[float, int]:
     u = {"K": 2**10, "M": 2**20, "G": 2**30, "T": 2**40}
     used, cap = float(m[1]) * u[m[2]], float(m[3]) * u[m[4]]
     files = int(float(m[5]) * {"": 1, "K": 1000, "M": 10**6}[m[6]])
-    tmp = q.with_name(f"quota.{os.getpid()}.{os.uname().nodename}.part")  # one per process
+    tmp = q.with_name(f"quota.{os.getpid()}.{threading.get_ident()}.{os.uname().nodename}.part")  # one per thread
     try:
         tmp.write_text(json.dumps({"t": time.time(), "free": cap - used, "files": files}))
         tmp.replace(q)
@@ -191,12 +192,20 @@ def release_count() -> None:
 
 
 def fetch_main(a) -> int:
+    """`--units-par` fetch loops in one task: each stream runs at about 0.3 MB/s on a Fir compute
+    node, so the rate grows with the streams in flight, and a unit has only a few files."""
+    (Path(a.pool) / "fetch").mkdir(parents=True, exist_ok=True)
+    reclaim(Path(a.pool))
+    with ThreadPoolExecutor(max(1, a.units_par)) as ex:
+        list(ex.map(lambda i: fetch_loop(a, i), range(max(1, a.units_par))))
+    return 0
+
+
+def fetch_loop(a, worker: int) -> int:
     sys.path.insert(0, f"{a.kit}/tools")
     from epi4d import download
     pool = Path(a.pool)
-    (pool / "fetch").mkdir(parents=True, exist_ok=True)
-    queue = read_queue(a.queue)
-    reclaim(pool)
+    time.sleep(worker * 5)  # stagger the first claims
     while True:
         queue = read_queue(a.queue)  # re-read: pool_queue.py may append units (a retry key)
         left = time_left(a.hours)
@@ -322,6 +331,8 @@ def main(argv=None) -> int:
     ap.add_argument("--streams", type=int, default=2)
     ap.add_argument("--par", type=int, default=3)
     ap.add_argument("--buffer", type=float, default=3 * TB)
+    ap.add_argument("--units-par", type=int, default=int(os.environ.get("EPI4D_UNITS_PAR", 4)),
+                    help="fetch: units fetched at once by one task")
     ap.add_argument("--hours", type=float, default=float(os.environ.get("EPI4D_POOL_HOURS", 48)))
     a = ap.parse_args(argv)
     if a.mode == "reclaim":

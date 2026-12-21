@@ -93,6 +93,6 @@ ssh -o BatchMode=yes fir "R=$R; K=\$(ls -td \$R/code/*/ | head -1); K=\${K%/}; c
   [ \"\$left\" -gt 0 ] || { echo 'fetch pool: no unit left to claim'; exit 0; }
   export EPI4D_POOL=fetch EPI4D_STREAMS=8 EPI4D_BUFFER_TB=4.5
   ns=\$(squeue -u \$USER -h -r -n epi4d_enc_fetch3,epi4d_enc_fetchS | wc -l); nl=\$(squeue -u \$USER -h -r -n epi4d_enc_fetchL | wc -l)
-  if [ \$ns -lt 150 ]; then EPI4D_POOL_HOURS=8 sbatch --export=ALL --account=def-maxwl --mem-per-cpu=3900M -c 1 -t 08:00:00 --array=0-\$((149-ns)) -J epi4d_enc_fetchS -o logs/%x_%A_%a.out \$K/slurm/epi4d_build/encode_job.sh \$K \$K/configs/epi4d_build/encode_fir.json \$R/pool/queue.tsv 3; fi
+  if [ \$ns -lt 50 ]; then EPI4D_POOL_HOURS=8 sbatch --export=ALL --account=def-maxwl --mem-per-cpu=3900M -c 2 -t 08:00:00 --array=0-\$((49-ns)) -J epi4d_enc_fetchS -o logs/%x_%A_%a.out \$K/slurm/epi4d_build/encode_job.sh \$K \$K/configs/epi4d_build/encode_fir.json \$R/pool/queue.tsv 3; fi
   if [ \$nl -lt 10 ]; then EPI4D_POOL_HOURS=48 sbatch --export=ALL --account=def-maxwl --mem-per-cpu=3900M -c 1 -t 2-00:00:00 --array=0-\$((9-nl)) -J epi4d_enc_fetchL -o logs/%x_%A_%a.out \$K/slurm/epi4d_build/encode_job.sh \$K \$K/configs/epi4d_build/encode_fir.json \$R/pool/queue.tsv 3; fi
   echo \"fetch pool: \$left units unclaimed; short tasks \$ns, long tasks \$nl before this run\""
