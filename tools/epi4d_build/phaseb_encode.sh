@@ -85,4 +85,4 @@ ssh -o BatchMode=yes fir "R=$R; used=\$(lfs quota -g \$USER /scratch | tail -1 |
   else echo \"fir free \$free TB: fetch state unchanged\"; fi"
 # count pool throttle follows the fetched units that wait for a count (10 to 60 tasks)
 ssh -o BatchMode=yes fir "R=$R; cd \$R/pool; ok=\$(ls fetch | grep -c '\.ok\$'); dn=\$(ls count 2>/dev/null | grep -c -E '\.(done|fail)\$'); n=\$((ok - dn)); t=\$(( n < 10 ? 10 : (n > 60 ? 60 : n) ))
-  for j in \$(squeue -u \$USER -h -n epi4d_enc_count -o %F | sort -u); do scontrol update JobId=\$j ArrayTaskThrottle=\$t; done; echo \"count pool: \$n units wait, throttle \$t\""
+  for j in \$(squeue -u \$USER -h -n epi4d_enc_count -o %F | sort -u); do scontrol update JobId=\$j ArrayTaskThrottle=\$t; [ \$n -gt 0 ] && scontrol release \$j 2>/dev/null; done; echo \"count pool: \$n units wait, throttle \$t\""

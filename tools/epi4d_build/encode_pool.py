@@ -157,6 +157,14 @@ def staged_bytes(pool: Path, queue) -> int:
     return n
 
 
+def release_count() -> None:
+    """A fetched unit waits for a count: release the held count pool (submitted with -H)."""
+    out = subprocess.run(["squeue", "-u", os.environ.get("USER", ""), "-h", "-t", "PD", "-n",
+                          "epi4d_enc_count", "-o", "%F %r"], capture_output=True, text=True).stdout
+    for j in {x.split()[0] for x in out.splitlines() if "Held" in x}:
+        subprocess.run(["scontrol", "release", j], capture_output=True)
+
+
 def fetch_main(a) -> int:
     sys.path.insert(0, f"{a.kit}/tools")
     from epi4d import download
@@ -198,6 +206,7 @@ def fetch_main(a) -> int:
             wall = time.time() - t
             (pool / "fetch" / f"{q['key']}.ok").write_text(
                 f"{got}\t{wall:.0f}\t{len(rows)}\t{owner()}\t{time.strftime('%FT%TZ', time.gmtime())}\n")
+            release_count()
             print(f"fetched {q['key']} {got / 1e9:.1f} GB in {wall:.0f} s "
                   f"({got / max(wall, 1) / 1e6:.0f} MB/s)", flush=True)
         except Exception as e:  # noqa: BLE001
