@@ -22,4 +22,4 @@ Build the Epi4D corpus. Downloads must finish by 2026-12-22 08:00 UTC (ruling 42
 5. After corpus: rulings 47, 48; X, N, AR; archive of the old ENCODE data folder (asked).
 
 ## Open asks to the PI
-1. the old ENCODE data folder on Solar (2.1 TB, 1.07M files): archive to Fir /nearline after the build, then remove? (asked 2026-12-20)
+None. After the build: archive the old ENCODE data folder on Solar (ruling 51).
