@@ -17,10 +17,12 @@ set -uo pipefail
 B=/scratch/mforooz/epi4d_build/fastq; UNITS=${UNITS:-$B/code/fastq_units.tsv}; KIT=${KIT:?}
 CFG=$B/code/fastq_nibi.json; C=$B/count
 col(){ awk -F'\t' -v i=$((SLURM_ARRAY_TASK_ID+2)) -v c="$1" 'NR==1{for(k=1;k<=NF;k++)h[$k]=k} NR==i{print $h[c]}' $UNITS; }
-U=$(col unit); ROUTE=$(col route); L=$B/meta/ledger.d/$U.cnt.tsv; mkdir -p $B/meta/ledger.d
+U=$(col unit); ROUTE=$(col route); L=$B/meta/ledger.d/$U.cnt.tsv; mkdir -p $B/meta/ledger.d $B/meta/locks
 led(){ printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$U" "$1" "$(date -u +%FT%TZ)" "${SLURM_ARRAY_JOB_ID:-0}_${SLURM_ARRAY_TASK_ID:-0}" "$(hostname)" "${2:-}" > $L; }
 echo "start $(date -u) $(hostname) $U restart=${SLURM_RESTART_COUNT:-0}"
 [ -s $B/bam/$U.raw.bam ] && [ -s $B/meta/$U.align.txt ] || { led waiting "not aligned"; exit 0; }
+mkdir $B/meta/locks/$U.lock 2>/dev/null || { echo "skip $U: another worker holds it"; exit 0; }
+trap 'rmdir $B/meta/locks/$U.lock 2>/dev/null' EXIT
 led counting
 # the runtime of the ENCODE route (its epi4d_env.sh loads apptainer/1.4.5); caches and tmp in our own folder
 module load apptainer/1.4.5 >/dev/null 2>&1
