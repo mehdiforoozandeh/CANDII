@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=t434_c25m22_lenscore
+#SBATCH --job-name=t434_c25m22_lenscore2
 #SBATCH --account=def-maxwl
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=8000M
@@ -19,6 +19,7 @@ SYN=/project/def-maxwl/mforooz/DATA_EIC_SYNAPSE
 BASE=/scratch/mforooz/t434_rebuild/tables/eic_v1_6_acc30of34
 D=/scratch/mforooz/t434_rebuild/encode3_d263
 OUT=$D/lenscore; mkdir -p "$OUT"
+set +u; module load python/3.10.13 scipy-stack; set -u
 python -m venv --system-site-packages "$SLURM_TMPDIR/venv"; source "$SLURM_TMPDIR/venv/bin/activate"
 pip install --no-index -q h5py
 # len  view-store  control-dir

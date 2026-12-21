@@ -1050,3 +1050,13 @@ Decisions, all made by me under the coordinator's standing "make every open deci
   base uses the dup-marked ENCFF730MFU (base drops -F 1024; nodedup keeps everything). The
   original is kept as rep1.filtered.ENCFF730MFU_original.bam. Views 30892895 (stage 30892894).
 - Row 132: views exit 0; verify_new 30892893.
+
+## 2026-12-21 10:20: C25M22 at 210 (coordinator ruling on D263)
+The coordinator ruled 210 bp (replicate 1's own ENCODE3 value). encode3_ext.py gained
+ONE_REPLICATE; tables are in /scratch/mforooz/t434_rebuild/encode3_d263/. Only 14 rows differ
+from the D260 tables: 6 ENCSR539TKY pooled views (248 to 210) and 8 ENCSR720GSE control rows
+(208 to 204). Recounts: Nibi 30893239 (6/6 gates), Fir 12192489 (8/8 gates). They are in
+measurements_ext_e3; the replaced dirs are in measurements_superseded/ext_e3_replaced_by_D263/.
+Record score, chr21, route counts, Pearson of the base view against published C25M22
+(Fir 12194565, eic_encode3/c25m22_lenscore_chr21.tsv): 210 0.911, 248 0.944, 260 (head) 0.952.
+The rule decides; the tables use 210. Row 132 verify_new 30892893: 8 measurements, 0 failing.
