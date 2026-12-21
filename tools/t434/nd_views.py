@@ -96,7 +96,8 @@ def cmd_smoke(a) -> int:
     spec.loader.exec_module(fs)
     rc_fs = fs.main(["--kit", a.kit, "--base-config", a.to_config, "--final-config", a.tv_config,
                      "--tables", a.tables, "--base-run", a.base_run,
-                     "--out", str(out / "smoke.json")])
+                     "--out", str(out / "smoke.json")]
+                    + (["--expect-tables-sha256", a.expect_tables_sha256] if a.expect_tables_sha256 else []))
 
     sys.path.insert(0, str(Path(a.kit) / "tools"))
     import numpy as np
@@ -105,8 +106,8 @@ def cmd_smoke(a) -> int:
     tt = {r["measurement_id"]: r for r in csv.DictReader(
         open(a.track_table, encoding="utf-8"), delimiter="\t")}
     res, ok = {"final_smoke_exit": rc_fs}, rc_fs == 0
-    for tag, path, roles, want in (("trainonly", a.to_config, ("train",), 16),
-                                   ("trainval", a.tv_config, ("train", "val"), 17)):
+    for tag, path, roles, want in (("trainonly", a.to_config, ("train",), a.want_to),
+                                   ("trainval", a.tv_config, ("train", "val"), a.want_tv)):
         cfg = json.loads(Path(path).read_text())
         ds = OnionDataset(a.tables, "train", dict(cfg), 0)
         c = count(rows, roles, "DNase-seq")
@@ -157,6 +158,10 @@ def main(argv=None) -> int:
     p = sub.add_parser("smoke")
     for k in ("kit", "tables", "to_config", "tv_config", "base_run", "track_table", "out"):
         p.add_argument("--" + k.replace("_", "-"), dest=k, required=True)
+    # Defaults are the eic_v1_3 values; a run on other tables states its own (counted with `count`).
+    p.add_argument("--want-to", type=int, default=16, help="converted DNase-seq experiments, train roles")
+    p.add_argument("--want-tv", type=int, default=17, help="converted DNase-seq experiments, train+val roles")
+    p.add_argument("--expect-tables-sha256", default="", help="passed to final_smoke.py")
     a = ap.parse_args(argv)
     return {"count": cmd_count, "smoke": cmd_smoke}[a.cmd](a)
 
