@@ -11,10 +11,11 @@ CL=$1; CODE=$2; BATCH=$3; TH=${4:-150}; MAX=${5:-0}; shift $(( $# < 5 ? $# : 5 )
 module load StdEnv/2023 python/3.11.5 >/dev/null 2>&1 || true
 R=/scratch/mforooz/epi4d_build; export REF=$R/ref CODE E4_CLUSTER=$CL W=$R/converter/full
 if [ "$CL" = fir ]; then
-  export PY=/scratch/mforooz/epi4d_caonly/venv/bin/python MIRROR=$R/mirror/bw
+  export PY=/scratch/mforooz/epi4d_caonly/venv/bin/python MIRROR=$R/mirror/bw; NICE=""
   BL=$R/converter/lists/build_list_chipatlas_e2800add.tsv; DT=$R/fraglen/d_table.tsv; DONE=$R/converter/pilot/out
 else
   export PY=$R/fraglen/venv/bin/python MIRROR=$R/from_solar/mirror_bw
+  NICE=--nice=1000   # the stream alignment pool and FASTQ counting keep priority on Nibi cores
   BL=$R/converter/lists/build_list_chipatlas_e2800add.tsv; DT=$R/fraglen/tables/d_table.tsv; DONE=""
   WANT=$R/converter/want_sizes.tsv    # source sizes (Solar mirror ledgers, then ChIP-Atlas HEAD by want_fill.sh)
 fi
@@ -26,5 +27,5 @@ mkdir -p $W/logs $W/out
 $PY $CODE/tools/epi4d_build/full_prep.py $BL $DT $MIRROR $CL $W $BATCH --max $MAX --done-dirs "$DONE" ${WANT:+--want $WANT}
 L=$W/lists/$BATCH.txt; [ -s $L ] || { echo "nothing to convert"; exit 0; }
 N=$(wc -l < $L)
-LIST=$L sbatch --parsable --account=def-maxwl --gres=none --array=0-$((N-1))%$TH --export=ALL "$@" \
+LIST=$L sbatch --parsable --account=def-maxwl --gres=none --array=0-$((N-1))%$TH --export=ALL $NICE "$@" \
   --output=$W/logs/${BATCH}_%A_%a.out $CODE/slurm/epi4d_build/full_convert.sbatch
