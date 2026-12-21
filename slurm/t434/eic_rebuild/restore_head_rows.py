@@ -39,11 +39,11 @@ if os.path.exists(OUT):
 
 audit = {r["measurement_id"] for r in csv.DictReader(open(AUDIT), delimiter="\t")}
 
-landed, pending = {}, {}
+landed, pending, reversed_ = {}, {}, {}
 if ALLOWED:
     lines = [ln for ln in open(ALLOWED).read().splitlines() if not ln.startswith("#")]
     for r in csv.DictReader(lines, delimiter="\t"):
-        (landed if r["status"] == "landed" else pending)[r["pattern"]] = r
+        {"landed": landed, "reversed": reversed_}.get(r["status"], pending)[r["pattern"]] = r
 
 
 def allowed_by_decision(mid):
@@ -99,6 +99,7 @@ info = json.load(open(os.path.join(NEW, "build_info.json")))
 info["held_back_from_head"] = [m for m, _ in reverts]
 info["changes_allowed"] = sorted({r for _, r in let_through})
 info["changes_pending"] = sorted(pending)
+info["changes_reversed"] = sorted(reversed_)
 info["held_back_rule"] = (
     "a row the head holds keeps the head's line unless the processing audit listed it")
 json.dump(info, open(os.path.join(tmp, "build_info.json"), "w"), indent=1)
@@ -128,3 +129,6 @@ for pat, r in pending.items():
             or ln.split("\t")[idx] == pat)
     print(f"  PENDING {pat} ({r['decision']}): {n} rows still hold the head's line, because "
           f"the new source is not in place yet")
+for pat, r in reversed_.items():
+    print(f"  REVERSED {pat} ({r['decision']}): the change was undone, so its rows keep the "
+          f"head's line")

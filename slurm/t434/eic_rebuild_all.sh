@@ -46,6 +46,8 @@ XCOR=${XCOR:-/scratch/mforooz/t400/work}
 AUX=${AUX:-/scratch/mforooz/onion/aux}
 HEAD=${HEAD:-$O/tables/eic_v1_3_2}
 HEADAVG=${HEADAVG:-$AUX/eic_v1_3_2_average.h5}
+E3=${E3:-/scratch/mforooz/t434_rebuild/encode3}
+E3STORE=${E3STORE:-/scratch/mforooz/onion/measurements_ext_e3}
 echo "=== t434 EIC rebuild, job ${SLURM_JOB_ID:-local} host=$(hostname) $(date -u)"
 mkdir -p "$R/logs" "$R/tables" "$R/eval" "$R/aux"
 
@@ -100,6 +102,10 @@ python3 $R/frag_merge2.py $O/tables/eic_v1_3_2/ext.tsv $R/tables/ext_v1_5_regen.
 python3 $R/ratio_report.py $O/tables/eic_v1_3_2/ext.tsv $R/tables/ext_v1_5.tsv \
   $AUDITDIR/affected_measurements.tsv || exit 1
 
+step "3c the ENCODE3 fragment length for the rows PI ruling D260 re-extended"
+[ -f $R/tables/ext_v1_5e3.tsv ] || python3 $R/e3_apply.py merge $R/tables/ext_v1_5.tsv \
+  $E3/ext_encode3.tsv $E3/recount.txt $R/tables/ext_v1_5e3.tsv || exit 1
+
 step "4 extension counts: new measurements, plus every row the audit invalidated"
 python3 $R/need_ext.py $R/tables/eic_v1_4fd/measurements.tsv $EXT > $R/need_ext.txt || exit 1
 python3 $R/audit_recount_list.py $AUDITDIR/affected_measurements.tsv \
@@ -109,14 +115,18 @@ sort -u -o $R/need_ext.txt $R/need_ext.txt
 # over and nothing is copied. Measurements on the recount list are left empty on purpose.
 python3 $R/link_store.py $R/tables/eic_v1_4fd/measurements.tsv $EXT $EXTNEW \
   $R/need_ext.txt || exit 1
+# D260 rows point at their ENCODE3 directories when those still match the measurement; any
+# that do not are recounted here with the merged table.
+python3 $R/e3_apply.py link $R/tables/ext_v1_5e3.tsv $E3/recount.txt $E3STORE $MEAS $EXTNEW \
+  $R/need_ext.txt || exit 1
 echo "measurements to recount: $(wc -l < $R/need_ext.txt)"
 xargs -a $R/need_ext.txt -P 4 -I{} python tools/onion_data/extended_counts.py run \
-  --measurement {} --measurements $MEAS --ext-table $R/tables/ext_v1_5.tsv \
+  --measurement {} --measurements $MEAS --ext-table $R/tables/ext_v1_5e3.tsv \
   --work-root $XCOR --out $EXTNEW || { echo "RECOUNT FAILED"; exit 1; }
 
 step "5 point the tables at the extension store"
 [ -d $R/tables/eic_v1_5 ] || python tools/onion_data/extended_counts.py tables \
-  --tables $R/tables/eic_v1_4fd --store $EXTNEW --ext-table $R/tables/ext_v1_5.tsv \
+  --tables $R/tables/eic_v1_4fd --store $EXTNEW --ext-table $R/tables/ext_v1_5e3.tsv \
   --out $R/tables/eic_v1_5 || exit 1
 
 step "5b keep the head's own line for any row this rebuild was not asked to change"
