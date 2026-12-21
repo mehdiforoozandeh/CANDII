@@ -2,7 +2,7 @@
 whose bigWig is in this cluster's mirror, whose fragment length d is final, that has no QC sidecar yet, and
 that no earlier batch listed (--retry lists those again, for failed tasks).
 
-usage: full_prep.py BUILD_LIST.tsv D_TABLE.tsv MIRROR_DIR CLUSTER WORKDIR BATCH [--done-dirs D1,D2] [--max N]
+usage: full_prep.py BUILD_LIST.tsv D_TABLE.tsv MIRROR_DIR CLUSTER WORKDIR BATCH [--done-dirs D1,D2] [--max N] [--want T]
 
 d final: the d table row has a numeric d (route B). A control takes the d of its ChIP experiment (ruling 30,
 column d_from_chip_srx). Tracks without a final d wait for a later batch; after the cutoff of ruling 44
@@ -20,6 +20,7 @@ for k in ("build_list", "d_table", "mirror", "cluster", "workdir", "batch"):
     ap.add_argument(k)
 ap.add_argument("--done-dirs", default="")
 ap.add_argument("--max", type=int, default=0)
+ap.add_argument("--want", default="", help="tsv srx<TAB>want: a bigWig counts only when its size equals want (copied mirrors)")
 ap.add_argument("--retry", action="store_true", help="also list tracks of earlier batches that have no QC sidecar")
 a = ap.parse_args()
 B = pd.read_csv(a.build_list, sep="\t", dtype={"srx": str, "d_from_chip_srx": str})
@@ -27,6 +28,12 @@ B = B[B.route == "F"]
 DT = pd.read_csv(a.d_table, sep="\t", dtype={"srx": str}).drop_duplicates("srx", keep="last").set_index("srx")
 DT = DT[pd.to_numeric(DT.d, errors="coerce").notna()]
 have = {f[:-3] for f in os.listdir(a.mirror) if f.endswith(".bw")}
+incomplete = 0
+if a.want:      # a copy in progress (Globus writes in place): only files whose size equals the source size
+    want = pd.read_csv(a.want, sep="\t", header=None, names=["srx", "want"], dtype={"srx": str}).drop_duplicates("srx", keep="last")
+    want = dict(zip(want.srx, want.want))
+    ok = {s for s in have if s in want and os.path.getsize(f"{a.mirror}/{s}.bw") == int(want[s])}
+    incomplete, have = len(have) - len(ok), ok
 done = set()
 for d in [x for x in a.done_dirs.split(",") if x] + [f"{a.workdir}/out"]:
     if os.path.isdir(d):
@@ -59,4 +66,4 @@ if len(O):
                                                                      index=False, header=False)
     O.to_csv(ja, sep="\t", index=False, mode="a", header=not os.path.exists(ja))
 print(f"route F listed {len(B)}; in this mirror {len(have & set(B.srx))}; done {len(done & set(B.srx))}; "
-      f"no bigWig here {nobw}; waiting for d {wait}; batch {a.batch}: {len(O)}")
+      f"no bigWig here {nobw}; incomplete copies {incomplete}; waiting for d {wait}; batch {a.batch}: {len(O)}")
