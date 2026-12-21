@@ -973,3 +973,21 @@ units, so those six were read from the measurements' provenance instead).
 14 of 15 replicates agree exactly; ENCSR731QLJ differs by 25 of 297.9 M reads (ours higher).
 Our dnase-seq-pipeline v3.0.0 build reproduces ENCODE's 3.0.0-alpha.2 filtered alignment's read
 count, as the audit expected from the identical filter source.
+
+## 2026-12-21 03:45 UTC: an out-of-memory kill in mapq0, and C25M22's replicates
+
+- Row 396 (ENCSR269SIA) views 30817573 was OOM-killed after 2 h 26 min, in the mapq0 filter of
+  br1 (454 M records): Picard RevertOriginalBaseQualitiesAndAddMateCigar, which runs with NO -Xmx,
+  was killed at 311 M records. The sampler read peak anon 13.36 GB and page cache 61.61 GB against
+  the 64000M job. So the limit hit was the job's memory, not Picard's 12G heap for
+  MarkDuplicates. Resubmitted once with ONION_MEM=150000M: stage 30867699, build 30867700, 3 d.
+  Read sets already built are reused.
+- Row 113 (C24M02, rep1 486 M records, larger than 396's) was running at 64000M and would hit
+  the same step. I cancelled my own 30863845 after 22 min and resubmitted at 150000M: stage
+  30867707, build 30867708, 3 d. Gate for both: 15908.5 + 2352 = 18260.5 of 28000.
+- Rows 56 (288 M) and 132 (131 M per replicate) stay at 64000M; if either is killed, the same fix.
+- C25M22 views 30863697: the views step exited 0 and the six pooled measurements exist. Its
+  verify failed on the replicate-1-only arms se/crop36/crop50, whose read sets were never on
+  Nibi. Not a fault in the new build. Job 30867673 writes br1.base and br2.base from a COPY of
+  the build list (row 117 extended; the shared list is not edited), then verifies the eight new
+  measurements alone through a symlink directory.
