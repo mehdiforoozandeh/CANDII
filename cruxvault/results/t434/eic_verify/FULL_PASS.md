@@ -141,6 +141,44 @@ python tools/t434/eic_verify.py summarize pilot.masked3.tsv pilot.missing.0.tsv 
 
 `--experiments` matches both the row's experiment and the named experiment, so it also selects an overlay substitute.
 
+## 9. Final tables eic_v1_7_acc34of34 (2026-12-21)
+
+The final tables are at Fir `/scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34`. Two reruns used them, with the same tool, chromosomes and mask as above:
+- `pilot.v17five.tsv` (Fir array 12260294) scored the five tracks that had no row.
+- `pilot.v17e3.tsv` (Fir array 12260295) re-scored the 92 histone tracks that now carry ENCODE3 fragment lengths (PI ruling D260).
+
+`full_pass_final.tsv` is the summary over all of them. It is `summarize` on `pilot.masked3.tsv`, then `pilot.v17five.tsv`, then `pilot.v17e3.tsv`; a later file replaces a track's earlier row. Its `gw_*` columns still come from `pilot.genome.tsv`, so for the 92 re-extended tracks they describe the older ENCODE4 counts. `full_pass.tsv` is unchanged.
+
+**The five tracks that had no row.** All five are DNase-seq and the named experiment.
+
+| track | split | experiment | reads | Pearson | Pearson, blacklist v2 removed | Spearman | mean ratio |
+|---|---|---|---|---|---|---|---|
+| C02M02 | train | ENCSR191FOV | 480,269,265 | 0.805 | 0.876 | 0.778 | 1.85 |
+| C15M02 | train | ENCSR269SIA | 449,667,185 | 0.306 | 0.979 | 0.704 | 4.85 |
+| C18M02 | train | ENCSR275ICP | 425,439,102 | 0.343 | 0.991 | 0.901 | 3.05 |
+| C24M02 | train | ENCSR921NMD | 425,503,388 | 0.396 | 0.975 | 0.877 | 2.76 |
+| C50M02 | val | ENCSR437AYW | 176,385,702 | 0.935 | 0.942 | 0.934 | 1.23 |
+
+Three tracks score under 0.8 unmasked but 0.975 to 0.991 masked. Their unmasked score is set by pileups inside blacklist v2 regions, which is the "repeat pileup" cause of section 3. All five pass 0.8 after the mask.
+
+**The 92 re-extended histone tracks.** The final tables give the same Pearson as the verification overlay (`../eic_encode3/RECOUNT_ENCODE3.md`) on 90 of 92 tracks, to within 1e-6. So the tables point at the ENCODE3 store. The two exceptions:
+- C25M22 (ENCSR539TKY) scores 0.967. The final tables hold back the head's replicate-1 rows at 260 bp (decision D265), so this track did not take the two-replicate rebuild (0.842 in the overlay).
+- C25M16 differs by 0.000005. Its control ENCSR720GSE is listed at 209 bp in the tables' `ext.tsv`, but the control's counts in the ENCODE3 store were made at 208 bp. The control mean changes when ENCSR539TKY stays at 260 bp. The 8 ENCSR720GSE rows (pooled, replicates and views) have this 1 bp mismatch between `ext.tsv` and their counts.
+
+Of the 92 tracks, 21 are under 0.8 (median Pearson 0.888). With ENCODE4 lengths, 33 were under 0.8.
+
+**All training and validation tracks.**
+
+| | full pass (eic_v1_6_acc30of34) | final tables (eic_v1_7_acc34of34) |
+|---|---|---|
+| tracks scored | 307 (263 train, 44 val) | 312 (267 train, 45 val) |
+| named experiment | 307 of 307 | 312 of 312 |
+| median Pearson | 0.903 | 0.907 |
+| median Pearson, blacklist v2 removed | 0.920 | 0.922 |
+| under 0.8 | 75 | 66 |
+| under 0.8, blacklist v2 removed | 57 | 45 |
+| DNase-seq tracks, median masked Pearson | 32, 0.951 | 37, 0.951 |
+
 ## 8. Open items for the PI
 
 - (i) Should the uniform histone rows be re-extended with ENCODE3 fragment lengths? 94 histone tracks differ by more than 5 bp, and they are the main remaining cause of low Pearson. The Fir tagAligns start to purge around 2027-01-11. Recommended: yes.

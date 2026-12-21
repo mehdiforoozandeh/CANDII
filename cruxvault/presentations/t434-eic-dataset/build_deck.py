@@ -14,7 +14,9 @@ Inputs (vault-relative):
   results/t434/eic_audit/accessibility_readset_vs_encode.tsv   the same, DNase-seq and ATAC-seq
   results/t434/eic_audit/fraglen_vs_encode.tsv         our fragment length against ENCODE4 and ENCODE3
   results/t434/dnase_recovery/STATE.md                 the read-for-read table of 2026-12-21
-  results/t434/eic_verify/full_pass.tsv                one row per track, our counts against the published track
+  results/t434/eic_verify/full_pass_final.tsv          one row per track on the final tables, our counts against the published track
+  results/t434/eic_encode3/verify_e3_vs_e4.tsv         the 92 histone tracks with ENCODE4 and with ENCODE3 fragment lengths
+  results/t434/eic_dataset/drop_arms.txt               the 45 ablation rows not in the final tables
   results/t434/eic_verify/pilot.decoy.tsv              the decoy control of the identity test
   results/t434/eic_verify/pilot.nibi_blind_se.tsv      blind rows against the organizers' single-end truth
 
@@ -58,9 +60,15 @@ data["size"] = {k: size["by_split"][k] for k in ("train", "val", "blind", "all")
 data["size"]["rows"] = size["rows"]
 data["size"]["classes"] = size["assay_types_by_class"]
 data["size"]["layers"] = size["rows_by_layer"]
+data["size"]["tables"] = size["tables"]
+data["size"]["primary_views"] = size["primary_views"]
+data["size"]["primary_reads"] = size["primary_view_reads"]
+data["size"]["acc"] = size["accessibility_primary"]
+data["size"]["evalset"] = size["evalset"]
+held = set(size["challenge_tracks_present"])
 
 census = tsv(R + "eic_complete/CENSUS.tsv")
-grid = [{"t": r["track"], "s": r["split"], "p": r["pooled_base_present"] == "True",
+grid = [{"t": r["track"], "s": r["split"], "p": r["pooled_base_present"] == "True" or r["track"] in held,
          "a": r["assay"]} for r in census]
 data["grid"] = grid
 data["challenge"] = {
@@ -68,15 +76,24 @@ data["challenge"] = {
     "cells": len({r["track"][:3] for r in census}),
     "assays": len({r["track"][3:] for r in census}),
     "by_split": {s: sum(r["split"] == s for r in census) for s in ("train", "val", "blind")},
-    "present": sum(r["pooled_base_present"] == "True" for r in census),
+    "present": sum(g["p"] for g in grid),
 }
-missing = [r for r in census if r["pooled_base_present"] != "True"]
-allowed = {r["pattern"]: r for r in tsv(R + "eic_complete/ALLOWED_CHANGES.tsv")}
-data["pending"] = [{"track": r["track"], "split": r["split"], "experiment": r["experiment"],
-                    "cell": r["cell"].replace("_", " "), "assay": r["assay"],
-                    "archived": r["portal_status"] != "released",
-                    "status": allowed.get(r["experiment"], {}).get("status", "building")}
-                   for r in missing]
+# ablation rows not in the final tables: 25 restoring from the Nibi tape archive (coordinator
+# ruling 2026-12-21, dnase_recovery/STATE.md), 20 recoverable from the same archive, not started
+TAPE = {"ENCSR000ENI", "ENCSR000EQB", "ENCSR000FEK", "ENCSR620QNS", "ENCSR731QLJ"}
+by_exp = {r["experiment"]: r for r in census}
+drop = [ln.strip() for ln in text(R + "eic_dataset/drop_arms.txt").splitlines() if ln.strip()]
+pend = {}
+for mid in drop:
+    e = mid.split(".")[0]
+    c = by_exp.get(e, {})
+    p = pend.setdefault(e, {"experiment": e, "track": c.get("track", ""), "split": c.get("split", ""),
+                            "cell": c.get("cell", "").replace("_", " "), "assay": c.get("assay", ""),
+                            "tape": e in TAPE, "arms": []})
+    p["arms"].append(mid.split(".", 3)[3])
+data["pending"] = sorted(pend.values(), key=lambda p: (not p["tape"], p["track"]))
+data["pending_rows"] = {"tape": sum(len(p["arms"]) for p in pend.values() if p["tape"]),
+                        "later": sum(len(p["arms"]) for p in pend.values() if not p["tape"])}
 
 # ---- read counts: ours against ENCODE's ------------------------------------------------------
 chip = tsv(R + "eic_audit/chip_readset_vs_encode.tsv")
@@ -123,7 +140,7 @@ data["fraglen"] = {"ours_minus_e4": d4, "n": len(d4), "exact": sum(d == 0 for d 
                    "e4_minus_e3": d43, "n43": len(d43), "differ43": sum(abs(d) > 5 for d in d43)}
 
 # ---- reproduction of the published tracks ----------------------------------------------------
-fp = [r for r in tsv(R + "eic_verify/full_pass.tsv") if r["route"] == "counts"]
+fp = [r for r in tsv(R + "eic_verify/full_pass_final.tsv") if r["route"] in ("counts", "macs2_ours")]
 tracks = [{"t": r["track"], "s": r["split"], "c": r["assay_class"],
            "p": round(float(r["pearson"]), 4), "pm": round(float(r["pearson_masked"]), 4),
            "sp": round(float(r["spearman_masked"]), 4),
@@ -140,12 +157,16 @@ data["repro"] = {
 }
 dn = [t for t in tracks if t["c"] == "accessibility_dnase"]
 data["repro"]["dnase"] = {"n": len(dn), "p": med([t["p"] for t in dn]), "pm": med([t["pm"] for t in dn])}
-hist = [t for t in tracks if "histone" in t["c"] and t["e3"] is not None and t["ext"] is not None]
-dif = [t for t in hist if abs(t["ext"] - t["e3"]) > 5]
-agr = [t for t in hist if abs(t["ext"] - t["e3"]) <= 5]
-data["fl_effect"] = {"differ_n": len(dif), "differ_low": sum(t["pm"] < 0.8 for t in dif),
-                     "agree_n": len(agr), "agree_low": sum(t["pm"] < 0.8 for t in agr),
-                     "differ_med": med([t["pm"] for t in dif]), "agree_med": med([t["pm"] for t in agr])}
+e34 = tsv(R + "eic_encode3/verify_e3_vs_e4.tsv")
+fin = {t["t"]: t["p"] for t in tracks}
+data["e3"] = {"n": len(e34), "under4": sum(float(r["pearson_e4"]) < 0.8 for r in e34),
+              "under3": sum(float(r["pearson_e3"]) < 0.8 for r in e34),
+              "under_final": sum(fin[r["track"]] < 0.8 for r in e34),
+              "med4": med([float(r["pearson_e4"]) for r in e34]),
+              "med_final": med([fin[r["track"]] for r in e34]),
+              "up": sum(float(r["pearson_e3"]) > float(r["pearson_e4"]) for r in e34),
+              "pts": [[int(float(r["extsize_e4"])), int(float(r["extsize_e3"])), round(float(r["pearson_e4"]), 3),
+                       round(fin[r["track"]], 3), r["track"]] for r in e34]}
 
 dec = [r for r in tsv(R + "eic_verify/pilot.decoy.tsv") if r["route"] == "counts" and r["vs"] == "published"]
 pairs = {}

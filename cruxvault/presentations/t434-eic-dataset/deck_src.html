@@ -330,7 +330,7 @@
       <h2>Every challenge track, by cell type and assay type</h2>
       <div class="fig wide" id="figGrid"></div>
       <div class="chips" id="sizeChips" style="justify-content:center;margin-top:10px"></div>
-      <aside class="notes"><p>Each dot is one challenge track: a row is a cell type and a column an assay type. Filled dots exist in our data. The open red rings are the rows still building. The chips count cell types, assay types and measurements in each split of our tables; the blind tracks sit in a separate table on the second cluster.</p></aside>
+      <aside class="notes"><p>Each dot is one challenge track: a row is a cell type and a column an assay type. Filled dots exist in our data. Every training and validation track now has its row. The chips count cell types, assay types and measurements in each split of the final tables; the blind tracks sit in a separate table on the second cluster. The last chips give the reads in the primary views (each experiment's pooled or replicate base view), the accessibility experiments with a primary view, and the validation imputation targets.</p></aside>
     </div>
   </section>
 
@@ -382,7 +382,7 @@
       <ul class="pts">
         <li>Fragment length sets how far each histone read is extended, so it shapes the track: (a) ours against ENCODE's newer release, (b) the newer release against the older one.</li>
       </ul>
-      <aside class="notes"><p>The newer ENCODE release re-estimated many fragment lengths, often longer. The challenge's tracks were made in the older era, and their shapes match the older values. That is the trade-off on the discussion slide.</p></aside>
+      <aside class="notes"><p>The newer ENCODE release re-estimated many fragment lengths, often longer. The challenge's tracks were made in the older era, and their shapes match the older values. The PI ruled for the older values where the two releases differ by more than <span data-src="literal">5</span> bp; slide (f) shows the result.</p></aside>
     </div>
   </section>
 
@@ -442,37 +442,38 @@
     </div>
   </section>
 
-  <!-- 11 · DISCUSSION · the fragment-length trade-off
-       job      the PI's fragment-length ruling and its measured consequence, stated neutrally as options
-       source   eic_verify/full_pass.tsv (extsize, fraglen_encode3, pearson_masked); DECISIONS D246
-       numbers  DATA.fl_effect
-       cut      the third card -->
+  <!-- 11 · RESULTS · (f) the fragment-length ruling
+       job      the PI's ruling (challenge-era fragment length) and its measured result
+       claim    with the ENCODE3 lengths, fewer histone tracks fall under 0.8
+       source   eic_encode3/verify_e3_vs_e4.tsv, eic_verify/full_pass_final.tsv; DECISIONS D260
+       numbers  DATA.e3
+       cut      the second bullet -->
   <section class="slide">
     <div class="wrap">
-      <div class="kicker"><span class="sec">Discussion</span>an open trade-off</div>
-      <h2>Fragment length: each alignment's own value, or the challenge-era value</h2>
+      <div class="kicker"><span class="sec">Results</span>(f) fragment length</div>
+      <h2>With the challenge-era fragment lengths, <span id="tE3Under"></span> of <span id="tE3N"></span> histone tracks fall under <span data-src="literal">0.8</span>, down from <span id="tE4Under"></span></h2>
       <div class="cols2">
-        <div class="fig" id="figFlEffect"></div>
+        <div class="fig" id="figE3"></div>
         <div>
-          <div class="cards two" style="margin-top:0">
-            <div class="card" style="--c:var(--train)"><div class="rl">Current rule</div><p>Each row uses the length ENCODE published for the alignment its reads come from. The value and the reads stay consistent. Cost: tracks on the newer values differ in shape from the published ones.</p></div>
-            <div class="card" style="--c:var(--val)"><div class="rl">Alternative</div><p>Use the older, challenge-era values on every row. Shapes move closer to the published tracks. Cost: the value no longer describes the reads it extends, and those experiments are recounted.</p></div>
-          </div>
+          <ul class="pts" style="margin-top:0">
+            <li>The ruling: a histone experiment from our own alignment uses the length of the older ENCODE release when the two releases differ by more than <span data-src="literal">5</span> bp. Controls take the mean of the treatments that cite them.</li>
+            <li>Pearson rose on <span id="tE3Up"></span> of <span id="tE3N2"></span> tracks; the median went from <span id="tE3Med4"></span> to <span id="tE3MedF"></span>. The largest gains are where the two lengths differ most.</li>
+          </ul>
         </div>
       </div>
-      <aside class="notes"><p>The current rule is a standing ruling. The chart shows its measured consequence: histone tracks whose length differs from the older release fall under the agreement line about three times as often. Both options are shown without a ranking.</p></aside>
+      <aside class="notes"><p>The newer ENCODE release re-estimated many fragment lengths, sometimes by hundreds of base pairs. The challenge was built with the older values. With the older values, our counts move closer to the published tracks. The counts extended with the newer lengths are kept beside the new ones. Each point is one track; the line from grey to teal is its change.</p></aside>
     </div>
   </section>
 
   <!-- 12 · DISCUSSION · what is pending, and the known differences
-       job      the five rows still building, and the limitations, each with its count
-       source   eic_complete/CENSUS.tsv, eic_complete/ALLOWED_CHANGES.tsv, eic_verify/full_pass.tsv, eic_verify/FULL_PASS.md
-       numbers  DATA.pending, DATA.repro.mean_ratio
+       job      the ablation rows still to restore, and the limitations, each with its count
+       source   eic_dataset/drop_arms.txt, eic_complete/CENSUS.tsv, dnase_recovery/STATE.md, eic_verify/full_pass_final.tsv
+       numbers  DATA.pending, DATA.pending_rows, DATA.repro.mean_ratio
        cut      the last card -->
   <section class="slide">
     <div class="wrap">
       <div class="kicker"><span class="sec">Discussion</span>pending rows and limitations</div>
-      <h2><span id="tPendN"></span> rows are still building; the known differences are listed</h2>
+      <h2>Every challenge track has its row; <span id="tPendN"></span> ablation rows are pending</h2>
       <div class="cols2">
         <div class="blk"><div class="blab">Pending</div><table class="dtable" id="pendTab"></table></div>
         <div class="blk"><div class="blab">Limitations</div>
@@ -480,10 +481,11 @@
             <li>Our track is <span id="tRatio"></span>× the published one on average, in every assay class; not yet explained.</li>
             <li>The organizers' random subsample cannot be reproduced from our reads.</li>
             <li>The two archived rows use ENCODE's older processing, recorded as a known difference.</li>
+            <li><span id="tLater"></span> more ablation rows of four experiments are in the same archive; their restore is not started.</li>
           </ul>
         </div>
       </div>
-      <aside class="notes"><p>All five pending rows are DNase-seq. Three come from the named experiment's released alignment; the two archived ones come from the named experiment's own older alignments, because those reproduce the published track better than any successor did. They enter the tables in a second pass, and the reproduction check reruns on them.</p></aside>
+      <aside class="notes"><p>An ablation row is a derived view of an experiment: a depth subsample, a view without the mapping-quality filter or a view with duplicates kept. The base views of every experiment are in the tables. The pending rows' reads are in the second cluster's tape archive and are being restored, because counterfactual augmentation needs these views for every experiment.</p></aside>
     </div>
   </section>
 
@@ -544,7 +546,7 @@ put('figWhy',`<svg viewBox="0 0 1160 250" preserveAspectRatio="xMidYMid meet">
   const chip=(k,lab)=>`<div class="chip" style="border-top:3px solid ${SPLITCOL[k]}"><div class="cn">${lab}: ${C.by_split[k]} challenge tracks</div>
     <div class="cc">${k=='blind'?'separate table; '+S.blind.experiments+' test rows here':S[k].cell_types+' cell types · '+S[k].assay_types+' assay types · '+fmt(S[k].measurements)+' measurements'}</div></div>`;
   put('sizeChips', chip('train','Training')+chip('val','Validation')+chip('blind','Blind test')+
-    `<div class="chip" style="border-top:3px solid var(--pend)"><div class="cn">Pending: ${DATA.pending.length} tracks</div><div class="cc">still building (open rings)</div></div>`);
+    `<div class="chip" style="border-top:3px solid var(--hair)"><div class="cn">${fmt(S.primary_views)} primary views · ${(S.primary_reads/1e9).toFixed(2)} B reads</div><div class="cc">training with a primary view: DNase-seq ${S.acc['DNase-seq train'].with_primary_view} of ${S.acc['DNase-seq train'].experiments}, ATAC-seq ${S.acc['ATAC-seq train'].with_primary_view} of ${S.acc['ATAC-seq train'].experiments} · validation imputation targets ${S.evalset.imputation_targets}</div></div>`);
 })();
 
 /* ---- 5 · the processing chain ---- */
@@ -658,24 +660,25 @@ put('figFlB', hist('(b) newer minus older ENCODE release', F.e4_minus_e3, -60, 2
   put('tNamed', DATA.repro.named); put('tN2', DATA.repro.n);
 })();
 
-/* ---- 11 · fragment-length consequence ---- */
+/* ---- 11 · the ENCODE3 fragment-length result ---- */
 (function(){
-  const E=DATA.fl_effect, W=560,H=360,T=60,B=80, bars=[['length differs from the older release by more than 5 bp',E.differ_low,E.differ_n,'var(--val)'],['length agrees within 5 bp',E.agree_low,E.agree_n,'var(--train)']];
-  const yy=v=>T+(H-T-B)*(1-v/50);
-  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><text x="10" y="28" class="ptitle" style="font-size:19px">Histone tracks under Pearson 0.8</text>`;
-  bars.forEach(([lab,k,n,col],i)=>{const x=80+i*230, v=100*k/n;
-    s+=`<rect x="${x}" y="${yy(v)}" width="150" height="${H-B-yy(v)}" fill="${col}"/>`;
-    s+=`<text x="${x+75}" y="${yy(v)-12}" text-anchor="middle" class="barval" fill="${col}">${pct(k,n)}</text>`;
-    s+=`<text x="${x+75}" y="${H-B+24}" text-anchor="middle" class="cap">${k} of ${n} tracks</text>`;
-    s+=`<foreignObject x="${x-20}" y="${H-B+32}" width="190" height="44"><div xmlns="http://www.w3.org/1999/xhtml" style="font:400 13px var(--sans);color:#555;text-align:center;line-height:1.2">${lab}</div></foreignObject>`;});
-  s+=`<line x1="40" y1="${H-B}" x2="${W-20}" y2="${H-B}" class="axis"/>`;
-  put('figFlEffect', s+`</svg>`);
+  const E=DATA.e3, W=560,H=380,L=60,Rr=20,T=40,B=60, xs=v=>L+(W-L-Rr)*v/1, ys=v=>T+(H-T-B)*(1-(v-0.3)/0.7);
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><text x="${L}" y="24" class="psub">Pearson with the published track, one row per track</text>`;
+  const pts=[...E.pts].sort((a,b)=>a[2]-b[2]), rh=(H-T-B)/pts.length, xx=v=>L+(W-L-Rr)*(v-0.3)/0.7;
+  [0.4,0.6,0.8,1].forEach(t=>{s+=`<line x1="${xx(t)}" y1="${T}" x2="${xx(t)}" y2="${H-B}" class="grid"/><text x="${xx(t)}" y="${H-B+20}" text-anchor="middle" class="tick">${t}</text>`;});
+  s+=`<line x1="${xx(0.8)}" y1="${T}" x2="${xx(0.8)}" y2="${H-B}" stroke="var(--pend)" stroke-dasharray="4 4"/>`;
+  pts.forEach((p,i)=>{const y=T+rh*(i+0.5), a=xx(Math.max(0.3,p[2])), b=xx(Math.max(0.3,p[3]));
+    s+=`<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="#d9d5ce" stroke-width="1.5"/><circle cx="${a}" cy="${y}" r="2.4" fill="var(--noise)"/><circle cx="${b}" cy="${y}" r="2.8" fill="var(--train)"/>`;});
+  s+=`<text x="${W-Rr}" y="${H-12}" text-anchor="end" class="cap">grey: ENCODE4 length · teal: ENCODE3 length (final tables)</text>`;
+  put('figE3', s+`</svg>`);
+  put('tE3Under', E.under_final); put('tE3N', E.n); put('tE4Under', E.under4); put('tE3Up', E.up); put('tE3N2', E.n);
+  put('tE3Med4', E.med4.toFixed(3)); put('tE3MedF', E.med_final.toFixed(3));
 })();
 
 /* ---- 12 · pending and limitations ---- */
-put('tPendN', DATA.pending.length);
-put('pendTab', `<thead><tr><th>track</th><th>cell type</th><th>source</th></tr></thead><tbody>`+
-  DATA.pending.map(p=>`<tr><td>${p.track}</td><td>${p.cell}${p.split=='val'?' (validation)':''}</td><td><span style="color:var(--pend)">pending</span> · ${p.archived?'named experiment\'s older ENCODE alignment':'named experiment\'s released alignment'}</td></tr>`).join('')+`</tbody>`);
+put('tPendN', DATA.pending_rows.tape); put('tLater', DATA.pending_rows.later);
+put('pendTab', `<thead><tr><th>track</th><th>cell type</th><th>rows</th></tr></thead><tbody>`+
+  DATA.pending.filter(p=>p.tape).map(p=>`<tr><td>${p.track}</td><td>${p.cell}${p.split=='val'?' (validation)':''}</td><td><span style="color:var(--pend)">pending</span> · ${p.arms.length}, restoring from tape</td></tr>`).join('')+`</tbody><caption style="caption-side:bottom;text-align:left;font-size:13px;color:#8a8a8a;padding-top:6px">rows per experiment: ${DATA.pending.find(p=>p.tape).arms.join(', ')}</caption>`);
 put('tRatio', DATA.repro.mean_ratio.toFixed(2));
 
 /* navigation and speaker notes — as in assets/deck.html */
