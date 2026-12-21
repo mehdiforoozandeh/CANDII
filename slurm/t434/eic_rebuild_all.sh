@@ -149,7 +149,7 @@ python3 $R/row_provenance.py $NEW > $NEW/row_provenance.tsv || exit 1
 step "7 check_dataset, against the current production head"
 [ -e $R/genome ] || ln -s $O/genome $R/genome
 python tools/onion_data/check_dataset.py --tables $NEW --superset-of $HEAD \
-  --genome-dir $O/genome --workers 12
+  --ledger $R/eic/accession_ledger.tsv --genome-dir $O/genome --workers 12
 echo "check_dataset exit=$?"
 
 step "8 gate: this configuration must reproduce the head's own average bit for bit"
