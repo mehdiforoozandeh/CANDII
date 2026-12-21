@@ -87,3 +87,28 @@ python tools/leaderboard.py add row.json --board icc.p256.v1_7 --method <slug> -
    eDICE at their published lengths (about 133 to 160 CPU-h and 34 to 40 GPU-h on one slice).
 2. Until they run, board 4 at version `icc.p256.v1_7` holds our model, the two reference
    baselines and the Average only.
+
+## 6. Update 2026-12-21: trainings approved by the coordinator and started
+
+The PI's standing rule (every board result from models trained on the complete dataset) covers
+the three trainings. Sections 3 and 5 item 1 are superseded by this section.
+
+- The four training submitters (`rival_chromimpute.sh`, `rival_avocado.sh`, `rival_edice.sh`,
+  `rival_gpu.sh`) and the four drivers under `cruxvault/results/t434/rivals/` take the kit, the
+  evaluation set, the tables, the identity run, the output root, the ledger folder and the job-name
+  prefix from `T434_RIVAL_*`. With none set, every default is as before (`tests/test_t434_rival_env.py`).
+- One command drives all three: `bash cruxvault/results/t434/final/rivals/runall.sh`. Each pass
+  submits the next step of each rival, gated by the budget tool, and exits. The steps after a
+  probe cannot be chained at submission, because each driver sizes the next job from the probe's
+  measured rate.
+- Settings are those of the first build: ChromImpute at its defaults; Avocado 60 epochs and eDICE
+  50 epochs on one GPU slice. The CPU paths of Avocado and eDICE stop after the probe, which
+  builds the position panel that the GPU jobs read.
+- Submitted on Fir, job names with the prefix `t434_frival_`: ChromImpute probe 12353730
+  (24 CPU-h reserved), Avocado probe 12353734 (48), eDICE probe 12353753 (32). Ledgers:
+  `final/rivals/<rival>/JOBS.tsv`.
+- GPU-h is recorded beside CPU-h in `final/rivals/gpu/GPU.tsv` and in each rival's `cost.tsv`.
+- Scoring and the dispersion fit of each rival run through `rival_score.sh` on evaluation set
+  `f2b197f2...`, and the row goes on board `icc.p256.v1_7` (section 4).
+- Not yet done at this update: every step after the probes. Repeat the one command after each
+  step ends.

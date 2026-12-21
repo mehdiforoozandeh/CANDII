@@ -82,3 +82,73 @@ also a change to the blind tables and also needs the PI.
 
 `slurm/t434/submit_finalblind.sh` still names the present blind tables. It refuses to run until
 the looks are registered, and the PI should not register them before this is decided.
+
+## 6. Prepared, not run: new blind tables in one command (2026-12-21)
+
+The rebuild is the PI's decision. Nothing was built on a cluster.
+
+| item | value |
+|---|---|
+| command, dry run | `bash slurm/t434/build_blind_tables_v17.sh` (ran 2026-12-21; the check passed on a temporary copy) |
+| command, real | `PI_APPROVED=1 bash slurm/t434/build_blind_tables_v17.sh run`, repeated until it prints `done` |
+| tool | `tools/t434/blind_tables_v17.py` (`build`, `check`, `files`, `evalset`); tests in `tests/test_t434_blind_tables_v17.py` |
+| new tables | Nibi `/scratch/mforooz/t399/blind/tables/eic_v1_7_acc34of34_blind_t434_cap50M` |
+| new evaluation set | Nibi `/scratch/mforooz/t399/blind/eval_tv_cap50M_v17/evalset_blind.json` |
+| never written | the old tables `eic_v1_3_blind_t399_cap50M`, the old folder `eval_tv_cap50M` (evaluation set, freeze file, pass ledger). The tool refuses an existing output path. |
+| cost | no SLURM job and 0 CPU-h; one Globus transfer of 91 counts files, 3,533,372,378 bytes (measured on Fir), from Fir `/scratch/mforooz/onion/measurements_ext_v2` to the same path on Nibi |
+
+Content of the new tables. The training and validation rows come verbatim from
+`eic_v1_7_acc34of34` (2,738 rows). The 552 blind rows come verbatim from the old tables, the 51
+capped targets included. `covariates.json` is the training tables' file. 59 non-blind rows of the
+old tables are absent from `eic_v1_7_acc34of34` and are dropped; none is an input row of a blind
+cell.
+
+Dry-run result of the row-by-row check: 12 blind cells; 367 input rows in the old tables and the
+same 367 in the new tables; 0 rows with another covariate field; 91 rows (12 tracks) with other
+counts; 552 of 552 blind rows byte-equal; vocabulary equal to the training vocabulary.
+
+## 7. The evaluation set and the freeze text: both need a new version
+
+1. **Evaluation set: yes.** The evaluation set file stores the hash of its tables, and
+   `tools/minicandi/predict.py` refuses tables whose hash differs. The new file keeps the regions,
+   the 51 targets and the pairs; only `tables`, `tables_dir` and `tables_sha256` change. The tool
+   refuses unless every measurement the evaluation set names has equal columns 1 to 39 in the new
+   tables. The sha256 of the file changes, so every place that pins it changes too.
+2. **Freeze file: yes, a new file.** The freeze file sits beside the evaluation set and names the
+   evaluation set and its tables hash. The new folder has none; the PI writes it. The old freeze
+   file stays as the record of the earlier passes.
+3. **Blind pass ledger.** `BLIND_PASSES.tsv` also sits beside the evaluation set, so the new
+   folder starts with an empty one. The registration must state that the 32 looks spent so far
+   stay counted (the look count is in the pre-registration, which does not move).
+4. **Unchanged.** The truth tracks, the scored regions, the measures, the class-average control
+   and the ridge (both built on Fir from training rows of `eic_v1_7_acc34of34`).
+
+The registration text must then say: (a) the blind tables are
+`eic_v1_7_acc34of34_blind_t434_cap50M`, with the tables hash that `build_info.json` records;
+(b) the evaluation set is the retargeted copy, with its new sha256, and holds the same 51 targets
+and regions as the one the earlier entries used; (c) the reason, in one sentence: the earlier
+tables encoded the two pipeline covariates with a vocabulary one position off the training one,
+and 91 input rows carried counts built before the fragment-length ruling; (d) earlier blind
+entries were predicted on the old tables and are not re-predicted, so a comparison with them
+mixes the model change with this input change. After the build, the blind chain reads the new
+paths through `TABLES_BLIND`, `EVALSET` and `FREEZE` in the environment of
+`slurm/t434/submit_finalblind.sh` (the defaults still name the old paths).
+
+## 8. Guard against a silent vocabulary shift (in code since 2026-12-21)
+
+`tools/minicandi/covariates.py check_vocab` raises when the categorical vocabulary of the tables
+being read differs from the run's training vocabulary. `predict.py` calls it whenever the tables
+are not the training tables, and refuses. The training vocabulary comes from `run.json`
+(`covariate_vocab`, written by `train.py` for runs started after this commit), else from
+`covariates_train.json` in the run folder, else from `covariates.json` of the tables that
+`run.json` names. The six final models are older than the commit and are checked by the third
+route: the blind chain already copies the training tables' `covariates.json` to the same path on
+Nibi. Tests: `tests/test_minicandi_vocab_guard.py`.
+
+Kits. The running trainings and the queued validation-board and board-4 jobs keep their kits
+unchanged. Those jobs read the training tables themselves (confirmed on Fir: the evaluation set
+`f2b197f2...` records tables hash `00b1d61e...`, which equals the hash of
+`eic_v1_7_acc34of34` computed today and the hash in the runs' `run.json`), so they have no shift
+and need no guard. The blind kit `T434FINALB` does not exist yet; `push_kit.sh` will build it
+from the repo, so it will carry the guard. With the old blind tables the blind chain now stops at
+the first prediction with the guard's message.

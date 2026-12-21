@@ -67,8 +67,8 @@ BAVG=$AUX/$BAVGNAME
 # class-average training control, rebuilt on tables eic_v1_7_acc34of34 (D281; Fir job 12318307).
 # Exported: submit_blind.sh passes it to blind_job.sh entry, whose default is the eic_v1_3 file.
 export AVGCTL=${AVGCTL:-/scratch/mforooz/t434/final/avg_control_v17.h5}
-TABLES_BLIND=/scratch/mforooz/t399/blind/tables/eic_v1_3_blind_t399_cap50M
-FREEZE=/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md
+export TABLES_BLIND=${TABLES_BLIND:-/scratch/mforooz/t399/blind/tables/eic_v1_3_blind_t399_cap50M}
+export FREEZE=${FREEZE:-/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md}
 W=/scratch/mforooz/t434/blind2
 RIDGE=$W/cores_late/_ridge/${RECIPE_RUN:-base_mm_nd_trainval}/blind   # the name submit_blind.sh writes under
 GATE_DIR=/scratch/mforooz/t434/gate

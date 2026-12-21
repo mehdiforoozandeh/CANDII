@@ -65,9 +65,10 @@ VIEW=$W/store_view
 FUSED=$W/cores_late
 ENTRY=$W/entry
 GATE_DIR=/scratch/mforooz/t434/gate
-TABLES_BLIND=/scratch/mforooz/t399/blind/tables/eic_v1_3_blind_t399_cap50M
-EVALSET=/scratch/mforooz/t399/blind/eval_tv_cap50M/evalset_blind.json
-FREEZE=/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md
+# overridable: a blind tables version built by slurm/t434/build_blind_tables_v17.sh (PI decision)
+TABLES_BLIND=${TABLES_BLIND:-/scratch/mforooz/t399/blind/tables/eic_v1_3_blind_t399_cap50M}
+EVALSET=${EVALSET:-/scratch/mforooz/t399/blind/eval_tv_cap50M/evalset_blind.json}
+FREEZE=${FREEZE:-/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md}
 STATS_TABLES=${STATS_TABLES:-$O/tables/eic_v1_3}   # the training tables of the model (D29)
 EXCL_NIBI=c321,c156,m4,c626,c630,c633,c666,c635,c649,c632,c644,c645,c685,c503,c506,c507,c508,c509,c516,c525,m3
 EXCL_FIR=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238
