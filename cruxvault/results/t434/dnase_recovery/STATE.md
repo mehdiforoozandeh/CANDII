@@ -1125,3 +1125,17 @@ head's values, so the head's vocabulary is not a prefix). The vocabulary order i
 Dropped this pass: 45 ablation rows with read halves on no live cluster (20 known: ENCSR083STA,
 184LMY, 489NAM, 521AIV; 25 new: depth/mapq0/nodedup of ENCSR000ENI, 000EQB, 000FEK, 620QNS,
 731QLJ, whose 90 tagAligns are in the Nibi nearline tars onion-work__000/003/004). Base views kept.
+
+## 2026-12-21 16:45: coordinator rulings on the rebuild
+(1) The covariate vocabulary order (`pipeline`, `pipeline_version` gain "DNase-seq pipeline" and
+"3.0.0-alpha.2" ahead of the head's values) is ACCEPTED as is: miniCANDI trains from scratch on
+these tables. The 2 vocabulary violations of check_dataset are known and allowed.
+(2) RESTORE the 25 ablation rows (covariate-counterfactual augmentation is required for every
+experiment). The tars onion-work__000/003/004 are `exists archived` and not released (lfs hsm_state
+0x9), so no recall wait applies. Extraction of only the 90 members runs on Nibi login l1
+(setsid nohup /scratch/mforooz/t434/nearline_restore/restore.sh, log restore.log, started
+16:39Z) into /scratch/mforooz/t434/nearline_restore/.
+(3) The 20 "unrecoverable" rows are recoverable: all 70 read-half tagAligns of the depth, mapq0 and
+nodedup arms of ENCSR083STA, 184LMY, 489NAM and 521AIV are in the same archive (onion-work__001:
+30, __002: 20, __003: 20; 15,632,621,009 bytes). Not started, by ruling.
+(4) Nothing is promoted to production.
