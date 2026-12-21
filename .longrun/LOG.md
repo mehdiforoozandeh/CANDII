@@ -34,3 +34,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-21T20:05Z Resumed 20:00 UTC: TTS venvs packing; ENCODE 9.75 TB fetched, 11.7 TB queued, paused at the file rule; Globus pass 2 submitted; FASTQ 313 counted
 - 2026-12-21T20:13Z FASTQ: 20 count failures were truncated pileups; fixed and requeued
 - 2026-12-21T20:29Z TTS venvs packed (61,064 and 31,269 entries verified); Fir files 857K; ENCODE fetch blocked by 3 TB cap in top-up and throttled counting; agent told
+- 2026-12-21T21:13Z ENCODE 241 MB/s at 21:12 UTC; 4.5 TB live cap restored; 11.7 TB left, finish about 11:00-13:00 UTC Tue
