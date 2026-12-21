@@ -51,3 +51,11 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 ## 2026-12-13 -- EIC blind entries may use each blind experiment's recorded processing (PI ruling)
 - PI ruling, agreed with Max: an EIC blind entry may use each blind experiment's recorded processing metadata (run type, depth, fragment length, deduplication, read length). Reason: the organizers would have released these covariates to any entrant who asked; they were unpublished only because no one thought them important.
 - This replaces the t406 fair-protocol rule "no target's own metadata" (`tools/t406/fair_protocol.py`, class-typical covariates). The other fairness rules stand: EIC data only (plus augmentation and synthetic data), choose on validation, one blind score per passing fix.
+
+## 2026-12-21 -- Epi4D ENCODE step, Fir download pool speed-up (encode agent, foreman request)
+| choice | options | reason |
+|---|---|---|
+| Staged-bytes cap 4.5 TB for every new fetch task; waiting fetch tasks replaced | keep 2.5 TB; 4.5 TB | Foreman order; the 1.5 TB-free rule still binds. |
+| curl resumes at the byte offset (`-C -`); restart from byte 0 only on curl 33 or 36 | restart every failed transfer from 0; resume | ENCODE (S3) and IHEC both answered a range request with HTTP 206 on 2026-12-21; a 4 s cut-off test file resumed and passed md5. The 9,310 curl (18) lines had each restarted a whole file. |
+| One fetch task runs 4 units at once (2 cores); top-up holds 50 such tasks | more 1-unit tasks; multi-unit tasks | The rate grows with streams in flight (about 0.3 MB/s each) and 1-core tasks wait on priority. |
+| Count pool throttle up to 150; 50 more 12-core count tasks; pending count tasks get Nice 500 | same count pool; more | 45 units/h needs about 90 to 100 count tasks; Nice keeps downloads first in our queue. |
