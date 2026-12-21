@@ -41,6 +41,7 @@ MEAS=${MEAS:-/scratch/mforooz/onion/measurements}
 EXT=${EXT:-/scratch/mforooz/onion/measurements_ext}
 EXTNEW=${EXTNEW:-/scratch/mforooz/onion/measurements_ext_audit}
 AUDITDIR=${AUDITDIR:-$KIT/cruxvault/results/t434/eic_audit}
+ALLOWED=${ALLOWED:-$KIT/cruxvault/results/t434/eic_complete/ALLOWED_CHANGES.tsv}
 WORK=${WORK:-/scratch/mforooz/t400/work/onion/work}
 XCOR=${XCOR:-/scratch/mforooz/t400/work}
 AUX=${AUX:-/scratch/mforooz/onion/aux}
@@ -134,7 +135,7 @@ step "5b keep the head's own line for any row this rebuild was not asked to chan
 # The superset check is what caught it; this stage makes the property exact.
 [ -d $R/tables/eic_v1_5r ] || python3 $R/restore_head_rows.py $HEAD $R/tables/eic_v1_5 \
   $R/tables/eic_v1_5r $AUDITDIR/affected_measurements.tsv \
-  $KIT/cruxvault/results/t434/eic_complete/ALLOWED_CHANGES.tsv || exit 1
+  $ALLOWED || exit 1
 
 step "6 drop the control experiments no experiment cites, and name the version from the data"
 NAME=$(python3 $R/version_label.py $R/tables/eic_v1_5r) || exit 1
