@@ -87,7 +87,7 @@ case "$MODE" in
     NAME=${2:?name}; CFG=${3:?config name}; SEED=${4:?seed}; TL=${5:?time}; DEP=${6:-}
     OUT=$R/runs/$CFG/seed$SEED
     remote "mkdir -p $OUT && test -s $KIT/tools/minicandi/configs/t434/next_single/$CFG.json"
-    submit "$NAME" - 12 48000M "$TL" "$([ -z "$DEP" ] || deps afterok "$DEP")" "$OUT/train_%j.out" -- \
+    submit "$NAME" - 12 48000M "$TL" "$([ -z "$DEP" ] || deps ${DEPKIND:-afterok} "$DEP")" "$OUT/train_%j.out" -- \
       "$KIT/slurm/minicandi/train.sh $KIT $KIT/tools/minicandi/configs/t434/next_single/$CFG.json $TABLES $SEED $OUT cpu" ;;
   core)
     NAME=${2:?name}; RUN=${3:?run}; SEED=${4:?seed}; VAR=${5:?variant|raw}; TG=${6:?targets}
