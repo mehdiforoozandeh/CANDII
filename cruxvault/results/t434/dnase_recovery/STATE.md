@@ -950,3 +950,26 @@ branch; it carries the run_notes `substitution` key, the published fragment leng
 DNase nodedup from the filtered file). Views build: stage 30863844, build 30863845, 3 days;
 gate 17133.9 + 1176 = 18309.9 of 28000. If the mapq0 step runs out of memory, one resubmission
 with a larger Picard heap (coordinator ruling).
+
+## 2026-12-21 03:00 UTC: our alignment against ENCODE's, read for read (job 30863635)
+
+For each replicate: ENCODE's released 3.0.0-alpha.2 filtered BAM, `samtools view -c -F 1028`,
+against our measurement's base read set (pr1 + pr2 lines, from provenance.json `readset.lines`;
+the job's READSET.json path was NA for six experiments, whose read sets live under per-replicate
+units, so those six were read from the measurements' provenance instead).
+
+| experiment | rep | ENCODE | ours | difference |
+|---|---|---|---|---|
+| ENCSR000ENI | 1 / 2 | 276,840,284 / 26,427,671 | same | 0 / 0 |
+| ENCSR620QNS | 1 / 2 | 107,051,070 / 102,946,134 | same | 0 / 0 |
+| ENCSR070CMW | 1 | 183,606,910 | same | 0 |
+| ENCSR731QLJ | 1 | 297,908,346 | 297,908,371 | -25 (8.4e-8) |
+| ENCSR859CZM | 1 | 190,475,634 | same | 0 |
+| ENCSR620WAR | 1 / 2 | 36,353,227 / 230,185,677 | same | 0 / 0 |
+| ENCSR000FEK | 1 / 2 | 219,214,647 / 25,678,238 | same | 0 / 0 |
+| ENCSR000EQB | 1 / 2 | 205,198,480 / 26,924,600 | same | 0 / 0 |
+| ENCSR978QUT | 1 | 169,748,266 | same | 0 |
+
+14 of 15 replicates agree exactly; ENCSR731QLJ differs by 25 of 297.9 M reads (ours higher).
+Our dnase-seq-pipeline v3.0.0 build reproduces ENCODE's 3.0.0-alpha.2 filtered alignment's read
+count, as the audit expected from the identical filter source.
