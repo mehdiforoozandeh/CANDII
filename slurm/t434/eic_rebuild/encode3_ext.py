@@ -16,7 +16,8 @@ Rules (logged in eic_verify/RECOUNT_ENCODE3.md):
   * affected experiment: a uniform-layer pooled base row with both published values and
     |ENCODE4 - ENCODE3| > 5 bp;
   * its pooled rows (base and the derived views that keep the base value): ENCODE3 pooled value;
-  * its replicate rows: that replicate's ENCODE3 value, else the ENCODE3 pooled value;
+  * its replicate rows: that replicate's ENCODE3 value, else the ENCODE3 pooled value; a published
+    value of 0 (ENCSR347DAG rep1, a failed estimate) counts as no value;
   * the run arms crop36, crop50 and se keep their own estimate: they are separate pipeline runs
     on different reads, and no published value describes them;
   * controls: the documented rule, recomputed. A control row whose source is control_mean takes
@@ -60,7 +61,7 @@ for mid, r in fve.items():
         e3_pooled[r["experiment"]] = int(round(e3))
 for mid, r in fve.items():
     if r["layer"] == "uniform" and r["unit"].startswith("br") and r["experiment"] in e3_pooled:
-        if f(r["encode3"]) is not None:
+        if f(r["encode3"]) is not None and f(r["encode3"]) > 0:  # a published 0 is a failed estimate
             e3_rep[(r["experiment"], r["unit"])] = int(round(f(r["encode3"])))
 
 new, side = {}, []

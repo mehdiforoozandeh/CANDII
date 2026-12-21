@@ -315,7 +315,7 @@ ENCSR339WBT.pooled.uniform.depth0.25	ENCSR339WBT	pooled	25	132	control_mean_enco
 ENCSR339WBT.pooled.uniform.depth0.50	ENCSR339WBT	pooled	50	132	control_mean_encode3		138	control_mean	0.956522
 ENCSR339WBT.pooled.uniform.mapq0	ENCSR339WBT	pooled	mapq0	132	control_mean_encode3		138	control_mean	0.956522
 ENCSR339WBT.pooled.uniform.nodedup	ENCSR339WBT	pooled	nodedup	132	control_mean_encode3		138	control_mean	0.956522
-ENCSR347DAG.br1.uniform.base	ENCSR347DAG	br1	base	0	encode3_published_replicate		235	xcor	0.0
+ENCSR347DAG.br1.uniform.base	ENCSR347DAG	br1	base	95	encode3_published_pooled_fallback		235	xcor	0.404255
 ENCSR347DAG.br2.uniform.base	ENCSR347DAG	br2	base	190	encode3_published_replicate		200	xcor	0.95
 ENCSR347DAG.pooled.uniform.base	ENCSR347DAG	pooled	base	95	encode3_published_pooled		218	xcor	0.43578
 ENCSR347DAG.pooled.uniform.depth0.125	ENCSR347DAG	pooled	125	95	encode3_published_pooled		218	xcor	0.43578
