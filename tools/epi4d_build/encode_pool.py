@@ -16,7 +16,8 @@ deletes them when it ends), then writes `count/<key>.done` or `.fail`.
 
 Buffer (the Fir /scratch stop rules): a fetch task takes a new unit only when the staged bytes
 (fetched or being fetched, not yet counted) plus the unit stay under `--buffer` (default 3 TB), the
-user's /scratch quota (diskusage_report, cached 10 min) keeps 1.5 TB free after the unit, and the
+user's /scratch quota (diskusage_report, cached 10 min) keeps 1.5 TB free after the unit and after
+every staged byte (counted as if none had landed yet, so the rule holds while claims land), and the
 file count stays under 950K. Otherwise it waits. A file `<pool>/PAUSE_FETCH` pauses every fetch task.
 
 A claim holds its owner (SLURM job and task). `reclaim` drops the claims of owners that squeue no
@@ -178,7 +179,7 @@ def fetch_main(a) -> int:
         buf = staged_bytes(pool, queue)
         why = ("PAUSE_FETCH" if (pool / "PAUSE_FETCH").exists() else
                f"buffer {buf / TB:.2f} TB" if buf + need > a.buffer else
-               f"free {free / TB:.2f} TB" if free - need < 1.5 * TB else
+               f"free {free / TB:.2f} TB" if free - buf - need < 1.5 * TB else
                f"files {files}" if files > 950_000 else "")
         if why:
             print(f"fetch wait: {why} {time.strftime('%FT%TZ', time.gmtime())}", flush=True)
