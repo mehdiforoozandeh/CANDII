@@ -1,0 +1,60 @@
+kind	key	assay	n	value	in_band_0p8_1p4	basis	median	p2_5	p97_5	srcdet	band_lo	band_hi	fail_current	fail_option_a	fail_bg_only_option_a
+own_copy	SRX10187520	H3K27ac	1	1.119	1										
+own_copy	SRX10976518	H3K27ac	1	0.964	1										
+own_copy	SRX13006714	H3K4me1	1	0.9357	1										
+own_copy	SRX136977	H3K9me3	1	1.057	1										
+own_copy	SRX213495	H3K27me3	1	1.009	1										
+own_copy	SRX2156857	H3K36me3	1	0.9953	1										
+own_copy	SRX2409784	H3K4me1	1	0.9924	1										
+own_copy	SRX2410031	H3K9me3	1	1.117	1										
+own_copy	SRX24345799	H3K27ac	1	0.9751	1										
+own_copy	SRX2636010	H3K4me3	1	1.134	1										
+own_copy	SRX2636093	CTCF	1	1.082	1										
+own_copy	SRX3010209	H3K4me3	1	1.046	1										
+own_copy	SRX3322195	POLR2A	1	0.9032	1										
+own_copy	SRX3322469	H3K27ac	1	0.9506	1										
+own_copy	SRX3322641	CTCF	1	0.9369	1										
+own_copy	SRX3322800	POLR2A	1	0.924	1										
+own_copy	SRX3322964	CTCF	1	0.9365	1										
+own_copy	SRX5457440	POLR2A	1	0.8673	1										
+own_copy	SRX6367365	H3K4me3	1	1.006	1										
+own_copy	SRX6780885	H3K27ac	1	1.157	1										
+own_copy	SRX7509294	CTCF	1	1.25	1										
+own_copy	SRX7509663	CTCF	1	1.119	1										
+loo_assay	CTCF	CTCF	6		0.5	assay	1.011	0.7111	3.024						
+loo_assay	H3K27ac	H3K27ac	9		0.2222	assay	1.366	0.4157	6.929						
+loo_assay	H3K27me3	H3K27me3	10		0	class	1.19	0.2219	6.013						
+loo_assay	H3K36me3	H3K36me3	3		0	assay	0.5448	0.4721	6.234						
+loo_assay	H3K4me1	H3K4me1	10		0	class	1.19	0.2219	6.013						
+loo_assay	H3K4me3	H3K4me3	5		0.2	assay	0.8576	0.4883	8.251						
+loo_assay	H3K9me3	H3K9me3	4		0	assay	2.137	0.2168	4.204						
+loo_assay	POLR2A	POLR2A	5		0.2	assay	1.03	0.4679	6.996						
+loo_assay	control	control	3		0.3333	assay	1.099	0.557	1.941						
+loo_assay	all	all	38		0.2105	all	1.064	0.2458	7.833						
+srcdet	exact_all_38		38	0.1053											
+srcdet	exact_main_22		22	0.09091											
+srcdet	converted_track3_22		22	0.3636											
+track3	SRX10187520	H3K27ac		0.4591						0.51	0.4157	6.929	1	0	0
+track3	SRX10976518	H3K27ac		0.4337						0.4613	0.4157	6.929	1	0	0
+track3	SRX13006714	H3K4me1		0.5846						0.532	0.2219	6.013	1	0	0
+track3	SRX136977	H3K9me3		2.656						0.4702	0.2168	4.204	1	0	0
+track3	SRX213495	H3K27me3		2.934						0.5299	0.2219	6.013	1	0	0
+track3	SRX2156857	H3K36me3		6.503						0.5823	0.4721	6.234	1	1	1
+track3	SRX2409784	H3K4me1		1.407						0.5369	0.2219	6.013	1	0	0
+track3	SRX2410031	H3K9me3		0.6969						0.5698	0.2168	4.204	1	1	0
+track3	SRX24345799	H3K27ac		0.9865						0.5017	0.4157	6.929	0	0	0
+track3	SRX2636010	H3K4me3		0.711						0.562	0.4883	8.251	1	1	0
+track3	SRX2636093	CTCF		3.303						0.4896	0.7111	3.024	1	1	1
+track3	SRX3010209	H3K4me3		0.8671						0.5653	0.4883	8.251	1	1	0
+track3	SRX3322195	POLR2A		0.4924						0.4758	0.4679	6.996	1	0	0
+track3	SRX3322469	H3K27ac		0.5452						0.437	0.4157	6.929	1	0	0
+track3	SRX3322641	CTCF		1.083						0.4807	0.7111	3.024	0	0	0
+track3	SRX3322800	POLR2A		1.391						0.6365	0.4679	6.996	1	1	0
+track3	SRX3322964	CTCF		0.717						0.5541	0.7111	3.024	1	1	0
+track3	SRX5457440	POLR2A		0.6217						0.5373	0.4679	6.996	1	0	0
+track3	SRX6367365	H3K4me3		1.006						0.4886	0.4883	8.251	0	0	0
+track3	SRX6780885	H3K27ac		1.157						0.5565	0.4157	6.929	1	1	0
+track3	SRX7509294	CTCF		0.9766						0.5691	0.7111	3.024	1	1	0
+track3	SRX7509663	CTCF		1.042						0.5378	0.7111	3.024	0	0	0
+track3_fail	current_rule		22	0.8182											
+track3_fail	option_a_band		22	0.4091											

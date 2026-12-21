@@ -1,0 +1,13 @@
+band	source	units	cell_type_names_exact	assay_types	measurements	controls	units_r6	cell_type_names_exact_r6	assay_types_r6	measurements_r6	controls_r6	measurements_change_pct
+train	ENCODE	216	216	15	2651	355	216	216	15	2651	355	0.0
+train	EpiATLAS	116	116	6	1400	207	116	116	6	1400	207	0.0
+train	ChIP-Atlas	625	208	15	3325	320	625	208	15	3325	320	0.0
+train	all three (plain sum of units)	908	469	15	7376	882	908	469	15	7376	882	0.0
+validation	ENCODE	88	88	9	519	64	88	88	9	519	64	0.0
+validation	EpiATLAS	9	9	6	82	11	9	9	6	82	11	0.0
+validation	ChIP-Atlas	257	91	14	1392	175	257	91	14	1395	175	-0.215
+validation	all three (plain sum of units)	353	182	14	1993	250	353	182	14	1996	250	-0.15
+test	ENCODE	106	106	12	1252	195	106	106	12	1252	195	0.0
+test	EpiATLAS	4	4	6	68	12	4	4	6	68	12	0.0
+test	ChIP-Atlas	1081	299	14	6442	786	1082	299	14	6446	786	-0.062
+test	all three (plain sum of units)	1191	392	15	7762	993	1192	392	15	7766	993	-0.052

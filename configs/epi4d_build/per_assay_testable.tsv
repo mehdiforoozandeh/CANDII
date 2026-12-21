@@ -1,0 +1,17 @@
+assay	test_measurements	test_units	testable	test_measurements_r6	test_units_r6	testable_r6
+DNase-seq	114	56	True	114	56	True
+ATAC-seq	245	142	True	245	142	True
+H3K4me1	858	592	True	859	593	True
+H3K4me3	1392	1002	True	1393	1003	True
+H3K27ac	1449	1032	True	1450	1033	True
+H3K27me3	986	723	True	986	723	True
+H3K36me3	373	242	True	373	242	True
+H3K9me3	611	386	True	611	386	True
+H3K4me2	161	120	True	161	120	True
+H3K9ac	145	116	True	145	116	True
+H3K79me2	57	45	True	57	45	True
+H2AFZ	9	7	False	9	7	False
+H4K20me1	8	4	False	8	4	False
+CTCF	246	176	True	247	177	True
+POLR2A	115	79	True	115	79	True
+control	993	677	True	993	677	True

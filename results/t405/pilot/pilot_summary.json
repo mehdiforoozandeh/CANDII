@@ -1,0 +1,36 @@
+{
+ "thresholds_applied": {
+  "srcdet_max": 0.55142,
+  "bg_band": [
+   0.0,
+   1e+18
+  ],
+  "qc_fail_max": 0.36
+ },
+ "tracks_drawn": 90,
+ "tracks_scored": 90,
+ "1_control_pairs_pass": "10 of 10",
+ "1_stop": false,
+ "2_qc_fail_share": 0.26666666666666666,
+ "2_stop": false,
+ "2_fail_by_reason": {
+  "srcdet": 24,
+  "bg": 0
+ },
+ "3_route_C_stream_failure_share": 0.0,
+ "3_route_C_any_share": 0.17777777777777778,
+ "3_stop": false,
+ "4_convert_s_median_max": [
+  440.8114832639694,
+  633.695930480957
+ ],
+ "4_limit_s": 975,
+ "4_stop": false,
+ "5_npz_gb_median_max": [
+  0.0595671055,
+  0.130819135
+ ],
+ "5_stop": false,
+ "decoded_over_N_out_of_band": 15,
+ "qc_s_median": 157.9692826271057
+}

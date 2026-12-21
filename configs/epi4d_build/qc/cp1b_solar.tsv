@@ -1,0 +1,7 @@
+srx	L	decoded_over_N	seconds	peak_rss_mb	numpy	numba
+SRX10976518	101	1.0085	464	9904	2.4.6	0.68.1
+SRX11167171	76	1.0076	479	9998	2.4.6	0.68.1
+SRX136977	36	1.0012	399	10077	2.4.6	0.68.1
+SRX3322800	76	1.0134	458	10006	2.4.6	0.68.1
+SRX6367365	51	1.0047	362	9960	2.4.6	0.68.1
+# 230 of 230 arrays (extended and starts, 23 chromosomes, 5 tracks) have equal sha256 on Fir (numpy 2.4.2, numba 0.65.1) and Solar

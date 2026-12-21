@@ -59,3 +59,12 @@ Survey base: origin/main at 023595f8. 10 leaves ahead of main.
 | curl resumes at the byte offset (`-C -`); restart from byte 0 only on curl 33 or 36 | restart every failed transfer from 0; resume | ENCODE (S3) and IHEC both answered a range request with HTTP 206 on 2026-12-21; a 4 s cut-off test file resumed and passed md5. The 9,310 curl (18) lines had each restarted a whole file. |
 | One fetch task runs 4 units at once (2 cores); top-up holds 50 such tasks | more 1-unit tasks; multi-unit tasks | The rate grows with streams in flight (about 0.3 MB/s each) and 1-core tasks wait on priority. |
 | Count pool throttle up to 150; 50 more 12-core count tasks; pending count tasks get Nice 500 | same count pool; more | 45 units/h needs about 90 to 100 count tasks; Nice keeps downloads first in our queue. |
+
+## 2026-12-20 -- Epi4D build step C1 (catalogue, split redraw)
+
+| choice | options | reason |
+|---|---|---|
+| Redraw from the R6 per-experiment table plus Max's dates table, after asserting that the R6 scope and cap are reproduced exactly | rerun three_source_split.py from the raw survey, GEO dates and experimentList | Same rules and code (contrast_cap copied verbatim); the assert proves the inputs equal R6; minutes instead of re-fetching 390 MB |
+| Removals (row al, Mint-ChIP-seq, leaks) leave the pool before scope and cap are applied again, so a capped group can refill and a state can fall below scope | remove after the cap (no refill) | VISION section 4: "the build plan applies the drop before it redraws the split, so the redraw applies the scope rule" |
+| Leak joins: ENCODE accession join (EpiATLAS through the survey read-set component) and GEO sample join (ChIP-Atlas), against Enformer and Borzoi targets; a validation or test hit leaves the pool | flag only | A hit is not prospective (VISION section 12); there were 0 hits, so the choice changed nothing |
+| ChIP-Atlas records no control per ChIP experiment (peaks are called with no control). A ChIP track's input control and a control's d source are paired inside the exact cell state: same layout, then nearest read length, then nearest SRX number, then smaller id | median d of the state; no pairing | Ruling 30 says "its ChIP experiment" (singular); agent row k already ties controls to states by exact match |

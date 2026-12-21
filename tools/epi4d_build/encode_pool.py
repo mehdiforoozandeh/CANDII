@@ -226,6 +226,8 @@ def fetch_loop(a, worker: int) -> int:
         need = int(q["bytes"])
         free, files = quota(pool)
         buf = staged_bytes(pool, queue)
+        cap = pool / "BUFFER_TB"  # a live cap: running tasks pick up a change at the next unit
+        a.buffer = float(cap.read_text()) * TB if cap.exists() else a.buffer
         why = ("PAUSE_FETCH" if (pool / "PAUSE_FETCH").exists() else
                f"buffer {buf / TB:.2f} TB" if buf + need > a.buffer else
                f"free {free / TB:.2f} TB" if free - buf - need < 1.5 * TB else
