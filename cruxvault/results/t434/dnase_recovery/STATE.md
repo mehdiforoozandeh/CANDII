@@ -1141,3 +1141,13 @@ nodedup arms of ENCSR083STA, 184LMY, 489NAM and 521AIV are in the same archive (
 (4) Nothing is promoted to production.
 
 (3) RULED 2026-12-21: restore the 20 rows with (2), one chain rerun, goal zero dropped rows. 20 members of __003 appended to the running list before tar reached it; restore2.sh (setsid nohup on l1, log restore2.log) reads __001 (30) then __002 (20) after the first pass ends, one tar at a time. 160 tagAligns for 45 rows in all.
+
+## 2026-12-21 16:55: nearline restore of the 45 ablation rows done; recount submitted
+- Five tars were read on the Nibi login node, one at a time: onion-work__000, __003, __004
+  (restore.sh, all rc=0), then __001 and __002 (restore2.log, both rc=0, ALL_DONE2 at 16:53Z).
+- 160 tagAligns were extracted. All 160 moved into `/scratch/mforooz/onion/work/<exp>/...`;
+  0 collided with an existing file.
+- Recount of the 45 rows (ids45.txt, ext45.tsv): Nibi 30918987, t434_ext45, gate +32 CPU-h
+  (14,845.3 of 28,000 committed). Output goes to `/scratch/mforooz/t434/ext80/store`.
+- Next: 45/45 overlap gates, Globus into Fir `measurements_ext_audit`, chk.py, move the final
+  tables to run3_aside/, gate 72, rerun the chain once as t434_eic_rebuild_v2d.
