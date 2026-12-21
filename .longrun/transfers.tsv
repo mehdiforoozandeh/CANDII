@@ -5,3 +5,4 @@ collection	solar gcp	80a788b7-fcc9-11f1-ae4d-0effe8d0743d
 collection	nibi	07baf15f-d7fd-4b6a-bf8a-5b5ef2e229d3
 collection	fir	8dec4129-9ab4-451d-a45f-5b4b8471f7a3
 task	solar local bw to nibi 1	4b19de63-fd04-11f1-b280-0afff8405ccd
+task	solar local bw to nibi 2	e7426309-fd79-11f1-b7f8-02ffd6d4f209
