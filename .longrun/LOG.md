@@ -24,3 +24,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-20T23:32Z local Solar mirror running in job 518531 (50 files in 2 min, 79 MB/s); encode_data on Solar: 2.1 TB, 1.07M files, all mfa76, 2024-2025, old CANDI ENCODE corpus; not deleted
 - 2026-12-20T23:36Z pilot passed, Fir conversion started; Nibi identity 230/230; class-rule ruling asked
 - 2026-12-21T01:17Z Globus store task SUCCEEDED; counts and bytes match; Solar encode/store removed (284 GB); held Solar mirror array 517671 cancelled; local mirror 1,247 of 4,940 ok, 4 fail
+- 2026-12-21T01:32Z Nibi conversion of Solar bigWigs started (test 30866252, main 30866304, cycle 30866307, nice 1000); first test track OK; projected route B finish about 15:30 UTC Dec 21
