@@ -1,0 +1,3 @@
+measure	floor	singles
+log_mse_ratio	0.07473782732433376	old_s0,old_s1,old_s2
+d_r	0.013205051605030594	old_s0,old_s1,old_s2
