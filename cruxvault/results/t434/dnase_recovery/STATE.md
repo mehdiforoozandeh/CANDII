@@ -908,3 +908,21 @@ merged and name-sorted (`samtools sort -n`), recorded as `unfiltered_prep` in ar
 30861054 (gate: 23136.4 + 192 = 23328.4 of 28000, open) restages C24M02 with --force and stages
 C02M02 with the parity check. It runs the new tool from `/scratch/mforooz/t434_fetch/tool_v2/`,
 so the fill array's pending tasks keep the kit's copy until this run proves the change.
+
+## 2026-12-21 01:50 UTC: the nine DNase "gaps" are ALREADY BUILT on Nibi. Views from the fetched files are on hold.
+
+The fill array 30855856 completed: all 10 tasks exit 0, every run type measured and consistent.
+Checked before building views (D234/D237 rule: look on disk first): every replicate and derived
+measurement the census lists as absent for the nine DNase experiments EXISTS, with
+provenance.json, in `nibi:/scratch/mforooz/onion/measurements/`. They were built 2026-11-14 to
+11-29 from our own dnase-seq-pipeline v3.0.0 alignments (build-list rows 394, 389, 232, 337, 387,
+384, 391, 395, 216). Fir's `measurements/` holds only `pooled.base` and `pooled.se` for these
+nine, and the census read the Fir-built table. So the gap is a Nibi-to-Fir sync gap. The
+measurements are not missing.
+- ENCSR000ENI, ENCSR620QNS, ENCSR620WAR, ENCSR000FEK, ENCSR000EQB: br1.base, br2.base, all
+  derived arms on Nibi.
+- ENCSR070CMW, ENCSR731QLJ, ENCSR859CZM, ENCSR978QUT: all derived arms on Nibi.
+- C25M22 (ENCSR539TKY) is a TRUE gap: both clusters hold only the replicate-1 build.
+- ENCSR269SIA, ENCSR275ICP: only pooled.se on both clusters; true gaps, being built.
+The fetched files stay in `work_fetch/` for the count comparison (job 30863635), which now
+audits our alignment against ENCODE's. No views build reads them until the coordinator rules.
