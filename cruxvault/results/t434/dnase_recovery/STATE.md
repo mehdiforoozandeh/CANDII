@@ -1072,3 +1072,5 @@ which no longer holds, and the table generator must reproduce the tables. Recoun
 
 ## 2026-12-21 11:30: row 132 on Fir; row 113 views built
 Row 132 (ENCSR275ICP): 8 measurements synced to Fir by Globus b3689197 (40 files, 0 faults); 32 of 32 output files md5-equal to provenance.json on Fir. Row 113 (ENCSR921NMD, C24M02): views exit 0 (30867708_113); the whole-experiment verify failed only on the known se-arm FileNotFoundError; verify_new 30895828 submitted.
+
+Row 113 (ENCSR921NMD) LANDED: verify_new 30895828 8/8; Globus 14f4f449; 32/32 md5 on Fir.
