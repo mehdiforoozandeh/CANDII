@@ -1163,3 +1163,11 @@ nodedup arms of ENCSR083STA, 184LMY, 489NAM and 521AIV are in the same archive (
   `ext_shift`/`ext_extsize` attributes to equal the merged table's row. A new `verify` subcommand checks every
   ext.tsv row against its counts.h5 attributes; the chain runs it at stage 6 as a hard gate.
   Test: tests/test_t434_e3_apply.py (6 pass; the old guard fails the 2 new link tests).
+
+## 2026-12-21 18:10: the 45 recounts landed; chain rerun submitted
+- Nibi 30918987 COMPLETED: 45/45 overlap gates passed (counts, pr1, pr2 n_differing 0).
+- Globus 68eb0cf5 (Nibi ext80/store to Fir measurements_ext_audit): 180/180 files, 0 faults;
+  none of the 45 was present before. chk.py on Fir: 135 hashes ok, 0 bad; 45/45 gate_passed.
+- Run 3's outputs moved to `$R/run3_aside/` (tables eic_v1_4fd onward, ext_v1_5*, the average, the eval set).
+- Chain rerun: Fir 12268280, t434_eic_rebuild_v2d, gate +72 CPU-h (14,888.8 of 28,000). It runs the new
+  stage-6 ext check.
