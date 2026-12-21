@@ -22,10 +22,10 @@
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/T434F1
+KIT=/project/def-maxwl/mforooz/onion_kit/T434AUDITFIX   # training code identical to the branch, 162 of 162 files by md5; /project is at its file limit
 O=/project/def-maxwl/mforooz/ONION
 T13=/scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34   # complete EIC dataset, D270
-RUNS=$O/runs_t434
+RUNS=/scratch/mforooz/t434/final/runs   # not /project: its group file limit is full (4,999K of 5,000K)
 TT=$RUNS/mm_tracks_eic_v1_7_acc34of34_nd.tsv
 TT408=$O/runs_t408/mm_tracks_eic_v1_3.tsv
 BASE_RUN=$O/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0
@@ -33,8 +33,8 @@ AUX=/scratch/mforooz/t434/aux
 AVG_TO=$AUX/eic_v1_7_acc34of34_nd_average.h5
 AVG_TV=$AUX/eic_v1_7_acc34of34_nd_trainval_average.h5
 AVG_BL=$AUX/eic_v1_7_acc34of34_nd_trainval_blind_average.h5
-CFG_TO=$KIT/tools/minicandi/configs/t434/final_mm_nd_trainonly.json
-CFG_TV=$KIT/tools/minicandi/configs/t434/final_mm_nd_trainval.json
+CFG_TO=/scratch/mforooz/t434/final/configs/final_mm_nd_trainonly.json   # repo copy: tools/minicandi/configs/t434/
+CFG_TV=/scratch/mforooz/t434/final/configs/final_mm_nd_trainval.json
 LOGS=$RUNS/final_logs
 # The blind Average drops the 11 ids that the blind tables (Nibi) do not count as training base
 # views under the train+val config (t406 role check 30092136; cruxvault/results/t406/final/
