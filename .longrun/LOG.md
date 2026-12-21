@@ -27,3 +27,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-21T01:32Z Nibi conversion of Solar bigWigs started (test 30866252, main 30866304, cycle 30866307, nice 1000); first test track OK; projected route B finish about 15:30 UTC Dec 21
 - 2026-12-21T01:34Z route C batches scheduled after the cutoff: Fir 12132896, Nibi 30867306 (08:30 UTC Dec 22); dry run 1,028 Fir, 639 Nibi; Fir scratch 16 of 19 TiB
 - 2026-12-21T01:39Z Fir scratch 17.14 TiB; ENCODE downloads paused; stores moving to Nibi (4 Globus tasks); deadline at risk
+- 2026-12-21T01:48Z Fir: 2.0 TB transient files freed (16.95 TB used); download array 12135603 waits on priority (fair-share 0.17); cut to 8 h, conversion niced; Solar ENCODE pool 518539 starts about 06:15 UTC
