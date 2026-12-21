@@ -7,6 +7,7 @@
 # Nibi reads its own merged d table (fraglen/tables/d_table.tsv: Nibi streams plus Fir results), and converts a copied
 # bigWig only when its size equals the source size in converter/want_sizes.tsv.
 set -euo pipefail
+# PREP_ARGS (env): extra full_prep.py flags, e.g. --route-c after the time box, --dry to count only.
 CL=$1; CODE=$2; BATCH=$3; TH=${4:-150}; MAX=${5:-0}; shift $(( $# < 5 ? $# : 5 ))
 module load StdEnv/2023 python/3.11.5 >/dev/null 2>&1 || true
 R=/scratch/mforooz/epi4d_build; export REF=$R/ref CODE E4_CLUSTER=$CL W=$R/converter/full
@@ -24,7 +25,8 @@ echo "$CL scratch used ${USED_T} TiB, files ${FILES_K}K"
 if [ "$CL" = fir ]; then OK='(19-u)>=1.5 && f<990'; else OK='u<15.9 && f<990'; fi
 awk -v u="$USED_T" -v f="$FILES_K" "BEGIN{exit !($OK)}" || { echo "STORAGE STOP"; exit 3; }
 mkdir -p $W/logs $W/out
-$PY $CODE/tools/epi4d_build/full_prep.py $BL $DT $MIRROR $CL $W $BATCH --max $MAX --done-dirs "$DONE" ${WANT:+--want $WANT}
+$PY $CODE/tools/epi4d_build/full_prep.py $BL $DT $MIRROR $CL $W $BATCH --max $MAX --done-dirs "$DONE" ${WANT:+--want $WANT} ${PREP_ARGS:-}
+case " ${PREP_ARGS:-} " in *" --dry "*) exit 0;; esac
 L=$W/lists/$BATCH.txt; [ -s $L ] || { echo "nothing to convert"; exit 0; }
 N=$(wc -l < $L)
 LIST=$L sbatch --parsable --account=def-maxwl --gres=none --array=0-$((N-1))%$TH --export=ALL $NICE "$@" \
