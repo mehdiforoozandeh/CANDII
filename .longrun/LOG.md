@@ -29,3 +29,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-21T01:39Z Fir scratch 17.14 TiB; ENCODE downloads paused; stores moving to Nibi (4 Globus tasks); deadline at risk
 - 2026-12-21T01:48Z Fir: 2.0 TB transient files freed (16.95 TB used); download array 12135603 waits on priority (fair-share 0.17); cut to 8 h, conversion niced; Solar ENCODE pool 518539 starts about 06:15 UTC
 - 2026-12-21T06:03Z Solar bw verified on Nibi and removed from Solar (1.81 TB freed); local bw Globus pass 1 submitted
+- 2026-12-21T11:22Z Nibi conversion cycle restarted after a 7 h gap; 959 tracks submitted; want_fill capped
