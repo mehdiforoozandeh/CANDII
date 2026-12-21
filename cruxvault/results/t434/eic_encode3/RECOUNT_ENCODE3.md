@@ -33,7 +33,8 @@ Six ENCSR539TKY pooled views ran on Nibi. Their replicate tagAligns are on Nibi 
 ## Checks
 
 - Overlap gate: all 870 rows passed, with 0 differing bins on counts.h5, pr1.h5 and pr2.h5. So each recount read the same read set as the store's measurement. I read the 870 `provenance.json` files a second time: `gate_passed` is true on 870 of 870.
-- Total count against the implied ratio: see `check.tsv` (added when the check job ends).
+- Total count against the implied ratio (`check.tsv`, from `e3_check.py`, Fir 12180219). On 864 of 870 rows, new total / old total matched new length / old length. The maximum relative difference was 0.00023 and the median was 0.000009. I recomputed the implied ratio from `side_encode3.tsv` a second way and got the same maximum (0.000230). The `run` provenance shows that every row used its side-table length (870 of 870).
+- The 6 rows that fail the ratio test are the ENCSR539TKY pooled views (measured 1.35, implied 0.954). The old counts that the tables point at (`measurements_ext_t403`) were built from replicate 1 only. The new counts come from the two-replicate rebuild, which the store's measurement now holds. Against two-replicate counts at the ENCODE4 length (260 bp, Nibi 30889353), the base view gives 254,715,510 / 267,038,368 = 0.953854. The implied ratio is 248 / 260 = 0.953846, a relative difference of 0.000008.
 
 ## Reproduction of the published tracks, chr1 + chr8 + chr21 (`verify_e3_vs_e4.tsv`)
 
