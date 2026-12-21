@@ -90,16 +90,43 @@ for ln in new_lines[1:]:
 
 tmp = OUT + ".tmp"
 os.makedirs(tmp)
+PAIR_FILES = ("pairs.tsv", "pairs_shared_reads.tsv")
 for f in sorted(os.listdir(NEW)):
     p = os.path.join(NEW, f)
-    if os.path.isfile(p) and f not in ("measurements.tsv", "build_info.json", "CHANGES.md"):
+    if os.path.isfile(p) and f not in ("measurements.tsv", "build_info.json", "CHANGES.md") \
+            + PAIR_FILES:
         shutil.copy2(p, os.path.join(tmp, f))
+
+# A held-back row keeps the head's pairs too: the pairs are derived from the measurement
+# directories, so a whole rebuild re-derives them from the same reverted source. Every pair that
+# names a held-back measurement comes from the head's file; every other pair from the rebuild's.
+held = {m for m, _ in reverts}
+pairs_restored = {}
+for f in PAIR_FILES:
+    hp, np_ = os.path.join(HEAD, f), os.path.join(NEW, f)
+    if not os.path.exists(np_):
+        continue
+    nl = open(np_).read().splitlines()
+    hl = open(hp).read().splitlines() if os.path.exists(hp) else [nl[0]]
+    if hl[0] != nl[0]:
+        sys.exit(f"{f}: the head and the rebuild do not share a column order")
+    ia, ib = nl[0].split("\t").index("a"), nl[0].split("\t").index("b")
+
+    def touches(ln):
+        x = ln.split("\t")
+        return x[ia] in held or x[ib] in held
+    keep_new = [ln for ln in nl[1:] if not touches(ln)]
+    from_head = [ln for ln in hl[1:] if touches(ln)]
+    pairs_restored[f] = {"from_head": len(from_head),
+                         "rebuilt_dropped": sum(1 for ln in nl[1:] if touches(ln))}
+    open(os.path.join(tmp, f), "w").write("\n".join([nl[0]] + keep_new + from_head) + "\n")
 open(os.path.join(tmp, "measurements.tsv"), "w").write("\n".join(out) + "\n")
 info = json.load(open(os.path.join(NEW, "build_info.json")))
 info["held_back_from_head"] = [m for m, _ in reverts]
 info["changes_allowed"] = sorted({r for _, r in let_through})
 info["changes_pending"] = sorted(pending)
 info["changes_reversed"] = sorted(reversed_)
+info["pairs_held_back"] = pairs_restored
 info["held_back_rule"] = (
     "a row the head holds keeps the head's line unless the processing audit listed it")
 json.dump(info, open(os.path.join(tmp, "build_info.json"), "w"), indent=1)
@@ -116,6 +143,9 @@ os.replace(tmp, OUT)
 print(f"wrote {OUT}: {len(out) - 1} rows in all; {len(let_through)} changed rows allowed; "
       f"{len(same)} unchanged rows keep the head's line, so the tables stay an exact superset; "
       f"{len(reverts)} rows HELD BACK because the rebuild would have changed them")
+for f, c in pairs_restored.items():
+    print(f"  {f}: {c['from_head']} pairs naming a held-back row come from the head; "
+          f"{c['rebuilt_dropped']} rebuilt pairs naming one are dropped")
 by_reason = collections.Counter(r for _, r in let_through)
 for reason, n in by_reason.most_common():
     print(f"  allowed {n:4d} rows, by {reason}")

@@ -1091,3 +1091,18 @@ Their 90 tagAligns are in the Nibi nearline tars onion-work__000/003/004 (2026-1
 Decision (mine): the rebuild does not wait for a tape restore; those 25 ablation rows are
 dropped this pass, as the 20 before. Run 1 outputs are in t434_rebuild_v2/run1_aside/.
 Run 2: Fir 12230760.
+
+## 2026-12-21 16:00: run 2 (Fir 12230760) and the pairs hold-back
+Run 2 named the tables eic_v1_7_acc34of34 (2,771 rows; head 2,683, gained 88, missing 0), and the
+average gate passed. check_dataset failed with 3,330 violations:
+- 2,176: arms whose halves do not derive from the parent split. This is pre-existing: the head
+  against itself gives 2,161.
+- 1,154: rows of the head changed or missing. measurements.tsv accounts for 1,124 of them, all
+  allowed (852 D260, 8 D260/D265, 264 processing audit). 28 are ENCSR539TKY pairs. 2 are the
+  covariate vocabularies `pipeline` and `pipeline_version`: the fetched DNase rows add
+  "DNase-seq pipeline" and "3.0.0-alpha.2", which sort before the head's values, so the head's
+  vocabulary is no longer a prefix.
+Fix (mine): restore_head_rows.py now keeps the head's pairs for every held-back measurement, in
+pairs.tsv and pairs_shared_reads.tsv. The rebuild re-derived those pairs from the reverted source;
+26 ENCSR539TKY view pairs had moved into pairs_shared_reads. The vocabulary order is left to the
+coordinator. Run 3 (stages 5b-11): Fir 12245050; run 2 outputs are in run2_aside/.
