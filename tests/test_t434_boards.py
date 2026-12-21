@@ -107,7 +107,7 @@ def position(root: Path, capsys, *args: str) -> tuple[int, list[str]]:
 def test_four_regimes_and_the_old_two_untouched() -> None:
     boards = lb.load_boards(REPO / "leaderboard")
     assert set(boards["boards"]) == {"eic.19", "eic.pilot"}
-    assert set(lb.schema_boards(boards)) == {"icc.p256", "eic.challenge"}
+    assert set(lb.schema_boards(boards)) == {"icc.p256", "icc.p256.v1_7", "eic.challenge"}
     for b in boards["boards"].values():
         assert b["row_schema"] == "candi_bench"
     compiled = lb.compile_leaderboard(REPO / "leaderboard")
@@ -145,6 +145,48 @@ def test_icc_row_round_trips_and_check_passes(root: Path) -> None:
 def test_icc_row_with_a_wrong_eval_set_hash_is_refused(root: Path) -> None:
     with pytest.raises(SystemExit, match="eval-set hash"):
         add(root, "icc.p256", icc_row(0.5, evalset="0" * 64), "miniCANDI")
+
+
+# icc.p256.v1_7: the same board on tables eic_v1_7_acc34of34 (t434 final). Each version takes
+# only rows scored on its own eval set and tables; the old version's gate is unchanged.
+ICC17 = BOARDS["schema_boards"]["icc.p256.v1_7"]
+
+
+def icc17_row() -> dict:
+    row = icc_row(0.5)
+    row["provenance"].update(evalset_sha256=ICC17["frozen"]["regime_sha256"],
+                             tables_sha256=ICC17["frozen"]["store_manifest_hash"])
+    return row
+
+
+def test_icc_v1_7_differs_from_the_old_version_in_its_eval_set_only() -> None:
+    assert ICC17["frozen"]["regime_sha256"] != ICC["frozen"]["regime_sha256"]
+    assert ICC17["frozen"]["store_manifest_hash"] != ICC["frozen"]["store_manifest_hash"]
+    same = ("row_schema", "truths", "scopes", "kinds", "noise_floor")
+    assert {k: ICC17[k] for k in same} == {k: ICC[k] for k in same}
+    assert set(ICC17["panels"]) == set(ICC["panels"])
+    assert ICC17["regime_id"] == "icc.p256.v1_7" and "eic_v1_7_acc34of34" in ICC17["eval_set"]["id"]
+
+
+def test_icc_v1_7_takes_its_own_rows_and_refuses_the_old_version_s(root: Path) -> None:
+    add(root, "icc.p256.v1_7", icc17_row(), "miniCANDI")
+    p = root / "schema_rows" / "icc.p256.v1_7" / ICC_VIEW / "miniCANDI@v1.json"
+    row = json.loads(p.read_text(encoding="utf-8"))
+    assert row["address"] == {"regime": "icc.p256.v1_7", "truth": "store", "panel": "V_confirm",
+                              "scope": "p256_same_view"}
+    with pytest.raises(SystemExit, match="eval-set hash"):
+        add(root, "icc.p256.v1_7", icc_row(0.5), "old-tables-row")
+    assert lb.main(["--root", str(root), "check"]) == 0
+
+
+def test_icc_old_version_refuses_a_v1_7_row_and_holds_no_v1_7_row(root: Path) -> None:
+    with pytest.raises(SystemExit, match="eval-set hash"):
+        add(root, "icc.p256", icc17_row(), "miniCANDI")
+    add(root, "icc.p256", icc_row(0.5), "miniCANDI")
+    add(root, "icc.p256.v1_7", icc17_row(), "miniCANDI")
+    compiled = lb.compile_schema_boards(root)["boards"]
+    for bid in ("icc.p256", "icc.p256.v1_7"):       # one row each: the versions never mix
+        assert [r["id"] for r in compiled[bid]["views"][ICC_VIEW]["rows"]] == ["miniCANDI@v1"]
 
 
 def test_icc_count_crps_without_its_split_is_refused(root: Path) -> None:
@@ -278,7 +320,7 @@ def test_schema_rows_leave_leaderboard_json_byte_identical(root: Path, tmp_path:
     assert sorted(q.name for q in (tmp_path / "b").iterdir()) == sorted(
         q.name for q in (tmp_path / "a").iterdir())
     sb = lb.compile_schema_boards(root)
-    assert set(sb["boards"]) == {"icc.p256", "eic.challenge"}
+    assert set(sb["boards"]) == {"icc.p256", "icc.p256.v1_7", "eic.challenge"}
 
 
 def test_the_bench_path_still_requires_its_address_flags(root: Path) -> None:

@@ -54,6 +54,48 @@ def test_icc_refuses_mixed_seeds(tmp_path):
         BR.build_icc([_scores("mm_head")[1], bad], "m", "model")
 
 
+def _v17_hashes():
+    fz = BR.board_spec(BR.ICC_BOARD_V1_7)["frozen"]
+    return {"evalset_sha256": fz["regime_sha256"], "tables_sha256": fz["store_manifest_hash"]}
+
+
+def test_icc_board_default_is_the_old_version():
+    """No --board: the row is gated against icc.p256, as before the new version existed."""
+    assert BR.ICC_BOARD == "icc.p256"
+    assert BR.icc_boards() == ["icc.p256", "icc.p256.v1_7"]
+    row = BR.build_icc(_scores("mm_head"), "m", "model")
+    assert row == BR.build_icc(_scores("mm_head"), "m", "model", board="icc.p256")
+    assert row["provenance"]["evalset_sha256"].startswith("4ece1ab3")
+
+
+def test_icc_v1_7_board_takes_scores_of_the_new_tables(tmp_path):
+    row = BR.build_icc([_tmp_score(tmp_path, **_v17_hashes())], "m", "model",
+                       board=BR.ICC_BOARD_V1_7)
+    assert row["provenance"]["evalset_sha256"].startswith("f2b197f2")
+    assert row["provenance"]["tables_sha256"].startswith("00b1d61e")
+    assert set(row["metrics"]) == set(BR.icc_keys()) and row["n_seeds"] == 1
+
+
+def test_icc_versions_refuse_each_other_s_scores(tmp_path):
+    with pytest.raises(SystemExit, match="eval-set hash"):      # new scores, old board
+        BR.build_icc([_tmp_score(tmp_path, **_v17_hashes())], "m", "model")
+    with pytest.raises(SystemExit, match="eval-set hash"):      # old scores, new board
+        BR.build_icc(_scores("mm_head"), "m", "model", board=BR.ICC_BOARD_V1_7)
+    with pytest.raises(SystemExit, match="not an icc_v1 board"):
+        BR.build_icc(_scores("mm_head"), "m", "model", board="eic.challenge")
+
+
+def test_icc_cli_board_flag(tmp_path):
+    s = _tmp_score(tmp_path, **_v17_hashes())
+    out = tmp_path / "row.json"
+    assert BR.main(["icc", "--scores", str(s), "--method", "m", "--kind", "model",
+                    "--board", BR.ICC_BOARD_V1_7, "--out", str(out)]) == 0
+    assert json.loads(out.read_text())["provenance"]["tables_sha256"].startswith("00b1d61e")
+    with pytest.raises(SystemExit, match="eval-set hash"):
+        BR.main(["icc", "--scores", str(s), "--method", "m", "--kind", "model",
+                 "--out", str(out)])
+
+
 def test_icc_one_seed_has_null_sd(tmp_path):
     row = BR.build_icc([_tmp_score(tmp_path)], "m", "rival")
     assert row["n_seeds"] == 1

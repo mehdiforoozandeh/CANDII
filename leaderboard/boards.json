@@ -341,6 +341,34 @@
       "caveat_heads": ["Rivals carry the depth-only reference in the correction columns."],
       "pending": []
     },
+    "icc.p256.v1_7": {
+      "label": "icc.p256.v1_7",
+      "subtitle": "imputation, correction, calibration on the 256-region confirmation set of the complete EIC dataset (tables eic_v1_7_acc34of34)",
+      "regime_id": "icc.p256.v1_7",
+      "row_schema": "icc_v1",
+      "eli5": "The same board as icc.p256, rebuilt on the complete EIC dataset: the same scorer, the same 15 keys and the same 256-region rule, on the eval set of tables eic_v1_7_acc34of34. A row here and a row of icc.p256 were scored on different tables and are not comparable.",
+      "truths": ["store"],
+      "panels": {"V_confirm": {"label": "V_confirm", "eli5": "The imputation targets and correction pairs of the eic_v1_7_acc34of34 eval set. It lists 74 imputation targets, 1,588 correction pairs and 3,687 replicate pairs; the scorer's scorable rule decides which of them enter a metric."}},
+      "scopes": {"p256_same_view": {"label": "p256 same view", "eli5": "The 256 confirmation regions, scored in the same-view pass: a target is predicted with its own processing view as input context."}},
+      "kinds": ["model", "ablation", "rival"],
+      "eval_set": {"id": "eic_v1_7_acc34of34 evalset.json", "evalset": "Fir /scratch/mforooz/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json", "tables": "Fir /scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34", "metrics": "the 15 keys of cruxvault/results/t408/summarize.py METRICS", "scorer": "tools/onion_eval (same-view pass)"},
+      "frozen": {
+        "store_manifest_hash": "00b1d61e53d75f2a874d32907cffdfdcc5cdf0aa5e318157d265b10d2a4f7f60",
+        "regime_sha256": "f2b197f2008284b0c2777db17a1bbe3e360f4dc147ff8c2f5e1a2cf97d2db282",
+        "frozen_note": "2026-12-21 (t434 final, D270): store_manifest_hash is the tables hash (`tables_sha256`, the key of that name in the eval set, which the scorer checks against minicandi.dataset.tables_sha256 of the tables) and regime_sha256 the eval-set hash (`evalset_sha256`, sha256sum of evalset.json), both read on Fir on 2026-12-21. A row whose provenance names another hash is refused."
+      },
+      "noise_floor": {
+        "measured": true,
+        "rule": "pairwise_2x_larger_seed_sd",
+        "note": "Two rows tie on a metric when their gap is at most 2 x the larger of their two seed SDs. A one-seed row (a rival) takes the other row's SD; two one-seed rows tie only when equal."
+      },
+      "caveats": [
+        "A rival's correction columns are the scorer's depth-only scaling reference, labeled no correction; a rival does not correct.",
+        "No row of icc.p256 (tables eic_v1_3) is carried over: a method appears here only after it is scored again on this eval set."
+      ],
+      "caveat_heads": ["Rivals carry the depth-only reference in the correction columns.", "Rows of icc.p256 are not comparable with rows here."],
+      "pending": []
+    },
     "eic.challenge": {
       "label": "eic.challenge",
       "subtitle": "positions under the 2019 organizers' ranking statistic",

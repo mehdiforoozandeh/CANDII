@@ -1,0 +1,109 @@
+#!/bin/bash
+# t434 FINAL validation-board job body: recipe v2 on the final train-only models (tables
+# eic_v1_7_acc34of34). Runs ON Fir; submitted only by slurm/t434/submit_finalboard.sh, which copies
+# this file to /scratch/mforooz/t434/final/jobs (Fir /project is at its file limit, so no new kit).
+# The python code is the frozen kit's (T434AUDITFIX: tools/t434/core.py, recipe.py and the frozen
+# scorer path are the branch's, checked by md5 on 2026-12-21). Every path is an argument: this
+# body holds no table, store or run name. It replaces cruxvault/results/t434/valboard/
+# valboard_job.sh, which hard-codes tables eic_v1_3, recipe v1 and its leave-one-cell-out fits.
+#
+#   finalboard_job.sh core <kit> <run dir> <targets.tsv> <store> <tables> <evalset>
+#       array task i = row i of targets.tsv: `tools.t434.core predict --split val --chroms all`
+#       (the command of slurm/t434/core_job.sh predict). The call is tried up to 3 times, 90 s
+#       apart: a finished chromosome is never recomputed, so a retry only adds what is missing.
+#   finalboard_job.sh entry <kit> <entry dir> <store view> <fused store> <targets.tsv> <tables> \
+#                           <avg control h5> <recipe sha256>
+#       array task i = row i of targets.tsv: `recipe materialize --truth validation` of
+#       cruxvault/results/t434/recipe/recipe_v2.json (refused unless its sha256 is the one given)
+#       on the fused genome-wide core, then the frozen scorer's score_entry.score on the validation
+#       board -> <entry>/raw/<track>/<track>.npy, <entry>/scores/validation_<track>.tsv.
+#       Recipe v2 fits nothing, so there is no fits argument. A scored track is skipped.
+#   finalboard_job.sh collect <kit> <entry dir> <n tracks>
+#       refuses unless <entry>/scores holds exactly <n tracks> score files (a partial board counts
+#       every missing experiment as the worst rank, so it is never written); then
+#       score_entry collect --board validation -> <entry>/board_validation.tsv, SUMMARY.md
+#SBATCH --account=def-maxwl
+#SBATCH --gres=none
+set -euo pipefail
+MODE=${1:?mode core|entry|collect}
+KIT=${2:?kit}
+TASK=${SLURM_ARRAY_TASK_ID:-0}
+RECIPE=cruxvault/results/t434/recipe/recipe_v2.json
+echo "=== t434 final board $MODE job ${SLURM_JOB_ID:-local} task $TASK host=$(hostname) $(date -u)"
+scorer_env() {         # as valboard_job.sh scorer_env: python 3.11 scipy-stack, h5py; no torch
+  set +eu
+  source /etc/profile >/dev/null 2>&1
+  module load StdEnv/2023 python/3.11 scipy-stack || exit 3
+  set -eu
+  export PYTHONUNBUFFERED=1 OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}" EIC_CLUSTER=fir
+  virtualenv -q --no-download --system-site-packages "$SLURM_TMPDIR/venv_scorer"
+  source "$SLURM_TMPDIR/venv_scorer/bin/activate"
+  pip install -q --no-index h5py
+  cd "$KIT"
+  export PYTHONPATH="$KIT/src:$KIT"
+}
+kit_env() {            # as slurm/t434/core_job.sh kit_env: the venv is on node-local disk
+  set +u; module load python/3.10.13; set -u
+  virtualenv -q --no-download "$SLURM_TMPDIR/venv_kit"
+  source "$SLURM_TMPDIR/venv_kit/bin/activate"
+  pip install -q --no-index --upgrade pip
+  pip install -q --no-index -r "$KIT/requirements-fir.txt"
+  pip install -q --no-index --find-links "$KIT/wheels" -r "$KIT/requirements-pypi.txt"
+  cd "$KIT"
+  source "$KIT/slurm/_kit_pin.sh"
+  export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}"
+}
+SE_MAIN='import sys
+from tools.t406 import conversion as CV
+SE = CV.frozen()[0]
+sys.exit(SE.main(sys.argv[1:]))'
+case "$MODE" in
+  core)
+    RUN=${3:?run dir}; TG=${4:?targets}; STORE=${5:?store}; TABLES=${6:?tables}; EV=${7:?evalset}
+    [ -e "$RUN/DONE" ] && [ -s "$RUN/ckpt.pt" ] || { echo "$RUN: no DONE or no ckpt.pt (training not finished)" >&2; exit 2; }
+    kit_env
+    ok=0
+    for try in 1 2 3; do
+      if python -m tools.t434.core predict --kit "$KIT" --run "$RUN" --tables "$TABLES" \
+           --evalset "$EV" --split val --targets "$TG" --task-id "$TASK" --chroms all \
+           --out "$STORE"; then ok=1; break; fi
+      echo "core predict try $try failed $(date -u)"
+      [ "$try" = 3 ] || sleep 90
+    done
+    [ "$ok" = 1 ] || { echo "core predict failed 3 times" >&2; exit 1; } ;;
+  entry)
+    OUT=${3:?entry dir}; VIEW=${4:?store view}; FUSED=${5:?fused store}; TG=${6:?targets}
+    TABLES=${7:?tables}; AVGCTL=${8:?avg control}; WANT=${9:?recipe sha256}
+    scorer_env
+    got=$(sha256sum "$RECIPE" | cut -d' ' -f1)
+    [ "$got" = "$WANT" ] || { echo "$KIT/$RECIPE sha256 $got is not $WANT" >&2; exit 2; }
+    TRACK=$(awk -F'\t' -v i="$TASK" 'NR == 1 {for (k = 1; k <= NF; k++) if ($k == "track") c = k}
+                                     NR == i + 2 {print $c}' "$TG")
+    [ -n "$TRACK" ] || { echo "task $TASK: no row in $TG"; exit 0; }
+    if [ -s "$OUT/scores/validation_$TRACK.tsv" ]; then echo "skip: $TRACK scored"; exit 0; fi
+    t0=$(date +%s)
+    python -m tools.t434.recipe materialize --recipe "$RECIPE" \
+      --store "$VIEW" --fused-store "$FUSED" --targets "$TG" --task-id "$TASK" \
+      --truth validation --tables "$TABLES" --avg-ctl "$AVGCTL" --chroms all --out "$OUT"
+    t1=$(date +%s)
+    python - "$OUT" "$TRACK" <<'PY'
+import sys
+from pathlib import Path
+from tools.t406 import conversion as CV
+SE = CV.frozen()[0]
+out, track = Path(sys.argv[1]), sys.argv[2]
+SE.score(out, "validation", track, out / "raw" / track / f"{track}.npy")
+PY
+    echo "TIMING materialize_s=$((t1 - t0)) score_s=$(($(date +%s) - t1))"
+    echo "final board entry scored $TRACK" ;;
+  collect)
+    OUT=${3:?entry dir}; NT=${4:?n tracks}
+    scorer_env
+    n=$(ls "$OUT"/scores/validation_C*M*.tsv 2>/dev/null | wc -l)
+    echo "scores: $n of $NT"
+    [ "$n" -eq "$NT" ] || { echo "refused: $n of $NT tracks scored; no partial board is written" >&2; exit 1; }
+    python -c "$SE_MAIN" collect --out "$OUT" --board validation
+    awk -F'\t' 'NR == 1 || /leaderboard_position/' "$OUT/board_validation.tsv" | head -5 ;;
+  *) echo "mode must be core, entry or collect" >&2; exit 2 ;;
+esac
+echo "=== done $(date -u)"

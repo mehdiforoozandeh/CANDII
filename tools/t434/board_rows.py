@@ -3,7 +3,7 @@
 Every value in a row is read from a file the row's `provenance` names; nothing is typed in.
 
     P -m tools.t434.board_rows icc --scores s0.json [s1.json s2.json] --method M \
-        --kind model|ablation|rival [--family F] [--label L] --out row.json
+        --kind model|ablation|rival [--family F] [--label L] [--board B] --out row.json
     P -m tools.t434.board_rows eic --view validation|moesm2|moesm4 --board-stats board_stats.tsv \
         --board-tsv board_<view>.tsv --published <table.csv> --method M [--look ID] [--label L] \
         --out row.json
@@ -14,6 +14,9 @@ Every value in a row is read from a file the row's `provenance` names; nothing i
            each value is the scorer's `macro`, the counts_log1p block's macro for the two specific
            metrics, and correction_crps_model_scale_error = macro(correction_crps_model) -
            macro(correction_crps_model_oracle_scaled)); mean and sample SD over seeds.
+           --board names the icc_v1 board the row is built for (default icc.p256, tables
+           eic_v1_3; icc.p256.v1_7 is the same board on tables eic_v1_7_acc34of34). The scores
+           must carry that board's frozen eval-set and tables hashes; another board's are refused.
 `eic`      one of our earlier challenge entries, from the board files its scoring wrote:
            validation: board_validation.tsv (score_entry.collect_validation) holds the
            leaderboard_position row and the per-experiment rows; blind: board_stats.tsv
@@ -61,6 +64,7 @@ if str(TOOLS) not in sys.path:
 import leaderboard as LB  # noqa: E402
 
 ICC_BOARD = "icc.p256"
+ICC_BOARD_V1_7 = "icc.p256.v1_7"   # the complete EIC dataset, tables eic_v1_7_acc34of34 (D270)
 EIC_BOARD = "eic.challenge"
 BOARD_STATS_PY = REPO / "tools/t399/board_stats.py"
 LOOKS_TSV = REPO / "cruxvault/results/t434/prereg/LOOKS.tsv"
@@ -133,9 +137,18 @@ def manifest_sha(path: Path) -> Optional[str]:
     return None
 
 
+def icc_boards() -> List[str]:
+    """Every schema board that takes icc_v1 rows (one per tables version)."""
+    boards = LB.load_json(LB.DEFAULT_ROOT / "boards.json")
+    return sorted(b for b, s in LB.schema_boards(boards).items()
+                  if s["row_schema"] == LB.ROW_SCHEMA_ICC)
+
+
 def build_icc(scores: Sequence[Path], method: str, kind: str, family: Optional[str] = None,
-              label: Optional[str] = None) -> Dict[str, Any]:
-    spec = board_spec(ICC_BOARD)
+              label: Optional[str] = None, board: str = ICC_BOARD) -> Dict[str, Any]:
+    if board not in icc_boards():
+        raise RowError(f"`{board}` is not an icc_v1 board ({', '.join(icc_boards())})")
+    spec = board_spec(board)
     frozen = spec["frozen"]
     S = [LB.load_json(Path(p)) for p in scores]
     ev = {s.get("evalset_sha256") for s in S}
@@ -144,9 +157,11 @@ def build_icc(scores: Sequence[Path], method: str, kind: str, family: Optional[s
         raise RowError(f"the seeds were scored on more than one eval set or tables: {ev} {tb}")
     ev, tb = ev.pop(), tb.pop()
     if ev != frozen["regime_sha256"]:
-        raise RowError(f"eval-set hash {ev} is not the board's frozen {frozen['regime_sha256']}")
+        raise RowError(f"eval-set hash {ev} is not board `{board}`'s frozen "
+                       f"{frozen['regime_sha256']}")
     if tb != frozen["store_manifest_hash"]:
-        raise RowError(f"tables hash {tb} is not the board's frozen {frozen['store_manifest_hash']}")
+        raise RowError(f"tables hash {tb} is not board `{board}`'s frozen "
+                       f"{frozen['store_manifest_hash']}")
     for s, p in zip(S, scores):
         if s.get("predictor", "model") != "model" and kind != "rival":
             raise RowError(f"{p} scores predictor `{s.get('predictor')}`")
@@ -476,6 +491,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     i.add_argument("--kind", choices=LB.ICC_KINDS, required=True)
     i.add_argument("--family")
     i.add_argument("--label")
+    i.add_argument("--board", default=ICC_BOARD,
+                   help=f"the icc_v1 board the row is for (default {ICC_BOARD}; "
+                        f"{ICC_BOARD_V1_7} for tables eic_v1_7_acc34of34)")
     i.add_argument("--out", required=True)
     e = sub.add_parser("eic")
     e.add_argument("--view", required=True, choices=sorted(PUBLISHED_NAME))
@@ -499,7 +517,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if a.cmd == "icc":
         if a.kind == "ablation" and not a.family:
             p.error("an ablation names --family")
-        row = build_icc([Path(s) for s in a.scores], a.method, a.kind, a.family, a.label)
+        row = build_icc([Path(s) for s in a.scores], a.method, a.kind, a.family, a.label,
+                        a.board)
         Path(a.out).write_text(LB.dump_json(row))
     elif a.cmd == "eic":
         row = build_eic(a.view, Path(a.board_stats), Path(a.board_tsv), Path(a.published),
