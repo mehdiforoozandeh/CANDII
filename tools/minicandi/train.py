@@ -100,6 +100,10 @@ window (`OnionDataset.exclude_windows`). Every k-th log line (and the last) carr
 weighted by loss-mask bins, with the torch RNG forked. The exclusion changes the training stream
 (rejected starts are drawn again), not the model; run.json gains `heldout`. Not combined with
 `exclude_regions` or `train_regions`.
+
+Weight averages (config key `weight_average`, default absent = off; t434 next/single): see
+`weight_average.py`. Exponential moving averages, a uniform tail average and snapshots of the
+weights are written to `<out>/avg/<name>/ckpt.pt`; the training itself is unchanged.
 """
 from __future__ import annotations
 
@@ -127,6 +131,7 @@ from minicandi.dataset import OnionDataset, tables_sha256  # noqa: E402
 from minicandi.losses import check_config as check_loss_config  # noqa: E402
 from minicandi.losses import total_loss  # noqa: E402
 from minicandi.registry import CKPT_NAME, build_model  # noqa: E402
+from minicandi.weight_average import WeightAverager  # noqa: E402
 
 DEFAULTS = {"context_bins": 1024, "batch_size": 8, "lr": 1e-3, "param_budget": 1.0e6,
             "scramble_covariates": False}
@@ -584,6 +589,7 @@ def train(config: dict, tables, seed: int, out, device: str = "cpu",
                             weight_decay=rc["weight_decay"])
     data_rng = np.random.default_rng([seed, 1])
     scr_gen = torch.Generator().manual_seed(seed)
+    wavg = WeightAverager(cfg["weight_average"], total_steps) if cfg.get("weight_average") else None
     region = ds.region_record()                      # interface I; {} without its keys
     strata: dict = {}
     excl: dict = {}                                  # exclude_regions: rejections and windows
@@ -615,6 +621,8 @@ def train(config: dict, tables, seed: int, out, device: str = "cpu",
         excl = dict(st.get("exclude_counts", {}))
         if cell_windows is not None:
             cell_windows = dict(st.get("cell_id_windows", {}))
+        if wavg is not None:
+            wavg.load(st["weight_average"])
         prev = json.loads((out / "run.json").read_text(encoding="utf-8")) \
             if (out / "run.json").is_file() else {}
         for k in ("train_regions_sha256", "exclude_regions_sha256"):
@@ -704,6 +712,7 @@ def train(config: dict, tables, seed: int, out, device: str = "cpu",
                "wall_seconds": wall0 + (time.time() - t0), "flops_per_window": fpw,
                "flops_per_window_forward": fpw_fwd, "n_resumes": n_resumes,
                **({"workers": workers} if workers else {}),
+               **({"weight_average": wavg.state()} if wavg is not None else {}),
                **({"windows_per_stratum": dict(strata)} if strata else {}),
                **({"exclude_counts": dict(excl)} if excl else {}),
                **({"cell_id_windows": dict(cell_windows)} if cell_windows is not None else {})},
@@ -711,6 +720,13 @@ def train(config: dict, tables, seed: int, out, device: str = "cpu",
         info = summary(done, last)
         _write_json(info, out / "run.json")
         return info
+
+    def save_average(name: str, floats) -> None:
+        d = out / "avg" / name
+        d.mkdir(parents=True, exist_ok=True)
+        ck = C.make_ckpt(model, cfg, windows, tsha, sha)
+        ck["state_dict"] = WeightAverager.merged(model, floats)
+        _save(ck, d / CKPT_NAME)
 
     if cell_windows is not None and not resumed:      # close-out A6: the audit's reference
         _save_initial_cell_embedding(model, seed, out)
@@ -748,6 +764,9 @@ def train(config: dict, tables, seed: int, out, device: str = "cpu",
         opt.step()
         step += 1
         windows += batch["x_counts"].shape[0]
+        if wavg is not None:
+            for name in wavg.update(model, step):
+                save_average(name, None)
         last = {"last_train_loss": float(loss.item())}
         if step % log_every == 0 or step == 1 or windows >= budget:
             rec = {"step": step, "windows_seen": windows, "training_flops": _tflops(windows, fpw),
@@ -779,6 +798,9 @@ def train(config: dict, tables, seed: int, out, device: str = "cpu",
     if capped:
         last = {**last, "capped": True, "max_windows": int(max_windows)}
     info = checkpoint(done, last)
+    if wavg is not None and done:
+        for name, floats in wavg.averaged().items():
+            save_average(name, floats)
     log.close()
     if done:
         (out / "DONE").write_text(f"{windows}\n", encoding="utf-8")
