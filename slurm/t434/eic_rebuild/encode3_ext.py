@@ -18,6 +18,10 @@ Rules (logged in eic_verify/RECOUNT_ENCODE3.md):
   * its pooled rows (base and the derived views that keep the base value): ENCODE3 pooled value;
   * its replicate rows: that replicate's ENCODE3 value, else the ENCODE3 pooled value; a published
     value of 0 (ENCSR347DAG rep1, a failed estimate) counts as no value;
+  * an experiment whose rows are built from one replicate alone (ONE_REPLICATE, D263): its
+    pooled rows take that replicate's ENCODE3 value, because the counts come from that
+    replicate's alignment, and the organizers' pooled value is the mean over the replicates
+    used; the controls' mean is recomputed with it;
   * the run arms crop36, crop50 and se keep their own estimate: they are separate pipeline runs
     on different reads, and no published value describes them;
   * controls: the documented rule, recomputed. A control row whose source is control_mean takes
@@ -32,6 +36,8 @@ from pathlib import Path
 TABLES, FVE, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 OUT.mkdir(parents=True, exist_ok=True)
 RUN_ARMS_OWN = ("crop36", "crop50", "se")
+# D263 (2026-12-21): C25M22 is replicate 1 alone, and its rows are built from replicate 1's reads
+ONE_REPLICATE = {"ENCSR539TKY": 1}
 
 
 def read(p):
@@ -59,6 +65,9 @@ for mid, r in fve.items():
     e3, e4 = f(r["encode3"]), f(r["encode4"])
     if r["unit"] == "pooled" and e3 is not None and e4 is not None and abs(e4 - e3) > 5:
         e3_pooled[r["experiment"]] = int(round(e3))
+        if r["experiment"] in ONE_REPLICATE:
+            reps = json.loads(r["encode3_reps"])
+            e3_pooled[r["experiment"]] = int(round(reps[ONE_REPLICATE[r["experiment"]] - 1]))
 for mid, r in fve.items():
     if r["layer"] == "uniform" and r["unit"].startswith("br") and r["experiment"] in e3_pooled:
         if f(r["encode3"]) is not None and f(r["encode3"]) > 0:  # a published 0 is a failed estimate
@@ -72,7 +81,8 @@ for mid, m in meas.items():
     if arm in RUN_ARMS_OWN:
         continue
     if m["unit"] == "pooled":
-        v, kind = e3_pooled[exp], "encode3_published_pooled"
+        v, kind = e3_pooled[exp], ("encode3_published_replicate_alone" if exp in ONE_REPLICATE
+                                   else "encode3_published_pooled")
     else:
         unit = m["unit"].split(".")[0]
         v, kind = (e3_rep[(exp, unit)], "encode3_published_replicate") if (exp, unit) in e3_rep \
