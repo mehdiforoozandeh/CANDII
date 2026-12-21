@@ -1,0 +1,7 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_gaze_extract	fir	12328643		12	1:00:00	12	2026-12-21T22:08:43Z
+t434_gaze_marg	fir	12328676		12	2:00:00	24	2026-12-21T22:08:58Z
+t434_gaze_reps	fir	12328692		12	1:00:00	12	2026-12-21T22:09:05Z
+t434_gaze_xcell	fir	12328708		12	2:00:00	24	2026-12-21T22:09:12Z
+t434_gaze_xassay	fir	12328715		12	2:00:00	24	2026-12-21T22:09:20Z
+t434_gaze_arms	fir	12328732		12	1:00:00	12	2026-12-21T22:09:28Z
