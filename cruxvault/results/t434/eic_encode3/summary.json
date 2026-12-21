@@ -1,0 +1,11 @@
+{
+ "experiments_affected": 92,
+ "experiments_in_tables": 123,
+ "rows_changed": 870,
+ "rows_already_equal": 33,
+ "by_kind": {
+  "encode3_published_replicate": 114,
+  "encode3_published_pooled": 552,
+  "control_mean_encode3": 204
+ }
+}
