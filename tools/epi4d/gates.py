@@ -484,9 +484,12 @@ def reproduction(m: dict, cfg: dict, meta: dict, runner=None) -> dict:
     gb = G / "gate_b"
     gb.mkdir(exist_ok=True)
     bdg = gb / "base_treat_pileup.bdg"
-    if not bdg.exists():
+    done = gb / "base_treat_pileup.bdg.done"  # a job killed mid-write leaves a truncated bedGraph
+    if not (bdg.exists() and done.exists()):
+        bdg.unlink(missing_ok=True)
         run(pileup_command(meta["views"]["base"], shift, extsize, gb), step="macs2_pileup",
             cwd=gb, image=True)
+        done.touch()
     res_b = gate_b(base_h5, bdg)
     # gate (a)
     assay = m.get("assay", "")

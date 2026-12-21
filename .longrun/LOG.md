@@ -32,3 +32,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-21T11:22Z Nibi conversion cycle restarted after a 7 h gap; 959 tracks submitted; want_fill capped
 - 2026-12-21T11:41Z Solar mirror 4,940/4,940; ENCODE 64 MB/s buffer-bound, cap to 4.5 TB; FASTQ count 30 more workers with locks
 - 2026-12-21T20:05Z Resumed 20:00 UTC: TTS venvs packing; ENCODE 9.75 TB fetched, 11.7 TB queued, paused at the file rule; Globus pass 2 submitted; FASTQ 313 counted
+- 2026-12-21T20:13Z FASTQ: 20 count failures were truncated pileups; fixed and requeued
