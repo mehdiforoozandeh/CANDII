@@ -1171,3 +1171,17 @@ nodedup arms of ENCSR083STA, 184LMY, 489NAM and 521AIV are in the same archive (
 - Run 3's outputs moved to `$R/run3_aside/` (tables eic_v1_4fd onward, ext_v1_5*, the average, the eval set).
 - Chain rerun: Fir 12268280, t434_eic_rebuild_v2d, gate +72 CPU-h (14,888.8 of 28,000). It runs the new
   stage-6 ext check.
+
+## 2026-12-21 18:45: REBUILD v2d DONE, eic_v1_7_acc34of34, zero dropped rows (Fir 12268280)
+- Tables `/scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34/` (run 3's are in run3_aside/).
+  measurements.tsv sha256 ed7258e8..., ext.tsv 424a03e8..., pairs.tsv 0ebc5df8....
+- Stage 2 dropped 0 rows (drop_arms.txt is empty). All 45 restored ablation rows are in the tables.
+- Rows: 2,816 against the head's 2,683; gained 133 (124 DNase, 9 narrow histone), lost 0. Run 3 had 2,771.
+- Superset check: 0 head ids missing; 1,124 head measurement lines changed, all allowed (852 D260,
+  8 D260/D265, 264 audit); 0 pairs.tsv lines lost; withheld.tsv identical. The 2 other counted items are
+  the accepted vocabularies (pipeline, pipeline_version). 15 rows held back (ENCSR539TKY 6, ENCSR806XIU 9).
+- check_dataset FAIL 3,353 = 2,227 pre-existing halves condition (2,182 + the 45 restored ablation arms)
+  + 1,124 allowed rows + 2 vocabularies. Every other condition is 0. sha256 mismatches 0.
+- Stage-6 ext check: 2,816 rows of ext.tsv agree with their counts.h5 attributes, 0 do not.
+- GATE PASSED (head average reproduced bit for bit). Accessibility DNase train 34/34, val 3/3.
+  Primary views 817, 35,775,577,357 reads. Eval: imputation targets 74, correction pairs 1,588, replicate pairs 3,687.
