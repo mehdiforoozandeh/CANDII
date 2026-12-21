@@ -1074,3 +1074,6 @@ which no longer holds, and the table generator must reproduce the tables. Recoun
 Row 132 (ENCSR275ICP): 8 measurements synced to Fir by Globus b3689197 (40 files, 0 faults); 32 of 32 output files md5-equal to provenance.json on Fir. Row 113 (ENCSR921NMD, C24M02): views exit 0 (30867708_113); the whole-experiment verify failed only on the known se-arm FileNotFoundError; verify_new 30895828 submitted.
 
 Row 113 (ENCSR921NMD) LANDED: verify_new 30895828 8/8; Globus 14f4f449; 32/32 md5 on Fir.
+
+## 2026-12-21 12:35: every build landed
+Row 396 (ENCSR269SIA) verify_new 30899528: 8/8; row 280 (ENCSR191FOV, C02M02) verify_new 30899529: 5/5 (no mapq0, by ruling). Base 480,269,265 lines = 496,521,987 - 16,252,722 duplicates; nodedup 496,521,987. Both synced by Globus 85dc0f44 (65 files, 0 faults); 52 of 52 outputs md5-equal on Fir.
