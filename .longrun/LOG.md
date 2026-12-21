@@ -25,3 +25,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-20T23:36Z pilot passed, Fir conversion started; Nibi identity 230/230; class-rule ruling asked
 - 2026-12-21T01:17Z Globus store task SUCCEEDED; counts and bytes match; Solar encode/store removed (284 GB); held Solar mirror array 517671 cancelled; local mirror 1,247 of 4,940 ok, 4 fail
 - 2026-12-21T01:32Z Nibi conversion of Solar bigWigs started (test 30866252, main 30866304, cycle 30866307, nice 1000); first test track OK; projected route B finish about 15:30 UTC Dec 21
+- 2026-12-21T01:34Z route C batches scheduled after the cutoff: Fir 12132896, Nibi 30867306 (08:30 UTC Dec 22); dry run 1,028 Fir, 639 Nibi; Fir scratch 16 of 19 TiB
