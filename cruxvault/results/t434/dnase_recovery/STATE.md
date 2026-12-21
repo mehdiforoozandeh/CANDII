@@ -1020,3 +1020,5 @@ marking, counting non-duplicate records. Gate 18034.6 + 384 = 18418.6 of 28000.
 Resubmitted as 30870919 (30870905 cancelled while pending) so task (a) KEEPS its marked BAM as rep1.filtered.dupmarked_here.bam.
 
 Check (a) in 30870919 FAILED: Picard RevertOriginalBaseQualitiesAndAddMateCigar refused ENCFF730MFU with "Missing first read of pair" (the filtered file holds mates whose partner was removed). DECISION: rerun (a) as classic Picard MarkDuplicates on the coordinate-sorted file with the pipeline's read-name regex (job 30874812); it needs no mate cigar. If the marked copy becomes base's source, this marking step is a recorded known difference from the pipeline's MarkDuplicatesWithMateCigar.
+
+Row 56 views 30855814: the views step exited 0 (4 h 3 min, peak anon 17.4 GB, no OOM) and the six measurements exist; build_row's verify failed only on the se arm, whose read set was never on Nibi (same as C25M22). slurm/t434/verify_new.sh verifies the new measurements alone: job 30875838. The signal pass 30855817 runs next (afterany).
