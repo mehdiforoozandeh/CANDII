@@ -1077,3 +1077,17 @@ Row 113 (ENCSR921NMD) LANDED: verify_new 30895828 8/8; Globus 14f4f449; 32/32 md
 
 ## 2026-12-21 12:35: every build landed
 Row 396 (ENCSR269SIA) verify_new 30899528: 8/8; row 280 (ENCSR191FOV, C02M02) verify_new 30899529: 5/5 (no mapq0, by ruling). Base 480,269,265 lines = 496,521,987 - 16,252,722 duplicates; nodedup 496,521,987. Both synced by Globus 85dc0f44 (65 files, 0 faults); 52 of 52 outputs md5-equal on Fir.
+
+## 2026-12-21 15:00: rebuild run 1 (Fir 12209904) and run 2
+Run 1 finished (eic_v1_7_acc30of34) with two faults:
+- Stage 2 dropped 100 rows, because drop_list.py found no read halves on Fir. 20 rows are the
+  known unrecoverable ablation arms (ENCSR083STA, 184LMY, 489NAM, 521AIV). 80 rows are the new
+  accessibility rows, whose read halves live on Nibi only.
+- check_dataset could not find Nibi's ledger path; the chain now passes $R/eic/accession_ledger.tsv.
+Fix: extension counts for 55 of the 80 rows on Nibi (30905279, 55 of 55 gates), copied by Globus
+98e49826 into Fir's measurements_ext_audit (165 of 165 sha256 equal). The other 25 (depth, mapq0
+and nodedup of ENCSR000ENI, 000EQB, 000FEK, 620QNS, 731QLJ) have read halves on neither cluster.
+Their 90 tagAligns are in the Nibi nearline tars onion-work__000/003/004 (2026-11-17 archive).
+Decision (mine): the rebuild does not wait for a tape restore; those 25 ablation rows are
+dropped this pass, as the 20 before. Run 1 outputs are in t434_rebuild_v2/run1_aside/.
+Run 2: Fir 12230760.
