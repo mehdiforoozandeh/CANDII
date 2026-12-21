@@ -1006,3 +1006,13 @@ count, as the audit expected from the identical filter source.
   "8 measurements, 0 failing". On Fir the six replicate-1-only directories moved to
   `measurements_superseded/C25M22_replicate1_only/`; Globus task f122a1cb-fce5-11f1-be52-0effe8d0743d
   copies the eight.
+
+## 2026-12-21 05:40 UTC: C02M02 duplicate check before its base is built
+
+ENCFF730MFU holds NO duplicate flags: 0 of its first 3,000,000 records carry 0x400 (the 2018
+ENCSR921NMD filtered file flags 1,277,714 of its first 3 M; ENCSR437AYW's 3.0.0-alpha.2 file
+789,373). Our base drops 0x400 records, so if ENCFF730MFU still holds unflagged duplicates, a
+base built from it keeps them. DECISION: I cancelled the C02M02 views build 30870631 while it was
+still PENDING (it never started), so no base was built from an unchecked file. Job 30870905:
+(a) MarkDuplicates on ENCFF730MFU, (b) the merged parents through the full filter with duplicate
+marking, counting non-duplicate records. Gate 18034.6 + 384 = 18418.6 of 28000.
