@@ -8,6 +8,7 @@ scored on chr8 + chr21 (every 2nd valid bin). Feature groups:
   sa     the other assays of the same cell (its control included), same position
   sam    for each of those assays, its mean over the other cells
   sm     xc and sa smoothed with 125 bp and 1 kb boxes (context and denoised inputs)
+  gx     products: (cross-cell mean at 1 kb) x (each same-cell assay at 1 kb), a gate term
 Ladders: mean | xc | sa | xc+sa | xc+sa+sam | all. Also: the mean of the 5 nearest cells,
 nearest by the target assay itself (oracle) or by the cell's OTHER assays (usable in practice).
 Writes out/deep.json and cache/assay_sum.npy.
@@ -64,11 +65,13 @@ def one(ti):
     def add(x, name, smooth):
         feats.append((x[fi], x[te]))
         names.append(name)
+        s = None
         if smooth:
             for w in (5, 41):
                 s = uniform_filter1d(x, w, mode="constant")
                 feats.append((s[fi], s[te]))
                 names.append(f"{name}~{w}")
+        return s
 
     # same assay, other cells: mean and principal directions (cell weights from the 1 kb matrix)
     Ps = P[src][:, pfit]
@@ -103,7 +106,7 @@ def one(ti):
             mo += x / len(ko)
         if n_ in kt:
             mt += x / len(kt)
-    add(mean, "mean", True)
+    mean41 = add(mean, "mean", True)
     for k in range(U.shape[1]):
         add(Z[k], f"pc{k}", True)
     del Z
@@ -114,7 +117,9 @@ def one(ti):
     S, names_a, cnt = G["S"], G["assays"], G["cnt"]
     for r in sa_rows:
         x = t_of(r)
-        add(x, "sa:" + r["assay"], True)
+        s41 = add(x, "sa:" + r["assay"], True)
+        # product of the cross-cell mean and the same-cell assay (both at 1 kb): a gate
+        add(mean41 * s41, "gx:" + r["assay"], False)
         if r["assay"] in names_a and cnt[r["assay"]] > 1:
             ai = names_a.index(r["assay"])
             add((np.asarray(S[ai]) - x) / (cnt[r["assay"]] - 1), "sam:" + r["assay"], False)
@@ -150,7 +155,8 @@ def one(ti):
             "xc+sa+sam": lambda n: raw(n) and (isxc(n) or n[:3] in ("sa:", "sam")),
             "xc_smooth": lambda n: isxc(n),
             "sa_smooth": lambda n: n.startswith("sa:"),
-            "all": lambda n: not n.startswith("knn")}
+            "all": lambda n: not n.startswith("knn") and not n.startswith("gx:"),
+            "all+gate": lambda n: not n.startswith("knn")}
     yt = y[te]
     q99 = np.quantile(yt, 0.99)
     for k, sel in sets.items():
@@ -159,7 +165,7 @@ def one(ti):
             continue
         (cr, ms), cf = r
         rec[f"corr_{k}"], rec[f"mse_{k}"] = cr, ms
-        if k in ("mean", "xc+sa", "all"):
+        if k in ("mean", "xc+sa", "all", "all+gate"):
             pred = cf[:nf].astype(np.float32) @ A[:nf] + np.float32(cf[-1])
             se = (pred - yt) ** 2
             top = yt >= q99

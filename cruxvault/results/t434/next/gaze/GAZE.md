@@ -285,7 +285,40 @@ The variance of a window sum is therefore larger than Poisson by a constant fact
 
 ## Finding 11. A linear ladder toward the ceiling
 
-LADDER_PENDING
+![linear ladder](fig11_linear_ladder.png)
+
+**Observation.** Each of the 45 validation tracks, and every third training track left out (82 tracks), was predicted at 25 bp by least squares from training tracks only. The steps add feature groups. Median Pearson on chr8 + chr21:
+
+| predictor | validation (45) | left-out training (82) |
+|---|---|---|
+| mean of the other cells, same assay | 0.535 | 0.530 |
+| mean of the 5 nearest cells, found from the cell's other assays | 0.534 | 0.512 |
+| mean of the 5 nearest cells, found with the target itself (oracle) | 0.535 | 0.540 |
+| mean + 5 principal directions of the other cells | 0.579 | 0.572 |
+| the cell's other assays alone (same position) | 0.640 | 0.514 |
+| both | 0.702 | 0.640 |
+| + the cross-cell means of those other assays | 0.706 | 0.646 |
+| + copies of every input smoothed over 125 bp and 1 kb | 0.728 | 0.675 |
+| + products of the cross-cell mean and each same-cell assay (a gate) | 0.732 | 0.682 |
+| noise ceiling | 0.809 | 0.816 |
+
+- A linear model with about 200 features reaches 90% of the noise ceiling on the validation tracks (0.728 of 0.809) and 83% on left-out training tracks.
+- The share of the ceiling reached grows with the number of other assays measured in the cell: 0.81 with 1 to 3 assays (27 tracks), 0.85 with 4 to 9 (40 tracks), 0.93 with 10 or more (60 tracks).
+- The two sources add. Same assay in other cells: 0.58. Other assays in the same cell: 0.64 (validation). Together: 0.70. Neither replaces the other.
+- Nearest cells do not help. Five neighbors found from the cell's other assays score the same as the plain mean, or lower. Even the oracle choice gains nothing. The 5 neighbors found from other assays share 3 to 4 cells with the oracle 5, so the search works; the neighbors are simply not better than the mean.
+- Smoothed copies of the inputs add 0.026 to 0.029. For the same-cell assays alone the gain is larger: 0.640 to 0.682 on validation. Smoothing removes the input noise of Finding 4.
+- The gate products add 0.004 to 0.007. The reason: arcsinh is close to a logarithm at high counts, so a product of rates is already a sum in this space. The gating of Finding 12 is real, and a model that works in log-rate space already has it.
+- By assay (all tracks; full ladder without the gate, against the ceiling): DNase-seq 0.73 of 0.90, H3K4me3 0.64 of 0.75, H3K27ac 0.59 of 0.67, H3K4me1 0.71 of 0.88, H3K9ac 0.66 of 0.77, H3K4me2 0.79 of 0.88, H3K36me3 0.70 of 0.83, H3K27me3 0.55 of 0.73, H3K9me3 0.58 of 0.73.
+- For DNase-seq, H3K36me3, H3K27me3 and H3K9me3 the cell's other assays add 0.00 to 0.03 over the cross-cell part. For H3K9ac, H3K4me2, H2AFZ, H3K79me2 and H4K20me1 the cell's other assays are the stronger source.
+- What is left. MSE of the full ladder on validation: 0.175 against a floor of 0.136. Outside the top 1% of bins it is 0.17, near the floor. In the top 1% of bins it is 0.51 against a floor of 0.05, and the prediction is still 0.6 transform units too low there (1.2 for the plain mean).
+
+**How sure.** High for the ladder itself (127 tracks, held-out chromosomes, training inputs only). Moderate for "what is left", since the floor counts sampling noise only.
+
+**How the model could use this.**
+- The ladder is a baseline that any network must beat, and it is cheap: about 5 CPU-minutes for all 127 tracks. A network that scores below 0.73 on validation (in this transform) is not yet using what a linear model uses.
+- The remaining gap is small in the background and large at peaks. So the network's job is peak height and peak shape in the top few percent of bins. Capacity and loss weight should go there (Finding 6).
+- The network can start from the ladder: feed the cross-cell mean and directions as input channels (the "Average" channel is the first of these) and let the network predict a correction.
+- Drop the nearest-cell search. Keep the cell's other assays, at several scales.
 
 ---
 
@@ -315,14 +348,22 @@ LADDER_PENDING
 **How sure.** Moderate. The effect is large and consistent over assays, but the top-5% quota is a crude definition of "enriched", least suited to broad marks.
 
 **How the model could use this.**
-- The two sources combine as a product: a cross-cell prior that is switched on or off by a same-cell assay. A sum of the two (the linear ladder of Finding 11) cannot express it. Build it in: compute a gate in (0, 1) from the cell's own assays (pooled to 200 bp) and multiply the cross-cell prior track by it, before the decoder. In the cross-cell attention this is a query from the same-cell assays that scales the attended value.
+- The two sources combine as a product of rates: a cross-cell prior that is switched on or off by a same-cell assay. In log-rate space a product is a sum, and Finding 11 confirms it: explicit product features add only 0.004 to 0.007 Pearson to the linear ladder. So the model needs no special gate, provided the cross-cell prior and the cell's own assays meet in log-rate space (log or arcsinh inputs, a log link on the output). Check that the cross-cell channel enters the network in that form.
 - For the repressive and broad marks the gate must come from another source. The data shows none among the active marks. Their own long-range context (Finding 8) and the cell code (Finding 5) are what is left.
 
 ---
 
 ## The 5 most promising model changes, ranked
 
-RANK_PENDING
+Ranked by the size of the measured effect and by how directly the data supports the change.
+
+1. **Feed every input at several scales, and train with a coarse-scale loss.** Add the input counts summed over 200 bp, 1 kb and 5 kb as extra channels, and put real weight on the NB loss of 200 bp and 1 kb block sums (`tools/t434/coarse_loss.py`). Evidence: 30% of a histone track at 25 bp is noise and the noise is gone by 1 kb (Finding 4); cross-assay information is mostly at 1 kb and above (Finding 7); the signal is smooth over 100 bp (Finding 8); smoothed inputs add 0.03 to 0.04 Pearson even to a linear model (Finding 11).
+2. **Replace the nearest-cell input with a low-rank cell code over a per-assay basis.** Give the model, per assay, the cross-cell mean and 3 to 5 direction tracks, mixed by a learned cell code of 4 to 8 numbers. Evidence: the mean plus 3 directions matches the best mix of all cells (Finding 5); 5 nearest cells score no better than the plain mean, with either way of finding them (Finding 11). This removes the neighbor lookup at no loss, and the directions add 0.04 Pearson over the mean.
+3. **Spend the model on the top 20% of bins.** Sample or weight training windows toward bins where the cross-cell mean is high, and score peaks separately. Evidence: in the bottom 80% of bins every predictor is at the noise floor; after the full linear ladder the top 1% of bins still has 10 times the floor error and peaks are 0.6 units too low (Findings 6 and 11).
+4. **Count each read once in the likelihood, and split the dispersion.** Make the read-start head (`tools/minicandi/read_start.py`) the default, or divide the per-bin log-likelihood by fragment length / 25. Write the NB size as a per-assay constant (about 10 for histone marks) plus a small per-bin term for the model's own uncertainty. Evidence: each read is counted 5 to 9 times (Finding 2); between replicates the noise is Poisson at low counts with a constant size near 10 (Finding 3). This mainly improves calibration (the q79 question), less the mean.
+5. **Treat covariates by their measured size.** Depth is an exact multiplier on the mean. Read length, run type and duplicate removal change a track by less than its noise and need little capacity; duplicate removal stays a closed-form saturation. The lab changes the shape of a track and must condition the trunk, not only the ends; test it with a lab-scramble evaluation. Evidence: Findings 1 and 9.
+
+Three things the data says NOT to build: a zero-inflation head (Finding 1 and 3), a nearest-cell search (Findings 5 and 11), and an explicit multiplicative gate between the cross-cell prior and the cell's own assays if the model already works in log-rate space (Findings 11 and 12).
 
 ---
 
@@ -338,7 +379,7 @@ RANK_PENDING
 | "enriched" | a peak caller; a Poisson threshold; a top-5% quota | Poisson threshold for widths (Finding 8); top-5% quota for sharing (Finding 12), because a quota does not change with depth. |
 | ladder targets | all tracks; a sample | all 45 validation tracks and every third training track, to stay far below the compute cap. |
 | ladder fit | all bins; a subsample | every 4th valid bin of chr1 to fit, every 2nd of chr8 + chr21 to score; 2.4 and 3.6 million bins are far more than the 200 features need. |
-| compute | up to 300 CPU-h | COMPUTE_PENDING |
+| compute | up to 300 CPU-h | 7 CPU-h used of the 300 CPU-h cap (10 jobs, 150 CPU-h reserved at the gate). The cache of counts took 5.6 minutes on 12 CPUs; every later stage ran in 1 to 6 minutes from that cache. One pending job of mine was cancelled and resubmitted smaller when the queue stalled. |
 
 ## Limits
 

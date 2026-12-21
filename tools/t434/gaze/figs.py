@@ -77,7 +77,7 @@ def main(src, out):
     pools = marg["pools"]
     for c, v in byc.items():
         ax[2].plot([p * 25 for p in pools], [med([r[f"cv2_{p}"] for r in v]) for p in pools], "o-", c=CLS[c], label=CLN[c])
-    ax[2].set(xscale="log", yscale="log", xlabel="window size (bp)", ylabel="extra-Poisson CV$^2$ of window sums (= 1 / NB size)",
+    ax[2].set(xscale="log", yscale="log", xlabel="window size (bp)", ylabel="extra-Poisson CV$^2$ (= 1 / NB size)",
               title="Marginal over-dispersion across the genome")
     ax[2].legend(fontsize=7)
     save(fig, out, "fig01_marginals.png")
@@ -163,7 +163,7 @@ def main(src, out):
     ax[1].set(xscale="log", yscale="log", xlabel="mean count per replicate", ylabel="implied NB size (larger = closer to Poisson)",
               title="Implied NB size between replicates")
     ax[1].legend(fontsize=7)
-    ax[2].set(ylabel="variance between replicates / Poisson, 1 kb windows", title="1 kb: bars = replicates, line = read sharing alone")
+    ax[2].set(ylabel="variance / Poisson, 1 kb windows", title="1 kb: bars = replicates, line = read sharing alone")
     ax[2].tick_params(axis="x", rotation=20)
     save(fig, out, "fig03_replicate_dispersion.png")
 
@@ -220,7 +220,7 @@ def main(src, out):
                                                              "mse_ols": med([t.get("mse_ols") for t in T]), "val_mean": med([t["corr_mean"] for t in V]), "val_ols": med([t.get("corr_ols") for t in V]),
                                                              "floor_mse": med([byrow[t["row"]].get("floor_mse") for t in T])}
     ax[2].set_xticks(range(len(ks))); ax[2].set_xticklabels(kl)
-    ax[2].set(xlabel="mean of other cells + k principal directions", ylabel="Pearson on chr8 + chr21 (25 bp, left-out training track)", title="Low rank is enough: 3 directions match all cells")
+    ax[2].set(xlabel="mean of other cells + k principal directions", ylabel="Pearson, 25 bp, left-out training track", title="Low rank is enough: 3 directions match all cells")
     ax[2].legend(fontsize=6)
     save(fig, out, "fig05_cross_cell_rank.png")
 
@@ -290,7 +290,7 @@ def main(src, out):
             v = [float(np.median(ols[a][r])) for r in xa["res"]]
             ax[2].plot([r * 25 for r in xa["res"]], v, "o-", ms=3, label=a.replace("chipseq-", ""))
             N["xassay_ols"][a] = dict(zip([str(r * 25) for r in xa["res"]], v))
-    ax[2].set(xscale="log", xlabel="bin size (bp)", ylabel="Pearson, assay predicted from the cell's other assays (linear)", title="Other assays of the same cell predict each assay better at coarse scale")
+    ax[2].set(xscale="log", xlabel="bin size (bp)", ylabel="Pearson, predicted from the cell's other assays", title="Same-cell assays predict better at coarse scale")
     ax[2].legend(fontsize=6)
     save(fig, out, "fig07_cross_assay.png")
 
@@ -322,11 +322,11 @@ def main(src, out):
             half = float(np.interp(0.5, A[::-1], ml[::-1]))
             N["acf"][a] = {"half_bp": half, "at_1kb": float(np.interp(1000, ml, A)), "at_10kb": float(np.interp(10000, ml, A)), "at_100kb": float(A[-1]),
                            "raw_lag1": float(Ar[0]), "raw_at_200bp": float(np.interp(200, ml, Ar)), "signal_at_200bp": float(np.interp(200, ml, A))}
-    ax[1].set(xscale="log", xlabel="distance (bp)", ylabel="autocorrelation of the signal (noise removed with read halves)", title="Signal autocorrelation: a fast part and a very slow part")
+    ax[1].set(xscale="log", xlabel="distance (bp)", ylabel="signal autocorrelation (noise removed)", title="Signal autocorrelation: a fast part and a very slow part")
     ax[1].legend(fontsize=6)
     names = [a for a in BIG + ["chipseq-control"] if a in bya]
     ax[2].boxplot([[r["peak_w_massmedian"] * 25 for r in bya[a] if "peak_w_massmedian" in r] for a in names], labels=[a.replace("chipseq-", "") for a in names], showfliers=False)
-    ax[2].set(yscale="log", ylabel="width of enriched runs holding half of the enriched reads (bp)", title="Width of enriched regions by assay")
+    ax[2].set(yscale="log", ylabel="run width holding half the enriched reads (bp)", title="Width of enriched regions by assay")
     ax[2].tick_params(axis="x", rotation=70)
     save(fig, out, "fig08_spatial_structure.png")
     N["peaks"] = {a: {k: med([r.get(k) for r in bya[a]]) for k in ("peak_w_median", "peak_w_massmedian", "peak_w_p90", "peak_cov", "peak_reads", "n_peaks")} for a in names}
@@ -450,7 +450,7 @@ def main(src, out):
     if (src / "deep.json").exists():
         D = [r for r in L("deep.json")["rows"] if "corr_all" in r]
         steps = [("mean", "mean of\nother cells"), ("knn_transfer", "5 nearest cells\n(found by other assays)"), ("knn_oracle", "5 nearest cells\n(oracle)"), ("xc", "mean + 5\ndirections"),
-                 ("sa", "other assays,\nsame cell"), ("xc+sa", "both"), ("xc+sa+sam", "both + other\nassays' means"), ("all", "+ smoothed\ncopies")]
+                 ("sa", "other assays,\nsame cell"), ("xc+sa", "both"), ("xc+sa+sam", "both + other\nassays' means"), ("all", "+ smoothed\ncopies"), ("all+gate", "+ products\n(gate)")]
         fig, ax = plt.subplots(1, 3, figsize=(17, 4.8))
         N["ladder"] = {}
         for split, col in (("train", "#1f77b4"), ("val", "#d62728")):
@@ -463,11 +463,11 @@ def main(src, out):
                                                                            "floor_mse": med([byrow[r["row"]]["floor_mse"] for r in q]), "var_y": med([r["var_y"] for r in q]),
                                                                            "knn_overlap": med([r["knn_overlap"] for r in q]), "sa_dnase_only": med([r.get("corr_sa_dnase_only") for r in q]),
                                                                            "xc_smooth": med([r.get("corr_xc_smooth") for r in q]), "sa_smooth": med([r.get("corr_sa_smooth") for r in q]),
-                                                                           "mse_top1": {k: med([r.get(f"mse_top1_{k}") for r in q]) for k in ("mean", "xc+sa", "all")},
-                                                                           "mse_rest": {k: med([r.get(f"mse_rest_{k}") for r in q]) for k in ("mean", "xc+sa", "all")},
-                                                                           "bias_top1": {k: med([r.get(f"bias_top1_{k}") for r in q]) for k in ("mean", "xc+sa", "all")},
+                                                                           "mse_top1": {k: med([r.get(f"mse_top1_{k}") for r in q]) for k in ("mean", "xc+sa", "all", "all+gate")},
+                                                                           "mse_rest": {k: med([r.get(f"mse_rest_{k}") for r in q]) for k in ("mean", "xc+sa", "all", "all+gate")},
+                                                                           "bias_top1": {k: med([r.get(f"bias_top1_{k}") for r in q]) for k in ("mean", "xc+sa", "all", "all+gate")},
                                                                            "floor_mse_top1": med([byrow[r["row"]]["floor_mse_top1"] for r in q])}
-        ax[0].set_xticks(range(len(steps))); ax[0].set_xticklabels([s for _, s in steps], fontsize=6.5)
+        ax[0].set_xticks(range(len(steps))); ax[0].set_xticklabels([s.replace("\n", " ") for _, s in steps], fontsize=6.5, rotation=40, ha="right")
         ax[0].set(ylabel="Pearson at 25 bp on chr8 + chr21 (median over tracks)", title="Linear ladder toward the noise ceiling (dashed)", ylim=(0.3, 1))
         ax[0].legend(fontsize=7)
         da = collections.defaultdict(list)
