@@ -1139,3 +1139,5 @@ experiment). The tars onion-work__000/003/004 are `exists archived` and not rele
 nodedup arms of ENCSR083STA, 184LMY, 489NAM and 521AIV are in the same archive (onion-work__001:
 30, __002: 20, __003: 20; 15,632,621,009 bytes). Not started, by ruling.
 (4) Nothing is promoted to production.
+
+(3) RULED 2026-12-21: restore the 20 rows with (2), one chain rerun, goal zero dropped rows. 20 members of __003 appended to the running list before tar reached it; restore2.sh (setsid nohup on l1, log restore2.log) reads __001 (30) then __002 (20) after the first pass ends, one tar at a time. 160 tagAligns for 45 rows in all.
