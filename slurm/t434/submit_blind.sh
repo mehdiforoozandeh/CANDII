@@ -68,7 +68,7 @@ GATE_DIR=/scratch/mforooz/t434/gate
 TABLES_BLIND=/scratch/mforooz/t399/blind/tables/eic_v1_3_blind_t399_cap50M
 EVALSET=/scratch/mforooz/t399/blind/eval_tv_cap50M/evalset_blind.json
 FREEZE=/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md
-STATS_TABLES=$O/tables/eic_v1_3
+STATS_TABLES=${STATS_TABLES:-$O/tables/eic_v1_3}   # the training tables of the model (D29)
 EXCL_NIBI=c321,c156,m4,c626,c630,c633,c666,c635,c649,c632,c644,c645,c685,c503,c506,c507,c508,c509,c516,c525,m3
 EXCL_FIR=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238
 FETCH=(); [ -n "${NO_FETCH:-}" ] && FETCH=(--no-fetch)
@@ -173,16 +173,18 @@ run_core() {  # seeds tasks suffix cap_per_seed time cpus mem (calls submit_core
 }
 CJ=$KIT/slurm/t434/core_job.sh
 FJ=$KIT/slurm/t434/fusion_job.sh
+KIT_FIR=${KIT_FIR:-$KIT}             # the ridge runs on Fir, which may hold another kit
 BJ=$KIT/cruxvault/results/t434/$FOLDER/blind_job.sh
 
 do_mode() {
   case "$1" in
     order) order_check ;;
     ridge)   # training rows only: no look, no gate (fork8 DECISIONS 14)
-      local rt; rt=$(param ridge_time 1:15:00)
+      local rt; rt=${RIDGE_TIME:-$(param ridge_time 1:15:00)}
       [ -n "${DRY_RUN:-}" ] || { remote fir "mkdir -p $W" >/dev/null
         rsync -a -e 'ssh -o BatchMode=yes' "$D/targets.tsv" "fir:$W/targets.tsv"; }
-      submit fir t434_${BN}_ridge "0-$((NT - 1))%12" 6 24000M "$rt" "STEPS=ridge KIT=$KIT FUSED=$FUSED" "$FJ" \
+      # RIDGE_ENV: "TABLES=<dir> AVERAGE=<h5>" when the model was not trained on tables eic_v1_3
+      submit fir t434_${BN}_ridge "0-$((NT - 1))%12" 6 24000M "$rt" "STEPS=ridge KIT=$KIT_FIR FUSED=$FUSED ${RIDGE_ENV:-}" "$KIT_FIR/slurm/t434/fusion_job.sh" \
         -- "$STORE" "$RECIPE_RUN" blind all "$W/targets.tsv" ;;
     gate)
       guard

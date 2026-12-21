@@ -12,8 +12,9 @@
 #   DRY_RUN=1 ...                                 print the gate requests and sbatch lines only
 #
 # Everything is chained at submission; no stage waits on a person. A job name already in its
-# ledger is skipped, never resubmitted. NAME_SUFFIX=_r1 submits the missing stages again under
-# fresh names after a failure (a dependency is looked up under the suffixed name first).
+# ledger is skipped, never resubmitted. NAME_SUFFIX=_r1 submits the stages again under fresh
+# names after a failure: a stage whose earlier job is pending, running or completed in every
+# task is kept, and a dependency is looked up under the suffixed name first.
 #
 # VALIDATION BOARD (ledger cruxvault/results/t434/final/board/JOBS.tsv, work $W on Fir):
 #   t434_fboard_ridge       fusion_job.sh STEPS=ridge, 45 tasks: the neighbour-cell ridge reads
@@ -138,6 +139,16 @@ submit() {
   local ledger=$1 logs=$2 name=$3$SFX arr=$4 cpus=$5 mem=$6 tl=$7 envs=$8 deps=$9; shift 10
   local have; have=$(awk -F'\t' -v k="$name" 'NR>1 && $1==k{print $3}' "$ledger" 2>/dev/null | tail -1 || true)
   if [ -n "$have" ]; then echo "$name: recorded $have, skip"; return 0; fi
+  if [ -n "$SFX" ] && [ "$DRY" != 1 ]; then   # a rerun keeps an earlier job that is live or done
+    local prev st
+    prev=$(awk -F'\t' -v k="$3" 'NR>1 && $1==k{print $3}' "$ledger" 2>/dev/null | tail -1 || true)
+    if [ -n "$prev" ]; then
+      st=$(remote "sacct -j $prev -X -n -P -o State" | awk '{print $1}' | sort -u | tr '\n' ' ')
+      if [ -n "$st" ] && [ -z "$(echo "$st" | tr ' ' '\n' | grep -vE '^(PENDING|RUNNING|COMPLETED|)$')" ]; then
+        echo "$3: $prev is '$st', kept"; return 0
+      fi
+    fi
+  fi
   local mb=${mem%M}
   [[ "$mb" =~ ^[0-9]+$ ]] && [ "$mb" -le $((cpus * 4000)) ] || die "$name: mem $mem above 4000M x $cpus CPUs"
   local cap; cap=$(worst "$arr" "$cpus" "$tl")

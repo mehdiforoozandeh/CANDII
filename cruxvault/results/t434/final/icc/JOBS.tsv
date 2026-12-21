@@ -1,0 +1,9 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_ficc_base_depth_only_scaling	fir	12311981		16	12:00:00	192	2026-12-21T20:45:37Z
+t434_ficc_base_pseudoreplicate_floor	fir	12312027		16	12:00:00	192	2026-12-21T20:46:06Z
+t434_ficc_s0_p0	fir	12312132		8	6:00:00	48	2026-12-21T20:46:54Z
+t434_ficc_s0_p1	fir	12312172		8	6:00:00	48	2026-12-21T20:47:17Z
+t434_ficc_s0_p2	fir	12312184		8	6:00:00	48	2026-12-21T20:47:39Z
+t434_ficc_s0_p3	fir	12312211		8	6:00:00	48	2026-12-21T20:48:08Z
+t434_ficc_s0_p4	fir	12312224		8	6:00:00	48	2026-12-21T20:48:26Z
+t434_ficc_s0_p5	fir	12312242		8	6:00:00	48	2026-12-21T20:48:47Z

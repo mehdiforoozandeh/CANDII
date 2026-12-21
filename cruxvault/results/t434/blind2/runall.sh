@@ -21,8 +21,8 @@
 #              before the registration, so it overlaps the waits below
 #   P2 ckpts   train+val ckpt.pt, run.json, DONE of seeds 0-2: Fir -> laptop -> Nibi (4 MB each;
 #              the t406 E6 route), md5 checked (= ../base/runall.sh --verify-copy for the ckpts)
-#   P3 Globus  WAITING until Nibi holds the blind Average and the class-average training control
-#              (a person moves them with Globus; sizes and paths printed)
+#   P3 Globus  the blind Average and the class-average training control, Fir -> Nibi, by the
+#              Globus CLI on Fir (globus_move; task ids in GLOBUS.tsv; PENDING while a task runs)
 #   P4 check   Nibi job t434_b2_prep_bavgcheck: digest of the blind Average (= Fir digest) and its
 #              role check in blind mode against the blind tables under the train+val config
 #              (nodedup rule); 0 conflicts
@@ -34,7 +34,7 @@
 #   3  stamp   submit_blind.sh stamp (the look check made on the laptop -> Nibi gate stamps)
 #   4  probe   submit_blind.sh probe (seed 0, C05M17, every chromosome, 24 h limit)
 #   5  cores   from the probe: plan.tsv; STOP if the projection is above CAP; else cores + mean
-#   6  ridge   WAITING until the Fir ridge files are on Nibi (Globus, a person)
+#   6  ridge   the Fir ridge folder -> Nibi by the Globus CLI (globus_move), then a file count
 #   7  blend   once the mean is COMPLETED; 8 entry once the blend ended; 9 collect after the entry
 #   10 pull    board/ (board_stats.tsv, board_moesm2.tsv, board_moesm4.tsv, nmse.tsv, SUMMARY.md),
 #              cost.tsv, MANIFEST.tsv; then the foreman sets result_path and status reported
@@ -52,8 +52,15 @@ KITID=${KITID:-T434C24}                       # FILL: push a new kit; never refr
 TVNAME=${TVNAME:-base_mm_nd_trainval_r2}      # FILL: the retrained train+val run
 BAVGNAME=${BAVGNAME:-eic_v1_3_nd_trainval_r2_blind_average.h5}   # FILL: the rebuilt Average
 KIT=/project/def-maxwl/mforooz/onion_kit/$KITID
+# The Fir side may use another kit and another run folder: Fir /project is at its file limit, so
+# the final models and the kit that trained them stay where they are (slurm/t434/submit_finalblind.sh
+# sets these). Defaults keep the one-kit, same-path layout of entry 1.
+KITID_FIR=${KITID_FIR:-$KITID}
+KIT_FIR=/project/def-maxwl/mforooz/onion_kit/$KITID_FIR
+export KIT_FIR
 O=/project/def-maxwl/mforooz/ONION
 TV=$O/runs_t434/$TVNAME
+TV_FIR=${TV_FIR:-$TV}                         # where Fir holds the trained seeds
 BA=$O/runs_t434/${TVNAME}_blindavg
 AUX=/scratch/mforooz/t434/aux
 BAVG=$AUX/$BAVGNAME
@@ -61,7 +68,7 @@ AVGCTL=/scratch/mforooz/t406/F3/avg_control.h5
 TABLES_BLIND=/scratch/mforooz/t399/blind/tables/eic_v1_3_blind_t399_cap50M
 FREEZE=/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md
 W=/scratch/mforooz/t434/blind2
-RIDGE=$W/cores_late/_ridge/$TVNAME/blind
+RIDGE=$W/cores_late/_ridge/${RECIPE_RUN:-base_mm_nd_trainval}/blind   # the name submit_blind.sh writes under
 GATE_DIR=/scratch/mforooz/t434/gate
 # Stop threshold on the PROJECTION, not a reservation. One clean pass caps at 4,198 CPU-h
 # (prediction 3,366, ridge 383, render and score 306, probe 48, blend 102, seed mean 8, prep 5,
@@ -114,19 +121,49 @@ fi
 [ $# -eq 0 ] || { echo "usage: runall.sh [--status]" >&2; exit 2; }
 [ "$NT" = 51 ] && [ "$(awk -F'\t' 'NR==2{print $1}' targets.tsv)" = C05M17 ] || { echo "targets.tsv: want 51 rows, C05M17 first" >&2; exit 1; }
 
+# globus_move <label> <path> [--recursive]: Fir -> Nibi, the same path on both, with the Globus CLI
+# on the Fir login node (~/globus_cli_env; the PI logged in and consented once, D150). The task id
+# goes to GLOBUS.tsv, so a rerun reads the same task and never submits a second one. Returns when
+# the task SUCCEEDED; prints PENDING and exits 0 while it is active after one 25-minute wait;
+# STOP on a failed task. If the CLI has no session, prints WAITING for a person, as before.
+GLOBUS_FIR=8dec4129-9ab4-451d-a45f-5b4b8471f7a3
+GLOBUS_NIBI=07baf15f-d7fd-4b6a-bf8a-5b5ef2e229d3
+GCLI="source ~/globus_cli_env/bin/activate &&"
+globus_move() {
+  local label=$1 path=$2 rec=${3:-} t st
+  t=$(awk -F'\t' -v k="$label" '$1==k{print $2}' GLOBUS.tsv 2>/dev/null | tail -1 || true)
+  if [ -z "$t" ]; then
+    t=$(remote fir "$GCLI globus transfer $GLOBUS_FIR:$path $GLOBUS_NIBI:$path $rec --sync-level checksum --verify-checksum --label 't434 blind2 $label' --jq task_id --format unix" || true)
+    [[ "$t" =~ ^[0-9a-f-]{36}$ ]] || { echo "WAITING: Globus fir:$path -> nibi:$path (the Globus CLI on Fir gave no task: '$t'; a person runs 'globus login' on Fir or moves it)"; exit 0; }
+    printf '%s\t%s\t%s\t%s\n' "$label" "$t" "$path" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> GLOBUS.tsv
+    echo "globus $label: task $t"
+  fi
+  remote fir "$GCLI globus task wait $t --timeout 1500 --polling-interval 60" >/dev/null || true
+  st=$(remote fir "$GCLI globus task show $t --jq status --format unix" || true)
+  case "$st" in
+    SUCCEEDED) return 0 ;;
+    ACTIVE) echo "PENDING globus $label (task $t)"; exit 0 ;;
+    *) echo "STOP: globus task $t ($label) is '$st'" >&2; exit 1 ;;
+  esac
+}
+
 # P1 kit
 for h in nibi fir; do
+  if [ "$h" = fir ] && [ "$KITID_FIR" != "$KITID" ]; then   # an existing Fir kit: never pushed here
+    remote fir "test -s $KIT_FIR/slurm/t434/fusion_job.sh" || { echo "STOP: fir:$KIT_FIR has no fusion_job.sh" >&2; exit 1; }
+    continue
+  fi
   remote "$h" "test -f $KIT/cruxvault/results/t434/blind2/blind_job.sh" || (cd "$REPO" && bash tools/onion_kit/push_kit.sh --cluster "$h" $KITID) >&2
 done
 # R ridge on Fir: training rows only, no look
 [ -n "$(jobid t434_b2_ridge)" ] || $SB ridge
 # P2 checkpoints (small files; never a dataset)
 for s in 0 1 2; do
-  a=$(remote fir "md5sum $TV/seed$s/ckpt.pt" | awk '{print $1}')
+  a=$(remote fir "md5sum $TV_FIR/seed$s/ckpt.pt" | awk '{print $1}')
   b=$(remote nibi "md5sum $TV/seed$s/ckpt.pt 2>/dev/null" | awk '{print $1}' || true)
-  if [ -z "$a" ]; then echo "STOP: fir:$TV/seed$s/ckpt.pt missing" >&2; exit 1; fi
+  if [ -z "$a" ]; then echo "STOP: fir:$TV_FIR/seed$s/ckpt.pt missing" >&2; exit 1; fi
   if [ "$a" != "$b" ]; then
-    t=$(mktemp -d); rsync -a -e 'ssh -o BatchMode=yes' "fir:$TV/seed$s/ckpt.pt" "fir:$TV/seed$s/run.json" "fir:$TV/seed$s/DONE" "$t/"
+    t=$(mktemp -d); rsync -a -e 'ssh -o BatchMode=yes' "fir:$TV_FIR/seed$s/ckpt.pt" "fir:$TV_FIR/seed$s/run.json" "fir:$TV_FIR/seed$s/DONE" "$t/"
     remote nibi "mkdir -p $TV/seed$s" >/dev/null; rsync -a -e 'ssh -o BatchMode=yes' "$t/" "nibi:$TV/seed$s/"; rm -rf "$t"
     b=$(remote nibi "md5sum $TV/seed$s/ckpt.pt" | awk '{print $1}')
     [ "$a" = "$b" ] || { echo "STOP: ckpt seed $s md5 differs after the copy" >&2; exit 1; }
@@ -135,7 +172,7 @@ for s in 0 1 2; do
 done
 # P2b the measurement-model track table the checkpoints' config names (129 kB; never a dataset).
 # The seed copies above do not carry it, and without it every blind core dies on a missing file.
-MMT=$O/runs_t434/mm_tracks_eic_v1_3_nd.tsv
+MMT=${MMT:-$O/runs_t434/mm_tracks_eic_v1_3_nd.tsv}
 a=$(remote fir "md5sum $MMT" | awk '{print $1}')
 b=$(remote nibi "md5sum $MMT 2>/dev/null" | awk '{print $1}' || true)
 if [ -z "$a" ]; then echo "STOP: fir:$MMT missing" >&2; exit 1; fi
@@ -152,7 +189,9 @@ miss=""
 remote nibi "test -s $BAVG" || miss="$miss fir:$BAVG (9.3 GB)"
 remote nibi "test -s $AVGCTL" || miss="$miss fir:$AVGCTL (12.6 GB)"
 if [ -n "$miss" ]; then
-  echo "WAITING: Globus alliancecan#fir-globus -> alliancecan#nibi, same paths:$miss (a person)"; exit 0
+  remote nibi "test -s $BAVG" || { remote fir "test -s $BAVG && test -s $BAVG.digest.json" || { echo "STOP: fir:$BAVG or its digest is missing" >&2; exit 1; }
+    remote nibi "mkdir -p $AUX" >/dev/null; globus_move blind_average "$BAVG"; }
+  remote nibi "test -s $AVGCTL" || { remote nibi "mkdir -p $(dirname $AVGCTL)" >/dev/null; globus_move avg_control "$AVGCTL"; }
 fi
 # P4 blind Average check (non-blind: the Average and the blind tables' metadata)
 if [ -z "$(jobid t434_b2_prep_bavgcheck)" ]; then
@@ -277,7 +316,10 @@ nf=$(remote fir "ls $RIDGE/pred/full/counts/*.h5 $RIDGE/rows/fail_*.txt 2>/dev/n
 [ "${nf:-0}" -ge "$NT" ] || { echo "STOP: Fir ridge holds ${nf:-0} of $NT targets (ridge ended '$RS')" >&2; exit 1; }
 nn=$(remote nibi "ls $RIDGE/pred/full/counts/*.h5 $RIDGE/rows/fail_*.txt 2>/dev/null | wc -l" | tr -d ' ')
 if [ "${nn:-0}" -lt "$nf" ]; then
-  echo "WAITING: Globus fir:$RIDGE -> nibi:$RIDGE (the whole folder; $nf files on Fir, ${nn:-0} on Nibi; a person)"; exit 0
+  remote nibi "mkdir -p $RIDGE" >/dev/null
+  globus_move ridge "$RIDGE/" --recursive
+  nn=$(remote nibi "ls $RIDGE/pred/full/counts/*.h5 $RIDGE/rows/fail_*.txt 2>/dev/null | wc -l" | tr -d ' ')
+  [ "${nn:-0}" -ge "$nf" ] || { echo "STOP: Globus ended, but Nibi holds ${nn:-0} of $nf ridge files" >&2; exit 1; }
 fi
 # 7 blend, 8 entry, 9 collect
 step() {  # name mode prev

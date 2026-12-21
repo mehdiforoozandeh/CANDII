@@ -1,0 +1,9 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_fboard_ridge	fir	12311445	0-44%12	6	2:00:00	540	2026-12-21T20:42:46Z
+t434_fboard_core_s0	fir	12311499	0-44%8	3	6:00:00	810	2026-12-21T20:43:07Z
+t434_fboard_core_s1	fir	12311540	0-44%8	3	6:00:00	810	2026-12-21T20:43:27Z
+t434_fboard_core_s2	fir	12311617	0-44%8	3	6:00:00	810	2026-12-21T20:43:50Z
+t434_fboard_coremean	fir	12311658		2	4:00:00	8	2026-12-21T20:44:12Z
+t434_fboard_blend	fir	12311684	0-44%12	4	1:00:00	180	2026-12-21T20:44:32Z
+t434_fboard_entry	fir	12311851	0-44%12	5	1:00:00	225	2026-12-21T20:44:54Z
+t434_fboard_collect	fir	12311861		2	0:30:00	1	2026-12-21T20:45:16Z
