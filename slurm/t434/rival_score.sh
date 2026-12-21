@@ -25,11 +25,16 @@ set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 PY=${PY:-/Users/mforooz/miniforge3/envs/candii/bin/python}
 H=fir
-KIT=/project/def-maxwl/mforooz/onion_kit/${T434_RIVAL_KIT:-T434C10}
+# Defaults: the eic_v1_3 board. The T434_RIVAL_* variables point a call at another table version
+# (cruxvault/results/t434/final/RIVALS_REBUILD.md sets them for tables eic_v1_7_acc34of34):
+# KITDIR (a kit by full path), EV, BASE (reference baselines), RUN (identity run), ROOT (Fir work
+# root), LEDGERS (ledger root in the repo), PREFIX (job-name prefix, so no old name is reused).
+KIT=${T434_RIVAL_KITDIR:-/project/def-maxwl/mforooz/onion_kit/${T434_RIVAL_KIT:-T434C10}}
 O=/project/def-maxwl/mforooz/ONION
-EV=$O/eval/eic_v1_3/evalset.json
-BASE=$O/eval/eic_v1_3/baselines
-RUN=$O/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0
+EV=${T434_RIVAL_EV:-$O/eval/eic_v1_3/evalset.json}
+BASE=${T434_RIVAL_BASE:-$O/eval/eic_v1_3/baselines}
+RUN=${T434_RIVAL_RUN:-$O/runs_t408/rcp_combo_w2x_unet_ext_mm/seed0}
+PREFIX=${T434_RIVAL_PREFIX:-t434_}
 EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238
 SB="--account=def-maxwl --gres=none --export=ALL --nice=100 --exclude=$EXCL"
 
@@ -37,8 +42,8 @@ MODE=${1:?usage: rival_score.sh store|metrics <rival> ...}
 RIVAL=${2:?rival name}
 shift 2
 [[ "$RIVAL" =~ ^[a-z0-9_]+$ ]] || { echo "rival name must be [a-z0-9_]+" >&2; exit 2; }
-R=/scratch/mforooz/t434/rivals/$RIVAL
-LEDGER=$REPO/cruxvault/results/t434/rivals/$RIVAL/JOBS.tsv
+R=${T434_RIVAL_ROOT:-/scratch/mforooz/t434/rivals}/$RIVAL
+LEDGER=$REPO/${T434_RIVAL_LEDGERS:-cruxvault/results/t434/rivals}/$RIVAL/JOBS.tsv
 
 remote() {
   local rc=0
@@ -81,12 +86,13 @@ case "$MODE" in
       esac
     done
     # OMP 1: the pair workers fork; no OpenMP pool may start before the fork
-    submit "t434_${RIVAL}_store" 8 32000M 4:00:00 16 "export OMP_NUM_THREADS=1 &&" \
+    # T434_RIVAL_STORE_TIME / _CAP: a longer limit for a larger evaluation set (cap = 8 x hours)
+    submit "${PREFIX}${RIVAL}_store" 8 32000M "${T434_RIVAL_STORE_TIME:-4:00:00}" "${T434_RIVAL_STORE_CAP:-16}" "export OMP_NUM_THREADS=1 &&" \
       "$KIT/slurm/onion_kit/run.sh $KIT -m tools.t434.rival_store prepare$ARGS --pred $R/pred \
 --run $RUN --evalset $EV --dispersion $R/fit.json --out $R/store --workers 8" ;;
   metrics)
     DEP=""; [ -n "${1:-}" ] && DEP="--dependency=afterok:$1 --kill-on-invalid-dep=yes"
-    submit "t434_${RIVAL}_metrics" 20 80000M 3:00:00 36 \
+    submit "${PREFIX}${RIVAL}_metrics" 20 80000M 3:00:00 36 \
       "export ONION_SCORE_PHASE=metrics ONION_PRED_STORE=$R/store ONION_REFS_FROM=$BASE \
 ONION_SCORE_SAME_VIEW=1 ONION_KEEP_PRED_STORE=1 ONION_SCORE_WORKERS=16 ONION_STAGE=1 &&" \
       "$DEP $KIT/slurm/onion_eval/score.sh $KIT $EV $R/score run $RUN" ;;

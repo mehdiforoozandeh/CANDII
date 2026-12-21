@@ -136,15 +136,15 @@ the PI's Globus session on Fir has expired, the pass prints `WAITING` and the PI
 
 ## 6. Open items the PI must know before registering
 
-1. **The blind tables are older than the training tables.** The blind tables on Nibi derive from
-   `eic_v1_3`. The final models were trained on `eic_v1_7_acc34of34`, whose covariate vocabulary
-   order differs (decision D267). This draft does not test whether the blind predictor reads a
-   blind row correctly under the new vocabulary. The first blind job is one probe target; read
-   its log before the arrays spend the look. Rebuilding the blind tables is a PI decision.
-2. **The class-average control** (`/scratch/mforooz/t406/F3/avg_control.h5`) was built from the
-   training controls of tables `eic_v1_3`. Decision D260 changed the fragment length of some
-   control rows. The validation board of the final models uses the same file, so the two boards
-   agree with each other. Rebuilding it is a PI decision.
+1. **The blind tables do not match the training tables: do not register before this is decided.**
+   `BLIND_TABLES_CHECK.md` in this folder holds the evidence. The blind tables carry the
+   `eic_v1_3` covariate vocabulary, so every input row would get a `pipeline` id and a
+   `pipeline_version` id one lower than the model learned, with no error. Also 12 of the 44 input
+   tracks of the blind cells have other counts in the new tables. Recommended: rebuild the blind
+   tables from `eic_v1_7_acc34of34` first (PI decision).
+2. **The class-average control** was rebuilt on the new tables (decision D281,
+   `/scratch/mforooz/t434/final/avg_control_v17.h5`). Both the validation board and this entry
+   read it; the chain moves it to Nibi with Globus.
 3. **The blind Average drop list.** The blind Average build drops 11 measurement ids. The list was
    derived for tables `eic_v1_3` (`slurm/t434/submit_final.sh`, `DROP`). The chain runs the blind
    role check of the built Average on Nibi and stops if a summed row is not allowed, so a stale
