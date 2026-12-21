@@ -991,3 +991,18 @@ count, as the audit expected from the identical filter source.
   Nibi. Not a fault in the new build. Job 30867673 writes br1.base and br2.base from a COPY of
   the build list (row 117 extended; the shared list is not edited), then verifies the eight new
   measurements alone through a symlink directory.
+
+## 2026-12-21 05:10 UTC: C02M02 parity FAILED, filtered-only route; C25M22 verified
+
+- C02M02 parity (PARITY.json): the merged, name-sorted parents ENCFF013QBP + ENCFF482VGY through
+  our DNase filter give 580,889,546 records; ENCFF730MFU holds 496,521,987. Relative difference
+  0.170, tolerance 0.01: FAIL. Per the ruling, the merge was renamed to
+  `rep1.unfiltered.merged_parity_failed.bam` (kept), so base, depth and nodedup come from
+  ENCFF730MFU and MAPQ-0 is UNAVAILABLE for this row. The views build uses a COPY of the build
+  list, `nibi:/scratch/mforooz/t434_fetch/build_list_c02m02.tsv`, with row 280's mapq0 removed
+  from expected_measurements; otherwise run_row would report it NOT BUILT. Stage 30870629, build
+  30870631, 2 d; gate 18034.6 + 792 = 18826.6 of 28000.
+- C25M22: job 30867673 wrote br1.base and br2.base; verify on the eight new measurements alone:
+  "8 measurements, 0 failing". On Fir the six replicate-1-only directories moved to
+  `measurements_superseded/C25M22_replicate1_only/`; Globus task f122a1cb-fce5-11f1-be52-0effe8d0743d
+  copies the eight.
