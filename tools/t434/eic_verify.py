@@ -201,7 +201,7 @@ def route_of(assay_class):
 
 
 # ----------------------------------------------------------------------------------- compare
-def compare(ours, pub, chrom, blk):
+def compare(ours, pub, chrom, blk, mask=None):
     from scipy.stats import pearsonr, spearmanr
     n = min(ours.size, pub.size)
     a, b = ours[:n].astype(np.float64), pub[:n].astype(np.float64)
@@ -221,6 +221,12 @@ def compare(ours, pub, chrom, blk):
         "max_ours": float(a.max()),
         "max_pub": float(b.max()),
     }
+    if mask is not None:          # a fuller exclusion list (ENCODE blacklist v2): repeat pileups out
+        k2 = keep & ~mask[:n]
+        out.update(pearson_masked=float(pearsonr(a[k2], b[k2])[0]),
+                   spearman_masked=float(spearmanr(a[k2], b[k2])[0]),
+                   mean_ratio_masked=float(a[k2].mean() / b[k2].mean()) if b[k2].mean() else float("nan"),
+                   masked_frac=float(1 - k2.mean()))
     top = np.argsort(-np.abs(diff))[:TOP_K]
     where = chrom if callable(chrom) else (lambda i: f"{chrom}:{i * BIN}-{(i + 1) * BIN}")
     out["top"] = ";".join(
@@ -280,11 +286,17 @@ def pilot(a):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     res = []
-    for track in select_tracks(a, rows):
+    # --pairs "SRC>PUB,...": score track SRC's data against track PUB's published file. With SRC a
+    # different cell type of the same mark, this is the decoy control of the identity test.
+    pairs = [x.split(">") for x in a.pairs.split(",")] if a.pairs else \
+        [(t, t) for t in select_tracks(a, rows)]
+    for track, pub_track in pairs:
         ts = time.time()
         row = pick_row(rows, track)
-        pubp = published_path(a.synapse, track, a.truth_dir)
+        pubp = published_path(a.synapse, pub_track, a.truth_dir)
         base = {"track": track, "chrom": a.chrom}
+        if pub_track != track:
+            base["published_track"] = pub_track
         if row is None or pubp is None:
             res.append({**base, "named_experiment": named.get(track, ""), "route": "-",
                         "status": f"missing row={row is not None} pub={pubp}"})
@@ -332,13 +344,14 @@ def one_track(a, track, row, pubp, by_id, ext, named, chroms, base, out):
         else:                          # blind testbed rows carry no control: signal route only
             info["status"] = f"no control row ({cid or 'none'}): counts routes skipped"
     sig = Path(a.measurements) / row["measurement_id"] / "signal.h5"
-    parts, pubc, blks, labels = {}, [], [], []
+    parts, pubc, blks, labels, masks = {}, [], [], [], []
     sig_ok = sig.exists()
     for ch in chroms:
         t = read_chrom(cpath, ch)[0] if have_counts else None
         n = t.size if have_counts else read_chrom(sig, ch)[0].size
         pubc.append(pubs[ch][:n])
         blks.append(load_blacklist(a.blacklist, ch, n))
+        masks.append(load_blacklist(a.mask, ch, n) if a.mask else None)
         labels.append((ch, n))
         r = {}
         if have_counts and (route != "chip" or crow is not None):
@@ -353,12 +366,13 @@ def one_track(a, track, row, pubp, by_id, ext, named, chroms, base, out):
     pub = np.concatenate(pubc)
     blk = np.concatenate(blks)
     routes = {k: np.concatenate(v) for k, v in parts.items() if len(v) == len(chroms)}
+    msk = np.concatenate(masks) if a.mask else None
     loc = Locator(labels)
-    res = [{**info, "route": name, "vs": "published", **compare(y, pub, loc, blk)}
+    res = [{**info, "route": name, "vs": "published", **compare(y, pub, loc, blk, msk)}
            for name, y in routes.items()]
     if "macs2_ours" in routes and "counts" in routes:   # the counts route against our own MACS2
         res.append({**info, "route": "counts", "vs": "macs2_ours",
-                    **compare(routes["counts"], routes["macs2_ours"], loc, blk)})
+                    **compare(routes["counts"], routes["macs2_ours"], loc, blk, msk)})
     if a.save_arrays:
         np.savez_compressed(out / f"{track}.{'_'.join(chroms)}.npz", published=pub.astype(np.float32),
                             **{k: v.astype(np.float32) for k, v in routes.items()})
@@ -545,17 +559,27 @@ def screen(a):
 # ---------------------------------------------------------------------------------- summarize
 def summarize(a):
     """One row per track from pilot tsvs: the counts route against the published track (our own
-    MACS2 where no counts route ran), the named-experiment check, and a flag with a first cause."""
+    MACS2 where no counts route ran), the named-experiment check, and a flag with a first cause.
+    --genome adds the genome-wide rerun of the flagged tracks as gw_* columns."""
     rows = [r for f in a.inputs for r in read_tsv(f)]
+    gw = {}
+    for f in a.genome:
+        for r in read_tsv(f):
+            if r.get("vs") == "published":
+                gw.setdefault(r["track"], {})[r["route"]] = r
     fl = {}
     for f in a.fraglen:            # pooled first: one ENCODE3/ENCODE4 value per measurement
         for r in read_tsv(f):
             fl.setdefault(r["measurement_id"], r)
+
+    def num(r, k):
+        return float(r[k]) if r and r.get(k) not in (None, "") else float("nan")
+
     out = []
     for track in dict.fromkeys(r["track"] for r in rows):
         rs = [r for r in rows if r["track"] == track]
-        pick = next((r for r in rs if r["route"] == "counts" and r.get("vs") == "published"), None) \
-            or next((r for r in rs if r["route"] == "macs2_ours" and r.get("vs") == "published"), None)
+        pub = {r["route"]: r for r in rs if r.get("vs") == "published"}
+        pick = pub.get("counts") or pub.get("macs2_ours")
         if pick is None:
             out.append({"track": track, "named_experiment": rs[0].get("named_experiment", ""),
                         "route": "-", "status": rs[0].get("status", "")})
@@ -563,8 +587,17 @@ def summarize(a):
         o = {k: pick.get(k, "") for k in ("track", "split", "assay", "assay_class", "layer", "run_type",
                                          "experiment", "named_experiment", "is_named", "measurement_id")}
         o["route"] = pick["route"]
-        for k in ("pearson", "spearman", "pearson_scored", "mean_ratio", "exact_frac"):
-            o[k] = float(pick[k]) if pick.get(k) else float("nan")
+        for k in ("pearson", "spearman", "mean_ratio", "pearson_masked", "spearman_masked",
+                  "mean_ratio_masked", "exact_frac"):
+            o[k] = num(pick, k)
+        cap = pub.get("counts_cap50")
+        o["pearson_cap50"], o["mean_ratio_cap50"] = num(cap, "pearson"), num(cap, "mean_ratio")
+        g = gw.get(track, {})
+        gp = g.get("counts") or g.get("macs2_ours")
+        for k in ("pearson", "spearman", "mean_ratio", "pearson_masked", "spearman_masked"):
+            o["gw_" + k] = num(gp, k)
+        o["gw_pearson_cap50"] = num(g.get("counts_cap50"), "pearson")
+        o["gw_pearson_cap50_masked"] = num(g.get("counts_cap50"), "pearson_masked")
         o["depth_reads"] = int(pick["depth_reads"]) if pick.get("depth_reads") else ""
         o["extsize"] = pick.get("extsize", "")
         f = fl.get(pick["measurement_id"], {})
@@ -573,18 +606,17 @@ def summarize(a):
         o["fraglen_encode3"], o["fraglen_encode4"] = e3, e4
         why = []
         if o["pearson"] < a.threshold:
-            top = pick.get("top", "")
+            if o["pearson_masked"] >= a.threshold or o["pearson_masked"] - o["pearson"] > 0.05:
+                why.append(f"repeat pileup: Pearson {o['pearson_masked']:.2f} outside blacklist v2")
+            if o["depth_reads"] and o["depth_reads"] > 50e6:
+                why.append(f"subsample: {o['depth_reads'] / 1e6:.0f} M reads > 50 M cap")
             if pick["assay_class"].startswith(("narrow", "broad")) and e3 and o["extsize"] \
                     and abs(float(e3) - float(o["extsize"])) > 5:
                 why.append(f"fragment length: ours {o['extsize']} vs ENCODE3 {e3}")
-            if o["pearson_scored"] - o["pearson"] > 0.05 or top.split(";")[0].endswith("[blacklist]"):
-                why.append(f"repeat pileup: Pearson {o['pearson_scored']:.3f} with the blacklist removed")
-            if o["depth_reads"] and o["depth_reads"] > 50e6:
-                why.append(f"subsample: {o['depth_reads'] / 1e6:.0f} M reads > 50 M cap")
             if o["is_named"] == "0":
                 why.append("not the named experiment")
             o["flag"] = "; ".join(why) or "unexplained"
-            o["top"] = ";".join(top.split(";")[:3])
+            o["top"] = ";".join(pick.get("top", "").split(";")[:2])
         else:
             o["flag"] = ""
         o["status"] = pick.get("status", "")
@@ -603,12 +635,14 @@ def main(argv=None):
     q.add_argument("--tracks", default=None, help="comma list; default: every EIC track (--splits)")
     q.add_argument("--splits", default="train,val,blind")
     q.add_argument("--experiments", default=None, help="file or comma list: only these experiments")
+    q.add_argument("--pairs", default=None, help='"SRC>PUB,...": SRC data vs PUB published (decoys)')
     q.add_argument("--shard", default=None, help="i/n: this task's round-robin share of the tracks")
     q.add_argument("--named", default=str(HERE / "eic_published_accessions.tsv"),
                    help="the challenge's track table (Additional file 5)")
     q.add_argument("--chrom", default="chr21", help="one or a comma list, scored concatenated")
     q.add_argument("--blacklist", default=str(HERE / "hg38.blacklist.bed.gz"))
     q.add_argument("--depth-check", action="store_true", help="re-derive N from the genome-wide pileup")
+    q.add_argument("--mask", default=None, help="extra BED excluded for the *_masked keys (blacklist v2)")
     q.add_argument("--save-arrays", action="store_true")
     q.add_argument("--tag", default="run")
     q.add_argument("--out", required=True)
@@ -633,6 +667,7 @@ def main(argv=None):
     q = sub.add_parser("summarize")
     q.add_argument("inputs", nargs="+", help="pilot tsvs")
     q.add_argument("--fraglen", nargs="*", default=[], help="eic_audit fraglen tables")
+    q.add_argument("--genome", nargs="*", default=[], help="genome-wide pilot tsvs of flagged tracks")
     q.add_argument("--threshold", type=float, default=0.8)
     q.add_argument("--out", required=True)
     q.set_defaults(fn=summarize)
