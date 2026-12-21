@@ -1023,3 +1023,5 @@ Check (a) in 30870919 FAILED: Picard RevertOriginalBaseQualitiesAndAddMateCigar 
 
 Row 56 views 30855814: the views step exited 0 (4 h 3 min, peak anon 17.4 GB, no OOM) and the six measurements exist; build_row's verify failed only on the se arm, whose read set was never on Nibi (same as C25M22). slurm/t434/verify_new.sh verifies the new measurements alone: job 30875838. The signal pass 30855817 runs next (afterany).
 t434_verify56 passed: "ENCSR437AYW: 6 measurements, 0 failing". Signal was built in the views step (signal.h5, pr1_signal.h5, pr2_signal.h5); the signal pass 30855817 found the row built and exited 0. Synced to Fir (Globus 073209c3; 21 of 21 h5 md5 OK). ENCSR437AYW landed.
+
+Check (a) DONE (30874812): classic Picard MarkDuplicates on ENCFF730MFU flags 16,252,722 of 496,521,987 records (8,126,361 read-pair duplicates of 248,260,993 pairs examined, 6,244 optical): PERCENT_DUPLICATION 0.0327. So ENCFF730MFU was deduplicated by ENCODE3, with a 3.3% residual that our marker still catches. The marked copy is at work/ENCSR191FOV/base/rep1.filtered.dupmarked_here.bam. Check (b) still running.
