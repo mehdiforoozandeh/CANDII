@@ -6,8 +6,8 @@ unit arrays are cancelled.
     python pool_queue.py --kit <kit> --root /scratch/mforooz/epi4d_build/encode --out <pool>/queue.tsv
 
 Rerun it at any time: the pool tasks re-read the queue, and a failed unit comes back under a new
-key. Running units are read from squeue (%F array job, %K index) and the array's sacct SubmitLine. Order: largest
-unit first, so the longest counts start early.
+key. Running units are read from squeue (%F array job, %K index) and the array's sacct SubmitLine. Order: smallest
+unit first, so fetched units are counted and their BAMs deleted soon (Fir /scratch space).
 """
 from __future__ import annotations
 
@@ -88,7 +88,7 @@ def main() -> int:
                 continue
             rows.append({"key": key_for(Path(a.out).parent, f"{pre}_{uid}"), "config": cfg, "units": units, "catalogue": cat,
                          "unit_id": uid, "bytes": u["bytes"]})
-    rows.sort(key=lambda r: -int(r["bytes"]))
+    rows.sort(key=lambda r: int(r["bytes"]))  # smallest first: units land and drain fast (Fir /scratch space, 2026-12-21)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "w", newline="") as f:
         w = csv.DictWriter(f, ["key", "config", "units", "catalogue", "unit_id", "bytes"],
