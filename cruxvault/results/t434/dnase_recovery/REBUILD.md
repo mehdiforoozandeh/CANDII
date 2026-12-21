@@ -124,3 +124,31 @@ incrementally.
 `slurm/t434/eic_rebuild_all.sh` runs the whole chain in one job with no hand steps. Every
 stage is skip-if-exists. Its helpers are in `slurm/t434/eic_rebuild/`. Nothing in it reads or
 writes a blind artefact.
+
+## The chain, proven end to end
+
+Every stage ran, from the verified measurement directories to the average file and the
+validation evaluation set. Final version `eic_v1_6_acc30of34`, 2,706 rows.
+
+Before the average build was trusted on the new tables it was made to reproduce the head's own
+average bit for bit from the head's tables. That gate passed. The new average then differs
+from the head's (8,601,930,185 bytes against 8,598,890,254, different checksums), so the
+corrected counts did reach it. No track's contributing-cell count changed, which is right: the
+97 gained rows are new views of experiments the tables already held, so the experiment count
+is unchanged at 374.
+
+| | head | new |
+|---|---|---|
+| measurements | 2,683 | 2,706 |
+| experiments | 374 | 374 |
+| primary views the model can sum | 776 | 796 |
+| reads in those views | 26,986,804,831 | 31,260,883,012 |
+| validation imputation targets | 63 | 69 |
+| validation correction pairs | 1,480 | 1,488 |
+| validation replicate pairs | 3,134 | 3,509 |
+
+The validation evaluation set was rebuilt and checked: 0 problems. The blind evaluation set,
+the blind tables and the freeze file were never read or written.
+
+Total cost of the rebuild, from the job record: 18.0 core-hours over 1 hour 55 minutes of
+wall time across five jobs.
