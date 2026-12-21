@@ -1069,3 +1069,6 @@ The 210 dirs went to measurements_superseded/C25M22_ext_210_D263_reversed_by_D26
 Decision (mine): the control ENCSR720GSE takes 209, the documented mean with C25M22 at 260
 (2087/10 = 208.7), and not the 208 the coordinator named. 208 was the mean with C25M22 at 248,
 which no longer holds, and the table generator must reproduce the tables. Recount Fir 12195752.
+
+## 2026-12-21 11:30: row 132 on Fir; row 113 views built
+Row 132 (ENCSR275ICP): 8 measurements synced to Fir by Globus b3689197 (40 files, 0 faults); 32 of 32 output files md5-equal to provenance.json on Fir. Row 113 (ENCSR921NMD, C24M02): views exit 0 (30867708_113); the whole-experiment verify failed only on the known se-arm FileNotFoundError; verify_new 30895828 submitted.
