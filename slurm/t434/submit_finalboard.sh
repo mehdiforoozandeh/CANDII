@@ -13,8 +13,9 @@
 #
 # Everything is chained at submission; no stage waits on a person. A job name already in its
 # ledger is skipped, never resubmitted. NAME_SUFFIX=_r1 submits the stages again under fresh
-# names after a failure: a stage whose earlier job is pending, running or completed in every
-# task is kept, and a dependency is looked up under the suffixed name first.
+# names after a failure: a stage whose newest job (any _r<N>) is pending, running or completed
+# in every task is kept, and a dependency is the newest job recorded under the name.
+# KEEP="<name> ..." never resubmits the named stages (for a stage whose valid job is an older row).
 #
 # VALIDATION BOARD (ledger cruxvault/results/t434/final/board/JOBS.tsv, work $W on Fir):
 #   t434_fboard_ridge       fusion_job.sh STEPS=ridge, 45 tasks: the neighbour-cell ridge reads
@@ -23,8 +24,10 @@
 #                           afterok on training job t434_final_to_s<k> (final/JOBS.tsv)
 #   t434_fboard_coremean    core_job.sh mean, arithmetic, seeds 0,1,2; afterany the three arrays
 #   t434_fboard_blend       fusion_job.sh STEPS=blend at the recipe's weight; afterany mean, ridge
+#   t434_fboard_avgctl      finalboard_job.sh avgctl: the class-average training control of the
+#                           new tables -> $F/avg_control_v17.h5 (scratch kit kit_T434F2)
 #   t434_fboard_entry       finalboard_job.sh entry: recipe materialize + the frozen scorer, 45
-#                           tasks; afterany the blend
+#                           tasks; afterany the blend, afterok the control
 #   t434_fboard_collect     finalboard_job.sh collect: refuses unless all 45 are scored
 # All 45 tracks are model rows: tables eic_v1_7_acc34of34 hold a target row for C34M02 and C50M02,
 # which the previous board filled with the Average (PI ruling: the board is all 45).
@@ -60,7 +63,9 @@ TABLES=$R2/tables/eic_v1_7_acc34of34
 EV=$R2/eval/eic_v1_7_acc34of34/evalset.json
 EV_SHA=f2b197f2008284b0c2777db17a1bbe3e360f4dc147ff8c2f5e1a2cf97d2db282   # = icc.p256.v1_7 regime_sha256
 AVERAGE=$R2/aux/eic_v1_7_acc34of34_average.h5           # the ridge's training Average (rebuild gate)
-AVGCTL=/scratch/mforooz/t406/F3/avg_control.h5          # class-average training control (mixed control)
+AVGCTL=$F/avg_control_v17.h5                            # class-average training control (mixed control),
+                                                        # rebuilt on $TABLES by t434_fboard_avgctl (D281)
+KITS=$F/kit_T434F2                                      # scratch kit (T434AUDITFIX + the smoke fix): runs avgctl
 RUNS=$F/runs
 RUN=final_mm_nd_trainonly
 JOBDIR=$F/jobs
@@ -91,12 +96,9 @@ remote() {
   fi
   return "$rc"
 }
-jobid() {  # jobid <ledger> <name>: the last id recorded under <name><suffix>, else under <name>
-  local l=$1 n=$2 id=""
-  [ -f "$l" ] || return 0
-  [ -z "$SFX" ] || id=$(awk -F'\t' -v k="$n$SFX" 'NR>1 && $1==k{print $3}' "$l" | tail -1)
-  [ -n "$id" ] || id=$(awk -F'\t' -v k="$n" 'NR>1 && $1==k{print $3}' "$l" | tail -1)
-  echo "$id"
+jobid() {  # jobid <ledger> <name>: the id of the newest row named <name> or <name>_r<N>
+  [ -f "$1" ] || return 0   # rows are appended in time order, so the last match is the newest retry
+  awk -F'\t' -v k="$2" 'NR>1 && ($1==k || (index($1, k"_r")==1 && substr($1, length(k)+3) ~ /^[0-9]+$/)){print $3}' "$1" | tail -1
 }
 worst() {  # tasks x CPUs x time limit, rounded up (array "a-b%n" or "-")
   awk -v arr="$1" -v c="$2" -v t="$3" 'BEGIN{
@@ -139,12 +141,13 @@ submit() {
   local ledger=$1 logs=$2 base=$3 name=$3$SFX arr=$4 cpus=$5 mem=$6 tl=$7 envs=$8 deps=$9; shift 10
   local have; have=$(awk -F'\t' -v k="$name" 'NR>1 && $1==k{print $3}' "$ledger" 2>/dev/null | tail -1 || true)
   if [ -n "$have" ]; then echo "$name: recorded $have, skip"; return 0; fi
+  case " ${KEEP:-} " in *" $base "*) echo "$base: in KEEP, not resubmitted"; return 0 ;; esac
   if [ -n "$SFX" ] && [ "$DRY" != 1 ]; then   # a rerun keeps an earlier job that is live or done
     local prev st
-    prev=$(awk -F'\t' -v k="$base" 'NR>1 && $1==k{print $3}' "$ledger" 2>/dev/null | tail -1 || true)
+    prev=$(jobid "$ledger" "$base")
     if [ -n "$prev" ]; then
       st=$(remote "sacct -j $prev -X -n -P -o State" | awk '{print $1}' | sort -u | tr '\n' ' ')
-      if [ -n "$st" ] && [ -z "$(echo "$st" | tr ' ' '\n' | grep -vE '^(PENDING|RUNNING|COMPLETED|)$')" ]; then
+      if [ -n "$st" ] && [ -z "$(echo "$st" | tr ' ' '\n' | grep -vE '^(PENDING|RUNNING|COMPLETED)?$')" ]; then
         echo "$base: $prev is '$st', kept"; return 0
       fi
     fi
@@ -177,8 +180,8 @@ RECIPE_RUN=$("$PY" -c 'import json,sys,os; print(os.path.basename(json.load(open
 
 prepare() {  # checks, the job body and the target list; nothing is submitted here
   [ "$DRY" = 1 ] && return 0
-  remote "test -d $KIT/tools/t434 && test -d $KIT/wheels && test -s $KIT/slurm/t434/fusion_job.sh && test -s $TABLES/measurements.tsv && test -s $AVERAGE && test -s $AVGCTL" \
-    || die "kit $KIT, tables $TABLES, $AVERAGE or $AVGCTL is missing on Fir"
+  remote "test -d $KIT/tools/t434 && test -d $KIT/wheels && test -s $KIT/slurm/t434/fusion_job.sh && test -s $TABLES/measurements.tsv && test -s $AVERAGE && test -s $KITS/tools/t406/pconv.py" \
+    || die "kit $KIT, tables $TABLES, $AVERAGE or $KITS is missing on Fir"
   local got; got=$(remote "sha256sum $EV" | awk '{print $1}')
   [ "$got" = "$EV_SHA" ] || die "eval set $EV has sha256 $got, want $EV_SHA"
   got=$(remote "sha256sum $KIT/cruxvault/results/t434/recipe/recipe_v2.json" | awk '{print $1}')
@@ -216,8 +219,16 @@ board() {
   submit "$L" "$LG" t434_fboard_blend "$arr%12" 4 16000M 1:00:00 "STEPS=blend $fenv" \
     "$(dep afterany "$L" t434_fboard_coremean t434_fboard_ridge)" -- \
     "$KIT/slurm/t434/fusion_job.sh" "$VIEW" "$RECIPE_RUN" val all "$T"
-  submit "$L" "$LG" t434_fboard_entry "$arr%12" 5 20000M 1:00:00 "" \
-    "$(dep afterany "$L" t434_fboard_blend)" -- \
+  # the class-average training control of the new tables (t406 F3 avgctl: 2 CPUs, 16000M, 4 h on
+  # eic_v1_3; 4 CPUs for the 4000 MB per CPU rule, 6 h for the larger tables). No dependency.
+  SFX="" submit "$L" "$LG" t434_fboard_avgctl - 4 16000M 6:00:00 "" "" -- \
+    "$JB" avgctl "$KITS" "$TABLES" "$T" "$AVGCTL"
+  # the entry: afterany the blend AND afterok the control
+  local d1 d2 de
+  d1=$(dep afterany "$L" t434_fboard_blend); d2=$(dep afterok "$L" t434_fboard_avgctl)
+  d1=${d1#--dependency=}; d2=${d2#--dependency=}; d2=${d2% --kill-on-invalid-dep=yes}
+  de="${d1:+$d1}${d1:+${d2:+,}}${d2:+$d2}"; [ -z "$de" ] || de="--dependency=$de${d2:+ --kill-on-invalid-dep=yes}"
+  submit "$L" "$LG" t434_fboard_entry "$arr%12" 5 20000M 1:00:00 "" "$de" -- \
     "$JB" entry "$KIT" "$ENTRY" "$VIEW" "$FUSED" "$T" "$TABLES" "$AVGCTL" "$RECIPE_SHA"
   submit "$L" "$LG" t434_fboard_collect - 2 8000M 0:30:00 "" \
     "$(dep afterany "$L" t434_fboard_entry)" -- "$JB" collect "$KIT" "$ENTRY" "$NT"

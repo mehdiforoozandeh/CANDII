@@ -22,10 +22,15 @@
 #       refuses unless <entry>/scores holds exactly <n tracks> score files (a partial board counts
 #       every missing experiment as the worst rank, so it is never written); then
 #       score_entry collect --board validation -> <entry>/board_validation.tsv, SUMMARY.md
+#   finalboard_job.sh avgctl <kit> <tables> <targets.tsv> <out h5>
+#       the class-average training control of <tables>, with per-cell sums for the cells of the
+#       targets: `tools.t406.pconv avgctl`, the command that built /scratch/mforooz/t406/F3/
+#       avg_control.h5 on tables eic_v1_3 (cruxvault/results/t406/pconv/job.sh avgctl). Training
+#       controls only; no scored experiment is read. Skipped when <out> exists.
 #SBATCH --account=def-maxwl
 #SBATCH --gres=none
 set -euo pipefail
-MODE=${1:?mode core|entry|collect}
+MODE=${1:?mode core|entry|collect|avgctl}
 KIT=${2:?kit}
 TASK=${SLURM_ARRAY_TASK_ID:-0}
 RECIPE=cruxvault/results/t434/recipe/recipe_v2.json
@@ -104,6 +109,13 @@ PY
     [ "$n" -eq "$NT" ] || { echo "refused: $n of $NT tracks scored; no partial board is written" >&2; exit 1; }
     python -c "$SE_MAIN" collect --out "$OUT" --board validation
     awk -F'\t' 'NR == 1 || /leaderboard_position/' "$OUT/board_validation.tsv" | head -5 ;;
-  *) echo "mode must be core, entry or collect" >&2; exit 2 ;;
+  avgctl)
+    TABLES=${3:?tables}; TG=${4:?targets}; OUT=${5:?out h5}
+    if [ -s "$OUT" ] && [ -s "${OUT%.h5}.controls.tsv" ]; then echo "skip: $OUT exists"; exit 0; fi
+    scorer_env
+    CELLS=$(awk -F'\t' 'NR == 1 {for (k = 1; k <= NF; k++) if ($k == "track") c = k} NR > 1 {print substr($c, 1, 3)}' "$TG" | sort -u | paste -sd, -)
+    echo "cells: $CELLS"
+    python -m tools.t406.pconv avgctl --tables "$TABLES" --cells "$CELLS" --out "$OUT" ;;
+  *) echo "mode must be core, entry, collect or avgctl" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"
