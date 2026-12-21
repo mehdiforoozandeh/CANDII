@@ -75,11 +75,11 @@ ssh -o BatchMode=yes fir "R=$R; K=\$(ls -td \$R/code/*/ | head -1); K=\${K%/}; m
   python3 \$K/tools/epi4d_build/pool_queue.py --kit \$K --root \$R --out \$R/pool/queue.tsv
   python3 \$K/tools/epi4d_build/encode_pool.py status --queue \$R/pool/queue.tsv --pool \$R/pool"
 # Fir /scratch space (stop rule: no new download below 1.5 TB free): finish the Globus moves of
-# done store directories to Nibi, then pause the fetch pool below 2.5 TB free and resume above 3.0
+# done store directories to Nibi, then pause the fetch pool below 1.5 TB free and resume above 1.8 (the pool itself keeps 1.5 TB free after every staged byte)
 # TB free (lfs quota of the group, decimal TB; the quota is 19 TiB = 20.89 TB)
 python3 "$REPO/tools/epi4d_build/move_store.py" || true
 ssh -o BatchMode=yes fir "R=$R; used=\$(lfs quota -g \$USER /scratch | tail -1 | awk '{print \$2}')
   free=\$(python3 -c \"print(round(20.89 - \$used * 1024 / 1e12, 2))\")
-  if python3 -c \"import sys; sys.exit(0 if \$free < 2.5 else 1)\"; then touch \$R/pool/PAUSE_FETCH; echo \"fir free \$free TB: fetch paused\";
-  elif python3 -c \"import sys; sys.exit(0 if \$free > 3.0 else 1)\"; then rm -f \$R/pool/PAUSE_FETCH; echo \"fir free \$free TB: fetch running\";
+  if python3 -c \"import sys; sys.exit(0 if \$free < 1.5 else 1)\"; then touch \$R/pool/PAUSE_FETCH; echo \"fir free \$free TB: fetch paused\";
+  elif python3 -c \"import sys; sys.exit(0 if \$free > 1.8 else 1)\"; then rm -f \$R/pool/PAUSE_FETCH; echo \"fir free \$free TB: fetch running\";
   else echo \"fir free \$free TB: fetch state unchanged\"; fi"
