@@ -1060,3 +1060,12 @@ measurements_ext_e3; the replaced dirs are in measurements_superseded/ext_e3_rep
 Record score, chr21, route counts, Pearson of the base view against published C25M22
 (Fir 12194565, eic_encode3/c25m22_lenscore_chr21.tsv): 210 0.911, 248 0.944, 260 (head) 0.952.
 The rule decides; the tables use 210. Row 132 verify_new 30892893: 8 measurements, 0 failing.
+
+## 2026-12-21 10:50: D265 reverses the 210 ruling; C25M22 keeps the head
+The coordinator ruled D265: C25M22 keeps the head's lines (t403 replicate-1 counts at 260 in
+measurements_ext_t403; sha256 of all 6 equal to the head's table). encode3_ext.py has KEEP_HEAD
+instead of ONE_REPLICATE; tables are in /scratch/mforooz/t434_rebuild/encode3_d265/ (864 rows).
+The 210 dirs went to measurements_superseded/C25M22_ext_210_D263_reversed_by_D265/ with a NOTE.
+Decision (mine): the control ENCSR720GSE takes 209, the documented mean with C25M22 at 260
+(2087/10 = 208.7), and not the 208 the coordinator named. 208 was the mean with C25M22 at 248,
+which no longer holds, and the table generator must reproduce the tables. Recount Fir 12195752.

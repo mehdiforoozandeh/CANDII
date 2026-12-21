@@ -46,7 +46,7 @@ XCOR=${XCOR:-/scratch/mforooz/t400/work}
 AUX=${AUX:-/scratch/mforooz/onion/aux}
 HEAD=${HEAD:-$O/tables/eic_v1_3_2}
 HEADAVG=${HEADAVG:-$AUX/eic_v1_3_2_average.h5}
-E3=${E3:-/scratch/mforooz/t434_rebuild/encode3_d263}  # D260 tables with C25M22 at 210 (D263)
+E3=${E3:-/scratch/mforooz/t434_rebuild/encode3_d265}  # D260 tables; C25M22 keeps the head (D265)
 E3STORE=${E3STORE:-/scratch/mforooz/onion/measurements_ext_e3}
 echo "=== t434 EIC rebuild, job ${SLURM_JOB_ID:-local} host=$(hostname) $(date -u)"
 mkdir -p "$R/logs" "$R/tables" "$R/eval" "$R/aux"
