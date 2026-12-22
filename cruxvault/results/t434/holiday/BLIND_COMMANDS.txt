@@ -1,0 +1,4 @@
+AFTER=12596404:12596409:12596410:12596492:12596493:12596518 PKIT=/scratch/mforooz/t434/holiday/kit bash slurm/t434/submit_holiday_blind.sh peakw 0,1
+AFTER=12596812:12596815:12596824:12596871:12596874:12596876 PKIT=/scratch/mforooz/t434/holiday/kit bash slurm/t434/submit_holiday_blind.sh lxs 0,1
+AFTER=12597195:12597200:12597202:12597474:12597475:12597478:12597671:12597687:12597705:12597792:12597793:12597795:12597890:12597891:12597893 PKIT=/scratch/mforooz/t434/holiday/kit bash slurm/t434/submit_holiday_blind.sh base 3,4,5,6,7
+AFTER=12598283:12598293:12598306:12598352:12598364:12598365 PKIT=/scratch/mforooz/t434/holiday/kit bash slurm/t434/submit_holiday_blind.sh coarse_ms 0,1
