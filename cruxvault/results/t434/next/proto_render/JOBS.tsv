@@ -1,0 +1,4 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_pr_core_s0	fir	12473023	22-44%12	2	1:15:00	58	2026-12-22T09:49:16Z
+t434_pr_core_s1	fir	12473026	16-44%12	2	1:15:00	73	2026-12-22T09:49:21Z
+t434_pr_core_s2	fir	12473050	8-44%12	2	1:15:00	93	2026-12-22T09:49:26Z
