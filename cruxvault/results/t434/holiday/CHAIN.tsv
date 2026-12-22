@@ -12,12 +12,12 @@ t434_h_smoke_avgpool	12592071		health smoke of avgpool: train, resume, cores, bl
 t434_h_smokeviews_avgpool	12592084		view-rule smoke of the two configs of avgpool (31 and 34 converted DNase-seq rows, tables hash)
 t434_h_smoke_labfilm	12592118		health smoke of labfilm: train, resume, cores, blend, render, one board-4 request
 t434_h_smokeviews_labfilm	12592122		view-rule smoke of the two configs of labfilm (31 and 34 converted DNase-seq rows, tables hash)
-t434_h_tr_peakw_to_s0	12596388	afterok:12598506	train peakw trainonly seed 0
-t434_h_tr_peakw_to_s0_r1	12596392	afternotok:12596388,afterok:12598506	resume 1 of peakw trainonly seed 0, only if the first job failed
-t434_h_tr_peakw_to_s0_r2	12596398	afternotok:12596392,afterok:12598506	resume 2 of peakw trainonly seed 0, only if resume 1 failed
-t434_h_tr_peakw_tv_s0	12596404	afterok:12598506	train peakw trainval seed 0
-t434_h_tr_peakw_tv_s0_r1	12596409	afternotok:12596404,afterok:12598506	resume 1 of peakw trainval seed 0, only if the first job failed
-t434_h_tr_peakw_tv_s0_r2	12596410	afternotok:12596409,afterok:12598506	resume 2 of peakw trainval seed 0, only if resume 1 failed
+t434_h_tr_peakw_to_s0	12596388		train peakw trainonly seed 0
+t434_h_tr_peakw_to_s0_r1	12596392	afternotok:12596388	resume 1 of peakw trainonly seed 0, only if the first job failed
+t434_h_tr_peakw_to_s0_r2	12596398	afternotok:12596392	resume 2 of peakw trainonly seed 0, only if resume 1 failed
+t434_h_tr_peakw_tv_s0	12596404		train peakw trainval seed 0
+t434_h_tr_peakw_tv_s0_r1	12596409	afternotok:12596404	resume 1 of peakw trainval seed 0, only if the first job failed
+t434_h_tr_peakw_tv_s0_r2	12596410	afternotok:12596409	resume 2 of peakw trainval seed 0, only if resume 1 failed
 t434_h_core_peakw_s0	12596411	afterany:12596388:12596392:12596398	validation cores of peakw seed 0, 45 tracks, whole genome
 t434_h_core_peakw_s0_p2	12596412	afterany:12596411	second pass of the cores of peakw seed 0 (adds only missing chromosomes)
 t434_h_icc_peakw_s0_p0	12596418	afterany:12596388:12596392:12596398	board 4 predictions of peakw seed 0, shard 0 of 8
@@ -39,12 +39,12 @@ t434_h_icc_peakw_s0_p7b	12596462	afterany:12596457	second pass of shard 7 (store
 t434_h_icc_peakw_s0_metrics	12596470	afterany:12596418:12596423:12596425:12596426:12596433:12596437:12596438:12596440:12596443:12596444:12596449:12596453:12596455:12596456:12596457:12596462	board 4 scores of peakw seed 0 -> runs/peakw_trainonly/seed0/p256_sv/scores.json; removes the store
 t434_h_icc_peakw_s0_metrics_p2	12596474	afternotok:12596470	second pass of the board 4 scores, only if the first failed
 t434_h_icc_peakw_s0_clean	12596478	afterany:12596470:12596474	removes the board 4 store of peakw seed 0 when scored, else packs it into one tar
-t434_h_tr_peakw_to_s1	12596479	afterok:12598506	train peakw trainonly seed 1
-t434_h_tr_peakw_to_s1_r1	12596483	afternotok:12596479,afterok:12598506	resume 1 of peakw trainonly seed 1, only if the first job failed
-t434_h_tr_peakw_to_s1_r2	12596486	afternotok:12596483,afterok:12598506	resume 2 of peakw trainonly seed 1, only if resume 1 failed
-t434_h_tr_peakw_tv_s1	12596492	afterok:12598506	train peakw trainval seed 1
-t434_h_tr_peakw_tv_s1_r1	12596493	afternotok:12596492,afterok:12598506	resume 1 of peakw trainval seed 1, only if the first job failed
-t434_h_tr_peakw_tv_s1_r2	12596518	afternotok:12596493,afterok:12598506	resume 2 of peakw trainval seed 1, only if resume 1 failed
+t434_h_tr_peakw_to_s1	12596479		train peakw trainonly seed 1
+t434_h_tr_peakw_to_s1_r1	12596483	afternotok:12596479	resume 1 of peakw trainonly seed 1, only if the first job failed
+t434_h_tr_peakw_to_s1_r2	12596486	afternotok:12596483	resume 2 of peakw trainonly seed 1, only if resume 1 failed
+t434_h_tr_peakw_tv_s1	12596492		train peakw trainval seed 1
+t434_h_tr_peakw_tv_s1_r1	12596493	afternotok:12596492	resume 1 of peakw trainval seed 1, only if the first job failed
+t434_h_tr_peakw_tv_s1_r2	12596518	afternotok:12596493	resume 2 of peakw trainval seed 1, only if resume 1 failed
 t434_h_core_peakw_s1	12596525	afterany:12596479:12596483:12596486	validation cores of peakw seed 1, 45 tracks, whole genome
 t434_h_core_peakw_s1_p2	12596526	afterany:12596525	second pass of the cores of peakw seed 1 (adds only missing chromosomes)
 t434_h_icc_peakw_s1_p0	12596531	afterany:12596479:12596483:12596486	board 4 predictions of peakw seed 1, shard 0 of 8
@@ -74,12 +74,12 @@ t434_h_collect_peakw	12596701	afterany:12596693	board files of peakw -> board/pe
 t434_h_blend_peakw_c2	12596721	afternotok:12596701	second chain, only if the collect failed: blend (finished work is skipped)
 t434_h_entries_peakw_c2	12596738	afterany:12596721	second chain: entries (a scored track is skipped)
 t434_h_collect_peakw_c2	12596746	afterany:12596738	second chain: board files of peakw
-t434_h_tr_lxs_to_s0	12596776	afterok:12598508	train lxs trainonly seed 0
-t434_h_tr_lxs_to_s0_r1	12596801	afternotok:12596776,afterok:12598508	resume 1 of lxs trainonly seed 0, only if the first job failed
-t434_h_tr_lxs_to_s0_r2	12596811	afternotok:12596801,afterok:12598508	resume 2 of lxs trainonly seed 0, only if resume 1 failed
-t434_h_tr_lxs_tv_s0	12596812	afterok:12598508	train lxs trainval seed 0
-t434_h_tr_lxs_tv_s0_r1	12596815	afternotok:12596812,afterok:12598508	resume 1 of lxs trainval seed 0, only if the first job failed
-t434_h_tr_lxs_tv_s0_r2	12596824	afternotok:12596815,afterok:12598508	resume 2 of lxs trainval seed 0, only if resume 1 failed
+t434_h_tr_lxs_to_s0	12596776		train lxs trainonly seed 0
+t434_h_tr_lxs_to_s0_r1	12596801	afternotok:12596776	resume 1 of lxs trainonly seed 0, only if the first job failed
+t434_h_tr_lxs_to_s0_r2	12596811	afternotok:12596801	resume 2 of lxs trainonly seed 0, only if resume 1 failed
+t434_h_tr_lxs_tv_s0	12596812		train lxs trainval seed 0
+t434_h_tr_lxs_tv_s0_r1	12596815	afternotok:12596812	resume 1 of lxs trainval seed 0, only if the first job failed
+t434_h_tr_lxs_tv_s0_r2	12596824	afternotok:12596815	resume 2 of lxs trainval seed 0, only if resume 1 failed
 t434_h_core_lxs_s0	12596826	afterany:12596776:12596801:12596811	validation cores of lxs seed 0, 45 tracks, whole genome
 t434_h_core_lxs_s0_p2	12596828	afterany:12596826	second pass of the cores of lxs seed 0 (adds only missing chromosomes)
 t434_h_icc_lxs_s0_p0	12596830	afterany:12596776:12596801:12596811	board 4 predictions of lxs seed 0, shard 0 of 8
@@ -101,12 +101,12 @@ t434_h_icc_lxs_s0_p7b	12596860	afterany:12596857	second pass of shard 7 (stores 
 t434_h_icc_lxs_s0_metrics	12596861	afterany:12596830:12596831:12596832:12596840:12596842:12596843:12596844:12596847:12596848:12596849:12596850:12596854:12596855:12596856:12596857:12596860	board 4 scores of lxs seed 0 -> runs/lxs_trainonly/seed0/p256_sv/scores.json; removes the store
 t434_h_icc_lxs_s0_metrics_p2	12596862	afternotok:12596861	second pass of the board 4 scores, only if the first failed
 t434_h_icc_lxs_s0_clean	12596863	afterany:12596861:12596862	removes the board 4 store of lxs seed 0 when scored, else packs it into one tar
-t434_h_tr_lxs_to_s1	12596866	afterok:12598508	train lxs trainonly seed 1
-t434_h_tr_lxs_to_s1_r1	12596867	afternotok:12596866,afterok:12598508	resume 1 of lxs trainonly seed 1, only if the first job failed
-t434_h_tr_lxs_to_s1_r2	12596869	afternotok:12596867,afterok:12598508	resume 2 of lxs trainonly seed 1, only if resume 1 failed
-t434_h_tr_lxs_tv_s1	12596871	afterok:12598508	train lxs trainval seed 1
-t434_h_tr_lxs_tv_s1_r1	12596874	afternotok:12596871,afterok:12598508	resume 1 of lxs trainval seed 1, only if the first job failed
-t434_h_tr_lxs_tv_s1_r2	12596876	afternotok:12596874,afterok:12598508	resume 2 of lxs trainval seed 1, only if resume 1 failed
+t434_h_tr_lxs_to_s1	12596866		train lxs trainonly seed 1
+t434_h_tr_lxs_to_s1_r1	12596867	afternotok:12596866	resume 1 of lxs trainonly seed 1, only if the first job failed
+t434_h_tr_lxs_to_s1_r2	12596869	afternotok:12596867	resume 2 of lxs trainonly seed 1, only if resume 1 failed
+t434_h_tr_lxs_tv_s1	12596871		train lxs trainval seed 1
+t434_h_tr_lxs_tv_s1_r1	12596874	afternotok:12596871	resume 1 of lxs trainval seed 1, only if the first job failed
+t434_h_tr_lxs_tv_s1_r2	12596876	afternotok:12596874	resume 2 of lxs trainval seed 1, only if resume 1 failed
 t434_h_core_lxs_s1	12596877	afterany:12596866:12596867:12596869	validation cores of lxs seed 1, 45 tracks, whole genome
 t434_h_core_lxs_s1_p2	12596878	afterany:12596877	second pass of the cores of lxs seed 1 (adds only missing chromosomes)
 t434_h_icc_lxs_s1_p0	12596882	afterany:12596866:12596867:12596869:12596478	board 4 predictions of lxs seed 1, shard 0 of 8
@@ -279,12 +279,12 @@ t434_h_collect_base	12598221	afterany:12598155	board files of base -> board/base
 t434_h_blend_base_c2	12598229	afternotok:12598221	second chain, only if the collect failed: blend (finished work is skipped)
 t434_h_entries_base_c2	12598232	afterany:12598229	second chain: entries (a scored track is skipped)
 t434_h_collect_base_c2	12598234	afterany:12598232	second chain: board files of base
-t434_h_tr_coarse_ms_to_s0	12598265	afterok:12598513	train coarse_ms trainonly seed 0
-t434_h_tr_coarse_ms_to_s0_r1	12598271	afternotok:12598265,afterok:12598513	resume 1 of coarse_ms trainonly seed 0, only if the first job failed
-t434_h_tr_coarse_ms_to_s0_r2	12598276	afternotok:12598271,afterok:12598513	resume 2 of coarse_ms trainonly seed 0, only if resume 1 failed
-t434_h_tr_coarse_ms_tv_s0	12598283	afterok:12598513	train coarse_ms trainval seed 0
-t434_h_tr_coarse_ms_tv_s0_r1	12598293	afternotok:12598283,afterok:12598513	resume 1 of coarse_ms trainval seed 0, only if the first job failed
-t434_h_tr_coarse_ms_tv_s0_r2	12598306	afternotok:12598293,afterok:12598513	resume 2 of coarse_ms trainval seed 0, only if resume 1 failed
+t434_h_tr_coarse_ms_to_s0	12598265		train coarse_ms trainonly seed 0
+t434_h_tr_coarse_ms_to_s0_r1	12598271	afternotok:12598265	resume 1 of coarse_ms trainonly seed 0, only if the first job failed
+t434_h_tr_coarse_ms_to_s0_r2	12598276	afternotok:12598271	resume 2 of coarse_ms trainonly seed 0, only if resume 1 failed
+t434_h_tr_coarse_ms_tv_s0	12598283		train coarse_ms trainval seed 0
+t434_h_tr_coarse_ms_tv_s0_r1	12598293	afternotok:12598283	resume 1 of coarse_ms trainval seed 0, only if the first job failed
+t434_h_tr_coarse_ms_tv_s0_r2	12598306	afternotok:12598293	resume 2 of coarse_ms trainval seed 0, only if resume 1 failed
 t434_h_core_coarse_ms_s0	12598312	afterany:12598265:12598271:12598276	validation cores of coarse_ms seed 0, 45 tracks, whole genome
 t434_h_core_coarse_ms_s0_p2	12598314	afterany:12598312	second pass of the cores of coarse_ms seed 0 (adds only missing chromosomes)
 t434_h_icc_coarse_ms_s0_p0	12598315	afterany:12598265:12598271:12598276:12597782	board 4 predictions of coarse_ms seed 0, shard 0 of 8
@@ -306,12 +306,12 @@ t434_h_icc_coarse_ms_s0_p7b	12598339	afterany:12598338	second pass of shard 7 (s
 t434_h_icc_coarse_ms_s0_metrics	12598341	afterany:12598315:12598316:12598317:12598320:12598321:12598322:12598324:12598325:12598328:12598329:12598331:12598334:12598336:12598337:12598338:12598339	board 4 scores of coarse_ms seed 0 -> runs/coarse_ms_trainonly/seed0/p256_sv/scores.json; removes the store
 t434_h_icc_coarse_ms_s0_metrics_p2	12598342	afternotok:12598341	second pass of the board 4 scores, only if the first failed
 t434_h_icc_coarse_ms_s0_clean	12598344	afterany:12598341:12598342	removes the board 4 store of coarse_ms seed 0 when scored, else packs it into one tar
-t434_h_tr_coarse_ms_to_s1	12598347	afterok:12598513	train coarse_ms trainonly seed 1
-t434_h_tr_coarse_ms_to_s1_r1	12598348	afternotok:12598347,afterok:12598513	resume 1 of coarse_ms trainonly seed 1, only if the first job failed
-t434_h_tr_coarse_ms_to_s1_r2	12598349	afternotok:12598348,afterok:12598513	resume 2 of coarse_ms trainonly seed 1, only if resume 1 failed
-t434_h_tr_coarse_ms_tv_s1	12598352	afterok:12598513	train coarse_ms trainval seed 1
-t434_h_tr_coarse_ms_tv_s1_r1	12598364	afternotok:12598352,afterok:12598513	resume 1 of coarse_ms trainval seed 1, only if the first job failed
-t434_h_tr_coarse_ms_tv_s1_r2	12598365	afternotok:12598364,afterok:12598513	resume 2 of coarse_ms trainval seed 1, only if resume 1 failed
+t434_h_tr_coarse_ms_to_s1	12598347		train coarse_ms trainonly seed 1
+t434_h_tr_coarse_ms_to_s1_r1	12598348	afternotok:12598347	resume 1 of coarse_ms trainonly seed 1, only if the first job failed
+t434_h_tr_coarse_ms_to_s1_r2	12598349	afternotok:12598348	resume 2 of coarse_ms trainonly seed 1, only if resume 1 failed
+t434_h_tr_coarse_ms_tv_s1	12598352		train coarse_ms trainval seed 1
+t434_h_tr_coarse_ms_tv_s1_r1	12598364	afternotok:12598352	resume 1 of coarse_ms trainval seed 1, only if the first job failed
+t434_h_tr_coarse_ms_tv_s1_r2	12598365	afternotok:12598364	resume 2 of coarse_ms trainval seed 1, only if resume 1 failed
 t434_h_core_coarse_ms_s1	12598366	afterany:12598347:12598348:12598349	validation cores of coarse_ms seed 1, 45 tracks, whole genome
 t434_h_core_coarse_ms_s1_p2	12598367	afterany:12598366	second pass of the cores of coarse_ms seed 1 (adds only missing chromosomes)
 t434_h_icc_coarse_ms_s1_p0	12598368	afterany:12598347:12598348:12598349:12597874	board 4 predictions of coarse_ms seed 1, shard 0 of 8

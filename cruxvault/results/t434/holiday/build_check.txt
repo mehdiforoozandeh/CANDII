@@ -1,0 +1,12 @@
+OK   base_trainonly: params 993,615 loss 4.2014 -> 4.1871 grads 195
+OK   base_trainval: params 993,615 loss 4.2014 -> 4.1871 grads 195
+OK   peakw_trainonly: params 993,615 loss 8.9698 -> 8.9335 grads 195
+OK   peakw_trainval: params 993,615 loss 8.9698 -> 8.9335 grads 195
+OK   lxs_trainonly: params 998,687 loss 4.2014 -> 4.1552 grads 203
+OK   lxs_trainval: params 998,687 loss 4.2014 -> 4.1552 grads 203
+OK   coarse_ms_trainonly: params 993,647 loss 9.4380 -> 9.3958 grads 197
+OK   coarse_ms_trainval: params 993,647 loss 9.4380 -> 9.3958 grads 197
+OK   avgpool_trainonly: params 993,615 loss 4.2014 -> 4.1873 grads 195
+OK   avgpool_trainval: params 993,615 loss 4.2014 -> 4.1873 grads 195
+OK   labfilm_trainonly: params 983,731 loss 4.2014 -> 4.1853 grads 227
+OK   labfilm_trainval: params 983,731 loss 4.2014 -> 4.1853 grads 227

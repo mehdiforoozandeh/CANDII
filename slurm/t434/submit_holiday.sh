@@ -239,7 +239,10 @@ smokedep() {
 full() {
   local spec V seeds
   NMODEL=$( [ -f "$LANES" ] && wc -l < "$LANES" | tr -d ' ' || echo 0 ); TV_TRIOS=""
-  for spec in $1; do smokedep "${spec%%:*}" >/dev/null; done   # every variant is checked before anything is submitted
+  # GATE_ON_SMOKE=1: every variant is checked before anything is submitted and its trainings wait
+  # on its smoke. Default off (2026-12-23, coordinator ruling, DECISIONS.md H18): no smoke could
+  # start before access closed, and a spurious smoke failure would cancel a variant for two weeks.
+  [ "${GATE_ON_SMOKE:-0}" != 1 ] || for spec in $1; do smokedep "${spec%%:*}" >/dev/null; done
   if [ "$DRY" != 1 ]; then
     local got; got=$(remote "sha256sum $EV $KIT/cruxvault/results/t434/recipe/recipe_v2.json" | awk '$1 ~ /^[0-9a-f]+$/ && length($1) == 64 {print $1}' | tr '\n' ' ')
     [ "$got" = "$EV_SHA $RECIPE_SHA " ] || die "eval set or the kit's recipe has another sha256: $got"
@@ -249,7 +252,7 @@ full() {
     echo "gate: +$tot CPU-h for '$1'" >&2
     gate "$tot"; GATED=1
   fi
-  for spec in $1; do SMOKEDEP=$(smokedep "${spec%%:*}"); variant "${spec%%:*}" "${spec#*:}"; done
+  for spec in $1; do SMOKEDEP=$([ "${GATE_ON_SMOKE:-0}" != 1 ] || smokedep "${spec%%:*}"); variant "${spec%%:*}" "${spec#*:}"; done
   echo "TRAINVAL$TV_TRIOS"
 }
 
