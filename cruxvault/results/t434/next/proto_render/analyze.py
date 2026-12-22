@@ -44,7 +44,13 @@ SUMS = ("n", "sx", "sy", "sxx", "syy", "sxy", "nt", "sx_t", "sy_t", "sxx_t", "sy
 
 
 def read_tsv(path) -> list[dict]:
-    with open(path, newline="", encoding="utf-8") as fh:
+    """Rows of a tab-separated file; `<path>.gz` is read when the plain file is absent."""
+    import gzip
+    path = Path(path)
+    if not path.is_file():
+        with gzip.open(str(path) + ".gz", "rt", encoding="utf-8", newline="") as fh:
+            return list(csv.DictReader(fh, delimiter="\t"))
+    with open(path, encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh, delimiter="\t"))
 
 
@@ -176,6 +182,12 @@ def floor2(vals: list[float]) -> float:
     return 2.0 * statistics.stdev(vals) if len(vals) > 1 else float("nan")
 
 
+def fmax(a: float, b: float) -> float:
+    """The larger of two noise floors (a missing one is ignored)."""
+    v = [x for x in (a, b) if not math.isnan(x)]
+    return max(v) if v else float("nan")
+
+
 def verdict(delta: float, floor: float) -> str:
     if math.isnan(delta) or math.isnan(floor):
         return "n/a"
@@ -227,6 +239,7 @@ def per_source(V: Val, make, ref_make, cls="all") -> dict:
     seeds = [make(s, cls) for s in SEEDS]
     out["spread"] = spread(seeds)
     out["worst"] = worst(seeds, ref_make("ens", cls))
+    out["floor"] = floor2([out[s]["primary"] for s in SEEDS])   # 2 x SD over seeds of this score
     return out
 
 
@@ -254,6 +267,8 @@ def main(argv=None) -> int:
                                 "matched": floor2([x["matched"] for x in v])}
     N["floors"] = {f"{b}|{c}": v for (b, c), v in floors.items()}
     md.append("## Noise floors (2 x SD over the three seeds of seed against 3-seed mean)\n")
+    md.append("Every verdict below uses the larger of this floor and 2 x SD over the three seeds "
+              "of the compared score itself.\n")
     md.append(table(["base", "class", "n", "primary", "d_r", "matched"],
                     [[b, c, len(V.of(c)), f(floors[(b, c)]["primary"], 3, False),
                       f(floors[(b, c)]["d_r"], 4, False), f(floors[(b, c)]["matched"], 3, False)]
@@ -309,7 +324,7 @@ def main(argv=None) -> int:
             for cls in CLASSES:
                 res = per_source(V, lambda s, c, b=b, ceil=ceil: V.entry(s, b, ceil, cls=c),
                                  lambda s, c, b=b: V.entry(s, b, cls=c), cls)
-                fl = floors[(b, cls)]["primary"]
+                fl = fmax(floors[(b, cls)]["primary"], res["floor"])
                 crow.append([b, ceil, cls, res["ens"]["n"]]
                             + [f(res[s]["primary"], 4) for s in SRC]
                             + [f(fl, 3, False), verdict(res["ens"]["primary"], fl),
@@ -348,15 +363,17 @@ def main(argv=None) -> int:
     md.append("## Q2. With and without the neighbor-cell blend\n")
     names = {"none": "model alone", "ridge5": "current blend (5-neighbor ridge, genome-wide fit)",
              "avg": "blend with the plain cross-cell mean", "nf": "blend with the neighbor-free ridge",
-             "full3": "blend with the 5-neighbor ridge, 3-chromosome fit"}
+             "full3": "blend with the 5-neighbor ridge, 3-chromosome fit",
+             "pc3": "blend with the cross-cell mean plus 3 principal directions"}
     q2 = []
-    for b in ("none", "avg", "nf", "full3"):
+    for b in ("none", "avg", "pc3", "nf", "full3"):
         if not has(b):
             continue
         for cls in CLASSES:
             res = per_source(V, lambda s, c, b=b: V.entry(s, b, cls=c),
                              lambda s, c: V.entry(s, REC, cls=c), cls)
-            fl = floors[(REC, cls)]
+            fl = dict(floors[(REC, cls)])
+            fl["primary"] = fmax(fl["primary"], res["floor"])
             q2.append([names[b], cls, res["ens"]["n"]] + [f(res[s]["primary"]) for s in SRC]
                       + [f(res["ens"]["se"], 3, False), f(fl["primary"], 3, False),
                          verdict(res["ens"]["primary"], fl["primary"]), f(res["ens"]["d_r"], 4),
@@ -459,14 +476,15 @@ def main(argv=None) -> int:
                 q3v.append([b, cls, f(s, 2, False), "yes" if sh else "no", ",".join(mark)]
                            + [f(res[x]["primary"]) for x in SEEDS]
                            + [f(statistics.mean(res[x]["primary"] for x in SEEDS)), f(own["primary"]),
-                              f(floors[(b, cls)]["primary"], 3, False),
+                              f(fmax(floors[(b, cls)]["primary"], res["floor"]), 3, False),
+                              verdict(own["primary"], fmax(floors[(b, cls)]["primary"], res["floor"])),
                               f(res["spread"], 3, False), f(res["worst"]),
                               f"{own['better']} of {own['n']}"])
     md.append("Validation, read once. Reference of every row: the 3-seed mean of the same blend "
               "with no height step. 'chosen' marks the strength picked on training.\n")
     md.append(table(["blend", "class", "strength", "training shrink", "chosen", "seed 0", "seed 1",
                      "seed 2", "mean of seeds", "3-seed mean with the step", "noise floor",
-                     "seed spread", "worst seed", "experiments better (3-seed mean)"], q3v))
+                     "verdict (3-seed mean)", "seed spread", "worst seed", "experiments better (3-seed mean)"], q3v))
     N["q3_val"] = q3v
 
     # ---- Q4 the per-assay map
@@ -490,7 +508,7 @@ def main(argv=None) -> int:
                     def make(src, c):
                         return {t: m for t, m in mk(src, c).items() if m is not None}
                     res = per_source(V, make, lambda src, c, refb=refb: V.entry(src, refb, cls=c), cls)
-                    fl = floors[(refb, cls)]
+                    fl = {"primary": fmax(floors[(refb, cls)]["primary"], res["floor"])}
                     q4.append([f"x = {'model alone' if xb == 'none' else 'current blend'}",
                                "per assay, else per group" if per_assay else "per mark group",
                                "recipe v2" if refb == REC else "model alone", cls, res["ens"]["n"]]
@@ -505,6 +523,108 @@ def main(argv=None) -> int:
                      "seed 2", "3-seed mean", "noise floor", "verdict (3-seed mean)", "d_r", "matched",
                      "experiments better", "seed spread", "worst seed"], q4))
     N["q4"] = q4
+
+    # the same map with coefficients from the OTHER validation experiments (leave one experiment
+    # out), fitted on the same source's rendering: the test of the idea without the fold model
+    def loo_entry(src, xb, per_assay, cls):
+        co = {t: ols_map(V.row(t, src, xb)) for t in V.tracks
+              if V.row(t, src, xb) is not None and V.row(t, src, xb).get("saa")}
+        co = {t: v for t, v in co.items() if v is not None}
+        out = {}
+        for t in V.of(cls):
+            if t not in co:
+                continue
+            r = V.row(t, src, xb)
+            same_a = [co[u] for u in co if u != t and V.info[u]["assay"] == r["assay"]]
+            same_g = [co[u] for u in co if u != t and group(V.info[u]) == group(r)]
+            pool = same_a if per_assay and len(same_a) >= MIN_ASSAY else same_g
+            if pool:
+                out[t] = map_meas(r, *np.mean(np.array(pool), axis=0).tolist())
+        return out
+
+    q4l = []
+    for xb in ("none", REC):
+        for per_assay in (True, False):
+            for refb in (REC, "none"):
+                for cls in CLASSES:
+                    res = per_source(V, lambda src, c, xb=xb, pa=per_assay: loo_entry(src, xb, pa, c),
+                                     lambda src, c, refb=refb: V.entry(src, refb, cls=c), cls)
+                    fl = fmax(floors[(refb, cls)]["primary"], res["floor"])
+                    q4l.append([f"x = {'model alone' if xb == 'none' else 'current blend'}",
+                                "per assay, else per group" if per_assay else "per mark group",
+                                "recipe v2" if refb == REC else "model alone", cls, res["ens"]["n"]]
+                               + [f(res[s]["primary"]) for s in SRC]
+                               + [f(fl, 3, False), verdict(res["ens"]["primary"], fl),
+                                  f(res["ens"]["d_r"], 4), f(res["ens"]["matched"]),
+                                  f"{res['ens']['better']} of {res['ens']['n']}",
+                                  f(res["spread"], 3, False), f(res["worst"])])
+    md.append("Diagnostic, not a recipe step: the same map with coefficients from the OTHER "
+              "validation experiments (leave one experiment out), fitted on the same source's "
+              "rendering by the final models.\n")
+    md.append(table(["map input", "coefficients", "reference", "class", "n", "seed 0", "seed 1",
+                     "seed 2", "3-seed mean", "noise floor", "verdict (3-seed mean)", "d_r", "matched",
+                     "experiments better", "seed spread", "worst seed"], q4l))
+    N["q4_loo"] = q4l
+    def pooled(rows, weighted):
+        """One least-squares fit of [1, x, A] over all the rows' bins; `weighted`: each experiment
+        weighs 1 / (its bins x its truth variance)."""
+        G, g = np.zeros((3, 3)), np.zeros(3)
+        for r in rows:
+            n, sx, sy, sxx, sxy, sa, saa, sxa, sya = (
+                float(r[k]) for k in ("n", "sx", "sy", "sxx", "sxy", "sa", "saa", "sxa", "sya"))
+            w = 1.0 / (float(r["syy"]) - sy * sy / n) if weighted else 1.0
+            G += w * np.array([[n, sx, sa], [sx, sxx, sxa], [sa, sxa, saa]])
+            g += w * np.array([sy, sxy, sya])
+        return np.linalg.solve(G, g).tolist()
+
+    q4p = []
+    for xb in ("none", REC):
+        fr = [x for (t, sc, b, c), x in fold.items() if sc == "fold" and b == xb and not c and x.get("saa")]
+        for weighted in (False, True):
+            for fit in ("fold libraries", "other validation experiments (diagnostic)"):
+                e = {}
+                for t in V.tracks:
+                    r = V.row(t, "ens", xb)
+                    if r is None or not r.get("saa"):
+                        continue
+                    if fit.startswith("fold"):
+                        pool = [x for x in fr if group(x) == group(r)]
+                    else:
+                        pool = [V.row(u, "ens", xb) for u in V.tracks if u != t
+                                and group(V.info[u]) == group(r) and V.row(u, "ens", xb) is not None
+                                and V.row(u, "ens", xb).get("saa")]
+                    if pool:
+                        e[t] = map_meas(r, *pooled(pool, weighted))
+                for cls in CLASSES:
+                    c = compare({t: m for t, m in e.items() if t in V.of(cls)},
+                                V.entry("ens", REC, cls=cls))
+                    q4p.append([f"x = {'model alone' if xb == 'none' else 'current blend'}",
+                                "per experiment 1 / variance" if weighted else "none", fit, cls,
+                                c["n"], f(c["primary"]), f(c["d_r"], 4), f(c["matched"]),
+                                f"{c['better']} of {c['n']}"])
+    md.append("One pooled least-squares fit per mark group in place of the mean of the "
+              "per-library fits (3-seed mean, against recipe v2):\n")
+    md.append(table(["map input", "weights", "fitted on", "class", "n", "primary", "d_r", "matched",
+                     "experiments better"], q4p))
+    N["q4_pooled"] = q4p
+    oc = []
+    for xb in ("none", REC):
+        per = {}
+        for t in V.tracks:
+            r = V.row(t, "ens", xb)
+            co = ols_map(r) if r is not None and r.get("saa") else None
+            if co is not None:
+                per.setdefault(group(r), []).append(co)
+        for g, v in sorted(per.items()):
+            m = np.mean(np.array(v), axis=0)
+            fo = maps[xb]["group"].get(g)
+            oc.append([xb, g, len(v), f(m[0], 3), f(m[1], 3), f(m[2], 3)]
+                      + ([f(fo[0], 3), f(fo[1], 3), f(fo[2], 3)] if fo else ["n/a"] * 3))
+    md.append("Mean least-squares coefficients per mark group on validation (3-seed mean; "
+              "diagnostic) beside the coefficients fitted on the fold libraries:\n")
+    md.append(table(["x", "mark group", "validation experiments", "a (validation)", "b (validation)",
+                     "c (validation)", "a (fold)", "b (fold)", "c (fold)"], oc))
+    N["q4_coef_compare"] = oc
     avg = []
     for cls in CLASSES:
         e = {}
