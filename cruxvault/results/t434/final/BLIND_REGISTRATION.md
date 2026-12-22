@@ -47,7 +47,10 @@ no step of the recipe is fitted on a rendering, and no step reads a scored exper
 | checkpoint sha256, 3 values | FILL after training ends: `hpc run fir 'sha256sum /scratch/mforooz/t434/final/runs/final_mm_nd_trainval/seed*/ckpt.pt'` | not known on 2026-12-21: the trainings were pending |
 | blind Average | `eic_v1_7_acc34of34_nd_trainval_blind_average.h5` | Fir `/scratch/mforooz/t434/aux`; built by Fir job `t434_b2_avg_blind` (`submit_finalblind.sh run`); digest FILL from its `.digest.json` |
 | ridge inputs | training rows of `eic_v1_7_acc34of34` and its training Average `eic_v1_7_acc34of34_average.h5`; no blind row | Fir job `t434_b2_ridge` (`submit_finalblind.sh run`) |
-| blind tables, blind evaluation set, freeze file | unchanged: `eic_v1_3_blind_t399_cap50M`, `eval_tv_cap50M/evalset_blind.json`, `eval_tv_cap50M/FREEZE.md` | Nibi `/scratch/mforooz/t399/blind`. This entry rebuilds none of them. |
+| blind tables | NEW: `tables/eic_v1_7_acc34of34_blind_t434_cap50M`, tables hash `65c3dc36cbc2e931226f5b2dc304f84028a26f2c106dd51ee871a3dbc673992e`. Training and validation rows from `eic_v1_7_acc34of34`; the 552 blind rows verbatim from `eic_v1_3_blind_t399_cap50M` | Nibi `/scratch/mforooz/t399/blind`; built 2026-12-22 after the PI's approval (`BLIND_TABLES_CHECK.md` sections 6 to 9) |
+| blind evaluation set | NEW: `eval_tv_cap50M_v17/evalset_blind.json`, sha256 `d7dc4355053d6a490c9b92798ba5f43e7bab6d62c8174f3afa8ac6add9d2f359`. The same 51 targets, regions and pairs as `eval_tv_cap50M/evalset_blind.json` (sha256 `4bdbb936...`); only the tables fields differ | Nibi, same root |
+| freeze file | NEW: `eval_tv_cap50M_v17/FREEZE.md`. It holds a header only and names no run, so the blind predictor still refuses every run | Nibi, same root. The old tables, evaluation set, freeze file and pass ledger are untouched. |
+| earlier blind entries | predicted on the old tables. They are not re-predicted. A comparison with them mixes the model change with the input change (vocabulary one position off for two pipeline covariates; other counts for 91 input rows) | `BLIND_TABLES_CHECK.md` |
 | targets | 51, `../blind2/targets.tsv` (first row C05M17) | `cruxvault/results/t406/blindtruth/truth_depth.tsv` |
 
 The entry, in the words that go into the registration:
@@ -102,7 +105,8 @@ $P cruxvault/results/t434/blind2/order.py check     # must print two `ok` lines
 ```
 
 (ii) Add the three run copies to the freeze file on Nibi,
-`/scratch/mforooz/t399/blind/eval_tv_cap50M/FREEZE.md`. No agent writes that file. The blind
+`/scratch/mforooz/t399/blind/eval_tv_cap50M_v17/FREEZE.md` (the new freeze file; an agent wrote its
+header, which names no run; no agent appends a run). The blind
 predictor refuses a run that the file does not name. Text to append:
 
 ```
@@ -136,12 +140,12 @@ the PI's Globus session on Fir has expired, the pass prints `WAITING` and the PI
 
 ## 6. Open items the PI must know before registering
 
-1. **The blind tables do not match the training tables: do not register before this is decided.**
-   `BLIND_TABLES_CHECK.md` in this folder holds the evidence. The blind tables carry the
-   `eic_v1_3` covariate vocabulary, so every input row would get a `pipeline` id and a
-   `pipeline_version` id one lower than the model learned, with no error. Also 12 of the 44 input
-   tracks of the blind cells have other counts in the new tables. Recommended: rebuild the blind
-   tables from `eic_v1_7_acc34of34` first (PI decision).
+1. **The blind tables: RESOLVED 2026-12-22.** The PI approved the rebuild. The new blind tables,
+   the new evaluation set and the new freeze file exist on Nibi (section 3), and
+   `submit_finalblind.sh` reads them. The 32 looks spent so far stay counted; the pass ledger of the
+   new folder starts empty. The registration text of section 5 should name the new tables and the
+   new evaluation set: add ", blind tables eic_v1_7_acc34of34_blind_t434_cap50M (65c3dc36), blind
+   evaluation set d7dc4355" to `ENTRY`.
 2. **The class-average control** was rebuilt on the new tables (decision D281,
    `/scratch/mforooz/t434/final/avg_control_v17.h5`). Both the validation board and this entry
    read it; the chain moves it to Nibi with Globus.

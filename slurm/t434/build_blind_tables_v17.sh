@@ -89,13 +89,31 @@ if [ ! -s "$D/GLOBUS.tsv" ]; then
   [[ "$t" =~ ^[0-9a-f-]{36}$ ]] || { echo "WAITING: the Globus CLI on Fir gave no task ('$t'); the PI runs 'globus login' on Fir, then rerun" >&2; exit 0; }
   printf 'counts\t%s\t%s\n' "$t" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/GLOBUS.tsv"
 fi
-t=$(cut -f2 "$D/GLOBUS.tsv" | tail -1)
+t=$(grep '^counts[[:space:]]' "$D/GLOBUS.tsv" | cut -f2 | tail -1)
 remote fir "$GCLI globus task wait $t --timeout 1500 --polling-interval 60" >/dev/null || true
 st=$(remote fir "$GCLI globus task show $t --jq status --format unix" || true)
 case "$st" in SUCCEEDED) ;; ACTIVE) echo "PENDING globus task $t"; exit 0 ;; *) echo "STOP: globus task $t is '$st'" >&2; exit 1 ;; esac
-# 5 every input file an earlier blind pass read has its new file on Nibi
-remote nibi "python3 $STAGE/tools/blind_tables_v17.py files --old $OLD --new $NEW" > "$D/files.json" \
-  || { cat "$D/files.json"; echo "STOP: a new counts file is missing on Nibi" >&2; exit 1; }
+# 5 every input file an earlier blind pass read has its new file on Nibi. A row whose counts are
+#   byte-equal but whose path changed (found 2026-12-22: three DNase-seq rows built on Nibi in the
+#   blind store, named under measurements_ext_v2 by the new tables) is not in the batch of step 4:
+#   a second Globus batch moves every path the check reports missing, once.
+rsync -a -e 'ssh -o BatchMode=yes' "$REPO/$TOOL" "nibi:$STAGE/tools/"
+if ! remote nibi "python3 $STAGE/tools/blind_tables_v17.py files --old $OLD --new $NEW" > "$D/files.json"; then
+  if [ "$(grep -c '^counts2' "$D/GLOBUS.tsv")" = 0 ]; then
+    python3 -c 'import json,sys; [print(p, p) for p in json.load(open(sys.argv[1]))["missing_paths"]]' "$D/files.json" > "$D/globus_batch2.txt"
+    [ -s "$D/globus_batch2.txt" ] || { cat "$D/files.json"; echo "STOP: the files check failed and names no path" >&2; exit 1; }
+    rsync -a -e 'ssh -o BatchMode=yes' "$D/globus_batch2.txt" "fir:/scratch/mforooz/t434/final/blind_tables_globus_batch2.txt"
+    t=$(remote fir "$GCLI globus transfer $GLOBUS_FIR $GLOBUS_NIBI --batch /scratch/mforooz/t434/final/blind_tables_globus_batch2.txt --sync-level checksum --verify-checksum --label 't434 blind tables v17 counts 2' --jq task_id --format unix" || true)
+    [[ "$t" =~ ^[0-9a-f-]{36}$ ]] || { echo "WAITING: the Globus CLI on Fir gave no task ('$t')" >&2; exit 0; }
+    printf 'counts2\t%s\t%s\n' "$t" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$D/GLOBUS.tsv"
+  fi
+  t=$(grep '^counts2' "$D/GLOBUS.tsv" | cut -f2 | tail -1)
+  remote fir "$GCLI globus task wait $t --timeout 1500 --polling-interval 60" >/dev/null || true
+  st=$(remote fir "$GCLI globus task show $t --jq status --format unix" || true)
+  case "$st" in SUCCEEDED) ;; ACTIVE) echo "PENDING globus task $t"; exit 0 ;; *) echo "STOP: globus task $t is '$st'" >&2; exit 1 ;; esac
+  remote nibi "python3 $STAGE/tools/blind_tables_v17.py files --old $OLD --new $NEW" > "$D/files.json" \
+    || { cat "$D/files.json"; echo "STOP: a new counts file is still missing on Nibi" >&2; exit 1; }
+fi
 # 6 eval set, in a new folder
 remote nibi "test -s $NEWEV" || remote nibi "python3 $STAGE/tools/blind_tables_v17.py evalset --base $OLDEV --old $OLD --tables $NEW --out $NEWEV" | tail -1
 remote nibi "sha256sum $NEWEV" | awk '{print "evalset_sha256\t" $1}' > "$D/evalset.tsv"

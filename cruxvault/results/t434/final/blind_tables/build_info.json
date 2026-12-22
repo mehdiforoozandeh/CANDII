@@ -1,0 +1,26 @@
+{
+ "schema": 1,
+ "tool": "tools/t434/blind_tables_v17.py",
+ "task": "t434",
+ "created_utc": "2026-12-22T09:06:18Z",
+ "old_blind_tables": "/scratch/mforooz/t399/blind/tables/eic_v1_3_blind_t399_cap50M",
+ "old_tables_sha256": "3ea01345334852d9a7943cb0260f192d23061ee4011b084b9d15ed5ea4b72541",
+ "train_tables": "/scratch/mforooz/t434/final_blind/train/eic_v1_7_acc34of34",
+ "train_tables_sha256": "ab1c1f681c452f161fa1eb5d1848817f7ed9b9603ddcfaa7479d6139f3664031",
+ "rows": 3290,
+ "rows_from_train": 2738,
+ "blind_rows_from_old": 552,
+ "old_non_blind_rows_dropped": 59,
+ "input_rows_of_blind_cells": 367,
+ "input_rows_with_other_counts": 91,
+ "input_rows_new": 0,
+ "copied_unchanged_from_old": [
+  "covariates_fill.tsv",
+  "evaluation_only.tsv",
+  "missing.tsv",
+  "pairs.tsv",
+  "pairs_shared_reads.tsv",
+  "withheld.tsv"
+ ],
+ "tables_sha256": "65c3dc36cbc2e931226f5b2dc304f84028a26f2c106dd51ee871a3dbc673992e"
+}

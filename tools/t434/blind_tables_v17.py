@@ -35,7 +35,10 @@ have on this machine (the rows a blind pass has read) must have its new counts f
 
 `evalset`. The old blind eval set copied onto the new tables: `tables`, `tables_dir` and
 `tables_sha256` replaced; regions, targets and pairs unchanged. Refused unless every measurement
-id the eval set names is in the new tables with the same columns 1-39.
+id the eval set names is in the new tables, and every id that an entry of the blind split names
+(target, input, pair member) has the same columns 1-39. The file also holds validation entries,
+which no blind pass reads; an id only they name may differ (the complete dataset corrected its
+metadata), and each such difference is listed in retarget_diff.tsv beside the new file.
 """
 from __future__ import annotations
 
@@ -211,7 +214,8 @@ def files(a) -> int:
     read = sorted(m for m in o if _path(o[m]["counts_path"]).is_file())
     miss = [m for m in read if m not in n or not _path(n[m]["counts_path"]).is_file()]
     print(json.dumps({"input_rows_with_an_old_file_here": len(read), "new_file_missing": len(miss),
-                      "missing": miss[:10], "ok": bool(read) and not miss}, indent=1))
+                      "missing": miss, "missing_paths": [str(_path(n[m]["counts_path"])) for m in miss if m in n],
+                      "ok": bool(read) and not miss}, indent=1))
     return 0 if read and not miss else 1
 
 
@@ -244,10 +248,21 @@ def evalset(a) -> int:
     used = set()
     _ids({k: v for k, v in ev.items() if k not in ("tables", "tables_dir")}, set(ho), used)
     used.discard("measurement_id")
-    bad = sorted(m for m in used if hn.get(m) != ho[m])
+    gone = sorted(m for m in used if m not in hn)
+    if gone:
+        raise SystemExit(f"{len(gone)} of {len(used)} measurements the eval set names are missing "
+                         f"from the new tables: {gone[:5]}")
+    blind = set()          # every id an entry of the blind split names: targets, inputs, pairs
+    for v in ev.values():
+        if isinstance(v, list):
+            _ids([x for x in v if isinstance(x, dict) and x.get("split") == "blind"], set(ho), blind)
+    if not blind:
+        raise SystemExit(f"{base} names no measurement in an entry of the blind split")
+    diff = sorted(m for m in used if hn[m] != ho[m])
+    bad = [m for m in diff if m in blind]
     if bad:
-        raise SystemExit(f"{len(bad)} of {len(used)} measurements the eval set names are missing "
-                         f"from the new tables or differ in columns 1-39: {bad[:5]}")
+        raise SystemExit(f"{len(bad)} of {len(blind)} measurements that blind entries name differ "
+                         f"in columns 1-39 in the new tables: {bad[:5]}")
     ev["tables"], ev["tables_dir"] = str(tables), str(tables)
     ev["tables_sha256"] = tables_sha256(tables)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -255,8 +270,13 @@ def evalset(a) -> int:
     for name in ("scorable.tsv", "non_scorable_assays.tsv"):
         if (base.parent / name).is_file() and not (out.parent / name).exists():
             shutil.copyfile(base.parent / name, out.parent / name)
-    print(f"wrote {out}: {len(used)} measurements named, all equal in columns 1-39; "
-          f"tables_sha256 {ev['tables_sha256']}")
+    with open(out.parent / "retarget_diff.tsv", "w", encoding="utf-8") as f:
+        f.write("measurement_id\tcolumn_index\told\tnew\n")       # rows of validation entries only
+        for m in diff:
+            f.writelines(f"{m}\t{i + 1}\t{a}\t{b}\n" for i, (a, b) in enumerate(zip(ho[m], hn[m])) if a != b)
+    print(f"wrote {out}: {len(used)} measurements named, all present; {len(blind)} named by blind "
+          f"entries, all equal in columns 1-39; {len(diff)} named by validation entries only differ "
+          f"(retarget_diff.tsv); tables_sha256 {ev['tables_sha256']}")
     return 0
 
 

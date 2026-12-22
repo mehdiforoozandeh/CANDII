@@ -1,0 +1,14 @@
+{
+ "blind_cells": 12,
+ "input_rows_old": 367,
+ "input_rows_new": 367,
+ "input_rows_common": 367,
+ "input_rows_covariates_differ": 0,
+ "input_rows_counts_differ": 91,
+ "input_tracks_counts_differ": 12,
+ "blind_rows_old": 552,
+ "blind_rows_new": 552,
+ "blind_rows_equal": true,
+ "vocabulary_equals_train": true,
+ "ok": true
+}

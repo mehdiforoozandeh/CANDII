@@ -1,0 +1,3 @@
+/scratch/mforooz/onion/measurements_ext_v2/ENCSR083STA.pooled.uniform.base/counts.h5 /scratch/mforooz/onion/measurements_ext_v2/ENCSR083STA.pooled.uniform.base/counts.h5
+/scratch/mforooz/onion/measurements_ext_v2/ENCSR620QNS.pooled.uniform.base/counts.h5 /scratch/mforooz/onion/measurements_ext_v2/ENCSR620QNS.pooled.uniform.base/counts.h5
+/scratch/mforooz/onion/measurements_ext_v2/ENCSR620WAR.pooled.uniform.base/counts.h5 /scratch/mforooz/onion/measurements_ext_v2/ENCSR620WAR.pooled.uniform.base/counts.h5

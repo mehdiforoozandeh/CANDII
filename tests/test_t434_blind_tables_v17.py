@@ -128,7 +128,9 @@ def test_evalset_moves_to_the_new_tables_in_a_new_folder_only(box):
     base = tmp / "eval_old/evalset_blind.json"
     base.parent.mkdir()
     ev = {"tables": str(old), "tables_dir": str(old), "tables_sha256": BT.tables_sha256(old),
-          "targets": [{"target": "B1.pooled.uniform.base", "inputs": ["E1.pooled.uniform.base", "E2.pooled.uniform.base"]}]}
+          "targets": [{"target": "B1.pooled.uniform.base", "split": "blind",
+                       "inputs": ["E1.pooled.uniform.base", "E2.pooled.uniform.base"]},
+                      {"target": "E3.pooled.uniform.base", "split": "val", "inputs": []}]}
     base.write_text(json.dumps(ev))
     with pytest.raises(SystemExit, match="new folder"):
         BT.main(["evalset", "--base", str(base), "--old", str(old), "--tables", str(tmp / "new"),
@@ -138,8 +140,45 @@ def test_evalset_moves_to_the_new_tables_in_a_new_folder_only(box):
     got = json.loads(out.read_text())
     assert got["targets"] == ev["targets"] and got["tables_sha256"] == BT.tables_sha256(tmp / "new")
     assert json.loads(base.read_text()) == ev                               # the old eval set is intact
+    assert (tmp / "eval_new/retarget_diff.tsv").read_text().count("\n") == 1   # header only
     ev["targets"][0]["inputs"].append("E9.pooled.uniform.base")              # a row the new tables dropped
     base.write_text(json.dumps(ev))
     with pytest.raises(SystemExit, match="missing"):
         BT.main(["evalset", "--base", str(base), "--old", str(old), "--tables", str(tmp / "new"),
                  "--out", str(tmp / "eval_new2/evalset_blind.json")])
+
+
+def _ev(tmp, old):
+    base = tmp / "eval_old/evalset_blind.json"
+    base.parent.mkdir()
+    base.write_text(json.dumps({"tables": str(old), "tables_sha256": BT.tables_sha256(old), "targets": [
+        {"target": "B1.pooled.uniform.base", "split": "blind", "inputs": ["E1.pooled.uniform.base"]},
+        {"target": "E3.pooled.uniform.base", "split": "val", "inputs": []}]}))
+    return base
+
+
+def _change(train, mid):
+    rows = BT.read_tsv(train / "measurements.tsv")
+    for r in rows:
+        if r["measurement_id"] == mid:
+            r["read_length"] = "50"
+    BT.write_tsv(train / "measurements.tsv", rows, COLS)
+
+
+def test_evalset_lists_a_changed_row_of_a_validation_entry_and_refuses_one_of_a_blind_entry(box):
+    tmp, old, train = box
+    _change(train, "E3.pooled.uniform.base")                      # named by the validation entry only
+    build(box)
+    base, out = _ev(tmp, old), tmp / "eval_new/evalset_blind.json"
+    args = ["evalset", "--base", str(base), "--old", str(old), "--tables", str(tmp / "new")]
+    assert BT.main(args + ["--out", str(out)]) == 0
+    assert "E3.pooled.uniform.base\t20\t36\t50" in (tmp / "eval_new/retarget_diff.tsv").read_text()
+
+
+def test_evalset_refuses_a_changed_input_of_a_blind_entry(box):
+    tmp, old, train = box
+    _change(train, "E1.pooled.uniform.base")
+    build(box)
+    with pytest.raises(SystemExit, match="blind entries name differ"):
+        BT.main(["evalset", "--base", str(_ev(tmp, old)), "--old", str(old), "--tables", str(tmp / "new"),
+                 "--out", str(tmp / "eval_new/evalset_blind.json")])

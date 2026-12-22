@@ -152,3 +152,16 @@ unchanged. Those jobs read the training tables themselves (confirmed on Fir: the
 and need no guard. The blind kit `T434FINALB` does not exist yet; `push_kit.sh` will build it
 from the repo, so it will carry the guard. With the old blind tables the blind chain now stops at
 the first prediction with the guard's message.
+
+## 9. Built 2026-12-22, after the PI's approval
+
+| item | result |
+|---|---|
+| new tables | Nibi `/scratch/mforooz/t399/blind/tables/eic_v1_7_acc34of34_blind_t434_cap50M`, tables hash `65c3dc36cbc2e931226f5b2dc304f84028a26f2c106dd51ee871a3dbc673992e` |
+| row check | passed: 367 input rows, 0 covariate changes, 91 with other counts, 552 blind rows byte-equal (`blind_tables/check.json`) |
+| counts files | Globus task `06db49f0-...` moved the 91 files with other counts. The files check then failed on 3 rows. Cause: 3 pooled DNase-seq rows (ENCSR083STA, ENCSR620QNS, ENCSR620WAR; tracks C28M02, C19M02, C40M02) have byte-equal counts but a new path, and the first batch listed only rows with another sha256. Globus task `5e683c78-...` moved the 3 files from Fir; their sha256 on Nibi equal the tables' values. The script now moves every path the files check reports. The check passed: 50 of 50 (`blind_tables/files.json`). |
+| new evaluation set | `eval_tv_cap50M_v17/evalset_blind.json`, sha256 `d7dc4355053d6a490c9b92798ba5f43e7bab6d62c8174f3afa8ac6add9d2f359` |
+| evaluation set check | First version of the check refused: 9 of 926 named rows differ in columns 1 to 39. All 9 are in cell C25 (not a blind cell) and are named by validation entries only (one input row of C25M22; C25M21 and 7 of its correction-pair rows), whose run type, depth and fragment length the complete dataset corrected. The check now requires equality for every row that an entry of the blind split names, presence for all rows, and lists the other differences in `retarget_diff.tsv` beside the file. |
+| new freeze file | `eval_tv_cap50M_v17/FREEZE.md`: a header that names the tables, the evaluation set, the reason and the checks, and NO run. The blind gate stays closed until the PI appends the runs. |
+| old files | sha256 of the old evaluation set (`4bdbb936...`) and the old freeze file (`bc1d9c8c...`) read after the build: unchanged |
+| blind chain | `slurm/t434/submit_finalblind.sh` exports the three new paths. `submit_blind.sh` defaults still name the old paths, for the earlier entries. |
