@@ -40,3 +40,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-22T05:05Z 05:00 UTC: ENCODE 6.4 TB queued, refill restarted, 40 long tasks; Solar bigWigs all on Nibi (10,712); Solar tunnel down
 - 2026-12-22T09:16Z 09:30 UTC: Nibi route C resubmitted in chunks; ENCODE moves to Nibi capped at 17 TiB; FASTQ 154 resubmitted
 - 2026-12-22T10:00Z Solar back; node-local bigWigs removed (verified); Solar ENCODE pool 29/30
+- 2026-12-22T14:43Z ENCODE downloads complete (queue empty, 21.50 TB fetched since 2026-12-20T21:38Z); 31 units counting, 1 count failure
