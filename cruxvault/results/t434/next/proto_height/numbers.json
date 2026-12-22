@@ -1,0 +1,58 @@
+{
+ "depth_trend/all histone": {
+  "n": 46,
+  "r": 0.28264120518579117,
+  "se": 0.0777408331146289,
+  "slope_per_doubling": 0.1519463239426903
+ },
+ "depth_trend/single-end histone": {
+  "n": 41,
+  "r": 0.17881982368681454,
+  "se": 0.08504849828312296,
+  "slope_per_doubling": 0.09653208170050695
+ },
+ "final_ens/ATAC-seq/paired/train": {
+  "calib_top1_median": 0.5923292752000929,
+  "n": 4,
+  "top1_count_median": 0.5193069335812055
+ },
+ "final_ens/DNase-seq/paired/val": {
+  "calib_top1_median": 2.22073917315079,
+  "n": 2,
+  "top1_count_median": 1.81185043870288
+ },
+ "final_ens/DNase-seq/single/val": {
+  "calib_top1_median": 1.0005808468884263,
+  "n": 1,
+  "top1_count_median": 0.8235551768731063
+ },
+ "final_ens/broad histone/paired/train": {
+  "calib_top1_median": 2.0492035719872055,
+  "n": 2,
+  "top1_count_median": 1.3648998402304113
+ },
+ "final_ens/broad histone/single/val": {
+  "calib_top1_median": 0.879082018754117,
+  "n": 19,
+  "top1_count_median": 0.588854495374731
+ },
+ "final_ens/narrow histone/mixed/val": {
+  "calib_top1_median": 0.658660690710511,
+  "n": 1,
+  "top1_count_median": 0.5898418578763286
+ },
+ "final_ens/narrow histone/paired/train": {
+  "calib_top1_median": 1.7120473040254651,
+  "n": 2,
+  "top1_count_median": 1.252327754195025
+ },
+ "final_ens/narrow histone/single/val": {
+  "calib_top1_median": 1.010244331277427,
+  "n": 22,
+  "top1_count_median": 0.7728399826620916
+ },
+ "unit_ratio_min_max": [
+  0.900163585318034,
+  0.9999380764595721
+ ]
+}

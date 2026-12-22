@@ -6,7 +6,7 @@
 #   submit_proto_height.sh push
 #       rsync the diagnosis code to $R/code (the rest is the pilot kit, read-only)
 #   submit_proto_height.sh kit
-#       build $R/kit: links to the pilot kit, with tools/minicandi, tools/t434 and slurm copied
+#       build $R/kit: links to the pilot kit, with src, tools/minicandi, tools/t434 and slurm copied from the pilot kit and KIT_FILES
 #       from this branch (training arms need changed code; a full copy would add 7,000 files)
 #   submit_proto_height.sh job <name> <array|-> <cpus> <mem> <h:mm:ss> <dep names or ""> <command...>
 #       <command...> runs on Fir with $R, $KIT, $JOB set (JOB = the job script).
@@ -78,7 +78,7 @@ case "${1:?mode push|kit|job|train}" in
     rsync -a -e 'ssh -o BatchMode=yes' tools/t434/proto_height.py tools/t434/proto_height_sweep.py slurm/t434/proto_height_job.sh "$H:$R/code/"
     remote "cp -n /scratch/mforooz/t434/proto/render/code/shrink_train.py $R/code/ && cd $R/code && md5sum *" ;;
   kit)   # the pilot kit's code everywhere, except the files of KIT_FILES (this branch's)
-    remote "set -e; mkdir -p $KIT/tools; cd $KIT; for p in $BASEKIT/*; do b=\$(basename \$p); [ \$b = tools ] || [ \$b = slurm ] || ln -sfn \$p \$b; done; for p in $BASEKIT/tools/*; do b=\$(basename \$p); [ \$b = minicandi ] || [ \$b = t434 ] || ln -sfn \$p tools/\$b; done; rsync -a --delete --exclude __pycache__ --exclude 'configs/**' $BASEKIT/tools/minicandi $BASEKIT/tools/t434 $KIT/tools/; rsync -a --delete $BASEKIT/slurm $KIT/"
+    remote "set -e; mkdir -p $KIT/tools; cd $KIT; for p in $BASEKIT/*; do b=\$(basename \$p); [ \$b = tools ] || [ \$b = slurm ] || [ \$b = src ] || ln -sfn \$p \$b; done; [ ! -L src ] || rm src; rsync -a --delete --exclude __pycache__ --exclude '*.egg-info' $BASEKIT/src $KIT/; for p in $BASEKIT/tools/*; do b=\$(basename \$p); [ \$b = minicandi ] || [ \$b = t434 ] || ln -sfn \$p tools/\$b; done; rsync -a --delete --exclude __pycache__ --exclude 'configs/**' $BASEKIT/tools/minicandi $BASEKIT/tools/t434 $KIT/tools/; rsync -a --delete $BASEKIT/slurm $KIT/"
     cd "$REPO"
     rsync -Rc -e 'ssh -o BatchMode=yes' ${KIT_FILES:-tools/minicandi/losses.py} tools/minicandi/configs/t434/proto_height/*.json "$H:$KIT/"
     remote "cd $KIT && find . -type f | wc -l && for f in \$(find tools/minicandi tools/t434 slurm -type f ! -path '*/configs/*'); do cmp -s \$f $BASEKIT/\$f || echo DIFF \$f; done" ;;

@@ -324,6 +324,18 @@ def cmd_ckptstat(a) -> int:
     return 0
 
 
+def cmd_collect(a) -> int:
+    """One table of every <track>.tsv under the named dirs, with a leading `set` column."""
+    out = []
+    for item in a.dirs.split(","):
+        name, d = item.split("=", 1)
+        for f in sorted(Path(d).glob("*.tsv")):
+            out += [{"set": name, **r} for r in read_tsv(f)]
+    write_tsv(a.out, ("set",) + CS_COLS, out)
+    log(f"wrote {a.out}: {len(out)} rows")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="tools.t434.proto_height")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -349,6 +361,10 @@ def main(argv=None) -> int:
     s.add_argument("--chroms", default=",".join(CHROMS))
     s.add_argument("--out", required=True)
     s.set_defaults(f=cmd_corestat)
+    s = sub.add_parser("collect")
+    s.add_argument("--dirs", required=True)
+    s.add_argument("--out", required=True)
+    s.set_defaults(f=cmd_collect)
     s = sub.add_parser("ckptstat")
     s.add_argument("--kit", required=True)
     s.add_argument("--runs", required=True)
