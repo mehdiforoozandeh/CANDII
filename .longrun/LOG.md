@@ -35,3 +35,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-21T20:13Z FASTQ: 20 count failures were truncated pileups; fixed and requeued
 - 2026-12-21T20:29Z TTS venvs packed (61,064 and 31,269 entries verified); Fir files 857K; ENCODE fetch blocked by 3 TB cap in top-up and throttled counting; agent told
 - 2026-12-21T21:13Z ENCODE 241 MB/s at 21:12 UTC; 4.5 TB live cap restored; 11.7 TB left, finish about 11:00-13:00 UTC Tue
+- 2026-12-22T00:44Z Fir files 971K from t434 growth; packed Epi4D logs (966K); heads-up sent to t434 session
