@@ -8,8 +8,9 @@
 #   submit_holiday.sh smokedown                the scoring steps behind the cores, whole genome, on
 #                                              two finished cores of the final model
 #   submit_holiday.sh full "<variant>:<seeds csv> ..."   the whole chain of each variant, in the
-#                                              order given (priority order); refuses a variant with
-#                                              no $H/smoke/<variant>/SMOKE_OK
+#                                              order given (priority order). A variant needs
+#                                              $H/smoke/<variant>/SMOKE_OK, or a smoke job still
+#                                              queued, on which its trainings then wait afterok
 #   DRY_RUN=1 ...                              print the sbatch lines and the CPU-h total only
 #
 # Layout on Fir (H = /scratch/mforooz/t434/holiday; nothing is written outside it):
@@ -155,9 +156,9 @@ model() {  # model <variant> <seed> <lane>: trainings, cores, board (4). Prints 
     OUT=$H/runs/${V}_$long/seed$k
     [ "$DRY" = 1 ] || remote "mkdir -p $OUT"
     local cmd="$KIT/slurm/minicandi/train.sh $KIT $CFG/${V}_$long.json $TABLES $k $OUT cpu"
-    a=$(q t434_h_tr_${V}_${role}_s$k 1 12 24:00:00 48000M - - "$OUT/train.out" "ONION_RETRY_OF=holiday" "train $V $long seed $k" "$cmd")
-    b=$(q t434_h_tr_${V}_${role}_s${k}_r1 1 12 24:00:00 48000M - "afternotok:$a" "$OUT/train.out" "ONION_RETRY_OF=holiday" "resume 1 of $V $long seed $k, only if the first job failed" "$cmd")
-    c=$(q t434_h_tr_${V}_${role}_s${k}_r2 1 12 12:00:00 48000M - "afternotok:$b" "$OUT/train.out" "ONION_RETRY_OF=holiday" "resume 2 of $V $long seed $k, only if resume 1 failed" "$cmd")
+    a=$(q t434_h_tr_${V}_${role}_s$k 1 12 24:00:00 48000M - "${SMOKEDEP:--}" "$OUT/train.out" "ONION_RETRY_OF=holiday" "train $V $long seed $k" "$cmd")
+    b=$(q t434_h_tr_${V}_${role}_s${k}_r1 1 12 24:00:00 48000M - "afternotok:$a${SMOKEDEP:+,$SMOKEDEP}" "$OUT/train.out" "ONION_RETRY_OF=holiday" "resume 1 of $V $long seed $k, only if the first job failed" "$cmd")
+    c=$(q t434_h_tr_${V}_${role}_s${k}_r2 1 12 12:00:00 48000M - "afternotok:$b${SMOKEDEP:+,$SMOKEDEP}" "$OUT/train.out" "ONION_RETRY_OF=holiday" "resume 2 of $V $long seed $k, only if resume 1 failed" "$cmd")
     case $role in to) trio_to="$a:$b:$c" ;; tv) trio_tv="$a:$b:$c" ;; esac
   done
   TV_TRIOS="$TV_TRIOS ${V}:s$k:$trio_tv"
@@ -215,13 +216,26 @@ variant() {  # variant <variant> <seeds csv>
   q t434_h_collect_${V}_c2 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "second chain: board files of $V" "$ccmd" >/dev/null
 }
 
+# smokedep <variant>: "" when $H/smoke/<variant>/SMOKE_OK exists; "afterok:<id>" while the variant's
+# smoke job is still pending or running (every training of the variant then waits for it, and SLURM
+# cancels them all if the smoke fails: a variant with a failed smoke never trains); else it stops.
+# SMOKE_JOB_<variant>=<name> names a resubmitted smoke job.
+smokedep() {
+  local V=$1 id st nm
+  [ "$DRY" = 1 ] && return 0
+  remote "test -s $CFG/${V}_trainonly.json && test -s $CFG/${V}_trainval.json" || die "$V: no config in the kit"
+  if remote "test -e $H/smoke/$V/SMOKE_OK"; then return 0; fi
+  nm=SMOKE_JOB_$V; nm=${!nm:-t434_h_smoke_$V}
+  id=$(jid "$nm"); [ -n "$id" ] || die "$V: no SMOKE_OK and no smoke job $nm in the ledger; not queued"
+  st=$(remote "squeue -h -j $id -o %T" | head -1)
+  case "$st" in PENDING|RUNNING|CONFIGURING) echo "afterok:$id" ;;
+    *) die "$V: no SMOKE_OK and its smoke job $id is '$st' (failed or gone); not queued" ;; esac
+}
+
 full() {
   local spec V seeds
   NMODEL=$( [ -f "$LANES" ] && wc -l < "$LANES" | tr -d ' ' || echo 0 ); TV_TRIOS=""
-  for spec in $1; do
-    V=${spec%%:*}
-    [ "$DRY" = 1 ] || remote "test -e $H/smoke/$V/SMOKE_OK && test -s $CFG/${V}_trainonly.json" || die "$V: no $H/smoke/$V/SMOKE_OK (its smoke did not pass); not queued"
-  done
+  for spec in $1; do smokedep "${spec%%:*}" >/dev/null; done   # every variant is checked before anything is submitted
   if [ "$DRY" != 1 ]; then
     local got; got=$(remote "sha256sum $EV $KIT/cruxvault/results/t434/recipe/recipe_v2.json" | awk '$1 ~ /^[0-9a-f]+$/ && length($1) == 64 {print $1}' | tr '\n' ' ')
     [ "$got" = "$EV_SHA $RECIPE_SHA " ] || die "eval set or the kit's recipe has another sha256: $got"
@@ -231,7 +245,7 @@ full() {
     echo "gate: +$tot CPU-h for '$1'" >&2
     gate "$tot"; GATED=1
   fi
-  for spec in $1; do variant "${spec%%:*}" "${spec#*:}"; done
+  for spec in $1; do SMOKEDEP=$(smokedep "${spec%%:*}"); variant "${spec%%:*}" "${spec#*:}"; done
   echo "TRAINVAL$TV_TRIOS"
 }
 

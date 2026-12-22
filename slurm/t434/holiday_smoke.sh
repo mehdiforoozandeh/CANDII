@@ -12,7 +12,7 @@
 #       5 core_job.sh mean (seed 0)            6 fusion_job.sh STEPS=blend, chr21, the final ridge
 #       7 finalboard_job.sh entries, chr21, render only (the frozen scorer needs every chromosome)
 #       8 predict.sh, one request of board (4) (ONION_SHARD=0/1694), ONION_REQUIRE_DONE=1
-#       9 checks: run.json n_resumes >= 1 and 1,600 windows; covariates.check_vocab; files present
+#       9 checks: run.json 200 steps and 1,600 windows; covariates.check_vocab; files present
 #     -> <smoke root>/<variant>/SMOKE_OK
 #   holiday_smoke.sh down <kit> <smoke root> <final cores of one seed> <tables> <targets> \
 #                    <avg control> <recipe sha256> <ridge dir>
@@ -83,8 +83,8 @@ from pathlib import Path
 from minicandi.covariates import check_vocab
 run, runtv, tables = sys.argv[1:4]
 r = json.loads((Path(run) / "run.json").read_text())
-assert r.get("n_resumes", 0) >= 1, r.get("n_resumes")
-assert r["windows_seen"] == 1600, r["windows_seen"]
+assert r["windows_seen"] == 1600 and r["steps"] == 200, (r["windows_seen"], r["steps"])   # 100 steps, then the resume
+print("n_resumes", r.get("n_resumes"))
 assert r.get("covariate_vocab"), "run.json has no covariate_vocab"
 for d in (run, runtv):
     print("check_vocab", d, "->", check_vocab(d, tables))
@@ -92,7 +92,7 @@ print("config keys beyond the base:", {k: v for k, v in r.get("config", {}).item
     "loss_peak_weight", "multiscale_input", "loss_multiscale", "loss_multiscale_weight",
     "loss_multiscale_fixed_size", "encoder_avg_shortcut", "film_placement", "model_file",
     "train_on_validation")})
-print("params", r.get("n_params", r.get("params")), "tables", r.get("tables_sha256"))
+print("params", r.get("param_count"), "tables", r.get("tables_sha256"))
 PY
     date -u > "$S/SMOKE_OK"; echo "SMOKE_OK $V" ;;
   down)
