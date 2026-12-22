@@ -493,6 +493,8 @@ class Model(MiniCandi):
             h = h + self.avg_in(torch.log1p(mix)[..., None])
         elif self.average_input:
             h = h + self.avg_in(torch.log1p(batch["avg"].float().clamp_min(0))[..., None])
+        if "sc_prev" in batch:     # t434 iter (selfcond_head.py): the previous pass's prediction
+            h = h + self.sc_in(batch["sc_prev"].to(h.dtype))
         h_track = torch.cat([h, vis[..., None].to(h.dtype)], dim=-1)      # [B, L, A, d+1]
 
         # t370 C1: the pooled (C, C') condition of the trunk FiLM and of skip_film = c_cprime

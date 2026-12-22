@@ -50,6 +50,8 @@ the wrapper keys and `model_file`, so `load_run` rebuilds the same wrapped model
 """
 from __future__ import annotations
 
+import os
+
 import hashlib
 import importlib
 import importlib.util
@@ -221,6 +223,9 @@ def load_run(run_dir, map_location="cpu") -> tuple[C.MiniCandi, dict]:
     if config.get("read_start"):
         from minicandi.rs_adapter import ReadStartAdapter   # t392 C9: overlap-count output
         model = ReadStartAdapter(model, config, run_dir)
+    if os.environ.get("MINICANDI_ITER"):       # t434 iter; absent = today's model, untouched
+        from minicandi.iterative import wrap_from_env
+        model = wrap_from_env(model, config)
     model.to(map_location)
     model.eval()
     return model, config

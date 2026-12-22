@@ -1,0 +1,167 @@
+"""t434 iter: the pilot comparison of iteration counts and arms on sampled windows (proxy eval).
+
+    python -m tools.t434.iter_pilot --runs RUN[,RUN...] --tables T --evalset E --out OUT.json \
+        --specs "k=1;k=2;k=4,order=conf" [--chroms chr1,chr8,chr21] [--windows 96] \
+        [--remap /scratch/mforooz=/somewhere/scratch/mforooz] [--device auto] [--targets-step 1]
+
+For every run and every validation leave-one-assay-out target: the same random windows (never a
+prefix) of each chromosome are predicted once per spec (`minicandi.iterative` spec strings; a
+self-conditioning run reads only `k`), at the target's own C', the target hidden as predict.py
+hides it. Truth is read only to score. Per (run, spec, target): mean NB negative log-likelihood,
+Pearson and Spearman correlation of mu with the counts, and the same Pearson on log1p.
+OUT.json: {"rows": [...], "summary": [...]} (summary: mean over targets per run and spec, and
+the difference to that run's k=1). PROXY numbers: sampled windows, count space, not the board.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+ROOT = Path(__file__).resolve().parents[2]
+for _p in (ROOT / "tools", ROOT):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+from minicandi import contract as C  # noqa: E402
+from minicandi import iterative as IT  # noqa: E402
+from minicandi.predict import Predictor, tiles  # noqa: E402
+from minicandi.registry import build_model  # noqa: E402
+from minicandi.dataset import tables_sha256  # noqa: E402
+
+
+def remap_cfg(cfg: dict, old: str, new: str) -> dict:
+    return {k: (v.replace(old, new) if isinstance(v, str) else v) for k, v in cfg.items()}
+
+
+def load(run, remap, device):
+    ck = torch.load(Path(run) / "ckpt.pt", map_location="cpu", weights_only=False)
+    cfg = dict(ck["config"])
+    if remap:
+        cfg = remap_cfg(cfg, *remap.split("=", 1))
+    with torch.random.fork_rng(devices=[]):
+        model = build_model(cfg)
+    model.load_state_dict(ck["state_dict"])
+    return model.to(device).eval(), cfg
+
+
+def nb_nll(n, mu, y):
+    n, mu, y = (torch.as_tensor(a, dtype=torch.float64) for a in (n, mu, y))
+    return float(C.nb_nll(n, mu, y))
+
+
+def corr(a, b):
+    a, b = a - a.mean(), b - b.mean()
+    d = float(np.sqrt((a * a).sum() * (b * b).sum()))
+    return float((a * b).sum() / d) if d > 0 else float("nan")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", required=True)
+    ap.add_argument("--tables", required=True)
+    ap.add_argument("--evalset", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--specs", required=True)
+    ap.add_argument("--chroms", default="chr1,chr8,chr21")
+    ap.add_argument("--windows", type=int, default=96)
+    ap.add_argument("--remap", default="")
+    ap.add_argument("--device", default="auto")
+    ap.add_argument("--targets-step", type=int, default=1)
+    ap.add_argument("--batch", type=int, default=16)
+    a = ap.parse_args(argv)
+    from scipy.stats import spearmanr
+    device = a.device if a.device != "auto" else ("cuda" if torch.cuda.is_available() else "cpu")
+    specs = [s.strip() for s in a.specs.split(";") if s.strip()]
+    ev = json.loads(Path(a.evalset).read_text())
+    ev["tables_sha256"] = tables_sha256(a.tables)         # the pilot tables are a path-rewritten copy
+    tmp = Path(tempfile.mkdtemp())
+    evp = tmp / "evalset.json"
+    evp.write_text(json.dumps(ev))
+    typical = IT.typical_cout(a.tables)
+    rows, out = [], Path(a.out)
+    for run in a.runs.split(","):
+        model, cfg = load(run, a.remap, device)
+        selfcond = hasattr(model, "sc_in")
+        p = Predictor(run, a.tables, evp, split="val", out=tmp / "o", model=model, config=cfg,
+                      device=device, log=lambda *m: None)
+        L = p.L
+        rng = np.random.default_rng(20261222)
+        wins = {}
+        for c in a.chroms.split(","):
+            starts = [w for w, _, _ in tiles(p.ds.n_bins[c], L, L)]
+            wins[c] = sorted(rng.choice(starts, size=min(a.windows, len(starts)), replace=False))
+        jobs = p.jobs[:: a.targets_step]
+        t0 = time.time()
+        for ji, job in enumerate(jobs):
+            row = p.ds.rows[job["target"]]
+            t = C.TRACK_INDEX[row["assay"]]
+            acc = {s: {"n": [], "mu": []} for s in specs}
+            ys = []
+            todo = [(c, int(w)) for c in wins for w in wins[c]]
+            for b0 in range(0, len(todo), a.batch):
+                part = todo[b0:b0 + a.batch]
+                with p._hidden_target(job):
+                    batch = C.collate([p.ds.window(c, w, job["inputs"], [job["target"]])
+                                       for c, w in part])
+                ys.append(np.stack([p.ds.read(job["target"], c, w, L) for c, w in part]))
+                b = {k: (v.to(device) if torch.is_tensor(v) else v) for k, v in batch.items()}
+                for s in specs:
+                    spec = IT.parse_spec(s)
+                    with torch.no_grad():
+                        if selfcond:
+                            model.sc_eval_iters = int(spec["k"])
+                            o = model(b)
+                        else:
+                            o = IT.FillIterator(model, spec, typical).to(device)(b)
+                    for k in ("n", "mu"):
+                        acc[s][k].append(o[k][:, :, t].double().cpu().numpy())
+            y = np.concatenate(ys).astype(np.float64).ravel()
+            for s in specs:
+                n = np.concatenate(acc[s]["n"]).ravel()
+                mu = np.concatenate(acc[s]["mu"]).ravel()
+                rows.append({"run": run, "spec": s, "track": job["track"], "assay": row["assay"],
+                             "cell": row["cell"], "bins": int(y.size), "nll": nb_nll(n, mu, y),
+                             "pearson": corr(mu, y), "pearson_log1p": corr(np.log1p(mu), np.log1p(y)),
+                             "spearman": float(spearmanr(mu, y).statistic),
+                             "mse_log1p": float(((np.log1p(mu) - np.log1p(y)) ** 2).mean())})
+            print(f"{run} {job['track']} {ji + 1}/{len(jobs)} {time.time() - t0:.0f} s", flush=True)
+            summary = summarize(rows, specs)
+            tmpf = out.with_suffix(".tmp")
+            tmpf.write_text(json.dumps({"args": vars(a), "rows": rows, "summary": summary}, indent=1))
+            tmpf.replace(out)
+    for r in summarize(rows, specs):
+        print(json.dumps(r))
+    return 0
+
+
+METRICS = ("nll", "pearson", "pearson_log1p", "spearman", "mse_log1p")
+
+
+def summarize(rows, specs) -> list:
+    out = []
+    for run in sorted({r["run"] for r in rows}):
+        base = {r["track"]: r for r in rows if r["run"] == run and r["spec"] == specs[0]}
+        for s in specs:
+            mine = [r for r in rows if r["run"] == run and r["spec"] == s and r["track"] in base]
+            if not mine:
+                continue
+            d = {"run": run, "spec": s, "tracks": len(mine)}
+            for m in METRICS:
+                v = np.array([r[m] for r in mine])
+                b = np.array([base[r["track"]][m] for r in mine])
+                d[m] = float(np.nanmean(v))
+                d["d_" + m] = float(np.nanmean(v - b))
+                d["better_" + m] = int(np.nansum((v < b) if m in ("nll", "mse_log1p") else (v > b)))
+            out.append(d)
+    return out
+
+
+if __name__ == "__main__":
+    sys.exit(main())
