@@ -1,0 +1,3 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_hb_avgcheck	fir	12593145	-	2	1:00:00	2	2026-12-22T21:04:58Z
+t434_hb_ridge_p2	fir	12593177	0-50	6	2:00:00	612	2026-12-22T21:05:13Z
