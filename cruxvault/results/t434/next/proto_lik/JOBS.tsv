@@ -2,3 +2,13 @@ name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
 t434_pl_tr_read_s0	fir	12474059		12	6:00:00	72	2026-12-22T09:55:20Z
 t434_pl_tr_size_s0	fir	12474079		12	6:00:00	72	2026-12-22T09:55:26Z
 t434_pl_tr_shared_s0	fir	12474086		12	6:00:00	72	2026-12-22T09:55:31Z
+t434_pl_dump_base_s0	fir	12474780		8	1:00:00	8	2026-12-22T09:59:33Z
+t434_pl_dump_base_s1	fir	12474786		8	1:00:00	8	2026-12-22T09:59:38Z
+t434_pl_dump_base_s2	fir	12474795		8	1:00:00	8	2026-12-22T09:59:45Z
+t434_pl_dump_base_s3	fir	12474800		8	1:00:00	8	2026-12-22T09:59:51Z
+t434_pl_dump_final_s0	fir	12474816		8	1:00:00	8	2026-12-22T09:59:59Z
+t434_pl_dump_final_s1	fir	12474823		8	1:00:00	8	2026-12-22T10:00:04Z
+t434_pl_dump_final_s2	fir	12474830		8	1:00:00	8	2026-12-22T10:00:11Z
+t434_pl_dstore_old_s0	fir	12475032		4	1:30:00	6	2026-12-22T10:01:16Z
+t434_pl_dstore_old_s1	fir	12475037		4	1:30:00	6	2026-12-22T10:01:21Z
+t434_pl_dstore_old_s2	fir	12475045		4	1:30:00	6	2026-12-22T10:01:26Z
