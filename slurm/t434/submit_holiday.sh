@@ -27,6 +27,10 @@
 #   icc_<V>_s<k>_metrics, _metrics_p2 score.sh metrics phase; p2 afternotok
 #       Board (4) runs in 3 lanes: a model's shards also wait for the metrics of the model before it
 #       in its lane, so at most 3 stores (1,705 files each) exist at once (Fir scratch file quota).
+#   icc_<V>_s<k>_clean  holiday_clean.sh afterany both metrics jobs: the store is removed when scored, else
+#       packed into one tar. The next model of the lane waits for this job.
+# File count: every job group appends to ONE log file; a scored rendering is removed; a collected
+# entry is packed into one tar; the blended cores are removed once every entry of a variant is collected.
 # Chain of one variant, behind the second core pass of every seed:
 #   mean_<V>, _p2    core_job.sh mean over the seeds   blend_<V>   fusion_job.sh STEPS=blend, every
 #   source (each seed, the mean), the FINAL ridge (read only)    entries_<V>   finalboard_job.sh
@@ -91,14 +95,14 @@ q() {
   if [ -n "$have" ]; then echo "$have"; echo "$name: recorded $have, skip" >&2; return 0; fi
   [ "${mem%M}" -le $((cpus * 4000)) ] || die "$name: $mem above 4000M x $cpus CPUs"
   local cap; cap=$(awk -v n="$n" -v c="$cpus" -v t="$tl" 'BEGIN{split(t,p,":"); x=n*c*(p[1]+p[2]/60); printf "%d", (x==int(x))?x:int(x)+1}')
-  local a="" out="$logs/%x_%j.out" dp="" e=""
-  [ "$arr" = - ] || { a="--array=$arr"; out="$logs/%x_%A_%a.out"; }
+  local a="" out="$logs" dp="" e=""   # <logs> is ONE file, appended to by every job and task named with it
+  [ "$arr" = - ] || a="--array=$arr"
   if [ "$dep" != - ]; then
     dp="--dependency=$dep"
     case "$dep" in *afterok*|*afternotok*) dp="$dp --kill-on-invalid-dep=yes" ;; esac
   fi
   [ "$envs" = - ] || e="export $envs && "
-  local line="mkdir -p $logs && ${e}$SB --job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl $dp --output=$out $cmd"
+  local line="mkdir -p $(dirname "$logs") && ${e}$SB --open-mode=append --job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl $dp --output=$out $cmd"
   if [ "$DRY" = 1 ]; then echo "DRY_$name"; echo "DRY +$cap: $line" >&2; return 0; fi
   [ "$GATED" = 1 ] || gate "$cap"
   local id; id=$(ssh -o BatchMode=yes "$HOST" "$line" </dev/null 2>/dev/null | tail -1 | cut -d';' -f1)
@@ -128,15 +132,15 @@ smoke() {
   local V
   for V in "$@"; do
     remote "test -s $CFG/${V}_trainonly.json && test -s $CFG/${V}_trainval.json" || die "no config of $V in the kit"
-    q t434_h_smoke_$V 1 12 3:00:00 48000M - - "$H/logs" - "health smoke of $V: train, resume, cores, blend, render, one board-4 request" \
+    q t434_h_smoke_$V 1 12 3:00:00 48000M - - "$H/logs/smoke_$V.out" - "health smoke of $V: train, resume, cores, blend, render, one board-4 request" \
       "$KIT/slurm/t434/holiday_smoke.sh variant $KIT $V $H/smoke $TABLES $EV $T $AVGCTL $RECIPE_SHA $RIDGE" >/dev/null
-    q t434_h_smokeviews_$V 1 2 1:00:00 8000M - - "$H/logs" - "view-rule smoke of the two configs of $V (31 and 34 converted DNase-seq rows, tables hash)" \
+    q t434_h_smokeviews_$V 1 2 1:00:00 8000M - - "$H/logs/smokeviews_$V.out" - "view-rule smoke of the two configs of $V (31 and 34 converted DNase-seq rows, tables hash)" \
       "$KIT/slurm/onion_kit/run.sh $KIT tools/t434/nd_views.py smoke --kit $KIT --tables $TABLES --to-config $CFG/${V}_trainonly.json --tv-config $CFG/${V}_trainval.json --base-run $BASE_RUN --track-table $TT --out $H/smoke/views_$V --want-to 31 --want-tv 34 --expect-tables-sha256 $T17SHA" >/dev/null
   done
 }
 
 smokedown() {
-  q t434_h_smokedown 1 5 3:00:00 20000M - - "$H/logs" - "scoring steps behind the cores, whole genome, two finished cores of the final model" \
+  q t434_h_smokedown 1 5 3:00:00 20000M - - "$H/logs/smokedown.out" - "scoring steps behind the cores, whole genome, two finished cores of the final model" \
     "$KIT/slurm/t434/holiday_smoke.sh down $KIT $H/smoke $F/cores/final_mm_nd_trainonly/seed0 $TABLES $T $AVGCTL $RECIPE_SHA $RIDGE" >/dev/null
 }
 
@@ -150,33 +154,36 @@ model() {  # model <variant> <seed> <lane>: trainings, cores, board (4). Prints 
     OUT=$H/runs/${V}_$long/seed$k
     [ "$DRY" = 1 ] || remote "mkdir -p $OUT"
     local cmd="$KIT/slurm/minicandi/train.sh $KIT $CFG/${V}_$long.json $TABLES $k $OUT cpu"
-    a=$(q t434_h_tr_${V}_${role}_s$k 1 12 24:00:00 48000M - - "$OUT" "ONION_RETRY_OF=holiday" "train $V $long seed $k" "$cmd")
-    b=$(q t434_h_tr_${V}_${role}_s${k}_r1 1 12 24:00:00 48000M - "afternotok:$a" "$OUT" "ONION_RETRY_OF=holiday" "resume 1 of $V $long seed $k, only if the first job failed" "$cmd")
-    c=$(q t434_h_tr_${V}_${role}_s${k}_r2 1 12 12:00:00 48000M - "afternotok:$b" "$OUT" "ONION_RETRY_OF=holiday" "resume 2 of $V $long seed $k, only if resume 1 failed" "$cmd")
+    a=$(q t434_h_tr_${V}_${role}_s$k 1 12 24:00:00 48000M - - "$OUT/train.out" "ONION_RETRY_OF=holiday" "train $V $long seed $k" "$cmd")
+    b=$(q t434_h_tr_${V}_${role}_s${k}_r1 1 12 24:00:00 48000M - "afternotok:$a" "$OUT/train.out" "ONION_RETRY_OF=holiday" "resume 1 of $V $long seed $k, only if the first job failed" "$cmd")
+    c=$(q t434_h_tr_${V}_${role}_s${k}_r2 1 12 12:00:00 48000M - "afternotok:$b" "$OUT/train.out" "ONION_RETRY_OF=holiday" "resume 2 of $V $long seed $k, only if resume 1 failed" "$cmd")
     case $role in to) trio_to="$a:$b:$c" ;; tv) trio_tv="$a:$b:$c" ;; esac
   done
   TV_TRIOS="$TV_TRIOS ${V}:s$k:$trio_tv"
   local RUN=$H/runs/${V}_trainonly/seed$k c1
-  c1=$(q t434_h_core_${V}_s$k $NT 3 6:00:00 12000M "0-$((NT - 1))%8" "afterany:$trio_to" "$H/logs/core" - "validation cores of $V seed $k, 45 tracks, whole genome" \
+  c1=$(q t434_h_core_${V}_s$k $NT 3 6:00:00 12000M "0-$((NT - 1))%8" "afterany:$trio_to" "$H/logs/core_${V}_s$k.out" - "validation cores of $V seed $k, 45 tracks, whole genome" \
     "$KIT/slurm/t434/finalboard_job.sh core $KIT $RUN $T $H/cores $TABLES $EV")
-  C2=$(q t434_h_core_${V}_s${k}_p2 $NT 3 4:00:00 12000M "0-$((NT - 1))%8" "afterany:$c1" "$H/logs/core" - "second pass of the cores of $V seed $k (adds only missing chromosomes)" \
+  C2=$(q t434_h_core_${V}_s${k}_p2 $NT 3 4:00:00 12000M "0-$((NT - 1))%8" "afterany:$c1" "$H/logs/core_${V}_s$k.out" - "second pass of the cores of $V seed $k (adds only missing chromosomes)" \
     "$KIT/slurm/t434/finalboard_job.sh core $KIT $RUN $T $H/cores $TABLES $EV")
   # board (4)
   local PS=$H/icc/pred_store/${V}_trainonly/seed$k prev i p p2 all="" dp m m2
   prev=$(lane_get "$lane")
   dp="afterany:$trio_to${prev:+:$prev}"
   for i in 0 1 2 3 4 5 6 7; do
-    p=$(q t434_h_icc_${V}_s${k}_p$i 1 8 12:00:00 32000M - "$dp" "$H/logs/icc" "ONION_SHARD=$i/8 ONION_REQUIRE_DONE=1" "board 4 predictions of $V seed $k, shard $i of 8" \
+    p=$(q t434_h_icc_${V}_s${k}_p$i 1 8 12:00:00 32000M - "$dp" "$H/logs/icc_${V}_s$k.out" "ONION_SHARD=$i/8 ONION_REQUIRE_DONE=1" "board 4 predictions of $V seed $k, shard $i of 8" \
       "$KIT/slurm/onion_eval/predict.sh $KIT $RUN $EV $PS")
-    p2=$(q t434_h_icc_${V}_s${k}_p${i}b 1 8 6:00:00 32000M - "afterany:$p" "$H/logs/icc" "ONION_SHARD=$i/8 ONION_REQUIRE_DONE=1" "second pass of shard $i (stores only missing requests)" \
+    p2=$(q t434_h_icc_${V}_s${k}_p${i}b 1 8 6:00:00 32000M - "afterany:$p" "$H/logs/icc_${V}_s$k.out" "ONION_SHARD=$i/8 ONION_REQUIRE_DONE=1" "second pass of shard $i (stores only missing requests)" \
       "$KIT/slurm/onion_eval/predict.sh $KIT $RUN $EV $PS")
     all="$all:$p:$p2"
   done
   local menv="ONION_SCORE_PHASE=metrics ONION_PRED_STORE=$PS ONION_REFS_FROM=$BASELINES ONION_SCORE_WORKERS=16"
   local mcmd="$KIT/slurm/onion_eval/score.sh $KIT $EV $RUN/p256_sv run $RUN"
-  m=$(q t434_h_icc_${V}_s${k}_metrics 1 20 4:00:00 80000M - "afterany${all}" "$H/logs/icc" "$menv" "board 4 scores of $V seed $k -> runs/${V}_trainonly/seed$k/p256_sv/scores.json; removes the store" "$mcmd")
-  m2=$(q t434_h_icc_${V}_s${k}_metrics_p2 1 20 8:00:00 80000M - "afternotok:$m" "$H/logs/icc" "$menv" "second pass of the board 4 scores, only if the first failed" "$mcmd")
-  lane_set "$lane" "$m:$m2"
+  m=$(q t434_h_icc_${V}_s${k}_metrics 1 20 4:00:00 80000M - "afterany${all}" "$H/logs/icc_${V}_s$k.out" "$menv" "board 4 scores of $V seed $k -> runs/${V}_trainonly/seed$k/p256_sv/scores.json; removes the store" "$mcmd")
+  m2=$(q t434_h_icc_${V}_s${k}_metrics_p2 1 20 8:00:00 80000M - "afternotok:$m" "$H/logs/icc_${V}_s$k.out" "$menv" "second pass of the board 4 scores, only if the first failed" "$mcmd")
+  local cl
+  cl=$(q t434_h_icc_${V}_s${k}_clean 1 1 3:00:00 4000M - "afterany:$m:$m2" "$H/logs/icc_${V}_s$k.out" - "removes the board 4 store of $V seed $k when scored, else packs it into one tar" \
+    "$KIT/slurm/t434/holiday_clean.sh $PS $RUN/p256_sv")
+  lane_set "$lane" "$cl"
 }
 
 variant() {  # variant <variant> <seeds csv>
@@ -187,11 +194,11 @@ variant() {  # variant <variant> <seeds csv>
   done
   srcs="${srcs#,},ens_arithmetic"
   if [ "$DRY" != 1 ]; then   # store views of each source, and the final ridge under the name the blend looks up
-    remote "mkdir -p $B/fused/_ridge/$RN && ln -sfn $RIDGE $B/fused/_ridge/$RN/val && for s in ${srcs//,/ }; do mkdir -p $B/view/\${s}_alone/$RR $B/view/\${s}_blend/$RR && ln -sfn $H/cores/$RN/\$s $B/view/\${s}_alone/$RR/ens_arithmetic && ln -sfn $B/fused/$RN/\$s $B/view/\${s}_blend/$RR/ens_arithmetic; done"
+    remote "mkdir -p $B/fused/_ridge/$RN && ln -sfn $RIDGE $B/fused/_ridge/$RN/val && for s in ${srcs//,/ }; do mkdir -p $B/view/\${s}_alone/$RR $B/view/\${s}_blend/$RR && ln -sfn $H/cores/$RN/\$s $B/view/\${s}_alone/$RR/ens_arithmetic && ln -sfn $B/fused/$RN/\$s $B/view/\${s}_blend/$RR/ens_arithmetic && mkdir -p $B/score_cache $B/entry/\${s}_alone $B/entry/\${s}_blend && ln -sfn $B/score_cache $B/entry/\${s}_alone/score_cache && ln -sfn $B/score_cache $B/entry/\${s}_blend/score_cache; done"
   fi
   local nsrc; nsrc=$(echo "$srcs" | tr ',' '\n' | wc -l | tr -d ' ')
   local eh=$(( (nsrc * 2 * 6 + 59) / 60 + 1 )) bh=$(( (nsrc + 3) / 2 ))   # 4 min a rendering measured; 6 allowed, plus 1 h
-  local mn mn2 bl en co arr="0-$((NT - 1))%12" LG=$H/logs/board
+  local mn mn2 bl en co arr="0-$((NT - 1))%12" LG=$H/logs/board_$V.out
   local mcmd="$KIT/slurm/t434/core_job.sh mean $KIT $H/cores $RN $seeds val arithmetic"
   mn=$(q t434_h_mean_$V 1 2 6:00:00 8000M - "afterany$tails" "$LG" - "seed mean of the cores of $V (seeds $seeds)" "$mcmd")
   mn2=$(q t434_h_mean_${V}_p2 1 2 10:00:00 8000M - "afternotok:$mn" "$LG" - "second pass of the seed mean, only if the first failed" "$mcmd")
@@ -200,11 +207,11 @@ variant() {  # variant <variant> <seeds csv>
   local ecmd="$KIT/slurm/t434/finalboard_job.sh entries $KIT $B $srcs $T $TABLES $AVGCTL $RECIPE_SHA"
   local ccmd="$KIT/slurm/t434/finalboard_job.sh collects $KIT $B $NT"
   bl=$(q t434_h_blend_$V $NT 4 $bh:00:00 16000M "$arr" "afterany:$mn:$mn2" "$LG" "$fenv" "blend of every source of $V with the final ridge, model share $WEIGHT, mean-matched" "$bcmd")
-  en=$(q t434_h_entries_$V $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" - "validation board of $V: recipe v2, model alone and blend, each seed and the seed mean" "$ecmd")
-  co=$(q t434_h_collect_$V 1 2 1:00:00 8000M - "afterany:$en" "$LG" - "board files of $V -> board/$V/BOARDS.tsv" "$ccmd")
+  en=$(q t434_h_entries_$V $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "validation board of $V: recipe v2, model alone and blend, each seed and the seed mean" "$ecmd")
+  co=$(q t434_h_collect_$V 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "board files of $V -> board/$V/BOARDS.tsv" "$ccmd")
   bl=$(q t434_h_blend_${V}_c2 $NT 4 $bh:00:00 16000M "$arr" "afterany:$co" "$LG" "$fenv" "second chain: blend (finished work is skipped)" "$bcmd")
-  en=$(q t434_h_entries_${V}_c2 $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" - "second chain: entries (a scored track is skipped)" "$ecmd")
-  q t434_h_collect_${V}_c2 1 2 1:00:00 8000M - "afterany:$en" "$LG" - "second chain: board files of $V" "$ccmd" >/dev/null
+  en=$(q t434_h_entries_${V}_c2 $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "second chain: entries (a scored track is skipped)" "$ecmd")
+  q t434_h_collect_${V}_c2 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "second chain: board files of $V" "$ccmd" >/dev/null
 }
 
 full() {

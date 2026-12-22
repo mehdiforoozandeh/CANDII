@@ -145,7 +145,7 @@ PY
     bad=0
     for src in ${SRCS//,/ }; do for mode in alone blend; do
       V=$ROOT/view/${src}_$mode; OUT=$ROOT/entry/${src}_$mode
-      if [ -s "$OUT/scores/validation_$TRACK.tsv" ]; then echo "skip: $src $mode $TRACK scored"; continue; fi
+      if [ -s "$OUT/board_validation.tsv" ] || [ -s "$OUT/scores/validation_$TRACK.tsv" ]; then echo "skip: $src $mode $TRACK scored"; continue; fi
       t0=$(date +%s)
       if python -m tools.t434.recipe materialize --recipe "$RECIPE" \
            --store "$V" --fused-store "$V" --targets "$TG" --task-id "$TASK" \
@@ -159,6 +159,9 @@ out, track = Path(sys.argv[1]), sys.argv[2]
 SE.score(out, "validation", track, out / "raw" / track / f"{track}.npy")
 PY
             }; then echo "entries: $src $mode $TRACK ok in $(($(date +%s) - t0)) s"
+        # ENTRY_KEEP_RAW=0: the rendered track (one large npy) goes once its score file exists;
+        # its json (recipe, core, processing) stays
+        if [ "${ENTRY_KEEP_RAW:-1}" != 1 ] && [ -s "$OUT/scores/validation_$TRACK.tsv" ]; then rm -f "$OUT/raw/$TRACK/$TRACK.npy"; fi
       else echo "entries: $src $mode $TRACK FAILED" >&2; bad=$((bad + 1)); fi
     done; done
     [ "$bad" = 0 ] || { echo "entries: $bad (source, mode) failed for $TRACK" >&2; exit 1; } ;;
@@ -170,13 +173,28 @@ PY
     bad=0; : > "$ROOT/BOARDS.tsv.tmp"
     for OUT in "$ROOT"/entry/*/; do
       OUT=${OUT%/}; n=$(ls "$OUT"/scores/validation_C*M*.tsv 2>/dev/null | wc -l)
-      if [ "$n" -eq "$NT" ] && python -c "$SE_MAIN" collect --out "$OUT" --board validation; then
+      if [ -s "$OUT/board_validation.tsv" ] && [ -s "$OUT/entry_files.tar" ]; then   # packed by an earlier pass
+        printf '%s\t%s\t%s\n' "$(basename "$OUT")" "$NT" "$OUT/board_validation.tsv" >> "$ROOT/BOARDS.tsv.tmp"
+      elif [ "$n" -eq "$NT" ] && python -c "$SE_MAIN" collect --out "$OUT" --board validation \
+           && [ -s "$OUT/board_validation.tsv" ]; then
         printf '%s\t%s\t%s\n' "$(basename "$OUT")" "$n" "$OUT/board_validation.tsv" >> "$ROOT/BOARDS.tsv.tmp"
+        # COLLECT_PACK=1 (file-count quota): the per-track score files and rendering records of a
+        # collected entry go into one tar, verified by its listing before the files are removed
+        if [ "${COLLECT_PACK:-0}" = 1 ]; then
+          tar -cf "$OUT/entry_files.tar.tmp" -C "$OUT" scores raw \
+            && [ "$(tar -tf "$OUT/entry_files.tar.tmp" | grep -c 'scores/validation_C.*M.*\.tsv$')" -eq "$NT" ] \
+            && mv "$OUT/entry_files.tar.tmp" "$OUT/entry_files.tar" && rm -rf "$OUT/scores" "$OUT/raw"
+        fi
       else
         printf '%s\t%s\t%s\n' "$(basename "$OUT")" "$n" "REFUSED" >> "$ROOT/BOARDS.tsv.tmp"; bad=$((bad + 1))
       fi
     done
     mv "$ROOT/BOARDS.tsv.tmp" "$ROOT/BOARDS.tsv"; cat "$ROOT/BOARDS.tsv"
+    # every entry collected: the blended cores can be rebuilt from the cores and the ridge
+    if [ "$bad" = 0 ] && [ "${COLLECT_PACK:-0}" = 1 ] && [ -d "$ROOT/fused" ]; then
+      find "$ROOT/fused" -mindepth 1 -maxdepth 1 ! -name _ridge -exec rm -rf {} +
+      echo "removed the blended cores under $ROOT/fused"
+    fi
     [ "$bad" = 0 ] || { echo "collects: $bad entries refused or failed" >&2; exit 1; } ;;
   *) echo "mode must be core, entry, entries, collect, collects, avgctl or nnridge" >&2; exit 2 ;;
 esac

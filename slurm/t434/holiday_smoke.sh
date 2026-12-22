@@ -31,6 +31,8 @@ views() {  # views <board root> <cores of the run> <run name> <sources...>
   local B=$1 C=$2 RN=$3 s; shift 3
   for s in "$@"; do
     mkdir -p "$B/view/${s}_alone/$RR" "$B/view/${s}_blend/$RR"
+    mkdir -p "$B/score_cache" "$B/entry/${s}_alone" "$B/entry/${s}_blend"
+    ln -sfn "$B/score_cache" "$B/entry/${s}_alone/score_cache"; ln -sfn "$B/score_cache" "$B/entry/${s}_blend/score_cache"
     ln -sfn "$C/$s" "$B/view/${s}_alone/$RR/ens_arithmetic"
     ln -sfn "$B/fused/$RN/$s" "$B/view/${s}_blend/$RR/ens_arithmetic"
   done
@@ -114,12 +116,18 @@ PY
     step 3 entries with the frozen scorer
     views "$S/board" "$S/cores/$RN" "$RN" seed0 ens_arithmetic
     for t in 0 1; do
-      SLURM_ARRAY_TASK_ID=$t bash "$J/t434/finalboard_job.sh" entries "$KIT" "$S/board" seed0,ens_arithmetic "$T" "$TABLES" "$AVGCTL" "$SHA"
+      SLURM_ARRAY_TASK_ID=$t ENTRY_KEEP_RAW=0 bash "$J/t434/finalboard_job.sh" entries "$KIT" "$S/board" seed0,ens_arithmetic "$T" "$TABLES" "$AVGCTL" "$SHA"
     done
     n=$(ls "$S"/board/entry/*/scores/validation_C*M*.tsv | wc -l); [ "$n" = 8 ] || { echo "want 8 score files, got $n" >&2; exit 1; }
     date -u > "$S/SMOKE_OK"; echo "SMOKE_OK down (entries)"
-    step 4 collects with 2 tracks
-    bash "$J/t434/finalboard_job.sh" collects "$KIT" "$S/board" 2 && date -u > "$S/COLLECT_OK" ;;
+    step 4 collects with 2 tracks, packed
+    COLLECT_PACK=1 bash "$J/t434/finalboard_job.sh" collects "$KIT" "$S/board" 2
+    step 5 the second chain skips finished work
+    SLURM_ARRAY_TASK_ID=0 ENTRY_KEEP_RAW=0 bash "$J/t434/finalboard_job.sh" entries "$KIT" "$S/board" seed0,ens_arithmetic "$T" "$TABLES" "$AVGCTL" "$SHA"
+    COLLECT_PACK=1 bash "$J/t434/finalboard_job.sh" collects "$KIT" "$S/board" 2
+    [ "$(grep -c board_validation.tsv "$S/board/BOARDS.tsv")" = 4 ] && [ ! -d "$S/board/fused/$RN" ]
+    find "$S" | wc -l
+    date -u > "$S/COLLECT_OK"; echo "COLLECT_OK" ;;
   *) echo "mode must be variant or down" >&2; exit 2 ;;
 esac
 echo "=== smoke done $(date -u)"
