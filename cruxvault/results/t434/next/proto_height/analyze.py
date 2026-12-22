@@ -154,6 +154,59 @@ def main():
                       f"model's top 1%) changes by {b:+.3f} (SE {se:.3f}) per doubling of the reads; "
                       f"r = {rr:+.2f}.\n")
 
+    # ------------------------------------------------------------------ output range
+    ck = [r for r in rd("rows/ckptstat.tsv") if "/final/" in r["run"]]
+    if ck and fin:
+        R = {(r["track"], r["run"].rstrip("/").split("/")[-1]): (fl(r, "r"), fl(r, "lam")) for r in ck}
+        pts = []
+        for r in fin:
+            key = (r["assay"], r["source"])
+            if key not in R or not fl(r, "calib_pred_top1") > 0:
+                continue
+            rr, lam = R[key]
+            m = fl(r, "tags") / 2 ** 24 * lam
+            sd = math.sqrt(m + m * m / rr)
+            pts.append({"assay": r["assay"], "need": (fl(r, "yv_top1") - 1) * m / sd,
+                        "pred": (fl(r, "v_top1") - 1) * m / sd, "calib": fl(r, "calib_pred_top1"),
+                        "top1": fl(r, "ratio_top1"), "r": rr})
+        pts = [q for q in pts if q["need"] > 0]
+        if len(pts) > 10:
+            def corr(x, y):
+                mx, my = st.mean(x), st.mean(y)
+                return sum((a - mx) * (b - my) for a, b in zip(x, y)) / math.sqrt(
+                    sum((a - mx) ** 2 for a in x) * sum((b - my) ** 2 for b in y))
+            c1 = corr([math.log(q["need"]) for q in pts], [math.log(q["calib"]) for q in pts])
+            pts.sort(key=lambda q: q["need"])
+            n5 = len(pts)
+            rows = []
+            for i in range(5):
+                q = pts[i * n5 // 5:(i + 1) * n5 // 5]
+                rows.append([f"{q[0]['need']:.1f} to {q[-1]['need']:.1f}", len(q),
+                             f"{st.median(x['pred'] for x in q):.1f}", f"{st.median(x['top1'] for x in q):.2f}",
+                             f"{st.median(x['calib'] for x in q):.2f}"])
+            by = defaultdict(list)
+            for q in pts:
+                by[q["assay"]].append(q)
+            rows2 = [[a, len(v), f"{st.median(x['r'] for x in v):.2f}", f"{st.median(x['need'] for x in v):.1f}",
+                      f"{st.median(x['pred'] for x in v):.1f}", f"{st.median(x['top1'] for x in v):.2f}",
+                      f"{st.median(x['calib'] for x in v):.2f}"]
+                     for a, v in sorted(by.items(), key=lambda kv: st.median(x["need"] for x in kv[1]))]
+            num["range"] = {"n": len(pts), "corr_log_need_log_calib": c1,
+                            "pred_median_by_fifth": [float(r[2]) for r in rows]}
+            md.append("## 3b. The output range of the final models in the units of the network "
+                      "(`rows/ckptstat.tsv`, `rows/final.tsv`)\n\nThe network's output for a track is "
+                      "eta, and the count mean is m + eta x sqrt(m + m^2 / r), with m = depth / 2^24 x "
+                      "l (l and r are fixed per track before training). `needed` = the eta that gives "
+                      "the measured top-1% mean of the experiment; `predicted` = the eta of the model's "
+                      "top-1% mean. One row of the statistics = one experiment and one final model "
+                      f"(n = {len(pts)}; hidden training libraries and validation experiments). "
+                      f"Correlation of log(needed) with log(model / data at the model's top 1%): {c1:+.2f}. "
+                      "A part of this correlation is forced, because `needed` holds the measured height.\n\n"
+                      + table(["needed eta (fifths)", "n", "median predicted eta", "median top-1% count ratio",
+                               "median model / data at the model's top 1%"], rows) + "\n"
+                      + table(["assay", "n", "median r", "median needed eta", "median predicted eta",
+                               "median top-1% count ratio", "median model / data at the model's top 1%"], rows2))
+
     # ------------------------------------------------------------------ sweep
     sw, ref = rd("rows/sweep.tsv"), rd("rows/ref21.tsv")
     if sw and ref:

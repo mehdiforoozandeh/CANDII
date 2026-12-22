@@ -1,4 +1,26 @@
 {
+ "arm/ph_temper4/s0/atac_top1_count": {
+  "floor": 0.1551549700031937,
+  "gain": -0.11912882547288017,
+  "value": 0.4465584598225815,
+  "verdict": "inside the floor"
+ },
+ "arm/ph_temper4/s0/guard": {
+  "floor": 0.03434373862642253,
+  "value": -0.036787796937093206
+ },
+ "arm/ph_temper4/s0/pe_calib": {
+  "floor": 0.30292769763158367,
+  "gain": -0.041764718176797055,
+  "value": 1.722445097995662,
+  "verdict": "inside the floor"
+ },
+ "arm/ph_temper4/s0/pe_top1_signal": {
+  "floor": 0.43210930000882386,
+  "gain": -0.028800315783975156,
+  "value": 1.2005392004268125,
+  "verdict": "inside the floor"
+ },
  "arm/pl_read/s0/atac_top1_count": {
   "floor": 0.1551549700031937,
   "gain": -0.0060384929497311335,
@@ -88,6 +110,28 @@
   "gain": -0.03442008050457779,
   "value": 1.2073049414011343,
   "verdict": "inside the floor"
+ },
+ "arm/pt_b_peak/s0/atac_top1_count": {
+  "floor": 0.1551549700031937,
+  "gain": 0.07316869123990533,
+  "value": 0.5412427246725431,
+  "verdict": "inside the floor"
+ },
+ "arm/pt_b_peak/s0/guard": {
+  "floor": 0.03434373862642253,
+  "value": 0.05971561621568832
+ },
+ "arm/pt_b_peak/s0/pe_calib": {
+  "floor": 0.30292769763158367,
+  "gain": -0.22575395110010388,
+  "value": 2.0703839701024447,
+  "verdict": "inside the floor"
+ },
+ "arm/pt_b_peak/s0/pe_top1_signal": {
+  "floor": 0.43210930000882386,
+  "gain": -0.46349569851722855,
+  "value": 1.854223800859242,
+  "verdict": "worse"
  },
  "arm/pt_c_depth/s0/atac_top1_count": {
   "floor": 0.1551549700031937,
@@ -241,6 +285,17 @@
   "own": 0.9259223135060057,
   "std": 0.817376120329963
  },
+ "range": {
+  "corr_log_need_log_calib": -0.827978723138507,
+  "n": 285,
+  "pred_median_by_fifth": [
+   2.7,
+   2.8,
+   3.4,
+   3.3,
+   3.7
+  ]
+ },
  "sweep/dm1/ATAC-seq/seed0": 1.0406208919456434,
  "sweep/dm1/ATAC-seq/seed1": 1.0272957235344982,
  "sweep/dm1/ATAC-seq/seed2": 0.9605577311374306,
@@ -289,5 +344,11 @@
  "unit_ratio_min_max": [
   0.900163585318034,
   0.9999380764595721
- ]
+ ],
+ "valown/ens": {
+  "hi": 0.09402789097577152,
+  "lo": -0.13397781860419367,
+  "mean_log_mse_ratio": -0.01997496381421108,
+  "n": 15
+ }
 }

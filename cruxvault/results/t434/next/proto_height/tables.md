@@ -257,6 +257,45 @@ Depth trend, all histone (3-seed mean, n = 67): log(model / data at the model's 
 
 Depth trend, single-end histone (3-seed mean, n = 55): log(model / data at the model's top 1%) changes by +0.177 (SE 0.088) per doubling of the reads; r = +0.27.
 
+## 3b. The output range of the final models in the units of the network (`rows/ckptstat.tsv`, `rows/final.tsv`)
+
+The network's output for a track is eta, and the count mean is m + eta x sqrt(m + m^2 / r), with m = depth / 2^24 x l (l and r are fixed per track before training). `needed` = the eta that gives the measured top-1% mean of the experiment; `predicted` = the eta of the model's top-1% mean. One row of the statistics = one experiment and one final model (n = 285; hidden training libraries and validation experiments). Correlation of log(needed) with log(model / data at the model's top 1%): -0.83. A part of this correlation is forced, because `needed` holds the measured height.
+
+| needed eta (fifths) | n | median predicted eta | median top-1% count ratio | median model / data at the model's top 1% |
+|---|---|---|---|---|
+| 0.7 to 2.5 | 57 | 2.7 | 1.34 | 2.03 |
+| 2.5 to 3.6 | 57 | 2.8 | 0.86 | 1.38 |
+| 3.6 to 4.5 | 57 | 3.4 | 0.81 | 1.01 |
+| 4.5 to 7.4 | 57 | 3.3 | 0.52 | 0.68 |
+| 7.4 to 18.6 | 57 | 3.7 | 0.39 | 0.48 |
+
+| assay | n | median r | median needed eta | median predicted eta | median top-1% count ratio | median model / data at the model's top 1% |
+|---|---|---|---|---|---|---|
+| H2BK15ac | 3 | 0.10 | 1.5 | 1.2 | 0.78 | 1.07 |
+| H3K4ac | 3 | 0.22 | 2.0 | 2.1 | 1.09 | 1.44 |
+| H3K79me1 | 3 | 0.15 | 2.5 | 1.6 | 0.76 | 2.06 |
+| H3K14ac | 3 | 0.25 | 2.6 | 2.0 | 0.81 | 1.19 |
+| H3K36me3 | 24 | 0.21 | 2.7 | 2.4 | 0.98 | 1.17 |
+| H2AK5ac | 3 | 0.28 | 2.7 | 2.2 | 0.83 | 1.32 |
+| H3K27me3 | 12 | 0.26 | 2.7 | 1.3 | 0.53 | 1.23 |
+| H4K20me1 | 12 | 0.33 | 2.7 | 2.1 | 0.75 | 1.13 |
+| H3K4me1 | 21 | 0.18 | 3.3 | 3.2 | 0.83 | 1.80 |
+| H3K4me3 | 9 | 0.10 | 3.8 | 4.9 | 1.00 | 1.06 |
+| H2AFZ | 21 | 0.23 | 4.0 | 3.1 | 0.75 | 0.97 |
+| H3K27ac | 15 | 0.12 | 4.2 | 3.7 | 0.81 | 1.01 |
+| H3K79me2 | 12 | 0.30 | 4.3 | 2.9 | 0.62 | 0.77 |
+| DNase-seq | 72 | 0.10 | 4.3 | 5.4 | 0.85 | 1.09 |
+| H3K9me3 | 9 | 0.28 | 4.5 | 1.0 | 0.29 | 0.56 |
+| H3K4me2 | 21 | 0.10 | 4.5 | 4.4 | 0.83 | 1.03 |
+| H2BK5ac | 3 | 0.11 | 4.6 | 3.3 | 0.60 | 0.69 |
+| H3K9ac | 12 | 0.10 | 4.9 | 3.0 | 0.50 | 0.67 |
+| H3K18ac | 3 | 0.17 | 5.9 | 2.7 | 0.47 | 0.55 |
+| H3F3A | 3 | 2.88 | 6.8 | 2.9 | 0.50 | 0.72 |
+| H4K8ac | 3 | 0.12 | 7.4 | 3.0 | 0.39 | 0.43 |
+| ATAC-seq | 12 | 0.52 | 7.6 | 3.3 | 0.52 | 0.58 |
+| H2BK12ac | 3 | 0.21 | 8.5 | 3.3 | 0.40 | 0.48 |
+| H4K91ac | 3 | 0.24 | 10.5 | 3.1 | 0.35 | 0.38 |
+
 ## 4. Covariate sweep of the final models (chr21; `rows/sweep.tsv`)
 
 The request was changed and nothing else: dm2 = depth / 4, dm1 = depth / 2, dp1 = depth x 2, flip = the run-type flag inverted, own = every covariate is the record of the library itself (the standard request takes laboratory, platform and the other covariates from the typical training experiment of the assay class). The core is a density at the requested depth, so a model with an exact depth multiplier gives ratio 1.
@@ -332,16 +371,29 @@ One covariate of the request is the record of the library itself; the others sta
 | paired | 10 | 0.66 | 1.94 [0.74, 5.33] | 1.08 [0.64, 2.21] |
 | single | 10 | 1.21 | 0.82 [0.46, 1.70] | 0.93 [0.69, 1.70] |
 
+## 4d. Own-covariates request on the validation experiments (`rows/valown.tsv`; preregistered in Addendum 1)
+
+log(mse own / mse standard) per experiment, signal space, model alone, chr1 + chr8 + chr21.
+
+| source | n | mean log mse ratio | 95% interval (paired t) | experiments with a lower mse | top-1% height error factor, standard | the same, own | top-1% signal ratio, standard (geometric mean) | the same, own | mean change of the Pearson correlation |
+|---|---|---|---|---|---|---|---|---|---|
+| ens | 15 | -0.020 | [-0.134, +0.094] | 10 | 2.54 | 2.55 | 0.46 | 0.45 | +0.0102 |
+| seed0 | 15 | -0.017 | [-0.126, +0.093] | 7 | 2.57 | 2.51 | 0.45 | 0.46 | +0.0091 |
+| seed1 | 15 | +0.009 | [-0.141, +0.159] | 10 | 2.32 | 2.56 | 0.51 | 0.45 | +0.0091 |
+| seed2 | 15 | -0.041 | [-0.149, +0.067] | 10 | 2.76 | 2.61 | 0.41 | 0.43 | +0.0041 |
+
 ## 5. Pilot arms on the 12 fault libraries and the guard (`rows/arms.tsv`, `rows/guard.tsv`)
 
 Geometric means over the 4 libraries of a group. Guard: mean log(mse / mean baseline mse) over the validation experiments (count in brackets).
 
 | arm | source | libraries | atac_top1_count | atac_calib | atac_top1_signal | pe_top1_signal | pe_calib | pe_top1_count | pe_mean_signal | se_top1_signal | se_calib | guard |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ph_temper4 | s0 | 12 | 0.45 | 0.51 | 0.19 | 1.20 | 1.72 | 1.14 | 1.04 | 0.76 | 1.18 | -0.037 (15) |
 | pl_read | s0 | 12 | 0.50 | 0.58 | 0.21 | 0.97 | 1.40 | 0.97 | 0.82 | 0.55 | 0.94 | +0.011 (15) |
 | pl_size | s0 | 12 | 0.41 | 0.46 | 0.17 | 1.20 | 1.60 | 1.13 | 1.10 | 0.66 | 1.01 | -0.030 (15) |
 | pt_a_in | s0 | 12 | 0.44 | 0.51 | 0.19 | 0.87 | 1.38 | 0.93 | 0.84 | 0.58 | 1.00 | -0.007 (15) |
 | pt_a_pyr | s0 | 12 | 0.43 | 0.49 | 0.19 | 1.21 | 1.62 | 1.07 | 1.06 | 0.55 | 0.95 | +0.033 (15) |
+| pt_b_peak | s0 | 12 | 0.54 | 0.62 | 0.25 | 1.85 | 2.07 | 1.45 | 1.34 | 1.21 | 1.48 | +0.060 (15) |
 | pt_c_depth | s0 | 12 | 0.62 | 0.72 | 0.30 | 2.13 | 2.20 | 1.56 | 1.38 | 0.89 | 1.28 | +0.270 (14) |
 | sg_base | b0 | 12 | 0.45 | 0.52 | 0.20 | 0.87 | 1.38 | 0.94 | 0.89 | 0.54 | 0.91 | -0.041 (15) |
 | sg_base | b1 | 12 | 0.51 | 0.59 | 0.22 | 1.23 | 1.67 | 1.14 | 1.18 | 0.77 | 1.24 | -0.011 (15) |
@@ -355,18 +407,22 @@ Verdicts by the pass rule of `PREREG.md` (gain = move of |log ratio| toward 0):
 
 | arm | source | ATAC-seq top 1%, count | gain | fault 1 | paired-end top 1%, signal | gain | fault 2 | paired-end, at the model's top 1%, count (not preregistered as primary) | gain | fault 2, second measure | guard | guard verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ph_temper4 | s0 | 0.50 to 0.45 | -0.119 (floor 0.155) | inside the floor | 1.17 to 1.20 | -0.029 (floor 0.432) | inside the floor | 1.65 to 1.72 | -0.042 (floor 0.303) | inside the floor | -0.037 (floor 0.034) | ok |
 | pl_read | s0 | 0.50 to 0.50 | -0.006 (floor 0.155) | inside the floor | 1.17 to 0.97 | +0.124 (floor 0.432) | inside the floor | 1.65 to 1.40 | +0.168 (floor 0.303) | inside the floor | +0.011 (chr21 only; floor 0.036) | ok |
 | pl_size | s0 | 0.50 to 0.41 | -0.215 (floor 0.155) | worse | 1.17 to 1.20 | -0.032 (floor 0.432) | inside the floor | 1.65 to 1.60 | +0.030 (floor 0.303) | inside the floor | -0.030 (chr21 only; floor 0.036) | ok |
 | pt_a_in | s0 | 0.50 to 0.44 | -0.130 (floor 0.155) | inside the floor | 1.17 to 0.87 | +0.012 (floor 0.432) | inside the floor | 1.65 to 1.38 | +0.178 (floor 0.303) | inside the floor | -0.007 (floor 0.034) | ok |
 | pt_a_pyr | s0 | 0.50 to 0.43 | -0.168 (floor 0.155) | worse | 1.17 to 1.21 | -0.034 (floor 0.432) | inside the floor | 1.65 to 1.62 | +0.017 (floor 0.303) | inside the floor | +0.033 (floor 0.034) | ok |
+| pt_b_peak | s0 | 0.50 to 0.54 | +0.073 (floor 0.155) | inside the floor | 1.17 to 1.85 | -0.463 (floor 0.432) | worse | 1.65 to 2.07 | -0.226 (floor 0.303) | inside the floor | +0.060 (floor 0.034) | above the floor |
 | pt_c_depth | s0 | 0.50 to 0.62 | +0.203 (floor 0.155) | pass | 1.17 to 2.13 | -0.602 (floor 0.432) | worse | 1.65 to 2.20 | -0.286 (floor 0.303) | inside the floor | +0.270 (floor 0.034) | above the floor |
 
 Same-seed view (exploratory, no floor): every arm above is seed 0, so the baseline pilot of seed 0 is its closest reference.
 
 | arm | source | ATAC-seq top 1%, count | ATAC-seq at the model's top 1% | paired-end top 1%, signal | paired-end at the model's top 1% | single-end at the model's top 1% |
 |---|---|---|---|---|---|---|
+| ph_temper4 | s0 | 0.45 to 0.45 | 0.52 to 0.51 | 0.87 to 1.20 | 1.38 to 1.72 | 0.91 to 1.18 |
 | pl_read | s0 | 0.45 to 0.50 | 0.52 to 0.58 | 0.87 to 0.97 | 1.38 to 1.40 | 0.91 to 0.94 |
 | pl_size | s0 | 0.45 to 0.41 | 0.52 to 0.46 | 0.87 to 1.20 | 1.38 to 1.60 | 0.91 to 1.01 |
 | pt_a_in | s0 | 0.45 to 0.44 | 0.52 to 0.51 | 0.87 to 0.87 | 1.38 to 1.38 | 0.91 to 1.00 |
 | pt_a_pyr | s0 | 0.45 to 0.43 | 0.52 to 0.49 | 0.87 to 1.21 | 1.38 to 1.62 | 0.91 to 0.95 |
+| pt_b_peak | s0 | 0.45 to 0.54 | 0.52 to 0.62 | 0.87 to 1.85 | 1.38 to 2.07 | 0.91 to 1.48 |
 | pt_c_depth | s0 | 0.45 to 0.62 | 0.52 to 0.72 | 0.87 to 2.13 | 1.38 to 2.20 | 0.91 to 1.28 |
