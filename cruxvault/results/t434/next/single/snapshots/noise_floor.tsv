@@ -1,0 +1,3 @@
+measure	floor	singles
+log_mse_ratio	0.03615499606763414	final_s0,final_s1,final_s2,final_s3
+d_r	0.006765461077090483	final_s0,final_s1,final_s2,final_s3
