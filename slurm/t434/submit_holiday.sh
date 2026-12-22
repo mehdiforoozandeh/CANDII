@@ -70,7 +70,6 @@ EX=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc303
 SB="sbatch --parsable --account=def-maxwl --gres=none --export=ALL --exclude=$EX"
 DRY=${DRY_RUN:-0}
 GATED=0
-TOTAL=0
 RECIPE=$REPO/cruxvault/results/t434/recipe/recipe_v2.json
 RECIPE_SHA=$(shasum -a 256 "$RECIPE" | cut -d' ' -f1)
 WEIGHT=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["cross_cell"]["weight"])' "$RECIPE")
@@ -100,7 +99,6 @@ q() {
   fi
   [ "$envs" = - ] || e="export $envs && "
   local line="mkdir -p $logs && ${e}$SB --job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl $dp --output=$out $cmd"
-  TOTAL=$((TOTAL + cap))
   if [ "$DRY" = 1 ]; then echo "DRY_$name"; echo "DRY +$cap: $line" >&2; return 0; fi
   [ "$GATED" = 1 ] || gate "$cap"
   local id; id=$(ssh -o BatchMode=yes "$HOST" "$line" </dev/null 2>/dev/null | tail -1 | cut -d';' -f1)
@@ -217,16 +215,15 @@ full() {
     [ "$DRY" = 1 ] || remote "test -e $H/smoke/$V/SMOKE_OK && test -s $CFG/${V}_trainonly.json" || die "$V: no $H/smoke/$V/SMOKE_OK (its smoke did not pass); not queued"
   done
   if [ "$DRY" != 1 ]; then
-    local got; got=$(remote "sha256sum $EV $KIT/cruxvault/results/t434/recipe/recipe_v2.json" | awk '{print $1}' | tr '\n' ' ')
+    local got; got=$(remote "sha256sum $EV $KIT/cruxvault/results/t434/recipe/recipe_v2.json" | awk '$1 ~ /^[0-9a-f]+$/ && length($1) == 64 {print $1}' | tr '\n' ' ')
     [ "$got" = "$EV_SHA $RECIPE_SHA " ] || die "eval set or the kit's recipe has another sha256: $got"
     remote "test -s $AVGCTL && test -d $RIDGE/pred/full/counts && test -d $BASELINES && test -s $T && test -s $TT" || die "a shared input is missing on Fir"
-    local tot; tot=$(DRY_RUN=1 bash "${BASH_SOURCE[0]}" full "$1" 2>/dev/null | awk '/^TOTAL/{print $2}')
+    local tot; tot=$(DRY_RUN=1 bash "${BASH_SOURCE[0]}" full "$1" 2>&1 >/dev/null | awk '/^DRY \+/{x = $2; sub(/^\+/, "", x); sub(/:$/, "", x); t += x} END{print t + 0}')
     [[ "$tot" =~ ^[0-9]+$ ]] || die "the dry run gave no total"
     echo "gate: +$tot CPU-h for '$1'" >&2
     gate "$tot"; GATED=1
   fi
   for spec in $1; do variant "${spec%%:*}" "${spec#*:}"; done
-  echo "TOTAL $TOTAL"
   echo "TRAINVAL$TV_TRIOS"
 }
 

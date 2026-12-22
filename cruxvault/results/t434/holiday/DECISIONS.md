@@ -1,0 +1,19 @@
+# Decisions of the holiday builder (t434, 2026-12-23)
+
+Each row: the choice, the options, the reason. All made by the builder subagent on 2026-12-23
+(laptop date 2026-12-22). The PI can reverse any of them.
+
+| # | choice | options | reason |
+|---|---|---|---|
+| H1 | Code: merge `origin/exp/t434-proto-train` whole; take only `tools/minicandi/lxs_head.py` and its test from `origin/exp/t434-next-noneighbour`. | Merge both branches whole. | The no-neighbour branch adds 285 result files and 2 code files; `nn_ridge.py` is already here. `golden.py check` is 0 ULP against `origin/exp/t434-final-recipe`. |
+| H2 | One new submitter, `slurm/t434/submit_holiday.sh`; the job bodies are reused (`train.sh`, `finalboard_job.sh`, `core_job.sh`, `fusion_job.sh`, `predict.sh`, `score.sh`). | Add parameters to `submit_final.sh` and `submit_finalboard.sh`. | Those two scripts look up dependencies by ledger name and fix 3 seeds and one entry. The holiday chain needs resume trios, per-source entries and lanes. The blind agent edits the same branch, so a rewrite there risks a conflict on the last day. |
+| H3 | Ledger `JOBS.tsv` keeps the 8 columns of `tools/t434/budget.py`; `CHAIN.tsv` holds name, job id, depends-on, purpose. | One file with the 4 columns of the brief. | The budget tool refuses any `JOBS.tsv` with another header, and the gate must count these jobs. |
+| H4 | Model alone is scored with recipe v2 unchanged, through a store view that points at the unblended cores. | A second recipe file with model share 1. | `fusion blend --weight 1.0` copies the core, so the view gives the same input; the recipe sha256 stays one value for every entry. |
+| H5 | One `entries` array per variant renders and scores every source (each seed, the seed mean) alone and blended; one `collects` job writes every board file. | One array per source and mode (6 to 12 arrays a variant). | A rendering plus scoring took 3 to 4 min (previous board logs); fewer jobs, logs and reserved CPU-h. |
+| H6 | Board (4): one row per seed, no ensemble row for the variants. The store is removed when its scores exist. | Keep the stores and score a seed ensemble. | A store is 1,705 files and 53 GB; 11 kept stores plus ensembles break the 30,000-file cap the coordinator set. The final model has per-seed rows too, so the comparison is like for like. |
+| H7 | Board (4) runs in 3 lanes: a model's shards wait for the metrics of the model before it in its lane. | All 11 models at once. | At most 3 stores exist at once (5,100 files). Cost: the last model's row lands 2 to 4 days later. |
+| H8 | Every training has two resume jobs (`afternotok`), limits 24 h, 24 h, 12 h. `train.sh`'s own resubmission is switched off (`ONION_RETRY_OF`). | Keep the self-resubmission. | A resubmitted copy would train in the same folder beside the chained resume job. |
+| H9 | Cores, shards, blend and entries wait `afterany` on the jobs before them and check the files themselves (`DONE`, stored chromosomes, scored tracks). `predict.sh` got `ONION_REQUIRE_DONE=1`. | `afterok`. | One timeout must not cancel a chain with nobody watching. A checkpoint exists before `DONE`, so the shard must refuse an unfinished training. |
+| H10 | The base variant's seed mean is over seeds 3 to 7 only. | Mean over seeds 0 to 7. | Seeds 0 to 2 live in the final folders, which this chain never writes. The 8-seed mean can be built later from the kept cores. |
+| H11 | Core arrays run 8 tasks at once per seed; other arrays 12. | 12 everywhere. | 11 seeds at 12 tasks would hold 396 CPUs and 132 concurrent torch imports. |
+| H12 | The smoke renders on chr21 without the frozen scorer; a separate job (`t434_h_smokedown`) runs blend, the frozen scorer and the collect on the whole genome for two finished cores of the final model. | Score chr21 only. | The frozen scorer needs every chromosome; a whole-genome core takes 3 h per track. |

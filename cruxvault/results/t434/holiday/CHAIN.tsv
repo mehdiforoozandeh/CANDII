@@ -1,0 +1,14 @@
+name	job_id	depends_on	purpose
+t434_h_smokedown	12591669		scoring steps behind the cores, whole genome, two finished cores of the final model
+t434_h_smoke_peakw	12591673		health smoke of peakw: train, resume, cores, blend, render, one board-4 request
+t434_h_smokeviews_peakw	12591686		view-rule smoke of the two configs of peakw (31 and 34 converted DNase-seq rows, tables hash)
+t434_h_smoke_lxs	12591691		health smoke of lxs: train, resume, cores, blend, render, one board-4 request
+t434_h_smokeviews_lxs	12591758		view-rule smoke of the two configs of lxs (31 and 34 converted DNase-seq rows, tables hash)
+t434_h_smoke_base	12591888		health smoke of base: train, resume, cores, blend, render, one board-4 request
+t434_h_smokeviews_base	12591908		view-rule smoke of the two configs of base (31 and 34 converted DNase-seq rows, tables hash)
+t434_h_smoke_coarse_ms	12591941		health smoke of coarse_ms: train, resume, cores, blend, render, one board-4 request
+t434_h_smokeviews_coarse_ms	12591973		view-rule smoke of the two configs of coarse_ms (31 and 34 converted DNase-seq rows, tables hash)
+t434_h_smoke_avgpool	12592071		health smoke of avgpool: train, resume, cores, blend, render, one board-4 request
+t434_h_smokeviews_avgpool	12592084		view-rule smoke of the two configs of avgpool (31 and 34 converted DNase-seq rows, tables hash)
+t434_h_smoke_labfilm	12592118		health smoke of labfilm: train, resume, cores, blend, render, one board-4 request
+t434_h_smokeviews_labfilm	12592122		view-rule smoke of the two configs of labfilm (31 and 34 converted DNase-seq rows, tables hash)
