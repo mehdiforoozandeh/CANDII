@@ -38,7 +38,7 @@ Median [min, max] over the experiments of a group. Count space: the model's coun
 
 | assay | run type | role | n | whole track, count | top 1%, count | at the model's top 1%, count | top 1%, signal | whole track, signal | n above 1.5 at the model's top | n below 0.67 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ATAC-seq | paired | train | 4 | 0.98 [0.95, 1.00] | 0.52 [0.26, 0.86] | 0.59 [0.29, 1.01] | - | - | 0 | 3 |
+| ATAC-seq | paired | train | 4 | 0.98 [0.95, 1.00] | 0.52 [0.26, 0.86] | 0.59 [0.29, 1.01] | 0.26 [0.06, 0.54] | 0.53 [0.28, 0.68] | 0 | 3 |
 | DNase-seq | paired | val | 2 | 0.95 [0.86, 1.04] | 1.81 [0.74, 2.88] | 2.22 [0.89, 3.55] | 1.22 [0.22, 2.22] | 0.58 [0.30, 0.85] | 1 | 0 |
 | DNase-seq | single | val | 1 | 1.02 [1.02, 1.02] | 0.82 [0.82, 0.82] | 1.00 [1.00, 1.00] | 0.37 [0.37, 0.37] | 0.60 [0.60, 0.60] | 0 | 0 |
 | broad histone | paired | train | 2 | 1.06 [0.98, 1.15] | 1.36 [1.24, 1.49] | 2.05 [2.03, 2.07] | 1.87 [1.37, 2.36] | 1.45 [1.40, 1.50] | 2 | 0 |
@@ -53,7 +53,7 @@ Median [min, max] over the experiments of a group. Count space: the model's coun
 
 | assay | run type | role | n | whole track, count | top 1%, count | at the model's top 1%, count | top 1%, signal | whole track, signal | n above 1.5 at the model's top | n below 0.67 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ATAC-seq | paired | train | 4 | 0.98 [0.95, 1.00] | 0.53 [0.26, 0.87] | 0.60 [0.29, 1.02] | - | - | 0 | 3 |
+| ATAC-seq | paired | train | 4 | 0.98 [0.95, 1.00] | 0.53 [0.26, 0.87] | 0.60 [0.29, 1.02] | 0.27 [0.06, 0.53] | 0.54 [0.28, 0.69] | 0 | 3 |
 | DNase-seq | paired | val | 2 | 0.92 [0.85, 0.99] | 1.94 [0.80, 3.08] | 2.35 [0.95, 3.75] | 1.27 [0.24, 2.30] | 0.57 [0.30, 0.84] | 1 | 0 |
 | DNase-seq | single | val | 1 | 1.03 [1.03, 1.03] | 0.86 [0.86, 0.86] | 1.04 [1.04, 1.04] | 0.38 [0.38, 0.38] | 0.60 [0.60, 0.60] | 0 | 0 |
 | broad histone | paired | train | 2 | 1.07 [0.95, 1.19] | 1.66 [1.50, 1.81] | 2.54 [2.51, 2.56] | 2.61 [1.90, 3.32] | 1.77 [1.66, 1.87] | 2 | 0 |
@@ -68,7 +68,7 @@ Median [min, max] over the experiments of a group. Count space: the model's coun
 
 | assay | run type | role | n | whole track, count | top 1%, count | at the model's top 1%, count | top 1%, signal | whole track, signal | n above 1.5 at the model's top | n below 0.67 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ATAC-seq | paired | train | 4 | 0.97 [0.95, 0.99] | 0.48 [0.23, 0.80] | 0.55 [0.26, 0.94] | - | - | 0 | 3 |
+| ATAC-seq | paired | train | 4 | 0.97 [0.95, 0.99] | 0.48 [0.23, 0.80] | 0.55 [0.26, 0.94] | 0.25 [0.05, 0.50] | 0.53 [0.28, 0.68] | 0 | 3 |
 | DNase-seq | paired | val | 2 | 1.05 [0.94, 1.15] | 1.90 [0.82, 2.98] | 2.33 [0.98, 3.68] | 1.22 [0.23, 2.22] | 0.61 [0.32, 0.90] | 1 | 0 |
 | DNase-seq | single | val | 1 | 0.96 [0.96, 0.96] | 0.79 [0.79, 0.79] | 0.95 [0.95, 0.95] | 0.35 [0.35, 0.35] | 0.57 [0.57, 0.57] | 0 | 0 |
 | broad histone | paired | train | 2 | 1.12 [1.05, 1.19] | 1.22 [1.18, 1.25] | 1.82 [1.71, 1.93] | 1.48 [1.22, 1.74] | 1.49 [1.42, 1.57] | 2 | 0 |
@@ -83,7 +83,7 @@ Median [min, max] over the experiments of a group. Count space: the model's coun
 
 | assay | run type | role | n | whole track, count | top 1%, count | at the model's top 1%, count | top 1%, signal | whole track, signal | n above 1.5 at the model's top | n below 0.67 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ATAC-seq | paired | train | 4 | 0.98 [0.95, 1.01] | 0.56 [0.29, 0.91] | 0.64 [0.33, 1.07] | - | - | 0 | 2 |
+| ATAC-seq | paired | train | 4 | 0.98 [0.95, 1.01] | 0.56 [0.29, 0.91] | 0.64 [0.33, 1.07] | 0.27 [0.07, 0.58] | 0.52 [0.27, 0.67] | 0 | 2 |
 | DNase-seq | paired | val | 2 | 0.88 [0.79, 0.96] | 1.63 [0.63, 2.64] | 2.06 [0.78, 3.34] | 1.21 [0.22, 2.19] | 0.56 [0.29, 0.82] | 1 | 0 |
 | DNase-seq | single | val | 1 | 1.06 [1.06, 1.06] | 0.83 [0.83, 0.83] | 1.02 [1.02, 1.02] | 0.40 [0.40, 0.40] | 0.64 [0.64, 0.64] | 0 | 0 |
 | broad histone | paired | train | 2 | 0.99 [0.93, 1.05] | 1.25 [1.08, 1.42] | 1.88 [1.82, 1.93] | 1.61 [1.10, 2.13] | 1.17 [1.14, 1.20] | 2 | 0 |
@@ -96,22 +96,22 @@ Median [min, max] over the experiments of a group. Count space: the model's coun
 
 | track | assay | run type | role | reads (M) | source | whole track, count | top 1%, count | at the model's top 1% | top 1%, signal, tag cap | top 1%, signal, no cap | core top-1% mean | measured core top-1% mean | largest core | largest measured core |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| C02M01 | ATAC-seq | paired | train | 134 | ens | 0.95 | 0.26 | 0.29 | nan | nan | 5.3 | 20.4 | 50 | 1801 |
-| C02M01 | ATAC-seq | paired | train | 134 | seed0 | 0.95 | 0.26 | 0.29 | nan | nan | 5.3 | 20.4 | 47 | 1801 |
-| C02M01 | ATAC-seq | paired | train | 134 | seed1 | 0.95 | 0.23 | 0.26 | nan | nan | 4.7 | 20.4 | 46 | 1801 |
-| C02M01 | ATAC-seq | paired | train | 134 | seed2 | 0.95 | 0.29 | 0.33 | nan | nan | 5.9 | 20.4 | 57 | 1801 |
-| C20M01 | ATAC-seq | paired | train | 37 | ens | 0.99 | 0.50 | 0.55 | nan | nan | 6.9 | 13.9 | 44 | 5583 |
-| C20M01 | ATAC-seq | paired | train | 37 | seed0 | 0.99 | 0.51 | 0.57 | nan | nan | 7.1 | 13.9 | 45 | 5583 |
-| C20M01 | ATAC-seq | paired | train | 37 | seed1 | 0.97 | 0.46 | 0.51 | nan | nan | 6.4 | 13.9 | 43 | 5583 |
-| C20M01 | ATAC-seq | paired | train | 37 | seed2 | 1.01 | 0.52 | 0.58 | nan | nan | 7.3 | 13.9 | 45 | 5583 |
-| C35M01 | ATAC-seq | paired | train | 106 | ens | 0.97 | 0.54 | 0.63 | nan | nan | 6.4 | 11.8 | 47 | 1810 |
-| C35M01 | ATAC-seq | paired | train | 106 | seed0 | 0.97 | 0.55 | 0.64 | nan | nan | 6.5 | 11.8 | 44 | 1810 |
-| C35M01 | ATAC-seq | paired | train | 106 | seed1 | 0.97 | 0.49 | 0.58 | nan | nan | 5.8 | 11.8 | 44 | 1810 |
-| C35M01 | ATAC-seq | paired | train | 106 | seed2 | 0.97 | 0.59 | 0.69 | nan | nan | 7.0 | 11.8 | 53 | 1810 |
-| C45M01 | ATAC-seq | paired | train | 72 | ens | 1.00 | 0.86 | 1.01 | nan | nan | 6.2 | 7.3 | 47 | 2242 |
-| C45M01 | ATAC-seq | paired | train | 72 | seed0 | 1.00 | 0.87 | 1.02 | nan | nan | 6.3 | 7.3 | 44 | 2242 |
-| C45M01 | ATAC-seq | paired | train | 72 | seed1 | 0.99 | 0.80 | 0.94 | nan | nan | 5.8 | 7.3 | 45 | 2242 |
-| C45M01 | ATAC-seq | paired | train | 72 | seed2 | 0.99 | 0.91 | 1.07 | nan | nan | 6.6 | 7.3 | 51 | 2242 |
+| C02M01 | ATAC-seq | paired | train | 134 | ens | 0.95 | 0.26 | 0.29 | 0.06 | 0.14 | 5.3 | 20.4 | 50 | 1801 |
+| C02M01 | ATAC-seq | paired | train | 134 | seed0 | 0.95 | 0.26 | 0.29 | 0.06 | 0.13 | 5.3 | 20.4 | 47 | 1801 |
+| C02M01 | ATAC-seq | paired | train | 134 | seed1 | 0.95 | 0.23 | 0.26 | 0.05 | 0.12 | 4.7 | 20.4 | 46 | 1801 |
+| C02M01 | ATAC-seq | paired | train | 134 | seed2 | 0.95 | 0.29 | 0.33 | 0.07 | 0.16 | 5.9 | 20.4 | 57 | 1801 |
+| C20M01 | ATAC-seq | paired | train | 37 | ens | 0.99 | 0.50 | 0.55 | 0.34 | 0.34 | 6.9 | 13.9 | 44 | 5583 |
+| C20M01 | ATAC-seq | paired | train | 37 | seed0 | 0.99 | 0.51 | 0.57 | 0.36 | 0.36 | 7.1 | 13.9 | 45 | 5583 |
+| C20M01 | ATAC-seq | paired | train | 37 | seed1 | 0.97 | 0.46 | 0.51 | 0.33 | 0.33 | 6.4 | 13.9 | 43 | 5583 |
+| C20M01 | ATAC-seq | paired | train | 37 | seed2 | 1.01 | 0.52 | 0.58 | 0.34 | 0.34 | 7.3 | 13.9 | 45 | 5583 |
+| C35M01 | ATAC-seq | paired | train | 106 | ens | 0.97 | 0.54 | 0.63 | 0.19 | 0.36 | 6.4 | 11.8 | 47 | 1810 |
+| C35M01 | ATAC-seq | paired | train | 106 | seed0 | 0.97 | 0.55 | 0.64 | 0.19 | 0.36 | 6.5 | 11.8 | 44 | 1810 |
+| C35M01 | ATAC-seq | paired | train | 106 | seed1 | 0.97 | 0.49 | 0.58 | 0.17 | 0.33 | 5.8 | 11.8 | 44 | 1810 |
+| C35M01 | ATAC-seq | paired | train | 106 | seed2 | 0.97 | 0.59 | 0.69 | 0.20 | 0.39 | 7.0 | 11.8 | 53 | 1810 |
+| C45M01 | ATAC-seq | paired | train | 72 | ens | 1.00 | 0.86 | 1.01 | 0.54 | 0.73 | 6.2 | 7.3 | 47 | 2242 |
+| C45M01 | ATAC-seq | paired | train | 72 | seed0 | 1.00 | 0.87 | 1.02 | 0.53 | 0.72 | 6.3 | 7.3 | 44 | 2242 |
+| C45M01 | ATAC-seq | paired | train | 72 | seed1 | 0.99 | 0.80 | 0.94 | 0.50 | 0.68 | 5.8 | 7.3 | 45 | 2242 |
+| C45M01 | ATAC-seq | paired | train | 72 | seed2 | 0.99 | 0.91 | 1.07 | 0.58 | 0.79 | 6.6 | 7.3 | 51 | 2242 |
 | C34M02 | DNase-seq | paired | val | 400 | ens | 0.86 | 0.74 | 0.89 | 0.22 | 1.70 | 20.9 | 28.2 | 174 | 284 |
 | C34M02 | DNase-seq | paired | val | 400 | seed0 | 0.85 | 0.80 | 0.95 | 0.24 | 1.79 | 22.5 | 28.2 | 158 | 284 |
 | C34M02 | DNase-seq | paired | val | 400 | seed1 | 0.94 | 0.82 | 0.98 | 0.23 | 1.72 | 23.3 | 28.2 | 177 | 284 |
@@ -144,3 +144,34 @@ Median [min, max] over the experiments of a group. Count space: the model's coun
 Depth trend, all histone (3-seed mean, n = 46): log(model / data at the model's top 1%) changes by +0.152 (SE 0.078) per doubling of the reads; r = +0.28.
 
 Depth trend, single-end histone (3-seed mean, n = 41): log(model / data at the model's top 1%) changes by +0.097 (SE 0.085) per doubling of the reads; r = +0.18.
+
+## 4. Covariate sweep of the final models (chr21; `rows/sweep.tsv`)
+
+The request was changed and nothing else: dm2 = depth / 4, dm1 = depth / 2, dp1 = depth x 2, flip = the run-type flag inverted. The core is a density at the requested depth, so a model with an exact depth multiplier gives ratio 1.
+
+| request | group | seed | n | core top-1% mean, changed / unchanged (geometric mean) | at the model's top 1%, unchanged | at the model's top 1%, changed |
+|---|---|---|---|---|---|---|
+| dm2 | ATAC-seq | seed0 | 4 | 1.10 | 0.63 | 0.69 |
+| dm2 | ATAC-seq | seed1 | 4 | 1.07 | 0.57 | 0.62 |
+| dm2 | ATAC-seq | seed2 | 4 | 0.93 | 0.68 | 0.63 |
+| dm2 | paired-end histone | seed0 | 4 | 0.95 | 2.54 | 2.44 |
+| dm2 | paired-end histone | seed1 | 4 | 0.93 | 2.23 | 2.06 |
+| dm2 | paired-end histone | seed2 | 4 | 0.96 | 2.10 | 2.05 |
+| dm1 | ATAC-seq | seed0 | 4 | 1.04 | 0.63 | 0.66 |
+| dm1 | ATAC-seq | seed1 | 4 | 1.03 | 0.57 | 0.59 |
+| dm1 | ATAC-seq | seed2 | 4 | 0.96 | 0.68 | 0.65 |
+| dm1 | paired-end histone | seed0 | 4 | 0.97 | 2.54 | 2.48 |
+| dm1 | paired-end histone | seed1 | 4 | 0.96 | 2.23 | 2.13 |
+| dm1 | paired-end histone | seed2 | 4 | 1.00 | 2.10 | 2.10 |
+| dp1 | ATAC-seq | seed0 | 4 | 0.97 | 0.63 | 0.61 |
+| dp1 | ATAC-seq | seed1 | 4 | 0.98 | 0.57 | 0.56 |
+| dp1 | ATAC-seq | seed2 | 4 | 1.04 | 0.68 | 0.70 |
+| dp1 | paired-end histone | seed0 | 4 | 1.03 | 2.54 | 2.61 |
+| dp1 | paired-end histone | seed1 | 4 | 1.05 | 2.23 | 2.34 |
+| dp1 | paired-end histone | seed2 | 4 | 0.99 | 2.10 | 2.07 |
+| flip | ATAC-seq | seed0 | 4 | 0.95 | 0.63 | 0.60 |
+| flip | ATAC-seq | seed1 | 4 | 0.86 | 0.57 | 0.50 |
+| flip | ATAC-seq | seed2 | 4 | 0.92 | 0.68 | 0.62 |
+| flip | paired-end histone | seed0 | 4 | 0.79 | 2.54 | 1.96 |
+| flip | paired-end histone | seed1 | 4 | 0.98 | 2.23 | 2.22 |
+| flip | paired-end histone | seed2 | 4 | 0.86 | 2.10 | 1.80 |

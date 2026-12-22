@@ -3,7 +3,8 @@
     python proto_height_sweep.py --dlog2 X --flip-run-type 0|1 -- <arguments of shrink_train.py core>
 
 Runs `shrink_train.py core` (same folder) with `tools.t434.core.request_values` patched: the
-request's log2_depth gets + X, and with --flip-run-type 1 the run_type_pe flag is inverted. The core
+request's log2_depth gets + X, with --flip-run-type 1 the run_type_pe flag is inverted, and with
+--flip-run-type 2 every covariate of the request is the library's own record (not the class-typical value). The core
 is a density relative to a uniform library at the requested depth, so a model whose mean is exactly
 proportional to depth returns the same core at every X. Nothing else changes: the inputs, the
 library's fragment length and its deduplication record are those of the library.
@@ -34,8 +35,10 @@ def main() -> int:
     def patched(pr, row, stats_tables, kit_):
         _, fed = orig(pr, row, stats_tables, kit_)
         fed = list(fed)
+        if a.flip_run_type == 2:            # every covariate is the library's own record
+            fed = [float(x) for x in pr.ds.encoder.c_out(row)]
         fed[i_d] += a.dlog2
-        if a.flip_run_type:
+        if a.flip_run_type == 1:
             fed[i_pe] = 0.0 if fed[i_pe] > 0.5 else 1.0
         return dict(enumerate(fed)), fed
 
