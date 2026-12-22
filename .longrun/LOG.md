@@ -39,3 +39,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-22T00:44Z t434 session packing 114K files on Fir scratch (rivals/chromimpute, leads); its t434/final/rivals is a live rebuild and will grow
 - 2026-12-22T05:05Z 05:00 UTC: ENCODE 6.4 TB queued, refill restarted, 40 long tasks; Solar bigWigs all on Nibi (10,712); Solar tunnel down
 - 2026-12-22T09:16Z 09:30 UTC: Nibi route C resubmitted in chunks; ENCODE moves to Nibi capped at 17 TiB; FASTQ 154 resubmitted
+- 2026-12-22T10:00Z Solar back; node-local bigWigs removed (verified); Solar ENCODE pool 29/30
