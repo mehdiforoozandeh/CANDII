@@ -31,3 +31,17 @@ t434_fboard_nn_collect_allcell_seed0	fir	12515367		2	0:30:00	1	2026-12-22T15:23:
 t434_fboard_nn_blend_shipped_seed0	fir	12515529	0-44%12	4	1:00:00	180	2026-12-22T15:24:09Z
 t434_fboard_nn_entry_shipped_seed0	fir	12515550	0-44%12	5	1:00:00	225	2026-12-22T15:24:18Z
 t434_fboard_nn_collect_shipped_seed0	fir	12515573		2	0:30:00	1	2026-12-22T15:24:33Z
+t434_fboard_coremean_p2	fir	12587478		2	8:00:00	16	2026-12-22T20:26:59Z
+t434_fboard_blend_p2	fir	12587480	0-44%12	4	1:30:00	270	2026-12-22T20:27:06Z
+t434_fboard_entry_p2	fir	12587521	0-44%12	5	1:30:00	338	2026-12-22T20:27:13Z
+t434_fboard_collect_p2	fir	12587527		2	1:00:00	2	2026-12-22T20:27:19Z
+t434_fboard_nn_ridge_p2	fir	12587528	22-44%12	10	6:00:00	1380	2026-12-22T20:27:23Z
+t434_fboard_nn_blend_p2_allcell_mean3	fir	12587530	0-44%12	4	1:30:00	270	2026-12-22T20:27:28Z
+t434_fboard_nn_entry_p2_allcell_mean3	fir	12587531	0-44%12	5	1:30:00	338	2026-12-22T20:27:32Z
+t434_fboard_nn_collect_p2_allcell_mean3	fir	12587535		2	1:00:00	2	2026-12-22T20:27:37Z
+t434_fboard_nn_blend_p2_allcell_seed0	fir	12587536	0-44%12	4	1:30:00	270	2026-12-22T20:27:41Z
+t434_fboard_nn_entry_p2_allcell_seed0	fir	12587564	0-44%12	5	1:30:00	338	2026-12-22T20:27:46Z
+t434_fboard_nn_collect_p2_allcell_seed0	fir	12587567		2	1:00:00	2	2026-12-22T20:27:53Z
+t434_fboard_nn_blend_p2_shipped_seed0	fir	12587570	0-44%12	4	1:30:00	270	2026-12-22T20:28:03Z
+t434_fboard_nn_entry_p2_shipped_seed0	fir	12587583	0-44%12	5	1:30:00	338	2026-12-22T20:28:07Z
+t434_fboard_nn_collect_p2_shipped_seed0	fir	12587594		2	1:00:00	2	2026-12-22T20:28:13Z
