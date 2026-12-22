@@ -51,3 +51,29 @@ ratios; the guard uses each baseline seed against the mean of the four).
 The arms of `proto_train` (peak weight, log link with exact depth, covariates at every level) and
 `proto_lik` (per-read weight, structured size) are not retrained. Their seed-0 checkpoints are
 scored on the measures above.
+
+## Addendum 1 (2026-12-22, written before any score of this arm was read)
+
+The covariate sweep showed that the hidden-library core of the 4 paired-end histone libraries of
+C31 falls to 0.56 to 0.69 of its value when every covariate of the request is the record of the
+library itself. The standard request takes 7 covariates (mapping-quality threshold, pipeline,
+pipeline version, laboratory, platform, antibody, donor) from the typical training experiment of
+the assay class. This gives one more arm. Call it the own-covariates request. It changes the
+request only. It needs no training and fits nothing on a scored experiment.
+
+- Test set: the 15 validation experiments of the guard, the three final models and their mean,
+  chr1 + chr8 + chr21.
+- Measure: per experiment, log(mse with the own-covariates request / mse with the standard
+  request), model alone, same rendering. Summary: the mean over the 15 experiments and its 95%
+  interval from a paired t-test.
+- Pass rule: "works" = the interval is below 0. "Does not work" = the interval is above 0.
+  "Unclear" = the interval holds 0.
+- Second measure, reported and not used for the verdict: the geometric mean of |log top-1% signal
+  ratio|, both requests.
+- Limit known before the read: the validation set has no paired-end histone experiment, so this
+  test measures the general effect of the request, and the 4 training libraries measure the fault.
+
+The preregistered primary measure of fault 2 (top-1% signal ratio, floor 0.43 on the log scale)
+cannot resolve an arm on the pilot proxy: the baseline value is 1.17, i.e. |log| = 0.16, which is
+below the floor. The second measure "model / data at the model's top 1%, count space" (baseline
+1.65, floor 0.30) is reported next to it and is marked as not preregistered as primary.

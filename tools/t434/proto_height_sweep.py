@@ -19,6 +19,10 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--dlog2", type=float, default=0.0)
     p.add_argument("--flip-run-type", type=int, default=0)
+    p.add_argument("--own-cols", default="", help="covariates taken from the library's own record")
+    p.add_argument("--entry", default="shrink", choices=("shrink", "core"),
+                   help="shrink: shrink_train.py core (a hidden training library); core: "
+                        "tools.t434.core predict (a validation target)")
     a = p.parse_args(sys.argv[1:cut])
     rest = sys.argv[cut + 1:]
     kit = Path(rest[rest.index("--kit") + 1])
@@ -38,11 +42,17 @@ def main() -> int:
         if a.flip_run_type == 2:            # every covariate is the library's own record
             fed = [float(x) for x in pr.ds.encoder.c_out(row)]
         fed[i_d] += a.dlog2
+        if a.own_cols:
+            own = [float(x) for x in pr.ds.encoder.c_out(row)]
+            for c in a.own_cols.split(","):
+                fed[K.META_COLUMNS.index(c)] = own[K.META_COLUMNS.index(c)]
         if a.flip_run_type == 1:
             fed[i_pe] = 0.0 if fed[i_pe] > 0.5 else 1.0
         return dict(enumerate(fed)), fed
 
     CO.request_values = patched
+    if a.entry == "core":
+        return CO.main(["predict", *rest])
     return ST.main(["core", *rest])
 
 

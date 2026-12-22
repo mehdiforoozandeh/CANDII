@@ -159,7 +159,7 @@ def main():
     if sw and ref:
         base = {(r["track"], r["source"]): r for r in ref}
         rows = []
-        for tag in ("dm2", "dm1", "dp1", "flip"):
+        for tag in ("dm2", "dm1", "dp1", "flip", "own"):
             for grp, tracks in (("ATAC-seq", ATAC), ("paired-end histone", PE), ("single-end histone", SE)):
                 for src in ("seed0", "seed1", "seed2"):
                     a = [(fl(r, "v_top1") / fl(base[(r["track"], src)], "v_top1"),
@@ -172,7 +172,7 @@ def main():
                         num[f"sweep/{tag}/{grp}/{src}"] = gm([x[0] for x in a])
         md.append("## 4. Covariate sweep of the final models (chr21; `rows/sweep.tsv`)\n\n"
                   "The request was changed and nothing else: dm2 = depth / 4, dm1 = depth / 2, dp1 = "
-                  "depth x 2, flip = the run-type flag inverted. The core is a density at the "
+                  "depth x 2, flip = the run-type flag inverted, own = every covariate is the record of the library itself (the standard request takes laboratory, platform and the other covariates from the typical training experiment of the assay class). The core is a density at the "
                   "requested depth, so a model with an exact depth multiplier gives ratio 1.\n\n"
                   + table(["request", "group", "seed", "n", "core top-1% mean, changed / unchanged "
                            "(geometric mean)", "at the model's top 1%, unchanged",

@@ -102,6 +102,20 @@ case "$MODE" in
       --dlog2 "$DL" --flip-run-type "$FLIP" -- --kit "$BASEKIT" \
       --run "$F/runs/final_mm_nd_trainonly/seed$SEED" --tables "$TABLES" --inputs-tables "$TABLES" \
       --libs "$LIBS" --task "$TASK" --per 4 --chroms chr21 --out "$R/cores_sweep/$TAG" --threads "$T" ;;
+  sweepown)        # sweepown <seed> <libs> <tag> <cols>: as sweep; the named covariates are the library's own
+    SEED=${2:?seed}; LIBS=${3:?libs}; TAG=${4:?tag}; COLS=${5:?cols}
+    torch_env "$BASEKIT"
+    PYTHONPATH="$BASEKIT/src:$BASEKIT/tools:$BASEKIT" python "$R/code/proto_height_sweep.py" \
+      --own-cols "$COLS" -- --kit "$BASEKIT" \
+      --run "$F/runs/final_mm_nd_trainonly/seed$SEED" --tables "$TABLES" --inputs-tables "$TABLES" \
+      --libs "$LIBS" --task "$TASK" --per 4 --chroms chr21 --out "$R/cores_sweep/$TAG" --threads "$T" ;;
+  valown)          # valown <seed> <targets> <tag> <cols>: validation cores at a request with own covariates
+    SEED=${2:?seed}; TG=${3:?targets}; TAG=${4:?tag}; COLS=${5:?cols}
+    torch_env "$BASEKIT"
+    PYTHONPATH="$BASEKIT/src:$BASEKIT/tools:$BASEKIT" python "$R/code/proto_height_sweep.py" \
+      --own-cols "$COLS" --entry core -- --kit "$BASEKIT" \
+      --run "$F/runs/final_mm_nd_trainonly/seed$SEED" --tables "$TABLES" --evalset "$EV" --split val \
+      --targets "$TG" --task-id "$TASK" --chroms "$CHROMS" --out "$R/cores_valsweep/$TAG" ;;
   ckptstat)
     RUNS=${2:?runs a,b,c}; OUT=${3:?out tsv}
     torch_env "$BASEKIT"
