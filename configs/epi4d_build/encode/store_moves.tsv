@@ -1,5 +1,23 @@
-task_id	mids	state
-fed5bc02-fcde-11f1-b24a-0afff8405ccd	moves/move1_part_00.txt	submitted
-00aa44ed-fcdf-11f1-9000-0afff8405ccd	moves/move1_part_01.txt	submitted
-025284d6-fcdf-11f1-bcb8-0effe8d0743d	moves/move1_part_02.txt	submitted
-0419ec47-fcdf-11f1-a313-0afff8405ccd	moves/move1_part_03.txt	submitted
+task_id	host	mids	state
+fed5bc02-fcde-11f1-b24a-0afff8405ccd	fir	moves/move1_part_00.txt	moved (489 dirs, 9987 files, 360134510485 bytes; source copy deleted)
+00aa44ed-fcdf-11f1-9000-0afff8405ccd	fir	moves/move1_part_01.txt	moved (489 dirs, 10071 files, 400618017113 bytes; source copy deleted)
+025284d6-fcdf-11f1-bcb8-0effe8d0743d	fir	moves/move1_part_02.txt	moved (489 dirs, 9999 files, 387273963202 bytes; source copy deleted)
+0419ec47-fcdf-11f1-a313-0afff8405ccd	fir	moves/move1_part_03.txt	moved (489 dirs, 9909 files, 297365726665 bytes; source copy deleted)
+cccf32c2-fce4-11f1-9624-02ffd6d4f209	fir	moves/fir_005.txt	moved (46 dirs, 930 files, 42265504221 bytes; source copy deleted)
+a2c1aad5-fcf6-11f1-8d26-02ffd6d4f209	fir	moves/fir_006.txt	moved (141 dirs, 2811 files, 142415974265 bytes; source copy deleted)
+a6bda08d-fd07-11f1-b60b-0afff8405ccd	fir	moves/fir_007.txt	moved (138 dirs, 2646 files, 90123562095 bytes; source copy deleted)
+a2559a5c-fd18-11f1-bfa3-0effe8d0743d	fir	moves/fir_008.txt	mismatch (1 dirs, e.g. EpiATLAS.ctl_EGAR00002172981.pooled); nothing deleted
+ce208d46-fd29-11f1-a257-0afff8405ccd	fir	moves/fir_009.txt	mismatch (1 dirs, e.g. ENCODE.ENCSR000BLG.pooled); nothing deleted
+99487cef-fd3b-11f1-bc9e-0afff8405ccd	fir	moves/fir_010.txt	mismatch (1 dirs, e.g. EpiATLAS.ctl_EGAR00001363151.pooled); nothing deleted
+9f754b0f-fd3b-11f1-91d4-0effe8d0743d	solar	moves/solar_001.txt	mismatch (2 dirs, e.g. ENCODE.ENCSR450CSM.pooled); nothing deleted
+bcdf8df3-fd4d-11f1-ad2b-0afff8405ccd	fir	moves/fir_011.txt	moved (1479 dirs, 28089 files, 890333253797 bytes; source copy deleted)
+bee19e60-fd4d-11f1-8150-02ffd6d4f209	solar	moves/solar_002.txt	mismatch (1 dirs, e.g. ENCODE.ENCSR450CSM.pooled); nothing deleted
+d7ae2c62-fd60-11f1-a6ea-0effe8d0743d	fir	moves/fir_012.txt	moved (319 dirs, 6099 files, 242231620194 bytes; source copy deleted)
+d974e826-fd60-11f1-bf07-02ffd6d4f209	solar	moves/solar_003.txt	mismatch (1 dirs, e.g. ENCODE.ENCSR450CSM.pooled); nothing deleted
+3a93ee1e-fd72-11f1-b7e3-02ffd6d4f209	fir	moves/fir_013.txt	moved (199 dirs, 3669 files, 142706988955 bytes; source copy deleted)
+3cd7b768-fd72-11f1-a1a9-0afff8405ccd	solar	moves/solar_004.txt	moved (56 dirs, 1044 files, 68332774362 bytes; source copy deleted)
+905748fa-fd7e-11f1-8e54-02ffd6d4f209	fir	moves/fir_014.txt	moved (169 dirs, 3057 files, 118884453925 bytes; source copy deleted)
+91f62b95-fd7e-11f1-a0dd-0effe8d0743d	solar	moves/solar_005.txt	moved (4 dirs, 84 files, 6492320713 bytes; source copy deleted)
+b82af28a-fdc5-11f1-89c7-0effe8d0743d	fir	moves/fir_015.txt	mismatch (1 dirs, e.g. ENCODE.ENCSR019FIH.pooled); nothing deleted
+5338a5a3-fdd7-11f1-a5b0-02ffd6d4f209	fir	moves/fir_016.txt	moved (713 dirs, 13413 files, 636355653862 bytes; source copy deleted)
+56f67931-fde9-11f1-885b-02ffd6d4f209	fir	moves/fir_017.txt	moved (70 dirs, 1218 files, 60986832947 bytes; source copy deleted)
