@@ -17,3 +17,7 @@ long_s0	sg_long/seed0
 long_swa_s0	sg_long.swa/seed0
 wide_s0	sg_wide/seed0
 wide_swa_s0	sg_wide.swa/seed0
+base_s3	sg_base/seed3
+base_swa_s3	sg_base.swa/seed3
+base_ens3_s123	sg_base/seed1,sg_base/seed2,sg_base/seed3
+base_ens4	sg_base/seed0,sg_base/seed1,sg_base/seed2,sg_base/seed3
