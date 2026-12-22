@@ -1,7 +1,22 @@
 # A miniCANDI that needs no neighbor cell types: result
 
-Status: IN PROGRESS. Sections "The proxy", "The rule" and "Decisions" 1 to 9 were written and
-committed before any score was read.
+Status: SEED2_STATUS. Sections "The proxy", "The rule" and "Decisions" 1 to 9 were written and
+committed before any score was read. Branch `exp/t434-next-noneighbour`.
+
+## Answer
+
+1. **No model alone meets the bar.** The three trained variants close 20% to 28% of the gap
+   between the model alone and the recipe's blend in correlation. The gap is 0.040 for seed 0;
+   the noise floor is 0.004.
+2. **The neighbor definition can be removed and the blend kept.** A ridge with no nearest-cell
+   predictors, fitted on every training cell type that has the target assay, loses 0.005 in
+   correlation against the recipe's blend (floor 0.004) and ties it in squared error.
+3. **Best variant: the model trained with equal assay weight, blended with that all-cell ridge.**
+   On seed 0 it ties the recipe's blend on both primary measures (correlation -0.001, floor 0.004;
+   log squared error -0.033, floor 0.026, lower is better). It needs no definition of neighboring
+   cell types. It still needs a blend. SEED2_SENTENCE
+4. **The low-rank cell code ties the plain cross-cell mean** inside the blend (+0.0006 in
+   correlation). It is ahead on the two outlier cell types C25 and C31.
 
 ## The question
 
@@ -48,6 +63,132 @@ A candidate is judged on the two primary measures against the blended baseline o
 | Both (`lxsbal`) | The two changes together. | The model alone. |
 | Ridge, 5 fit cell types by shared assays (`top5`) | The recipe's ridge without its nearest-cell predictors and without any ranking of cell types: predictors are the same cell type's assays and the cross-cell mean; the 5 fit cell types are those with the most assays in common, ties by cell id (`tools/t434/nn_ridge.py`). | The blend stays. No neighbor definition. |
 | Ridge, all cell types (`all`) | The same, fitted on every training cell type that has the target assay. | The blend stays. No neighbor definition. |
+| Ridge, all cell types, low-rank cell code (`lowrank`) | The all-cell ridge with the cross-cell mean replaced by the mean plus 3 directions of variation over cell types, weighted by a code of the cell type that is solved from its own measured assays. | The blend stays. No neighbor definition. |
+
+## Results
+
+Source of every number: `analyze.py` on `score_all/` (43 files, one per experiment), tables
+`verdict.tsv`, `proxy.tsv`, `noise.tsv`, `by_group.tsv`, `proxy_check.tsv`. "r" is the Pearson
+correlation at 25 bp, higher is better. "log mse" is the log of squared error over variance at
+25 bp, lower is better. A difference is candidate minus reference, with the standard error of the
+paired difference over the 43 experiments (SE).
+
+### The proxy is validated, and its noise floor
+
+- Check on 7 variants with known genome-wide results (the plain blend at model shares 0, 0.1,
+  0.25, 0.45, 0.625, 0.8, 1): the Spearman rank correlation between the proxy mean and the
+  genome-wide board value is 0.929 for r and 0.929 for squared error. The brief asks for at
+  least 5 variants. The proxy is not labeled provisional.
+- Noise floor (2 x SD of the three baseline seed means): r 0.0040 and log mse 0.0260 for the
+  recipe's blend; r 0.0053 and log mse 0.0914 for the model alone.
+- The gap to close, model alone minus its own blend: r -0.0400, -0.0379, -0.0383 for seeds 0, 1,
+  2; log mse +0.062, +0.121, +0.065.
+
+### Trained variants, model alone (seed 0, paired with baseline seed 0)
+
+| Variant | r alone | vs recipe's blend: r (SE) | vs recipe's blend: log mse (SE) | vs baseline alone: r (SE) | Share of the r gap closed | Verdict |
+|---|---|---|---|---|---|---|
+| Baseline, seed 0 | 0.5589 | -0.0400 (0.0085) | +0.062 (0.037) | 0 | 0% | below the bar |
+| Equal assay weight | 0.5702 | -0.0286 (0.0070) | +0.058 (0.037) | +0.0114 (0.0052) | 28% | below the bar |
+| Linear cross-assay skip | 0.5677 | -0.0311 (0.0080) | +0.025 (0.050) | +0.0089 (0.0048) | 22% | below the bar |
+| Both | 0.5670 | -0.0319 (0.0079) | +0.030 (0.043) | +0.0081 (0.0063) | 20% | below the bar |
+
+Each variant improves the model alone in r by more than the floor of the model alone (0.0053).
+The two changes do not add. The linear skip gives the model the ridge's linear path with weights
+shared over cell types. The ridge fits its weights per target, on the cell types that have the
+target assay. The result says that the per-target fit, not the linear path, carries the gain.
+
+### Ridge rules without a neighbor definition (blend at model share 0.25, three-seed ensemble)
+
+| Ridge rule | Fit cell types (median) | r of the blend | vs recipe's blend: r (SE) | vs recipe's blend: log mse (SE) | Verdict |
+|---|---|---|---|---|---|
+| Recipe's stored ridge (reference) | 5 | 0.6011 | 0 | 0 | reference |
+| Shipped rule refitted on chromosomes 8 and 21 | 5 | 0.6004 | -0.0007 (0.0014) | -0.005 | ties |
+| Shipped fit cells, no nearest-cell predictors | 5 | 0.5945 | -0.0066 (0.0029) | +0.012 | below the bar |
+| 5 fit cells by shared assays, no nearest-cell predictors | 5 | 0.5964 | -0.0047 (0.0029) | +0.012 | below the bar |
+| All cell types, no nearest-cell predictors | 11 (3 to 29) | 0.5959 | -0.0053 (0.0033) | -0.020 (0.028) | below the bar in r by 0.0013 past the floor; ties in squared error |
+| All cell types, low-rank cell code (3 directions) in place of the mean | 11 | 0.5964 | -0.0047 (0.0046) | -0.026 (0.055) | below the bar in r by 0.0007; ties in squared error |
+
+Without any model, the all-cell ridge alone scores r 0.5888 and log mse -0.275. The cross-cell
+mean alone scores r 0.4517.
+
+### Trained variants blended with the all-cell ridge (no neighbor definition; seed 0)
+
+| Model | r | vs recipe's blend of baseline seed 0: r (SE) | log mse (SE) | Verdict |
+|---|---|---|---|---|
+| Baseline seed 0 | 0.5935 | -0.0053 | -0.023 | below the bar |
+| Equal assay weight | 0.5978 | -0.0011 (0.0039) | -0.033 (0.036) | ties: meets the bar (one seed: a direction) |
+| Linear cross-assay skip | 0.5913 | -0.0075 (0.0037) | -0.022 (0.035) | below the bar |
+| Both | 0.5948 | -0.0040 (0.0036) | -0.043 (0.044) | at the floor |
+
+With the recipe's own ridge, the equal-assay-weight model scores r 0.6030, that is, +0.0041
+(SE 0.0023) against the recipe's blend of baseline seed 0: at the floor, a tie.
+
+SEED2_TABLE
+
+### The low-rank cell code (the coordinator's lead candidate)
+
+The code was tested as a ridge rule (`nn_ridge.py`, mode `lowrank`, rank 3). The basis is the top
+3 directions of variation of the target assay over the other training cell types. The target
+experiment and the cell type that is predicted are excluded from the basis. The code of a cell
+type (3 numbers) is solved from that cell type's own measured assays, so it works for a new cell
+type. The data study (`next/gaze/GAZE.md`) fitted the code on the target itself, which is an
+upper bound.
+
+- Predictor alone against the cross-cell mean alone: r +0.0130 (SE 0.0110), log mse -0.018.
+  The direction is a gain, and it is inside its SE.
+- Inside the ridge and the blend, against the plain mean: r +0.0006 (SE 0.0039), log mse -0.005.
+  A tie.
+- Rank 6 was not run. The in-model form (the code as a model input) was not built: the offline
+  form ties, and a second statistic of the other cell types as a model input tied before
+  (`leads/xcell-stats`).
+
+### Outlier cell types C25 and C31 (3 of the 43 experiments)
+
+| Form | r, C25 and C31 | log mse, C25 and C31 | r, the other 40 | log mse, the other 40 |
+|---|---|---|---|---|
+| Baseline ensemble alone | 0.6675 | -0.118 | 0.5601 | -0.218 |
+| Recipe's blend | 0.6992 | -0.229 | 0.5938 | -0.270 |
+| Blend with the all-cell ridge | 0.7095 | -0.397 | 0.5873 | -0.279 |
+| Blend with the low-rank ridge | 0.7232 | -0.521 | 0.5869 | -0.276 |
+| Cross-cell mean alone | 0.5261 | +0.003 | | |
+| Low-rank predictor alone | 0.5936 | -0.212 | | |
+| Equal assay weight alone (seed 0) | 0.6483 | +0.043 | 0.5644 | -0.226 |
+| Linear skip alone (seed 0) | 0.6918 | -0.206 | 0.5584 | -0.242 |
+| Equal assay weight with the all-cell ridge (seed 0) | 0.7018 | -0.475 | 0.5900 | -0.285 |
+
+On the two outlier cell types the neighbor-free forms are ahead of the recipe's blend. The 5
+neighbors of an outlier cell type are poor matches, and a fit on all cell types is not hurt by
+that. Three experiments are a small sample. The loss of the neighbor-free forms is in the other
+40 experiments (r -0.006).
+
+## Best variant, cost, and recommendation
+
+- **Best variant:** train with `loss_assay_weight = equal` (one config key, no new code, no new
+  weights, same training cost), and replace the neighbor ridge by the all-cell ridge
+  (`tools/t434/nn_ridge.py --mode all`): predictors are the same cell type's assays and the
+  cross-cell mean; fit cells are every training cell type with the target assay. Blend as recipe
+  version 2 (model share 0.25, mean-matched).
+- **Cost of the ridge:** on chromosomes 8 and 21, 137 s and 10.5 GB for the largest target (29
+  fit cells), against 84 s and 7.3 GB for the shipped rule.
+- **Recommendation on a full 3-seed whole-genome training:** SEED2_RECOMMEND
+  Cost by the reservations of `slurm/t434/submit_final.sh`: 88 CPU-h per training, 3 seeds, the
+  train-only and the train-plus-validation sets, so 6 x 88 = 528 CPU-h. It was not started.
+- **The PI's wish is met in part.** The neighbor definition is gone. The blend with a per-target
+  linear fit remains, and that fit needs the other cell types that have the target assay. No
+  tested change lets the model alone replace it.
+
+## Compute
+
+Cap 800 CPU-h. Measured by `sacct` on 2026-12-22: SEED2_CPU Every job is in `JOBS.tsv`. Nothing
+was written to /project on Fir.
+
+## Tests
+
+`pytest tests/test_minicandi_lxs_head.py tests/test_minicandi_mm_head.py
+tests/test_t434_nn_ridge.py tests/test_t406_xcell_regress.py tests/test_docs.py`: 35 passed.
+The full suite and `tools/golden.py check` were not run. The new code is reached only through a
+new `model_file` and a new tool, so no existing number moves.
 
 ## Decisions
 
@@ -90,3 +231,21 @@ A candidate is judged on the two primary measures against the blended baseline o
    it is within reach of the bar. Reserve: 424 of 800 CPU-h after the first submissions.
 9. **2026-12-21. Kit.** `/scratch/mforooz/t434/next/noneighbour/kit` is a copy of
    `kit_T434F2` plus `lxs_head.py`, `nn_ridge.py` and their tests. Nothing is written to /project.
+10. **2026-12-21. The low-rank cell code is tested offline first, as a ridge rule,** after the
+    coordinator named it the lead candidate. Options: (a) offline, in the ridge; (b) as a model
+    input, which needs a predictor store, a dataset hook and a training. Chose (a): it costs
+    a few CPU-h and decides whether (b) is worth a training. Result: a tie with the plain mean, so
+    (b) was not built.
+11. **2026-12-21. The cell code is solved from the cell type's own measured assays,** never from
+    the target track. A code fitted on the target is a fit on the scored experiment (PI rule).
+12. **2026-12-21. Budget accounting.** The cap check uses measured CPU-h of finished jobs plus the
+    caps of live jobs (`USED_CPU_H`), because array caps overstate use by a factor of about 10.
+    The global gate `tools.t434.budget` ran before every submission with the full cap.
+13. **2026-12-22. The linear-skip training was cancelled at 47 minutes and resumed on another
+    node.** Its node ran at 60% of the speed of the two other trainings and would have passed the
+    time limit. The node is in the exclude list.
+14. **2026-12-22. The second seed goes to equal assay weight** (decision 8). It is the best model
+    alone, and its blend with the all-cell ridge is the only neighbor-free form that ties the
+    recipe's blend. The linear skip gets no second seed: it does not add to equal assay weight.
+15. **2026-12-22. The audit that the session hook asked for was not run.** It belongs to another
+    run (synthetic data), closed on 2026-12-12.
