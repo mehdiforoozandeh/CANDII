@@ -388,10 +388,13 @@ Geometric means over the 4 libraries of a group. Guard: mean log(mse / mean base
 
 | arm | source | libraries | atac_top1_count | atac_calib | atac_top1_signal | pe_top1_signal | pe_calib | pe_top1_count | pe_mean_signal | se_top1_signal | se_calib | guard |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ph_pois | s0 | 12 | 0.60 | 0.68 | 0.31 | 1.98 | 2.01 | 1.48 | 1.23 | 0.85 | 1.21 | +0.004 (12) |
+| ph_rcap | s0 | 12 | 0.50 | 0.57 | 0.23 | 1.23 | 1.68 | 1.17 | 0.93 | 0.80 | 1.18 | -0.030 (15) |
 | ph_temper4 | s0 | 12 | 0.45 | 0.51 | 0.19 | 1.20 | 1.72 | 1.14 | 1.04 | 0.76 | 1.18 | -0.037 (15) |
 | pl_read | s0 | 12 | 0.50 | 0.58 | 0.21 | 0.97 | 1.40 | 0.97 | 0.82 | 0.55 | 0.94 | +0.011 (15) |
 | pl_size | s0 | 12 | 0.41 | 0.46 | 0.17 | 1.20 | 1.60 | 1.13 | 1.10 | 0.66 | 1.01 | -0.030 (15) |
 | pt_a_in | s0 | 12 | 0.44 | 0.51 | 0.19 | 0.87 | 1.38 | 0.93 | 0.84 | 0.58 | 1.00 | -0.007 (15) |
+| pt_a_loss | s0 | 12 | 0.49 | 0.56 | 0.21 | 1.26 | 1.68 | 1.16 | 1.00 | 0.77 | 1.14 | -0.027 (15) |
 | pt_a_pyr | s0 | 12 | 0.43 | 0.49 | 0.19 | 1.21 | 1.62 | 1.07 | 1.06 | 0.55 | 0.95 | +0.033 (15) |
 | pt_b_peak | s0 | 12 | 0.54 | 0.62 | 0.25 | 1.85 | 2.07 | 1.45 | 1.34 | 1.21 | 1.48 | +0.060 (15) |
 | pt_c_depth | s0 | 12 | 0.62 | 0.72 | 0.30 | 2.13 | 2.20 | 1.56 | 1.38 | 0.89 | 1.28 | +0.270 (14) |
@@ -407,22 +410,45 @@ Verdicts by the pass rule of `PREREG.md` (gain = move of |log ratio| toward 0):
 
 | arm | source | ATAC-seq top 1%, count | gain | fault 1 | paired-end top 1%, signal | gain | fault 2 | paired-end, at the model's top 1%, count (not preregistered as primary) | gain | fault 2, second measure | guard | guard verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ph_pois | s0 | 0.50 to 0.60 | +0.174 (floor 0.155) | pass | 1.17 to 1.98 | -0.529 (floor 0.432) | worse | 1.65 to 2.01 | -0.195 (floor 0.303) | inside the floor | +0.004 (floor 0.034) | ok |
+| ph_rcap | s0 | 0.50 to 0.50 | -0.008 (floor 0.155) | inside the floor | 1.17 to 1.23 | -0.054 (floor 0.432) | inside the floor | 1.65 to 1.68 | -0.019 (floor 0.303) | inside the floor | -0.030 (floor 0.034) | ok |
 | ph_temper4 | s0 | 0.50 to 0.45 | -0.119 (floor 0.155) | inside the floor | 1.17 to 1.20 | -0.029 (floor 0.432) | inside the floor | 1.65 to 1.72 | -0.042 (floor 0.303) | inside the floor | -0.037 (floor 0.034) | ok |
 | pl_read | s0 | 0.50 to 0.50 | -0.006 (floor 0.155) | inside the floor | 1.17 to 0.97 | +0.124 (floor 0.432) | inside the floor | 1.65 to 1.40 | +0.168 (floor 0.303) | inside the floor | +0.011 (chr21 only; floor 0.036) | ok |
 | pl_size | s0 | 0.50 to 0.41 | -0.215 (floor 0.155) | worse | 1.17 to 1.20 | -0.032 (floor 0.432) | inside the floor | 1.65 to 1.60 | +0.030 (floor 0.303) | inside the floor | -0.030 (chr21 only; floor 0.036) | ok |
 | pt_a_in | s0 | 0.50 to 0.44 | -0.130 (floor 0.155) | inside the floor | 1.17 to 0.87 | +0.012 (floor 0.432) | inside the floor | 1.65 to 1.38 | +0.178 (floor 0.303) | inside the floor | -0.007 (floor 0.034) | ok |
+| pt_a_loss | s0 | 0.50 to 0.49 | -0.030 (floor 0.155) | inside the floor | 1.17 to 1.26 | -0.077 (floor 0.432) | inside the floor | 1.65 to 1.68 | -0.016 (floor 0.303) | inside the floor | -0.027 (floor 0.034) | ok |
 | pt_a_pyr | s0 | 0.50 to 0.43 | -0.168 (floor 0.155) | worse | 1.17 to 1.21 | -0.034 (floor 0.432) | inside the floor | 1.65 to 1.62 | +0.017 (floor 0.303) | inside the floor | +0.033 (floor 0.034) | ok |
 | pt_b_peak | s0 | 0.50 to 0.54 | +0.073 (floor 0.155) | inside the floor | 1.17 to 1.85 | -0.463 (floor 0.432) | worse | 1.65 to 2.07 | -0.226 (floor 0.303) | inside the floor | +0.060 (floor 0.034) | above the floor |
 | pt_c_depth | s0 | 0.50 to 0.62 | +0.203 (floor 0.155) | pass | 1.17 to 2.13 | -0.602 (floor 0.432) | worse | 1.65 to 2.20 | -0.286 (floor 0.303) | inside the floor | +0.270 (floor 0.034) | above the floor |
+
+Heights on the guard validation experiments (exploratory, not preregistered). Cells: the arm, and in brackets the range of the 4 baseline seeds on the same experiments. The error factor is the geometric mean of exp(|log ratio|); 1 = no height error.
+
+| arm | source | experiments | top-1% signal ratio, geometric mean | top-1% signal height error factor | model / data at the model's top 1%, count | the same, error factor |
+|---|---|---|---|---|---|---|
+| ph_pois | s0 | 12 | 0.59 (0.40 to 0.61) | 2.26 (2.16 to 2.82) | 1.02 (0.79 to 1.10) | 1.49 (1.49 to 1.62) |
+| ph_rcap | s0 | 15 | 0.45 (0.38 to 0.57) | 2.55 (2.16 to 2.91) | 0.87 (0.78 to 1.10) | 1.52 (1.44 to 1.56) |
+| ph_temper4 | s0 | 15 | 0.53 (0.38 to 0.57) | 2.21 (2.16 to 2.91) | 0.98 (0.78 to 1.10) | 1.40 (1.44 to 1.56) |
+| pt_a_in | s0 | 15 | 0.39 (0.38 to 0.57) | 2.87 (2.16 to 2.91) | 0.83 (0.78 to 1.10) | 1.49 (1.44 to 1.56) |
+| pt_a_loss | s0 | 15 | 0.48 (0.38 to 0.57) | 2.38 (2.16 to 2.91) | 0.90 (0.78 to 1.10) | 1.52 (1.44 to 1.56) |
+| pt_a_pyr | s0 | 15 | 0.35 (0.38 to 0.57) | 3.32 (2.16 to 2.91) | 0.77 (0.78 to 1.10) | 1.64 (1.44 to 1.56) |
+| pt_b_peak | s0 | 15 | 0.62 (0.38 to 0.57) | 2.23 (2.16 to 2.91) | 1.09 (0.78 to 1.10) | 1.52 (1.44 to 1.56) |
+| pt_c_depth | s0 | 14 | 0.63 (0.39 to 0.59) | 2.13 (2.16 to 2.82) | 1.15 (0.81 to 1.12) | 1.52 (1.46 to 1.53) |
+| sg_base | b0 | 15 | 0.38 (0.38 to 0.57) | 2.91 (2.16 to 2.91) | 0.78 (0.78 to 1.10) | 1.56 (1.44 to 1.56) |
+| sg_base | b1 | 15 | 0.52 (0.38 to 0.57) | 2.35 (2.16 to 2.91) | 1.01 (0.78 to 1.10) | 1.47 (1.44 to 1.56) |
+| sg_base | b2 | 15 | 0.43 (0.38 to 0.57) | 2.65 (2.16 to 2.91) | 0.89 (0.78 to 1.10) | 1.48 (1.44 to 1.56) |
+| sg_base | b3 | 15 | 0.57 (0.38 to 0.57) | 2.16 (2.16 to 2.91) | 1.10 (0.78 to 1.10) | 1.44 (1.44 to 1.56) |
 
 Same-seed view (exploratory, no floor): every arm above is seed 0, so the baseline pilot of seed 0 is its closest reference.
 
 | arm | source | ATAC-seq top 1%, count | ATAC-seq at the model's top 1% | paired-end top 1%, signal | paired-end at the model's top 1% | single-end at the model's top 1% |
 |---|---|---|---|---|---|---|
+| ph_pois | s0 | 0.45 to 0.60 | 0.52 to 0.68 | 0.87 to 1.98 | 1.38 to 2.01 | 0.91 to 1.21 |
+| ph_rcap | s0 | 0.45 to 0.50 | 0.52 to 0.57 | 0.87 to 1.23 | 1.38 to 1.68 | 0.91 to 1.18 |
 | ph_temper4 | s0 | 0.45 to 0.45 | 0.52 to 0.51 | 0.87 to 1.20 | 1.38 to 1.72 | 0.91 to 1.18 |
 | pl_read | s0 | 0.45 to 0.50 | 0.52 to 0.58 | 0.87 to 0.97 | 1.38 to 1.40 | 0.91 to 0.94 |
 | pl_size | s0 | 0.45 to 0.41 | 0.52 to 0.46 | 0.87 to 1.20 | 1.38 to 1.60 | 0.91 to 1.01 |
 | pt_a_in | s0 | 0.45 to 0.44 | 0.52 to 0.51 | 0.87 to 0.87 | 1.38 to 1.38 | 0.91 to 1.00 |
+| pt_a_loss | s0 | 0.45 to 0.49 | 0.52 to 0.56 | 0.87 to 1.26 | 1.38 to 1.68 | 0.91 to 1.14 |
 | pt_a_pyr | s0 | 0.45 to 0.43 | 0.52 to 0.49 | 0.87 to 1.21 | 1.38 to 1.62 | 0.91 to 0.95 |
 | pt_b_peak | s0 | 0.45 to 0.54 | 0.52 to 0.62 | 0.87 to 1.85 | 1.38 to 2.07 | 0.91 to 1.48 |
 | pt_c_depth | s0 | 0.45 to 0.62 | 0.52 to 0.72 | 0.87 to 2.13 | 1.38 to 2.20 | 0.91 to 1.28 |

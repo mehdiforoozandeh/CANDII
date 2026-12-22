@@ -398,6 +398,41 @@ def main():
         md.append("Verdicts by the pass rule of `PREREG.md` (gain = move of |log ratio| toward 0):\n\n"
                   + table(["arm", "source", "ATAC-seq top 1%, count", "gain", "fault 1",
                            "paired-end top 1%, signal", "gain", "fault 2", "paired-end, at the model's top 1%, count (not preregistered as primary)", "gain", "fault 2, second measure", "guard", "guard verdict"], ver))
+        # heights on the guard validation experiments (exploratory; these experiments are unseen)
+        gh = defaultdict(dict)
+        for r in guard:
+            if fl(r, "sig_ratio_top1") > 0:
+                gh[(r["set"], r["source"])][r["track"]] = (fl(r, "sig_ratio_top1"), fl(r, "calib_pred_top1"),
+                                                           fl(r, "sig_mse"), fl(r, "sig_r"))
+        bks = [k for k in sorted(gh) if k[0] == "sg_base" and k[1].startswith("b")]
+        if bks:
+            rows = []
+            for k in sorted(gh):
+                if k == ("sg_base", "ens"):
+                    continue
+                tt = sorted(set(gh[k]).intersection(*[set(gh[b]) for b in bks]))
+                if not tt:
+                    continue
+                def summ(d):
+                    return (gm([d[t][0] for t in tt]),
+                            gm([math.exp(abs(math.log(d[t][0]))) for t in tt]),
+                            gm([d[t][1] for t in tt]),
+                            gm([math.exp(abs(math.log(d[t][1]))) for t in tt]))
+                a = summ(gh[k])
+                bb = [summ(gh[b]) for b in bks]
+                rows.append([k[0], k[1], len(tt)] + [f"{a[i]:.2f} ({min(x[i] for x in bb):.2f} to {max(x[i] for x in bb):.2f})"
+                                                     for i in range(4)])
+                num[f"valheight/{k[0]}/{k[1]}"] = {"n": len(tt), "top1_signal": a[0], "top1_signal_error_factor": a[1],
+                                                   "calib": a[2], "calib_error_factor": a[3],
+                                                   "baseline_top1_signal": [x[0] for x in bb],
+                                                   "baseline_error_factor": [x[1] for x in bb]}
+            md.append("Heights on the guard validation experiments (exploratory, not preregistered). "
+                      "Cells: the arm, and in brackets the range of the 4 baseline seeds on the same "
+                      "experiments. The error factor is the geometric mean of exp(|log ratio|); 1 = no "
+                      "height error.\n\n"
+                      + table(["arm", "source", "experiments", "top-1% signal ratio, geometric mean",
+                               "top-1% signal height error factor", "model / data at the model's top 1%, count",
+                               "the same, error factor"], rows))
         b0 = M.get(("sg_base", "b0"))
         if b0:
             rows = [[k[0], k[1]] + [f"{b0[key]:.2f} to {M[k][key]:.2f}" for key in
