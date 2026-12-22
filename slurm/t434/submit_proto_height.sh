@@ -75,7 +75,7 @@ case "${1:?mode push|kit|job|train}" in
   push)
     remote "mkdir -p $R/code $R/logs"
     cd "$REPO"
-    rsync -a -e 'ssh -o BatchMode=yes' tools/t434/proto_height.py slurm/t434/proto_height_job.sh "$H:$R/code/"
+    rsync -a -e 'ssh -o BatchMode=yes' tools/t434/proto_height.py tools/t434/proto_height_sweep.py slurm/t434/proto_height_job.sh "$H:$R/code/"
     remote "cp -n /scratch/mforooz/t434/proto/render/code/shrink_train.py $R/code/ && cd $R/code && md5sum *" ;;
   kit)
     remote "set -e; mkdir -p $KIT/tools; cd $KIT; for p in $BASEKIT/*; do b=\$(basename \$p); [ \$b = tools ] || [ \$b = slurm ] || ln -sfn \$p \$b; done; for p in $BASEKIT/tools/*; do b=\$(basename \$p); [ \$b = minicandi ] || [ \$b = t434 ] || ln -sfn \$p tools/\$b; done"

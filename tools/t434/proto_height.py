@@ -241,10 +241,11 @@ def cmd_corestat(a) -> int:
                    for c in chroms}
         sources = dict(members)
         if len(members) > 1:
-            sources["ens"] = {c: tuple(None if members[k][c][j] is None else
-                                       np.mean([np.asarray(members[k][c][j], np.float64)
-                                                for k in members], 0) for j in range(3))
-                              for c in chroms}
+            ks = list(members)
+            sources["ens"] = {c: tuple(
+                None if members[ks[0]][c][j] is None else
+                np.mean([np.asarray(members[k][c][j], np.float64) for k in ks], 0)
+                for j in range(3)) for c in chroms}
         ytop1 = yc >= np.partition(yc, yc.size - max(1, yc.size // 100))[yc.size - max(1, yc.size // 100)]
         k01 = max(1, yc.size // 1000)
         ytop01 = yc >= np.partition(yc, yc.size - k01)[yc.size - k01]

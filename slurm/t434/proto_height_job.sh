@@ -94,6 +94,13 @@ case "$MODE" in
       [ "$try" = 3 ] || sleep 90
     done
     [ "$ok" = 1 ] || { echo "core predict failed 3 times" >&2; exit 1; } ;;
+  sweep)           # sweep <seed> <libs> <tag> <dlog2> <flip>: array task i = libraries 4i .. 4i+3, chr21 only
+    SEED=${2:?seed}; LIBS=${3:?libs}; TAG=${4:?tag}; DL=${5:?dlog2}; FLIP=${6:?flip}
+    torch_env "$BASEKIT"
+    PYTHONPATH="$BASEKIT/src:$BASEKIT/tools:$BASEKIT" python "$R/code/proto_height_sweep.py" \
+      --dlog2 "$DL" --flip-run-type "$FLIP" -- --kit "$BASEKIT" \
+      --run "$F/runs/final_mm_nd_trainonly/seed$SEED" --tables "$TABLES" --inputs-tables "$TABLES" \
+      --libs "$LIBS" --task "$TASK" --per 4 --chroms chr21 --out "$R/cores_sweep/$TAG" --threads "$T" ;;
   ckptstat)
     RUNS=${2:?runs a,b,c}; OUT=${3:?out tsv}
     torch_env "$BASEKIT"
