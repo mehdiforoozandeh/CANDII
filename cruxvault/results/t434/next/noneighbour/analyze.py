@@ -90,6 +90,8 @@ for g in sorted({AV[e]["group"] for e in EXPS}):
 SETS["assay in 5 or fewer training cell types"] = [e for e in EXPS if int(AV[e]["n_train_cells_with_assay"]) <= 5]
 SETS["assay in more than 5 training cell types"] = [e for e in EXPS if int(AV[e]["n_train_cells_with_assay"]) > 5]
 SETS["cell type with more than 12 training assays"] = [e for e in EXPS if int(AV[e]["n_train_assays_in_cell"]) > 12]
+SETS["outlier cell types C25 and C31"] = [e for e in EXPS if AV[e]["cell"] in ("C25", "C31")]
+SETS["without C25 and C31"] = [e for e in EXPS if AV[e]["cell"] not in ("C25", "C31")]
 SETS["cell type with 12 or fewer training assays"] = [e for e in EXPS if int(AV[e]["n_train_assays_in_cell"]) <= 12]
 
 # ---- means of every (model, form), all experiments and by set
@@ -115,7 +117,7 @@ P = {(r["model"], r["form"]): r for r in proxy}
 # ---- seed noise of the baseline
 noise = []
 N = {}
-for f in ("model", BLEND, "mm_shipped", "mm_all", "mm_top5", "mm_sca5"):
+for f in ("model", BLEND, "mm_shipped", "mm_all", "mm_top5", "mm_sca5", "mm_lr3", "mm_lr6"):
     if not all((s, f) in P for s in SEEDS):
         continue
     for k in MEAS:
@@ -139,7 +141,7 @@ def judge(cand_model, cand_form, ref_model, ref_form, label, kind):
             return
         d = [x - y for x, y in zip(a, b)]
         sign = MEAS[k][1]
-        floor = 2 * N.get((ref_form, k), float("nan"))
+        floor = 2 * N.get((ref_form, k), N.get((BLEND, k), float("nan")))   # a ridge alone has no seed: the blend's floor
         row[k + "_candidate"], row[k + "_reference"] = mean(a), mean(b)
         row[k + "_diff"], row[k + "_se"], row[k + "_floor"] = mean(d), se(d), floor
         row[k + "_n_better"] = sum(1 for x in d if sign * x > 0)
@@ -160,10 +162,15 @@ for a in arms:
     for rn in ("stored", "all"):
         judge(a, f"mm_{rn}", b, BLEND, f"{a} blended with the {rn} ridge vs baseline seed {seed} with the recipe's blend", "arm with a blend")
 for m in (*SEEDS, "base_ens"):
-    for rn in ("shipped", "sca5", "top5", "all"):
+    for rn in ("shipped", "sca5", "top5", "all", "lr3", "lr6"):
         judge(m, f"mm_{rn}", m, BLEND, f"{m}: blend with ridge {rn} vs the recipe's blend", "ridge rule")
         if rn != "shipped":
             judge(m, f"mm_{rn}", m, "mm_shipped", f"{m}: blend with ridge {rn} vs ridge shipped (same chromosomes)", "ridge rule, same fit")
+        if rn in ("lr3", "lr6"):
+            judge(m, f"mm_{rn}", m, "mm_all", f"{m}: blend with ridge {rn} vs ridge all (low-rank code against the plain mean)", "low-rank code")
+    for rn in ("lr3", "lr6"):
+        judge(m, f"ridge_{rn}only", m, "ridge_meanonly", f"{m}: low-rank predictor {rn} alone vs the cross-cell mean alone", "low-rank code, no model")
+        judge(m, f"ridge_{rn}", m, "ridge_all", f"{m}: ridge {rn} alone vs ridge all alone", "low-rank code, no model")
     judge(m, "model", m, BLEND, f"{m} alone vs its own blend (the gap to close)", "gap")
 dump("verdict.tsv", verdict)
 
@@ -175,7 +182,7 @@ for e in EXPS:
            "n_train_cells_with_assay": a["n_train_cells_with_assay"],
            "n_train_assays_in_cell": a["n_train_assays_in_cell"], "run_type": D[e]["run_type"]}
     for m in models:
-        for f in ("model", BLEND, "mm_shipped", "mm_all", "mm_top5"):
+        for f in ("model", BLEND, "mm_shipped", "mm_all", "mm_top5", "mm_lr3", "ridge_meanonly", "ridge_lr3only"):
             x = D[e]["models"].get(m, {}).get(f)
             if isinstance(x, dict):
                 row[f"{m}|{f}|r"] = x["r"]
@@ -234,7 +241,7 @@ if "1.0" in have:
               f"{spearman(a, b):.3f}; proxy -log mse vs board {spearman(m2, b):.3f}")
 dump("proxy_check.tsv", check)
 for r in verdict:
-    if r["kind"] in ("model alone", "gap") or "base_ens" in r["candidate"]:
+    if r["kind"] in ("model alone", "model alone, against no blend", "arm with a blend") or "base_ens" in r["candidate"]:
         print(f"{r['verdict']:6s} {r['candidate']}: r {r['r_25bp_diff']:+.4f} (SE {r['r_25bp_se']:.4f}, floor "
               f"{r['r_25bp_floor']:.4f}); log mse {r['log_mse_over_var_25bp_diff']:+.4f} (SE "
               f"{r['log_mse_over_var_25bp_se']:.4f}, floor {r['log_mse_over_var_25bp_floor']:.4f})")

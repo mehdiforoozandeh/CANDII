@@ -17,7 +17,10 @@ ceiling, the mixed control. Forms:
 Ridges: stored (the validation ridge of the board, fitted genome-wide; the blend-fix refit without
 the defective library where one exists), shipped (the same rule refitted here on chr8 and chr21),
 sca5 (the shipped fit without its nearest-cell predictors), top5 and all (tools/t434/nn_ridge.py:
-no ranking of cell types anywhere). Arms get model, mm_stored, mm_shipped and mm_all only.
+no ranking of cell types anywhere), lr3 and lr6 (the rule of `all` with the cross-cell mean replaced
+by the low-rank cell code predictor of 3 or 6 directions), meanonly, lr3only and lr6only (the
+cross-cell mean, or the low-rank predictor, with no same-cell assay). Arms get model, mm_stored,
+mm_shipped and mm_all only.
 Check of the proxy (base_ens only): the plain blend with the stored ridge at the recorded
 processing for model shares 0, 0.1, 0.25, 0.45, 0.625, 0.8 and 1 (form plain_w<share>), to compare
 with the genome-wide boards of cruxvault/results/t434/capsweep/boards_w."""
@@ -55,7 +58,12 @@ RSTORE = f"{T}/valboard/cores_late/_ridge/base_mm_nd_trainonly/val/pred/full/cou
 RIDGES = {"shipped": f"{W}/ridge/shipped/pred/full/counts",
           "sca5": f"{W}/ridge/shipped/pred/same_cell_average/counts",
           "top5": f"{W}/ridge/top5/pred/same_cell_average/counts",
-          "all": f"{W}/ridge/all/pred/same_cell_average/counts"}
+          "all": f"{W}/ridge/all/pred/same_cell_average/counts",
+          "meanonly": f"{W}/ridge/all/pred/average_only/counts",
+          "lr3": f"{W}/ridge/lowrank3/pred/same_cell_average/counts",
+          "lr3only": f"{W}/ridge/lowrank3/pred/average_only/counts",
+          "lr6": f"{W}/ridge/lowrank6/pred/same_cell_average/counts",
+          "lr6only": f"{W}/ridge/lowrank6/pred/average_only/counts"}
 ARM_RIDGES = ("stored", "shipped", "all")
 KEYS = ("n", "r", "mse_over_var", "mse", "r_1kb", "mse_over_var_1kb", "mean_x", "mean_y",
         "best_slope", "r_chr8", "r_chr21")

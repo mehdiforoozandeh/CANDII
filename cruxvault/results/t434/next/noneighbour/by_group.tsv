@@ -1,260 +1,483 @@
 set	n	model	form	r_25bp	r_1kb	log_mse_over_var_25bp	log_mse_over_var_1kb
 accessibility	1	base_ens	mm_all	0.71252	0.81138	-0.33312	-0.53409
+accessibility	1	base_ens	mm_lr3	0.61189	0.74381	-0.22139	-0.39301
+accessibility	1	base_ens	mm_lr3only	0.64155	0.73265	-0.22644	-0.32732
+accessibility	1	base_ens	mm_meanonly	0.76535	0.83703	-0.42398	-0.58715
 accessibility	1	base_ens	mm_sca5	0.71686	0.82177	-0.43427	-0.71164
 accessibility	1	base_ens	mm_shipped	0.76302	0.84838	-0.43508	-0.67116
 accessibility	1	base_ens	mm_stored	0.71957	0.82059	-0.30389	-0.49138
 accessibility	1	base_ens	mm_top5	0.71945	0.81924	-0.39167	-0.62084
 accessibility	1	base_ens	model	0.63096	0.77680	-0.28810	-0.53920
 accessibility	1	base_ens	ridge_all	0.71745	0.80785	-0.34506	-0.53316
+accessibility	1	base_ens	ridge_lr3	0.58241	0.71408	-0.19944	-0.35066
+accessibility	1	base_ens	ridge_lr3only	0.57712	0.65522	-0.20000	-0.27130
+accessibility	1	base_ens	ridge_meanonly	0.76314	0.82474	-0.46710	-0.61081
 accessibility	1	base_ens	ridge_sca5	0.72368	0.82280	-0.48625	-0.77642
 accessibility	1	base_ens	ridge_shipped	0.77768	0.85454	-0.49125	-0.72746
 accessibility	1	base_ens	ridge_stored	0.72657	0.82007	-0.30678	-0.47798
 accessibility	1	base_ens	ridge_top5	0.72482	0.81781	-0.42577	-0.65121
 accessibility	1	base_s0	mm_all	0.72798	0.81456	-0.33146	-0.50566
+accessibility	1	base_s0	mm_lr3	0.63373	0.74732	-0.22109	-0.36875
+accessibility	1	base_s0	mm_lr3only	0.64548	0.72493	-0.22423	-0.30985
+accessibility	1	base_s0	mm_meanonly	0.76811	0.83330	-0.41862	-0.55943
 accessibility	1	base_s0	mm_sca5	0.73164	0.82528	-0.43330	-0.67711
 accessibility	1	base_s0	mm_shipped	0.77628	0.85241	-0.43252	-0.63838
 accessibility	1	base_s0	mm_stored	0.73692	0.82478	-0.30236	-0.46447
 accessibility	1	base_s0	mm_top5	0.73227	0.82108	-0.38944	-0.58900
 accessibility	1	base_s0	model	0.73334	0.81309	-0.31966	-0.47377
 accessibility	1	base_s1	mm_all	0.69168	0.80285	-0.30457	-0.50644
+accessibility	1	base_s1	mm_lr3	0.58853	0.73552	-0.20411	-0.37831
+accessibility	1	base_s1	mm_lr3only	0.62533	0.72729	-0.20944	-0.31333
+accessibility	1	base_s1	mm_meanonly	0.75176	0.83129	-0.38684	-0.55081
 accessibility	1	base_s1	mm_sca5	0.69784	0.81385	-0.39566	-0.67023
 accessibility	1	base_s1	mm_shipped	0.74526	0.84020	-0.39657	-0.63058
 accessibility	1	base_s1	mm_stored	0.69859	0.81174	-0.27926	-0.46763
 accessibility	1	base_s1	mm_top5	0.70060	0.81137	-0.35779	-0.58638
 accessibility	1	base_s1	model	0.52331	0.73421	-0.23097	-0.53010
 accessibility	1	base_s2	mm_all	0.71514	0.81396	-0.35717	-0.57619
+accessibility	1	base_s2	mm_lr3	0.61426	0.74654	-0.23634	-0.42244
+accessibility	1	base_s2	mm_lr3only	0.64949	0.74062	-0.24277	-0.35289
+accessibility	1	base_s2	mm_meanonly	0.77042	0.84170	-0.45641	-0.63579
 accessibility	1	base_s2	mm_sca5	0.71955	0.82429	-0.46493	-0.76677
 accessibility	1	base_s2	mm_shipped	0.76535	0.85069	-0.46750	-0.72610
 accessibility	1	base_s2	mm_stored	0.72193	0.82319	-0.32567	-0.53038
 accessibility	1	base_s2	mm_top5	0.72245	0.82224	-0.41975	-0.66992
 accessibility	1	base_s2	model	0.61298	0.76818	-0.30381	-0.58971
 broad active	13	base_ens	mm_all	0.53992	0.67490	-0.25453	-0.40468
+broad active	13	base_ens	mm_lr3	0.54932	0.68461	-0.26594	-0.42317
+broad active	13	base_ens	mm_lr3only	0.52145	0.65633	-0.27407	-0.44925
+broad active	13	base_ens	mm_meanonly	0.49635	0.62982	-0.24517	-0.40153
 broad active	13	base_ens	mm_sca5	0.53922	0.67378	-0.25962	-0.41158
 broad active	13	base_ens	mm_shipped	0.54714	0.68247	-0.28527	-0.46211
 broad active	13	base_ens	mm_stored	0.54985	0.68556	-0.29967	-0.48858
 broad active	13	base_ens	mm_top5	0.54458	0.67805	-0.27726	-0.44234
 broad active	13	base_ens	model	0.52685	0.65973	-0.23712	-0.38531
 broad active	13	base_ens	ridge_all	0.52271	0.65548	-0.20436	-0.32553
+broad active	13	base_ens	ridge_lr3	0.53177	0.66624	-0.21727	-0.34668
+broad active	13	base_ens	ridge_lr3only	0.48946	0.62016	-0.24772	-0.40943
+broad active	13	base_ens	ridge_meanonly	0.45705	0.58261	-0.21451	-0.34919
 broad active	13	base_ens	ridge_sca5	0.52032	0.65442	-0.20265	-0.32773
 broad active	13	base_ens	ridge_shipped	0.53171	0.66692	-0.23409	-0.38945
 broad active	13	base_ens	ridge_stored	0.53611	0.67169	-0.25716	-0.43008
 broad active	13	base_ens	ridge_top5	0.52793	0.66047	-0.22771	-0.36934
 broad active	13	base_s0	mm_all	0.53976	0.67536	-0.26335	-0.42029
+broad active	13	base_s0	mm_lr3	0.54828	0.68424	-0.27611	-0.44125
+broad active	13	base_s0	mm_lr3only	0.51864	0.65495	-0.27712	-0.45493
+broad active	13	base_s0	mm_meanonly	0.49419	0.62876	-0.24807	-0.40713
 broad active	13	base_s0	mm_sca5	0.53885	0.67389	-0.27080	-0.43062
 broad active	13	base_s0	mm_shipped	0.54668	0.68263	-0.29535	-0.47936
 broad active	13	base_s0	mm_stored	0.54958	0.68598	-0.30925	-0.50527
 broad active	13	base_s0	mm_top5	0.54424	0.67814	-0.28751	-0.46013
 broad active	13	base_s0	model	0.51162	0.64927	-0.24126	-0.39934
 broad active	13	base_s1	mm_all	0.53951	0.67245	-0.23616	-0.37399
+broad active	13	base_s1	mm_lr3	0.54924	0.68245	-0.24598	-0.39223
+broad active	13	base_s1	mm_lr3only	0.52621	0.65852	-0.25317	-0.41354
+broad active	13	base_s1	mm_meanonly	0.50197	0.63304	-0.22791	-0.36996
 broad active	13	base_s1	mm_sca5	0.53818	0.67104	-0.23869	-0.37789
 broad active	13	base_s1	mm_shipped	0.54602	0.67966	-0.26563	-0.42850
 broad active	13	base_s1	mm_stored	0.54872	0.68271	-0.27881	-0.45104
 broad active	13	base_s1	mm_top5	0.54344	0.67527	-0.25648	-0.40898
 broad active	13	base_s1	model	0.52238	0.65018	0.01913	-0.01502
 broad active	13	base_s2	mm_all	0.53616	0.67339	-0.24288	-0.38551
+broad active	13	base_s2	mm_lr3	0.54595	0.68347	-0.25205	-0.39745
+broad active	13	base_s2	mm_lr3only	0.51294	0.64934	-0.26048	-0.41950
+broad active	13	base_s2	mm_meanonly	0.48606	0.62086	-0.23190	-0.37662
 broad active	13	base_s2	mm_sca5	0.53671	0.67350	-0.24657	-0.39013
 broad active	13	base_s2	mm_shipped	0.54505	0.68227	-0.26740	-0.43269
 broad active	13	base_s2	mm_stored	0.54784	0.68544	-0.28118	-0.45785
 broad active	13	base_s2	mm_top5	0.54213	0.67785	-0.26492	-0.42173
 broad active	13	base_s2	model	0.51992	0.65918	-0.23708	-0.38405
 other acetylation / H2A.Z	11	base_ens	mm_all	0.66647	0.82107	-0.43213	-0.74048
+other acetylation / H2A.Z	11	base_ens	mm_lr3	0.66963	0.82290	-0.44548	-0.76454
+other acetylation / H2A.Z	11	base_ens	mm_lr3only	0.44951	0.60544	-0.14931	-0.27758
+other acetylation / H2A.Z	11	base_ens	mm_meanonly	0.41590	0.55780	-0.11187	-0.18512
 other acetylation / H2A.Z	11	base_ens	mm_sca5	0.66563	0.81689	-0.44405	-0.75752
 other acetylation / H2A.Z	11	base_ens	mm_shipped	0.66796	0.81967	-0.44916	-0.76916
 other acetylation / H2A.Z	11	base_ens	mm_stored	0.66975	0.82202	-0.44629	-0.76567
 other acetylation / H2A.Z	11	base_ens	mm_top5	0.66563	0.81689	-0.44405	-0.75752
 other acetylation / H2A.Z	11	base_ens	model	0.61187	0.76630	-0.31200	-0.54032
 other acetylation / H2A.Z	11	base_ens	ridge_all	0.66845	0.82493	-0.47000	-0.80494
+other acetylation / H2A.Z	11	base_ens	ridge_lr3	0.67224	0.82683	-0.48762	-0.83649
+other acetylation / H2A.Z	11	base_ens	ridge_lr3only	0.36494	0.50075	-0.08990	-0.18476
+other acetylation / H2A.Z	11	base_ens	ridge_meanonly	0.31319	0.42489	-0.04351	-0.06426
 other acetylation / H2A.Z	11	base_ens	ridge_sca5	0.66712	0.81929	-0.48437	-0.82369
 other acetylation / H2A.Z	11	base_ens	ridge_shipped	0.67017	0.82265	-0.49020	-0.83634
 other acetylation / H2A.Z	11	base_ens	ridge_stored	0.67320	0.82630	-0.48790	-0.83504
 other acetylation / H2A.Z	11	base_ens	ridge_top5	0.66712	0.81929	-0.48437	-0.82369
 other acetylation / H2A.Z	11	base_s0	mm_all	0.65935	0.81664	-0.43507	-0.76077
+other acetylation / H2A.Z	11	base_s0	mm_lr3	0.66229	0.81833	-0.44856	-0.78544
+other acetylation / H2A.Z	11	base_s0	mm_lr3only	0.43576	0.59004	-0.15273	-0.28851
+other acetylation / H2A.Z	11	base_s0	mm_meanonly	0.40259	0.54124	-0.11311	-0.19159
 other acetylation / H2A.Z	11	base_s0	mm_sca5	0.65840	0.81252	-0.44608	-0.77609
 other acetylation / H2A.Z	11	base_s0	mm_shipped	0.66065	0.81517	-0.45119	-0.78738
 other acetylation / H2A.Z	11	base_s0	mm_stored	0.66229	0.81742	-0.44871	-0.78412
 other acetylation / H2A.Z	11	base_s0	mm_top5	0.65840	0.81252	-0.44608	-0.77609
 other acetylation / H2A.Z	11	base_s0	model	0.60873	0.76063	-0.31848	-0.53298
 other acetylation / H2A.Z	11	base_s1	mm_all	0.66411	0.81942	-0.39251	-0.66302
+other acetylation / H2A.Z	11	base_s1	mm_lr3	0.66724	0.82109	-0.40531	-0.68573
+other acetylation / H2A.Z	11	base_s1	mm_lr3only	0.44141	0.59688	-0.14128	-0.27617
+other acetylation / H2A.Z	11	base_s1	mm_meanonly	0.40759	0.54946	-0.10725	-0.18424
 other acetylation / H2A.Z	11	base_s1	mm_sca5	0.66339	0.81531	-0.40428	-0.67896
 other acetylation / H2A.Z	11	base_s1	mm_shipped	0.66556	0.81778	-0.40917	-0.68947
 other acetylation / H2A.Z	11	base_s1	mm_stored	0.66728	0.82010	-0.40655	-0.68717
 other acetylation / H2A.Z	11	base_s1	mm_top5	0.66339	0.81531	-0.40428	-0.67896
 other acetylation / H2A.Z	11	base_s1	model	0.60088	0.75781	-0.27772	-0.49989
 other acetylation / H2A.Z	11	base_s2	mm_all	0.67227	0.82398	-0.45785	-0.76519
+other acetylation / H2A.Z	11	base_s2	mm_lr3	0.67568	0.82627	-0.47054	-0.78792
+other acetylation / H2A.Z	11	base_s2	mm_lr3only	0.47111	0.62761	-0.15026	-0.25822
+other acetylation / H2A.Z	11	base_s2	mm_meanonly	0.43761	0.58072	-0.11239	-0.17161
 other acetylation / H2A.Z	11	base_s2	mm_sca5	0.67154	0.81998	-0.46970	-0.78296
 other acetylation / H2A.Z	11	base_s2	mm_shipped	0.67420	0.82316	-0.47428	-0.79419
 other acetylation / H2A.Z	11	base_s2	mm_stored	0.67621	0.82572	-0.47189	-0.79137
 other acetylation / H2A.Z	11	base_s2	mm_top5	0.67154	0.81998	-0.46970	-0.78296
 other acetylation / H2A.Z	11	base_s2	model	0.61082	0.76721	-0.31302	-0.53397
 repressive	6	base_ens	mm_all	0.31644	0.49999	-0.00474	0.02046
+repressive	6	base_ens	mm_lr3	0.32114	0.51123	-0.01795	-0.02702
+repressive	6	base_ens	mm_lr3only	0.31960	0.49989	-0.00154	0.02799
+repressive	6	base_ens	mm_meanonly	0.31321	0.48642	0.02266	0.09551
 repressive	6	base_ens	mm_sca5	0.31777	0.49092	0.03817	0.12450
 repressive	6	base_ens	mm_shipped	0.32378	0.51289	0.01673	0.04986
 repressive	6	base_ens	mm_stored	0.32294	0.51412	0.01962	0.05487
 repressive	6	base_ens	mm_top5	0.31323	0.47764	0.10208	0.26304
 repressive	6	base_ens	model	0.28747	0.46963	0.00662	0.04025
 repressive	6	base_ens	ridge_all	0.31750	0.49976	0.00284	0.03846
+repressive	6	base_ens	ridge_lr3	0.32192	0.51291	-0.00521	-0.00792
+repressive	6	base_ens	ridge_lr3only	0.31715	0.49437	0.03074	0.09341
+repressive	6	base_ens	ridge_meanonly	0.31144	0.47905	0.04893	0.15753
 repressive	6	base_ens	ridge_sca5	0.31228	0.47834	0.09221	0.21631
 repressive	6	base_ens	ridge_shipped	0.32184	0.50901	0.05889	0.10971
 repressive	6	base_ens	ridge_stored	0.32098	0.51104	0.06278	0.11335
 repressive	6	base_ens	ridge_top5	0.30649	0.46147	0.18688	0.40964
 repressive	6	base_s0	mm_all	0.31441	0.49510	-0.00718	0.01637
+repressive	6	base_s0	mm_lr3	0.31889	0.50572	-0.02245	-0.03886
+repressive	6	base_s0	mm_lr3only	0.31728	0.49447	-0.00587	0.01786
+repressive	6	base_s0	mm_meanonly	0.31109	0.48182	0.02080	0.09327
 repressive	6	base_s0	mm_sca5	0.31497	0.48489	0.03938	0.12469
 repressive	6	base_s0	mm_shipped	0.32201	0.50879	0.01804	0.05150
 repressive	6	base_s0	mm_stored	0.32132	0.51036	0.02072	0.05496
 repressive	6	base_s0	mm_top5	0.30999	0.47108	0.10312	0.26492
 repressive	6	base_s0	model	0.25060	0.42207	0.01843	0.05963
 repressive	6	base_s1	mm_all	0.31407	0.49909	0.00130	0.03287
+repressive	6	base_s1	mm_lr3	0.31909	0.51110	-0.01225	-0.01263
+repressive	6	base_s1	mm_lr3only	0.31898	0.50122	0.00124	0.03475
+repressive	6	base_s1	mm_meanonly	0.31206	0.48684	0.02666	0.10311
 repressive	6	base_s1	mm_sca5	0.31577	0.49051	0.03936	0.12869
 repressive	6	base_s1	mm_shipped	0.32199	0.51243	0.01848	0.05716
 repressive	6	base_s1	mm_stored	0.32095	0.51336	0.02180	0.06364
 repressive	6	base_s1	mm_top5	0.31167	0.47770	0.10197	0.26460
 repressive	6	base_s1	model	0.29743	0.47892	0.01169	0.05508
 repressive	6	base_s2	mm_all	0.31896	0.50281	-0.00610	0.01773
+repressive	6	base_s2	mm_lr3	0.32350	0.51399	-0.01701	-0.02424
+repressive	6	base_s2	mm_lr3only	0.32092	0.50144	0.00224	0.03714
+repressive	6	base_s2	mm_meanonly	0.31481	0.48840	0.02267	0.09526
 repressive	6	base_s2	mm_sca5	0.32098	0.49490	0.03740	0.12344
 repressive	6	base_s2	mm_shipped	0.32555	0.51469	0.01652	0.04825
 repressive	6	base_s2	mm_stored	0.32473	0.51602	0.01897	0.05222
 repressive	6	base_s2	mm_top5	0.31631	0.48168	0.10204	0.26197
 repressive	6	base_s2	model	0.29198	0.47785	0.00971	0.04191
 sharp active	12	base_ens	mm_all	0.72170	0.81561	-0.32790	-0.47482
+sharp active	12	base_ens	mm_lr3	0.71669	0.81295	-0.32567	-0.49139
+sharp active	12	base_ens	mm_lr3only	0.65529	0.74368	-0.26088	-0.35591
+sharp active	12	base_ens	mm_meanonly	0.65521	0.73940	-0.20131	-0.26302
 sharp active	12	base_ens	mm_sca5	0.71746	0.81591	-0.20788	-0.31990
 sharp active	12	base_ens	mm_shipped	0.72108	0.81225	-0.22597	-0.32018
 sharp active	12	base_ens	mm_stored	0.72291	0.81248	-0.20829	-0.31045
 sharp active	12	base_ens	mm_top5	0.72030	0.81783	-0.22748	-0.35935
 sharp active	12	base_ens	model	0.70599	0.79403	-0.19329	-0.28795
 sharp active	12	base_ens	ridge_all	0.71242	0.81130	-0.30515	-0.45905
+sharp active	12	base_ens	ridge_lr3	0.68780	0.79310	-0.23935	-0.39106
+sharp active	12	base_ens	ridge_lr3only	0.59355	0.68544	-0.14260	-0.19711
+sharp active	12	base_ens	ridge_meanonly	0.61690	0.70057	-0.14354	-0.18326
 sharp active	12	base_ens	ridge_sca5	0.69972	0.80588	-0.14824	-0.26339
 sharp active	12	base_ens	ridge_shipped	0.70992	0.80482	-0.18606	-0.27910
 sharp active	12	base_ens	ridge_stored	0.71417	0.80687	-0.16670	-0.26970
 sharp active	12	base_ens	ridge_top5	0.70447	0.80924	-0.17225	-0.30910
 sharp active	12	base_s0	mm_all	0.71978	0.81548	-0.31566	-0.45411
+sharp active	12	base_s0	mm_lr3	0.71448	0.81268	-0.29926	-0.45234
+sharp active	12	base_s0	mm_lr3only	0.64673	0.73722	-0.20791	-0.28852
+sharp active	12	base_s0	mm_meanonly	0.64719	0.73350	-0.17614	-0.23895
 sharp active	12	base_s0	mm_sca5	0.71564	0.81593	-0.19182	-0.29205
 sharp active	12	base_s0	mm_shipped	0.71948	0.81232	-0.20956	-0.30099
 sharp active	12	base_s0	mm_stored	0.72134	0.81263	-0.18874	-0.28693
 sharp active	12	base_s0	mm_top5	0.71818	0.81758	-0.21407	-0.33598
 sharp active	12	base_s0	model	0.70394	0.79348	-0.15774	-0.25444
 sharp active	12	base_s1	mm_all	0.72086	0.81556	-0.31320	-0.45964
+sharp active	12	base_s1	mm_lr3	0.71460	0.81177	-0.31136	-0.47547
+sharp active	12	base_s1	mm_lr3only	0.65525	0.74451	-0.27325	-0.37367
+sharp active	12	base_s1	mm_meanonly	0.65628	0.74084	-0.19767	-0.25470
 sharp active	12	base_s1	mm_sca5	0.71544	0.81485	-0.19619	-0.31410
 sharp active	12	base_s1	mm_shipped	0.72014	0.81220	-0.21940	-0.31747
 sharp active	12	base_s1	mm_stored	0.72216	0.81258	-0.20285	-0.30910
 sharp active	12	base_s1	mm_top5	0.71855	0.81702	-0.20926	-0.34141
 sharp active	12	base_s1	model	0.70207	0.79179	-0.20893	-0.29533
 sharp active	12	base_s2	mm_all	0.72184	0.81409	-0.34244	-0.49473
+sharp active	12	base_s2	mm_lr3	0.71826	0.81253	-0.35312	-0.52818
+sharp active	12	base_s2	mm_lr3only	0.66140	0.74761	-0.28901	-0.39010
+sharp active	12	base_s2	mm_meanonly	0.66031	0.74267	-0.22205	-0.28816
 sharp active	12	base_s2	mm_sca5	0.71852	0.81517	-0.22754	-0.34578
 sharp active	12	base_s2	mm_shipped	0.72129	0.81076	-0.24388	-0.33889
 sharp active	12	base_s2	mm_stored	0.72291	0.81083	-0.22683	-0.32942
 sharp active	12	base_s2	mm_top5	0.72141	0.81716	-0.24771	-0.38577
 sharp active	12	base_s2	model	0.70146	0.78889	-0.18553	-0.28876
 assay in 5 or fewer training cell types	13	base_ens	mm_all	0.60847	0.76717	-0.35275	-0.61928
+assay in 5 or fewer training cell types	13	base_ens	mm_lr3	0.60822	0.76681	-0.35496	-0.62462
+assay in 5 or fewer training cell types	13	base_ens	mm_lr3only	0.41347	0.57460	-0.13991	-0.28264
+assay in 5 or fewer training cell types	13	base_ens	mm_meanonly	0.40080	0.55057	-0.12266	-0.23015
 assay in 5 or fewer training cell types	13	base_ens	mm_sca5	0.60847	0.76717	-0.35275	-0.61928
 assay in 5 or fewer training cell types	13	base_ens	mm_shipped	0.60770	0.76670	-0.35758	-0.63240
 assay in 5 or fewer training cell types	13	base_ens	mm_stored	0.60870	0.76790	-0.36245	-0.64220
 assay in 5 or fewer training cell types	13	base_ens	mm_top5	0.60847	0.76717	-0.35275	-0.61928
 assay in 5 or fewer training cell types	13	base_ens	model	0.53873	0.69015	-0.23079	-0.41942
 assay in 5 or fewer training cell types	13	base_ens	ridge_all	0.60794	0.76766	-0.34777	-0.61667
+assay in 5 or fewer training cell types	13	base_ens	ridge_lr3	0.60750	0.76709	-0.34973	-0.62226
+assay in 5 or fewer training cell types	13	base_ens	ridge_lr3only	0.33633	0.47909	-0.08429	-0.19368
+assay in 5 or fewer training cell types	13	base_ens	ridge_meanonly	0.31679	0.44154	-0.06292	-0.12342
 assay in 5 or fewer training cell types	13	base_ens	ridge_sca5	0.60794	0.76766	-0.34777	-0.61667
 assay in 5 or fewer training cell types	13	base_ens	ridge_shipped	0.60686	0.76701	-0.35604	-0.63587
 assay in 5 or fewer training cell types	13	base_ens	ridge_stored	0.60841	0.76872	-0.36692	-0.65501
 assay in 5 or fewer training cell types	13	base_ens	ridge_top5	0.60794	0.76766	-0.34777	-0.61667
 assay in 5 or fewer training cell types	13	base_s0	mm_all	0.60243	0.76290	-0.35636	-0.63532
+assay in 5 or fewer training cell types	13	base_s0	mm_lr3	0.60212	0.76250	-0.35845	-0.64081
+assay in 5 or fewer training cell types	13	base_s0	mm_lr3only	0.40124	0.56197	-0.13668	-0.27807
+assay in 5 or fewer training cell types	13	base_s0	mm_meanonly	0.38792	0.53617	-0.11900	-0.22506
 assay in 5 or fewer training cell types	13	base_s0	mm_sca5	0.60243	0.76290	-0.35636	-0.63532
 assay in 5 or fewer training cell types	13	base_s0	mm_shipped	0.60156	0.76237	-0.36004	-0.64714
 assay in 5 or fewer training cell types	13	base_s0	mm_stored	0.60253	0.76360	-0.36419	-0.65576
 assay in 5 or fewer training cell types	13	base_s0	mm_top5	0.60243	0.76290	-0.35636	-0.63532
 assay in 5 or fewer training cell types	13	base_s0	model	0.53381	0.68620	-0.25194	-0.43794
 assay in 5 or fewer training cell types	13	base_s1	mm_all	0.60501	0.76342	-0.29586	-0.51729
+assay in 5 or fewer training cell types	13	base_s1	mm_lr3	0.60477	0.76304	-0.29796	-0.52196
+assay in 5 or fewer training cell types	13	base_s1	mm_lr3only	0.40779	0.56675	-0.13443	-0.28501
+assay in 5 or fewer training cell types	13	base_s1	mm_meanonly	0.39489	0.54266	-0.11885	-0.23022
 assay in 5 or fewer training cell types	13	base_s1	mm_sca5	0.60501	0.76342	-0.29586	-0.51729
 assay in 5 or fewer training cell types	13	base_s1	mm_shipped	0.60406	0.76267	-0.30279	-0.53185
 assay in 5 or fewer training cell types	13	base_s1	mm_stored	0.60504	0.76389	-0.30957	-0.54422
 assay in 5 or fewer training cell types	13	base_s1	mm_top5	0.60501	0.76342	-0.29586	-0.51729
 assay in 5 or fewer training cell types	13	base_s1	model	0.52273	0.67306	-0.04363	-0.17549
 assay in 5 or fewer training cell types	13	base_s2	mm_all	0.61460	0.77210	-0.39485	-0.67630
+assay in 5 or fewer training cell types	13	base_s2	mm_lr3	0.61431	0.77174	-0.39691	-0.68137
+assay in 5 or fewer training cell types	13	base_s2	mm_lr3only	0.42872	0.59104	-0.14200	-0.26742
+assay in 5 or fewer training cell types	13	base_s2	mm_meanonly	0.41728	0.56888	-0.12354	-0.21815
 assay in 5 or fewer training cell types	13	base_s2	mm_sca5	0.61460	0.77210	-0.39485	-0.67630
 assay in 5 or fewer training cell types	13	base_s2	mm_shipped	0.61391	0.77179	-0.39745	-0.68658
 assay in 5 or fewer training cell types	13	base_s2	mm_stored	0.61501	0.77304	-0.40132	-0.69501
 assay in 5 or fewer training cell types	13	base_s2	mm_top5	0.61460	0.77210	-0.39485	-0.67630
 assay in 5 or fewer training cell types	13	base_s2	model	0.54274	0.69810	-0.27337	-0.48652
 assay in more than 5 training cell types	30	base_ens	mm_all	0.59038	0.71436	-0.25910	-0.38216
+assay in more than 5 training cell types	30	base_ens	mm_lr3	0.59130	0.71833	-0.26601	-0.40810
+assay in more than 5 training cell types	30	base_ens	mm_lr3only	0.55903	0.67928	-0.22509	-0.32165
+assay in more than 5 training cell types	30	base_ens	mm_meanonly	0.54414	0.65981	-0.18423	-0.24782
 assay in more than 5 training cell types	30	base_ens	mm_sca5	0.58849	0.71100	-0.21246	-0.31454
 assay in more than 5 training cell types	30	base_ens	mm_shipped	0.59730	0.71980	-0.23490	-0.34871
 assay in more than 5 training cell types	30	base_ens	mm_stored	0.59781	0.72089	-0.22596	-0.34376
 assay in more than 5 training cell types	30	base_ens	mm_top5	0.59112	0.71088	-0.21374	-0.31291
 assay in more than 5 training cell types	30	base_ens	model	0.58013	0.70522	-0.20274	-0.30844
 assay in more than 5 training cell types	30	base_ens	ridge_all	0.58055	0.70526	-0.24318	-0.36268
+assay in more than 5 training cell types	30	base_ens	ridge_lr3	0.57258	0.70309	-0.22483	-0.35699
+assay in more than 5 training cell types	30	base_ens	ridge_lr3only	0.52025	0.63963	-0.16134	-0.23044
+assay in more than 5 training cell types	30	base_ens	ridge_meanonly	0.51010	0.62045	-0.14485	-0.18355
 assay in more than 5 training cell types	30	base_ens	ridge_sca5	0.57311	0.69678	-0.17178	-0.26479
 assay in more than 5 training cell types	30	base_ens	ridge_shipped	0.58742	0.71048	-0.20592	-0.31383
 assay in more than 5 training cell types	30	base_ens	ridge_stored	0.58959	0.71322	-0.19568	-0.30985
 assay in more than 5 training cell types	30	base_ens	ridge_top5	0.57718	0.69720	-0.17129	-0.25826
 assay in more than 5 training cell types	30	base_s0	mm_all	0.58967	0.71387	-0.25797	-0.38099
+assay in more than 5 training cell types	30	base_s0	mm_lr3	0.59020	0.71727	-0.26035	-0.40252
+assay in more than 5 training cell types	30	base_s0	mm_lr3only	0.55432	0.67458	-0.20867	-0.30459
+assay in more than 5 training cell types	30	base_s0	mm_meanonly	0.54036	0.65612	-0.17766	-0.24472
 assay in more than 5 training cell types	30	base_s0	mm_sca5	0.58750	0.71021	-0.20978	-0.31031
 assay in more than 5 training cell types	30	base_s0	mm_shipped	0.59653	0.71944	-0.23204	-0.34738
 assay in more than 5 training cell types	30	base_s0	mm_stored	0.59726	0.72070	-0.22215	-0.34156
 assay in more than 5 training cell types	30	base_s0	mm_top5	0.58988	0.70981	-0.21171	-0.30969
 assay in more than 5 training cell types	30	base_s0	model	0.56973	0.69181	-0.18221	-0.28435
 assay in more than 5 training cell types	30	base_s1	mm_all	0.58934	0.71384	-0.25323	-0.37517
+assay in more than 5 training cell types	30	base_s1	mm_lr3	0.58987	0.71759	-0.25989	-0.40054
+assay in more than 5 training cell types	30	base_s1	mm_lr3only	0.55990	0.68091	-0.21929	-0.30992
+assay in more than 5 training cell types	30	base_s1	mm_meanonly	0.54583	0.66204	-0.17321	-0.22773
 assay in more than 5 training cell types	30	base_s1	mm_sca5	0.58688	0.71009	-0.20726	-0.31079
 assay in more than 5 training cell types	30	base_s1	mm_shipped	0.59619	0.71926	-0.23121	-0.34460
 assay in more than 5 training cell types	30	base_s1	mm_stored	0.59660	0.72029	-0.22183	-0.33809
 assay in more than 5 training cell types	30	base_s1	mm_top5	0.58967	0.71014	-0.20641	-0.30520
 assay in more than 5 training cell types	30	base_s1	model	0.57793	0.70492	-0.16357	-0.23854
 assay in more than 5 training cell types	30	base_s2	mm_all	0.58887	0.71268	-0.25212	-0.36811
+assay in more than 5 training cell types	30	base_s2	mm_lr3	0.59060	0.71741	-0.26229	-0.39607
+assay in more than 5 training cell types	30	base_s2	mm_lr3only	0.55963	0.67940	-0.22969	-0.32096
+assay in more than 5 training cell types	30	base_s2	mm_meanonly	0.54303	0.65826	-0.18767	-0.24900
 assay in more than 5 training cell types	30	base_s2	mm_sca5	0.58807	0.71045	-0.20700	-0.30226
 assay in more than 5 training cell types	30	base_s2	mm_shipped	0.59650	0.71863	-0.22738	-0.33129
 assay in more than 5 training cell types	30	base_s2	mm_stored	0.59701	0.71978	-0.21876	-0.32640
 assay in more than 5 training cell types	30	base_s2	mm_top5	0.59073	0.71042	-0.20859	-0.30101
 assay in more than 5 training cell types	30	base_s2	model	0.57349	0.70118	-0.18144	-0.27816
 cell type with more than 12 training assays	21	base_ens	mm_all	0.63298	0.78491	-0.33127	-0.59960
+cell type with more than 12 training assays	21	base_ens	mm_lr3	0.64137	0.79341	-0.34794	-0.62960
+cell type with more than 12 training assays	21	base_ens	mm_lr3only	0.50781	0.66123	-0.20730	-0.37143
+cell type with more than 12 training assays	21	base_ens	mm_meanonly	0.47710	0.62168	-0.17816	-0.29285
 cell type with more than 12 training assays	21	base_ens	mm_sca5	0.63211	0.78090	-0.31035	-0.56751
 cell type with more than 12 training assays	21	base_ens	mm_shipped	0.64063	0.79124	-0.31899	-0.59299
 cell type with more than 12 training assays	21	base_ens	mm_stored	0.64333	0.79400	-0.31415	-0.59162
 cell type with more than 12 training assays	21	base_ens	mm_top5	0.63335	0.78199	-0.31223	-0.57001
 cell type with more than 12 training assays	21	base_ens	model	0.58931	0.73621	-0.26307	-0.45839
 cell type with more than 12 training assays	21	base_ens	ridge_all	0.62970	0.78364	-0.33165	-0.61263
+cell type with more than 12 training assays	21	base_ens	ridge_lr3	0.63901	0.79316	-0.35185	-0.64904
+cell type with more than 12 training assays	21	base_ens	ridge_lr3only	0.45184	0.59614	-0.15998	-0.30096
+cell type with more than 12 training assays	21	base_ens	ridge_meanonly	0.40775	0.53691	-0.12633	-0.20434
 cell type with more than 12 training assays	21	base_ens	ridge_sca5	0.62585	0.77598	-0.30544	-0.57578
 cell type with more than 12 training assays	21	base_ens	ridge_shipped	0.63791	0.79062	-0.31638	-0.60660
 cell type with more than 12 training assays	21	base_ens	ridge_stored	0.64236	0.79494	-0.31220	-0.60837
 cell type with more than 12 training assays	21	base_ens	ridge_top5	0.62774	0.77767	-0.30756	-0.57794
 cell type with more than 12 training assays	21	base_s0	mm_all	0.62893	0.78306	-0.33491	-0.61542
+cell type with more than 12 training assays	21	base_s0	mm_lr3	0.63672	0.79092	-0.35215	-0.64648
+cell type with more than 12 training assays	21	base_s0	mm_lr3only	0.49765	0.65117	-0.20908	-0.38102
+cell type with more than 12 training assays	21	base_s0	mm_meanonly	0.46677	0.61076	-0.17902	-0.30181
 cell type with more than 12 training assays	21	base_s0	mm_sca5	0.62775	0.77862	-0.31724	-0.58812
 cell type with more than 12 training assays	21	base_s0	mm_shipped	0.63629	0.78911	-0.32554	-0.61294
 cell type with more than 12 training assays	21	base_s0	mm_stored	0.63892	0.79187	-0.32074	-0.61208
 cell type with more than 12 training assays	21	base_s0	mm_top5	0.62875	0.77952	-0.31817	-0.58932
 cell type with more than 12 training assays	21	base_s0	model	0.57979	0.72837	-0.25479	-0.44651
 cell type with more than 12 training assays	21	base_s1	mm_all	0.63051	0.78244	-0.29607	-0.53547
+cell type with more than 12 training assays	21	base_s1	mm_lr3	0.63877	0.79075	-0.31276	-0.56702
+cell type with more than 12 training assays	21	base_s1	mm_lr3only	0.50371	0.65654	-0.19069	-0.34853
+cell type with more than 12 training assays	21	base_s1	mm_meanonly	0.47376	0.61789	-0.16206	-0.26498
 cell type with more than 12 training assays	21	base_s1	mm_sca5	0.62919	0.77814	-0.27319	-0.50075
 cell type with more than 12 training assays	21	base_s1	mm_shipped	0.63784	0.78850	-0.28199	-0.52599
 cell type with more than 12 training assays	21	base_s1	mm_stored	0.64047	0.79118	-0.27648	-0.52313
 cell type with more than 12 training assays	21	base_s1	mm_top5	0.63050	0.77929	-0.27560	-0.50398
 cell type with more than 12 training assays	21	base_s1	model	0.58101	0.72691	-0.18037	-0.31831
 cell type with more than 12 training assays	21	base_s2	mm_all	0.63635	0.78674	-0.34818	-0.61137
+cell type with more than 12 training assays	21	base_s2	mm_lr3	0.64514	0.79585	-0.36393	-0.63862
+cell type with more than 12 training assays	21	base_s2	mm_lr3only	0.52028	0.67373	-0.21067	-0.35929
+cell type with more than 12 training assays	21	base_s2	mm_meanonly	0.48932	0.63404	-0.18288	-0.29044
 cell type with more than 12 training assays	21	base_s2	mm_sca5	0.63625	0.78368	-0.32670	-0.57898
 cell type with more than 12 training assays	21	base_s2	mm_shipped	0.64462	0.79378	-0.33494	-0.60361
 cell type with more than 12 training assays	21	base_s2	mm_stored	0.64747	0.79670	-0.33060	-0.60297
 cell type with more than 12 training assays	21	base_s2	mm_top5	0.63755	0.78483	-0.32827	-0.58080
 cell type with more than 12 training assays	21	base_s2	model	0.58770	0.73707	-0.27343	-0.46855
+outlier cell types C25 and C31	3	base_ens	mm_all	0.70951	0.80595	-0.39713	-0.52272
+outlier cell types C25 and C31	3	base_ens	mm_lr3	0.72315	0.81649	-0.52084	-0.69695
+outlier cell types C25 and C31	3	base_ens	mm_lr3only	0.64210	0.71763	-0.37629	-0.48103
+outlier cell types C25 and C31	3	base_ens	mm_meanonly	0.57705	0.65364	-0.10488	-0.15986
+outlier cell types C25 and C31	3	base_ens	mm_sca5	0.70526	0.80316	-0.27624	-0.36548
+outlier cell types C25 and C31	3	base_ens	mm_shipped	0.70280	0.79414	-0.24473	-0.34060
+outlier cell types C25 and C31	3	base_ens	mm_stored	0.69922	0.78942	-0.22874	-0.32818
+outlier cell types C25 and C31	3	base_ens	mm_top5	0.70526	0.80316	-0.27624	-0.36548
+outlier cell types C25 and C31	3	base_ens	model	0.66747	0.76127	-0.11805	-0.22573
+outlier cell types C25 and C31	3	base_ens	ridge_all	0.70486	0.80487	-0.40017	-0.53280
+outlier cell types C25 and C31	3	base_ens	ridge_lr3	0.70407	0.80295	-0.49851	-0.68268
+outlier cell types C25 and C31	3	base_ens	ridge_lr3only	0.59364	0.66722	-0.21220	-0.28457
+outlier cell types C25 and C31	3	base_ens	ridge_meanonly	0.52606	0.59497	0.00267	-0.01044
+outlier cell types C25 and C31	3	base_ens	ridge_sca5	0.68964	0.79189	-0.22740	-0.29421
+outlier cell types C25 and C31	3	base_ens	ridge_shipped	0.69935	0.79275	-0.21184	-0.29396
+outlier cell types C25 and C31	3	base_ens	ridge_stored	0.69673	0.78840	-0.19815	-0.28701
+outlier cell types C25 and C31	3	base_ens	ridge_top5	0.68964	0.79189	-0.22740	-0.29421
+outlier cell types C25 and C31	3	base_s0	mm_all	0.70923	0.80595	-0.35454	-0.45953
+outlier cell types C25 and C31	3	base_s0	mm_lr3	0.72226	0.81648	-0.47991	-0.63129
+outlier cell types C25 and C31	3	base_s0	mm_lr3only	0.63965	0.71586	-0.28169	-0.36295
+outlier cell types C25 and C31	3	base_s0	mm_meanonly	0.57802	0.65482	-0.01326	-0.05774
+outlier cell types C25 and C31	3	base_s0	mm_sca5	0.70503	0.80332	-0.22759	-0.30181
+outlier cell types C25 and C31	3	base_s0	mm_shipped	0.70292	0.79472	-0.19181	-0.28013
+outlier cell types C25 and C31	3	base_s0	mm_stored	0.69990	0.79051	-0.17263	-0.26540
+outlier cell types C25 and C31	3	base_s0	mm_top5	0.70503	0.80332	-0.22759	-0.30181
+outlier cell types C25 and C31	3	base_s0	model	0.67862	0.77241	-0.07107	-0.17339
+outlier cell types C25 and C31	3	base_s1	mm_all	0.71323	0.80977	-0.40999	-0.56464
+outlier cell types C25 and C31	3	base_s1	mm_lr3	0.72592	0.81900	-0.51787	-0.71141
+outlier cell types C25 and C31	3	base_s1	mm_lr3only	0.64946	0.72579	-0.33377	-0.41284
+outlier cell types C25 and C31	3	base_s1	mm_meanonly	0.58386	0.66158	-0.08606	-0.13788
+outlier cell types C25 and C31	3	base_s1	mm_sca5	0.70626	0.80411	-0.27572	-0.38860
+outlier cell types C25 and C31	3	base_s1	mm_shipped	0.70632	0.79809	-0.23809	-0.35234
+outlier cell types C25 and C31	3	base_s1	mm_stored	0.70301	0.79376	-0.21595	-0.32770
+outlier cell types C25 and C31	3	base_s1	mm_top5	0.70626	0.80411	-0.27572	-0.38860
+outlier cell types C25 and C31	3	base_s1	model	0.66232	0.76009	0.22997	0.22829
+outlier cell types C25 and C31	3	base_s2	mm_all	0.69924	0.79719	-0.38544	-0.50221
+outlier cell types C25 and C31	3	base_s2	mm_lr3	0.71560	0.81025	-0.50230	-0.66949
+outlier cell types C25 and C31	3	base_s2	mm_lr3only	0.63304	0.70795	-0.42517	-0.54000
+outlier cell types C25 and C31	3	base_s2	mm_meanonly	0.56438	0.63991	-0.15962	-0.20311
+outlier cell types C25 and C31	3	base_s2	mm_sca5	0.69865	0.79805	-0.28753	-0.36715
+outlier cell types C25 and C31	3	base_s2	mm_shipped	0.69481	0.78679	-0.25577	-0.32032
+outlier cell types C25 and C31	3	base_s2	mm_stored	0.69116	0.78176	-0.24325	-0.30785
+outlier cell types C25 and C31	3	base_s2	mm_top5	0.69865	0.79805	-0.28753	-0.36715
+outlier cell types C25 and C31	3	base_s2	model	0.65152	0.74580	-0.12886	-0.18916
+without C25 and C31	40	base_ens	mm_all	0.58733	0.72466	-0.27918	-0.44868
+without C25 and C31	40	base_ens	mm_lr3	0.58691	0.72672	-0.27581	-0.45680
+without C25 and C31	40	base_ens	mm_lr3only	0.50549	0.64239	-0.18607	-0.29702
+without C25 and C31	40	base_ens	mm_meanonly	0.49509	0.62477	-0.17017	-0.24867
+without C25 and C31	40	base_ens	mm_sca5	0.58623	0.72234	-0.25327	-0.40976
+without C25 and C31	40	base_ens	mm_shipped	0.59277	0.72947	-0.27403	-0.44152
+without C25 and C31	40	base_ens	mm_stored	0.59375	0.73103	-0.27011	-0.44192
+without C25 and C31	40	base_ens	mm_top5	0.58820	0.72225	-0.25423	-0.40854
+without C25 and C31	40	base_ens	model	0.56012	0.69612	-0.21821	-0.35071
+without C25 and C31	40	base_ens	ridge_all	0.58013	0.71807	-0.26540	-0.43247
+without C25 and C31	40	base_ens	ridge_lr3	0.57407	0.71640	-0.24489	-0.41878
+without C25 and C31	40	base_ens	ridge_lr3only	0.45498	0.58539	-0.13249	-0.21443
+without C25 and C31	40	base_ens	ridge_meanonly	0.44608	0.56422	-0.12928	-0.17699
+without C25 and C31	40	base_ens	ridge_sca5	0.57569	0.71268	-0.22481	-0.37694
+without C25 and C31	40	base_ens	ridge_shipped	0.58535	0.72268	-0.25426	-0.41998
+without C25 and C31	40	base_ens	ridge_stored	0.58767	0.72562	-0.25115	-0.42374
+without C25 and C31	40	base_ens	ridge_top5	0.57874	0.71300	-0.22444	-0.37205
+without C25 and C31	40	base_s0	mm_all	0.58485	0.72290	-0.28270	-0.45776
+without C25 and C31	40	base_s0	mm_lr3	0.58417	0.72453	-0.27577	-0.46280
+without C25 and C31	40	base_s0	mm_lr3only	0.49817	0.63489	-0.17980	-0.29160
+without C25 and C31	40	base_s0	mm_meanonly	0.48799	0.61723	-0.17092	-0.25236
+without C25 and C31	40	base_s0	mm_sca5	0.58354	0.72035	-0.25608	-0.41658
+without C25 and C31	40	base_s0	mm_shipped	0.59018	0.72775	-0.27666	-0.44984
+without C25 and C31	40	base_s0	mm_stored	0.59127	0.72941	-0.27203	-0.44939
+without C25 and C31	40	base_s0	mm_top5	0.58532	0.72005	-0.25753	-0.41611
+without C25 and C31	40	base_s0	model	0.54989	0.68394	-0.21321	-0.34259
+without C25 and C31	40	base_s1	mm_all	0.58514	0.72276	-0.25532	-0.40715
+without C25 and C31	40	base_s1	mm_lr3	0.58451	0.72476	-0.25291	-0.41669
+without C25 and C31	40	base_s1	mm_lr3only	0.50375	0.64044	-0.18313	-0.29410
+without C25 and C31	40	base_s1	mm_meanonly	0.49393	0.62328	-0.16208	-0.23528
+without C25 and C31	40	base_s1	mm_sca5	0.58382	0.72037	-0.23092	-0.37207
+without C25 and C31	40	base_s1	mm_shipped	0.59048	0.72745	-0.25396	-0.40487
+without C25 and C31	40	base_s1	mm_stored	0.59136	0.72895	-0.25078	-0.40586
+without C25 and C31	40	base_s1	mm_top5	0.58591	0.72041	-0.23028	-0.36788
+without C25 and C31	40	base_s1	model	0.55366	0.69043	-0.15410	-0.25306
+without C25 and C31	40	base_s2	mm_all	0.58895	0.72565	-0.28851	-0.45821
+without C25 and C31	40	base_s2	mm_lr3	0.58894	0.72810	-0.28804	-0.46829
+without C25 and C31	40	base_s2	mm_lr3only	0.51158	0.64855	-0.18653	-0.28713
+without C25 and C31	40	base_s2	mm_meanonly	0.50056	0.63059	-0.16893	-0.24242
+without C25 and C31	40	base_s2	mm_sca5	0.58840	0.72392	-0.26201	-0.41896
+without C25 and C31	40	base_s2	mm_shipped	0.59479	0.73079	-0.28052	-0.44758
+without C25 and C31	40	base_s2	mm_stored	0.59580	0.73244	-0.27625	-0.44759
+without C25 and C31	40	base_s2	mm_top5	0.59040	0.72390	-0.26320	-0.41802
+without C25 and C31	40	base_s2	model	0.55764	0.69683	-0.21526	-0.35255
 cell type with 12 or fewer training assays	22	base_ens	mm_all	0.56042	0.67822	-0.24555	-0.31471
+cell type with 12 or fewer training assays	22	base_ens	mm_lr3	0.55351	0.67531	-0.24037	-0.32460
+cell type with 12 or fewer training assays	22	base_ens	mm_lr3only	0.52191	0.63466	-0.19174	-0.25108
+cell type with 12 or fewer training assays	22	base_ens	mm_meanonly	0.52343	0.63165	-0.15364	-0.19440
 cell type with 12 or fewer training assays	22	base_ens	mm_sca5	0.55866	0.67747	-0.20191	-0.25313
 cell type with 12 or fewer training assays	22	base_ens	mm_shipped	0.56208	0.67932	-0.22713	-0.28317
 cell type with 12 or fewer training assays	22	base_ens	mm_stored	0.56080	0.67889	-0.22243	-0.28352
 cell type with 12 or fewer training assays	22	base_ens	mm_top5	0.56107	0.67626	-0.20187	-0.24853
 cell type with 12 or fewer training assays	22	base_ens	model	0.54690	0.66674	-0.16173	-0.23088
 cell type with 12 or fewer training assays	22	base_ens	ridge_all	0.54982	0.66732	-0.22054	-0.27419
+cell type with 12 or fewer training assays	22	base_ens	ridge_lr3	0.52981	0.65493	-0.17739	-0.23496
+cell type with 12 or fewer training assays	22	base_ens	ridge_lr3only	0.47687	0.58628	-0.11712	-0.14140
+cell type with 12 or fewer training assays	22	base_ens	ridge_meanonly	0.49357	0.59448	-0.11411	-0.12818
 cell type with 12 or fewer training assays	22	base_ens	ridge_sca5	0.54335	0.66307	-0.14820	-0.17587
 cell type with 12 or fewer training assays	22	base_ens	ridge_shipped	0.55071	0.66739	-0.18918	-0.22466
 cell type with 12 or fewer training assays	22	base_ens	ridge_stored	0.55035	0.66801	-0.18565	-0.22885
 cell type with 12 or fewer training assays	22	base_ens	ridge_top5	0.54710	0.66202	-0.14550	-0.16491
 cell type with 12 or fewer training assays	22	base_s0	mm_all	0.55973	0.67680	-0.24266	-0.30751
+cell type with 12 or fewer training assays	22	base_s0	mm_lr3	0.55284	0.67369	-0.23070	-0.31045
+cell type with 12 or fewer training assays	22	base_s0	mm_lr3only	0.51795	0.63039	-0.16574	-0.21596
+cell type with 12 or fewer training assays	22	base_s0	mm_meanonly	0.52053	0.62854	-0.14169	-0.17861
 cell type with 12 or fewer training assays	22	base_s0	mm_sca5	0.55790	0.67604	-0.19382	-0.23718
 cell type with 12 or fewer training assays	22	base_s0	mm_shipped	0.56154	0.67831	-0.21843	-0.27102
 cell type with 12 or fewer training assays	22	base_s0	mm_stored	0.56060	0.67812	-0.21197	-0.26900
 cell type with 12 or fewer training assays	22	base_s0	mm_top5	0.56019	0.67464	-0.19556	-0.23519
 cell type with 12 or fewer training assays	22	base_s0	model	0.53890	0.65359	-0.15414	-0.22031
 cell type with 12 or fewer training assays	22	base_s1	mm_all	0.55930	0.67766	-0.23752	-0.30614
+cell type with 12 or fewer training assays	22	base_s1	mm_lr3	0.55199	0.67461	-0.23191	-0.31337
+cell type with 12 or fewer training assays	22	base_s1	mm_lr3only	0.52366	0.63672	-0.19645	-0.25834
+cell type with 12 or fewer training assays	22	base_s1	mm_meanonly	0.52544	0.63365	-0.15174	-0.19364
 cell type with 12 or fewer training assays	22	base_s1	mm_sca5	0.55720	0.67664	-0.19668	-0.25149
 cell type with 12 or fewer training assays	22	base_s1	mm_shipped	0.56108	0.67881	-0.22503	-0.28210
 cell type with 12 or fewer training assays	22	base_s1	mm_stored	0.55972	0.67839	-0.22151	-0.28326
 cell type with 12 or fewer training assays	22	base_s1	mm_top5	0.55976	0.67562	-0.19322	-0.24078
 cell type with 12 or fewer training assays	22	base_s1	model	0.54237	0.66511	-0.07666	-0.12514
 cell type with 12 or fewer training assays	22	base_s2	mm_all	0.55876	0.67710	-0.24477	-0.31802
+cell type with 12 or fewer training assays	22	base_s2	mm_lr3	0.55256	0.67464	-0.24481	-0.33314
+cell type with 12 or fewer training assays	22	base_s2	mm_lr3only	0.51983	0.63261	-0.19603	-0.25273
+cell type with 12 or fewer training assays	22	base_s2	mm_meanonly	0.51999	0.62856	-0.15434	-0.19122
 cell type with 12 or fewer training assays	22	base_s2	mm_sca5	0.55775	0.67698	-0.20374	-0.25915
 cell type with 12 or fewer training assays	22	base_s2	mm_shipped	0.56085	0.67830	-0.22521	-0.28130
 cell type with 12 or fewer training assays	22	base_s2	mm_stored	0.55948	0.67783	-0.21988	-0.28022
