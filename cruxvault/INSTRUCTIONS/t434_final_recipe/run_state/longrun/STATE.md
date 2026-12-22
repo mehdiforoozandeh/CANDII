@@ -1,4 +1,4 @@
-# State (t434). Rewritten, never appended. Cap 5 KB. 2026-12-23 (holiday outage).
+# State (t434). Rewritten, never appended. Cap 5 KB. 2026-12-22 (outage starts 2026-12-23).
 
 ## Goal now
 Have, when access returns (about 2027-01-06), the four boards for the final model AND every
@@ -29,7 +29,8 @@ Tables fir:/scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34, hash 00b1
   board (4) per variant. Runs at /scratch/mforooz/t434/holiday/runs/<variant>_{trainonly,trainval}/seed<k>,
   each ends with a DONE file. A variant's trainings wait afterok on its smoke (D310).
 - Blind chains (boards 2 and 3): `AFTER=<ids> bash slurm/t434/submit_holiday_blind.sh <variant> <seeds>`.
-  Queued ONLY after the PI ran cruxvault/results/t434/final/REGISTER_HOLIDAY.sh. Check
+  Two shared staging jobs that read no blind value are queued (12593145, 12593177). The
+  rest is queued ONLY after the PI ran cruxvault/results/t434/final/REGISTER_HOLIDAY.sh. Check
   cruxvault/results/t434/final/holiday_blind/JOBS.tsv to see what was queued.
 - File guard: t434_guard_w1/w2 hold t434_h_* at 975K scratch files, release below 950K (D308).
   Packed archives: /scratch/mforooz/t434/_packed/ (850 GiB). Nothing was lost; restore = untar.
@@ -63,4 +64,4 @@ arrived empty once after the Globus move; confirm it is filled before trusting a
 
 ## Budget
 Limit 100,000; committed about 34,500 before the variants; 96,138 with the four variants and
-the final recipe's blind chain (builder's read, 2026-12-23).
+the final recipe's blind chain (builder's read, 2026-12-22).
