@@ -35,7 +35,8 @@
 #   mean_<V>, _p2    core_job.sh mean over the seeds   blend_<V>   fusion_job.sh STEPS=blend, every
 #   source (each seed, the mean), the FINAL ridge (read only)    entries_<V>   finalboard_job.sh
 #   entries: recipe v2, model alone and blend, per source    collect_<V>   finalboard_job.sh collects
-#   blend/entries/collect again as *_c2 (finished work is skipped)
+#   blend again as blend_<V>_c2 only if the collect failed (afternotok); entries and collect again
+#   as *_c2 afterany (a collected entry is skipped)
 # The ridge (final/board/cores_late/_ridge), the class-average control and the board (4) baselines
 # are read in place, never refitted or written. No job needs the network: every pip call is
 # --no-index. train.sh's self-resubmission is switched off (ONION_RETRY_OF), because a resubmitted
@@ -209,7 +210,7 @@ variant() {  # variant <variant> <seeds csv>
   bl=$(q t434_h_blend_$V $NT 4 $bh:00:00 16000M "$arr" "afterany:$mn:$mn2" "$LG" "$fenv" "blend of every source of $V with the final ridge, model share $WEIGHT, mean-matched" "$bcmd")
   en=$(q t434_h_entries_$V $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "validation board of $V: recipe v2, model alone and blend, each seed and the seed mean" "$ecmd")
   co=$(q t434_h_collect_$V 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "board files of $V -> board/$V/BOARDS.tsv" "$ccmd")
-  bl=$(q t434_h_blend_${V}_c2 $NT 4 $bh:00:00 16000M "$arr" "afterany:$co" "$LG" "$fenv" "second chain: blend (finished work is skipped)" "$bcmd")
+  bl=$(q t434_h_blend_${V}_c2 $NT 4 $bh:00:00 16000M "$arr" "afternotok:$co" "$LG" "$fenv" "second chain, only if the collect failed: blend (finished work is skipped)" "$bcmd")
   en=$(q t434_h_entries_${V}_c2 $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "second chain: entries (a scored track is skipped)" "$ecmd")
   q t434_h_collect_${V}_c2 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "second chain: board files of $V" "$ccmd" >/dev/null
 }

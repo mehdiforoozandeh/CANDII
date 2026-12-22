@@ -401,6 +401,7 @@ slurm/t434/ext_new_nibi.sh
 slurm/t434/fill_named.sh
 slurm/t434/finalboard_job.sh
 slurm/t434/fusion_job.sh
+slurm/t434/holiday_clean.sh
 slurm/t434/holiday_smoke.sh
 slurm/t434/icc_dist_job.sh
 slurm/t434/icc_recipe_job.sh
