@@ -11,7 +11,7 @@
 # Limits (decimal TB; files in thousands):
 #   fir   /scratch quota 19 TiB = 20.89 TB, 1,000K files: hold at 19.5 TB or 975K files, release below 19.0 TB and 960K
 #   nibi  PI soft quota 20 TB: hold at 19.3 TB, release below 18.8 TB (files: same as fir)
-# Held jobs are only pending jobs named epi4d_*, cromwell_* (the redo) and t434_* (miniCANDI; PI 2026-12-22);
+# Held jobs are only pending jobs named epi4d_*, cromwell_* (the redo) and t434_* (miniCANDI; PI 2026-12-22; backstop at 985K, never released here);
 # running jobs are never touched. Every action goes to $LOG.
 set -u
 CL=${CLUSTER:?fir or nibi}
@@ -64,12 +64,15 @@ done
 # 3. hold or release our pending jobs
 over=$(python3 -c "print(int($tb >= $HOLD_TB or $kf >= 975))")
 under=$(python3 -c "print(int($tb < $REL_TB and $kf < 960))")
-ids() { squeue -u $USER -h -t "$1" -o '%i %j' | awk '$2 ~ /^(epi4d_|cromwell_|t434_)/ && $2 != "epi4d_space_guard" && $2 != "epi4d_enc_driver" {print $1}'; }
+# t434_* (miniCANDI) has its own guard (holds at 975K, releases below 950K): this one holds t434_*
+# only as a backstop at 985K files and never releases them
+T434=$(python3 -c "print(int($kf >= 985))")
+ids() { squeue -u $USER -h -t "$1" -o '%i %j' | awk -v t=$T434 '($2 ~ /^(epi4d_|cromwell_)/ || (t == 1 && $2 ~ /^t434_/)) && $2 != "epi4d_space_guard" && $2 != "epi4d_enc_driver" {print $1}'; }
 if [ "$over" = 1 ]; then
   j=$(ids PENDING); [ -n "$j" ] && scontrol hold $j && say "OVER LIMIT: held $(echo $j | wc -w) pending jobs"
   touch $S/epi4d_build/GUARD_OVER
 elif [ "$under" = 1 ]; then
-  j=$(squeue -u $USER -h -t PENDING -o '%i %j %r' | awk '$3 ~ /JobHeldUser/ && $2 ~ /^(epi4d_|cromwell_|t434_)/ {print $1}')
+  j=$(squeue -u $USER -h -t PENDING -o '%i %j %r' | awk '$3 ~ /JobHeldUser/ && $2 ~ /^(epi4d_|cromwell_)/ {print $1}')
   [ -n "$j" ] && scontrol release $j && say "under limit: released $(echo $j | wc -w) jobs"
   rm -f $S/epi4d_build/GUARD_OVER
 fi
