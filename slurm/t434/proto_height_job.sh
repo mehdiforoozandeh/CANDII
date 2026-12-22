@@ -94,6 +94,10 @@ case "$MODE" in
       [ "$try" = 3 ] || sleep 90
     done
     [ "$ok" = 1 ] || { echo "core predict failed 3 times" >&2; exit 1; } ;;
+  ckptstat)
+    RUNS=${2:?runs a,b,c}; OUT=${3:?out tsv}
+    torch_env "$BASEKIT"
+    python "$R/code/proto_height.py" ckptstat --kit "$BASEKIT" --runs "$RUNS" --out "$OUT" ;;
   corestat)
     TRACKS=${2:?tracks}; PER=${3:?per}; SRC=${4:?sources}; OUT=${5:?out dir}
     scorer_env

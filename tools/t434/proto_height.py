@@ -44,7 +44,7 @@ TS_COLS = ("measurement_id", "eic_track", "in_eic", "cell", "assay", "assay_clas
 CS_COLS = ("track", "measurement_id", "in_eic", "cell", "assay", "assay_class", "run_type", "lab",
            "tags", "tags_cap", "extsize", "source", "n", "mu_mean", "y_mean", "ratio_mean",
            "ratio_at_true_top1", "ratio_top1", "ratio_top01", "ratio_at_true_top01", "r_count",
-           "v_top1", "v_max", "yv_top1", "yv_max", "frac_y_zero", "n_size_median",
+           "calib_pred_top1", "calib_pred_top01", "calib_pred_top10", "v_top1", "v_max", "yv_top1", "yv_max", "frac_y_zero", "n_size_median",
            "sig_n", "sig_x_mean", "sig_y_mean", "sig_ratio_mean", "sig_ratio_top1", "sig_x_max",
            "sig_y_max", "sig_r", "sig_mse", "sig_var_y", "nocap_ratio_mean", "nocap_ratio_top1",
            "nocap_mse", "nocap_r")
@@ -265,6 +265,9 @@ def cmd_corestat(a) -> int:
                  "ratio_at_true_top01": float(mu[:n][ytop01[:n]].mean() / yc[:n][ytop01[:n]].mean()),
                  "ratio_top1": top_mean(mu, 0.01) / top_mean(yc, 0.01),
                  "ratio_top01": top_mean(mu, 0.001) / top_mean(yc, 0.001),
+                 **{f"calib_pred_{nm}": float(mu[:n][sel].mean() / max(yc[:n][sel].mean(), 1e-12))
+                    for nm, fr in (("top1", 0.01), ("top01", 0.001), ("top10", 0.1))
+                    for sel in [mu[:n] >= np.partition(mu[:n], n - max(1, int(n * fr)))[n - max(1, int(n * fr))]]},
                  "r_count": _pearson(mu[:n], yc[:n]), "v_top1": top_mean(v, 0.01),
                  "v_max": float(v.max()), "yv_top1": top_mean(yv, 0.01), "yv_max": float(yv.max()),
                  "frac_y_zero": float((yc == 0).mean()), "n_size_median": float(np.median(nsz))}
@@ -288,6 +291,25 @@ def cmd_corestat(a) -> int:
             log(f"{track} {sname}: count mean ratio {d['ratio_mean']:.3f} top1 {d['ratio_top1']:.3f} "
                 f"signal top1 {d.get('sig_ratio_top1', float('nan')):.3f}")
         write_tsv(out, CS_COLS, rows)
+    return 0
+
+
+def cmd_ckptstat(a) -> int:
+    """The Pearson statistics l_a and r_a (per track) and the head's track bias of each run."""
+    import torch
+    sys.path.insert(0, str(Path(a.kit) / "tools"))
+    from minicandi import contract as K
+    rows = []
+    for run in a.runs.split(","):
+        sd = torch.load(Path(run) / "ckpt.pt", map_location="cpu", weights_only=False)
+        sd = sd.get("model", sd.get("state_dict", sd))
+        lam = next(v for k, v in sd.items() if k.endswith("transform.lam"))
+        r = next(v for k, v in sd.items() if k.endswith("transform.r"))
+        tb = next(v for k, v in sd.items() if k.endswith("nb.track_bias"))
+        for i, t in enumerate(K.TRACKS):
+            rows.append({"run": run, "track": t, "lam": float(lam[i]), "r": float(r[i]),
+                         "bias_eta": float(tb[i, 0]), "bias_logn": float(tb[i, 1])})
+    write_tsv(a.out, ("run", "track", "lam", "r", "bias_eta", "bias_logn"), rows)
     return 0
 
 
@@ -316,6 +338,11 @@ def main(argv=None) -> int:
     s.add_argument("--chroms", default=",".join(CHROMS))
     s.add_argument("--out", required=True)
     s.set_defaults(f=cmd_corestat)
+    s = sub.add_parser("ckptstat")
+    s.add_argument("--kit", required=True)
+    s.add_argument("--runs", required=True)
+    s.add_argument("--out", required=True)
+    s.set_defaults(f=cmd_ckptstat)
     a = p.parse_args(argv)
     return a.f(a)
 
