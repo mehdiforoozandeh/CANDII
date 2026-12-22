@@ -1,0 +1,5 @@
+source	members
+old_s0	base_mm_nd_trainonly/seed0
+old_s1	base_mm_nd_trainonly/seed1
+old_s2	base_mm_nd_trainonly/seed2
+old_ens3	base_mm_nd_trainonly/seed0,base_mm_nd_trainonly/seed1,base_mm_nd_trainonly/seed2
