@@ -107,7 +107,7 @@ case "$MODE" in
     torch_env "$BASEKIT"
     python "$R/code/proto_height.py" ckptstat --kit "$BASEKIT" --runs "$RUNS" --out "$OUT" ;;
   corestat)
-    TRACKS=${2:?tracks}; PER=${3:?per}; SRC=${4:?sources}; OUT=${5:?out dir}
+    TRACKS=${2:?tracks}; PER=${3:?per}; SRC=${4:?sources}; OUT=${5:?out dir}; CHROMS=${6:-$CHROMS}
     scorer_env
     mkdir -p "$OUT"
     python "$R/code/proto_height.py" corestat --tracks "$TRACKS" --task-id "$TASK" --per "$PER" \
