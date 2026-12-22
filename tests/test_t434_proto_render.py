@@ -151,3 +151,37 @@ def test_pc_alpha_recovers_the_cell_code_from_the_cells_own_assays():
     pred = mu + alpha @ (V.T @ (La[:n_cells] - mu))
     assert np.corrcoef(pred - mu, La[n_cells] - mu)[0, 1] > 0.99
     assert P.pc_alpha(V, cells, [])[1] == 0                  # no own assay: alpha 0, the mean
+
+
+def test_expected_fast_is_the_renderers_expectation_within_the_rounding():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    from onion_eval import signal_from_counts as SF
+    rng = np.random.default_rng(5)
+    mu = np.exp(rng.uniform(np.log(0.05), np.log(300), 400))
+    lam = np.exp(rng.uniform(np.log(0.5), np.log(20), 400))
+    size = np.exp(rng.uniform(np.log(0.1), np.log(5), 400))
+    fast, n_unique = P.expected_fast(SF, mu, size, lam)
+    exact = SF.nb_expected_neglog10p(mu, size, 1.0, lam)
+    assert n_unique <= 400
+    assert np.max(np.abs(fast - exact) / np.maximum(exact, 0.05)) < 0.02
+    # the expectation is never below the plug-in score by more than the floor() step allows,
+    # and is above it where the count is uncertain (Jensen)
+    assert np.mean(exact) > np.mean(SF.plug_in_neglog10p(mu, 1.0, lam))
+
+
+def test_lam_and_mu_reproduces_render():
+    from tools.t434 import recipe as RC
+    Sg, _ = RC.sfc()
+    rng = np.random.default_rng(6)
+    v = rng.gamma(0.5, 2.0, 3000)
+    n = np.full(3000, 0.3)
+    ctl = rng.gamma(2.0, 0.5, 3000)
+    avg = rng.gamma(2.0, 4.0, 3000)
+    for proc in (RC.Processing("single", 3e7, 200.0, True, 36.0, 3e7, "mixed", 4e7),
+                 RC.Processing("paired", 6e7, 180.0, True, 100.0, None, "predicted", 4e7),
+                 RC.Processing("single", 5e7, 150.0, False, 36.0, None, "none", None)):
+        mu, lam = P.lam_and_mu(Sg, v, n, ctl, proc, avg)
+        mine = Sg.plug_in_neglog10p(mu, 1.0, lam).astype(np.float32)
+        assert np.array_equal(mine, RC.render(v, n, ctl, proc, np.inf, avg))

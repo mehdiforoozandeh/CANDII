@@ -32,8 +32,9 @@ Written 2026-12-22, before the first job of this follow-up was submitted.
 
 Each is rendered for the model alone and for the blend with the 5-neighbor ridge at model share
 0.25 (the blended core keeps the model's size). The `expectation` is computed with the renderer's
-own function `nb_expected_neglog10p` on mu, lambda and size rounded to 1 %, 1 % and 5 % steps on
-the log scale; the job logs the error against the exact function on a sample.
+own function `nb_expected_neglog10p` on mu, lambda and size rounded to 0.5 %, 0.5 % and 1 % steps
+on the log scale (tightened from 1 %, 1 %, 5 % before any job ran, because a unit test showed an
+error of 6 % at the coarser steps); the job logs the error against the exact function on a sample.
 
 ## Reading rule
 

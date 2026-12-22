@@ -59,6 +59,13 @@ case "$MODE" in
       --stores "$R/cores,$F/cores" --run final_mm_nd_trainonly --seeds 0,1,2 --tables "$TABLES" \
       --truth-cache "$TC" --avg-ctl "$AVGCTL" --ridge "$RIDGE" --ridge3 "$R/ridge3" --pc3 "$R/pc3" \
       --average "$AVERAGE" --pavg-root "$PEF/pavg" --refs "$R/refs.tsv" --chroms "$CHROMS" --out "$OUT" ;;
+  modes)
+    OUT=${2:?out dir}
+    scorer_env
+    mkdir -p "$OUT"
+    python "$R/code/proto_render.py" modes --targets "$TARGETS" --task-id "$TASK" \
+      --stores "$R/cores,$F/cores" --run final_mm_nd_trainonly --tables "$TABLES" \
+      --truth-cache "$TC" --avg-ctl "$AVGCTL" --ridge "$RIDGE" --chroms "$CHROMS" --out "$OUT" ;;
   pc3)   # array task i: cross-cell mean plus 3 principal directions of target i -> $R/pc3
     scorer_env
     python "$R/code/proto_render.py" pc3 --targets "$TARGETS" --task-id "$TASK" --tables "$TABLES" \
@@ -112,6 +119,6 @@ case "$MODE" in
           --pavg-root "$PEF/pavg" --refs "$R/refs.tsv" --chroms "$CHROMS" --out "$OUT" ;;
       *) echo "kind must be fold or expo" >&2; exit 2 ;;
     esac ;;
-  *) echo "mode must be refs, score, pc3, ridge3, traincore or train" >&2; exit 2 ;;
+  *) echo "mode must be refs, score, modes, pc3, ridge3, traincore or train" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"

@@ -46,6 +46,12 @@ reaches; 3q = 3 x the median over those tracks of their 99.99th percentile.
         --average H5 --pavg-root P --refs refs.tsv --out DIR [--chroms chr1,chr8,chr21]
         One validation target. A seed's core is read from the first store that holds a finished
         file. Writes DIR/<track>.tsv.
+    python -m tools.t434.proto_render modes --targets T --task-id i --stores S1,S2 --run RUN
+        --tables TB --truth-cache C --avg-ctl H5 --ridge RIDGE --out DIR
+        One validation target, every rendering variant of
+        cruxvault/results/t434/next/proto_render/PREREG_MODES.md, for each seed and the 3-seed
+        mean, model alone and in the blend with the stored ridge. The `v2` rows also hold the
+        count-space ratios against the experiment's own count table. Writes DIR/<track>.tsv.
     python -m tools.t434.proto_render train --libs L --task-id i [--per n] --sources name=DIR,...
         --tables TB --avg-ctl H5 --truth-roots C1,C2 [--ridge RIDGE] --pavg-root P --refs refs.tsv
         --out DIR [--chroms chr1,chr8,chr21]
@@ -489,6 +495,194 @@ def cmd_score(a) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------- rendering modes
+MODE_COLS = ("track", "cell", "assay", "assay_class", "run_type", "tags", "recorded_tags", "chroms",
+             "source", "blend", "variant", *SUM_KEYS, "x_top", "x_max", "y_top", "y_max",
+             "cnt_ratio_mean", "cnt_ratio_top1", "cnt_calib_top1", "cnt_r", "size_median",
+             "size_min", "size_max", "n_unique", "exp_err_max", "seconds")
+Q_STEPS = (0.005, 0.005, 0.01)         # log steps of mu, lambda, size in `expected_fast`
+
+
+def lam_and_mu(Sg, v, n, ctl_v, proc, avg_ctl):
+    """(mu, lambda) of `tools.t434.recipe.render` at `proc`: its own arithmetic, restated because
+    render returns the score only. `cmd_modes` holds the plug-in score of these two equal to
+    render's output, bin for bin."""
+    import numpy as np
+    from tools.t434 import recipe as RC
+    mu = RC.counts(v, n, proc) + RC.EPS
+    if proc.control == "none":
+        return mu, Sg.macs2_lambda(lambda_bg=proc.frag_len * proc.tags / Sg.MACS2_GSIZE_HS,
+                                   treat_pileup=mu)
+    ct = float(proc.control_tags or RC.FAIR_DEPTH)
+    ctl = np.asarray(ctl_v, np.float64) * ct * RC.AVG_EXT / RC.G_BP
+    if proc.control == "mixed":
+        ctl = 0.5 * (ctl + np.asarray(avg_ctl, np.float64) * (ct / RC.FAIR_DEPTH))
+    lam = Sg.macs2_lambda(lambda_bg=proc.frag_len * proc.tags / Sg.MACS2_GSIZE_HS,
+                          control_pileup=ctl * (proc.frag_len / RC.AVG_EXT),
+                          ratio_treat2control=proc.tags / ct)
+    return mu, lam
+
+
+def expected_fast(Sg, mu, size, lam, steps=Q_STEPS) -> tuple:
+    """(E over k ~ NB(size, mu) of -log10 P(Poisson(lam) > k), number of distinct triples): the
+    renderer's `nb_expected_neglog10p` on mu, lam and size rounded on the log scale to `steps`,
+    computed once per distinct triple."""
+    import numpy as np
+    codes = []
+    for x, st in zip((mu, lam, size), steps):
+        codes.append(np.round(np.log(np.asarray(x, np.float64)) / st).astype(np.int64))
+    lo = [int(c.min()) for c in codes]
+    span = [int(c.max()) - l + 1 for c, l in zip(codes, lo)]
+    key = ((codes[0] - lo[0]) * span[1] + (codes[1] - lo[1])) * span[2] + (codes[2] - lo[2])
+    uniq, inv = np.unique(key, return_inverse=True)
+    c2 = uniq % span[2]
+    c1 = (uniq // span[2]) % span[1]
+    c0 = uniq // (span[2] * span[1])
+    q = [np.exp((c + l) * st) for c, l, st in zip((c0, c1, c2), lo, steps)]
+    val = Sg.nb_expected_neglog10p(q[0], q[2], 1.0, q[1])
+    return val[inv], int(uniq.size)
+
+
+def cmd_modes(a) -> int:
+    import dataclasses
+    import h5py
+    import numpy as np
+    from tools.t406 import common as C
+    from tools.t434 import fusion as FU
+    from tools.t434 import proxy as PX
+    from tools.t434 import recipe as RC
+    trow = read_tsv(a.targets)[a.task_id]
+    tgt = trow["track"]
+    out = Path(a.out) / f"{tgt}.tsv"
+    if out.is_file():
+        log(f"skip: {out} exists")
+        return 0
+    Sg, src_label = RC.sfc()
+    chroms = a.chroms.split(",")
+    row = RC.target_row_by_id(a.tables, trow["measurement_id"])
+    full = next(r for r in read_tsv(Path(a.tables) / "measurements.tsv")
+                if r["measurement_id"] == trow["measurement_id"])
+    if full["in_eic"] != "val":
+        raise SystemExit(f"{tgt}: role {full['in_eic']} is refused")
+    cls = row["assay_class"]
+    rec = RC.processing_for(row, "recorded")
+    proc = RC.apply_tag_cap(rec, cls)
+    chip = proc.control != "none"
+    procs = {"v2": proc, "nocap": rec, "nodedup": dataclasses.replace(proc, dedup=False)}
+    if chip:
+        procs["ctl_pred"] = dataclasses.replace(proc, control="predicted")
+        procs["ctl_none"] = dataclasses.replace(proc, control="none")
+    try:
+        procs["corrected"] = RC.apply_tag_cap(RC.processing_for(row, "corrected"), cls)
+    except (KeyError, ValueError, TypeError) as e:
+        log(f"{tgt}: no corrected processing ({e})")
+    cell = row.get("cell", "") or trow.get("cell", "")
+    members = {}
+    for k in a.seeds.split(","):
+        for st in a.stores.split(","):
+            try:
+                members[f"seed{k}"] = RC.load_core(Path(st) / a.run / f"seed{k}" / "val" / f"{tgt}.h5",
+                                                   chroms)[1]
+                break
+            except (FileNotFoundError, KeyError, OSError):
+                continue
+        else:
+            raise SystemExit(f"{tgt}: no finished core of seed{k}")
+    sources = dict(members)
+    sources["ens"] = S.pool(list(members.values()))
+    d = FU.target_d(dict(row, track=tgt))
+    ridge = xcell_core(Path(a.ridge) / "pred" / "full" / "counts" / f"{tgt}.h5", sources["ens"], d,
+                       chroms)
+    avg = h5py.File(a.avg_ctl, "r") if chip else None
+    avg_ctl = {c: RC._avg_ctl(avg, c, cell) for c in chroms}
+    bl = C.blacklist()
+    truth = C.load_truth(a.truth_cache, tgt)
+    truth = {c: truth[c] for c in chroms}
+    lens = scorer_lengths(sources["ens"], truth, bl, chroms)
+    y = cut(truth, lens, chroms)
+    top = y >= PX.top1_threshold(y)
+    with h5py.File(full["counts_path"][3:], "r") as f:
+        yc = scored({c: f[c][:] for c in chroms}, bl, lens, chroms)
+    meta = {"track": tgt, "cell": cell, "assay": row["assay"], "assay_class": cls,
+            "run_type": proc.run_type, "tags": proc.tags, "recorded_tags": rec.tags,
+            "chroms": ",".join(chroms), "y_top": S.height(y), "y_max": float(y.max())}
+    rows, kept = [], {}
+
+    def add(sname, bname, vname, x, t0, **extra):
+        acc = dict.fromkeys(SUM_KEYS, 0.0)
+        PX.add_sums(acc, x, y, top)
+        rows.append({**meta, "source": sname, "blend": bname, "variant": vname,
+                     **{k: repr(acc[k]) for k in SUM_KEYS}, "x_top": S.height(x),
+                     "x_max": float(x.max()), "seconds": round(time.time() - t0, 1), **extra})
+        log(f"{tgt}: {sname} {bname} {vname} x_top {rows[-1]['x_top']:.3f} ({rows[-1]['seconds']} s)")
+
+    def expectation(core, pr, pois=False):
+        parts, nu, err = {}, 0, 0.0
+        for c in chroms:
+            v, n, ctl = core[c]
+            mu, lam = lam_and_mu(Sg, v, n, ctl, pr, avg_ctl[c])
+            size = (np.full(mu.shape, 1e4) if pois
+                    else np.clip(np.asarray(n, np.float64), 1e-3, 1e4))
+            parts[c], k = expected_fast(Sg, mu, size, lam)
+            nu += k
+            if c == chroms[-1]:                    # error of the rounding on a sample
+                idx = np.argsort(mu)[np.linspace(0, mu.size - 1, 3000).astype(int)]
+                exact = Sg.nb_expected_neglog10p(mu[idx], size[idx], 1.0, lam[idx])
+                err = float(np.max(np.abs(exact - parts[c][idx]) / np.maximum(exact, 0.05)))
+        return scored(parts, bl, lens, chroms), nu, err
+
+    for sname, core0 in sources.items():
+        for bname in ("none", "ridge5"):
+            core = core0 if bname == "none" else blended(core0, ridge, WEIGHT, chroms)[0]
+            t0 = time.time()
+            x = render_x(core, proc, avg_ctl, bl, lens, chroms)
+            if sname == "ens" and bname == "none":      # the restated arithmetic equals render's
+                c = chroms[-1]
+                mu, lam = lam_and_mu(Sg, *core[c], proc, avg_ctl[c])
+                mine = Sg.plug_in_neglog10p(mu, 1.0, lam).astype(np.float32)
+                if not np.array_equal(mine, RC.render(*core[c], proc, math.inf, avg_ctl[c])):
+                    raise SystemExit(f"{tgt}: lam_and_mu does not reproduce render")
+            mu_c = scored({c: RC.counts(core[c][0], core[c][1], rec) for c in chroms}, bl, lens,
+                          chroms)
+            nn = mu_c.size
+            k1 = max(1, nn // 100)
+            sel = mu_c >= np.partition(mu_c, nn - k1)[nn - k1]
+            sz = np.concatenate([np.asarray(core[c][1], np.float64) for c in chroms])
+            add(sname, bname, "v2", x, t0, cnt_ratio_mean=float(mu_c.mean() / yc.mean()),
+                cnt_ratio_top1=S.height(mu_c) / S.height(yc),
+                cnt_calib_top1=float(mu_c[sel].mean() / max(yc[sel].mean(), 1e-12)),
+                cnt_r=float(np.corrcoef(mu_c, yc)[0, 1]), size_median=float(np.median(sz)),
+                size_min=float(sz.min()), size_max=float(sz.max()))
+            if sname != "ens":
+                kept[(sname, bname, "v2")] = x.astype(np.float32)
+            for vname, pr in procs.items():
+                if vname == "v2":
+                    continue
+                t0 = time.time()
+                add(sname, bname, vname, render_x(core, pr, avg_ctl, bl, lens, chroms), t0)
+            t0 = time.time()
+            xe, nu, err = expectation(core, proc)
+            add(sname, bname, "exp", xe, t0, n_unique=nu, exp_err_max=err)
+            if sname != "ens":
+                kept[(sname, bname, "exp")] = xe.astype(np.float32)
+            else:
+                t0 = time.time()
+                xe, nu, err = expectation(core, proc, pois=True)
+                add(sname, bname, "exp_pois", xe, t0, n_unique=nu, exp_err_max=err)
+                t0 = time.time()
+                xe, nu, err = expectation(core, rec)
+                add(sname, bname, "nocap_exp", xe, t0, n_unique=nu, exp_err_max=err)
+            del xe
+    for bname in ("none", "ridge5"):
+        for vname, name in (("v2", "seedmean"), ("exp", "seedmean_exp")):
+            t0 = time.time()
+            xs = [kept[(k, bname, vname)] for k in members]
+            add("ens", bname, name, np.mean(xs, axis=0, dtype=np.float64), t0)
+    write_tsv(out, MODE_COLS, rows)
+    log(f"wrote {out}: {len(rows)} rows (conversion: {src_label})")
+    return 0
+
+
 def cmd_train(a) -> int:
     import json
     import h5py
@@ -566,6 +760,13 @@ def main(argv=None) -> int:
     p.add_argument("--chroms", default=",".join(CHROMS))
     p.add_argument("--k", type=int, default=3)
     p.set_defaults(fn=cmd_pc3)
+    p = sub.add_parser("modes")
+    for k in ("targets", "stores", "run", "tables", "truth-cache", "avg-ctl", "ridge", "out"):
+        p.add_argument(f"--{k}", required=True)
+    p.add_argument("--task-id", type=int, required=True)
+    p.add_argument("--seeds", default="0,1,2")
+    p.add_argument("--chroms", default=",".join(CHROMS))
+    p.set_defaults(fn=cmd_modes)
     for name, fn in (("score", cmd_score), ("train", cmd_train)):
         p = sub.add_parser(name)
         p.add_argument("--task-id", type=int, required=True)
