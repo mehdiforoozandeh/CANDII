@@ -138,7 +138,7 @@ def test_run_goes_to_the_cluster_only_once_registered_and_pushed(box):
         + "".join(f"t434_final_tv_s{s}\tfir\t{70 + s}\t\t8\t16:00:00\t128\t2026-12-21T20:00:00Z\n" for s in range(3)))
     register(box)
     p = run(box, "run")
-    assert p.returncode == 1, p.stdout + p.stderr           # the stub ssh answers nothing
-    assert "training t434_final_tv_s0 (70)" in p.stderr
-    assert box["log"].read_text().startswith("ssh -o BatchMode=yes fir sacct -j 70 ")
+    assert p.returncode == 0, p.stdout + p.stderr           # the stub ssh answers nothing
+    assert "PENDING training seed 0" in p.stdout            # a seed counts by DONE in its run folder
+    assert box["log"].read_text().startswith("ssh -o BatchMode=yes fir test -s ")
     assert not (box["repo"] / "cruxvault/results/t434/blind2/JOBS.tsv").exists()

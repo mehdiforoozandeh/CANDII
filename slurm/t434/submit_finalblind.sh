@@ -95,23 +95,24 @@ case "$MODE" in
     exit 0 ;;
   status) exec bash "$D/runall.sh" --status ;;
   run) ;;
-  *) die "usage: submit_finalblind.sh [plan|run|status]" ;;
+  stage) STAGE_ONLY=1 ;;   # D300: only the steps that read no blind data and need no look:
+                           # the ridge and the blind Average on Fir (training rows only), the
+                           # training tables' metadata, the finished checkpoints and the kit on Nibi
+  *) die "usage: submit_finalblind.sh [plan|stage|run|status]" ;;
 esac
+STAGE_ONLY=${STAGE_ONLY:-0}
+if [ "$STAGE_ONLY" = 0 ]; then
 
 # The refusal comes first: before any ssh, any sbatch and any transfer.
 order_check >&2 || die "the blind looks are not registered (cruxvault/results/t434/final/BLIND_REGISTRATION.md section 5); nothing was done"
 
-# 1 training
+# 1 training: a seed is finished when its run folder holds DONE and ckpt.pt (a seed can end in a
+# resume job, so the job state of the first submission does not decide; D299, D300)
 for s in 0 1 2; do
-  id=$(jobid "$TRAIN_LEDGER" t434_final_tv_s${s}_r1)   # the retry after the smoke fix, if recorded
-  [ -n "$id" ] || id=$(jobid "$TRAIN_LEDGER" t434_final_tv_s$s)
-  [ -n "$id" ] || { echo "STOP: t434_final_tv_s$s is not in $TRAIN_LEDGER" >&2; exit 1; }
-  st=$(state "$id")
-  if live "$st"; then echo "PENDING training t434_final_tv_s$s ($id: $st)"; exit 0; fi
-  [ "$st" = "COMPLETED " ] || { echo "STOP: training t434_final_tv_s$s ($id) is '$st'" >&2; exit 1; }
   remote fir "test -s $TV_FIR/seed$s/ckpt.pt && test -e $TV_FIR/seed$s/DONE" \
-    || { echo "STOP: fir:$TV_FIR/seed$s has no ckpt.pt or DONE" >&2; exit 1; }
+    || { echo "PENDING training seed $s: fir:$TV_FIR/seed$s has no DONE yet (jobs t434_final_tv_s${s}_r*: $TRAIN_LEDGER)"; exit 0; }
 done
+fi   # STAGE_ONLY
 remote fir "test -s $KIT_FIR/slurm/t406/final_job.sh && test -s $TABLES/measurements.tsv && test -s $CFG_TV" \
   || { echo "STOP: fir kit $KIT_FIR, $TABLES or $CFG_TV is missing" >&2; exit 1; }
 
@@ -132,8 +133,8 @@ fi
 id=$(jobid "$LEDGER" t434_b2_avg_blind)
 if [ -n "$id" ]; then
   st=$(state "$id")
-  if live "$st"; then echo "PENDING blind Average ($id: $st)"; exit 0; fi
-  remote fir "test -s $BAVG && test -s $BAVG.digest.json" || { echo "STOP: blind Average job $id ended '$st' without $BAVG" >&2; exit 1; }
+  if live "$st"; then echo "PENDING blind Average ($id: $st)"; [ "$STAGE_ONLY" = 1 ] || exit 0; fi
+  live "$st" || remote fir "test -s $BAVG && test -s $BAVG.digest.json" || { echo "STOP: blind Average job $id ended '$st' without $BAVG" >&2; exit 1; }
 fi
 
 # 4 the training tables' two metadata files on Nibi (never a dataset)
@@ -151,5 +152,22 @@ for f in covariates.json measurements.tsv; do
   fi
 done
 
+if [ "$STAGE_ONLY" = 1 ]; then
+  # finished train-plus-validation checkpoints -> Nibi (models, never a dataset), as runall.sh P2
+  TVN=/project/def-maxwl/mforooz/ONION/runs_t434/$TVNAME
+  for s in 0 1 2; do
+    remote fir "test -e $TV_FIR/seed$s/DONE" || { echo "seed $s: training not finished; not staged"; continue; }
+    a=$(remote fir "md5sum $TV_FIR/seed$s/ckpt.pt" | awk '{print $1}')
+    b=$(remote nibi "md5sum $TVN/seed$s/ckpt.pt 2>/dev/null" | awk '{print $1}' || true)
+    if [ "$a" != "$b" ]; then
+      t=$(mktemp -d); rsync -a -e 'ssh -o BatchMode=yes' "fir:$TV_FIR/seed$s/ckpt.pt" "fir:$TV_FIR/seed$s/run.json" "fir:$TV_FIR/seed$s/DONE" "$t/"
+      remote nibi "mkdir -p $TVN/seed$s" >/dev/null; rsync -a -e 'ssh -o BatchMode=yes' "$t/" "nibi:$TVN/seed$s/"; rm -rf "$t"
+      b=$(remote nibi "md5sum $TVN/seed$s/ckpt.pt" | awk '{print $1}')
+    fi
+    [ "$a" = "$b" ] && echo "seed $s checkpoint on Nibi (md5 $a)" || { echo "STOP: ckpt seed $s md5 differs" >&2; exit 1; }
+  done
+  echo "stage: done. Not staged: the Nibi kit $KITID (pushed by run), the transfers of the ridge and the blind Average (they follow their jobs), every job that needs a look."
+  exit 0
+fi
 # 5 the chain
 exec bash "$D/runall.sh"
