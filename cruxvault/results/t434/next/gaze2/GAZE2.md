@@ -37,32 +37,40 @@ The four variants already queued (peak weighting, linear cross-assay skip, coars
 multi-scale inputs, extra baseline seeds) are not in the table. "Composes" means with those three
 changes. No variant needs a GPU: one baseline training took 3.7 h of wall time on CPU
 (`log.jsonl`, `wall_seconds` 13,487 at 160,000 windows), so a variant that costs 4 to 16 times
-more per window still fits a CPU job. A GPU only shortens variant 2.
+more per window still fits a CPU job. A GPU only shortens variant 1.
+
+No lead of this session has strong evidence. The order below weighs (1) how secure the
+observation is, (2) whether the change was ever trained, (3) the risk of the run.
 
 | rank | name (mine) | the one change | observation that motivates it | expected effect, and board | effort; laptop tonight? | risk for an unattended run | composes | GPU |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Blind-regime masks | Training mask: in half of the windows the visible set is 1 or 2 assays of the cell (DNase-seq first), through the existing `mask_scheme: profile` (`mask_profile`, `mask_profile_prob`). Config only. | Conjecture 1: 43 of 51 blind targets have at most 3 input assays (median 1); validation has a median of 11 and no target below 2. | **Guess**: better blind boards (both); a tie on validation. It cannot be judged on the validation board as it is: see follow-up F1. | 1 to 2 h (two configs, the existing test of the profile scheme). Yes. | Low. The code path exists (crux t407). Check that a profile with 1 input passes `check_config`. | Yes | No |
-| 2 | Long context | `context_bins` 4096 (102 kb) with `n_levels` 5, both existing config keys; same parameter budget. | Conjecture 3: the gap of the model to the ridge doubles from 25 bp to 5 to 25 kb on long-domain marks; at 100 kb blocks the ceiling is 0.999 and the model reaches r 0.875. 33 of 51 blind targets are broad histone marks. | **Guess**: better broad marks on all four boards, most on the blind boards. | 2 to 3 h (configs, forward and backward test at L = 4096, the prediction tiling). Yes. | Medium. 4 times the memory and time per window; never trained at this length. Queue it with `batch_size` 2 and the same `windows_seen`, and a second copy at `context_bins` 2048. | Yes; it is the natural partner of the coarse loss | Optional |
+| 1 | Long context | `context_bins` 4096 (102 kb) with `n_levels` 5, both existing config keys; same parameter budget. | Conjecture 3: at 100 kb blocks the ceiling is 0.999 and the model reaches r 0.875; on long-domain marks the gap of the model to the ridge grows from +0.028 at 25 bp to +0.062 at 5 to 25 kb. 33 of 51 blind targets are broad histone marks. Never trained (`../EVIDENCE.md` A6 lists it as untested). | **Guess**: better broad marks on all four boards, most on the blind boards. | 1 to 2 h (two configs, a check of the prediction tiling at the new length). Yes. A laptop check already passed: one forward and backward step at 4096 bins and 5 levels on a synthetic batch, finite loss and gradients, 963,422 parameters at the same budget (baseline 993,615), 4 times the baseline time per window (`code/ctx_check.py`). | Medium. 4 times the memory and time per window; never trained at this length. Queue it with `batch_size` 2 at the same `windows_seen`, and a second copy at `context_bins` 2048. | Yes; it is the natural partner of the queued coarse loss | Optional |
+| 2 | Long context + coarse loss | Variant 1 with the queued coarse-loss and multi-scale-input keys. | Conjecture 3, limits: the two candidate causes of the coarse-scale error are the window and the 25 bp loss. One run with both separates "neither" from "either". | **Guess**: as variant 1. | 0.5 h after variant 1. Yes. | As variant 1. | It is a composition | Optional |
 | 3 | Core-assay specialist | Loss weight 1 on the 8 blind assays (6 core marks, DNase-seq, ATAC-seq) and the control, a small weight (0.1) on the other 27 assays, which stay as inputs. | Conjecture 2: the blend's gain on validation sits in assays that are not on the blind boards (+0.055, 24 of 24) and is +0.010 (SE 0.011) on the core marks; the model reaches 0.725 of the ceiling on core marks against 0.849 on the others. | **Guess**: better blind boards; worse validation board on the 24 other-assay experiments. | 2 to 3 h (a weight map beside `loss_assay_weight` in `losses.py` of the holiday branch, one unit test). Yes. | Low to medium. Equal assay weights gave +0.011 and -0.013 in two seeds (`../noneighbour/RESULT.md`), so 3 seeds are needed. | Yes | No |
-| 4 | Variants 1 + 3 together (the "blind-task model") | Both changes in one config. | Conjectures 1 and 2 describe one fact: the blind task is 8 assays predicted from 1 or 2 inputs. | **Guess**: the largest effect on the blind boards if either part works. | 0.5 h after 1 and 3. Yes. | As variant 3. | Yes | No |
-| 5 | Request dropout | In training, with probability 0.3, the output-side run type, read length, lab, platform, antibody and donor of a target are replaced by a learned "unknown" value; the blind request then uses "unknown" for every covariate that training does not cover. | Conjecture 4: 44 of 51 blind targets are paired-end at read length 100 or 101; the median count of training experiments with the same assay class and run type is 2; 35 targets have none from the same lab. | **Guess**: smaller height errors on the blind boards. | 3 to 4 h (`covariates.py`, the request builder of the recipe, tests). Tonight only if nothing else is built. | Medium. It changes the request path of prediction, so the scoring chain must be smoke-tested. | Yes | No |
-| 6 | Average-input dropout | In training, with probability 0.3, the cross-cell Average input of the target is hidden. | Conjecture 5: the nearest other cell type of a blind cell type has DNase-seq r 0.63 (median, corrected for track noise) against 0.88 for a validation cell type. Training cells with a close relative teach the model to trust the Average. | **Guess**: better blind boards; a small loss on validation. Max's "reference dropout 0.3" on the full CANDI was a tie (-0.004), which lowers the expectation. | 2 h. Yes. | Low. | Yes | No |
-| 7 | Larger model, longer training (GPU) | 4 times the parameters, 4 times the windows. | Look 1: no evidence for it. Train and held-out loss are equal (1.13 and 1.15), and the held-out loss fell by 0.002 in the last 25% of the steps. A 4.0 M parameter model was already a tie. | None expected. Listed because the PI offered GPUs. Use it only together with variant 2. | 0.5 h. Yes. | Low. | Yes | Yes |
+| 4 | Blind-task model | Variant 3 plus the blind input profile as training mask in half of the windows (`mask_scheme: profile`, the keys of `tools/minicandi/configs/t406/combo_w2x_ext_sparse_dropout.json`). | Conjecture 1 (on record since t406): 43 of 51 blind targets have at most 3 input assays. The mask alone was trained once on the older recipe and was a tie on the thinned validation set (-0.002 [-0.010, +0.009], one seed, crux t407). It was never combined with a loss on the blind assays only, and never scored on a blind board. | **Guess**: better blind boards if the two parts interact; the mask alone is not recommended again. | 0.5 h after variant 3 (the mask is config only and has its own test). Yes. | Low to medium. | Yes | No |
+| 5 | Average-input dropout | In training, with probability 0.3, the cross-cell Average input of the target is hidden. | Conjecture 5: the nearest other cell type of a blind cell type has DNase-seq r 0.63 (median, corrected for track noise) against 0.88 for a validation cell type. The effect of this distance on accuracy was not found on validation (p 0.33, 15 experiments), and Max's "reference dropout 0.3" on the full CANDI was a tie (-0.004). | **Guess**, weak: better blind boards; a small loss on validation. | 2 h. Yes. | Low. | Yes | No |
+| 6 | Request dropout | In training, with probability 0.3, the output-side run type, read length, lab, platform, antibody and donor of a target are replaced by a learned "unknown" value; the blind request then uses "unknown" for every covariate that training does not cover. | Conjecture 4 (on record since t406): 48 of 51 blind targets are out of the training range on read length, lab or platform. Requests with training-typical covariates were tested at prediction time and did not help; a trained "unknown" value was never tested. | **Guess**: smaller height errors on the blind boards. | 3 to 4 h (`covariates.py`, the request builder of the recipe, tests). Tonight only if nothing else is built. | Medium. It changes the request path of prediction, so the scoring chain must be smoke-tested. | Yes | No |
+| 7 | Larger model, longer training (GPU) | 4 times the parameters, 4 times the windows. | Look 1: no evidence for it. Train and held-out loss are equal (1.13 and 1.15), and the held-out loss fell by 0.002 in the last 25% of the steps. A 4.0 M parameter model was already a tie. | None expected. Listed because the PI offered GPUs. Use it only together with variant 1. | 0.5 h. Yes. | Low. | Yes | Yes |
 
-My recommendation for the queue, in priority order: variant 1 (3 seeds), variant 2 (3 seeds at
-4096, 1 seed at 2048), variant 4 (3 seeds), variant 3 (3 seeds), then 6 and 5 with 2 seeds each.
-All train-only and train-plus-validation, as the queued variants. Variant 7 only as "2 + 7".
+My recommendation for the queue, in priority order: variant 1 (3 seeds at 4096, 1 seed at
+2048), variant 2 (3 seeds), variant 3 (3 seeds), variant 4 (3 seeds), then 5 and 6 with 2 seeds
+each. All train-only and train-plus-validation, as the queued variants. Variant 7 only as
+"1 + 7".
 
-## Conjecture 1. The blind boards may test a task that the validation board does not contain: one or two input assays per target
+Two readings to add to the scoring of every holiday variant, at no training cost: (1) the
+core-mark subset of the validation board (18 experiments), beside the full mean; (2) the thinned
+validation set of t406 (`cruxvault/results/t406/sparse/`, inputs cut to the blind profile).
+Variants 3 and 4 cannot be judged without them, because the plain validation board does not
+contain the blind task.
 
-**Claim.** The validation board measures imputation in assay-rich cell types. The blind boards
-measure imputation from one or two assays. A model choice made on the validation board may
-therefore not transfer to the blind boards.
+## Conjecture 1 (on record since t406; restated with the final tables). The blind boards test imputation from one or two input assays, and the validation board does not
 
-**Evidence** (`code/meta_blind.py`, `code/avail.py`; output in `fir_metadata_output.txt`,
-`avail.tsv`; tables `eic_v1_7_acc34of34` and
-`fir:/scratch/mforooz/t434/holiday_blind/tables/eic_v1_7_acc34of34_blind_t434_cap50M/measurements.tsv`,
-metadata columns only).
+**Status.** Not new. `cruxvault/results/t406/DIAGNOSIS.md` ("Blind, descriptive") and hypothesis
+h102 hold it. I found this only after my first draft had ranked it first; the rank was changed.
+
+**Evidence, measured here** (`code/meta_blind.py`, `code/avail.py`; output in
+`fir_metadata_output.txt`, `avail.tsv`; metadata columns of
+`fir:/scratch/mforooz/t434/holiday_blind/tables/eic_v1_7_acc34of34_blind_t434_cap50M/measurements.tsv`).
 
 | quantity | validation (45 targets) | blind (51 targets) |
 |---|---|---|
@@ -73,32 +81,26 @@ metadata columns only).
 | cell types that hold the target assay: minimum / median / maximum | 3 / 11 / 34 | 4 / 21 / 37 |
 | assays on the board | 23 | 8 |
 
-Training side. Under the mask of the final config (`mask_scheme` uniform, each track hidden with
-probability p drawn from 0.2 to 0.8; `dataset.py` DEFAULTS), a simulation over the 51 training
-cell types gave the share of imputation targets with 0 / 1 visible assays of the same cell: 0.15
-/ 0.13 when cell types are drawn uniformly and 0.03 / 0.06 when tracks are drawn uniformly. The
-share with 4 or more visible assays is 0.51 to 0.76. The simulation is mine; the sampler was not
-run.
+Under the mask of the final config (`mask_scheme` uniform, each track hidden with probability
+drawn from 0.2 to 0.8), a simulation over the 51 training cell types gave the share of imputation
+targets with 0 / 1 visible assays of the same cell: 0.15 / 0.13 when cell types are drawn
+uniformly and 0.03 / 0.06 when tracks are drawn uniformly. The simulation is mine; the sampler
+was not run.
 
-Second method, from the record: the thinning test of the masking lead
-(`origin/exp/t434-lead-masking:cruxvault/results/t434/leads/masking/RESULT.md`, 21 validation
-experiments in rich cells, count correlation at 800 bp): all inputs 0.833, the core marks only
-0.814, no input 0.762. The blind regime lies between the last two. That lead trained the
-opposite mask (one hidden assay, all others visible) and found a tie; the sparse direction was
-not trained.
+**What the record already tested.** (1) Validation targets re-predicted with inputs thinned to
+the blind profile: median genome-wide correlation 0.599 to 0.556, a drop of 0.042; the
+pre-registered expectation of h102 was at least 0.08, so h102 was recorded as refuted
+(`cruxvault/results/t406/sparse/sparse_summary_val.tsv`). (2) One training with the blind profile
+as mask in half of the windows (crux t407): -0.002 [-0.010, +0.009] on the thinned validation
+set, a tie (`cruxvault/results/t406/ORCHESTRATE_PLAN_AND_LOG.md`, 2026-12-08). (3) The thinning
+test of the masking lead: count correlation at 800 bp 0.833 with all inputs, 0.814 with the core
+marks only, 0.762 with none.
 
-**Limits.** (1) The effect on the blind score is not measured. Within the validation board the
-share of the ceiling that the model reaches does not fall with the input count among core marks
-(Spearman -0.01, 17 experiments, `code/ceil_by_inputs.py`), but no validation target has fewer
-than 2 inputs. (2) The model already sees sparse windows from the 29 training cell types with at
-most 3 assays. (3) The blind tables used here are the depth-capped copy; cell and assay are not
-affected by the cap.
+**Limits.** Thinning explains 0.042 of the blind gap of 0.110 that t406 measured. The rest lies
+in the blind targets themselves: conjectures 2, 4 and 5 are three candidates for it.
 
-**Follow-up.** F1 (computation, needed for variants 1, 3, 4): a "thinned validation board", i.e.
-the validation targets predicted with the inputs cut to the blind pattern (DNase-seq only, or
-DNase-seq and H3K4me3). The prediction option exists (`thin.py` of the masking lead). Score every
-holiday variant on it. Without F1 the holiday chain can only judge these variants on the blind
-boards themselves.
+**Follow-up.** Score every holiday variant on the thinned validation set of t406. No training
+variant follows from this conjecture alone (variant 4 combines it with conjecture 2).
 
 ## Conjecture 2. The gain of the neighbor blend on validation may come from assays that the blind boards do not have
 
@@ -130,6 +132,13 @@ on core marks", and does not support "zero".
 A related fact: the model alone reaches 0.725 (SE 0.034) of the ceiling on core marks and 0.849
 (SE 0.020) on the other marks at 25 bp in count space (`code/ceil_by_inputs.py`). The core marks
 are the hard part, and they are the whole blind board.
+
+Third method, on record (`origin/exp/t434-next-noneighbour`, `noneighbour/by_group.tsv`, rendered
+space, older tables, 43 experiments): ridge minus model in r is +0.070 for assays held by 5 or
+fewer training cell types (13 experiments) and +0.009 for the others (30); +0.053 in cell types
+with more than 12 training assays (21) and +0.003 in the others (22). The record therefore
+already shows where the gain sits. New here: the two strata with no gain are the blind board's
+kind of target (core marks, cell types with few assays).
 
 **Limits.** 18 core-mark experiments; the SE allows a true gain of up to about +0.03. The ridge
 used in count space is the one fitted on the three scored chromosomes (`ridge3/full`), not the
@@ -173,15 +182,24 @@ What the coarse error is not (`code/scale2.py`, `code/scale2_sum.py`):
 - It is mostly shared with the ridge: the residuals of model and ridge correlate 0.83 to 0.91.
   So most of it is information that neither predictor has.
 
-**Limits.** The ridge beats the model at coarse scale without any context, so the window length
+Second method, on record, rendered space (`noneighbour/by_group.tsv`): ridge minus model in r at
+25 bp and at 1 kb is +0.034 and +0.041 for the 6 repressive-mark experiments, +0.009 and +0.012
+for 13 broad active, +0.008 and +0.013 for 12 sharp active. The direction agrees (larger at 1 kb
+in every group); the size is smaller than in count space. On record too: the model's prediction
+is smoother than the truth (autocorrelation half-width 28 bins against 9 on the blind tracks,
+`cruxvault/results/t406/DIAGNOSIS.md`), and position inside the 25.6 kb window does not change
+the 25 bp accuracy (0.7192 near a window boundary, 0.7181 elsewhere).
+
+**Limits.** The second method gives a smaller effect, so the confidence is low to moderate. The
+ridge beats the model at coarse scale without any context, so the window length
 is not proven to be the cause; a short window is one candidate cause, and the loss (25 bp
 likelihood only) is the other, which the queued coarse-loss variant tests. The shared residual
 (0.83 to 0.91) caps the gain of any architecture change. Count space, not the board's measure.
 
-**Follow-up.** Computation: variant 2, and read the queued coarse-loss variant by mark group at
+**Follow-up.** Computation: variants 1 and 2, and read the queued coarse-loss variant by mark group at
 1 kb and 25 kb, not only at 25 bp. New data and wet-lab: none.
 
-## Conjecture 4. The blind request may lie outside the covariates that training covers (metadata only)
+## Conjecture 4 (on record since t406; restated with the final tables). The blind request lies outside the covariates that training covers (metadata only)
 
 **Evidence** (`code/meta_blind.py`).
 
@@ -196,17 +214,17 @@ likelihood only) is the other, which the queued coarse-loss variant tests. The s
 | targets with none of these from the same lab | | 0 | 35 |
 | targets with at most 4 training experiments of the same assay and run type | | 10 | 42 (20 with none) |
 
-This restates, with counts, a fault that `proto_height` found (the model memorised the covariates
-of the 5 paired-end histone experiments). New here: the size of the hole (20 blind targets have
-no training experiment of their assay and run type) and the class mix (65% of the blind board is
-broad histone against 42% of validation).
+**Status.** Not new: `cruxvault/results/t406/covshift/COVSHIFT.md` holds it (48 of 51 blind targets
+out of the class training range on read length, lab or platform), and `proto_height` found that
+the model memorised the covariates of the 5 paired-end histone experiments. The counts above are
+the same fact on the final tables. Two details are added: 20 blind targets have no training
+experiment of their assay and run type, and 65% of the blind board is broad histone against 42%
+of validation.
 
 **Limits.** Metadata only. The recipe's standard request already replaces lab and platform by the
 class-typical value; run type and read length stay the target's own.
 
-**Follow-up.** Variant 5. A zero-cost check before any training: render the blind request as
-single-end at read length 36 on the paired-end fold of `paired_end_fold/RESULT.md` (training
-libraries only).
+**Follow-up.** Variant 6.
 
 ## Conjecture 5. The blind cell types may be further from every other cell type than the validation cell types are
 
@@ -227,12 +245,15 @@ reliabilities are close; the difference stays after the noise correction.
 Consequence, weak: on validation the r of the model alone rises with the DNase-seq similarity of
 the target cell to its nearest relative (Spearman +0.40 over 29 histone experiments; within-assay
 centered Pearson +0.52, 15 experiments, 13 cell types; `code/iso_join.py`). A split at 0.75
-showed no difference in the plain mean (0.621 against 0.609), so the consequence is not secure.
+showed no difference in the plain mean (0.621 against 0.609). On the thinned validation set of
+t406, where the model depends more on the Average, the within-assay relation has a permutation
+p of 0.42 (15 experiments, `code/iso_sparse.py`). The consequence for accuracy is therefore not
+shown; only the distance itself is.
 
 **Limits.** 9 and 13 cell types. One chromosome, one assay as the yardstick. 13 blind targets
 have no DNase-seq input and are not covered.
 
-**Follow-up.** Variant 6. Computation: a validation subset "isolated cell types" (C16, C46, C48)
+**Follow-up.** Variant 5. Computation: a validation subset "isolated cell types" (C16, C46, C48)
 as a second reading of every variant.
 
 ## What was looked at and showed nothing
@@ -261,8 +282,10 @@ strength leads cover it).
 | Ridge in count space | stored genome-wide ridge; `ridge3/full` | `ridge3/full`: it stores count-space predictions for all 45 targets on the three chromosomes. |
 | Compute | SLURM jobs; login node | Login node, one process, each script under 8 minutes and 2 threads. Fir's queue did not start our jobs today. No job was submitted. |
 | Python on the login node | build a venv; reuse | `module load python/3.11 scipy-stack` plus `PYTHONPATH` to the existing `/scratch/mforooz/enctest_env` for h5py. No install. |
-| Solar pilot of variant 1 | run; skip | Skipped. The staged copy on Solar belongs to another agent and was not confirmed complete, and the list had priority. F1 is the pilot to run there. |
-| Rank 1 | long context; blind-regime masks | Blind-regime masks: the supporting fact is the most secure (counts from metadata, plus the thinning test on record), the change is config only, and the risk is the lowest. Its effect is still a guess. |
+| Solar pilot of a top lead | run; skip | Skipped. The staged copy on Solar belongs to another agent and was not confirmed complete, and the list had priority. A short pilot of variant 1 at 20,000 windows is the run to make there. |
+| Laptop check of variant 1 | skip; run | Ran `code/ctx_check.py` in the candii env (synthetic tables, the final config with `context_bins` 4096 and `n_levels` 5). The data-side keys are not exercised by it. |
+| Rank 1 | blind-regime masks; long context | First draft: blind-regime masks. A check of the older record (t406, t407) showed that the mask was already trained once and was a tie, so it left the first rank. Long context is first: it was never trained, it is config only, and two methods agree on the direction. Its evidence is still low to moderate. |
+| Accuracy of hidden training libraries against cell isolation | run; drop | Dropped: the store holds 8 such libraries, too few for a test across cell types (`code/iso_train.py`). |
 
 ## Files
 
