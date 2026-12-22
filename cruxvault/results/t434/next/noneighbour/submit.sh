@@ -18,7 +18,7 @@ SRC_KIT=/scratch/mforooz/t434/final/kit_T434F2
 T13=/project/def-maxwl/mforooz/ONION/tables/eic_v1_3
 JOBS=JOBS.tsv
 CAPMAX=800
-EXCL=fc30556,fc30557,fc30606,fc30625,fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30558,fc30132
+EXCL=fc30315,fc30556,fc30557,fc30606,fc30625,fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30558,fc30132
 DRY=${DRY_RUN:-0}; SX=${SUFFIX:-}
 JB=$W/code/job.sh
 PY=(env PYTHONPATH="$REPO/src:$REPO" /Users/mforooz/miniforge3/envs/candii/bin/python)

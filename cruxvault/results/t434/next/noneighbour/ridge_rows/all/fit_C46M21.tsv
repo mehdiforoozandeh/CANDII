@@ -1,10 +1,10 @@
-track	role	cell	n_kept_available	similarity	k_eff	nearest_cells	r_fit_same_cell_average	n_bins	sim_seconds	seconds
-C46M21	fit	C17	14		0		0.853087	400000		
-C46M21	fit	C23	14		0		0.88629	400000		
-C46M21	fit	C32	14		0		0.529479	400000		
-C46M21	fit	C27	13		0		0.705352	400000		
-C46M21	fit	C12	8		0		0.817968	400000		
-C46M21	fit	C24	8		0		0.739546	400000		
-C46M21	fit	C34	7		0		0.876741	400000		
-C46M21	fit	C31	5		0		0.841264	400000		
-C46M21	target	C46	19		0				0	102
+track	role	cell	n_kept_available	similarity	k_eff	nearest_cells	n_bins	sim_seconds	seconds	r_fit_same_cell_average	r_fit_average_only
+C46M21	fit	C17	14		0		400000			0.853087	0.575848
+C46M21	fit	C23	14		0		400000			0.88629	0.580027
+C46M21	fit	C32	14		0		400000			0.529479	0.428682
+C46M21	fit	C27	13		0		400000			0.705352	0.529852
+C46M21	fit	C12	8		0		400000			0.817968	0.545359
+C46M21	fit	C24	8		0		400000			0.739546	0.522102
+C46M21	fit	C34	7		0		400000			0.876741	0.562174
+C46M21	fit	C31	5		0		400000			0.841264	0.389576
+C46M21	target	C46	19		0			0	117.1		
