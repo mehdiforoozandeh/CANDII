@@ -54,6 +54,10 @@ all	43	lossbal_s0	mm_all	0.59780	0.73113	-0.29804	-0.46502
 all	43	lossbal_s0	mm_shipped	0.60219	0.73445	-0.28158	-0.44420
 all	43	lossbal_s0	mm_stored	0.60299	0.73575	-0.27548	-0.44201
 all	43	lossbal_s0	model	0.57024	0.70165	-0.20703	-0.34832
+all	43	lossbal_s1	mm_all	0.59350	0.72866	-0.27807	-0.43669
+all	43	lossbal_s1	mm_shipped	0.59835	0.73267	-0.26397	-0.42038
+all	43	lossbal_s1	mm_stored	0.59890	0.73379	-0.25915	-0.41968
+all	43	lossbal_s1	model	0.54812	0.68165	-0.06020	-0.15152
 all	43	lxs_s0	mm_all	0.59132	0.72694	-0.28740	-0.45695
 all	43	lxs_s0	mm_shipped	0.59607	0.73098	-0.27114	-0.43641
 all	43	lxs_s0	mm_stored	0.59697	0.73230	-0.26600	-0.43532
