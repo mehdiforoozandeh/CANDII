@@ -91,6 +91,16 @@ enters as `avg_sub` [B, L, A, 2] by `avg_in` = Linear(2, D_TRACK); the head emit
 channels pooled for a stranded track, channel 0 alone for ATAC-seq and DNase-seq).
 `read_start` with `res_in_sub` or `res_out_sub` above 1 raises ValueError.
 
+Prototype keys of t434 proto_train (default absent = today's model, which builds nothing new):
+`multiscale_input` ([k, ...], block sizes in bins): `multiscale_features` of every input track join
+the per-track features through a zero-initialised Linear (`ms_in`, built last). `mean_link` (native
+| log): log gives mu = s l_a exp(eta) (`CountTransform.log_link`), an exact depth multiplier.
+`loss_peak_weight` (read by losses.py): the output also holds `lam`, the per-track flat rate.
+`input_pyramid` (bool): `pyramid_features` (block sums of 2, 4, .. 2**n_levels bins) enter the count
+tower at the level of the same resolution through zero-initialised 1x1 convs (`pyr_in`, built
+last). `encoder_avg_shortcut` (bool): every downsampling of the count tower also adds the average
+of each pair of positions (`_Tower.forward`; no parameter, so the model does NOT start as the base).
+
 Average anchor (t399, h99; `avg_anchor`, default false = today's model, which builds nothing new):
 the NB mean is anchored on the leave-one-cell-out Average at the target, mu = s x anchor x
 exp(eta) with anchor = Average x 2**24 / 1e6 + 0.1 l_a (`components.average_anchor`), so at
@@ -184,12 +194,21 @@ class _Tower(nn.Module):
         self.blocks = nn.ModuleList(ConvBlock(chans[i], chans[i]) for i in range(n))
         self.down = nn.ModuleList(Downsample(chans[i], chans[i + 1]) for i in range(n))
 
-    def forward(self, x: torch.Tensor, films: list | None = None):
+    def forward(self, x: torch.Tensor, films: list | None = None, extra: list | None = None,
+                avg_shortcut: bool = False):
+        """`extra` (t434 proto_train `input_pyramid`): extra[i] [N, C_(i+1), L / 2**(i+1)] is added
+        to the features that enter level i + 1 (the last one to the bottom). `avg_shortcut`
+        (`encoder_avg_shortcut`): each downsampling also adds the average of each pair of
+        positions, channels repeated when the level widens (no parameter)."""
         skips = []
         for i, (blk, down) in enumerate(zip(self.blocks, self.down)):
             x = blk(x) if films is None else blk(x, films[i])
             skips.append(x)
-            x = down(x)
+            y = down(x)
+            if avg_shortcut:
+                a = F.avg_pool1d(x, 2, 2)
+                y = y + a.repeat(1, y.shape[1] // a.shape[1], 1)
+            x = y if extra is None else y + extra[i]
         return skips, x
 
 
@@ -218,6 +237,31 @@ class Model(MiniCandi):
                           ("in_inj", "out_inj"))
         # t409 cross-cell context, built after everything (outside the width search and the
         # budget check, so the trunk is the base model's); absent builds nothing
+        # t434 proto_train `multiscale_input` ([k, ...] bins, default absent = today's model):
+        # built last, zero-initialised, so the model starts as the model without it
+        # `input_pyramid` (bool): the visible counts sum-pooled to each encoder level's resolution,
+        # as the Pearson residual of the block sum, enter that level through a zero-initialised
+        # 1x1 conv. `encoder_avg_shortcut` (bool): `_Tower.forward`, no parameter.
+        self.avg_shortcut = bool(cfg.get("encoder_avg_shortcut", False))
+        if self.avg_shortcut and any(self.chans[i + 1] % self.chans[i]
+                                     for i in range(self.n_levels)):
+            raise ValueError("encoder_avg_shortcut needs level widths that are multiples")
+        self.pyramid = bool(cfg.get("input_pyramid", False))
+        if self.pyramid:
+            if self.read_start or self.in_sub != 1 or cfg["count_transform"] != "pearson":
+                raise ValueError("input_pyramid: one 25 bp channel and count_transform = pearson")
+            self.pyr_in = nn.ModuleList(nn.Conv1d(A, self.chans[i + 1], 1)
+                                        for i in range(self.n_levels))
+            for m in self.pyr_in:
+                nn.init.zeros_(m.weight)
+                nn.init.zeros_(m.bias)
+        self.ms_scales = tuple(int(k) for k in (cfg.get("multiscale_input") or ()))
+        if self.ms_scales:
+            if self.read_start or self.in_sub != 1 or min(self.ms_scales) < 2:
+                raise ValueError("multiscale_input: block sizes >= 2 bins, one 25 bp channel only")
+            self.ms_in = nn.Linear(len(self.ms_scales), D_TRACK)
+            nn.init.zeros_(self.ms_in.weight)
+            nn.init.zeros_(self.ms_in.bias)
         self.xcell_fusion = None
         if XC.enabled(cfg):
             fusion, k, _ = XC.settings(cfg)
@@ -278,6 +322,11 @@ class Model(MiniCandi):
 
         # per-track input path
         self.transform = CountTransform(cfg["count_transform"], **kw["transform"])
+        link = cfg.get("mean_link", "native")       # t434 proto_train; native = today's add-back
+        if link not in ("native", "log"):
+            raise ValueError(f"mean_link {link!r} not in ('native', 'log')")
+        self.transform.log_link = link == "log"
+        self.emit_lam = bool(cfg.get("loss_peak_weight"))   # the loss reads l_a (losses.py)
         self.in_sub, self.out_sub = res_subs_of(cfg)
         self.read_start = bool(cfg.get("read_start", False))   # t392 C8; off = today
         if self.read_start:                       # bypasses RES_SUBS = (1, 5): 2 strand channels
@@ -361,6 +410,43 @@ class Model(MiniCandi):
             self.ctl_mlp = nn.Sequential(nn.GELU(), nn.Linear(D_HEAD, D_HEAD), nn.GELU())
             self.ctl_nb = NBHead(D_HEAD, self.transform, **kw["head"])
 
+    def multiscale_features(self, x_counts, vis, c_in_t) -> torch.Tensor:
+        """[B, L, A, n_scales]: for each block size k, log1p of the running mean over k bins of the
+        VISIBLE counts as a fold over the track's flat rate (s l_a), minus log 2 (so a track at its
+        flat rate, or with no visible bin in reach, gives 0). Hidden and missing bins enter neither
+        the sum nor the count, so no hidden value leaks."""
+        s = self.transform.size_factor(c_in_t.float()[..., LOG2_DEPTH_COL])       # [B, 1, A]
+        v = vis.to(torch.float32)
+        fold = (x_counts.float() * v / (s * self.transform.lam).clamp_min(1e-6)).transpose(1, 2)
+        vt = v.transpose(1, 2)                                                    # [B, A, L]
+        L = fold.shape[-1]
+        feats = []
+        for k in self.ms_scales:
+            num = F.avg_pool1d(fold, k, stride=1, padding=k // 2, count_include_pad=True)[..., :L]
+            den = F.avg_pool1d(vt, k, stride=1, padding=k // 2, count_include_pad=True)[..., :L]
+            mean = torch.where(den > 0, num / den.clamp_min(1e-12), torch.ones_like(num))
+            feats.append(torch.log1p(mean) - 0.6931471805599453)
+        return torch.stack(feats, dim=-1).transpose(1, 2)                         # [B, L, A, n]
+
+    def pyramid_features(self, x_counts, vis, c_in_t, Lp: int) -> list:
+        """[level i = 1 .. n_levels: [B, A, Lp / 2**i]]: the Pearson residual (the input transform's
+        formula, clipped the same) of the sum of the VISIBLE counts of each block of 2**i bins,
+        against k x the flat rate, k = the number of visible bins of the block; 0 when k = 0."""
+        s = self.transform.size_factor(c_in_t.float()[..., LOG2_DEPTH_COL])       # [B, 1, A]
+        v = vis.to(torch.float32)
+        y = F.pad((x_counts.float() * v).transpose(1, 2), (0, Lp - v.shape[1]))    # [B, A, Lp]
+        vt = F.pad(v.transpose(1, 2), (0, Lp - v.shape[1]))
+        m1 = (s * self.transform.lam).transpose(1, 2)                             # [B, A, 1]
+        r = self.transform.r[None, :, None]
+        out = []
+        for i in range(1, self.n_levels + 1):
+            k = 2 ** i
+            ys, ks = F.avg_pool1d(y, k, k) * k, F.avg_pool1d(vt, k, k) * k
+            m = ks * m1
+            z = (ys - m) / torch.sqrt((m + m * m / r).clamp_min(1e-12))
+            out.append(torch.where(ks > 0, z.clamp(-30.0, 30.0), torch.zeros_like(z)))
+        return out
+
     # ------------------------------------------------------------------ forward
     def forward(self, batch: dict) -> dict:
         self.begin_extras(batch)
@@ -392,6 +478,8 @@ class Model(MiniCandi):
         h = self.track_in(x) + self.track_emb_in
         if not tokens:
             h = self.in_inj(h, c_in[:, None])
+        if self.ms_scales:                           # t434 proto_train: pooled copies of the input
+            h = h + self.ms_in(self.multiscale_features(x_counts, vis, c_in_t))
         h, vis = self.mask(h, x_avail, x_bin_mask)
         anchor = None
         if self.average_input and self.read_start:
@@ -426,8 +514,13 @@ class Model(MiniCandi):
             dna = F.pad(self.add_extra_track(self.dna(x_dna), batch).transpose(1, 2),
                         (0, Lp - L))
             fused = torch.cat([fused, dna.to(fused.dtype)], dim=1)
+        pyr = None
+        if self.pyramid:                             # t434 proto_train: block sums at each level
+            pyr = [m(z) for m, z in zip(self.pyr_in,
+                                        self.pyramid_features(x_counts, vis, c_in_t, Lp))]
         c_skips, bottom = self.count_tower(
-            self.stem(fused), [next(films) for _ in range(self.n_levels)] if enc_f else None)
+            self.stem(fused), [next(films) for _ in range(self.n_levels)] if enc_f else None,
+            pyr, self.avg_shortcut)
         d_skips = None
         if self.dna_mode != "off" and self.fusion != "early":
             x_dna = batch["x_dna_emb" if self.dna_mode == "precomputed" else "x_dna"]
@@ -515,6 +608,8 @@ class Model(MiniCandi):
         else:
             hd = self.out_inj(hd, c_out[:, None])
         out = self.nb(self.head_mlp(hd), c_out_t.float(), anchor)
+        if self.emit_lam:
+            out = {**out, "lam": self.transform.lam}
         if self.control_branch == "separate":                               # t370 C15
             ctl, i = self.ctl_nb(self.ctl_mlp(hd), c_out_t.float(), anchor), CONTROL_INDEX
             out = {**out, **{k: torch.cat([out[k][..., :i], ctl[k][..., i:]], dim=-1)

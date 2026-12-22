@@ -1,0 +1,7 @@
+source	members
+base_s0	sg_base/seed0
+base_labown_s0	sg_base.labown/seed0
+base_labswap_s0	sg_base.labswap/seed0
+c_film_s0	pt_c_film/seed0
+c_film_labown_s0	pt_c_film.labown/seed0
+c_film_labswap_s0	pt_c_film.labswap/seed0

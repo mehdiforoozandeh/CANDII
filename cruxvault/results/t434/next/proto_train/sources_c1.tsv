@@ -1,0 +1,15 @@
+source	members
+base_s0	sg_base/seed0
+base_s1	sg_base/seed1
+base_s2	sg_base/seed2
+base_s3	sg_base/seed3
+base_ens3	sg_base/seed0,sg_base/seed1,sg_base/seed2
+a_in_s0	pt_a_in/seed0
+a_pyr_s0	pt_a_pyr/seed0
+a_avgpool_s0	pt_a_avgpool/seed0
+a_loss_s0	pt_a_loss/seed0
+b_peak_s0	pt_b_peak/seed0
+c_depth_s0	pt_c_depth/seed0
+c_film_s0	pt_c_film/seed0
+a_both_s0	pt_a_both/seed0
+b_peak_s1	pt_b_peak/seed1
