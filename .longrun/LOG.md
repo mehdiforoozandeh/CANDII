@@ -37,3 +37,4 @@ Append-only. Written only by scripts/log.sh. Older entries rotate to log/.
 - 2026-12-21T21:13Z ENCODE 241 MB/s at 21:12 UTC; 4.5 TB live cap restored; 11.7 TB left, finish about 11:00-13:00 UTC Tue
 - 2026-12-22T00:44Z Fir files 971K from t434 growth; packed Epi4D logs (966K); heads-up sent to t434 session
 - 2026-12-22T00:44Z t434 session packing 114K files on Fir scratch (rivals/chromimpute, leads); its t434/final/rivals is a live rebuild and will grow
+- 2026-12-22T05:05Z 05:00 UTC: ENCODE 6.4 TB queued, refill restarted, 40 long tasks; Solar bigWigs all on Nibi (10,712); Solar tunnel down
