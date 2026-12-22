@@ -112,3 +112,16 @@ def test_compare_spread_worst_and_verdict():
     assert A.spread([ref, ref]) == 0.0
     assert A.worst([e, ref], ref) == pytest.approx(math.log(2) / 2)
     assert (A.verdict(0.01, 0.02), A.verdict(-0.05, 0.02), A.verdict(0.05, 0.02)) == ("tie", "better", "worse")
+
+
+def test_scored_equals_the_scorer_bins():
+    from tools.t406 import common as C
+    rng = np.random.default_rng(3)
+    raw = {"a": rng.gamma(1, 1, 300).astype(np.float32), "b": rng.gamma(1, 1, 200).astype(np.float32)}
+    bl = {"a": np.array([0, 7, 250]), "b": np.array([199, 400])}
+    truth = {"a": rng.gamma(1, 1, 297).astype(np.float32), "b": rng.gamma(1, 1, 198).astype(np.float32)}
+    core = {c: (raw[c], None, None) for c in raw}
+    lens = P.scorer_lengths(core, truth, bl, ["a", "b"])
+    x, y = C.scorer_bins(raw, truth, bl=bl, chroms=["a", "b"])
+    assert np.array_equal(P.scored(raw, bl, lens, ["a", "b"]), x)
+    assert np.array_equal(P.cut(truth, lens, ["a", "b"]), y)

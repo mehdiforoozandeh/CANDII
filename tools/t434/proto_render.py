@@ -156,11 +156,18 @@ def cut(per_chrom: dict, lens: dict, chroms):
 
 def render_x(core: dict, proc, avg_ctl: dict, bl: dict, lens: dict, chroms):
     """The rendered track on the scorer bins, float64, concatenated in `chroms` order."""
-    import numpy as np
     from tools.t434 import recipe as RC
+    return scored({c: RC.render(*core[c], proc, math.inf, avg_ctl[c]) for c in chroms}, bl, lens,
+                  chroms)
+
+
+def scored(raw: dict, bl: dict, lens: dict, chroms):
+    """`raw` (a track on the raw grid) on the scorer bins: blacklist deleted, cut to `lens`; the x
+    of `tools.t406.common.scorer_bins`."""
+    import numpy as np
     parts = []
     for c in chroms:
-        x = np.asarray(RC.render(*core[c], proc, math.inf, avg_ctl[c]))
+        x = np.asarray(raw[c])
         ids = bl.get(c)
         if ids is not None and len(ids):
             x = np.delete(x, ids[ids < len(x)])

@@ -166,10 +166,13 @@ def spread(entries: list[dict]) -> float:
 
 def worst(entries: list[dict], ref: dict) -> float:
     tr = sorted(set.intersection(set(ref), *(set(e) for e in entries)))
+    if not tr:
+        return float("nan")
     return statistics.mean(math.log(max(e[t]["mse"] for e in entries) / ref[t]["mse"]) for t in tr)
 
 
 def floor2(vals: list[float]) -> float:
+    vals = [v for v in vals if not math.isnan(v)]
     return 2.0 * statistics.stdev(vals) if len(vals) > 1 else float("nan")
 
 
