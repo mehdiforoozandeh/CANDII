@@ -330,7 +330,7 @@ repair() {
   fi
 }
 
-# nn (2026-12-23, D298; PI direction D297): three extra, labelled arms on the validation board.
+# nn (2026-12-22, D298; PI direction D297): three extra, labelled arms on the validation board.
 # They read the same 45 targets and the same train-only cores as the recipe v2 entry and write
 # only under $F/board_nn. They never replace the entry and nothing of the entry waits on them.
 #   allcell_mean3   3-seed mean, blended with the all-cell ridge (no nearest-cell predictor)
