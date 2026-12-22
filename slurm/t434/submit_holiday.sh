@@ -134,15 +134,19 @@ smoke() {
   local V
   for V in "$@"; do
     remote "test -s $CFG/${V}_trainonly.json && test -s $CFG/${V}_trainval.json" || die "no config of $V in the kit"
-    q t434_h_smoke_$V 1 12 3:00:00 48000M - - "$H/logs/smoke_$V.out" - "health smoke of $V: train, resume, cores, blend, render, one board-4 request" \
+    # SMOKE_TAG=2 SMOKE_CPUS=6 SMOKE_TIME=0:45:00: a small copy that backfill can start (the first
+    # copies, 12 CPUs and 3 h, did not start at our fair share); the views smoke is not repeated
+    local c=${SMOKE_CPUS:-12}
+    q t434_h_smoke${SMOKE_TAG:-}_$V 1 $c ${SMOKE_TIME:-3:00:00} $((c * 4000))M - - "$H/logs/smoke_$V.out" - "health smoke of $V: train, resume, cores, blend, render, one board-4 request" \
       "$KIT/slurm/t434/holiday_smoke.sh variant $KIT $V $H/smoke $TABLES $EV $T $AVGCTL $RECIPE_SHA $RIDGE" >/dev/null
+    [ -z "${SMOKE_TAG:-}" ] || continue
     q t434_h_smokeviews_$V 1 2 1:00:00 8000M - - "$H/logs/smokeviews_$V.out" - "view-rule smoke of the two configs of $V (31 and 34 converted DNase-seq rows, tables hash)" \
       "$KIT/slurm/onion_kit/run.sh $KIT tools/t434/nd_views.py smoke --kit $KIT --tables $TABLES --to-config $CFG/${V}_trainonly.json --tv-config $CFG/${V}_trainval.json --base-run $BASE_RUN --track-table $TT --out $H/smoke/views_$V --want-to 31 --want-tv 34 --expect-tables-sha256 $T17SHA" >/dev/null
   done
 }
 
 smokedown() {
-  q t434_h_smokedown 1 5 3:00:00 20000M - - "$H/logs/smokedown.out" - "scoring steps behind the cores, whole genome, two finished cores of the final model" \
+  q t434_h_smokedown${SMOKE_TAG:-} 1 5 ${SMOKE_TIME:-3:00:00} 20000M - - "$H/logs/smokedown.out" - "scoring steps behind the cores, whole genome, two finished cores of the final model" \
     "$KIT/slurm/t434/holiday_smoke.sh down $KIT $H/smoke $F/cores/final_mm_nd_trainonly/seed0 $TABLES $T $AVGCTL $RECIPE_SHA $RIDGE" >/dev/null
 }
 
