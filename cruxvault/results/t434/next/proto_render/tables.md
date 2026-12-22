@@ -76,6 +76,43 @@ Score with a ceiling on the rendered value against no ceiling (same source and b
 | ridge5 | 3q | broad histone | 19 | -0.0000 | -0.0000 | -0.0000 | -0.0000 | 0.016 | tie | 1 |
 | ridge5 | 3q | accessibility | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | 0.016 | tie | 0 |
 
+ATAC-seq and paired-end TRAINING libraries under the final models (the library is hidden from the inputs, but the models were fitted on it; the reference leaves the library out):
+
+| track | assay | run type | source | chromosomes | largest core value | core bins > 100 | core bins > 640 | largest rendered value | largest truth value | training max (others) | bins > 3q | bins > max | r | raw R2 | raw R2 with ceiling max |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C02M01 | ATAC-seq | paired | seed0 | chr1,chr21 | 47 | 0 | 0 | 35 | 5244 | 5367 | 0 | 0 | 0.738 | +0.058 | +0.058 |
+| C02M01 | ATAC-seq | paired | seed1 | chr1,chr21 | 46 | 0 | 0 | 40 | 5244 | 5367 | 0 | 0 | 0.761 | +0.057 | +0.057 |
+| C02M01 | ATAC-seq | paired | seed2 | chr1,chr21 | 57 | 0 | 0 | 55 | 5244 | 5367 | 0 | 0 | 0.743 | +0.067 | +0.067 |
+| C02M01 | ATAC-seq | paired | ens | chr1,chr21 | 50 | 0 | 0 | 42 | 5244 | 5367 | 0 | 0 | 0.752 | +0.060 | +0.060 |
+| C20M01 | ATAC-seq | paired | seed0 | chr1,chr21 | 45 | 0 | 0 | 28 | 5367 | 5244 | 0 | 0 | 0.302 | +0.051 | +0.051 |
+| C20M01 | ATAC-seq | paired | seed1 | chr1,chr21 | 43 | 0 | 0 | 25 | 5367 | 5244 | 0 | 0 | 0.307 | +0.050 | +0.050 |
+| C20M01 | ATAC-seq | paired | seed2 | chr1,chr21 | 45 | 0 | 0 | 27 | 5367 | 5244 | 0 | 0 | 0.291 | +0.046 | +0.046 |
+| C20M01 | ATAC-seq | paired | ens | chr1,chr21 | 44 | 0 | 0 | 26 | 5367 | 5244 | 0 | 0 | 0.301 | +0.049 | +0.049 |
+| C31M03 | H2AFZ | paired | seed0 | chr1,chr8,chr21 | 51 | 0 | 0 | 76 | 86 | 189 | 0 | 0 | 0.514 | -1.390 | -1.390 |
+| C31M03 | H2AFZ | paired | seed1 | chr1,chr8,chr21 | 39 | 0 | 0 | 57 | 86 | 189 | 0 | 0 | 0.543 | -0.590 | -0.590 |
+| C31M03 | H2AFZ | paired | seed2 | chr1,chr8,chr21 | 28 | 0 | 0 | 50 | 86 | 189 | 0 | 0 | 0.552 | -0.301 | -0.301 |
+| C31M03 | H2AFZ | paired | ens | chr1,chr8,chr21 | 39 | 0 | 0 | 59 | 86 | 189 | 0 | 0 | 0.539 | -0.672 | -0.672 |
+| C31M18 | H3K36me3 | paired | seed0 | chr1,chr8,chr21 | 53 | 0 | 0 | 80 | 30 | 148 | 988 | 0 | 0.491 | -6.196 | -6.196 |
+| C31M18 | H3K36me3 | paired | seed1 | chr1,chr8,chr21 | 39 | 0 | 0 | 39 | 30 | 148 | 0 | 0 | 0.515 | -1.120 | -1.120 |
+| C31M18 | H3K36me3 | paired | seed2 | chr1,chr8,chr21 | 29 | 0 | 0 | 35 | 30 | 148 | 0 | 0 | 0.495 | -1.815 | -1.815 |
+| C31M18 | H3K36me3 | paired | ens | chr1,chr8,chr21 | 41 | 0 | 0 | 49 | 30 | 148 | 8 | 0 | 0.502 | -2.547 | -2.547 |
+| C31M20 | H3K4me1 | paired | seed0 | chr1,chr8,chr21 | 50 | 0 | 0 | 101 | 101 | 406 | 1361 | 0 | 0.459 | -1.953 | -1.953 |
+| C31M20 | H3K4me1 | paired | seed1 | chr1,chr8,chr21 | 32 | 0 | 0 | 52 | 101 | 406 | 0 | 0 | 0.511 | -0.352 | -0.352 |
+| C31M20 | H3K4me1 | paired | seed2 | chr1,chr8,chr21 | 33 | 0 | 0 | 60 | 101 | 406 | 2 | 0 | 0.480 | -0.142 | -0.142 |
+| C31M20 | H3K4me1 | paired | ens | chr1,chr8,chr21 | 38 | 0 | 0 | 70 | 101 | 406 | 23 | 0 | 0.487 | -0.599 | -0.599 |
+| C31M21 | H3K4me2 | paired | seed0 | chr1,chr8,chr21 | 39 | 0 | 0 | 109 | 229 | 333 | 0 | 0 | 0.551 | +0.135 | +0.135 |
+| C31M21 | H3K4me2 | paired | seed1 | chr1,chr8,chr21 | 45 | 0 | 0 | 147 | 229 | 333 | 0 | 0 | 0.589 | -0.337 | -0.337 |
+| C31M21 | H3K4me2 | paired | seed2 | chr1,chr8,chr21 | 36 | 0 | 0 | 96 | 229 | 333 | 0 | 0 | 0.544 | +0.192 | +0.192 |
+| C31M21 | H3K4me2 | paired | ens | chr1,chr8,chr21 | 40 | 0 | 0 | 116 | 229 | 333 | 0 | 0 | 0.566 | +0.070 | +0.070 |
+| C35M01 | ATAC-seq | paired | seed0 | chr1,chr21 | 44 | 0 | 0 | 42 | 5034 | 5367 | 0 | 0 | 0.555 | +0.108 | +0.108 |
+| C35M01 | ATAC-seq | paired | seed1 | chr1,chr21 | 44 | 0 | 0 | 42 | 5034 | 5367 | 0 | 0 | 0.563 | +0.100 | +0.100 |
+| C35M01 | ATAC-seq | paired | seed2 | chr1,chr21 | 53 | 0 | 0 | 58 | 5034 | 5367 | 0 | 0 | 0.555 | +0.112 | +0.112 |
+| C35M01 | ATAC-seq | paired | ens | chr1,chr21 | 47 | 0 | 0 | 47 | 5034 | 5367 | 0 | 0 | 0.560 | +0.107 | +0.107 |
+| C45M01 | ATAC-seq | paired | seed0 | chr1,chr21 | 44 | 0 | 0 | 41 | 4298 | 5367 | 0 | 0 | 0.297 | +0.069 | +0.069 |
+| C45M01 | ATAC-seq | paired | seed1 | chr1,chr21 | 45 | 0 | 0 | 47 | 4298 | 5367 | 0 | 0 | 0.299 | +0.066 | +0.066 |
+| C45M01 | ATAC-seq | paired | seed2 | chr1,chr21 | 51 | 0 | 0 | 54 | 4298 | 5367 | 0 | 0 | 0.297 | +0.072 | +0.072 |
+| C45M01 | ATAC-seq | paired | ens | chr1,chr21 | 47 | 0 | 0 | 47 | 4298 | 5367 | 0 | 0 | 0.299 | +0.069 | +0.069 |
+
 ## Q2. With and without the neighbor-cell blend
 
 Reference: the current blend on the same source. Primary score below 0 = better than the current blend.
