@@ -8,7 +8,7 @@ variant (PI, D302). The four boards (PI wording, D296): (1) the challenge's vali
 
 ## Where
 Branch exp/t434-final-recipe (PR 88, the PI merges). Holiday code on exp/t434-holiday.
-Compute limit 100,000 CPU-h (D301, PI); raises PI only. Fir and Nibi are unreachable from
+Compute limit 130,000 CPU-h (D312, PI); raises PI only. Fir and Nibi are unreachable from
 2026-12-23 to about the end of 2027-01-05; queued jobs run. NOTHING can be fixed in that time.
 DO NOT TOUCH the six final trainings (PI). Collision rules with the other session: D309.
 
@@ -54,8 +54,7 @@ Peak height: no training fix; the count-to-signal step is the open lead. Trainin
 (interim): peak weighting helps DNase-seq only; the rest tie or lose.
 
 ## Pending PI rulings
-(i) Run the registration (nothing blind is queued without it). (ii) Limit 100,000 -> 130,000
-(full plan about 121,400). A calibration map fitted on training cell types.
+(i) Run the registration (nothing blind is queued without it). A calibration map fitted on training cell types.
 
 ## Traps (in LOG.md)
 The limit lives in each branch's own tools/t434/budget.py. Slow nodes double run time. Never
@@ -63,5 +62,5 @@ resubmit a name already in a JOBS.tsv. Fair share on Fir is near zero. The MOESM
 arrived empty once after the Globus move; confirm it is filled before trusting a blind score.
 
 ## Budget
-Limit 100,000; committed about 34,500 before the variants; 96,138 with the four variants and
+Limit 130,000; committed about 34,500 before the variants; 96,138 with the four variants and
 the final recipe's blind chain (builder's read, 2026-12-22).
