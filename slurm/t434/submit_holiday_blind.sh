@@ -16,6 +16,9 @@
 # REFUSES unless the entry's two looks (final: blind2_moesm{2,4}; else hol_<variant>_moesm{2,4})
 # are registered with an open gate, their stamps are on Fir and the freeze file names every run
 # copy: cruxvault/results/t434/final/REGISTER_HOLIDAY.sh, run by the PI, does all of that.
+# Files (Fir scratch quota): per seed 102 (core store) + 2 logs + 4 (run copy); per entry about 640
+# (seed mean 102, blend 102, renders 204, scores 204, board files and logs about 25); `tidy` removes leftovers of
+# failed tasks. 14 seeds in 5 entries: about 4,700. Job names start t434_h_blind_ (file guard).
 # Output: fir:/scratch/mforooz/t434/holiday_blind/<variant>/entry/{board_moesm2.tsv,board_moesm4.tsv,
 # board_stats.tsv}; per-track scores in entry/scores/. Budget gate before every sbatch.
 set -euo pipefail
@@ -51,11 +54,11 @@ q() {  # name array|- cpus h:mm:ss mem dependency|- env|- command...   (a record
   local name=$1 arr=$2 cpus=$3 tl=$4 mem=$5 dep=$6 envs=$7; shift 7
   local id; id=$(jobid "$name"); if [ -n "$id" ]; then echo "$id"; return 0; fi
   local n=1 a="" out="$HB/logs/%x_%j.out" d=""
-  if [ "$arr" != - ]; then n=$((${arr#*-} + 1)); a="--array=$arr%12"; out="$HB/logs/%x_%A_%a.out"; fi
+  if [ "$arr" != - ]; then n=$((${arr#*-} + 1)); a="--array=$arr%12"; out="$HB/logs/%x_%A.out"; fi   # one log per array (file-count budget): tasks append
   [ "$dep" = - ] || d="--dependency=$dep --kill-on-invalid-dep=yes"
   [ "$envs" = - ] && envs=""
   local cap; cap=$(awk -v n=$n -v c="$cpus" -v t="$tl" 'BEGIN{split(t, p, ":"); x = n * c * (p[1] + p[2] / 60); printf "%d", (x == int(x)) ? x : int(x) + 1}')
-  local cmd="$envs sbatch --parsable --account=def-maxwl --gres=none --export=ALL --exclude=$EX --job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl $d --output=$out $*"
+  local cmd="$envs sbatch --parsable --account=def-maxwl --gres=none --export=ALL --open-mode=append --exclude=$EX --job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl $d --output=$out $*"
   if [ -n "${DRY_RUN:-}" ]; then echo "  would (+$cap CPU-h): $cmd" >&2; echo "<$name>"; return 0; fi
   (cd "$REPO" && "$PY" -m tools.t434.budget gate --add "$cap") >&2 || die "budget gate refused $name (+$cap CPU-h); nothing more submitted"
   id=$(remote "$cmd"); id=${id%%;*}
@@ -84,9 +87,9 @@ fi
 if [ "$V" = shared ]; then
   stage
   a=$(livedep "$(jobid_b2() { awk -F'\t' -v k="$1" 'NR>1 && $1==k{print $3}' "$REPO/cruxvault/results/t434/blind2/JOBS.tsv" | tail -1; }; jobid_b2 t434_b2_avg_blind)")
-  q t434_hb_avgcheck - 2 1:00:00 8000M "$([ -n "$a" ] && echo "afterany$a" || echo -)" - "$JOB" avgcheck "$BKIT" "$TB" "$CFG_TV" "$BAVG" >/dev/null
+  q t434_h_blind_avgcheck - 2 1:00:00 8000M "$([ -n "$a" ] && echo "afterany$a" || echo -)" - "$JOB" avgcheck "$BKIT" "$TB" "$CFG_TV" "$BAVG" >/dev/null
   r=$(livedep "$(awk -F'\t' 'NR>1 && $1=="t434_b2_ridge"{print $3}' "$REPO/cruxvault/results/t434/blind2/JOBS.tsv" | tail -1)")
-  q t434_hb_ridge_p2 "0-$((NT - 1))" 6 2:00:00 24000M "$([ -n "$r" ] && echo "afterany$r" || echo -)" \
+  q t434_h_blind_ridge_p2 "0-$((NT - 1))" 6 2:00:00 24000M "$([ -n "$r" ] && echo "afterany$r" || echo -)" \
     "STEPS=ridge KIT=$BKIT FUSED=$RIDGE_W/cores_late TABLES=$TABLES AVERAGE=/scratch/mforooz/t434_rebuild_v2/aux/eic_v1_7_acc34of34_average.h5" \
     "$BKIT/slurm/t434/fusion_job.sh" /scratch/mforooz/t434/cores "$RECIPE_RUN" blind all "$RIDGE_W/targets.tsv" >/dev/null
   exit 0
@@ -95,7 +98,7 @@ fi
 [[ "$SEEDS" =~ ^[0-9]+(,[0-9]+)*$ ]] || die "seeds must be a comma list, e.g. 0,1"
 if [ "$V" = final ]; then SRC=/scratch/mforooz/t434/final/runs/final_mm_nd_trainval; LOOKS=(blind2_moesm2 blind2_moesm4); PKIT=${PKIT:-$BKIT}
 else SRC=/scratch/mforooz/t434/holiday/runs/${V}_trainval; LOOKS=("hol_${V}_moesm2" "hol_${V}_moesm4"); PKIT=${PKIT:-/scratch/mforooz/t434/holiday/kit}; fi
-LOOK=${LOOKS[0]}; RUN=${V}_blindavg; W=$HB/$V; N=t434_hb_$V
+LOOK=${LOOKS[0]}; RUN=${V}_blindavg; W=$HB/$V; N=t434_h_blind_$V
 
 # The refusal: registration, open gate, stamps on Fir, freeze file. Nothing is submitted without all.
 guard() {
@@ -123,10 +126,10 @@ stage
 [ -n "${DRY_RUN:-}" ] || remote "mkdir -p $W/store_view/$RECIPE_RUN $W/cores_late $W/entry && cp $HB/targets.tsv $W/targets.tsv \
   && ln -sfn $HB/cores/$RUN/ens_arithmetic $W/store_view/$RECIPE_RUN/ens_arithmetic && ln -sfn $RIDGE_W/cores_late/_ridge $W/cores_late/_ridge"
 
-chk=$(jobid t434_hb_avgcheck); [ -n "$chk" ] || [ -n "${DRY_RUN:-}" ] || die "run 'submit_holiday_blind.sh shared' first"
+chk=$(jobid t434_h_blind_avgcheck); [ -n "$chk" ] || [ -n "${DRY_RUN:-}" ] || die "run 'submit_holiday_blind.sh shared' first"
 dep=$(livedep "${AFTER:-}" "$chk")
 rd=$(q ${N}_rundir - 1 1:00:00 4000M "$([ -n "$dep" ] && echo "afterany$dep" || echo -)" - "$JOB" rundir "$PKIT" "$SRC" "$BAVG" "$HB/runs/$RUN" "$SEEDS")
-ridge=$(livedep "$(jobid t434_hb_ridge_p2)")
+ridge=$(livedep "$(jobid t434_h_blind_ridge_p2)")
 chain() {  # suffix core-time first-dependency
   local sfx=$1 ct=$2 first=$3 cores="" s id
   for s in ${SEEDS//,/ }; do
@@ -142,7 +145,8 @@ chain() {  # suffix core-time first-dependency
   q ${N}_collect$sfx - 2 1:00:00 8000M "afterany:$e" "LOOK=$LOOK" "$JOB" collect "$BKIT" "$W"
 }
 c1=$(chain "" 8:00:00 "afterok:$rd")
-chain _p2 4:00:00 "afterany:$c1" >/dev/null
+c2=$(chain _p2 4:00:00 "afterany:$c1")
+q ${N}_tidy - 1 0:30:00 4000M "afterany:$c2:$rd" - "$JOB" tidy "$BKIT" "$W" "$HB/runs/$RUN" "$HB/cores/$RUN" >/dev/null
 [ -n "${DRY_RUN:-}" ] && exit 0
 ids=$(awk -F'\t' -v n="$N" 'NR>1 && index($1, n "_") == 1 && $1 !~ /_rundir$/{printf "%sfir:%s", s, $3; s=","}' "$LEDGER")
 for l in "${LOOKS[@]}"; do (cd "$REPO" && "$PY" -m tools.t434.prereg update --look "$l" --job-ids "$ids" --status submitted) >/dev/null || echo "WARNING: prereg update --look $l failed; run it by hand" >&2; done

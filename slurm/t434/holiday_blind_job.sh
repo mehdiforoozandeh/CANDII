@@ -7,6 +7,7 @@
 #   rundir   <kit> <src runs dir> <blind Average> <out runs dir> <seeds>   per seed: needs DONE and
 #            ckpt.pt in the source; the frozen tools/t399/blind_run_dir.py (weights unchanged)
 #   entry    <kit> <work dir>      array task i = target row i: render and score on MOESM2 and MOESM4
+#   tidy     <kit> <work dir> <run copies> <core store>   removes temporary files of failed tasks
 #   collect  <kit> <work dir>      both board files and board_stats.tsv; refuses a partial board
 # entry and collect read blind data: each first runs `core check-look --look $LOOK`.
 #SBATCH --account=def-maxwl
@@ -122,6 +123,11 @@ PY
       python "$HB/jobs/holiday_blind_scorer.py" collect "$OUT" "$SCORER"
       awk -F'\t' 'NR == 1 || $2 == "all_published"' "$OUT/board_stats.tsv"
     fi ;;
+  tidy)   # afterany the last step: leftovers of failed tasks only; no result is removed
+    W=${3:?work dir}; RUNS=${4:?run copies}; CORES=${5:?core store}
+    find "$W" "$CORES" -type f \( -name '*.tmp.npy' -o -name '*.tmp' -o -name '*.part' \) -print -delete 2>/dev/null | wc -l
+    for d in "$RUNS"/seed*.partial.* "$RUNS"/seed*.tmp; do [ -d "$d" ] && rm -rf "$d" && echo "removed $d"; done
+    echo "files: $(find "$W" "$RUNS" "$CORES" -type f | wc -l)" ;;
   *) echo "mode must be avgcheck, rundir, entry or collect" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"
