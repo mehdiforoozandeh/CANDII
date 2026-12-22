@@ -48,6 +48,7 @@ torch_env() {      # as slurm/t434/single_job.sh core; $1 = kit
   pip install -q --no-index -r "$1/requirements-fir.txt"
   pip install -q --no-index --find-links "$1/wheels" -r "$1/requirements-pypi.txt"
   cd "$1"
+  KIT="$1"                           # _kit_pin.sh reads $KIT
   source "$1/slurm/_kit_pin.sh"
   export PYTHONNOUSERSITE=1
 }

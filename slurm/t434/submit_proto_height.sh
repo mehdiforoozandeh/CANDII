@@ -77,13 +77,11 @@ case "${1:?mode push|kit|job|train}" in
     cd "$REPO"
     rsync -a -e 'ssh -o BatchMode=yes' tools/t434/proto_height.py tools/t434/proto_height_sweep.py slurm/t434/proto_height_job.sh "$H:$R/code/"
     remote "cp -n /scratch/mforooz/t434/proto/render/code/shrink_train.py $R/code/ && cd $R/code && md5sum *" ;;
-  kit)
-    remote "set -e; mkdir -p $KIT/tools; cd $KIT; for p in $BASEKIT/*; do b=\$(basename \$p); [ \$b = tools ] || [ \$b = slurm ] || ln -sfn \$p \$b; done; for p in $BASEKIT/tools/*; do b=\$(basename \$p); [ \$b = minicandi ] || [ \$b = t434 ] || ln -sfn \$p tools/\$b; done"
+  kit)   # the pilot kit's code everywhere, except the files of KIT_FILES (this branch's)
+    remote "set -e; mkdir -p $KIT/tools; cd $KIT; for p in $BASEKIT/*; do b=\$(basename \$p); [ \$b = tools ] || [ \$b = slurm ] || ln -sfn \$p \$b; done; for p in $BASEKIT/tools/*; do b=\$(basename \$p); [ \$b = minicandi ] || [ \$b = t434 ] || ln -sfn \$p tools/\$b; done; rsync -a --delete --exclude __pycache__ --exclude 'configs/**' $BASEKIT/tools/minicandi $BASEKIT/tools/t434 $KIT/tools/; rsync -a --delete $BASEKIT/slurm $KIT/"
     cd "$REPO"
-    rsync -rc -e 'ssh -o BatchMode=yes' --exclude '__pycache__' --exclude 'configs' tools/minicandi tools/t434 "$H:$KIT/tools/"
-    rsync -rc -e 'ssh -o BatchMode=yes' --exclude '__pycache__' tools/minicandi/configs/t434/proto_height "$H:$KIT/tools/minicandi/configs/t434/"
-    rsync -rc -e 'ssh -o BatchMode=yes' --exclude '__pycache__' slurm "$H:$KIT/"
-    remote "cd $KIT && find . -type f | wc -l && ls" ;;
+    rsync -Rc -e 'ssh -o BatchMode=yes' ${KIT_FILES:-tools/minicandi/losses.py} tools/minicandi/configs/t434/proto_height/*.json "$H:$KIT/"
+    remote "cd $KIT && find . -type f | wc -l && for f in \$(find tools/minicandi tools/t434 slurm -type f ! -path '*/configs/*'); do cmp -s \$f $BASEKIT/\$f || echo DIFF \$f; done" ;;
   job)
     shift
     name=$1 arr=$2 cpus=$3 mem=$4 tl=$5 dep=$6; shift 6

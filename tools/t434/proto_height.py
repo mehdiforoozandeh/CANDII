@@ -45,6 +45,7 @@ CS_COLS = ("track", "measurement_id", "in_eic", "cell", "assay", "assay_class", 
            "tags", "tags_cap", "extsize", "source", "n", "mu_mean", "y_mean", "ratio_mean",
            "ratio_at_true_top1", "ratio_top1", "ratio_top01", "ratio_at_true_top01", "r_count",
            "calib_pred_top1", "calib_pred_top01", "calib_pred_top10", "v_top1", "v_max", "yv_top1", "yv_max", "frac_y_zero", "n_size_median",
+           "v_q999", "v_q9999", "v_n90", "v_n50", "yv_q999", "yv_q9999", "sig_chroms",
            "sig_n", "sig_x_mean", "sig_y_mean", "sig_ratio_mean", "sig_ratio_top1", "sig_x_max",
            "sig_y_max", "sig_r", "sig_mse", "sig_var_y", "nocap_ratio_mean", "nocap_ratio_top1",
            "nocap_mse", "nocap_r")
@@ -232,9 +233,10 @@ def cmd_corestat(a) -> int:
         with h5py.File(full["counts_path"][3:], "r") as f:
             yc = np.concatenate([_del(f[c][:], bl.get(c)) for c in chroms]).astype(np.float64)
         root = next((r for r in a.truth_roots.split(",")
-                     if all((Path(r) / "truth" / track / f"{c}.npy").is_file() for c in chroms)), None)
-        truth = None if root is None else {c: np.load(Path(root) / "truth" / track / f"{c}.npy")
-                                           for c in chroms}
+                     if (Path(r) / "truth" / track).is_dir()), None)
+        sc = [] if root is None else [c for c in chroms
+                                      if (Path(root) / "truth" / track / f"{c}.npy").is_file()]
+        truth = {c: np.load(Path(root) / "truth" / track / f"{c}.npy") for c in sc} if sc else None
         if rec.control == "mixed" and avg is None:
             avg = h5py.File(a.avg_ctl, "r")
         avg_ctl = {c: RC._avg_ctl(avg if rec.control == "mixed" else None, c, row["cell"])
@@ -271,15 +273,23 @@ def cmd_corestat(a) -> int:
                     for sel in [mu[:n] >= np.partition(mu[:n], n - max(1, int(n * fr)))[n - max(1, int(n * fr))]]},
                  "r_count": _pearson(mu[:n], yc[:n]), "v_top1": top_mean(v, 0.01),
                  "v_max": float(v.max()), "yv_top1": top_mean(yv, 0.01), "yv_max": float(yv.max()),
-                 "frac_y_zero": float((yc == 0).mean()), "n_size_median": float(np.median(nsz))}
+                 "frac_y_zero": float((yc == 0).mean()), "n_size_median": float(np.median(nsz)),
+                 "v_q999": float(np.quantile(v, 0.999)), "v_q9999": float(np.quantile(v, 0.9999)),
+                 "v_n90": int((v > 0.9 * v.max()).sum()), "v_n50": int((v > 0.5 * v.max()).sum()),
+                 "yv_q999": float(np.quantile(yv, 0.999)), "yv_q9999": float(np.quantile(yv, 0.9999)),
+                 "sig_chroms": ",".join(sc)}
             if truth is not None:
                 for tag, proc in (("sig", cap), ("nocap", rec)):
-                    x = np.concatenate([_del(RC.render(*core[c], proc, math.inf, avg_ctl[c]), bl.get(c))
-                                        for c in chroms]).astype(np.float64)
-                    y = np.concatenate([np.asarray(truth[c], np.float64) for c in chroms])
-                    m = min(x.size, y.size)
-                    assert abs(x.size - y.size) <= 3, (x.size, y.size)
-                    x, y = x[:m], y[:m]
+                    xs, ys = [], []
+                    for c in sc:
+                        xc = _del(RC.render(*core[c], proc, math.inf, avg_ctl[c]), bl.get(c))
+                        tc = np.asarray(truth[c], np.float64)
+                        assert abs(xc.size - tc.size) <= 1, (c, xc.size, tc.size)
+                        m = min(xc.size, tc.size)
+                        xs.append(xc[:m].astype(np.float64))
+                        ys.append(tc[:m])
+                    x, y = np.concatenate(xs), np.concatenate(ys)
+                    m = x.size
                     e = {"ratio_mean": float(x.mean() / y.mean()),
                          "ratio_top1": top_mean(x, 0.01) / top_mean(y, 0.01),
                          "mse": float(np.mean((x - y) ** 2)), "r": _pearson(x, y)}

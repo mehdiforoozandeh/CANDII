@@ -88,6 +88,12 @@ the tilted draw equals the loss under the uniform draw. The parts `impute`, `cor
 present assays of each assay's window-weighted per-bin mean) are weighted. Without `w_window` every
 term is bit-identical.
 
+Mean size scale (t434 proto_height, default absent = the loss above, bit for bit).
+  loss_mean_size_scale (float) the mean is trained by the NB NLL at size scale x n (n detached),
+                               the size by the NB NLL at the detached mean (`mean_size_scale_per`).
+                               A bin's pull on log mu is (mu - y) c n / (c n + mu): 1 = the NB
+                               gradients, large = the Poisson gradients. Needs loss = nb_nll.
+
 Control loss weight (t370 chunk C15, decision D9).
   control_loss_weight (float)  default 1.0 = the loss above, bit for bit. Multiplies the per-bin
                                loss of every masked bin of track `contract.CONTROL_INDEX` (after
@@ -184,6 +190,18 @@ def poisson_mean_detached_size_per(n, mu, y):
     yy = y.to(mu.dtype)
     return (_ladder_poisson_nll(log_mu, yy)
             + _ladder_nb_nll(log_mu.detach(), torch.log(n.clamp_min(C.N_MIN)), yy))
+
+
+def mean_size_scale_per(n, mu, y, scale: float):
+    """`loss_mean_size_scale` (t434 proto_height): NB NLL of y given (mu, scale x n detached), which
+    trains the mean, plus NB NLL of y given (mu detached, n), which trains the size. The pull of a
+    bin on log mu is (mu - y) c n / (c n + mu), so scale = 1 gives the gradients of the plain NB
+    NLL and a large scale gives those of the Poisson NLL (`poisson_mean_detached_size`)."""
+    log_mu = torch.log(mu.clamp_min(C.MU_MIN))
+    yy = y.to(mu.dtype)
+    log_n = torch.log(n.clamp_min(C.N_MIN))
+    return (_ladder_nb_nll(log_mu, log_n.detach() + math.log(scale), yy)
+            + _ladder_nb_nll(log_mu.detach(), log_n, yy))
 
 
 def _gauss_crps(m, sd, y):
@@ -334,14 +352,19 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
     track = torch.arange(mask.shape[-1], device=mask.device).expand_as(mask)[mask]
     ww = batch.get("w_window")                               # interface I; None by default
     cw = float(config.get("control_loss_weight", 1.0))
+    mss = config.get("loss_mean_size_scale")                 # t434 proto_height; None = absent
     if (name == DEFAULT_LOSS and unit and not bin_equal and assay_w == "none" and ww is None
-            and cw == 1.0):
+            and cw == 1.0 and mss is None):
         main = C.nb_nll(out["n"], out["mu"], y, mask)      # the pre-A1 loss, bit for bit
         with torch.no_grad():
             per_m = nb_nll_per(out["n"][mask], out["mu"][mask], y[mask])
     else:
         if bin_equal:
             per_m = bin_equal_per(out["n"], out["mu"], y, mask)[mask]
+        elif mss is not None:
+            if name != DEFAULT_LOSS or not float(mss) > 0:
+                raise ValueError("loss_mean_size_scale needs loss = nb_nll and a scale > 0")
+            per_m = mean_size_scale_per(out["n"][mask], out["mu"][mask], y[mask], float(mss))
         else:
             per_m = PER_BIN[name](out["n"][mask], out["mu"][mask], y[mask])
         k = int(mask.sum())
