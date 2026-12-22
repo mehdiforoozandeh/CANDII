@@ -147,7 +147,10 @@ class Model(U.Model):
         return d, active, nd
 
     def forward(self, batch: dict) -> dict:
-        out = super().forward(batch)
+        return self.render_out(batch, super().forward(batch))
+
+    def render_out(self, batch: dict, out: dict) -> dict:
+        """The measurement-model render of the network output `out` (its `mu`, `n`)."""
         mu_net, n = out["mu"], out["n"]
         d, active, nd = self.track_params(batch, mu_net.device)
         mu0 = mu_net.double() * (d / self.mm_ref_extsize)[:, None, :]

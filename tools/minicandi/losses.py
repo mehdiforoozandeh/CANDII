@@ -94,6 +94,12 @@ Control loss weight (t370 chunk C15, decision D9).
                                the kind and window weights, before the mean); the denominator
                                stays the masked-bin count. Parts `main_no_control`, `impute`,
                                `correct` and `same` stay unweighted.
+
+Per-track loss weights (t434 proto_lik). A model output `loss_track_w` float [B, A] multiplies the
+per-bin loss of every masked bin of (window b, track a) in the main term (after the kind, window
+and control weights, before the mean); the denominator stays the masked-bin count and the
+unweighted parts stay unweighted. Absent (every model but `mm_lik.py` with `lik_per_read`), the
+loss is bit-identical.
 """
 from __future__ import annotations
 
@@ -334,8 +340,9 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
     track = torch.arange(mask.shape[-1], device=mask.device).expand_as(mask)[mask]
     ww = batch.get("w_window")                               # interface I; None by default
     cw = float(config.get("control_loss_weight", 1.0))
+    tw = out.get("loss_track_w")                             # t434 proto_lik; None by default
     if (name == DEFAULT_LOSS and unit and not bin_equal and assay_w == "none" and ww is None
-            and cw == 1.0):
+            and cw == 1.0 and tw is None):
         main = C.nb_nll(out["n"], out["mu"], y, mask)      # the pre-A1 loss, bit for bit
         with torch.no_grad():
             per_m = nb_nll_per(out["n"][mask], out["mu"][mask], y[mask])
@@ -356,6 +363,8 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
                 per_w = per_w * ww.to(per_w.dtype)[:, None, None].expand_as(mask)[mask]
             if cw != 1.0:
                 per_w = torch.where(track == C.CONTROL_INDEX, per_w * cw, per_w)
+            if tw is not None:
+                per_w = per_w * tw.to(per_w.dtype)[:, None, :].expand_as(mask)[mask]
             if assay_w == "none":
                 main = per_w.sum() / k
             else:
