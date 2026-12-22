@@ -1,0 +1,8 @@
+source	members
+snap70_s0	sg_base.snap_0.7/seed0
+snap80_s0	sg_base.snap_0.8/seed0
+snap90_s0	sg_base.snap_0.9/seed0
+final_s0	sg_base/seed0
+final_s1	sg_base/seed1
+final_s2	sg_base/seed2
+final_s3	sg_base/seed3
