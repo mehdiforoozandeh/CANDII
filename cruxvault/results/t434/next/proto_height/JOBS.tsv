@@ -1,0 +1,7 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_ph_tablestat	fir	12498749		8	1:00:00	8	2026-12-22T13:12:55Z
+t434_ph_traincore_s0	fir	12498872	0-41%14	2	1:00:00	84	2026-12-22T13:13:01Z
+t434_ph_traincore_s1	fir	12498924	0-41%14	2	1:00:00	84	2026-12-22T13:13:10Z
+t434_ph_traincore_s2	fir	12498928	0-41%14	2	1:00:00	84	2026-12-22T13:13:17Z
+t434_ph_cs_val	fir	12498935	0-14	3	0:40:00	30	2026-12-22T13:13:21Z
+t434_ph_cs_expo	fir	12498945	0-3	3	0:40:00	8	2026-12-22T13:13:27Z
