@@ -1,0 +1,108 @@
+seed 0 {"0.10-0.25": {"loss": 1.1745, "impute": 1.3216, "correct": 1.006, "same": 0.9889, "heldout_loss": 1.1995}, "0.25-0.50": {"loss": 1.1956, "impute": 1.3377, "correct": 1.0035, "same": 0.9943, "heldout_loss": 1.1735}, "0.50-0.75": {"loss": 1.1174, "impute": 1.2551, "correct": 0.9528, "same": 0.9596, "heldout_loss": 1.1573}, "0.75-0.90": {"loss": 1.0714, "impute": 1.1861, "correct": 0.9437, "same": 0.904, "heldout_loss": 1.1526}, "0.90-1.00": {"loss": 1.1302, "impute": 1.2605, "correct": 0.9621, "same": 0.9903, "heldout_loss": 1.1511}}
+ heldout pts 20 [(1000, 1.2608435697268403), (2000, 1.2084071443255904), (3000, 1.2068634782690364)] [(18000, 1.1529427661897718), (19000, 1.1500833740608507), (20000, 1.1503733654861112)]
+seed 1 {"0.10-0.25": {"loss": 1.2063, "impute": 1.3342, "correct": 1.0506, "same": 0.9417, "heldout_loss": 1.1997}, "0.25-0.50": {"loss": 1.1914, "impute": 1.3217, "correct": 1.0285, "same": 1.0386, "heldout_loss": 1.1743}, "0.50-0.75": {"loss": 1.1587, "impute": 1.2962, "correct": 0.9829, "same": 0.9903, "heldout_loss": 1.1592}, "0.75-0.90": {"loss": 1.1206, "impute": 1.2901, "correct": 0.9506, "same": 0.9113, "heldout_loss": 1.1526}, "0.90-1.00": {"loss": 1.1008, "impute": 1.2543, "correct": 0.9145, "same": 0.9448, "heldout_loss": 1.1503}}
+ heldout pts 20 [(1000, 1.2574352137899172), (2000, 1.212688234475893), (3000, 1.1957112340622065)] [(18000, 1.1508797490517944), (19000, 1.1494222064610276), (20000, 1.1504595634372994)]
+seed 2 {"0.10-0.25": {"loss": 1.1808, "impute": 1.3557, "correct": 0.9453, "same": 1.0107, "heldout_loss": 1.2019}, "0.25-0.50": {"loss": 1.1533, "impute": 1.285, "correct": 0.9947, "same": 1.0143, "heldout_loss": 1.1732}, "0.50-0.75": {"loss": 1.1444, "impute": 1.2766, "correct": 0.9645, "same": 0.9515, "heldout_loss": 1.1594}, "0.75-0.90": {"loss": 1.1852, "impute": 1.328, "correct": 1.0174, "same": 0.9833, "heldout_loss": 1.1522}, "0.90-1.00": {"loss": 1.1349, "impute": 1.2832, "correct": 0.9989, "same": 0.9057, "heldout_loss": 1.1499}}
+ heldout pts 20 [(1000, 1.2644955380827645), (2000, 1.2089711453882048), (3000, 1.200384876311181)] [(18000, 1.1510167405820126), (19000, 1.149297183896418), (20000, 1.149340890080993)]
+in_eic Counter({'train': 2384, 'val': 354, 'blind': 78})
+layer Counter({'uniform': 2460, 'native': 278, 'testbed': 78})
+unit Counter({'pooled': 2373, 'br1': 217, 'br2': 216, 'br3': 9, 'br4': 1})
+arm_knob Counter({'depth': 1113, '': 817, 'mapq': 371, 'nodedup': 371, 'crop': 83, 'se': 49, 'abproxy': 12})
+pooled base rows 374 Counter({('train', 'uniform'): 282, ('val', 'uniform'): 40, ('train', 'native'): 39, ('blind', 'testbed'): 7, ('val', 'native'): 6})
+tracks 368 Counter({'train': 315, 'val': 46, 'blind': 7})
+== blind 7 depthM q10/50/90 30.0 30.0 30.0
+  run_type {'single-ended': 7}
+  read_len {'101': 6, '76': 1}
+  lab {'Michael Snyder, St': 6, 'John Stamatoyannop': 1}
+  class {'broad_histone': 4, 'narrow_histone': 2, 'accessibility_dnase': 1}
+  runtype x class {('single', 'broad_histone'): 4, ('single', 'narrow_histone'): 2, ('single', 'accessibility_dnase'): 1}
+  dedup {'1': 7} pipeline {'chip-seq-pipeline2': 6, 'atac-seq-pipeline': 1}
+== train 315 depthM q10/50/90 17.2 37.1 119.8
+  run_type {'single-ended': 276, 'mixed': 11, 'paired-ended': 28}
+  read_len {'36': 217, '27': 1, '41': 1, '76': 51, '32': 2, '30': 12, '75': 18, '50': 4, '100': 6, '83': 2, '37': 1}
+  lab {'Bradley Bernstein,': 89, 'John Stamatoyannop': 60, 'Peggy Farnham, USC': 2, 'Bing Ren, UCSD': 129, 'Joseph Costello, U': 29, 'Michael Snyder, St': 6}
+  class {'narrow_histone': 138, 'broad_histone': 91, 'control': 48, 'accessibility_dnase': 34, 'accessibility_atac': 4}
+  runtype x class {('single', 'narrow_histone'): 133, ('single', 'broad_histone'): 84, ('single', 'control'): 46, ('single', 'accessibility_dnase'): 13, ('mixed', 'accessibility_dnase'): 4, ('paired', 'broad_histone'): 2, ('paired', 'accessibility_dnase'): 17, ('paired', 'accessibility_atac'): 4, ('mixed', 'narrow_histone'): 2, ('paired', 'control'): 2, ('mixed', 'broad_histone'): 5, ('paired', 'narrow_histone'): 3}
+  dedup {'1': 315} pipeline {'chip-seq-pipeline2': 239, 'dnase-seq-pipeline': 30, 'native-redacted-bam': 38, 'atac-seq-pipeline': 4, 'DNase-seq pipeline': 4}
+== val 46 depthM q10/50/90 17.3 38.1 94.9
+  run_type {'single-ended': 43, 'paired-ended': 2, 'mixed': 1}
+  read_len {'36': 31, '50': 1, '30': 1, '76': 8, '75': 3, '32': 1, '83': 1}
+  lab {'Bradley Bernstein,': 12, 'John Stamatoyannop': 4, 'Peggy Farnham, USC': 1, 'Bing Ren, UCSD': 24, 'Joseph Costello, U': 5}
+  class {'broad_histone': 19, 'narrow_histone': 23, 'accessibility_dnase': 3, 'control': 1}
+  runtype x class {('single', 'broad_histone'): 19, ('single', 'narrow_histone'): 22, ('single', 'accessibility_dnase'): 1, ('paired', 'accessibility_dnase'): 2, ('mixed', 'narrow_histone'): 1, ('single', 'control'): 1}
+  dedup {'1': 46} pipeline {'chip-seq-pipeline2': 37, 'dnase-seq-pipeline': 2, 'native-redacted-bam': 6, 'DNase-seq pipeline': 1}
+avail blind n same-cell train assays: hist [(1, 4), (5, 2), (10, 1)]
+      blind n train cells with assay: min/med/max 16 22 34
+      has DNase in cell 6 has ATAC 0 of 7
+avail train n same-cell train assays: hist [(0, 25), (1, 8), (2, 24), (3, 16), (4, 15), (5, 24), (6, 21), (7, 16), (8, 9), (9, 20), (11, 12), (18, 76), (22, 23), (25, 26)]
+      train n train cells with assay: min/med/max 0 17 36
+      has DNase in cell 171 has ATAC 16 of 315
+avail val n same-cell train assays: hist [(3, 2), (4, 4), (5, 1), (6, 5), (7, 3), (8, 2), (9, 2), (10, 4), (12, 2), (19, 13), (23, 4), (26, 4)]
+      val n train cells with assay: min/med/max 3 11.0 37
+      has DNase in cell 30 has ATAC 4 of 46
+train cells 52 assays per train cell hist [(1, 14), (2, 4), (3, 8), (4, 4), (5, 3), (6, 4), (7, 3), (8, 2), (9, 1), (10, 2), (12, 1), (19, 4), (23, 1), (26, 1)]
+[(('blind', 'uniform', 'pooled', 'depth'), 186), (('blind', 'uniform', 'pooled', ''), 62), (('blind', 'uniform', 'pooled', 'nodedup'), 62), (('blind', 'uniform', 'pooled', 'mapq'), 59), (('blind', 'uniform', 'br1', ''), 51), (('blind', 'uniform', 'br2', ''), 51), (('blind', 'testbed', 'pooled', 'depth'), 21), (('blind', 'testbed', 'pooled', 'abproxy'), 12), (('blind', 'testbed', 'pooled', 'crop'), 12), (('blind', 'testbed', 'pooled', 'mapq'), 12), (('blind', 'testbed', 'pooled', ''), 7), (('blind', 'testbed', 'pooled', 'nodedup'), 7)]
+316 46 62
+blind arm of chosen rows Counter({('uniform', '', ''): 55, ('testbed', '', ''): 7})
+== train 267 depth M q10/50/90/max 18.5 38.2 106.3 480.269265
+   run_type {'single-ended': 230, 'paired-ended': 26, 'mixed': 11}
+   read_length {'36': 187, '76': 40, '75': 15, '30': 11, '100': 5, '50': 3, '32': 2, '27': 1, '41': 1}
+   lab {'Bing Ren, UCSD': 112, 'Bradley Bernstein, Bro': 74, 'John Stamatoyannopoulo': 51, 'Joseph Costello, UCSF': 23, 'Michael Snyder, Stanfo': 5, 'Peggy Farnham, USC': 2}
+   platform {'OBI:0002001': 109, 'OBI:0000703': 39, 'OBI:0002002': 39, 'OBI:0002000': 34, 'NTR:0004974': 14, 'OBI:0002049': 6, 'OBI:0002000,OBI:000200': 4, 'OBI:0002021,OBI:000204': 4, 'OBI:0000703,OBI:000200': 3}
+   pipeline {'chip-seq-pipeline2': 198, 'native-redacted-bam': 31, 'dnase-seq-pipeline': 30, 'atac-seq-pipeline': 4, 'DNase-seq pipeline': 4}
+   dedup {'1': 267}
+   assay_class {'narrow_histone': 138, 'broad_histone': 91, 'accessibility_dnase': 34, 'accessibility_atac': 4}
+   class x run {('narrow_histone', 'single'): 133, ('broad_histone', 'single'): 84, ('accessibility_dnase', 'single'): 13, ('accessibility_dnase', 'mixed'): 4, ('broad_histone', 'paired'): 2, ('accessibility_dnase', 'paired'): 17, ('accessibility_atac', 'paired'): 4, ('narrow_histone', 'mixed'): 2, ('broad_histone', 'mixed'): 5, ('narrow_histone', 'paired'): 3}
+== val 45 depth M q10/50/90/max 17.3 43.6 94.9 399.937734
+   run_type {'single-ended': 42, 'paired-ended': 2, 'mixed': 1}
+   read_length {'36': 30, '76': 8, '75': 3, '50': 1, '30': 1, '32': 1, '83': 1}
+   lab {'Bing Ren, UCSD': 23, 'Bradley Bernstein, Bro': 12, 'Joseph Costello, UCSF': 5, 'John Stamatoyannopoulo': 4, 'Peggy Farnham, USC': 1}
+   platform {'OBI:0002001': 19, 'OBI:0002002': 8, 'OBI:0000703': 7, 'OBI:0002000,OBI:000200': 3, 'OBI:0002000': 3, 'NTR:0004974': 2, 'OBI:0002001,OBI:000200': 2, 'OBI:0002049': 1}
+   pipeline {'chip-seq-pipeline2': 36, 'native-redacted-bam': 6, 'dnase-seq-pipeline': 2, 'DNase-seq pipeline': 1}
+   dedup {'1': 45}
+   assay_class {'narrow_histone': 23, 'broad_histone': 19, 'accessibility_dnase': 3}
+   class x run {('broad_histone', 'single'): 19, ('narrow_histone', 'single'): 22, ('accessibility_dnase', 'single'): 1, ('accessibility_dnase', 'paired'): 2, ('narrow_histone', 'mixed'): 1}
+== blind 51 depth M q10/50/90/max 30.0 50.0 50.0 50.0
+   run_type {'paired-ended': 44, 'single-ended': 7}
+   read_length {'100': 42, '101': 6, '76': 3}
+   lab {'Michael Snyder, Stanfo': 48, 'John Stamatoyannopoulo': 3}
+   platform {'OBI:0002049': 51}
+   pipeline {'chip-seq-pipeline2': 45, 'atac-seq-pipeline': 4, 'dnase-seq-pipeline': 2}
+   dedup {'1': 51}
+   assay_class {'broad_histone': 33, 'narrow_histone': 12, 'accessibility_atac': 3, 'accessibility_dnase': 3}
+   class x run {('broad_histone', 'paired'): 29, ('broad_histone', 'single'): 4, ('accessibility_atac', 'paired'): 3, ('accessibility_dnase', 'paired'): 2, ('narrow_histone', 'paired'): 10, ('narrow_histone', 'single'): 2, ('accessibility_dnase', 'single'): 1}
+  val: train experiments with same class+run type: median 84, n targets with 0: 0, with <=4: 1 of 45
+  val: train experiments with ..+same lab: median 32, n targets with 0: 0, with <=4: 2 of 45
+  val: train experiments with ..+depth within 2x: median 63, n targets with 0: 0, with <=4: 2 of 45
+  val: train experiments with same ASSAY+run type: median 10, n targets with 0: 0, with <=4: 10 of 45
+  blind (train+val pool): train experiments with same class+run type: median 2, n targets with 0: 0, with <=4: 42 of 51
+  blind (train+val pool): train experiments with ..+same lab: median 0, n targets with 0: 35, with <=4: 48 of 51
+  blind (train+val pool): train experiments with ..+depth within 2x: median 1, n targets with 0: 0, with <=4: 44 of 51
+  blind (train+val pool): train experiments with same ASSAY+run type: median 1, n targets with 0: 20, with <=4: 42 of 51
+  val (train pool): same-cell input assays: min/q25/med/q75/max 2 6 11 18 25 | hist bins <=3: 6 4-9: 16 >=10: 23
+  val (train pool): cells with the target assay: min/med/max 3 11 34 | <=5: 13
+  val (train pool): DNase or ATAC among inputs: 29 of 45
+  blind (train+val pool): same-cell input assays: min/q25/med/q75/max 1 1 1 2 11 | hist bins <=3: 43 4-9: 6 >=10: 2
+  blind (train+val pool): cells with the target assay: min/med/max 4 21 37 | <=5: 3
+  blind (train+val pool): DNase or ATAC among inputs: 38 of 51
+  train as its own target: same-cell input assays: min/q25/med/q75/max 0 4 8 17 24 | hist bins <=3: 58 4-9: 79 >=10: 130
+  train as its own target: cells with the target assay: min/med/max 0 16 33 | <=5: 81
+  train as its own target: DNase or ATAC among inputs: 156 of 267
+blind by assay {'H3K27me3': 9, 'H3K4me1': 7, 'ATAC-seq': 3, 'DNase-seq': 3, 'H3K27ac': 7, 'H3K36me3': 8, 'H3K4me3': 5, 'H3K9me3': 9}
+blind by cell {'C39': 6, 'C06': 3, 'C07': 2, 'C38': 7, 'C31': 4, 'C05': 4, 'C19': 6, 'C22': 2, 'C40': 6, 'C51': 5, 'C28': 4, 'C12': 2}
+blind low-input targets [('C39M17', 'H3K27me3', 1), ('C06M17', 'H3K27me3', 2), ('C38M01', 'ATAC-seq', 1), ('C06M16', 'H3K27ac', 2), ('C05M18', 'H3K36me3', 2), ('C38M18', 'H3K36me3', 1), ('C19M18', 'H3K36me3', 1), ('C19M16', 'H3K27ac', 1), ('C38M20', 'H3K4me1', 1), ('C22M17', 'H3K27me3', 2), ('C40M22', 'H3K4me3', 1), ('C38M22', 'H3K4me3', 1), ('C38M02', 'DNase-seq', 1), ('C40M16', 'H3K27ac', 1), ('C51M18', 'H3K36me3', 2), ('C51M29', 'H3K9me3', 2), ('C28M18', 'H3K36me3', 1), ('C39M20', 'H3K4me1', 1), ('C05M29', 'H3K9me3', 2), ('C19M20', 'H3K4me1', 1), ('C19M29', 'H3K9me3', 1), ('C40M29', 'H3K9me3', 1), ('C40M17', 'H3K27me3', 1), ('C28M22', 'H3K4me3', 1), ('C06M18', 'H3K36me3', 2), ('C40M20', 'H3K4me1', 1), ('C51M20', 'H3K4me1', 2), ('C40M18', 'H3K36me3', 1), ('C28M29', 'H3K9me3', 1), ('C39M18', 'H3K36me3', 1), ('C51M16', 'H3K27ac', 2), ('C39M16', 'H3K27ac', 1), ('C05M17', 'H3K27me3', 2), ('C39M29', 'H3K9me3', 1), ('C38M17', 'H3K27me3', 1), ('C38M29', 'H3K9me3', 1), ('C28M17', 'H3K27me3', 1), ('C05M20', 'H3K4me1', 2), ('C19M22', 'H3K4me3', 1), ('C19M17', 'H3K27me3', 1), ('C22M16', 'H3K27ac', 2), ('C51M17', 'H3K27me3', 2), ('C39M22', 'H3K4me3', 1)]
+#SIM cell-uniform share of imputation targets with visible same-cell assays = 0: 0.151 1: 0.132 2-3: 0.206 4-9: 0.348 >=10: 0.163
+#SIM track-uniform share of imputation targets with visible same-cell assays = 0: 0.033 1: 0.057 2-3: 0.151 4-9: 0.471 >=10: 0.289
+#train cells by n assays [(1, 16), (2, 9), (3, 4), (4, 3), (5, 3), (6, 4), (7, 2), (8, 1), (9, 2), (11, 1), (18, 4), (22, 1), (25, 1)]
+cells with a training DNase-seq track 34
+val 29 n reference cells (DNase + target assay) min/q25/med/q75/max 2 4 5 8 16
+val 29 max DNase r to a reference cell min/q25/med/q75/max 0.554 0.674 0.777 0.791 0.935
+val 29 mean DNase r to reference cells min/q25/med/q75/max 0.467 0.558 0.607 0.638 0.667
+val targets without a DNase input: 16
+blind 38 n reference cells (DNase + target assay) min/q25/med/q75/max 8 8 9 11 16
+blind 38 max DNase r to a reference cell min/q25/med/q75/max 0.415 0.538 0.553 0.673 0.835
+blind 38 mean DNase r to reference cells min/q25/med/q75/max 0.354 0.396 0.428 0.536 0.574
+blind targets without a DNase input: 13
+blind cells: max r to any other cell {'C05': 0.576, 'C06': 0.863, 'C07': 0.673, 'C19': 0.543, 'C22': 0.52, 'C28': 0.621, 'C39': 0.507, 'C40': 0.728, 'C51': 0.553}
+val cells  : max r to any other cell {'C02': 0.777, 'C16': 0.688, 'C17': 0.78, 'C18': 0.863, 'C20': 0.935, 'C23': 0.835, 'C24': 0.818, 'C27': 0.804, 'C32': 0.78, 'C45': 0.924, 'C46': 0.708, 'C47': 0.935, 'C48': 0.65}
+median blind 0.5764719998793739 median val 0.8041300475001273 median all 0.7179775320417288
