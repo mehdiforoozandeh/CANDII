@@ -88,6 +88,14 @@ the tilted draw equals the loss under the uniform draw. The parts `impute`, `cor
 present assays of each assay's window-weighted per-bin mean) are weighted. Without `w_window` every
 term is bit-identical.
 
+Peak weight (t434 proto_train, default absent = the loss above, bit for bit).
+  loss_peak_weight             {"power": p, "cap": c}: the per-bin loss of the main term is
+                               multiplied by `peak_weight` = clamp(Average / l_a, 1, c) ** p and the
+                               main term is the WEIGHTED mean (the weights are scaled to sum to the
+                               masked-bin count). Needs `average_input` (batch `avg`) and a rung-4
+                               model, which then returns `lam`. With `loss_assay_weight` the
+                               scaling is applied before the per-assay mean. Parts stay unweighted.
+
 Control loss weight (t370 chunk C15, decision D9).
   control_loss_weight (float)  default 1.0 = the loss above, bit for bit. Multiplies the per-bin
                                loss of every masked bin of track `contract.CONTROL_INDEX` (after
@@ -161,6 +169,10 @@ def check_config(config: dict) -> None:
     cw = config.get("control_loss_weight", 1.0)
     if not isinstance(cw, (int, float)) or isinstance(cw, bool) or cw < 0:
         raise ValueError(f"control_loss_weight {cw!r} must be a number >= 0")
+    pk = config.get("loss_peak_weight")
+    if pk is not None and not (isinstance(pk, dict) and set(pk) == {"power", "cap"}
+                               and pk["power"] >= 0 and pk["cap"] >= 1):
+        raise ValueError(f"loss_peak_weight {pk!r} must be {{'power': >= 0, 'cap': >= 1}}")
 
 
 def weights(config: dict) -> dict:
@@ -257,6 +269,20 @@ def bin_equal_per(n, mu, y, mask):
     return nll + 0.5 * (yy - mu) ** 2 / vbar
 
 
+#: the Average file holds counts x 1e6 / depth; l_a is a rate at 2**24 reads (components.AVG_TO_REF)
+_AVG_TO_REF = 2.0 ** 24 / 1e6
+
+
+def peak_weight(avg, lam, power: float, cap: float):
+    """[B, L, A] per-bin loss weight of `loss_peak_weight`: clamp(fold, 1, cap) ** power, fold = the
+    leave-one-cell-out Average of TRAINING tracks at the bin over the track's flat rate l_a. A bin
+    at or below the flat rate, and a track no other training cell holds (Average 0), gets 1. The
+    weight never reads the target's own counts. No gradient."""
+    with torch.no_grad():
+        fold = avg.float().clamp_min(0) * _AVG_TO_REF / lam.float().clamp_min(1e-6)
+        return fold.clamp(1.0, cap) ** power
+
+
 def pool_nb(mu, n, k: int, dim: int = 1):
     """(mu_pool, n_pool): the NB of the sum of k consecutive bins along `dim` (a trailing
     remainder is dropped). mu_pool = sum mu_i; n_pool = (sum mu_i)^2 / sum(mu_i^2 / n_i), the
@@ -334,8 +360,9 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
     track = torch.arange(mask.shape[-1], device=mask.device).expand_as(mask)[mask]
     ww = batch.get("w_window")                               # interface I; None by default
     cw = float(config.get("control_loss_weight", 1.0))
+    pk = config.get("loss_peak_weight") or None
     if (name == DEFAULT_LOSS and unit and not bin_equal and assay_w == "none" and ww is None
-            and cw == 1.0):
+            and cw == 1.0 and pk is None):
         main = C.nb_nll(out["n"], out["mu"], y, mask)      # the pre-A1 loss, bit for bit
         with torch.no_grad():
             per_m = nb_nll_per(out["n"][mask], out["mu"][mask], y[mask])
@@ -356,6 +383,10 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
                 per_w = per_w * ww.to(per_w.dtype)[:, None, None].expand_as(mask)[mask]
             if cw != 1.0:
                 per_w = torch.where(track == C.CONTROL_INDEX, per_w * cw, per_w)
+            if pk is not None:
+                pw = peak_weight(batch["avg"], out["lam"], float(pk["power"]), float(pk["cap"]))
+                pw = pw.to(per_w.dtype).expand_as(mask)[mask]
+                per_w = per_w * pw * (k / pw.sum())
             if assay_w == "none":
                 main = per_w.sum() / k
             else:
@@ -418,5 +449,5 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
 
 
 __all__ = ["ASSAY_WEIGHTS", "CRPS_K_CAP", "DEFAULT_LOSS", "LOSSES", "PER_BIN", "WEIGHT_KEYS",
-           "bin_equal_per", "check_config", "multiscale_nll", "nb_crps", "nb_nll_per", "pool_nb",
+           "bin_equal_per", "check_config", "multiscale_nll", "nb_crps", "nb_nll_per", "peak_weight", "pool_nb",
            "poisson_mean_detached_size_per", "shape_nll", "total_loss", "weights"]

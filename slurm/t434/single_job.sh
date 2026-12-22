@@ -3,7 +3,8 @@
 # kit /scratch/mforooz/t434/next/single/kit; submitted only by slurm/t434/submit_single.sh.
 # Every path is an argument.
 #
-#   single_job.sh core <kit> <run dir> <targets.tsv> <store> <tables> <evalset> <chroms>
+#   single_job.sh core <kit> <run dir> <targets.tsv> <store> <tables> <evalset> <chroms> [lab]
+#       (lab = typical|own|swap, the lab_id of the request, `tools.t434.core predict --lab`)
 #       array task i = row i of targets.tsv: `tools.t434.core predict --split val` (the command of
 #       slurm/t434/finalboard_job.sh core). Tried up to 3 times, 90 s apart; a finished
 #       chromosome is never recomputed.
@@ -24,7 +25,7 @@ echo "=== t434 single $MODE job ${SLURM_JOB_ID:-local} task $TASK host=$(hostnam
 case "$MODE" in
   core)
     RUN=${3:?run dir}; TG=${4:?targets}; STORE=${5:?store}; TABLES=${6:?tables}; EV=${7:?evalset}
-    CHROMS=${8:?chroms}
+    CHROMS=${8:?chroms}; LAB=${9:-typical}
     [ -s "$RUN/ckpt.pt" ] || { echo "$RUN: no ckpt.pt (training not finished)" >&2; exit 2; }
     set +u; module load python/3.10.13; set -u
     virtualenv -q --no-download "$SLURM_TMPDIR/venv_kit"
@@ -39,7 +40,7 @@ case "$MODE" in
     for try in 1 2 3; do
       if python -m tools.t434.core predict --kit "$KIT" --run "$RUN" --tables "$TABLES" \
            --evalset "$EV" --split val --targets "$TG" --task-id "$TASK" --chroms "$CHROMS" \
-           --out "$STORE"; then ok=1; break; fi
+           --out "$STORE" $([ "$LAB" = typical ] || echo --lab "$LAB"); then ok=1; break; fi
       echo "core predict try $try failed $(date -u)"
       [ "$try" = 3 ] || sleep 90
     done

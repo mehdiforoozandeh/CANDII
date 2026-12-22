@@ -18,7 +18,7 @@ source already in the output file is kept, so the job can be run again as more m
 
 score writes DIR/<track>.tsv, one row per source (COLS): the sums of x, y, x^2, y^2, xy on the
 scorer bins and on the truth's top 1 % bins (`tools.t434.proxy.add_sums`), mse, var_y, r, s,
-r2_raw, mse1obs, `height` (mean of the top 1 % of the core v), `logv_sd` (sd of log(v + 1e-3)),
+r2_raw, mse1obs, `mse20obs`, `bias1obs`, `bias20obs` (`band_errors`), `height` (mean of the top 1 % of the core v), `logv_sd` (sd of log(v + 1e-3)),
 and, for a source with several members: `member_r` (mean pairwise Pearson r of the members'
 rendered tracks), `member_r_logv` (the same on log(v + 1e-3)), `height_cv` (sd / mean of the
 members' heights), `member_mse_mean` (mean of the members' own mse).
@@ -55,7 +55,8 @@ CHROMS = ("chr1", "chr8", "chr21")
 SUM_KEYS = ("n", "sx", "sy", "sxx", "syy", "sxy", "nt", "sx_t", "sy_t", "sxx_t", "syy_t", "sxy_t")
 COLS = ("track", "cell", "assay", "assay_class", "source", "n_members", "tags", "recorded_tags",
         *SUM_KEYS, "mse", "var_y", "r", "s", "r2_raw", "mse1obs", "height", "logv_sd", "member_r",
-        "member_r_logv", "height_cv", "member_mse_mean", "x_top", "anchor", "seconds")
+        "member_r_logv", "height_cv", "member_mse_mean", "x_top", "anchor", "seconds",
+        "mse20obs", "bias1obs", "bias20obs")
 SUMMARY_COLS = ("source", "n_targets", "log_mse_ratio", "log_mse_ratio_se", "d_r", "d_r_se",
                 "log_matched_ratio", "log_height_ratio", "nmse_median", "r_median", "r_mean",
                 "better_mse_targets", "verdict")
@@ -125,6 +126,15 @@ def top_anchor(x, ref):
     return x if cx <= 0 else m + (cr / cx) * (x - m)
 
 
+def band_errors(x, y, top, top20) -> dict:
+    """Squared error on the truth's top 20 % bins (`mse20obs`) and the mean of prediction minus
+    truth on the truth's top 1 % and top 20 % bins (`bias1obs`, `bias20obs`; t434 proto_train)."""
+    import numpy as np
+    d = np.asarray(x, np.float64) - np.asarray(y, np.float64)
+    return {"mse20obs": float(np.mean(d[top20] ** 2)), "bias1obs": float(d[top].mean()),
+            "bias20obs": float(d[top20].mean())}
+
+
 def pearson(a, b) -> float:
     import numpy as np
     a = np.asarray(a, np.float64)
@@ -165,7 +175,7 @@ def cmd_score(a) -> int:
     cell = row.get("cell", "") or trow.get("cell", "")
     avg_ctl = {c: RC._avg_ctl(avg, c, cell) for c in chroms}
     cache: dict = {}
-    qref = top = None
+    qref = top = top20 = None
     if a.anchor_root:
         from tools.t406.pe_truth import qnorm
         qp = Path(a.anchor_root) / row["assay"] / "qref.npy"
@@ -223,6 +233,7 @@ def cmd_score(a) -> int:
                      "member_mse_mean": statistics.mean(g[5] for g in got)}
         if top is None:
             top = y >= PX.top1_threshold(y)
+            top20 = y >= float(np.quantile(y, 0.8))
         variants = [(name, "", x)]
         if qref is not None:
             variants += [(f"{name}+qn", "qn", qnorm(x, qref)), (f"{name}+top", "top", top_anchor(x, qref))]
@@ -237,7 +248,8 @@ def cmd_score(a) -> int:
                            "mse": m["mse"], "var_y": var_y, "r": m["r"], "s": m["s"],
                            "r2_raw": m["r2_raw"], "mse1obs": m.get("mse1obs"), "height": h,
                            "logv_sd": float(lv.std()), **extra, "x_top": height(xv),
-                           "anchor": anchor, "seconds": round(time.time() - t0, 1)}
+                           "anchor": anchor, "seconds": round(time.time() - t0, 1),
+                           **band_errors(xv, y, top, top20)}
             log(f"{tgt}: {vname} mse/var {m['mse'] / var_y:.4f} r {m['r']:.4f} height {h:.2f}")
         write_tsv(out, COLS, rows.values())
     write_tsv(out, COLS, rows.values())

@@ -315,8 +315,13 @@ def core_predictor(kit=None):
     return CorePredictor
 
 
-def request_values(p, row, stats_tables, kit) -> tuple[dict, list]:
-    """({column index: value} of the request C', the list in META_COLUMNS order)."""
+def request_values(p, row, stats_tables, kit, lab: str = "typical") -> tuple[dict, list]:
+    """({column index: value} of the request C', the list in META_COLUMNS order).
+
+    `lab` (t434 proto_train, the lab-scramble evaluation; default `typical` = the request above):
+    `own` feeds the target's recorded `lab_id`; `swap` feeds the most frequent `lab_id` of the
+    in_eic == train rows of the target's class that differs from the class-typical one (the
+    class-typical one is kept when the class has a single lab)."""
     from minicandi import contract as K
     from tools.t406 import fair_protocol as FP
     typ, _ = FP.class_typical(stats_tables, kit)
@@ -325,6 +330,20 @@ def request_values(p, row, stats_tables, kit) -> tuple[dict, list]:
         raise CoreRefused(f"no in_eic == train row of class {cls!r} in {stats_tables}")
     own = [float(x) for x in p.ds.encoder.c_out(row)]
     fed = [own[i] if c in OWN else float(typ[cls][i]) for i, c in enumerate(K.META_COLUMNS)]
+    if lab != "typical":
+        li = K.META_COLUMNS.index("lab_id")
+        if lab == "own":
+            fed[li] = own[li]
+        elif lab == "swap":
+            from collections import Counter
+            cnt = Counter(float(p.ds.encoder.meta(r)[li])
+                          for r in FP.read_tsv(Path(stats_tables) / "measurements.tsv")
+                          if r.get("in_eic") == "train" and r.get("assay_class") == cls)
+            other = [v for v, _ in cnt.most_common() if v != fed[li]]
+            if other:
+                fed[li] = other[0]
+        else:
+            raise CoreRefused(f"--lab {lab!r}: want typical, own or swap")
     return dict(enumerate(fed)), fed
 
 
@@ -386,12 +405,13 @@ def cmd_predict(a) -> int:
             log(f"skip: {track} holds {p.chroms}")
             continue
         row = p.ds.rows[job["target"]]
-        values, fed = request_values(p, row, stats, a.kit)
+        values, fed = request_values(p, row, stats, a.kit, a.lab)
         want_ctl = SIG.route_of(row["assay_class"] or row["assay"]) == "chip"
         if want_ctl and not p.predict_control:
             raise CoreRefused(f"{track}: a ChIP-seq core needs the run's predicted control "
                               f"(predict_control)")
         request = {"c_out": dict(zip(K.META_COLUMNS, fed)), "own": list(OWN),
+                   **({"lab": a.lab} if a.lab != "typical" else {}),
                    "stats_tables": str(stats), "measurement_id": job["target"],
                    "inputs": job["inputs"], "evalset": str(p.evalset_path), "look": look and
                    look["look_id"]}
@@ -484,6 +504,8 @@ def main(argv=None) -> int:
     p.add_argument("--stats-tables", default=None, help="class-typical C' source (default "
                                                         "--tables)")
     p.add_argument("--stride-bins", type=int, default=512)
+    p.add_argument("--lab", default="typical", choices=("typical", "own", "swap"),
+                   help="lab_id of the request C' (request_values; t434 proto_train)")
     p.add_argument("--device", default="cpu", help="cpu, cuda or auto")
     p.add_argument("--allow-blind", action="store_true")
     p.add_argument("--freeze", default=None)

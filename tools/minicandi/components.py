@@ -405,6 +405,9 @@ class CountTransform(nn.Module):
     The input-only transforms have no per-sample inverse, so their add_back is the offset form.
     `offset_eps` (config key, default 1.0) is the pseudocount of `offset` only. `res_bp` (default
     25) sets the token size of the `local_ratio` windows (`local_windows`).
+    `log_link` (attribute, default False; config key `mean_link = log`, rung 4, t434 proto_train):
+    add_back is mu = s l_a exp(eta) whatever the input transform, so the mean is exactly
+    proportional to the target depth.
     pos() is a smooth positive floor (softplus, beta 10, plus 1e-4). l_a and r_a (pearson) are
     per-track buffers, default 1 and 10; set them from training data with `set_pearson_stats`.
     """
@@ -419,6 +422,9 @@ class CountTransform(nn.Module):
         self.offset_eps = float(offset_eps)
         self.register_buffer("lam", torch.ones(n_tracks))
         self.register_buffer("r", torch.full((n_tracks,), 10.0))
+        #: t434 proto_train `mean_link = log`: a plain attribute (no buffer, so the state_dict
+        #: is unchanged); set by the rung after construction
+        self.log_link = False
 
     def set_pearson_stats(self, lam: torch.Tensor, r: torch.Tensor) -> None:
         self.lam.copy_(torch.as_tensor(lam, dtype=self.lam.dtype))
@@ -477,6 +483,8 @@ class CountTransform(nn.Module):
         n = self.name
         if anchor is not None:                    # t399 `avg_anchor`: log link on the Average
             mu = s * anchor * torch.exp(eta.clamp(max=60.0))
+        elif self.log_link:                       # t434 proto_train: depth is an exact multiplier
+            mu = s * self.lam * torch.exp(eta.clamp(max=60.0))
         elif n in OFFSET_ADD_BACK:
             mu = s * torch.exp2(eta.clamp(max=60.0))
         elif n == "log1p":
