@@ -29,7 +29,7 @@ share 0.25; no shrinkage, no ceiling; `fits` {} so D97 holds.
   Advance with `bash cruxvault/results/t434/final/rivals/runall.sh`, one step per call.
 - Prototype subagents (Fable, D295): no-neighbour (exp/t434-next-noneighbour), training-side
   (exp/t434-proto-train), likelihood (exp/t434-proto-lik), rendering-side
-  (exp/t434-proto-render). Deliverables: cruxvault/results/t434/next/<name>/RESULT.md.
+  (exp/t434-proto-render, DONE: recipe v2 unchanged), height faults (exp/t434-proto-height, D298). Deliverables, each on its own branch: cruxvault/results/t434/next/<name>/RESULT.md.
 
 ### Known so far
 Data study: results/t434/next/gaze/GAZE.md. Evidence review: next/EVIDENCE.md. Single-model
@@ -38,9 +38,9 @@ model alone replaces the blend; an all-cell ridge with no nearest-cell inputs lo
 correlation (floor 0.004).
 
 ## Pending PI rulings (bring with the options)
-Per-assay mix with the training average (PI said "skip" 2026-12-11); a calibration map fitted
-on training cell types; a training-fitted shrink for the height anchor (shrinkage was removed
-2026-12-19).
+A calibration map fitted on training cell types. (Per-assay mix and the training-fitted
+shrink: the rendering prototype found both worse, so no ruling is needed. Blind registration:
+the validation rank decides, D297.)
 
 ## Traps (in LOG.md)
 The limit lives in each branch's own tools/t434/budget.py. Covariate ids depend on the tables
