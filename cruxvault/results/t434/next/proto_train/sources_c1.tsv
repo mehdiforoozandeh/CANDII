@@ -11,3 +11,5 @@ a_loss_s0	pt_a_loss/seed0
 b_peak_s0	pt_b_peak/seed0
 c_depth_s0	pt_c_depth/seed0
 c_film_s0	pt_c_film/seed0
+a_both_s0	pt_a_both/seed0
+b_peak_s1	pt_b_peak/seed1

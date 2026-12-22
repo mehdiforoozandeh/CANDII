@@ -118,7 +118,7 @@ case "$MODE" in
     NAME=${2:?name}; RD=${3:?run dir}; TG=${4:?targets}; CHROMS=${5:?chroms}; ARR=${6:?array}
     TL=${7:?time}; DEP=${8:-}; LAB=${9:-typical}
     STORE=${SG_STORE:-$R/cores}; [ -n "${SG_STORE:-}" ] || [ "$CHROMS" = chr1,chr8,chr21 ] || STORE=$R/cores_${CHROMS//,/_}
-    submit "$NAME" "$ARR" 2 8000M "$TL" "$([ -z "$DEP" ] || deps afterok "$DEP")" "$R/logs/%x_%A_%a.out" -- \
+    submit "$NAME" "$ARR" 2 8000M "$TL" "$([ -z "$DEP" ] || deps ${DEPKIND:-afterok} "$DEP")" "$R/logs/%x_%A_%a.out" -- \
       "$KIT/slurm/t434/single_job.sh core $KIT $RD $TG $STORE $TABLES $EV $CHROMS $LAB" ;;
   *) echo "mode must be kit, train, core, corerun, fork or score" >&2; exit 2 ;;
 esac
