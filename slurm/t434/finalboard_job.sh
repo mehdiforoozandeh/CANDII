@@ -116,6 +116,15 @@ PY
     CELLS=$(awk -F'\t' 'NR == 1 {for (k = 1; k <= NF; k++) if ($k == "track") c = k} NR > 1 {print substr($c, 1, 3)}' "$TG" | sort -u | paste -sd, -)
     echo "cells: $CELLS"
     python -m tools.t406.pconv avgctl --tables "$TABLES" --cells "$CELLS" --out "$OUT" ;;
-  *) echo "mode must be core, entry, collect or avgctl" >&2; exit 2 ;;
+  nnridge)   # <kit> <nn_ridge.py> <targets> <tables> <average h5> <out>: the all-cell ridge with no
+             # nearest-cell predictor (tools/t434/nn_ridge.py, mode all), genome-wide, no library
+             # dropped (the new tables rebuilt the library that the proxy dropped). The blend reads
+             # <ridge>/pred/full, so that name links to the set this mode writes.
+    NNPY=${3:?nn_ridge.py}; TG=${4:?targets}; TABLES=${5:?tables}; AVERAGE=${6:?average}; OUT=${7:?out}
+    scorer_env
+    python "$NNPY" --mode all --targets "$TG" --task-id "$TASK" --tables "$TABLES/measurements.tsv" \
+      --average "$AVERAGE" --chroms all --drop "" --out "$OUT"
+    ln -sfn same_cell_average "$OUT/pred/full" ;;
+  *) echo "mode must be core, entry, collect, avgctl or nnridge" >&2; exit 2 ;;
 esac
 echo "=== done $(date -u)"

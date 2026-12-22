@@ -330,6 +330,47 @@ repair() {
   fi
 }
 
+# nn (2026-12-23, D298; PI direction D297): three extra, labelled arms on the validation board.
+# They read the same 45 targets and the same train-only cores as the recipe v2 entry and write
+# only under $F/board_nn. They never replace the entry and nothing of the entry waits on them.
+#   allcell_mean3   3-seed mean, blended with the all-cell ridge (no nearest-cell predictor)
+#   allcell_seed0   seed 0 alone, the same ridge
+#   shipped_seed0   seed 0 alone, the shipped ridge of the entry
+# Each arm is recipe v2 unchanged (model share $WEIGHT, mean-matched, same rendering): the recipe
+# reads <fused>/<model run>/ens_arithmetic, so an arm is a store view whose ens_arithmetic links
+# to the cores it scores, and a fused folder whose _ridge links to the ridge it blends with.
+nn() {
+  local L=$BOARD_LEDGER NN=$F/board_nn LG=$F/board_nn/logs T=$W/targets.tsv arr="0-$((NT - 1))" a src rd deps d1 d2
+  local RID=$NN/ridge_all SHIP=$FUSED/_ridge/$RECIPE_RUN/val
+  if [ "$DRY" != 1 ]; then
+    remote "mkdir -p $LG $RID $NN/view_mean3/$RECIPE_RUN $NN/view_seed0/$RECIPE_RUN \
+      && ln -sfn $STORE/$RUN/ens_arithmetic $NN/view_mean3/$RECIPE_RUN/ens_arithmetic \
+      && ln -sfn $STORE/$RUN/seed0 $NN/view_seed0/$RECIPE_RUN/ens_arithmetic \
+      && for a in allcell_mean3 allcell_seed0; do mkdir -p $NN/fused_\$a/_ridge/$RECIPE_RUN && ln -sfn $RID $NN/fused_\$a/_ridge/$RECIPE_RUN/val; done \
+      && mkdir -p $NN/fused_shipped_seed0/_ridge/$RECIPE_RUN && ln -sfn $SHIP $NN/fused_shipped_seed0/_ridge/$RECIPE_RUN/val" >/dev/null
+    rsync -a -e 'ssh -o BatchMode=yes' "$REPO/tools/t434/nn_ridge.py" "$H:$JOBDIR/nn_ridge.py"
+  fi
+  # the shipped ridge peaked at 23 GB and 1.35 h on 6 CPUs; the all-cell rule measured 1.45 times
+  # the memory and 1.6 times the time on two chromosomes (next/noneighbour/RESULT.md)
+  submit "$L" "$LG" t434_fboard_nn_ridge "$arr%12" 10 40000M 4:00:00 "" "" -- \
+    "$JB" nnridge "$KIT" "$JOBDIR/nn_ridge.py" "$T" "$TABLES" "$AVERAGE" "$RID"
+  for a in allcell_mean3 allcell_seed0 shipped_seed0; do
+    case $a in *mean3) src=view_mean3; d1=$(dep afterany "$L" t434_fboard_coremean) ;;
+               *) src=view_seed0; d1=$(dep afterany "$L" t434_fboard_core_s0) ;; esac
+    d2=""; case $a in allcell*) d2=$(dep afterany "$L" t434_fboard_nn_ridge) ;; esac
+    d1=${d1#--dependency=}; d2=${d2#--dependency=}
+    deps="${d1}${d1:+${d2:+,}}${d2}"; [ -z "$deps" ] || deps="--dependency=$deps"
+    submit "$L" "$LG" t434_fboard_nn_blend_$a "$arr%12" 4 16000M 1:00:00 \
+      "STEPS=blend KIT=$KIT FUSED=$NN/fused_$a WEIGHT=$WEIGHT TABLES=$TABLES AVERAGE=$AVERAGE" "$deps" -- \
+      "$KIT/slurm/t434/fusion_job.sh" "$NN/$src" "$RECIPE_RUN" val all "$T"
+    submit "$L" "$LG" t434_fboard_nn_entry_$a "$arr%12" 5 20000M 1:00:00 "" \
+      "$(dep afterany "$L" t434_fboard_nn_blend_$a)" -- \
+      "$JB" entry "$KIT" "$NN/entry_$a" "$NN/$src" "$NN/fused_$a" "$T" "$TABLES" "$AVGCTL" "$RECIPE_SHA"
+    submit "$L" "$LG" t434_fboard_nn_collect_$a - 2 8000M 0:30:00 "" \
+      "$(dep afterany "$L" t434_fboard_nn_entry_$a)" -- "$JB" collect "$KIT" "$NN/entry_$a" "$NT"
+  done
+}
+
 status() {
   local l ids
   for l in "$TRAIN_LEDGER" "$BOARD_LEDGER" "$ICC_LEDGER"; do
@@ -375,6 +416,7 @@ case "${1:-all}" in
   icc) prepare; icc ;;
   all) prepare; board; icc ;;
   repair) prepare; repair ;;
+  nn) prepare; nn ;;
   status) status ;;
   pull) pull ;;
   *) die "usage: submit_finalboard.sh [board|icc|all|status|pull]" ;;
