@@ -22,7 +22,7 @@ else
 fi
 read -r USED_T FILES_K < <(diskusage_report 2>/dev/null | grep '/scratch (user' | sed -E 's/.*\) *(-> *)?([0-9.]+)([TG])iB.* ([0-9]+)K\/[0-9]+K.*/\2 \3 \4/' | awk '{print ($2=="G" ? $1/1024 : $1), $3}')
 echo "$CL scratch used ${USED_T} TiB, files ${FILES_K}K"
-if [ "$CL" = fir ]; then OK='(19-u)>=1.5 && f<990'; else OK='u<15.9 && f<990'; fi
+if [ "$CL" = fir ]; then OK='(19-u)>=1.5 && f<990'; else OK="u<${NIBI_MAX_TIB:-15.9} && f<990"; fi
 awk -v u="$USED_T" -v f="$FILES_K" "BEGIN{exit !($OK)}" || { echo "STORAGE STOP"; exit 3; }
 mkdir -p $W/logs $W/out
 $PY $CODE/tools/epi4d_build/full_prep.py $BL $DT $MIRROR $CL $W $BATCH --max $MAX --done-dirs "$DONE" ${WANT:+--want $WANT} ${PREP_ARGS:-}

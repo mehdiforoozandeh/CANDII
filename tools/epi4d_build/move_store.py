@@ -11,6 +11,7 @@ done measurement directories (a `.done` marker under the status roots) that no r
 from __future__ import annotations
 
 import csv
+import os
 import json
 import subprocess
 import sys
@@ -103,7 +104,16 @@ def main() -> int:
     for r in rows:
         if not r["state"].startswith(("mismatch", "globus_failed")):
             listed |= {x.strip() for x in open(E / r["mids"]) if x.strip()}
-    for host in SRC:
+    # Nibi /scratch soft quota is 20 TB (PI, 2026-11-17): no new move once Nibi reports 17 TiB (diskusage_report rounds to whole TiB);
+    # stores then stay on Fir, where the aggregation runs anyway.
+    use = ssh("nibi", "diskusage_report 2>/dev/null | grep '/scratch (user' | sed -E 's/.*\\) *(-> *)?([0-9.]+)([TG])iB.*/\\2 \\3/'").split()
+    tib = (float(use[0]) / (1024 if use[1] == "G" else 1)) if len(use) == 2 else 99.0
+    if tib >= float(os.environ.get("NIBI_MOVE_MAX_TIB", "17")):
+        print(f"nibi scratch {tib} TiB: no new store move")
+        SRC_NOW = {}
+    else:
+        SRC_NOW = SRC
+    for host in SRC_NOW:
         try:
             submit(host, listed, rows)
         except subprocess.CalledProcessError as e:
