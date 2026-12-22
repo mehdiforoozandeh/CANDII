@@ -33,10 +33,10 @@ case "$MODE" in
       python -m tools.t434.proto_lik dump --run "$RUN" --evalset "$EV" --out "$OUT" \
         ${STORE:+--pred-store "$STORE"}; fi ;;
   eval)
-    # the arguments are one or more commands of the tool, separated by a literal ";;"
+    # the arguments are one or more commands of the tool, separated by a literal "+++"
     CMD=()
-    for x in "$@" ";;"; do
-      if [ "$x" = ";;" ]; then
+    for x in "$@" "+++"; do
+      if [ "$x" = "+++" ]; then
         [ ${#CMD[@]} -eq 0 ] || python -m tools.t434.proto_lik "${CMD[@]}"
         CMD=()
       else CMD+=("$x"); fi

@@ -15,6 +15,8 @@ computes the same columns with the same library functions (`onion_eval.metrics`,
         the board's own eval set, no model); per target the model's NB (n, mu), the truth counts y and the
         two pseudoreplicate halves, plus the region strata, the fragment length d of each target
         (the run's `mm_track_table`; None without one) and the half shares
+    python -m tools.t434.proto_lik combine --dumps a.npz,b.npz,c.npz --out <npz>
+        the moment-matched seed ensemble of several dumps (the board's ensemble rule)
     python -m tools.t434.proto_lik eval --dump <npz> --out <json> [--regions-of <proxy evalset>]
         [--widen none|bin] [--blocks 8,32]
         the measures (below). --regions-of keeps only the regions of another eval set (the proxy
@@ -170,6 +172,34 @@ def cmd_dump(a) -> int:
     np.savez_compressed(tmp, head=np.array(json.dumps(head)), **out)
     tmp.replace(p)
     log(f"wrote {p}: {len(jobs)} targets, {len(sc.regions)} regions")
+    return 0
+
+
+# ------------------------------------------------------------------------------------ combine
+def cmd_combine(a) -> int:
+    """The moment-matched NB of several dumps of the same targets and regions (the board's seed
+    ensemble rule, `onion_eval.ensemble_store.moment_match`): mean m = mean_k mu_k, variance
+    mean_k (mu_k + mu_k^2 / n_k) + var_k(mu_k), n = m^2 / (variance - m)."""
+    import numpy as np
+    zs = [np.load(p, allow_pickle=False) for p in a.dumps.split(",")]
+    heads = [json.loads(str(z["head"])) for z in zs]
+    ids = [[t["target"] for t in h["targets"]] for h in heads]
+    if any(i != ids[0] or h["regions"] != heads[0]["regions"] for i, h in zip(ids, heads)):
+        raise SystemExit("the dumps do not hold the same targets and regions")
+    out = {k: zs[0][k] for k in zs[0].files if k != "head" and not k.startswith(("n/", "mu/"))}
+    for i in range(len(ids[0])):
+        mu = np.stack([z[f"mu/{i}"].astype(np.float64) for z in zs])
+        n = np.stack([z[f"n/{i}"].astype(np.float64) for z in zs])
+        m = mu.mean(0)
+        extra = (mu * mu / n).mean(0) + mu.var(0)
+        out[f"mu/{i}"] = m.astype(np.float32)
+        out[f"n/{i}"] = np.clip(m * m / np.maximum(extra, 1e-300), 1e-3, 1e30).astype(np.float32)
+    head = dict(heads[0], run="moment-matched ensemble of " + ", ".join(h["run"] for h in heads))
+    p = Path(a.out)
+    tmp = p.with_name(p.name + ".tmp.npz")
+    np.savez_compressed(tmp, head=np.array(json.dumps(head)), **out)
+    tmp.replace(p)
+    log(f"wrote {p}: {len(zs)} members")
     return 0
 
 
@@ -373,6 +403,10 @@ def main(argv=None) -> int:
     s.add_argument("--out", required=True)
     s.add_argument("--pred-store", default=None)
     s.set_defaults(fn=cmd_dump)
+    s = sub.add_parser("combine")
+    s.add_argument("--dumps", required=True)
+    s.add_argument("--out", required=True)
+    s.set_defaults(fn=cmd_combine)
     s = sub.add_parser("eval")
     s.add_argument("--dump", required=True)
     s.add_argument("--out", required=True)

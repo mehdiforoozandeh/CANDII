@@ -158,3 +158,13 @@ def test_floor_is_two_sd():
     assert math.isclose(PL.floor_of([1.0, 3.0]), 2.0 * math.sqrt(2.0))
     with pytest.raises(ValueError):
         PL.floor_of([1.0])
+
+
+def test_combine_of_identical_dumps_keeps_the_prediction(scored):
+    root = scored["root"]
+    d = str(root / "dump.npz")
+    assert PL.main(["combine", "--dumps", f"{d},{d}", "--out", str(root / "ens.npz")]) == 0
+    a, b = np.load(d), np.load(root / "ens.npz")
+    assert set(a.files) == set(b.files)
+    assert np.allclose(a["mu/0"], b["mu/0"]) and np.allclose(a["n/0"], b["n/0"], rtol=1e-5)
+    assert np.array_equal(a["y/0"], b["y/0"])

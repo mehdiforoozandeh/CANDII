@@ -30,7 +30,7 @@ EV=$R2/eval/eic_v1_7_acc34of34/evalset.json
 TC=/scratch/mforooz/t406/entry/val_t401_seed0_sparse_fair/score_cache/validation
 AVGCTL=/scratch/mforooz/t434/final/avg_control_v17.h5
 LEDGER=$REPO/cruxvault/results/t434/next/proto_lik/JOBS.tsv
-EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30603,fc30567,fc30607,fc30556,fc30557,fc30213
+EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30603,fc30567,fc30607,fc30556,fc30557,fc30213,fc30219
 SB="--parsable --account=def-maxwl --gres=none --export=ALL --exclude=$EXCL"
 
 remote() {
