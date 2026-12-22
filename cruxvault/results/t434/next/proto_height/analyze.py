@@ -178,6 +178,72 @@ def main():
                            "(geometric mean)", "at the model's top 1%, unchanged",
                            "at the model's top 1%, changed"], rows))
 
+    # ------------------------------------------------------------------ one covariate at a time
+    ONE = ("o_mapq", "o_pipeline", "o_pipeline_version", "o_lab", "o_platform", "o_antibody", "o_donor")
+    if sw and ref:
+        base = {(r["track"], r["source"]): r for r in ref}
+        rows = []
+        for tag in ONE + ("own",):
+            a = [r for r in sw if r["set"] == tag and r["source"] == "seed0" and r["track"] in PE]
+            if a:
+                rows.append([tag[2:] if tag != "own" else "all seven"]
+                            + [f"{fl(r, 'v_top1') / fl(base[(r['track'], 'seed0')], 'v_top1'):.2f}"
+                               for r in sorted(a, key=lambda r: r["track"])]
+                            + [f"{gm([fl(r, 'v_top1') / fl(base[(r['track'], 'seed0')], 'v_top1') for r in a]):.2f}",
+                               f"{gm([fl(r, 'calib_pred_top1') for r in a]):.2f}"])
+                num[f"onecov/{tag}"] = gm([fl(r, "v_top1") / fl(base[(r["track"], "seed0")], "v_top1") for r in a])
+        if rows:
+            md.append("## 4b. Which covariate of the request moves the paired-end histone libraries "
+                      "(final model of seed 0, chr21)\n\nOne covariate of the request is the "
+                      "record of the library itself; the others stay at the standard request. Cells: "
+                      "core top-1% mean, changed / standard.\n\n"
+                      + table(["own covariate"] + sorted(PE) + ["geometric mean",
+                               "model / data at the model's top 1% (standard request: "
+                               f"{gm([fl(base[(t, 'seed0')], 'calib_pred_top1') for t in PE if (t, 'seed0') in base]):.2f})"], rows))
+    swd, refd = [r for r in sw if r["set"] == "ownD"], rd("rows/ref21D.tsv")
+    if swd and refd:
+        base = {r["track"]: r for r in refd if r["source"] == "seed0"}
+        g = defaultdict(list)
+        for r in swd:
+            if r["source"] == "seed0" and r["track"] in base:
+                g[r["run_type"].replace("-ended", "")].append((r, base[r["track"]]))
+        rows = [[k, len(v), f"{gm([fl(a, 'v_top1') / fl(b, 'v_top1') for a, b in v]):.2f}",
+                 med_rng([fl(b, "calib_pred_top1") for a, b in v]),
+                 med_rng([fl(a, "calib_pred_top1") for a, b in v])] for k, v in sorted(g.items())]
+        md.append("## 4c. DNase-seq training libraries at the own-covariates request (final model of "
+                  "seed 0, chr21)\n\n"
+                  + table(["run type", "n", "core top-1% mean, own / standard (geometric mean)",
+                           "model / data at the model's top 1%, standard request, median [min, max]",
+                           "the same, own-covariates request"], rows))
+        for k, v in g.items():
+            num[f"ownD/{k}"] = {"std": st.median(fl(b, "calib_pred_top1") for a, b in v),
+                                "own": st.median(fl(a, "calib_pred_top1") for a, b in v)}
+    vo = rd("rows/valown.tsv")
+    if vo:
+        std = {(r["track"], r["source"]): r for r in rd("rows/final.tsv") if r["set"] == "val"}
+        rows = []
+        for src in ("ens", "seed0", "seed1", "seed2"):
+            pr = [(r, std[(r["track"], src)]) for r in vo if r["source"] == src and (r["track"], src) in std]
+            if len(pr) < 3:
+                continue
+            d = [math.log(fl(a, "sig_mse") / fl(b, "sig_mse")) for a, b in pr]
+            m_, se = st.mean(d), st.stdev(d) / math.sqrt(len(d))
+            tq = {14: 2.145, 13: 2.160, 12: 2.179, 11: 2.201, 10: 2.228}.get(len(d) - 1, 2.0)
+            h = lambda rs: gm([math.exp(abs(math.log(fl(x, "sig_ratio_top1")))) for x in rs])
+            rows.append([src, len(d), f"{m_:+.3f}", f"[{m_ - tq * se:+.3f}, {m_ + tq * se:+.3f}]",
+                         sum(1 for x in d if x < 0), f"{h([b for a, b in pr]):.2f}", f"{h([a for a, b in pr]):.2f}",
+                         f"{gm([fl(b, 'sig_ratio_top1') for a, b in pr]):.2f}", f"{gm([fl(a, 'sig_ratio_top1') for a, b in pr]):.2f}",
+                         f"{st.mean(fl(a, 'sig_r') - fl(b, 'sig_r') for a, b in pr):+.4f}"])
+            if src == "ens":
+                num["valown/ens"] = {"n": len(d), "mean_log_mse_ratio": m_, "lo": m_ - tq * se, "hi": m_ + tq * se}
+        md.append("## 4d. Own-covariates request on the validation experiments (`rows/valown.tsv`; "
+                  "preregistered in Addendum 1)\n\nlog(mse own / mse standard) per experiment, signal "
+                  "space, model alone, chr1 + chr8 + chr21.\n\n"
+                  + table(["source", "n", "mean log mse ratio", "95% interval (paired t)",
+                           "experiments with a lower mse", "top-1% height error factor, standard",
+                           "the same, own", "top-1% signal ratio, standard (geometric mean)",
+                           "the same, own", "mean change of the Pearson correlation"], rows))
+
     # ------------------------------------------------------------------ arms
     arms, guard = rd("rows/arms.tsv"), rd("rows/guard.tsv")
     if arms:

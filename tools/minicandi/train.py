@@ -455,12 +455,16 @@ def _tflops(windows: int, fpw):
     return None if fpw is None else windows * fpw
 
 
-def set_pearson_stats(model, batches: list, read_start: bool = False) -> None:
+def set_pearson_stats(model, batches: list, read_start: bool = False,
+                      size_cap: float | None = None) -> None:
     """Per-track mean rate l_a and NB size r_a (method of moments) of the visible input counts at
     the 2**24-read reference depth, into every CountTransform of the model. With `read_start`
     (t392 C8) the counts are the strand channels of `x_counts_sub` [B, L, A, 2] that
     `read_start.channel_mask()` keeps (channel 1 of ATAC-seq and DNase-seq is left out), so l_a
-    and r_a are per strand channel, the unit the model's count transform sees."""
+    and r_a are per strand channel, the unit the model's count transform sees. `size_cap` (config
+    `pearson_size_cap`, t434 proto_height) is an upper limit of r_a: at 0.1, the lower clamp, every
+    track has r_a = 0.1, so one unit of the network's output is the same relative peak height on
+    every track."""
     s1 = torch.zeros(C.A, dtype=torch.float64)
     s2 = torch.zeros(C.A, dtype=torch.float64)
     n = torch.zeros(C.A, dtype=torch.float64)
@@ -487,6 +491,8 @@ def set_pearson_stats(model, batches: list, read_start: bool = False) -> None:
     var[ok] = s2[ok] / n[ok] - lam[ok] ** 2
     over = ok & (var > lam * 1.01)
     size[over] = (lam[over] ** 2 / (var[over] - lam[over])).clamp(0.1, 1e4)
+    if size_cap is not None:
+        size = size.clamp(max=float(size_cap))
     for mod in model.modules():
         if isinstance(mod, CountTransform):
             mod.set_pearson_stats(lam.float(), size.float())
@@ -649,7 +655,7 @@ def train(config: dict, tables, seed: int, out, device: str = "cpu",
         if cfg.get("count_transform") == "pearson":
             prng = np.random.default_rng([seed, 3])
             set_pearson_stats(model, [ds.batch(bs, prng) for _ in range(PEARSON_BATCHES)],
-                              bool(cfg.get("read_start")))
+                              bool(cfg.get("read_start")), cfg.get("pearson_size_cap"))
         if cfg.get("init_from"):       # t409 fine-tune: after the Pearson stats, so the loaded
             init_from_checkpoint(model, cfg["init_from"], dev)   # run's own stats are kept
     sha = git_sha()

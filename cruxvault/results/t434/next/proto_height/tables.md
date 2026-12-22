@@ -309,16 +309,40 @@ The request was changed and nothing else: dm2 = depth / 4, dm1 = depth / 2, dp1 
 | own | single-end histone | seed1 | 4 | 0.70 | 1.35 | 0.87 |
 | own | single-end histone | seed2 | 4 | 0.91 | 1.07 | 0.89 |
 
+## 4b. Which covariate of the request moves the paired-end histone libraries (final model of seed 0, chr21)
+
+One covariate of the request is the record of the library itself; the others stay at the standard request. Cells: core top-1% mean, changed / standard.
+
+| own covariate | C31M03 | C31M18 | C31M20 | C31M21 | geometric mean | model / data at the model's top 1% (standard request: 2.54) |
+|---|---|---|---|---|---|---|
+| mapq | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 2.54 |
+| pipeline | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 2.54 |
+| pipeline_version | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 2.54 |
+| lab | 1.35 | 1.00 | 1.00 | 1.35 | 1.16 | 2.98 |
+| platform | 1.01 | 0.93 | 0.88 | 1.01 | 0.96 | 2.52 |
+| antibody | 1.05 | 0.94 | 0.99 | 1.11 | 1.02 | 2.65 |
+| donor | 0.85 | 0.96 | 0.97 | 0.89 | 0.92 | 2.31 |
+| all seven | 0.74 | 0.34 | 0.60 | 0.66 | 0.56 | 1.36 |
+
+## 4c. DNase-seq training libraries at the own-covariates request (final model of seed 0, chr21)
+
+| run type | n | core top-1% mean, own / standard (geometric mean) | model / data at the model's top 1%, standard request, median [min, max] | the same, own-covariates request |
+|---|---|---|---|---|
+| mixed | 4 | 1.04 | 0.85 [0.30, 1.60] | 0.72 [0.29, 1.39] |
+| paired | 10 | 0.66 | 1.94 [0.74, 5.33] | 1.08 [0.64, 2.21] |
+| single | 10 | 1.21 | 0.82 [0.46, 1.70] | 0.93 [0.69, 1.70] |
+
 ## 5. Pilot arms on the 12 fault libraries and the guard (`rows/arms.tsv`, `rows/guard.tsv`)
 
 Geometric means over the 4 libraries of a group. Guard: mean log(mse / mean baseline mse) over the validation experiments (count in brackets).
 
 | arm | source | libraries | atac_top1_count | atac_calib | atac_top1_signal | pe_top1_signal | pe_calib | pe_top1_count | pe_mean_signal | se_top1_signal | se_calib | guard |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pl_read | s0 | 12 | 0.50 | 0.58 | 0.21 | 0.97 | 1.40 | 0.97 | 0.82 | 0.55 | 0.94 | +0.011 (15) |
 | pl_size | s0 | 12 | 0.41 | 0.46 | 0.17 | 1.20 | 1.60 | 1.13 | 1.10 | 0.66 | 1.01 | -0.030 (15) |
 | pt_a_in | s0 | 12 | 0.44 | 0.51 | 0.19 | 0.87 | 1.38 | 0.93 | 0.84 | 0.58 | 1.00 | -0.007 (15) |
 | pt_a_pyr | s0 | 12 | 0.43 | 0.49 | 0.19 | 1.21 | 1.62 | 1.07 | 1.06 | 0.55 | 0.95 | +0.033 (15) |
-| pt_c_depth | s0 | 12 | 0.62 | 0.72 | 0.30 | 2.13 | 2.20 | 1.56 | 1.38 | 0.89 | 1.28 | - |
+| pt_c_depth | s0 | 12 | 0.62 | 0.72 | 0.30 | 2.13 | 2.20 | 1.56 | 1.38 | 0.89 | 1.28 | +0.270 (14) |
 | sg_base | b0 | 12 | 0.45 | 0.52 | 0.20 | 0.87 | 1.38 | 0.94 | 0.89 | 0.54 | 0.91 | -0.041 (15) |
 | sg_base | b1 | 12 | 0.51 | 0.59 | 0.22 | 1.23 | 1.67 | 1.14 | 1.18 | 0.77 | 1.24 | -0.011 (15) |
 | sg_base | b2 | 12 | 0.54 | 0.62 | 0.25 | 1.17 | 1.63 | 1.14 | 1.20 | 0.65 | 1.07 | -0.001 (15) |
@@ -331,15 +355,17 @@ Verdicts by the pass rule of `PREREG.md` (gain = move of |log ratio| toward 0):
 
 | arm | source | ATAC-seq top 1%, count | gain | fault 1 | paired-end top 1%, signal | gain | fault 2 | paired-end, at the model's top 1%, count (not preregistered as primary) | gain | fault 2, second measure | guard | guard verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pl_read | s0 | 0.50 to 0.50 | -0.006 (floor 0.155) | inside the floor | 1.17 to 0.97 | +0.124 (floor 0.432) | inside the floor | 1.65 to 1.40 | +0.168 (floor 0.303) | inside the floor | +0.011 (chr21 only; floor 0.036) | ok |
 | pl_size | s0 | 0.50 to 0.41 | -0.215 (floor 0.155) | worse | 1.17 to 1.20 | -0.032 (floor 0.432) | inside the floor | 1.65 to 1.60 | +0.030 (floor 0.303) | inside the floor | -0.030 (chr21 only; floor 0.036) | ok |
 | pt_a_in | s0 | 0.50 to 0.44 | -0.130 (floor 0.155) | inside the floor | 1.17 to 0.87 | +0.012 (floor 0.432) | inside the floor | 1.65 to 1.38 | +0.178 (floor 0.303) | inside the floor | -0.007 (floor 0.034) | ok |
 | pt_a_pyr | s0 | 0.50 to 0.43 | -0.168 (floor 0.155) | worse | 1.17 to 1.21 | -0.034 (floor 0.432) | inside the floor | 1.65 to 1.62 | +0.017 (floor 0.303) | inside the floor | +0.033 (floor 0.034) | ok |
-| pt_c_depth | s0 | 0.50 to 0.62 | +0.203 (floor 0.155) | pass | 1.17 to 2.13 | -0.602 (floor 0.432) | worse | 1.65 to 2.20 | -0.286 (floor 0.303) | inside the floor | - | - |
+| pt_c_depth | s0 | 0.50 to 0.62 | +0.203 (floor 0.155) | pass | 1.17 to 2.13 | -0.602 (floor 0.432) | worse | 1.65 to 2.20 | -0.286 (floor 0.303) | inside the floor | +0.270 (floor 0.034) | above the floor |
 
 Same-seed view (exploratory, no floor): every arm above is seed 0, so the baseline pilot of seed 0 is its closest reference.
 
 | arm | source | ATAC-seq top 1%, count | ATAC-seq at the model's top 1% | paired-end top 1%, signal | paired-end at the model's top 1% | single-end at the model's top 1% |
 |---|---|---|---|---|---|---|
+| pl_read | s0 | 0.45 to 0.50 | 0.52 to 0.58 | 0.87 to 0.97 | 1.38 to 1.40 | 0.91 to 0.94 |
 | pl_size | s0 | 0.45 to 0.41 | 0.52 to 0.46 | 0.87 to 1.20 | 1.38 to 1.60 | 0.91 to 1.01 |
 | pt_a_in | s0 | 0.45 to 0.44 | 0.52 to 0.51 | 0.87 to 0.87 | 1.38 to 1.38 | 0.91 to 1.00 |
 | pt_a_pyr | s0 | 0.45 to 0.43 | 0.52 to 0.49 | 0.87 to 1.21 | 1.38 to 1.62 | 0.91 to 0.95 |

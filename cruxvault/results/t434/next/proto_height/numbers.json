@@ -1,4 +1,27 @@
 {
+ "arm/pl_read/s0/atac_top1_count": {
+  "floor": 0.1551549700031937,
+  "gain": -0.0060384929497311335,
+  "value": 0.5000262781410088,
+  "verdict": "inside the floor"
+ },
+ "arm/pl_read/s0/guard": {
+  "chr21_only": true,
+  "floor": 0.036154996067636475,
+  "value": 0.011348925635382694
+ },
+ "arm/pl_read/s0/pe_calib": {
+  "floor": 0.30292769763158367,
+  "gain": 0.16798216648479602,
+  "value": 1.396540302022443,
+  "verdict": "inside the floor"
+ },
+ "arm/pl_read/s0/pe_top1_signal": {
+  "floor": 0.43210930000882386,
+  "gain": 0.12386173243536006,
+  "value": 0.9703400117348139,
+  "verdict": "inside the floor"
+ },
  "arm/pl_size/s0/atac_top1_count": {
   "floor": 0.1551549700031937,
   "gain": -0.2149852677194105,
@@ -71,6 +94,10 @@
   "gain": 0.20283111510569235,
   "value": 0.6161745361942658,
   "verdict": "pass"
+ },
+ "arm/pt_c_depth/s0/guard": {
+  "floor": 0.03434373862642253,
+  "value": 0.26970686865209004
  },
  "arm/pt_c_depth/s0/pe_calib": {
   "floor": 0.30292769763158367,
@@ -193,6 +220,26 @@
   "pe_top1_signal": 0.43210930000882386,
   "se_calib": 0.3446173242532113,
   "se_top1_signal": 0.4412387802623006
+ },
+ "onecov/o_antibody": 1.0214785848439067,
+ "onecov/o_donor": 0.9169278454616426,
+ "onecov/o_lab": 1.16153380431794,
+ "onecov/o_mapq": 1.0,
+ "onecov/o_pipeline": 1.0,
+ "onecov/o_pipeline_version": 1.0,
+ "onecov/o_platform": 0.9561542657678745,
+ "onecov/own": 0.5614267181252156,
+ "ownD/mixed": {
+  "own": 0.7242564355379493,
+  "std": 0.8524897454989578
+ },
+ "ownD/paired": {
+  "own": 1.0764954382966305,
+  "std": 1.94486598782657
+ },
+ "ownD/single": {
+  "own": 0.9259223135060057,
+  "std": 0.817376120329963
  },
  "sweep/dm1/ATAC-seq/seed0": 1.0406208919456434,
  "sweep/dm1/ATAC-seq/seed1": 1.0272957235344982,
