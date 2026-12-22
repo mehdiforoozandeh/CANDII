@@ -87,10 +87,10 @@ case "${1:?mode push|kit|job|train}" in
     name=$1 arr=$2 cpus=$3 mem=$4 tl=$5 dep=$6; shift 6
     submit "$name" "$arr" "$cpus" "$mem" "$tl" "$([ -z "$dep" ] || deps afterok "$dep")" "$R/logs/%x_%A_%a.out" -- "$@" ;;
   train)
-    NAME=${2:?name}; CFG=${3:?config name}; SEED=${4:?seed}; TL=${5:?time}
+    NAME=${2:?name}; CFG=${3:?config name}; SEED=${4:?seed}; TL=${5:?time}; AFTER=${6:-}   # AFTER: a job to continue
     OUT=$R/runs/$CFG/seed$SEED
     remote "mkdir -p $OUT && test -s $KIT/tools/minicandi/configs/t434/proto_height/$CFG.json"
-    submit "$NAME" - 12 48000M "$TL" "" "$OUT/train_%j.out" -- \
+    submit "$NAME" - 12 48000M "$TL" "$([ -z "$AFTER" ] || deps afterany "$AFTER")" "$OUT/train_%j.out" -- \
       "$KIT/slurm/minicandi/train.sh $KIT $KIT/tools/minicandi/configs/t434/proto_height/$CFG.json $TABLES $SEED $OUT cpu" ;;
   *) echo "mode must be push, kit, job or train" >&2; exit 2 ;;
 esac

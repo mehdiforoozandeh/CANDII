@@ -201,13 +201,28 @@ def main():
             gd[(r["set"], r["source"])][r["track"]] = fl(r, "sig_mse")
         bkeys = sorted(k for k in gd if k[0] == "sg_base" and k[1].startswith("b"))
         primary = {}
-        if bkeys:
-            tracks = sorted(set.intersection(*[set(gd[k]) for k in bkeys]))
-            bmean = {t: st.mean(gd[k][t] for k in bkeys) for t in tracks}
-            for k, d in gd.items():
+
+        def score(gd_, bk):
+            out = {}
+            tracks = sorted(set.intersection(*[set(gd_[k]) for k in bk]))
+            bmean = {t: st.mean(gd_[k][t] for k in bk) for t in tracks}
+            for k, d in gd_.items():
                 tt = [t for t in tracks if t in d]
                 if tt:
-                    primary[k] = (sum(math.log(d[t] / bmean[t]) for t in tt) / len(tt), len(tt))
+                    out[k] = (sum(math.log(d[t] / bmean[t]) for t in tt) / len(tt), len(tt))
+            return out
+        if bkeys:
+            primary = score(gd, bkeys)
+        # arms whose validation cores hold chr21 only: scored against the baseline on chr21 only
+        g21 = defaultdict(dict)
+        for r in rd("rows/guard21.tsv"):
+            g21[r["source"]][r["track"]] = fl(r, "sig_mse")
+        b21 = sorted(k for k in g21 if k[0] == "b" and k[1:].isdigit())
+        primary21, floor21 = {}, None
+        if b21:
+            sc = score(g21, b21)
+            primary21 = {(k, "s0"): v for k, v in sc.items() if k not in b21}
+            floor21 = 2 * st.stdev([sc[k][0] for k in b21])
         keys = ["atac_top1_count", "atac_calib", "atac_top1_signal", "pe_top1_signal", "pe_calib",
                 "pe_top1_count", "pe_mean_signal", "se_top1_signal", "se_calib"]
         base = [M[k] for k in sorted(M) if k[0] == "sg_base" and k[1].startswith("b") and M[k]["n"] >= 12]
@@ -224,7 +239,7 @@ def main():
         rows = []
         for k in sorted(M):
             m = M[k]
-            p = primary.get(k)
+            p = primary.get(k) or primary21.get(k)
             rows.append([k[0], k[1], m["n"]] + [f"{m[key]:.2f}" for key in keys]
                         + [f"{p[0]:+.3f} ({p[1]})" if p else "-"])
         rows.append(["baseline", "mean of seeds", len(base)]
@@ -242,7 +257,7 @@ def main():
                 continue
             m, p = M[k], primary.get(k)
             row = [k[0], k[1]]
-            for key in ("atac_top1_count", "pe_top1_signal"):
+            for key in ("atac_top1_count", "pe_top1_signal", "pe_calib"):
                 if key in bmu and m[key] == m[key]:
                     d0, d1 = abs(bmu[key]), abs(math.log(m[key]))
                     gain = d0 - d1
@@ -251,7 +266,11 @@ def main():
                     num[f"arm/{k[0]}/{k[1]}/{key}"] = {"value": m[key], "gain": gain, "floor": floor[key], "verdict": v}
                 else:
                     row += ["-", "-", "-"]
-            if p and "guard" in floor:
+            if k in primary21:
+                p = primary21[k]
+                row += [f"{p[0]:+.3f} (chr21 only; floor {floor21:.3f})", "ok" if p[0] <= floor21 else "above the floor"]
+                num[f"arm/{k[0]}/{k[1]}/guard"] = {"value": p[0], "floor": floor21, "chr21_only": True}
+            elif p and "guard" in floor:
                 row += [f"{p[0]:+.3f} (floor {floor['guard']:.3f})", "ok" if p[0] <= floor["guard"] else "above the floor"]
                 num[f"arm/{k[0]}/{k[1]}/guard"] = {"value": p[0], "floor": floor["guard"]}
             else:
@@ -259,7 +278,17 @@ def main():
             ver.append(row)
         md.append("Verdicts by the pass rule of `PREREG.md` (gain = move of |log ratio| toward 0):\n\n"
                   + table(["arm", "source", "ATAC-seq top 1%, count", "gain", "fault 1",
-                           "paired-end top 1%, signal", "gain", "fault 2", "guard", "guard verdict"], ver))
+                           "paired-end top 1%, signal", "gain", "fault 2", "paired-end, at the model's top 1%, count (not preregistered as primary)", "gain", "fault 2, second measure", "guard", "guard verdict"], ver))
+        b0 = M.get(("sg_base", "b0"))
+        if b0:
+            rows = [[k[0], k[1]] + [f"{b0[key]:.2f} to {M[k][key]:.2f}" for key in
+                                    ("atac_top1_count", "atac_calib", "pe_top1_signal", "pe_calib", "se_calib")]
+                    for k in sorted(M) if k[0] != "sg_base" and k[1] == "s0"]
+            md.append("Same-seed view (exploratory, no floor): every arm above is seed 0, so the "
+                      "baseline pilot of seed 0 is its closest reference.\n\n"
+                      + table(["arm", "source", "ATAC-seq top 1%, count", "ATAC-seq at the model's top 1%",
+                               "paired-end top 1%, signal", "paired-end at the model's top 1%",
+                               "single-end at the model's top 1%"], rows))
         num["floor"] = floor
         num["baseline"] = {k: math.exp(v) for k, v in bmu.items()}
     (HERE / "tables.md").write_text("# Height faults: tables\n\nWritten by `analyze.py`.\n\n" + "\n".join(md))

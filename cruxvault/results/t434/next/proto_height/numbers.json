@@ -1,4 +1,82 @@
 {
+ "arm/pl_size/s0/atac_top1_count": {
+  "floor": 0.1551549700031937,
+  "gain": -0.2149852677194105,
+  "value": 0.4057405348388329,
+  "verdict": "worse"
+ },
+ "arm/pl_size/s0/guard": {
+  "chr21_only": true,
+  "floor": 0.036154996067636475,
+  "value": -0.029771446086388688
+ },
+ "arm/pl_size/s0/pe_calib": {
+  "floor": 0.30292769763158367,
+  "gain": 0.029849930175988304,
+  "value": 1.6034061361849345,
+  "verdict": "inside the floor"
+ },
+ "arm/pl_size/s0/pe_top1_signal": {
+  "floor": 0.43210930000882386,
+  "gain": -0.03157955094235684,
+  "value": 1.2038804220512855,
+  "verdict": "inside the floor"
+ },
+ "arm/pt_a_in/s0/atac_top1_count": {
+  "floor": 0.1551549700031937,
+  "gain": -0.12966716452863447,
+  "value": 0.44187718511856466,
+  "verdict": "inside the floor"
+ },
+ "arm/pt_a_in/s0/guard": {
+  "floor": 0.03434373862642253,
+  "value": -0.007049376326690347
+ },
+ "arm/pt_a_in/s0/pe_calib": {
+  "floor": 0.30292769763158367,
+  "gain": 0.17827233156076822,
+  "value": 1.382243356897515,
+  "verdict": "inside the floor"
+ },
+ "arm/pt_a_in/s0/pe_top1_signal": {
+  "floor": 0.43210930000882386,
+  "gain": 0.01154941063247586,
+  "value": 0.8672560100511103,
+  "verdict": "inside the floor"
+ },
+ "arm/pt_a_pyr/s0/atac_top1_count": {
+  "floor": 0.1551549700031937,
+  "gain": -0.16758051461975898,
+  "value": 0.4254377469431321,
+  "verdict": "worse"
+ },
+ "arm/pt_a_pyr/s0/guard": {
+  "floor": 0.03434373862642253,
+  "value": 0.03331288599614579
+ },
+ "arm/pt_a_pyr/s0/pe_calib": {
+  "floor": 0.30292769763158367,
+  "gain": 0.017278917828332074,
+  "value": 1.6236898004996547,
+  "verdict": "inside the floor"
+ },
+ "arm/pt_a_pyr/s0/pe_top1_signal": {
+  "floor": 0.43210930000882386,
+  "gain": -0.03442008050457779,
+  "value": 1.2073049414011343,
+  "verdict": "inside the floor"
+ },
+ "baseline": {
+  "atac_calib": 0.5782144268351782,
+  "atac_top1_count": 0.5030548180019774,
+  "atac_top1_signal": 0.22584900009524547,
+  "pe_calib": 1.6519891904704576,
+  "pe_mean_signal": 1.143810500607706,
+  "pe_top1_count": 1.1254843146654328,
+  "pe_top1_signal": 1.166456445219,
+  "se_calib": 1.1316310533158023,
+  "se_top1_signal": 0.7011195962767317
+ },
  "depth_trend/all histone": {
   "n": 46,
   "r": 0.28264120518579117,
@@ -50,6 +128,18 @@
   "calib_top1_median": 1.010244331277427,
   "n": 22,
   "top1_count_median": 0.7728399826620916
+ },
+ "floor": {
+  "atac_calib": 0.15631277442745983,
+  "atac_top1_count": 0.1551549700031937,
+  "atac_top1_signal": 0.21583798897829085,
+  "guard": 0.03434373862642253,
+  "pe_calib": 0.30292769763158367,
+  "pe_mean_signal": 0.36526037207529677,
+  "pe_top1_count": 0.26764853016938434,
+  "pe_top1_signal": 0.43210930000882386,
+  "se_calib": 0.3446173242532113,
+  "se_top1_signal": 0.4412387802623006
  },
  "sweep/dm1/ATAC-seq/seed0": 1.0406208919456434,
  "sweep/dm1/ATAC-seq/seed1": 1.0272957235344982,
