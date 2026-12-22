@@ -103,7 +103,8 @@ jobid() {  # jobid <ledger> <name>: the id of the newest row named <name> or <na
 worst() {  # tasks x CPUs x time limit, rounded up (array "a-b%n" or "-")
   awk -v arr="$1" -v c="$2" -v t="$3" 'BEGIN{
     n = 1; s = arr; sub(/%.*/, "", s)
-    if (s ~ /-/ && s != "-") { split(s, q, "-"); n = q[2] - q[1] + 1 }
+    if (s ~ /,/) n = split(s, q, ",")
+    else if (s ~ /-/ && s != "-") { split(s, q, "-"); n = q[2] - q[1] + 1 }
     k = split(t, p, ":"); h = (k == 3) ? p[1] + p[2] / 60 + p[3] / 3600 : p[1] / 60 + p[2] / 3600
     x = n * c * h; printf "%d", (x == int(x)) ? x : int(x) + 1 }'
 }
@@ -142,7 +143,7 @@ submit() {
   local have; have=$(awk -F'\t' -v k="$name" 'NR>1 && $1==k{print $3}' "$ledger" 2>/dev/null | tail -1 || true)
   if [ -n "$have" ]; then echo "$name: recorded $have, skip"; return 0; fi
   case " ${KEEP:-} " in *" $base "*) echo "$base: in KEEP, not resubmitted"; return 0 ;; esac
-  if [ -n "$SFX" ] && [ "$DRY" != 1 ]; then   # a rerun keeps an earlier job that is live or done
+  if [ -n "$SFX" ] && [ "$DRY" != 1 ] && [ "${FORCE:-0}" != 1 ]; then   # a rerun keeps an earlier job that is live or done
     local prev st
     prev=$(jobid "$ledger" "$base")
     if [ -n "$prev" ]; then
@@ -268,6 +269,67 @@ icc() {
     "$KIT/slurm/onion_eval/score.sh" "$KIT" "$EV" "$ICC/scores/ens3" run "$RUNS/$RUN/seed0"
 }
 
+# repair (2026-12-22, D291): prediction shards of board 4 ran 4.0 to more than 6 h for equal work
+# (the forward pass took 5,100 to 10,200 s; reading the windows a steady 9,000 to 10,600 s), so 4
+# shards of seeds 0 and 1 hit the 6 h limit and SLURM cancelled every job behind them. A shard
+# stores each request once and skips a stored one, so a resubmitted shard does only what is left.
+#   icc: the 4 timed-out shards again (12 h: the slowest ran 288 s a request and has at most 161
+#        left); for each seed-2 shard, still running and near the limit, a second pass afterany
+#        (it finds everything stored when the first pass finished); then metrics, ensemble and
+#        ensemble metrics behind them.
+#   board: a second pass of every core task that has not completed (a core skips a stored
+#        chromosome), afterany each seed's array, and the mean job is moved behind the second
+#        passes with scontrol.
+# Run once, with NAME_SUFFIX=_r2. A job named in the ledger is never submitted twice.
+repair() {
+  [ "$SFX" = _r2 ] || die "repair: run with NAME_SUFFIX=_r2"
+  local L=$ICC_LEDGER LG=$ICC/logs BASE=$ICC/baselines s i names all=() x
+  export FORCE=1
+  for x in "0 6" "1 0" "1 3" "1 7"; do
+    set -- $x; s=$1; i=$2
+    submit "$L" "$LG" t434_ficc_s${s}_p$i - 8 32000M 12:00:00 "ONION_SHARD=$i/8" "" -- \
+      "$KIT/slurm/onion_eval/predict.sh" "$KIT" "$RUNS/$RUN/seed$s" "$EV" "$ICC/pred_store/seed$s"
+  done
+  for i in 0 1 2 3 4 5 6 7; do
+    submit "$L" "$LG" t434_ficc_s2_p$i - 8 32000M 4:00:00 "ONION_SHARD=$i/8" \
+      "$(dep afterany "$L" t434_ficc_s2_p$i)" -- \
+      "$KIT/slurm/onion_eval/predict.sh" "$KIT" "$RUNS/$RUN/seed2" "$EV" "$ICC/pred_store/seed2"
+  done
+  for s in 0 1 2; do
+    names=(); for i in 0 1 2 3 4 5 6 7; do names+=("t434_ficc_s${s}_p$i"); all+=("t434_ficc_s${s}_p$i"); done
+    submit "$L" "$LG" t434_ficc_s${s}_metrics - 20 80000M 4:00:00 \
+      "ONION_SCORE_PHASE=metrics ONION_PRED_STORE=$ICC/pred_store/seed$s ONION_REFS_FROM=$BASE ONION_SCORE_WORKERS=16 ONION_KEEP_PRED_STORE=1" \
+      "$(dep afterok "$L" "${names[@]}" t434_ficc_base_depth_only_scaling t434_ficc_base_pseudoreplicate_floor)" -- \
+      "$KIT/slurm/onion_eval/score.sh" "$KIT" "$EV" "$RUNS/$RUN/seed$s/p256_sv" run "$RUNS/$RUN/seed$s"
+  done
+  submit "$L" "$LG" t434_ficc_ensemble - 4 16000M 3:00:00 "" "$(dep afterok "$L" "${all[@]}")" -- \
+    "$KIT/slurm/t434/icc_recipe_job.sh" ensemble "$KIT" "$ICC/ens3" \
+    "$ICC/pred_store/seed0" "$ICC/pred_store/seed1" "$ICC/pred_store/seed2"
+  submit "$L" "$LG" t434_ficc_metrics_ens3 - 24 96000M 2:30:00 \
+    "ONION_SCORE_PHASE=metrics ONION_PRED_STORE=$ICC/ens3 ONION_REFS_FROM=$BASE ONION_SCORE_WORKERS=16 ONION_KEEP_PRED_STORE=1" \
+    "$(dep afterok "$L" t434_ficc_ensemble t434_ficc_base_depth_only_scaling t434_ficc_base_pseudoreplicate_floor)" -- \
+    "$KIT/slurm/onion_eval/score.sh" "$KIT" "$EV" "$ICC/scores/ens3" run "$RUNS/$RUN/seed0"
+  # the validation board's cores
+  L=$BOARD_LEDGER; LG=$W/logs
+  local id left tails=() t
+  for s in 0 1 2; do
+    id=$(jobid "$L" t434_fboard_core_s$s)
+    left=$(remote "sacct -j $id -X -n -P -o JobID,State" | awk -F'|' -v n=$NT '
+      $2 == "COMPLETED" {sub(/.*_/, "", $1); done[$1] = 1}
+      END {for (i = 0; i < n; i++) if (!(i in done)) printf "%s%d", (k++ ? "," : ""), i}')
+    [ -n "$left" ] || { echo "core seed $s: every task completed"; continue; }
+    CORE_TASKS=$(echo "$left" | tr ',' '\n' | wc -l | tr -d ' ') \
+    submit "$L" "$LG" t434_fboard_core_s$s "$left%12" 3 12000M 3:00:00 "" \
+      "$(dep afterany "$L" t434_fboard_core_s$s)" -- \
+      "$JB" core "$KIT" "$RUNS/$RUN/seed$s" "$W/targets.tsv" "$STORE" "$TABLES" "$EV"
+    t=$(jobid "$L" t434_fboard_core_s$s); [ "$t" != "$id" ] && tails+=("$t")
+  done
+  if [ ${#tails[@]} -gt 0 ]; then
+    id=$(jobid "$L" t434_fboard_coremean)
+    remote "scontrol update JobId=$id Dependency=afterany:$(IFS=:; echo "${tails[*]}") && scontrol show job $id | grep -o 'Dependency=[^ ]*'"
+  fi
+}
+
 status() {
   local l ids
   for l in "$TRAIN_LEDGER" "$BOARD_LEDGER" "$ICC_LEDGER"; do
@@ -312,6 +374,7 @@ case "${1:-all}" in
   board) prepare; board ;;
   icc) prepare; icc ;;
   all) prepare; board; icc ;;
+  repair) prepare; repair ;;
   status) status ;;
   pull) pull ;;
   *) die "usage: submit_finalboard.sh [board|icc|all|status|pull]" ;;
