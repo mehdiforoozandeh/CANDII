@@ -1,0 +1,9 @@
+source	members
+ens3_base	sg_base/seed0,sg_base/seed1,sg_base/seed2
+base_s0	sg_base/seed0
+base_s1	sg_base/seed1
+base_s2	sg_base/seed2
+base_s3	sg_base/seed3
+pl_read_s0	pl_read/seed0
+pl_size_s0	pl_size/seed0
+pl_size_s1	pl_size/seed1
