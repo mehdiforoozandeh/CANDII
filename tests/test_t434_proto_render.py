@@ -125,3 +125,29 @@ def test_scored_equals_the_scorer_bins():
     x, y = C.scorer_bins(raw, truth, bl=bl, chroms=["a", "b"])
     assert np.array_equal(P.scored(raw, bl, lens, ["a", "b"]), x)
     assert np.array_equal(P.cut(truth, lens, ["a", "b"]), y)
+
+
+def test_pc_alpha_recovers_the_cell_code_from_the_cells_own_assays():
+    rng = np.random.default_rng(4)
+    n_cells, k, bins = 12, 3, 4000
+    cells = [f"C{i}" for i in range(n_cells)]
+    code = rng.normal(0, 1, (n_cells + 1, k))               # the last row is the target cell
+
+    def assay():
+        basis = rng.normal(0, 1, (k, bins))
+        mean = rng.normal(0, 1, bins)
+        return mean + code @ basis
+
+    La = assay()
+    V, share = P.pc_directions(La[:n_cells], k)
+    assert share > 0.999
+    own = []
+    for _ in range(4):
+        Lb = assay()
+        own.append((Lb[n_cells], Lb[:n_cells], cells))
+    alpha, n_used, r2 = P.pc_alpha(V, cells, own, ridge=1e-9)
+    assert n_used == 4 and r2 > 0.99
+    mu = La[:n_cells].mean(0)
+    pred = mu + alpha @ (V.T @ (La[:n_cells] - mu))
+    assert np.corrcoef(pred - mu, La[n_cells] - mu)[0, 1] > 0.99
+    assert P.pc_alpha(V, cells, [])[1] == 0                  # no own assay: alpha 0, the mean

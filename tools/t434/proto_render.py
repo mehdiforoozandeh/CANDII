@@ -17,6 +17,8 @@ ceiling, no shrinkage.
            nf, full3   the same blend with the neighbor-free ridge (same-cell assays plus the
                        cross-cell mean; xcell_regress model `same_cell_average`) and with the full
                        ridge, both fitted on the scored chromosomes only (`--ridge3`)
+           pc3         the same blend with the cross-cell mean plus 3 principal directions
+                       (`pc3` below, `--pc3`)
            <b>_only    (source ens only) the cross-cell term alone, model share 0
 Each base also gets rows with a ceiling on the rendered value (`ceiling` max, 3q), fitted on the
 training tracks of the assay only (`refs`): max = the largest value any training track of the assay
@@ -26,8 +28,21 @@ reaches; 3q = 3 x the median over those tracks of their 99.99th percentile.
         One row per training track of the t406 p-value Average pool (official signal tracks, binned
         as the scorer bins them): mean, top-1 % mean, 99.99th percentile and maximum on chr1 and
         chr21. Training tracks only.
+    python -m tools.t434.proto_render pc3 --targets T --task-id i --tables TB --average H5
+        --ridge RIDGE --out DIR [--chroms chr1,chr8,chr21] [--k 3]
+        One validation target (cell c, assay a), training tracks only (xcell_regress.Store refuses
+        any other row), in log1p of counts at COMMON_DEPTH. The K cell-space principal directions V
+        of assay a over its training cells come from chr21. The prediction is
+        mean_a + sum_k alpha_k U_k, U_k = sum_j V_jk (L_j - mean_a) over the training cells j.
+        The K numbers alpha are fitted by least squares on the target cell's OWN training assays b
+        (the ridge's kept inputs, RIDGE/inputs/<track>/assignment.tsv), on chr21: the cell's track
+        of b minus the mean of b over the cells that have both a and b, regressed on the same
+        direction tracks built from b. No neighbor list, and the target's own track is never read.
+        Writes DIR/pred/pc3/counts/<track>.h5 (group mu, counts at COMMON_DEPTH; attrs alpha,
+        n_assays, r2_fit).
     python -m tools.t434.proto_render score --targets T --task-id i --stores S1,S2 --run RUN
         --seeds 0,1,2 --tables TB --truth-cache C --avg-ctl H5 --ridge RIDGE [--ridge3 RIDGE3]
+        [--pc3 DIR]
         --average H5 --pavg-root P --refs refs.tsv --out DIR [--chroms chr1,chr8,chr21]
         One validation target. A seed's core is read from the first store that holds a finished
         file. Writes DIR/<track>.tsv.
@@ -302,6 +317,108 @@ def average_core(tables, average_h5, assay: str, cell: str, core: dict, d: float
     return out
 
 
+def pc_directions(L, k: int):
+    """(V, share): the top-k cell-space principal directions (cells x k, unit columns) of the
+    cells x bins matrix L, and the share of the centered variance they hold."""
+    import numpy as np
+    Z = np.asarray(L, np.float64)
+    Z = Z - Z.mean(0)
+    w, v = np.linalg.eigh(Z @ Z.T)
+    order = np.argsort(w)[::-1][:k]
+    tot = float(w.sum())
+    return v[:, order], (float(w[order].sum()) / tot if tot > 0 else 0.0)
+
+
+def pc_alpha(V, cells: list, own: list, ridge: float = 1e-3) -> tuple:
+    """(alpha, n assays used, r2 of the fit). `own`: one (y, Lb, cells_b) per own assay b of the
+    target cell: y = the cell's log track of b, Lb = the log tracks of b (cells_b x bins) in the
+    cells of `cells` that have b. Direction tracks of b: (n / n_b) V_b^T (Lb - mean), so that a
+    subset of the cells stands in for all of them."""
+    import numpy as np
+    k = V.shape[1]
+    G, g, syy, n_used = np.zeros((k, k)), np.zeros(k), 0.0, 0
+    for y, Lb, cells_b in own:
+        if len(cells_b) < k + 1:
+            continue
+        Lb = np.asarray(Lb, np.float64)
+        mb = Lb.mean(0)
+        Vb = V[[cells.index(c) for c in cells_b]] * (len(cells) / len(cells_b))
+        X = Vb.T @ (Lb - mb)
+        r = np.asarray(y, np.float64) - mb
+        G += X @ X.T
+        g += X @ r
+        syy += float(r @ r)
+        n_used += 1
+    if n_used == 0:
+        return np.zeros(k), 0, float("nan")
+    lam = ridge * float(np.trace(G)) / k
+    alpha = np.linalg.solve(G + lam * np.eye(k), g)
+    r2 = float((2 * alpha @ g - alpha @ G @ alpha) / syy) if syy > 0 else float("nan")
+    return alpha, n_used, r2
+
+
+def cmd_pc3(a) -> int:
+    import h5py
+    import numpy as np
+    from tools.t406 import xcell_regress as XR
+    from tools.t434 import recipe as RC
+    trow = read_tsv(a.targets)[a.task_id]
+    tgt = trow["track"]
+    out = Path(a.out) / "pred" / "pc3" / "counts" / f"{tgt}.h5"
+    if out.is_file():
+        log(f"skip: {out} exists")
+        return 0
+    chroms = a.chroms.split(",")
+    row = RC.target_row_by_id(a.tables, trow["measurement_id"])
+    cell, assay = row["cell"], row["assay"]
+    store = XR.Store(Path(a.tables) / "measurements.tsv", a.average, chroms)
+    mem = store.members(assay)
+    cells = sorted(c for c in mem if c != cell)
+    if len(cells) < a.k + 2:
+        log(f"{tgt}: {assay} has {len(cells)} training cells; no pc3 prediction")
+        return 0
+    lg = lambda m, ch: np.log1p(store.counts(m, ch)).astype(np.float32)  # noqa: E731
+    fit = "chr21"
+    V, share = pc_directions(np.stack([lg(mem[c], fit) for c in cells]), a.k)
+    kept = read_tsv(Path(a.ridge) / "inputs" / tgt / "assignment.tsv")[0]["kept_inputs"].split(",")
+    own = []
+    for m in [x for x in kept if x]:
+        if store.cell(m) != cell:
+            raise SystemExit(f"{tgt}: kept input {m} is not of cell {cell}")
+        mb = store.members(store.assay(m))
+        cb = [c for c in cells if c in mb]
+        if len(cb) < a.k + 1:
+            continue
+        own.append((lg(m, fit), np.stack([lg(mb[c], fit) for c in cb]), cb))
+    alpha, n_used, r2 = pc_alpha(V, cells, own)
+    del own
+    store.clear()
+    log(f"{tgt} ({assay} in {cell}): {len(cells)} cells, {n_used} own assays, top-{a.k} share "
+        f"{share:.3f}, alpha {np.round(alpha, 3).tolist()}, r2 of the fit {r2:.4f}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_name(out.name + ".tmp")
+    with h5py.File(tmp, "w") as f:
+        g = f.create_group("mu")
+        w = V @ alpha                      # one weight per training cell
+        for ch in chroms:                  # mean + sum_j w_j (L_j - mean), one cell at a time
+            tot = wsum = None
+            for j, c in enumerate(cells):
+                x = np.log1p(store.counts(mem[c], ch))
+                tot = x.copy() if tot is None else tot + x
+                wsum = w[j] * x if wsum is None else wsum + w[j] * x
+                store.clear()
+            mu = tot / len(cells)
+            pred = mu * (1.0 - float(w.sum())) + wsum
+            g.create_dataset(ch, data=np.maximum(np.expm1(pred), 0.0).astype(np.float32))
+        f.attrs.update(alpha=alpha, n_assays=n_used, r2_fit=r2, n_cells=len(cells),
+                       share_top_k=share, k=a.k)
+    tmp.replace(out)
+    if row["measurement_id"] in store.reads:
+        raise SystemExit(f"{tgt}: the target track was read")
+    log(f"wrote {out}")
+    return 0
+
+
 def cmd_score(a) -> int:
     import h5py
     from tools.t406 import common as C
@@ -351,6 +468,12 @@ def cmd_score(a) -> int:
                 xcell[name] = xcell_core(p, ens, d, chroms)
             else:
                 log(f"{tgt}: no {model} ridge {p}")
+    if a.pc3:
+        p = Path(a.pc3) / "pred" / "pc3" / "counts" / f"{tgt}.h5"
+        if p.is_file():
+            xcell["pc3"] = xcell_core(p, ens, d, chroms)
+        else:
+            log(f"{tgt}: no pc3 prediction {p}")
     avg = h5py.File(a.avg_ctl, "r") if proc.control == "mixed" else None
     avg_ctl = {c: RC._avg_ctl(avg, c, cell) for c in chroms}
     bl = C.blacklist()
@@ -436,6 +559,13 @@ def main(argv=None) -> int:
     p.add_argument("--oof", required=True)
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_refs)
+    p = sub.add_parser("pc3")
+    for k in ("targets", "tables", "average", "ridge", "out"):
+        p.add_argument(f"--{k}", required=True)
+    p.add_argument("--task-id", type=int, required=True)
+    p.add_argument("--chroms", default=",".join(CHROMS))
+    p.add_argument("--k", type=int, default=3)
+    p.set_defaults(fn=cmd_pc3)
     for name, fn in (("score", cmd_score), ("train", cmd_train)):
         p = sub.add_parser(name)
         p.add_argument("--task-id", type=int, required=True)
@@ -454,6 +584,7 @@ def main(argv=None) -> int:
             p.add_argument("--seeds", default="0,1,2")
             p.add_argument("--truth-cache", required=True)
             p.add_argument("--ridge3", default="")
+            p.add_argument("--pc3", default="")
             p.add_argument("--average", required=True)
         else:
             p.add_argument("--libs", required=True)
