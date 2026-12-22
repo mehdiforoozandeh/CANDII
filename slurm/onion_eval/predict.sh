@@ -61,6 +61,9 @@ echo "ONION_SHARD=$SHARD ONION_DEVICE=$DEVICE ONION_INFER_BATCH=${ONION_INFER_BA
 if [ "${DRY_RUN:-0}" = 1 ]; then echo "${CMD[*]}"; exit 0; fi
 [ -f "$EVALSET" ] || { echo "no evalset $EVALSET" >&2; exit 2; }
 [ -f "$RUN/ckpt.pt" ] || { echo "no checkpoint $RUN/ckpt.pt" >&2; exit 2; }
+# ONION_REQUIRE_DONE=1 (t434 holiday): refuse a run whose training did not finish (a ckpt.pt of an
+# interrupted training exists before DONE does). Default off: the call above, unchanged.
+[ "${ONION_REQUIRE_DONE:-0}" != 1 ] || [ -e "$RUN/DONE" ] || { echo "no $RUN/DONE: the training did not finish" >&2; exit 2; }
 
 T0=$(date +%s)
 echo "=== onion predict job ${SLURM_JOB_ID:-local} host=$(hostname) $(date -u)"
