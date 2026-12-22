@@ -1,46 +1,51 @@
-# State (t434). Rewritten, never appended. Cap 5 KB. 2026-12-20.
+# State (t434). Rewritten, never appended. Cap 5 KB. 2026-12-22.
 
-## Goal now (G35-G39, D240)
-Complete EIC dataset (all 363 tracks), processing audited against each experiment's own
-metadata, verified by regenerating the challenge's published tracks, a dataset deck, THEN
-train and score the four boards. No training before that. The provisional retrain is DROPPED.
+## Goal now
+Score miniCANDI on the four boards (PI wording, D296): (1) the challenge's validation board,
+(2) the blind board as originally released, (3) the blind board with the corrected tracks,
+(4) our own imputation, correction and calibration board. In parallel: prototype the
+improvement leads (PI goals 2026-12-21 and 2026-12-22) and bring the PI options.
 
 ## Where
-Branch exp/t434-final-recipe (PR 88, the PI merges). Blind hold LIFTED (D172). Subagents Opus
-(D140). Compute limit 28,000 CPU-h in tools/t434/budget.py; NEVER raise it, PI only.
+Branch exp/t434-final-recipe (PR 88, the PI merges). Compute limit 34,000 CPU-h (D292, PI);
+further raises PI only. Blind registration WAITS for the validation board and the prototype
+verdicts (D293, PI). DO NOT TOUCH the six final trainings (PI 2026-12-21).
 
-### The recipe is SETTLED and IN CODE (e6a393ae, 824fa839)
+### Dataset: DONE
+eic_v1_7_acc34of34 on Fir, tables hash 00b1d61e...; verified 312/312. New blind tables,
+evaluation set and freeze file on Nibi (D290); the old ones are untouched.
+
+### Recipe v2 (in code, may change with the prototypes)
 Three-seed mean; run-type tag cap; mean-matched blend with the neighbour-cell ridge at model
-share 0.25; NO SHRINKAGE. recipe_v2.json `fits` map EMPTY, so D97 holds. V2 is UNSCORED.
+share 0.25; no shrinkage, no ceiling; `fits` {} so D97 holds.
 
-### Dataset (D234, D237-D240)
-The store's missing list was FALSE for 112 of 148 entries; the rebuilt table holds 30 of 34
-digestion-assay training experiments (16 before). Gaps are filled from RELEASED ENCODE4
-v3.0.0 alignments, from the named experiment (its successor only if it reproduces the published track); substitutions ship as a
-documented OVERLAY, never an edit of the challenge table copy. The adrenal row comes from its NAMED experiment's 2018 ENCODE alignment (D249, reversing
-the successor); the challenge used the named experiments (D245, D248). Each row uses the
-fragment length published for its own alignment (D246).
-A running build STOPS only after its published replacement is fetched, counted and fit (D240b).
+### In flight (Fir; ledgers under cruxvault/results/t434/final/)
+- Training: train-only seeds 0-2 COMPLETED; train-plus-validation seed 1 COMPLETED, 0 and 2 running.
+- Validation board: core arrays running plus a second pass (D291); 0 of 45 scores.
+  After: `bash slurm/t434/submit_finalboard.sh status`, then `pull`, then stamp rows.
+- Board (4): four shards timed out on slow nodes; _r2 reruns at 12 h; metrics rechained (D291).
+  Rows go to board icc.p256.v1_7.
+- Rivals on the complete dataset: Average and ChromImpute done; Avocado and eDICE training.
+  Advance with `bash cruxvault/results/t434/final/rivals/runall.sh`, one step per call.
+- Prototype subagents (Fable, D295): no-neighbour (exp/t434-next-noneighbour), training-side
+  (exp/t434-proto-train), likelihood (exp/t434-proto-lik), rendering-side
+  (exp/t434-proto-render). Deliverables: cruxvault/results/t434/next/<name>/RESULT.md.
 
-### Work in flight
-Census of every gap with its fetch source -> results/t434/eic_complete/MANIFEST_GAPS.tsv.
-Fetching: one writer, the staging agent; it also judges whether the two self-builds
-(validation ENCSR437AYW, ENCSR921NMD) can be replaced.
-Processing audit (fragment length vs ENCODE's per-experiment value, run type, read length,
-MAPQ 10, duplicates, controls, build, blacklist) -> results/t434/eic_audit/AUDIT.md.
-Reproduction of the published tracks, chr21 pilot first -> results/t434/eic_verify/.
-Table chain proven end to end as a one-command rerun; it reruns on the complete dataset.
+### Known so far
+Data study: results/t434/next/gaze/GAZE.md. Evidence review: next/EVIDENCE.md. Single-model
+study: next/single/RESULT.md (the ensemble gives no mean gain). No-neighbour, seed 0 only: no
+model alone replaces the blend; an all-cell ridge with no nearest-cell inputs loses 0.005 in
+correlation (floor 0.004).
 
-### Limits on "reproduce exactly" (D240d)
-Corrected blind tracks and the organizers' quantile normalisation are not public: exactness is
-testable on training, validation and uncorrected blind tracks only.
+## Pending PI rulings (bring with the options)
+Per-assay mix with the training average (PI said "skip" 2026-12-11); a calibration map fitted
+on training cell types; a training-fitted shrink for the height anchor (shrinkage was removed
+2026-12-19).
 
 ## Traps (in LOG.md)
-NO GUARD STAYS RED. The job history is the authority, never a listing (D185, D235: Fir's
-122-day partition is refused at submission). COUNT, never predict (D218). ONE ASSERTION PER
-ASSERT (D230). CHECK WHAT IS ALREADY PUBLISHED OR ON DISK BEFORE COMPUTING (D234, D237).
-The aligner is single-threaded and the LARGEST REPLICATE decides fit (D206, D225).
+The limit lives in each branch's own tools/t434/budget.py. Covariate ids depend on the tables
+read; predict.py refuses a vocabulary mismatch. Slow nodes double the forward-pass time; size
+limits from the slowest shard. Never resubmit a name already in a JOBS.tsv.
 
 ## Budget
-Limit 28,000; real spend ~7,113; committed ~27,585 because three 6,384 reservations of the
-two running builds and a pending signal pass count in full until they end.
+Limit 34,000; committed 26,781 (2026-12-22 midday), mostly reservations.
