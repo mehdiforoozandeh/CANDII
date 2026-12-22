@@ -205,7 +205,7 @@ def base_rows(meta: dict, sources: dict, xcell: dict, proc, avg_ctl: dict, truth
     """Every row of one target: each source x blend, plain and with the two training ceilings."""
     import numpy as np
     from tools.t434 import proxy as PX
-    first = next(iter(sources.values()))
+    first = next(iter(sources.values()))[0]
     lens = scorer_lengths(first, truth, bl, chroms)
     y = cut(truth, lens, chroms)
     top = y >= PX.top1_threshold(y)
