@@ -30,7 +30,7 @@ LEDGER=${SG_LEDGER:-$REPO/cruxvault/results/t434/next/single/JOBS.tsv}
 PREFIX=${SG_PREFIX:-t434_sg_}
 CFGDIR=${SG_CFGDIR:-next_single}
 # the bad-node list of submit_final.sh plus the five slow nodes of the tuning lead (leads/hpo)
-EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30603,fc30567,fc30607,fc30556,fc30557,fc30213
+EXCL=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30603,fc30567,fc30607,fc30556,fc30557,fc30213,fc20605,fc20616
 SB="--parsable --account=def-maxwl --gres=none --export=ALL --exclude=$EXCL"
 
 remote() {
