@@ -57,9 +57,8 @@ def table(rows: list[dict], reference: str, baseline: list[str]) -> tuple[list[d
     for r in rows:
         by.setdefault(r["source"], {})[r["track"]] = r
     ref = by[reference]
-    out = {}
-    for name, tr in by.items():
-        common = sorted(set(tr) & set(ref))
+    def record(name, tr, tracks):
+        common = sorted(set(tr) & set(ref) & set(tracks))
         rec = {"source": name, "n": len(common), **paired(tr, ref, common)}
         for short, cls in CLASSES:
             sub = [t for t in common if tr[t]["assay_class"].startswith(cls)]
@@ -67,16 +66,20 @@ def table(rows: list[dict], reference: str, baseline: list[str]) -> tuple[list[d
             rec[f"n_{short}"] = len(sub)
             rec[f"primary_{short}"], rec[f"d_r_{short}"] = p["primary"], p["d_r"]
             rec[f"top1_{short}"] = p["top1"]
-        out[name] = rec
+        return rec
+
+    out = {name: record(name, tr, list(ref)) for name, tr in by.items()}
     keys = [k for k in next(iter(out.values())) if k not in ("source", "n") and not k.startswith("n_")]
-    base = [out[b] for b in baseline if b in out]
-    mean = {k: statistics.mean(b[k] for b in base) for k in keys}
-    floor = {k: 2 * statistics.stdev(b[k] for b in base) if len(base) > 1 else float("nan")
+    full = [out[b] for b in baseline if b in out]
+    floor = {k: 2 * statistics.stdev(b[k] for b in full) if len(full) > 1 else float("nan")
              for k in keys}
-    for rec in out.values():
+    for name, rec in out.items():
+        # the baseline seeds on the SAME experiments as the source (a source may be partial)
+        base = [record(b, by[b], list(by[name])) for b in baseline if b in by]
         for k in keys:
             if k != "bias1":
-                rec[f"effect_{k}"] = rec[k] - mean[k]
+                vals = [b[k] for b in base if b[k] == b[k]]
+                rec[f"effect_{k}"] = rec[k] - statistics.mean(vals) if vals else float("nan")
     return list(out.values()), floor
 
 
