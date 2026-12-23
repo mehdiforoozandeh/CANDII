@@ -520,8 +520,12 @@ class Model(MiniCandi):
         if self.pyramid:                             # t434 proto_train: block sums at each level
             pyr = [m(z) for m, z in zip(self.pyr_in,
                                         self.pyramid_features(x_counts, vis, c_in_t, Lp))]
+        stem = self.stem(fused)
+        if "sc_latent" in batch:   # t434 iter (selfcond_head.py): the previous pass's decoder features
+            stem = stem + F.pad(self.sc_lat(batch["sc_latent"].to(stem.dtype)).transpose(1, 2),
+                                (0, Lp - L))
         c_skips, bottom = self.count_tower(
-            self.stem(fused), [next(films) for _ in range(self.n_levels)] if enc_f else None,
+            stem, [next(films) for _ in range(self.n_levels)] if enc_f else None,
             pyr, self.avg_shortcut)
         d_skips = None
         if self.dna_mode != "off" and self.fusion != "early":
@@ -590,6 +594,8 @@ class Model(MiniCandi):
             else:
                 z = self.dec2[i](self.dec1[i](z))
         z = z[..., :L].transpose(1, 2)                                      # [B, L, C0]
+        if getattr(self, "sc_keep_z", False):     # t434 iter: kept for the latent recycling
+            self._sc_z = z.detach()
 
         # per-track head
         hd = self.to_head(z)[:, :, None, :] + self.track_emb_out          # [B, L, A, D_HEAD]

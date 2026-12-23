@@ -177,3 +177,29 @@ def test_selfcond_wide_requests_the_other_missing_assays(tables):
         b = m(batch)
     assert torch.isfinite(b["mu"]).all() and float((a["mu"] - b["mu"]).abs().max()) > 0
     assert batch["y_avail"].sum() < (~batch["x_avail"]).sum()      # the caller's batch is untouched
+
+
+@pytest.mark.parametrize("name", ["scfix", "scdeep", "sccoarse16", "sclat"])
+def test_draft_arms_train_and_recycle(tables, name):
+    cfg = _small(f"iter/{name}_trainonly.json", tables)
+    batch = _batch(tables, cfg)
+    torch.manual_seed(0)
+    m = R.build_model(cfg).train()
+    from minicandi.train import step_loss
+    parts = {}
+    for _ in range(3):
+        m.zero_grad(); loss = step_loss(m, batch, cfg, parts); loss.backward()
+    assert torch.isfinite(loss)
+    assert ("draft" in parts) == (cfg.get("sc_draft_sup", 0) > 0)
+    m = _moved(m).train()      # the head starts at zero: move the weights so the trunk matters
+    if name == "sclat":
+        m.sc_step.fill_(0)
+        while m._draw() == 0:
+            pass
+        m.sc_step -= 1; m.zero_grad(); step_loss(m, batch, cfg).backward()
+        assert m.sc_lat.weight.grad is not None and float(m.sc_lat.weight.grad.abs().sum()) > 0
+    m.eval()
+    with torch.no_grad():
+        a = m(batch); m.sc_eval_iters = 2; b = m(batch)
+    assert "aux_loss" not in b and torch.isfinite(b["mu"]).all()
+    assert float((a["mu"] - b["mu"]).abs().max()) > 0

@@ -413,6 +413,9 @@ def step_loss(model, batch: dict, config: dict | None = None,
     if config is None:
         return C.nb_nll(out["n"], out["mu"], batch["y_counts"], C.loss_mask(batch))
     loss, p = total_loss(out, batch, config)
+    if "aux_loss" in out:      # t434 iter: the supervised drafts of selfcond_head.py
+        p = {**p, "draft": float(out["aux_loss"].detach())}
+        loss = loss + out["aux_loss"]
     if parts is not None:
         parts.update(p)
     return loss

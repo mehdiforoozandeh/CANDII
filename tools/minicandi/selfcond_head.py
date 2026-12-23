@@ -24,7 +24,14 @@ the recycled channels carry them (in training every requested track is recycled,
 requests several). `sc_ctl_plain` (set by `ctl_plain=1` there): a second call on the
 same windows that requests the control track is answered by one plain pass.
 
-Config keys: `sc_recycle_probs` (list, default [0.4, 0.3, 0.2, 0.1]), `sc_uncertainty` (bool,
+Intermediate drafts (the chain-of-thought analogy; DESIGN.md). `sc_draft_pool` p > 1: the
+recycled prediction and uncertainty are means over blocks of p bins (a coarse draft is read).
+`sc_draft_sup` w > 0: in training the earlier passes run with gradient and their loss, times w,
+is returned as `out["aux_loss"]` (train.step_loss adds it); with p > 1 that loss is the NB NLL of
+the block sums (the draft is supervised at the coarse scale), else the per-bin NB NLL. The
+recycled features stay detached. `sc_latent`: the decoder features of the previous pass also
+enter, through a zero-initialised linear map after the stem.
+Config keys: `sc_draft_pool` (int, 1), `sc_draft_sup` (float, 0), `sc_latent` (bool, false), `sc_recycle_probs` (list, default [0.4, 0.3, 0.2, 0.1]), `sc_uncertainty` (bool,
 default true), `sc_eval_iters` (int, default 1).
 """
 from __future__ import annotations
@@ -42,6 +49,7 @@ if str(_TOOLS) not in sys.path:
 
 from minicandi import mm_head as MM  # noqa: E402
 from minicandi.contract import CONTROL_INDEX  # noqa: E402
+from minicandi.contract import loss_mask as C_loss_mask, nb_nll as C_nb_nll  # noqa: E402
 from minicandi.rungs import unet as U  # noqa: E402
 
 CORE_MAX = 1e4
@@ -59,12 +67,21 @@ class Model(MM.Model):
         self.sc_eval_iters = int(cfg.get("sc_eval_iters", 1))
         if self.sc_eval_iters < 1:
             raise ValueError("sc_eval_iters must be >= 1")
+        self.sc_pool = int(cfg.get("sc_draft_pool", 1))
+        self.sc_sup = float(cfg.get("sc_draft_sup", 0.0))
+        self.sc_latent = bool(cfg.get("sc_latent", False))
+        self.sc_keep_z = self.sc_latent
+        if self.sc_pool < 1 or self.sc_sup < 0:
+            raise ValueError("sc_draft_pool must be >= 1 and sc_draft_sup >= 0")
         self.sc_ctl_plain = False
         self.sc_wide = None      # [A, K_META] class-typical C' (iterative.typical_cout), or None
         self._sc_last_meta = None
         # built last, so every module of the base model keeps its draws under the same seed
         self.sc_in = nn.Linear(3, U.D_TRACK, bias=False)
         nn.init.zeros_(self.sc_in.weight)
+        if self.sc_latent:
+            self.sc_lat = nn.Linear(self.chans[0], self.chans[0], bias=False)
+            nn.init.zeros_(self.sc_lat.weight)
         self.register_buffer("sc_step", torch.zeros((), dtype=torch.long))
         self.register_buffer("sc_salt", torch.randint(0, 2 ** 31 - 1, ()))
 
@@ -81,7 +98,29 @@ class Model(MM.Model):
         else:
             f.append(torch.zeros_like(core))
         f.append(torch.ones_like(core))
-        return torch.stack(f, dim=-1) * y_avail[:, None, :, None].to(core.dtype)
+        f = torch.stack(f, dim=-1) * y_avail[:, None, :, None].to(core.dtype)
+        if self.sc_pool > 1:       # block means over the genome axis: the coarse draft
+            f[..., :2] = self._pool(f[..., :2], mean=True)
+        return f
+
+    def _pool(self, x: torch.Tensor, mean: bool, expand: bool = True) -> torch.Tensor:
+        """Block means (or sums) of [B, L, ...] over blocks of `sc_pool` bins; L must divide."""
+        B, L = x.shape[:2]
+        p = self.sc_pool
+        if L % p:
+            raise ValueError(f"sc_draft_pool {p} does not divide the window of {L} bins")
+        y = x.reshape(B, L // p, p, *x.shape[2:])
+        y = y.mean(2) if mean else y.sum(2)
+        return y.repeat_interleave(p, dim=1) if expand else y
+
+    def _draft_loss(self, out: dict, batch: dict) -> torch.Tensor:
+        mask = C_loss_mask(batch)
+        y = batch["y_counts"]
+        if self.sc_pool == 1:
+            return C_nb_nll(out["n"], out["mu"], y, mask)
+        s = lambda t: self._pool(t.float(), mean=False, expand=False)     # noqa: E731
+        full = self._pool(mask.float(), mean=True, expand=False) == 1.0
+        return C_nb_nll(s(out["n"]), s(out["mu"]), s(y), full)
 
     def _widen(self, batch: dict) -> dict:
         """The batch with every other missing assay requested at its class-typical C'."""
@@ -110,9 +149,29 @@ class Model(MM.Model):
                     and bool(y_avail[:, CONTROL_INDEX].all()):
                 extra = 0
             self._sc_last_meta = batch.get("meta") if extra else self._sc_last_meta
-        prev = None
+        prev = lat = None
+        aux = None
+        sup = self.training and self.sc_sup > 0
+
+        def call():
+            b = batch
+            if prev is not None:
+                b = {**b, "sc_prev": prev}
+                if self.sc_latent:
+                    b["sc_latent"] = lat
+            return MM.Model.forward(self, b)
+
         for _ in range(extra):
-            with torch.no_grad():
-                out = super().forward(batch if prev is None else {**batch, "sc_prev": prev})
+            if sup:
+                out = call()
+                d = self._draft_loss(out, batch)
+                aux = d if aux is None else aux + d
+            else:
+                with torch.no_grad():
+                    out = call()
             prev = self._features(out, y_avail)
-        return super().forward(batch if prev is None else {**batch, "sc_prev": prev})
+            lat = self._sc_z if self.sc_latent else None
+        out = call()
+        if aux is not None:
+            out = {**out, "aux_loss": self.sc_sup * aux / extra}
+        return out
