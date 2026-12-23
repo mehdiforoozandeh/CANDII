@@ -11,7 +11,10 @@
 #   1. outputs   libvar_params.json, validation.json, tracks.tsv, LIBVAR.md
 #                missing -> rsync the Solar copies (written by tools/t412/libvar_job.sh in
 #                /project/compbio-lab/mfa76/t412/v6_work/C16/out; job ids in LIBVAR.md)
-#   2. fit file  tools/t412/fits/libvar_params.json   missing -> copy libvar_params.json
+#   2. fit file  tools/t412/fits/libvar_params.json   missing -> copy libvar_params.json;
+#                present -> check it still matches. It is the same bytes as this folder's
+#                copy, so it is checked here and is not a MANIFEST.tsv row: a row may not
+#                leave the folder (AGENTS.md 4.11.6).
 #   3. manifest  MANIFEST.tsv      missing -> hash every output
 #   4. check     always: re-hash every MANIFEST.tsv row, print MISMATCH, exit 1 on any
 # ssh exit 69 or 255 means the tunnel or the VPN is down: run `hpc up solar`, then rerun.
@@ -42,8 +45,10 @@ done
 
 # 2. fit file
 FIT="$ROOT/tools/t412/fits/libvar_params.json"
-if [ -s "$FIT" ]; then echo "2 fit file: have tools/t412/fits/libvar_params.json"
-else mkdir -p "$(dirname "$FIT")"; cp libvar_params.json "$FIT"; echo "2 fit file: copied"; fi
+if [ ! -s "$FIT" ]; then mkdir -p "$(dirname "$FIT")"; cp libvar_params.json "$FIT"; echo "2 fit file: copied"
+elif [ "$(sha "$FIT")" != "$(sha libvar_params.json)" ]; then
+  echo "MISMATCH tools/t412/fits/libvar_params.json differs from this folder's copy" >&2; exit 1
+else echo "2 fit file: have tools/t412/fits/libvar_params.json"; fi
 
 # 3. manifest
 if [ ! -s MANIFEST.tsv ]; then
@@ -52,8 +57,6 @@ if [ ! -s MANIFEST.tsv ]; then
     for f in "${OUTS[@]}"; do
       printf '%s\t%s\t%s\tgit\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(sha "$f")"
     done
-    f=../../../tools/t412/fits/libvar_params.json
-    printf '%s\t%s\t%s\tgit\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(sha "$f")"
   } > MANIFEST.tsv.tmp
   mv MANIFEST.tsv.tmp MANIFEST.tsv
   echo "3 manifest: wrote MANIFEST.tsv"

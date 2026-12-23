@@ -566,3 +566,52 @@ Integration round, conflicts and checks (2026-12-12):
 - Known, not fixed here: finding f422 cites `results/t399/p256_anchor_vs_3seed.txt`, which is untracked in the blind-scoring worktree only; the defect came with PR 70.
 - Full test suite on Fir, integration kit INTEG1212 (be16e12c) job 10235763, main kit MAIN1212 (91898d90) job 10235764; logs /project/def-maxwl/mforooz/ONION/aux_integrate/. Never resubmit.
 - Fir full suite (2026-12-12): main 38 failed / 7341 passed; integration 42 failed / 7905 passed. The 38 are the same tests; 4 were new, and each came with its source branch, not with a merge: (1) `test_files_on_disk_equal_write` fails on the extended-counts retrain branch alone (its hand-made `configs/recipe/t401/combo_w2x_ext.json`); the test now leaves `t401/` out of the writer check. (2) `test_all_six_rung_modules_...` fails on the cross-cell branch alone (unet imports `minicandi.cross_cell`); the test now admits that import for unet, and the module check itself is unchanged. (3)-(4) the two synthetic-data digest tests pass on macOS and fail on Fir with identical code; they now skip off macOS. Options for (3)-(4): skip off macOS, record Fir digests too, or drop the tests. Chose the skip: the synthetic-data session records its digests on macOS, and no Fir digest exists to compare against.
+
+## 2026-12-13 -- EIC blind entries may use each blind experiment's recorded processing (PI ruling)
+- PI ruling, agreed with Max: an EIC blind entry may use each blind experiment's recorded processing metadata (run type, depth, fragment length, deduplication, read length). Reason: the organizers would have released these covariates to any entrant who asked; they were unpublished only because no one thought them important.
+- This replaces the t406 fair-protocol rule "no target's own metadata" (`tools/t406/fair_protocol.py`, class-typical covariates). The other fairness rules stand: EIC data only (plus augmentation and synthetic data), choose on validation, one blind score per passing fix.
+
+## 2026-12-13 -- t434 final EIC recipe: PI decision record (alacarte, 14 forks)
+Full record with reasons: `cruxvault/INSTRUCTIONS/final_recipe/RECIPE_DECISIONS.md`. PI approved about 6,000 CPU-h, staged, on Fir, Nibi and Solar (Solar allowed for parallel work when Fir/Nibi queues stall).
+
+## 2026-12-20 -- t435: clearing the results-folder contract test
+The guard `tests/test_results_folders.py` had been red on 4 named faults. Each named fault was
+only the first one pytest reached, and behind them were 10 more. Decisions taken while clearing
+them, all mine under the supervisor rule except the last, which is the PI's.
+
+- `results/t371/compare/_x`: a dangling symlink to a Fir run directory, no MANIFEST.tsv row and
+  written by no step of runall.sh. Options: track the target, keep the symlink, drop it. Dropped
+  it: it was committed by accident and the folder's hashes do not change.
+- t371's `## Output` link: the engine's link grammar rejects a path with spaces, so it recorded
+  the path as `[Merged`. Options: rename the note, add a wikilink, encode the spaces. Encoded
+  them as `%20`, the convention t152 already uses. The output still does not resolve, as ~180
+  other tasks' outputs do not; that is an engine limit, not this folder's defect.
+- `results/t412_libvar/MANIFEST.tsv` had a row escaping the folder
+  (`../../../tools/t412/fits/libvar_params.json`). The file is byte-identical to the folder's own
+  copy, which is already a row. Options: keep the row, track the outside file, drop the row.
+  Dropped it and moved the guarantee into step 2 of runall.sh, which now checks the copy.
+- f142 cites `results/t370/control/control_read.md`, which existed nowhere. The note is tracked
+  at `INSTRUCTIONS/t370_recipe/results/control/control_read.md` and holds the numbers f142
+  quotes. Options: repoint the finding, or put the file where the finding says. Put it there, so
+  no finding record changes, and gave `results/t370` the runall.sh and MANIFEST.tsv it lacked
+  (it was tracked only at `recal_study/` depth).
+- f422's evidence `results/t399/p256_anchor_vs_3seed.txt` was uncommitted in the eic-entry
+  worktree; its mtime is the minute f422 was created and it holds f422's numbers. Copied it in.
+  This closes the "known, not fixed here" note of the 2026-12-12 integration round.
+- `results/t399`, `t401`, `t407`, `t412`, `t412_v6_r8` were tracked with no MANIFEST.tsv, three
+  of them with no `!` line either, so they were tracked against their own ignore rule. Options:
+  untrack them (the rule's literal remedy), or convert them. Converted all five: four hold a
+  finding's evidence or a PI-facing report, and Fir, Nibi and Solar all answered, so every
+  source could be verified by hash against the tracked copy before it went into a script. Every
+  derived table was rerun and reproduces byte for byte. Two artefacts do not: t401's matplotlib
+  figure and its PDF, because both tools stamp their own version; the script's header says so
+  and the steps are guarded, so a tracked folder still rechecks clean.
+- 5 tracked files were over the 1 MB cap, 4 in `results/closeout_E4` and 1 in
+  `results/closeout_D2`. All 5 are byte-identical on Nibi `/project` (CO-D2, CO-E4), verified by
+  sha256 before anything moved. Options: record an exception and keep them; untrack all 5 and
+  declare the findings supported anyway; untrack all 5 and keep f120's support exact. PI chose
+  the third on 2026-12-20 and said the second would have been refused. So: all 5 are now
+  MANIFEST.tsv rows on nibi with guarded pull steps, and `closeout_D2`'s runall.sh gained one
+  awk line that cuts the pooled rows of the 4.3 MB layers table into `layers_pooled.tsv` (20
+  rows, 5.5 KB), which holds every number f120 quotes to the digit. f120 cites the digest, so
+  its support did not change and is now auditable from git alone.

@@ -1,0 +1,9 @@
+trial	agent	seed	state	n_experiments	param_count	proxy_score	correlation_all	log_mse_over_var_all	correlation_sharp_active	log_mse_over_var_sharp_active	correlation_broad_active	log_mse_over_var_broad_active	correlation_repressive	log_mse_over_var_repressive	correlation_accessibility	log_mse_over_var_accessibility	heldout_loss	cpu_h_used	params
+r1_1	agent0	0	COMPLETED	43	993615	0.5224	0.5517	0.1291	0.6701	0.1626	0.5379	0.3280	0.3364	0.2262	0.5453	-0.2355	1.2923966722378617	7.4	{"lr": 0.002}
+r1_2	agent0	0	COMPLETED	43	993615	0.5045	0.5344	0.0251	0.6506	0.1977	0.5326	0.0009	0.3077	0.0520	0.5272	-0.1848	1.298738257188465	7.4	{"weight_decay": 0.05}
+r1_3	agent0	0	COMPLETED	43	1005754	0.5199	0.5362	0.4010	0.6400	0.7674	0.5322	0.5205	0.3173	0.4433	0.5901	-0.2104	1.298953629658393	8.0	{"n_attn_layers": 3}
+r1_4	agent0	0	COMPLETED	43	978151	0.4889	0.5293	0.2171	0.6506	0.1753	0.5082	0.5818	0.2798	0.2297	0.5170	-0.1771	1.2987324012752348	7.4	{"conv_kernel": 9}
+r1_5	agent0	0	COMPLETED	43	1003673	0.4948	0.5266	0.0264	0.6488	0.1611	0.5061	0.0811	0.2992	0.0773	0.5252	-0.1852	1.3027384085785505	6.5	{"n_levels": 3}
+r1_6	agent0	0	COMPLETED	43	993615	0.5086	0.5272	0.1221	0.6413	0.3719	0.5294	0.0837	0.3043	0.1917	0.5596	-0.1433	1.2617660810286107	8.6	{"mask_prob_hi": 0.9, "mask_prob_lo": 0.4}
+r1_7	agent0	0	COMPLETED	43	983731	0.4992	0.5259	0.1310	0.6410	0.2014	0.5137	0.3125	0.2899	0.2322	0.5521	-0.2199	1.301643877482921	8.6	{"film_placement": "all"}
+r1_8	agent0	0	COMPLETED	43	1420641	0.5295	0.5537	0.2387	0.6639	0.3452	0.5394	0.5162	0.3224	0.3184	0.5922	-0.2214	1.304313083507412	8.6	{"param_budget": 1400000.0}

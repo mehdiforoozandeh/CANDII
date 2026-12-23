@@ -39,11 +39,25 @@ KW = dict(n_boot=10, guardrail_windows=4, log=lambda *a: None)
 #: tracks.json and 22 `<mid>.truth.npy` files to the dumps; the merge 5e2cb39 (chunk CO-E5) added
 #: scores.json keys (pit_deviation_per_stratum, predicted_over_replicate_variance_robust,
 #: selection.composite_status). E2 checked that no value of the fb3eeb7 outputs changed (every
-#: suffstats array equal; E2's own keys and ctl_pred files are left out of the digests). linux keeps
-#: the fb3eeb7 pins and needs a Nibi run to re-pin.
+#: suffstats array equal; E2's own keys and ctl_pred files are left out of the digests).
+#:
+#: darwin RE-PINNED 2026-12-20 (t434), for `scores` and `dump` of marginal_nb, model_pc and
+#: position_average. The old values were wrong, not merely old: they were taken with
+#: `signal_from_counts.SPAN_EXTRA = BIN - 1 = 24`, and t390 (0f957f05, 2026-11-23) corrected it to
+#: 25 because the store's own rule (t112/bin25.py, BED end = start + rl) makes a read touch
+#: rl / 25 + 1 bins. A read span is an input to the signal transform, so the three recipes whose
+#: signal passes through it moved in the 3rd to 4th decimal; depth_only_scaling and
+#: pseudoreplicate_floor did not move at all. 0f957f05 re-pinned the sibling fixture
+#: (test_onion_eval_ag2_dump) and missed this file, which shares `make_env`. Bisected over
+#: f83496c4..HEAD: 0f957f05 is the only commit in that range that moves any value here, and every
+#: `suff` digest still equals its fb3eeb7 value, so the pinned base's sufficient statistics are
+#: untouched and only the downstream signal transform changed.
+#:
+#: linux keeps the fb3eeb7 pins and needs a Nibi run to re-pin. They are stale for the same
+#: SPAN_EXTRA reason, so this test is expected to fail on linux until that run happens.
 #: linux: Nibi (kit SMd0 = fb3eeb7 plus this file, job 27189666)
 _DIGESTS = {
-    "darwin": {"depth_only_scaling": {"dump": "1613d9362204a799b70c041ac8ff07542b980043e82a20d6d28376ee93efa1d6", "scores": "4d71fc8aeb9ea1c99ab36e63978de437e49c815c72d75d64c8aa90dd6b88a871", "suff": "67456a031cefdc83226b03467d5ca3abdd3bb74c8c02b284bfe6e80afb80d8a6"}, "marginal_nb": {"dump": "6d8fb37b7b76830f196777679a5e446263855f204c538559b5e697488e3efe75", "scores": "91103f691b894176a0121720a47d788f7a93028434b0c37647790b5473975762", "suff": "86c179fd442de5f485f66699a140f85b8e3aca7170004f692200814ae9b1586e"}, "model_pc": {"dump": "922b0c861e01f9d4b4f609c600489c4dce489b045b22673d989d56021044993d", "scores": "0e158400b670ceb0a7ec2944f1ed8b1eca69d9fcce474926d83a338810af736a", "suff": "352d68f26eecd26d13b3c1f799f8f7f06158c4499c15393355ce545557873653"}, "position_average": {"dump": "dd66807acf464ae5d33ae050f021986a4d2519a638c833c1a5e40f3ec2f660a0", "scores": "d8cb7a0223ace49cbc94dc7ee566c5775db2728f5d718f174fa6402968fd370e", "suff": "78382455c394ef248d060eb86e833645c74e9b368fbd61a6170c210fa0b0f5fa"}, "pseudoreplicate_floor": {"dump": "76687cb0c7e13e657fae7435c2ebea50d77c104fe9cdca90e1704ac219d0cb1a", "scores": "c233437e024d72b065869d49feb1a9a759ba5808e42bc503a764f8f8b653f70a", "suff": "3e4415ac215c58c1bdc47b559c721ba15c0df29d7281e9080084aaf7819a85d2"}},
+    "darwin": {"depth_only_scaling": {"dump": "1613d9362204a799b70c041ac8ff07542b980043e82a20d6d28376ee93efa1d6", "scores": "4d71fc8aeb9ea1c99ab36e63978de437e49c815c72d75d64c8aa90dd6b88a871", "suff": "67456a031cefdc83226b03467d5ca3abdd3bb74c8c02b284bfe6e80afb80d8a6"}, "marginal_nb": {"dump": "503ecf1944892e78970d996efb3a5d39da931630ecd910e27a3e668a9303f112", "scores": "9146e877c683a7129018f55f676144571fe9039210178efcf4fcf1e52aa40a07", "suff": "86c179fd442de5f485f66699a140f85b8e3aca7170004f692200814ae9b1586e"}, "model_pc": {"dump": "1ebaa72e9a985f60dabbf5ee52baeb8d4ef21da8840947b9bdcba0f4d4fb9c63", "scores": "72765f3bf99adf400c5f09a3619fb81362f4e631696bd07238fb9df229b9d985", "suff": "352d68f26eecd26d13b3c1f799f8f7f06158c4499c15393355ce545557873653"}, "position_average": {"dump": "72907270d30bb004aedd9114d2f40151253f47cbf950418b9e15ce97d999a9d7", "scores": "d9e53ec7b86d9681b12106564511482feec7cea9a4999ffb4452c8a4208759c3", "suff": "78382455c394ef248d060eb86e833645c74e9b368fbd61a6170c210fa0b0f5fa"}, "pseudoreplicate_floor": {"dump": "76687cb0c7e13e657fae7435c2ebea50d77c104fe9cdca90e1704ac219d0cb1a", "scores": "c233437e024d72b065869d49feb1a9a759ba5808e42bc503a764f8f8b653f70a", "suff": "3e4415ac215c58c1bdc47b559c721ba15c0df29d7281e9080084aaf7819a85d2"}},
     "linux": {"depth_only_scaling": {"dump": "2e8aec7813b0635827d51ad453dc5ec214b30c82eb2a2014fa1b0cdd2dba9767", "scores": "39aaf9aa365c7d1f950d426fae9cf6c96d2c8cc8063936ee971749a44f7158cd", "suff": "2b74de6fa969c6c983b55bc8e7b96f577e3bcb5d1a1bdcff811bea6cdcd4f6c0"}, "marginal_nb": {"dump": "fa9f5cc44e501d229b217c70544a8391aca385c35f1de25edbff1822da0e7f6c", "scores": "590caef4e61b35d4b8bab4d64f89a70b1ce2a3df1f2fb89f9ced3989669d0878", "suff": "0bfbd56dbad2f78313fa10229ea2510f3291eb7bd441d37d750ca6b832d2f7f7"}, "model_pc": {"dump": "d6e3c6411e1729ecbefe1383ede0f21474618397618b0dd7dc74cde28b42166e", "scores": "30d0cb0a4fbec2f3e1e32e1fe686929c7d2128364bf0428f70b7198c9351d146", "suff": "d2076a93db8009f48f6994bb50bd83a598e21a516ec14fe50a9fb4aef0a11a93"}, "position_average": {"dump": "7a3c96e4e0d79927cf5d9f5b8bb716cfcec4b7630c1dbdddff7a7ff814c1ba0e", "scores": "532be8cfac5a6dda8100a998a1a66c48e9c6eaaa33f10ff465bcd14b5e5d0cba", "suff": "ff5df35e860483a59fdbd9607da6ce2b7982601ef219a14873828246d7460ea2"}, "pseudoreplicate_floor": {"dump": "fa8947270b25a8122da2a4baf61f9a3cedbcbdc0fc47ff900781b6efcf19f455", "scores": "359bd56f210f150a024863ad3a42ae4eab9db4e749267e56fb50a20c62cfdb79", "suff": "c0ddba4581ebd420ca966a089c8bbeb41ae1d91684cf2915fe7be675ca2fc61e"}},
 }
 BASE_DIGESTS = _DIGESTS.get(sys.platform, _DIGESTS["linux"])

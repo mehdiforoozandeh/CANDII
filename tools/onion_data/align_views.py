@@ -550,9 +550,10 @@ def read_h5(path, chroms=None) -> dict:
         return {c: f[c][()] for c in (chroms or list(f.keys()))}
 
 
-def counts_attrs(mid, n_lines, lpu) -> dict:
+def counts_attrs(mid, n_lines, lpu, n_fragments=None) -> dict:
     return {"schema": 1, "measurement_id": mid, "depth_reads": int(n_lines),
-            "depth_fragments": int(n_lines // lpu), "resolution": RES,
+            "depth_fragments": int(n_lines // lpu if n_fragments is None else n_fragments),
+            "resolution": RES,
             "counting_rule": records.COUNT_RULE}
 
 
@@ -589,7 +590,8 @@ def arm_fields(arm: str, base: dict) -> dict:
 
 
 def make_meta(cfg: dict, unit: str, arm: str, depth_reads: int, lpu: int, *, has_signal: bool,
-              counts_path, sha256: str, src: dict | None = None) -> dict:
+              counts_path, sha256: str, src: dict | None = None,
+              depth_fragments: int | None = None) -> dict:
     from minicandi import contract as C
     from minicandi.dataset import MEASUREMENT_COLUMNS
     exp, layer = cfg["experiment"], cfg["layer"]
@@ -616,7 +618,8 @@ def make_meta(cfg: dict, unit: str, arm: str, depth_reads: int, lpu: int, *, has
         "reads_subset_of": (base_mid if arm.startswith("depth")
                             else pooled_base if arm == label == "base" and unit != "pooled"
                             and re.fullmatch(r"br\d+", unit) else ""),
-        "depth_reads": str(depth_reads), "depth_fragments": str(depth_reads // lpu),
+        "depth_reads": str(depth_reads),
+        "depth_fragments": str(depth_reads // lpu if depth_fragments is None else depth_fragments),
         "run_type": run_type, "read_length": str(read_length),
         "pipeline": cfg.get("pipeline_name") or PIPELINE_NAME[cfg["pipeline"]],
         "pipeline_version": (cfg.get("pipeline_version")
@@ -802,7 +805,13 @@ def build_readsets(cfg: dict, unit: str, src: dict, cost: Cost) -> dict:
         if done(a):
             out[a] = done(a)
             continue
-        if src["kind"] != "bam" or not src.get("unfiltered"):
+        dnase_nodedup_from_filtered = (a == "nodedup" and dnase and src["kind"] == "bam"
+                                       and bool(src.get("path")))
+        if src["kind"] != "bam" or not (src.get("unfiltered") and Path(src["unfiltered"]).is_file()
+                                        or dnase_nodedup_from_filtered):
+            # A fetched 2018 row whose "unfiltered" file is not the filtered file's parent stages
+            # the filtered file alone (D249, D250): DNase nodedup still comes from it; mapq0 is
+            # recorded as unavailable by this skip.
             print(f"[align_views] {exp} {unit}: arm {a} skipped: needs the unfiltered BAM "
                   f"(source is a {src['kind']})", flush=True)
             continue
@@ -822,15 +831,20 @@ def build_readsets(cfg: dict, unit: str, src: dict, cost: Cost) -> dict:
         r = _named_split(cfg, cost, unit, a, bam, drop_dups=dnase and a != "nodedup")
         if fdir:
             shutil.rmtree(fdir, ignore_errors=True)
+        sbam = src["path"] if dnase_nodedup_from_filtered and not (
+            src.get("unfiltered") and Path(src["unfiltered"]).is_file()) else src["unfiltered"]
         record(a, {"arm": a, **r, **prov,
-                   "source": {"kind": "bam", "path": str(src["unfiltered"]),
-                              "md5": records.md5_file(src["unfiltered"])}})
+                   "source": {"kind": "bam", "path": str(sbam), "md5": records.md5_file(sbam)}})
     return out
 
 
 def write_measurement(cfg, unit, arm, halves_counts: dict, half_tas: dict, half_lines: dict,
-                      cost: Cost, extra_prov: dict, signal=None, src=None, lpu=None) -> str:
-    """Stage one measurement dir under `out/.<mid>.partial`, then rename it into place."""
+                      cost: Cost, extra_prov: dict, signal=None, src=None, lpu=None,
+                      half_fragments: dict | None = None) -> str:
+    """Stage one measurement dir under `out/.<mid>.partial`, then rename it into place.
+
+    `half_fragments` ({half: fragments}) overrides `lines // lpu` for a pooled read set whose
+    replicates differ in lines per fragment (a paired-end replicate pooled with a single-end one)."""
     mid = measurement_id(cfg["experiment"], unit, cfg["layer"], arm)
     final = Path(cfg["out"]) / mid
     stage = Path(cfg["out"]) / f".{mid}.partial"
@@ -843,10 +857,12 @@ def write_measurement(cfg, unit, arm, halves_counts: dict, half_tas: dict, half_
     for c, v in counts.items():
         if v.size and int(v.max()) > np.iinfo(np.uint32).max:
             raise SystemExit(f"{mid} {c}: count overflows uint32")
-    write_h5(stage / "counts.h5", counts, counts_attrs(mid, n_total, lpu), np.uint32)
+    hf = half_fragments
+    n_frag = None if hf is None else hf["pr1"] + hf["pr2"]
+    write_h5(stage / "counts.h5", counts, counts_attrs(mid, n_total, lpu, n_frag), np.uint32)
     for h in HALVES:
-        write_h5(stage / f"{h}.h5", halves_counts[h], counts_attrs(mid, half_lines[h], lpu),
-                 np.uint32)
+        write_h5(stage / f"{h}.h5", halves_counts[h],
+                 counts_attrs(mid, half_lines[h], lpu, None if hf is None else hf[h]), np.uint32)
     if signal:
         for name, arr in signal.items():
             write_h5(stage / name, arr, {"schema": 1, "measurement_id": mid, "resolution": RES,
@@ -854,7 +870,7 @@ def write_measurement(cfg, unit, arm, halves_counts: dict, half_tas: dict, half_
                      np.float32)
     meta = make_meta(cfg, unit, arm, n_total, lpu, has_signal=bool(signal),
                      counts_path=final / "counts.h5", sha256=sha256_file(stage / "counts.h5"),
-                     src=src)
+                     src=src, depth_fragments=n_frag)
     (stage / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     prov = {
         "schema": 1, "measurement_id": mid, "experiment": cfg["experiment"], "unit": unit,
@@ -918,6 +934,7 @@ def build(cfg: dict) -> dict:
         if not todo and not pooled:
             continue
         acc, lines, tas = {}, {h: 0 for h in HALVES}, {h: [] for h in HALVES}
+        frags = {h: 0 for h in HALVES}
         for u, src in zip(units, sources):
             if arm not in rs[u] or not (u in todo or pooled):
                 continue
@@ -946,6 +963,7 @@ def build(cfg: dict) -> dict:
                         c: (acc[h][c].astype(np.uint64) + hc[h][c]).astype(np.uint32)
                         for c in acc[h]}
                     lines[h] += rs[u][arm]["lines"][h]
+                    frags[h] += rs[u][arm]["lines"][h] // cfg["_src_lpu"][u]
                     tas[h].append(rs[u][arm][h])
             del hc
         if pooled:
@@ -960,8 +978,11 @@ def build(cfg: dict) -> dict:
             if not (cfg["signal"] and arm == "base" and sig is None):
                 if sig:
                     extra["signal"] = sig.pop("_prov")
+                # depth_fragments sums each replicate's own lines per fragment: a paired-end
+                # replicate pooled with a single-end one has no single lpu (ENCSR499RMZ)
                 written.append(write_measurement(cfg, "pooled", arm, acc, tas, lines, cost, extra,
-                                                 sig, lpu=cfg["_src_lpu"][units[0]]))
+                                                 sig, lpu=cfg["_src_lpu"][units[0]],
+                                                 half_fragments=frags))
 
     rec = {"experiment": exp, "build_list_row": cfg.get("build_list_row"), "written": written,
            "signal_pending": pending, "steps": cost.steps,
@@ -1105,8 +1126,13 @@ def chip_fraglen(cfg, cost) -> dict:
     metadata when it has them; else the pipeline's own xcor task on each replicate's nodedup read
     set (its xcor input for a BAM start, chip.wdl `bam2ta_no_dedup`)."""
     vals, how = [], ""
+    aj = Path(cfg.get("rundir") or "") / "arm.json"
+    if cfg.get("rundir") and aj.is_file():    # a fetched alignment: ENCODE's published value wins
+        pub = json.loads(aj.read_text()).get("published_frag_len_per_rep") or []
+        if pub and all(pub):
+            vals, how = [int(round(float(v))) for v in pub], f"published_frag_len_per_rep in {aj}"
     md = cfg.get("run_metadata")
-    if md and Path(md).is_file():
+    if not vals and md and Path(md).is_file():
         meta = json.loads(Path(md).read_text())
         calls = {}
         for c in meta.get("calls", {}).get("chip.xcor", []):
@@ -1631,6 +1657,12 @@ def run_notes(armj: dict) -> dict:
         notes["mates_not_released"] = unreleased
     if armj.get("java_heap"):
         notes["java_heap"] = armj["java_heap"]
+    if armj.get("substitution"):
+        # t434: a row filled from another accession than the one the challenge named (written by
+        # stage_published_bams.py --substitute-experiment; overlay row in
+        # cruxvault/results/t434/eic_complete/SUBSTITUTIONS.tsv). Every measurement of the row
+        # carries it, so nobody reading one provenance.json can mistake it for the named accession.
+        notes["substitution"] = armj["substitution"]
     if armj.get("adapter_source"):
         notes["adapter_source"] = armj["adapter_source"]
         notes["adapter_kind"] = armj.get("adapter_kind", {})

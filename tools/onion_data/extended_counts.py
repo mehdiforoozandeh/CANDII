@@ -25,6 +25,9 @@ The grid and the chromosome set are those of the measurement's `eic_v1_2` files
 (`read_starts.reference_grids`). The scan is `read_starts.scan(..., ext=(shift, extsize))`.
 
 FRAGLEN (`fraglen`, one row per measurement of `--tables`, column `source` says which rule):
+  0. `published`: a run staged from ENCODE's own alignment (stage_published_bams.py) carries
+     ENCODE's published cross-correlation frag_len per replicate in its `arm.json`; it wins over
+     every rule below (PI ruling 2026-12-20), with the same run-arm and pooled-mean rules as 1.
   1. `xcor`: the chip-seq-pipeline2 cross-correlation estimate of the measurement's own pipeline
      run, `<xcor root>/onion/work/<experiment>/<run arm>/rep<i>.xcor.qc` (column 3, first value).
      Run arm = the measurement's arm when it was a pipeline run (`base`, `crop36`, `crop50`, `se`),
@@ -69,7 +72,11 @@ import h5py
 import numpy as np
 
 TOOLS = Path(__file__).resolve().parents[1]
-for _p in (TOOLS, TOOLS / "t112", TOOLS / "onion_eval"):
+# NOT TOOLS / "onion_eval": that directory holds ladder.py, which shadows the tools/t118 `ladder`
+# package that minicandi.contract imports, and the shadowing breaks any process that resolves
+# imports afresh from this sys.path (a spawned DataLoader worker). Import its modules through the
+# package instead, as `onion_eval.<module>`.
+for _p in (TOOLS, TOOLS / "t112"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
@@ -126,6 +133,40 @@ def xcor_reps(xcor_root, experiment: str, run_arm: str) -> dict:
     return out
 
 
+def published_reps(xcor_root, experiment: str, run_arm: str) -> dict:
+    """{replicate number: fraglen} that ENCODE PUBLISHED with a fetched alignment, from the run's
+    `arm.json` (`reps[].published_qc.frag_len`, written by stage_published_bams.py). PI ruling
+    2026-12-20: a measurement whose counts come from a fetched alignment uses this value, never
+    our own xcor. Empty when the run was not fetched or any replicate lacks a value."""
+    aj = Path(xcor_root) / "onion" / "work" / experiment / run_arm / "arm.json"
+    if not aj.is_file():
+        return {}
+    reps = json.loads(aj.read_text()).get("reps") or []
+    vals = {int(r["rep"]): (r.get("published_qc") or {}).get("frag_len") for r in reps}
+    if not vals or not all(vals.values()):
+        return {}
+    return {k: int(round(float(v))) for k, v in vals.items()}
+
+
+def pipeline_rep(xcor_root, experiment: str, run_arm: str, bio: int, table_bios, n_reps: int) -> int:
+    """The pipeline replicate index (`rep<k>`) of biological replicate `bio` in a run.
+
+    fastq_uniform.unit_reps numbers a run's replicates 1..n over the SORTED biological replicate
+    numbers, and align_views names the views `br<bio>`; so `br3` of a run over replicates {1, 3}
+    is `rep2`. The run's `arm.json` (`reps: [{rep, bio_rep}]`) decides when it is there. Else the
+    rank of `bio` among the table's `br` numbers of the experiment, when the table lists as many
+    replicates as the run has; else `bio` itself (the old rule)."""
+    aj = Path(xcor_root) / "onion" / "work" / experiment / run_arm / "arm.json"
+    if aj.is_file():
+        for r in json.loads(aj.read_text()).get("reps") or []:
+            if r.get("bio_rep") is not None and int(r["bio_rep"]) == bio:
+                return int(r["rep"])
+    bios = sorted(set(table_bios))
+    if bio in bios and len(bios) == n_reps:
+        return bios.index(bio) + 1
+    return bio
+
+
 def chip_mean(vals) -> int:
     """chip.wdl's pooled fragment length: the rounded mean (`align_views.chip_fraglen`)."""
     return int(round(sum(vals) / len(vals)))
@@ -133,24 +174,38 @@ def chip_mean(vals) -> int:
 
 def fraglen_rows(tables, xcor_root, side_table=None) -> list[dict]:
     """One ext row per measurement of `tables` (module doc, FRAGLEN)."""
-    from signal_from_counts import load_fraglen_table
+    from onion_eval.signal_from_counts import load_fraglen_table
     rows = read_tsv(Path(tables) / "measurements.tsv")
     side = load_fraglen_table(side_table) if side_table else {}
     by_id = {r["measurement_id"]: r for r in rows}
+    br_bios: dict[tuple, set] = {}
+    for r in rows:
+        m = re.fullmatch(r"br(\d+)", r["unit"])
+        if m:
+            br_bios.setdefault((r["experiment"], r.get("layer", "")), set()).add(int(m.group(1)))
 
     def own(r) -> tuple[int | None, str, str]:
         exp, unit, arm = r["experiment"], r["unit"], arm_of(r["measurement_id"])
         run_arm = arm if arm in RUN_ARMS else "base"
-        reps = xcor_reps(xcor_root, exp, run_arm) if xcor_root else {}
+        how = "published"
+        reps = published_reps(xcor_root, exp, run_arm) if xcor_root else {}
         if not reps and run_arm != "base" and xcor_root:
-            reps, run_arm = xcor_reps(xcor_root, exp, "base"), "base"
+            reps = published_reps(xcor_root, exp, "base")
+            run_arm = "base" if reps else run_arm
+        if not reps:
+            how = "xcor"
+            reps = xcor_reps(xcor_root, exp, run_arm) if xcor_root else {}
+            if not reps and run_arm != "base" and xcor_root:
+                reps, run_arm = xcor_reps(xcor_root, exp, "base"), "base"
         if reps:
             m = re.match(r"br(\d+)", unit)
-            if m and int(m.group(1)) in reps:
-                return reps[int(m.group(1))], "xcor", f"{run_arm}/rep{m.group(1)}"
+            k = pipeline_rep(xcor_root, exp, run_arm, int(m.group(1)),
+                             br_bios.get((exp, r.get("layer", "")), ()), len(reps)) if m else None
+            if m and k in reps:
+                return reps[k], how, f"{run_arm}/rep{k}"
             if not m:
                 v = [reps[k] for k in sorted(reps)]
-                return chip_mean(v), "xcor", f"{run_arm} mean of {v}"
+                return chip_mean(v), how, f"{run_arm} mean of {v}"
         if (r.get("frag_len") or "").strip():
             return int(round(float(r["frag_len"]))), "table", "frag_len column"
         for key in (r["measurement_id"], f"{exp}.pooled.{r['layer']}.base",

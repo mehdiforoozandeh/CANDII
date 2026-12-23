@@ -35,5 +35,7 @@ The one held-out comparison with published imputation methods; the blind split d
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-_(no children yet)_
+**1 children** · open 1, leaning 0, settled 0, parked 0
+
+- `q106` _(Q)_ [[q106_which_final_minicandi_recipe_ranks_first|Which final miniCANDI recipe ranks first on the EIC validation board, the two EIC blind boards (MOESM2 original truth, MOESM4 normalized truth) and the imputation-correction-calibration board?]] — *open*
 <!-- crux:ledger:end -->

@@ -1,0 +1,20 @@
+{
+ "variant": "onto",
+ "parameters": 17783,
+ "tracks": 305,
+ "cells": 52,
+ "assays": 36,
+ "bins": 300000,
+ "steps": 6000,
+ "seed": 0,
+ "held_out_tracks": 36,
+ "best": {
+  "step": 1500,
+  "train_loss": 0.07854463372498886,
+  "held_mse": 0.0884703559598073,
+  "held_mse_ref_mean": 0.10671434452541455,
+  "held_r": 0.6571478607665996,
+  "held_r_ref_mean": 0.5860351842002324,
+  "seconds": 235.4
+ }
+}

@@ -1,0 +1,364 @@
+split	track	cell	assay	experiment	portal_status	superseded_by	donor	portal_bio_reps	reps_with_released_reads	in_corpus_store_eic	table	n_table_rows	pooled_base_present	base_layer	replicate_views_present	replicate_views_listed_not_built	replicate_views_needed	derived_views_present	build_pipeline	reps_in_pooled_reads	gap_classes
+train	C02M01	adrenal_gland	ATAC-seq	ENCSR113MBR	released		ENCDO451RUA	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,nodedup	atac-seq-pipeline v2.2.3	1	
+train	C20M01	heart_left_ventricle	ATAC-seq	ENCSR851EBF	released		ENCDO793LXB	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,nodedup	atac-seq-pipeline v2.2.3	1	
+train	C35M01	omental_fat_pad	ATAC-seq	ENCSR788TRR	released		ENCDO271OUW	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,nodedup	atac-seq-pipeline v2.2.3	1	
+train	C45M01	testis	ATAC-seq	ENCSR210NKB	released		ENCDO845WKR	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,nodedup	atac-seq-pipeline v2.2.3	1	
+train	C02M02	adrenal_gland	DNase-seq	ENCSR191FOV	archived	ENCSR277KRY	ENCDO845WKR	1		True	eic_v1_4 (fir)	1	False						dnase-seq-pipeline v3.0.0	1	base_view_absent;named_experiment_archived
+train	C05M02	BE2C	DNase-seq	ENCSR000EMD	released		ENCDO000ACQ	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1,2	
+train	C06M02	brain_microvascular_endothelial_cell	DNase-seq	ENCSR000ENE	released		ENCDO227AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1,2	
+train	C07M02	Caco-2	DNase-seq	ENCSR000EMI	released		ENCDO000ACR	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1,2	
+train	C08M02	cardiac_fibroblast	DNase-seq	ENCSR000ENI	released		ENCDO230AAA	1,2	1,2	True	eic_v1_4 (fir)	2	True	uniform			br1,br2		dnase-seq-pipeline v3.0.0	1,2	replicate_views_absent;derived_views_absent
+train	C11M02	dermis_microvascular_lymphatic_vessel_endothelial_cell	DNase-seq	ENCSR000EOA	released		ENCDO242AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1,2	
+train	C15M02	G401	DNase-seq	ENCSR269SIA	released		ENCDO572LRN	1,2	1,2	True	eic_v1_4 (fir)	1	False				br1,br2		dnase-seq-pipeline v3.0.0	1,2	base_view_absent;replicate_views_absent
+train	C16M02	GM06990	DNase-seq	ENCSR000EMQ	released		ENCDO000ABG	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1,2	
+train	C17M02	H1-hESC	DNase-seq	ENCSR794OFW	archived	ENCSR000EMU	ENCDO000AAW	1		True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1	named_experiment_archived
+train	C18M02	H9	DNase-seq	ENCSR275ICP	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	1	False				br1,br2		dnase-seq-pipeline v3.0.0	1,2	base_view_absent;replicate_views_absent
+train	C19M02	HAP-1	DNase-seq	ENCSR620QNS	released		ENCDO763VKT	1,2	1,2	True	eic_v1_4 (fir)	2	True	uniform			br1,br2		dnase-seq-pipeline v3.0.0	1,2	replicate_views_absent;derived_views_absent
+train	C20M02	heart_left_ventricle	DNase-seq	ENCSR070CMW	released		ENCDO793LXB	1	1	True	eic_v1_4 (fir)	2	True	uniform					dnase-seq-pipeline v3.0.0	1	derived_views_absent
+train	C21M02	hematopoietic_multipotent_progenitor_cell	DNase-seq	ENCSR328UMC	released		ENCDO579CCQ	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1	
+train	C22M02	HL-60	DNase-seq	ENCSR000ENU	released		ENCDO000AAM	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1,2	
+train	C23M02	IMR-90	DNase-seq	ENCSR477RTP	released		ENCDO000AAX	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1	
+train	C24M02	K562	DNase-seq	ENCSR921NMD	archived	ENCSR000EOT	ENCDO000AAD	1,2		True	eic_v1_4 (fir)	1	False				br1,br2		dnase-seq-pipeline v3.0.0	1,2	base_view_absent;replicate_views_absent;named_experiment_archived
+train	C27M02	mesenchymal_stem_cell	DNase-seq	ENCSR731QLJ	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	2	True	uniform					dnase-seq-pipeline v3.0.0	1	derived_views_absent
+train	C28M02	MG63	DNase-seq	ENCSR083STA	released		ENCDO987OSE	1,2	1,2	True	eic_v1_4 (fir)	9	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1,2	
+train	C30M02	NCI-H460	DNase-seq	ENCSR000FJH	released		ENCDO267PTG	1,2	1,2	True	eic_v1_4 (fir)	9	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1,2	
+train	C32M02	neural_stem_progenitor_cell	DNase-seq	ENCSR278FVO	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1	
+train	C33M02	occipital_lobe	DNase-seq	ENCSR859CZM	released		ENCDO240JUB	1	1	True	eic_v1_4 (fir)	2	True	uniform					dnase-seq-pipeline v3.0.0	1	derived_views_absent
+train	C35M02	omental_fat_pad	DNase-seq	ENCSR244ZEJ	archived	ENCSR693UHT	ENCDO271OUW	1		True	eic_v1_4 (fir)	2	True	uniform					dnase-seq-pipeline v3.0.0	1	derived_views_absent;named_experiment_archived
+train	C39M02	SJCRH30	DNase-seq	ENCSR700ILE	archived	ENCSR000FFJ	ENCDO339AAA	1		True	eic_v1_4 (fir)	7	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1	named_experiment_archived
+train	C40M02	SJSA1	DNase-seq	ENCSR620WAR	released		ENCDO197NLG	1,2	1,2	True	eic_v1_4 (fir)	2	True	uniform			br1,br2		dnase-seq-pipeline v3.0.0	1,2	replicate_views_absent;derived_views_absent
+train	C41M02	SK-MEL-5	DNase-seq	ENCSR000FEK	released		ENCDO338AAA	1,2	1,2	True	eic_v1_4 (fir)	2	True	uniform			br1,br2		dnase-seq-pipeline v3.0.0	1,2	replicate_views_absent;derived_views_absent
+train	C42M02	skin_fibroblast	DNase-seq	ENCSR184LMY	released		ENCDO597UXW	1	1	True	eic_v1_4 (fir)	7	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1	
+train	C43M02	skin_of_body	DNase-seq	ENCSR092OFK	released		ENCDO449WOZ	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1	
+train	C44M02	T47D	DNase-seq	ENCSR000EQB	released		ENCDO000ABA	1,2	1,2	True	eic_v1_4 (fir)	2	True	uniform			br1,br2		dnase-seq-pipeline v3.0.0	1,2	replicate_views_absent;derived_views_absent
+train	C45M02	testis	DNase-seq	ENCSR978QUT	released		ENCDO451RUA	1	1	True	eic_v1_4 (fir)	2	True	uniform					dnase-seq-pipeline v3.0.0	1	derived_views_absent
+train	C46M02	trophoblast_cell	DNase-seq	ENCSR179CDH	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1	
+train	C47M02	upper_lobe_of_left_lung	DNase-seq	ENCSR490JVQ	archived	ENCSR323UTX	ENCDO271OUW	1,2		True	eic_v1_4 (fir)	2	True	uniform			br1,br2		dnase-seq-pipeline v3.0.0	1,2	replicate_views_absent;derived_views_absent;named_experiment_archived
+train	C48M02	urinary_bladder	DNase-seq	ENCSR813CKU	released		ENCDO647EYG	1	1	True	eic_v1_4 (fir)	7	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1	
+train	C49M02	uterus	DNase-seq	ENCSR237WJY	archived	ENCSR129BZE	ENCDO793LXB	1		True	eic_v1_4 (fir)	2	True	uniform					dnase-seq-pipeline v3.0.0	1	derived_views_absent;named_experiment_archived
+train	C51M02	WERI-Rb-1	DNase-seq	ENCSR000EQL	released		ENCDO000ADT	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1,2	
+train	C12M03	DND-41	H2AFZ	ENCSR000AQV	released		ENCDO183AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M03	H1-hESC	H2AFZ	ENCSR571IIS	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	7	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C18M03	H9	H2AFZ	ENCSR265EDV	released		ENCDO222AAA	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C24M03	K562	H2AFZ	ENCSR000APC	released		ENCDO000AAD	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C25M03	KMS-11	H2AFZ	ENCSR499RMZ	released		ENCDO133EXU	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C31M03	NCI-H929	H2AFZ	ENCSR559IFS	released		ENCDO220OYR	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C34M03	OCI-LY7	H2AFZ	ENCSR331RGM	released		ENCDO351AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C46M03	trophoblast_cell	H2AFZ	ENCSR485OSV	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M04	IMR-90	H2AK5ac	ENCSR424ZJH	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M04	mesenchymal_stem_cell	H2AK5ac	ENCSR753RYH	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C32M04	neural_stem_progenitor_cell	H2AK5ac	ENCSR732NFR	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C46M04	trophoblast_cell	H2AK5ac	ENCSR427RFW	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M05	IMR-90	H2AK9ac	ENCSR038MKB	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M06	H1-hESC	H2BK120ac	ENCSR848DUN	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M06	IMR-90	H2BK120ac	ENCSR210RXE	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M06	mesenchymal_stem_cell	H2BK120ac	ENCSR502IWF	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C32M06	neural_stem_progenitor_cell	H2BK120ac	ENCSR811NNT	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C46M06	trophoblast_cell	H2BK120ac	ENCSR355ZYK	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M07	H1-hESC	H2BK12ac	ENCSR364BKW	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M07	mesenchymal_stem_cell	H2BK12ac	ENCSR895YWA	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C32M07	neural_stem_progenitor_cell	H2BK12ac	ENCSR940RIU	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C46M07	trophoblast_cell	H2BK12ac	ENCSR634IIF	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M08	H1-hESC	H2BK15ac	ENCSR739BZR	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M08	IMR-90	H2BK15ac	ENCSR274TJB	released		ENCDO000AAX	1,2,3	1,2,3	True	eic_v1_4 (fir)	9	True	uniform	br1,br2,br3		br1,br2,br3	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2,3	
+train	C27M08	mesenchymal_stem_cell	H2BK15ac	ENCSR491CCY	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	7	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C17M09	H1-hESC	H2BK20ac	ENCSR462XRE	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M09	IMR-90	H2BK20ac	ENCSR054IRX	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M10	H1-hESC	H2BK5ac	ENCSR161NON	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M10	IMR-90	H2BK5ac	ENCSR248KRU	released		ENCDO000AAX	1,2,3	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M10	mesenchymal_stem_cell	H2BK5ac	ENCSR809CVZ	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C32M10	neural_stem_progenitor_cell	H2BK5ac	ENCSR651SVZ	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C31M11	NCI-H929	H3F3A	ENCSR536SZD	released		ENCDO220OYR	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M12	H9	H3K14ac	ENCSR440BZV	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M12	IMR-90	H3K14ac	ENCSR283STF	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M12	mesenchymal_stem_cell	H3K14ac	ENCSR719QMW	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C46M12	trophoblast_cell	H3K14ac	ENCSR499CAZ	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M13	H1-hESC	H3K18ac	ENCSR038PFD	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M13	H9	H3K18ac	ENCSR294WUR	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M13	IMR-90	H3K18ac	ENCSR383CBN	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C32M13	neural_stem_progenitor_cell	H3K18ac	ENCSR182XTG	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C46M13	trophoblast_cell	H3K18ac	ENCSR081JRM	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M14	IMR-90	H3K23ac	ENCSR942NME	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M14	mesenchymal_stem_cell	H3K23ac	ENCSR734MEM	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C32M14	neural_stem_progenitor_cell	H3K23ac	ENCSR361LIU	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M15	H1-hESC	H3K23me2	ENCSR326NQF	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M15	H9	H3K23me2	ENCSR063WYJ	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C01M16	adipose_tissue	H3K27ac	ENCSR082SHT	released		ENCDO058AAA	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C02M16	adrenal_gland	H3K27ac	ENCSR177QFY	released		ENCDO451RUA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C03M16	adrenal_gland_embryonic	H3K27ac	ENCSR847AIA	released		ENCDO826VAK	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C09M16	CD4-positive_alpha-beta_memory_T_cell	H3K27ac	ENCSR724GUS	released		ENCDO688UWB,ENCDO922CEJ	1,2	1,2	True	eic_v1_4 (fir)	8	True	native	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1,2	
+train	C10M16	chorion	H3K27ac	ENCSR499IIR	released		ENCDO651ROT	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C13M16	endocrine_pancreas	H3K27ac	ENCSR324JDC	released		ENCDO543FPW	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C17M16	H1-hESC	H3K27ac	ENCSR880SUY	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M16	H9	H3K27ac	ENCSR876RGF	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C20M16	heart_left_ventricle	H3K27ac	ENCSR854OXF	released		ENCDO793LXB	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C23M16	IMR-90	H3K27ac	ENCSR002YRE	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C24M16	K562	H3K27ac	ENCSR000AKP	released		ENCDO000AAD	1,2,3	1,2,3	True	eic_v1_4 (fir)	9	True	uniform	br1,br2,br3		br1,br2,br3	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2,3	
+train	C25M16	KMS-11	H3K27ac	ENCSR955IXZ	released		ENCDO133EXU	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M16	mesenchymal_stem_cell	H3K27ac	ENCSR013KEC	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C32M16	neural_stem_progenitor_cell	H3K27ac	ENCSR799SRL	released		ENCDO000AAW	1,2,3	1,2,3	True	eic_v1_4 (fir)	9	True	uniform	br1,br2,br3		br1,br2,br3	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2,3	
+train	C34M16	OCI-LY7	H3K27ac	ENCSR447ZGY	released		ENCDO351AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C36M16	peripheral_blood_mononuclear_cell	H3K27ac	ENCSR615HXA	released		ENCDO688UPE	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C37M16	prostate	H3K27ac	ENCSR763IDK	released		ENCDO451RUA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C38M16	RWPE2	H3K27ac	ENCSR987PNT	released		ENCDO000ADM	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C46M16	trophoblast_cell	H3K27ac	ENCSR425PQI	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C47M16	upper_lobe_of_left_lung	H3K27ac	ENCSR738SXD	released		ENCDO793LXB	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C49M16	uterus	H3K27ac	ENCSR249INE	released		ENCDO793LXB	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C50M16	vagina	H3K27ac	ENCSR718BTD	released		ENCDO793LXB	1,2	1,2	True	eic_v1_4 (fir)	10	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C03M17	adrenal_gland_embryonic	H3K27me3	ENCSR218BPG	released		ENCDO826VAK	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C04M17	amnion	H3K27me3	ENCSR144NDE	released		ENCDO150YZC	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C07M17	Caco-2	H3K27me3	ENCSR000DQL	released		ENCDO000ACR	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C09M17	CD4-positive_alpha-beta_memory_T_cell	H3K27me3	ENCSR702RZM	released		ENCDO688UWB,ENCDO922CEJ	1,2	1,2	True	eic_v1_4 (fir)	8	True	native	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1,2	
+train	C12M17	DND-41	H3K27me3	ENCSR000ASX	released		ENCDO183AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C13M17	endocrine_pancreas	H3K27me3	ENCSR581UGC	released		ENCDO623LNR	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C17M17	H1-hESC	H3K27me3	ENCSR928HYM	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M17	H9	H3K27me3	ENCSR792GCH	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C20M17	heart_left_ventricle	H3K27me3	ENCSR988JLN	released		ENCDO793LXB	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C23M17	IMR-90	H3K27me3	ENCSR431UUY	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C25M17	KMS-11	H3K27me3	ENCSR474VGQ	released		ENCDO133EXU	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M17	mesenchymal_stem_cell	H3K27me3	ENCSR832JVP	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C29M17	myoepithelial_cell_of_mammary_gland	H3K27me3	ENCSR517CFV	released		ENCDO261FUX	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C32M17	neural_stem_progenitor_cell	H3K27me3	ENCSR694LBI	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C36M17	peripheral_blood_mononuclear_cell	H3K27me3	ENCSR866UQO	released		ENCDO688UPE	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C46M17	trophoblast_cell	H3K27me3	ENCSR960CWQ	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C02M18	adrenal_gland	H3K36me3	ENCSR857XRG	released		ENCDO451RUA	1,2	1,2	True	eic_v1_4 (fir)	9	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C03M18	adrenal_gland_embryonic	H3K36me3	ENCSR760LFY	released		ENCDO826VAK	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C04M18	amnion	H3K36me3	ENCSR786DQB	released		ENCDO150YZC	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C07M18	Caco-2	H3K36me3	ENCSR000DQK	released		ENCDO000ACR	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C09M18	CD4-positive_alpha-beta_memory_T_cell	H3K36me3	ENCSR580WRV	released		ENCDO688UWB,ENCDO922CEJ	1,2	1,2	True	eic_v1_4 (fir)	8	True	native	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1,2	
+train	C10M18	chorion	H3K36me3	ENCSR449FFA	released		ENCDO651ROT	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C12M18	DND-41	H3K36me3	ENCSR000AQX	released		ENCDO183AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C13M18	endocrine_pancreas	H3K36me3	ENCSR372OTD	released		ENCDO267ZBN	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C14M18	ES-I3	H3K36me3	ENCSR844DRI	released		ENCDO840PTG	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C16M18	GM06990	H3K36me3	ENCSR000DQT	released		ENCDO000ABG	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M18	H1-hESC	H3K36me3	ENCSR925LJZ	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M18	H9	H3K36me3	ENCSR324UNL	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C20M18	heart_left_ventricle	H3K36me3	ENCSR500ZGF	released		ENCDO793LXB	1,2	1,2	True	eic_v1_4 (fir)	9	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M18	IMR-90	H3K36me3	ENCSR437ORF	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C24M18	K562	H3K36me3	ENCSR000DWB	released		ENCDO000AAD	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C25M18	KMS-11	H3K36me3	ENCSR835YBD	released		ENCDO133EXU	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M18	mesenchymal_stem_cell	H3K36me3	ENCSR824UNY	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C29M18	myoepithelial_cell_of_mammary_gland	H3K36me3	ENCSR160CPS	released		ENCDO261FUX	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C31M18	NCI-H929	H3K36me3	ENCSR562JTY	released		ENCDO220OYR	1,2	1,2	True	eic_v1_4 (fir)	10	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C32M18	neural_stem_progenitor_cell	H3K36me3	ENCSR256ESY	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C34M18	OCI-LY7	H3K36me3	ENCSR243AIS	released		ENCDO351AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C48M18	urinary_bladder	H3K36me3	ENCSR449TNC	released		ENCDO058AAA	1	1	True	eic_v1_4 (fir)	7	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C18M19	H9	H3K4ac	ENCSR230WNU	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M19	IMR-90	H3K4ac	ENCSR039ZLS	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M19	mesenchymal_stem_cell	H3K4ac	ENCSR902EEI	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C32M19	neural_stem_progenitor_cell	H3K4ac	ENCSR476FBL	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C46M19	trophoblast_cell	H3K4ac	ENCSR354UVU	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C02M20	adrenal_gland	H3K4me1	ENCSR406PCK	released		ENCDO451RUA	1,2	1,2	True	eic_v1_4 (fir)	9	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C03M20	adrenal_gland_embryonic	H3K4me1	ENCSR207ZIA	released		ENCDO826VAK	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C04M20	amnion	H3K4me1	ENCSR249AWJ	released		ENCDO150YZC	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C10M20	chorion	H3K4me1	ENCSR244MNY	released		ENCDO651ROT	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C12M20	DND-41	H3K4me1	ENCSR000AQY	released		ENCDO183AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C14M20	ES-I3	H3K4me1	ENCSR730FLZ	released		ENCDO840PTG	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M20	H1-hESC	H3K4me1	ENCSR000ANA	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M20	H9	H3K4me1	ENCSR276HBK	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C20M20	heart_left_ventricle	H3K4me1	ENCSR438QZN	released		ENCDO793LXB	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C23M20	IMR-90	H3K4me1	ENCSR831JSP	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C24M20	K562	H3K4me1	ENCSR000EWC	released		ENCDO000AAD	1,2	1,2	True	eic_v1_4 (fir)	9	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C25M20	KMS-11	H3K4me1	ENCSR976JHS	released		ENCDO133EXU	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M20	mesenchymal_stem_cell	H3K4me1	ENCSR065HOR	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C29M20	myoepithelial_cell_of_mammary_gland	H3K4me1	ENCSR813ULW	released		ENCDO261FUX	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C31M20	NCI-H929	H3K4me1	ENCSR011CSR	released		ENCDO220OYR	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C34M20	OCI-LY7	H3K4me1	ENCSR060WGK	released		ENCDO351AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C36M20	peripheral_blood_mononuclear_cell	H3K4me1	ENCSR482QXO	released		ENCDO688UPE	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C46M20	trophoblast_cell	H3K4me1	ENCSR035DUS	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C12M21	DND-41	H3K4me2	ENCSR000AQZ	released		ENCDO183AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M21	H1-hESC	H3K4me2	ENCSR322MEI	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M21	IMR-90	H3K4me2	ENCSR672XZZ	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C24M21	K562	H3K4me2	ENCSR000AKT	released		ENCDO000AAD	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M21	mesenchymal_stem_cell	H3K4me2	ENCSR786GJM	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C31M21	NCI-H929	H3K4me2	ENCSR692HIO	released		ENCDO220OYR	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C32M21	neural_stem_progenitor_cell	H3K4me2	ENCSR486GWT	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C34M21	OCI-LY7	H3K4me2	ENCSR850QKN	released		ENCDO351AAA	1,2,3	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C03M22	adrenal_gland_embryonic	H3K4me3	ENCSR715KGX	released		ENCDO826VAK	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C04M22	amnion	H3K4me3	ENCSR420IOA	released		ENCDO150YZC	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C05M22	BE2C	H3K4me3	ENCSR000DQB	released		ENCDO000ACQ	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C06M22	brain_microvascular_endothelial_cell	H3K4me3	ENCSR000DTC	released		ENCDO227AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C07M22	Caco-2	H3K4me3	ENCSR000DQM	released		ENCDO000ACR	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C08M22	cardiac_fibroblast	H3K4me3	ENCSR000DTH	released		ENCDO230AAA	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C09M22	CD4-positive_alpha-beta_memory_T_cell	H3K4me3	ENCSR223APP	released		ENCDO688UWB	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C10M22	chorion	H3K4me3	ENCSR787CAJ	released		ENCDO651ROT	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C12M22	DND-41	H3K4me3	ENCSR564VIX	released		ENCDO183AAA	1,2	1,2	True	eic_v1_4 (fir)	9	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C13M22	endocrine_pancreas	H3K4me3	ENCSR957UQS	released		ENCDO543FPW	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C16M22	GM06990	H3K4me3	ENCSR000DQV	released		ENCDO000ABG	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M22	H1-hESC	H3K4me3	ENCSR814XPE	released		ENCDO000AAW	1,2,3,4	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M22	H9	H3K4me3	ENCSR043VGU	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C22M22	HL-60	H3K4me3	ENCSR000DUO	released		ENCDO000AAM	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M22	IMR-90	H3K4me3	ENCSR087PFU	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C24M22	K562	H3K4me3	ENCSR668LDD	released		ENCDO000AAD	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C25M22	KMS-11	H3K4me3	ENCSR539TKY	released		ENCDO133EXU	1,2	1,2	True	eic_v1_4 (fir)	9	True	uniform			br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	pooled_view_omits_replicate;replicate_views_absent
+train	C26M22	lower_leg_skin	H3K4me3	ENCSR432GOP	released		ENCDO845WKR	1,2	1,2	True	eic_v1_4 (fir)	10	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M22	mesenchymal_stem_cell	H3K4me3	ENCSR501JET	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C29M22	myoepithelial_cell_of_mammary_gland	H3K4me3	ENCSR287YDU	released		ENCDO261FUX	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C31M22	NCI-H929	H3K4me3	ENCSR082NQB	released		ENCDO220OYR	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C32M22	neural_stem_progenitor_cell	H3K4me3	ENCSR956CTX	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C34M22	OCI-LY7	H3K4me3	ENCSR005SXO	released		ENCDO351AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C36M22	peripheral_blood_mononuclear_cell	H3K4me3	ENCSR368YPC	released		ENCDO688UPE	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C37M22	prostate	H3K4me3	ENCSR748RBT	released		ENCDO451RUA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C46M22	trophoblast_cell	H3K4me3	ENCSR874WOB	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C47M22	upper_lobe_of_left_lung	H3K4me3	ENCSR208WDY	released		ENCDO793LXB	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C48M22	urinary_bladder	H3K4me3	ENCSR632OWD	released		ENCDO058AAA	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C50M22	vagina	H3K4me3	ENCSR258UUX	released		ENCDO793LXB	1,2	1,2	True	eic_v1_4 (fir)	9	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C51M22	WERI-Rb-1	H3K4me3	ENCSR000DXU	released		ENCDO000ADT	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M23	H1-hESC	H3K56ac	ENCSR768FWX	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M23	H9	H3K56ac	ENCSR047TJL	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M23	IMR-90	H3K56ac	ENCSR066VKQ	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M24	H1-hESC	H3K79me1	ENCSR442DGE	released		ENCDO000AAW	1,3	1,3	True	eic_v1_4 (fir)	8	True	uniform	br1,br3		br1,br3	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,3	
+train	C18M24	H9	H3K79me1	ENCSR280IFJ	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M24	IMR-90	H3K79me1	ENCSR579TJT	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C32M24	neural_stem_progenitor_cell	H3K79me1	ENCSR570POG	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C46M24	trophoblast_cell	H3K79me1	ENCSR213JMO	released		ENCDO000AAW	2	2	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	2	
+train	C12M25	DND-41	H3K79me2	ENCSR000ARB	released		ENCDO183AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M25	H1-hESC	H3K79me2	ENCSR301HRV	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M25	IMR-90	H3K79me2	ENCSR713QLX	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C25M25	KMS-11	H3K79me2	ENCSR847UJW	released		ENCDO133EXU	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C34M25	OCI-LY7	H3K79me2	ENCSR347DAG	released		ENCDO351AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C46M25	trophoblast_cell	H3K79me2	ENCSR486PWP	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C12M26	DND-41	H3K9ac	ENCSR000ARY	released		ENCDO183AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C13M26	endocrine_pancreas	H3K9ac	ENCSR061NWO	released		ENCDO623LNR	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C14M26	ES-I3	H3K9ac	ENCSR097ORD	released		ENCDO840PTG	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M26	H1-hESC	H3K9ac	ENCSR952GVX	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M26	H9	H3K9ac	ENCSR879TAS	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C24M26	K562	H3K9ac	ENCSR000EVZ	released		ENCDO000AAD	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C29M26	myoepithelial_cell_of_mammary_gland	H3K9ac	ENCSR365DWX	released		ENCDO261FUX	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C31M26	NCI-H929	H3K9ac	ENCSR327OGS	released		ENCDO220OYR	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C32M26	neural_stem_progenitor_cell	H3K9ac	ENCSR626UPW	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C36M26	peripheral_blood_mononuclear_cell	H3K9ac	ENCSR969DAF	released		ENCDO250QGI	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C46M26	trophoblast_cell	H3K9ac	ENCSR815DXY	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M27	IMR-90	H3K9me1	ENCSR580LZO	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C24M27	K562	H3K9me1	ENCSR000AKW	released		ENCDO000AAD	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C34M28	OCI-LY7	H3K9me2	ENCSR199KHR	released		ENCDO351AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C02M29	adrenal_gland	H3K9me3	ENCSR408ZEW	released		ENCDO451RUA	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C03M29	adrenal_gland_embryonic	H3K9me3	ENCSR651IVN	released		ENCDO826VAK	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C04M29	amnion	H3K9me3	ENCSR495GRN	released		ENCDO150YZC	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C09M29	CD4-positive_alpha-beta_memory_T_cell	H3K9me3	ENCSR333VFQ	released		ENCDO688UWB	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C12M29	DND-41	H3K9me3	ENCSR000ARZ	released		ENCDO183AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C13M29	endocrine_pancreas	H3K9me3	ENCSR849NQE	released		ENCDO633LOT	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C14M29	ES-I3	H3K9me3	ENCSR895IWH	released		ENCDO840PTG	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M29	H9	H3K9me3	ENCSR972SMV	released		ENCDO222AAA	1,2	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C20M29	heart_left_ventricle	H3K9me3	ENCSR000XAA	released		ENCDO793LXB	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C23M29	IMR-90	H3K9me3	ENCSR055ZZY	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C24M29	K562	H3K9me3	ENCSR000APE	released		ENCDO000AAD	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M29	mesenchymal_stem_cell	H3K9me3	ENCSR746CUY	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C32M29	neural_stem_progenitor_cell	H3K9me3	ENCSR391WDE	released		ENCDO000AAW	1,2,3	1,2,3	True	eic_v1_4 (fir)	9	True	uniform	br1,br2,br3		br1,br2,br3	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2,3	
+train	C34M29	OCI-LY7	H3K9me3	ENCSR389WWC	released		ENCDO351AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C36M29	peripheral_blood_mononuclear_cell	H3K9me3	ENCSR980XMX	released		ENCDO688UPE	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+train	C45M29	testis	H3K9me3	ENCSR376JOC	released		ENCDO845WKR	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C46M29	trophoblast_cell	H3K9me3	ENCSR044WCY	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M30	H9	H3T11ph	ENCSR957GYL	released		ENCDO222AAA	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C46M31	trophoblast_cell	H4K12ac	ENCSR960JPH	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M32	IMR-90	H4K20me1	ENCSR804SRO	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C24M32	K562	H4K20me1	ENCSR000AKX	released		ENCDO000AAD	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C25M32	KMS-11	H4K20me1	ENCSR790QWJ	released		ENCDO133EXU	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M33	H1-hESC	H4K5ac	ENCSR675FLJ	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M33	H9	H4K5ac	ENCSR554TZE	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M33	IMR-90	H4K5ac	ENCSR706RRA	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M34	H1-hESC	H4K8ac	ENCSR891KGZ	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C18M34	H9	H4K8ac	ENCSR367JIO	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M34	mesenchymal_stem_cell	H4K8ac	ENCSR350YQC	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C32M34	neural_stem_progenitor_cell	H4K8ac	ENCSR277JAU	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C46M34	trophoblast_cell	H4K8ac	ENCSR888MKB	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C17M35	H1-hESC	H4K91ac	ENCSR858BOF	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C23M35	IMR-90	H4K91ac	ENCSR164RFI	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+train	C27M35	mesenchymal_stem_cell	H4K91ac	ENCSR509MHV	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+train	C32M35	neural_stem_progenitor_cell	H4K91ac	ENCSR260CXF	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+val	C03M02	adrenal_gland_embryonic	DNase-seq	ENCSR080PZL	released		ENCDO148CGW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1	
+val	C34M02	OCI-LY7	DNase-seq	ENCSR489NAM	released		ENCDO351AAA	1,2	1,2	True	eic_v1_4 (fir)	9	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	dnase-seq-pipeline v3.0.0	1,2	
+val	C50M02	vagina	DNase-seq	ENCSR437AYW	released		ENCDO793LXB	1	1	True	eic_v1_4 (fir)	1	False						dnase-seq-pipeline v3.0.0	1	base_view_absent
+val	C23M03	IMR-90	H2AFZ	ENCSR124DYB	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C27M03	mesenchymal_stem_cell	H2AFZ	ENCSR526NKM	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+val	C17M04	H1-hESC	H2AK5ac	ENCSR703KXH	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C23M07	IMR-90	H2BK12ac	ENCSR523ENE	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C32M08	neural_stem_progenitor_cell	H2BK15ac	ENCSR123JZO	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C46M10	trophoblast_cell	H2BK5ac	ENCSR213TIR	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C32M12	neural_stem_progenitor_cell	H3K14ac	ENCSR687EBF	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+val	C27M13	mesenchymal_stem_cell	H3K18ac	ENCSR604THF	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+val	C04M16	amnion	H3K27ac	ENCSR430RVP	released		ENCDO150YZC	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+val	C12M16	DND-41	H3K27ac	ENCSR000AQW	released		ENCDO183AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C48M16	urinary_bladder	H3K27ac	ENCSR054BKO	released		ENCDO058AAA	1	1	True	eic_v1_4 (fir)	7	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+val	C10M17	chorion	H3K27me3	ENCSR241JLU	released		ENCDO651ROT	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+val	C16M17	GM06990	H3K27me3	ENCSR000DQU	released		ENCDO000ABG	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C24M17	K562	H3K27me3	ENCSR000EWB	released		ENCDO000AAD	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C36M18	peripheral_blood_mononuclear_cell	H3K36me3	ENCSR162MGR	released		ENCDO688UPE	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+val	C46M18	trophoblast_cell	H3K36me3	ENCSR038OIN	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C47M18	upper_lobe_of_left_lung	H3K36me3	ENCSR869GBP	released		ENCDO793LXB	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+val	C17M19	H1-hESC	H3K4ac	ENCSR130EML	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C09M20	CD4-positive_alpha-beta_memory_T_cell	H3K4me1	ENCSR887ESB	released		ENCDO688UWB,ENCDO922CEJ	1,2	1,2	True	eic_v1_4 (fir)	8	True	native	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1,2	
+val	C13M20	endocrine_pancreas	H3K4me1	ENCSR817QHX	released		ENCDO267ZBN	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+val	C32M20	neural_stem_progenitor_cell	H3K4me1	ENCSR254NLC	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C18M21	H9	H3K4me2	ENCSR730POX	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C25M21	KMS-11	H3K4me2	ENCSR806XIU	released		ENCDO133EXU	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C46M21	trophoblast_cell	H3K4me2	ENCSR941QJQ	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C02M22	adrenal_gland	H3K4me3	ENCSR234YIU	released		ENCDO058AAA	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+val	C20M22	heart_left_ventricle	H3K4me3	ENCSR901SIL	released		ENCDO793LXB	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+val	C45M22	testis	H3K4me3	ENCSR611DJQ	released		ENCDO845WKR	1	1	True	eic_v1_4 (fir)	8	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+val	C27M24	mesenchymal_stem_cell	H3K79me1	ENCSR594AQO	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C18M25	H9	H3K79me2	ENCSR188GJE	released		ENCDO222AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C24M25	K562	H3K79me2	ENCSR000APD	released		ENCDO000AAD	1,2,3	1,2,3	True	eic_v1_4 (fir)	9	True	uniform	br1,br2,br3		br1,br2,br3	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2,3	
+val	C31M25	NCI-H929	H3K79me2	ENCSR339FOO	released		ENCDO220OYR	1,2	1,2	True	eic_v1_4 (fir)	10	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C23M26	IMR-90	H3K9ac	ENCSR219MYH	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C25M26	KMS-11	H3K9ac	ENCSR521AIV	released		ENCDO133EXU	1,2	1,2	True	eic_v1_4 (fir)	11	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C27M26	mesenchymal_stem_cell	H3K9ac	ENCSR701KJD	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C17M29	H1-hESC	H3K9me3	ENCSR883AQJ	released		ENCDO000AAW	1,2,3,4	1,3	True	eic_v1_4 (fir)	8	True	uniform	br1,br3		br1,br3	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,3	
+val	C29M29	myoepithelial_cell_of_mammary_gland	H3K9me3	ENCSR241PXI	released		ENCDO261FUX	1	1	True	eic_v1_4 (fir)	6	True	native				depth0.125,depth0.25,depth0.50,mapq0,nodedup	native-redacted-bam	1	
+val	C37M29	prostate	H3K9me3	ENCSR133QBG	released		ENCDO451RUA	1,2	1,2	True	eic_v1_4 (fir)	10	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C12M32	DND-41	H4K20me1	ENCSR000ARC	released		ENCDO183AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C17M32	H1-hESC	H4K20me1	ENCSR728SZE	released		ENCDO000AAW	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C34M32	OCI-LY7	H4K20me1	ENCSR747ZDF	released		ENCDO351AAA	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C23M34	IMR-90	H4K8ac	ENCSR444TMC	released		ENCDO000AAX	1,2	1,2	True	eic_v1_4 (fir)	8	True	uniform	br1,br2		br1,br2	depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1,2	
+val	C46M35	trophoblast_cell	H4K91ac	ENCSR371FHD	released		ENCDO000AAW	1	1	True	eic_v1_4 (fir)	6	True	uniform				depth0.125,depth0.25,depth0.50,mapq0,nodedup	chip-seq-pipeline2 v2.2.2	1	
+blind	C12M01	DND-41	ATAC-seq	ENCSR660WSB	released		ENCDO183AAA	1,2,3	1,2,3	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2,br3	br1,br2,br3		atac-seq-pipeline v2.2.3	1,2,3	replicate_views_absent
+blind	C31M01	NCI-H929	ATAC-seq	ENCSR382LBS	released		ENCDO220OYR	1,2,3	1,2,3	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2,br3	br1,br2,br3		atac-seq-pipeline v2.2.3	1,2,3	replicate_views_absent
+blind	C38M01	RWPE2	ATAC-seq	ENCSR080SNF	released		ENCDO135ZNV	1,2,3	1,2,3	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2,br3	br1,br2,br3		atac-seq-pipeline v2.2.3	1,2,3	replicate_views_absent
+blind	C12M02	DND-41	DNase-seq	ENCSR903SKE	released		ENCDO183AAA	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	14	True	uniform		br1,br2	br1,br2		dnase-seq-pipeline v3.0.0	1,2	replicate_views_absent
+blind	C31M02	NCI-H929	DNase-seq	ENCSR090SMP	released		ENCDO220OYR	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		dnase-seq-pipeline v3.0.0	1,2	replicate_views_absent
+blind	C38M02	RWPE2	DNase-seq	ENCSR306BHE	released		ENCDO135ZNV	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		dnase-seq-pipeline v3.0.0	1,2	replicate_views_absent
+blind	C06M16	BMEC	H3K27ac	ENCSR111QCU	released		ENCDO227AAA	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C19M16	HAP-1	H3K27ac	ENCSR131DVD	released		ENCDO763VKT	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	20	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C22M16	HL-60	H3K27ac	ENCSR919WLM	released		ENCDO000AAM	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C31M16	NCI-H929	H3K27ac	ENCSR368CYW	released		ENCDO220OYR	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C39M16	SJCRH30	H3K27ac	ENCSR769CSE	released		ENCDO339AAA	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C40M16	SJSA1	H3K27ac	ENCSR349VAW	released		ENCDO197NLG	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C51M16	WERI-Rb-1	H3K27ac	ENCSR764HZU	released		ENCDO000ADT	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C05M17	BE2C	H3K27me3	ENCSR780XZD	released		ENCDO000ACQ	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C06M17	BMEC	H3K27me3	ENCSR032CAS	released		ENCDO227AAA	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C19M17	HAP-1	H3K27me3	ENCSR891YFI	released		ENCDO763VKT	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C22M17	HL-60	H3K27me3	ENCSR198IHT	released		ENCDO000AAM	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C28M17	MG63	H3K27me3	ENCSR804JFU	released		ENCDO987OSE	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C38M17	RWPE2	H3K27me3	ENCSR784MON	released		ENCDO135ZNV	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C39M17	SJCRH30	H3K27me3	ENCSR022MBN	released		ENCDO339AAA	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C40M17	SJSA1	H3K27me3	ENCSR564OSQ	released		ENCDO197NLG	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	20	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C51M17	WERI-Rb-1	H3K27me3	ENCSR967DBV	released		ENCDO000ADT	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C05M18	BE2C	H3K36me3	ENCSR114YOX	released		ENCDO000ACQ	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C06M18	BMEC	H3K36me3	ENCSR587VHH	released		ENCDO227AAA	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C19M18	HAP-1	H3K36me3	ENCSR121CWP	released		ENCDO763VKT	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C28M18	MG63	H3K36me3	ENCSR380ORO	released		ENCDO987OSE	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C38M18	RWPE2	H3K36me3	ENCSR115IRD	released		ENCDO135ZNV	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C39M18	SJCRH30	H3K36me3	ENCSR753TAU	released		ENCDO339AAA	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C40M18	SJSA1	H3K36me3	ENCSR643QXU	released		ENCDO197NLG	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	20	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C51M18	WERI-Rb-1	H3K36me3	ENCSR354XIL	released		ENCDO000ADT	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C05M20	BE2C	H3K4me1	ENCSR874NDX	released		ENCDO000ACQ	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C07M20	Caco-2	H3K4me1	ENCSR061UOM	released		ENCDO000ACR	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	20	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C19M20	HAP-1	H3K4me1	ENCSR450JTP	released		ENCDO763VKT	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C38M20	RWPE2	H3K4me1	ENCSR161GUA	released		ENCDO135ZNV	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C39M20	SJCRH30	H3K4me1	ENCSR414OEF	released		ENCDO339AAA	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C40M20	SJSA1	H3K4me1	ENCSR590ZSL	released		ENCDO197NLG	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C51M20	WERI-Rb-1	H3K4me1	ENCSR614NUF	released		ENCDO000ADT	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C19M22	HAP-1	H3K4me3	ENCSR882CQE	released		ENCDO763VKT	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	20	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C28M22	MG63	H3K4me3	ENCSR579SNM	released		ENCDO987OSE	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C38M22	RWPE2	H3K4me3	ENCSR297ONS	released		ENCDO135ZNV	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C39M22	SJCRH30	H3K4me3	ENCSR986FPJ	released		ENCDO339AAA	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C40M22	SJSA1	H3K4me3	ENCSR214NMO	released		ENCDO197NLG	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C05M29	BE2C	H3K9me3	ENCSR444YIP	released		ENCDO000ACQ	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C07M29	Caco-2	H3K9me3	ENCSR401WUV	released		ENCDO000ACR	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	20	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C19M29	HAP-1	H3K9me3	ENCSR460TQV	released		ENCDO763VKT	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C28M29	MG63	H3K9me3	ENCSR744EKG	released		ENCDO987OSE	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C31M29	NCI-H929	H3K9me3	ENCSR728YXC	released		ENCDO220OYR	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C38M29	RWPE2	H3K9me3	ENCSR785DEU	released		ENCDO135ZNV	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C39M29	SJCRH30	H3K9me3	ENCSR782BWI	released		ENCDO339AAA	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C40M29	SJSA1	H3K9me3	ENCSR482XTC	released		ENCDO197NLG	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent
+blind	C51M29	WERI-Rb-1	H3K9me3	ENCSR371OZG	released		ENCDO000ADT	1,2	1,2	True	eic_v1_3_blind_t399 (nibi)	8	True	uniform		br1,br2	br1,br2		chip-seq-pipeline2 v2.2.2	1,2	replicate_views_absent

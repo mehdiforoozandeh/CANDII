@@ -90,6 +90,8 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t430` [implementation] score the final EIC entry (train+val, 3-seed mean, truth-matched render) on both blind boards — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]]
 - `t431` [implementation] intermediate-fusion retrain with the output-zero start (cross_cell_mid_start=out), pilot chr1/8/21 — refs [[h122_intermediate_fusion_cross_attention_from\|h122]]
 - `t432` [implementation] genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart) — refs [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]]
+- `t434` [implementation] finalize the miniCANDI EIC recipe: first on EIC validation, MOESM2, MOESM4 and the ICC board — refs [[h128_max_s_formula_head_on_our_u_net_with_ext\|h128]], [[h129_rendering_the_same_cores_at_the_correcte\|h129]], [[h130_the_final_recipe_ranks_first_on_the_impu\|h130]]
+- `t435` [implementation] clear the four pre-existing failures of the results-folder contract test
 
 ## Blocked
 
@@ -209,6 +211,8 @@ Everything this project has to **do**. A task is an action; a claim about the wo
 - `t430` [implementation] score the final EIC entry (train+val, 3-seed mean, truth-matched render) on both blind boards — refs [[q97_why_does_minicandi_s_predicted_p_value_t\|q97]] — *open*
 - `t431` [implementation] intermediate-fusion retrain with the output-zero start (cross_cell_mid_start=out), pilot chr1/8/21 — refs [[h122_intermediate_fusion_cross_attention_from\|h122]] — *open*
 - `t432` [implementation] genome-wide confirmation of late fusion at frozen weight 0.5-0.625 (pilot chroms and the other 20 reported apart) — refs [[h120_late_fusion_a_chromimpute_like_ridge_reg\|h120]] — *open*
+- `t434` [implementation] finalize the miniCANDI EIC recipe: first on EIC validation, MOESM2, MOESM4 and the ICC board — refs [[h128_max_s_formula_head_on_our_u_net_with_ext\|h128]], [[h129_rendering_the_same_cores_at_the_correcte\|h129]], [[h130_the_final_recipe_ranks_first_on_the_impu\|h130]] — *open*
+- `t435` [implementation] clear the four pre-existing failures of the results-folder contract test — *open*
 
 ### visualization
 

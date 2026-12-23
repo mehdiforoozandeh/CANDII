@@ -35,5 +35,7 @@ The parent found that intervals cover large observed peaks near the calibrated r
 _(optional: the pre-registered rules — endpoints, thresholds, scope — locked before any run)_
 
 <!-- crux:ledger:start -->
-_(no children yet)_
+**1 children** · open 0, leaning 1, settled 0, parked 0
+
+- `h131` [[h131_adding_a_coarse_scale_term_to_the_traini|Adding a coarse-scale term to the training loss makes miniCANDI predict taller, better-ordered broad domains, which is a training-side route to peak height that needs no post-hoc shrink]] — *leaning · moderate*
 <!-- crux:ledger:end -->

@@ -356,7 +356,13 @@ def _qc_rep(unit: str, arm: str, prov: dict):
         return None
     m = re.fullmatch(r"br(\d+)", unit)
     if m:
-        return int(m.group(1))
+        # `br<bio>` names the biological replicate; the run's QC is keyed by the pipeline
+        # replicate `rep<k>`, k = rank of bio among the run's replicates (fastq_uniform.unit_reps).
+        # The view's own source file names k (`.../rep<k>.filtered.bam`); br3 of a run over
+        # replicates {1, 3} is rep2. Without that record, fall back to bio.
+        src = str((((prov.get("readset") or {}).get("source") or {}).get("path")) or "")
+        k = re.search(r"/rep(\d+)\.(?:filtered\.bam|tagAlign\.gz)$", src)
+        return int(k.group(1)) if k else int(m.group(1))
     if unit == "pooled" and not prov.get("pooled_from"):
         return 1
     return None

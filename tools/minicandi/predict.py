@@ -207,6 +207,14 @@ class Predictor:
                 if rs != self.tables_sha256:
                     raise PredictRefused(f"the run was trained on tables {rs[:12]}, the eval "
                                          f"set's are {self.tables_sha256[:12]}")
+            elif S.run_tables_sha256(run) != self.tables_sha256:
+                # other tables than the training ones: the categorical ids must still agree
+                from minicandi.covariates import check_vocab
+                try:
+                    src = check_vocab(run, self.tables)
+                except ValueError as e:
+                    raise PredictRefused(str(e)) from e
+                self.log(f"covariate vocabulary of {self.tables} equals the training one ({src})")
             from minicandi.registry import load_run
             model, config = load_run(run, map_location=device)
         self.model = model.to(device).eval()

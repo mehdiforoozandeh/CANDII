@@ -1,0 +1,600 @@
+{
+ "config": "tools/minicandi/configs/t434/base_mm_nd_trainonly.json",
+ "model_class": "minicandi.rungs.unet.Model + mm_head",
+ "params_total": 993615,
+ "width": 25,
+ "chans": [
+  25,
+  50,
+  50,
+  100,
+  100
+ ],
+ "n_levels": 4,
+ "blocks": [
+  {
+   "name": "Per-track input path",
+   "params": 8533,
+   "modules": [
+    "track_in",
+    "track_emb_in",
+    "avg_in",
+    "mask",
+    "stem"
+   ]
+  },
+  {
+   "name": "Input covariate embedding and FiLM",
+   "params": 62000,
+   "modules": [
+    "in_inj"
+   ]
+  },
+  {
+   "name": "Count tower (encoder)",
+   "params": 116600,
+   "modules": [
+    "count_tower"
+   ]
+  },
+  {
+   "name": "DNA stem and tower (encoder)",
+   "params": 119377,
+   "modules": [
+    "dna",
+    "dna_tower"
+   ]
+  },
+  {
+   "name": "Bottleneck: fusion and transformer",
+   "params": 182300,
+   "modules": [
+    "fuse",
+    "attn"
+   ]
+  },
+  {
+   "name": "Decoder: upsampling and convolutions",
+   "params": 351575,
+   "modules": [
+    "up",
+    "dec1",
+    "dec2"
+   ]
+  },
+  {
+   "name": "Skip steering by output covariates",
+   "params": 83588,
+   "modules": [
+    "steer"
+   ]
+  },
+  {
+   "name": "Output covariate embedding and FiLM",
+   "params": 65120,
+   "modules": [
+    "out_inj"
+   ]
+  },
+  {
+   "name": "Per-track head",
+   "params": 4522,
+   "modules": [
+    "to_head",
+    "track_emb_out",
+    "head_skip",
+    "head_mlp",
+    "nb"
+   ]
+  }
+ ],
+ "groups": {
+  "track_emb_in": 288,
+  "track_emb_out": 1152,
+  "track_in": 88,
+  "avg_in": 16,
+  "in_inj": 62000,
+  "mask": 16,
+  "stem": 8125,
+  "count_tower": 116600,
+  "dna": 2777,
+  "dna_tower": 116600,
+  "fuse": 20100,
+  "attn": 162200,
+  "out_inj": 65120,
+  "up": 37725,
+  "steer": 83588,
+  "dec1": 235050,
+  "dec2": 78800,
+  "to_head": 832,
+  "head_skip": 1344,
+  "head_mlp": 1056,
+  "nb": 138
+ },
+ "shapes": {
+  "transform": [
+   "B",
+   1024,
+   36
+  ],
+  "track_in": [
+   "B",
+   1024,
+   36,
+   8
+  ],
+  "in_inj": [
+   "B",
+   1024,
+   36,
+   8
+  ],
+  "mask": [
+   "B",
+   1024,
+   36,
+   8
+  ],
+  "avg_in": [
+   "B",
+   1024,
+   36,
+   8
+  ],
+  "stem": [
+   "B",
+   25,
+   1024
+  ],
+  "count_tower.blocks.0": [
+   "B",
+   25,
+   1024
+  ],
+  "count_tower.down.0": [
+   "B",
+   50,
+   512
+  ],
+  "count_tower.blocks.1": [
+   "B",
+   50,
+   512
+  ],
+  "count_tower.down.1": [
+   "B",
+   50,
+   256
+  ],
+  "count_tower.blocks.2": [
+   "B",
+   50,
+   256
+  ],
+  "count_tower.down.2": [
+   "B",
+   100,
+   128
+  ],
+  "count_tower.blocks.3": [
+   "B",
+   100,
+   128
+  ],
+  "count_tower.down.3": [
+   "B",
+   100,
+   64
+  ],
+  "dna.conv1": [
+   "B",
+   32,
+   25600
+  ],
+  "dna.pool": [
+   "B",
+   32,
+   1024
+  ],
+  "dna.conv2": [
+   "B",
+   25,
+   1024
+  ],
+  "dna_tower.blocks.0": [
+   "B",
+   25,
+   1024
+  ],
+  "dna_tower.down.0": [
+   "B",
+   50,
+   512
+  ],
+  "dna_tower.blocks.1": [
+   "B",
+   50,
+   512
+  ],
+  "dna_tower.down.1": [
+   "B",
+   50,
+   256
+  ],
+  "dna_tower.blocks.2": [
+   "B",
+   50,
+   256
+  ],
+  "dna_tower.down.2": [
+   "B",
+   100,
+   128
+  ],
+  "dna_tower.blocks.3": [
+   "B",
+   100,
+   128
+  ],
+  "dna_tower.down.3": [
+   "B",
+   100,
+   64
+  ],
+  "fuse": [
+   "B",
+   100,
+   64
+  ],
+  "attn": [
+   "B",
+   64,
+   100
+  ],
+  "up.3": [
+   "B",
+   100,
+   128
+  ],
+  "dec1.3": [
+   "B",
+   100,
+   128
+  ],
+  "dec2.3": [
+   "B",
+   100,
+   128
+  ],
+  "up.2": [
+   "B",
+   50,
+   256
+  ],
+  "dec1.2": [
+   "B",
+   50,
+   256
+  ],
+  "dec2.2": [
+   "B",
+   50,
+   256
+  ],
+  "up.1": [
+   "B",
+   50,
+   512
+  ],
+  "dec1.1": [
+   "B",
+   50,
+   512
+  ],
+  "dec2.1": [
+   "B",
+   50,
+   512
+  ],
+  "up.0": [
+   "B",
+   25,
+   1024
+  ],
+  "dec1.0": [
+   "B",
+   25,
+   1024
+  ],
+  "dec2.0": [
+   "B",
+   25,
+   1024
+  ],
+  "to_head": [
+   "B",
+   1024,
+   32
+  ],
+  "head_skip": [
+   "B",
+   1024,
+   36,
+   32
+  ],
+  "out_inj": [
+   "B",
+   1024,
+   36,
+   32
+  ],
+  "head_mlp": [
+   "B",
+   1024,
+   36,
+   32
+  ],
+  "nb.lin": [
+   "B",
+   1024,
+   36,
+   2
+  ]
+ },
+ "out_shapes": {
+  "n": [
+   "B",
+   1024,
+   36
+  ],
+  "mu": [
+   "B",
+   1024,
+   36
+  ],
+  "core": [
+   "B",
+   1024,
+   36
+  ],
+  "n_core": [
+   "B",
+   1024,
+   36
+  ]
+ },
+ "in_shapes": {
+  "x_counts": [
+   "B",
+   1024,
+   36
+  ],
+  "x_avail": [
+   "B",
+   36
+  ],
+  "x_bin_mask": [
+   "B",
+   1024,
+   36
+  ],
+  "x_dna": [
+   "B",
+   25600
+  ],
+  "c_in": [
+   "B",
+   36,
+   11
+  ],
+  "c_out": [
+   "B",
+   36,
+   11
+  ],
+  "y_counts": [
+   "B",
+   1024,
+   36
+  ],
+  "y_avail": [
+   "B",
+   36
+  ],
+  "y_kind": [
+   "B",
+   36
+  ],
+  "avg": [
+   "B",
+   1024,
+   36
+  ]
+ },
+ "wiring_check_pass": true,
+ "const": {
+  "tracks": 36,
+  "assays": 35,
+  "res_bp": 25,
+  "context_bins": 1024,
+  "context_bp": 25600,
+  "k_meta": 11,
+  "n_numeric": 5,
+  "n_categorical": 6,
+  "meta_columns": [
+   "log2_depth",
+   "run_type_pe",
+   "read_length",
+   "dedup_on",
+   "mapq_threshold",
+   "pipeline_id",
+   "pipeline_version_id",
+   "lab_id",
+   "platform_id",
+   "antibody_id",
+   "donor_id"
+  ],
+  "d_track": 8,
+  "d_head": 32,
+  "d_cov": 32,
+  "n_heads": 4,
+  "n_attn_layers": 2,
+  "attn_ff": 200,
+  "attn_d": 100,
+  "attn_norm_first": true,
+  "stride": 16,
+  "conv_kernel": 5,
+  "gn_groups": [
+   1,
+   2,
+   2,
+   4
+  ],
+  "down_kernel": 2,
+  "dna_kernel": 15,
+  "dna_channels": 32,
+  "dna_pool": 25,
+  "cat_table_rows": 1024,
+  "d_cat": 8,
+  "cov_feat": 53,
+  "cov_hidden": 64,
+  "film_hidden": 64,
+  "stem_in": 324,
+  "head_skip_in": 41,
+  "nb_n0": 2.0,
+  "pearson_clip": 30.0,
+  "ref_log2_depth": 24.0,
+  "mu_clamp": [
+   0.0001,
+   1000000.0
+  ],
+  "n_clamp": [
+   0.001,
+   10000.0
+  ],
+  "mask_prob_range": [
+   0.2,
+   0.8
+  ],
+  "same_view_prob": 0.5,
+  "bin_mask_frac": 0.25,
+  "train_halves": "pairs",
+  "lr": 0.001,
+  "batch_size": 8,
+  "windows_seen": 160000,
+  "steps": 20000,
+  "weight_decay": 0.01,
+  "grad_clip": 1.0,
+  "warmup_steps": 1000,
+  "lr_floor": 0.1,
+  "pearson_batches": 64,
+  "count_transform": "pearson",
+  "mm_ref_extsize": 150.0,
+  "mm_dist": "gamma",
+  "mm_size_rule": "moment",
+  "covariate_injection": "film",
+  "mask_mode": "token",
+  "dna": "own",
+  "skip_source": "both",
+  "average_input": true,
+  "control_input": true,
+  "predict_control": true,
+  "nodedup_base_view": [
+   "DNase-seq"
+  ]
+ },
+ "tracks": [
+  "ATAC-seq",
+  "DNase-seq",
+  "H2AFZ",
+  "H2AK5ac",
+  "H2AK9ac",
+  "H2BK120ac",
+  "H2BK12ac",
+  "H2BK15ac",
+  "H2BK20ac",
+  "H2BK5ac",
+  "H3F3A",
+  "H3K14ac",
+  "H3K18ac",
+  "H3K23ac",
+  "H3K23me2",
+  "H3K27ac",
+  "H3K27me3",
+  "H3K36me3",
+  "H3K4ac",
+  "H3K4me1",
+  "H3K4me2",
+  "H3K4me3",
+  "H3K56ac",
+  "H3K79me1",
+  "H3K79me2",
+  "H3K9ac",
+  "H3K9me1",
+  "H3K9me2",
+  "H3K9me3",
+  "H3T11ph",
+  "H4K12ac",
+  "H4K20me1",
+  "H4K5ac",
+  "H4K8ac",
+  "H4K91ac",
+  "chipseq-control"
+ ],
+ "pipeline": {
+  "g_bp": 2700000000.0,
+  "stride_bins": 512,
+  "ridge": {
+   "common_depth": 10000000.0,
+   "win": 21,
+   "n_nearest": 5,
+   "n_fit": 5,
+   "n_sample": 400000,
+   "alpha": 1.0,
+   "sim_chrom": "chr21",
+   "full_groups": [
+    "same_cell",
+    "average",
+    "nearest"
+   ]
+  },
+  "fusion_weight_in_code": 0.25,
+  "acc_d": 150.0,
+  "avg_ext": 150.0,
+  "corrected_tags": {
+   "chip": 30000000,
+   "dnase": 50000000,
+   "atac": 50000000
+  },
+  "blind_recorded_cap_tags": {
+   "chip": 60000000,
+   "dnase": 100000000,
+   "atac": 100000000
+  },
+  "blind_acc_window_bp": 73.0,
+  "tag_cap_step_in_code": true,
+  "tag_cap_applied_in_materialize": true,
+  "tag_cap_keyed_by_recipe": true,
+  "tag_cap_tags": {
+   "chip_single": 30000000.0,
+   "chip_paired": 60000000.0,
+   "dnase": 50000000.0,
+   "atac": 50000000.0
+  },
+  "mark_groups": {
+   "H3K4me3": "sharp active",
+   "H3K27ac": "sharp active",
+   "H3K4me2": "sharp active",
+   "H3K9ac": "sharp active",
+   "H3K4me1": "broad active",
+   "H3K36me3": "broad active",
+   "H3K79me2": "broad active",
+   "H3K79me1": "broad active",
+   "H4K20me1": "broad active",
+   "H3K27me3": "repressive",
+   "H3K9me3": "repressive",
+   "DNase-seq": "accessibility",
+   "ATAC-seq": "accessibility"
+  }
+ }
+}

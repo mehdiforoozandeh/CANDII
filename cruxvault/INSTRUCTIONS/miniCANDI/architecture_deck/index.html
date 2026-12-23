@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="prezit-arc" content="paper">
+<title>How miniCANDI Works</title>
+
+<!--
+  prezit · the PAPER ARC · how miniCANDI works, from read counts to four leaderboards.
+  The subject is the CANDIDATE recipe (not registered). One slide names the earlier frozen recipe.
+
+  build    python build_deck.py   ->  index.html beside this file (never edit index.html)
+  numbers  every number comes from DATA, which build_deck.py fills from
+             arch.json            written by arch_probe.py: the built model, a forward pass, code constants
+             sources/             written by snapshot.py: result files of two lead branches, the
+                                  leaderboard rows, the run-state files
+             results/t434/...     report files of this branch
+           A number that a report states only in prose is tied to an exact quote in build_deck.py;
+           the build fails when the quote is gone. The deck-sources manifest records the sha256 of
+           every file the build read.
+  figures  every figure and animation is inline SVG that the script at the end draws from DATA.
+           Track shapes in the animations are schematic and each such figure says so.
+  typed    no numeral is typed into slide text; terms with a digit (-log10 p) are marked data-src="literal".
+  notes    every slide carries speaker notes (press n). No digits in the notes.
+  names    no task ids, decision codes, branch names or challenge track codes in any text the PI reads.
+-->
+<script type="application/json" id="deck-sources">{"presentations/t434-minicandi-architecture/arch.json": "5650ab47b5bb9afc56185a035c5f994184d0f7946f4516d81c77fa49a03f1fbb", "presentations/t434-minicandi-architecture/arch_probe.py": "a3e38407fb9a7957fc43f4fe4f532995106e7ac5ef1f50cecff299d87c62032f", "presentations/t434-minicandi-architecture/build_deck.py": "38e3e515538d592126d52e975c6700d3f1a5fb7a728e1a76a4f7168f46e91402", "presentations/t434-minicandi-architecture/deck_src.html": "097be8322424ffe46ac263340653ea6403817710e8eb9ccd3502072446116059", "presentations/t434-minicandi-architecture/snapshot.py": "94417f2518139be9f8cf24cfcf048fcfcca518d5d0d30f0782b5ed4b28c7c3f4", "presentations/t434-minicandi-architecture/sources/blendfix_RESULT.md": "61976e7148c8ea5f2a4222fcccf8b027c88d0ced59a6e07d7e94390befe2d44c", "presentations/t434-minicandi-architecture/sources/blendfix_gw_board.tsv": "70ccfe20574e06a5124d73d869c08b48f2cde9ff43a0c33a7bf242b5d8604226", "presentations/t434-minicandi-architecture/sources/diagnosis_RESULT.md": "e49a9b3cba95d144e092d8af9005b907d2eb7afee5915ce55caede45d323d840", "presentations/t434-minicandi-architecture/sources/heightshift_DIAGNOSIS.md": "df8c8ad2cdb8a6efb2a3b0777eb49d6f48f6dca1b483240dd53522ce1d50dbc6", "presentations/t434-minicandi-architecture/sources/leaderboard_rows.json": "e772f30e9b948a2c85aaeca182a3b6b426b6e67ca3a987a8c12be603eaafcac2", "presentations/t434-minicandi-architecture/sources/longrun_DECISIONS.md": "6ddd7b3c9f3c944c0f76c139070f56f99c2d6635fb6f7931f5f44d1be89658d9", "presentations/t434-minicandi-architecture/sources/longrun_LOG.md": "4396223cbc78c73e730b99549fdb784b5ca92728e45b073bae4d305f77aaa1b4", "presentations/t434-minicandi-architecture/sources/longrun_STATE.md": "2aaca4427bbf2d2020dca11e32062b3eb1459745b8402928d238ac26077b0cd3", "results/t434/BLIND_RISK_CHECKS.md": "896b533ad41def2880fff4feabfa77560d3462d7903962bc9cc0b0cf0a83879e", "results/t434/MAX_RECIPE_COMPARISON.md": "851efe5c0b6d389196a87ea8a718880efca8dbbdca3233f014f9766b25dfc80b", "results/t434/boards/BOARDS.md": "bce725a977159b89f1b90b313d3f9a74dab0a0ed2e18b0cdb97878f089410041", "results/t434/leads/coarse-loss/RESULT.md": "4c93f885456071c8888cc02520e0d2094e4555f3d5be89ce46e63ba41833b0b8", "results/t434/recipe/recipe_v1.json": "96a2e3d0dfc8901864bd0f7604fafc6be1163679a00ac4d760b844e4fd7feda5", "results/t434/recipe/recipe_v2.json": "ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f"}</script>
+<style>
+  :root{
+    /* --- chrome ------------------------------------------------------- */
+    --paper:#faf9f7;
+    --ink:#1a1a1a;
+    --muted:#77736c;
+    --faint:#a6a29a;
+    --hair:#e6e3dd;
+    --accent:#b5462e;
+
+    /* --- semantic series colours -------------------------------------- */
+    /* One colour per arm, reused identically in chart, legend and bullets.
+       Rename the tokens to your arms; never colour by chart. */
+    --baseline:#8d8f98;
+    --arm-a:#3f7d7a;
+    --arm-b:#b5462e;
+
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow:hidden;
+  }
+
+  #progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);
+    width:0;transition:width .5s ease;z-index:50}
+
+  #deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:5.5vh 8vw 8.5vh;   /* bottom pad clears the fixed foot / counter / nav */
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s ease;   /* fade only — no slide, no zoom */
+  }
+  .slide.active{opacity:1;visibility:visible;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+
+  .wrap{width:100%;max-width:1160px;margin:0 auto}
+
+  /* --- typography ----------------------------------------------------- */
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:22px}
+  h1{font-family:var(--serif);font-weight:400;line-height:1.12;
+    font-size:clamp(30px,4.6vw,58px);letter-spacing:-.01em}
+  h2{font-weight:600;line-height:1.14;font-size:clamp(24px,3.4vw,42px);
+    letter-spacing:-.015em;margin-bottom:26px}
+  .lead{font-family:var(--serif);font-weight:400;line-height:1.32;
+    font-size:clamp(22px,2.9vw,36px);letter-spacing:-.005em}
+  .sub{color:var(--muted);font-size:clamp(15px,1.5vw,19px);line-height:1.5;
+    margin-top:22px;max-width:56ch}
+  .note{color:var(--faint);font-size:13px;line-height:1.5;margin-top:26px}
+
+  ul.pts{list-style:none;margin-top:26px;max-width:70ch}
+  ul.pts li{position:relative;padding-left:26px;margin:14px 0;
+    font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:.62em;
+    width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  ul.pts li b{color:var(--ink);font-weight:600}
+  .em{color:var(--accent);font-weight:600}
+
+  ul.pts.lg li{font-size:clamp(16px,1.65vw,21px);margin:11px 0}
+  ul.pts.cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 48px;
+    max-width:none;margin-top:18px}
+  @media (max-width:900px){ul.pts.cols{grid-template-columns:1fr}}
+
+  /* numbers the vault owns render in tabular figures so a --refresh that
+     changes a digit does not reflow the sentence around it */
+  [data-src],[data-derived]{font-variant-numeric:tabular-nums;font-weight:600}
+
+  /* --- lineage chain -------------------------------------------------- */
+  .chain{display:flex;align-items:stretch;gap:0;margin-top:34px;flex-wrap:wrap}
+  .node{flex:1;min-width:180px;border:1px solid var(--hair);border-radius:10px;
+    padding:18px 20px;background:#fff}
+  .node .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:8px}
+  .node .txt{font-size:15px;line-height:1.4;color:#2a2a2a}
+  .node.now{border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+  .node.now .lab{color:var(--accent)}
+  .arrow{display:flex;align-items:center;padding:0 12px;color:var(--faint);font-size:20px}
+
+  /* --- method pipeline ------------------------------------------------ */
+  .pipe{display:flex;align-items:flex-start;gap:0;margin-top:22px;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;padding:14px 16px;text-align:left}
+  .step .n{font-family:var(--serif);font-size:22px;color:var(--accent);line-height:1}
+  .step .t{font-size:14.5px;line-height:1.4;color:#2a2a2a;margin-top:8px}
+  .psep{color:var(--faint);font-size:18px;padding:24px 4px 0}
+
+  /* --- target callout ------------------------------------------------- */
+  .target{border-left:3px solid var(--accent);background:#fff;border-radius:0 8px 8px 0;
+    padding:16px 22px;margin-top:6px}
+  .target .tlab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:8px}
+  .target .ttxt{font-size:clamp(15px,1.55vw,19px);line-height:1.5;color:#333}
+  .target .ttxt b{color:var(--ink);font-weight:600}
+
+  .cols2{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;margin-top:26px;
+    align-items:start}
+  @media (max-width:900px){.cols2{grid-template-columns:1fr}}
+  .blk .blab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;margin-bottom:14px}
+
+  /* --- chips: a short fixed list, when a table would be overkill ------ */
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{border:1px solid var(--hair);background:#fff;border-radius:8px;padding:10px 14px;line-height:1.2}
+  .chip .cn{font-size:15px;font-weight:600;color:var(--ink)}
+  .chip .cc{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+
+  /* --- tables --------------------------------------------------------- */
+  table.dtable{border-collapse:collapse;width:100%;font-size:15px}
+  table.dtable th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;text-align:left;padding:0 14px 10px 0;
+    border-bottom:1px solid var(--hair)}
+  table.dtable td{padding:11px 14px 11px 0;border-bottom:1px solid var(--hair);
+    color:#333;line-height:1.35}
+  table.dtable td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  table.dtable td.num{font-variant-numeric:tabular-nums}
+  table.dtable td .role{color:var(--muted);font-size:13px}
+
+  /* --- chart ---------------------------------------------------------- */
+  .chartbox{margin:8px 0}
+  .fig{display:flex;justify-content:center}
+  /* Cap chart height so a tall figure can never crowd out its caption bullets.
+     A full-width chart + a legend + four two-line bullets + a footnote is the
+     ceiling for one slide — check the fit after every content edit. */
+  .fig svg{width:100%;height:auto;max-height:44vh;display:block}
+  .fig.wide svg{max-width:1160px}
+  .fig.mid svg{max-width:960px}
+  .legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px;justify-content:center;
+    font-size:15px;color:var(--muted)}
+  .legend.big{font-size:16px;gap:30px}
+  .legend .item{display:flex;align-items:center;gap:9px}
+  .legend .sw{width:16px;height:16px;border-radius:3px;flex:none}
+
+  /* SVG text lives in viewBox units and gets scaled DOWN when the svg is placed
+     in a column — so everything here is sized for a projector, ~1.5x what looks
+     right on a laptop. Do not shrink these to taste. */
+  .axlbl{font:500 17px var(--sans);fill:#3a3a3a}
+  .ptitle{font:600 22px var(--sans);fill:#1a1a1a;letter-spacing:.02em}
+  .psub{font:400 14px var(--sans);fill:#8a8a8a}
+  .tick{font:400 15px var(--sans);fill:#9a9a9a}
+  .val{font:600 16px var(--sans)}
+  .cap{font:400 14px var(--sans);fill:#9a9a9a}
+  .grid{stroke:#ececea;stroke-width:1}
+  .axis{stroke:#cfccc6;stroke-width:1.2}
+  .zero{stroke:#bbb;stroke-width:1.6;stroke-dasharray:5 4}
+  .sep{stroke:#e6e3dd;stroke-width:1}
+  .barval{font:600 20px var(--sans)}
+  .mult{font:600 19px var(--sans);fill:#1a1a1a}
+  .xlab{font:600 22px var(--sans);fill:#1a1a1a}
+  .xsub{font:400 15px var(--sans);fill:#8a8a8a}
+  .ylab{font:500 18px var(--sans);fill:#8a8a8a}
+
+  /* --- chrome --------------------------------------------------------- */
+  .foot{position:fixed;bottom:20px;left:8vw;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--faint)}
+  .count{position:fixed;bottom:20px;right:8vw;font-size:12px;color:var(--faint);
+    font-variant-numeric:tabular-nums}
+  .nav{position:fixed;bottom:16px;right:calc(8vw + 64px);display:flex;gap:6px}
+  .nav button{border:1px solid var(--hair);background:#fff;color:var(--muted);
+    width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;
+    transition:border-color .2s,color .2s}
+  .nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .hint{margin-top:40px;font-size:12px;color:var(--faint)}
+  kbd{font-family:var(--sans);border:1px solid var(--hair);border-bottom-width:2px;
+    border-radius:4px;padding:1px 6px;font-size:11px;color:var(--muted);background:#fff}
+
+  /* --- speaker notes ---------------------------------------------------
+     Optional: an <aside class="notes"> inside a slide, written in <p> (an <li>
+     there counts toward the slide's 7 units). Hidden; `n` overlays the active
+     slide's notes; print puts them under each slide. A deck without notes is
+     unaffected. */
+  aside.notes{display:none}
+  body.shownotes .slide.active aside.notes{display:block;position:fixed;left:7vw;right:7vw;
+    bottom:58px;max-height:52vh;overflow:auto;background:#fff;border:1px solid var(--hair);
+    border-left:4px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:16.5px;
+    line-height:1.55;color:#333;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  aside.notes::before{content:"Speaker notes · n to close";display:block;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  aside.notes p{margin:0 0 6px}
+
+  @media print{
+    body{overflow:visible}
+    #progress,.nav,.count,.hint{display:none}
+    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;
+      height:100vh;transition:none}
+    aside.notes{display:block;margin-top:18px;border-top:1px solid #bbb;padding-top:10px;
+      font-size:12.5px;line-height:1.5;color:#333}
+  }
+
+  /* --- paper arc ------------------------------------------------------ */
+  :root{--own:#3f7d7a;--eqc:#b5462e;--data:#3f7d7a;--model:#8d8f98;--noise:#a6a29a}
+  .kicker .sec{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;
+    border-radius:4px;margin-right:12px;letter-spacing:.14em}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+  @media (max-width:900px){.cards{grid-template-columns:1fr}}
+  .card{border:1px solid var(--hair);border-top:3px solid var(--c,var(--accent));background:#fff;
+    border-radius:8px;padding:16px 18px}
+  .card .rl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--accent));
+    font-weight:700;margin-bottom:8px}
+  .card p{font-size:clamp(14px,1.4vw,17px);line-height:1.45;color:#333}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panels>div{padding:0 14px}
+  .panels .fig svg{max-height:40vh}
+  .panels>div+div{border-left:1px solid var(--hair)}
+  @media (max-width:900px){.panels{grid-template-columns:1fr}.panels>div+div{border-left:0;border-top:1px solid var(--hair)}}
+  table.dtable td.run{color:var(--own);font-weight:600}
+  table.dtable td.off{color:var(--faint)}
+
+  /* --- this deck ------------------------------------------------------ */
+  :root{--alone:#2f6fb3;--blend:#7a4ea3;--avo:#e07b1a;--ens:#17365f;--broad:#c8553d;--sharp:#2a9d8f}
+  h2{font-size:clamp(21px,2.55vw,34px);margin-bottom:14px}
+  .slide{padding:4vh 6vw 8vh}
+  .wrap{max-width:1280px}
+  .fig img{width:100%;height:auto;max-height:60vh;object-fit:contain;display:block}
+  .note.big{color:#444;font-size:clamp(13.5px,1.3vw,17.5px);line-height:1.45;margin-top:10px;max-width:none}
+  .cards.five{grid-template-columns:repeat(5,1fr);gap:12px}
+  .cards.five .card{padding:14px 14px}
+  .cards.five .card p{font-size:clamp(13px,1.2vw,15.5px)}
+  @media (max-width:900px){.cards.five{grid-template-columns:1fr}}
+  table.dtable td{font-size:clamp(13px,1.2vw,15.5px)}
+  table.dtable td:first-child{white-space:normal}
+  [data-k]{font-variant-numeric:tabular-nums;font-weight:600}
+  .target{margin-top:18px}
+  /* --- this deck: architecture figures, animations, mini-map ---------- */
+  :root{--model:#2f6fb3;--ridge:#e07b1a;--dna:#2a9d8f;--cov:#b5462e}
+  .slide{padding:6.5vh 5vw 8vh;justify-content:center}
+  h2{font-size:clamp(20px,2.3vw,31px);margin-bottom:10px}
+  .kicker{margin-bottom:12px}
+  .fig svg{max-height:56vh}
+  .fig.wide svg{max-width:1280px}
+  .note.big{margin-top:8px}
+  [data-anim]{display:block}
+  [data-anim] .stage svg{width:100%;height:auto;max-height:52vh;display:block;margin:0 auto;max-width:1280px}
+  .actl{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .ab,.dot{border:1px solid var(--hair);background:#fff;color:#444;border-radius:6px;cursor:pointer;
+    font:600 13px var(--sans);padding:6px 11px;line-height:1}
+  .ab:hover,.dot:hover{border-color:var(--accent);color:var(--accent)}
+  .ab.play{background:var(--accent);border-color:var(--accent);color:#fff;min-width:86px}
+  .dots{display:flex;gap:4px;margin:0 6px}
+  .dot{padding:6px 8px;font-variant-numeric:tabular-nums;color:var(--faint)}
+  .dot.on{border-color:var(--accent);color:var(--accent)}
+  .acap{flex:1;min-width:280px;font-size:clamp(13.5px,1.3vw,17px);line-height:1.35;color:#222}
+  #minimap{position:fixed;top:12px;right:5vw;display:flex;align-items:center;gap:5px;z-index:40;
+    font-size:11px;letter-spacing:.04em;color:var(--faint)}
+  #minimap .mlvl{color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-right:10px}
+  #minimap .mst{border:1px solid var(--hair);border-radius:4px;padding:2px 6px;background:#fff}
+  #minimap .mst.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  #minimap .msep{color:var(--hair)}
+  .cards.six{grid-template-columns:repeat(3,1fr);gap:12px}
+  .cards.six .card{padding:12px 16px}
+  .cards.six .card p{font-size:clamp(13px,1.25vw,16px)}
+  .cards.two{grid-template-columns:1fr 1fr}
+  .cards.five{margin-top:10px}
+  .pipe{margin-top:6px}
+  .step .t{font-size:clamp(13px,1.2vw,15.5px)}
+  table.dtable td{padding:8px 14px 8px 0}
+  @media (max-width:900px){.cards.six,.cards.two{grid-template-columns:1fr}#minimap .mst:not(.on),#minimap .msep{display:none}}
+  @media print{#minimap,.actl .ab,.dots{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="minimap" aria-hidden="true"></div>
+<div id="deck">
+
+  <!-- 1 · TITLE
+       job      the subject as a headline, and the scope in one line
+       source   arch.json (parameter count), the candidate formula of the run-state decisions
+       numbers  counts only, from DATA
+       cut      the nav hint -->
+  <section class="slide active" data-stage="" data-lvl="">
+    <div class="wrap">
+      <div class="kicker">miniCANDI · architecture and scoring path</div>
+      <h1>How miniCANDI works: from read counts to four leaderboards</h1>
+      <p class="sub">One model of <span data-k="params"></span> parameters, shown at three levels of detail, and then the steps after the network: the three-seed mean, the cross-cell blend, the rendering and the four boards. The recipe is final. It is not yet registered, and three choices around it are still open.</p>
+      <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> &nbsp;·&nbsp; <kbd>n</kbd> shows the speaker notes &nbsp;·&nbsp; animations have Play, Pause and Step buttons &nbsp;·&nbsp; all text in this deck was drafted by the agent</p>
+      <aside class="notes"><p>The deck has five parts: the overview, the blocks, the layers, the path after the network, and the boards with the open choices. The bar at the top right shows where a slide sits in the whole path. Every animation uses schematic data, and its last frame is the static picture.</p></aside>
+    </div>
+  </section>
+
+  <!-- 2 · LEVEL ONE · the whole path
+       job      one picture of the path from data to boards; every later slide is a zoom into it
+       source   tools/minicandi/rungs/unet.py, tools/minicandi/mm_head.py, tools/t434/recipe.py, tools/t434/fusion.py, sources/blendfix_RESULT.md section 8.8
+       numbers  parameter count, model share, from DATA
+       cut      the note -->
+  <section class="slide" data-stage="0,1,2,3,4,5,6" data-lvl="Level one · overview">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level one</span>the whole path</div>
+      <h2>One network predicts a processing-free core value; fixed steps turn it into scored tracks</h2>
+      <div class="chartbox fig wide" data-draw="overview"></div>
+      <p class="note big">The core value is the predicted read density of a bin relative to a uniform library. The imputation-correction-calibration board scores the count distributions of the three-seed mean directly; the three challenge boards score rendered tracks.</p>
+      <aside class="notes"><p>Read the top row from left to right. The network is the only trained part. Every step after it is a fixed formula or a fit on training libraries. The lower row is the four boards. The arrow that leaves early goes to the board that scores count distributions.</p></aside>
+    </div>
+  </section>
+
+  <!-- 3 · LEVEL TWO · the input window (animation one)
+       job      show how a genome window becomes the input: tracks stack, some are masked, three more inputs join
+       source   tools/minicandi/contract.py (batch contract), tools/minicandi/dataset.py (DEFAULTS), arch.json
+       numbers  window size, track count, mask fraction, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="0" data-lvl="Level two · blocks">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level two</span>the input window</div>
+      <h2>The input is one genome window of one cell type: read counts per bin for every assay that exists</h2>
+      <div class="chartbox fig wide" data-anim="input"></div>
+      <p class="note big">Schematic data. A bin is <span data-k="res"></span> base pairs. A track is one assay; the last track is the ChIP-seq control.</p>
+      <aside class="notes"><p>Press Play. A window slides in, the assays stack into a matrix, and some rows lose their input. The model must predict the masked rows from the rows that stay, from the sequence, from the average over other cell types and from the covariates.</p></aside>
+    </div>
+  </section>
+
+  <!-- 4 · LEVEL TWO · the input tensors
+       job      name every input tensor with its shape and meaning
+       source   tools/minicandi/contract.py lines 7-20 and 88-94; tools/minicandi/covariates.py lines 56-63; arch.json in_shapes
+       numbers  tensor shapes and column counts, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="0" data-lvl="Level two · blocks">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level two</span>the input tensors</div>
+      <h2>Seven tensors enter the network; the covariates describe how each library was made</h2>
+      <div class="chartbox fig wide" data-draw="inputs"></div>
+      <p class="note big">A covariate is a recorded property of a library (for example its depth). The output covariates are a request: they state the processing at which the prediction is wanted.</p>
+      <aside class="notes"><p>B is the number of windows in a batch. The cross-cell average leaves out the cell type of the window, so it never holds the target. The covariates exist on both sides: one set describes the given tracks, the other set describes the tracks that are asked for.</p></aside>
+    </div>
+  </section>
+
+  <!-- 5 · LEVEL TWO · the training task
+       job      the masking scheme and the three kinds of target, with the loss mask
+       source   tools/minicandi/dataset.py lines 24-31, 200-208, 306-308; tools/minicandi/contract.py loss_mask; arch.json const
+       numbers  mask probabilities and fractions, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="0,1" data-lvl="Level two · blocks">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level two</span>the training task</div>
+      <h2>Training hides tracks and bins, and asks the model for three kinds of target</h2>
+      <div class="chartbox fig wide" data-draw="task"></div>
+      <p class="note big">The loss is the negative binomial (a count distribution with a mean and a size) negative log-likelihood of the target counts. Input and target of a pair come from two halves of the reads that share no read.</p>
+      <aside class="notes"><p>Imputation is the task that the boards score. Correction asks for the same assay under another processing, for example another depth. Reconstruction keeps the model honest on bins it cannot see. Self-supervised means that the targets come from the data and need no labels.</p></aside>
+    </div>
+  </section>
+
+  <!-- 6 · LEVEL TWO · the network in blocks
+       job      the block diagram of the network with the parameter count of each block
+       source   tools/minicandi/rungs/unet.py lines 5-22 and 139-242; arch.json blocks
+       numbers  parameters per block and the total, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="1" data-lvl="Level two · blocks">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level two</span>the network in blocks</div>
+      <h2>The network is a U-Net with two encoder towers and a transformer at the bottleneck</h2>
+      <div class="chartbox fig wide" data-draw="unet"></div>
+      <p class="note big">A U-Net is an encoder and a decoder joined by skip connections. A transformer layer lets every position of the coarse sequence read every other position. Numbers in the boxes are trained parameters; the total is <span data-k="params"></span>.</p>
+      <aside class="notes"><p>The left side shortens the window step by step, the bottom mixes the whole window, and the right side restores the full length. The teal tower reads the sequence with its own weights. The red marks are the places where the covariates act.</p></aside>
+    </div>
+  </section>
+
+  <!-- 7 · LEVEL TWO · data flow (animation two)
+       job      follow one batch through the blocks and show the tensor shape at each stage
+       source   arch.json shapes (forward hooks on a random batch); tools/minicandi/rungs/unet.py forward
+       numbers  every tensor shape, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="1" data-lvl="Level two · blocks">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level two</span>data flow through the network</div>
+      <h2>The tensor changes shape at each block: tracks are fused early and split again at the head</h2>
+      <div class="chartbox fig wide" data-anim="flow"></div>
+      <p class="note big">Every shape was recorded from a forward pass of the built model on a random batch on the laptop. B is the batch size.</p>
+      <aside class="notes"><p>Press Play and watch the label above the moving dot. The tracks are separate only at the two ends. In the middle the network holds one feature sequence for all tracks together. The skip connections carry fine detail from the left side to the right side.</p></aside>
+    </div>
+  </section>
+
+  <!-- 8 · LEVEL TWO · the output head
+       job      the chain from head features to the negative binomial and the core value
+       source   tools/minicandi/components.py NBHead and CountTransform (lines 383-393, 496-530); tools/minicandi/mm_head.py lines 10-40 and 149-158
+       numbers  reference depth, reference fragment length, clamps, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="1,2" data-lvl="Level two · blocks">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level two</span>the output head</div>
+      <h2>The head predicts a mean and a size per bin; fixed formulas turn the mean into the core value</h2>
+      <div class="chartbox fig wide" data-draw="head"></div>
+      <p class="note big">The formulas of the last two boxes have no trained parameter. The loss sees the rendered distribution of the observed track, so the network must put the processing-free part into the core value.</p>
+      <aside class="notes"><p>The size is the dispersion parameter of the negative binomial: a small size means a wide distribution. The core value divides out depth and fragment length. Single-end deduplication is applied after it, as a formula, so the core value does not depend on it.</p></aside>
+    </div>
+  </section>
+
+  <!-- 9 · LEVEL THREE · the per-track input path
+       job      every layer of the input path with its tensor shape
+       source   tools/minicandi/rungs/unet.py lines 280-296 and 382-408; tools/minicandi/components.py CountTransform, MaskHandler; arch.json
+       numbers  layer widths and shapes, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="0,1" data-lvl="Level three · layers">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level three</span>the per-track input path</div>
+      <h2>Each track is embedded alone, then all tracks are fused into one sequence</h2>
+      <div class="chartbox fig wide" data-draw="l3input"></div>
+      <p class="note big">The mask acts before any layer mixes bins or tracks, so no hidden count can reach the output. The cross-cell average joins after the mask: a masked track still shows its average.</p>
+      <aside class="notes"><p>The Pearson residual removes depth from the counts on the way in. The two learned tokens tell the network whether a value is hidden or whether the whole track is absent. The last step is the only place where the tracks are mixed on the input side.</p></aside>
+    </div>
+  </section>
+
+  <!-- 10 · LEVEL THREE · covariate injection
+       job      how the covariates are embedded and the three places where they act
+       source   tools/minicandi/covariates.py CovariateEmbedding (lines 148-185); tools/minicandi/components.py CovariateInjector; tools/t118/ladder/model.py class G; unet.py lines 305, 335-345, 485-507, 531
+       numbers  column counts, table sizes, widths, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="1" data-lvl="Level three · layers">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level three</span>covariate injection</div>
+      <h2>Covariates act by FiLM at three places: the input features, every skip, and the head</h2>
+      <div class="chartbox fig wide" data-draw="l3cov"></div>
+      <p class="note big">FiLM is a feature-wise scale and shift set by the covariates. Every FiLM starts as the identity. Depth also enters twice as a plain number: in the input residual and in the output mean.</p>
+      <aside class="notes"><p>The input side and the output side have separate embeddings of the same form. The skip connections are steered by one vector for the window: the mean of the output embeddings over the tracks that are asked for. The head is steered per track.</p></aside>
+    </div>
+  </section>
+
+  <!-- 11 · LEVEL THREE · towers and bottleneck
+       job      every layer of the two encoder towers and of the bottleneck
+       source   tools/minicandi/components.py ConvBlock, Downsample, DnaTower (lines 259-310, 569-598); unet.py lines 35-50, 309-332, 444-480; arch.json
+       numbers  kernels, channels, groups, heads, shapes, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="1" data-lvl="Level three · layers">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level three</span>encoder towers and bottleneck</div>
+      <h2>Two convolution towers shorten the window; two transformer layers mix all of it</h2>
+      <div class="chartbox fig wide" data-draw="l3towers"></div>
+      <p class="note big">GroupNorm normalizes channel groups within one sample. GELU is a smooth activation function. The attention at the bottleneck spans the whole window of <span data-k="window_kb"></span> kb.</p>
+      <aside class="notes"><p>The count tower and the sequence tower have the same form and separate weights. Each level has one residual convolution block and one strided convolution that halves the length. The transformer works on the shortest sequence, so its cost stays low.</p></aside>
+    </div>
+  </section>
+
+  <!-- 12 · LEVEL THREE · decoder and head
+       job      every layer of the decoder and of the per-track head
+       source   unet.py lines 340-356 and 495-532; tools/minicandi/components.py Upsample, NBHead; arch.json
+       numbers  kernels, channels, widths, shapes, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="1,2" data-lvl="Level three · layers">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level three</span>decoder and per-track head</div>
+      <h2>The decoder restores full length with steered skips; a small head then serves every track</h2>
+      <div class="chartbox fig wide" data-draw="l3decoder"></div>
+      <p class="note big">The head is shared by all tracks. A track differs only by its embedding, its own masked input features and its output covariates. The last linear layer starts at zero.</p>
+      <aside class="notes"><p>Each decoder level doubles the length and reads the two skips of its level, one from each tower. The head skip gives a visible track a direct path from its own input, which serves correction and reconstruction. For a masked track that path carries only the average and the tokens.</p></aside>
+    </div>
+  </section>
+
+  <!-- 13 · LEVEL THREE · parameter budget
+       job      where the parameters sit
+       source   arch.json blocks (counted on the built model); tests/test_t392_model.py line 77 holds the same total
+       numbers  parameters per block and total, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="1" data-lvl="Level three · layers">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level three</span>parameter budget</div>
+      <h2>The decoder holds the largest share of the <span data-k="params"></span> parameters</h2>
+      <div class="chartbox fig mid" data-draw="params"></div>
+      <p class="note big">The width of the finest level is <span data-k="width"></span> channels. The code picks this width so that the total is closest to the budget of one million. The two covariate embeddings hold mostly their lookup tables.</p>
+      <aside class="notes"><p>The count was made on the laptop from the built model and equals the value that a repository test holds. The per-track parts are tiny, because one head serves all tracks.</p></aside>
+    </div>
+  </section>
+
+  <!-- 14 · LEVEL THREE · training recipe (the deck's one table)
+       job      the training settings as a grid
+       source   tools/minicandi/configs/t434/base_mm_nd_trainonly.json; tools/minicandi/train.py lines 57-60 and 132-137; arch.json const; sources/longrun_STATE.md (library count)
+       numbers  every setting, from DATA (arch.json and the config)
+       cut      the note -->
+  <section class="slide" data-stage="0,1" data-lvl="Level three · layers">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Level three</span>training recipe</div>
+      <h2>Each of three seeds trains for <span data-k="steps"></span> steps on challenge training libraries only</h2>
+      <table class="dtable">
+        <tr><th>Setting</th><th>Value</th><th>Setting</th><th>Value</th></tr>
+        <tr><td>Window</td><td><span data-k="context_bins"></span> bins of <span data-k="res"></span> bp (<span data-k="window_kb"></span> kb)</td><td>Optimizer</td><td>AdamW, learning rate <span data-k="lr"></span>, weight decay <span data-k="wd"></span></td></tr>
+        <tr><td>Batch</td><td><span data-k="batch"></span> windows</td><td>Schedule</td><td>linear warm-up for <span data-k="warmup"></span> steps, then cosine decay to <span data-k="lr_floor"></span> of the rate</td></tr>
+        <tr><td>Budget</td><td><span data-k="windows_seen"></span> windows, <span data-k="steps"></span> steps</td><td>Gradient clipping</td><td>norm at most <span data-k="clip"></span></td></tr>
+        <tr><td>Loss</td><td>negative binomial negative log-likelihood of the rendered distribution, over the loss mask</td><td>Input statistics</td><td>rate and size of the Pearson residual per track, from <span data-k="pearson_batches"></span> batches</td></tr>
+        <tr><td>Data</td><td>challenge training libraries only; no validation library. The pending retrain adds the recovered accessibility experiments</td><td>Accessibility target</td><td>the DNase-seq target is the track before deduplication</td></tr>
+        <tr><td>Seeds</td><td><span data-k="n_seeds"></span></td><td>Blind entries</td><td>use a twin model trained on training plus validation libraries</td></tr>
+      </table>
+      <p class="note big">The number of cell types and assay types of the training set was not verified on the laptop, because the tables are on the cluster. The model has <span data-k="assays"></span> assay tracks and one control track.</p>
+      <aside class="notes"><p>The steps follow from the budget in windows divided by the batch size. The warm-up is five percent of the steps. The validation libraries are held out of this model, so the validation board is a fair test of it.</p></aside>
+    </div>
+  </section>
+
+  <!-- 15 · AFTER THE NETWORK · prediction and the three-seed mean
+       job      how whole chromosomes are predicted and how the seeds are combined
+       source   tools/minicandi/predict.py lines 24-27 and 121-133; tools/t434/core.py lines 1-55; arch.json pipeline
+       numbers  stride, window, seed count, from DATA (arch.json)
+       cut      the note -->
+  <section class="slide" data-stage="2,3" data-lvl="After the network">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">After the network</span>core store and three-seed mean</div>
+      <h2>One forward pass per target stores the core value; the three seeds are averaged bin by bin</h2>
+      <div class="chartbox fig wide" data-draw="seedmean"></div>
+      <p class="note big">Schematic data. For a ChIP-seq target a second pass predicts the core value of its control. Every processing is rendered later from the stored core value, with no new pass.</p>
+      <aside class="notes"><p>The windows overlap by half and only the center of each window is kept, so no bin is predicted at a window edge. The mean of the three seeds is an arithmetic mean of the core values. The size parameter is also averaged.</p></aside>
+    </div>
+  </section>
+
+  <!-- 16 · AFTER THE NETWORK · the cross-cell ridge
+       job      what the ridge regression reads and how it is fitted
+       source   tools/t406/xcell_regress.py lines 1-31 and 51-58; tools/t434/fusion.py lines 102-121 and 237-249; arch.json pipeline; sources/blendfix_RESULT.md sections 4 and 8.6
+       numbers  ridge constants, from DATA (arch.json); refit counts from the quoted report
+       cut      the note -->
+  <section class="slide" data-stage="4" data-lvl="After the network">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">After the network</span>the cross-cell ridge regression</div>
+      <h2>A ridge regression predicts the target assay from training tracks of the same and of other cell types</h2>
+      <div class="chartbox fig wide" data-draw="ridge"></div>
+      <p class="note big">Ridge regression is linear regression with a penalty on large weights. This one follows the design of ChromImpute. It reads training tracks only. In the candidate, the ridges are refitted without one defective training library (<span data-k="n_refit"></span> of <span data-k="n_val_pred"></span> validation ridges changed).</p>
+      <aside class="notes"><p>The ridge is a separate small model for each target. It knows the other cell types directly, which the network sees only through the average. Its weak point is height: it is fitted in log space on count tracks, so its level is low.</p></aside>
+    </div>
+  </section>
+
+  <!-- 17 · AFTER THE NETWORK · the mean-matched blend (animation four)
+       job      show the mean match, the blend and the rendering on one track; the recipe ends at the rendering
+       source   tools/t434/fusion.py blend_v (lines 227-234); sources/blendfix_RESULT.md section 8.1 and its Terms
+       numbers  model share, scale statistics, from DATA (quoted report lines)
+       cut      the note -->
+  <section class="slide" data-stage="4" data-lvl="After the network">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">After the network</span>the mean-matched blend</div>
+      <h2>The ridge is scaled to the model's mean and blended at model share <span data-k="share"></span>; the rendering then ends the recipe</h2>
+      <div class="chartbox fig wide" data-anim="blend"></div>
+      <p class="note big">Schematic data. On the <span data-k="n_val_pred"></span> validation experiments the mean-match scale had a median of <span data-k="scale_med"></span> (range <span data-k="scale_lo"></span> to <span data-k="scale_hi"></span>). No step reads the target experiment.</p>
+      <aside class="notes"><p>Every step up to the blend acts on the core value. The rendering is the last step, and the next slide shows it. An earlier version of the recipe shrank the rendered track toward its mean; that step was dropped, and the slide after the validation board explains why.</p></aside>
+    </div>
+  </section>
+
+  <!-- 18 · AFTER THE NETWORK · rendering (animation three)
+       job      show the negative binomial at one bin and the rendering of the core value into a p-value track as processing changes
+       source   tools/t434/recipe.py counts and render (lines 297-346), processing_for (lines 163-207); tools/onion_eval/signal_from_counts.py plug_in_neglog10p; sources/blendfix_RESULT.md section 8 Terms; sources/diagnosis_RESULT.md section 14.8
+       numbers  tag caps and their evidence, from DATA (quoted report lines)
+       cut      the note -->
+  <section class="slide" data-stage="5" data-lvl="After the network">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">After the network</span>rendering at a stated processing</div>
+      <h2>Rendering turns the core value into a <span data-src="literal">-log10 p</span> track for one depth, fragment length and run type</h2>
+      <div class="chartbox fig wide" data-anim="render"></div>
+      <p class="note big">Schematic data and a simplified background. The tag cap follows the pipeline that made the official tracks, read from training tracks: <span data-k="cap_se_at"></span> of <span data-k="cap_se_n"></span> deep single-end training tracks sit at <span data-k="cap_se"></span> million reads.</p>
+      <aside class="notes"><p>Processing means the recorded way a library was made: run type, depth, fragment length and deduplication. The official tracks were made from a capped number of reads, so a rendering at the full recorded depth is too tall for a deep library. For ChIP-seq the real background comes half from the predicted control and half from a class average of training controls.</p></aside>
+    </div>
+  </section>
+
+  <!-- 19 · BOARDS · which step applies on which board
+       job      the grid of steps against the four boards
+       source   tools/t434/recipe.py lines 64-93 and 163-207; cruxvault/results/t434/recipe/recipe_v1.json; cruxvault/results/t434/BLIND_RISK_CHECKS.md section 1; sources/leaderboard_rows.json (label of the ensemble row); sources/blendfix_RESULT.md section 8
+       numbers  experiment, entry and measure counts, caps, from DATA (quoted lines)
+       cut      the note -->
+  <section class="slide" data-stage="6" data-lvl="Boards">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Boards</span>which step applies where</div>
+      <h2>The three challenge boards score rendered tracks; the fourth board scores count distributions</h2>
+      <div class="chartbox fig wide" data-draw="matrix"></div>
+      <p class="note big">A filled mark means that the step applies. The row of the fourth board is the three-seed mean alone, by a ruling of the principal investigator: the blend is defined on tracks, and no calibration may be fitted on scored experiments.</p>
+      <aside class="notes"><p>The two blind boards use the same blind experiments and differ in the official tracks: the tracks of the challenge year, and the later reprocessed tracks. The rendering follows the processing of each board. The validation board is the only challenge board that the candidate has a score on.</p></aside>
+    </div>
+  </section>
+
+  <!-- 20 · BOARDS · tracks land on the boards (animation five)
+       job      show the outputs landing on the four boards and the rank that appears
+       source   sources/blendfix_gw_board.tsv (row of the candidate); sources/leaderboard_rows.json (position printed by tools/leaderboard.py); run-state decisions (blind registration on hold)
+       numbers  board mean, rival mean, ranks, from DATA
+       cut      the note -->
+  <section class="slide" data-stage="6" data-lvl="Boards">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Boards</span>from outputs to ranks</div>
+      <h2>The final recipe ranks first on the two boards that are scored; the two blind boards are pending</h2>
+      <div class="chartbox fig wide" data-anim="boards"></div>
+      <p class="note big">Validation board mean: lower is better; its standard deviation over chromosome resamples is about <span data-k="noise"></span>, and a difference below about <span data-k="tie"></span> is a tie. No blind score exists yet, because the registration is on hold.</p>
+      <aside class="notes"><p>Press Play. The rendered tracks go to the validation board first, and the rank appears. The count distributions go to the fourth board. The two blind boards stay empty until the recipe is registered and the blind set is scored once.</p></aside>
+    </div>
+  </section>
+
+  <!-- 21 · BOARDS · (a) the validation board
+       job      the measured board means of the candidate and of its reference arms
+       source   sources/blendfix_gw_board.tsv (columns board, rank, rival, better, worse)
+       numbers  board means, rival means, ranks, from DATA
+       cut      the note -->
+  <section class="slide" data-stage="6" data-lvl="Boards">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Boards</span>(a) the challenge validation board</div>
+      <h2>On the validation board the final recipe scores <span data-k="gw_none"></span>, first of <span data-k="n_entries"></span>; the same recipe with shrinkage scores <span data-k="gw_cand"></span></h2>
+      <div class="chartbox fig wide" data-draw="gw"></div>
+      <p class="note big">Board mean over <span data-k="n_exp"></span> experiments: the combined rank on <span data-k="n_measures_val"></span> measures, divided by the number of entries plus one and capped. The standard deviation over chromosome resamples is about <span data-k="noise"></span>, and a difference below about <span data-k="tie"></span> is a tie. The mean-matched blend's difference to the plain blend is <span data-k="gw_diff"></span> with a standard error of <span data-k="gw_se"></span> over experiments: not statistically significant (below two standard errors). Dropping the shrinkage step widens the gap to the best rival from <span data-k="gw_gap_cand"></span> to <span data-k="gw_gap_none"></span>; the next slide says why.</p>
+      <aside class="notes"><p>Each bar is our entry under one set of steps; the orange tick is the best rival on the same board. The rival's mean moves a little between rows, because every rank depends on our entry. The lead over the rival is many times the resampling noise. The lead over the plain blend is a direction only. The bottom bar is the recipe we ship.</p></aside>
+    </div>
+  </section>
+
+  <!-- 21b · BOARDS · why the shrinkage step was dropped
+       job      the Methods paragraph: an affine map cannot move a correlation, so the step only ever acted on squared error, and it made every squared-error measure worse
+       source   sources/longrun_DECISIONS.md (the shrinkage ruling); sources/blendfix_gw_board.tsv (both arms); sources/blendfix_RESULT.md section 6 (the tie threshold)
+       numbers  the two correlation changes, the rank loss, both board means and both gaps, the factor ranges, the repressive-mark cost, from DATA (quoted lines)
+       cut      the note -->
+  <section class="slide" data-stage="5,6" data-lvl="Boards">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Boards</span>why the shrinkage step was dropped</div>
+      <h2>The step was an affine map, so it could only move squared error, and it moved all six measures the wrong way</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--blend)"><div class="rl">What the step was</div><p>After the blend, the rendered track became mean + factor &times; (track &minus; mean), with one factor per mark group, fitted with the target's cell type left out. An affine map of a track cannot change a correlation: over <span data-k="n_val_pred"></span> validation experiments the largest change was <span data-k="shr_corr"></span> in the genome-wide Pearson correlation and <span data-k="shr_spear"></span> in the genome-wide Spearman correlation.</p></div>
+        <div class="card" style="--c:var(--sharp)"><div class="rl">So it acted only on squared error, and lost</div><p>Six of the board's measures are squared errors, and the step made all six worse. The largest loss was <span data-k="shr_rankloss"></span> rank positions on the squared error at the top one per cent of observed bins. Board mean <span data-k="gw_none"></span> without the step against <span data-k="gw_cand"></span> with it, first of <span data-k="n_entries"></span> either way, with the gap to the best rival widening from <span data-k="gw_gap_cand"></span> to <span data-k="gw_gap_none"></span>.</p></div>
+        <div class="card" style="--c:var(--model)"><div class="rl">The tag cap already compresses</div><p>The run-type tag cap, added after the shrinkage rule was written, lowers peaks by the same kind of factor and by a different route: height factors of <span data-k="cap_fac_lo"></span> to <span data-k="cap_fac_hi"></span> against a shrinkage factor range of <span data-k="rho_lo"></span> to <span data-k="rho_hi"></span>. Two compressions in a row were one too many.</p></div>
+        <div class="card" style="--c:var(--broad)"><div class="rl">What it cost, stated honestly</div><p>Repressive marks go from <span data-k="gw_rep_cand"></span> with the step to <span data-k="gw_rep_none"></span> without it. That is <span data-k="rep_se"></span> standard errors on <span data-k="rep_n"></span> experiments, and it is not distinguishable from zero. On this board a difference below about <span data-k="tie"></span> is a tie, against a resampling noise of about <span data-k="noise"></span>.</p></div>
+      </div>
+      <p class="note big">The drop holds only while the run-type tag cap stays in the recipe. If that cap is removed, or its constant changes for the blind boards, the question reopens.</p>
+      <aside class="notes"><p>This is the Methods paragraph for the step. The argument is structural first and empirical second: an affine map leaves every rank correlation and every Pearson correlation untouched, so the step could only ever trade squared error, and on this board it lost that trade. Keeping the step on repressive marks alone was rejected, because it would have been chosen by looking at the board we report on.</p></aside>
+    </div>
+  </section>
+
+  <!-- 22 · BOARDS · (b) the imputation-correction-calibration board
+       job      the standing of the three-seed mean against the best rival on each headline measure
+       source   sources/leaderboard_rows.json (rows of leaderboard/schema_rows/icc.p256, roles from leaderboard/registry.json)
+       numbers  every measure value and seed standard deviation, from DATA
+       cut      the note -->
+  <section class="slide" data-stage="6" data-lvl="Boards">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Boards</span>(b) the imputation-correction-calibration board</div>
+      <h2>The three-seed mean has composite rank <span data-k="icc_pos"></span> of <span data-k="icc_rows"></span> rows, and trails the best rival on <span data-k="icc_trails"></span> of <span data-k="icc_headline"></span> headline measures</h2>
+      <div class="chartbox fig wide" data-draw="icc"></div>
+      <p class="note big">Scored on <span data-k="icc_regions"></span> regions with <span data-k="icc_targets"></span> imputation targets. CRPS (continuous ranked probability score) is a distance between the predicted distribution and the observed count. A difference counts only above two times the standard deviation across seeds; the three-seed row of the same model supplies that deviation.</p>
+      <aside class="notes"><p>The board has three axes. Imputation asks how much of the cell-type specific signal is recovered. Correction asks whether the model moves a track to another processing. Calibration asks whether the predicted ranges hold the observed counts as often as they claim. The rivals cannot correct, so their correction cells are a reference, not a skill.</p></aside>
+    </div>
+  </section>
+
+  <!-- 23 · BOARDS · (c) the two blind boards
+       job      state that the candidate's blind scores are pending, and which steps produce them
+       source   sources/longrun_DECISIONS.md (registration on hold; blind blend to be rebuilt); tools/t434/recipe.py lines 64-93; cruxvault/results/t434/BLIND_RISK_CHECKS.md section 1; cruxvault/results/t434/MAX_RECIPE_COMPARISON.md Terms
+       numbers  experiment, entry and measure counts and the pipeline constants, from DATA (quoted lines)
+       cut      the note -->
+  <section class="slide" data-stage="6" data-lvl="Boards">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Boards</span>(c) the two blind boards</div>
+      <h2>Both blind scores of the final recipe are pending; four steps produce them</h2>
+      <div class="pipe">
+        <div class="step"><div class="n">A</div><div class="t">The principal investigator registers the final recipe. The registration is on hold.</div></div><div class="psep">&rarr;</div>
+        <div class="step"><div class="n">B</div><div class="t">The twin model (trained on training plus validation libraries, three seeds) predicts the blind core values. The blind blend is rebuilt: mean-matched, model share <span data-k="share"></span>, refitted ridges.</div></div><div class="psep">&rarr;</div>
+        <div class="step"><div class="n">C</div><div class="t">The entry step renders each blind experiment at its board's processing. Nothing follows the rendering: the recipe has no shrinkage step.</div></div><div class="psep">&rarr;</div>
+        <div class="step"><div class="n">D</div><div class="t">The collect step ranks the entry among the published entries on <span data-k="n_measures_blind"></span> measures. This step writes the two final numbers.</div></div>
+      </div>
+      <div class="cards two">
+        <div class="card" style="--c:var(--blend)"><div class="rl">Blind board of the challenge year · pending</div><p><span data-k="n_blind"></span> experiments, <span data-k="n_blind_pub"></span> published entries. Rendering at each experiment's recorded processing, with the pipeline's tag cap of <span data-k="cap_blind_chip"></span> million tags for ChIP-seq and <span data-k="cap_blind_acc"></span> million for accessibility.</p></div>
+        <div class="card" style="--c:var(--blend)"><div class="rl">Corrected blind board · pending</div><p>The same experiments against the reprocessed official tracks. Rendering as single-end and deduplicated, at <span data-k="cor_chip"></span> million tags for ChIP-seq and <span data-k="cor_acc"></span> million for accessibility.</p></div>
+      </div>
+      <aside class="notes"><p>The blind set is looked at once, with the final recipe. The validation board does not test the rendering of deep paired-end libraries, which the blind board of the challenge year contains. The paired-end fold test, two slides on, was run for that reason.</p></aside>
+    </div>
+  </section>
+
+  <!-- 23b · DISCUSSION · the accessibility data bug (the most important slide of the deck)
+       job      say plainly that the data tables dropped most of the accessibility data, what was recovered, and what the recovery does NOT reach
+       source   sources/longrun_DECISIONS.md (the table counts, the recovery, the entry rule read from tools/onion_eval/evalset.py)
+       numbers  every count, from DATA (quoted lines)
+       cut      nothing -->
+  <section class="slide" data-stage="0,6" data-lvl="Data bug">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>a bug in the data tables, not in the recipe</div>
+      <h2>The tables silently dropped most of the accessibility data, so the model learned accessibility from about half the cells it had</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--sharp)"><div class="rl">What was lost</div><p>Of <span data-k="acc_train_any"></span> accessibility training experiments present in the tables in some form, only <span data-k="acc_train_prim"></span> have a primary processed view. Of <span data-k="acc_val_any"></span> validation experiments, only <span data-k="acc_val_prim"></span>. The rest exist only as single-end ablation rows, and the evaluation-set builder accepts only a primary view, so it never turns them into targets or into training rows.</p></div>
+        <div class="card" style="--c:var(--model)"><div class="rl">What was recovered</div><p><span data-k="acc_recovered"></span> of the <span data-k="acc_miss_train"></span> missing training experiments were sitting complete on disk and have been folded back in. The accessibility training pool goes from <span data-k="acc_train_prim"></span> experiments to <span data-k="acc_pool_new"></span>, and within the enzymatic accessibility assay (DNase-seq) from <span data-k="acc_enz_from"></span> to <span data-k="acc_enz_to"></span> qualifying training tracks. No new reads and no new alignment were needed.</p></div>
+        <div class="card" style="--c:var(--broad)"><div class="rl">What it means for every accessibility result</div><p>The model learned accessibility from roughly half the cells it had available. That explains weak accessibility better than anything in the recipe, so every accessibility number measured so far was tuned against a crippled input pool. A retrain on the fixed tables is approved and pending.</p></div>
+        <div class="card" style="--c:var(--avo)"><div class="rl">The limit: accessibility still does not enter the headline</div><p>To enter, an assay needs <span data-k="entry_val"></span> with pseudoreplicate halves from <span data-k="entry_cells"></span>. The rule judges the enzymatic and the transposase accessibility assays separately. The recovery takes the enzymatic assay from <span data-k="acc_val_prim"></span> qualifying validation track to <span data-k="acc_val_reached"></span>, not <span data-k="entry_val"></span>. So accessibility stays reported apart, and that changes only if one further experiment is built. Training was never the constraint.</p></div>
+      </div>
+      <aside class="notes"><p>This is the largest result of the week and it is not a modelling result. The table build wrote a false "not built" record for rows that were complete on disk; what wrote it is not known. The entry rule lives in the evaluation-set builder and is the challenge's own rule, not ours. Nothing on this slide says the headline has changed: it has not, and it will not until a third qualifying validation track exists.</p></aside>
+    </div>
+  </section>
+
+  <!-- 23c · DISCUSSION · peak height between runs: settled by the control retrain
+       job      say that training is deterministic at a fixed seed, so height does not drift between reruns; the reading rule now applies across seeds only
+       source   sources/longrun_STATE.md and sources/longrun_LOG.md (the control retrain); sources/longrun_DECISIONS.md (the narrowed rule); sources/heightshift_DIAGNOSIS.md (the three best slopes)
+       numbers  the three best slopes, from DATA (quoted lines)
+       cut      the note -->
+  <section class="slide" data-stage="1,5" data-lvl="How to read a number">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>how to read any squared error</div>
+      <h2>Training is deterministic at a fixed seed, so a height shift belongs to the arm that caused it</h2>
+      <div class="cards two">
+        <div class="card" style="--c:var(--model)"><div class="rl">What the control retrain settled</div><p>The unchanged model was trained again from scratch at the same seed, on a different machine. Its weights came out byte-identical to the stored first seed, and every scored statistic matched. There is therefore no run-to-run height drift. The taller peaks seen in three retrains this week are real effects of the arms that were tested, and each arm owes its own explanation.</p></div>
+        <div class="card" style="--c:var(--sharp)"><div class="rl">The reading rule, now narrower</div><p>A comparison <b>at the same seed</b> is read as trained, with no height correction: the two runs are identical by construction, so a height difference is the arm's doing and correcting it would delete the effect. A comparison <b>across seeds</b> still needs height matching, because the three stored baseline seeds differ in height: their best slopes are <span data-k="slope0"></span>, <span data-k="slope1"></span> and <span data-k="slope2"></span>.</p><p class="note">Best slope: the factor that would bring a predicted track to the height of the observed one. A slope of one means the height is right.</p></div>
+      </div>
+      <p class="note big">One verdict in this deck changed under the narrower rule. The coarse-scale loss was compared at the same seed, so its as-trained figures stand and the height-matched ones are withdrawn. Its peaks are <span data-k="cl_height_lo"></span> to <span data-k="cl_height_hi"></span> times taller than that same seed's, which under determinism the term alone can have caused; the next slide gives what that buys and what it costs.</p>
+      <aside class="notes"><p>The earlier worry was that the global height of a trained model wandered between runs, which would have made any one-run squared error unreadable. The control retrain killed that premise for same-seed work and left it standing across seeds. The deck says this plainly because the opposite claim was on this slide a day earlier.</p></aside>
+    </div>
+  </section>
+
+  <!-- 23d · DISCUSSION · the four tests the principal investigator ordered
+       job      one place for the four pre-final tests and their verdicts
+       source   the run-state register (each test's final row); cruxvault/results/t434/leads/coarse-loss/RESULT.md (every coarse-scale figure, with its experiment count and paired standard error)
+       numbers  each measured difference and its seed noise, from DATA (quoted lines)
+       cut      the paired-end card -->
+  <section class="slide" data-stage="1,4,5" data-lvl="Tests ordered">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>the four tests that were ordered before the recipe was closed</div>
+      <h2>Three tests changed nothing; the fourth confirmed the blend on paired-end libraries</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--dna)"><div class="rl">Sequence encoder redesign &middot; no value</div><p>A staged DNA encoder that pools to the bin size at its end moved the correlation by <span data-k="seq_corr"></span> against a seed noise of <span data-k="seq_noise"></span>, on one seed. No mark group gained. No recipe change.</p></div>
+        <div class="card" style="--c:var(--avo)"><div class="rl">Cross-cell statistics as model inputs &middot; no value</div><p>Mean plus standard deviation moved the correlation by <span data-k="xc_ms"></span> against a seed noise of <span data-k="xc_noise"></span>; median plus interquartile range by <span data-k="xc_mi"></span>. The neighbour-cell regression stays: either variant alone sits <span data-k="xc_below_lo"></span> to <span data-k="xc_below_hi"></span> below the unchanged model with the blend, and the blend adds <span data-k="xc_add_lo"></span> to <span data-k="xc_add_hi"></span> on top of either variant.</p></div>
+        <div class="card" style="--c:var(--broad)"><div class="rl">Coarse-scale loss &middot; a real trade, and still no recipe change</div><p>Read as trained at the same seed, a loss term on coarse bins gains <span data-k="cl_25"></span>, <span data-k="cl_1kb"></span> and <span data-k="cl_5kb"></span> in correlation on broad active marks at <span data-k="res"></span> base pairs, <span data-k="cl_kb1"></span> and <span data-k="cl_kb5"></span> (<span data-k="cl_n"></span> experiments, paired standard errors <span data-k="cl_se_lo"></span> to <span data-k="cl_se_hi"></span>). That is larger than the baseline's whole across-seed spread, at most <span data-k="cl_spread"></span>. It is paid for on <span data-k="cl_sharp_n"></span> sharp active experiments, whose six squared-error measures worsen by <span data-k="cl_mse_lo"></span> to <span data-k="cl_mse_hi"></span>. The cost is real: the term's peaks are <span data-k="cl_height_lo"></span> to <span data-k="cl_height_hi"></span> times taller than the same seed's, and under determinism nothing else can have caused that. The board ties either way, <span data-k="cl_board_arm"></span> against <span data-k="cl_board_base"></span>.</p><p class="note">About <span data-k="cl_rank_share"></span> per cent of the broad gain is rank ordering and <span data-k="cl_height_share"></span> per cent is peak height. The verdict is unchanged, now on a measured trade rather than an absent effect.</p></div>
+        <div class="card" style="--c:var(--blend)"><div class="rl">Paired-end fold &middot; the blend holds</div><p>A model trained with the non-single-end libraries left out tests the blend where the validation board cannot. Both blend forms help the correlation: the plain blend by <span data-k="pe_plain"></span> and the mean-matched blend by <span data-k="pe_mm"></span>, with a standard error of <span data-k="pe_se"></span> over <span data-k="pe_n_hist"></span> left-out histone libraries.</p></div>
+      </div>
+      <aside class="notes"><p>Each test was run once, on one seed, against the three stored baseline seeds, and each was closed rather than extended. The first two are negative results worth keeping in the write-up: they say the model already carries the information those inputs would have added.</p>
+      <p>The coarse-scale loss in full, all against the same seed. The headline squared error on sharp active marks is <span data-k="cl_sharp_mse"></span> with a paired standard error of <span data-k="cl_sharp_se"></span>, and the other five measures move with it: promoters <span data-k="cl_prom"></span>, gene bodies <span data-k="cl_gene"></span>, enhancers <span data-k="cl_enh"></span>, the top one per cent of observed bins <span data-k="cl_obs1"></span>, the top one per cent of predicted bins <span data-k="cl_pred1"></span>. On the projected board the seed it is compared with scores <span data-k="cl_board_seed0"></span>, the three-seed mean <span data-k="cl_board_base"></span> and the arm <span data-k="cl_board_arm"></span>, so there is no board gain under either reading.</p></aside>
+    </div>
+  </section>
+
+  <!-- 24 · DISCUSSION · what changed from the frozen recipe, and why (the only slide that names the frozen recipe)
+       job      one place for the differences between the candidate and the earlier frozen recipe
+       source   cruxvault/results/t434/recipe/recipe_v1.json; sources/longrun_DECISIONS.md and sources/longrun_LOG.md; sources/blendfix_RESULT.md sections 4 and 8; sources/diagnosis_RESULT.md section 13.1
+       numbers  the frozen share and ceiling count from the recipe file; the rest from quoted lines, through DATA
+       cut      the note -->
+  <section class="slide" data-stage="4,5" data-lvl="What changed">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>what changed from the frozen recipe, and why</div>
+      <h2>The final recipe differs from the earlier frozen recipe in six steps, and is a file of its own</h2>
+      <div class="cards six">
+        <div class="card" style="--c:var(--blend)"><div class="rl">Model share</div><p>From <span data-k="frozen_share"></span> to <span data-k="share"></span>. On left-out training libraries the best share was <span data-k="share_train_best"></span> and the curve was flat up to <span data-k="share_flat_hi"></span>; the rule written in advance kept <span data-k="share"></span>.</p></div>
+        <div class="card" style="--c:var(--blend)"><div class="rl">Form of the blend</div><p>From the plain blend to the mean-matched blend. The ridge core was too low: a median of <span data-k="ridge_low"></span> of the model's mean on single-end targets.</p></div>
+        <div class="card" style="--c:var(--avo)"><div class="rl">Ridges</div><p>Refitted without the one defective paired-end training library. That library was a ridge input and caused the loss of correlation on the paired-end validation experiment.</p></div>
+        <div class="card" style="--c:var(--model)"><div class="rl">Tag cap</div><p>The validation rendering used the full recorded depth. The official tracks were made from a capped number of reads, so deep libraries rendered too tall.</p></div>
+        <div class="card" style="--c:var(--broad)"><div class="rl">Shrinkage</div><p>Dropped entirely, after a step from validation-fitted to training-fitted factors. The slide after the validation board gives the argument and the cost.</p></div>
+        <div class="card" style="--c:var(--sharp)"><div class="rl">Other steps removed</div><p>The per-assay ceiling (<span data-k="frozen_ceils"></span> assays had one; the sweep was flat) and the calibrated distribution step (ruling: no calibration fitted on scored data).</p></div>
+      </div>
+      <p class="note big">The final recipe is version <span data-k="recipe_version"></span>, a new file beside the frozen version <span data-k="frozen_version"></span>, which could not be edited: the frozen version is named by the hash of its contents in the blind registration. The new file's own hash is <span data-src="literal"><span data-k="recipe_sha"></span></span>. It is not registered. Its list of fitted steps is empty, so the recipe fits nothing and reads no scored rendering: the rule that no step is fitted on target data holds by construction, not by care.</p>
+      <aside class="notes"><p>This is the only slide that names the frozen recipe. Every other slide describes the final recipe. The network, its training and the three seeds are the same in both. The pending retrain on the fixed tables changes the weights, not these six steps. The empty list of fitted steps is the sentence to carry into the Methods: earlier versions of the recipe carried fitted shrinkage factors and a fitted distribution step, and both are gone.</p></aside>
+    </div>
+  </section>
+
+  <!-- 25 · DISCUSSION · the three choices that are still open
+       job      the choices the principal investigator will make, each with what is measured and what it costs; no recommendation
+       source   sources/longrun_DECISIONS.md (the entry rule, the board costs, the one-target costing, the build range)
+       numbers  costs and target counts, from DATA (quoted lines)
+       cut      the note -->
+  <section class="slide" data-stage="4,5,6" data-lvl="Open choices">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>the recipe is closed; three choices around it are not</div>
+      <h2>Three choices are open, and the first two are coupled</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--avo)"><div class="rl">One &middot; build the accessibility experiment that was never built?</div><p>It is the third cell the entry rule needs. Without it the enzymatic accessibility assay reaches <span data-k="acc_val_reached"></span> qualifying validation tracks of the <span data-k="entry_val"></span> required, and accessibility stays reported apart. It is a validation experiment, so it adds no training data and leaves the pending retrain valid. Its cost is not yet known: a probe says whether the build is a <span data-k="build_lo"></span> CPU-hour job or a <span data-k="build_hi"></span> CPU-hour one.</p></div>
+        <div class="card" style="--c:var(--blend)"><div class="rl">Two &middot; run the genome-wide board in one pass, or stage it?</div><p>A full pass at every target costs about <span data-k="board_pass"></span> CPU-hours, against a headroom of <span data-k="board_headroom"></span> after the rebuild and the retrain, and the last pass spent a further <span data-k="board_retries"></span> on retries. Staging it means scoring <span data-k="board_targets_now"></span> targets now and adding the last one later for about <span data-k="one_target"></span> CPU-hours. That cheap addition holds only while the added experiment is a validation experiment, which changes no other target's inputs.</p></div>
+        <div class="card" style="--c:var(--sharp)"><div class="rl">Three &middot; what if accessibility stays one track short?</div><p>Either report accessibility apart from the headline, as it is reported today, or build the third cell and change the board definition. The choice cannot be made on the board itself: the entry rule is the challenge's, and meeting it by choosing which tracks to add would be choosing by looking at the score.</p></div>
+      </div>
+      <p class="note big">Fixed by rulings and not open: no step is fitted on a scored experiment, and no calibration is fitted on scored data. The recipe is now in the code and in a recipe file of its own, version <span data-k="recipe_version"></span>, and the deck will not build unless the two agree with these slides.</p>
+      <p class="note big">Settled this week and not a choice: the hyperparameter search's full-length run is a tie. It gained correlation in all four mark groups, but by <span data-k="hp_noise"></span> times the seed noise against a threshold of <span data-k="hp_thresh"></span> written before the run, so the setting is not adopted. The noise it was judged against is dominated by accessibility, which holds one validation experiment, carries a quarter of the score, and has a seed deviation of <span data-k="hp_acc_sd"></span>: that is why the noise is <span data-k="hp_noise_big"></span> rather than <span data-k="hp_noise_small"></span>. The data bug has been inflating the yardstick as well as weakening the predictions.</p>
+      <aside class="notes"><p>Choices one and two are one decision in practice: if the experiment is built, the board is better run once at the full target list; if it is not built, the board runs now and the question returns only if the training pool changes again. Choice three is a reporting decision and belongs to the principal investigator.</p></aside>
+    </div>
+  </section>
+
+  <!-- 26 · BACKUP · glossary
+       job      repeat the glosses of the deck in one place
+       source   the slides above
+       numbers  none
+       cut      any card -->
+  <section class="slide" data-stage="" data-lvl="Backup">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Backup</span>glossary</div>
+      <h2>Terms of this deck</h2>
+      <div class="cards">
+        <div class="card"><div class="rl">Model terms</div><p><b>Core value</b>: predicted read density of a bin relative to a uniform library. <b>Negative binomial</b>: a count distribution with a mean and a size. <b>FiLM</b>: a feature-wise scale and shift set by the covariates. <b>Covariate</b>: a recorded property of a library.</p></div>
+        <div class="card"><div class="rl">Path terms</div><p><b>Processing</b>: run type, depth, fragment length and deduplication of a library. <b>Rendering</b>: the formulas that turn a core value into a signal track at a processing. <b>Tag cap</b>: the largest number of reads that the pipeline kept. <b>Best slope</b>: the factor that would bring a predicted track to the height of the observed one. <b>Shrinkage factor</b>: multiplied the deviation of a track from its mean; the step is no longer in the recipe.</p></div>
+        <div class="card"><div class="rl">Board terms</div><p><b>Board mean</b>: the capped combined rank of an entry, averaged over experiments; lower is better. <b>Mean-matched blend</b>: the ridge core is scaled to the mean of the model core before the blend. <b>Model share</b>: the weight of the model in the log-space blend. <b>Fold model</b>: a model trained with some training libraries left out. <b>Primary processed view</b>: the processed form of an experiment that the evaluation-set builder accepts as a target or a training row.</p></div>
+      </div>
+      <aside class="notes"><p>This slide repeats the short definitions that the slides give at first use. The file beside the deck lists the source of every number by slide.</p></aside>
+    </div>
+  </section>
+
+</div>
+
+<div class="foot">miniCANDI · architecture and scoring path · final recipe, not yet registered</div>
+<div class="nav"><button id="prev" aria-label="previous">&larr;</button><button id="next" aria-label="next">&rarr;</button></div>
+<div class="count"><span id="cur"></span> / <span id="tot"></span></div>
+
+<script>
+/* Every measured number below comes from DATA, which build_deck.py embeds. DATA.t holds the
+   numerals of the prose; DATA.a is arch.json (the built model and the code constants); DATA.num,
+   DATA.gw and DATA.icc hold the board numbers. Track shapes in the animations are schematic and
+   are labelled so; formulas are the ones of the code. */
+const DATA = {"t":{"acc_enz_from":"16","acc_enz_to":"30","acc_miss_train":"18","acc_pool_new":"34","acc_recovered":"14","acc_train_any":"38","acc_train_prim":"20","acc_val_any":"3","acc_val_prim":"1","acc_val_reached":"2","assays":"35","batch":"8","board_headroom":"405","board_pass":"1,689","board_retries":"452","board_targets_now":"44","build_hi":"2,688","build_lo":"240","cap_blind_acc":"100","cap_blind_chip":"60","cap_fac_hi":"0.63","cap_fac_lo":"0.40","cap_se":"30","cap_se_at":"42","cap_se_n":"57","cl_1kb":"+0.0233","cl_25":"+0.0192","cl_5kb":"+0.0218","cl_board_arm":"0.279","cl_board_base":"0.280","cl_board_seed0":"0.272","cl_enh":"+46.1%","cl_gene":"+35.7%","cl_height_hi":"1.35","cl_height_lo":"1.34","cl_height_share":"57","cl_kb1":"1 kb","cl_kb5":"5 kb","cl_mse_hi":"+46%","cl_mse_lo":"+34%","cl_n":"13","cl_obs1":"+33.4%","cl_pred1":"+38.0%","cl_prom":"+39.8%","cl_rank_share":"43","cl_se_hi":"0.0072","cl_se_lo":"0.0047","cl_sharp_mse":"+36.7%","cl_sharp_n":"12","cl_sharp_se":"11.2%","cl_spread":"0.0148","clip":"1","context_bins":"1,024","cor_acc":"50","cor_chip":"30","entry_cells":"3 cells","entry_val":"3 validation tracks","frozen_ceils":"3","frozen_share":"0.625","frozen_version":"1","gw_cand":"0.24148","gw_diff":"-0.013","gw_gap_cand":"-0.03630","gw_gap_none":"-0.07759","gw_none":"0.20889","gw_rep_cand":"0.27639","gw_rep_none":"0.30972","gw_se":"0.012","hp_acc_sd":"0.1054","hp_noise":"1.0730","hp_noise_big":"0.0209","hp_noise_small":"0.0027","hp_thresh":"2","icc_headline":"11","icc_pos":"1","icc_regions":"256","icc_rows":"10","icc_targets":"41","icc_trails":"2","lr":"0.001","lr_floor":"10%","n_blind":"51","n_blind_pub":"25","n_entries":"11","n_exp":"45","n_measures_blind":"9","n_measures_val":"8","n_refit":"11","n_seeds":"3","n_val_pred":"43","noise":"0.005","one_target":"46","params":"993,615","pe_mm":"+0.049","pe_n_hist":"9","pe_plain":"+0.042","pe_se":"0.018","pearson_batches":"64","recipe_sha":"ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f","recipe_version":"2","rep_n":"6","rep_se":"0.42","res":"25","rho_hi":"0.74","rho_lo":"0.34","ridge_low":"0.85","scale_hi":"2.32","scale_lo":"0.72","scale_med":"1.17","seq_corr":"-0.0022","seq_noise":"0.0052","share":"0.25","share_flat_hi":"0.5","share_train_best":"0.375","shr_corr":"2.3872137794311854e-08","shr_rankloss":"2.04651","shr_spear":"7.06287108000192e-08","slope0":"1.008","slope1":"0.771","slope2":"0.929","steps":"20,000","tie":"0.02","warmup":"1,000","wd":"0.01","width":"25","window_kb":"25.6","windows_seen":"160,000","xc_add_hi":"+0.044","xc_add_lo":"+0.035","xc_below_hi":"0.043","xc_below_lo":"0.039","xc_mi":"-0.0082","xc_ms":"-0.0045","xc_noise":"0.0027"},"a":{"params_total":993615,"width":25,"chans":[25,50,50,100,100],"n_levels":4,"blocks":[{"name":"Per-track input path","params":8533,"modules":["track_in","track_emb_in","avg_in","mask","stem"]},{"name":"Input covariate embedding and FiLM","params":62000,"modules":["in_inj"]},{"name":"Count tower (encoder)","params":116600,"modules":["count_tower"]},{"name":"DNA stem and tower (encoder)","params":119377,"modules":["dna","dna_tower"]},{"name":"Bottleneck: fusion and transformer","params":182300,"modules":["fuse","attn"]},{"name":"Decoder: upsampling and convolutions","params":351575,"modules":["up","dec1","dec2"]},{"name":"Skip steering by output covariates","params":83588,"modules":["steer"]},{"name":"Output covariate embedding and FiLM","params":65120,"modules":["out_inj"]},{"name":"Per-track head","params":4522,"modules":["to_head","track_emb_out","head_skip","head_mlp","nb"]}],"shapes":{"transform":["B",1024,36],"track_in":["B",1024,36,8],"in_inj":["B",1024,36,8],"mask":["B",1024,36,8],"avg_in":["B",1024,36,8],"stem":["B",25,1024],"count_tower.blocks.0":["B",25,1024],"count_tower.down.0":["B",50,512],"count_tower.blocks.1":["B",50,512],"count_tower.down.1":["B",50,256],"count_tower.blocks.2":["B",50,256],"count_tower.down.2":["B",100,128],"count_tower.blocks.3":["B",100,128],"count_tower.down.3":["B",100,64],"dna.conv1":["B",32,25600],"dna.pool":["B",32,1024],"dna.conv2":["B",25,1024],"dna_tower.blocks.0":["B",25,1024],"dna_tower.down.0":["B",50,512],"dna_tower.blocks.1":["B",50,512],"dna_tower.down.1":["B",50,256],"dna_tower.blocks.2":["B",50,256],"dna_tower.down.2":["B",100,128],"dna_tower.blocks.3":["B",100,128],"dna_tower.down.3":["B",100,64],"fuse":["B",100,64],"attn":["B",64,100],"up.3":["B",100,128],"dec1.3":["B",100,128],"dec2.3":["B",100,128],"up.2":["B",50,256],"dec1.2":["B",50,256],"dec2.2":["B",50,256],"up.1":["B",50,512],"dec1.1":["B",50,512],"dec2.1":["B",50,512],"up.0":["B",25,1024],"dec1.0":["B",25,1024],"dec2.0":["B",25,1024],"to_head":["B",1024,32],"head_skip":["B",1024,36,32],"out_inj":["B",1024,36,32],"head_mlp":["B",1024,36,32],"nb.lin":["B",1024,36,2]},"out_shapes":{"n":["B",1024,36],"mu":["B",1024,36],"core":["B",1024,36],"n_core":["B",1024,36]},"in_shapes":{"x_counts":["B",1024,36],"x_avail":["B",36],"x_bin_mask":["B",1024,36],"x_dna":["B",25600],"c_in":["B",36,11],"c_out":["B",36,11],"y_counts":["B",1024,36],"y_avail":["B",36],"y_kind":["B",36],"avg":["B",1024,36]},"const":{"tracks":36,"assays":35,"res_bp":25,"context_bins":1024,"context_bp":25600,"k_meta":11,"n_numeric":5,"n_categorical":6,"meta_columns":["log2_depth","run_type_pe","read_length","dedup_on","mapq_threshold","pipeline_id","pipeline_version_id","lab_id","platform_id","antibody_id","donor_id"],"d_track":8,"d_head":32,"d_cov":32,"n_heads":4,"n_attn_layers":2,"attn_ff":200,"attn_d":100,"attn_norm_first":true,"stride":16,"conv_kernel":5,"gn_groups":[1,2,2,4],"down_kernel":2,"dna_kernel":15,"dna_channels":32,"dna_pool":25,"cat_table_rows":1024,"d_cat":8,"cov_feat":53,"cov_hidden":64,"film_hidden":64,"stem_in":324,"head_skip_in":41,"nb_n0":2.0,"pearson_clip":30.0,"ref_log2_depth":24.0,"mu_clamp":[0.0001,1000000.0],"n_clamp":[0.001,10000.0],"mask_prob_range":[0.2,0.8],"same_view_prob":0.5,"bin_mask_frac":0.25,"train_halves":"pairs","lr":0.001,"batch_size":8,"windows_seen":160000,"steps":20000,"weight_decay":0.01,"grad_clip":1.0,"warmup_steps":1000,"lr_floor":0.1,"pearson_batches":64,"count_transform":"pearson","mm_ref_extsize":150.0,"mm_dist":"gamma","mm_size_rule":"moment","covariate_injection":"film","mask_mode":"token","dna":"own","skip_source":"both","average_input":true,"control_input":true,"predict_control":true,"nodedup_base_view":["DNase-seq"]},"tracks":["ATAC-seq","DNase-seq","H2AFZ","H2AK5ac","H2AK9ac","H2BK120ac","H2BK12ac","H2BK15ac","H2BK20ac","H2BK5ac","H3F3A","H3K14ac","H3K18ac","H3K23ac","H3K23me2","H3K27ac","H3K27me3","H3K36me3","H3K4ac","H3K4me1","H3K4me2","H3K4me3","H3K56ac","H3K79me1","H3K79me2","H3K9ac","H3K9me1","H3K9me2","H3K9me3","H3T11ph","H4K12ac","H4K20me1","H4K5ac","H4K8ac","H4K91ac","chipseq-control"],"pipeline":{"g_bp":2700000000.0,"stride_bins":512,"ridge":{"common_depth":10000000.0,"win":21,"n_nearest":5,"n_fit":5,"n_sample":400000,"alpha":1.0,"sim_chrom":"chr21","full_groups":["same_cell","average","nearest"]},"acc_d":150.0,"mark_groups":{"H3K4me3":"sharp active","H3K27ac":"sharp active","H3K4me2":"sharp active","H3K9ac":"sharp active","H3K4me1":"broad active","H3K36me3":"broad active","H3K79me2":"broad active","H3K79me1":"broad active","H4K20me1":"broad active","H3K27me3":"repressive","H3K9me3":"repressive","DNase-seq":"accessibility","ATAC-seq":"accessibility"}}},"num":{"share":0.25,"factors":{"sharp active":0.617,"broad active":0.49,"repressive":0.341,"accessibility":0.74},"cap_se":30,"cap_pe_tags":60,"cap_acc":50,"cap_blind":{"chip":60,"dnase":100,"atac":100},"cap_corrected":{"chip":30,"dnase":50,"atac":50},"blind_acc_window":73.0,"n_exp":45,"n_entries":11,"n_measures_val":8,"n_measures_blind":9,"n_blind":51,"n_blind_pub":25,"noise":0.005,"icc_pos":1,"icc_rows":10,"icc_rivals":4,"icc_regions":256,"icc_targets":41},"gw":[{"label":"Model alone, uniform tag cap, shrinkage","kind":"model","board":0.27741,"rank":2,"rival":0.26407,"rival_name":"Avocado"},{"label":"Model alone, uniform tag cap, no shrinkage","kind":"model","board":0.26222,"rank":1,"rival":0.275,"rival_name":"Avocado"},{"label":"Plain blend, run-type tag cap, shrinkage","kind":"plain","board":0.25463,"rank":1,"rival":0.27185,"rival_name":"Avocado"},{"label":"The same recipe with the shrinkage step kept","kind":"with","board":0.24148,"rank":1,"rival":0.27778,"rival_name":"Avocado"},{"label":"Final recipe: mean-matched blend, run-type tag cap, no shrinkage","kind":"cand","board":0.20889,"rank":1,"rival":0.28648,"rival_name":"Avocado"}],"icc":[{"name":"specific variance recovered above noise","axis":"imputation","dir":"higher","ours":0.46299289180809233,"floor":0.0478283216690871,"dec":4,"rival":0.5185016645223782,"rival_name":"eDICE","verdict":"trails","by_construction":false},{"name":"specific correlation","axis":"imputation","dir":"higher","ours":0.3771824700709423,"floor":0.01062920554493072,"dec":4,"rival":0.4075525212639322,"rival_name":"eDICE","verdict":"trails","by_construction":false},{"name":"count CRPS","axis":"imputation","dir":"lower","ours":1.1413886960058635,"floor":0.044602861208391985,"dec":4,"rival":1.293544151164487,"rival_name":"ChromImpute","verdict":"leads","by_construction":false,"split":[1.128410123955926,0.012978572049937449],"rival_split":[1.182417743134417,0.11112640803007008]},{"name":"count CRPS skill against the position average","axis":"imputation","dir":"higher","ours":0.31969032208724957,"floor":0.0446028612083921,"dec":4,"rival":0.16679341310184687,"rival_name":"ChromImpute","verdict":"leads","by_construction":false},{"name":"correction gap closed over depth-only scaling, never-trained pairs","axis":"correction","dir":"higher","ours":3.1977667605751545,"floor":0.11472183725210068,"dec":4,"rival":0.0,"rival_name":"Average","verdict":"leads","by_construction":true},{"name":"correction CRPS","axis":"correction","dir":"lower","ours":0.7882880319052492,"floor":0.014442017019176292,"dec":4,"rival":1.0250817293267158,"rival_name":"Average","verdict":"leads","by_construction":true,"split":[0.772848416168,0.015439615737249168],"rival_split":[1.012443138750289,0.0126385905764268]},{"name":"gap closed on read-subset pairs","axis":"correction","dir":"higher","ours":1.7126050484142339,"floor":0.03746166849701791,"dec":4,"rival":0.0,"rival_name":"Average","verdict":"leads","by_construction":true},{"name":"absolute log2 error of the depth law, never-trained pairs","axis":"correction","dir":"lower","ours":0.13538621069212714,"floor":0.034071307604285846,"dec":4,"rival":null,"rival_name":"","verdict":"no rival counts","by_construction":true},{"name":"PIT deviation, pooled","axis":"calibration","dir":"lower","ours":0.026351534651242094,"floor":0.020701853418360658,"dec":4,"rival":0.04647455136564988,"rival_name":"Average","verdict":"tie","by_construction":false},{"name":"PIT deviation, worst stratum","axis":"calibration","dir":"lower","ours":0.085389887027582,"floor":0.008041737302185227,"dec":4,"rival":0.10285076889058488,"rival_name":"Average","verdict":"leads","by_construction":false},{"name":"predicted over replicate variance (ideal: at least 1)","axis":"calibration","dir":"ge1","ours":2.546570490356952,"floor":0.6431459916424115,"dec":3,"rival":5.99252624239672,"rival_name":"Average","verdict":"tie","by_construction":false}]};
+document.querySelectorAll('[data-k]').forEach(e=>{
+  const v=DATA.t[e.dataset.k]; e.textContent=(v===undefined)?'??':v;
+});
+const A=DATA.a, K=A.const, SH=A.shapes, P=A.pipeline, NUM=DATA.num;
+
+/* ---------- svg helpers ---------- */
+const C={model:'#2f6fb3',ridge:'#e07b1a',blend:'#7a4ea3',dna:'#2a9d8f',cov:'#b5462e',ink:'#1a1a1a',
+  mut:'#6f6b64',faint:'#a6a29a',hair:'#dedad3',paper:'#faf9f7',soft:'#f1efea'};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=n=>Number(n).toLocaleString('en-US');
+const shp=s=>'['+s.map(x=>typeof x==='number'?fmt(x):x).join(', ')+']';
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(p,a,b)=>cl((p-a)/(b-a));
+const ease=x=>x*x*(3-2*x);
+const lerp=(a,b,x)=>a+(b-a)*x;
+function T(x,y,s,o={}){return `<text x="${x}" y="${y}" font-size="${o.fs||16}" font-weight="${o.w||400}" fill="${o.f||C.ink}" text-anchor="${o.a||'start'}" opacity="${o.o===undefined?1:o.o}"${o.mono?' font-family="ui-monospace,Menlo,monospace"':''}>${esc(s)}</text>`;}
+function R(x,y,w,h,o={}){return `<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${o.r===undefined?7:o.r}" fill="${o.f||'#fff'}" stroke="${o.s||C.hair}" stroke-width="${o.sw===undefined?1.3:o.sw}" opacity="${o.o===undefined?1:o.o}"${o.d?` stroke-dasharray="${o.d}"`:''}/>`;}
+function L(x1,y1,x2,y2,o={}){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.s||C.faint}" stroke-width="${o.sw||1.6}" opacity="${o.o===undefined?1:o.o}"${o.d?` stroke-dasharray="${o.d}"`:''}${o.arrow?` marker-end="url(#ah${o.arrow===true?'':o.arrow})"`:''}/>`;}
+function Pth(d,o={}){return `<path d="${d}" fill="${o.f||'none'}" stroke="${o.s||'none'}" stroke-width="${o.sw||2}" opacity="${o.o===undefined?1:o.o}"${o.d?` stroke-dasharray="${o.d}"`:''}${o.arrow?` marker-end="url(#ah${o.arrow===true?'':o.arrow})"`:''} stroke-linejoin="round"/>`;}
+function wrapText(x,y,s,maxChars,o={}){ // simple word wrap; returns svg and line count through o.n
+  const words=String(s).split(' '); let line='', lines=[];
+  words.forEach(w=>{ if((line+' '+w).trim().length>maxChars&&line.trim()){lines.push(line.trim()); line=w;} else line+=' '+w; });
+  if(line.trim()) lines.push(line.trim());
+  const lh=o.lh||(o.fs||16)*1.28;
+  if(o.count) o.count.n=lines.length;
+  return lines.map((ln,i)=>T(x,y+i*lh,ln,o)).join('');
+}
+function SVG(w,h,body){
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" role="img">${body}</svg>`;
+}
+/* one always-visible set of markers and the hatch pattern: a definition inside a hidden slide would render hidden */
+(()=>{const mk=(id,col)=>`<marker id="ah${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`;
+  document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${mk('',C.faint)}${mk('m',C.model)}${mk('r',C.ridge)}${mk('b',C.blend)}${mk('c',C.cov)}${mk('d',C.dna)}<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#efedea"/><line x1="0" y1="0" x2="0" y2="7" stroke="#bdb8b0" stroke-width="2.4"/></pattern></defs></svg>`);})();
+function box(x,y,w,h,title,sub,col,o={}){
+  let s=R(x,y,w,h,{s:o.hot?col:C.hair,sw:o.hot?2.6:1.3,f:o.fill||'#fff',o:o.o});
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="5" rx="2.5" fill="${col}" opacity="${o.o===undefined?1:o.o}"/>`;
+  s+=T(x+w/2,y+(sub?27:h/2+6),title,{a:'middle',w:600,fs:o.fs||16,o:o.o});
+  if(sub) s+=wrapText(x+w/2,y+48,sub,o.wc||Math.floor(w/7.6),{a:'middle',fs:o.sfs||13.5,f:C.mut,o:o.o});
+  return s;
+}
+/* seeded schematic data */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function schemTrack(seed,n,peaks,base,noise){
+  const r=rng(seed), v=new Array(n).fill(0).map(()=>base*(1+noise*(r()-0.5)));
+  peaks.forEach(([c,h,w])=>{for(let i=0;i<n;i++){v[i]+=h*Math.exp(-0.5*((i-c*n)/(w*n))**2);}});
+  return v;
+}
+function area(v,x,y,w,h,vmax){ // filled step area, baseline at y+h
+  const n=v.length, bw=w/n; let d=`M${x},${y+h}`;
+  v.forEach((val,i)=>{const yy=y+h-cl(val/vmax)*h; d+=` L${(x+i*bw).toFixed(1)},${yy.toFixed(1)} L${(x+(i+1)*bw).toFixed(1)},${yy.toFixed(1)}`;});
+  return d+` L${x+w},${y+h} Z`;
+}
+function outline(v,x,y,w,h,vmax){
+  const n=v.length, bw=w/n; let d='';
+  v.forEach((val,i)=>{const yy=y+h-cl(val/vmax)*h; d+=`${i?' L':'M'}${(x+i*bw).toFixed(1)},${yy.toFixed(1)} L${(x+(i+1)*bw).toFixed(1)},${yy.toFixed(1)}`;});
+  return d;
+}
+/* log-gamma, negative binomial pmf, Poisson upper tail (as -log10 p) */
+function lgamma(z){const g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<0.5) return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z);
+  z-=1; let x=c[0]; for(let i=1;i<g+2;i++) x+=c[i]/(z+i); const t=z+g+0.5;
+  return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x);}
+function nbPmf(k,mu,n){return Math.exp(lgamma(k+n)-lgamma(n)-lgamma(k+1)+n*Math.log(n/(n+mu))+k*Math.log(mu/(n+mu)));}
+function neglog10p(mu,lam){ // -log10 P(Poisson(lam) > floor(mu)), the plug-in score of the recipe
+  const obs=Math.floor(mu); let m=-Infinity, terms=[];
+  for(let k=obs+1;k<obs+260;k++){const lt=k*Math.log(lam)-lam-lgamma(k+1); terms.push(lt); if(lt>m) m=lt; if(lt<m-40) break;}
+  let s=0; terms.forEach(lt=>s+=Math.exp(lt-m));
+  return Math.max(0,-(m+Math.log(s))/Math.LN10);
+}
+function keptShare(lam,n){lam=Math.max(lam,1e-12); return (1-Math.pow(1+lam/n,-n))/lam;}
+function renderCounts(v,n,tags,d,single){ // tools/t434/recipe.py `counts` (the removal depth equals the tags here)
+  let mu0=v*tags*d/P.g_bp; if(single){mu0*=keptShare(mu0/(2*d),n);} return mu0;}
+
+/* ---------- static figures ---------- */
+const DRAW={};
+const STAGES=['Inputs','Network','Core value','Seed mean','Cross-cell blend','Rendering','Boards'];
+
+DRAW.overview=()=>{
+  const W=1200,H=430; let s='';
+  const cols=[C.dna,C.model,C.model,C.model,C.blend,C.blend];
+  const subs=['read counts of the visible assays, DNA sequence, cross-cell average, covariates',
+    `one U-Net, ${fmt(A.params_total)} parameters, trained on masked tracks`,
+    'read density relative to a uniform library, plus a size; no depth, no run type',
+    `bin-by-bin mean of ${DATA.t.n_seeds||3} trained seeds`,
+    `ridge regression on other cell types, scaled to the model's mean, model share ${NUM.share}`,
+    'at each experiment\'s recorded processing, with the run-type tag cap, to a -log10 p track'];
+  const bw=178,gap=18,x0=14,y0=14,bh=172;
+  STAGES.slice(0,6).forEach((n,i)=>{const x=x0+i*(bw+gap);
+    s+=box(x,y0,bw,bh,n,subs[i],cols[i],{fs:16,sfs:13,wc:22});
+    if(i<5) s+=L(x+bw+2,y0+bh/2,x+bw+gap-2,y0+bh/2,{arrow:true});});
+  s+=T(x0+bw+gap+bw/2,y0+bh+20,'the only trained part',{a:'middle',fs:13.5,f:C.model,w:600});
+  s+=T(x0+4*(bw+gap),y0+bh+20,'fixed formulas, or fits on training libraries only',{fs:13.5,f:C.blend,w:600});
+  s+=T(14,y0+bh+44,'There is no step after the rendering: the shrinkage step was dropped.',{fs:13.5,f:C.mut});
+  const by=300,bbw=262,bbh=104, names=['Challenge validation board','Blind board of the challenge year','Corrected blind board','Imputation-correction-calibration board'];
+  const bsub=[`${NUM.n_exp} experiments, ${NUM.n_entries} entries; rendered tracks`,`${NUM.n_blind} blind experiments; rendered tracks; pending`,'the same experiments, reprocessed official tracks; pending',`count distributions on ${NUM.icc_regions} regions`];
+  names.forEach((n,i)=>{const x=40+i*(bbw+24); s+=box(x,by,bbw,bbh,n,bsub[i],i<3?C.blend:C.model,{fs:15,sfs:13.5,wc:32,fill:C.soft});});
+  const sx=x0+5*(bw+gap)+bw/2, mx=x0+3*(bw+gap)+bw/2;
+  s+=Pth(`M${sx},${y0+bh+4} V${by-46} H${40+bbw/2} V${by-4}`,{s:C.blend,sw:2,arrow:'b'});
+  [1,2].forEach(i=>s+=L(40+i*(bbw+24)+bbw/2,by-44,40+i*(bbw+24)+bbw/2,by-4,{s:C.blend,sw:2,arrow:'b'}));
+  s+=Pth(`M${mx},${y0+bh+4} V${by-64} H${40+3*(bbw+24)+bbw/2+40} V${by-4}`,{s:C.model,sw:2,d:'6 4',arrow:'m'});
+  s+=T(mx+10,by-72,'count distributions of the seed mean: no blend, no rendering',{fs:13.5,f:C.model});
+  s+=T(40+bbw/2+12,by-28,'rendered -log10 p tracks',{fs:13.5,f:C.blend});
+  return SVG(W,H,s);
+};
+
+DRAW.inputs=()=>{
+  const W=1200,H=400; let s=''; const I=A.in_shapes;
+  const cards=[['Read counts',shp(I.x_counts),'integer counts per bin and track; zero where a track is missing or a bin is hidden',C.model],
+   ['Track availability',shp(I.x_avail),'true when the track is given as input',C.model],
+   ['Bin mask',shp(I.x_bin_mask),'true where a bin of a given track is hidden from the input',C.model],
+   ['DNA sequence',shp(I.x_dna),`one code per base: ${K.res_bp} bases for each bin`,C.dna],
+   ['Cross-cell average',shp(I.avg),'mean rate of the same track over the other training cell types; the window\'s own cell type is left out',C.dna],
+   ['Input covariates',shp(I.c_in),'how each given library was made',C.cov],
+   ['Output covariates (the request)',shp(I.c_out),'the processing at which each prediction is wanted',C.cov]];
+  const cw=278,ch=118;
+  cards.forEach((c,i)=>{const col=i%4,row=Math.floor(i/4); const x=14+col*(cw+20), y=10+row*(ch+16);
+    s+=R(x,y,cw,ch,{}); s+=`<rect x="${x}" y="${y}" width="5" height="${ch}" rx="2.5" fill="${c[3]}"/>`;
+    s+=T(x+18,y+26,c[0],{w:600,fs:16.5}); s+=T(x+18,y+50,c[1],{fs:15.5,f:c[3],w:600,mono:true});
+    s+=wrapText(x+18,y+73,c[2],36,{fs:13.5,f:C.mut});});
+  const x=14+3*(cw+20), y=10+ch+16; s+=R(x,y,cw,ch,{f:C.soft});
+  s+=T(x+14,y+24,`${K.k_meta} covariate columns per library`,{w:600,fs:15});
+  s+=wrapText(x+14,y+46,`${K.n_numeric} numeric: log2 depth, paired-end flag, read length, deduplication flag, mapping-quality threshold.`,40,{fs:12,f:C.mut,lh:14.5});
+  s+=wrapText(x+14,y+88,`${K.n_categorical} categorical: pipeline, pipeline version, lab, platform, antibody, donor.`,40,{fs:12,f:C.mut,lh:14.5});
+  s+=T(14,H-96,`B = windows in a batch (${K.batch_size} in training) · ${fmt(K.context_bins)} bins · ${K.tracks} tracks = ${K.assays} assays + the ChIP-seq control`,{fs:15,f:C.mut});
+  // a mini strip that shows the three roles of a track
+  const sy=H-72; const roles=[['given as input',C.model,'#fff'],['hidden bins (bin mask)',C.model,'url(#hatch)'],['missing or masked: no input',C.faint,'url(#hatch)']];
+  roles.forEach((r,i)=>{const xx=14+i*330; s+=R(xx,sy,60,22,{f:r[2],s:r[1],r:3}); if(i<2) s+=`<path d="${area(schemTrack(5+i,24,[[0.4,8,0.08]],1,0.8),xx,sy,i?30:60,22,10)}" fill="${C.model}" opacity="0.85"/>`; s+=T(xx+70,sy+16,r[0],{fs:14,f:C.mut});});
+  return SVG(W,H,s);
+};
+
+DRAW.task=()=>{
+  const W=1200,H=380; let s=''; const pr=K.mask_prob_range;
+  const kinds=[['Imputation','The whole track is masked. The model predicts it from the other tracks.','every bin',0],
+    ['Correction','Another view of the same track is the input, for example another depth. The model moves it to the requested processing.','every bin',1],
+    ['Same-view reconstruction',`The same view is the input, with ${100*K.bin_mask_frac}% of its bins hidden.`,'the hidden bins only',2]];
+  const cw=376;
+  kinds.forEach((k,i)=>{const x=14+i*(cw+22); s+=R(x,8,cw,290,{});
+    s+=`<rect x="${x}" y="8" width="${cw}" height="5" rx="2.5" fill="${C.model}"/>`;
+    s+=T(x+16,40,k[0],{w:600,fs:18}); s+=wrapText(x+16,64,k[1],46,{fs:13.5,f:C.mut});
+    const tx=x+16, tw=cw-32, v=schemTrack(11,48,[[0.3,9,0.05],[0.68,5,0.09]],1,0.7), v2=v.map((a,j)=>a*(0.45+0.1*Math.sin(j)));
+    s+=T(tx,134,'input',{fs:13,f:C.faint,w:600}); s+=R(tx,140,tw,40,{r:3,f:i===0?'url(#hatch)':'#fff'});
+    if(i===1) s+=`<path d="${area(v2,tx,140,tw,40,11)}" fill="${C.model}" opacity="0.55"/>`;
+    if(i===2){ s+=`<path d="${area(v,tx,140,tw,40,11)}" fill="${C.model}" opacity="0.85"/>`;
+      [[0.12,0.1],[0.3,0.07],[0.55,0.12],[0.82,0.06]].forEach(([a,b])=>s+=R(tx+a*tw,140,b*tw,40,{f:'url(#hatch)',s:'none',r:0})); }
+    if(i===0) s+=T(tx+tw/2,165,'missing token',{a:'middle',fs:13,f:C.mut});
+    s+=T(tx,208,'target and loss mask',{fs:13,f:C.faint,w:600}); s+=R(tx,214,tw,40,{r:3});
+    s+=`<path d="${area(v,tx,214,tw,40,11)}" fill="${C.model}" opacity="0.85"/>`;
+    if(i===2){[[0.12,0.1],[0.3,0.07],[0.55,0.12],[0.82,0.06]].forEach(([a,b])=>s+=R(tx+a*tw,212,b*tw,44,{f:'none',s:C.cov,sw:2.4,r:2}));}
+    else s+=R(tx,212,tw,44,{f:'none',s:C.cov,sw:2.4,r:3});
+    s+=T(tx,280,'loss on '+k[2],{fs:14.5,f:C.cov,w:600});});
+  s+=wrapText(14,326,`Per training window: one cell type; each of its tracks is masked whole with a probability drawn between ${pr[0]} and ${pr[1]}. For every other track, the input view and the target view are the same view with probability ${K.same_view_prob}. Red frames mark the bins that enter the loss.`,150,{fs:15,f:C.mut});
+  return SVG(W,H,s);
+};
+
+/* the U-shaped block diagram; `hot` highlights one block, `shapes` prints tensor shapes in place of parameters */
+const UG=(()=>{ // geometry
+  const lev=[0,1,2,3].map(i=>({y:56+i*82}));
+  return {enc:{x:262,w:158}, dec:{x:742,w:158}, lev, bh:52, inp:{x:14,y:56,w:196,h:134}, head:{x:952,y:56,w:234,h:134},
+          bot:{x:486,y:392,w:228,h:62}};
+})();
+function drawU(o={}){
+  const W=1200,H=470; let s=''; const g=UG, B=Object.fromEntries(A.blocks.map(b=>[b.name,b.params]));
+  const hot=o.hot||'', par=n=>fmt(B[n])+' parameters';
+  // skips with FiLM marks
+  g.lev.forEach((l,i)=>{const y=l.y+g.bh/2, on=o.skips===undefined?1:o.skips;
+    s+=L(g.enc.x+g.enc.w+14,y,g.dec.x-4,y,{s:C.faint,d:'5 4',arrow:true,o:0.35+0.65*on});
+    s+=`<rect x="${(g.enc.x+g.enc.w+g.dec.x)/2-9}" y="${y-9}" width="18" height="18" transform="rotate(45 ${(g.enc.x+g.enc.w+g.dec.x)/2} ${y})" fill="#fff" stroke="${C.cov}" stroke-width="2" opacity="${0.35+0.65*on}"/>`;});
+  s+=T((g.enc.x+g.enc.w+g.dec.x)/2,g.lev[0].y+g.bh/2-14,'skips, steered by the output covariates',{a:'middle',fs:13.5,f:C.cov});
+  // input path
+  s+=box(g.inp.x,g.inp.y,g.inp.w,g.inp.h,'Per-track input path',o.shapes?'':'embed each track, apply mask tokens, add the average, fuse tracks',C.model,{hot:hot==='inp',wc:24});
+  s+=T(g.inp.x+g.inp.w/2,g.inp.y+g.inp.h-12,o.shapes?shp(SH.stem):par('Per-track input path'),{a:'middle',fs:13,f:C.model,w:600,mono:!!o.shapes});
+  s+=L(g.inp.x+g.inp.w+2,g.lev[0].y+g.bh/2,g.enc.x-4,g.lev[0].y+g.bh/2,{arrow:true});
+  // encoder levels (count tower in front, DNA tower behind)
+  g.lev.forEach((l,i)=>{
+    s+=R(g.enc.x+14,l.y-10,g.enc.w,g.bh,{s:hot==='dna'?C.dna:C.dna,sw:hot==='dna'?2.6:1.3,f:'#eef7f5'});
+    s+=box(g.enc.x,l.y,g.enc.w,g.bh,`Encoder level ${i+1}`,'',C.model,{hot:hot==='enc'+i,fs:14.5});
+    s+=T(g.enc.x+g.enc.w/2,l.y+g.bh-9,shp(SH['count_tower.blocks.'+i]),{a:'middle',fs:12.5,f:C.model,w:600,mono:true});
+    if(i<3) s+=L(g.enc.x+g.enc.w/2,l.y+g.bh+2,g.enc.x+g.enc.w/2,g.lev[i+1].y-12,{arrow:true});
+    s+=box(g.dec.x,l.y,g.dec.w,g.bh,`Decoder level ${i+1}`,'',C.model,{hot:hot==='dec'+i,fs:14.5});
+    s+=T(g.dec.x+g.dec.w/2,l.y+g.bh-9,shp(SH['dec2.'+i]),{a:'middle',fs:12.5,f:C.model,w:600,mono:true});
+    if(i<3) s+=L(g.dec.x+g.dec.w/2,g.lev[i+1].y-2,g.dec.x+g.dec.w/2,l.y+g.bh+4,{arrow:true});
+  });
+  s+=T(g.inp.x,g.lev[3].y+30,'DNA tower: teal, behind the',{fs:13,f:C.dna,w:600})+T(g.inp.x,g.lev[3].y+47,'count tower, own weights',{fs:13,f:C.dna,w:600});
+  s+=T(g.enc.x,g.lev[0].y-18,o.shapes?'count tower':`count tower ${fmt(B['Count tower (encoder)'])} · DNA tower ${fmt(B['DNA stem and tower (encoder)'])}`,{fs:13,f:C.mut});
+  s+=T(g.dec.x+g.dec.w,g.lev[0].y-18,o.shapes?'decoder':`decoder ${fmt(B['Decoder: upsampling and convolutions'])} · skip steering ${fmt(B['Skip steering by output covariates'])}`,{fs:13,f:C.mut,a:'end'});
+  // bottleneck
+  s+=Pth(`M${g.enc.x+g.enc.w/2},${g.lev[3].y+g.bh+2} V${g.bot.y+g.bot.h/2} H${g.bot.x-4}`,{s:C.faint,sw:1.6,arrow:true});
+  s+=Pth(`M${g.bot.x+g.bot.w+2},${g.bot.y+g.bot.h/2} H${g.dec.x+g.dec.w/2} V${g.lev[3].y+g.bh+4}`,{s:C.faint,sw:1.6,arrow:true});
+  s+=box(g.bot.x,g.bot.y,g.bot.w,g.bot.h,'Bottleneck',`fusion, then ${K.n_attn_layers} transformer layers`,C.blend,{hot:hot==='bot',fs:15,sfs:13});
+  s+=T(g.bot.x+g.bot.w/2,g.bot.y-8,o.shapes?shp(SH.attn)+'  (positions, width)':par('Bottleneck: fusion and transformer'),{a:'middle',fs:13,f:C.blend,w:600,mono:!!o.shapes});
+  // head
+  s+=L(g.dec.x+g.dec.w+2,g.lev[0].y+g.bh/2,g.head.x-4,g.lev[0].y+g.bh/2,{arrow:true});
+  s+=box(g.head.x,g.head.y,g.head.w,g.head.h,'Per-track head',o.shapes?'':'one small head for all tracks: mean and size of a negative binomial per bin',C.model,{hot:hot==='head',wc:28});
+  s+=T(g.head.x+g.head.w/2,g.head.y+g.head.h-12,o.shapes?shp(A.out_shapes.mu):par('Per-track head'),{a:'middle',fs:13,f:C.model,w:600,mono:!!o.shapes});
+  // covariates
+  s+=R(g.inp.x,g.inp.y+g.inp.h+34,g.inp.w,58,{s:C.cov,f:'#fbf1ee'}); s+=T(g.inp.x+g.inp.w/2,g.inp.y+g.inp.h+58,'Input covariates',{a:'middle',w:600,fs:14.5,f:C.cov});
+  s+=T(g.inp.x+g.inp.w/2,g.inp.y+g.inp.h+78,o.shapes?shp(A.in_shapes.c_in):fmt(B['Input covariate embedding and FiLM'])+' parameters',{a:'middle',fs:12.5,f:C.cov,mono:!!o.shapes});
+  s+=L(g.inp.x+g.inp.w/2,g.inp.y+g.inp.h+32,g.inp.x+g.inp.w/2,g.inp.y+g.inp.h+3,{s:C.cov,arrow:'c'});
+  s+=R(g.head.x,g.head.y+g.head.h+34,g.head.w,58,{s:C.cov,f:'#fbf1ee'}); s+=T(g.head.x+g.head.w/2,g.head.y+g.head.h+58,'Output covariates (the request)',{a:'middle',w:600,fs:14.5,f:C.cov});
+  s+=T(g.head.x+g.head.w/2,g.head.y+g.head.h+78,o.shapes?shp(A.in_shapes.c_out):fmt(B['Output covariate embedding and FiLM'])+' parameters',{a:'middle',fs:12.5,f:C.cov,mono:!!o.shapes});
+  s+=L(g.head.x+g.head.w/2,g.head.y+g.head.h+32,g.head.x+g.head.w/2,g.head.y+g.head.h+3,{s:C.cov,arrow:'c'});
+  s+=Pth(`M${g.head.x+12},${g.head.y+g.head.h+94} V${g.lev[3].y+g.bh+16} H${(g.enc.x+g.enc.w+g.dec.x)/2} V${g.lev[3].y+g.bh/2+16}`,{s:C.cov,sw:1.6,d:'4 4',arrow:'c'});
+  s+=T(g.head.x+26,g.head.y+g.head.h+122,'outputs: mean, size, core value',{fs:13.5,f:C.mut});
+  s+=T(g.head.x+26,g.head.y+g.head.h+140,shp(A.out_shapes.core)+' each',{fs:12.5,f:C.mut,mono:true});
+  return {W,H,s};
+}
+DRAW.unet=()=>{const u=drawU(); return SVG(u.W,u.H,u.s);};
+
+DRAW.head=()=>{
+  const W=1200,H=400; let s='';
+  const b=[['Head features',shp(SH.head_mlp),'one vector per bin and track',C.model],
+    ['Linear layer',shp(SH['nb.lin']),'two numbers per bin and track, plus a bias per track: η and log n',C.model],
+    ['Mean and size','μ_net, n','μ_net = pos(s·ℓ + η·√(s·ℓ + (s·ℓ)²/r));  n = '+K.nb_n0+'·exp(·), kept in ['+K.n_clamp[0]+', '+fmt(K.n_clamp[1])+']',C.model],
+    ['Core value','v = μ0·G / (T·d)','μ0 = μ_net·d / '+K.mm_ref_extsize+';  T = tags of the request, d = fragment length, G = '+(P.g_bp/1e9)+' billion bases',C.blend],
+    ['Rendered distribution','NB(μ, n) of the observed track','single-end, deduplicated: μ = μ0·K(λ, n), K = (1 − (1 + λ/n)^(−n)) / λ, λ = μ0·(N_d/T) / (2d); otherwise μ = μ0',C.blend]];
+  const bw=222,gap=20,bh=250;
+  b.forEach((c,i)=>{const x=10+i*(bw+gap); s+=R(x,16,bw,bh,{}); s+=`<rect x="${x}" y="16" width="${bw}" height="5" rx="2.5" fill="${c[3]}"/>`;
+    s+=T(x+bw/2,48,c[0],{a:'middle',w:600,fs:17}); s+=wrapText(x+bw/2,76,c[1],24,{a:'middle',fs:14.5,f:c[3],w:600,mono:true});
+    s+=wrapText(x+14,128,c[2],29,{fs:13.5,f:C.mut,lh:19});
+    if(i<4) s+=L(x+bw+2,16+bh/2,x+bw+gap-2,16+bh/2,{arrow:true});});
+  s+=T(10+2*(bw+gap),292,'trained network ends here',{fs:14,f:C.model,w:600});
+  s+=T(10+3*(bw+gap),292,'fixed formulas of the measurement: no trained parameter',{fs:14,f:C.blend,w:600});
+  s+=wrapText(10,326,`s = depth / 2^${K.ref_log2_depth} is the size factor of the requested depth. ℓ and r are the mean rate and the size of each track, measured on training batches. pos() is a smooth positive floor. N_d is the number of reads that the library's deduplication kept. K is the share of reads that survive single-end deduplication when the rate varies as a gamma distribution of shape n.`,150,{fs:14.5,f:C.mut});
+  return SVG(W,H,s);
+};
+
+/* a vertical stack of layers with the tensor shape after each layer */
+function stack(x,y,w,title,rows,col){
+  let s=T(x,y,title,{w:600,fs:16.5,f:col}); let yy=y+12;
+  rows.forEach((r,i)=>{const cnt={n:1}; const tx=wrapText(x+12,yy+21,r[0],Math.floor((w-(r[1]?150:24))/6.5),{fs:13.5,count:cnt});
+    const h=14+cnt.n*17.5; s+=R(x,yy,w,h,{f:r[2]?C.soft:'#fff'}); s+=tx;
+    if(r[1]) s+=T(x+w-10,yy+21,r[1],{a:'end',fs:12.5,f:col,w:600,mono:true});
+    if(i<rows.length-1) s+=L(x+22,yy+h,x+22,yy+h+8,{s:C.faint,sw:1.4});
+    yy+=h+8;});
+  return s;
+}
+DRAW.l3input=()=>{
+  const W=1200,H=420;
+  const rows=[[`Pearson residual of each count y: z = (y − s·ℓ) / √(s·ℓ + (s·ℓ)²/r), clipped at ±${K.pearson_clip}; s = input depth / 2^${K.ref_log2_depth}`,shp(SH.transform)],
+   [`Linear 1→${K.d_track}, GELU, Linear ${K.d_track}→${K.d_track}, applied to each bin of each track alone`,shp(SH.track_in)],
+   [`+ learned track embedding (${K.tracks} × ${K.d_track})`,''],
+   ['FiLM by the input covariates of the track: γ·h + β',shp(SH.in_inj)],
+   ['Mask: a hidden bin becomes the learned hidden token; a missing track becomes the learned missing token',shp(SH.mask)],
+   [`+ Linear 1→${K.d_track} of log(1 + cross-cell average), on every track, masked or not`,shp(SH.avg_in)],
+   ['Append the visible flag (1 = this bin of this track was given)',`[B, ${fmt(K.context_bins)}, ${K.tracks}, ${K.d_track+1}]`],
+   [`Fuse the tracks: ${K.tracks} × ${K.d_track+1} = ${K.stem_in} channels, convolution of kernel 1, ${K.stem_in}→${A.chans[0]}`,shp(SH.stem),1]];
+  let s=stack(14,24,760,'From counts to one feature sequence',rows,C.model);
+  s+=R(800,36,386,300,{f:C.soft}); s+=T(818,64,'Why a residual on the input',{w:600,fs:16});
+  s+=wrapText(818,90,`A count depends on the depth of its library. The residual subtracts the count that a flat track would give at that depth and divides by its standard deviation, so tracks of different depth look alike to the network.`,46,{fs:13.5,f:C.mut});
+  s+=T(818,200,'Per-track statistics',{w:600,fs:16});
+  s+=wrapText(818,226,`ℓ (mean count per bin at the reference depth) and r (size) are fixed numbers per track. They are measured once on ${K.pearson_batches} training batches before training starts.`,46,{fs:13.5,f:C.mut});
+  return SVG(W,H,s);
+};
+DRAW.l3cov=()=>{
+  const W=1200,H=420; const sk=[0,1,2,3].map(i=>2*A.chans[i]);
+  const emb=[[`${K.n_numeric} numeric columns, standardized with fixed constants`,`${K.n_numeric}`],
+    [`${K.n_categorical} categorical columns, one lookup table each (${fmt(K.cat_table_rows)} rows × ${K.d_cat})`,`${K.n_categorical} × ${K.d_cat}`],
+    [`Concatenate (${K.cov_feat} features); Linear ${K.cov_feat}→${K.cov_hidden}, GELU, Linear ${K.cov_hidden}→${K.d_cov}`,`[…, ${K.d_cov}]`,1]];
+  const film=[[`Small network: Linear ${K.d_cov}→${K.film_hidden}, ReLU, Linear ${K.film_hidden}→${K.film_hidden}, ReLU, Linear ${K.film_hidden}→2d`,'γ, β'],
+    ['Last layer starts with zero weights and the bias γ = 1, β = 0, so every FiLM starts as the identity','',1]];
+  let s=stack(14,24,560,'Covariate embedding (one for each side)',emb,C.cov);
+  s+=stack(14,236,560,'FiLM generator (one for each place)',film,C.cov);
+  const sites=[['1 · Input features','from the input covariates of each track',`d = ${K.d_track}, per track`],
+    ['2 · Every skip connection','from the mean output embedding over the requested tracks of the window',`d = ${sk.join(', ')} (count skip + DNA skip), per window`],
+    ['3 · Head features','from the output covariates of each track',`d = ${K.d_head}, per track`]];
+  s+=T(612,24,'Three places where FiLM acts',{w:600,fs:16.5,f:C.cov});
+  sites.forEach((c,i)=>{const y=36+i*92; s+=R(612,y,574,80,{}); s+=`<rect x="612" y="${y}" width="5" height="80" rx="2.5" fill="${C.cov}"/>`;
+    s+=T(630,y+26,c[0],{w:600,fs:15.5}); s+=T(630,y+48,c[1],{fs:13.5,f:C.mut}); s+=T(630,y+68,c[2],{fs:13,f:C.cov,mono:true});});
+  s+=R(612,314,574,98,{f:C.soft}); s+=T(630,338,'Depth as a plain number',{w:600,fs:15.5});
+  s+=wrapText(630,359,'The input depth sets the size factor of the Pearson residual. The requested depth sets the size factor of the output mean. So a track can be asked for at any depth.',78,{fs:13.5,f:C.mut});
+  return SVG(W,H,s);
+};
+DRAW.l3towers=()=>{
+  const W=1200,H=430; const ch=A.chans;
+  const tower=[0,1,2,3].map(i=>[`Level ${i+1}: residual block (Conv kernel ${K.conv_kernel}, ${ch[i]}→${ch[i]}; GroupNorm, ${K.gn_groups[i]} group${K.gn_groups[i]>1?'s':''}; GELU; add input), then Conv kernel ${K.down_kernel}, stride ${K.down_kernel}, ${ch[i]}→${ch[i+1]}`,shp(SH['count_tower.down.'+i])]);
+  const dna=[[`One-hot bases (4 channels); Conv kernel ${K.dna_kernel}, 4→${K.dna_channels}; GELU`,shp(SH['dna.conv1'])],
+    [`Average pool over ${K.dna_pool} bases (one value per bin); Conv kernel 1, ${K.dna_channels}→${ch[0]}`,shp(SH['dna.conv2'])],
+    ['A tower of the same four levels, with its own weights',shp(SH['dna_tower.down.3']),1]];
+  const bot=[[`Concatenate the two tower outputs (${2*ch[4]} channels); Conv kernel 1, ${2*ch[4]}→${ch[4]}`,shp(SH.fuse)],
+    ['+ fixed sinusoidal position code',''],
+    [`${K.n_attn_layers} transformer encoder layers: normalization first, ${K.n_heads} attention heads, width ${K.attn_d}, feed-forward ${K.attn_ff}, GELU`,shp(SH.attn),1]];
+  let s=stack(14,24,590,`Count tower (input ${shp(SH.stem)})`,tower,C.model);
+  s+=stack(626,24,560,'DNA stem and tower',dna,C.dna);
+  s+=stack(626,222,560,`Bottleneck (${SH.attn[1]} positions, one for each ${K.stride} bins)`,bot,C.blend);
+  s+=T(14,392,`Each level keeps one skip output for the decoder, taken after its residual block. Padding keeps the length; only the strided convolution halves it.`,{fs:14,f:C.mut});
+  return SVG(W,H,s);
+};
+DRAW.l3decoder=()=>{
+  const W=1200,H=430; const ch=A.chans;
+  const dec=[3,2,1,0].map(i=>[`Level ${i+1}: transposed Conv kernel ${K.down_kernel}, stride ${K.down_kernel}, ${ch[i+1]}→${ch[i]}; concatenate the steered skips (${2*ch[i]} channels); block ${3*ch[i]}→${ch[i]}; residual block ${ch[i]}→${ch[i]}`,shp(SH['dec2.'+i])]);
+  const head=[[`Linear ${ch[0]}→${K.d_head} on each bin, copied to all ${K.tracks} tracks, + track embedding (${K.tracks} × ${K.d_head})`,shp(SH.to_head)],
+    [`Head skip: concatenate the track's own masked input features (${K.d_track+1}); Linear ${K.head_skip_in}→${K.d_head}`,shp(SH.head_skip)],
+    ['FiLM by the output covariates of the track',shp(SH.out_inj)],
+    [`GELU, Linear ${K.d_head}→${K.d_head}, GELU`,shp(SH.head_mlp)],
+    [`Linear ${K.d_head}→2 (zero at the start) + bias per track: η and log n`,shp(SH['nb.lin'])],
+    ['Mean by the inverse of the Pearson residual at the requested depth; size by the exponential',shp(A.out_shapes.mu),1]];
+  let s=stack(14,24,590,`Decoder (input ${shp(SH.attn)})`,dec,C.model);
+  s+=stack(626,24,560,'Per-track head (shared by all tracks)',head,C.model);
+  s+=T(14,400,'Each block is Conv kernel '+K.conv_kernel+', GroupNorm, GELU, as in the encoder.',{fs:14,f:C.mut});
+  return SVG(W,H,s);
+};
+DRAW.params=()=>{
+  const W=960,H=400; let s=''; const bl=A.blocks, mx=Math.max(...bl.map(b=>b.params)), x0=372, bw=W-x0-150;
+  const col=n=>/DNA/.test(n)?C.dna:/covariate/i.test(n)?C.cov:/Bottleneck/.test(n)?C.blend:C.model;
+  bl.forEach((b,i)=>{const y=14+i*41; s+=T(x0-12,y+20,b.name,{a:'end',fs:15});
+    const w=Math.max(3,b.params/mx*bw); s+=`<path d="M${x0},${y+3} h${w-4} a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h${-(w-4)} z" fill="${col(b.name)}"><title>${esc(b.name)}: ${fmt(b.params)} parameters</title></path>`;
+    s+=T(x0+w+8,y+20,`${fmt(b.params)}  (${(100*b.params/A.params_total).toFixed(1)}%)`,{fs:14.5,f:C.mut});});
+  s+=L(x0,10,x0,14+bl.length*41,{s:C.hair});
+  s+=T(x0,H-8,`trained parameters per block; total ${fmt(A.params_total)}`,{fs:14,f:C.mut});
+  return SVG(W,H,s);
+};
+DRAW.seedmean=()=>{
+  const W=1200,H=380; let s=''; const L0=K.context_bins, st=P.stride_bins;
+  s+=T(14,24,`(a) One chromosome is tiled by windows of ${fmt(L0)} bins that start every ${st} bins; each window keeps its center ${st} bins`,{fs:15,w:600});
+  s+=R(14,40,1172,12,{f:C.soft,r:3});
+  for(let k=0;k<6;k++){const x=14+k*150, y=62+(k%2)*26; s+=R(x,y,300,18,{r:3,s:C.model,f:'#fff'}); s+=R(x+75,y,150,18,{r:0,s:'none',f:C.model,o:0.8});}
+  s+=T(1090,76,'kept center',{fs:13,f:C.model,w:600}); s+=T(1090,94,'in blue',{fs:13,f:C.model});
+  s+=T(14,150,'(b) Three seeds give three core tracks; the stored prediction is their mean, bin by bin (schematic data)',{fs:15,w:600});
+  const pk=[[0.22,16,0.02],[0.5,7,0.05],[0.78,11,0.025]], tr=[21,22,23].map((sd,i)=>schemTrack(sd,150,pk.map(p=>[p[0],p[1]*(0.7+0.3*i),p[2]]),1,1.2));
+  const mean=tr[0].map((_,j)=>(tr[0][j]+tr[1][j]+tr[2][j])/3);
+  tr.forEach((v,i)=>{const y=164+i*44; s+=`<path d="${area(v,110,y,640,38,22)}" fill="${C.model}" opacity="0.4"/>`; s+=T(14,y+26,`seed ${i}`,{fs:14,f:C.mut});});
+  s+=L(770,230,820,230,{arrow:'m',s:C.model,sw:2}); s+=T(795,220,'mean',{a:'middle',fs:13,f:C.model,w:600});
+  s+=R(832,164,354,132,{f:'#fff'}); s+=`<path d="${area(mean,838,170,342,120,22)}" fill="${C.model}"/>`;
+  s+=T(832,318,'three-seed mean of the core value',{fs:14.5,w:600}); s+=T(832,338,'the size is also averaged across seeds',{fs:13.5,f:C.mut});
+  s+=T(14,322,'stored per target: core value, size, and for ChIP-seq the predicted control core',{fs:14,f:C.mut});
+  return SVG(W,H,s);
+};
+DRAW.ridge=()=>{
+  const W=1200,H=390; let s=''; const r=P.ridge;
+  const f=[['Same cell type',`every other training assay of the target cell type, at the bin, and its mean over ${r.win} bins`,C.model],
+    ['Cross-cell average',`the average of the target assay over the other training cell types`,C.dna],
+    ['Nearest cell types',`the target assay in the ${r.n_nearest} most similar training cell types, in order, and their mean`,C.ridge]];
+  s+=T(14,24,'Features at each bin: log(1 + counts at '+(r.common_depth/1e6)+' million reads)',{fs:15,w:600});
+  f.forEach((c,i)=>{const y=38+i*98; s+=R(14,y,400,86,{}); s+=`<rect x="14" y="${y}" width="5" height="86" rx="2.5" fill="${c[2]}"/>`;
+    s+=T(32,y+26,c[0],{w:600,fs:16}); s+=wrapText(32,y+48,c[1],52,{fs:13.5,f:C.mut});
+    s+=L(418,y+43,486,170,{arrow:true});});
+  s+=box(490,96,300,150,'Ridge regression',`fitted on up to ${r.n_fit} training cell types that have the target assay; ${fmt(r.n_sample)} sampled bins; penalty ${r.alpha}; the prediction is the mean of these fits`,C.ridge,{wc:36});
+  s+=L(794,170,860,170,{arrow:'r',s:C.ridge,sw:2});
+  s+=box(864,96,322,150,'Ridge core',`predicted counts of the target assay in the target cell type, divided by depth and fragment length to give a core value`,C.ridge,{wc:38});
+  s+=wrapText(490,286,`Similarity of two cell types: the mean Pearson correlation of their shared assays on one chromosome. The fit is in log space, so the predicted level is biased low; the mean match of the next slide corrects the level.`,92,{fs:14.5,f:C.mut});
+  s+=T(14,358,'Reads training tracks only: the target experiment and every validation or blind track are refused by the code.',{fs:14.5,f:C.mut});
+  return SVG(W,H,s);
+};
+DRAW.matrix=()=>{
+  const W=1200,H=420; let s=''; const cols=['Challenge validation board','Blind board of the challenge year','Corrected blind board','Imputation-correction-calibration board'];
+  const cb=NUM.cap_blind, cc=NUM.cap_corrected;
+  const rows=[['Model',['three seeds, training libraries','three seeds, training + validation libraries','three seeds, training + validation libraries','three seeds, training libraries'],null],
+    ['Three-seed mean',[1,1,1,1],['of core values','of core values','of core values','of count distributions']],
+    ['Cross-cell blend',[1,1,1,0],['mean-matched, share '+NUM.share,'the same','the same','not defined on counts']],
+    ['Rendering',[1,1,1,0],[`recorded processing; cap ${NUM.cap_se} million reads, ${NUM.cap_se} million pairs if paired-end, ${NUM.cap_acc} million for accessibility`,`recorded processing; cap ${cb.chip} million tags for ChIP-seq, ${cb.atac} million for accessibility`,`single-end, deduplicated; ${cc.chip} million tags for ChIP-seq, ${cc.atac} million for accessibility`,'none: counts are scored']],
+    ['Scored',[`${NUM.n_exp} experiments, ${NUM.n_entries} entries, ${NUM.n_measures_val} measures`,`${NUM.n_blind} experiments, ${NUM.n_blind_pub} published entries, ${NUM.n_measures_blind} measures`,`${NUM.n_blind} experiments, ${NUM.n_blind_pub} published entries, ${NUM.n_measures_blind} measures`,`${NUM.icc_regions} regions, ${DATA.icc.length} headline measures`],null],
+    ['Final recipe\'s score',['first of '+NUM.n_entries,'pending','pending','composite rank '+NUM.icc_pos],null]];
+  const x0=176,cw=252,rh=[42,40,40,72,42,38]; let y=46;
+  const mid=(x,yy,h,str,wc,o)=>{const c={n:1}; wrapText(0,0,str,wc,{count:c}); return wrapText(x,yy+h/2+4.5-(c.n-1)*7.5,str,wc,o);};
+  cols.forEach((c,i)=>{s+=wrapText(x0+i*cw+cw/2-10,16,c,26,{a:'middle',w:600,fs:14.5,lh:17,f:i<3?C.blend:C.model});});
+  rows.forEach((r,ri)=>{ s+=L(10,y,W-10,y,{s:C.hair,sw:1}); s+=T(14,y+rh[ri]/2+5,r[0],{w:600,fs:15});
+    r[1].forEach((v,i)=>{const cx=x0+i*cw; const col=i<3?C.blend:C.model;
+      if(typeof v==='number'){ s+=`<circle cx="${cx+16}" cy="${y+rh[ri]/2}" r="8" fill="${v===1?col:v===2?'#fff':'#fff'}" stroke="${v?col:C.faint}" stroke-width="2.2"/>`;
+        if(v===2) s+=`<path d="M${cx+16},${y+rh[ri]/2-8} a8,8 0 0 1 0,16 z" fill="${col}"/>`;
+        s+=mid(cx+32,y,rh[ri],r[2][i],32,{fs:12.5,f:v?C.ink:C.faint,lh:15});}
+      else s+=mid(cx+8,y,rh[ri],v,34,{fs:13,f:/pending/.test(v)?C.cov:C.mut,w:ri===5?600:400,lh:15});});
+    y+=rh[ri];});
+  s+=L(10,y,W-10,y,{s:C.hair,sw:1});
+  s+=`<circle cx="24" cy="${y+22}" r="7" fill="${C.blend}"/>`+T(38,y+27,'applies',{fs:13,f:C.mut})+`<circle cx="124" cy="${y+22}" r="7" fill="#fff" stroke="${C.faint}" stroke-width="2"/>`+T(138,y+27,'does not apply',{fs:13,f:C.mut})+T(300,y+27,'The shrinkage step was dropped, so it has no row.',{fs:13,f:C.mut});
+  return SVG(W,H,s);
+};
+DRAW.gw=()=>{
+  const W=1200,H=330; let s=''; const g=DATA.gw, x0=560, xm=0.32, bw=W-x0-120, sx=v=>x0+v/xm*bw;
+  [0,0.1,0.2,0.3].forEach(v=>{s+=L(sx(v),14,sx(v),14+g.length*50,{s:C.hair,sw:1}); s+=T(sx(v),14+g.length*50+18,v.toFixed(1),{a:'middle',fs:13.5,f:C.faint});});
+  g.forEach((r,i)=>{const y=20+i*50, col=r.kind==='model'?C.model:C.blend, w=sx(r.board)-x0;
+    s+=wrapText(x0-12,y+(r.label.length>44?12:21),r.label,46,{a:'end',fs:14.5,w:r.kind==='cand'?600:400,lh:17});
+    s+=`<path d="M${x0},${y+4} h${w-4} a4,4 0 0 1 4,4 v18 a4,4 0 0 1 -4,4 h${-(w-4)} z" fill="${col}" opacity="${r.kind==='plain'?0.55:1}"><title>${esc(r.label)}: board mean ${r.board.toFixed(4)}, rank ${r.rank} of ${NUM.n_entries}; best rival ${r.rival.toFixed(4)}</title></path>`;
+    s+=L(sx(r.rival),y-1,sx(r.rival),y+35,{s:C.ridge,sw:4});
+    const lx=Math.max(sx(r.board),sx(r.rival))+10;
+    s+=T(lx,y+16,r.board.toFixed(4)+` · rank ${r.rank}`,{fs:14.5,w:600}); s+=T(lx,y+33,`best rival ${r.rival.toFixed(4)}`,{fs:12.5,f:C.mut});});
+  const ly=H-22; s+=R(14,ly-13,16,16,{f:C.model,s:'none',r:3})+T(36,ly,'model alone',{fs:13.5,f:C.mut})+R(140,ly-13,16,16,{f:C.blend,s:'none',r:3})+T(162,ly,'blend of model and ridge (bold label: the final recipe)',{fs:13.5,f:C.mut})+L(520,ly-14,520,ly+4,{s:C.ridge,sw:4})+T(530,ly,`best rival on the same board (${g[0].rival_name})`,{fs:13.5,f:C.mut});
+  s+=T(W-14,ly,'board mean, lower is better',{a:'end',fs:13.5,f:C.mut});
+  return SVG(W,H,s);
+};
+DRAW.icc=()=>{
+  const W=1200,H=420; let s=''; const X=[14,580,826,1030,1106];
+  ['Headline measure','Three-seed mean (ours)','Best rival','2 × seed SD','Standing'].forEach((h,i)=>s+=T(X[i],18,h,{fs:12.5,f:C.faint,w:600}));
+  let y=28, axis='';
+  const f=(v,d)=>v===null?'':v.toFixed(d>3?3:d);
+  DATA.icc.forEach(r=>{
+    if(r.axis!==axis){axis=r.axis; s+=R(10,y,W-20,20,{f:C.soft,s:'none',r:3}); s+=T(14,y+15,axis.toUpperCase()+(axis==='correction'?' · a rival cannot correct: its cell is the depth-only reference':''),{fs:12,w:600,f:C.mut}); y+=24;}
+    const two=!!r.split, h=two?40:26;
+    s+=T(X[0],y+17,r.name+(r.dir==='lower'?'  (lower is better)':r.dir==='higher'?'  (higher is better)':''),{fs:13.5});
+    s+=T(X[1],y+17,f(r.ours,r.dec),{fs:14,w:600,f:C.model});
+    if(two) s+=T(X[1],y+33,`${r.split[0].toFixed(3)} oracle-scaled + ${r.split[1].toFixed(3)} scale error`,{fs:11.5,f:C.mut});
+    if(r.rival!==null){ s+=T(X[2],y+17,f(r.rival,r.dec)+'  '+r.rival_name,{fs:14,f:C.ridge.replace('e07b1a','b35f0c')});
+      if(two&&r.rival_split) s+=T(X[2],y+33,`${r.rival_split[0].toFixed(3)} + ${r.rival_split[1].toFixed(3)}`,{fs:11.5,f:C.mut}); }
+    else s+=T(X[2],y+17,'no rival counts on this measure',{fs:12.5,f:C.faint});
+    s+=T(X[3],y+17,r.floor.toFixed(3),{fs:13,f:C.mut});
+    const vc={leads:C.model,trails:C.cov,tie:C.mut}[r.verdict]||C.faint;
+    s+=T(X[4],y+17,(r.verdict==='leads'?'▲ leads':r.verdict==='trails'?'▼ trails':r.verdict==='tie'?'= tie':'not compared'),{fs:13.5,w:600,f:vc});
+    y+=h; s+=L(10,y-4,W-10,y-4,{s:C.hair,sw:0.8});
+  });
+  return SVG(W,H,s);
+};
+
+/* ---------- animations: steps, a caption per step, Play / Pause / Step, last frame = static fallback ---------- */
+const ANIM={};
+ANIM.input={steps:[
+  `A window of ${fmt(K.context_bins)} bins of ${K.res_bp} bp (${K.context_bp/1000} kb) is drawn from one chromosome of one cell type.`,
+  `The read counts of each assay stack into a matrix of bins by tracks: ${fmt(K.context_bins)} × ${K.tracks}.`,
+  `Tracks that the cell type lacks, and tracks masked for training, give no input. On a visible track, ${100*K.bin_mask_frac}% of the bins can be hidden.`,
+  'Three more inputs join: the DNA sequence, the cross-cell average of every track, and the covariates of each library.'],
+ draw(p){
+  const W=1200,H=440; let s='';
+  const names=['DNase-seq','ATAC-seq','H3K4me3','H3K27ac','H3K4me1','H3K36me3','H3K27me3','H3K9me3','ChIP-seq control'];
+  const pk=[[[0.2,10,0.02],[0.62,7,0.02]],[[0.2,8,0.02],[0.62,6,0.02],[0.85,3,0.02]],[[0.2,14,0.015],[0.62,4,0.015]],[[0.21,9,0.03],[0.6,8,0.04]],[[0.25,4,0.08],[0.6,5,0.09]],[[0.42,4,0.12]],[[0.8,3.5,0.09]],[[0.9,3,0.06]],[]];
+  const miss=[1,5,7], binm=[3];
+  // genome and sliding window
+  const a=ease(seg(p,0,1)); s+=T(14,22,'one chromosome of one cell type',{fs:13.5,f:C.mut}); s+=R(14,30,1172,12,{f:C.soft,r:6});
+  const wx=lerp(-40,640,a); s+=R(wx,24,46,24,{s:C.cov,sw:2.6,f:'none',r:4}); s+=T(wx+23,64,`${K.context_bp/1000} kb window`,{a:'middle',fs:13,f:C.cov,w:600,o:a});
+  const x0=190,tw=560,y0=84,rh=30;
+  if(p>0.85){ s+=Pth(`M${wx},${48} L${x0},${y0-4} M${wx+46},${48} L${x0+tw},${y0-4}`,{s:C.cov,sw:1,o:0.5*seg(p,0.85,1.1),d:'4 4'}); }
+  names.forEach((n,i)=>{
+    const b=ease(seg(p,1+i*0.08,1.3+i*0.08)); if(b<=0) return; const y=y0+i*rh;
+    const m=miss.includes(i)?ease(seg(p,2,2.6)):0, hid=binm.includes(i)?ease(seg(p,2.3,3)):0;
+    s+=T(x0-10,y+18,n,{a:'end',fs:13.5,o:b,f:m>0.5?C.faint:C.ink}); s+=R(x0,y+2,tw,rh-6,{r:3,o:b});
+    const v=schemTrack(40+i,96,pk[i],1,1.1);
+    s+=`<path d="${area(v,x0,y+2,tw*b,rh-6,15)}" fill="${C.model}" opacity="${0.85*b*(1-m)}"/>`;
+    if(m>0){ s+=R(x0,y+2,tw,rh-6,{r:3,f:'url(#hatch)',o:m}); s+=T(x0+tw/2,y+19,'no input: missing token',{a:'middle',fs:12.5,f:C.mut,o:m}); }
+    if(hid>0){ [[0.08,0.07],[0.33,0.05],[0.5,0.09],[0.74,0.04]].forEach(([c,w])=>s+=R(x0+c*tw,y+2,w*tw,rh-6,{r:0,s:'none',f:'url(#hatch)',o:hid})); s+=T(x0+tw+8,y+19,'hidden bins',{fs:12,f:C.mut,o:hid*(1-seg(p,3,3.3))}); }
+    const d=ease(seg(p,3.2,3.8)); if(d>0){ // average line and covariate chips
+      const av=schemTrack(90+i,96,pk[i].map(q=>[q[0],q[1]*0.6,q[2]*1.6]),1,0.2);
+      s+=`<path d="${outline(av,x0,y+2,tw,rh-6,15)}" fill="none" stroke="${C.dna}" stroke-width="1.8" opacity="${d}"/>`;
+      if(!miss.includes(i)) for(let k=0;k<K.k_meta;k++) s+=R(x0+tw+16+k*13,y+7,10,14,{r:2,s:'none',f:k<K.n_numeric?C.cov:'#dba396',o:d});
+    }
+  });
+  const b2=seg(p,1.2,2); s+=T(x0+tw/2,y0+names.length*rh+18,`… ${K.tracks} tracks in total (${K.assays} assays + control); 9 are drawn`,{a:'middle',fs:13,f:C.mut,o:b2});
+  const d=ease(seg(p,3,3.6));
+  if(d>0){ const y=y0+names.length*rh+32; s+=T(x0-10,y+15,'DNA sequence',{a:'end',fs:13.5,f:C.dna,w:600,o:d});
+    const r=rng(7); for(let k=0;k<112;k++){ s+=R(x0+k*5,y+2,4,16,{r:0,s:'none',f:['#2a9d8f','#8fd0c7','#1f6f66','#c5e6e1'][Math.floor(r()*4)],o:d}); }
+    s+=T(x0+tw+16,y+15,`${K.res_bp} bases for each bin`,{fs:13,f:C.dna,o:d});
+    s+=R(x0+tw+164,y0+4,250,150,{f:C.soft,o:d}); s+=T(x0+tw+178,y0+28,'Covariates of each library',{w:600,fs:14.5,f:C.cov,o:d});
+    s+=wrapText(x0+tw+178,y0+50,`${K.n_numeric} numeric (dark): depth, run type, read length, deduplication, mapping quality. ${K.n_categorical} categorical (light): pipeline, version, lab, platform, antibody, donor.`,31,{fs:12.5,f:C.mut,o:d});
+    s+=`<line x1="${x0+tw+178}" y1="${y0+190}" x2="${x0+tw+208}" y2="${y0+190}" stroke="${C.dna}" stroke-width="2.4" opacity="${d}"/>`+T(x0+tw+216,y0+195,'cross-cell average of the track',{fs:13,f:C.dna,o:d});
+  }
+  s+=T(14,H-6,'schematic data',{fs:12,f:C.faint});
+  return SVG(W,H,s);
+ }};
+
+ANIM.flow={steps:[
+  'Input path: each track is embedded alone, masked, joined by its cross-cell average, and then all tracks are fused.',
+  'Count tower: four levels of convolution; each level halves the length and keeps a skip output.',
+  'DNA tower: the sequence passes through a tower of the same form with its own weights.',
+  `Bottleneck: the two towers are fused, and ${K.n_attn_layers} transformer layers let all ${SH.attn[1]} coarse positions read each other.`,
+  'Decoder: each level doubles the length and reads the skips of its level, steered by the output covariates.',
+  'Head: the sequence is copied to every track; each track gets its embedding, its own input features and its output covariates.',
+  'Output: a negative binomial mean and size per bin and track, and the core value.'],
+ draw(p){
+  const g=UG; const cy=i=>g.lev[i].y+g.bh/2, ex=g.enc.x+g.enc.w/2, dx=g.dec.x+g.dec.w/2;
+  let hot='', pos=[0,0], shape='', col=C.model, extra='', skips=0.0;
+  const q=x=>ease(cl(x));
+  if(p<=1){hot='inp'; const a=q(p); pos=[lerp(g.inp.x+20,g.inp.x+g.inp.w-10,a),g.inp.y+g.inp.h/2+26]; shape=a<0.33?shp(A.in_shapes.x_counts)+'  counts':a<0.75?`[B, ${fmt(K.context_bins)}, ${K.tracks}, ${K.d_track+1}]  per-track features`:shp(SH.stem)+'  fused';}
+  else if(p<=2){const a=(p-1)*3.999, i=Math.floor(a), f=q(a-i); hot='enc'+i; pos=[ex,lerp(cy(i),i<3?cy(i+1):cy(3)+40,f)]; shape=(f<0.5?shp(SH['count_tower.blocks.'+i]):shp(SH['count_tower.down.'+i]))+'  (channels, length)';}
+  else if(p<=3){const a=(p-2)*3.999, i=Math.floor(a), f=q(a-i); hot='dna'; col=C.dna; pos=[ex+60,lerp(cy(i)-10,(i<3?cy(i+1):cy(3)+40)-10,f)]; shape=(a<0.4?shp(SH['dna.conv2']):shp(SH['dna_tower.down.'+i]))+'  DNA features';}
+  else if(p<=4){hot='bot'; col=C.blend; const a=q(p-3); pos=[lerp(g.bot.x+16,g.bot.x+g.bot.w-16,a),g.bot.y+g.bot.h/2+14]; shape=a<0.4?`[B, ${2*A.chans[4]}, ${SH.fuse[2]}] → ${shp(SH.fuse)}  fused`:shp(SH.attn)+'  (positions, width)';
+    for(let k=0;k<7;k++){const xa=g.bot.x+20+k*31; extra+=Pth(`M${xa},${g.bot.y+g.bot.h+4} Q${(xa+pos[0])/2},${g.bot.y+g.bot.h+34} ${pos[0]},${g.bot.y+g.bot.h+4}`,{s:C.blend,sw:1.4,o:0.5*Math.sin(Math.PI*cl(p-3))});}}
+  else if(p<=5){const a=(p-4)*3.999, k=Math.floor(a), i=3-k, f=q(a-k); hot='dec'+i; skips=1; pos=[dx,lerp(i<3?cy(i+1):cy(3)+40,cy(i),f)]; shape=(f<0.5?shp(SH['up.'+i])+'  upsampled, + skips':shp(SH['dec2.'+i]))+'';
+    extra+=`<circle cx="${lerp(g.enc.x+g.enc.w+14,g.dec.x-6,f)}" cy="${cy(i)}" r="6" fill="${C.cov}" opacity="${Math.sin(Math.PI*f)}"/>`;}
+  else if(p<=6){hot='head'; skips=1; const a=q(p-5); pos=[lerp(g.head.x+16,g.head.x+g.head.w-16,a),g.head.y+g.head.h/2+26]; shape=a<0.3?shp(SH.to_head):a<0.8?shp(SH.head_mlp)+'  per track':shp(SH['nb.lin']);}
+  else {hot='head'; skips=1; const a=q(p-6); pos=[g.head.x+g.head.w/2,lerp(g.head.y+g.head.h-10,g.head.y+g.head.h+134,a)]; shape=shp(A.out_shapes.mu)+'  mean, size, core value';}
+  const u=drawU({hot,shapes:true,skips}); let s=u.s+extra;
+  s+=`<circle cx="${pos[0]}" cy="${pos[1]}" r="11" fill="${col}" stroke="#fff" stroke-width="3"/>`;
+  const tw=shape.length*8.6+24; let lx=cl(pos[0]-tw/2,8,u.W-tw-8), ly=pos[1]>300?pos[1]-52:pos[1]+18; if(hot==='bot') ly=g.bot.y-58;
+  s+=R(lx,ly,tw,30,{f:C.ink,s:'none',r:6,o:0.92}); s+=T(lx+tw/2,ly+20,shape,{a:'middle',fs:14.5,f:'#fff',w:600,mono:true});
+  return SVG(u.W,u.H,s);
+ }};
+
+ANIM.render=(()=>{
+  const N=110, v=schemTrack(3,N,[[0.2,24,0.018],[0.52,9,0.03],[0.8,15,0.02]],1,0.5).map(x=>Math.max(0.3,x)), nsz=3, d=200, bi=Math.round(0.52*N);
+  const capM=NUM.cap_se;
+  const track=(tags,single)=>v.map(x=>neglog10p(renderCounts(x,nsz,tags,d,single)+1e-6,d*tags/P.g_bp));
+  const ymax=Math.max(...track(100e6,false))*1.05, ymA=Math.max(...track(capM*1e6,false))*1.12;
+  return {steps:[
+    'The core value: read density relative to a uniform library (1 = background). It holds no depth, no run type and no deduplication.',
+    'Rendering at a processing: expected count = core value × tags × fragment length / genome size. The negative binomial at the marked bin moves right as the depth grows.',
+    'The expected counts become a -log10 p track: the Poisson tail probability of each count against the background rate.',
+    'A deep library: at its full recorded depth of 100 million tags the rendering is much taller than the official track, which was made from fewer reads.',
+    `The run-type tag cap: at most ${capM} million reads (single-end or mixed), ${capM} million pairs (paired-end), ${NUM.cap_acc} million (accessibility).`,
+    'Run type: single-end deduplication keeps one read per position and strand, so tall peaks saturate. A paired-end library has no such loss.'],
+   draw(p){
+    const W=1200,H=440; let s=''; const px=420,pw=760,py=60,ph=300;
+    // processing as a function of p
+    let tags=p<1?10e6:p<2?lerp(10e6,30e6,ease(p-1)):p<3?30e6:p<4?lerp(30e6,100e6,ease(p-3)):p<5?lerp(100e6,capM*1e6,ease(p-4)):capM*1e6;
+    const single=p>5.5, mode=p<1.02?'core':p<2.02?'count':'pval', sd=ease(seg(p,5,6));
+    const mu=v.map(x=>renderCounts(x,nsz,tags,d,false)), muS=v.map(x=>renderCounts(x,nsz,tags,d,true));
+    let y, ym, lab;
+    if(mode==='core'){y=v; ym=30; lab='core value';}
+    else if(mode==='count'){y=mu; ym=Math.max(...v)*30e6*d/P.g_bp*1.1; lab='expected count per bin';}
+    else {lab='-log10 p'; ym=p<3?ymA:p<4?lerp(ymA,ymax,ease(p-3)):p<5?ymax:lerp(ymax,ymA,ease(seg(p,5,5.5))); const a=track(tags,false), b=track(tags,true); y=a.map((t,i)=>lerp(t,b[i],sd)); }
+    const fade=mode==='pval'?ease(seg(p,2,2.4)):1;
+    s+=R(px,py,pw,ph,{r:4}); s+=T(px,py-12,lab+(mode==='core'?'':'  (schematic)'),{fs:14.5,w:600,f:mode==='core'?C.model:C.blend});
+    if(mode==='pval'&&p>=3){ const ref=track(capM*1e6,false); s+=`<path d="${outline(ref,px,py,pw,ph,ym)}" fill="none" stroke="${C.ink}" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.7"/>`; s+=T(px+pw-8,py+18,`dashed: rendering at ${capM} million tags, paired-end`,{a:'end',fs:12.5,f:C.mut}); }
+    s+=`<path d="${area(y,px,py,pw,ph,ym)}" fill="${mode==='core'?C.model:C.blend}" opacity="${0.9*fade}"/>`;
+    [0,0.5,1].forEach(f=>{s+=T(px-8,py+ph-f*ph+5,(f*ym).toFixed(ym<40?0:0),{a:'end',fs:12.5,f:C.faint});});
+    const bx=px+(bi+0.5)*pw/N; s+=L(bx,py,bx,py+ph,{s:C.cov,sw:1.4,d:'3 3'}); s+=T(bx,py+ph+18,'marked bin',{a:'middle',fs:12.5,f:C.cov,w:600});
+    // processing readout
+    const st=`tags ${(tags/1e6).toFixed(0)} million · fragment ${d} bp · ${single?'single-end, deduplicated':'paired-end'}`;
+    s+=R(px,py+ph+30,pw,36,{f:C.soft,r:6}); s+=T(px+14,py+ph+54,mode==='core'?'no processing yet':st,{fs:15,w:600,mono:true});
+    // NB at the marked bin
+    const lx=30,lw=330,ly=py,lh=ph; s+=R(lx,ly,lw,lh,{r:4}); s+=T(lx,ly-12,'negative binomial at the marked bin',{fs:14.5,w:600,f:C.model});
+    if(mode==='core'){ s+=wrapText(lx+16,ly+60,`The head gives this bin a core value of ${v[bi].toFixed(1)} and a size of ${nsz}. A count distribution exists only after a processing is stated.`,34,{fs:14.5,f:C.mut}); }
+    else { const m=(single||sd>0)?lerp(mu[bi],muS[bi],sd):mu[bi], kmax=140; let pm=[],mx=0; for(let k=0;k<=kmax;k++){const q=nbPmf(k,m,nsz); pm.push(q); if(q>mx) mx=q;}
+      pm.forEach((q,k)=>{const h=q/mx*(lh-40); s+=`<rect x="${lx+10+k*(lw-20)/(kmax+1)}" y="${ly+lh-h}" width="${(lw-20)/(kmax+1)-0.4}" height="${h}" fill="${C.model}"/>`;});
+      const mxp=lx+10+m*(lw-20)/(kmax+1); s+=L(mxp,ly+8,mxp,ly+lh,{s:C.cov,sw:1.6}); s+=T(cl(mxp+6,lx+10,lx+lw-110),ly+22,`mean ${m.toFixed(1)}`,{fs:13.5,f:C.cov,w:600});
+      s+=T(lx+10,ly+lh+18,'0',{fs:12.5,f:C.faint}); s+=T(lx+lw-10,ly+lh+18,kmax+' reads',{a:'end',fs:12.5,f:C.faint}); s+=T(lx+lw/2,ly+lh+18,`size ${nsz}`,{a:'middle',fs:12.5,f:C.mut}); }
+    s+=T(14,H-6,'schematic data; the background here is the genome-wide rate alone',{fs:12,f:C.faint});
+    return SVG(W,H,s);
+   }};
+})();
+
+ANIM.blend=(()=>{
+  const N=120, pk=[[0.18,20,0.02],[0.47,8,0.035],[0.76,13,0.022]];
+  const m=schemTrack(31,N,pk,1,0.6).map(x=>Math.max(0.3,x)), r0=schemTrack(32,N,[[0.18,9,0.026],[0.47,6.5,0.04],[0.63,3,0.03],[0.76,5,0.03]],0.75,0.3).map(x=>Math.max(0.2,x));
+  const sum=a=>a.reduce((x,y)=>x+y,0), sc=sum(m)/sum(r0), w=NUM.share, d=200, tags=NUM.cap_se*1e6;
+  const rs=r0.map(x=>x*sc), bl=m.map((x,i)=>Math.expm1(w*Math.log1p(x)+(1-w)*Math.log1p(rs[i])));
+  const pv=bl.map(x=>neglog10p(renderCounts(x,3,tags,d,false)+1e-6,d*tags/P.g_bp)), pmax=Math.max(...pv)*1.05;
+  return {steps:[
+    'Two predictions of the same core value: the model (three-seed mean, blue) and the cross-cell ridge (orange). The level of the ridge is low.',
+    'Mean match: the ridge core is multiplied by one number, sum(model core) / sum(ridge core) over the scored chromosomes. No parameter is fitted.',
+    `Blend in log space at model share ${w}: expm1(${w}·log1p(model) + ${1-w}·log1p(ridge)).`,
+    'Rendering turns the blended core value into a -log10 p track at the processing of the experiment. This is the last step: the recipe ends here.'],
+   draw(p){
+    const W=1200,H=440; let s=''; const px=70,pw=820,py=50,ph=320;
+    const a2=ease(seg(p,1,2)), a3=ease(seg(p,2,3)), a4=ease(seg(p,3,4));
+    const core=a4<0.5, ym=core?30:pmax; s+=R(px,py,pw,ph,{r:4});
+    s+=T(px,py-12,core?'core value (schematic)':'-log10 p (schematic)',{fs:14.5,w:600});
+    [0,0.5,1].forEach(f=>s+=T(px-8,py+ph-f*ph+5,(f*ym).toFixed(0),{a:'end',fs:12.5,f:C.faint}));
+    if(core){ const o=1-a4*2; const rr=r0.map((x,i)=>lerp(x,rs[i],a2));
+      s+=`<path d="${area(m,px,py,pw,ph,ym)}" fill="${C.model}" opacity="${o*lerp(0.75,0.18,a3)}"/>`;
+      s+=`<path d="${outline(rr,px,py,pw,ph,ym)}" fill="none" stroke="${C.ridge}" stroke-width="3" opacity="${o*lerp(1,0.4,a3)}"/>`;
+      if(a2>0&&a2<1||(p>=2&&a3<0.2)) s+=`<path d="${outline(r0,px,py,pw,ph,ym)}" fill="none" stroke="${C.ridge}" stroke-width="1.4" stroke-dasharray="4 4" opacity="${o*0.7}"/>`;
+      if(a3>0) s+=`<path d="${outline(bl,px,py,pw,ph,ym)}" fill="none" stroke="${C.blend}" stroke-width="3.4" opacity="${o*a3}"/>`;
+    } else { const o=(a4-0.5)*2;
+      s+=`<path d="${area(pv,px,py,pw,ph,ym)}" fill="${C.blend}" opacity="${0.85*o}"/>`;
+    }
+    // side readout
+    const sx=920; s+=R(sx,py,266,ph,{f:C.soft});
+    const it=[['model core',C.model,`mean ${ (sum(m)/N).toFixed(2)}`,1],['ridge core',C.ridge,`mean ${(sum(r0)/N*lerp(1,sc,a2)).toFixed(2)}`,1],
+      ['mean-match scale',C.ridge,`× ${lerp(1,sc,a2).toFixed(2)}`,seg(p,1,1.2)],['model share in the blend',C.blend,`${w}`,seg(p,2,2.2)],
+      ['rendering',C.blend,`${NUM.cap_se} million tags (schematic)`,seg(p,3,3.2)]];
+    it.forEach((c,i)=>{const y=py+30+i*50; s+=`<circle cx="${sx+20}" cy="${y-5}" r="6" fill="${c[1]}" opacity="${c[3]}"/>`; s+=T(sx+34,y,c[0],{fs:14,w:600,o:c[3]}); s+=T(sx+34,y+19,c[2],{fs:13.5,f:C.mut,o:c[3],mono:true});});
+    s+=T(14,H-6,'schematic data; the scale and the tracks are illustrations, the share is the recipe\'s',{fs:12,f:C.faint});
+    return SVG(W,H,s);
+   }};
+})();
+
+ANIM.boards={steps:[
+  `Challenge validation board: the rendered tracks of ${NUM.n_exp} experiments are ranked among ${NUM.n_entries} entries on ${NUM.n_measures_val} measures.`,
+  `Imputation-correction-calibration board: the count distributions of the three-seed mean are scored on ${NUM.icc_regions} regions.`,
+  'The two blind boards: pending. The collect step after registration writes these two numbers.'],
+ draw(p){
+  const W=1200,H=440; let s=''; const cand=DATA.gw.find(r=>/^Final recipe: /.test(r.label));
+  const bx=i=>24+i*294, bw=270, by=150, bh=250;
+  const names=['Challenge validation board','Blind board of the challenge year','Corrected blind board','Imputation-correction-calibration board'];
+  s+=box(300,10,250,62,'Rendered tracks','blend and rendering',C.blend,{fs:15,sfs:13});
+  s+=box(650,10,250,62,'Count distributions','three-seed mean alone',C.model,{fs:15,sfs:13});
+  names.forEach((n,i)=>{ s+=R(bx(i),by,bw,bh,{f:'#fff'}); s+=`<rect x="${bx(i)}" y="${by}" width="${bw}" height="5" rx="2.5" fill="${i<3?C.blend:C.model}"/>`; s+=wrapText(bx(i)+bw/2,by+28,n,26,{a:'middle',w:600,fs:15});});
+  const fly=(from,to,a,col)=>{ if(a<=0||a>=1) return ''; const x=lerp(from[0],to[0],a), y=lerp(from[1],to[1],a)-60*Math.sin(Math.PI*a)*0; let o='';
+    for(let k=0;k<3;k++){ const v=schemTrack(60+k,16,[[0.3+0.2*k,5,0.08]],1,0.5); o+=`<path d="${area(v,x-30+k*4,y-10+k*8,60,14,7)}" fill="${col}" opacity="0.85"/>`; } return o; };
+  // step 1: validation
+  const a1=ease(seg(p,0,0.6)), r1=ease(seg(p,0.55,1));
+  s+=fly([425,84],[bx(0)+bw/2,by+110],a1,C.blend);
+  if(r1>0){ const x=bx(0)+18, w=bw-36, mx=0.34; const y1=by+70;
+    s+=T(x,y1,'final recipe',{fs:13,f:C.mut,o:r1}); s+=R(x,y1+6,cand.board/mx*w*r1,20,{f:C.blend,s:'none',r:4}); s+=T(x+cand.board/mx*w+6,y1+21,cand.board.toFixed(4),{fs:13.5,w:600,o:r1});
+    s+=T(x,y1+52,'best rival ('+cand.rival_name+')',{fs:13,f:C.mut,o:r1}); s+=R(x,y1+58,cand.rival/mx*w*r1,20,{f:C.ridge,s:'none',r:4}); s+=T(x+cand.rival/mx*w+6,y1+73,cand.rival.toFixed(4),{fs:13.5,w:600,o:r1});
+    s+=T(x,y1+100,'board mean, lower is better',{fs:12,f:C.faint,o:r1});
+    s+=`<g opacity="${r1}"><circle cx="${bx(0)+bw-44}" cy="${by+bh-40}" r="${27*(0.6+0.4*r1)}" fill="${C.blend}"/></g>`+T(bx(0)+bw-44,by+bh-33,'1',{a:'middle',fs:26,w:700,f:'#fff',o:r1})+T(bx(0)+bw-84,by+bh-34,`rank, of ${NUM.n_entries}`,{a:'end',fs:13.5,w:600,o:r1}); }
+  // step 2: fourth board
+  const a2=ease(seg(p,1,1.6)), r2=ease(seg(p,1.55,2));
+  s+=fly([775,84],[bx(3)+bw/2,by+110],a2,C.model);
+  if(r2>0){ const x=bx(3)+18; const ax=[['imputation',2],['correction',1],['calibration',0]];
+    const n=k=>DATA.icc.filter(r=>r.axis===k).length;
+    ['imputation','correction','calibration'].forEach((k,i)=>{ s+=T(x,by+86+i*26,`${k}: ${n(k)} headline measures`,{fs:13.5,f:C.mut,o:r2}); });
+    s+=T(x,by+86+84,`${NUM.icc_rows} rows, ${NUM.icc_rivals} of them rival methods`,{fs:12.5,f:C.faint,o:r2});
+    s+=`<g opacity="${r2}"><circle cx="${bx(3)+bw-44}" cy="${by+bh-40}" r="${27*(0.6+0.4*r2)}" fill="${C.model}"/></g>`+T(bx(3)+bw-44,by+bh-33,String(NUM.icc_pos),{a:'middle',fs:26,w:700,f:'#fff',o:r2})+T(bx(3)+bw-84,by+bh-34,'composite rank',{a:'end',fs:13.5,w:600,o:r2}); }
+  // step 3: blind boards pending
+  const r3=ease(seg(p,2.2,3));
+  [1,2].forEach(i=>{ s+=R(bx(i)+16,by+70,bw-32,bh-90,{f:'url(#hatch)',s:'none',o:0.5+0.5*(1-r3)*0});
+    s+=`<g opacity="${r3}" transform="rotate(-8 ${bx(i)+bw/2} ${by+150})">`+R(bx(i)+50,by+124,bw-100,48,{f:'#fff',s:C.cov,sw:3,r:6})+T(bx(i)+bw/2,by+156,'PENDING',{a:'middle',fs:22,w:700,f:C.cov})+`</g>`;
+    s+=wrapText(bx(i)+bw/2,by+bh-40,i===1?`${NUM.n_blind} experiments; recorded processing`:`${NUM.n_blind} experiments; corrected processing`,30,{a:'middle',fs:13,f:C.mut,o:r3}); });
+  s+=T(14,H-6,'the moving tracks are schematic; the numbers are the candidate\'s board values',{fs:12,f:C.faint});
+  return SVG(W,H,s);
+ }};
+
+/* ---------- mount figures and animations ---------- */
+document.querySelectorAll('[data-draw]').forEach(e=>{ e.innerHTML=DRAW[e.dataset.draw](); });
+const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const players=[];
+document.querySelectorAll('[data-anim]').forEach(host=>{
+  const an=ANIM[host.dataset.anim], N=an.steps.length;
+  host.innerHTML='<div class="stage"></div><div class="actl"><button class="ab play" type="button">&#9654; Play</button><button class="ab back" type="button" aria-label="step back">&#9664; Step</button><button class="ab fwd" type="button" aria-label="step forward">Step &#9654;</button><span class="dots"></span><span class="acap"></span></div>';
+  const stage=host.querySelector('.stage'), cap=host.querySelector('.acap'), dots=host.querySelector('.dots'), playB=host.querySelector('.play');
+  for(let i=1;i<=N;i++){const d=document.createElement('button'); d.type='button'; d.className='dot'; d.textContent=i; d.setAttribute('aria-label','step '+i); d.onclick=()=>{stop(); set(i);}; dots.appendChild(d);}
+  let p=N, playing=false, last=0, raf=0;      // p = N: the last frame is the static fallback
+  function set(x){ p=cl(x,0,N); stage.innerHTML=an.draw(p); const k=cl(Math.ceil(p-1e-9),1,N);
+    cap.textContent=`Step ${k} of ${N}. `+an.steps[k-1]; [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===k-1)); }
+  function tick(ts){ if(!playing) return; const dt=Math.min(0.1,(ts-last)/1000); last=ts; let np=p+dt/2.6;
+    const kb=Math.floor(p+1e-9); if(np>=kb+1&&np<N){ np=kb+1; set(np); pauseAt=ts+900; }
+    if(pauseAt&&ts<pauseAt){ raf=requestAnimationFrame(tick); return; } pauseAt=0;
+    if(np>=N){ set(N); stop(); return; } set(np); raf=requestAnimationFrame(tick); }
+  let pauseAt=0;
+  function stop(){ playing=false; cancelAnimationFrame(raf); playB.innerHTML='&#9654; Play'; }
+  function play(){ if(reduced){ set(p>=N?1:Math.floor(p)+1); return; } if(p>=N) set(0); playing=true; pauseAt=0; last=performance.now(); playB.innerHTML='&#10073;&#10073; Pause'; raf=requestAnimationFrame(tick); }
+  playB.onclick=()=>playing?stop():play();
+  host.querySelector('.fwd').onclick=()=>{stop(); set(Math.min(N,Math.floor(p+1e-9)+1));};
+  host.querySelector('.back').onclick=()=>{stop(); set(Math.max(1,Math.ceil(p-1e-9)-1));};
+  set(N); players.push({host,stop,set,N});
+});
+
+/* ---------- mini-map: where the slide sits in the path ---------- */
+const mm=document.getElementById('minimap');
+function miniMap(sl){
+  const on=(sl.dataset.stage||'').split(',').filter(x=>x!=='').map(Number), lvl=sl.dataset.lvl||'';
+  if(!lvl){ mm.innerHTML=''; return; }
+  mm.innerHTML=`<span class="mlvl">${esc(lvl)}</span>`+STAGES.map((n,i)=>`<span class="mst${on.includes(i)?' on':''}">${esc(n)}</span>`).join('<span class="msep">&rsaquo;</span>');
+}
+
+/* ---------- navigation and speaker notes, as in the prezit template ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+const tot=slides.length; let cur=0;
+document.getElementById('tot').textContent=tot;
+function show(i){
+  cur=Math.max(0,Math.min(tot-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  players.forEach(pl=>pl.stop());
+  miniMap(slides[cur]);
+  document.getElementById('cur').textContent=cur+1;
+  document.getElementById('progress').style.width=((cur+1)/tot*100)+'%';
+  if(location.hash!=='#'+(cur+1)) history.replaceState(null,'','#'+(cur+1));
+}
+const next=()=>show(cur+1), prev=()=>show(cur-1);
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+window.addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter')) return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0);}
+  else if(e.key==='End'){show(tot-1);}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();document.body.classList.toggle('shownotes');}
+  else if(e.key==='Escape'){document.body.classList.remove('shownotes');}
+});
+show(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+ "look_id": "blind1_moesm2",
+ "registration_commit": "7a208383258fdf5ceba6d56e7723873e207c97e8",
+ "row": {
+  "board": "eic.challenge moesm2 (MOESM2, 2019 truth)",
+  "date_utc": "2026-12-15T08:31:59Z",
+  "entry": "miniCANDI recipe v1: base_mm_nd_trainval seeds 0-2 (blind-Average run copies), arithmetic core mean, late fusion w=0.625, recipe_v1 ceiling and rho (all-validation fits on fused renders), mixed control, 51 targets; processing recorded (PIPELINE_2019 constants, D15)",
+  "gate_open_utc": "2026-12-15T11:47:02Z",
+  "job_ids": "",
+  "look_id": "blind1_moesm2",
+  "prereg_commit": "pending",
+  "recipe_sha256": "96a2e3d0dfc8901864bd0f7604fafc6be1163679a00ac4d760b844e4fd7feda5",
+  "result_path": "",
+  "status": "registered"
+ },
+ "sha256": "cca6393ac798fb5a15ecb05022d2d05d09de9d3f821ff910be0cf0386be317ca",
+ "verified_on": "Mehdis-MacBook-Pro-969.local",
+ "verified_utc": "2026-12-15T11:47:49Z"
+}

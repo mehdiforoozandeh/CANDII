@@ -1,0 +1,6 @@
+probe_cpu_h	0.202
+ens_share_of_render_s	0.4313
+projection_with_seeds_cpu_h	8.5
+projection_ensemble_only_cpu_h	3.7
+available_cpu_h	75.8
+seeds	0,1,2

@@ -1,0 +1,9 @@
+variant	measure	blend_form	variant_alone_minus_baseline_with_blend	se_1	not_worse_by_more_than_2se	variant_with_blend_minus_variant_alone	se_2	blend_gain_inside_2se	verdict
+mean + standard deviation	correlation_25bp	plain	-0.03870	0.01017	False	0.03518	0.00917	False	the ridge stays
+median + interquartile range	correlation_25bp	plain	-0.04309	0.00860	False	0.03904	0.00831	False	the ridge stays
+mean + standard deviation	correlation_25bp	meanmatched	-0.04198	0.00974	False	0.03878	0.00870	False	the ridge stays
+median + interquartile range	correlation_25bp	meanmatched	-0.04637	0.00824	False	0.04364	0.00781	False	the ridge stays
+mean + standard deviation	squared_error_25bp	plain	0.06683	0.05374	True	-0.05912	0.05361	True	the ridge stays
+median + interquartile range	squared_error_25bp	plain	0.05200	0.03836	True	-0.04273	0.03885	True	the ridge stays
+mean + standard deviation	squared_error_25bp	meanmatched	0.06657	0.04536	True	-0.05102	0.03960	True	the ridge stays
+median + interquartile range	squared_error_25bp	meanmatched	0.05174	0.05049	True	-0.04360	0.04228	True	the ridge stays

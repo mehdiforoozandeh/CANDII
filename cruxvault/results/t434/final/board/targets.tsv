@@ -1,0 +1,46 @@
+track	measurement_id	cell	assay	assay_class	route	depth_reads	read_length	run_type	dedup	extsize	class_control_extsize
+C02M22	ENCSR234YIU.pooled.uniform.base	C02	H3K4me3	narrow_histone	chip	22286014.0	36.0	single-ended	1	190.0	135.0
+C03M02	ENCSR080PZL.pooled.uniform.base	C03	DNase-seq	accessibility_dnase	dnase	43584083.0	36.0	single-ended	1	150.0	
+C04M16	ENCSR430RVP.pooled.native.base	C04	H3K27ac	narrow_histone	chip	26924832.0	75.0	single-ended	1	210.0	135.0
+C09M20	ENCSR887ESB.pooled.native.base	C09	H3K4me1	broad_histone	chip	36901218.0	36.0	single-ended	1	225.0	171.0
+C10M17	ENCSR241JLU.pooled.native.base	C10	H3K27me3	broad_histone	chip	33041728.0	75.0	single-ended	1	185.0	171.0
+C12M16	ENCSR000AQW.pooled.uniform.base	C12	H3K27ac	narrow_histone	chip	65193746.0	36.0	single-ended	1	165.0	135.0
+C12M32	ENCSR000ARC.pooled.uniform.base	C12	H4K20me1	broad_histone	chip	44831033.0	36.0	single-ended	1	165.0	171.0
+C13M20	ENCSR817QHX.pooled.native.base	C13	H3K4me1	broad_histone	chip	7736425.0	83.0	single-ended	1	130.0	171.0
+C16M17	ENCSR000DQU.pooled.uniform.base	C16	H3K27me3	broad_histone	chip	24386919.0	36.0	single-ended	1	122.0	171.0
+C17M04	ENCSR703KXH.pooled.uniform.base	C17	H2AK5ac	narrow_histone	chip	38138380.0	36.0	single-ended	1	95.0	135.0
+C17M19	ENCSR130EML.pooled.uniform.base	C17	H3K4ac	narrow_histone	chip	52728379.0	30.0	single-ended	1	120.0	135.0
+C17M29	ENCSR883AQJ.pooled.uniform.base	C17	H3K9me3	broad_histone	chip	26095123.0	36.0	single-ended	1	92.0	171.0
+C17M32	ENCSR728SZE.pooled.uniform.base	C17	H4K20me1	broad_histone	chip	46681250.0	36.0	single-ended	1	110.0	171.0
+C18M21	ENCSR730POX.pooled.uniform.base	C18	H3K4me2	narrow_histone	chip	26442277.0	32.0	single-ended	1	132.0	135.0
+C18M25	ENCSR188GJE.pooled.uniform.base	C18	H3K79me2	broad_histone	chip	43618682.0	36.0	single-ended	1	122.0	171.0
+C20M22	ENCSR901SIL.pooled.uniform.base	C20	H3K4me3	narrow_histone	chip	98522194.0	76.0	single-ended	1	175.0	135.0
+C23M03	ENCSR124DYB.pooled.uniform.base	C23	H2AFZ	narrow_histone	chip	50430505.0	36.0	single-ended	1	128.0	135.0
+C23M07	ENCSR523ENE.pooled.uniform.base	C23	H2BK12ac	narrow_histone	chip	30296927.0	36.0	single-ended	1	120.0	135.0
+C23M26	ENCSR219MYH.pooled.uniform.base	C23	H3K9ac	narrow_histone	chip	20787557.0	36.0	single-ended	1	128.0	135.0
+C23M34	ENCSR444TMC.pooled.uniform.base	C23	H4K8ac	narrow_histone	chip	35821330.0	36.0	single-ended	1	118.0	135.0
+C24M17	ENCSR000EWB.pooled.uniform.base	C24	H3K27me3	broad_histone	chip	36577542.0	36.0	single-ended	1	288.0	171.0
+C24M25	ENCSR000APD.pooled.uniform.base	C24	H3K79me2	broad_histone	chip	52589985.0	36.0	single-ended	1	135.0	171.0
+C25M21	ENCSR806XIU.pooled.uniform.base	C25	H3K4me2	narrow_histone	chip	55846233.0	76.0	single-ended	1	202.0	135.0
+C25M26	ENCSR521AIV.pooled.uniform.base	C25	H3K9ac	narrow_histone	chip	71934622.0	76.0	mixed	1	225.0	135.0
+C27M03	ENCSR526NKM.pooled.uniform.base	C27	H2AFZ	narrow_histone	chip	18358235.0	36.0	single-ended	1	125.0	135.0
+C27M13	ENCSR604THF.pooled.uniform.base	C27	H3K18ac	narrow_histone	chip	16850875.0	36.0	single-ended	1	115.0	135.0
+C27M24	ENCSR594AQO.pooled.uniform.base	C27	H3K79me1	broad_histone	chip	89623134.0	36.0	single-ended	1	120.0	171.0
+C27M26	ENCSR701KJD.pooled.uniform.base	C27	H3K9ac	narrow_histone	chip	28118070.0	36.0	single-ended	1	132.0	135.0
+C29M29	ENCSR241PXI.pooled.native.base	C29	H3K9me3	broad_histone	chip	10787407.0	76.0	single-ended	1	120.0	171.0
+C31M25	ENCSR339FOO.pooled.uniform.base	C31	H3K79me2	broad_histone	chip	151354000.0	76.0	single-ended	1	192.0	171.0
+C32M08	ENCSR123JZO.pooled.uniform.base	C32	H2BK15ac	narrow_histone	chip	51154667.0	36.0	single-ended	1	122.0	135.0
+C32M12	ENCSR687EBF.pooled.uniform.base	C32	H3K14ac	narrow_histone	chip	33018321.0	36.0	single-ended	1	125.0	135.0
+C32M20	ENCSR254NLC.pooled.uniform.base	C32	H3K4me1	broad_histone	chip	135364172.0	36.0	single-ended	1	120.0	171.0
+C34M02	ENCSR489NAM.pooled.uniform.base	C34	DNase-seq	accessibility_dnase	dnase	399937734.0	36.0	paired-ended	1	150.0	
+C34M32	ENCSR747ZDF.pooled.uniform.base	C34	H4K20me1	broad_histone	chip	68171680.0	36.0	single-ended	1	220.0	171.0
+C36M18	ENCSR162MGR.pooled.native.base	C36	H3K36me3	broad_histone	chip	17998763.0	75.0	single-ended	1	185.0	171.0
+C37M29	ENCSR133QBG.pooled.uniform.base	C37	H3K9me3	broad_histone	chip	94861576.0	76.0	single-ended	1	218.0	171.0
+C45M22	ENCSR611DJQ.pooled.uniform.base	C45	H3K4me3	narrow_histone	chip	46461458.0	76.0	single-ended	1	245.0	135.0
+C46M10	ENCSR213TIR.pooled.uniform.base	C46	H2BK5ac	narrow_histone	chip	29345841.0	36.0	single-ended	1	135.0	135.0
+C46M18	ENCSR038OIN.pooled.uniform.base	C46	H3K36me3	broad_histone	chip	52516087.0	36.0	single-ended	1	120.0	171.0
+C46M21	ENCSR941QJQ.pooled.uniform.base	C46	H3K4me2	narrow_histone	chip	88448133.0	36.0	single-ended	1	122.0	135.0
+C46M35	ENCSR371FHD.pooled.uniform.base	C46	H4K91ac	narrow_histone	chip	15663163.0	36.0	single-ended	1	135.0	135.0
+C47M18	ENCSR869GBP.pooled.uniform.base	C47	H3K36me3	broad_histone	chip	62500706.0	76.0	single-ended	1	220.0	171.0
+C48M16	ENCSR054BKO.pooled.uniform.base	C48	H3K27ac	narrow_histone	chip	17340554.0	50.0	single-ended	1	125.0	135.0
+C50M02	ENCSR437AYW.pooled.uniform.base	C50	DNase-seq	accessibility_dnase	dnase	176385702.0	36.0	paired-ended	1	150.0	

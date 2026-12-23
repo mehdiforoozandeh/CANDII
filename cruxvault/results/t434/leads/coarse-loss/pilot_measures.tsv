@@ -1,0 +1,55 @@
+group	n	measure	unit	seed_sd	s0	s1	s2
+all	43	mse	percent	9.958	-6.17	11.49	-5.318
+all	43	gwcorr	difference	0.003088	-0.0007533	-0.002641	0.003395
+all	43	gwspear	difference	0.01419	-0.01638	0.008597	0.007778
+all	43	mseprom	percent	15.44	-9.95	17.79	-7.84
+all	43	msegene	percent	10.49	-6.401	12.11	-5.705
+all	43	mseenh	percent	14.16	-9.548	16.27	-6.723
+all	43	msevar	not returned by the scorer here				
+all	43	mse1obs	percent	8.085	-3.959	9.301	-5.342
+all	43	mse1imp	percent	17.87	-14.12	20.09	-5.974
+sharp active	12	mse	percent	2.94	-2.456	-0.8024	3.258
+sharp active	12	gwcorr	difference	0.0002285	-0.0002597	0.00017	8.964e-05
+sharp active	12	gwspear	difference	0.008923	-0.005911	-0.004353	0.01026
+sharp active	12	mseprom	percent	2.979	-2.062	-1.354	3.416
+sharp active	12	msegene	percent	2.675	-1.963	-1.083	3.046
+sharp active	12	mseenh	percent	5.247	-4.324	-1.514	5.838
+sharp active	12	msevar	not returned by the scorer here				
+sharp active	12	mse1obs	percent	2.746	-2.297	-0.7448	3.042
+sharp active	12	mse1imp	percent	2.996	-2.081	-1.354	3.434
+broad active	13	mse	percent	31.43	-16.69	36.25	-19.56
+broad active	13	gwcorr	difference	0.004225	0.002691	-0.004869	0.002179
+broad active	13	gwspear	difference	0.02363	-0.02672	0.01815	0.008569
+broad active	13	mseprom	percent	51.24	-29.42	59.17	-29.75
+broad active	13	msegene	percent	33.52	-17.91	38.67	-20.76
+broad active	13	mseenh	percent	45.79	-26.61	52.87	-26.27
+broad active	13	msevar	not returned by the scorer here				
+broad active	13	mse1obs	percent	24.84	-10.15	28.31	-18.16
+broad active	13	mse1imp	percent	54.53	-33.27	62.93	-29.66
+repressive	6	mse	percent	0.2207	-0.2174	0.2238	-0.006404
+repressive	6	gwcorr	difference	0.02485	-0.02867	0.01545	0.01322
+repressive	6	gwspear	difference	0.03498	-0.03895	0.02871	0.01025
+repressive	6	mseprom	percent	0.3235	-0.04284	0.3428	-0.2999
+repressive	6	msegene	percent	0.1618	-0.07995	0.1862	-0.1063
+repressive	6	mseenh	percent	0.2795	0.2888	-0.01957	-0.2692
+repressive	6	msevar	not returned by the scorer here				
+repressive	6	mse1obs	percent	0.4748	0.4302	0.07934	-0.5095
+repressive	6	mse1imp	percent	18.1	-20.83	8.863	11.96
+accessibility	1	mse	percent	3.113	-1.803	3.595	-1.792
+accessibility	1	gwcorr	difference	0.1057	0.1086	-0.1024	-0.006206
+accessibility	1	gwspear	difference	0.002996	0.002771	-0.003179	0.0004073
+accessibility	1	mseprom	percent	3.043	-1.494	3.501	-2.007
+accessibility	1	msegene	percent	2.711	-1.181	3.101	-1.92
+accessibility	1	mseenh	percent	2.96	-1.947	3.406	-1.459
+accessibility	1	msevar	not returned by the scorer here				
+accessibility	1	mse1obs	percent	2.907	-1.424	3.345	-1.921
+accessibility	1	mse1imp	percent	2.774	-0.3577	2.935	-2.577
+other acetylation / H2A.Z	11	mse	percent	2.165	-1.434	2.49	-1.057
+other acetylation / H2A.Z	11	gwcorr	difference	0.003914	-7.797e-05	-0.003875	0.003953
+other acetylation / H2A.Z	11	gwspear	difference	0.004428	-0.004992	0.001538	0.003454
+other acetylation / H2A.Z	11	mseprom	percent	1.516	-1.722	0.5871	1.135
+other acetylation / H2A.Z	11	msegene	percent	2.124	-1.563	2.419	-0.8551
+other acetylation / H2A.Z	11	mseenh	percent	2.144	-1.144	2.473	-1.329
+other acetylation / H2A.Z	11	msevar	not returned by the scorer here				
+other acetylation / H2A.Z	11	mse1obs	percent	2.976	-1.075	3.365	-2.289
+other acetylation / H2A.Z	11	mse1imp	percent	1.999	-2.218	0.5573	1.661

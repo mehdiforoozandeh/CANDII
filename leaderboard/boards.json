@@ -96,6 +96,7 @@
       "label": "eic.19→20,21,22",
       "subtitle": "trained on chr19",
       "regime_id": "eic.19→20,21,22",
+      "row_schema": "candi_bench",
       "rows_note": "CANDI, the four retrained rivals, and the five naive baselines. One CANDI row — the current best; version history is a separate figure, never extra rows.",
       "eli5": "The primary regime. Every method's transferable parameters are fit on chromosome 19 and nothing else, then every method is scored on chromosomes 20, 21 and 22. Per-position adaptation on the eval chromosomes counts as inference, not training, and is open to every method.",
       "train_scope": "chr19 — 2,344,704 training bins, 1.93 % of the store",
@@ -202,6 +203,7 @@
       "label": "eic.pilot→20,21,22",
       "subtitle": "trained on the ENCODE Pilot Regions",
       "regime_id": "eic.pilot→20,21,22",
+      "row_schema": "candi_bench",
       "rows_note": "The same ten methods as eic.19. The naive baselines are fit once and their one number is printed in both regimes, because their fit does not depend on the training loci.",
       "eli5": "The ablation. Same model, same eval chromosomes, a different training slice of similar size — the 44 ENCODE Pilot Regions, minus their overlap with chr20, chr21 and chr22. It asks whether the choice of slice moves the result. Avocado's own supplement claims it does not, and nobody has checked that for a sequence-conditioned model.",
       "train_scope": "the 44 ENCODE Pilot Regions in hg38, cut on the eval chromosomes — 25,588,197 bp, 1,023,489 contained training bins, 0.84 % of the store",
@@ -308,6 +310,113 @@
         {"method": "knn1", "lineage": "baseline", "note": "one fit serves both regimes — the same number prints here"},
         {"method": "knn5", "lineage": "baseline", "note": "one fit serves both regimes — the same number prints here"}
       ]
+    }
+  },
+  "schema_boards": {
+    "doc": "t434 (plan I8) — regimes whose rows are not `candi.bench.external` score jsons. Each names its `row_schema`; `add` dispatches on it, so the two candi_bench regimes above take the old path unchanged. Their rows live under `leaderboard/schema_rows/<board>/<truth>.<panel>.<scope>/`, they compile apart from `leaderboard.json` (which the site reads; `build` does not ship them), and `position` reads them. A board-local `panels`, `scopes` and `truth_defs` vocabulary keeps the shared vocabulary of the two old regimes unchanged.",
+    "icc.p256": {
+      "label": "icc.p256",
+      "subtitle": "imputation, correction, calibration on the 256-region confirmation set",
+      "regime_id": "icc.p256",
+      "row_schema": "icc_v1",
+      "eli5": "One board for the three jobs the model does in count space: impute a held-out experiment, correct a shallow library toward its deep twin, and say how sure it is. Every row is scored by the same scorer on the same 256 regions.",
+      "truths": ["store"],
+      "panels": {"V_confirm": {"label": "V_confirm", "eli5": "The 43 imputation targets and 102 correction pairs of the eval set."}},
+      "scopes": {"p256_same_view": {"label": "p256 same view", "eli5": "The 256 confirmation regions, scored in the same-view pass: a target is predicted with its own processing view as input context."}},
+      "kinds": ["model", "ablation", "rival"],
+      "eval_set": {"id": "eic_v1_3 evalset.json", "evalset": "Fir /project/def-maxwl/mforooz/ONION/eval/eic_v1_3/evalset.json", "tables": "Fir /project/def-maxwl/mforooz/ONION/tables/eic_v1_3", "metrics": "the 15 keys of cruxvault/results/t408/summarize.py METRICS", "scorer": "tools/onion_eval (same-view pass)"},
+      "frozen": {
+        "store_manifest_hash": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+        "regime_sha256": "4ece1ab354f2aa2ef488a3be16094943158b7ddcc95aafffafe45be4005ab7cb",
+        "frozen_note": "2026-12-13 (t434-C4a): store_manifest_hash is the tables hash (`tables_sha256`) and regime_sha256 the eval-set hash (`evalset_sha256`), both read from cruxvault/results/t408/scores/mm_head_seed0.json. A row whose provenance names another hash is refused."
+      },
+      "noise_floor": {
+        "measured": true,
+        "rule": "pairwise_2x_larger_seed_sd",
+        "note": "Two rows tie on a metric when their gap is at most 2 x the larger of their two seed SDs. A one-seed row (a rival) takes the other row's SD; two one-seed rows tie only when equal."
+      },
+      "caveats": [
+        "A rival's correction columns are the scorer's depth-only scaling reference, labeled no correction; a rival does not correct."
+      ],
+      "caveat_heads": ["Rivals carry the depth-only reference in the correction columns."],
+      "pending": []
+    },
+    "icc.p256.v1_7": {
+      "label": "icc.p256.v1_7",
+      "subtitle": "imputation, correction, calibration on the 256-region confirmation set of the complete EIC dataset (tables eic_v1_7_acc34of34)",
+      "regime_id": "icc.p256.v1_7",
+      "row_schema": "icc_v1",
+      "eli5": "The same board as icc.p256, rebuilt on the complete EIC dataset: the same scorer, the same 15 keys and the same 256-region rule, on the eval set of tables eic_v1_7_acc34of34. A row here and a row of icc.p256 were scored on different tables and are not comparable.",
+      "truths": ["store"],
+      "panels": {"V_confirm": {"label": "V_confirm", "eli5": "The imputation targets and correction pairs of the eic_v1_7_acc34of34 eval set. It lists 74 imputation targets, 1,588 correction pairs and 3,687 replicate pairs; the scorer's scorable rule decides which of them enter a metric."}},
+      "scopes": {"p256_same_view": {"label": "p256 same view", "eli5": "The 256 confirmation regions, scored in the same-view pass: a target is predicted with its own processing view as input context."}},
+      "kinds": ["model", "ablation", "rival"],
+      "eval_set": {"id": "eic_v1_7_acc34of34 evalset.json", "evalset": "Fir /scratch/mforooz/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json", "tables": "Fir /scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34", "metrics": "the 15 keys of cruxvault/results/t408/summarize.py METRICS", "scorer": "tools/onion_eval (same-view pass)"},
+      "frozen": {
+        "store_manifest_hash": "00b1d61e53d75f2a874d32907cffdfdcc5cdf0aa5e318157d265b10d2a4f7f60",
+        "regime_sha256": "f2b197f2008284b0c2777db17a1bbe3e360f4dc147ff8c2f5e1a2cf97d2db282",
+        "frozen_note": "2026-12-21 (t434 final, D270): store_manifest_hash is the tables hash (`tables_sha256`, the key of that name in the eval set, which the scorer checks against minicandi.dataset.tables_sha256 of the tables) and regime_sha256 the eval-set hash (`evalset_sha256`, sha256sum of evalset.json), both read on Fir on 2026-12-21. A row whose provenance names another hash is refused."
+      },
+      "noise_floor": {
+        "measured": true,
+        "rule": "pairwise_2x_larger_seed_sd",
+        "note": "Two rows tie on a metric when their gap is at most 2 x the larger of their two seed SDs. A one-seed row (a rival) takes the other row's SD; two one-seed rows tie only when equal."
+      },
+      "caveats": [
+        "A rival's correction columns are the scorer's depth-only scaling reference, labeled no correction; a rival does not correct.",
+        "No row of icc.p256 (tables eic_v1_3) is carried over: a method appears here only after it is scored again on this eval set."
+      ],
+      "caveat_heads": ["Rivals carry the depth-only reference in the correction columns.", "Rows of icc.p256 are not comparable with rows here."],
+      "pending": []
+    },
+    "eic.challenge": {
+      "label": "eic.challenge",
+      "subtitle": "positions under the 2019 organizers' ranking statistic",
+      "regime_id": "eic.challenge",
+      "row_schema": "eic_position_v1",
+      "eli5": "Where an entry would have placed in the 2019 ENCODE Imputation Challenge, ranked by the organizers' own rule against the published entrants. It is the only place on this site where a challenge position is ranked.",
+      "truths": ["challenge", "challenge_normalized"],
+      "truth_defs": {
+        "challenge_normalized": {"label": "challenge, normalized", "short": "challenge_normalized", "eli5": "The organizers' reprocessed blind truth: quantile normalized, with peaks called on each track itself (the truth behind MOESM4)."}
+      },
+      "panels": {
+        "V_": {"label": "V_", "eli5": "The 45 validation experiments of round 1."},
+        "B_": {"label": "B_", "eli5": "The 51 blind experiments."}
+      },
+      "scopes": {"genome-wide": {"label": "genome-wide", "eli5": "All scored chromosomes of the challenge."}},
+      "views": {
+        "validation": {"truth": "challenge", "panel": "V_", "published": "MOESM6", "blind": false},
+        "moesm2": {"truth": "challenge", "panel": "B_", "published": "MOESM2", "blind": true},
+        "moesm4": {"truth": "challenge_normalized", "panel": "B_", "published": "MOESM4", "blind": true,
+                   "skip_file": "cruxvault/results/t434/arms/fork4/SKIP.md"}
+      },
+      "kinds": ["model", "ablation", "entrant"],
+      "published_entrants_note": "The entrants of each blind published table, keyed by the table's sha256, as team_id: name. Read from TEAMS in tools/onion_eval/eic_score.py (25 teams; MOESM2 and MOESM4 rank the same 25). A blind entrant row names one of these team_ids.",
+      "published_entrants": {
+        "48ad2e8da394034eab61e6c40e4e96e4fa2ee9ebb1295711f3423f211dbff7b1": {"3393457": "imp", "3393574": "Lavawizard", "3393756": "imp1", "3393417": "Hongyang Li and Yuanfang Guan v1", "3393847": "Guacamole", "3393817": "BrokenNodes_v3", "100": "Average", "3393458": "CUWA", "3330254": "Hongyang Li and Yuanfang Guan", "3388185": "LiPingChun", "3393860": "CUImpute1", "3393861": "ICU", "3379072": "BrokenNodes", "3393580": "Song Lab 3", "3389318": "Song Lab", "3393606": "BrokenNodes_v2", "3379312": "CostaLab", "3393418": "Hongyang Li and Yuanfang Guan v2", "3393851": "NittanyLions2", "3391272": "UIOWA Michaelson Lab", "3386902": "KKT-ENCODE-Impute", "3344979": "NittanyLions", "3393128": "Aug2019Imputation", "3393579": "Song Lab 2", "0": "Avocado"},
+        "96e4164af6ecb11de72228af82bd6b2f7fa0f94b95e6d4f2d2948e02ce5a944d": {"3393457": "imp", "3393574": "Lavawizard", "3393756": "imp1", "3393417": "Hongyang Li and Yuanfang Guan v1", "3393847": "Guacamole", "3393817": "BrokenNodes_v3", "100": "Average", "3393458": "CUWA", "3330254": "Hongyang Li and Yuanfang Guan", "3388185": "LiPingChun", "3393860": "CUImpute1", "3393861": "ICU", "3379072": "BrokenNodes", "3393580": "Song Lab 3", "3389318": "Song Lab", "3393606": "BrokenNodes_v2", "3379312": "CostaLab", "3393418": "Hongyang Li and Yuanfang Guan v2", "3393851": "NittanyLions2", "3391272": "UIOWA Michaelson Lab", "3386902": "KKT-ENCODE-Impute", "3344979": "NittanyLions", "3393128": "Aug2019Imputation", "3393579": "Song Lab 2", "0": "Avocado"}
+      },
+      "looks_tsv": "cruxvault/results/t434/prereg/LOOKS.tsv",
+      "eval_set": {"id": "EIC 2019 boards", "scorer": "tools/t399/board_stats.py (scope all_published)", "tables": "the published bootstrap tables MOESM6, MOESM2, MOESM4 of the challenge paper"},
+      "frozen": {
+        "store_manifest_hash": {
+          "validation": "151a5c3c5f18d371bc50d33cf6af1ba4b0b795602c52d10d6936c235dc53c1cf",
+          "moesm2": "48ad2e8da394034eab61e6c40e4e96e4fa2ee9ebb1295711f3423f211dbff7b1",
+          "moesm4": "96e4164af6ecb11de72228af82bd6b2f7fa0f94b95e6d4f2d2948e02ce5a944d"
+        },
+        "regime_sha256": "71953efb619f7b08e8066da140ee56851e424542176ef2ba1fc61cec124e8cfc",
+        "frozen_note": "2026-12-13 (t434-C4a): store_manifest_hash is, per view, the sha256 of the published bootstrap table (MOESM6_SHA256 in tools/eic_entry/score_entry.py; MOESM2_SHA256 and MOESM4_SHA256 in tools/onion_eval/eic_score.py). regime_sha256 is the sha256 of tools/t399/board_stats.py at 8658e43c."
+      },
+      "noise_floor": {
+        "rule": "bootstrap_position_range",
+        "note": "The position's range over the published bootstrap resamples. Measured per view, derived and never set by hand: a view ranks once it has entrant rows and every entrant row carries `position_range`; `position` refuses the view until then."
+      },
+      "caveats": [
+        "Every blind row names a look registered in cruxvault/results/t434/prereg/LOOKS.tsv before its score; a blind row without one is refused.",
+        "The anchor block keeps the 25 blind entrants' per-metric rescores unchanged; this board holds positions only."
+      ],
+      "caveat_heads": ["Every blind row is a registered look.", "Positions live here; the anchor block keeps the per-metric rescores."],
+      "pending": []
     }
   },
   "deferred_regimes": [

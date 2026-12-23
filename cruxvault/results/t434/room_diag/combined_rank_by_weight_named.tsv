@@ -1,0 +1,46 @@
+cell_type	assay	w1.0_model_only	w0.8	noceil_w0.625	w0.45	w0.25	w0.1	w0.0	avocado
+adrenal gland	H3K4me3	3.1	2.0	2.0	1.6	1.0	1.0	1.0	4.3
+adrenal gland embryonic	DNase-seq	2.2	2.2	2.2	2.2	2.3	2.3	2.3	5.6
+amnion	H3K27ac	2.0	2.0	2.0	2.0	1.0	1.0	1.0	4.2
+CD4-positive alpha-beta memory T cell	H3K4me1	2.0	6.9	7.0	7.0	7.0	8.0	8.0	7.0
+chorion	H3K27me3	1.0	1.0	1.0	1.0	1.0	1.0	1.0	5.1
+DND-41	H3K27ac	1.0	1.0	1.0	1.9	2.2	3.9	4.0	2.0
+DND-41	H4K20me1	5.4	1.1	1.0	1.0	1.0	1.0	1.0	2.7
+endocrine pancreas	H3K4me1	1.0	1.0	1.0	1.0	1.0	1.0	1.0	2.0
+GM06990	H3K27me3	1.3	1.0	1.0	1.0	1.0	1.0	1.0	7.0
+H1-hESC	H2AK5ac	2.0	2.0	2.0	2.0	2.0	2.0	2.0	1.0
+H1-hESC	H3K4ac	2.0	2.0	2.0	1.0	1.0	1.0	1.0	1.0
+H1-hESC	H3K9me3	9.1	9.0	9.1	9.0	8.8	7.0	7.0	4.9
+H1-hESC	H4K20me1	9.8	3.0	1.0	1.0	1.0	1.0	1.0	1.0
+H9	H3K4me2	6.0	5.0	2.4	2.0	2.0	2.0	2.0	1.0
+H9	H3K79me2	1.0	1.0	1.0	1.0	1.0	1.0	1.0	3.0
+heart left ventricle	H3K4me3	1.0	1.0	1.0	1.0	1.0	1.0	1.0	3.0
+IMR-90	H2AFZ	4.9	4.9	4.9	4.9	4.0	3.8	3.8	9.0
+IMR-90	H2BK12ac	2.0	2.0	2.0	2.0	2.0	1.0	1.0	1.0
+IMR-90	H3K9ac	2.8	3.0	3.0	3.0	3.0	3.0	3.0	1.0
+IMR-90	H4K8ac	2.4	2.0	2.0	2.0	2.0	2.0	2.0	1.0
+K562	H3K27me3	10.0	10.0	10.0	10.0	10.0	10.0	10.0	5.1
+K562	H3K79me2	5.2	5.0	5.0	5.0	5.0	5.0	5.0	7.3
+KMS-11	H3K4me2	4.0	4.0	4.0	4.0	4.0	4.0	4.0	1.9
+KMS-11	H3K9ac	1.0	1.9	4.8	5.8	6.0	6.0	6.0	2.0
+mesenchymal stem cell	H2AFZ	2.0	2.0	2.0	2.0	2.0	2.0	2.0	1.0
+mesenchymal stem cell	H3K18ac	6.0	6.0	6.0	6.0	6.0	6.0	6.0	2.0
+mesenchymal stem cell	H3K79me1	10.0	10.0	8.8	7.0	5.0	3.2	3.0	1.2
+mesenchymal stem cell	H3K9ac	1.0	1.0	1.0	1.0	1.8	2.0	2.0	2.0
+myoepithelial cell of mammary gland	H3K9me3	5.9	5.9	4.0	3.0	2.4	2.6	2.9	5.1
+NCI-H929	H3K79me2	6.0	6.0	6.0	4.2	2.0	1.9		1.0
+neural stem progenitor cell	H2BK15ac	2.0	2.0	2.0	2.0	3.0	4.0	4.0	1.0
+neural stem progenitor cell	H3K14ac	2.0	2.0	2.0	2.0	2.0	2.0	2.0	1.0
+neural stem progenitor cell	H3K4me1	6.0	4.3	2.0	2.0	2.0	2.0	2.0	1.0
+OCI-LY7	DNase-seq	5.3	5.3	5.3	5.3	5.3			7.1
+OCI-LY7	H4K20me1	10.0	9.0	8.9	4.7	5.0	5.0	6.6	8.7
+peripheral blood mononuclear cell	H3K36me3	6.6	7.0	7.9	7.9	7.9	8.0	8.0	5.0
+prostate	H3K9me3	4.0	4.0	4.0	5.0	5.9	6.2	7.6	5.9
+testis	H3K4me3	1.0	1.0	2.0	2.0	2.0	4.0	5.0	5.0
+trophoblast cell	H2BK5ac	2.0	2.0	2.0	2.0	2.0	2.0	2.0	1.0
+trophoblast cell	H3K36me3	5.7	5.4	5.0	5.0	4.9	5.0		5.5
+trophoblast cell	H3K4me2	6.3	4.0	4.0	3.0	2.6	2.0		2.0
+trophoblast cell	H4K91ac	5.0	4.2	4.0	4.0	2.6	2.0		1.0
+upper lobe of left lung	H3K36me3	3.5	5.6	5.9	7.3	7.8	9.0		7.0
+urinary bladder	H3K27ac	1.0	1.0	1.0	1.0	1.1	1.1		2.0
+vagina	DNase-seq	9.8	9.8	9.8	9.8	9.8			5.9

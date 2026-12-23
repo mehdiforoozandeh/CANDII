@@ -1,0 +1,16 @@
+probe_cpu_h	6.545
+probe_elapsed_s	11781
+probe_max_rss_mb	5404
+core_cpus	2
+core_mem	8000M
+core_time	4:20:00
+mean_time	4:00:00
+fusion_time	1:15:00
+entry_time	0:45:00
+spent_cpu_h	7.0
+stage_a_worst_cpu_h	1118.3
+stage_b_worst_cpu_h	495.0
+spent_plus_stage_a_worst	1125.3
+spent_plus_all_worst	1620.3
+expected_total_cpu_h	1056.8
+cap_cpu_h	1200

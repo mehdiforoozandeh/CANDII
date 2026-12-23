@@ -1,0 +1,249 @@
+{
+ "macro_over_assays": {
+  "mixture_pit_deviation": 0.026773265218930743,
+  "mixture_coverage90": 0.9026316873955005,
+  "calibrated_nb_pit_deviation": 0.028501736305072398,
+  "calibrated_nb_coverage90": 0.9113324194243462,
+  "model_nb_pit_deviation": 0.03901692233491405,
+  "model_nb_coverage90": 0.8789239074244644
+ },
+ "per_assay": {
+  "DNase-seq": {
+   "mixture_pit_deviation": 0.010415574964013326,
+   "mixture_coverage90": 0.8964595794677734,
+   "calibrated_nb_pit_deviation": 0.012257883051333759,
+   "calibrated_nb_coverage90": 0.9033660888671875,
+   "model_nb_pit_deviation": 0.02282701763807417,
+   "model_nb_coverage90": 0.8617076873779297,
+   "n_bins": 524288
+  },
+  "H2AFZ": {
+   "mixture_pit_deviation": 0.044222534457568255,
+   "mixture_coverage90": 0.8761196136474609,
+   "calibrated_nb_pit_deviation": 0.04421726036500537,
+   "calibrated_nb_coverage90": 0.8791170120239258,
+   "model_nb_pit_deviation": 0.05760488586077198,
+   "model_nb_coverage90": 0.8862380981445312,
+   "n_bins": 1048576
+  },
+  "H2AK5ac": {
+   "mixture_pit_deviation": 0.04854968969485875,
+   "mixture_coverage90": 0.9114532470703125,
+   "calibrated_nb_pit_deviation": 0.04813113944932159,
+   "calibrated_nb_coverage90": 0.916839599609375,
+   "model_nb_pit_deviation": 0.012673804423636966,
+   "model_nb_coverage90": 0.8987236022949219,
+   "n_bins": 524288
+  },
+  "H2BK12ac": {
+   "mixture_pit_deviation": 0.059619683494073344,
+   "mixture_coverage90": 0.9234352111816406,
+   "calibrated_nb_pit_deviation": 0.05926794883962102,
+   "calibrated_nb_coverage90": 0.9249248504638672,
+   "model_nb_pit_deviation": 0.06920872977943346,
+   "model_nb_coverage90": 0.9198055267333984,
+   "n_bins": 524288
+  },
+  "H2BK15ac": {
+   "mixture_pit_deviation": 0.030009958601263924,
+   "mixture_coverage90": 0.8982639312744141,
+   "calibrated_nb_pit_deviation": 0.03209855602066674,
+   "calibrated_nb_coverage90": 0.9066276550292969,
+   "model_nb_pit_deviation": 0.03916586716597755,
+   "model_nb_coverage90": 0.7967910766601562,
+   "n_bins": 524288
+  },
+  "H2BK5ac": {
+   "mixture_pit_deviation": 0.03646692509239708,
+   "mixture_coverage90": 0.9185295104980469,
+   "calibrated_nb_pit_deviation": 0.036426133930478576,
+   "calibrated_nb_coverage90": 0.9202995300292969,
+   "model_nb_pit_deviation": 0.06180866523593108,
+   "model_nb_coverage90": 0.9188327789306641,
+   "n_bins": 524288
+  },
+  "H3K14ac": {
+   "mixture_pit_deviation": 0.01434107123476422,
+   "mixture_coverage90": 0.9287452697753906,
+   "calibrated_nb_pit_deviation": 0.018246458471848387,
+   "calibrated_nb_coverage90": 0.9325733184814453,
+   "model_nb_pit_deviation": 0.037569320958264235,
+   "model_nb_coverage90": 0.8925685882568359,
+   "n_bins": 524288
+  },
+  "H3K18ac": {
+   "mixture_pit_deviation": 0.01231392530505642,
+   "mixture_coverage90": 0.9224395751953125,
+   "calibrated_nb_pit_deviation": 0.012981680458445392,
+   "calibrated_nb_coverage90": 0.9235954284667969,
+   "model_nb_pit_deviation": 0.019840614741543777,
+   "model_nb_coverage90": 0.9156417846679688,
+   "n_bins": 524288
+  },
+  "H3K27ac": {
+   "mixture_pit_deviation": 0.025193477622454892,
+   "mixture_coverage90": 0.8938255310058594,
+   "calibrated_nb_pit_deviation": 0.026659862403709073,
+   "calibrated_nb_coverage90": 0.8972511291503906,
+   "model_nb_pit_deviation": 0.089984222410764,
+   "model_nb_coverage90": 0.7713781992594401,
+   "n_bins": 1572864
+  },
+  "H3K27me3": {
+   "mixture_pit_deviation": 0.021266026102134156,
+   "mixture_coverage90": 0.8527927398681641,
+   "calibrated_nb_pit_deviation": 0.009159420321465637,
+   "calibrated_nb_coverage90": 0.8739388783772787,
+   "model_nb_pit_deviation": 0.030430552228741227,
+   "model_nb_coverage90": 0.8483422597249349,
+   "n_bins": 1572864
+  },
+  "H3K36me3": {
+   "mixture_pit_deviation": 0.005544955224967676,
+   "mixture_coverage90": 0.9142862955729166,
+   "calibrated_nb_pit_deviation": 0.017175749114937203,
+   "calibrated_nb_coverage90": 0.9280128479003906,
+   "model_nb_pit_deviation": 0.029420261000949292,
+   "model_nb_coverage90": 0.8837865193684896,
+   "n_bins": 1572864
+  },
+  "H3K4ac": {
+   "mixture_pit_deviation": 0.02513815763700013,
+   "mixture_coverage90": 0.9268684387207031,
+   "calibrated_nb_pit_deviation": 0.027376273016828948,
+   "calibrated_nb_coverage90": 0.9311199188232422,
+   "model_nb_pit_deviation": 0.01310773315827076,
+   "model_nb_coverage90": 0.9092922210693359,
+   "n_bins": 524288
+  },
+  "H3K4me1": {
+   "mixture_pit_deviation": 0.002548214904641316,
+   "mixture_coverage90": 0.8949832916259766,
+   "calibrated_nb_pit_deviation": 0.008902944905495112,
+   "calibrated_nb_coverage90": 0.9075495402018229,
+   "model_nb_pit_deviation": 0.04054009088909469,
+   "model_nb_coverage90": 0.8573741912841797,
+   "n_bins": 1572864
+  },
+  "H3K4me2": {
+   "mixture_pit_deviation": 0.009163920484336738,
+   "mixture_coverage90": 0.9174728393554688,
+   "calibrated_nb_pit_deviation": 0.01216147121403107,
+   "calibrated_nb_coverage90": 0.9226293563842773,
+   "model_nb_pit_deviation": 0.02479995332474918,
+   "model_nb_coverage90": 0.9168300628662109,
+   "n_bins": 1048576
+  },
+  "H3K4me3": {
+   "mixture_pit_deviation": 0.008148446154757025,
+   "mixture_coverage90": 0.8969586690266927,
+   "calibrated_nb_pit_deviation": 0.01576139965239825,
+   "calibrated_nb_coverage90": 0.9203402201334635,
+   "model_nb_pit_deviation": 0.04049170500315684,
+   "model_nb_coverage90": 0.8802159627278646,
+   "n_bins": 1572864
+  },
+  "H3K79me1": {
+   "mixture_pit_deviation": 0.05080274332351099,
+   "mixture_coverage90": 0.8008213043212891,
+   "calibrated_nb_pit_deviation": 0.04814764219267643,
+   "calibrated_nb_coverage90": 0.8127059936523438,
+   "model_nb_pit_deviation": 0.04913047835019818,
+   "model_nb_coverage90": 0.8104915618896484,
+   "n_bins": 524288
+  },
+  "H3K79me2": {
+   "mixture_pit_deviation": 0.045563949189453334,
+   "mixture_coverage90": 0.9182103474934896,
+   "calibrated_nb_pit_deviation": 0.038651879478684564,
+   "calibrated_nb_coverage90": 0.9359442392985026,
+   "model_nb_pit_deviation": 0.07612894363974682,
+   "model_nb_coverage90": 0.8995520273844401,
+   "n_bins": 1572864
+  },
+  "H3K9ac": {
+   "mixture_pit_deviation": 0.03827824138120167,
+   "mixture_coverage90": 0.9116144180297852,
+   "calibrated_nb_pit_deviation": 0.03743742638387636,
+   "calibrated_nb_coverage90": 0.9144077301025391,
+   "model_nb_pit_deviation": 0.008696982731903734,
+   "model_nb_coverage90": 0.8754520416259766,
+   "n_bins": 1048576
+  },
+  "H3K9me3": {
+   "mixture_pit_deviation": 0.025606301732002006,
+   "mixture_coverage90": 0.9039471944173177,
+   "calibrated_nb_pit_deviation": 0.029823597516494833,
+   "calibrated_nb_coverage90": 0.9200560251871744,
+   "model_nb_pit_deviation": 0.018030735122185632,
+   "model_nb_coverage90": 0.868261973063151,
+   "n_bins": 1572864
+  },
+  "H4K20me1": {
+   "mixture_pit_deviation": 0.0024922583420948176,
+   "mixture_coverage90": 0.9074675242106119,
+   "calibrated_nb_pit_deviation": 0.0188801229684264,
+   "calibrated_nb_coverage90": 0.9316641489664713,
+   "model_nb_pit_deviation": 0.03279496721482244,
+   "model_nb_coverage90": 0.8958009084065756,
+   "n_bins": 1572864
+  },
+  "H4K8ac": {
+   "mixture_pit_deviation": 0.01867267753407416,
+   "mixture_coverage90": 0.9199562072753906,
+   "calibrated_nb_pit_deviation": 0.0188742065709669,
+   "calibrated_nb_coverage90": 0.9215412139892578,
+   "model_nb_pit_deviation": 0.013266882756282109,
+   "model_nb_coverage90": 0.9172649383544922,
+   "n_bins": 524288
+  },
+  "H4K91ac": {
+   "mixture_pit_deviation": 0.05465310233985223,
+   "mixture_coverage90": 0.9232463836669922,
+   "calibrated_nb_pit_deviation": 0.05439914238488103,
+   "calibrated_nb_coverage90": 0.9248085021972656,
+   "model_nb_pit_deviation": 0.07084987773361107,
+   "model_nb_coverage90": 0.9119739532470703,
+   "n_bins": 524288
+  }
+ },
+ "n_items": 41,
+ "store": "/scratch/mforooz/onion/pred_store/runs_t434/base_mm_nd_trainonly/same_view/seed0",
+ "scored_regions_used": [
+  1,
+  5,
+  8,
+  15,
+  19,
+  24,
+  31,
+  36,
+  37,
+  42,
+  46,
+  51,
+  52,
+  54,
+  67,
+  85,
+  88,
+  102,
+  106,
+  112,
+  128,
+  151,
+  152,
+  176,
+  177,
+  199,
+  201,
+  202,
+  227,
+  228,
+  242,
+  253
+ ],
+ "region_bins": 16384,
+ "fits": "/scratch/mforooz/t434/fork13/base_s0/fits.json",
+ "note": "all finite bins of the scored regions; the scorer's own masks are not applied"
+}

@@ -1,0 +1,241 @@
+subset	n	measure	blend_form	variant	comparison	mean	se	inside_2se	value_a	value_b
+all	26	correlation_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.04534	0.01019	False	0.60185	0.55651
+all	26	correlation_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	-0.04932	0.01147	False	0.55253	0.60185
+all	26	correlation_25bp	plain	mean + standard deviation	variant with blend minus variant alone	0.04552	0.01080	False	0.59805	0.55253
+all	26	correlation_25bp	plain	median + interquartile range	variant alone minus baseline with blend	-0.05106	0.01002	False	0.55079	0.60185
+all	26	correlation_25bp	plain	median + interquartile range	variant with blend minus variant alone	0.04732	0.00964	False	0.59811	0.55079
+all	26	correlation_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.04913	0.00992	False	0.60564	0.55651
+all	26	correlation_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.05311	0.01122	False	0.55253	0.60564
+all	26	correlation_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.04952	0.01057	False	0.60205	0.55253
+all	26	correlation_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.05485	0.00994	False	0.55079	0.60564
+all	26	correlation_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	0.05191	0.00948	False	0.60270	0.55079
+all	26	correlation_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.04915	0.01188	False	0.74164	0.69248
+all	26	correlation_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	-0.05643	0.01354	False	0.68520	0.74164
+all	26	correlation_1kb	plain	mean + standard deviation	variant with blend minus variant alone	0.05378	0.01328	False	0.73899	0.68520
+all	26	correlation_1kb	plain	median + interquartile range	variant alone minus baseline with blend	-0.05467	0.01172	False	0.68696	0.74164
+all	26	correlation_1kb	plain	median + interquartile range	variant with blend minus variant alone	0.05271	0.01157	False	0.73967	0.68696
+all	26	correlation_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.05083	0.01166	False	0.74331	0.69248
+all	26	correlation_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.05811	0.01318	False	0.68520	0.74331
+all	26	correlation_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.05566	0.01291	False	0.74087	0.68520
+all	26	correlation_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.05635	0.01160	False	0.68696	0.74331
+all	26	correlation_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	0.05459	0.01141	False	0.74155	0.68696
+all	26	squared_error_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.08792	0.06181	True	-0.24641	-0.15849
+all	26	squared_error_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	0.03899	0.06083	True	-0.20742	-0.24641
+all	26	squared_error_25bp	plain	mean + standard deviation	variant with blend minus variant alone	-0.03823	0.06247	True	-0.24565	-0.20742
+all	26	squared_error_25bp	plain	median + interquartile range	variant alone minus baseline with blend	0.01549	0.04443	True	-0.23091	-0.24641
+all	26	squared_error_25bp	plain	median + interquartile range	variant with blend minus variant alone	-0.01575	0.04515	True	-0.24667	-0.23091
+all	26	squared_error_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.05356	0.06341	True	-0.21205	-0.15849
+all	26	squared_error_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	0.00464	0.05114	True	-0.20742	-0.21205
+all	26	squared_error_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	-0.00950	0.05007	True	-0.21691	-0.20742
+all	26	squared_error_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.01886	0.07313	True	-0.23091	-0.21205
+all	26	squared_error_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	0.00700	0.06336	True	-0.22392	-0.23091
+all	26	squared_error_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.09397	0.09295	True	-0.37774	-0.28378
+all	26	squared_error_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	0.02652	0.09137	True	-0.35123	-0.37774
+all	26	squared_error_1kb	plain	mean + standard deviation	variant with blend minus variant alone	-0.02521	0.09092	True	-0.37644	-0.35123
+all	26	squared_error_1kb	plain	median + interquartile range	variant alone minus baseline with blend	-0.00193	0.07599	True	-0.37967	-0.37774
+all	26	squared_error_1kb	plain	median + interquartile range	variant with blend minus variant alone	0.00466	0.07362	True	-0.37501	-0.37967
+all	26	squared_error_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.09351	0.08224	True	-0.37729	-0.28378
+all	26	squared_error_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	0.02606	0.07214	True	-0.35123	-0.37729
+all	26	squared_error_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	-0.03566	0.07274	True	-0.38689	-0.35123
+all	26	squared_error_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.00239	0.09217	True	-0.37967	-0.37729
+all	26	squared_error_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	-0.02164	0.08056	True	-0.40131	-0.37967
+accessibility	1	correlation_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.09620	nan	False	0.71941	0.62321
+accessibility	1	correlation_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	-0.01772	nan	False	0.70168	0.71941
+accessibility	1	correlation_25bp	plain	mean + standard deviation	variant with blend minus variant alone	0.02804	nan	False	0.72972	0.70168
+accessibility	1	correlation_25bp	plain	median + interquartile range	variant alone minus baseline with blend	-0.09340	nan	False	0.62601	0.71941
+accessibility	1	correlation_25bp	plain	median + interquartile range	variant with blend minus variant alone	0.09510	nan	False	0.72111	0.62601
+accessibility	1	correlation_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.09594	nan	False	0.71915	0.62321
+accessibility	1	correlation_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.01747	nan	False	0.70168	0.71915
+accessibility	1	correlation_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.02766	nan	False	0.72935	0.70168
+accessibility	1	correlation_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.09314	nan	False	0.62601	0.71915
+accessibility	1	correlation_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	0.09495	nan	False	0.72096	0.62601
+accessibility	1	correlation_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.04794	nan	False	0.81976	0.77183
+accessibility	1	correlation_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	-0.00982	nan	False	0.80994	0.81976
+accessibility	1	correlation_1kb	plain	mean + standard deviation	variant with blend minus variant alone	0.01506	nan	False	0.82500	0.80994
+accessibility	1	correlation_1kb	plain	median + interquartile range	variant alone minus baseline with blend	-0.06240	nan	False	0.75736	0.81976
+accessibility	1	correlation_1kb	plain	median + interquartile range	variant with blend minus variant alone	0.06112	nan	False	0.81848	0.75736
+accessibility	1	correlation_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.04808	nan	False	0.81991	0.77183
+accessibility	1	correlation_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.00996	nan	False	0.80994	0.81991
+accessibility	1	correlation_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.01502	nan	False	0.82496	0.80994
+accessibility	1	correlation_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.06254	nan	False	0.75736	0.81991
+accessibility	1	correlation_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	0.06144	nan	False	0.81881	0.75736
+accessibility	1	squared_error_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.00055	nan	False	-0.28426	-0.28481
+accessibility	1	squared_error_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	-0.03055	nan	False	-0.31481	-0.28426
+accessibility	1	squared_error_25bp	plain	mean + standard deviation	variant with blend minus variant alone	0.02346	nan	False	-0.29135	-0.31481
+accessibility	1	squared_error_25bp	plain	median + interquartile range	variant alone minus baseline with blend	0.00540	nan	False	-0.27886	-0.28426
+accessibility	1	squared_error_25bp	plain	median + interquartile range	variant with blend minus variant alone	-0.00841	nan	False	-0.28727	-0.27886
+accessibility	1	squared_error_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.01762	nan	False	-0.30243	-0.28481
+accessibility	1	squared_error_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.01238	nan	False	-0.31481	-0.30243
+accessibility	1	squared_error_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.01176	nan	False	-0.30305	-0.31481
+accessibility	1	squared_error_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	0.02357	nan	False	-0.27886	-0.30243
+accessibility	1	squared_error_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	-0.02939	nan	False	-0.30825	-0.27886
+accessibility	1	squared_error_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.07518	nan	False	-0.45602	-0.53119
+accessibility	1	squared_error_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	-0.06089	nan	False	-0.51690	-0.45602
+accessibility	1	squared_error_1kb	plain	mean + standard deviation	variant with blend minus variant alone	0.05965	nan	False	-0.45725	-0.51690
+accessibility	1	squared_error_1kb	plain	median + interquartile range	variant alone minus baseline with blend	-0.05361	nan	False	-0.50963	-0.45602
+accessibility	1	squared_error_1kb	plain	median + interquartile range	variant with blend minus variant alone	0.05111	nan	False	-0.45852	-0.50963
+accessibility	1	squared_error_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.04370	nan	False	-0.48749	-0.53119
+accessibility	1	squared_error_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.02941	nan	False	-0.51690	-0.48749
+accessibility	1	squared_error_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.03981	nan	False	-0.47710	-0.51690
+accessibility	1	squared_error_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.02214	nan	False	-0.50963	-0.48749
+accessibility	1	squared_error_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	0.01529	nan	False	-0.49434	-0.50963
+broad active	8	correlation_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.05544	0.01842	False	0.57987	0.52442
+broad active	8	correlation_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	-0.06162	0.02403	False	0.51825	0.57987
+broad active	8	correlation_25bp	plain	mean + standard deviation	variant with blend minus variant alone	0.06066	0.02347	False	0.57891	0.51825
+broad active	8	correlation_25bp	plain	median + interquartile range	variant alone minus baseline with blend	-0.05201	0.01817	False	0.52785	0.57987
+broad active	8	correlation_25bp	plain	median + interquartile range	variant with blend minus variant alone	0.05313	0.01874	False	0.58098	0.52785
+broad active	8	correlation_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.05811	0.01855	False	0.58254	0.52442
+broad active	8	correlation_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.06429	0.02428	False	0.51825	0.58254
+broad active	8	correlation_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.06390	0.02378	False	0.58215	0.51825
+broad active	8	correlation_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.05468	0.01838	False	0.52785	0.58254
+broad active	8	correlation_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	0.05652	0.01897	False	0.58437	0.52785
+broad active	8	correlation_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.06544	0.02521	False	0.72587	0.66043
+broad active	8	correlation_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	-0.07197	0.02945	False	0.65391	0.72587
+broad active	8	correlation_1kb	plain	mean + standard deviation	variant with blend minus variant alone	0.07037	0.02937	False	0.72427	0.65391
+broad active	8	correlation_1kb	plain	median + interquartile range	variant alone minus baseline with blend	-0.05855	0.02478	False	0.66732	0.72587
+broad active	8	correlation_1kb	plain	median + interquartile range	variant with blend minus variant alone	0.06065	0.02584	False	0.72797	0.66732
+broad active	8	correlation_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.06603	0.02550	False	0.72646	0.66043
+broad active	8	correlation_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.07255	0.02968	False	0.65391	0.72646
+broad active	8	correlation_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.07114	0.02961	False	0.72505	0.65391
+broad active	8	correlation_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.05914	0.02491	False	0.66732	0.72646
+broad active	8	correlation_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	0.06149	0.02594	False	0.72881	0.66732
+broad active	8	squared_error_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.11444	0.09449	True	-0.25489	-0.14045
+broad active	8	squared_error_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	-0.01167	0.06183	True	-0.26656	-0.25489
+broad active	8	squared_error_25bp	plain	mean + standard deviation	variant with blend minus variant alone	0.00079	0.06087	True	-0.26576	-0.26656
+broad active	8	squared_error_25bp	plain	median + interquartile range	variant alone minus baseline with blend	-0.01742	0.06240	True	-0.27231	-0.25489
+broad active	8	squared_error_25bp	plain	median + interquartile range	variant with blend minus variant alone	0.00084	0.06318	True	-0.27147	-0.27231
+broad active	8	squared_error_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.17125	0.05691	False	-0.31170	-0.14045
+broad active	8	squared_error_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	0.04514	0.02912	True	-0.26656	-0.31170
+broad active	8	squared_error_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	-0.07108	0.02676	False	-0.33763	-0.26656
+broad active	8	squared_error_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	0.03939	0.02616	True	-0.27231	-0.31170
+broad active	8	squared_error_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	-0.08580	0.02120	False	-0.35812	-0.27231
+broad active	8	squared_error_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.15675	0.13296	True	-0.41051	-0.25377
+broad active	8	squared_error_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	-0.02314	0.09564	True	-0.43366	-0.41051
+broad active	8	squared_error_1kb	plain	mean + standard deviation	variant with blend minus variant alone	0.00781	0.09328	True	-0.42585	-0.43366
+broad active	8	squared_error_1kb	plain	median + interquartile range	variant alone minus baseline with blend	-0.04727	0.09624	True	-0.45778	-0.41051
+broad active	8	squared_error_1kb	plain	median + interquartile range	variant with blend minus variant alone	0.01776	0.09698	True	-0.44002	-0.45778
+broad active	8	squared_error_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.25545	0.08747	False	-0.50922	-0.25377
+broad active	8	squared_error_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	0.07556	0.06539	True	-0.43366	-0.50922
+broad active	8	squared_error_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	-0.12240	0.06244	True	-0.55605	-0.43366
+broad active	8	squared_error_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	0.05144	0.06206	True	-0.45778	-0.50922
+broad active	8	squared_error_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	-0.14050	0.04548	False	-0.59828	-0.45778
+other acetylation / H2A.Z	8	correlation_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.06205	0.02042	False	0.67170	0.60964
+other acetylation / H2A.Z	8	correlation_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	-0.06260	0.02217	False	0.60910	0.67170
+other acetylation / H2A.Z	8	correlation_25bp	plain	mean + standard deviation	variant with blend minus variant alone	0.05418	0.01844	False	0.66328	0.60910
+other acetylation / H2A.Z	8	correlation_25bp	plain	median + interquartile range	variant alone minus baseline with blend	-0.07090	0.02033	False	0.60080	0.67170
+other acetylation / H2A.Z	8	correlation_25bp	plain	median + interquartile range	variant with blend minus variant alone	0.05854	0.01870	False	0.65934	0.60080
+other acetylation / H2A.Z	8	correlation_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.06758	0.01896	False	0.67722	0.60964
+other acetylation / H2A.Z	8	correlation_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.06812	0.02027	False	0.60910	0.67722
+other acetylation / H2A.Z	8	correlation_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.05937	0.01659	False	0.66847	0.60910
+other acetylation / H2A.Z	8	correlation_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.07643	0.01868	False	0.60080	0.67722
+other acetylation / H2A.Z	8	correlation_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	0.06570	0.01659	False	0.66650	0.60080
+other acetylation / H2A.Z	8	correlation_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.06345	0.01928	False	0.82001	0.75656
+other acetylation / H2A.Z	8	correlation_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	-0.06341	0.01841	False	0.75660	0.82001
+other acetylation / H2A.Z	8	correlation_1kb	plain	mean + standard deviation	variant with blend minus variant alone	0.06001	0.01553	False	0.81660	0.75660
+other acetylation / H2A.Z	8	correlation_1kb	plain	median + interquartile range	variant alone minus baseline with blend	-0.06892	0.02009	False	0.75109	0.82001
+other acetylation / H2A.Z	8	correlation_1kb	plain	median + interquartile range	variant with blend minus variant alone	0.06251	0.01779	False	0.81360	0.75109
+other acetylation / H2A.Z	8	correlation_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.06587	0.01858	False	0.82243	0.75656
+other acetylation / H2A.Z	8	correlation_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.06583	0.01732	False	0.75660	0.82243
+other acetylation / H2A.Z	8	correlation_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.06212	0.01457	False	0.81872	0.75660
+other acetylation / H2A.Z	8	correlation_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.07134	0.01899	False	0.75109	0.82243
+other acetylation / H2A.Z	8	correlation_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	0.06485	0.01670	False	0.81594	0.75109
+other acetylation / H2A.Z	8	squared_error_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.09433	0.08715	True	-0.39352	-0.29919
+other acetylation / H2A.Z	8	squared_error_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	0.05744	0.09054	True	-0.33608	-0.39352
+other acetylation / H2A.Z	8	squared_error_25bp	plain	mean + standard deviation	variant with blend minus variant alone	-0.02513	0.07028	True	-0.36121	-0.33608
+other acetylation / H2A.Z	8	squared_error_25bp	plain	median + interquartile range	variant alone minus baseline with blend	0.10612	0.10062	True	-0.28740	-0.39352
+other acetylation / H2A.Z	8	squared_error_25bp	plain	median + interquartile range	variant with blend minus variant alone	-0.04597	0.07751	True	-0.33337	-0.28740
+other acetylation / H2A.Z	8	squared_error_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.15809	0.05284	False	-0.45728	-0.29919
+other acetylation / H2A.Z	8	squared_error_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	0.12120	0.05716	False	-0.33608	-0.45728
+other acetylation / H2A.Z	8	squared_error_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	-0.09369	0.03787	False	-0.42977	-0.33608
+other acetylation / H2A.Z	8	squared_error_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	0.16988	0.06756	False	-0.28740	-0.45728
+other acetylation / H2A.Z	8	squared_error_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	-0.12993	0.02979	False	-0.41733	-0.28740
+other acetylation / H2A.Z	8	squared_error_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.07699	0.17508	True	-0.56161	-0.48462
+other acetylation / H2A.Z	8	squared_error_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	0.02914	0.17344	True	-0.53247	-0.56161
+other acetylation / H2A.Z	8	squared_error_1kb	plain	mean + standard deviation	variant with blend minus variant alone	0.01251	0.14453	True	-0.51996	-0.53247
+other acetylation / H2A.Z	8	squared_error_1kb	plain	median + interquartile range	variant alone minus baseline with blend	0.08867	0.19041	True	-0.47293	-0.56161
+other acetylation / H2A.Z	8	squared_error_1kb	plain	median + interquartile range	variant with blend minus variant alone	0.00470	0.15180	True	-0.46823	-0.47293
+other acetylation / H2A.Z	8	squared_error_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.26289	0.07797	False	-0.74751	-0.48462
+other acetylation / H2A.Z	8	squared_error_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	0.21504	0.09442	False	-0.53247	-0.74751
+other acetylation / H2A.Z	8	squared_error_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	-0.19088	0.07527	False	-0.72335	-0.53247
+other acetylation / H2A.Z	8	squared_error_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	0.27458	0.11100	False	-0.47293	-0.74751
+other acetylation / H2A.Z	8	squared_error_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	-0.23088	0.05301	False	-0.70381	-0.47293
+repressive	4	correlation_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.04209	0.01650	False	0.34126	0.29917
+repressive	4	correlation_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	-0.07176	0.01649	False	0.26950	0.34126
+repressive	4	correlation_25bp	plain	mean + standard deviation	variant with blend minus variant alone	0.06934	0.01831	False	0.33884	0.26950
+repressive	4	correlation_25bp	plain	median + interquartile range	variant alone minus baseline with blend	-0.06690	0.00915	False	0.27436	0.34126
+repressive	4	correlation_25bp	plain	median + interquartile range	variant with blend minus variant alone	0.06566	0.01151	False	0.34001	0.27436
+repressive	4	correlation_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.04837	0.01427	False	0.34755	0.29917
+repressive	4	correlation_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.07805	0.01220	False	0.26950	0.34755
+repressive	4	correlation_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.07610	0.01338	False	0.34560	0.26950
+repressive	4	correlation_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.07319	0.01125	False	0.27436	0.34755
+repressive	4	correlation_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	0.07174	0.01223	False	0.34610	0.27436
+repressive	4	correlation_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.05634	0.03383	True	0.52295	0.46661
+repressive	4	correlation_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	-0.10183	0.03720	False	0.42112	0.52295
+repressive	4	correlation_1kb	plain	mean + standard deviation	variant with blend minus variant alone	0.09732	0.04028	False	0.51844	0.42112
+repressive	4	correlation_1kb	plain	median + interquartile range	variant alone minus baseline with blend	-0.08875	0.02256	False	0.43420	0.52295
+repressive	4	correlation_1kb	plain	median + interquartile range	variant with blend minus variant alone	0.08594	0.02652	False	0.52014	0.43420
+repressive	4	correlation_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.05814	0.03162	True	0.52475	0.46661
+repressive	4	correlation_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.10363	0.03179	False	0.42112	0.52475
+repressive	4	correlation_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.09996	0.03472	False	0.52108	0.42112
+repressive	4	correlation_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.09055	0.02307	False	0.43420	0.52475
+repressive	4	correlation_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	0.08764	0.02580	False	0.52184	0.43420
+repressive	4	squared_error_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	0.00387	0.06039	True	-0.03650	-0.04037
+repressive	4	squared_error_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	0.01664	0.06030	True	-0.01985	-0.03650
+repressive	4	squared_error_25bp	plain	mean + standard deviation	variant with blend minus variant alone	-0.01104	0.06397	True	-0.03089	-0.01985
+repressive	4	squared_error_25bp	plain	median + interquartile range	variant alone minus baseline with blend	0.01420	0.05650	True	-0.02229	-0.03650
+repressive	4	squared_error_25bp	plain	median + interquartile range	variant with blend minus variant alone	-0.00802	0.06162	True	-0.03031	-0.02229
+repressive	4	squared_error_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.04188	0.09085	True	0.00152	-0.04037
+repressive	4	squared_error_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.02137	0.08627	True	-0.01985	0.00152
+repressive	4	squared_error_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.04195	0.10924	True	0.02209	-0.01985
+repressive	4	squared_error_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.02381	0.08353	True	-0.02229	0.00152
+repressive	4	squared_error_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	0.03906	0.09866	True	0.01677	-0.02229
+repressive	4	squared_error_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.02262	0.17089	True	-0.15342	-0.13081
+repressive	4	squared_error_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	0.07549	0.17204	True	-0.07793	-0.15342
+repressive	4	squared_error_1kb	plain	mean + standard deviation	variant with blend minus variant alone	-0.06199	0.18043	True	-0.13993	-0.07793
+repressive	4	squared_error_1kb	plain	median + interquartile range	variant alone minus baseline with blend	0.07061	0.16185	True	-0.08281	-0.15342
+repressive	4	squared_error_1kb	plain	median + interquartile range	variant with blend minus variant alone	-0.05451	0.17399	True	-0.13732	-0.08281
+repressive	4	squared_error_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.08987	0.21121	True	-0.04094	-0.13081
+repressive	4	squared_error_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.03700	0.20633	True	-0.07793	-0.04094
+repressive	4	squared_error_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.08191	0.24557	True	0.00398	-0.07793
+repressive	4	squared_error_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.04187	0.19454	True	-0.08281	-0.04094
+repressive	4	squared_error_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	0.07661	0.22244	True	-0.00620	-0.08281
+sharp active	5	correlation_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.00513	0.01322	True	0.71023	0.71536
+sharp active	5	correlation_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	0.00324	0.01200	True	0.71347	0.71023
+sharp active	5	correlation_25bp	plain	mean + standard deviation	variant with blend minus variant alone	-0.00814	0.01117	True	0.70533	0.71347
+sharp active	5	correlation_25bp	plain	median + interquartile range	variant alone minus baseline with blend	0.00335	0.00975	True	0.71358	0.71023
+sharp active	5	correlation_25bp	plain	median + interquartile range	variant with blend minus variant alone	-0.00417	0.00855	True	0.70941	0.71358
+sharp active	5	correlation_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.00352	0.01171	True	0.71184	0.71536
+sharp active	5	correlation_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	0.00163	0.01113	True	0.71347	0.71184
+sharp active	5	correlation_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	-0.00613	0.01026	True	0.70733	0.71347
+sharp active	5	correlation_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	0.00174	0.00929	True	0.71358	0.71184
+sharp active	5	correlation_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	-0.00199	0.00852	True	0.71159	0.71358
+sharp active	5	correlation_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.00529	0.01181	True	0.80078	0.80608
+sharp active	5	correlation_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	0.00658	0.01091	True	0.80737	0.80078
+sharp active	5	correlation_1kb	plain	mean + standard deviation	variant with blend minus variant alone	-0.00978	0.00889	True	0.79758	0.80737
+sharp active	5	correlation_1kb	plain	median + interquartile range	variant alone minus baseline with blend	0.00315	0.01215	True	0.80393	0.80078
+sharp active	5	correlation_1kb	plain	median + interquartile range	variant with blend minus variant alone	-0.00395	0.00923	True	0.79999	0.80393
+sharp active	5	correlation_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.00284	0.01090	True	0.80324	0.80608
+sharp active	5	correlation_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	0.00413	0.01119	True	0.80737	0.80324
+sharp active	5	correlation_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	-0.00674	0.00934	True	0.80062	0.80737
+sharp active	5	correlation_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	0.00069	0.01287	True	0.80393	0.80324
+sharp active	5	correlation_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	-0.00071	0.01088	True	0.80322	0.80393
+sharp active	5	squared_error_25bp	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.12635	0.27011	True	-0.15781	-0.03147
+sharp active	5	squared_error_25bp	plain	mean + standard deviation	variant alone minus baseline with blend	0.12230	0.28490	True	-0.03551	-0.15781
+sharp active	5	squared_error_25bp	plain	mean + standard deviation	variant with blend minus variant alone	-0.15572	0.30934	True	-0.19123	-0.03551
+sharp active	5	squared_error_25bp	plain	median + interquartile range	variant alone minus baseline with blend	-0.07379	0.13146	True	-0.23160	-0.15781
+sharp active	5	squared_error_25bp	plain	median + interquartile range	variant with blend minus variant alone	-0.00161	0.18825	True	-0.23322	-0.23160
+sharp active	5	squared_error_25bp	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.21843	0.28024	True	0.18696	-0.03147
+sharp active	5	squared_error_25bp	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.22247	0.22329	True	-0.03551	0.18696
+sharp active	5	squared_error_25bp	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.17834	0.23363	True	0.14283	-0.03551
+sharp active	5	squared_error_25bp	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.41857	0.31507	True	-0.23160	0.18696
+sharp active	5	squared_error_25bp	meanmatched	median + interquartile range	variant with blend minus variant alone	0.35619	0.28141	True	0.12458	-0.23160
+sharp active	5	squared_error_1kb	plain	unchanged model (three seeds)	baseline with blend minus baseline alone	-0.11160	0.35174	True	-0.19493	-0.08333
+sharp active	5	squared_error_1kb	plain	mean + standard deviation	variant alone minus baseline with blend	0.08008	0.37572	True	-0.11485	-0.19493
+sharp active	5	squared_error_1kb	plain	mean + standard deviation	variant with blend minus variant alone	-0.12596	0.40263	True	-0.24080	-0.11485
+sharp active	5	squared_error_1kb	plain	median + interquartile range	variant alone minus baseline with blend	-0.12206	0.18865	True	-0.31699	-0.19493
+sharp active	5	squared_error_1kb	plain	median + interquartile range	variant with blend minus variant alone	0.02170	0.25722	True	-0.29530	-0.31699
+sharp active	5	squared_error_1kb	meanmatched	unchanged model (three seeds)	baseline with blend minus baseline alone	0.26246	0.30539	True	0.17912	-0.08333
+sharp active	5	squared_error_1kb	meanmatched	mean + standard deviation	variant alone minus baseline with blend	-0.29397	0.25461	True	-0.11485	0.17912
+sharp active	5	squared_error_1kb	meanmatched	mean + standard deviation	variant with blend minus variant alone	0.24231	0.27204	True	0.12746	-0.11485
+sharp active	5	squared_error_1kb	meanmatched	median + interquartile range	variant alone minus baseline with blend	-0.49612	0.33912	True	-0.31699	0.17912
+sharp active	5	squared_error_1kb	meanmatched	median + interquartile range	variant with blend minus variant alone	0.41734	0.30698	True	0.10035	-0.31699

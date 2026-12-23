@@ -1,0 +1,55 @@
+group	n	measure	unit	effect	z	experiments_better	experiments_worse	seed_sd	s0	s1	s2
+all	40	mse	percent	10.63	1.313	25	15	7.009	-4.42	8.081	-3.661
+all	40	gwcorr	difference	0.006632	1.768	25	15	0.003249	-0.001512	-0.002217	0.00373
+all	40	gwspear	difference	0.01064	0.6227	28	12	0.0148	-0.01709	0.008657	0.008428
+all	40	mseprom	percent	14.51	1.084	24	16	11.6	-7.774	13.33	-5.554
+all	40	msegene	percent	10.61	1.267	24	16	7.257	-4.511	8.371	-3.86
+all	40	mseenh	percent	17.21	1.451	24	16	10.28	-7.421	11.73	-4.307
+all	40	msevar	not returned by the scorer here								
+all	40	mse1obs	percent	3.067	0.6077	28	12	4.371	-1.904	5	-3.097
+all	40	mse1imp	percent	18.64	1.184	21	19	13.64	-11.65	15	-3.344
+sharp active	12	mse	percent	34.25	10.09	4	8	2.94	-2.456	-0.8024	3.258
+sharp active	12	gwcorr	difference	0.002534	9.606	6	6	0.0002285	-0.0002597	0.00017	8.964e-05
+sharp active	12	gwspear	difference	0.0111	1.077	7	5	0.008923	-0.005911	-0.004353	0.01026
+sharp active	12	mseprom	percent	37.71	10.96	3	9	2.979	-2.062	-1.354	3.416
+sharp active	12	msegene	percent	33.74	10.93	3	9	2.675	-1.963	-1.083	3.046
+sharp active	12	mseenh	percent	41.73	6.887	3	9	5.247	-4.324	-1.514	5.838
+sharp active	12	msevar	not returned by the scorer here								
+sharp active	12	mse1obs	percent	31.06	9.794	4	8	2.746	-2.297	-0.7448	3.042
+sharp active	12	mse1imp	percent	35.9	10.38	3	9	2.996	-2.081	-1.354	3.434
+broad active	11	mse	percent	3.244	0.1176	8	3	23.88	-12.13	27.52	-15.38
+broad active	11	gwcorr	difference	0.02326	5.047	11	0	0.003991	0.001809	-0.004575	0.002766
+broad active	11	gwspear	difference	0.001804	0.05987	8	3	0.02609	-0.02974	0.01907	0.01066
+broad active	11	mseprom	percent	1.53	0.0312	8	3	42.47	-24.5	49.04	-24.54
+broad active	11	msegene	percent	2.206	0.07594	8	3	25.16	-12.92	29	-16.07
+broad active	11	mseenh	percent	8.221	0.1981	8	3	35.94	-21.3	41.5	-20.2
+broad active	11	msevar	not returned by the scorer here								
+broad active	11	mse1obs	percent	-8.958	-0.5549	9	2	13.98	-3.535	15.41	-11.88
+broad active	11	mse1imp	percent	7.534	0.1478	7	4	44.14	-28.45	50.84	-22.39
+repressive	5	mse	percent	-2.516	-3.241	5	0	0.6722	0.7374	-0.1587	-0.5787
+repressive	5	gwcorr	difference	0.006101	0.1644	4	1	0.03214	-0.03701	0.02093	0.01608
+repressive	5	gwspear	difference	0.004785	0.09853	3	2	0.04205	-0.04665	0.035	0.01165
+repressive	5	mseprom	percent	-2.798	-3.264	5	0	0.7424	0.7481	-0.01161	-0.7365
+repressive	5	msegene	percent	-2.415	-3.149	5	0	0.6642	0.7321	-0.168	-0.564
+repressive	5	mseenh	percent	-2.745	-2.977	5	0	0.7987	0.7813	0.03358	-0.8149
+repressive	5	msevar	not returned by the scorer here								
+repressive	5	mse1obs	percent	-2.71	-3.684	5	0	0.6372	0.7093	-0.1853	-0.524
+repressive	5	mse1imp	percent	1.139	0.05498	3	2	17.94	-20.7	9.571	11.12
+accessibility	1	mse	percent	-12.95	-3.602	1	0	3.113	-1.803	3.595	-1.792
+accessibility	1	gwcorr	difference	0.1042	0.8545	1	0	0.1057	0.1086	-0.1024	-0.006206
+accessibility	1	gwspear	difference	0.02115	6.115	1	0	0.002996	0.002771	-0.003179	0.0004073
+accessibility	1	mseprom	percent	-11.1	-3.159	1	0	3.043	-1.494	3.501	-2.007
+accessibility	1	msegene	percent	-11.48	-3.668	1	0	2.711	-1.181	3.101	-1.92
+accessibility	1	mseenh	percent	-13.87	-4.058	1	0	2.96	-1.947	3.406	-1.459
+accessibility	1	msevar	not returned by the scorer here								
+accessibility	1	mse1obs	percent	-13.16	-3.92	1	0	2.907	-1.424	3.345	-1.921
+accessibility	1	mse1imp	percent	-11.74	-3.667	1	0	2.774	-0.3577	2.935	-2.577
+other acetylation / H2A.Z	11	mse	percent	0.3633	0.1453	7	4	2.165	-1.434	2.49	-1.057
+other acetylation / H2A.Z	11	gwcorr	difference	-0.01416	-3.133	3	8	0.003914	-7.797e-05	-0.003875	0.003953
+other acetylation / H2A.Z	11	gwspear	difference	0.02068	4.045	9	2	0.004428	-0.004992	0.001538	0.003454
+other acetylation / H2A.Z	11	mseprom	percent	12.4	7.081	7	4	1.516	-1.722	0.5871	1.135
+other acetylation / H2A.Z	11	msegene	percent	1.72	0.7012	7	4	2.124	-1.563	2.419	-0.8551
+other acetylation / H2A.Z	11	mseenh	percent	11.35	4.586	7	4	2.144	-1.144	2.473	-1.329
+other acetylation / H2A.Z	11	msevar	not returned by the scorer here								
+other acetylation / H2A.Z	11	mse1obs	percent	-11.34	-3.299	9	2	2.976	-1.075	3.365	-2.289
+other acetylation / H2A.Z	11	mse1imp	percent	21.63	9.372	7	4	1.999	-2.218	0.5573	1.661

@@ -1,0 +1,13 @@
+path	bytes	sha256	where
+scores/chromimpute.json	304439	99419071a649965a3e00fa08b230cbe2753f87daca7c39326f98ad124274c717	git
+fit.json	4696	8c4ee1233cde350b3d1dd7f78908460b76c3205152f4f8344acf81da978099bb	git
+STORE.json	1791	9b39ee0d94d9dd9dce9b2654605a03452bde16b6ff5920a5e486fbf93aebbda1	git
+panel.json	37778	66a73e0168b59fd9449316a21e30e8c0f93e8447cbed664d940cec215c6bc7f8	git
+probe.json	384	fa1f558234ee286605284e192a20fe4a5153cce278ec3569f176c3c020a2a6e6	git
+PREDICT.json	293	1cf854a0e54ed1fd0fa6c4c0e1b11ac689a1e56ffb072172a918b0a77adcc21e	git
+projection.tsv	118	53830140d4c2924feac7495c7f6e8439674264b2588420b2d4993853ead88821	git
+cost.tsv	17	7d5aa2fa6be5eea1abf11eafa0af636885e2b4b8542f9478d081c8d769997e29	git
+JOBS.tsv	353	c0bcf15e1632324e1cbefb4b5ea8aa8b50dffdd0544ed3a53ea7c196c93d06ae	git
+work			fir:/scratch/mforooz/t434/rivals/chromimpute/work
+pred			fir:/scratch/mforooz/t434/rivals/chromimpute/pred
+store			fir:/scratch/mforooz/t434/rivals/chromimpute/store

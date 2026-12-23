@@ -1,0 +1,16 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_xcell-stats_timing	fir	11727095	-	1	0:25:00	0.4	2026-12-19T08:38:38Z
+t434_xcell-stats_build	fir	11728136	0-11	1	0:40:00	8.0	2026-12-19T08:46:09Z
+t434_xcell-stats_smoke_meanstd	fir	11728139	-	6	0:40:00	4.0	2026-12-19T08:46:11Z
+t434_xcell-stats_smoke_medianiqr	fir	11728141	-	6	0:40:00	4.0	2026-12-19T08:46:12Z
+t434_xcell-stats_smoke_meanstd_b	fir	11730883	-	4	0:45:00	3.0	2026-12-19T09:09:50Z
+t434_xcell-stats_smoke_medianiqr_b	fir	11730884	-	4	0:45:00	3.0	2026-12-19T09:09:51Z
+t434_xcell-stats_scoretest	fir	11730885	-	2	0:20:00	0.7	2026-12-19T09:09:53Z
+t434_xcell-stats_train_meanstd	fir	11735423	-	12	6:30:00	78.0	2026-12-19T09:46:21Z
+t434_xcell-stats_predict_meanstd	fir	11735424	0-10%6	2	1:05:00	23.8	2026-12-19T09:46:22Z
+t434_xcell-stats_train_medianiqr	fir	11735425	-	12	6:30:00	78.0	2026-12-19T09:46:24Z
+t434_xcell-stats_predict_medianiqr	fir	11735426	0-10%6	2	1:05:00	23.8	2026-12-19T09:46:24Z
+t434_xcell-stats_score	fir	11735427	0-3	1	0:25:00	1.7	2026-12-19T09:46:25Z
+t434_xcell-stats_predict_meanstd_r2	fir	11805312	2,3,18,19,22,23,27,35,38,39%6	2	0:40:00	13.3	2026-12-19T16:35:01Z
+t434_xcell-stats_predict_medianiqr_r2	fir	11805315	2,3,6,7,10,11,14,15,18,19,22,23,27,31,35,39%6	2	0:40:00	21.3	2026-12-19T16:35:03Z
+t434_xcell-stats_score_r2	fir	11805348	0-3	1	0:25:00	1.7	2026-12-19T16:35:09Z

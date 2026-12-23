@@ -2,3 +2,7 @@ path	bytes	sha256	where
 diag_H3K36me3_fine.json	3072	8cd661cdefcbfe5c9262fd377b01341375c5b29cdd094a4de6fa0598ecea20a4	git
 diag_moments.json	1561	49dde4e7e2dcbc953b55b3b93720a4fc9b584bc2f3409fcd454d3e2e6eb1c95e	git
 diag_same_pairs.json	3880	68493ffdc82ec485af9f7a6d261344ae4b9c2be000927c229a372278f1e83465	git
+ladder_2026-11-18/layers.tsv	4647747	23b9407af0318a03e8244e64df1f30301aedbe0bdf411189336d88012e201ed6	nibi:/project/def-maxwl/mforooz/ONION/CO-E4/layers/layers.tsv
+ladder_2026-11-18/pair_values.tsv.gz	3729896	16c100990d3a6ce48d09e585adc690a7b019af19eee30543bacc64cb13a4a400	nibi:/project/def-maxwl/mforooz/ONION/CO-E4/layers/pair_values.tsv.gz
+ladder_two_sided_2026-11-18/tables_eic_v1_2x/measurements.tsv	1504202	301114715bb46e8a5efb60b50512867ee614b33d232e59246d0fdb04a7482bdd	nibi:/project/def-maxwl/mforooz/ONION/CO-D2/tables/eic_v1_2x/measurements.tsv
+ladder_two_sided_2026-11-18/tables_eic_v1_2x/pairs.tsv	1876613	03594f8d6227a883ad861c636ecbbe3983e7d8e2178fc3bce5d69503d56f7f61	nibi:/project/def-maxwl/mforooz/ONION/CO-D2/tables/eic_v1_2x/pairs.tsv

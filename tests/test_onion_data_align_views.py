@@ -784,3 +784,42 @@ def test_renote_backfills_kf2_rows_and_is_idempotent(driver, capsys, monkeypatch
 def test_run_notes_carry_the_java_heap():
     heap = {"input": "dnase_align_only.machine_sizes.mark = large2x-alt", "xmx_gb": 58}
     assert AV.run_notes({"java_heap": heap})["java_heap"] == heap
+
+
+def test_run_notes_carry_a_substitution_and_only_when_there_is_one():
+    """t434: a row staged from another accession than the challenge named must say so in every
+    measurement's provenance.json. A row with no substitution (the staging kit writes
+    `"substitution": null`) gains no key, so every existing provenance stays byte-identical."""
+    sub = {"challenge_accession": "ENCSR191FOV", "accession_used": "ENCSR277KRY",
+           "why_the_same_track": "candidate only", "known_differences": "76 bp against 36 bp",
+           "rule": "overlay; the challenge table copy is never edited"}
+    assert AV.run_notes({"mixed_run_types": "", "substitution": sub})["substitution"] == sub
+    assert "substitution" not in AV.run_notes({"mixed_run_types": "", "substitution": None})
+    assert AV.run_notes({"mixed_run_types": "x"}) == {"mixed_run_types": "x"}
+
+
+def test_pooled_depth_fragments_sum_each_replicates_own_lines_per_fragment(tmp_path, monkeypatch):
+    """A paired-end replicate pooled with a single-end one (ENCSR499RMZ, ENCSR536SZD): the pooled
+    depth_fragments is the sum of the replicates' fragments, never the pooled lines divided by the
+    FIRST replicate's lines per fragment (t434 metadata audit: off by 0.63x to 1.42x)."""
+    pe = []
+    for i, (c, s, e, _, _) in enumerate(_random_rows(300, 11)):
+        pe += [(c, s, e, f"p{i}", "+"), (c, s + 100, e + 100, f"p{i}", "-")]
+    a = _write_ta(tmp_path / "pe.tagAlign.gz", pe)
+    b = _write_ta(tmp_path / "se.tagAlign.gz", _random_rows(500, 12, "s"))
+    orig = AV.build
+
+    def first_pe(cfg):
+        cfg["sources"][0]["paired_end"] = True     # br1 paired-end, br2 single-end
+        return orig(cfg)
+
+    monkeypatch.setattr(AV, "build", first_pe)
+    out, _ = _build(tmp_path, [a, b], arms="base")
+    meta = {u: json.loads((_mdir(out, u, "base") / "meta.json").read_text())
+            for u in ("br1", "br2", "pooled")}
+    assert meta["br1"]["depth_fragments"] == "300"
+    assert meta["br2"]["depth_fragments"] == "500"
+    assert meta["pooled"]["depth_reads"] == "1100"
+    assert meta["pooled"]["depth_fragments"] == "800"
+    with __import__("h5py").File(_mdir(out, "pooled", "base") / "counts.h5", "r") as f:
+        assert int(f.attrs["depth_fragments"]) == 800

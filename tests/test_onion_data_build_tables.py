@@ -448,3 +448,22 @@ def test_build_reports_rows_with_no_qc_file_or_split_signature(tmp_path, capsys)
     m_sig = out.split("unknown split signature (no READSET.json; testbed excluded): ")[1].split("\n")[0]
     assert int(m_qc.split(";")[0]) > n_qc and int(m_sig.split(";")[0]) > n_sig
     assert "of them new since --superset-of: " in m_qc and f"{TRN}.pooled.uniform.se" in m_sig
+
+
+def test_qc_of_a_replicate_view_reads_its_own_pipeline_replicate(tmp_path):
+    """br<bio> names the biological replicate; the run keys QC by pipeline replicate rep<k>,
+    k = rank of bio. ENCSR131IUA (replicates 2 and 3): br2 is rep1, br3 is rep2. Before the t434
+    audit, br2 read rep2 (replicate 3's metrics) and br3 found nothing."""
+    run = tmp_path / "E" / "base"
+    run.mkdir(parents=True)
+    for k, (nsc, fl) in {1: ("1.1", "150"), 2: ("1.9", "220")}.items():
+        (run / f"rep{k}.xcor.qc").write_text(f"t\t1\t{fl}\t0.2\t1\t0.1\t1\t0.1\t{nsc}\t1.2\t1\n")
+
+    def prov(k):
+        return {"readset": {"source": {"path": f"/w/E/base/rep{k}.filtered.bam"}}}
+
+    assert BT.qc_values(tmp_path, "E", "br2", "base", prov(1))["frag_len"] == "150"
+    assert BT.qc_values(tmp_path, "E", "br3", "base", prov(2))["frag_len"] == "220"
+    assert BT.qc_values(tmp_path, "E", "br3", "base", prov(2))["nsc"] == "1.9"
+    # no source record: the old rule (bio number)
+    assert BT.qc_values(tmp_path, "E", "br2", "base", {})["frag_len"] == "220"

@@ -1,0 +1,7 @@
+trial	agent	seed	state	n_experiments	param_count	proxy_score	correlation_all	log_mse_over_var_all	correlation_sharp_active	log_mse_over_var_sharp_active	correlation_broad_active	log_mse_over_var_broad_active	correlation_repressive	log_mse_over_var_repressive	correlation_accessibility	log_mse_over_var_accessibility	heldout_loss	cpu_h_used	params
+r2_1	agent0	0	TIMEOUT	43	1420641	0.5285	0.5578	0.1891	0.6740	0.1918	0.5464	0.4736	0.3362	0.3949	0.5576	-0.2864	1.2917485343653061	12.0	{"lr": 0.002, "param_budget": 1400000.0}
+r2_2	agent0	0	COMPLETED	43	1377479	0.5244	0.5514	0.1719	0.6573	0.1512	0.5442	0.4412	0.3484	0.3386	0.5475	-0.2519	1.2920817157873261	7.6	{"lr": 0.002, "n_attn_layers": 3, "param_budget": 1400000.0}
+r2_3	agent0	0	TIMEOUT	43	993615	0.5249	0.5494	0.2547	0.6658	0.4255	0.5370	0.3978	0.3327	0.2969	0.5642	-0.2477	1.2901456459888967	12.0	{"lr": 0.003}
+r2_4	agent0	0	COMPLETED	43	1420641	0.5227	0.5466	0.4345	0.6580	0.6635	0.5394	0.6690	0.3318	0.5090	0.5614	-0.2635	1.2943184829706045	11.8	{"lr": 0.002, "param_budget": 1450000.0, "weight_decay": 0.05}
+r2_5	long_of_r0_1	0	COMPLETED	43	993615	0.5289	0.5563	0.1245	0.6713	0.2975	0.5313	0.2464	0.3188	0.2189	0.5941	-0.2268	1.282269699153353	7.5	{}
+r2_6	long_of_r2_1	0	TIMEOUT	43	1420641	0.5434	0.5660	0.2574	0.6794	0.3692	0.5372	0.5252	0.3332	0.4309	0.6238	-0.2667	1.2767062707783632	18.0	{"lr": 0.002, "param_budget": 1400000.0}

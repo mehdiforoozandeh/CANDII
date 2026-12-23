@@ -1,0 +1,20 @@
+{
+ "variant": "emb",
+ "parameters": 18615,
+ "tracks": 305,
+ "cells": 52,
+ "assays": 36,
+ "bins": 300000,
+ "steps": 6000,
+ "seed": 0,
+ "held_out_tracks": 36,
+ "best": {
+  "step": 1500,
+  "train_loss": 0.07485719944349607,
+  "held_mse": 0.08799632163237599,
+  "held_mse_ref_mean": 0.10671434452541455,
+  "held_r": 0.6597719232905886,
+  "held_r_ref_mean": 0.5860351842002324,
+  "seconds": 272.0
+ }
+}

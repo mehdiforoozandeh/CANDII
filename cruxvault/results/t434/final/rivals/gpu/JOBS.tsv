@@ -1,0 +1,13 @@
+name	cluster	job_id	array	cpus	time_limit	cpu_h_cap	submitted_utc
+t434_frival_gpu_avocado_probe	fir	12382408		1	2:00:00	2	2026-12-22T01:54:28Z
+t434_frival_gpu_edice_probe	fir	12382416		1	2:00:00	2	2026-12-22T01:54:34Z
+t434_frival_gpu_avocado_train	fir	12406636		1	17:00:00	17	2026-12-22T03:24:59Z
+t434_frival_gpu_avocado_predict	fir	12406641		16	4:00:00	24	2026-12-22T03:25:07Z
+t434_frival_gpu_edice_train	fir	12406656		1	24:00:00	24	2026-12-22T03:25:16Z
+t434_frival_gpu_edice_predict	fir	12406659		8	3:00:00	24	2026-12-22T03:25:23Z
+t434_frival_gpu_avocado_predict_p2	fir	12587421		16	10:00:00	160	2026-12-22T20:26:13Z
+t434_frival_gpu_edice_predict_p2	fir	12587435		8	10:00:00	80	2026-12-22T20:26:18Z
+t434_frival_gpu_avocado_store	fir	12587440		8	10:00:00	80	2026-12-22T20:26:23Z
+t434_frival_gpu_avocado_metrics	fir	12587442		20	6:00:00	120	2026-12-22T20:26:27Z
+t434_frival_gpu_edice_store	fir	12587453		8	10:00:00	80	2026-12-22T20:26:33Z
+t434_frival_gpu_edice_metrics	fir	12587464		20	6:00:00	120	2026-12-22T20:26:38Z

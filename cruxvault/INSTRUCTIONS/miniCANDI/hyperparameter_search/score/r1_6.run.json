@@ -1,0 +1,603 @@
+{
+ "config": {
+  "_hpo": "t434 hyperparameter search; written by gate.py from validated values",
+  "_t408": "Max measurement-model v2 head on the t401 recipe; everything else equals recipe/t401/combo_w2x_ext.json",
+  "average_h5": "/scratch/mforooz/t434/aux/eic_v1_3_nd_average.h5",
+  "average_input": true,
+  "base_depth": "native",
+  "batch_size": 8,
+  "context_bins": 1024,
+  "control_input": true,
+  "count_transform": "pearson",
+  "covariate_injection": "film",
+  "dna": "own",
+  "heldout_loss": {
+   "batches": 16,
+   "every": 20
+  },
+  "lr": 0.001,
+  "mask_mode": "token",
+  "mask_prob_range": [
+   0.4,
+   0.9
+  ],
+  "mm_dist": "gamma",
+  "mm_ref_extsize": 150.0,
+  "mm_size_rule": "moment",
+  "mm_track_table": "/project/def-maxwl/mforooz/ONION/runs_t434/mm_tracks_eic_v1_3_nd.tsv",
+  "model_file": "tools/minicandi/mm_head.py",
+  "nodedup_base_view": [
+   "DNase-seq"
+  ],
+  "param_budget": 1000000.0,
+  "predict_control": true,
+  "qc_on_input": false,
+  "rung": 4,
+  "scramble_all": false,
+  "scramble_covariates": false,
+  "simpler_than_base": null,
+  "skip_source": "both",
+  "train_halves": "pairs",
+  "two_step": false,
+  "windows_seen": 20000
+ },
+ "d_model": null,
+ "device": "cpu",
+ "done": true,
+ "dropped_defective": [
+  "ENCSR539TKY.pooled.uniform.base",
+  "ENCSR539TKY.pooled.uniform.crop36",
+  "ENCSR539TKY.pooled.uniform.crop50",
+  "ENCSR539TKY.pooled.uniform.depth0.125",
+  "ENCSR539TKY.pooled.uniform.depth0.25",
+  "ENCSR539TKY.pooled.uniform.depth0.50",
+  "ENCSR539TKY.pooled.uniform.mapq0",
+  "ENCSR539TKY.pooled.uniform.nodedup",
+  "ENCSR539TKY.pooled.uniform.se",
+  "ENCSR806XIU.br1.uniform.base",
+  "ENCSR806XIU.pooled.uniform.base",
+  "ENCSR806XIU.pooled.uniform.crop36",
+  "ENCSR806XIU.pooled.uniform.crop50",
+  "ENCSR806XIU.pooled.uniform.depth0.125",
+  "ENCSR806XIU.pooled.uniform.depth0.25",
+  "ENCSR806XIU.pooled.uniform.depth0.50",
+  "ENCSR806XIU.pooled.uniform.mapq0",
+  "ENCSR806XIU.pooled.uniform.nodedup"
+ ],
+ "flops_per_window": 1663819776.0,
+ "flops_per_window_forward": 587767808.0,
+ "git_sha": "unknown",
+ "heldout": {
+  "loci": [
+   [
+    "chr5",
+    3643957
+   ],
+   [
+    "chr3",
+    3817533
+   ],
+   [
+    "chr10",
+    3363736
+   ],
+   [
+    "chr5",
+    5913497
+   ],
+   [
+    "chr16",
+    369158
+   ],
+   [
+    "chr5",
+    1524009
+   ],
+   [
+    "chr7",
+    319626
+   ],
+   [
+    "chr3",
+    2480060
+   ],
+   [
+    "chr9",
+    3120319
+   ],
+   [
+    "chr8",
+    816437
+   ],
+   [
+    "chr19",
+    765484
+   ],
+   [
+    "chr13",
+    2699957
+   ],
+   [
+    "chr3",
+    1156879
+   ],
+   [
+    "chr7",
+    1011006
+   ],
+   [
+    "chr12",
+    733099
+   ],
+   [
+    "chr17",
+    1237658
+   ],
+   [
+    "chr20",
+    2502495
+   ],
+   [
+    "chr3",
+    6231359
+   ],
+   [
+    "chr3",
+    1050417
+   ],
+   [
+    "chr2",
+    3192501
+   ],
+   [
+    "chr6",
+    3084031
+   ],
+   [
+    "chr5",
+    5704079
+   ],
+   [
+    "chr15",
+    3155475
+   ],
+   [
+    "chrX",
+    3844319
+   ],
+   [
+    "chr10",
+    5087454
+   ],
+   [
+    "chr5",
+    3008788
+   ],
+   [
+    "chr7",
+    4177989
+   ],
+   [
+    "chr20",
+    618498
+   ],
+   [
+    "chr18",
+    1331304
+   ],
+   [
+    "chr8",
+    2275334
+   ],
+   [
+    "chr18",
+    332499
+   ],
+   [
+    "chr17",
+    1187650
+   ],
+   [
+    "chr7",
+    4263145
+   ],
+   [
+    "chr16",
+    1082849
+   ],
+   [
+    "chr2",
+    8253995
+   ],
+   [
+    "chr5",
+    7111550
+   ],
+   [
+    "chrX",
+    5007105
+   ],
+   [
+    "chr14",
+    1390309
+   ],
+   [
+    "chr2",
+    6446219
+   ],
+   [
+    "chr4",
+    5467188
+   ],
+   [
+    "chr10",
+    995595
+   ],
+   [
+    "chr12",
+    4430286
+   ],
+   [
+    "chr9",
+    831361
+   ],
+   [
+    "chr16",
+    3185256
+   ],
+   [
+    "chr2",
+    1878218
+   ],
+   [
+    "chr2",
+    5103878
+   ],
+   [
+    "chr8",
+    949558
+   ],
+   [
+    "chr18",
+    2196016
+   ],
+   [
+    "chr9",
+    3497007
+   ],
+   [
+    "chr3",
+    2548975
+   ],
+   [
+    "chr12",
+    1602722
+   ],
+   [
+    "chr2",
+    4251295
+   ],
+   [
+    "chr14",
+    815177
+   ],
+   [
+    "chr6",
+    6816647
+   ],
+   [
+    "chr6",
+    2852133
+   ],
+   [
+    "chr1",
+    9136168
+   ],
+   [
+    "chr14",
+    3972787
+   ],
+   [
+    "chr10",
+    5047863
+   ],
+   [
+    "chr2",
+    499078
+   ],
+   [
+    "chrX",
+    151635
+   ],
+   [
+    "chr20",
+    1763809
+   ],
+   [
+    "chr8",
+    5227753
+   ],
+   [
+    "chr2",
+    4299443
+   ],
+   [
+    "chr8",
+    3424275
+   ],
+   [
+    "chr3",
+    2239764
+   ],
+   [
+    "chr1",
+    2658672
+   ],
+   [
+    "chr2",
+    8841710
+   ],
+   [
+    "chr9",
+    977024
+   ],
+   [
+    "chr6",
+    1891219
+   ],
+   [
+    "chr1",
+    514150
+   ],
+   [
+    "chr5",
+    2254419
+   ],
+   [
+    "chr2",
+    2677250
+   ],
+   [
+    "chr19",
+    1414773
+   ],
+   [
+    "chr3",
+    6240754
+   ],
+   [
+    "chr7",
+    60867
+   ],
+   [
+    "chr5",
+    736811
+   ],
+   [
+    "chr6",
+    736369
+   ],
+   [
+    "chr17",
+    489386
+   ],
+   [
+    "chr2",
+    5295222
+   ],
+   [
+    "chr5",
+    4951701
+   ],
+   [
+    "chr18",
+    1608690
+   ],
+   [
+    "chr1",
+    6035867
+   ],
+   [
+    "chr6",
+    161132
+   ],
+   [
+    "chrX",
+    4709659
+   ],
+   [
+    "chr6",
+    623039
+   ],
+   [
+    "chr4",
+    905857
+   ],
+   [
+    "chr20",
+    1494795
+   ],
+   [
+    "chr6",
+    4277145
+   ],
+   [
+    "chr4",
+    463895
+   ],
+   [
+    "chr5",
+    1056549
+   ],
+   [
+    "chr8",
+    4964728
+   ],
+   [
+    "chr6",
+    2210417
+   ],
+   [
+    "chr5",
+    5271833
+   ],
+   [
+    "chr1",
+    1301084
+   ],
+   [
+    "chr2",
+    9513438
+   ],
+   [
+    "chr7",
+    5531073
+   ],
+   [
+    "chr7",
+    1204743
+   ],
+   [
+    "chr3",
+    6837261
+   ],
+   [
+    "chr19",
+    1639292
+   ],
+   [
+    "chr7",
+    628351
+   ],
+   [
+    "chrX",
+    418371
+   ],
+   [
+    "chr8",
+    2210589
+   ],
+   [
+    "chr12",
+    3619717
+   ],
+   [
+    "chr1",
+    3335213
+   ],
+   [
+    "chr3",
+    1841800
+   ],
+   [
+    "chr1",
+    7578752
+   ],
+   [
+    "chr16",
+    510762
+   ],
+   [
+    "chr8",
+    3446300
+   ],
+   [
+    "chr18",
+    2354632
+   ],
+   [
+    "chr3",
+    7552050
+   ],
+   [
+    "chr16",
+    475507
+   ],
+   [
+    "chr15",
+    2483349
+   ],
+   [
+    "chr4",
+    6646132
+   ],
+   [
+    "chr5",
+    558495
+   ],
+   [
+    "chr15",
+    2225727
+   ],
+   [
+    "chr3",
+    3992854
+   ],
+   [
+    "chr4",
+    5129585
+   ],
+   [
+    "chr2",
+    4188587
+   ],
+   [
+    "chr11",
+    3153648
+   ],
+   [
+    "chr1",
+    2849234
+   ],
+   [
+    "chr4",
+    4559041
+   ],
+   [
+    "chr6",
+    1897856
+   ],
+   [
+    "chr2",
+    3377151
+   ],
+   [
+    "chr20",
+    1502263
+   ],
+   [
+    "chr11",
+    511291
+   ],
+   [
+    "chr20",
+    2270053
+   ],
+   [
+    "chr8",
+    5165888
+   ],
+   [
+    "chr2",
+    57470
+   ]
+  ],
+  "seed": 20261115,
+  "windows": 128
+ },
+ "host": "fc30607",
+ "last_heldout_loss": 1.2617660810286107,
+ "last_train_loss": 1.0809895992279053,
+ "n_resumes": 0,
+ "param_count": 993615,
+ "seed": 0,
+ "steps": 2500,
+ "tables": "/project/6014832/mforooz/ONION/tables/eic_v1_3",
+ "tables_sha256": "8a1b1b32bed6cd00b6713bd9e12222d1abc080813e37d2b05fb732feaf58e068",
+ "torch": "2.6.0",
+ "total_steps": 2500,
+ "training_flops": 33276395520000.0,
+ "wall_seconds": 1384.386150598526,
+ "windows_seen": 20000,
+ "workers": 5
+}

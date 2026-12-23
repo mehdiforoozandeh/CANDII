@@ -7,6 +7,10 @@
         --scoring-sha <sha> --store-manifest-hash <hash>
     python tools/leaderboard.py build
     python tools/leaderboard.py check
+    python tools/leaderboard.py position --board icc.p256 --method miniCANDI [--strict]
+
+The fourth verb and the two `schema_boards` regimes (icc.p256, eic.challenge) are t434's; see the
+"schema boards" section below.
 
 `add` stamps one `candi.bench.external`-shaped score json into one row file under
 `leaderboard/rows/<regime>/<truth>.<panel>.<scope>/<method>@<version>.json`. It computes nothing:
@@ -164,6 +168,14 @@ SIGMA_FITTED_ON_PREFIX = "training-residuals:"
 #: fraction is unknown instead of implying it by an absent key.
 IN_SAMPLE_KEY = "in_sample_fraction"
 
+#: t434 (plan I8) — the row schemas. `candi_bench` is every row of `boards`; the other two live
+#: under `boards.json` `schema_boards` and have their own shape gates (`gate_schema_row`).
+ROW_SCHEMA_BENCH = "candi_bench"
+ROW_SCHEMA_ICC = "icc_v1"
+ROW_SCHEMA_EIC = "eic_position_v1"
+SCHEMA_ROWS_DIR = "schema_rows"
+SCHEMA_BUILD_DIR = "build"
+
 
 class GateError(SystemExit):
     """A refused row or a failed check. Message first, exit code 1."""
@@ -245,6 +257,12 @@ def load_boards(root: Path) -> Dict[str, Any]:
                                 f"(1–24 words), got {hd!r}")
     if ANCHOR in boards["boards"]:
         raise GateError("`anchor` is not a regime; it is the block underneath the ranked table")
+    for bid, b in boards["boards"].items():
+        if b.get("row_schema", ROW_SCHEMA_BENCH) != ROW_SCHEMA_BENCH:
+            raise GateError(f"board `{bid}` names row_schema `{b['row_schema']}`; a regime under "
+                            f"`boards` takes `{ROW_SCHEMA_BENCH}` rows only — other schemas live "
+                            "under `schema_boards`")
+    load_schema_boards(boards)
     for method, marks in (boards.get("method_markers") or {}).items():
         for mk in marks:
             if mk not in boards["markers"]:
@@ -892,10 +910,23 @@ def gate_row_shape(row: Mapping[str, Any], registry: Mapping[str, Any]) -> None:
     check_companions(metrics, registry)
 
 
+#: `add`'s flags the candi_bench path requires. The parser makes none of them required, because the
+#: two other row schemas carry these facts in the row json; the candi_bench path refuses their
+#: absence exactly as argparse used to.
+BENCH_REQUIRED = ("truth", "panel", "scope", "method", "version", "date", "lineage",
+                  "position_class", "cell_class", "scoring_sha", "store_manifest_hash")
+
+
 def cmd_add(args: argparse.Namespace) -> int:
     root = Path(args.root)
     registry = load_registry(root)
     boards = load_boards(root)
+    if args.board in schema_boards(boards):
+        return cmd_add_schema(args, root, registry, boards)
+    lacking = [f for f in BENCH_REQUIRED if getattr(args, f, None) is None]
+    if lacking:
+        args.parser.error("the following arguments are required: "
+                          + ", ".join("--" + f.replace("_", "-") for f in lacking))
     board = board_spec(boards, args.board)
     score_path = Path(args.score)
     # §1 first: the address is resolved against boards.json before a single number is read, so a
@@ -1255,7 +1286,9 @@ def compile_leaderboard(root: Path) -> Dict[str, Any]:
             entries.sort(key=lambda e: (e["date"], e["version"]))
         stamped_methods = {r["method"] for rows in by_view.values() for r in rows}
         out_boards[bid] = {
-            "meta": board,
+            # `row_schema` is the dispatch key of `add`; the site never reads it, and leaving it
+            # out keeps the compiled payload of the two candi_bench regimes byte-identical (t434).
+            "meta": {k: v for k, v in board.items() if k != "row_schema"},
             "kind": "anchor" if bid == ANCHOR else "regime",
             "canonical_view": canonical,
             "views": views,
@@ -1274,7 +1307,8 @@ def compile_leaderboard(root: Path) -> Dict[str, Any]:
                 lineages.add(r["lineage"])
     return {
         "schema_version": 2,
-        "registry": registry,
+        # `schema_metrics` belongs to the schema boards; see `compile_schema_boards`
+        "registry": {k: v for k, v in registry.items() if k != "schema_metrics"},
         "address": boards["address"],
         "truths": boards["truths"],
         "panels": boards["panels"],
@@ -1313,12 +1347,17 @@ def cmd_build(args: argparse.Namespace) -> int:
         shutil.rmtree(out)
     out.mkdir(parents=True)
     (out / "leaderboard.json").write_text(dump_json(compiled), encoding="utf-8")
+    schema_dir = root / SCHEMA_BUILD_DIR
+    schema_dir.mkdir(parents=True, exist_ok=True)
+    (schema_dir / "schema_boards.json").write_text(dump_json(compile_schema_boards(root)),
+                                                   encoding="utf-8")
     for name in SITE_FILES:
         src = root / "site" / name
         if not src.exists():
             raise GateError(f"site source {src} is missing")
         (out / name).write_bytes(src.read_bytes())
-    print(f"built {out} ({len(compiled['boards']) - 1} regimes + the anchor block, "
+    print(f"built {out} ({len(compiled['boards']) - 1 + len(schema_boards(load_boards(root)))} "
+          "regimes + the anchor block, "
           f"{len(compiled['void']['rows'])} void rows)")
     return 0
 
@@ -1351,6 +1390,9 @@ def cmd_check(args: argparse.Namespace) -> int:
                 if fresh != stamped:
                     raise GateError(f"{path} no longer matches its score json {score_path}")
             n_rows += 1
+    # t434 — rows of the two non-candi_bench schemas, every gate re-run (the look gate included)
+    for bid in sorted(schema_boards(boards)):
+        n_rows += sum(len(v) for v in read_schema_rows(root, boards, registry, bid).values())
     # void rows are never printed as numbers, but they are still gated so they cannot rot
     n_void = 0
     for path in sorted((root / "void").glob("*/*.json")) if (root / "void").exists() else []:
@@ -1375,9 +1417,631 @@ def cmd_check(args: argparse.Namespace) -> int:
         for name in ("leaderboard.json", *SITE_FILES):
             if (a / name).read_bytes() != (b / name).read_bytes():
                 raise GateError(f"build is not deterministic: {name} differs between reruns")
-    print(f"check passed: {n_rows} rows, {n_void} void, {len(boards['boards'])} regimes "
+    # the schema boards are not shipped with the site (`build` writes exactly what it wrote before
+    # t434); their compiled payload is what `position` reads, and it must be deterministic too
+    if dump_json(compile_schema_boards(root)) != dump_json(compile_schema_boards(root)):
+        raise GateError("schema boards do not compile deterministically")
+    n_regimes = len(boards["boards"]) + len(schema_boards(boards))
+    print(f"check passed: {n_rows} rows, {n_void} void, {n_regimes} regimes "
           "+ the anchor block, deterministic rebuild bit-exact")
     return 0
+
+
+# ---------------------------------------------------------------- schema boards (t434) ---
+#
+# Plan I8. Two regimes whose rows are not `candi.bench.external` score jsons:
+#
+#   icc.p256       row_schema icc_v1           one row = one method's seed means and seed SDs of the
+#                                              15 ICC keys (cruxvault/results/t408/summarize.py):
+#                                              11 headline metrics + 4 CRPS companions (the
+#                                              oracle-scaled part and scale error of count_crps and
+#                                              of correction_crps_model)
+#   eic.challenge  row_schema eic_position_v1  one row = one entry's position on one 2019 board,
+#                                              under the organizers' ranking statistic
+#
+# They sit under `boards.json` `schema_boards`, not under `boards`, with a board-local vocabulary
+# and rows under `leaderboard/schema_rows/`, not `leaderboard/rows/`: tests/test_leaderboard.py
+# runs the candi_bench gates on every `rows/*/*/*.json` and wants a help card for every method
+# there. Their compiled payload (`compile_schema_boards`) is what `position` reads; `build` writes
+# it to `<root>/build/schema_boards.json`, apart from its `--out` folder, so the two candi_bench
+# regimes, their rows and every file of `--out` are byte-identical to what they were. The gates that apply, as I8 states them: the address (method, regime, truth,
+# panel, scope, metric) is the row's path; both `frozen` hashes are enforced; no ranking until
+# `noise_floor.measured`; the companion rule; and each schema has its own shape gate in place of
+# the `candi.bench.external` one.
+
+ICC_KINDS = ("model", "ablation", "rival")
+EIC_ENTRANT = "entrant"
+LOOK_STATUSES = ("registered", "reported")
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def schema_boards(boards: Mapping[str, Any]) -> Dict[str, Any]:
+    """The `schema_boards` regimes by id (the block's own `doc` string is not one)."""
+    block = boards.get("schema_boards") or {}
+    return {bid: spec for bid, spec in block.items() if bid != "doc"}
+
+
+def _repo_path(p: str) -> Path:
+    path = Path(p)
+    return path if path.is_absolute() else REPO / path
+
+
+def _schema_views(spec: Mapping[str, Any]) -> Dict[str, str]:
+    """{view key: alias}. The view key is the address `truth.panel.scope`, as on the old boards;
+    the alias is what `position --view` takes (`validation`, `moesm2`, `moesm4` on eic.challenge;
+    the view key itself on icc.p256, which has one view)."""
+    scope = sorted(spec["scopes"])
+    if spec["row_schema"] == ROW_SCHEMA_EIC:
+        return {view_key(v["truth"], v["panel"], scope[0]): alias
+                for alias, v in spec["views"].items()}
+    keys = [view_key(t, p, s) for t in spec["truths"] for p in spec["panels"] for s in scope]
+    return {k: k for k in keys}
+
+
+def load_schema_boards(boards: Mapping[str, Any]) -> None:
+    """Gate every `schema_boards` regime the way `load_boards` gates the old ones."""
+    for bid, b in schema_boards(boards).items():
+        if bid in boards["boards"] or bid == ANCHOR:
+            raise GateError(f"schema board `{bid}` collides with a regime of `boards`")
+        for field in ("label", "regime_id", "row_schema", "truths", "panels", "scopes", "kinds",
+                      "eval_set", "frozen", "noise_floor", "caveats", "caveat_heads"):
+            if field not in b:
+                raise GateError(f"schema board `{bid}` is missing `{field}`")
+        if b["regime_id"] != bid:
+            raise GateError(f"schema board `{bid}` regime_id is `{b['regime_id']}`")
+        if b["row_schema"] not in (ROW_SCHEMA_ICC, ROW_SCHEMA_EIC):
+            raise GateError(f"schema board `{bid}` names unknown row_schema `{b['row_schema']}`")
+        known_truths = set(boards["truths"]) | set(b.get("truth_defs") or {})
+        for t in b["truths"]:
+            if t not in known_truths:
+                raise GateError(f"schema board `{bid}` names unknown truth `{t}`")
+        if len(b["scopes"]) != 1:
+            raise GateError(f"schema board `{bid}` must name exactly one scope")
+        floor_fields = ("measured", "rule") if b["row_schema"] == ROW_SCHEMA_ICC else ("rule",)
+        if b["row_schema"] == ROW_SCHEMA_EIC and "measured" in b["noise_floor"]:
+            raise GateError(f"schema board `{bid}`: `measured` is derived per view (every entrant "
+                            "row carries position_range), never set by hand")
+        for field in floor_fields:
+            if field not in b["noise_floor"]:
+                raise GateError(f"schema board `{bid}` noise_floor block is missing `{field}`")
+        if len(b["caveat_heads"]) != len(b["caveats"]):
+            raise GateError(f"schema board `{bid}`: `caveat_heads` must carry one headline per "
+                            "caveat")
+        frozen = b["frozen"]
+        for field in ("store_manifest_hash", "regime_sha256"):
+            if field not in frozen:
+                raise GateError(f"schema board `{bid}` frozen block is missing `{field}`")
+        hashes = [frozen["regime_sha256"]]
+        if b["row_schema"] == ROW_SCHEMA_EIC:
+            for field in ("views", "looks_tsv"):
+                if field not in b:
+                    raise GateError(f"schema board `{bid}` is missing `{field}`")
+            for alias, v in b["views"].items():
+                if v.get("truth") not in b["truths"] or v.get("panel") not in b["panels"]:
+                    raise GateError(f"schema board `{bid}` view `{alias}` names a truth or panel "
+                                    "the board does not offer")
+                if not isinstance(v.get("blind"), bool):
+                    raise GateError(f"schema board `{bid}` view `{alias}` must say `blind`")
+            per_view = frozen["store_manifest_hash"]
+            if not isinstance(per_view, dict) or set(per_view) != set(b["views"]):
+                raise GateError(f"schema board `{bid}` frozen.store_manifest_hash must hold one "
+                                "hash per view (the sha256 of the view's published table)")
+            hashes += list(per_view.values())
+        else:
+            hashes.append(frozen["store_manifest_hash"])
+        for h in hashes:
+            if not HEX64.match(str(h)):
+                raise GateError(f"schema board `{bid}` frozen hash `{h}` is not a sha256; a "
+                                "board refuses rows until it is frozen")
+
+
+def schema_metric_specs(registry: Mapping[str, Any], schema: str) -> List[Dict[str, Any]]:
+    specs = (registry.get("schema_metrics") or {}).get(schema)
+    if not specs:
+        raise GateError(f"registry.json has no `schema_metrics.{schema}`")
+    return specs
+
+
+def _finite(val: Any) -> bool:
+    return _finite_scalar(val) is not None
+
+
+def _gate_icc_shape(row: Mapping[str, Any], spec: Mapping[str, Any], bid: str,
+                    registry: Mapping[str, Any], rid: str) -> None:
+    if row["kind"] not in ICC_KINDS:
+        raise GateError(f"{rid}: kind `{row['kind']}` is not one of {ICC_KINDS}")
+    fam = row.get("family")
+    if row["kind"] == "ablation" and not fam:
+        raise GateError(f"{rid}: an ablation names its `family` (the method it ablates); --strict "
+                        "ranks a method against the best OTHER method")
+    if fam is not None and (not isinstance(fam, str) or not SLUG.match(fam)):
+        raise GateError(f"{rid}: family {fam!r} is not a slug")
+    n = row.get("n_seeds")
+    if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+        raise GateError(f"{rid}: `n_seeds` must be a positive integer, got {n!r}")
+    specs = schema_metric_specs(registry, ROW_SCHEMA_ICC)
+    keys = [m["key"] for m in specs]
+    caps = row.get("capabilities")
+    if caps is not None:
+        known = {m["counts_when"] for m in specs if m.get("counts_when")}
+        if not isinstance(caps, dict) or not all(isinstance(v, bool) for v in caps.values()):
+            raise GateError(f"{rid}: `capabilities` must be a dict of booleans, got {caps!r}")
+        stray = sorted(set(caps) - known)
+        if stray:
+            raise GateError(f"{rid}: capabilities {stray} are named by no metric's `counts_when` "
+                            f"({sorted(known)})")
+    metrics = row.get("metrics")
+    missing = row.get("missing_metrics")
+    if not isinstance(metrics, dict) or not isinstance(missing, list):
+        raise GateError(f"{rid}: an icc_v1 row carries `metrics` (dict) and `missing_metrics` "
+                        "(list)")
+    unknown = sorted(set(metrics) - set(keys))
+    if unknown:
+        raise GateError(f"{rid}: metrics {unknown} are not icc_v1 keys")
+    lacked = [k for k in keys if k not in metrics and k not in missing]
+    if lacked:
+        raise GateError(f"{rid}: lacks icc_v1 metrics {lacked}; a metric is present or listed "
+                        "in `missing_metrics`, never silently absent")
+    for key, cell in metrics.items():
+        if not isinstance(cell, dict) or not _finite(cell.get("mean")):
+            raise GateError(f"{rid}: metric {key} needs a finite `mean`")
+        vals = cell.get("values")
+        if not isinstance(vals, list) or len(vals) != n or not all(_finite(v) for v in vals):
+            raise GateError(f"{rid}: metric {key} `values` must be {n} finite seed values")
+        sd = cell.get("sd")
+        if n >= 2 and not _finite(sd):
+            raise GateError(f"{rid}: metric {key} has {n} seeds and no finite `sd`; the noise "
+                            "floor of this board is 2 x the larger seed SD")
+        if n == 1 and sd is not None:
+            raise GateError(f"{rid}: metric {key} is one seed, so its `sd` is null")
+        mean = sum(vals) / n
+        if abs(cell["mean"] - mean) > 1e-12:
+            raise GateError(f"{rid}: metric {key} mean {cell['mean']!r} is not the mean of its "
+                            f"values ({mean!r})")
+        if n >= 2:
+            ssd = math.sqrt(sum((v - mean) ** 2 for v in vals) / (n - 1))
+            if abs(sd - ssd) > 1e-12:
+                raise GateError(f"{rid}: metric {key} sd {sd!r} is not the sample SD of its "
+                                f"values ({ssd!r})")
+    for m in specs:
+        if m["key"] in metrics:
+            lack = [c for c in m.get("companions") or [] if c not in metrics]
+            if lack:
+                raise GateError(f"{rid}: {m['key']} present without its companion(s) "
+                                f"{', '.join(lack)} — refused (registry companion rule)")
+    prov = row["provenance"]
+    jsons = prov.get("score_jsons")
+    if not isinstance(jsons, list) or len(jsons) != n or not all(jsons):
+        raise GateError(f"{rid}: provenance.score_jsons must name the {n} score json(s)")
+    frozen = spec["frozen"]
+    if prov.get("evalset_sha256") != frozen["regime_sha256"]:
+        raise GateError(f"{rid}: eval-set hash {prov.get('evalset_sha256')} does not match board "
+                        f"`{bid}` frozen hash {frozen['regime_sha256']} — nobody quietly scores "
+                        "on easier data")
+    if prov.get("tables_sha256") != frozen["store_manifest_hash"]:
+        raise GateError(f"{rid}: tables hash {prov.get('tables_sha256')} does not match board "
+                        f"`{bid}` frozen hash {frozen['store_manifest_hash']}")
+
+
+def read_looks(path: Path) -> Dict[str, Dict[str, str]]:
+    """LOOKS.tsv (plan I5) by look_id."""
+    if not path.exists():
+        return {}
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines:
+        return {}
+    head = lines[0].split("\t")
+    out = {}
+    for line in lines[1:]:
+        if line.strip():
+            rec = dict(zip(head, line.split("\t")))
+            out[rec.get("look_id", "")] = rec
+    return out
+
+
+def _gate_eic_shape(row: Mapping[str, Any], spec: Mapping[str, Any], bid: str,
+                    registry: Mapping[str, Any], rid: str) -> None:
+    if row["kind"] not in spec["kinds"]:
+        raise GateError(f"{rid}: kind `{row['kind']}` is not one of {spec['kinds']}")
+    alias = row.get("view")
+    if alias not in spec["views"]:
+        raise GateError(f"{rid}: view `{alias}` is not one of {sorted(spec['views'])}")
+    for m in schema_metric_specs(registry, ROW_SCHEMA_EIC):
+        if m["key"] not in row:
+            raise GateError(f"{rid}: an eic_position_v1 row carries `{m['key']}` (null when "
+                            "it has no value)")
+        val = row[m["key"]]
+        if val is None:
+            if not m.get("nullable"):
+                raise GateError(f"{rid}: `{m['key']}` may not be null")
+            continue
+        if not _finite(val) or (m.get("integer") and (not isinstance(val, int) or val < 1)):
+            raise GateError(f"{rid}: `{m['key']}` is not a finite {'positive integer' if m.get('integer') else 'number'}: {val!r}")
+    if row["position"] > row["n_entries"]:
+        raise GateError(f"{rid}: position {row['position']} is beyond n_entries "
+                        f"{row['n_entries']}")
+    rng = row.get("position_range")
+    if rng is not None:
+        if (not isinstance(rng, list) or len(rng) != 2
+                or not all(isinstance(x, int) and not isinstance(x, bool) for x in rng)
+                or not 1 <= rng[0] <= row["position"] <= rng[1] <= row["n_entries"]):
+            raise GateError(f"{rid}: position_range {rng!r} must be [best, worst] around the "
+                            "position, within 1..n_entries")
+    prov = row["provenance"]
+    frozen = spec["frozen"]
+    want = frozen["store_manifest_hash"][alias]
+    if prov.get("published_sha256") != want:
+        raise GateError(f"{rid}: published table hash {prov.get('published_sha256')} does not "
+                        f"match board `{bid}` view `{alias}` frozen hash {want}")
+    if prov.get("board_stats_py_sha256") != frozen["regime_sha256"]:
+        raise GateError(f"{rid}: board_stats.py hash {prov.get('board_stats_py_sha256')} does "
+                        f"not match board `{bid}` frozen hash {frozen['regime_sha256']}")
+    look = row.get("look_id")
+    if not spec["views"][alias]["blind"]:
+        return
+    if row["kind"] == EIC_ENTRANT:
+        teams = (spec.get("published_entrants") or {}).get(want) or {}
+        tid = row.get("team_id")
+        if str(tid) not in teams:
+            raise GateError(f"{rid}: an entrant row names a team_id of the view's published table "
+                            f"(sha256 {want[:12]}...); {tid!r} is not one of its "
+                            f"{len(teams)} entrants")
+        return
+    looks = read_looks(_repo_path(spec["looks_tsv"]))
+    if not look or look not in looks:
+        raise GateError(f"{rid}: a blind row needs a registered look; look_id {look!r} is "
+                        f"not in {spec['looks_tsv']} (plan I5, I8)")
+    if looks[look].get("board") != alias:
+        raise GateError(f"{rid}: look `{look}` is registered for board "
+                        f"`{looks[look].get('board')}`, not `{alias}`")
+    if looks[look].get("status") not in LOOK_STATUSES:
+        raise GateError(f"{rid}: look `{look}` has status `{looks[look].get('status')}`; a row "
+                        f"needs one of {LOOK_STATUSES}")
+
+
+def gate_schema_row(row: Mapping[str, Any], spec: Mapping[str, Any], bid: str,
+                    registry: Mapping[str, Any]) -> str:
+    """The shape, address and frozen-hash gates of one schema row. Returns its view key."""
+    for field in ("row_schema", "board", "method", "version", "date", "kind", "address",
+                  "provenance"):
+        if field not in row:
+            raise GateError(f"schema row {row.get('method')}@{row.get('version')} is missing "
+                            f"`{field}`")
+    rid = f"row {row['method']}@{row['version']}"
+    if row["row_schema"] != spec["row_schema"]:
+        raise GateError(f"{rid} is row_schema `{row['row_schema']}`, board `{bid}` takes "
+                        f"`{spec['row_schema']}`")
+    if row["board"] != bid:
+        raise GateError(f"{rid} says board `{row['board']}` but is gated against `{bid}`")
+    if not SLUG.match(row["method"]) or not SLUG.match(row["version"]):
+        raise GateError(f"{rid}: method/version must match {SLUG.pattern}")
+    if not DATE.match(row["date"]):
+        raise GateError(f"{rid}: date `{row['date']}` is not YYYY-MM-DD")
+    if not isinstance(row["provenance"], dict):
+        raise GateError(f"{rid}: no provenance, no row")
+    if spec["row_schema"] == ROW_SCHEMA_ICC:
+        _gate_icc_shape(row, spec, bid, registry, rid)
+    else:
+        _gate_eic_shape(row, spec, bid, registry, rid)
+    addr = row["address"]
+    for field in ("regime", "truth", "panel", "scope"):
+        if field not in addr:
+            raise GateError(f"{rid} address lacks `{field}`")
+    if addr["regime"] != spec["regime_id"]:
+        raise GateError(f"{rid} says regime `{addr['regime']}` but lives under `{bid}`")
+    view = view_key(addr["truth"], addr["panel"], addr["scope"])
+    views = _schema_views(spec)
+    if view not in views:
+        raise GateError(f"{rid} is addressed `{view}`, which `{bid}` does not offer "
+                        f"({sorted(views)})")
+    if spec["row_schema"] == ROW_SCHEMA_EIC and views[view] != row["view"]:
+        raise GateError(f"{rid} says view `{row['view']}` but is addressed `{view}`")
+    return view
+
+
+def read_schema_rows(root: Path, boards: Mapping[str, Any], registry: Mapping[str, Any],
+                     bid: str) -> Dict[str, List[Dict[str, Any]]]:
+    spec = schema_boards(boards)[bid]
+    base = root / SCHEMA_ROWS_DIR / bid
+    by_view: Dict[str, List[Dict[str, Any]]] = {v: [] for v in _schema_views(spec)}
+    for path in sorted(base.glob("*/*.json")) if base.exists() else []:
+        row = load_json(path)
+        view = gate_schema_row(row, spec, bid, registry)
+        if path.parent.name != view:
+            raise GateError(f"{path} is addressed `{view}` but lives under "
+                            f"`{path.parent.name}` — the path is the address")
+        if path.name != f"{row['method']}@{row['version']}.json":
+            raise GateError(f"{path} holds {row['method']}@{row['version']}")
+        by_view[view].append(row)
+    return by_view
+
+
+def cmd_add_schema(args: argparse.Namespace, root: Path, registry: Mapping[str, Any],
+                   boards: Mapping[str, Any]) -> int:
+    """`add` for a schema board: the input is a row json (`tools.t434.board_rows`); `add` stamps
+    board, version, date and the address on it, gates it, and writes it under its address."""
+    spec = schema_boards(boards)[args.board]
+    for f in ("method", "version", "date"):
+        if getattr(args, f, None) is None:
+            args.parser.error(f"the following arguments are required: --{f}")
+    src = load_json(Path(args.score))
+    if not isinstance(src, dict):
+        raise GateError(f"{args.score} is not a row json")
+    if src.get("method") not in (None, args.method):
+        raise GateError(f"row json says method `{src['method']}`, --method says `{args.method}`")
+    row = dict(src)
+    row.update(board=args.board, method=args.method, version=args.version, date=args.date)
+    row.setdefault("row_schema", None)
+    scope = sorted(spec["scopes"])[0]
+    if spec["row_schema"] == ROW_SCHEMA_EIC:
+        alias = args.view or row.get("view")
+        if args.view and row.get("view") not in (None, args.view):
+            raise GateError(f"row json says view `{row['view']}`, --view says `{args.view}`")
+        if alias not in spec["views"]:
+            raise GateError(f"view `{alias}` is not one of {sorted(spec['views'])}; pass --view")
+        v = spec["views"][alias]
+        row["view"] = alias
+        row["address"] = {"regime": spec["regime_id"], "truth": v["truth"], "panel": v["panel"],
+                          "scope": scope}
+    else:
+        if len(spec["truths"]) != 1 or len(spec["panels"]) != 1:
+            raise GateError(f"board `{args.board}` has more than one view; not supported")
+        row["address"] = {"regime": spec["regime_id"], "truth": spec["truths"][0],
+                          "panel": sorted(spec["panels"])[0], "scope": scope}
+    view = gate_schema_row(row, spec, args.board, registry)
+    out = root / SCHEMA_ROWS_DIR / args.board / view / f"{args.method}@{args.version}.json"
+    if out.exists() and not args.force:
+        raise GateError(f"{out} already exists; pass --force to restamp")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(dump_json(row), encoding="utf-8")
+    print(f"stamped {out.relative_to(root)}")
+    return 0
+
+
+def _goodness(direction: str, x: float) -> float:
+    """Higher is better on the returned scale. `ge1` is a lower-bound check: min(x, 1)."""
+    if direction == "higher":
+        return x
+    if direction == "lower":
+        return -x
+    if direction == "ge1":
+        return min(x, 1.0)
+    raise GateError(f"unknown direction `{direction}`")
+
+
+def pair_floor(sd_i: Optional[float], sd_j: Optional[float]) -> float:
+    """icc.p256's noise floor between two rows: 2 x the larger seed SD. A one-seed row (sd None)
+    takes the other row's SD; two one-seed rows have floor 0 and tie only when equal."""
+    a = sd_i if sd_i is not None else sd_j
+    b = sd_j if sd_j is not None else sd_i
+    if a is None or b is None:
+        return 0.0
+    return 2.0 * max(a, b)
+
+
+def _icc_beats(m: Mapping[str, Any], cj: Mapping[str, Any], ci: Mapping[str, Any]) -> bool:
+    """Does the cell `cj` beat `ci` on metric `m` by more than the pairwise floor?"""
+    gap = _goodness(m["direction"], cj["mean"]) - _goodness(m["direction"], ci["mean"])
+    return gap > pair_floor(ci.get("sd"), cj.get("sd"))
+
+
+def metric_counts_for(m: Mapping[str, Any], row: Mapping[str, Any]) -> bool:
+    """Does headline metric `m` count for this row, or is it reported only?
+
+    A metric may carry `counts_when`, the name of a capability (PI ruling 2026-12-15). A row that
+    declares that capability false has the metric reported but left out of its metric ranks, its
+    composite and the `--strict` guard, for that row only. A row that declares nothing keeps
+    today's behaviour, and among rows that declare the capability true the metric gates as before.
+    """
+    cap = m.get("counts_when")
+    if not cap:
+        return True
+    return (row.get("capabilities") or {}).get(cap) is not False
+
+
+def compile_icc_view(rows: Sequence[Mapping[str, Any]], specs: Sequence[Mapping[str, Any]],
+                     ranked_here: bool, reason: str) -> Dict[str, Any]:
+    """Per headline metric a rank spread under the pairwise floor; per axis the mean spread; the
+    composite is the mean over axes; the displayed rank is the spread of best and worst
+    achievable composite rank (`interval_rank_spreads`), as on the old boards (PRD §5.4)."""
+    by_id = {f"{r['method']}@{r['version']}": r for r in rows}
+    heads = [m for m in specs if m["role"] == "headline"]
+    metric_ranks: Dict[str, Dict[str, Tuple[int, int]]] = {}
+    for m in heads:
+        have = {rid: r["metrics"][m["key"]] for rid, r in by_id.items()
+                if m["key"] in r["metrics"] and metric_counts_for(m, r)}
+        out: Dict[str, Tuple[int, int]] = {}
+        for i, ci in have.items():
+            beat_me = sum(1 for j, cj in have.items() if j != i and _icc_beats(m, cj, ci))
+            i_beat = sum(1 for j, cj in have.items() if j != i and _icc_beats(m, ci, cj))
+            out[i] = (1 + beat_me, len(have) - i_beat)
+        metric_ranks[m["key"]] = out
+    axes = sorted({m["axis"] for m in heads})
+    intervals: Dict[str, Tuple[float, float]] = {}
+    out_rows = []
+    for rid, r in sorted(by_id.items()):
+        complete = all(m["key"] in r["metrics"] for m in heads if metric_counts_for(m, r))
+        subs: Dict[str, Tuple[float, float]] = {}
+        for ax in axes:
+            spreads = [metric_ranks[m["key"]][rid] for m in heads
+                       if m["axis"] == ax and rid in metric_ranks[m["key"]]]
+            if spreads:
+                subs[ax] = (sum(s[0] for s in spreads) / len(spreads),
+                            sum(s[1] for s in spreads) / len(spreads))
+        composite = None
+        if complete and axes:
+            composite = (sum(subs[a][0] for a in axes) / len(axes),
+                         sum(subs[a][1] for a in axes) / len(axes))
+            intervals[rid] = composite
+        out_rows.append({"id": rid, "method": r["method"], "version": r["version"],
+                         "kind": r["kind"], "family": r.get("family") or r["method"],
+                         "date": r["date"], "n_seeds": r["n_seeds"],
+                         "metrics": r["metrics"], "missing_metrics": r["missing_metrics"],
+                         "provenance": r["provenance"],
+                         # only a row that declares a capability carries the key, so every row
+                         # stamped before this mechanism compiles byte-identically
+                         **({"capabilities": r["capabilities"]} if r.get("capabilities") else {}),
+                         "metric_ranks": {k: list(v[rid]) for k, v in metric_ranks.items()
+                                          if rid in v},
+                         "axis_subscores": {a: list(s) for a, s in subs.items()},
+                         "composite": list(composite) if composite else None})
+    overall = interval_rank_spreads(intervals) if intervals else {}
+    for row in out_rows:
+        row["rank"] = list(overall[row["id"]]) if row["id"] in overall else None
+        if not ranked_here:
+            row.update(rank=None, composite=None, metric_ranks={}, axis_subscores={})
+    out_rows.sort(key=lambda r: (r["composite"] is None, r["composite"] or [math.inf, math.inf],
+                                 r["method"], r["version"]))
+    return {"ranking": {"state": "ranked" if ranked_here else "unranked",
+                        "reason": "" if ranked_here else reason},
+            "headline_metrics": [m["key"] for m in heads], "axes": axes, "rows": out_rows}
+
+
+def eic_view_measured(rows: Sequence[Mapping[str, Any]]) -> bool:
+    """eic.challenge's floor on one view is measured when the view has entrant rows and every one
+    of them carries `position_range` (the position's range over the published bootstraps)."""
+    entrants = [r for r in rows if r["kind"] == EIC_ENTRANT]
+    return bool(entrants) and all(r.get("position_range") for r in entrants)
+
+
+def _eic_best(row: Mapping[str, Any]) -> int:
+    rng = row.get("position_range")
+    return int(rng[0]) if rng else int(row["position"])
+
+
+def compile_eic_view(rows: Sequence[Mapping[str, Any]], ranked_here: bool,
+                     reason: str) -> Dict[str, Any]:
+    out = [dict(r, id=f"{r['method']}@{r['version']}", best_position=_eic_best(r))
+           for r in rows]
+    out.sort(key=lambda r: (r["best_position"], r["position"], r["method"], r["version"]))
+    if not ranked_here:
+        for r in out:
+            r["best_position"] = None
+        out.sort(key=lambda r: (r["method"], r["version"]))
+    return {"ranking": {"state": "ranked" if ranked_here else "unranked",
+                        "reason": "" if ranked_here else reason},
+            "rows": out}
+
+
+def compile_schema_board(root: Path, boards: Mapping[str, Any], registry: Mapping[str, Any],
+                         bid: str) -> Dict[str, Any]:
+    spec = schema_boards(boards)[bid]
+    by_view = read_schema_rows(root, boards, registry, bid)
+    floor = spec["noise_floor"]
+    reason = floor.get("note", "the noise floor of this board is not measured yet")
+    views = {}
+    for view, rows in sorted(by_view.items()):
+        if spec["row_schema"] == ROW_SCHEMA_ICC:
+            views[view] = compile_icc_view(rows, schema_metric_specs(registry, ROW_SCHEMA_ICC),
+                                           bool(floor.get("measured")), reason)
+        else:
+            views[view] = compile_eic_view(rows, eic_view_measured(rows), reason)
+        views[view]["alias"] = _schema_views(spec)[view]
+    return {"meta": spec, "row_schema": spec["row_schema"], "views": views}
+
+
+def compile_schema_boards(root: Path) -> Dict[str, Any]:
+    registry = load_registry(root)
+    boards = load_boards(root)
+    return {"schema_version": 1,
+            "schema_metrics": registry.get("schema_metrics") or {},
+            "boards": {bid: compile_schema_board(root, boards, registry, bid)
+                       for bid in sorted(schema_boards(boards))}}
+
+
+def _resolve_view(spec: Mapping[str, Any], view: Optional[str]) -> str:
+    """`--view` as an alias or a view key → the view key."""
+    views = _schema_views(spec)
+    if view is None:
+        if len(views) == 1:
+            return next(iter(views))
+        raise GateError(f"board `{spec['regime_id']}` has views {sorted(views.values())}; "
+                        "pass --view")
+    for key, alias in views.items():
+        if view in (key, alias):
+            return key
+    raise GateError(f"view `{view}` is not one of {sorted(views.values())}")
+
+
+def cmd_position(args: argparse.Namespace) -> int:
+    """Plan I8, A5–A8: the best achievable rank of one method on one board view.
+
+    Prints one integer, or `skipped` for a view whose `skip_file` exists. With --strict (the A8
+    rule, icc.p256 only) line 1 is 1 only when the best achievable composite rank is 1 AND on every
+    headline metric the method is not worse than the next row by more than the pairwise floor. Under
+    --strict the method's other versions and its own ablations (rows whose `family` is the method)
+    leave the view first, so rank and next row are against the best OTHER method; otherwise line 1 is max(best rank, 2) and the exit code is
+    1. Line 2 counts the headline metrics it leads the next row on by more than the floor. A
+    headline metric that carries `counts_when` is compared only when it counts for both rows of
+    the pair (see `metric_counts_for`), so line 2's denominator is the metrics actually compared.
+    """
+    root = Path(args.root)
+    registry = load_registry(root)
+    boards = load_boards(root)
+    sboards = schema_boards(boards)
+    if args.board not in sboards:
+        raise GateError(f"`position` reads the schema boards {sorted(sboards)}; `{args.board}` "
+                        "is not one")
+    spec = sboards[args.board]
+    view = _resolve_view(spec, args.view)
+    alias = _schema_views(spec)[view]
+    if spec["row_schema"] == ROW_SCHEMA_EIC:
+        skip = spec["views"][alias].get("skip_file")
+        if skip and _repo_path(skip).exists():
+            print("skipped")
+            return 0
+        if args.strict:
+            raise GateError("--strict is the icc.p256 rule of A8; eic.challenge has none")
+    compiled = compile_schema_board(root, boards, registry, args.board)["views"][view]
+    if compiled["ranking"]["state"] != "ranked":
+        raise GateError(f"board `{args.board}` does not rank yet: {compiled['ranking']['reason']}")
+    mine = [r for r in compiled["rows"] if r["method"] == args.method]
+    if not mine:
+        raise GateError(f"no `{args.method}` row at `{args.board}` view `{alias}`")
+    if spec["row_schema"] == ROW_SCHEMA_EIC:
+        print(min(r["best_position"] for r in mine))
+        return 0
+    ranked = [r for r in mine if r["rank"] is not None]
+    if not ranked:
+        raise GateError(f"`{args.method}` has no composite at `{args.board}`: a headline metric "
+                        "is missing, so the row is incomplete, not last")
+    me = min(ranked, key=lambda r: (r["rank"][0], r["rank"][1], r["version"]))
+    best = me["rank"][0]
+    if not args.strict:
+        print(best)
+        return 0
+    # A8: rank and guard against the best OTHER method — the method's other versions and its own
+    # ablations (rows whose family is the method) are left out, then the view is recompiled.
+    by_view = read_schema_rows(root, boards, registry, args.board)
+    pool = [r for r in by_view[view]
+            if f"{r['method']}@{r['version']}" == me["id"]
+            or (r.get("family") or r["method"]) != args.method]
+    compiled = compile_icc_view(pool, schema_metric_specs(registry, ROW_SCHEMA_ICC), True, "")
+    me = next(r for r in compiled["rows"] if r["id"] == me["id"])
+    best = me["rank"][0]
+    others = [r for r in compiled["rows"] if r["id"] != me["id"] and r["composite"] is not None]
+    specs = [m for m in schema_metric_specs(registry, ROW_SCHEMA_ICC) if m["role"] == "headline"]
+    worse, lead, n_cmp = [], 0, len(specs)
+    nxt = min(others, key=lambda r: (r["composite"][0], r["composite"][1], r["id"])) \
+        if others else None
+    if nxt is not None:
+        # a `counts_when` metric is compared only when it counts for BOTH rows of the pair
+        specs = [m for m in specs if metric_counts_for(m, me) and metric_counts_for(m, nxt)]
+        n_cmp = len(specs)
+        for m in specs:
+            mi, mn = me["metrics"][m["key"]], nxt["metrics"][m["key"]]
+            if _icc_beats(m, mn, mi):
+                worse.append(m["key"])
+            elif _icc_beats(m, mi, mn):
+                lead += 1
+    strict = best if best == 1 and not worse else max(best, 2)
+    print(strict)
+    print(f"leads {lead} of {n_cmp} headline metrics by more than the floor"
+          + (f" over {nxt['id']}" if nxt else " (no other complete row)"))
+    if worse:
+        print(f"leaderboard: --strict: worse than {nxt['id']} by more than the floor on "
+              f"{', '.join(worse)}", file=sys.stderr)
+    return 0 if strict == 1 else 1
 
 
 # ---------------------------------------------------------------- CLI ---
@@ -1388,33 +2052,38 @@ def build_parser() -> argparse.ArgumentParser:
                    help="leaderboard directory (registry, boards, rows, site)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    a = sub.add_parser("add", help="stamp one score json into one row")
-    a.add_argument("score", help="candi.bench(.external)-shaped score json")
+    a = sub.add_parser("add", help="stamp one score json (or, on a schema board, one row json) "
+                                   "into one row")
+    a.add_argument("score", help="candi.bench(.external)-shaped score json; on a schema board "
+                                 "(icc.p256, eic.challenge) the row json of tools.t434.board_rows")
     a.add_argument("--board", required=True,
                    help=f"a regime id, or `{ANCHOR}` for a 2019-field row")
-    # §1's address. No default on any of the three: an unknown field is a refused row.
-    a.add_argument("--truth", required=True,
+    # §1's address. No default on any of the three: an unknown field is a refused row. Required
+    # on the candi_bench path (`BENCH_REQUIRED`); a schema board takes them from its own spec.
+    a.add_argument("--truth",
                    help="store | challenge — must agree with the score json's "
                         "provenance.truth.source")
-    a.add_argument("--panel", required=True,
+    a.add_argument("--panel",
                    help="V_breadth | V_matched | B_ — read from the score json's `panels` block")
-    a.add_argument("--scope", required=True,
+    a.add_argument("--scope",
                    help="held-out | genome-wide — genome-wide reads the `genome_wide` block")
-    a.add_argument("--method", required=True)
-    a.add_argument("--version", required=True)
-    a.add_argument("--date", required=True, help="YYYY-MM-DD the scores landed")
-    a.add_argument("--lineage", required=True, choices=LINEAGES)
-    a.add_argument("--position-class", required=True, choices=sorted(POSITION_CLASSES))
-    a.add_argument("--cell-class", required=True, choices=sorted(CELL_CLASSES))
-    a.add_argument("--scoring-sha", required=True, help="git SHA of the scoring code")
-    a.add_argument("--store-manifest-hash", required=True,
+    a.add_argument("--view", default=None,
+                   help="eic.challenge only: validation | moesm2 | moesm4")
+    a.add_argument("--method")
+    a.add_argument("--version")
+    a.add_argument("--date", help="YYYY-MM-DD the scores landed")
+    a.add_argument("--lineage", choices=LINEAGES)
+    a.add_argument("--position-class", choices=sorted(POSITION_CLASSES))
+    a.add_argument("--cell-class", choices=sorted(CELL_CLASSES))
+    a.add_argument("--scoring-sha", help="git SHA of the scoring code")
+    a.add_argument("--store-manifest-hash",
                    help="hash of the store manifest the run scored against")
     a.add_argument("--fir-path", default=None,
                    help="run directory on Fir; default reads FIR_PATH.txt beside the score json")
     a.add_argument("--allow-missing", action="store_true",
                    help="record absent registry metrics instead of refusing")
     a.add_argument("--force", action="store_true", help="restamp an existing row")
-    a.set_defaults(func=cmd_add)
+    a.set_defaults(func=cmd_add, parser=a)
 
     b = sub.add_parser("build", help="compile rows into _site/")
     b.add_argument("--out", default=str(DEFAULT_OUT))
@@ -1422,6 +2091,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     c = sub.add_parser("check", help="re-run every gate and diff a double build bit-exact")
     c.set_defaults(func=cmd_check)
+
+    q = sub.add_parser("position", help="best achievable rank of one method on a schema board")
+    q.add_argument("--board", required=True, help="icc.p256 | eic.challenge")
+    q.add_argument("--view", default=None, help="eic.challenge: validation | moesm2 | moesm4")
+    q.add_argument("--method", required=True)
+    q.add_argument("--strict", action="store_true",
+                   help="icc.p256: 1 only if also not worse than the next row by more than the "
+                        "floor on any headline metric (plan A8)")
+    q.set_defaults(func=cmd_position)
     return p
 
 

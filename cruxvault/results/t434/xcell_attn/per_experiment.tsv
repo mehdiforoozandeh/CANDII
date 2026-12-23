@@ -1,0 +1,44 @@
+experiment	experiment	group	n_train_cells_with_assay	n_train_assays_in_cell	model	ridge_0.625	ridge_0.25	ridge_0	attn_onto_0.625	attn_onto_0.25	attn_onto_0
+C02M22	H3K4me3 in adrenal gland	sharp active	30	6	0.2583	0.1667	0.0833	0.0833	0.1667	0.1667	0.0833
+C03M02	DNase-seq in adrenal gland embryonic	accessibility	34	6	0.1833	0.1833	0.1917	0.1917	0.1833	0.1917	0.1917
+C04M16	H3K27ac in amnion	sharp active	22	5	0.1667	0.1667	0.0833	0.0833	0.25	0.25	0.25
+C09M20	H3K4me1 in CD4-positive alpha-beta memory T cell	broad active	18	5	0.1667	0.5	0.5	0.5	0.5	0.5	0.5
+C10M17	H3K27me3 in chorion	repressive	16	4	0.0833	0.0833	0.0833	0.0833	0.0833	0.1583	0.175
+C12M16	H3K27ac in DND-41	sharp active	22	9	0.0833	0.0833	0.1833	0.3333	0.0833	0.0833	0.1583
+C12M32	H4K20me1 in DND-41	broad active	3	9	0.45	0.0833	0.0833	0.0833	0.0833	0.0833	0.0833
+C13M20	H3K4me1 in endocrine pancreas	broad active	18	6	0.0833	0.0833	0.0833	0.0833	0.0833	0.0833	0.0833
+C16M17	H3K27me3 in GM06990	repressive	16	3	0.1083	0.0833	0.0833	0.0833	0.0833	0.0833	0.0833
+C17M04	H2AK5ac in H1-hESC	other acetylation / H2A.Z	4	22	0.1667	0.1667	0.1667	0.1667	0.1667	0.1667	0.1667
+C17M19	H3K4ac in H1-hESC	other acetylation / H2A.Z	5	22	0.1667	0.1667	0.0833	0.0833	0.2333	0.5	0.5
+C17M29	H3K9me3 in H1-hESC	repressive	17	22	0.5	0.5	0.5	0.5	0.5	0.5	0.5
+C17M32	H4K20me1 in H1-hESC	broad active	3	22	0.5	0.0833	0.0833	0.0833	0.125	0.0833	0.0833
+C18M21	H3K4me2 in H9	sharp active	8	18	0.5	0.2	0.1667	0.1667	0.5	0.5	0.5
+C18M25	H3K79me2 in H9	broad active	6	18	0.0833	0.0833	0.0833	0.0833	0.0833	0.0833	0.1667
+C20M22	H3K4me3 in heart left ventricle	sharp active	30	7	0.0833	0.0833	0.0833	0.0833	0.0833	0.0833	0.0833
+C23M03	H2AFZ in IMR-90	other acetylation / H2A.Z	8	25	0.4083	0.4083	0.3333	0.3167	0.3167	0.2333	0.3333
+C23M07	H2BK12ac in IMR-90	other acetylation / H2A.Z	4	25	0.1667	0.1667	0.1667	0.0833	0.1667	0.1667	0.5
+C23M26	H3K9ac in IMR-90	sharp active	11	25	0.2333	0.25	0.25	0.25	0.1667	0.1667	0.1667
+C23M34	H4K8ac in IMR-90	other acetylation / H2A.Z	5	25	0.2	0.1667	0.1667	0.1667	0.25	0.3083	0.3333
+C24M17	H3K27me3 in K562	repressive	16	11	0.5	0.5	0.5	0.5	0.5	0.5	0.5
+C24M25	H3K79me2 in K562	broad active	6	11	0.4333	0.4167	0.4167	0.4167	0.4167	0.4167	0.4167
+C25M21	H3K4me2 in KMS-11	sharp active	8	8	0.3333	0.3333	0.3333	0.3333	0.3333	0.3333	0.3333
+C25M26	H3K9ac in KMS-11	sharp active	11	8	0.0833	0.4	0.5	0.5	0.25	0.5	0.5
+C27M03	H2AFZ in mesenchymal stem cell	other acetylation / H2A.Z	8	18	0.1667	0.1667	0.1667	0.1667	0.1667	0.1583	0.0917
+C27M13	H3K18ac in mesenchymal stem cell	other acetylation / H2A.Z	5	18	0.5	0.5	0.5	0.5	0.5	0.5	0.5
+C27M24	H3K79me1 in mesenchymal stem cell	broad active	5	18	0.5	0.5	0.4167	0.25	0.2417	0.0833	0.0833
+C27M26	H3K9ac in mesenchymal stem cell	sharp active	11	18	0.0833	0.0833	0.15	0.1667	0.0833	0.0833	0.0833
+C29M29	H3K9me3 in myoepithelial cell of mammary gland	repressive	17	5	0.4917	0.3333	0.2	0.2417	0.4917	0.4917	0.475
+C31M25	H3K79me2 in NCI-H929	broad active	6	7	0.5	0.5	0.1667	0.1083	0.5	0.1	0.0833
+C32M08	H2BK15ac in neural stem progenitor cell	other acetylation / H2A.Z	3	18	0.1667	0.1667	0.25	0.3333	0.1667	0.3333	0.3333
+C32M12	H3K14ac in neural stem progenitor cell	other acetylation / H2A.Z	4	18	0.1667	0.1667	0.1667	0.1667	0.1667	0.1667	0.1667
+C32M20	H3K4me1 in neural stem progenitor cell	broad active	18	18	0.5	0.1667	0.1667	0.1667	0.5	0.5	0.5
+C34M32	H4K20me1 in OCI-LY7	broad active	3	9	0.5	0.5	0.4167	0.4917	0.5	0.5	0.5
+C36M18	H3K36me3 in peripheral blood mononuclear cell	broad active	22	6	0.5	0.5	0.5	0.5	0.5	0.5	0.5
+C37M29	H3K9me3 in prostate	repressive	17	2	0.3333	0.3333	0.4917	0.5	0.3333	0.3333	0.3333
+C45M22	H3K4me3 in testis	sharp active	30	3	0.0833	0.1667	0.1667	0.4167	0.1667	0.1667	0.1667
+C46M10	H2BK5ac in trophoblast cell	other acetylation / H2A.Z	4	18	0.1667	0.1667	0.1667	0.1667	0.1667	0.1667	0.1667
+C46M18	H3K36me3 in trophoblast cell	broad active	22	18	0.475	0.4167	0.4083	0.4167	0.4167	0.475	0.475
+C46M21	H3K4me2 in trophoblast cell	sharp active	8	18	0.5	0.3333	0.2167	0.1667	0.4167	0.4667	0.5
+C46M35	H4K91ac in trophoblast cell	other acetylation / H2A.Z	4	18	0.4167	0.3333	0.2167	0.1667	0.3333	0.1667	0.1667
+C47M18	H3K36me3 in upper lobe of left lung	broad active	22	3	0.2917	0.4917	0.5	0.5	0.5	0.5	0.5
+C48M16	H3K27ac in urinary bladder	sharp active	22	3	0.0833	0.0833	0.0917	0.0917	0.0833	0.0833	0.0833

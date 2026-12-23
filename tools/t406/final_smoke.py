@@ -37,6 +37,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     for k in ("kit", "base_config", "final_config", "tables", "base_run", "out"):
         ap.add_argument("--" + k.replace("_", "-"), dest=k, required=True)
+    ap.add_argument("--expect-tables-sha256", default="",
+                    help="tables hash the final run must use; default: the base run's (same tables)")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(Path(a.kit) / "tools"))
     import numpy as np
@@ -45,7 +47,7 @@ def main(argv=None):
     base = json.loads(Path(a.base_config).read_text())
     final = json.loads(Path(a.final_config).read_text())
     diff = sorted(k for k in set(base) | set(final) if base.get(k) != final.get(k))
-    want_sha = json.loads((Path(a.base_run) / "run.json").read_text())["tables_sha256"]
+    want_sha = a.expect_tables_sha256 or json.loads((Path(a.base_run) / "run.json").read_text())["tables_sha256"]
     got_sha = tables_sha256(a.tables)
     b = OnionDataset(a.tables, "train", dict(base), 0)
     f = OnionDataset(a.tables, "train", dict(final), 0)

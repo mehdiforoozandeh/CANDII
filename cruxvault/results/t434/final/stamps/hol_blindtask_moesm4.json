@@ -1,0 +1,19 @@
+{
+ "look_id": "hol_blindtask_moesm4",
+ "registration_commit": "a1819c11f0cbc46dfd191225b5915cf11f142c11",
+ "row": {
+  "board": "eic.challenge moesm4 (MOESM4, normalized truth)",
+  "date_utc": "2026-12-23T01:32:40Z",
+  "entry": "miniCANDI recipe v2 on the train+val model of entry 'blindtask' (Fir /scratch/mforooz/t434/gz2/runs/blindtask_trainval, seeds 0,1,2; complete EIC dataset, tables eic_v1_7_acc34of34), blind-Average run copies /scratch/mforooz/t434/holiday_blind/runs/blindtask_blindavg/seed<k>, arithmetic core mean in count space, run-type tag cap (30 M ChIP-seq not paired-end, 60 M paired-end ChIP-seq, 50 M DNase-seq and ATAC-seq), mean-matched late blend with the neighbour-cell ridge at model share 0.25, no shrinkage, no ceiling, mixed control, 51 targets; blind tables eic_v1_7_acc34of34_blind_t434_cap50M (65c3dc36), blind evaluation set d7dc4355; processing corrected, raw track, no quantile normalization (moesm4_qn false)",
+  "gate_open_utc": "2026-12-23T01:32:49Z",
+  "job_ids": "",
+  "look_id": "hol_blindtask_moesm4",
+  "prereg_commit": "pending",
+  "recipe_sha256": "ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f",
+  "result_path": "",
+  "status": "registered"
+ },
+ "sha256": "1b64965ac7614d2a14142ce76765a1a09de416bba50043cd7705e3529d4c82f2",
+ "verified_on": "Mehdis-MacBook-Pro-969.local",
+ "verified_utc": "2026-12-23T01:33:06Z"
+}

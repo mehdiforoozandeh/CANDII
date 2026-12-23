@@ -1,0 +1,29 @@
+{
+ "combined_rank": 2.0,
+ "floored_mean_raw_r2": null,
+ "kind": "model",
+ "label": "recipe v1 (train-only twin, 3-seed arithmetic ensemble, late fusion w 0.625, LOCO ceiling and rho), 43 tracks + Average for C34M02, C50M02",
+ "look_id": null,
+ "median_gwcorr": 0.6268550971,
+ "median_nmse": 0.8124336553,
+ "method": "minicandi-recipe-v1-trainonly",
+ "mse1obs_median_rank": 5.0,
+ "n_entries": 11,
+ "position": 2,
+ "position_range": null,
+ "provenance": {
+  "board_stats": "cruxvault/results/t434/valboard/board/board_validation.tsv",
+  "board_stats_py_sha256": "71953efb619f7b08e8066da140ee56851e424542176ef2ba1fc61cec124e8cfc",
+  "board_stats_sha256": "57715461bac2b6cc6213f622e8b314434f1b300f09ba5b16ef34ac4c0070f3d6",
+  "board_tsv": "cruxvault/results/t434/valboard/board/board_validation.tsv",
+  "board_tsv_sha256": "57715461bac2b6cc6213f622e8b314434f1b300f09ba5b16ef34ac4c0070f3d6",
+  "builder": "tools/t434/board_rows.py eic",
+  "look": null,
+  "n_experiments": 45,
+  "position_rule": "score_entry.collect_validation: eic_score.global_ranks over the 10 round-1 entries plus the entry, msevar not ranked",
+  "published": "fir:/project/def-maxwl/mforooz/ONION/eic/published/13059_2023_2915_MOESM6_ESM.csv",
+  "published_sha256": "151a5c3c5f18d371bc50d33cf6af1ba4b0b795602c52d10d6936c235dc53c1cf"
+ },
+ "row_schema": "eic_position_v1",
+ "view": "validation"
+}

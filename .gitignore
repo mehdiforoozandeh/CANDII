@@ -53,6 +53,7 @@ cruxvault/results/*
 !cruxvault/results/t410/
 !cruxvault/results/t411/
 !cruxvault/results/t433/
+!cruxvault/results/t412/
 !cruxvault/results/t412_ablation1/
 !cruxvault/results/t412_covfx/
 !cruxvault/results/t412_share01_control/
@@ -69,16 +70,17 @@ cruxvault/results/*
 !cruxvault/results/t412_covfx_ablation/
 !cruxvault/results/t400/
 !cruxvault/results/t400_encsr806xiu/
+!cruxvault/results/t401/
 !cruxvault/results/t404/
 !cruxvault/results/t406/
 !cruxvault/results/t406/final/
+!cruxvault/results/t434/
 !cruxvault/results/t371/
 !cruxvault/results/t392/
 !cruxvault/results/t394/
 !cruxvault/results/t395/
 !cruxvault/results/t399/
 !cruxvault/results/t370/
-cruxvault/results/t370/*
-!cruxvault/results/t370/recal_study/
 /.longrun
+!cruxvault/results/t407/
 !cruxvault/results/t408/

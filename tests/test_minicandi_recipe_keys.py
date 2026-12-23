@@ -30,8 +30,13 @@ def tables(tmp_path_factory):
     return synth.make_synthetic_tables(tmp_path_factory.mktemp("onion_s1"))
 
 
+# `dropped_defective` is provenance added after BASE_SHA (the defective-row list, commit a7177f36):
+# it names the files training skipped and is empty on the synthetic tables, so it carries no number.
+# It is stripped rather than bumping BASE_SHA, because bumping the pin would retire the weight
+# comparison below over a metadata key, and that comparison is the point of this test.
 def _strip(d: dict) -> dict:
-    return {k: v for k, v in d.items() if k not in ("wall_seconds", "git_sha", "host")}
+    return {k: v for k, v in d.items()
+            if k not in ("wall_seconds", "git_sha", "host", "dropped_defective")}
 
 
 def _log(out: Path) -> list:

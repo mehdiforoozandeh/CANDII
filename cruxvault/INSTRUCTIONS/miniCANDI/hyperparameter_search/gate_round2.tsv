@@ -1,0 +1,4 @@
+agent0	a_big_lr2.json	accepted	r2_1	
+agent0	b_big_lr2_attn3.json	accepted	r2_2	
+agent0	c_lr3.json	accepted	r2_3	
+agent0	d_big_lr2_wd.json	accepted	r2_4	
