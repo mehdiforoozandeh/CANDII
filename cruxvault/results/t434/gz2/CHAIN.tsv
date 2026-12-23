@@ -429,3 +429,31 @@ t434_g_collect3_longctx_coarse	12633068	afterany:12633067	board files of longctx
 t434_g_blend3_longctx_coarse_c2	12633070	afternotok:12633068	second chain, only if the collect failed: blend as one sweeper job
 t434_g_entries3_longctx_coarse_c2	12633072	afterany:12633070	second chain: entries as one sweeper job
 t434_g_collect3_longctx_coarse_c2	12633073	afterany:12633072	second chain: board files of longctx_coarse, 3 seeds
+t434_g_tr_longctx2048_to_s0	12633081		train longctx2048 trainonly seed 0
+t434_g_tr_longctx2048_to_s0_r1	12633093	afternotok:12633081	resume 1 of longctx2048 trainonly seed 0, only if the first job failed
+t434_g_tr_longctx2048_to_s0_r2	12633103	afternotok:12633093	resume 2 of longctx2048 trainonly seed 0, only if resume 1 failed
+t434_g_tr_longctx2048_tv_s0	12633113		train longctx2048 trainval seed 0
+t434_g_tr_longctx2048_tv_s0_r1	12633116	afternotok:12633113	resume 1 of longctx2048 trainval seed 0, only if the first job failed
+t434_g_tr_longctx2048_tv_s0_r2	12633118	afternotok:12633116	resume 2 of longctx2048 trainval seed 0, only if resume 1 failed
+t434_g_core_longctx2048_s0	12633120	afterany:12633081:12633093:12633103	validation cores of longctx2048 seed 0, 45 tracks, whole genome
+t434_g_core_longctx2048_s0_sw	12633121	afterany:12633120	second pass of the cores of longctx2048 seed 0 as one sweeper job (adds only missing chromosomes)
+t434_g_icc_longctx2048_s0_p0	12633123	afterany:12633081:12633093:12633103:12632824	board 4 predictions of longctx2048 seed 0, shard 0 of 8
+t434_g_icc_longctx2048_s0_p1	12633124	afterany:12633081:12633093:12633103:12632824	board 4 predictions of longctx2048 seed 0, shard 1 of 8
+t434_g_icc_longctx2048_s0_p2	12633126	afterany:12633081:12633093:12633103:12632824	board 4 predictions of longctx2048 seed 0, shard 2 of 8
+t434_g_icc_longctx2048_s0_p3	12633129	afterany:12633081:12633093:12633103:12632824	board 4 predictions of longctx2048 seed 0, shard 3 of 8
+t434_g_icc_longctx2048_s0_p4	12633130	afterany:12633081:12633093:12633103:12632824	board 4 predictions of longctx2048 seed 0, shard 4 of 8
+t434_g_icc_longctx2048_s0_p5	12633133	afterany:12633081:12633093:12633103:12632824	board 4 predictions of longctx2048 seed 0, shard 5 of 8
+t434_g_icc_longctx2048_s0_p6	12633134	afterany:12633081:12633093:12633103:12632824	board 4 predictions of longctx2048 seed 0, shard 6 of 8
+t434_g_icc_longctx2048_s0_p7	12633137	afterany:12633081:12633093:12633103:12632824	board 4 predictions of longctx2048 seed 0, shard 7 of 8
+t434_g_icc_longctx2048_s0_psw	12633139	afterany:12633123:12633124:12633126:12633129:12633130:12633133:12633134:12633137	second pass of the 8 shards of longctx2048 seed 0 as one sweeper job (stores only missing requests)
+t434_g_icc_longctx2048_s0_metrics	12633142	afterany:12633123:12633124:12633126:12633129:12633130:12633133:12633134:12633137:12633139	board 4 scores of longctx2048 seed 0 -> runs/longctx2048_trainonly/seed0/p256_sv/scores.json; removes the store
+t434_g_icc_longctx2048_s0_metrics_p2	12633143	afternotok:12633142	second pass of the board 4 scores, only if the first failed
+t434_g_icc_longctx2048_s0_clean	12633145	afterany:12633142:12633143	removes the board 4 store of longctx2048 seed 0 when scored, else packs it into one tar
+t434_g_mean_longctx2048	12633150	afterany:12633121	seed mean of the cores of longctx2048 (seeds 0)
+t434_g_mean_longctx2048_p2	12633152	afternotok:12633150	second pass of the seed mean, only if the first failed
+t434_g_blend_longctx2048	12633155	afterany:12633150:12633152:12633073	blend of every source of longctx2048 with the final ridge, model share 0.25, mean-matched
+t434_g_entries_longctx2048	12633156	afterany:12633155	validation board of longctx2048: recipe v2, model alone and blend, each seed and the seed mean
+t434_g_collect_longctx2048	12633158	afterany:12633156	board files of longctx2048 -> board/longctx2048/BOARDS.tsv
+t434_g_blend_longctx2048_c2	12633161	afternotok:12633158	second chain, only if the collect failed: blend as one sweeper job (finished work is skipped)
+t434_g_entries_longctx2048_c2	12633165	afterany:12633161	second chain: entries as one sweeper job (a scored track is skipped)
+t434_g_collect_longctx2048_c2	12633167	afterany:12633165	second chain: board files of longctx2048
