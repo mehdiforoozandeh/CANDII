@@ -59,4 +59,5 @@ about 0.005 NLL at 1 M, +0.0004 and -0.0027 at 4 M (D330), not above the baselin
 Solar: rounds curve and training depth (D331); coarse-draft, deep-supervision and scratchpad arms
 (exp/t434-iter: results/t434/iter/DESIGN.md; full-scale on Solar allowed, 2 GPU jobs, D330). Dataset copy on Solar: verify.
 Training-side prototype summaries: fir:/scratch/mforooz/t434/proto/train/summary_*.txt.
-Unverified on Fir: every variant's first step; long-context run time; all blind steps.
+Verified on Fir by a test run: training of peakw, lxs, coarse_ms, base (D335). Unverified:
+gazing, iterative and draft variants; scoring from a variant kit; every blind step.
