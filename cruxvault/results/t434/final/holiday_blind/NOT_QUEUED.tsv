@@ -1,0 +1,2 @@
+entry	looks	state	reason	command
+longctx2048	hol_longctx2048_moesm2,hol_longctx2048_moesm4	registered, gate open, NOT queued	budget cap 61,500 CPU-h for the second wave (coordinator, 2026-12-23); 2,839 CPU-h needed; run in January from the saved model	AFTER=12633113:12633116:12633118 PKIT=/scratch/mforooz/t434/gz2/kit SRC_ROOT=/scratch/mforooz/t434/gz2/runs CORE_STRIDE=1024 bash slurm/t434/submit_holiday_blind.sh longctx2048 0
