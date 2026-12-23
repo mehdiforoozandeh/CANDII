@@ -97,7 +97,9 @@ fi
 
 [[ "$SEEDS" =~ ^[0-9]+(,[0-9]+)*$ ]] || die "seeds must be a comma list, e.g. 0,1"
 if [ "$V" = final ]; then SRC=/scratch/mforooz/t434/final/runs/final_mm_nd_trainval; LOOKS=(blind2_moesm2 blind2_moesm4); PKIT=${PKIT:-$BKIT}
-else SRC=/scratch/mforooz/t434/holiday/runs/${V}_trainval; LOOKS=("hol_${V}_moesm2" "hol_${V}_moesm4"); PKIT=${PKIT:-/scratch/mforooz/t434/holiday/kit}; fi
+else SRC=${BLIND_SRC:-/scratch/mforooz/t434/holiday/runs/${V}_trainval}; LOOKS=("${LOOK_PREFIX:-hol}_${V}_moesm2" "${LOOK_PREFIX:-hol}_${V}_moesm4"); PKIT=${PKIT:-/scratch/mforooz/t434/holiday/kit}; fi
+# t434 iter: BLIND_SRC (the train-plus-validation run folder), LOOK_PREFIX (iter) and CORE_ENV (e.g.
+# MINICANDI_ITER=k=2,ctl_plain=1, exported to the core jobs) serve the iterative variants; unset = as before
 LOOK=${LOOKS[0]}; RUN=${V}_blindavg; W=$HB/$V; N=t434_h_blind_$V
 
 # The refusal: registration, open gate, stamps on Fir, freeze file. Nothing is submitted without all.
@@ -133,7 +135,7 @@ ridge=$(livedep "$(jobid t434_h_blind_ridge_p2)")
 chain() {  # suffix core-time first-dependency
   local sfx=$1 ct=$2 first=$3 cores="" s id
   for s in ${SEEDS//,/ }; do
-    id=$(q ${N}_core_s$s$sfx "0-$((NT - 1))" 3 "$ct" 12000M "$first" "STATS_TABLES=$TABLES" \
+    id=$(q ${N}_core_s$s$sfx "0-$((NT - 1))" 3 "$ct" 12000M "$first" "STATS_TABLES=$TABLES${CORE_ENV:+ $CORE_ENV}" \
       "$PKIT/slurm/t434/core_job.sh" predict "$PKIT" "$HB/runs/$RUN/seed$s" blind all "$HB/targets.tsv" "$HB/cores" "$TB" "$EV" "$FREEZE" "$LOOK")
     cores="$cores:$id"
   done
@@ -144,8 +146,8 @@ chain() {  # suffix core-time first-dependency
   e=$(q ${N}_entry$sfx "0-$((NT - 1))" 5 2:00:00 20000M "afterany:$b" "LOOK=$LOOK AVGCTL=$AVGCTL" "$JOB" entry "$BKIT" "$W")
   q ${N}_collect$sfx - 2 1:00:00 8000M "afterany:$e" "LOOK=$LOOK" "$JOB" collect "$BKIT" "$W"
 }
-c1=$(chain "" 8:00:00 "afterok:$rd")
-c2=$(chain _p2 4:00:00 "afterany:$c1")
+c1=$(chain "" ${CORE_T1:-8:00:00} "afterok:$rd")
+c2=$(chain _p2 ${CORE_T2:-4:00:00} "afterany:$c1")
 q ${N}_tidy - 1 0:30:00 4000M "afterany:$c2:$rd" - "$JOB" tidy "$BKIT" "$W" "$HB/runs/$RUN" "$HB/cores/$RUN" >/dev/null
 [ -n "${DRY_RUN:-}" ] && exit 0
 ids=$(awk -F'\t' -v n="$N" 'NR>1 && index($1, n "_") == 1 && $1 !~ /_rundir$/{printf "%sfir:%s", s, $3; s=","}' "$LEDGER")

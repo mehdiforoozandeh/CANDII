@@ -1,0 +1,22 @@
+# t434 iter: blind entries of the self-conditioning variant. NOT queued (the looks are not registered).
+# The PI registers the look names below, opens the gate and stamps them on Fir (as
+# cruxvault/results/t434/final/REGISTER_HOLIDAY.sh does for the holiday variants), and adds the run
+# copies /scratch/mforooz/t434/holiday_blind/runs/<entry>_blindavg/seed{0,1} to the freeze file.
+# Then, from the repo root on branch exp/t434-iter (one line per entry; K = passes at inference):
+#
+# Look names to register (two per entry: MOESM2 as released, MOESM4 corrected):
+#   iter_sc_k1_moesm2  iter_sc_k1_moesm4
+#   iter_sc_k2_moesm2  iter_sc_k2_moesm4
+#   iter_sc_k4_moesm2  iter_sc_k4_moesm4
+#
+# AFTER = the six train-plus-validation training jobs (first submission and two resumes per seed).
+AFTER=12625872:12625874:12625878:12625893:12625895:12625897 LOOK_PREFIX=iter BLIND_SRC=/scratch/mforooz/t434/iter/runs/sc_trainval PKIT=/scratch/mforooz/t434/iter/kit CORE_ENV=MINICANDI_ITER=k=1,ctl_plain=1 bash slurm/t434/submit_holiday_blind.sh sc_k1 0,1
+AFTER=12625872:12625874:12625878:12625893:12625895:12625897 LOOK_PREFIX=iter BLIND_SRC=/scratch/mforooz/t434/iter/runs/sc_trainval PKIT=/scratch/mforooz/t434/iter/kit CORE_ENV=MINICANDI_ITER=k=2,ctl_plain=1 CORE_T1=12:00:00 CORE_T2=6:00:00 bash slurm/t434/submit_holiday_blind.sh sc_k2 0,1
+AFTER=12625872:12625874:12625878:12625893:12625895:12625897 LOOK_PREFIX=iter BLIND_SRC=/scratch/mforooz/t434/iter/runs/sc_trainval PKIT=/scratch/mforooz/t434/iter/kit CORE_ENV=MINICANDI_ITER=k=4,ctl_plain=1 CORE_T1=18:00:00 CORE_T2=9:00:00 bash slurm/t434/submit_holiday_blind.sh sc_k4 0,1
+#
+# Unverified: these three lines were never run, not even with DRY_RUN=1 against open looks. The
+# switches BLIND_SRC, LOOK_PREFIX, CORE_ENV, CORE_T1 and CORE_T2 were added to
+# submit_holiday_blind.sh on this branch on 2026-12-22 (unset = the script as before; bash -n passes).
+# The blind job names start with t434_h_blind_, so the holiday file guard covers them.
+# A one-pass entry (sc_k1) is the control; submit sc_k2 and sc_k4 only if the validation board
+# shows a gain at that K (cruxvault/results/t434/iter/DESIGN.md, "How to read the K comparison").

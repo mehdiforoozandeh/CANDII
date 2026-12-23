@@ -1,0 +1,38 @@
+name	job_id	depends_on	purpose
+t434_i_tr_sc_to_s0	12625859		train sc trainonly seed 0
+t434_i_tr_sc_to_s0_r1	12625867	afternotok:12625859	resume 1 of sc trainonly seed 0, only if the first job failed
+t434_i_tr_sc_to_s0_r2	12625869	afternotok:12625867	resume 2 of sc trainonly seed 0, only if resume 1 failed
+t434_i_tr_sc_tv_s0	12625872		train sc trainval seed 0
+t434_i_tr_sc_tv_s0_r1	12625874	afternotok:12625872	resume 1 of sc trainval seed 0, only if the first job failed
+t434_i_tr_sc_tv_s0_r2	12625878	afternotok:12625874	resume 2 of sc trainval seed 0, only if resume 1 failed
+t434_i_tr_sc_to_s1	12625880		train sc trainonly seed 1
+t434_i_tr_sc_to_s1_r1	12625888	afternotok:12625880	resume 1 of sc trainonly seed 1, only if the first job failed
+t434_i_tr_sc_to_s1_r2	12625889	afternotok:12625888	resume 2 of sc trainonly seed 1, only if resume 1 failed
+t434_i_tr_sc_tv_s1	12625893		train sc trainval seed 1
+t434_i_tr_sc_tv_s1_r1	12625895	afternotok:12625893	resume 1 of sc trainval seed 1, only if the first job failed
+t434_i_tr_sc_tv_s1_r2	12625897	afternotok:12625895	resume 2 of sc trainval seed 1, only if resume 1 failed
+t434_i_core_sc_k1_s0	12625898	afterany:12625859:12625867:12625869	validation cores of sc_k1 seed 0, 45 tracks, whole genome, K = 1
+t434_i_core_sc_k1_s0_p2	12625900	afterany:12625898	second pass of the cores of sc_k1 seed 0 (adds only missing chromosomes)
+t434_i_core_sc_k1_s1	12625903	afterany:12625880:12625888:12625889	validation cores of sc_k1 seed 1, 45 tracks, whole genome, K = 1
+t434_i_core_sc_k1_s1_p2	12625905	afterany:12625903	second pass of the cores of sc_k1 seed 1 (adds only missing chromosomes)
+t434_i_mean_sc_k1	12625928	afterany:12625900:12625905	seed mean of the cores of sc_k1 (seeds 0,1)
+t434_i_mean_sc_k1_p2	12625930	afternotok:12625928	second pass of the seed mean, only if the first failed
+t434_i_blend_sc_k1	12625931	afterany:12625928:12625930	blend of every source of sc_k1 with the final ridge, model share 0.25, mean-matched
+t434_i_entries_sc_k1	12625934	afterany:12625931	validation board of sc_k1: recipe v2, model alone and blend, every source
+t434_i_collect_sc_k1	12625936	afterany:12625934	board files of sc_k1 -> board/sc_k1/BOARDS.tsv
+t434_i_core_sc_k2_s0	12625940	afterany:12625859:12625867:12625869	validation cores of sc_k2 seed 0, 45 tracks, whole genome, K = 2
+t434_i_core_sc_k2_s0_p2	12625942	afterany:12625940	second pass of the cores of sc_k2 seed 0 (adds only missing chromosomes)
+t434_i_core_sc_k2_s1	12625954	afterany:12625880:12625888:12625889	validation cores of sc_k2 seed 1, 45 tracks, whole genome, K = 2
+t434_i_core_sc_k2_s1_p2	12625972	afterany:12625954	second pass of the cores of sc_k2 seed 1 (adds only missing chromosomes)
+t434_i_mean_sc_k2	12625973	afterany:12625942:12625972:12625936	seed mean of the cores of sc_k2 (seeds 0,1)
+t434_i_mean_sc_k2_p2	12625974	afternotok:12625973	second pass of the seed mean, only if the first failed
+t434_i_blend_sc_k2	12625983	afterany:12625973:12625974	blend of every source of sc_k2 with the final ridge, model share 0.25, mean-matched
+t434_i_entries_sc_k2	12626103	afterany:12625983	validation board of sc_k2: recipe v2, model alone and blend, every source
+t434_i_collect_sc_k2	12626143	afterany:12626103	board files of sc_k2 -> board/sc_k2/BOARDS.tsv
+t434_i_core_sc_k4_s0	12626464	afterany:12625859:12625867:12625869	validation cores of sc_k4 seed 0, 45 tracks, whole genome, K = 4
+t434_i_core_sc_k4_s0_p2	12626482	afterany:12626464	second pass of the cores of sc_k4 seed 0 (adds only missing chromosomes)
+t434_i_core_sc_k4_s1	12626739	afterany:12625880:12625888:12625889	validation cores of sc_k4 seed 1, 45 tracks, whole genome, K = 4
+t434_i_core_sc_k4_s1_p2	12626777	afterany:12626739	second pass of the cores of sc_k4 seed 1 (adds only missing chromosomes)
+t434_i_mean_sc_k4	12626790	afterany:12626482:12626777:12626143	seed mean of the cores of sc_k4 (seeds 0,1)
+t434_i_mean_sc_k4_p2	12626797	afternotok:12626790	second pass of the seed mean, only if the first failed
+t434_i_blend_sc_k4	12626834	afterany:12626790:12626797	blend of every source of sc_k4 with the final ridge, model share 0.25, mean-matched
