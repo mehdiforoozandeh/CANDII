@@ -177,3 +177,21 @@ DANGER found during the check (reported to the coordinator at 17:25 MST): the pe
 12619269 (`epi4d_pack_cold`, `/scratch/mforooz/epi4d_build/pack_cold.sh`, the other session) will
 tar and then remove `/scratch/mforooz/onion`. That folder holds the 5 count stores of the current
 version (row F13). I did not cancel, hold or change the job.
+
+## The copy on Solar, state at 2026-12-22 19:15 MST
+
+- Globus task `d20e50c4-fe63-11f1-be9f-02ffd6d4f209` SUCCEEDED at 19:09 MST with per-file checksum
+  verification: 11,296 files, 226,579,520,173 bytes sent, 0 failed. One file (`genome/dna.h5`) was
+  denied 17 times because a read-only partial copy from the first route was in its place; I made
+  that file writable and the retry passed.
+- File list and every file size are equal between Fir and Solar: 11,296 files, 226,591,490,451 bytes.
+- sha256 of the 21 small files is equal between Fir and Solar. The tables hash recomputed on the
+  Solar copy is `00b1d61e...`.
+- Not finished: Solar job 523456 (`eic17_verify`) computes sha256 of every file and compares each
+  `counts.h5` with the sha256 column of `measurements.tsv`. It was pending behind the pilot jobs.
+  Result file: `solar:/project/compbio-lab/mfa76/eic/eic_v1_7_acc34of34/verify/RESULT.txt`
+  (`mismatched=0` and `DONE` mean a pass). No sha256 of the `pr1.h5` and `pr2.h5` files was taken
+  on Fir (226 GB of hashing needs a job, and the Fir queue did not start jobs for us); for those
+  files the evidence is the Globus checksum and the equal size.
+- Job 12619269 (`epi4d_pack_cold`) was no longer in the Fir queue at 19:00 MST, and
+  `/scratch/mforooz/onion` was intact (2,760 entries in `measurements_ext`, no `onion.tar`).
