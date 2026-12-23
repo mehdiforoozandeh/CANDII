@@ -1,0 +1,65 @@
+name	job_id	depends_on	purpose
+t434_g_guard	12624919		file-count guard: holds pending t434_g_ jobs at 975,000 files on Fir scratch, releases them below 950,000
+t434_g_guard2	12624968	afterany:12624919	second week of the file-count guard
+t434_g_tr_longctx_to_s0	12625042		train longctx trainonly seed 0
+t434_g_tr_longctx_to_s0_r1	12625043	afternotok:12625042	resume 1 of longctx trainonly seed 0, only if the first job failed
+t434_g_tr_longctx_to_s0_r2	12625049	afternotok:12625043	resume 2 of longctx trainonly seed 0, only if resume 1 failed
+t434_g_tr_longctx_tv_s0	12625055		train longctx trainval seed 0
+t434_g_tr_longctx_tv_s0_r1	12625064	afternotok:12625055	resume 1 of longctx trainval seed 0, only if the first job failed
+t434_g_tr_longctx_tv_s0_r2	12625104	afternotok:12625064	resume 2 of longctx trainval seed 0, only if resume 1 failed
+t434_g_core_longctx_s0	12625105	afterany:12625042:12625043:12625049	validation cores of longctx seed 0, 45 tracks, whole genome
+t434_g_core_longctx_s0_p2	12625109	afterany:12625105	second pass of the cores of longctx seed 0 (adds only missing chromosomes)
+t434_g_icc_longctx_s0_p0	12625110	afterany:12625042:12625043:12625049	board 4 predictions of longctx seed 0, shard 0 of 8
+t434_g_icc_longctx_s0_p0b	12625114	afterany:12625110	second pass of shard 0 (stores only missing requests)
+t434_g_icc_longctx_s0_p1	12625116	afterany:12625042:12625043:12625049	board 4 predictions of longctx seed 0, shard 1 of 8
+t434_g_icc_longctx_s0_p1b	12625117	afterany:12625116	second pass of shard 1 (stores only missing requests)
+t434_g_icc_longctx_s0_p2	12625118	afterany:12625042:12625043:12625049	board 4 predictions of longctx seed 0, shard 2 of 8
+t434_g_icc_longctx_s0_p2b	12625119	afterany:12625118	second pass of shard 2 (stores only missing requests)
+t434_g_icc_longctx_s0_p3	12625120	afterany:12625042:12625043:12625049	board 4 predictions of longctx seed 0, shard 3 of 8
+t434_g_icc_longctx_s0_p3b	12625121	afterany:12625120	second pass of shard 3 (stores only missing requests)
+t434_g_icc_longctx_s0_p4	12625124	afterany:12625042:12625043:12625049	board 4 predictions of longctx seed 0, shard 4 of 8
+t434_g_icc_longctx_s0_p4b	12625126	afterany:12625124	second pass of shard 4 (stores only missing requests)
+t434_g_icc_longctx_s0_p5	12625127	afterany:12625042:12625043:12625049	board 4 predictions of longctx seed 0, shard 5 of 8
+t434_g_icc_longctx_s0_p5b	12625176	afterany:12625127	second pass of shard 5 (stores only missing requests)
+t434_g_icc_longctx_s0_p6	12625178	afterany:12625042:12625043:12625049	board 4 predictions of longctx seed 0, shard 6 of 8
+t434_g_icc_longctx_s0_p6b	12625179	afterany:12625178	second pass of shard 6 (stores only missing requests)
+t434_g_icc_longctx_s0_p7	12625180	afterany:12625042:12625043:12625049	board 4 predictions of longctx seed 0, shard 7 of 8
+t434_g_icc_longctx_s0_p7b	12625181	afterany:12625180	second pass of shard 7 (stores only missing requests)
+t434_g_icc_longctx_s0_metrics	12625182	afterany:12625110:12625114:12625116:12625117:12625118:12625119:12625120:12625121:12625124:12625126:12625127:12625176:12625178:12625179:12625180:12625181	board 4 scores of longctx seed 0 -> runs/longctx_trainonly/seed0/p256_sv/scores.json; removes the store
+t434_g_icc_longctx_s0_metrics_p2	12625183	afternotok:12625182	second pass of the board 4 scores, only if the first failed
+t434_g_icc_longctx_s0_clean	12625184	afterany:12625182:12625183	removes the board 4 store of longctx seed 0 when scored, else packs it into one tar
+t434_g_tr_longctx_to_s1	12625185		train longctx trainonly seed 1
+t434_g_tr_longctx_to_s1_r1	12625186	afternotok:12625185	resume 1 of longctx trainonly seed 1, only if the first job failed
+t434_g_tr_longctx_to_s1_r2	12625187	afternotok:12625186	resume 2 of longctx trainonly seed 1, only if resume 1 failed
+t434_g_tr_longctx_tv_s1	12625192		train longctx trainval seed 1
+t434_g_tr_longctx_tv_s1_r1	12625196	afternotok:12625192	resume 1 of longctx trainval seed 1, only if the first job failed
+t434_g_tr_longctx_tv_s1_r2	12625198	afternotok:12625196	resume 2 of longctx trainval seed 1, only if resume 1 failed
+t434_g_core_longctx_s1	12625211	afterany:12625185:12625186:12625187	validation cores of longctx seed 1, 45 tracks, whole genome
+t434_g_core_longctx_s1_p2	12625212	afterany:12625211	second pass of the cores of longctx seed 1 (adds only missing chromosomes)
+t434_g_icc_longctx_s1_p0	12625213	afterany:12625185:12625186:12625187:12625184	board 4 predictions of longctx seed 1, shard 0 of 8
+t434_g_icc_longctx_s1_p0b	12625214	afterany:12625213	second pass of shard 0 (stores only missing requests)
+t434_g_icc_longctx_s1_p1	12625215	afterany:12625185:12625186:12625187:12625184	board 4 predictions of longctx seed 1, shard 1 of 8
+t434_g_icc_longctx_s1_p1b	12625280	afterany:12625215	second pass of shard 1 (stores only missing requests)
+t434_g_icc_longctx_s1_p2	12625281	afterany:12625185:12625186:12625187:12625184	board 4 predictions of longctx seed 1, shard 2 of 8
+t434_g_icc_longctx_s1_p2b	12625284	afterany:12625281	second pass of shard 2 (stores only missing requests)
+t434_g_icc_longctx_s1_p3	12625286	afterany:12625185:12625186:12625187:12625184	board 4 predictions of longctx seed 1, shard 3 of 8
+t434_g_icc_longctx_s1_p3b	12625287	afterany:12625286	second pass of shard 3 (stores only missing requests)
+t434_g_icc_longctx_s1_p4	12625288	afterany:12625185:12625186:12625187:12625184	board 4 predictions of longctx seed 1, shard 4 of 8
+t434_g_icc_longctx_s1_p4b	12625289	afterany:12625288	second pass of shard 4 (stores only missing requests)
+t434_g_icc_longctx_s1_p5	12625290	afterany:12625185:12625186:12625187:12625184	board 4 predictions of longctx seed 1, shard 5 of 8
+t434_g_icc_longctx_s1_p5b	12625291	afterany:12625290	second pass of shard 5 (stores only missing requests)
+t434_g_icc_longctx_s1_p6	12625292	afterany:12625185:12625186:12625187:12625184	board 4 predictions of longctx seed 1, shard 6 of 8
+t434_g_icc_longctx_s1_p6b	12625293	afterany:12625292	second pass of shard 6 (stores only missing requests)
+t434_g_icc_longctx_s1_p7	12625294	afterany:12625185:12625186:12625187:12625184	board 4 predictions of longctx seed 1, shard 7 of 8
+t434_g_icc_longctx_s1_p7b	12625295	afterany:12625294	second pass of shard 7 (stores only missing requests)
+t434_g_icc_longctx_s1_metrics	12625296	afterany:12625213:12625214:12625215:12625280:12625281:12625284:12625286:12625287:12625288:12625289:12625290:12625291:12625292:12625293:12625294:12625295	board 4 scores of longctx seed 1 -> runs/longctx_trainonly/seed1/p256_sv/scores.json; removes the store
+t434_g_icc_longctx_s1_metrics_p2	12625297	afternotok:12625296	second pass of the board 4 scores, only if the first failed
+t434_g_icc_longctx_s1_clean	12625298	afterany:12625296:12625297	removes the board 4 store of longctx seed 1 when scored, else packs it into one tar
+t434_g_mean_longctx	12625301	afterany:12625109:12625212	seed mean of the cores of longctx (seeds 0,1)
+t434_g_mean_longctx_p2	12625311	afternotok:12625301	second pass of the seed mean, only if the first failed
+t434_g_blend_longctx	12625312	afterany:12625301:12625311	blend of every source of longctx with the final ridge, model share 0.25, mean-matched
+t434_g_entries_longctx	12625313	afterany:12625312	validation board of longctx: recipe v2, model alone and blend, each seed and the seed mean
+t434_g_collect_longctx	12625314	afterany:12625313	board files of longctx -> board/longctx/BOARDS.tsv
+t434_g_blend_longctx_c2	12625315	afternotok:12625314	second chain, only if the collect failed: blend (finished work is skipped)
+t434_g_entries_longctx_c2	12625316	afterany:12625315	second chain: entries (a scored track is skipped)
+t434_g_collect_longctx_c2	12625318	afterany:12625316	second chain: board files of longctx
