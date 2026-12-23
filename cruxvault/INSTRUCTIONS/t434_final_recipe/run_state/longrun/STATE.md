@@ -29,7 +29,7 @@ neighbour-cell ridge at model weight 0.25; no shrinkage; `fits` {} (D97 holds).
 | t434_h_blind_* | blind boards: final + 4 first variants (queued, 37356ad2); 10 second-wave entries queued (c514f9fc, D328) | results/t434/final/holiday_blind/JOBS.tsv |
 Registered looks: 32 (D320, D327). longctx2048's two looks are registered and NOT queued.
 Guards: t434_guard_w1/w2, t434_g_guard/guard2 hold pending jobs at 975K scratch files.
-Fir's job table is cluster-wide (500,000); submissions retry, never cancel to make room.
+Fir job table is cluster-wide: retry, never cancel (D322).
 
 ## When access returns, in this order (decision rows D1-D333: log/LOG-20261223T032523Z.md)
 1. `hpc up fir`; ONE `sacct` over the ledger ids per family; list FAILED, TIMEOUT, CANCELLED.
