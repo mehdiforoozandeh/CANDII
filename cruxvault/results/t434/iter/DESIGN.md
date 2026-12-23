@@ -17,7 +17,7 @@ The model is the final recipe plus 3 extra input channels per requested track: t
 Status: queued at full scale on Fir (section 2).
 
 ### 1.3 Self-conditioning without the uncertainty channel
-Configs `scnu_{trainonly,trainval}.json` (the uncertainty channel is zero). It is the ablation that tells if the uncertainty feedback matters. Status: tested on Solar only (section 3.2); see decision I16 for the full-scale choice.
+Configs `scnu_{trainonly,trainval}.json` (the uncertainty channel is zero). It is the ablation that tells if the uncertainty feedback matters. Status: tested on Solar (section 3.2) and queued at full scale on Fir (seeds 0 and 1, both twins, K = 1 and 2; results under the same folders with `scnu` in place of `sc`).
 
 ### 1.4 Not built
 Diffusion (a different objective and sampler; no time for a tested build today) and one-assay-at-a-time training (the confident-first order of 1.1 is its inference-only form). Both are in decision I5.
@@ -57,7 +57,7 @@ Pearson fell in every arm and seed (K=2 mean: -0.010, -0.012, -0.011). Files: `s
 Reading: a model that never saw its own predictions as inputs treats them as measurements and becomes overconfident. More passes make it worse.
 
 ### 3.2 Solar, pilot trainings (proxy)
-See section 5 (appended when the runs ended).
+Trained 4,000 steps on the first 70% of chr21, scored on the last 30%, 34 common validation targets. NLL: baseline 1.960 and 1.914 (2 seeds); self-conditioning with uncertainty 1.941 at 1 pass, 1.935 at 2, no change at 4 or 8; without uncertainty 1.936 at 1 pass, 1.932 at 2. The 2-pass gain is paired within one model and is below the seed spread of the level, so it is a weak lead. Details and the longer pilots: decision I16. Files: `solar:/project/compbio-lab/mfa76/t434_iter/out/pB_c21_*.json` and `pB_c1_*.json`.
 
 ## 4. What is NOT verified on the cluster
 - No full-scale self-conditioning training has run. The run folders, the resume across the trio and the 24 h limits are untested at scale. The pilot on Solar trained the same code for 4,000 steps on one chromosome.
