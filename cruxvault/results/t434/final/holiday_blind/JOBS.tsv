@@ -170,3 +170,17 @@ t434_h_blind_longctx_coarse_g_blend_p2	fir	12639304	0-5	4	3:00:00	72	2026-12-23T
 t434_h_blind_longctx_coarse_g_entry_p2	fir	12639309	0-16	5	3:00:00	255	2026-12-23T01:52:01Z
 t434_h_blind_longctx_coarse_g_collect_p2	fir	12639312	-	2	1:00:00	2	2026-12-23T01:52:09Z
 t434_h_blind_longctx_coarse_g_tidy	fir	12639315	-	1	0:30:00	1	2026-12-23T01:52:20Z
+t434_h_blind_sc4x_k2_g_rundir	fir	12639362	-	1	1:00:00	1	2026-12-23T01:53:28Z
+t434_h_blind_sc4x_k2_g_core_s0	fir	12639634	0-16	3	54:00:00	2754	2026-12-23T01:54:41Z
+t434_h_blind_sc4x_k2_g_core_s1	fir	12639730	0-16	3	54:00:00	2754	2026-12-23T01:55:10Z
+t434_h_blind_sc4x_k2_g_mean	fir	12639833	-	2	4:00:00	8	2026-12-23T01:55:30Z
+t434_h_blind_sc4x_k2_g_blend	fir	12639878	0-5	4	6:00:00	144	2026-12-23T01:55:42Z
+t434_h_blind_sc4x_k2_g_entry	fir	12639884	0-16	5	6:00:00	510	2026-12-23T01:55:48Z
+t434_h_blind_sc4x_k2_g_collect	fir	12639887	-	2	1:00:00	2	2026-12-23T01:55:55Z
+t434_h_blind_sc4x_k2_g_core_s0_p2	fir	12639898	0-16	3	27:00:00	1377	2026-12-23T01:56:04Z
+t434_h_blind_sc4x_k2_g_core_s1_p2	fir	12639911	0-16	3	27:00:00	1377	2026-12-23T01:56:16Z
+t434_h_blind_sc4x_k2_g_mean_p2	fir	12639933	-	2	4:00:00	8	2026-12-23T01:56:37Z
+t434_h_blind_sc4x_k2_g_blend_p2	fir	12639945	0-5	4	3:00:00	72	2026-12-23T01:56:42Z
+t434_h_blind_sc4x_k2_g_entry_p2	fir	12639949	0-16	5	3:00:00	255	2026-12-23T01:56:49Z
+t434_h_blind_sc4x_k2_g_collect_p2	fir	12639996	-	2	1:00:00	2	2026-12-23T01:57:02Z
+t434_h_blind_sc4x_k2_g_tidy	fir	12640004	-	1	0:30:00	1	2026-12-23T01:57:08Z
