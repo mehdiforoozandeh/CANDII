@@ -317,3 +317,31 @@ t434_g_collect_reqdrop	12631470	afterany:12631467	board files of reqdrop -> boar
 t434_g_blend_reqdrop_c2	12631474	afternotok:12631470	second chain, only if the collect failed: blend as one sweeper job (finished work is skipped)
 t434_g_entries_reqdrop_c2	12631479	afterany:12631474	second chain: entries as one sweeper job (a scored track is skipped)
 t434_g_collect_reqdrop_c2	12631481	afterany:12631479	second chain: board files of reqdrop
+t434_g_tr_longctx_to_s2	12631528		train longctx trainonly seed 2
+t434_g_tr_longctx_to_s2_r1	12631536	afternotok:12631528	resume 1 of longctx trainonly seed 2, only if the first job failed
+t434_g_tr_longctx_to_s2_r2	12631540	afternotok:12631536	resume 2 of longctx trainonly seed 2, only if resume 1 failed
+t434_g_tr_longctx_tv_s2	12631547		train longctx trainval seed 2
+t434_g_tr_longctx_tv_s2_r1	12631550	afternotok:12631547	resume 1 of longctx trainval seed 2, only if the first job failed
+t434_g_tr_longctx_tv_s2_r2	12631553	afternotok:12631550	resume 2 of longctx trainval seed 2, only if resume 1 failed
+t434_g_core_longctx_s2	12631556	afterany:12631528:12631536:12631540	validation cores of longctx seed 2, 45 tracks, whole genome
+t434_g_core_longctx_s2_sw	12631561	afterany:12631556	second pass of the cores of longctx seed 2 as one sweeper job (adds only missing chromosomes)
+t434_g_icc_longctx_s2_p0	12631574	afterany:12631528:12631536:12631540:12631393	board 4 predictions of longctx seed 2, shard 0 of 8
+t434_g_icc_longctx_s2_p1	12631581	afterany:12631528:12631536:12631540:12631393	board 4 predictions of longctx seed 2, shard 1 of 8
+t434_g_icc_longctx_s2_p2	12631585	afterany:12631528:12631536:12631540:12631393	board 4 predictions of longctx seed 2, shard 2 of 8
+t434_g_icc_longctx_s2_p3	12631587	afterany:12631528:12631536:12631540:12631393	board 4 predictions of longctx seed 2, shard 3 of 8
+t434_g_icc_longctx_s2_p4	12631591	afterany:12631528:12631536:12631540:12631393	board 4 predictions of longctx seed 2, shard 4 of 8
+t434_g_icc_longctx_s2_p5	12631595	afterany:12631528:12631536:12631540:12631393	board 4 predictions of longctx seed 2, shard 5 of 8
+t434_g_icc_longctx_s2_p6	12631597	afterany:12631528:12631536:12631540:12631393	board 4 predictions of longctx seed 2, shard 6 of 8
+t434_g_icc_longctx_s2_p7	12631598	afterany:12631528:12631536:12631540:12631393	board 4 predictions of longctx seed 2, shard 7 of 8
+t434_g_icc_longctx_s2_psw	12631608	afterany:12631574:12631581:12631585:12631587:12631591:12631595:12631597:12631598	second pass of the 8 shards of longctx seed 2 as one sweeper job (stores only missing requests)
+t434_g_icc_longctx_s2_metrics	12631614	afterany:12631574:12631581:12631585:12631587:12631591:12631595:12631597:12631598:12631608	board 4 scores of longctx seed 2 -> runs/longctx_trainonly/seed2/p256_sv/scores.json; removes the store
+t434_g_icc_longctx_s2_metrics_p2	12631617	afternotok:12631614	second pass of the board 4 scores, only if the first failed
+t434_g_icc_longctx_s2_clean	12631618	afterany:12631614:12631617	removes the board 4 store of longctx seed 2 when scored, else packs it into one tar
+t434_g_mean3_longctx	12631619	afterany:12631561:12625109:12625212	3-seed mean of the cores of longctx (seeds 0,1,2)
+t434_g_mean3_longctx_p2	12631620	afternotok:12631619	second pass of the 3-seed mean, only if the first failed
+t434_g_blend3_longctx	12631621	afterany:12631619:12631620:12631481	blend of every source of the 3-seed store of longctx with the final ridge, model share 0.25
+t434_g_entries3_longctx	12631623	afterany:12631621	validation board of longctx: recipe v2, model alone and blend, seed 2 and the 3-seed mean
+t434_g_collect3_longctx	12631625	afterany:12631623	board files of longctx, seed 2 and 3-seed mean -> board/longctx_3seed/BOARDS.tsv
+t434_g_blend3_longctx_c2	12631626	afternotok:12631625	second chain, only if the collect failed: blend as one sweeper job
+t434_g_entries3_longctx_c2	12631628	afterany:12631626	second chain: entries as one sweeper job
+t434_g_collect3_longctx_c2	12631630	afterany:12631628	second chain: board files of longctx, 3 seeds
