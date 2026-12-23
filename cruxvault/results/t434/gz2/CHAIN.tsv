@@ -457,3 +457,4 @@ t434_g_collect_longctx2048	12633158	afterany:12633156	board files of longctx2048
 t434_g_blend_longctx2048_c2	12633161	afternotok:12633158	second chain, only if the collect failed: blend as one sweeper job (finished work is skipped)
 t434_g_entries_longctx2048_c2	12633165	afterany:12633161	second chain: entries as one sweeper job (a scored track is skipped)
 t434_g_collect_longctx2048_c2	12633167	afterany:12633165	second chain: board files of longctx2048
+t434_g_packcores	12633181	afterany:12625109:12625212:12625311:12625318:12625624:12625855:12625935:12626789:12627664:12628063:12628141:12628158:12628289:12628876:12629031:12629539:12629737:12629889:12630554:12630572:12630630:12630844:12631456:12631481:12631561:12631620:12631630:12631661:12631998:12632152:12632269:12632392:12632437:12632481:12632926:12633073:12633121:12633152:12633167:12633167	packs every core store (92 files a source) into one tar a source; removes a folder only after its tar verifies
