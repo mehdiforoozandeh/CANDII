@@ -410,6 +410,7 @@ slurm/t434/icc_recipe_job.sh
 slurm/t434/iter_guard.sh
 slurm/t434/iter_pilot_solar.sh
 slurm/t434/iter_pilot_train_solar.sh
+slurm/t434/iter_sweep.sh
 slurm/t434/pack_verify.sh
 slurm/t434/proxy_job.sh
 slurm/t434/quota_guard.sh

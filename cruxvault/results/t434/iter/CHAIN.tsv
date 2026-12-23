@@ -36,3 +36,87 @@ t434_i_core_sc_k4_s1_p2	12626777	afterany:12626739	second pass of the cores of s
 t434_i_mean_sc_k4	12626790	afterany:12626482:12626777:12626143	seed mean of the cores of sc_k4 (seeds 0,1)
 t434_i_mean_sc_k4_p2	12626797	afternotok:12626790	second pass of the seed mean, only if the first failed
 t434_i_blend_sc_k4	12626834	afterany:12626790:12626797	blend of every source of sc_k4 with the final ridge, model share 0.25, mean-matched
+t434_i_corec_sc_k1_s0	12627409	afterany:12625859:12625867:12625869	validation cores of sc_k1 seed 0, 45 tracks in 9 chunks of 5, whole genome, K = 1
+t434_i_coresw_sc_k1_s0	12627411	afterany:12627409	second pass of the cores of sc_k1 seed 0: one job over the 45 tracks (adds only missing chromosomes)
+t434_i_corec_sc_k1_s1	12627412	afterany:12625880:12625888:12625889	validation cores of sc_k1 seed 1, 45 tracks in 9 chunks of 5, whole genome, K = 1
+t434_i_coresw_sc_k1_s1	12627414	afterany:12627412	second pass of the cores of sc_k1 seed 1: one job over the 45 tracks (adds only missing chromosomes)
+t434_i_mean2_sc_k1	12627416	afterany:12627411:12627414	seed mean of the cores of sc_k1 (seeds 0,1)
+t434_i_mean2_sc_k1_p2	12627419	afternotok:12627416	second pass of the seed mean, only if the first failed
+t434_i_blendsw_sc_k1	12627420	afterany:12627416:12627419	blend of every source of sc_k1 with the final ridge, model share 0.25, mean-matched; one job over the 45 tracks
+t434_i_entriessw_sc_k1	12627421	afterany:12627420	validation board of sc_k1: recipe v2, model alone and blend, every source; one job over the 45 tracks
+t434_i_collect2_sc_k1	12627425	afterany:12627421	board files of sc_k1 -> board/sc_k1/BOARDS.tsv
+t434_i_corec_sc_k2_s0	12627426	afterany:12625859:12625867:12625869	validation cores of sc_k2 seed 0, 45 tracks in 9 chunks of 5, whole genome, K = 2
+t434_i_coresw_sc_k2_s0	12627427	afterany:12627426	second pass of the cores of sc_k2 seed 0: one job over the 45 tracks (adds only missing chromosomes)
+t434_i_corec_sc_k2_s1	12627428	afterany:12625880:12625888:12625889	validation cores of sc_k2 seed 1, 45 tracks in 9 chunks of 5, whole genome, K = 2
+t434_i_coresw_sc_k2_s1	12627430	afterany:12627428	second pass of the cores of sc_k2 seed 1: one job over the 45 tracks (adds only missing chromosomes)
+t434_i_mean2_sc_k2	12627431	afterany:12627427:12627430:12627425	seed mean of the cores of sc_k2 (seeds 0,1)
+t434_i_mean2_sc_k2_p2	12627432	afternotok:12627431	second pass of the seed mean, only if the first failed
+t434_i_blendsw_sc_k2	12627433	afterany:12627431:12627432	blend of every source of sc_k2 with the final ridge, model share 0.25, mean-matched; one job over the 45 tracks
+t434_i_entriessw_sc_k2	12627434	afterany:12627433	validation board of sc_k2: recipe v2, model alone and blend, every source; one job over the 45 tracks
+t434_i_collect2_sc_k2	12627435	afterany:12627434	board files of sc_k2 -> board/sc_k2/BOARDS.tsv
+t434_i_corec_sc_k4_s0	12627436	afterany:12625859:12625867:12625869	validation cores of sc_k4 seed 0, 45 tracks in 9 chunks of 5, whole genome, K = 4
+t434_i_coresw_sc_k4_s0	12627438	afterany:12627436	second pass of the cores of sc_k4 seed 0: one job over the 45 tracks (adds only missing chromosomes)
+t434_i_corec_sc_k4_s1	12627439	afterany:12625880:12625888:12625889	validation cores of sc_k4 seed 1, 45 tracks in 9 chunks of 5, whole genome, K = 4
+t434_i_coresw_sc_k4_s1	12627442	afterany:12627439	second pass of the cores of sc_k4 seed 1: one job over the 45 tracks (adds only missing chromosomes)
+t434_i_mean2_sc_k4	12627443	afterany:12627438:12627442:12627435	seed mean of the cores of sc_k4 (seeds 0,1)
+t434_i_mean2_sc_k4_p2	12627444	afternotok:12627443	second pass of the seed mean, only if the first failed
+t434_i_blendsw_sc_k4	12627446	afterany:12627443:12627444	blend of every source of sc_k4 with the final ridge, model share 0.25, mean-matched; one job over the 45 tracks
+t434_i_entriessw_sc_k4	12627447	afterany:12627446	validation board of sc_k4: recipe v2, model alone and blend, every source; one job over the 45 tracks
+t434_i_collect2_sc_k4	12627448	afterany:12627447	board files of sc_k4 -> board/sc_k4/BOARDS.tsv
+t434_i_icc_sc_k1_s0_p0	12627451	afterany:12625859:12625867:12625869	board 4 predictions of sc_k1 seed 0, K = 1, shard 0 of 8
+t434_i_icc_sc_k1_s0_p0b	12627453	afterany:12627451	second pass of shard 0 (stores only missing requests)
+t434_i_icc_sc_k1_s0_p1	12627456	afterany:12625859:12625867:12625869	board 4 predictions of sc_k1 seed 0, K = 1, shard 1 of 8
+t434_i_icc_sc_k1_s0_p1b	12627457	afterany:12627456	second pass of shard 1 (stores only missing requests)
+t434_i_icc_sc_k1_s0_p2	12627458	afterany:12625859:12625867:12625869	board 4 predictions of sc_k1 seed 0, K = 1, shard 2 of 8
+t434_i_icc_sc_k1_s0_p2b	12627462	afterany:12627458	second pass of shard 2 (stores only missing requests)
+t434_i_icc_sc_k1_s0_p3	12627463	afterany:12625859:12625867:12625869	board 4 predictions of sc_k1 seed 0, K = 1, shard 3 of 8
+t434_i_icc_sc_k1_s0_p3b	12627474	afterany:12627463	second pass of shard 3 (stores only missing requests)
+t434_i_icc_sc_k1_s0_p4	12627475	afterany:12625859:12625867:12625869	board 4 predictions of sc_k1 seed 0, K = 1, shard 4 of 8
+t434_i_icc_sc_k1_s0_p4b	12627477	afterany:12627475	second pass of shard 4 (stores only missing requests)
+t434_i_icc_sc_k1_s0_p5	12627478	afterany:12625859:12625867:12625869	board 4 predictions of sc_k1 seed 0, K = 1, shard 5 of 8
+t434_i_icc_sc_k1_s0_p5b	12627479	afterany:12627478	second pass of shard 5 (stores only missing requests)
+t434_i_icc_sc_k1_s0_p6	12627480	afterany:12625859:12625867:12625869	board 4 predictions of sc_k1 seed 0, K = 1, shard 6 of 8
+t434_i_icc_sc_k1_s0_p6b	12627481	afterany:12627480	second pass of shard 6 (stores only missing requests)
+t434_i_icc_sc_k1_s0_p7	12627486	afterany:12625859:12625867:12625869	board 4 predictions of sc_k1 seed 0, K = 1, shard 7 of 8
+t434_i_icc_sc_k1_s0_p7b	12627576	afterany:12627486	second pass of shard 7 (stores only missing requests)
+t434_i_icc_sc_k1_s0_metrics	12627640	afterany:12627451:12627453:12627456:12627457:12627458:12627462:12627463:12627474:12627475:12627477:12627478:12627479:12627480:12627481:12627486:12627576	board 4 scores of sc_k1 seed 0 -> icc/score/sc_k1/seed0/scores.json
+t434_i_icc_sc_k1_s0_metrics_p2	12627649	afternotok:12627640	second pass of the board 4 scores, only if the first failed
+t434_i_icc_sc_k1_s0_clean	12627662	afterany:12627640:12627649	removes the board 4 store of sc_k1 seed 0 when scored, else packs it into one tar
+t434_i_icc_sc_k1_s1_p0	12627666	afterany:12625880:12625888:12625889:12627662	board 4 predictions of sc_k1 seed 1, K = 1, shard 0 of 8
+t434_i_icc_sc_k1_s1_p0b	12627669	afterany:12627666	second pass of shard 0 (stores only missing requests)
+t434_i_icc_sc_k1_s1_p1	12627673	afterany:12625880:12625888:12625889:12627662	board 4 predictions of sc_k1 seed 1, K = 1, shard 1 of 8
+t434_i_icc_sc_k1_s1_p1b	12627739	afterany:12627673	second pass of shard 1 (stores only missing requests)
+t434_i_icc_sc_k1_s1_p2	12627753	afterany:12625880:12625888:12625889:12627662	board 4 predictions of sc_k1 seed 1, K = 1, shard 2 of 8
+t434_i_icc_sc_k1_s1_p2b	12627762	afterany:12627753	second pass of shard 2 (stores only missing requests)
+t434_i_icc_sc_k1_s1_p3	12627774	afterany:12625880:12625888:12625889:12627662	board 4 predictions of sc_k1 seed 1, K = 1, shard 3 of 8
+t434_i_icc_sc_k1_s1_p3b	12627780	afterany:12627774	second pass of shard 3 (stores only missing requests)
+t434_i_icc_sc_k1_s1_p4	12627844	afterany:12625880:12625888:12625889:12627662	board 4 predictions of sc_k1 seed 1, K = 1, shard 4 of 8
+t434_i_icc_sc_k1_s1_p4b	12627850	afterany:12627844	second pass of shard 4 (stores only missing requests)
+t434_i_icc_sc_k1_s1_p5	12627871	afterany:12625880:12625888:12625889:12627662	board 4 predictions of sc_k1 seed 1, K = 1, shard 5 of 8
+t434_i_icc_sc_k1_s1_p5b	12627883	afterany:12627871	second pass of shard 5 (stores only missing requests)
+t434_i_icc_sc_k1_s1_p6	12627906	afterany:12625880:12625888:12625889:12627662	board 4 predictions of sc_k1 seed 1, K = 1, shard 6 of 8
+t434_i_icc_sc_k1_s1_p6b	12627912	afterany:12627906	second pass of shard 6 (stores only missing requests)
+t434_i_icc_sc_k1_s1_p7	12627917	afterany:12625880:12625888:12625889:12627662	board 4 predictions of sc_k1 seed 1, K = 1, shard 7 of 8
+t434_i_icc_sc_k1_s1_p7b	12627921	afterany:12627917	second pass of shard 7 (stores only missing requests)
+t434_i_icc_sc_k1_s1_metrics	12627945	afterany:12627666:12627669:12627673:12627739:12627753:12627762:12627774:12627780:12627844:12627850:12627871:12627883:12627906:12627912:12627917:12627921	board 4 scores of sc_k1 seed 1 -> icc/score/sc_k1/seed1/scores.json
+t434_i_icc_sc_k1_s1_metrics_p2	12627952	afternotok:12627945	second pass of the board 4 scores, only if the first failed
+t434_i_icc_sc_k1_s1_clean	12627963	afterany:12627945:12627952	removes the board 4 store of sc_k1 seed 1 when scored, else packs it into one tar
+t434_i_icc_sc_k2_s0_p0	12627967	afterany:12625859:12625867:12625869:12627963	board 4 predictions of sc_k2 seed 0, K = 2, shard 0 of 8
+t434_i_icc_sc_k2_s0_p0b	12627970	afterany:12627967	second pass of shard 0 (stores only missing requests)
+t434_i_icc_sc_k2_s0_p1	12627972	afterany:12625859:12625867:12625869:12627963	board 4 predictions of sc_k2 seed 0, K = 2, shard 1 of 8
+t434_i_icc_sc_k2_s0_p1b	12627974	afterany:12627972	second pass of shard 1 (stores only missing requests)
+t434_i_icc_sc_k2_s0_p2	12627983	afterany:12625859:12625867:12625869:12627963	board 4 predictions of sc_k2 seed 0, K = 2, shard 2 of 8
+t434_i_icc_sc_k2_s0_p2b	12627986	afterany:12627983	second pass of shard 2 (stores only missing requests)
+t434_i_icc_sc_k2_s0_p3	12627987	afterany:12625859:12625867:12625869:12627963	board 4 predictions of sc_k2 seed 0, K = 2, shard 3 of 8
+t434_i_icc_sc_k2_s0_p3b	12627989	afterany:12627987	second pass of shard 3 (stores only missing requests)
+t434_i_icc_sc_k2_s0_p4	12628005	afterany:12625859:12625867:12625869:12627963	board 4 predictions of sc_k2 seed 0, K = 2, shard 4 of 8
+t434_i_icc_sc_k2_s0_p4b	12628006	afterany:12628005	second pass of shard 4 (stores only missing requests)
+t434_i_icc_sc_k2_s0_p5	12628010	afterany:12625859:12625867:12625869:12627963	board 4 predictions of sc_k2 seed 0, K = 2, shard 5 of 8
+t434_i_icc_sc_k2_s0_p5b	12628012	afterany:12628010	second pass of shard 5 (stores only missing requests)
+t434_i_icc_sc_k2_s0_p6	12628014	afterany:12625859:12625867:12625869:12627963	board 4 predictions of sc_k2 seed 0, K = 2, shard 6 of 8
+t434_i_icc_sc_k2_s0_p6b	12628016	afterany:12628014	second pass of shard 6 (stores only missing requests)
+t434_i_icc_sc_k2_s0_p7	12628017	afterany:12625859:12625867:12625869:12627963	board 4 predictions of sc_k2 seed 0, K = 2, shard 7 of 8
+t434_i_icc_sc_k2_s0_p7b	12628022	afterany:12628017	second pass of shard 7 (stores only missing requests)
+t434_i_icc_sc_k2_s0_metrics	12628025	afterany:12627967:12627970:12627972:12627974:12627983:12627986:12627987:12627989:12628005:12628006:12628010:12628012:12628014:12628016:12628017:12628022	board 4 scores of sc_k2 seed 0 -> icc/score/sc_k2/seed0/scores.json
+t434_i_icc_sc_k2_s0_metrics_p2	12628027	afternotok:12628025	second pass of the board 4 scores, only if the first failed
+t434_i_icc_sc_k2_s0_clean	12628033	afterany:12628025:12628027	removes the board 4 store of sc_k2 seed 0 when scored, else packs it into one tar

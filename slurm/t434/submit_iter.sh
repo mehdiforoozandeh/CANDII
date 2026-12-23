@@ -86,7 +86,16 @@ q() {
   local line="mkdir -p $(dirname "$logs") && ${e}$SB --open-mode=append --job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl $dp --output=$logs $KIT/slurm/t434/iter_guard.sh $cmd"
   if [ "$DRY" = 1 ]; then echo "DRY_$name"; echo "DRY +$cap: $line" >&2; return 0; fi
   [ "$GATED" = 1 ] || gate "$cap"
-  local id; id=$(ssh -o BatchMode=yes "$HOST" "$line" </dev/null 2>/dev/null | tail -1 | cut -d';' -f1)
+  # Fir refuses a submission while the cluster-wide job table is full ("Slurm job queue full",
+  # MaxJobCount): retry one attempt at a time, 30 s apart, up to SUBMIT_TRIES (default 240 = 2 h).
+  local id="" out try rc
+  for ((try = 0; try < ${SUBMIT_TRIES:-240}; try++)); do
+    rc=0; out=$(ssh -o BatchMode=yes "$HOST" "$line" </dev/null 2>&1) || rc=$?
+    if [ "$rc" = 69 ] || [ "$rc" = 255 ]; then die "ssh $HOST exited $rc (tunnel down or access closed) at $name"; fi
+    id=$(printf '%s\n' "$out" | tail -1 | cut -d';' -f1)
+    [[ "$id" =~ ^[0-9]+$ ]] && break
+    case "$out" in *"queue full"*|*"MaxJobCount"*|*"temporarily unable"*) echo "  $name: job table full, retry $((try + 1))" >&2; sleep 30 ;; *) die "sbatch gave no id for $name: '$out'" ;; esac
+  done
   [[ "$id" =~ ^[0-9]+$ ]] || die "sbatch gave no id for $name: '$id'"
   [ -f "$L" ] || printf 'name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n' > "$L"
   [ -f "$CH" ] || printf 'name\tjob_id\tdepends_on\tpurpose\n' > "$CH"
