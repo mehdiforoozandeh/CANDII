@@ -7,6 +7,7 @@
 #   rundir   <kit> <src runs dir> <blind Average> <out runs dir> <seeds>   per seed: needs DONE and
 #            ckpt.pt in the source; the frozen tools/t399/blind_run_dir.py (weights unchanged)
 #   entry    <kit> <work dir>      array task i = target row i: render and score on MOESM2 and MOESM4
+#   multi    <n> <n targets> <job script> <args>   array task i = targets i*n .. i*n+n-1 of the script
 #   tidy     <kit> <work dir> <run copies> <core store>   removes temporary files of failed tasks
 #   collect  <kit> <work dir>      both board files and board_stats.tsv; refuses a partial board
 # entry and collect read blind data: each first runs `core check-look --look $LOOK`.
@@ -15,6 +16,18 @@
 set -euo pipefail
 MODE=${1:?mode}; KIT=${2:?kit}
 TASK=${SLURM_ARRAY_TASK_ID:-0}
+if [ "$MODE" = multi ]; then   # multi <n> <n targets> <job script> <args...>: array task i runs the
+  # wrapped script for targets i*n .. i*n+n-1, one after another (Fir caps queued tasks per user,
+  # so one array task carries several targets). A failed target does not stop the others.
+  N=$2; NT=$3; shift 3; rc=0
+  echo "READS: TABLES=${TABLES:-unset} AVERAGE=${AVERAGE:-unset (the blend step reads none)} STATS_TABLES=${STATS_TABLES:-unset} LOOK=${LOOK:-unset} args: $*"
+  for i in $(seq 0 $((N - 1))); do
+    t=$((TASK * N + i)); [ "$t" -lt "$NT" ] || break
+    echo "=== multi: target $t $(date -u)"
+    SLURM_ARRAY_TASK_ID=$t bash "$@" || { echo "MULTI: target $t FAILED"; rc=1; }
+  done
+  exit $rc
+fi
 HB=/scratch/mforooz/t434/holiday_blind
 SCORER=/scratch/mforooz/t399/entry/code
 RECIPE=cruxvault/results/t434/recipe/recipe_v2.json

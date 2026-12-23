@@ -1,7 +1,8 @@
 #!/bin/bash
 # t434 holiday blind entries (PI 2026-12-23: every model variant on both blind boards). Queues, on
 # Fir and in one call, the whole blind chain of one entry, so it runs with nobody at the keyboard:
-#   rundir (waits for the trainings) -> cores (51 targets per seed) -> seed mean -> mean-matched
+#   rundir (waits for the trainings) -> cores (51 targets per seed, 3 per array task: Fir caps a
+#   user at about 5,000 queued tasks) -> seed mean -> mean-matched
 #   blend with the neighbour-cell ridge (recipe v2, model share from the recipe file) -> render and
 #   score on MOESM2 as released and MOESM4 corrected -> both board files
 # then a second pass of the same chain (every step skips what is finished; D300).
@@ -36,7 +37,11 @@ TABLES=/scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34
 TB=$HB/tables/eic_v1_7_acc34of34_blind_t434_cap50M
 EV=$HB/eval_v17/evalset_blind.json
 FREEZE=$HB/eval_v17/FREEZE.md
-BAVG=/scratch/mforooz/t434/aux/eic_v1_7_acc34of34_nd_trainval_blind_average.h5
+# The Average the blind pass reads. On tables eic_v1_3 it was the train-plus-validation Average
+# minus 11 ids (--drop). On the complete dataset none of those ids is summed (job 12587673 refused
+# the drop list), so the blind Average IS the train-plus-validation Average the model trained
+# with; the role check against the blind tables (avgcheck) still gates every chain.
+BAVG=/scratch/mforooz/t434/aux/eic_v1_7_acc34of34_nd_trainval_average.h5
 AVGCTL=/scratch/mforooz/t434/final/avg_control_v17.h5
 CFG_TV=/scratch/mforooz/t434/final/configs/final_mm_nd_trainval.json
 RIDGE_W=/scratch/mforooz/t434/blind2          # the shared ridge (job t434_b2_ridge; training rows only)
@@ -60,8 +65,13 @@ q() {  # name array|- cpus h:mm:ss mem dependency|- env|- command...   (a record
   local cap; cap=$(awk -v n=$n -v c="$cpus" -v t="$tl" 'BEGIN{split(t, p, ":"); x = n * c * (p[1] + p[2] / 60); printf "%d", (x == int(x)) ? x : int(x) + 1}')
   local cmd="$envs sbatch --parsable --account=def-maxwl --gres=none --export=ALL --open-mode=append --exclude=$EX --job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl $d --output=$out $*"
   if [ -n "${DRY_RUN:-}" ]; then echo "  would (+$cap CPU-h): $cmd" >&2; echo "<$name>"; return 0; fi
-  (cd "$REPO" && "$PY" -m tools.t434.budget gate --add "$cap") >&2 || die "budget gate refused $name (+$cap CPU-h); nothing more submitted"
-  id=$(remote "$cmd"); id=${id%%;*}
+  # Fir's queue is full cluster-wide (MaxJobCount): sbatch sleeps and retries, and a lost ssh can
+  # leave a job queued that no ledger names. So a job of this name already on Fir is adopted.
+  id=$(remote "squeue -h -u \$USER -n $name -o %F | sort -u | head -1" || true)
+  if ! [[ "$id" =~ ^[0-9]+$ ]]; then
+    (cd "$REPO" && "$PY" -m tools.t434.budget gate --add "$cap") >&2 || die "budget gate refused $name (+$cap CPU-h); nothing more submitted"
+    id=$(remote "$cmd" 2>/dev/null | tail -1); id=${id%%;*}
+  fi
   [[ "$id" =~ ^[0-9]+$ ]] || die "sbatch gave no job id for $name: $id"
   mkdir -p "$D"; [ -f "$LEDGER" ] || printf 'name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n' > "$LEDGER"
   printf '%s\tfir\t%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$id" "$arr" "$cpus" "$tl" "$cap" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$LEDGER"
@@ -98,7 +108,7 @@ fi
 [[ "$SEEDS" =~ ^[0-9]+(,[0-9]+)*$ ]] || die "seeds must be a comma list, e.g. 0,1"
 if [ "$V" = final ]; then SRC=/scratch/mforooz/t434/final/runs/final_mm_nd_trainval; LOOKS=(blind2_moesm2 blind2_moesm4); PKIT=${PKIT:-$BKIT}
 else SRC=/scratch/mforooz/t434/holiday/runs/${V}_trainval; LOOKS=("hol_${V}_moesm2" "hol_${V}_moesm4"); PKIT=${PKIT:-/scratch/mforooz/t434/holiday/kit}; fi
-LOOK=${LOOKS[0]}; RUN=${V}_blindavg; W=$HB/$V; N=t434_h_blind_$V
+LOOK=${LOOKS[0]}; RUN=${V}_blindavg; W=$HB/$V; N=t434_h_blind_${V}_g
 
 # The refusal: registration, open gate, stamps on Fir, freeze file. Nothing is submitted without all.
 guard() {
@@ -133,19 +143,20 @@ ridge=$(livedep "$(jobid t434_h_blind_ridge_p2)")
 chain() {  # suffix core-time first-dependency
   local sfx=$1 ct=$2 first=$3 cores="" s id
   for s in ${SEEDS//,/ }; do
-    id=$(q ${N}_core_s$s$sfx "0-$((NT - 1))" 3 "$ct" 12000M "$first" "STATS_TABLES=$TABLES" \
-      "$PKIT/slurm/t434/core_job.sh" predict "$PKIT" "$HB/runs/$RUN/seed$s" blind all "$HB/targets.tsv" "$HB/cores" "$TB" "$EV" "$FREEZE" "$LOOK")
+    id=$(q ${N}_core_s$s$sfx "0-$((G3 - 1))" 3 "$ct" 12000M "$first" "STATS_TABLES=$TABLES" \
+      "$JOB" multi 3 $NT "$PKIT/slurm/t434/core_job.sh" predict "$PKIT" "$HB/runs/$RUN/seed$s" blind all "$HB/targets.tsv" "$HB/cores" "$TB" "$EV" "$FREEZE" "$LOOK")
     cores="$cores:$id"
   done
   local m b e
   m=$(q ${N}_mean$sfx - 2 4:00:00 8000M "afterany$cores" - "$BKIT/slurm/t434/core_job.sh" mean "$BKIT" "$HB/cores" "$RUN" "$SEEDS" blind arithmetic)
-  b=$(q ${N}_blend$sfx "0-$((NT - 1))" 2 1:00:00 8000M "afterany:$m$ridge" "STEPS=blend LOOK=$LOOK KIT=$BKIT FUSED=$W/cores_late WEIGHT=$WEIGHT TABLES=$TABLES" \
-    "$BKIT/slurm/t434/fusion_job.sh" "$W/store_view" "$RECIPE_RUN" blind all "$W/targets.tsv")
-  e=$(q ${N}_entry$sfx "0-$((NT - 1))" 5 2:00:00 20000M "afterany:$b" "LOOK=$LOOK AVGCTL=$AVGCTL" "$JOB" entry "$BKIT" "$W")
+  b=$(q ${N}_blend$sfx "0-$((G9 - 1))" 4 6:00:00 16000M "afterany:$m$ridge" "STEPS=blend LOOK=$LOOK KIT=$BKIT FUSED=$W/cores_late WEIGHT=$WEIGHT TABLES=$TABLES" \
+    "$JOB" multi 9 $NT "$BKIT/slurm/t434/fusion_job.sh" "$W/store_view" "$RECIPE_RUN" blind all "$W/targets.tsv")
+  e=$(q ${N}_entry$sfx "0-$((G3 - 1))" 5 6:00:00 20000M "afterany:$b" "LOOK=$LOOK AVGCTL=$AVGCTL" "$JOB" multi 3 $NT "$JOB" entry "$BKIT" "$W")
   q ${N}_collect$sfx - 2 1:00:00 8000M "afterany:$e" "LOOK=$LOOK" "$JOB" collect "$BKIT" "$W"
 }
-c1=$(chain "" 8:00:00 "afterok:$rd")
-c2=$(chain _p2 4:00:00 "afterany:$c1")
+G3=$(((NT + 2) / 3)); G9=$(((NT + 8) / 9))   # array tasks at 3 and at 9 targets per task (queue cap)
+c1=$(chain "" 24:00:00 "afterok:$rd")
+c2=$(chain _p2 12:00:00 "afterany:$c1")
 q ${N}_tidy - 1 0:30:00 4000M "afterany:$c2:$rd" - "$JOB" tidy "$BKIT" "$W" "$HB/runs/$RUN" "$HB/cores/$RUN" >/dev/null
 [ -n "${DRY_RUN:-}" ] && exit 0
 ids=$(awk -F'\t' -v n="$N" 'NR>1 && index($1, n "_") == 1 && $1 !~ /_rundir$/{printf "%sfir:%s", s, $3; s=","}' "$LEDGER")
