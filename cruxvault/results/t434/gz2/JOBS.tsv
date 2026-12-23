@@ -401,3 +401,31 @@ t434_g_collect3_blindtask	fir	12632434		2	1:00:00	2	2026-12-23T01:07:49Z
 t434_g_blend3_blindtask_c2	fir	12632435		4	48:00:00	192	2026-12-23T01:07:51Z
 t434_g_entries3_blindtask_c2	fir	12632436		5	48:00:00	240	2026-12-23T01:07:57Z
 t434_g_collect3_blindtask_c2	fir	12632437		2	1:00:00	2	2026-12-23T01:07:59Z
+t434_g_tr_longctx_coarse_to_s2	fir	12632438		12	24:00:00	288	2026-12-23T01:08:09Z
+t434_g_tr_longctx_coarse_to_s2_r1	fir	12632439		12	24:00:00	288	2026-12-23T01:08:10Z
+t434_g_tr_longctx_coarse_to_s2_r2	fir	12632443		12	12:00:00	144	2026-12-23T01:08:12Z
+t434_g_tr_longctx_coarse_tv_s2	fir	12632474		12	24:00:00	288	2026-12-23T01:08:23Z
+t434_g_tr_longctx_coarse_tv_s2_r1	fir	12632476		12	24:00:00	288	2026-12-23T01:08:30Z
+t434_g_tr_longctx_coarse_tv_s2_r2	fir	12632477		12	12:00:00	144	2026-12-23T01:08:34Z
+t434_g_core_longctx_coarse_s2	fir	12632478	0-44%8	3	6:00:00	810	2026-12-23T01:08:37Z
+t434_g_core_longctx_coarse_s2_sw	fir	12632481		3	48:00:00	144	2026-12-23T01:08:39Z
+t434_g_icc_longctx_coarse_s2_p0	fir	12632487		8	12:00:00	96	2026-12-23T01:08:43Z
+t434_g_icc_longctx_coarse_s2_p1	fir	12632574		8	12:00:00	96	2026-12-23T01:08:46Z
+t434_g_icc_longctx_coarse_s2_p2	fir	12632579		8	12:00:00	96	2026-12-23T01:08:52Z
+t434_g_icc_longctx_coarse_s2_p3	fir	12632694		8	12:00:00	96	2026-12-23T01:09:01Z
+t434_g_icc_longctx_coarse_s2_p4	fir	12632705		8	12:00:00	96	2026-12-23T01:09:07Z
+t434_g_icc_longctx_coarse_s2_p5	fir	12632708		8	12:00:00	96	2026-12-23T01:09:13Z
+t434_g_icc_longctx_coarse_s2_p6	fir	12632719		8	12:00:00	96	2026-12-23T01:09:24Z
+t434_g_icc_longctx_coarse_s2_p7	fir	12632729		8	12:00:00	96	2026-12-23T01:09:36Z
+t434_g_icc_longctx_coarse_s2_psw	fir	12632771		8	24:00:00	192	2026-12-23T01:09:39Z
+t434_g_icc_longctx_coarse_s2_metrics	fir	12632776		20	4:00:00	80	2026-12-23T01:09:41Z
+t434_g_icc_longctx_coarse_s2_metrics_p2	fir	12632780		20	8:00:00	160	2026-12-23T01:09:44Z
+t434_g_icc_longctx_coarse_s2_clean	fir	12632824		1	3:00:00	3	2026-12-23T01:09:51Z
+t434_g_mean3_longctx_coarse	fir	12632904		2	6:00:00	12	2026-12-23T01:09:59Z
+t434_g_mean3_longctx_coarse_p2	fir	12632926		2	10:00:00	20	2026-12-23T01:10:06Z
+t434_g_blend3_longctx_coarse	fir	12632997	0-44%12	4	3:00:00	540	2026-12-23T01:10:11Z
+t434_g_entries3_longctx_coarse	fir	12633067	0-44%12	5	2:00:00	450	2026-12-23T01:11:18Z
+t434_g_collect3_longctx_coarse	fir	12633068		2	1:00:00	2	2026-12-23T01:11:20Z
+t434_g_blend3_longctx_coarse_c2	fir	12633070		4	48:00:00	192	2026-12-23T01:11:23Z
+t434_g_entries3_longctx_coarse_c2	fir	12633072		5	48:00:00	240	2026-12-23T01:11:24Z
+t434_g_collect3_longctx_coarse_c2	fir	12633073		2	1:00:00	2	2026-12-23T01:11:28Z

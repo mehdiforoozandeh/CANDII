@@ -401,3 +401,31 @@ t434_g_collect3_blindtask	12632434	afterany:12632395	board files of blindtask, s
 t434_g_blend3_blindtask_c2	12632435	afternotok:12632434	second chain, only if the collect failed: blend as one sweeper job
 t434_g_entries3_blindtask_c2	12632436	afterany:12632435	second chain: entries as one sweeper job
 t434_g_collect3_blindtask_c2	12632437	afterany:12632436	second chain: board files of blindtask, 3 seeds
+t434_g_tr_longctx_coarse_to_s2	12632438		train longctx_coarse trainonly seed 2
+t434_g_tr_longctx_coarse_to_s2_r1	12632439	afternotok:12632438	resume 1 of longctx_coarse trainonly seed 2, only if the first job failed
+t434_g_tr_longctx_coarse_to_s2_r2	12632443	afternotok:12632439	resume 2 of longctx_coarse trainonly seed 2, only if resume 1 failed
+t434_g_tr_longctx_coarse_tv_s2	12632474		train longctx_coarse trainval seed 2
+t434_g_tr_longctx_coarse_tv_s2_r1	12632476	afternotok:12632474	resume 1 of longctx_coarse trainval seed 2, only if the first job failed
+t434_g_tr_longctx_coarse_tv_s2_r2	12632477	afternotok:12632476	resume 2 of longctx_coarse trainval seed 2, only if resume 1 failed
+t434_g_core_longctx_coarse_s2	12632478	afterany:12632438:12632439:12632443	validation cores of longctx_coarse seed 2, 45 tracks, whole genome
+t434_g_core_longctx_coarse_s2_sw	12632481	afterany:12632478	second pass of the cores of longctx_coarse seed 2 as one sweeper job (adds only missing chromosomes)
+t434_g_icc_longctx_coarse_s2_p0	12632487	afterany:12632438:12632439:12632443:12632382	board 4 predictions of longctx_coarse seed 2, shard 0 of 8
+t434_g_icc_longctx_coarse_s2_p1	12632574	afterany:12632438:12632439:12632443:12632382	board 4 predictions of longctx_coarse seed 2, shard 1 of 8
+t434_g_icc_longctx_coarse_s2_p2	12632579	afterany:12632438:12632439:12632443:12632382	board 4 predictions of longctx_coarse seed 2, shard 2 of 8
+t434_g_icc_longctx_coarse_s2_p3	12632694	afterany:12632438:12632439:12632443:12632382	board 4 predictions of longctx_coarse seed 2, shard 3 of 8
+t434_g_icc_longctx_coarse_s2_p4	12632705	afterany:12632438:12632439:12632443:12632382	board 4 predictions of longctx_coarse seed 2, shard 4 of 8
+t434_g_icc_longctx_coarse_s2_p5	12632708	afterany:12632438:12632439:12632443:12632382	board 4 predictions of longctx_coarse seed 2, shard 5 of 8
+t434_g_icc_longctx_coarse_s2_p6	12632719	afterany:12632438:12632439:12632443:12632382	board 4 predictions of longctx_coarse seed 2, shard 6 of 8
+t434_g_icc_longctx_coarse_s2_p7	12632729	afterany:12632438:12632439:12632443:12632382	board 4 predictions of longctx_coarse seed 2, shard 7 of 8
+t434_g_icc_longctx_coarse_s2_psw	12632771	afterany:12632487:12632574:12632579:12632694:12632705:12632708:12632719:12632729	second pass of the 8 shards of longctx_coarse seed 2 as one sweeper job (stores only missing requests)
+t434_g_icc_longctx_coarse_s2_metrics	12632776	afterany:12632487:12632574:12632579:12632694:12632705:12632708:12632719:12632729:12632771	board 4 scores of longctx_coarse seed 2 -> runs/longctx_coarse_trainonly/seed2/p256_sv/scores.json; removes the store
+t434_g_icc_longctx_coarse_s2_metrics_p2	12632780	afternotok:12632776	second pass of the board 4 scores, only if the first failed
+t434_g_icc_longctx_coarse_s2_clean	12632824	afterany:12632776:12632780	removes the board 4 store of longctx_coarse seed 2 when scored, else packs it into one tar
+t434_g_mean3_longctx_coarse	12632904	afterany:12632481:12628289:12628876	3-seed mean of the cores of longctx_coarse (seeds 0,1,2)
+t434_g_mean3_longctx_coarse_p2	12632926	afternotok:12632904	second pass of the 3-seed mean, only if the first failed
+t434_g_blend3_longctx_coarse	12632997	afterany:12632904:12632926:12632437	blend of every source of the 3-seed store of longctx_coarse with the final ridge, model share 0.25
+t434_g_entries3_longctx_coarse	12633067	afterany:12632997	validation board of longctx_coarse: recipe v2, model alone and blend, seed 2 and the 3-seed mean
+t434_g_collect3_longctx_coarse	12633068	afterany:12633067	board files of longctx_coarse, seed 2 and 3-seed mean -> board/longctx_coarse_3seed/BOARDS.tsv
+t434_g_blend3_longctx_coarse_c2	12633070	afternotok:12633068	second chain, only if the collect failed: blend as one sweeper job
+t434_g_entries3_longctx_coarse_c2	12633072	afterany:12633070	second chain: entries as one sweeper job
+t434_g_collect3_longctx_coarse_c2	12633073	afterany:12633072	second chain: board files of longctx_coarse, 3 seeds
