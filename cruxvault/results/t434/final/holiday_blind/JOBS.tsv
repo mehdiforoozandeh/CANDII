@@ -198,3 +198,17 @@ t434_h_blind_avgdrop_g_blend_p2	fir	12640176	0-5	4	3:00:00	72	2026-12-23T01:59:2
 t434_h_blind_avgdrop_g_entry_p2	fir	12640285	0-16	5	3:00:00	255	2026-12-23T01:59:48Z
 t434_h_blind_avgdrop_g_collect_p2	fir	12640343	-	2	1:00:00	2	2026-12-23T02:00:22Z
 t434_h_blind_avgdrop_g_tidy	fir	12640381	-	1	0:30:00	1	2026-12-23T02:00:58Z
+t434_h_blind_reqdrop_g_rundir	fir	12640419	-	1	1:00:00	1	2026-12-23T02:01:30Z
+t434_h_blind_reqdrop_g_core_s0	fir	12640433	0-16	3	24:00:00	1224	2026-12-23T02:01:47Z
+t434_h_blind_reqdrop_g_core_s1	fir	12640443	0-16	3	24:00:00	1224	2026-12-23T02:01:52Z
+t434_h_blind_reqdrop_g_mean	fir	12640460	-	2	4:00:00	8	2026-12-23T02:01:59Z
+t434_h_blind_reqdrop_g_blend	fir	12640463	0-5	4	6:00:00	144	2026-12-23T02:02:11Z
+t434_h_blind_reqdrop_g_entry	fir	12640467	0-16	5	6:00:00	510	2026-12-23T02:02:18Z
+t434_h_blind_reqdrop_g_collect	fir	12640474	-	2	1:00:00	2	2026-12-23T02:02:25Z
+t434_h_blind_reqdrop_g_core_s0_p2	fir	12640531	0-16	3	12:00:00	612	2026-12-23T02:02:39Z
+t434_h_blind_reqdrop_g_core_s1_p2	fir	12640539	0-16	3	12:00:00	612	2026-12-23T02:02:50Z
+t434_h_blind_reqdrop_g_mean_p2	fir	12640581	-	2	4:00:00	8	2026-12-23T02:02:56Z
+t434_h_blind_reqdrop_g_blend_p2	fir	12640585	0-5	4	3:00:00	72	2026-12-23T02:03:02Z
+t434_h_blind_reqdrop_g_entry_p2	fir	12640589	0-16	5	3:00:00	255	2026-12-23T02:03:10Z
+t434_h_blind_reqdrop_g_collect_p2	fir	12640593	-	2	1:00:00	2	2026-12-23T02:03:20Z
+t434_h_blind_reqdrop_g_tidy	fir	12640657	-	1	0:30:00	1	2026-12-23T02:03:33Z
