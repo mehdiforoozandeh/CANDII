@@ -373,3 +373,31 @@ t434_g_collect3_coreassay	12632140	afterany:12632138	board files of coreassay, s
 t434_g_blend3_coreassay_c2	12632148	afternotok:12632140	second chain, only if the collect failed: blend as one sweeper job
 t434_g_entries3_coreassay_c2	12632149	afterany:12632148	second chain: entries as one sweeper job
 t434_g_collect3_coreassay_c2	12632152	afterany:12632149	second chain: board files of coreassay, 3 seeds
+t434_g_tr_blindtask_to_s2	12632172		train blindtask trainonly seed 2
+t434_g_tr_blindtask_to_s2_r1	12632185	afternotok:12632172	resume 1 of blindtask trainonly seed 2, only if the first job failed
+t434_g_tr_blindtask_to_s2_r2	12632195	afternotok:12632185	resume 2 of blindtask trainonly seed 2, only if resume 1 failed
+t434_g_tr_blindtask_tv_s2	12632211		train blindtask trainval seed 2
+t434_g_tr_blindtask_tv_s2_r1	12632226	afternotok:12632211	resume 1 of blindtask trainval seed 2, only if the first job failed
+t434_g_tr_blindtask_tv_s2_r2	12632257	afternotok:12632226	resume 2 of blindtask trainval seed 2, only if resume 1 failed
+t434_g_core_blindtask_s2	12632262	afterany:12632172:12632185:12632195	validation cores of blindtask seed 2, 45 tracks, whole genome
+t434_g_core_blindtask_s2_sw	12632269	afterany:12632262	second pass of the cores of blindtask seed 2 as one sweeper job (adds only missing chromosomes)
+t434_g_icc_blindtask_s2_p0	12632278	afterany:12632172:12632185:12632195:12631991	board 4 predictions of blindtask seed 2, shard 0 of 8
+t434_g_icc_blindtask_s2_p1	12632298	afterany:12632172:12632185:12632195:12631991	board 4 predictions of blindtask seed 2, shard 1 of 8
+t434_g_icc_blindtask_s2_p2	12632313	afterany:12632172:12632185:12632195:12631991	board 4 predictions of blindtask seed 2, shard 2 of 8
+t434_g_icc_blindtask_s2_p3	12632321	afterany:12632172:12632185:12632195:12631991	board 4 predictions of blindtask seed 2, shard 3 of 8
+t434_g_icc_blindtask_s2_p4	12632357	afterany:12632172:12632185:12632195:12631991	board 4 predictions of blindtask seed 2, shard 4 of 8
+t434_g_icc_blindtask_s2_p5	12632369	afterany:12632172:12632185:12632195:12631991	board 4 predictions of blindtask seed 2, shard 5 of 8
+t434_g_icc_blindtask_s2_p6	12632373	afterany:12632172:12632185:12632195:12631991	board 4 predictions of blindtask seed 2, shard 6 of 8
+t434_g_icc_blindtask_s2_p7	12632375	afterany:12632172:12632185:12632195:12631991	board 4 predictions of blindtask seed 2, shard 7 of 8
+t434_g_icc_blindtask_s2_psw	12632377	afterany:12632278:12632298:12632313:12632321:12632357:12632369:12632373:12632375	second pass of the 8 shards of blindtask seed 2 as one sweeper job (stores only missing requests)
+t434_g_icc_blindtask_s2_metrics	12632378	afterany:12632278:12632298:12632313:12632321:12632357:12632369:12632373:12632375:12632377	board 4 scores of blindtask seed 2 -> runs/blindtask_trainonly/seed2/p256_sv/scores.json; removes the store
+t434_g_icc_blindtask_s2_metrics_p2	12632380	afternotok:12632378	second pass of the board 4 scores, only if the first failed
+t434_g_icc_blindtask_s2_clean	12632382	afterany:12632378:12632380	removes the board 4 store of blindtask seed 2 when scored, else packs it into one tar
+t434_g_mean3_blindtask	12632390	afterany:12632269:12627664:12628063	3-seed mean of the cores of blindtask (seeds 0,1,2)
+t434_g_mean3_blindtask_p2	12632392	afternotok:12632390	second pass of the 3-seed mean, only if the first failed
+t434_g_blend3_blindtask	12632394	afterany:12632390:12632392:12632152	blend of every source of the 3-seed store of blindtask with the final ridge, model share 0.25
+t434_g_entries3_blindtask	12632395	afterany:12632394	validation board of blindtask: recipe v2, model alone and blend, seed 2 and the 3-seed mean
+t434_g_collect3_blindtask	12632434	afterany:12632395	board files of blindtask, seed 2 and 3-seed mean -> board/blindtask_3seed/BOARDS.tsv
+t434_g_blend3_blindtask_c2	12632435	afternotok:12632434	second chain, only if the collect failed: blend as one sweeper job
+t434_g_entries3_blindtask_c2	12632436	afterany:12632435	second chain: entries as one sweeper job
+t434_g_collect3_blindtask_c2	12632437	afterany:12632436	second chain: board files of blindtask, 3 seeds
