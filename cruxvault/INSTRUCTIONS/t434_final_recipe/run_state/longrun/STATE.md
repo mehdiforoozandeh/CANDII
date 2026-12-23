@@ -25,13 +25,13 @@ neighbour-cell ridge at model weight 0.25; no shrinkage; `fits` {} (D97 holds).
 | t434_final, fboard, ficc, frival, b2 | final model: last training resume, validation board, board 4, rivals | results/t434/final/**/JOBS.tsv (final-recipe) |
 | t434_h_* | peakw, lxs, coarse_ms (seeds 0,1), base (seeds 3-7) | results/t434/holiday/JOBS.tsv (exp/t434-holiday) |
 | t434_g_* | longctx, coreassay, blindtask, longctx_coarse (seeds 0-2), avgdrop, reqdrop (0,1), longctx2048 (0) | results/t434/gz2/JOBS.tsv (exp/t434-gz2-variants) |
-| t434_i_* | self-conditioning 1 M (K 1,2,4), without uncertainty (K 1,2), 4 M (K 1,2), plain 4 M; draft set (D329): coarse 400 bp, deep supervision, equal-compute baseline, coarse 1.6 kb, submitting at last read | results/t434/iter/JOBS.tsv (exp/t434-iter) |
+| t434_i_* | self-conditioning 1 M (K 1,2,4), without uncertainty (K 1,2), 4 M (K 1,2), plain 4 M; draft set (D329): coarse 400 bp, deep supervision, equal-compute baseline, coarse 1.6 kb, latent scratchpad; all queued (678 jobs) | results/t434/iter/JOBS.tsv (exp/t434-iter) |
 | t434_h_blind_* | blind boards: final + 4 first variants (queued, 37356ad2); 10 second-wave entries queued (c514f9fc, D328) | results/t434/final/holiday_blind/JOBS.tsv |
 Registered looks: 32 (D320, D327). longctx2048's two looks are registered and NOT queued.
 Guards: t434_guard_w1/w2, t434_g_guard/guard2 hold pending jobs at 975K scratch files.
 Fir's job table is cluster-wide (500,000); submissions retry, never cancel to make room.
 
-## When access returns, in this order
+## When access returns, in this order (decision rows D1-D333: log/LOG-20261223T032523Z.md)
 1. `hpc up fir`; ONE `sacct` over the ledger ids per family; list FAILED, TIMEOUT, CANCELLED.
 2. Check each blind log prints TABLES = eic_v1_7_acc34of34 and, for iterative entries, the
    pass count (MINICANDI_ITER) that was registered. A mismatch voids that entry's score.
@@ -44,7 +44,9 @@ Fir's job table is cluster-wide (500,000); submissions retry, never cancel to ma
    earlier gap). Read coreassay and blindtask on the 18 core-mark validation experiments.
 7. Untar what is needed from /scratch/mforooz/t434/_packed and the per-entry tars.
 8. Retire the "after the outage" rows of the retirement plan (PI approval per row).
-9. Report to the PI: 15 entries on four boards; longctx2048 and the draft set have no blind boards.
+9. Test the recorded-lab request on the validation board (PI yes, D334; `predict --lab own`,
+   exp/t434-proto-train; under 170 CPU-h; a test, not a recipe change).
+10. Report to the PI: 15 entries on four boards; longctx2048 and the draft set have no blind boards.
 
 ## What the prototypes and pilots said
 Rendering, likelihood, peak height: recipe v2 stays; low signal peaks are the price of a
