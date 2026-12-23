@@ -21,8 +21,11 @@
 # by the environment of the forward jobs only: MINICANDI_ITER (and MINICANDI_ITER_TABLES).
 # One lane for the validation boards and one for board (4): a board waits for the collect (the
 # clean) of the one before it, so the temporary files of one board exist at a time.
+# Fir counts every array task against a per-user limit of about 5,000 queued tasks, so (I15) the
+# cores run as 9 array tasks of 5 tracks (slurm/t434/iter_sweep.sh) and the second core pass, the
+# blend and the entries each run as ONE job that loops over the 45 tracks.
 # Time limits scale with the forward passes per batch, P = K + 1 (one plain pass for the predicted
-# control): cores 3 P hours and a second pass of 2 P hours (measured: P = 2 took 1:55 to 2:49).
+# control): a 5-track core task gets 10 P hours (measured: one track at P = 2 took 1:55 to 2:49).
 # Ledgers: cruxvault/results/t434/iter/JOBS.tsv (budget tool columns), CHAIN.tsv.
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -114,8 +117,9 @@ lane_set() { [ "$DRY" = 1 ] || printf '%s\t%s\n' "$1" "$2" >> "$LANES"; }
 cores() {
   local lab=$1 RUN=$2 k=$3 K=$4 ienv=$5 dep=$6 c1 P=$(( $4 + 1 ))
   local body="$KIT/slurm/t434/finalboard_job.sh core $KIT $RUN $T $H/cores/$lab $TABLES $EV"
-  c1=$(q t434_i_core_${lab}_s$k $NT 3 $((3 * P)):00:00 12000M "0-$((NT - 1))%8" "$dep" "$H/logs/core_${lab}.out" "$ienv" "validation cores of $lab seed $k, 45 tracks, whole genome, K = $K" "$body")
-  C2=$(q t434_i_core_${lab}_s${k}_p2 $NT 3 $((2 * P)):00:00 12000M "0-$((NT - 1))%8" "afterany:$c1" "$H/logs/core_${lab}.out" "$ienv" "second pass of the cores of $lab seed $k (adds only missing chromosomes)" "$body")
+  # 9 array tasks of 5 tracks each (decision I15); then ONE sweeper job over all 45 tracks
+  c1=$(q t434_i_corec_${lab}_s$k 9 3 $((10 * P)):00:00 12000M "0-8%9" "$dep" "$H/logs/core_${lab}.out" "$ienv" "validation cores of $lab seed $k, 45 tracks in 9 chunks of 5, whole genome, K = $K" "$KIT/slurm/t434/iter_sweep.sh chunk:5:$NT $body")
+  C2=$(q t434_i_coresw_${lab}_s$k 1 3 60:00:00 12000M - "afterany:$c1" "$H/logs/core_${lab}.out" "$ienv" "second pass of the cores of $lab seed $k: one job over the 45 tracks (adds only missing chromosomes)" "$KIT/slurm/t434/iter_sweep.sh all:$NT $body")
 }
 
 # icc <label> <run dir> <seed> <K> <iter env> <dependency ids "a:b"|"">: board (4), one lane
@@ -158,14 +162,14 @@ board() {
   local dep="afterany$tails${prev:+:$prev}"
   if [ "$nseed" -ge 2 ]; then
     local mcmd="$KIT/slurm/t434/core_job.sh mean $KIT $ST $RN $seeds val arithmetic"
-    mn=$(q t434_i_mean_$lab 1 2 6:00:00 8000M - "$dep" "$LG" - "seed mean of the cores of $lab (seeds $seeds)" "$mcmd")
-    mn2=$(q t434_i_mean_${lab}_p2 1 2 10:00:00 8000M - "afternotok:$mn" "$LG" - "second pass of the seed mean, only if the first failed" "$mcmd")
+    mn=$(q t434_i_mean2_$lab 1 2 6:00:00 8000M - "$dep" "$LG" - "seed mean of the cores of $lab (seeds $seeds)" "$mcmd")
+    mn2=$(q t434_i_mean2_${lab}_p2 1 2 10:00:00 8000M - "afternotok:$mn" "$LG" - "second pass of the seed mean, only if the first failed" "$mcmd")
     dep="afterany:$mn:$mn2"
   fi
   local fenv="STEPS=blend KIT=$KIT FUSED=$B/fused WEIGHT=$WEIGHT TABLES=$TABLES AVERAGE=$AVERAGE"
-  bl=$(q t434_i_blend_$lab $NT 4 $bh:00:00 16000M "$arr" "$dep" "$LG" "$fenv" "blend of every source of $lab with the final ridge, model share $WEIGHT, mean-matched" "$KIT/slurm/t434/fusion_job.sh $ST $RN val all $T")
-  en=$(q t434_i_entries_$lab $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "validation board of $lab: recipe v2, model alone and blend, every source" "$KIT/slurm/t434/finalboard_job.sh entries $KIT $B $srcs $T $TABLES $AVGCTL $RECIPE_SHA")
-  co=$(q t434_i_collect_$lab 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "board files of $lab -> board/$lab/BOARDS.tsv" "$KIT/slurm/t434/finalboard_job.sh collects $KIT $B $NT")
+  bl=$(q t434_i_blendsw_$lab 1 4 48:00:00 16000M - "$dep" "$LG" "$fenv" "blend of every source of $lab with the final ridge, model share $WEIGHT, mean-matched; one job over the 45 tracks" "$KIT/slurm/t434/iter_sweep.sh all:$NT $KIT/slurm/t434/fusion_job.sh $ST $RN val all $T")
+  en=$(q t434_i_entriessw_$lab 1 5 60:00:00 20000M - "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "validation board of $lab: recipe v2, model alone and blend, every source; one job over the 45 tracks" "$KIT/slurm/t434/iter_sweep.sh all:$NT $KIT/slurm/t434/finalboard_job.sh entries $KIT $B $srcs $T $TABLES $AVGCTL $RECIPE_SHA")
+  co=$(q t434_i_collect2_$lab 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "board files of $lab -> board/$lab/BOARDS.tsv" "$KIT/slurm/t434/finalboard_job.sh collects $KIT $B $NT")
   lane_set board "$co"
 }
 
