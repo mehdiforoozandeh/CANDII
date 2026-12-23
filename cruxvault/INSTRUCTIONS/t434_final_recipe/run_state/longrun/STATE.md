@@ -1,66 +1,60 @@
-# State (t434). Rewritten, never appended. Cap 5 KB. 2026-12-22 (outage starts 2026-12-23).
+# State (t434). Rewritten, never appended. Cap 5 KB. 2026-12-22 evening (outage starts 2026-12-23).
 
 ## Goal now
 Have, when access returns (about 2027-01-06), the four boards for the final model AND every
-variant (PI, D302). The four boards (PI wording, D296): (1) the challenge's validation board,
-(2) the blind board as originally released, (3) the blind board with the corrected tracks,
-(4) our own imputation, correction and calibration board.
+variant (PI, D302). Boards (PI wording, D296): (1) the challenge's validation board, (2) the
+blind board as originally released, (3) the blind board with the corrected tracks, (4) our
+own imputation, correction and calibration board. Meanwhile, on Solar (stays reachable):
+explore trained intermediate drafts, the PI's chain-of-thought analogy (G52, D323).
 
-## Where
-Branch exp/t434-final-recipe (PR 88, the PI merges). Holiday code on exp/t434-holiday.
-Compute limit 320,000 CPU-h, GPUs allowed (D326, PI); raises PI only. Fir and Nibi are unreachable from
-2026-12-23 to about the end of 2027-01-05; queued jobs run. NOTHING can be fixed in that time.
-DO NOT TOUCH the six final trainings (PI). Collision rules with the other session: D309.
+## Fixed facts
+Branch exp/t434-final-recipe (PR 88; the PI merges). Compute limit 320,000 CPU-h, GPUs
+allowed (D326, PI); raises PI only; about 319,700 reserved. miniCANDI has about 1 M
+parameters (param_budget 1000000.0), NOT 2.35 M. The only dataset version to use:
+eic_v1_7_acc34of34 (hash 00b1d61e...); Fir /scratch/mforooz/t434_rebuild_v2/tables/...;
+Solar /project/compbio-lab/mfa76/eic/eic_v1_7_acc34of34 (tables_solar; verification was
+PENDING at last read). Old versions: cruxvault/results/t434/final/EIC_RETIREMENT_PLAN.md.
+/scratch/mforooz/onion on Fir holds the CURRENT count stores; never pack or remove it.
+Globus works Fir, Nibi, Solar (D317). Collision rules with the other session: D309, D322.
+Recipe v2 unchanged: 3-seed mean; run-type tag cap; mean-matched blend with the
+neighbour-cell ridge at model weight 0.25; no shrinkage; `fits` {} (D97 holds).
 
-### Recipe v2 (unchanged by the prototypes)
-Three-seed mean; run-type tag cap; mean-matched blend with the neighbour-cell ridge at model
-share 0.25; no shrinkage, no ceiling; `fits` {} so D97 holds.
-Tables fir:/scratch/mforooz/t434_rebuild_v2/tables/eic_v1_7_acc34of34, hash 00b1d61e...
+## Queued on Fir (nothing can be fixed until access returns)
+| family | what | ledger (branch) |
+|---|---|---|
+| t434_final, fboard, ficc, frival, b2 | final model: last training resume, validation board, board 4, rivals | results/t434/final/**/JOBS.tsv (final-recipe) |
+| t434_h_* | peakw, lxs, coarse_ms (seeds 0,1), base (seeds 3-7) | results/t434/holiday/JOBS.tsv (exp/t434-holiday) |
+| t434_g_* | longctx, coreassay, blindtask, longctx_coarse (seeds 0-2), avgdrop, reqdrop (0,1), longctx2048 (0) | results/t434/gz2/JOBS.tsv (exp/t434-gz2-variants) |
+| t434_i_* | self-conditioning 1 M (K 1,2,4), without uncertainty (K 1,2), 4 M (K 1,2), plain 4 M | results/t434/iter/JOBS.tsv (exp/t434-iter) |
+| t434_h_blind_* | blind boards: final + 4 first variants (queued, 37356ad2); 10 second-wave entries (submitting at last read) | results/t434/final/holiday_blind/JOBS.tsv |
+Registered looks: 32 (D320, D327). longctx2048's two looks are registered and NOT queued.
+Guards: t434_guard_w1/w2, t434_g_guard/guard2 hold pending jobs at 975K scratch files.
+Fir's job table is cluster-wide (500,000); submissions retry, never cancel to make room.
 
-### Queued on Fir (ledgers: cruxvault/results/t434/)
-- final/JOBS.tsv: train-plus-validation seed 0 resumes (12583385, then 12587378).
-- final/board/JOBS.tsv: validation board, first and second pass chains (D300).
-  Output /scratch/mforooz/t434/final/board/.../board_validation.tsv.
-- final/board_nn: three extra validation rows (allcell_mean3, allcell_seed0, shipped_seed0).
-- final/icc/JOBS.tsv: board (4), _r2 shards and second passes. Rows go to icc.p256.v1_7.
-- final/rivals: Avocado and eDICE predict, store, metrics; rows stamped on the laptop later.
-- holiday/JOBS.tsv (exp/t434-holiday): variants peakw, lxs, coarse_ms (seeds 0,1) and base
-  (seeds 3-7), each train-only plus a train-plus-validation twin; validation board and
-  board (4) per variant. Runs at /scratch/mforooz/t434/holiday/runs/<variant>_{trainonly,trainval}/seed<k>,
-  each ends with a DONE file. A variant's trainings wait afterok on its smoke (D310).
-- Blind chains (boards 2 and 3): `AFTER=<ids> bash slurm/t434/submit_holiday_blind.sh <variant> <seeds>`.
-  Two shared staging jobs that read no blind value are queued (12593145, 12593177). The
-  rest is queued ONLY after the PI ran cruxvault/results/t434/final/REGISTER_HOLIDAY.sh. Check
-  cruxvault/results/t434/final/holiday_blind/JOBS.tsv to see what was queued.
-- File guard: t434_guard_w1/w2 hold t434_h_* at 975K scratch files, release below 950K (D308).
-  Packed archives: /scratch/mforooz/t434/_packed/ (850 GiB). Nothing was lost; restore = untar.
+## When access returns, in this order
+1. `hpc up fir`; ONE `sacct` over the ledger ids per family; list FAILED, TIMEOUT, CANCELLED.
+2. Check each blind log prints TABLES = eic_v1_7_acc34of34 and, for iterative entries, the
+   pass count (MINICANDI_ITER) that was registered. A mismatch voids that entry's score.
+3. Validation: `bash slurm/t434/submit_finalboard.sh status`, then `pull`; variants under
+   /scratch/mforooz/t434/{holiday,gz2,iter}/...; stamp rows (`tools/leaderboard.py add`, `check`).
+4. Blind: fir:/scratch/mforooz/t434/holiday_blind/<entry>/entry/board_moesm{2,4}.tsv. If a
+   collect failed, rerun collect from the per-track scores; never rescore with new settings.
+5. Rival rows from scores.json (`results/t434/final/rivals/runall.sh`).
+6. Board 4: confirm every entry uses one identical target set (41 against 43 explained an
+   earlier gap). Read coreassay and blindtask on the 18 core-mark validation experiments.
+7. Untar what is needed from /scratch/mforooz/t434/_packed and the per-entry tars.
+8. Retire the "after the outage" rows of the retirement plan (PI approval per row).
+9. Report all four boards for all 16 entries to the PI.
 
-### When access returns (in this order)
-1. `hpc up fir`; one `sacct` over the ledgers' job ids; list FAILED, TIMEOUT, CANCELLED.
-2. A cancelled variant = its smoke failed: read the smoke log first.
-3. `bash slurm/t434/submit_finalboard.sh status`, then `pull`; stamp rows
-   (`tools/leaderboard.py add`, then `check`).
-4. Stamp the rival rows from scores.json (`cruxvault/results/t434/final/rivals/runall.sh`).
-5. Check that every entry on board (4) uses one identical target set (41 against 43 targets
-   explained the earlier gap, likelihood prototype).
-6. Collect the prototype summaries: fir:/scratch/mforooz/t434/proto/train/summary_c1.txt and
-   summary_lab.txt; the rendering follow-up on the count-to-signal step.
-7. Report all four boards for every entry to the PI.
+## What the prototypes and pilots said
+Rendering, likelihood, peak height: recipe v2 stays; low signal peaks are the price of a
+squared-error score. No single model replaces the blend. Gazing 2: the model loses most to
+the ridge at 5-25 kb on broad marks; the blend gain sits in assays absent from blind.
+Iteration with untrained models is worse (Solar). Self-conditioning: a paired pass-2 gain of
+about 0.005 NLL at 1 M, none at 4 M, not above the baseline's seed spread; too short a pilot.
 
-### Prototype verdicts (each RESULT.md on its own branch)
-Rendering: recipe v2 stays. No-neighbour: no variant alone meets the bar; the cross-assay
-skip closes 22% of the gap (one seed). Likelihood: no gain; the lever is on the input side.
-Peak height: no training fix; the count-to-signal step is the open lead. Training-side
-(interim): peak weighting helps DNase-seq only; the rest tie or lose.
-
-## Pending PI rulings
-(i) Run the registration (nothing blind is queued without it). A calibration map fitted on training cell types.
-
-## Traps (in LOG.md)
-The limit lives in each branch's own tools/t434/budget.py. Slow nodes double run time. Never
-resubmit a name already in a JOBS.tsv. Fair share on Fir is near zero. The MOESM2 truth cache
-arrived empty once after the Globus move; confirm it is filled before trusting a blind score.
-
-## Budget
-Limit 320,000; committed about 34,500 before the variants; 96,138 with the four variants and
-the final recipe's blind chain (builder's read, 2026-12-22).
+## Open
+Solar: second seeds of the size arm; coarse-draft, deep-supervision and scratchpad arms
+(cruxvault/results/t434/iter/DESIGN.md sections 6, 7). Dataset copy on Solar: verify.
+Training-side prototype summaries: fir:/scratch/mforooz/t434/proto/train/summary_*.txt.
+Unverified on Fir: every variant's first step; long-context run time; all blind steps.
