@@ -25,8 +25,8 @@ neighbour-cell ridge at model weight 0.25; no shrinkage; `fits` {} (D97 holds).
 | t434_final, fboard, ficc, frival, b2 | final model: last training resume, validation board, board 4, rivals | results/t434/final/**/JOBS.tsv (final-recipe) |
 | t434_h_* | peakw, lxs, coarse_ms (seeds 0,1), base (seeds 3-7) | results/t434/holiday/JOBS.tsv (exp/t434-holiday) |
 | t434_g_* | longctx, coreassay, blindtask, longctx_coarse (seeds 0-2), avgdrop, reqdrop (0,1), longctx2048 (0) | results/t434/gz2/JOBS.tsv (exp/t434-gz2-variants) |
-| t434_i_* | self-conditioning 1 M (K 1,2,4), without uncertainty (K 1,2), 4 M (K 1,2), plain 4 M | results/t434/iter/JOBS.tsv (exp/t434-iter) |
-| t434_h_blind_* | blind boards: final + 4 first variants (queued, 37356ad2); 10 second-wave entries (submitting at last read) | results/t434/final/holiday_blind/JOBS.tsv |
+| t434_i_* | self-conditioning 1 M (K 1,2,4), without uncertainty (K 1,2), 4 M (K 1,2), plain 4 M; draft set (D329): coarse 400 bp, deep supervision, equal-compute baseline, coarse 1.6 kb, submitting at last read | results/t434/iter/JOBS.tsv (exp/t434-iter) |
+| t434_h_blind_* | blind boards: final + 4 first variants (queued, 37356ad2); 10 second-wave entries queued (c514f9fc, D328) | results/t434/final/holiday_blind/JOBS.tsv |
 Registered looks: 32 (D320, D327). longctx2048's two looks are registered and NOT queued.
 Guards: t434_guard_w1/w2, t434_g_guard/guard2 hold pending jobs at 975K scratch files.
 Fir's job table is cluster-wide (500,000); submissions retry, never cancel to make room.
@@ -44,17 +44,17 @@ Fir's job table is cluster-wide (500,000); submissions retry, never cancel to ma
    earlier gap). Read coreassay and blindtask on the 18 core-mark validation experiments.
 7. Untar what is needed from /scratch/mforooz/t434/_packed and the per-entry tars.
 8. Retire the "after the outage" rows of the retirement plan (PI approval per row).
-9. Report all four boards for all 16 entries to the PI.
+9. Report to the PI: 15 entries on four boards; longctx2048 and the draft set have no blind boards.
 
 ## What the prototypes and pilots said
 Rendering, likelihood, peak height: recipe v2 stays; low signal peaks are the price of a
 squared-error score. No single model replaces the blend. Gazing 2: the model loses most to
 the ridge at 5-25 kb on broad marks; the blend gain sits in assays absent from blind.
 Iteration with untrained models is worse (Solar). Self-conditioning: a paired pass-2 gain of
-about 0.005 NLL at 1 M, none at 4 M, not above the baseline's seed spread; too short a pilot.
+about 0.005 NLL at 1 M, +0.0004 and -0.0027 at 4 M (D330), not above the baseline's seed spread; too short a pilot.
 
 ## Open
-Solar: second seeds of the size arm; coarse-draft, deep-supervision and scratchpad arms
-(cruxvault/results/t434/iter/DESIGN.md sections 6, 7). Dataset copy on Solar: verify.
+Solar: rounds curve and training depth (D331); coarse-draft, deep-supervision and scratchpad arms
+(exp/t434-iter: results/t434/iter/DESIGN.md; full-scale on Solar allowed, 2 GPU jobs, D330). Dataset copy on Solar: verify.
 Training-side prototype summaries: fir:/scratch/mforooz/t434/proto/train/summary_*.txt.
 Unverified on Fir: every variant's first step; long-context run time; all blind steps.
