@@ -123,3 +123,5 @@ t434_g_blend_coreassay	12625937	afterany:12625933:12625935:12625318	blend of eve
 t434_g_entries_coreassay	12625939	afterany:12625937	validation board of coreassay: recipe v2, model alone and blend, each seed and the seed mean
 t434_g_collect_coreassay	12625943	afterany:12625939	board files of coreassay -> board/coreassay/BOARDS.tsv
 t434_g_blend_coreassay_c2	12625955	afternotok:12625943	second chain, only if the collect failed: blend (finished work is skipped)
+t434_g_entries_coreassay_c2	12626775	afterany:12625955	second chain: entries (a scored track is skipped)
+t434_g_collect_coreassay_c2	12626789	afterany:12626775	second chain: board files of coreassay
