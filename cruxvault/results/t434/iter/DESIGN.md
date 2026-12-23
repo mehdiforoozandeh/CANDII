@@ -156,3 +156,19 @@ Arms queued on Solar (1 M, 2 seeds, proxy of section 3.2, evaluated at 1, 2, 3, 
 Adaptive effort: evaluation only. `stop=<tolerance>` in the spec stops a window when its recycled prediction changes by less than the tolerance (mean absolute change of log1p) between two rounds; the eval records the mean rounds used. Queued for the existing checkpoints at tolerances 0.01, 0.03, 0.1 with at most 4 rounds.
 Files: `out/pR_c21_<arm>*.json`; read with `curve.py` in `t434_iter` (level, paired change against the first and the previous round count, coverage of the 90% and 50% intervals, variance of the randomised PIT against 1/12 = 0.0833, mean rounds).
 Equal-compute control: the plain model with twice the windows (`pB_c21_base2x_s*.json`) for 2-round supervised arms; for arms without gradient in the early rounds a training step costs about 1 + 0.35 (rounds - 1) baseline steps (laptop measure: a no-gradient pass is about a third of a training step).
+
+## 11. Solar results of the size arm (2 seeds) and of the draft arms (2 seeds)
+Proxy of section 3.2 (45 targets; 4,000 steps on chr21; NLL; paired change with its standard error over targets). Not validated against the board.
+Size arm, change from round 1 to round 2, seeds 0 and 1: 0.5 M: -0.0022 (0.0022), -0.0020 (0.0007). 1 M: -0.0046 (0.0022), -0.0046 (0.0015). 2 M: -0.0022 (0.0012), -0.0027 (0.0011). 4 M: +0.0004 (0.0006), -0.0027 (0.0009). The gain does not grow with size.
+Draft arms, level at the round the arm is trained for (seed 0, seed 1; NLL then MSE on log1p):
+| arm | NLL | MSE on log1p | reading |
+|---|---|---|---|
+| plain baseline | 1.978, 1.949 | 0.370, 0.357 | reference |
+| plain, twice the windows (equal compute) | 1.963, 1.934 | 0.332, 0.337 | the bar for 2-round supervised arms |
+| self-conditioning, 1 to 4 rounds | 1.961, 1.948 | 0.363, 0.359 | small paired gain at round 2, no gain over the baselines |
+| always 2 rounds, last supervised | 1.965, 1.966 | 0.351, 0.368 | no gain |
+| deep supervision | 1.954, 1.953 | 0.361, 0.362 | inside the seed spread, behind the equal-compute bar |
+| coarse draft, 400 bp | 1.966, 1.978 | 0.363, 0.416 | no gain; worse MSE in seed 1 |
+| coarse draft, 1.6 kb | 2.223, 2.048 | 0.381, 0.444 | clearly worse |
+| latent scratchpad | 1.934, 1.954 | 0.352, 0.373 | best mean NLL of the self-conditioned arms (1.944); equal to the equal-compute bar (1.948), not above it |
+Reading: no draft arm beats the plain model given the same compute on this pilot. In the coarse arms the supervised draft loss was 2.6 times (400 bp) and 3.5 times (1.6 kb) the main loss at weight 1, so most of the gradient went to the draft; a weight near the inverse of that ratio is the first thing to change before these arms are judged.
