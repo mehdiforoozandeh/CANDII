@@ -1,0 +1,15 @@
+# t434 gz2: ready commands for the blind boards. NOTHING here was run, registered or queued.
+# Before any of them: the PI registers the two looks of each entry with an open gate, the stamps are
+# on Fir and the freeze file names every run copy (as cruxvault/results/t434/final/REGISTER_HOLIDAY.sh
+# did for the holiday entries); `bash slurm/t434/submit_holiday_blind.sh shared` must have run once.
+# Run from branch exp/t434-gz2-variants (its submit_holiday_blind.sh reads SRC_ROOT and CORE_STRIDE).
+# AFTER lists the twin trainings (first job and both resumes); ids that left the queue are ignored.
+# Looks to register (2 per entry): hol_longctx_moesm2, hol_longctx_moesm4, hol_coreassay_moesm2, hol_coreassay_moesm4, hol_blindtask_moesm2, hol_blindtask_moesm4, hol_longctx_coarse_moesm2, hol_longctx_coarse_moesm4, hol_avgdrop_moesm2, hol_avgdrop_moesm4, hol_reqdrop_moesm2, hol_reqdrop_moesm4, hol_longctx2048_moesm2, hol_longctx2048_moesm4
+
+AFTER=12625055:12625064:12625104:12625192:12625196:12625198:12631547:12631550:12631553 PKIT=/scratch/mforooz/t434/gz2/kit SRC_ROOT=/scratch/mforooz/t434/gz2/runs CORE_STRIDE=2048 bash slurm/t434/submit_holiday_blind.sh longctx 0,1,2
+AFTER=12625593:12625600:12625603:12625825:12625827:12625844:12631654:12631655:12631657 PKIT=/scratch/mforooz/t434/gz2/kit SRC_ROOT=/scratch/mforooz/t434/gz2/runs bash slurm/t434/submit_holiday_blind.sh coreassay 0,1,2
+AFTER=12626815:12626816:12626818:12628019:12628028:12628041:12632211:12632226:12632257 PKIT=/scratch/mforooz/t434/gz2/kit SRC_ROOT=/scratch/mforooz/t434/gz2/runs bash slurm/t434/submit_holiday_blind.sh blindtask 0,1,2
+AFTER=12628277:12628280:12628283:12628817:12628819:12628867:12632474:12632476:12632477 PKIT=/scratch/mforooz/t434/gz2/kit SRC_ROOT=/scratch/mforooz/t434/gz2/runs CORE_STRIDE=2048 bash slurm/t434/submit_holiday_blind.sh longctx_coarse 0,1,2
+AFTER=12629650:12629703:12629716:12629872:12629874:12629879 PKIT=/scratch/mforooz/t434/gz2/kit SRC_ROOT=/scratch/mforooz/t434/gz2/runs bash slurm/t434/submit_holiday_blind.sh avgdrop 0,1
+AFTER=12630614:12630618:12630624:12630795:12630814:12630838 PKIT=/scratch/mforooz/t434/gz2/kit SRC_ROOT=/scratch/mforooz/t434/gz2/runs bash slurm/t434/submit_holiday_blind.sh reqdrop 0,1
+AFTER=12633113:12633116:12633118 PKIT=/scratch/mforooz/t434/gz2/kit SRC_ROOT=/scratch/mforooz/t434/gz2/runs CORE_STRIDE=1024 bash slurm/t434/submit_holiday_blind.sh longctx2048 0

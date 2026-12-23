@@ -106,6 +106,15 @@ not only at 25 bp (report, conjecture 3).
 Nothing blind was registered or queued. `BLIND_COMMANDS.txt` holds the ready commands and the look
 names for the PI to register.
 
+## What is queued (verified by one `squeue` at 18:14 MST, 2026-12-22)
+
+459 jobs, 2,527 queued tasks, 80,835 CPU-h of reserved time (sum of the caps in `JOBS.tsv`; the cap
+for this work is 97,000). Every ledger id was in the queue and no queued `t434_g_` job is missing
+from the ledger: 34 trainings waited on priority, 424 jobs waited on a dependency, the guard ran.
+34 trainings = (6 variants x 2 seeds + 4 third seeds + 1 copy at 2048) x 2 (train-only and twin).
+The listing is on Fir: `/scratch/mforooz/t434/gz2/logs/squeue_after_submit.txt`.
+`longctx2048` has one seed, so its "seed mean" is a mean of one; that case is unverified.
+
 ## Second passes
 
 `longctx` and `coreassay` (seeds 0 and 1) have second-pass arrays, as the holiday chain. Every chain
