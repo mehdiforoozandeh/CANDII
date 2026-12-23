@@ -11,7 +11,9 @@
 #   bash slurm/t434/submit_holiday_blind.sh shared     once, first: Average role check, ridge 2nd pass
 #   bash slurm/t434/submit_holiday_blind.sh smoke      path check of the scorer inputs (no data read)
 # <variant> final = /scratch/mforooz/t434/final/runs/final_mm_nd_trainval; any other name =
-# /scratch/mforooz/t434/holiday/runs/<variant>_trainval. AFTER: the training job ids (first
+# /scratch/mforooz/t434/holiday/runs/<variant>_trainval, or $SRC_ROOT/<variant>_trainval (t434 gz2:
+# SRC_ROOT=/scratch/mforooz/t434/gz2/runs, PKIT=/scratch/mforooz/t434/gz2/kit; CORE_STRIDE=<bins> for
+# a long-context model, half its context, needs a PKIT whose core_job.sh knows it). AFTER: the training job ids (first
 # submission and resumes); the chain waits `afterany` all of them, then requires DONE per seed.
 # REFUSES unless the entry's two looks (final: blind2_moesm{2,4}; else hol_<variant>_moesm{2,4})
 # are registered with an open gate, their stamps are on Fir and the freeze file names every run
@@ -97,7 +99,7 @@ fi
 
 [[ "$SEEDS" =~ ^[0-9]+(,[0-9]+)*$ ]] || die "seeds must be a comma list, e.g. 0,1"
 if [ "$V" = final ]; then SRC=/scratch/mforooz/t434/final/runs/final_mm_nd_trainval; LOOKS=(blind2_moesm2 blind2_moesm4); PKIT=${PKIT:-$BKIT}
-else SRC=/scratch/mforooz/t434/holiday/runs/${V}_trainval; LOOKS=("hol_${V}_moesm2" "hol_${V}_moesm4"); PKIT=${PKIT:-/scratch/mforooz/t434/holiday/kit}; fi
+else SRC=${SRC_ROOT:-/scratch/mforooz/t434/holiday/runs}/${V}_trainval; LOOKS=("hol_${V}_moesm2" "hol_${V}_moesm4"); PKIT=${PKIT:-/scratch/mforooz/t434/holiday/kit}; fi
 LOOK=${LOOKS[0]}; RUN=${V}_blindavg; W=$HB/$V; N=t434_h_blind_$V
 
 # The refusal: registration, open gate, stamps on Fir, freeze file. Nothing is submitted without all.
@@ -133,7 +135,7 @@ ridge=$(livedep "$(jobid t434_h_blind_ridge_p2)")
 chain() {  # suffix core-time first-dependency
   local sfx=$1 ct=$2 first=$3 cores="" s id
   for s in ${SEEDS//,/ }; do
-    id=$(q ${N}_core_s$s$sfx "0-$((NT - 1))" 3 "$ct" 12000M "$first" "STATS_TABLES=$TABLES" \
+    id=$(q ${N}_core_s$s$sfx "0-$((NT - 1))" 3 "$ct" 12000M "$first" "STATS_TABLES=$TABLES${CORE_STRIDE:+ CORE_STRIDE=$CORE_STRIDE}" \
       "$PKIT/slurm/t434/core_job.sh" predict "$PKIT" "$HB/runs/$RUN/seed$s" blind all "$HB/targets.tsv" "$HB/cores" "$TB" "$EV" "$FREEZE" "$LOOK")
     cores="$cores:$id"
   done

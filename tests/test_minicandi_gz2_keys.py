@@ -31,7 +31,7 @@ CFG = _ROOT / "tools/minicandi/configs/t434"
 CORE = ["H3K4me3", "H3K4me1", "H3K27ac", "H3K27me3", "H3K9me3", "H3K36me3", "DNase-seq", "ATAC-seq", C.CONTROL]
 EXPECT = {
     "longctx": {"context_bins", "n_levels", "batch_size", "windows_seen"},
-    "longctx2048": {"context_bins", "n_levels", "windows_seen"},
+    "longctx2048": {"context_bins", "n_levels"},
     "longctx_coarse": {"context_bins", "n_levels", "batch_size", "windows_seen", "multiscale_input",
                        "loss_multiscale", "loss_multiscale_weight", "loss_multiscale_fixed_size"},
     "coreassay": {"loss_track_scale"},
@@ -150,3 +150,41 @@ def test_gz2_configs(variant, role):
     if "context_bins" in diff:                               # same optimizer steps as the base
         assert cfg["windows_seen"] // cfg["batch_size"] in (20000, 10000)
         assert 16384 % cfg["context_bins"] == 0              # board (4) regions tile exactly
+
+
+def test_longctx_model_fills_a_board4_store(tmp_path):
+    """The long-context config (5 levels) through the board (4) prediction store at the relation
+    of the full-scale run: 4 windows per region, inference batch 4 (the legacy cut), eval mode."""
+    from minicandi import registry as R
+    from minicandi.dataset import tables_sha256
+    from onion_eval import evalset as E
+    from onion_eval import predict_store as P
+    from onion_eval import score as S
+    val = ((0, "H3K4me3"), (1, "H3K4me3"), (3, "H3K27ac"), (6, "H3K27me3"), (7, "chipseq-control"))
+    t = synth.make_synthetic_tables(tmp_path, n_cells=8, val_tracks=val, blind_tracks=())
+    out = tmp_path / "eval" / "synth" / "evalset.json"
+    ev = E.build(t, out, n_regions=2, n_fit_regions=1, region_bins=256, seed=0)
+    ev["correction_pairs"] = ev["correction_pairs"][:2]
+    out.write_text(json.dumps(ev))
+    table = tmp_path / "mm_tracks.tsv"
+    table.write_text("measurement_id\textsize\tremoval_reads\n")
+    cfg = json.loads((CFG / "gz2" / "longctx_trainonly.json").read_text())
+    assert cfg["n_levels"] == 5 and 16384 // cfg["context_bins"] == cfg["batch_size"] == 4
+    for k in ("nodedup_base_view", "average_h5", "heldout_loss"):
+        cfg.pop(k)
+    cfg.update(context_bins=64, mm_track_table=str(table))
+    torch.manual_seed(0)
+    m = R.build_model(cfg)
+    g = torch.Generator().manual_seed(0)
+    with torch.no_grad():
+        for p in m.parameters():
+            p.add_(0.05 * torch.randn(p.shape, generator=g))
+    sc = S.Scorer(out, main="model", model=m.eval(), config=cfg, run_tables_sha256=tables_sha256(t),
+                  n_boot=0, guardrail_windows=8, log=lambda *a: None)
+    assert sc.tile_bs == 4 and sc.rb // sc.L == 4
+    reqs = P.requests(sc)
+    P.predict(sc, reqs, tmp_path / "store", sc.tile_bs, guardrail=False)
+    st = P.PredictionStore.for_scorer(tmp_path / "store", sc)
+    assert st.complete(reqs)
+    got = st.read(reqs[0]["key"])
+    assert got["mu"].shape == (2, 256) and np.isfinite(got["mu"]).all() and np.isfinite(got["n"]).all()

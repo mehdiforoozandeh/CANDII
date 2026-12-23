@@ -13,6 +13,7 @@
 #   submit_gz2.sh kit                      build the code kit $H/kit from this branch (git files)
 #   submit_gz2.sh guard                    the file-count guard job and its second-week copy
 #   submit_gz2.sh full "<variant>:<seeds csv> ..."   the whole chain of each variant, in order
+#   submit_gz2.sh extra "<variant> ..."    seed 2 of variants already queued, with a 3-seed board
 #   DRY_RUN=1 ...                          print the sbatch lines and the CPU-h total only
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -82,6 +83,16 @@ q() {
   if [ "$DRY" = 1 ]; then echo "DRY_$name"; echo "DRY +$cap: $line" >&2; return 0; fi
   [ "$GATED" = 1 ] || gate "$cap"
   local id; id=$(ssh -o BatchMode=yes "$HOST" "$line" </dev/null 2>/dev/null | tail -1 | cut -d';' -f1)
+  local try
+  for try in 1 2 3; do   # a lost ssh answer: look for the name in the queue before any new sbatch
+    [[ "$id" =~ ^[0-9]+$ ]] && break
+    sleep 10
+    id=$(ssh -o BatchMode=yes "$HOST" "squeue -u \$USER -h -n $name -o %F" </dev/null 2>/dev/null | sort -u | head -1)
+    [[ "$id" =~ ^[0-9]+$ ]] && { echo "$name: found in the queue as $id after a lost answer" >&2; break; }
+    id=$(ssh -o BatchMode=yes "$HOST" "squeue -u \$USER -h -o %j" </dev/null 2>/dev/null | grep -c . || true)
+    [ "${id:-0}" -gt 0 ] || { id=""; continue; }   # the queue itself did not answer: no new sbatch
+    id=$(ssh -o BatchMode=yes "$HOST" "$line" </dev/null 2>/dev/null | tail -1 | cut -d';' -f1)
+  done
   [[ "$id" =~ ^[0-9]+$ ]] || die "sbatch gave no id for $name: '$id'"
   [ -f "$L" ] || printf 'name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n' > "$L"
   [ -f "$CH" ] || printf 'name\tjob_id\tdepends_on\tpurpose\n' > "$CH"
@@ -215,9 +226,54 @@ full() {
   echo "TRAINVAL$TV_TRIOS"
 }
 
+# extra3 <variant>: seed 2 of a variant already queued with seeds 0 and 1 (coordinator, after the PI
+# raised the limit): its trainings, cores and board (4) row as any model; then the 3-seed mean in a
+# second core store $H/cores3 (links to the three seeds' cores, so the 2-seed mean in $H/cores is
+# never overwritten) and a board $H/board/<variant>_3seed with the sources seed2 and the 3-seed mean.
+extra3() {
+  local V=$1 RN=${1}_trainonly B=$H/board/${1}_3seed S3=$H/cores3 d0 d1 k
+  d0=$(jid t434_g_core_${V}_s0_p2); d1=$(jid t434_g_core_${V}_s1_p2)
+  [ -n "$d0" ] && [ -n "$d1" ] || die "$V: the cores of seeds 0 and 1 are not in the ledger"
+  model "$V" 2 0
+  local tails=":$C2:$d0:$d1" srcs=seed2,ens_arithmetic
+  if [ "$DRY" != 1 ]; then
+    remote "mkdir -p $S3/$RN $B/fused/_ridge/$RN && for k in 0 1 2; do ln -sfn $H/cores/$RN/seed\$k $S3/$RN/seed\$k; done && ln -sfn $RIDGE $B/fused/_ridge/$RN/val && for s in ${srcs//,/ }; do mkdir -p $B/view/\${s}_alone/$RR $B/view/\${s}_blend/$RR && ln -sfn $S3/$RN/\$s $B/view/\${s}_alone/$RR/ens_arithmetic && ln -sfn $B/fused/$RN/\$s $B/view/\${s}_blend/$RR/ens_arithmetic && mkdir -p $B/score_cache $B/entry/\${s}_alone $B/entry/\${s}_blend && ln -sfn $B/score_cache $B/entry/\${s}_alone/score_cache && ln -sfn $B/score_cache $B/entry/\${s}_blend/score_cache; done"
+  fi
+  local bh=3 eh=2 mn mn2 bl en co arr="0-$((NT - 1))%12" LG=$H/logs/board_${V}_3seed.out prevco
+  local mcmd="$KIT/slurm/t434/core_job.sh mean $KIT $S3 $RN 0,1,2 val arithmetic"
+  mn=$(q t434_g_mean3_$V 1 2 6:00:00 8000M - "afterany$tails" "$LG" - "3-seed mean of the cores of $V (seeds 0,1,2)" "$mcmd")
+  mn2=$(q t434_g_mean3_${V}_p2 1 2 10:00:00 8000M - "afternotok:$mn" "$LG" - "second pass of the 3-seed mean, only if the first failed" "$mcmd")
+  local fenv="STEPS=blend KIT=$KIT FUSED=$B/fused WEIGHT=$WEIGHT TABLES=$TABLES AVERAGE=$AVERAGE"
+  local bcmd="$KIT/slurm/t434/fusion_job.sh $S3 $RN val all $T"
+  local ecmd="$KIT/slurm/t434/finalboard_job.sh entries $KIT $B $srcs $T $TABLES $AVGCTL $RECIPE_SHA"
+  local ccmd="$KIT/slurm/t434/finalboard_job.sh collects $KIT $B $NT"
+  prevco=$(lane_get board)
+  bl=$(q t434_g_blend3_$V $NT 4 $bh:00:00 16000M "$arr" "afterany:$mn:$mn2${prevco:+:$prevco}" "$LG" "$fenv" "blend of every source of the 3-seed store of $V with the final ridge, model share $WEIGHT" "$bcmd")
+  en=$(q t434_g_entries3_$V $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "validation board of $V: recipe v2, model alone and blend, seed 2 and the 3-seed mean" "$ecmd")
+  co=$(q t434_g_collect3_$V 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "board files of $V, seed 2 and 3-seed mean -> board/${V}_3seed/BOARDS.tsv" "$ccmd")
+  bl=$(q t434_g_blend3_${V}_c2 $NT 4 $bh:00:00 16000M "$arr" "afternotok:$co" "$LG" "$fenv" "second chain, only if the collect failed: blend" "$bcmd")
+  en=$(q t434_g_entries3_${V}_c2 $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "second chain: entries" "$ecmd")
+  co=$(q t434_g_collect3_${V}_c2 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "second chain: board files of $V, 3 seeds" "$ccmd")
+  lane_set board "$co"
+}
+
+extra() {   # extra "<variant> ..."
+  local V
+  TV_TRIOS=""
+  if [ "$DRY" != 1 ]; then
+    local tot; tot=$(DRY_RUN=1 bash "${BASH_SOURCE[0]}" extra "$1" 2>&1 >/dev/null | awk '/^DRY \+/{x = $2; sub(/^\+/, "", x); sub(/:$/, "", x); t += x} END{print t + 0}')
+    [[ "$tot" =~ ^[0-9]+$ ]] && [ "$tot" -gt 0 ] || die "the dry run gave no total"
+    echo "gate: +$tot CPU-h for seed 2 of '$1'" >&2
+    gate "$tot"; GATED=1
+  fi
+  for V in $1; do extra3 "$V"; done
+  echo "TRAINVAL$TV_TRIOS"
+}
+
 case "${1:-}" in
   kit) kit ;;
   guard) guard ;;
+  extra) extra "${2:?\"<variant> ...\"}" ;;
   full) full "${2:?\"<variant>:<seeds> ...\"}" ;;
   *) die "usage: submit_gz2.sh kit | guard | full \"<variant>:<seeds> ...\"" ;;
 esac

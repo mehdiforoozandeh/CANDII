@@ -15,7 +15,7 @@
  "control_input": true,
  "predict_control": true,
  "param_budget": 1000000.0,
- "windows_seen": 80000,
+ "windows_seen": 160000,
  "lr": 0.001,
  "batch_size": 8,
  "simpler_than_base": null,
@@ -35,5 +35,5 @@
   "DNase-seq"
  ],
  "n_levels": 5,
- "_t434_gz2": "holiday base_trainonly.json plus ['batch_size', 'context_bins', 'n_levels', 'windows_seen'] (second gazing session, whole genome)"
+ "_t434_gz2": "holiday base_trainonly.json plus ['context_bins', 'n_levels'] (second gazing session, whole genome)"
 }
