@@ -1,0 +1,74 @@
+# Iterative imputation with miniCANDI: design, checks and where the results will be
+
+Date: 2026-12-22. Branch `exp/t434-iter`. Ledger `JOBS.tsv`, dependencies `CHAIN.tsv`, cancelled jobs `CANCELLED.tsv`, decisions `DECISIONS.md` (I1 to I16), blind commands `BLIND_COMMANDS.txt`.
+
+K is the number of forward passes at inference. K = 1 is the control in every comparison.
+
+## 1. The variants
+
+### 1.1 Fed-back predictions with the existing models (no training)
+Code: `tools/minicandi/iterative.py`, switched on by the environment variable `MINICANDI_ITER` inside `registry.load_run`, so the three prediction paths use it unchanged.
+The model first predicts the other missing assays of the cell. These predictions are then presented as inputs, at class-typical covariates (50 M reads), and the model predicts the target again. A prediction is never made with itself visible. The options are: the presented value is the mean or a random draw; all missing assays are filled at once (in two alternating halves) or the most confident fraction first; the target's own first prediction is also fed back; the depth of the presented fill.
+Status: tested on Solar (section 3.1). Every arm was worse than one pass. Nothing was queued at full scale (decision I9).
+
+### 1.2 Self-conditioning model (trained for iteration)
+Code: `tools/minicandi/selfcond_head.py`, configs `tools/minicandi/configs/t434/iter/sc_{trainonly,trainval}.json`.
+The model is the final recipe plus 3 extra input channels per requested track: the previous pass's depth-free prediction, its uncertainty (from the dispersion of the negative binomial), and a flag. The map from these channels starts at zero, so the model starts identical to the final recipe. In training, each step first runs 0 to 3 passes without gradient (probabilities 0.4, 0.3, 0.2, 0.1) and trains the last pass. This variant covers two of the PI's ideas: refinement by repeated inference, and feeding the predicted uncertainty back.
+Status: queued at full scale on Fir (section 2).
+
+### 1.3 Self-conditioning without the uncertainty channel
+Configs `scnu_{trainonly,trainval}.json` (the uncertainty channel is zero). It is the ablation that tells if the uncertainty feedback matters. Status: tested on Solar only (section 3.2); see decision I16 for the full-scale choice.
+
+### 1.4 Not built
+Diffusion (a different objective and sampler; no time for a tested build today) and one-assay-at-a-time training (the confident-first order of 1.1 is its inference-only form). Both are in decision I5.
+
+## 2. What is queued on Fir
+Variant: self-conditioning with the uncertainty channel. Seeds 0 and 1, train-only and train-plus-validation twin (4 trainings, each a trio of jobs that resume each other).
+Scoring of the train-only models: validation board at K = 1, 2, 4 (both seeds, seed mean, alone and blended with the final ridge); board (4) (imputation, correction and calibration) at K = 1 for both seeds and at K = 2 for seed 0.
+Count: 96 live jobs, 144 array tasks, cap 16,851 CPU-h (training 3,456). Job names start with `t434_i_`.
+
+Where each result will be in January (Fir, `/scratch/mforooz/t434/iter`):
+- trained models: `runs/sc_{trainonly,trainval}/seed{0,1}/` (`ckpt.pt`, `run.json` with `done: true`);
+- validation board per K: `board/sc_k<K>/BOARDS.tsv`, and per entry `board/sc_k<K>/entry/<source>_<alone|blend>/board_validation.tsv`;
+- board (4): `icc/score/sc_k<K>/seed<k>/scores.json`;
+- logs: `logs/` (one appended file per job group).
+
+## 3. What was tested
+### 3.0 On the laptop
+- `python tools/golden.py check`: 0 ULP against the parent branch (the base model does not move).
+- `pytest tests/test_minicandi_iterative.py`: 8 passed. The tests cover: K = 1 equals a plain forward bit-exactly; pass counts per option; the predicted control is one plain pass; a self-conditioning model with one pass equals the final head bit-exactly with the same weights; the new map receives gradient; exact resume of training; the environment hook in `load_run`; the wide option.
+- `build_check.py` in this folder: every config and option builds.
+- `DRY_RUN=1 slurm/t434/submit_iter.sh ...`: the job lines and the CPU-h total.
+
+### 3.1 Solar, fed-back predictions (proxy)
+Proxy: 96 random windows of chr21 per validation target, 45 targets, 3 seeds of the final train-only model, counts at the target's own covariates. The proxy was not validated against the board. Seed sd of the one-pass level: NLL 0.0162, Pearson 0.0049.
+Change against one pass, per seed (NLL, lower is better):
+| arm | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| K=2, mean | +0.054 | +0.052 | +0.060 |
+| K=4, mean | +0.066 | +0.079 | +0.087 |
+| K=8, mean | +0.095 | +0.127 | +0.145 |
+| K=2, random draw | +0.053 | +0.050 | +0.058 |
+| K=4, confident first | +0.060 | +0.067 | +0.076 |
+| K=2, own prediction fed back | +0.064 | +0.066 | +0.079 |
+| K=2, fill depth e^21 reads | +0.025 | +0.015 | +0.037 |
+| K=2, most confident quarter only | -0.002 | +0.015 | +0.010 |
+Pearson fell in every arm and seed (K=2 mean: -0.010, -0.012, -0.011). Files: `solar:/project/compbio-lab/mfa76/t434_iter/out/pA_chr21_s{0,1,2}.json` and `pA2_chr21_s{0,1,2}.json`.
+Reading: a model that never saw its own predictions as inputs treats them as measurements and becomes overconfident. More passes make it worse.
+
+### 3.2 Solar, pilot trainings (proxy)
+See section 5 (appended when the runs ended).
+
+## 4. What is NOT verified on the cluster
+- No full-scale self-conditioning training has run. The run folders, the resume across the trio and the 24 h limits are untested at scale. The pilot on Solar trained the same code for 4,000 steps on one chromosome.
+- The chunked core arrays and the one-job sweepers (`slurm/t434/iter_sweep.sh`) were tested on the laptop with a dummy body only. The time limits (10(K+1) h per 5-track chunk, 60 h per sweeper) come from one measurement: one track at two passes took 1:55 to 2:49.
+- The board (4) path with `MINICANDI_ITER` set was never run on a cluster.
+- The file-count guard (`slurm/t434/iter_guard.sh`) was never triggered.
+- The blind commands were never run, not even as a dry run.
+
+## 5. How to read the K comparison
+1. Open `board/sc_k1/BOARDS.tsv`, `board/sc_k2/BOARDS.tsv`, `board/sc_k4/BOARDS.tsv`. Compare the same entry (seed mean, alone; then blend) across K. K = 1 of the self-conditioning model is the control for iteration.
+2. Compare `board/sc_k1` with the holiday baseline of the same recipe (`/scratch/mforooz/t434/holiday/board/base*/BOARDS.tsv`). This tells if training with recycling costs or gains at one pass.
+3. The noise floor is the seed-to-seed difference at the same K (seeds 0 and 1 are scored separately as sources). A K effect smaller than that is a tie.
+4. Board (4): compare `icc/score/sc_k2/seed0/scores.json` with `icc/score/sc_k1/seed0/scores.json`; the seed floor is `sc_k1/seed0` against `sc_k1/seed1`. Never compare absolute deltas between the validation and blind splits.
+5. Only if K = 2 or K = 4 beats K = 1 above the floor on the validation board: ask the PI to register the looks in `BLIND_COMMANDS.txt`.
