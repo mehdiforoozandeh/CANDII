@@ -184,13 +184,15 @@ variant() {  # variant <variant> <seeds csv>
   local bcmd="$KIT/slurm/t434/fusion_job.sh $H/cores $RN val all $T"
   local ecmd="$KIT/slurm/t434/finalboard_job.sh entries $KIT $B $srcs $T $TABLES $AVGCTL $RECIPE_SHA"
   local ccmd="$KIT/slurm/t434/finalboard_job.sh collects $KIT $B $NT"
-  bl=$(q t434_g_blend_$V $NT 4 $bh:00:00 16000M "$arr" "afterany:$mn:$mn2" "$LG" "$fenv" "blend of every source of $V with the final ridge, model share $WEIGHT, mean-matched" "$bcmd")
+  local prevco; prevco=$(lane_get board)   # one variant at a time in the board phase (unpacked entries: file count)
+  bl=$(q t434_g_blend_$V $NT 4 $bh:00:00 16000M "$arr" "afterany:$mn:$mn2${prevco:+:$prevco}" "$LG" "$fenv" "blend of every source of $V with the final ridge, model share $WEIGHT, mean-matched" "$bcmd")
   en=$(q t434_g_entries_$V $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "validation board of $V: recipe v2, model alone and blend, each seed and the seed mean" "$ecmd")
   co=$(q t434_g_collect_$V 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "board files of $V -> board/$V/BOARDS.tsv" "$ccmd")
   bh=${C2_HOURS:-$bh}; eh=${C2_HOURS:-$eh}   # C2_HOURS: a shorter second chain (finished work is skipped)
   bl=$(q t434_g_blend_${V}_c2 $NT 4 $bh:00:00 16000M "$arr" "afternotok:$co" "$LG" "$fenv" "second chain, only if the collect failed: blend (finished work is skipped)" "$bcmd")
   en=$(q t434_g_entries_${V}_c2 $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "second chain: entries (a scored track is skipped)" "$ecmd")
-  q t434_g_collect_${V}_c2 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "second chain: board files of $V" "$ccmd" >/dev/null
+  co=$(q t434_g_collect_${V}_c2 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "second chain: board files of $V" "$ccmd")
+  lane_set board "$co"
 }
 
 full() {
