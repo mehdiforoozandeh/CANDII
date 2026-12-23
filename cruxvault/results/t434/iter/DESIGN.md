@@ -72,3 +72,33 @@ Trained 4,000 steps on the first 70% of chr21, scored on the last 30%, 34 common
 3. The noise floor is the seed-to-seed difference at the same K (seeds 0 and 1 are scored separately as sources). A K effect smaller than that is a tie.
 4. Board (4): compare `icc/score/sc_k2/seed0/scores.json` with `icc/score/sc_k1/seed0/scores.json`; the seed floor is `sc_k1/seed0` against `sc_k1/seed1`. Never compare absolute deltas between the validation and blind splits.
 5. Only if K = 2 or K = 4 beats K = 1 above the floor on the validation board: ask the PI to register the looks in `BLIND_COMMANDS.txt`.
+
+## 6. Model size (PI question, 2026-12-22)
+Question: does the gain from self-conditioning grow with the number of parameters.
+Solar pilot: the protocol of section 3.2 at parameter budgets 0.5 M, 1 M, 2 M and 4 M (config key `param_budget`; the width search does the rest), baseline and self-conditioning with the uncertainty channel, 2 seeds each. Files `solar:/project/compbio-lab/mfa76/t434_iter/out/pB_c21_p<budget>k_{base,sc}_s{0,1}.json`; read with `cmp.py` in that folder. Results: section 8.
+Full scale on Fir (PI yes, 2026-12-22): self-conditioning at 4 M parameters (`sc4x`, seeds 0 and 1, both twins, validation board and board (4) at K = 1 and 2) and the same-size model without self-conditioning (`base4x`, seed 0 only, both twins, K = 1). The baseline has one seed because two did not fit the 27,000 CPU-h limit (18,647 + 6,047 = 24,694). Time limits are 1.5 times those of the 1 M chain: on the laptop CPU the 4 M model took 1.27 times the step time of the 1 M model (0.42 s against 0.33 s, batch 8, 1,024 bins). Results in January: `runs/`, `board/`, `icc/score/` as in section 2, with `sc4x_k<K>` and `base4x_k1`.
+January comparison: `sc4x_k1` against `base4x_k1` separates self-conditioning from size; `base4x_k1` against the holiday baseline gives the effect of size alone; `sc4x_k2` against `sc4x_k1` gives the gain of the second pass at 4 M, to compare with `sc_k2` against `sc_k1` at 1 M.
+
+## 7. Intermediate drafts (the chain-of-thought analogy)
+PI framing (2026-12-22): "I'm seeing and looking at the self-conditioning idea as something similar to chain of thought in LLMs." The analogy: the model first writes an intermediate result that is easier than the final answer and is itself supervised, then reads it to write the answer.
+All arms live in `tools/minicandi/selfcond_head.py` behind three config keys (default off; the base model does not move, golden check 0 ULP; 12 tests pass).
+
+Arms built and running on Solar (protocol of section 3.2, 1 M parameters, 2 seeds, evaluated at 1, 2 and 3 rounds):
+| arm (config in `tools/minicandi/configs/t434/iter/`) | what round 1 writes | what is supervised | candidate |
+|---|---|---|---|
+| `scfix` | the 25 bp prediction, always 2 rounds in training | last round only | control of the next three |
+| `scdeep` | the 25 bp prediction | both rounds (deep supervision) | (d) |
+| `sccoarse16` | 400 bp block means of the prediction | round 1 on 400 bp block sums, round 2 at 25 bp | (a) |
+| `sccoarse64` | 1.6 kb block means | round 1 on 1.6 kb block sums, round 2 at 25 bp | (a) |
+| `sclat` | the prediction and the decoder features (latent scratchpad) | last round only | (c) |
+| baseline with twice the training windows | - | - | equal-compute control |
+The supervised arms run both rounds with gradient, so one step costs about two baseline steps; the equal-compute control is the plain model trained on 64,000 windows against 32,000.
+The coarse loss is the negative binomial likelihood of the block sums, with the block's mean as the sum of the bin means and its size as the sum of the bin sizes (an approximation: bins are treated as independent).
+
+Arms designed, not built:
+- (b) Biological order of assays. Round 1 predicts the anchor assays of the cell that are missing (accessibility, H3K4me3, H3K27ac) at class-typical covariates; round 2 reads them in the recycled channels and writes the dependent marks. The inference half exists (the wide option, section 3.2: it lowered NLL and lowered Pearson, untrained). The training half needs the loader to request anchors that are measured but hidden, so that round 1 is supervised. That is a change of the masking in `tools/minicandi/dataset.py`, which was not safe to make and test tonight.
+- (c, supervised form) A low-dimensional chromatin-state code as the draft. It needs a target for the code (for example a segmentation or the first principal components of the training Average). Not started.
+
+My ranking before the results, as intent: (a) coarse-to-fine first, because the gazing session found the model's largest gap to the ridge at 5 to 25 kb on broad marks and a supervised coarse draft targets that scale; then (d), which is nearly free once (a) exists; then (b), which has the clearest biology and the largest build cost; then (c), which has no supervised target yet.
+
+How to read: for each arm, (1) the paired within-model change from round 1 to round 2 on the same targets; (2) the level at 2 rounds against the baseline with twice the windows; (3) for the coarse arms, the same two numbers at coarse scale are not computed by the proxy yet (it scores 25 bp bins only). Results: section 8.

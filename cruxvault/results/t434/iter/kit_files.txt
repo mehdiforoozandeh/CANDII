@@ -995,6 +995,10 @@ tools/minicandi/configs/t434/holiday/lxs_trainonly.json
 tools/minicandi/configs/t434/holiday/lxs_trainval.json
 tools/minicandi/configs/t434/holiday/peakw_trainonly.json
 tools/minicandi/configs/t434/holiday/peakw_trainval.json
+tools/minicandi/configs/t434/iter/base4x_trainonly.json
+tools/minicandi/configs/t434/iter/base4x_trainval.json
+tools/minicandi/configs/t434/iter/sc4x_trainonly.json
+tools/minicandi/configs/t434/iter/sc4x_trainval.json
 tools/minicandi/configs/t434/iter/sc_trainonly.json
 tools/minicandi/configs/t434/iter/sc_trainval.json
 tools/minicandi/configs/t434/iter/scnu_trainonly.json
