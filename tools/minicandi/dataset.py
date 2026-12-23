@@ -233,6 +233,11 @@ Undeduplicated DNase-seq base view (t434 chunk C7). Off by default.
                    blind items are unchanged. A string, an empty list or an assay outside the
                    panel raises ValueError.
 
+`average_drop_prob` (t434 gz2; default 0 = unchanged, no random draw): in a training window
+(`materialize`), with this probability the whole `avg` input of the window is replaced by zeros,
+the value it has where no other training cell holds a track. Held-out, validation and prediction
+windows are never changed.
+
 Leave-one-cell-out average (`average_input`): with `config["average_h5"]` (built once by
 `build_average_h5`) it reads one per-track sum of training-cell rates and subtracts the window's
 own cell; without it, it reads every other training cell directly (small tables only). The
@@ -437,6 +442,9 @@ class OnionDataset(IterableDataset):
                 raise ValueError(f"{key} {self.config[key]!r} not in {allowed}")
         if self.config["mask_scheme"] == "profile":
             self._init_mask_profile()
+        self.average_drop_prob = float(self.config.get("average_drop_prob") or 0.0)
+        if not 0.0 <= self.average_drop_prob <= 1.0:
+            raise ValueError(f"average_drop_prob {self.average_drop_prob} not in [0, 1]")
         self.train_halves = self.config.get("train_halves")
         if self.train_halves not in (None, "pairs"):
             raise ValueError(f"train_halves {self.train_halves!r} not in (None, 'pairs')")
@@ -1398,6 +1406,9 @@ class OnionDataset(IterableDataset):
         win = self.window(plan["chrom"], plan["start_bin"], inputs, targets, x_bin_mask=bm,
                           extra_meta={"kinds": {e[0]: int(e[3]) for e in plan["entries"]}},
                           halves_tracks=halves)
+        if self.average_drop_prob > 0 and "avg" in win and rng.random() < self.average_drop_prob:
+            win["avg"] = torch.zeros_like(win["avg"])           # t434 gz2: no draw at the default 0
+            win["meta"] = dict(win["meta"], average_dropped=True)
         if self.aug_revcomp and rng.random() < REVCOMP_PROB:   # training windows only
             win = revcomp_window(win)
             win["meta"] = dict(win["meta"], revcomp=True)

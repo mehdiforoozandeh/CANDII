@@ -11,6 +11,8 @@
 #       array task i = row i of targets.tsv: `tools.t434.core predict --split val --chroms all`
 #       (the command of slurm/t434/core_job.sh predict). The call is tried up to 3 times, 90 s
 #       apart: a finished chromosome is never recomputed, so a retry only adds what is missing.
+#       $CORE_STRIDE (t434 gz2): the tiling stride in bins, for a model with a longer context
+#       (default: core.py's 512).
 #   finalboard_job.sh entry <kit> <entry dir> <store view> <fused store> <targets.tsv> <tables> \
 #                           <avg control h5> <recipe sha256>
 #       array task i = row i of targets.tsv: `recipe materialize --truth validation` of
@@ -71,7 +73,7 @@ case "$MODE" in
     for try in 1 2 3; do
       if python -m tools.t434.core predict --kit "$KIT" --run "$RUN" --tables "$TABLES" \
            --evalset "$EV" --split val --targets "$TG" --task-id "$TASK" --chroms "${CORE_CHROMS:-all}" \
-           --out "$STORE"; then ok=1; break; fi
+           ${CORE_STRIDE:+--stride-bins "$CORE_STRIDE"} --out "$STORE"; then ok=1; break; fi
       echo "core predict try $try failed $(date -u)"
       [ "$try" = 3 ] || sleep 90
     done

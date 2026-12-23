@@ -1,0 +1,14 @@
+OK   avgdrop_trainonly: L 1024 batch 8 params 993,615 loss 4.6126 -> 4.5972; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 8 s
+OK   avgdrop_trainval: L 1024 batch 8 params 993,615 loss 4.6126 -> 4.5972; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 10 s
+OK   blindtask_trainonly: L 1024 batch 8 params 993,615 loss 4.0400 -> 4.0262; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 9 s
+OK   blindtask_trainval: L 1024 batch 8 params 993,615 loss 4.0400 -> 4.0262; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 8 s
+OK   coreassay_trainonly: L 1024 batch 8 params 993,615 loss 5.6719 -> 5.6513; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 8 s
+OK   coreassay_trainval: L 1024 batch 8 params 993,615 loss 5.6719 -> 5.6513; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 9 s
+OK   longctx_trainonly: L 4096 batch 4 params 963,422 loss 5.6719 -> 5.6478; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 10 s
+OK   longctx_trainval: L 4096 batch 4 params 963,422 loss 5.6719 -> 5.6478; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 11 s
+OK   longctx2048_trainonly: L 2048 batch 8 params 963,422 loss 5.6719 -> 5.6478; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 14 s
+OK   longctx2048_trainval: L 2048 batch 8 params 963,422 loss 5.6719 -> 5.6478; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 11 s
+OK   longctx_coarse_trainonly: L 4096 batch 4 params 963,454 loss 13.3034 -> 13.2338; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 12 s
+OK   longctx_coarse_trainval: L 4096 batch 4 params 963,454 loss 13.3034 -> 13.2338; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 11 s
+OK   reqdrop_trainonly: L 1024 batch 8 params 993,679 loss 5.6719 -> 5.6513; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 10 s
+OK   reqdrop_trainval: L 1024 batch 8 params 993,679 loss 5.6719 -> 5.6513; train.py 2 steps + resume 2 steps DONE, n_resumes 1, 9 s

@@ -102,6 +102,18 @@ Control loss weight (t370 chunk C15, decision D9).
                                the kind and window weights, before the mean); the denominator
                                stays the masked-bin count. Parts `main_no_control`, `impute`,
                                `correct` and `same` stay unweighted.
+
+Track loss scale (t434 gz2, the core-assay specialist).
+  loss_track_scale             absent = the loss above, bit for bit. {"default": d, "tracks":
+                               {track name: s, ...}}: the per-bin loss of every masked bin of a
+                               track is multiplied by its scale (d for a track not named), after
+                               the kind, window, control and peak weights. Without
+                               `loss_assay_weight` the main term is then the weighted mean: the
+                               sum divided by the sum of the scales over the masked bins (not by
+                               their count), so its size stays that of a per-bin loss. A track
+                               with scale 0 gets no gradient from the main term; it stays an
+                               input. Parts stay unweighted. The multiscale and shape terms are
+                               not scaled.
 """
 from __future__ import annotations
 
@@ -173,6 +185,29 @@ def check_config(config: dict) -> None:
     if pk is not None and not (isinstance(pk, dict) and set(pk) == {"power", "cap"}
                                and pk["power"] >= 0 and pk["cap"] >= 1):
         raise ValueError(f"loss_peak_weight {pk!r} must be {{'power': >= 0, 'cap': >= 1}}")
+    track_scale(config)
+
+
+def _num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0
+
+
+def track_scale(config: dict) -> list | None:
+    """`loss_track_scale` as one scale per track of the contract ([A] floats), or None (absent)."""
+    ts = config.get("loss_track_scale")
+    if ts is None:
+        return None
+    if not (isinstance(ts, dict) and set(ts) == {"default", "tracks"} and _num(ts["default"])
+            and isinstance(ts["tracks"], dict) and all(_num(v) for v in ts["tracks"].values())):
+        raise ValueError(f"loss_track_scale {ts!r} must be {{'default': >= 0, 'tracks': "
+                         f"{{name: >= 0}}}}")
+    bad = sorted(set(ts["tracks"]) - set(C.TRACKS))
+    if bad:
+        raise ValueError(f"loss_track_scale tracks {bad} are not tracks of the contract")
+    out = [float(ts["tracks"].get(t, ts["default"])) for t in C.TRACKS]
+    if not any(x > 0 for x in out):
+        raise ValueError("loss_track_scale gives every track the scale 0")
+    return out
 
 
 def weights(config: dict) -> dict:
@@ -361,8 +396,9 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
     ww = batch.get("w_window")                               # interface I; None by default
     cw = float(config.get("control_loss_weight", 1.0))
     pk = config.get("loss_peak_weight") or None
+    ts = track_scale(config)
     if (name == DEFAULT_LOSS and unit and not bin_equal and assay_w == "none" and ww is None
-            and cw == 1.0 and pk is None):
+            and cw == 1.0 and pk is None and ts is None):
         main = C.nb_nll(out["n"], out["mu"], y, mask)      # the pre-A1 loss, bit for bit
         with torch.no_grad():
             per_m = nb_nll_per(out["n"][mask], out["mu"][mask], y[mask])
@@ -387,8 +423,13 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
                 pw = peak_weight(batch["avg"], out["lam"], float(pk["power"]), float(pk["cap"]))
                 pw = pw.to(per_w.dtype).expand_as(mask)[mask]
                 per_w = per_w * pw * (k / pw.sum())
+            den = k
+            if ts is not None:
+                tw = torch.tensor(ts, dtype=per_w.dtype, device=per_w.device)[track]
+                per_w = per_w * tw
+                den = tw.sum().clamp_min(1e-8)
             if assay_w == "none":
-                main = per_w.sum() / k
+                main = per_w.sum() / den
             else:
                 A = mask.shape[-1]
                 s_a = torch.zeros(A, dtype=per_w.dtype, device=per_w.device).index_add(
@@ -450,4 +491,5 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
 
 __all__ = ["ASSAY_WEIGHTS", "CRPS_K_CAP", "DEFAULT_LOSS", "LOSSES", "PER_BIN", "WEIGHT_KEYS",
            "bin_equal_per", "check_config", "multiscale_nll", "nb_crps", "nb_nll_per", "peak_weight", "pool_nb",
+           "track_scale",
            "poisson_mean_detached_size_per", "shape_nll", "total_loss", "weights"]
