@@ -1,0 +1,19 @@
+{
+ "look_id": "iter_scnu_k2_moesm2",
+ "registration_commit": "eeb083fa2a219577987da86a35b41d461eb9f249",
+ "row": {
+  "board": "eic.challenge moesm2 (MOESM2, 2019 truth)",
+  "date_utc": "2026-12-23T01:32:41Z",
+  "entry": "miniCANDI recipe v2 on the train+val model of entry 'scnu_k2' (Fir /scratch/mforooz/t434/iter/runs/scnu_trainval, seeds 0,1; K=2 model passes at inference (MINICANDI_ITER), complete EIC dataset, tables eic_v1_7_acc34of34), blind-Average run copies /scratch/mforooz/t434/holiday_blind/runs/scnu_k2_blindavg/seed<k>, arithmetic core mean in count space, run-type tag cap (30 M ChIP-seq not paired-end, 60 M paired-end ChIP-seq, 50 M DNase-seq and ATAC-seq), mean-matched late blend with the neighbour-cell ridge at model share 0.25, no shrinkage, no ceiling, mixed control, 51 targets; blind tables eic_v1_7_acc34of34_blind_t434_cap50M (65c3dc36), blind evaluation set d7dc4355; processing recorded (PIPELINE_2019 constants)",
+  "gate_open_utc": "2026-12-23T01:32:56Z",
+  "job_ids": "",
+  "look_id": "iter_scnu_k2_moesm2",
+  "prereg_commit": "pending",
+  "recipe_sha256": "ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f",
+  "result_path": "",
+  "status": "registered"
+ },
+ "sha256": "ea59fa8e02d1b4ef50396335168dbef80a365fb4ed005398a104d6ccd08474ce",
+ "verified_on": "Mehdis-MacBook-Pro-969.local",
+ "verified_utc": "2026-12-23T01:33:18Z"
+}

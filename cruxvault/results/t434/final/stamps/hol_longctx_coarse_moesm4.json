@@ -1,0 +1,19 @@
+{
+ "look_id": "hol_longctx_coarse_moesm4",
+ "registration_commit": "dcce529cb00b6d8d4415f9643ec8e9184a5d7737",
+ "row": {
+  "board": "eic.challenge moesm4 (MOESM4, normalized truth)",
+  "date_utc": "2026-12-23T01:32:40Z",
+  "entry": "miniCANDI recipe v2 on the train+val model of entry 'longctx_coarse' (Fir /scratch/mforooz/t434/gz2/runs/longctx_coarse_trainval, seeds 0,1,2; complete EIC dataset, tables eic_v1_7_acc34of34), blind-Average run copies /scratch/mforooz/t434/holiday_blind/runs/longctx_coarse_blindavg/seed<k>, arithmetic core mean in count space, run-type tag cap (30 M ChIP-seq not paired-end, 60 M paired-end ChIP-seq, 50 M DNase-seq and ATAC-seq), mean-matched late blend with the neighbour-cell ridge at model share 0.25, no shrinkage, no ceiling, mixed control, 51 targets; blind tables eic_v1_7_acc34of34_blind_t434_cap50M (65c3dc36), blind evaluation set d7dc4355; processing corrected, raw track, no quantile normalization (moesm4_qn false)",
+  "gate_open_utc": "2026-12-23T01:32:50Z",
+  "job_ids": "",
+  "look_id": "hol_longctx_coarse_moesm4",
+  "prereg_commit": "pending",
+  "recipe_sha256": "ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f",
+  "result_path": "",
+  "status": "registered"
+ },
+ "sha256": "324c85542fb0e28e6080f77b191a154ead8711ab621ecd2e01db3f57acd1c417",
+ "verified_on": "Mehdis-MacBook-Pro-969.local",
+ "verified_utc": "2026-12-23T01:33:09Z"
+}

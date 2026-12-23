@@ -1,0 +1,19 @@
+{
+ "look_id": "hol_peakw_moesm4",
+ "registration_commit": "8ff22f512c0f8e5bcb95f3e130c755f38a91de5c",
+ "row": {
+  "board": "eic.challenge moesm4 (MOESM4, normalized truth)",
+  "date_utc": "2026-12-23T00:15:02Z",
+  "entry": "miniCANDI recipe v2 on the train+val model of holiday entry 'peakw' (Fir /scratch/mforooz/t434/holiday/runs/peakw_trainval, seeds 0,1; complete EIC dataset, tables eic_v1_7_acc34of34), blind-Average run copies /scratch/mforooz/t434/holiday_blind/runs/peakw_blindavg/seed<k>, arithmetic core mean in count space, run-type tag cap (30 M ChIP-seq not paired-end, 60 M paired-end ChIP-seq, 50 M DNase-seq and ATAC-seq), mean-matched late blend with the neighbour-cell ridge at model share 0.25, no shrinkage, no ceiling, mixed control, 51 targets; blind tables eic_v1_7_acc34of34_blind_t434_cap50M (65c3dc36), blind evaluation set d7dc4355; processing corrected, raw track, no quantile normalization (moesm4_qn false)",
+  "gate_open_utc": "2026-12-23T00:15:09Z",
+  "job_ids": "",
+  "look_id": "hol_peakw_moesm4",
+  "prereg_commit": "pending",
+  "recipe_sha256": "ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f",
+  "result_path": "",
+  "status": "registered"
+ },
+ "sha256": "3be799c6cc79acabe33e181dfa76e46815ab4ae41953f1d42b9ee58bfffc0bf6",
+ "verified_on": "Mehdis-MacBook-Pro-969.local",
+ "verified_utc": "2026-12-23T00:15:20Z"
+}
