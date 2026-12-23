@@ -23,6 +23,8 @@ Spec keys (comma separated; absent or k=1 = today's forward, the very same call)
   frac   (conf) share of the fills committed by the last fill pass (default 1.0)
   self   1: the last fill pass also predicts the requested targets (still hidden), and the final
          pass sees that prediction of the target as an input at the target's own C'. Default 0.
+  fdepth log2 of the depth (reads) at which the fills are requested and presented, in place of
+         the class-typical 50 M reads (0 = off). A shallow fill is weak evidence for the model.
   seed   seed of the `sample` draws (default 0); the draw also depends on the batch position
   ctl_plain  1: a second call on the same windows (same `meta` object) that requests the control
          track is answered by the plain forward. tools/t434/core.py asks the predicted control that
@@ -53,7 +55,7 @@ from minicandi import contract as C  # noqa: E402
 
 ENV, ENV_TABLES = "MINICANDI_ITER", "MINICANDI_ITER_TABLES"
 DEFAULT = {"k": 1, "fill": "mean", "order": "all", "frac": 1.0, "self": 0, "seed": 0,
-           "ctl_plain": 0}
+           "ctl_plain": 0, "fdepth": 0.0}
 FILLS, ORDERS = ("mean", "sample"), ("all", "conf")
 
 
@@ -67,7 +69,7 @@ def parse_spec(text) -> dict:
         key, _, val = part.partition("=")
         if key not in DEFAULT:
             raise ValueError(f"{ENV}: unknown key {key!r} in {text!r}")
-        spec[key] = float(val) if key == "frac" else val if key in ("fill", "order") else int(val)
+        spec[key] = float(val) if key in ("frac", "fdepth") else val if key in ("fill", "order") else int(val)
     if spec["k"] < 1 or spec["fill"] not in FILLS or spec["order"] not in ORDERS \
             or not 0.0 < spec["frac"] <= 1.0:
         raise ValueError(f"{ENV}: bad spec {spec}")
@@ -143,7 +145,9 @@ class FillIterator(torch.nn.Module):
             raise ValueError("iterative fills need c_in of K_META columns (qc_on_input = false)")
         x_avail = batch["x_avail"].bool()
         dev = x_avail.device
-        typ = self.typical.to(dev)
+        typ = self.typical.to(dev).clone()
+        if s["fdepth"]:
+            typ[:, C.LOG2_DEPTH_COL] = float(s["fdepth"])
         ok = torch.isfinite(typ).all(-1)
         ok[C.CONTROL_INDEX] = False
         fill = ~x_avail & ~y_avail & ok[None]                       # [B, A] the other missing assays

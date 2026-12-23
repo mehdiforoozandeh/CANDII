@@ -1,0 +1,25 @@
+#!/bin/bash
+# t434 iter: a pilot training on Solar, then its proxy eval on chr21. Exploration only.
+#   sbatch -J t434_i_pB_<arm>_s<k> ... iter_pilot_train_solar.sh <config name> <seed> <tag> <windows> "<eval specs>"
+#SBATCH -A compbio-lab
+#SBATCH --gres=gpu:2080_ti:1
+#SBATCH --cpus-per-task=10
+#SBATCH --mem=60G
+#SBATCH --time=0-08:00
+set -euo pipefail
+D=/project/compbio-lab/mfa76/t434_iter
+R=$D/root_tr/scratch/mforooz
+CFG=${1:?config}; SEED=${2:?seed}; TAG=${3:?tag}; WIN=${4:-48000}; SPECS=${5:-k=1}
+PY=/project/compbio-lab/mfa76/envs/t412/bin/python
+RUN=$D/runs/$TAG/seed$SEED
+echo "=== $(hostname) $(date) job ${SLURM_JOB_ID:-local} $CFG seed $SEED -> $RUN"; nvidia-smi -L || true
+cd $D/code
+export PYTHONPATH=$D/code/src:$D/code/tools:$D/code PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2
+$PY -m tools.t434.iter_pilot_train --config $D/code/tools/minicandi/configs/t434/$CFG --tables $D/pt_tr/tables/eic \
+  --seed $SEED --out $RUN --remap /scratch/mforooz=$R --drop train_halves,heldout_loss \
+  --set "{\"chroms\": [\"chr1\"], \"windows_seen\": $WIN}" --device cuda --workers 9
+echo "=== trained $(date)"
+export OMP_NUM_THREADS=8
+$PY -m tools.t434.iter_pilot --runs $RUN --tables $D/pt_tr/tables/eic --evalset $D/root/scratch/mforooz/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json \
+  --out $D/out/pB_${TAG}_s$SEED.json --specs "$SPECS" --windows 96 --chroms chr21
+echo "=== done $(date)"
