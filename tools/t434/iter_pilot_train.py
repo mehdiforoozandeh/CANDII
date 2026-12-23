@@ -25,7 +25,7 @@ from minicandi import dataset as DS  # noqa: E402
 from minicandi import train as T  # noqa: E402
 
 
-def restrict() -> None:
+def restrict(holdout_from: float = 0.0) -> None:
     orig = DS.OnionDataset.__init__
 
     def init(self, *a, **k):
@@ -41,6 +41,10 @@ def restrict() -> None:
               f"{len({c for c, _ in tracks})} cells", flush=True)
         self.train_tracks = tracks
         self.train_cells = sorted({c for c, _ in tracks})
+        if holdout_from:        # the last part of every chromosome is never a training window
+            self.exclude_windows([(c, int(holdout_from * n), n - int(holdout_from * n))
+                                  for c, n in self.n_bins.items() if c in self.chroms])
+            print(f"pilot: training windows end at {holdout_from} of each chromosome", flush=True)
 
     DS.OnionDataset.__init__ = init
 
@@ -56,6 +60,8 @@ def main(argv=None) -> int:
     ap.add_argument("--drop", default="")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--holdout-from", type=float, default=0.0,
+                    help="keep training windows off the part of each chromosome from this fraction on")
     a = ap.parse_args(argv)
     cfg = json.loads(Path(a.config).read_text())
     if a.remap:
@@ -67,7 +73,7 @@ def main(argv=None) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "pilot_config.json").write_text(json.dumps(cfg, indent=1))
-    restrict()
+    restrict(a.holdout_from)
     return T.main(["--config", str(out / "pilot_config.json"), "--tables", a.tables, "--seed",
                    str(a.seed), "--out", str(out), "--device", a.device, "--workers",
                    str(a.workers), "--log-every", "100"])

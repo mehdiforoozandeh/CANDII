@@ -75,6 +75,8 @@ def main(argv=None) -> int:
     ap.add_argument("--device", default="auto")
     ap.add_argument("--targets-step", type=int, default=1)
     ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--from-frac", type=float, default=0.0,
+                    help="only windows that start at or after this fraction of the chromosome")
     a = ap.parse_args(argv)
     from scipy.stats import spearmanr
     device = a.device if a.device != "auto" else ("cuda" if torch.cuda.is_available() else "cpu")
@@ -95,7 +97,8 @@ def main(argv=None) -> int:
         rng = np.random.default_rng(20261222)
         wins = {}
         for c in a.chroms.split(","):
-            starts = [w for w, _, _ in tiles(p.ds.n_bins[c], L, L)]
+            starts = [w for w, _, _ in tiles(p.ds.n_bins[c], L, L)
+                      if w >= a.from_frac * p.ds.n_bins[c]]
             wins[c] = sorted(rng.choice(starts, size=min(a.windows, len(starts)), replace=False))
         jobs = p.jobs[:: a.targets_step]
         t0 = time.time()
