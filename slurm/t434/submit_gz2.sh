@@ -56,7 +56,7 @@ remote() {
   return "$rc"
 }
 jid() { [ -f "$L" ] && awk -F'\t' -v k="$1" 'NR>1 && $1==k{print $3}' "$L" | tail -1 || true; }
-GZ2_CAP=37000   # coordinator's cap on everything this submitter queues (CPU-h, sum of the ledger caps)
+GZ2_CAP=97000   # coordinator cap on everything this submitter queues (CPU-h, sum of the ledger caps); 37000 until the PI raised the limit to 260000 on 2026-12-22
 own_cap() {   # refuses when the gz2 ledger plus $1 passes GZ2_CAP
   local have; have=$([ -f "$L" ] && awk -F'\t' 'NR>1{t+=$7} END{print t+0}' "$L" || echo 0)
   [ $((have + $1)) -le "$GZ2_CAP" ] || die "gz2 cap: ledger $have + $1 > $GZ2_CAP CPU-h; nothing submitted"
