@@ -213,7 +213,7 @@ lab lead confirmed:
   prefix). Ledger: `JOBS.tsv`. On Fir: `/scratch/mforooz/t434/proto/train` (kit copy, runs,
   cores, score rows; `summary_c1.txt` and `summary_lab.txt` are written by the last job).
   Nothing was written to `/project`.
-- Tests: `tests/test_t434_proto_train.py` (9) passes, with 286 + 213 tests of the touched files.
+- Tests: `tests/test_t434_proto_train.py` (9) passes, with 499 tests of the touched files.
   `tests/test_minicandi_recipe_keys.py::test_defaults_are_bit_identical_to_the_tree_before`
   fails on this branch and on the commit before my first change (a metadata key,
   `covariate_vocab`, added earlier); I did not change it.
@@ -244,8 +244,8 @@ lab lead confirmed:
 9. Count CRPS was not computed. Reason: the stored cores would need a count renderer and count
    truth for the pilot; the held-out count loss is reported in its place.
 10. Lab-scramble passes on chromosome 8 only, to save 40 CPU-h.
-11. The second cycle (116 CPU-h left after cycle 1 and the lab passes) went to channels + coarse
-    loss and to seed 1 of peak weighting. No combination, no other second seeds.
+11. The second cycle went to channels + coarse loss and to seed 1 of peak weighting; the cap
+    held two more models after cycle 1 and the lab passes. No combination, no other second seeds.
 12. The cap was counted in measured CPU time (516 CPU-h); the gate was run before every sbatch,
     except the 10-minute collect job, for which I ran it right after.
 13. The budget limit in `tools/t434/budget.py` was not edited. The gate never refused.
