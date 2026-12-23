@@ -43,6 +43,7 @@ CH=$D/CHAIN.tsv
 LANES=$D/LANES.tsv
 NT=45
 EX=fc10713,fc10715,fc30601,fc30568,fc30605,fc30564,fc30654,fc30435,fc30562,fc30355,fc30570,fc30455,fc30659,fc30565,fc30613,fc30649,fc30238,fc30343,fc30308,fc30603,fc30567,fc30607,fc30556,fc30557,fc30213,fc20605,fc20616
+SWEEP=$KIT/slurm/t434/gz2_sweep.sh
 SB="sbatch --parsable --account=def-maxwl --gres=none --export=ALL --exclude=$EX"
 DRY=${DRY_RUN:-0}
 GATED=0
@@ -82,16 +83,30 @@ q() {
   local line="mkdir -p $(dirname "$logs") && ${e}$SB --open-mode=append --job-name=$name $a --cpus-per-task=$cpus --mem=$mem --time=$tl $dp --output=$out $cmd"
   if [ "$DRY" = 1 ]; then echo "DRY_$name"; echo "DRY +$cap: $line" >&2; return 0; fi
   [ "$GATED" = 1 ] || gate "$cap"
-  local id; id=$(ssh -o BatchMode=yes "$HOST" "$line" </dev/null 2>/dev/null | tail -1 | cut -d';' -f1)
-  local try
-  for try in 1 2 3; do   # a lost ssh answer: look for the name in the queue before any new sbatch
+  # a name that is queued but not in the ledger (a submitter stopped after sbatch answered) is adopted
+  if [ -z "${QSNAP:-}" ]; then
+    QSNAP=$(mktemp); ssh -o BatchMode=yes "$HOST" "squeue -u \$USER -h -o '%F %j'" </dev/null 2>/dev/null | sort -u > "$QSNAP"
+    [ -s "$QSNAP" ] || die "the queue did not answer; nothing submitted"
+  fi
+  local id ans try; id=$(awk -v k="$name" '$2 == k {print $1}' "$QSNAP" | head -1)
+  [ -z "$id" ] || echo "$name: adopted from the queue as $id" >&2
+  # one attempt at a time; while the cluster's job table is full (MaxJobCount), wait and try again
+  for try in $(seq 1 240); do
     [[ "$id" =~ ^[0-9]+$ ]] && break
+    ans=$(ssh -o BatchMode=yes "$HOST" "$line" </dev/null 2>&1 | tail -3)
+    id=$(echo "$ans" | tail -1 | cut -d';' -f1)
+    [[ "$id" =~ ^[0-9]+$ ]] && break
+    id=""
+    if echo "$ans" | grep -qiE "queue full|job queue|temporarily unable|try again|timed out|Resource temporarily"; then
+      echo "$name: try $try: $(echo "$ans" | tail -1 | cut -c1-120); waiting 30 s" >&2; sleep 30; continue
+    fi
+    # another answer, or none: look for the name in the queue before any new sbatch
     sleep 10
     id=$(ssh -o BatchMode=yes "$HOST" "squeue -u \$USER -h -n $name -o %F" </dev/null 2>/dev/null | sort -u | head -1)
     [[ "$id" =~ ^[0-9]+$ ]] && { echo "$name: found in the queue as $id after a lost answer" >&2; break; }
-    id=$(ssh -o BatchMode=yes "$HOST" "squeue -u \$USER -h -o %j" </dev/null 2>/dev/null | grep -c . || true)
-    [ "${id:-0}" -gt 0 ] || { id=""; continue; }   # the queue itself did not answer: no new sbatch
-    id=$(ssh -o BatchMode=yes "$HOST" "$line" </dev/null 2>/dev/null | tail -1 | cut -d';' -f1)
+    echo "$name: try $try: no job id: $(echo "$ans" | tail -1 | cut -c1-160)" >&2
+    echo "$ans" | grep -qiE "error|invalid|denied" && [ "$try" -ge 3 ] && break
+    id=""; sleep 20
   done
   [[ "$id" =~ ^[0-9]+$ ]] || die "sbatch gave no id for $name: '$id'"
   [ -f "$L" ] || printf 'name\tcluster\tjob_id\tarray\tcpus\ttime_limit\tcpu_h_cap\tsubmitted_utc\n' > "$L"
@@ -152,8 +167,12 @@ model() {  # model <variant> <seed> <lane>: trainings, cores, board (4). Prints 
   local RUN=$H/runs/${V}_trainonly/seed$k c1
   c1=$(q t434_g_core_${V}_s$k $NT 3 6:00:00 12000M "0-$((NT - 1))%8" "afterany:$trio_to" "$H/logs/core_${V}_s$k.out" "CORE_STRIDE=$STRIDE" "validation cores of $V seed $k, 45 tracks, whole genome" \
     "$KIT/slurm/t434/finalboard_job.sh core $KIT $RUN $T $H/cores $TABLES $EV")
-  C2=$(q t434_g_core_${V}_s${k}_p2 $NT 3 4:00:00 12000M "0-$((NT - 1))%8" "afterany:$c1" "$H/logs/core_${V}_s$k.out" "CORE_STRIDE=$STRIDE" "second pass of the cores of $V seed $k (adds only missing chromosomes)" \
-    "$KIT/slurm/t434/finalboard_job.sh core $KIT $RUN $T $H/cores $TABLES $EV")
+  # second pass: ONE sweeper job, the same body over the 45 ids in a loop (the cluster's job table
+  # was full on 2026-12-22 and every array task needs a slot at submit time). longctx and coreassay
+  # were queued before this and keep their second-pass arrays (names *_p2).
+  C2=$(jid t434_g_core_${V}_s${k}_p2)
+  [ -n "$C2" ] || C2=$(q t434_g_core_${V}_s${k}_sw 1 3 48:00:00 12000M - "afterany:$c1" "$H/logs/core_${V}_s$k.out" "CORE_STRIDE=$STRIDE" "second pass of the cores of $V seed $k as one sweeper job (adds only missing chromosomes)" \
+    "$SWEEP 0 $((NT - 1)) $KIT/slurm/t434/finalboard_job.sh core $KIT $RUN $T $H/cores $TABLES $EV")
   # board (4)
   local PS=$H/icc/pred_store/${V}_trainonly/seed$k prev i p p2 all="" dp m m2
   prev=$(lane_get "$lane")
@@ -161,10 +180,11 @@ model() {  # model <variant> <seed> <lane>: trainings, cores, board (4). Prints 
   for i in 0 1 2 3 4 5 6 7; do
     p=$(q t434_g_icc_${V}_s${k}_p$i 1 8 12:00:00 32000M - "$dp" "$H/logs/icc_${V}_s$k.out" "ONION_SHARD=$i/8 ONION_REQUIRE_DONE=1" "board 4 predictions of $V seed $k, shard $i of 8" \
       "$KIT/slurm/onion_eval/predict.sh $KIT $RUN $EV $PS")
-    p2=$(q t434_g_icc_${V}_s${k}_p${i}b 1 8 6:00:00 32000M - "afterany:$p" "$H/logs/icc_${V}_s$k.out" "ONION_SHARD=$i/8 ONION_REQUIRE_DONE=1" "second pass of shard $i (stores only missing requests)" \
-      "$KIT/slurm/onion_eval/predict.sh $KIT $RUN $EV $PS")
-    all="$all:$p:$p2"
+    all="$all:$p"
   done
+  p2=$(q t434_g_icc_${V}_s${k}_psw 1 8 24:00:00 32000M - "afterany$all" "$H/logs/icc_${V}_s$k.out" "SWEEP_VAR=ONION_SHARD SWEEP_SUFFIX=/8 ONION_REQUIRE_DONE=1" "second pass of the 8 shards of $V seed $k as one sweeper job (stores only missing requests)" \
+    "$SWEEP 0 7 $KIT/slurm/onion_eval/predict.sh $KIT $RUN $EV $PS")
+  all="$all:$p2"
   local menv="ONION_SCORE_PHASE=metrics ONION_PRED_STORE=$PS ONION_REFS_FROM=$BASELINES ONION_SCORE_WORKERS=16"
   local mcmd="$KIT/slurm/onion_eval/score.sh $KIT $EV $RUN/p256_sv run $RUN"
   m=$(q t434_g_icc_${V}_s${k}_metrics 1 20 4:00:00 80000M - "afterany${all}" "$H/logs/icc_${V}_s$k.out" "$menv" "board 4 scores of $V seed $k -> runs/${V}_trainonly/seed$k/p256_sv/scores.json; removes the store" "$mcmd")
@@ -199,9 +219,8 @@ variant() {  # variant <variant> <seeds csv>
   bl=$(q t434_g_blend_$V $NT 4 $bh:00:00 16000M "$arr" "afterany:$mn:$mn2${prevco:+:$prevco}" "$LG" "$fenv" "blend of every source of $V with the final ridge, model share $WEIGHT, mean-matched" "$bcmd")
   en=$(q t434_g_entries_$V $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "validation board of $V: recipe v2, model alone and blend, each seed and the seed mean" "$ecmd")
   co=$(q t434_g_collect_$V 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "board files of $V -> board/$V/BOARDS.tsv" "$ccmd")
-  bh=${C2_HOURS:-$bh}; eh=${C2_HOURS:-$eh}   # C2_HOURS: a shorter second chain (finished work is skipped)
-  bl=$(q t434_g_blend_${V}_c2 $NT 4 $bh:00:00 16000M "$arr" "afternotok:$co" "$LG" "$fenv" "second chain, only if the collect failed: blend (finished work is skipped)" "$bcmd")
-  en=$(q t434_g_entries_${V}_c2 $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "second chain: entries (a scored track is skipped)" "$ecmd")
+  bl=$(q t434_g_blend_${V}_c2 1 4 48:00:00 16000M - "afternotok:$co" "$LG" "$fenv" "second chain, only if the collect failed: blend as one sweeper job (finished work is skipped)" "$SWEEP 0 $((NT - 1)) $bcmd")
+  en=$(q t434_g_entries_${V}_c2 1 5 48:00:00 20000M - "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "second chain: entries as one sweeper job (a scored track is skipped)" "$SWEEP 0 $((NT - 1)) $ecmd")
   co=$(q t434_g_collect_${V}_c2 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "second chain: board files of $V" "$ccmd")
   lane_set board "$co"
 }
@@ -233,6 +252,7 @@ full() {
 extra3() {
   local V=$1 RN=${1}_trainonly B=$H/board/${1}_3seed S3=$H/cores3 d0 d1 k
   d0=$(jid t434_g_core_${V}_s0_p2); d1=$(jid t434_g_core_${V}_s1_p2)
+  [ -n "$d0" ] || d0=$(jid t434_g_core_${V}_s0_sw); [ -n "$d1" ] || d1=$(jid t434_g_core_${V}_s1_sw)
   [ -n "$d0" ] && [ -n "$d1" ] || die "$V: the cores of seeds 0 and 1 are not in the ledger"
   model "$V" 2 0
   local tails=":$C2:$d0:$d1" srcs=seed2,ens_arithmetic
@@ -251,8 +271,8 @@ extra3() {
   bl=$(q t434_g_blend3_$V $NT 4 $bh:00:00 16000M "$arr" "afterany:$mn:$mn2${prevco:+:$prevco}" "$LG" "$fenv" "blend of every source of the 3-seed store of $V with the final ridge, model share $WEIGHT" "$bcmd")
   en=$(q t434_g_entries3_$V $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "validation board of $V: recipe v2, model alone and blend, seed 2 and the 3-seed mean" "$ecmd")
   co=$(q t434_g_collect3_$V 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "board files of $V, seed 2 and 3-seed mean -> board/${V}_3seed/BOARDS.tsv" "$ccmd")
-  bl=$(q t434_g_blend3_${V}_c2 $NT 4 $bh:00:00 16000M "$arr" "afternotok:$co" "$LG" "$fenv" "second chain, only if the collect failed: blend" "$bcmd")
-  en=$(q t434_g_entries3_${V}_c2 $NT 5 $eh:00:00 20000M "$arr" "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "second chain: entries" "$ecmd")
+  bl=$(q t434_g_blend3_${V}_c2 1 4 48:00:00 16000M - "afternotok:$co" "$LG" "$fenv" "second chain, only if the collect failed: blend as one sweeper job" "$SWEEP 0 $((NT - 1)) $bcmd")
+  en=$(q t434_g_entries3_${V}_c2 1 5 48:00:00 20000M - "afterany:$bl" "$LG" "ENTRY_KEEP_RAW=0" "second chain: entries as one sweeper job" "$SWEEP 0 $((NT - 1)) $ecmd")
   co=$(q t434_g_collect3_${V}_c2 1 2 1:00:00 8000M - "afterany:$en" "$LG" "COLLECT_PACK=1" "second chain: board files of $V, 3 seeds" "$ccmd")
   lane_set board "$co"
 }
@@ -272,7 +292,7 @@ extra() {   # extra "<variant> ..."
 
 pack() {   # the last job: packs every core store into one tar per source, behind the board lane and every core job
   local prevco deps; prevco=$(lane_get board)
-  deps=$(awk -F'\t' 'NR>1 && $1 ~ /^t434_g_(core_.*_p2|collect.*_c2|mean.*_p2)$/{printf ":%s", $3}' "$L")
+  deps=$(awk -F'\t' 'NR>1 && $1 ~ /^t434_g_(core_.*_(p2|sw)|collect.*_c2|mean.*_p2)$/{printf ":%s", $3}' "$L")
   q t434_g_packcores 1 1 24:00:00 4000M - "afterany${deps}${prevco:+:$prevco}" "$H/logs/packcores.out" - "packs every core store (92 files a source) into one tar a source; removes a folder only after its tar verifies" \
     "$KIT/slurm/t434/gz2_pack_cores.sh $H/cores $H/cores3" >/dev/null
 }

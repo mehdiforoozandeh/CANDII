@@ -125,3 +125,10 @@ t434_g_collect_coreassay	12625943	afterany:12625939	board files of coreassay -> 
 t434_g_blend_coreassay_c2	12625955	afternotok:12625943	second chain, only if the collect failed: blend (finished work is skipped)
 t434_g_entries_coreassay_c2	12626775	afterany:12625955	second chain: entries (a scored track is skipped)
 t434_g_collect_coreassay_c2	12626789	afterany:12626775	second chain: board files of coreassay
+t434_g_tr_blindtask_to_s0	12626807		train blindtask trainonly seed 0
+t434_g_tr_blindtask_to_s0_r1	12626810	afternotok:12626807	resume 1 of blindtask trainonly seed 0, only if the first job failed
+t434_g_tr_blindtask_to_s0_r2	12626813	afternotok:12626810	resume 2 of blindtask trainonly seed 0, only if resume 1 failed
+t434_g_tr_blindtask_tv_s0	12626815		train blindtask trainval seed 0
+t434_g_tr_blindtask_tv_s0_r1	12626816	afternotok:12626815	resume 1 of blindtask trainval seed 0, only if the first job failed
+t434_g_tr_blindtask_tv_s0_r2	12626818	afternotok:12626816	resume 2 of blindtask trainval seed 0, only if resume 1 failed
+t434_g_core_blindtask_s0	12627264	afterany:12626807:12626810:12626813	validation cores of blindtask seed 0, 45 tracks, whole genome (row added by hand: the submitter was stopped after sbatch answered)
