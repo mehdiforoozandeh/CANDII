@@ -156,11 +156,11 @@ chain() {  # suffix core-time first-dependency
       "$JOB" multi 3 $NT "$PKIT/slurm/t434/core_job.sh" predict "$PKIT" "$HB/runs/$RUN/seed$s" blind all "$HB/targets.tsv" "$HB/cores" "$TB" "$EV" "$FREEZE" "$LOOK")
     cores="$cores:$id"
   done
-  local m b e
+  local m b e bt=6:00:00; [ -z "$sfx" ] || bt=${P2_TIME:-6:00:00}   # P2_TIME: blend and entry limit of the second pass
   m=$(q ${N}_mean$sfx - 2 4:00:00 8000M "afterany$cores" - "$BKIT/slurm/t434/core_job.sh" mean "$BKIT" "$HB/cores" "$RUN" "$SEEDS" blind arithmetic)
-  b=$(q ${N}_blend$sfx "0-$((G9 - 1))" 4 6:00:00 16000M "afterany:$m$ridge" "STEPS=blend LOOK=$LOOK KIT=$BKIT FUSED=$W/cores_late WEIGHT=$WEIGHT TABLES=$TABLES" \
+  b=$(q ${N}_blend$sfx "0-$((G9 - 1))" 4 "$bt" 16000M "afterany:$m$ridge" "STEPS=blend LOOK=$LOOK KIT=$BKIT FUSED=$W/cores_late WEIGHT=$WEIGHT TABLES=$TABLES" \
     "$JOB" multi 9 $NT "$BKIT/slurm/t434/fusion_job.sh" "$W/store_view" "$RECIPE_RUN" blind all "$W/targets.tsv")
-  e=$(q ${N}_entry$sfx "0-$((G3 - 1))" 5 6:00:00 20000M "afterany:$b" "LOOK=$LOOK AVGCTL=$AVGCTL" "$JOB" multi 3 $NT "$JOB" entry "$BKIT" "$W")
+  e=$(q ${N}_entry$sfx "0-$((G3 - 1))" 5 "$bt" 20000M "afterany:$b" "LOOK=$LOOK AVGCTL=$AVGCTL" "$JOB" multi 3 $NT "$JOB" entry "$BKIT" "$W")
   q ${N}_collect$sfx - 2 1:00:00 8000M "afterany:$e" "LOOK=$LOOK" "$JOB" collect "$BKIT" "$W"
 }
 G3=$(((NT + 2) / 3)); G9=$(((NT + 8) / 9))   # array tasks at 3 and at 9 targets per task (queue cap)
