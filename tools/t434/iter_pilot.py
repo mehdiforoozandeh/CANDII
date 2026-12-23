@@ -56,6 +56,24 @@ def nb_nll(n, mu, y):
     return float(C.nb_nll(n, mu, y))
 
 
+def coverage(n, mu, y, cap=200000):
+    """Calibration of the predicted negative binomial on at most `cap` bins (fixed draw): the
+    share of observed counts inside the central 90% and 50% predictive intervals, and the mean
+    randomised probability integral transform (0.5 when calibrated) with its variance (1/12)."""
+    from scipy.stats import nbinom
+    if y.size > cap:
+        i = np.random.default_rng(0).choice(y.size, cap, replace=False)
+        n, mu, y = n[i], mu[i], y[i]
+    n = np.clip(n, 1e-3, 1e4); mu = np.clip(mu, 1e-4, 1e6); p = n / (n + mu)
+    out = {}
+    for name, lo, hi in (("cov90", 0.05, 0.95), ("cov50", 0.25, 0.75)):
+        out[name] = float(((y >= nbinom.ppf(lo, n, p)) & (y <= nbinom.ppf(hi, n, p))).mean())
+    u = np.random.default_rng(1).random(y.size)
+    pit = nbinom.cdf(y - 1, n, p) + u * nbinom.pmf(y, n, p)
+    out["pit_mean"] = float(pit.mean()); out["pit_var"] = float(pit.var())
+    return out
+
+
 def corr(a, b):
     a, b = a - a.mean(), b - b.mean()
     d = float(np.sqrt((a * a).sum() * (b * b).sum()))
@@ -134,7 +152,8 @@ def main(argv=None) -> int:
                              "cell": row["cell"], "bins": int(y.size), "nll": nb_nll(n, mu, y),
                              "pearson": corr(mu, y), "pearson_log1p": corr(np.log1p(mu), np.log1p(y)),
                              "spearman": float(spearmanr(mu, y).statistic),
-                             "mse_log1p": float(((np.log1p(mu) - np.log1p(y)) ** 2).mean())})
+                             "mse_log1p": float(((np.log1p(mu) - np.log1p(y)) ** 2).mean()),
+                             **coverage(n, mu, y)})
             print(f"{run} {job['track']} {ji + 1}/{len(jobs)} {time.time() - t0:.0f} s", flush=True)
             summary = summarize(rows, specs)
             tmpf = out.with_suffix(".tmp")
