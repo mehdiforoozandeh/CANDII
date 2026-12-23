@@ -502,3 +502,4 @@ t434_i_tr_base2x_to_s0	12645078		train base2x trainonly seed 0
 t434_i_tr_base2x_to_s0_r1	12645079	afternotok:12645078	resume 1 of base2x trainonly seed 0, only if the first job failed
 t434_i_tr_base2x_to_s0_r2	12645080	afternotok:12645079	resume 2 of base2x trainonly seed 0, only if resume 1 failed
 t434_i_tr_base2x_tv_s0	12645084		train base2x trainval seed 0
+t434_i_tr_base2x_tv_s0_r1	12645086	afternotok:12645084	resume 1 of base2x trainval seed 0, only if the first job failed (row written by hand: the submitter lost the id)
