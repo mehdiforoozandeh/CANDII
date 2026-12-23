@@ -20,5 +20,5 @@ Written 2026-12-23 05:00 UTC, when DRAC access closed. Decisions: `.longrun/DECI
 ## Then (January work)
 1. ATAC-seq redo (214 units): new hg38 genome TSV, pilot, then queue (ruling 54). Inputs in `encode_redo/in/`.
 2. Merge on Fir: Globus Nibi -> Fir of stores and npz; combine manifests; `verify --merge`.
-3. PI approval: write D5 (Epi4D tracks -> store layout) and the ruling 32 metadata tables; then step S (store build) once on Fir, then CP7.
+3. Approved (PI ruling 55, 2026-12-23): write D5 (Epi4D tracks -> store layout) and the ruling 32 metadata tables; then step S (store build) once on Fir, then CP7.
 4. After the corpus: rulings 37, 48, 51; onion stays (live t434 data).
