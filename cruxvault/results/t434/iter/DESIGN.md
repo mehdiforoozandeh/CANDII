@@ -172,3 +172,17 @@ Draft arms, level at the round the arm is trained for (seed 0, seed 1; NLL then 
 | coarse draft, 1.6 kb | 2.223, 2.048 | 0.381, 0.444 | clearly worse |
 | latent scratchpad | 1.934, 1.954 | 0.352, 0.373 | best mean NLL of the self-conditioned arms (1.944); equal to the equal-compute bar (1.948), not above it |
 Reading: no draft arm beats the plain model given the same compute on this pilot. In the coarse arms the supervised draft loss was 2.6 times (400 bp) and 3.5 times (1.6 kb) the main loss at weight 1, so most of the gradient went to the draft; a weight near the inverse of that ratio is the first thing to change before these arms are judged.
+
+## 12. Rounds curves and calibration (Solar, seed 0; proxy of section 3.2)
+NLL at 1, 2, 3, 4, 6, 8 rounds (each round is one forward pass):
+| arm | 1 | 2 | 3 | 4 | 6 | 8 | change at round 2 (se) | change at round 3 (se) |
+|---|---|---|---|---|---|---|---|---|
+| rounds uniform on 1 to 4, gradient through the last round | 1.9704 | 1.9641 | 1.9644 | 1.9644 | 1.9644 | 1.9644 | -0.0063 (0.0028) | +0.0003 (0.0003) |
+| the same, gradient through the last 2 rounds | 1.9803 | 1.9729 | 1.9733 | 1.9732 | 1.9732 | 1.9732 | -0.0074 (0.0028) | +0.0003 (0.0002) |
+| always 4 rounds | 2.0184 | 1.9927 | 1.9946 | 1.9936 | 1.9938 | 1.9938 | -0.0257 (0.0087) | +0.0019 (0.0018) |
+| effort dial (29 of 45 targets when read) | 1.8193 | 1.8175 | 1.8176 | 1.8176 | 1.8176 | 1.8176 | -0.0018 (0.0031) | +0.0001 (0.0004) |
+| 3-step chain, draft weight 1 | 2.892 | 2.678 | 2.574 | 2.513 | 2.448 | 2.418 | -0.214 (0.014) | -0.104 (0.008) |
+Reading: training depth did not move the round at which the curve goes flat. Every output-recycling model reaches a fixed point at round 2. The 3-step chain keeps improving to 8 rounds and is far worse than the baseline at every round.
+Calibration (rounds uniform on 1 to 4): the central 90% interval holds 0.939 of the observed counts at round 1 and 0.940 at round 2; the 50% interval 0.696 and 0.698; the variance of the randomised PIT is 0.0793 and 0.0791 (0.0833 when calibrated). Round 2 does not change calibration.
+Queued when this was written (read with `curve.py` and `gain.py` in `solar:/project/compbio-lab/mfa76/t434_iter`): seed 1 of each rounds arm (`out/pB_c21_<arm>_s1.json`); the rounds curves and per-window stopping of the earlier checkpoints (`out/pR_c21_{sc,scnu,scfix,scdeep,sccoarse16,sccoarse64,sclat}.json`; the stopping rows are `k=4,stop=<tolerance>` with the mean rounds in the last column); coarse drafts with lower draft weights (`out/pB_c21_sccoarse16w{012,038}_s*.json`, `sccoarse64w{009,029}`); pilots trained on chr1 (`pB_c1_*`, held: `scontrol release` them when the node is free).
+Latent scratchpad on Fir (PI: "Keep both, raise limit", 2026-12-22): `sclat`, seeds 0 and 1, both twins, validation board and board (4) at round 1 and 2; cap 13,265 CPU-h. The 1.6 kb coarse-draft arm stays in the queue although its pilot is worse.

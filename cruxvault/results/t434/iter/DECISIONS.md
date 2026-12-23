@@ -47,3 +47,14 @@ Each row: the choice, the options, the reason. The builder subagent made all of 
 - Options: a separate model file per arm; a change of the loader for the assay-order arm.
 - Reason: one file keeps the arms comparable and the base model bit-exact (golden check 0 ULP, 12 tests pass). The assay-order arm needs supervised hidden anchors in the loader's masking; that could not be tested soundly tonight, so it is designed only (DESIGN.md section 7).
 - The pilots use my chr21 slices of version eic_v1_7_acc34of34, because the Globus copy of the complete dataset was still ACTIVE at about 02:00 UTC on 2026-12-23.
+
+## I19 (2026-12-22): draft set and latent scratchpad at full scale on Fir
+- Choice: `sccoarse16`, `scdeep`, `sccoarse64` (2 seeds, both twins, boards at round 1 and 2), `base2x` (1 seed) and later `sclat` (2 seeds, both twins). Training limits twice the 1 M chain for the supervised arms and for `base2x` (`TRSCALE=200`). Branch ledger 124,303 CPU-h.
+- Options and reason: the PI asked through the coordinator to queue the built and tested draft arms without waiting for the Solar numbers, then ("Keep both, raise limit") to keep the 1.6 kb arm and add the scratchpad. The compute limit was raised to 377,000 and then 391,000 by the PI (merged from `origin/exp/t434-final-recipe`).
+- Known weakness: the coarse arms on Fir use draft weight 1; in the pilots that made the draft loss 2.6 to 3.5 times the main loss.
+- One job id (`t434_i_tr_base2x_tv_s0_r1`, 12645086) was lost by the submitter because a module message on stderr followed the id; the row was written by hand and the submitter now reads the id from stdout only.
+- The kit was refreshed twice after jobs were queued. Before the second refresh I compared the new head code with the kit's version on 6 arms: training losses, gradient sums and outputs were bit-identical.
+
+## I20 (2026-12-22): rounds as effort; calibration numbers
+- Choice: options `sc_bptt`, `sc_dial`, a list for `sc_draft_pool`, and evaluation-only per-window stopping (`stop=`) in the self-conditioning head; coverage of the 90% and 50% intervals and the randomised PIT in the pilot eval. Solar only.
+- Reason: the PI named the number of rounds as a dimension to study. Result so far in DESIGN.md section 12.
