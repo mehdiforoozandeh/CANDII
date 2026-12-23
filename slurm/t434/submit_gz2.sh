@@ -270,9 +270,17 @@ extra() {   # extra "<variant> ..."
   echo "TRAINVAL$TV_TRIOS"
 }
 
+pack() {   # the last job: packs every core store into one tar per source, behind the board lane and every core job
+  local prevco deps; prevco=$(lane_get board)
+  deps=$(awk -F'\t' 'NR>1 && $1 ~ /^t434_g_(core_.*_p2|collect.*_c2|mean.*_p2)$/{printf ":%s", $3}' "$L")
+  q t434_g_packcores 1 1 24:00:00 4000M - "afterany${deps}${prevco:+:$prevco}" "$H/logs/packcores.out" - "packs every core store (92 files a source) into one tar a source; removes a folder only after its tar verifies" \
+    "$KIT/slurm/t434/gz2_pack_cores.sh $H/cores $H/cores3" >/dev/null
+}
+
 case "${1:-}" in
   kit) kit ;;
   guard) guard ;;
+  pack) pack ;;
   extra) extra "${2:?\"<variant> ...\"}" ;;
   full) full "${2:?\"<variant>:<seeds> ...\"}" ;;
   *) die "usage: submit_gz2.sh kit | guard | full \"<variant>:<seeds> ...\"" ;;
