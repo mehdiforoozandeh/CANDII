@@ -117,6 +117,7 @@ def main(argv=None) -> int:
                     with torch.no_grad():
                         if selfcond:
                             model.sc_eval_iters = int(spec["k"])
+                            model.sc_wide = typical if spec["wide"] else None
                             o = model(b)
                         else:
                             o = IT.FillIterator(model, spec, typical).to(device)(b)

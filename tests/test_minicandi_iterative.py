@@ -163,3 +163,17 @@ def test_load_run_env_hook(tables, tmp_path, monkeypatch):
     monkeypatch.setenv(IT.ENV, "k=1")
     again, _ = R.load_run(tmp_path / "r")
     assert not isinstance(again, IT.FillIterator)
+
+
+def test_selfcond_wide_requests_the_other_missing_assays(tables):
+    cfg = _small("iter/sc_trainonly.json", tables)
+    batch = _batch(tables, cfg)
+    torch.manual_seed(0)
+    m = _moved(R.build_model(cfg))
+    with torch.no_grad():
+        a = m(batch)
+        m.sc_wide = IT.typical_cout(tables)
+        m.sc_eval_iters = 3
+        b = m(batch)
+    assert torch.isfinite(b["mu"]).all() and float((a["mu"] - b["mu"]).abs().max()) > 0
+    assert batch["y_avail"].sum() < (~batch["x_avail"]).sum()      # the caller's batch is untouched

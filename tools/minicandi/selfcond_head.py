@@ -18,7 +18,10 @@ of r = 0, 1, 2, ...). The r passes run without gradient, each fed the one before
 fed pass r, carries the loss. The draw comes from a step counter and a salt that are buffers of the
 model (saved in ckpt.pt), so a resume continues the same sequence and no other random stream moves.
 Evaluation: `sc_eval_iters` passes (config, default 1); `MINICANDI_ITER="k=<K>"` overrides it at
-load (`iterative.wrap_from_env`). `sc_ctl_plain` (set by `ctl_plain=1` there): a second call on the
+load (`iterative.wrap_from_env`). `wide=1` there sets `sc_wide`: every
+evaluation pass also requests the other missing assays of the cell at their class-typical C', so
+the recycled channels carry them (in training every requested track is recycled, and a window
+requests several). `sc_ctl_plain` (set by `ctl_plain=1` there): a second call on the
 same windows that requests the control track is answered by one plain pass.
 
 Config keys: `sc_recycle_probs` (list, default [0.4, 0.3, 0.2, 0.1]), `sc_uncertainty` (bool,
@@ -57,6 +60,7 @@ class Model(MM.Model):
         if self.sc_eval_iters < 1:
             raise ValueError("sc_eval_iters must be >= 1")
         self.sc_ctl_plain = False
+        self.sc_wide = None      # [A, K_META] class-typical C' (iterative.typical_cout), or None
         self._sc_last_meta = None
         # built last, so every module of the base model keeps its draws under the same seed
         self.sc_in = nn.Linear(3, U.D_TRACK, bias=False)
@@ -79,7 +83,23 @@ class Model(MM.Model):
         f.append(torch.ones_like(core))
         return torch.stack(f, dim=-1) * y_avail[:, None, :, None].to(core.dtype)
 
+    def _widen(self, batch: dict) -> dict:
+        """The batch with every other missing assay requested at its class-typical C'."""
+        typ = self.sc_wide.to(batch["c_out"].device)
+        ok = torch.isfinite(typ).all(-1)
+        ok[CONTROL_INDEX] = False
+        y_avail = batch["y_avail"].bool()
+        fill = ~batch["x_avail"].bool() & ~y_avail & ok[None]
+        b = dict(batch)
+        b["y_avail"] = y_avail | fill
+        b["c_out"] = torch.where(fill[..., None], torch.nan_to_num(typ)[None].to(batch["c_out"].dtype),
+                                 batch["c_out"])
+        b["y_kind"] = torch.where(fill, torch.ones_like(batch["y_kind"]), batch["y_kind"])
+        return b
+
     def forward(self, batch: dict) -> dict:
+        if self.sc_wide is not None and not self.training:
+            batch = self._widen(batch)
         y_avail = batch["y_avail"].bool()
         if self.training:
             extra = self._draw()

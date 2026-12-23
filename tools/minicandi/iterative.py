@@ -25,6 +25,8 @@ Spec keys (comma separated; absent or k=1 = today's forward, the very same call)
          pass sees that prediction of the target as an input at the target's own C'. Default 0.
   fdepth log2 of the depth (reads) at which the fills are requested and presented, in place of
          the class-typical 50 M reads (0 = off). A shallow fill is weak evidence for the model.
+  wide   (self-conditioning models only) 1: every pass also requests the other missing assays
+         of the cell at their class-typical C', so the recycled channels carry them too
   seed   seed of the `sample` draws (default 0); the draw also depends on the batch position
   ctl_plain  1: a second call on the same windows (same `meta` object) that requests the control
          track is answered by the plain forward. tools/t434/core.py asks the predicted control that
@@ -55,7 +57,7 @@ from minicandi import contract as C  # noqa: E402
 
 ENV, ENV_TABLES = "MINICANDI_ITER", "MINICANDI_ITER_TABLES"
 DEFAULT = {"k": 1, "fill": "mean", "order": "all", "frac": 1.0, "self": 0, "seed": 0,
-           "ctl_plain": 0, "fdepth": 0.0}
+           "ctl_plain": 0, "fdepth": 0.0, "wide": 0}
 FILLS, ORDERS = ("mean", "sample"), ("all", "conf")
 
 
@@ -226,6 +228,11 @@ def wrap_from_env(model: torch.nn.Module, config: dict) -> torch.nn.Module:
     if hasattr(model, "sc_in"):
         model.sc_eval_iters = int(spec["k"])
         model.sc_ctl_plain = bool(spec["ctl_plain"])
+        if spec["wide"]:
+            tables = os.environ.get(ENV_TABLES, "").strip()
+            if not tables:
+                raise ValueError(f"{ENV} wide=1: {ENV_TABLES} must name the tables directory")
+            model.sc_wide = typical_cout(tables)
         print(f"iterative: self-conditioning model, {spec['k']} passes", flush=True)
         return model
     if spec["k"] <= 1:
