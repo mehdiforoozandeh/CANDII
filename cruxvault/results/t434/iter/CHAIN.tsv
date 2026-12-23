@@ -503,3 +503,9 @@ t434_i_tr_base2x_to_s0_r1	12645079	afternotok:12645078	resume 1 of base2x traino
 t434_i_tr_base2x_to_s0_r2	12645080	afternotok:12645079	resume 2 of base2x trainonly seed 0, only if resume 1 failed
 t434_i_tr_base2x_tv_s0	12645084		train base2x trainval seed 0
 t434_i_tr_base2x_tv_s0_r1	12645086	afternotok:12645084	resume 1 of base2x trainval seed 0, only if the first job failed (row written by hand: the submitter lost the id)
+t434_i_tr_base2x_tv_s0_r2	12645189	afternotok:12645086	resume 2 of base2x trainval seed 0, only if resume 1 failed
+t434_i_corec_base2x_k1_s0	12645204	afterany:12645078:12645079:12645080	validation cores of base2x_k1 seed 0, 45 tracks in 9 chunks of 5, whole genome, K = 1
+t434_i_coresw_base2x_k1_s0	12645208	afterany:12645204	second pass of the cores of base2x_k1 seed 0: one job over the 45 tracks (adds only missing chromosomes)
+t434_i_blendsw_base2x_k1	12645219	afterany:12645208:12644459	blend of every source of base2x_k1 with the final ridge, model share 0.25, mean-matched; one job over the 45 tracks
+t434_i_entriessw_base2x_k1	12645220	afterany:12645219	validation board of base2x_k1: recipe v2, model alone and blend, every source; one job over the 45 tracks
+t434_i_collect2_base2x_k1	12645221	afterany:12645220	board files of base2x_k1 -> board/base2x_k1/BOARDS.tsv

@@ -125,3 +125,34 @@ Reading (2026-12-22, one seed per new size):
 - The pass-2 gain does not grow with size in this pilot. The baseline does not improve with size either at this training length, so the pilot is too short to answer the size question; the Fir pair (section 6) is the test.
 Still running on Solar when this was written: seed 1 of each size, the draft arms of section 7, and pilots trained on chr1 (`pB_c1_*.json`, held behind the others; release with `scontrol release <id>` if still held). Read any of them with:
 `ssh solar '/project/compbio-lab/mfa76/envs/t412/bin/python /project/compbio-lab/mfa76/t434_iter/gain.py /project/compbio-lab/mfa76/t434_iter/out/pB_c21_<arm>_s*.json'`
+
+## 9. Draft arms on Fir, and full-scale work on Solar during the outage
+### 9.1 Queued on Fir on 2026-12-22 (PI: budget raised to 377,000 CPU-h)
+Without waiting for the Solar numbers, by the PI's instruction: coarse draft at 400 bp (`sccoarse16`), deep supervision of both rounds (`scdeep`), coarse draft at 1.6 kb (`sccoarse64`), each with seeds 0 and 1, both twins, validation board and board (4) at round 1 and 2; and the plain model with twice the training windows (`base2x`, seed 0, round 1) as the equal-compute control. Training limits are twice the 1 M chain (48 h per job of the trio), inference limits are unchanged. Results under the folders of section 2 with these names. These models are trained with exactly 2 rounds, so round 1 alone is outside their training; round 2 is the number to read, against `base2x_k1`.
+Every queued self-conditioned and draft model can be scored at more rounds in January from its saved checkpoint, at no training cost: `MINICANDI_ITER=k=<rounds>,ctl_plain=1` on the scoring jobs (`submit_iter.sh` does it per K).
+
+### 9.2 A full-scale training on Solar (PI yes, 2026-12-22, under conditions)
+Conditions from the PI through the coordinator: only for a form that a pilot shows above the paired noise against the equal-compute baseline; at most 2 GPU jobs of ours at a time on the lab node (1 if Max's jobs wait behind ours); exact resume; a DONE file; time limits from a measured step time; dependencies; no internet.
+- Data: the complete copy `solar:/project/compbio-lab/mfa76/eic/eic_v1_7_acc34of34` (`root/<absolute Fir path>`, tables in `tables_solar`; the table hash differs from Fir's because the paths were rewritten). Links made for the loader: `t434_iter/pt_full/tables/eic`, `t434_iter/pt_full/genome`, `t434_iter/root_full`.
+- Job: `slurm/t434/iter_pilot_train_solar.sh` with `ROOTN=root_full PT=pt_full CHROM=all DROP= EVALWIN=<n>`; `DROP=` (empty) keeps every config key, so the run is the full recipe. Account `compbio-lab`, one RTX 2080 Ti, 10 CPUs, 60 GB. The script asks 8 h (the debug partition); for a longer limit pass `--time` to sbatch (up to 3 days short partition, 7 days long partition).
+- Environment: `/project/compbio-lab/mfa76/envs/t412/bin/python` (torch 2.6.0+cu124), read-only.
+- Step time: the 1 M baseline took 374 s for 4,000 steps on chr21 slices (0.094 s per step); a full training is 20,000 steps, about 31 minutes at that rate, about 1 h for a supervised 2-round arm. The whole-genome rate from the complete copy on NFS is NOT measured yet: the smoke job `t434_i_pF_smoke` (200 steps, whole genome, full recipe) was queued for it; read `runs/smoke_full/seed9/log.jsonl` (`wall_seconds`) before sizing.
+- Resume and DONE: `train.py` writes `ckpt.pt` and `train_state.pt` and a `DONE` file (seen in every pilot run folder); a second submission of the same command on the same run folder resumes exactly (unit test `test_selfcond_resume_is_exact`, 8 arms). Chain a resume with `sbatch --dependency=afternotok:<id>`.
+- Validation board on Solar: the inputs it reads were incomplete in the copy. Pulled by Globus on 2026-12-22 (task 5d55b1f3-fe78-11f1-b526-0effe8d0743d, succeeded, 34.9 GB, checksum-verified): the control Average (`t434/final/avg_control_v17.h5`), the final ridge cores (`t434/final/board/cores_late/_ridge/base_mm_nd_trainonly/val`), the target list (`t434/final/board/targets.tsv`) and the board (4) baselines (`t434/final/icc/baselines`). Already present: tables, genome, evalset, both Average files, the track table.
+- NOT done: the board chain itself (`slurm/t434/finalboard_job.sh`, `fusion_job.sh`, `slurm/onion_eval/*`) has Fir paths and Fir modules and was never run on Solar. Until someone ports it, a full-scale Solar model is scored with the proxy (`tools/t434/iter_pilot.py`, any chromosomes, whole-genome targets) and its checkpoint is copied to Fir in January for the real boards. Board (4) may need more inputs than the baselines folder; that was not traced.
+- Blind boards cannot run on Solar (no blind data there).
+
+## 10. Rounds as effort (PI direction, 2026-12-22)
+PI: "the number of iterations ... for chain of thought this is the 'effort' and for iterative variants it is similar to number of steps in a diffusion model."
+The existing self-conditioning model draws 1 to 4 rounds per batch in training (probabilities 0.4, 0.3, 0.2, 0.1), gradient through the last round. Its curve at 1, 2, 4, 8 rounds (1 M, seed 0, 45 targets, NLL): 1.9658, 1.9611, 1.9613, 1.9613. The paired change is -0.0046 (0.0022) at round 2 and +0.0002 (0.0001) or less after it. The curve is flat after round 2; the model reaches a fixed point. Cost: one forward pass per round.
+Arms queued on Solar (1 M, 2 seeds, proxy of section 3.2, evaluated at 1, 2, 3, 4, 6, 8 rounds):
+| arm (config) | training | question |
+|---|---|---|
+| `scu4` | rounds uniform on 1 to 4, gradient through the last round | does a deeper draw move the flat point |
+| `scu4b2` | the same, gradient through the last 2 rounds | does the gradient through the feedback matter |
+| `scfix4` | always 4 rounds | the same, at fixed depth |
+| `scchain3` | supervised 1.6 kb draft, supervised 400 bp draft, then 25 bp | 3 steps of effort against the 2-step drafts |
+| `scdial` | rounds uniform on 1 to 4; the rounds left are an input on every pass | one model for every effort level; does its 1-round result lose against the plain model |
+Adaptive effort: evaluation only. `stop=<tolerance>` in the spec stops a window when its recycled prediction changes by less than the tolerance (mean absolute change of log1p) between two rounds; the eval records the mean rounds used. Queued for the existing checkpoints at tolerances 0.01, 0.03, 0.1 with at most 4 rounds.
+Files: `out/pR_c21_<arm>*.json`; read with `curve.py` in `t434_iter` (level, paired change against the first and the previous round count, coverage of the 90% and 50% intervals, variance of the randomised PIT against 1/12 = 0.0833, mean rounds).
+Equal-compute control: the plain model with twice the windows (`pB_c21_base2x_s*.json`) for 2-round supervised arms; for arms without gradient in the early rounds a training step costs about 1 + 0.35 (rounds - 1) baseline steps (laptop measure: a no-gradient pass is about a third of a training step).
