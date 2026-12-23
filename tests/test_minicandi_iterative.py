@@ -133,8 +133,9 @@ def test_selfcond_one_pass_is_the_plain_head_and_training_moves_the_new_map(tabl
     assert torch.isfinite(c["mu"]).all() and float((c["mu"] - a["mu"]).abs().max()) > 0
 
 
-def test_selfcond_resume_is_exact(tables, tmp_path):
-    cfg = _small("iter/sc_trainonly.json", tables, windows_seen=32, batch_size=4, param_budget=2.5e5,
+@pytest.mark.parametrize("name", ["sc", "scdeep", "sccoarse16", "sccoarse64", "sclat"])
+def test_selfcond_resume_is_exact(tables, tmp_path, name):
+    cfg = _small(f"iter/{name}_trainonly.json", tables, windows_seen=32, batch_size=4, param_budget=2.5e5,
                  average_input=False)
     straight = T.train(cfg, tables, 3, tmp_path / "a", log_every=1)
     part = T.train(cfg, tables, 3, tmp_path / "b", max_windows=16, log_every=1)

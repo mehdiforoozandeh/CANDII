@@ -40,7 +40,7 @@
  ],
  "sc_uncertainty": true,
  "sc_eval_iters": 1,
- "_t434_iter": "two rounds always; round 1 is supervised and read as 400 bp block means (coarse-to-fine draft); pilot arm, sc_trainonly.json otherwise",
+ "_t434_iter": "two rounds always; round 1 is supervised and read as 400 bp block means (coarse-to-fine draft); sc_trainonly.json otherwise",
  "sc_draft_sup": 1.0,
  "sc_draft_pool": 16
 }

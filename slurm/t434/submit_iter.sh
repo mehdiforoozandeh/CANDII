@@ -197,6 +197,8 @@ infer_one() {   # <label>:<spec>:<seeds>[:b4]
 
 # TSCALE (percent, default 100) scales the time limits of trainings, core chunks and board (4)
 # shards: a 4x model measured 1.27 times the step time of the 1x model (laptop CPU, L = 1024)
+# TRSCALE (percent, default TSCALE) scales the training limits only: a two-round supervised arm
+# and a twice-as-long baseline take about twice the training time, at the usual inference time
 ts() { echo $(( ($1 * ${TSCALE:-100} + 99) / 100 )); }
 
 train_one() {   # <variant>:<seeds>:<K csv>[:<K csv for board 4>]
@@ -210,9 +212,9 @@ train_one() {   # <variant>:<seeds>:<K csv>[:<K csv for board 4>]
       OUT=$H/runs/${V}_$long/seed$k
       [ "$DRY" = 1 ] || remote "mkdir -p $OUT"
       local cmd="$KIT/slurm/minicandi/train.sh $KIT $CFG/${V}_$long.json $TABLES $k $OUT cpu"
-      a=$(q t434_i_tr_${V}_${role}_s$k 1 12 $(ts 24):00:00 48000M - - "$OUT/train.out" "ONION_RETRY_OF=iter" "train $V $long seed $k" "$cmd")
-      b=$(q t434_i_tr_${V}_${role}_s${k}_r1 1 12 $(ts 24):00:00 48000M - "afternotok:$a" "$OUT/train.out" "ONION_RETRY_OF=iter" "resume 1 of $V $long seed $k, only if the first job failed" "$cmd")
-      c=$(q t434_i_tr_${V}_${role}_s${k}_r2 1 12 $(ts 24):00:00 48000M - "afternotok:$b" "$OUT/train.out" "ONION_RETRY_OF=iter" "resume 2 of $V $long seed $k, only if resume 1 failed" "$cmd")
+      a=$(q t434_i_tr_${V}_${role}_s$k 1 12 $(( (24 * ${TRSCALE:-${TSCALE:-100}} + 99) / 100 )):00:00 48000M - - "$OUT/train.out" "ONION_RETRY_OF=iter" "train $V $long seed $k" "$cmd")
+      b=$(q t434_i_tr_${V}_${role}_s${k}_r1 1 12 $(( (24 * ${TRSCALE:-${TSCALE:-100}} + 99) / 100 )):00:00 48000M - "afternotok:$a" "$OUT/train.out" "ONION_RETRY_OF=iter" "resume 1 of $V $long seed $k, only if the first job failed" "$cmd")
+      c=$(q t434_i_tr_${V}_${role}_s${k}_r2 1 12 $(( (24 * ${TRSCALE:-${TSCALE:-100}} + 99) / 100 )):00:00 48000M - "afternotok:$b" "$OUT/train.out" "ONION_RETRY_OF=iter" "resume 2 of $V $long seed $k, only if resume 1 failed" "$cmd")
       eval "trio_${role}$k=\"$a:$b:$c\""
     done
     tn=trio_tv$k; TV_TRIOS="$TV_TRIOS ${V}:s$k:${!tn}"
