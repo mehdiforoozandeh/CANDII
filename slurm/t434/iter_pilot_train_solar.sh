@@ -18,7 +18,7 @@ cd $D/code
 export PYTHONPATH=$D/code/src:$D/code/tools:$D/code PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2
 $PY -m tools.t434.iter_pilot_train --config $D/code/tools/minicandi/configs/t434/$CFG --tables $D/$PT/tables/eic \
   --seed $SEED --out $RUN --remap /scratch/mforooz=$R --drop train_halves,heldout_loss \
-  --set "{\"chroms\": [\"$CHROM\"], \"windows_seen\": $WIN}" --device cuda --workers 9 --holdout-from ${HOLD:-0}
+  --set "{\"chroms\": [\"$CHROM\"], \"windows_seen\": $WIN${PBUD:+, \"param_budget\": $PBUD}}" --device cuda --workers 9 --holdout-from ${HOLD:-0}
 echo "=== trained $(date)"
 export OMP_NUM_THREADS=8
 $PY -m tools.t434.iter_pilot --runs $RUN --tables $D/$PT/tables/eic --evalset $D/root/scratch/mforooz/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json \
