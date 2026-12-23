@@ -19,6 +19,8 @@ END=${END:-2027-01-06}
 S=/scratch/mforooz
 LOG=$S/epi4d_build/space_guard.log
 [ -e $HOME/epi4d_guard_STOP ] && { echo "STOP file: not resubmitting"; exit 0; }
+# a 7-day loop job (loop_job.sh) took over: the short self-resubmitting chain ends here
+if [ -z "${LOOP:-}" ] && squeue -u $USER -h -t RUNNING -n epi4d_space_guard -o %l | grep -q "^7-"; then echo "loop job running: chain ends"; exit 0; fi
 say() { echo "$(date -u +%FT%TZ) $CL $*" | tee -a $LOG; }
 
 # 1. measure: diskusage_report gives whole TiB and K files (the enforced numbers); on Nibi, from
@@ -84,6 +86,6 @@ if [ $kf -lt 950 ] && [ -s $S/epi4d_build/guard_held_t434.txt ]; then
 fi
 
 # 4. next run
-if [ "$(date -u +%F)" \< "$END" ]; then
+if [ -z "${LOOP:-}" ] && [ "$(date -u +%F)" \< "$END" ]; then
   sbatch --begin=now+1hour --export=ALL -o $S/epi4d_build/guard_%j.out $S/epi4d_build/space_guard.sh
 fi

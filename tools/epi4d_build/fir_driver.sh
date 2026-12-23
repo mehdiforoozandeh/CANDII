@@ -18,6 +18,8 @@ R=/scratch/mforooz/epi4d_build/encode
 END=${END:-2027-01-05}
 cd $R
 [ -e pool/STOP_DRIVER ] && { echo "STOP_DRIVER present: not resubmitting"; exit 0; }
+# a 7-day loop job (loop_job.sh) took over: the short self-resubmitting chain ends here
+if [ -z "${LOOP:-}" ] && squeue -u $USER -h -t RUNNING -n epi4d_enc_driver -o %l | grep -q "^7-"; then echo "loop job running: chain ends"; exit 0; fi
 module load StdEnv/2023 python/3.11.5 >/dev/null 2>&1
 K=$(ls -td $R/code/*/ | head -1); K=${K%/}
 echo "== $(date -u +%FT%TZ) kit $K"
@@ -109,7 +111,7 @@ if [ "$left" -gt 0 ] && { [ "$(date -u +%Y%m%d%H)" \< 2026122305 ] || [ ! "$(dat
   echo "fetch pool: $left units unclaimed; short $ns, long $nl before this run"
 fi
 cd $R
-if [ "$(date -u +%F)" \< "$END" ]; then
+if [ -z "${LOOP:-}" ] && [ "$(date -u +%F)" \< "$END" ]; then
   sbatch --begin=now+2hours $R/fir_driver.sh
 else
   echo "past $END: not resubmitting"
