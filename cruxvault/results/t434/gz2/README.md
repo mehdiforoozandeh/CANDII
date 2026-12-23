@@ -106,12 +106,20 @@ not only at 25 bp (report, conjecture 3).
 Nothing blind was registered or queued. `BLIND_COMMANDS.txt` holds the ready commands and the look
 names for the PI to register.
 
+## Second passes
+
+`longctx` and `coreassay` (seeds 0 and 1) have second-pass arrays, as the holiday chain. Every chain
+queued later has one sweeper job per second pass: the same job body over the task ids in a serial
+loop (`slurm/t434/gz2_sweep.sh`, DECISIONS G18). Reason: the cluster's job table was full that
+evening and every array task needs a slot at submit time. A sweeper's log lines start with
+`--- sweep`.
+
 ## Budget and files
 
-- CPU-h: see the last line of `JOBS.tsv` sums in the final report; the submitter refuses above
+- CPU-h: the sum of the `cpu_h_cap` column of `JOBS.tsv`; the submitter refuses above
   `GZ2_CAP` = 97,000 (coordinator, after the PI raised the limit to 260,000), and every submission
   passed `python -m tools.t434.budget gate`.
-- Files on Fir scratch (estimates from the holiday chain's counts): the kit is 1,129 entries.
+- Files on Fir scratch (estimates from the holiday chain's counts): the kit is 1,130 entries.
   Before the last job, 28 core stores of 92 files exist (2,576). Board (4) keeps at most one
   store (1,705 files) and the validation-board phase runs one variant at a time (about 1,100
   unpacked files). Worst case about 8,000 files if every collect succeeds, more if collects fail.
