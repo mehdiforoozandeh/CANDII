@@ -221,3 +221,51 @@ t434_g_collect_longctx_coarse	12629529	afterany:12629523	board files of longctx_
 t434_g_blend_longctx_coarse_c2	12629531	afternotok:12629529	second chain, only if the collect failed: blend as one sweeper job (finished work is skipped)
 t434_g_entries_longctx_coarse_c2	12629534	afterany:12629531	second chain: entries as one sweeper job (a scored track is skipped)
 t434_g_collect_longctx_coarse_c2	12629539	afterany:12629534	second chain: board files of longctx_coarse
+t434_g_tr_avgdrop_to_s0	12629558		train avgdrop trainonly seed 0
+t434_g_tr_avgdrop_to_s0_r1	12629627	afternotok:12629558	resume 1 of avgdrop trainonly seed 0, only if the first job failed
+t434_g_tr_avgdrop_to_s0_r2	12629639	afternotok:12629627	resume 2 of avgdrop trainonly seed 0, only if resume 1 failed
+t434_g_tr_avgdrop_tv_s0	12629650		train avgdrop trainval seed 0
+t434_g_tr_avgdrop_tv_s0_r1	12629703	afternotok:12629650	resume 1 of avgdrop trainval seed 0, only if the first job failed
+t434_g_tr_avgdrop_tv_s0_r2	12629716	afternotok:12629703	resume 2 of avgdrop trainval seed 0, only if resume 1 failed
+t434_g_core_avgdrop_s0	12629732	afterany:12629558:12629627:12629639	validation cores of avgdrop seed 0, 45 tracks, whole genome
+t434_g_core_avgdrop_s0_sw	12629737	afterany:12629732	second pass of the cores of avgdrop seed 0 as one sweeper job (adds only missing chromosomes)
+t434_g_icc_avgdrop_s0_p0	12629743	afterany:12629558:12629627:12629639:12628986	board 4 predictions of avgdrop seed 0, shard 0 of 8
+t434_g_icc_avgdrop_s0_p1	12629748	afterany:12629558:12629627:12629639:12628986	board 4 predictions of avgdrop seed 0, shard 1 of 8
+t434_g_icc_avgdrop_s0_p2	12629780	afterany:12629558:12629627:12629639:12628986	board 4 predictions of avgdrop seed 0, shard 2 of 8
+t434_g_icc_avgdrop_s0_p3	12629786	afterany:12629558:12629627:12629639:12628986	board 4 predictions of avgdrop seed 0, shard 3 of 8
+t434_g_icc_avgdrop_s0_p4	12629797	afterany:12629558:12629627:12629639:12628986	board 4 predictions of avgdrop seed 0, shard 4 of 8
+t434_g_icc_avgdrop_s0_p5	12629806	afterany:12629558:12629627:12629639:12628986	board 4 predictions of avgdrop seed 0, shard 5 of 8
+t434_g_icc_avgdrop_s0_p6	12629819	afterany:12629558:12629627:12629639:12628986	board 4 predictions of avgdrop seed 0, shard 6 of 8
+t434_g_icc_avgdrop_s0_p7	12629821	afterany:12629558:12629627:12629639:12628986	board 4 predictions of avgdrop seed 0, shard 7 of 8
+t434_g_icc_avgdrop_s0_psw	12629824	afterany:12629743:12629748:12629780:12629786:12629797:12629806:12629819:12629821	second pass of the 8 shards of avgdrop seed 0 as one sweeper job (stores only missing requests)
+t434_g_icc_avgdrop_s0_metrics	12629830	afterany:12629743:12629748:12629780:12629786:12629797:12629806:12629819:12629821:12629824	board 4 scores of avgdrop seed 0 -> runs/avgdrop_trainonly/seed0/p256_sv/scores.json; removes the store
+t434_g_icc_avgdrop_s0_metrics_p2	12629849	afternotok:12629830	second pass of the board 4 scores, only if the first failed
+t434_g_icc_avgdrop_s0_clean	12629854	afterany:12629830:12629849	removes the board 4 store of avgdrop seed 0 when scored, else packs it into one tar
+t434_g_tr_avgdrop_to_s1	12629857		train avgdrop trainonly seed 1
+t434_g_tr_avgdrop_to_s1_r1	12629863	afternotok:12629857	resume 1 of avgdrop trainonly seed 1, only if the first job failed
+t434_g_tr_avgdrop_to_s1_r2	12629865	afternotok:12629863	resume 2 of avgdrop trainonly seed 1, only if resume 1 failed
+t434_g_tr_avgdrop_tv_s1	12629872		train avgdrop trainval seed 1
+t434_g_tr_avgdrop_tv_s1_r1	12629874	afternotok:12629872	resume 1 of avgdrop trainval seed 1, only if the first job failed
+t434_g_tr_avgdrop_tv_s1_r2	12629879	afternotok:12629874	resume 2 of avgdrop trainval seed 1, only if resume 1 failed
+t434_g_core_avgdrop_s1	12629883	afterany:12629857:12629863:12629865	validation cores of avgdrop seed 1, 45 tracks, whole genome
+t434_g_core_avgdrop_s1_sw	12629889	afterany:12629883	second pass of the cores of avgdrop seed 1 as one sweeper job (adds only missing chromosomes)
+t434_g_icc_avgdrop_s1_p0	12629891	afterany:12629857:12629863:12629865:12629854	board 4 predictions of avgdrop seed 1, shard 0 of 8
+t434_g_icc_avgdrop_s1_p1	12629912	afterany:12629857:12629863:12629865:12629854	board 4 predictions of avgdrop seed 1, shard 1 of 8
+t434_g_icc_avgdrop_s1_p2	12629916	afterany:12629857:12629863:12629865:12629854	board 4 predictions of avgdrop seed 1, shard 2 of 8
+t434_g_icc_avgdrop_s1_p3	12629920	afterany:12629857:12629863:12629865:12629854	board 4 predictions of avgdrop seed 1, shard 3 of 8
+t434_g_icc_avgdrop_s1_p4	12630249	afterany:12629857:12629863:12629865:12629854	board 4 predictions of avgdrop seed 1, shard 4 of 8
+t434_g_icc_avgdrop_s1_p5	12630286	afterany:12629857:12629863:12629865:12629854	board 4 predictions of avgdrop seed 1, shard 5 of 8
+t434_g_icc_avgdrop_s1_p6	12630439	afterany:12629857:12629863:12629865:12629854	board 4 predictions of avgdrop seed 1, shard 6 of 8
+t434_g_icc_avgdrop_s1_p7	12630504	afterany:12629857:12629863:12629865:12629854	board 4 predictions of avgdrop seed 1, shard 7 of 8
+t434_g_icc_avgdrop_s1_psw	12630531	afterany:12629891:12629912:12629916:12629920:12630249:12630286:12630439:12630504	second pass of the 8 shards of avgdrop seed 1 as one sweeper job (stores only missing requests)
+t434_g_icc_avgdrop_s1_metrics	12630538	afterany:12629891:12629912:12629916:12629920:12630249:12630286:12630439:12630504:12630531	board 4 scores of avgdrop seed 1 -> runs/avgdrop_trainonly/seed1/p256_sv/scores.json; removes the store
+t434_g_icc_avgdrop_s1_metrics_p2	12630541	afternotok:12630538	second pass of the board 4 scores, only if the first failed
+t434_g_icc_avgdrop_s1_clean	12630544	afterany:12630538:12630541	removes the board 4 store of avgdrop seed 1 when scored, else packs it into one tar
+t434_g_mean_avgdrop	12630548	afterany:12629737:12629889	seed mean of the cores of avgdrop (seeds 0,1)
+t434_g_mean_avgdrop_p2	12630554	afternotok:12630548	second pass of the seed mean, only if the first failed
+t434_g_blend_avgdrop	12630556	afterany:12630548:12630554:12629539	blend of every source of avgdrop with the final ridge, model share 0.25, mean-matched
+t434_g_entries_avgdrop	12630557	afterany:12630556	validation board of avgdrop: recipe v2, model alone and blend, each seed and the seed mean
+t434_g_collect_avgdrop	12630560	afterany:12630557	board files of avgdrop -> board/avgdrop/BOARDS.tsv
+t434_g_blend_avgdrop_c2	12630566	afternotok:12630560	second chain, only if the collect failed: blend as one sweeper job (finished work is skipped)
+t434_g_entries_avgdrop_c2	12630569	afterany:12630566	second chain: entries as one sweeper job (a scored track is skipped)
+t434_g_collect_avgdrop_c2	12630572	afterany:12630569	second chain: board files of avgdrop
