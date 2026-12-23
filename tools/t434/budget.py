@@ -39,7 +39,7 @@ ALLOW_BLIND = os.environ.get("T434_BUDGET_ALLOW_BLIND") == "1"
 # unreachable cluster is charged its full reservations, the strict upper bound. Add an entry only
 # on a fresh PI ruling, and clear it the moment the cluster answers.
 BLIND_PROJECTION: dict[str, float] = {}
-LIMIT_CPU_H = 377000.0  # 2026-12-22: 320000 -> 377000, PI "Yes, raise it"; before: 2026-12-22: 260000 -> 320000, PI "i) yes"; before: 2026-12-22: 200000 -> 260000, PI "Yes, 260,000"; before: 2026-12-22: 130000 -> 200000, PI "yes to 200k cpu hours"; before: 2026-12-22: 100000 -> 130000, PI "yes to the 130k"; before: 2026-12-22: 34000 -> 100000 for the holiday outage, PI "100,000 (Recommended)"; before: 2026-12-22: 28000 -> 34000, PI "ii) yes"; before: 2026-12-20: 9000 -> 11000 -> 17000, then -> 28000 when the PI approved
+LIMIT_CPU_H = 391000.0  # 2026-12-22: 377000 -> 391000, PI "Keep both, raise limit"; before: 2026-12-22: 320000 -> 377000, PI "Yes, raise it"; before: 2026-12-22: 260000 -> 320000, PI "i) yes"; before: 2026-12-22: 200000 -> 260000, PI "Yes, 260,000"; before: 2026-12-22: 130000 -> 200000, PI "yes to 200k cpu hours"; before: 2026-12-22: 100000 -> 130000, PI "yes to the 130k"; before: 2026-12-22: 34000 -> 100000 for the holiday outage, PI "100,000 (Recommended)"; before: 2026-12-22: 28000 -> 34000, PI "ii) yes"; before: 2026-12-20: 9000 -> 11000 -> 17000, then -> 28000 when the PI approved
 # the four accessibility builds (9,048 reserved, ~5,255 estimated) needed to complete the dataset
 # pass and ordered the never-built experiment built regardless of cost. 7000 -> 9000 on
 # 2026-12-18 (D106). The 17000 follows from those two rulings, not from a separate headroom
