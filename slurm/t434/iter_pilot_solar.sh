@@ -16,5 +16,5 @@ cd $D/code
 export PYTHONPATH=$D/code/src:$D/code/tools:$D/code PYTHONUNBUFFERED=1 OMP_NUM_THREADS=8
 $PY -m tools.t434.iter_pilot --runs "$RUNS" --tables $D/pt/tables/eic --evalset $R/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json \
   --out "$OUT" --specs "$SPECS" --windows "$WIN" --chroms "$CHROMS" --targets-step "$STEP" \
-  --remap /scratch/mforooz=$R --from-frac ${FROM:-0}
+  --remap "${REMAP-/scratch/mforooz=$R}" --from-frac ${FROM:-0}   # REMAP= (empty) for runs trained on Solar
 echo "=== done $(date)"
