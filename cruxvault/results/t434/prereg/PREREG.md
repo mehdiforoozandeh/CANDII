@@ -317,3 +317,14 @@ a model. They are listed because each scored a blind board.
 - Recipe sha256: ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f (cruxvault/results/t434/recipe/recipe_v2.json)
 - Reference: our earlier entry t406_truthmatched_moesm2: 11 of 26 (all_published)
 - Reading rule: One score of this entry, never rescored with changed settings; reported either way. Measures: position of 26 under the organizers' ranking statistic (tools/t399/board_stats.py, scope all_published; scored_only also reported), mean combined rank, median gwcorr, median nMSE, median rank of mse1obs, median ranks of mse, mseprom, msegene, mseenh, mse1imp. Better than the reference means a position above 11 of 26.
+
+## 2026-12-23 look hol_longctx2048_moesm4
+
+<!-- look: hol_longctx2048_moesm4 -->
+
+- Registered (UTC): 2026-12-23T01:32:41Z
+- Board: eic.challenge moesm4 (MOESM4, normalized truth)
+- Entry: miniCANDI recipe v2 on the train+val model of entry 'longctx2048' (Fir /scratch/mforooz/t434/gz2/runs/longctx2048_trainval, seeds 0; complete EIC dataset, tables eic_v1_7_acc34of34), blind-Average run copies /scratch/mforooz/t434/holiday_blind/runs/longctx2048_blindavg/seed<k>, arithmetic core mean in count space, run-type tag cap (30 M ChIP-seq not paired-end, 60 M paired-end ChIP-seq, 50 M DNase-seq and ATAC-seq), mean-matched late blend with the neighbour-cell ridge at model share 0.25, no shrinkage, no ceiling, mixed control, 51 targets; blind tables eic_v1_7_acc34of34_blind_t434_cap50M (65c3dc36), blind evaluation set d7dc4355; processing corrected, raw track, no quantile normalization (moesm4_qn false)
+- Recipe sha256: ebd720fae7342c740f71b26ae45797b8f84a3f640d977495132c217461f3a81f (cruxvault/results/t434/recipe/recipe_v2.json)
+- Reference: our earlier entry t406_truthmatched_moesm4: 9 of 26 (all_published)
+- Reading rule: One score of this entry, never rescored with changed settings; reported either way. Measures: position of 26 under the organizers' ranking statistic (tools/t399/board_stats.py, scope all_published; scored_only also reported), mean combined rank, median gwcorr, median nMSE, median rank of mse1obs, median ranks of mse, mseprom, msegene, mseenh, mse1imp. Better than the reference means a position above 9 of 26.
