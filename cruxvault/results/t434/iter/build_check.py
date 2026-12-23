@@ -55,6 +55,12 @@ for name in sorted(p.name for p in (root / "iter").glob("*.json")):
         check_config_keys(full)
         cfg = small(full); check_config(cfg)
         torch.manual_seed(0); m = R.build_model(cfg)
+        if "selfcond" not in str(full.get("model_file", "")):      # a plain same-size control
+            m.train(); out = m(batch); loss = total_loss(out, batch, cfg)[0]; loss.backward()
+            check(f"{name}: plain model builds, one finite training step", bool(torch.isfinite(loss)), f"{sum(p.numel() for p in m.parameters())} parameters at the test size")
+            continue
+        sized = dict(base, param_budget=cfg["param_budget"])      # the plain model of the same size
+        torch.manual_seed(0); init_sd = {k: v.clone() for k, v in R.build_model(sized).state_dict().items()}
         sd0 = {k: v for k, v in m.state_dict().items() if not k.startswith("sc_")}
         same_init = all(torch.equal(v, init_sd[k]) for k, v in sd0.items()) and set(sd0) == set(init_sd)
         check(f"{name}: base modules start as the base model under the same seed", same_init)
@@ -69,7 +75,7 @@ for name in sorted(p.name for p in (root / "iter").glob("*.json")):
         check(f"{name}: sc_in receives gradient", float(m.sc_in.weight.abs().sum()) > 0)
         m.eval()
         with torch.no_grad(): o1 = m(batch)
-        plain = copy.deepcopy(base); torch.manual_seed(0); mp = R.build_model(plain).eval()
+        plain = copy.deepcopy(sized); torch.manual_seed(0); mp = R.build_model(plain).eval()
         mp.load_state_dict({k: v for k, v in m.state_dict().items() if not k.startswith("sc_")})
         with torch.no_grad(): op = mp(batch)
         check(f"{name}: K=1 equals the plain mm_head forward with the same weights (bit-exact)", all(torch.equal(o1[k], op[k]) for k in ("mu", "n", "core", "n_core")))
