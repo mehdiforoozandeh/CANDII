@@ -8,8 +8,8 @@ own imputation, correction and calibration board. Meanwhile, on Solar (stays rea
 explore trained intermediate drafts, the PI's chain-of-thought analogy (G52, D323).
 
 ## Fixed facts
-Branch exp/t434-final-recipe (PR 88; the PI merges). Compute limit 377,000 CPU-h, GPUs
-allowed (D329, PI); raises PI only; about 376,000 reserved. miniCANDI has about 1 M
+Branch exp/t434-final-recipe (PR 88; the PI merges). Compute limit 391,000 CPU-h, GPUs
+allowed (D329, PI); raises PI only; about 389,300 reserved. miniCANDI has about 1 M
 parameters (param_budget 1000000.0), NOT 2.35 M. The only dataset version to use:
 eic_v1_7_acc34of34 (hash 00b1d61e...); Fir /scratch/mforooz/t434_rebuild_v2/tables/...;
 Solar /project/compbio-lab/mfa76/eic/eic_v1_7_acc34of34 (tables_solar; verification was
