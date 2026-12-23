@@ -345,3 +345,31 @@ t434_g_collect3_longctx	12631625	afterany:12631623	board files of longctx, seed 
 t434_g_blend3_longctx_c2	12631626	afternotok:12631625	second chain, only if the collect failed: blend as one sweeper job
 t434_g_entries3_longctx_c2	12631628	afterany:12631626	second chain: entries as one sweeper job
 t434_g_collect3_longctx_c2	12631630	afterany:12631628	second chain: board files of longctx, 3 seeds
+t434_g_tr_coreassay_to_s2	12631648		train coreassay trainonly seed 2
+t434_g_tr_coreassay_to_s2_r1	12631650	afternotok:12631648	resume 1 of coreassay trainonly seed 2, only if the first job failed
+t434_g_tr_coreassay_to_s2_r2	12631652	afternotok:12631650	resume 2 of coreassay trainonly seed 2, only if resume 1 failed
+t434_g_tr_coreassay_tv_s2	12631654		train coreassay trainval seed 2
+t434_g_tr_coreassay_tv_s2_r1	12631655	afternotok:12631654	resume 1 of coreassay trainval seed 2, only if the first job failed
+t434_g_tr_coreassay_tv_s2_r2	12631657	afternotok:12631655	resume 2 of coreassay trainval seed 2, only if resume 1 failed
+t434_g_core_coreassay_s2	12631659	afterany:12631648:12631650:12631652	validation cores of coreassay seed 2, 45 tracks, whole genome
+t434_g_core_coreassay_s2_sw	12631661	afterany:12631659	second pass of the cores of coreassay seed 2 as one sweeper job (adds only missing chromosomes)
+t434_g_icc_coreassay_s2_p0	12631662	afterany:12631648:12631650:12631652:12631618	board 4 predictions of coreassay seed 2, shard 0 of 8
+t434_g_icc_coreassay_s2_p1	12631664	afterany:12631648:12631650:12631652:12631618	board 4 predictions of coreassay seed 2, shard 1 of 8
+t434_g_icc_coreassay_s2_p2	12631676	afterany:12631648:12631650:12631652:12631618	board 4 predictions of coreassay seed 2, shard 2 of 8
+t434_g_icc_coreassay_s2_p3	12631681	afterany:12631648:12631650:12631652:12631618	board 4 predictions of coreassay seed 2, shard 3 of 8
+t434_g_icc_coreassay_s2_p4	12631686	afterany:12631648:12631650:12631652:12631618	board 4 predictions of coreassay seed 2, shard 4 of 8
+t434_g_icc_coreassay_s2_p5	12631689	afterany:12631648:12631650:12631652:12631618	board 4 predictions of coreassay seed 2, shard 5 of 8
+t434_g_icc_coreassay_s2_p6	12631692	afterany:12631648:12631650:12631652:12631618	board 4 predictions of coreassay seed 2, shard 6 of 8
+t434_g_icc_coreassay_s2_p7	12631751	afterany:12631648:12631650:12631652:12631618	board 4 predictions of coreassay seed 2, shard 7 of 8
+t434_g_icc_coreassay_s2_psw	12631786	afterany:12631662:12631664:12631676:12631681:12631686:12631689:12631692:12631751	second pass of the 8 shards of coreassay seed 2 as one sweeper job (stores only missing requests)
+t434_g_icc_coreassay_s2_metrics	12631892	afterany:12631662:12631664:12631676:12631681:12631686:12631689:12631692:12631751:12631786	board 4 scores of coreassay seed 2 -> runs/coreassay_trainonly/seed2/p256_sv/scores.json; removes the store
+t434_g_icc_coreassay_s2_metrics_p2	12631910	afternotok:12631892	second pass of the board 4 scores, only if the first failed
+t434_g_icc_coreassay_s2_clean	12631991	afterany:12631892:12631910	removes the board 4 store of coreassay seed 2 when scored, else packs it into one tar
+t434_g_mean3_coreassay	12631993	afterany:12631661:12625624:12625855	3-seed mean of the cores of coreassay (seeds 0,1,2)
+t434_g_mean3_coreassay_p2	12631998	afternotok:12631993	second pass of the 3-seed mean, only if the first failed
+t434_g_blend3_coreassay	12632009	afterany:12631993:12631998:12631630	blend of every source of the 3-seed store of coreassay with the final ridge, model share 0.25
+t434_g_entries3_coreassay	12632138	afterany:12632009	validation board of coreassay: recipe v2, model alone and blend, seed 2 and the 3-seed mean
+t434_g_collect3_coreassay	12632140	afterany:12632138	board files of coreassay, seed 2 and 3-seed mean -> board/coreassay_3seed/BOARDS.tsv
+t434_g_blend3_coreassay_c2	12632148	afternotok:12632140	second chain, only if the collect failed: blend as one sweeper job
+t434_g_entries3_coreassay_c2	12632149	afterany:12632148	second chain: entries as one sweeper job
+t434_g_collect3_coreassay_c2	12632152	afterany:12632149	second chain: board files of coreassay, 3 seeds
