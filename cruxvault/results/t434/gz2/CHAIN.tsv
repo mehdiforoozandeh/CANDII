@@ -63,3 +63,63 @@ t434_g_collect_longctx	12625314	afterany:12625313	board files of longctx -> boar
 t434_g_blend_longctx_c2	12625315	afternotok:12625314	second chain, only if the collect failed: blend (finished work is skipped)
 t434_g_entries_longctx_c2	12625316	afterany:12625315	second chain: entries (a scored track is skipped)
 t434_g_collect_longctx_c2	12625318	afterany:12625316	second chain: board files of longctx
+t434_g_tr_coreassay_to_s0	12625354		train coreassay trainonly seed 0
+t434_g_tr_coreassay_to_s0_r1	12625357	afternotok:12625354	resume 1 of coreassay trainonly seed 0, only if the first job failed
+t434_g_tr_coreassay_to_s0_r2	12625360	afternotok:12625357	resume 2 of coreassay trainonly seed 0, only if resume 1 failed
+t434_g_tr_coreassay_tv_s0	12625593		train coreassay trainval seed 0
+t434_g_tr_coreassay_tv_s0_r1	12625600	afternotok:12625593	resume 1 of coreassay trainval seed 0, only if the first job failed
+t434_g_tr_coreassay_tv_s0_r2	12625603	afternotok:12625600	resume 2 of coreassay trainval seed 0, only if resume 1 failed
+t434_g_core_coreassay_s0	12625619	afterany:12625354:12625357:12625360	validation cores of coreassay seed 0, 45 tracks, whole genome
+t434_g_core_coreassay_s0_p2	12625624	afterany:12625619	second pass of the cores of coreassay seed 0 (adds only missing chromosomes)
+t434_g_icc_coreassay_s0_p0	12625629	afterany:12625354:12625357:12625360:12625298	board 4 predictions of coreassay seed 0, shard 0 of 8
+t434_g_icc_coreassay_s0_p0b	12625633	afterany:12625629	second pass of shard 0 (stores only missing requests)
+t434_g_icc_coreassay_s0_p1	12625653	afterany:12625354:12625357:12625360:12625298	board 4 predictions of coreassay seed 0, shard 1 of 8
+t434_g_icc_coreassay_s0_p1b	12625665	afterany:12625653	second pass of shard 1 (stores only missing requests)
+t434_g_icc_coreassay_s0_p2	12625667	afterany:12625354:12625357:12625360:12625298	board 4 predictions of coreassay seed 0, shard 2 of 8
+t434_g_icc_coreassay_s0_p2b	12625668	afterany:12625667	second pass of shard 2 (stores only missing requests)
+t434_g_icc_coreassay_s0_p3	12625699	afterany:12625354:12625357:12625360:12625298	board 4 predictions of coreassay seed 0, shard 3 of 8
+t434_g_icc_coreassay_s0_p3b	12625709	afterany:12625699	second pass of shard 3 (stores only missing requests)
+t434_g_icc_coreassay_s0_p4	12625710	afterany:12625354:12625357:12625360:12625298	board 4 predictions of coreassay seed 0, shard 4 of 8
+t434_g_icc_coreassay_s0_p4b	12625712	afterany:12625710	second pass of shard 4 (stores only missing requests)
+t434_g_icc_coreassay_s0_p5	12625723	afterany:12625354:12625357:12625360:12625298	board 4 predictions of coreassay seed 0, shard 5 of 8
+t434_g_icc_coreassay_s0_p5b	12625780	afterany:12625723	second pass of shard 5 (stores only missing requests)
+t434_g_icc_coreassay_s0_p6	12625782	afterany:12625354:12625357:12625360:12625298	board 4 predictions of coreassay seed 0, shard 6 of 8
+t434_g_icc_coreassay_s0_p6b	12625798	afterany:12625782	second pass of shard 6 (stores only missing requests)
+t434_g_icc_coreassay_s0_p7	12625806	afterany:12625354:12625357:12625360:12625298	board 4 predictions of coreassay seed 0, shard 7 of 8
+t434_g_icc_coreassay_s0_p7b	12625807	afterany:12625806	second pass of shard 7 (stores only missing requests)
+t434_g_icc_coreassay_s0_metrics	12625808	afterany:12625629:12625633:12625653:12625665:12625667:12625668:12625699:12625709:12625710:12625712:12625723:12625780:12625782:12625798:12625806:12625807	board 4 scores of coreassay seed 0 -> runs/coreassay_trainonly/seed0/p256_sv/scores.json; removes the store
+t434_g_icc_coreassay_s0_metrics_p2	12625810	afternotok:12625808	second pass of the board 4 scores, only if the first failed
+t434_g_icc_coreassay_s0_clean	12625811	afterany:12625808:12625810	removes the board 4 store of coreassay seed 0 when scored, else packs it into one tar
+t434_g_tr_coreassay_to_s1	12625812		train coreassay trainonly seed 1
+t434_g_tr_coreassay_to_s1_r1	12625813	afternotok:12625812	resume 1 of coreassay trainonly seed 1, only if the first job failed
+t434_g_tr_coreassay_to_s1_r2	12625814	afternotok:12625813	resume 2 of coreassay trainonly seed 1, only if resume 1 failed
+t434_g_tr_coreassay_tv_s1	12625825		train coreassay trainval seed 1
+t434_g_tr_coreassay_tv_s1_r1	12625827	afternotok:12625825	resume 1 of coreassay trainval seed 1, only if the first job failed
+t434_g_tr_coreassay_tv_s1_r2	12625844	afternotok:12625827	resume 2 of coreassay trainval seed 1, only if resume 1 failed
+t434_g_core_coreassay_s1	12625854	afterany:12625812:12625813:12625814	validation cores of coreassay seed 1, 45 tracks, whole genome
+t434_g_core_coreassay_s1_p2	12625855	afterany:12625854	second pass of the cores of coreassay seed 1 (adds only missing chromosomes)
+t434_g_icc_coreassay_s1_p0	12625856	afterany:12625812:12625813:12625814:12625811	board 4 predictions of coreassay seed 1, shard 0 of 8
+t434_g_icc_coreassay_s1_p0b	12625857	afterany:12625856	second pass of shard 0 (stores only missing requests)
+t434_g_icc_coreassay_s1_p1	12625862	afterany:12625812:12625813:12625814:12625811	board 4 predictions of coreassay seed 1, shard 1 of 8
+t434_g_icc_coreassay_s1_p1b	12625868	afterany:12625862	second pass of shard 1 (stores only missing requests)
+t434_g_icc_coreassay_s1_p2	12625870	afterany:12625812:12625813:12625814:12625811	board 4 predictions of coreassay seed 1, shard 2 of 8
+t434_g_icc_coreassay_s1_p2b	12625873	afterany:12625870	second pass of shard 2 (stores only missing requests)
+t434_g_icc_coreassay_s1_p3	12625875	afterany:12625812:12625813:12625814:12625811	board 4 predictions of coreassay seed 1, shard 3 of 8
+t434_g_icc_coreassay_s1_p3b	12625879	afterany:12625875	second pass of shard 3 (stores only missing requests)
+t434_g_icc_coreassay_s1_p4	12625887	afterany:12625812:12625813:12625814:12625811	board 4 predictions of coreassay seed 1, shard 4 of 8
+t434_g_icc_coreassay_s1_p4b	12625890	afterany:12625887	second pass of shard 4 (stores only missing requests)
+t434_g_icc_coreassay_s1_p5	12625891	afterany:12625812:12625813:12625814:12625811	board 4 predictions of coreassay seed 1, shard 5 of 8
+t434_g_icc_coreassay_s1_p5b	12625894	afterany:12625891	second pass of shard 5 (stores only missing requests)
+t434_g_icc_coreassay_s1_p6	12625896	afterany:12625812:12625813:12625814:12625811	board 4 predictions of coreassay seed 1, shard 6 of 8
+t434_g_icc_coreassay_s1_p6b	12625899	afterany:12625896	second pass of shard 6 (stores only missing requests)
+t434_g_icc_coreassay_s1_p7	12625901	afterany:12625812:12625813:12625814:12625811	board 4 predictions of coreassay seed 1, shard 7 of 8
+t434_g_icc_coreassay_s1_p7b	12625904	afterany:12625901	second pass of shard 7 (stores only missing requests)
+t434_g_icc_coreassay_s1_metrics	12625906	afterany:12625856:12625857:12625862:12625868:12625870:12625873:12625875:12625879:12625887:12625890:12625891:12625894:12625896:12625899:12625901:12625904	board 4 scores of coreassay seed 1 -> runs/coreassay_trainonly/seed1/p256_sv/scores.json; removes the store
+t434_g_icc_coreassay_s1_metrics_p2	12625908	afternotok:12625906	second pass of the board 4 scores, only if the first failed
+t434_g_icc_coreassay_s1_clean	12625929	afterany:12625906:12625908	removes the board 4 store of coreassay seed 1 when scored, else packs it into one tar
+t434_g_mean_coreassay	12625933	afterany:12625624:12625855	seed mean of the cores of coreassay (seeds 0,1)
+t434_g_mean_coreassay_p2	12625935	afternotok:12625933	second pass of the seed mean, only if the first failed
+t434_g_blend_coreassay	12625937	afterany:12625933:12625935:12625318	blend of every source of coreassay with the final ridge, model share 0.25, mean-matched
+t434_g_entries_coreassay	12625939	afterany:12625937	validation board of coreassay: recipe v2, model alone and blend, each seed and the seed mean
+t434_g_collect_coreassay	12625943	afterany:12625939	board files of coreassay -> board/coreassay/BOARDS.tsv
+t434_g_blend_coreassay_c2	12625955	afternotok:12625943	second chain, only if the collect failed: blend (finished work is skipped)
