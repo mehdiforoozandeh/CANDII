@@ -14,7 +14,7 @@ PY=/project/compbio-lab/mfa76/envs/t412/bin/python
 echo "=== $(hostname) $(date) job ${SLURM_JOB_ID:-local}"; nvidia-smi -L || true
 cd $D/code
 export PYTHONPATH=$D/code/src:$D/code/tools:$D/code PYTHONUNBUFFERED=1 OMP_NUM_THREADS=8
-$PY -m tools.t434.iter_pilot --runs "$RUNS" --tables $D/tables --evalset $R/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json \
+$PY -m tools.t434.iter_pilot --runs "$RUNS" --tables $D/pt/tables/eic --evalset $R/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json \
   --out "$OUT" --specs "$SPECS" --windows "$WIN" --chroms "$CHROMS" --targets-step "$STEP" \
   --remap /scratch/mforooz=$R
 echo "=== done $(date)"
