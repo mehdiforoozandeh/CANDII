@@ -8,7 +8,7 @@ variant (PI, D302). The four boards (PI wording, D296): (1) the challenge's vali
 
 ## Where
 Branch exp/t434-final-recipe (PR 88, the PI merges). Holiday code on exp/t434-holiday.
-Compute limit 260,000 CPU-h, GPUs allowed (D319, PI); raises PI only. Fir and Nibi are unreachable from
+Compute limit 320,000 CPU-h, GPUs allowed (D326, PI); raises PI only. Fir and Nibi are unreachable from
 2026-12-23 to about the end of 2027-01-05; queued jobs run. NOTHING can be fixed in that time.
 DO NOT TOUCH the six final trainings (PI). Collision rules with the other session: D309.
 
@@ -62,5 +62,5 @@ resubmit a name already in a JOBS.tsv. Fair share on Fir is near zero. The MOESM
 arrived empty once after the Globus move; confirm it is filled before trusting a blind score.
 
 ## Budget
-Limit 260,000; committed about 34,500 before the variants; 96,138 with the four variants and
+Limit 320,000; committed about 34,500 before the variants; 96,138 with the four variants and
 the final recipe's blind chain (builder's read, 2026-12-22).
