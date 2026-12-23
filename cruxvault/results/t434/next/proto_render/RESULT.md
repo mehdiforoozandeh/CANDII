@@ -249,13 +249,113 @@ All made on 2026-12-22 by the agent; the PI can reverse any of them.
   `rows_expo.tsv`, `refs.tsv`, `libs/`, `JOBS.tsv`.
 - Fir, 531 files, 30 GB: `/scratch/mforooz/t434/proto/render/`.
 
+## 11. Follow-up (2026-12-22): from the predicted count to the scored signal
+
+Status: 33 of the 45 validation experiments (16 narrow histone, 14 broad histone, 3 DNase-seq).
+A Fir node cancelled 15 tasks; 12 are still queued as job `t434_pr_modes_r1` (12613957) and write
+`/scratch/mforooz/t434/proto/render/rows_modes/<track>.tsv`. To refresh: concatenate those files
+into `rows_modes.tsv` here and run `python analyze_modes.py`. The rule was written and pushed
+before any score was read (`PREREG_MODES.md`, commit 2754b850). All numbers are in
+`tables_modes.md`. Nothing was fitted. Variants were rendered for each seed and for the 3-seed
+mean, for the model alone and in the blend.
+
+### 11.1 How recipe v2 turns the Negative Binomial into the signal
+
+Read from `tools/t434/recipe.py` (`counts`, `render`) and
+`tools/onion_eval/signal_from_counts.py`. (1) Count mean per bin: mu = core x tags x fragment
+length / 2.7e9, with tags limited by the run-type tag cap, times the kept share of the
+deduplication model for a single-end deduplicated library. (2) Background rate lambda: for
+ChIP-seq the MACS2 rule on the "mixed" control (half predicted control, half class-average
+training control); for DNase-seq and ATAC-seq max(genome background, 10 kb mean of mu). (3) Signal
+= -log10 P(Poisson(lambda) > floor(mu)). This is the `plug_in` mode: the score of the mean. No
+other transform follows. The NB size is used only inside the deduplication step. The alternatives
+that the renderer holds are the `expectation` mode, the controls "predicted" and "none", the tag
+cap on or off, the deduplication step on or off, the "corrected" processing, the per-assay ceiling
+(section 3) and the shrink (section 5).
+
+### 11.2 Count space against signal space (3-seed mean, geometric mean over experiments)
+
+| rendering | group | n | count: whole track | count: top 1 % | count: model / data at the model's top 1 % | signal: whole track | signal: top 1 % [min, max] |
+|---|---|---|---|---|---|---|---|
+| model alone | all | 33 | 0.99 | 0.72 | 0.98 | 0.78 | 0.53 [0.11, 2.77] |
+| model alone | narrow histone | 16 | 1.02 | 0.78 | 0.95 | 0.88 | 0.64 |
+| model alone | broad histone | 14 | 0.97 | 0.60 | 0.94 | 0.73 | 0.42 |
+| model alone | accessibility | 3 | 0.97 | 1.21 | 1.47 | 0.54 | 0.57 |
+| blend | all | 33 | 0.98 | 0.69 | 0.91 | 0.76 | 0.50 [0.10, 2.14] |
+| blend | narrow histone | 16 | 1.01 | 0.75 | 0.90 | 0.86 | 0.62 |
+| blend | broad histone | 14 | 0.96 | 0.59 | 0.89 | 0.74 | 0.41 |
+| blend | accessibility | 3 | 0.95 | 0.94 | 1.08 | 0.44 | 0.38 |
+
+The claim of the peak-height study was reproduced. In count space the model is calibrated where
+it predicts a peak (0.98) and over the whole track (0.99). In signal space the top 1 % is at 0.53
+and the whole track at 0.78. The count-space top 1 % with each side ranked by itself is 0.72: a
+calibrated mean has less spread than the noisy data, so this ratio is below 1 for any
+least-squares predictor.
+
+### 11.3 Every rendering variant against recipe v2 (blend at model share 0.25, 3-seed mean)
+
+| variant | n | seed 0 | seed 1 | seed 2 | 3-seed mean | floor | verdict | d_r | signal: top 1 % | signal: whole track |
+|---|---|---|---|---|---|---|---|---|---|---|
+| recipe v2 | 33 | | | | 0 | 0.016 | reference | | 0.50 | 0.76 |
+| expectation over the NB | 33 | +0.035 | +0.060 | +0.041 | +0.045 | 0.026 | worse | +0.0053 | 0.65 | 1.23 |
+| expectation, Poisson noise only | 33 | | | | +0.018 | 0.016 | worse | +0.0013 | 0.56 | 1.14 |
+| no tag cap | 33 | +0.169 | +0.227 | +0.151 | +0.183 | 0.079 | worse | -0.0003 | 0.76 | 0.87 |
+| no tag cap, expectation | 33 | | | | +0.375 | 0.016 | worse | +0.0049 | 0.99 | 1.42 |
+| predicted control | 30 | +0.013 | +0.014 | +0.012 | +0.012 | 0.016 | tie | -0.0050 | 0.47 | 0.75 |
+| no control | 30 | +0.096 | +0.103 | +0.089 | +0.098 | 0.016 | worse | -0.1404 | 0.29 | 0.74 |
+| no deduplication step | 33 | +0.003 | +0.009 | -0.001 | +0.004 | 0.016 | tie | +0.0036 | 0.55 | 0.78 |
+| corrected processing | 33 | +0.028 | +0.034 | +0.028 | +0.029 | 0.016 | worse | -0.0111 | 0.52 | 0.73 |
+| mean of the seeds' signals | 33 | | | | -0.003 | 0.016 | tie | +0.0027 | 0.50 | 0.76 |
+| mean of the seeds' expectation signals | 33 | | | | +0.044 | 0.016 | worse | +0.0053 | 0.65 | 1.23 |
+
+No variant beats recipe v2 by the rule. For the model alone the verdicts are the same or worse
+(expectation +0.061, no tag cap +0.286; `tables_modes.md` section M2). By class, the expectation
+is better only on the 3 DNase-seq experiments in the blend (-0.102, floor 0.029, 3 of 3), and
+worse on both histone classes (+0.072 and +0.045). For the model alone it is worse on DNase-seq
+too (+0.080). The no-deduplication variant is better on DNase-seq (-0.087, 1 of 3 experiments)
+and worse on narrow histone (+0.025). Three experiments do not carry a verdict.
+
+### 11.4 The Jensen gap
+
+The signal of the mean is below the mean of the signal. On the same core, the expectation over
+the NB is 1.30 x the score of the mean at the top 1 % and 1.62 x over the whole track (blend, 33
+experiments; DNase-seq 1.46 and 1.71). With Poisson noise only the factors are 1.12 and 1.50. The
+median NB size of the cores is 5.5 (3.4 to 9.8). Seed disagreement adds nothing: the mean of the
+three seeds' signals is 0.996 x the signal of the mean core.
+
+Integrating over the predictive distribution does not close the peak deficit by the rule (top-1 %
+signal ratio 0.65, outside 0.8 to 1.25), and it raises the whole track to 1.23 of the measured
+signal: the gap is larger in the background than in the peaks, so the expectation mostly lifts
+the background. The squared error rises (+0.045). The variant that does bring the top 1 % to the
+measured height is "no tag cap, expectation" (0.99), and it is the worst of all (+0.375).
+
+Reading. Two rendering choices hold the peaks down, and both lower the squared error: the tag
+cap (top 1 % 0.50 with it, 0.76 without) and the score of the mean (0.50 against 0.65). With a
+correlation near 0.5 between prediction and truth, the least-squares height is well below the
+measured height, as the height step of section 5 also showed. The low peak height in signal space
+is therefore the price of the squared-error score, and no rendering mode removes it for free.
+
+### 11.5 Decisions of the follow-up
+
+1. The expectation was computed with the renderer's own function on values rounded to 0.5 %,
+   0.5 % and 1 % log steps. Largest relative error on the checked samples: 0.038 (median 0.009).
+2. The blended core keeps the model's NB size, because the ridge has none.
+3. `exp_pois` and `nocap_exp` were rendered for the 3-seed mean only, to save compute.
+4. The "corrected" processing was scored against the recorded-processing truth, the only truth in
+   the cache.
+5. Reported at 33 of 45 because the queue slowed before the clusters disconnect.
+6. Compute of the follow-up so far: about 20 CPU-h measured (33 tasks of 7 to 12 minutes on 3
+   CPUs, plus the probe).
+
 **TL;DR:** None of the rendering-side ideas beat recipe v2 on the 45 validation experiments. The
 neighbor-cell blend is worth keeping (the model alone is 0.062 worse), the 5-neighbor ridge beats
 the plain mean, the neighbor-free ridge and the principal-direction variant, and the height step
 and the per-assay map both raise the error. No tower appeared, so the ceiling does nothing. I
 would register recipe v2 unchanged. The next gain has to come from training, and the two leads
 this work points at are the low peak height of ATAC-seq and the over-tall paired-end histone
-tracks.
+tracks. In the follow-up, no rendering mode beat recipe v2 either: the `expectation` mode raised the
+peaks (top 1 % from 0.50 to 0.65 of the measured signal) and the background more, and the squared
+error rose by 0.045 (33 of 45 experiments scored so far).
 
 ## What I need from you
 
