@@ -139,7 +139,9 @@ def main(argv=None) -> int:
                         if selfcond:
                             model.sc_eval_iters = int(spec["k"])
                             model.sc_wide = typical if spec["wide"] else None
+                            model.sc_stop_tol = float(spec["stop"]); model.sc_rounds = [0.0, 0]
                             o = model(b)
+                            acc[s].setdefault("rounds", []).append(model.sc_rounds)
                         else:
                             o = IT.FillIterator(model, spec, typical).to(device)(b)
                     for k in ("n", "mu"):
@@ -153,7 +155,10 @@ def main(argv=None) -> int:
                              "pearson": corr(mu, y), "pearson_log1p": corr(np.log1p(mu), np.log1p(y)),
                              "spearman": float(spearmanr(mu, y).statistic),
                              "mse_log1p": float(((np.log1p(mu) - np.log1p(y)) ** 2).mean()),
-                             **coverage(n, mu, y)})
+                             **coverage(n, mu, y),
+                             **({"rounds": float(sum(r[0] for r in acc[s]["rounds"])
+                                                 / max(sum(r[1] for r in acc[s]["rounds"]), 1))}
+                                if acc[s].get("rounds") else {})})
             print(f"{run} {job['track']} {ji + 1}/{len(jobs)} {time.time() - t0:.0f} s", flush=True)
             summary = summarize(rows, specs)
             tmpf = out.with_suffix(".tmp")

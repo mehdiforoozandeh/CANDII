@@ -31,7 +31,13 @@ is returned as `out["aux_loss"]` (train.step_loss adds it); with p > 1 that loss
 the block sums (the draft is supervised at the coarse scale), else the per-bin NB NLL. The
 recycled features stay detached. `sc_latent`: the decoder features of the previous pass also
 enter, through a zero-initialised linear map after the stem.
-Config keys: `sc_draft_pool` (int, 1), `sc_draft_sup` (float, 0), `sc_latent` (bool, false), `sc_recycle_probs` (list, default [0.4, 0.3, 0.2, 0.1]), `sc_uncertainty` (bool,
+Rounds as effort. `sc_draft_pool` may be a list: one block size per draft round (a chain such as
+[64, 16], then 25 bp). `sc_bptt` b > 1: the gradient also flows through the recycled features of
+the last b rounds. `sc_dial`: a fourth recycled channel gives the rounds left after the pass, over
+4, on every pass (also the first), so one model knows its effort level. Evaluation only:
+`sc_stop_tol` (iterative `stop=`) stops a window when its recycled prediction changes by less than
+the tolerance between two rounds; `sc_rounds` accumulates [rounds used, windows].
+Config keys: `sc_bptt` (int, 1), `sc_dial` (bool, false), `sc_draft_pool` (int or list, 1), `sc_draft_sup` (float, 0), `sc_latent` (bool, false), `sc_recycle_probs` (list, default [0.4, 0.3, 0.2, 0.1]), `sc_uncertainty` (bool,
 default true), `sc_eval_iters` (int, default 1).
 """
 from __future__ import annotations
@@ -67,17 +73,23 @@ class Model(MM.Model):
         self.sc_eval_iters = int(cfg.get("sc_eval_iters", 1))
         if self.sc_eval_iters < 1:
             raise ValueError("sc_eval_iters must be >= 1")
-        self.sc_pool = int(cfg.get("sc_draft_pool", 1))
+        pool = cfg.get("sc_draft_pool", 1)       # an int, or one block size per draft round
+        self.sc_pools = [int(x) for x in (pool if isinstance(pool, (list, tuple)) else [pool])]
+        self.sc_pool = self.sc_pools[0]
+        self.sc_bptt = int(cfg.get("sc_bptt", 1))
+        self.sc_dial = bool(cfg.get("sc_dial", False))
+        self.sc_stop_tol = 0.0          # evaluation: per-window stopping (iterative `stop=`)
+        self.sc_rounds = [0.0, 0]       # evaluation: [sum of rounds used, windows]
         self.sc_sup = float(cfg.get("sc_draft_sup", 0.0))
         self.sc_latent = bool(cfg.get("sc_latent", False))
         self.sc_keep_z = self.sc_latent
-        if self.sc_pool < 1 or self.sc_sup < 0:
-            raise ValueError("sc_draft_pool must be >= 1 and sc_draft_sup >= 0")
+        if min(self.sc_pools) < 1 or self.sc_sup < 0 or self.sc_bptt < 1:
+            raise ValueError("sc_draft_pool and sc_bptt must be >= 1 and sc_draft_sup >= 0")
         self.sc_ctl_plain = False
         self.sc_wide = None      # [A, K_META] class-typical C' (iterative.typical_cout), or None
         self._sc_last_meta = None
         # built last, so every module of the base model keeps its draws under the same seed
-        self.sc_in = nn.Linear(3, U.D_TRACK, bias=False)
+        self.sc_in = nn.Linear(4 if self.sc_dial else 3, U.D_TRACK, bias=False)
         nn.init.zeros_(self.sc_in.weight)
         if self.sc_latent:
             self.sc_lat = nn.Linear(self.chans[0], self.chans[0], bias=False)
@@ -90,37 +102,49 @@ class Model(MM.Model):
         self.sc_step += 1
         return int(rng.choice(len(self.sc_probs), p=self.sc_probs))
 
-    def _features(self, out: dict, y_avail: torch.Tensor) -> torch.Tensor:
-        core = out["core"].detach().float().clamp(0.0, CORE_MAX)
+    def _features(self, out: dict, y_avail: torch.Tensor, pool: int = 1,
+                  detach: bool = True) -> torch.Tensor:
+        core, n_core = out["core"].float(), out["n_core"].float()
+        if detach:
+            core, n_core = core.detach(), n_core.detach()
+        core = core.clamp(0.0, CORE_MAX)
         f = [torch.log1p(core)]
         if self.sc_uncertainty:
-            f.append((-0.5 * torch.log(out["n_core"].detach().float())).clamp(-5.0, 4.0))
+            f.append((-0.5 * torch.log(n_core)).clamp(-5.0, 4.0))
         else:
             f.append(torch.zeros_like(core))
         f.append(torch.ones_like(core))
         f = torch.stack(f, dim=-1) * y_avail[:, None, :, None].to(core.dtype)
-        if self.sc_pool > 1:       # block means over the genome axis: the coarse draft
-            f[..., :2] = self._pool(f[..., :2], mean=True)
+        if pool > 1:       # block means over the genome axis: the coarse draft
+            f = torch.cat([self._pool(f[..., :2], pool, mean=True), f[..., 2:]], dim=-1)
         return f
 
-    def _pool(self, x: torch.Tensor, mean: bool, expand: bool = True) -> torch.Tensor:
-        """Block means (or sums) of [B, L, ...] over blocks of `sc_pool` bins; L must divide."""
+    @staticmethod
+    def _pool(x: torch.Tensor, p: int, mean: bool, expand: bool = True) -> torch.Tensor:
+        """Block means (or sums) of [B, L, ...] over blocks of `p` bins; L must divide."""
         B, L = x.shape[:2]
-        p = self.sc_pool
         if L % p:
             raise ValueError(f"sc_draft_pool {p} does not divide the window of {L} bins")
         y = x.reshape(B, L // p, p, *x.shape[2:])
         y = y.mean(2) if mean else y.sum(2)
         return y.repeat_interleave(p, dim=1) if expand else y
 
-    def _draft_loss(self, out: dict, batch: dict) -> torch.Tensor:
+    def _draft_loss(self, out: dict, batch: dict, pool: int) -> torch.Tensor:
         mask = C_loss_mask(batch)
         y = batch["y_counts"]
-        if self.sc_pool == 1:
+        if pool == 1:
             return C_nb_nll(out["n"], out["mu"], y, mask)
-        s = lambda t: self._pool(t.float(), mean=False, expand=False)     # noqa: E731
-        full = self._pool(mask.float(), mean=True, expand=False) == 1.0
+        s = lambda t: self._pool(t.float(), pool, mean=False, expand=False)     # noqa: E731
+        full = self._pool(mask.float(), pool, mean=True, expand=False) == 1.0
         return C_nb_nll(s(out["n"]), s(out["mu"]), s(y), full)
+
+    def _with_dial(self, f, y_avail, shape, left: int):
+        """The recycled features plus the effort dial: rounds left after this pass, over 4."""
+        B, L, A = shape
+        if f is None:
+            f = torch.zeros(B, L, A, 3, device=y_avail.device)
+        d = torch.full((B, L, A, 1), min(left, 4) / 4.0, device=f.device, dtype=f.dtype)
+        return torch.cat([f, d * y_avail[:, None, :, None].to(f.dtype)], dim=-1)
 
     def _widen(self, batch: dict) -> dict:
         """The batch with every other missing assay requested at its class-typical C'."""
@@ -149,29 +173,63 @@ class Model(MM.Model):
                     and bool(y_avail[:, CONTROL_INDEX].all()):
                 extra = 0
             self._sc_last_meta = batch.get("meta") if extra else self._sc_last_meta
-        prev = lat = None
-        aux = None
+        total = extra + 1
+        prev = lat = aux = None
         sup = self.training and self.sc_sup > 0
+        shape = batch["x_counts"].shape[:3]
+        stop = (not self.training) and self.sc_stop_tol > 0 and total > 1
+        done = final = None
+        used = torch.full((shape[0],), float(total), device=y_avail.device)
 
-        def call():
+        def call(r):
             b = batch
-            if prev is not None:
-                b = {**b, "sc_prev": prev}
-                if self.sc_latent:
+            p = self._with_dial(prev, y_avail, shape, total - 1 - r) if self.sc_dial else prev
+            if p is not None:
+                b = {**b, "sc_prev": p}
+                if self.sc_latent and lat is not None:
                     b["sc_latent"] = lat
             return MM.Model.forward(self, b)
 
-        for _ in range(extra):
-            if sup:
-                out = call()
-                d = self._draft_loss(out, batch)
-                aux = d if aux is None else aux + d
+        for r in range(total):
+            last = r == total - 1
+            through = self.training and r >= total - self.sc_bptt      # gradient through this round
+            if last or sup or through:
+                out = call(r)
             else:
                 with torch.no_grad():
-                    out = call()
-            prev = self._features(out, y_avail)
+                    out = call(r)
+            if stop:
+                if final is None:
+                    final = dict(out)
+                    done = torch.zeros(shape[0], dtype=torch.bool, device=y_avail.device)
+                else:
+                    for k, v in out.items():
+                        if torch.is_tensor(v) and v.dim() >= 1 and v.shape[0] == shape[0]:
+                            keep = done.view(-1, *([1] * (v.dim() - 1)))
+                            final[k] = torch.where(keep, final[k], v)
+            if last:
+                break
+            pool = self.sc_pools[min(r, len(self.sc_pools) - 1)]
+            if sup:
+                d = self._draft_loss(out, batch, pool)
+                aux = d if aux is None else aux + d
+            new = self._features(out, y_avail, pool, detach=not (through and not last))
+            if stop:
+                if prev is not None:
+                    w = y_avail[:, None, :].to(new.dtype)
+                    change = ((new[..., 0] - prev[..., 0]).abs() * w).sum((1, 2)) \
+                        / (w.sum((1, 2)) * shape[1]).clamp_min(1.0)
+                    now = (change < self.sc_stop_tol) & ~done
+                    used = torch.where(now, torch.full_like(used, float(r + 1)), used)
+                    done = done | now
+                    if bool(done.all()):
+                        break
+            prev = new
             lat = self._sc_z if self.sc_latent else None
-        out = call()
+        if stop:
+            out = final
+        if not self.training:
+            self.sc_rounds = [self.sc_rounds[0] + float(used.sum()), self.sc_rounds[1] + shape[0]]
         if aux is not None:
             out = {**out, "aux_loss": self.sc_sup * aux / extra}
         return out

@@ -133,7 +133,7 @@ def test_selfcond_one_pass_is_the_plain_head_and_training_moves_the_new_map(tabl
     assert torch.isfinite(c["mu"]).all() and float((c["mu"] - a["mu"]).abs().max()) > 0
 
 
-@pytest.mark.parametrize("name", ["sc", "scdeep", "sccoarse16", "sccoarse64", "sclat"])
+@pytest.mark.parametrize("name", ["sc", "scdeep", "sccoarse16", "sccoarse64", "sclat", "scu4b2", "scchain3", "scdial"])
 def test_selfcond_resume_is_exact(tables, tmp_path, name):
     cfg = _small(f"iter/{name}_trainonly.json", tables, windows_seen=32, batch_size=4, param_budget=2.5e5,
                  average_input=False)
@@ -180,7 +180,7 @@ def test_selfcond_wide_requests_the_other_missing_assays(tables):
     assert batch["y_avail"].sum() < (~batch["x_avail"]).sum()      # the caller's batch is untouched
 
 
-@pytest.mark.parametrize("name", ["scfix", "scdeep", "sccoarse16", "sclat"])
+@pytest.mark.parametrize("name", ["scfix", "scdeep", "sccoarse16", "sclat", "scu4", "scu4b2", "scfix4", "scchain3", "scdial"])
 def test_draft_arms_train_and_recycle(tables, name):
     cfg = _small(f"iter/{name}_trainonly.json", tables)
     batch = _batch(tables, cfg)
@@ -204,3 +204,24 @@ def test_draft_arms_train_and_recycle(tables, name):
         a = m(batch); m.sc_eval_iters = 2; b = m(batch)
     assert "aux_loss" not in b and torch.isfinite(b["mu"]).all()
     assert float((a["mu"] - b["mu"]).abs().max()) > 0
+
+
+def test_selfcond_adaptive_stop_and_dial(tables):
+    cfg = _small("iter/sc_trainonly.json", tables)
+    batch = _batch(tables, cfg)
+    torch.manual_seed(0)
+    m = _moved(R.build_model(cfg))
+    with torch.no_grad():
+        m.sc_eval_iters = 4; full = m(batch)
+        m.sc_rounds = [0.0, 0]; m.sc_stop_tol = 1e9; early = m(batch)      # stops after round 2
+        r_early = m.sc_rounds[0] / m.sc_rounds[1]
+        m.sc_eval_iters = 2; m.sc_stop_tol = 0.0; two = m(batch)
+        m.sc_eval_iters = 4; m.sc_rounds = [0.0, 0]; m.sc_stop_tol = 1e-12; never = m(batch)
+    assert r_early == 2.0 and torch.equal(early["mu"], two["mu"])
+    assert m.sc_rounds[0] / m.sc_rounds[1] == 4.0 and torch.equal(never["mu"], full["mu"])
+    # the dial model: one pass at zero-initialised sc_in equals the plain model of the same seed
+    dcfg = _small("iter/scdial_trainonly.json", tables)
+    torch.manual_seed(0); d = R.build_model(dcfg).eval()
+    torch.manual_seed(0); p0 = R.build_model(_small("holiday/base_trainonly.json", tables)).eval()
+    with torch.no_grad():
+        assert torch.equal(d(batch)["mu"], p0(batch)["mu"])
