@@ -21,6 +21,8 @@ export PATH=$R/code/shim:$PATH          # sbatch that waits out the 1,000-job li
 mkdir -p $R/ledger.d $D/final $D/db $D/meta_out
 led(){ printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$(date -u +%FT%TZ)" "${3:-}" "${4:-}" > $R/ledger.d/$1.tsv; }
 used(){ /usr/bin/quota --no-wrap -f /scratch 2>/dev/null | awk '/:\/scratch/{print $2*1024; exit}'; }
+# a walltime kill is not a failed attempt: leave the unit "running" for the chained leader to resume
+trap 'echo "TERM $(date -u)"; exit 143' TERM
 echo "start $(date -u) $(hostname) job $SLURM_JOB_ID"
 for U in $(cat $D/holiday_units.txt); do
   [ -f $D/final/$U/done.ok ] && continue
