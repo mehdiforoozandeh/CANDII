@@ -102,3 +102,26 @@ Arms designed, not built:
 My ranking before the results, as intent: (a) coarse-to-fine first, because the gazing session found the model's largest gap to the ridge at 5 to 25 kb on broad marks and a supervised coarse draft targets that scale; then (d), which is nearly free once (a) exists; then (b), which has the clearest biology and the largest build cost; then (c), which has no supervised target yet.
 
 How to read: for each arm, (1) the paired within-model change from round 1 to round 2 on the same targets; (2) the level at 2 rounds against the baseline with twice the windows; (3) for the coarse arms, the same two numbers at coarse scale are not computed by the proxy yet (it scores 25 bp bins only). Results: section 8.
+
+## 8. Solar results (proxy; 4,000 training steps on the first 70% of chr21; 45 validation targets on the last 30%)
+NLL at pass 1 and the paired change from pass 1 to pass 2 (standard error over targets). The seed spread of the baseline level is about 0.03 NLL.
+| size | arm | seed | NLL pass 1 | pass-2 change in NLL | pass-2 change in MSE on log1p |
+|---|---|---|---|---|---|
+| 0.5 M | baseline | 0 | 1.959 | - | - |
+| 0.5 M | self-conditioning | 0 | 1.969 | -0.0022 (0.0022) | -0.0045 (0.0014) |
+| 1 M | baseline | 0, 1 | 1.978, 1.949 | - | - |
+| 1 M | self-conditioning | 0 | 1.966 | -0.0046 (0.0022) | -0.0090 (0.0014) |
+| 1 M | self-conditioning | 1 | 1.952 | -0.0046 (0.0015) | -0.0095 (0.0014) |
+| 1 M | no uncertainty channel | 0 | 1.962 | -0.0041 (0.0014) | -0.0063 (0.0008) |
+| 1 M | no uncertainty channel | 1 | 1.951 | -0.0030 (0.0012) | -0.0055 (0.0008) |
+| 2 M | baseline | 0 | 1.981 | - | - |
+| 2 M | self-conditioning | 0 | 1.980 | -0.0022 (0.0012) | -0.0065 (0.0012) |
+| 4 M | baseline | 0 | 1.973 | - | - |
+| 4 M | self-conditioning | 0 | 1.950 | +0.0004 (0.0006) | +0.0009 (0.0004) |
+Reading (2026-12-22, one seed per new size):
+- The second pass gives a small paired gain at 0.5 M to 2 M, in both seeds at 1 M, and none at 4 M. Passes beyond 2 change nothing.
+- The gain is larger with the uncertainty channel (MSE gain about 1.5 times).
+- No arm beats the baseline level by more than the seed spread.
+- The pass-2 gain does not grow with size in this pilot. The baseline does not improve with size either at this training length, so the pilot is too short to answer the size question; the Fir pair (section 6) is the test.
+Still running on Solar when this was written: seed 1 of each size, the draft arms of section 7, and pilots trained on chr1 (`pB_c1_*.json`, held behind the others; release with `scontrol release <id>` if still held). Read any of them with:
+`ssh solar '/project/compbio-lab/mfa76/envs/t412/bin/python /project/compbio-lab/mfa76/t434_iter/gain.py /project/compbio-lab/mfa76/t434_iter/out/pB_c21_<arm>_s*.json'`

@@ -35,3 +35,15 @@ Each row: the choice, the options, the reason. The builder subagent made all of 
 - Options: (a) leave the budget unused; (b) the ablation; (c) a third seed of the main variant.
 - Reason: the pilot cannot separate the two variants, and the uncertainty feedback is one of the PI's four ideas; only the full-scale pair answers it. The holiday compute is otherwise idle.
 - Longer pilots trained on chr1 (64,000 windows, 2 seeds per arm) were queued on Solar; results in `solar:/project/compbio-lab/mfa76/t434_iter/out/pB_c1_*.json`, read with `cmp.py` in that folder.
+
+## I17 (2026-12-22): 4 M self-conditioning at full scale with a one-seed same-size baseline
+- Choice: `sc4x` (seeds 0 and 1, both twins, validation board and board (4) at K = 1 and 2; cap 18,647 CPU-h) and `base4x` (seed 0, both twins, K = 1; cap 6,047). Time limits 1.5 times the 1 M chain (`TSCALE=150`), memory unchanged.
+- Options: two baseline seeds (30,279 in all, over the coordinator's 27,000); a 2 M step; K = 1 only.
+- Reason: the PI said yes to a larger self-conditioned model; a same-size baseline is needed to separate size from self-conditioning; one baseline seed fits the limit. Step time measured on the laptop CPU: 0.42 s (4 M) against 0.33 s (1 M), ratio 1.27. The branch cap was raised to 57,000 by the coordinator; the ledger total is 54,810.
+- Not verified: no 4 M training has run on Fir; the resume test ran at the small test size.
+
+## I18 (2026-12-22): intermediate drafts ("chain of thought") as options of the self-conditioning head
+- Choice: three config keys in `tools/minicandi/selfcond_head.py` (`sc_draft_pool`, `sc_draft_sup`, `sc_latent`), one added line in `train.step_loss` for the draft loss, two guarded lines in the U-Net for the latent path. Pilot arms: `scfix`, `scdeep`, `sccoarse16`, `sccoarse64`, `sclat`, and a baseline with twice the windows as the equal-compute control. Solar only; nothing queued on Fir.
+- Options: a separate model file per arm; a change of the loader for the assay-order arm.
+- Reason: one file keeps the arms comparable and the base model bit-exact (golden check 0 ULP, 12 tests pass). The assay-order arm needs supervised hidden anchors in the loader's masking; that could not be tested soundly tonight, so it is designed only (DESIGN.md section 7).
+- The pilots use my chr21 slices of version eic_v1_7_acc34of34, because the Globus copy of the complete dataset was still ACTIVE at about 02:00 UTC on 2026-12-23.
