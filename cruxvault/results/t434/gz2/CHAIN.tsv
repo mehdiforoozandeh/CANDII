@@ -132,3 +132,44 @@ t434_g_tr_blindtask_tv_s0	12626815		train blindtask trainval seed 0
 t434_g_tr_blindtask_tv_s0_r1	12626816	afternotok:12626815	resume 1 of blindtask trainval seed 0, only if the first job failed
 t434_g_tr_blindtask_tv_s0_r2	12626818	afternotok:12626816	resume 2 of blindtask trainval seed 0, only if resume 1 failed
 t434_g_core_blindtask_s0	12627264	afterany:12626807:12626810:12626813	validation cores of blindtask seed 0, 45 tracks, whole genome (row added by hand: the submitter was stopped after sbatch answered)
+t434_g_core_blindtask_s0_sw	12627664	afterany:12627264	second pass of the cores of blindtask seed 0 as one sweeper job (adds only missing chromosomes)
+t434_g_icc_blindtask_s0_p0	12627745	afterany:12626807:12626810:12626813:12625929	board 4 predictions of blindtask seed 0, shard 0 of 8
+t434_g_icc_blindtask_s0_p1	12627781	afterany:12626807:12626810:12626813:12625929	board 4 predictions of blindtask seed 0, shard 1 of 8
+t434_g_icc_blindtask_s0_p2	12627851	afterany:12626807:12626810:12626813:12625929	board 4 predictions of blindtask seed 0, shard 2 of 8
+t434_g_icc_blindtask_s0_p3	12627908	afterany:12626807:12626810:12626813:12625929	board 4 predictions of blindtask seed 0, shard 3 of 8
+t434_g_icc_blindtask_s0_p4	12627916	afterany:12626807:12626810:12626813:12625929	board 4 predictions of blindtask seed 0, shard 4 of 8
+t434_g_icc_blindtask_s0_p5	12627944	afterany:12626807:12626810:12626813:12625929	board 4 predictions of blindtask seed 0, shard 5 of 8
+t434_g_icc_blindtask_s0_p6	12627965	afterany:12626807:12626810:12626813:12625929	board 4 predictions of blindtask seed 0, shard 6 of 8
+t434_g_icc_blindtask_s0_p7	12627971	afterany:12626807:12626810:12626813:12625929	board 4 predictions of blindtask seed 0, shard 7 of 8
+t434_g_icc_blindtask_s0_psw	12627975	afterany:12627745:12627781:12627851:12627908:12627916:12627944:12627965:12627971	second pass of the 8 shards of blindtask seed 0 as one sweeper job (stores only missing requests)
+t434_g_icc_blindtask_s0_metrics	12627985	afterany:12627745:12627781:12627851:12627908:12627916:12627944:12627965:12627971:12627975	board 4 scores of blindtask seed 0 -> runs/blindtask_trainonly/seed0/p256_sv/scores.json; removes the store
+t434_g_icc_blindtask_s0_metrics_p2	12627990	afternotok:12627985	second pass of the board 4 scores, only if the first failed
+t434_g_icc_blindtask_s0_clean	12628004	afterany:12627985:12627990	removes the board 4 store of blindtask seed 0 when scored, else packs it into one tar
+t434_g_tr_blindtask_to_s1	12628008		train blindtask trainonly seed 1
+t434_g_tr_blindtask_to_s1_r1	12628011	afternotok:12628008	resume 1 of blindtask trainonly seed 1, only if the first job failed
+t434_g_tr_blindtask_to_s1_r2	12628015	afternotok:12628011	resume 2 of blindtask trainonly seed 1, only if resume 1 failed
+t434_g_tr_blindtask_tv_s1	12628019		train blindtask trainval seed 1
+t434_g_tr_blindtask_tv_s1_r1	12628028	afternotok:12628019	resume 1 of blindtask trainval seed 1, only if the first job failed
+t434_g_tr_blindtask_tv_s1_r2	12628041	afternotok:12628028	resume 2 of blindtask trainval seed 1, only if resume 1 failed
+t434_g_core_blindtask_s1	12628054	afterany:12628008:12628011:12628015	validation cores of blindtask seed 1, 45 tracks, whole genome
+t434_g_core_blindtask_s1_sw	12628063	afterany:12628054	second pass of the cores of blindtask seed 1 as one sweeper job (adds only missing chromosomes)
+t434_g_icc_blindtask_s1_p0	12628064	afterany:12628008:12628011:12628015:12628004	board 4 predictions of blindtask seed 1, shard 0 of 8
+t434_g_icc_blindtask_s1_p1	12628074	afterany:12628008:12628011:12628015:12628004	board 4 predictions of blindtask seed 1, shard 1 of 8
+t434_g_icc_blindtask_s1_p2	12628076	afterany:12628008:12628011:12628015:12628004	board 4 predictions of blindtask seed 1, shard 2 of 8
+t434_g_icc_blindtask_s1_p3	12628080	afterany:12628008:12628011:12628015:12628004	board 4 predictions of blindtask seed 1, shard 3 of 8
+t434_g_icc_blindtask_s1_p4	12628083	afterany:12628008:12628011:12628015:12628004	board 4 predictions of blindtask seed 1, shard 4 of 8
+t434_g_icc_blindtask_s1_p5	12628085	afterany:12628008:12628011:12628015:12628004	board 4 predictions of blindtask seed 1, shard 5 of 8
+t434_g_icc_blindtask_s1_p6	12628088	afterany:12628008:12628011:12628015:12628004	board 4 predictions of blindtask seed 1, shard 6 of 8
+t434_g_icc_blindtask_s1_p7	12628092	afterany:12628008:12628011:12628015:12628004	board 4 predictions of blindtask seed 1, shard 7 of 8
+t434_g_icc_blindtask_s1_psw	12628093	afterany:12628064:12628074:12628076:12628080:12628083:12628085:12628088:12628092	second pass of the 8 shards of blindtask seed 1 as one sweeper job (stores only missing requests)
+t434_g_icc_blindtask_s1_metrics	12628097	afterany:12628064:12628074:12628076:12628080:12628083:12628085:12628088:12628092:12628093	board 4 scores of blindtask seed 1 -> runs/blindtask_trainonly/seed1/p256_sv/scores.json; removes the store
+t434_g_icc_blindtask_s1_metrics_p2	12628100	afternotok:12628097	second pass of the board 4 scores, only if the first failed
+t434_g_icc_blindtask_s1_clean	12628137	afterany:12628097:12628100	removes the board 4 store of blindtask seed 1 when scored, else packs it into one tar
+t434_g_mean_blindtask	12628139	afterany:12627664:12628063	seed mean of the cores of blindtask (seeds 0,1)
+t434_g_mean_blindtask_p2	12628141	afternotok:12628139	second pass of the seed mean, only if the first failed
+t434_g_blend_blindtask	12628144	afterany:12628139:12628141:12626789	blend of every source of blindtask with the final ridge, model share 0.25, mean-matched
+t434_g_entries_blindtask	12628147	afterany:12628144	validation board of blindtask: recipe v2, model alone and blend, each seed and the seed mean
+t434_g_collect_blindtask	12628150	afterany:12628147	board files of blindtask -> board/blindtask/BOARDS.tsv
+t434_g_blend_blindtask_c2	12628154	afternotok:12628150	second chain, only if the collect failed: blend as one sweeper job (finished work is skipped)
+t434_g_entries_blindtask_c2	12628156	afterany:12628154	second chain: entries as one sweeper job (a scored track is skipped)
+t434_g_collect_blindtask_c2	12628158	afterany:12628156	second chain: board files of blindtask

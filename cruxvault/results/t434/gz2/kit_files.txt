@@ -375,6 +375,7 @@ slurm/t434/fill_named.sh
 slurm/t434/finalboard_job.sh
 slurm/t434/fusion_job.sh
 slurm/t434/gz2_pack_cores.sh
+slurm/t434/gz2_sweep.sh
 slurm/t434/holiday_blind_job.sh
 slurm/t434/holiday_blind_scorer.py
 slurm/t434/holiday_clean.sh
