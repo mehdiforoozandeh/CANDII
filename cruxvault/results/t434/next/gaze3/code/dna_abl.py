@@ -1,0 +1,74 @@
+"""gaze3: does the pilot model use its DNA input?  Predictions with the DNA input ablated.
+
+    python dna_abl.py --chroms chr8,chr21 --tag disc [--every 7]
+
+For each validation target and every 7th of the model's dumped windows: three forward passes,
+(a) intact, (b) DNA replaced by N, (c) DNA taken from another window of the batch (a real
+sequence from the wrong locus). Scores in arcsinh(count / track mean) against the truth, on valid
+bins, in total and per region (CpG island | promoter without island | island shore | other).
+Output out/dna_abl_<tag>.json. CPU job; run from the t434_iter code folder.
+"""
+import argparse, json, sys, tempfile, time
+from pathlib import Path
+import numpy as np
+import torch
+
+from minicandi import contract as C
+from minicandi import iterative as IT
+from minicandi.predict import Predictor
+from minicandi.dataset import tables_sha256
+from tools.t434.iter_pilot import load
+import g3, lens
+
+D = "/project/compbio-lab/mfa76/t434_iter"
+ap = argparse.ArgumentParser()
+ap.add_argument("--chroms", default="chr8,chr21"); ap.add_argument("--tag", default="disc")
+ap.add_argument("--every", type=int, default=7); ap.add_argument("--seeds", default="seed0,seed1")
+a = ap.parse_args()
+torch.set_num_threads(g3.NCPU)
+tables = f"{D}/pt_full/tables/eic"
+ev = json.loads(Path(f"{D}/pt_full/eval/eic/evalset.json").read_text()); ev["tables_sha256"] = tables_sha256(tables)
+tmp = Path(tempfile.mkdtemp()); (tmp / "e.json").write_text(json.dumps(ev))
+typical = IT.typical_cout(tables); spec = IT.parse_spec("k=1")
+IDX = g3.index(); MEANS = g3.meta()["means"]; ROW = {r["measurement_id"]: i for i, r in enumerate(IDX)}
+REG, VALID = {}, {}
+for c in a.chroms.split(","):
+    L_ = lens.lenses(c); cgi = L_["cpg_island"][0]; tss = np.abs(np.asarray(g3.ann("tss_dist", c)))
+    REG[c] = np.select([cgi == 0, tss <= 40, cgi == 1], [0, 1, 2], 3); VALID[c] = np.load(g3.CACHE / c / "valid.npy")
+out = {"rows": []}; t0 = time.time()
+for seed in a.seeds.split(","):
+    run = f"{D}/runs/c1_base/{seed}"
+    model, cfg = load(run, f"{D}/root_tr=/project/compbio-lab/mfa76/eic/eic_v1_7_acc34of34/root", "cpu")
+    p = Predictor(run, tables, tmp / "e.json", split="val", out=tmp / ("o" + seed), model=model, config=cfg, device="cpu", log=lambda *m: None)
+    L = p.L; wins = json.loads((g3.PRED / "seed0" / "windows.json").read_text())["wins"]
+    for ji, job in enumerate(p.jobs):
+        row = p.ds.rows[job["target"]]; t = C.TRACK_INDEX[row["assay"]]; i = ROW[row["measurement_id"]]; m = np.float32(MEANS[i])
+        S = {k: np.zeros((4, 3)) for k in ("intact", "dnaN", "dnaSwap")}        # region x (n, sum r^2, sum |d log mu|)
+        for c in a.chroms.split(","):
+            todo = wins[c][:: a.every]
+            for b0 in range(0, len(todo), 16):
+                part = todo[b0:b0 + 16]
+                with p._hidden_target(job):
+                    batch = C.collate([p.ds.window(c, w, job["inputs"], [job["target"]]) for w in part])
+                y = np.stack([p.ds.read(job["target"], c, w, L) for w in part]).astype(np.float32)
+                pos = (np.array(part)[:, None] + np.arange(L)[None]); ok = VALID[c][pos]; reg = REG[c][pos]
+                mus = {}
+                for name in S:
+                    b = dict(batch)
+                    if name == "dnaN":
+                        b["x_dna"] = torch.full_like(batch["x_dna"], 4)
+                    elif name == "dnaSwap":
+                        b["x_dna"] = torch.roll(batch["x_dna"], 1, 0)
+                    with torch.no_grad():
+                        mus[name] = IT.FillIterator(model, spec, typical)(b)["mu"][:, :, t].float().numpy()
+                for name in S:
+                    r2 = (np.arcsinh(y / m) - np.arcsinh(mus[name] / m)) ** 2
+                    dl = np.abs(np.log(mus[name] + 1e-3) - np.log(mus["intact"] + 1e-3))
+                    for k in range(4):
+                        s = ok & (reg == k)
+                        S[name][k] += [s.sum(), r2[s].sum(), dl[s].sum()]
+        out["rows"].append({"seed": seed, "track": job["track"], "assay": row["assay"], "cell": row["cell"],
+                            **{k: v.tolist() for k, v in S.items()}})
+        print(seed, job["track"], ji + 1, {k: round(float(v[:, 1].sum() / v[:, 0].sum()), 4) for k, v in S.items()}, int(time.time() - t0), flush=True)
+        g3.dump(f"dna_abl_{a.tag}.json", out)
+print("DONE")

@@ -7,11 +7,16 @@ import g3, feat
 REP = json.loads((g3.ANNOT / "rep_classes.json").read_text()) if (g3.ANNOT / "rep_classes.json").exists() else []
 
 
+NAMES = json.loads((g3.ANNOT / "rep_names.json").read_text()) if (g3.ANNOT / "rep_names.json").exists() else []
+
+
 def lenses(chrom):
     A = lambda n: np.asarray(g3.ann(n, chrom))
     L = {}
     rc = A("rep_class"); L["repeat_class"] = (rc, REP)
     div = A("rep_div")
+    rn = A("rep_name").astype(np.int64)
+    L["repeat_name_top300"] = (np.where(rn <= 300, rn, 301), NAMES[:301] + ["other_name"])
     age = np.digitize(div, [50, 100, 200]) + 1
     L["L1_age"] = (np.where(rc == 1, age, 0), ["not_L1", "L1_div<5%", "L1_div5-10%", "L1_div10-20%", "L1_div>20%"])
     L["Alu_age"] = (np.where(rc == 4, np.digitize(div, [50, 100, 150]) + 1, 0), ["not_Alu", "Alu_div<5%", "Alu_div5-10%", "Alu_div10-15%", "Alu_div>15%"])
