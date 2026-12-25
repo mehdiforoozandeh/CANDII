@@ -63,7 +63,13 @@ MID = {r["measurement_id"]: i for i, r in enumerate(IDX)}
 cols_meta, Y = [], {c: [] for c in CH}
 for i, r in enumerate(IDX):
     rows = [j for j in trainrows.get(r["assay"], []) if j != i]
-    if len(rows) < 3 or r["assay_class"] == "control":
+    if len(rows) < 3:
+        continue
+    if r["assay_class"] == "control":                   # a control minus the mean of the other training controls
+        Mc = {c: T[c][rows].mean(0) for c in CH}
+        for c in CH:
+            Y[c].append(T[c][i] - Mc[c])
+        cols_meta.append((i, "control_minus_mean"))
         continue
     M = {c: T[c][rows].mean(0) for c in CH}
     A = np.stack([M[FIT], CM[FIT], np.ones_like(M[FIT])], 1)[OK[FIT]]
@@ -78,8 +84,6 @@ for i, r in enumerate(IDX):
         for c in CH:
             Y[c].append(T[c][i] - (w2[0] * M[c] + w2[1] * T[c][j] + w2[2] * CM[c] + w2[3]))
         cols_meta.append((i, "minus_affine_ownctl"))
-    for c in CH:                                        # partial correlation helper: GC at this scale, same residualisation
-        pass
     if i in LT:
         for c in CH:
             Y[c].append(ladres(c, i))

@@ -1,0 +1,62 @@
+# Attack plan for the third data gaze, written before the confirmation chromosomes were opened
+
+Date: 2026-12-25. At the time of this commit, no statistic was computed on chr10 or chr19. The cache
+job copied their arrays, and the model prediction job wrote predictions for them. No script read them
+for a summary.
+
+Discovery used chr1 (all fits) and chr8 + chr21 (all tests). Confirmation uses the same fits from chr1
+and tests on chr10 + chr19. chr19 is rich in GC and in genes. I expect larger GC effects there.
+
+## Leads that go to confirmation, each with the result that would kill it
+
+**Lead 1. Lab-specific GC bias with opposite sign in the two largest labs.**
+Statistic: Pearson correlation between GC content and the part of a track that the average of other
+cell types does not explain (track minus affine fit of that average), in 10 kb blocks.
+Discovery: Ren lab +0.33 (114 experiments, 9 cell types, all 9 positive). Bernstein lab -0.32
+(81 experiments, 17 cell types, 0 positive). Control experiments show the same signs.
+The lead fails on confirmation if any of these is false:
+(1) Ren mean > +0.15 and at least 75% of experiments positive;
+(2) Bernstein mean < -0.15 and at most 25% of experiments positive;
+(3) control experiments keep the two signs;
+(4) a sequence model fit on other cell types of the same lab transfers with r > +0.10, and from other labs with r < -0.10;
+(5) GC content added to the cross-cell average raises R2 at 1 kb by at least 0.04, in at least 85% of experiments.
+Artifacts checked on discovery before this file: sequencing depth (lab coefficient 0.63 with depth in
+the fit), read length (same lab and other read length still transfers), assay mix (both assay classes
+show it in each lab), cell type identity (the two cell types measured by both labs show both signs).
+Not checked: the lab and the cell-type set are confounded for all other cell types.
+
+**Lead 2. Sequence adds almost nothing once the other tracks of the same cell are known.**
+Discovery: sequence features explain a median 0.48 of track variance at 10 kb, and 0.02 of the
+variance of the linear-baseline residual. The pilot model's median error change with DNA removed is
+-0.002 (45 validation experiments).
+Fails if: median R2 on the linear-baseline residual at 10 kb is above 0.05, or the median R2 on the
+track is below 0.35, or the median relative error change with DNA removed is outside -0.05 to +0.05.
+
+**Lead 3. Excess error at CpG islands is a property of the target, not of the model.**
+Discovery: at equal predicted signal level, excess squared error in CpG islands is 2.07 times (model)
+and 2.02 times (linear baseline) that of bins away from promoters; the paired ratio is 1.02.
+Fails if: either level-matched ratio has a 95% interval that includes 1, or the paired model-to-baseline
+ratio is outside 0.80 to 1.25.
+
+**Lead 4. Cross-track mixing weights differ by sequence class.**
+Discovery: weights fit per class lower the linear-baseline error by 0.8% (CpG island), 1.1%
+(TSS distance) and 1.6% (GC class) of total error, 30 of 30 experiments each; random classes of the
+same size give 0.0%.
+Fails if: fewer than 90% of experiments gain for CpG island and TSS classes, or the random classes
+gain more than 0.1%, or the gain inside CpG islands is below 3% of the error there.
+
+**Lead 5. No sequence-tied artifact class is left after the mapping-quality filter and the blacklist.**
+Discovery: blocks with low mappability or segmental duplication hold 5.9% of blocks and 1.3% to 1.6%
+of each track's top-1% signal blocks.
+Fails if: the median share of top-1% blocks outside clean blocks is above the block share outside clean blocks.
+
+## Second wave (stated before it is opened)
+
+The input-thinning test (model predictions with no same-cell inputs, with and without DNA) was still
+running on the discovery chromosomes when this file was committed. Its confirmation prediction will be
+appended here, with a new commit, before its confirmation job is submitted.
+
+## Correction for the number of looks
+
+`leads.tsv` lists every look. A lead counts as confirmed only if all of its stated conditions hold. For
+tests with a p-value, the threshold is 0.05 divided by the number of looks in `leads.tsv`.

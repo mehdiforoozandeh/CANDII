@@ -45,6 +45,10 @@ for seed in a.seeds.split(","):
         row = p.ds.rows[job["target"]]; t = C.TRACK_INDEX[row["assay"]]; i = ROW[row["measurement_id"]]; m = np.float32(MEANS[i])
         S = {k: np.zeros((4, 3)) for k in ("intact", "dnaN", "dnaSwap")}        # region x (n, sum r^2, sum |d log mu|)
         for c in a.chroms.split(","):
+            if c not in wins:                       # e.g. chr1, the pilot's training chromosome: fresh seeded windows
+                from minicandi.predict import tiles
+                st = [w for w, _, _ in tiles(p.ds.n_bins[c], L, L)]
+                wins[c] = sorted(int(w) for w in np.random.default_rng(7).choice(st, 700, replace=False))
             todo = wins[c][:: a.every]
             for b0 in range(0, len(todo), 16):
                 part = todo[b0:b0 + 16]
