@@ -596,6 +596,8 @@ class Model(MiniCandi):
         z = z[..., :L].transpose(1, 2)                                      # [B, L, C0]
         if getattr(self, "sc_keep_z", False):     # t434 iter: kept for the latent recycling
             self._sc_z = z.detach()
+        if getattr(self, "sc_keep_zg", False):    # t434 iter-leads: with gradient, for the code draft
+            self._sc_zg = z
 
         # per-track head
         hd = self.to_head(z)[:, :, None, :] + self.track_emb_out          # [B, L, A, D_HEAD]

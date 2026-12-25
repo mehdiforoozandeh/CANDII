@@ -95,7 +95,13 @@ def main(argv=None) -> int:
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--from-frac", type=float, default=0.0,
                     help="only windows that start at or after this fraction of the chromosome")
+    ap.add_argument("--coarse", default="",
+                    help="block sizes in bins (e.g. 40,200 = 1 kb, 5 kb): also score block sums")
+    ap.add_argument("--task", default="impute", choices=("impute", "denoise"),
+                    help="denoise: the target enters as a binomially thinned half (p = 0.5) at half "
+                         "its depth, and the complement half is scored at half depth")
     a = ap.parse_args(argv)
+    coarse = [int(x) for x in a.coarse.split(",") if x.strip()]
     from scipy.stats import spearmanr
     device = a.device if a.device != "auto" else ("cuda" if torch.cuda.is_available() else "cpu")
     specs = [s.strip() for s in a.specs.split(";") if s.strip()]
@@ -131,8 +137,19 @@ def main(argv=None) -> int:
                 with p._hidden_target(job):
                     batch = C.collate([p.ds.window(c, w, job["inputs"], [job["target"]])
                                        for c, w in part])
-                ys.append(np.stack([p.ds.read(job["target"], c, w, L) for c, w in part]))
+                yb = np.stack([p.ds.read(job["target"], c, w, L) for c, w in part])
                 b = {k: (v.to(device) if torch.is_tensor(v) else v) for k, v in batch.items()}
+                if a.task == "denoise":
+                    half = np.random.default_rng([20261225, ji, b0]).binomial(yb, 0.5)
+                    b["x_counts"][:, :, t] = torch.as_tensor(half, dtype=b["x_counts"].dtype,
+                                                            device=device)
+                    b["x_avail"][:, t] = True
+                    b["c_in"][:, t] = b["c_out"][:, t].to(b["c_in"].dtype)
+                    b["c_in"][:, t, C.LOG2_DEPTH_COL] -= 1.0
+                    b["c_out"][:, t, C.LOG2_DEPTH_COL] -= 1.0
+                    b["y_kind"][:, t] = C.KIND_CORRECT
+                    yb = yb - half
+                ys.append(yb)
                 for s in specs:
                     spec = IT.parse_spec(s)
                     with torch.no_grad():
@@ -146,16 +163,24 @@ def main(argv=None) -> int:
                             o = IT.FillIterator(model, spec, typical).to(device)(b)
                     for k in ("n", "mu"):
                         acc[s][k].append(o[k][:, :, t].double().cpu().numpy())
-            y = np.concatenate(ys).astype(np.float64).ravel()
+            y2 = np.concatenate(ys).astype(np.float64)
+            y = y2.ravel()
             for s in specs:
-                n = np.concatenate(acc[s]["n"]).ravel()
-                mu = np.concatenate(acc[s]["mu"]).ravel()
+                n2, mu2 = np.concatenate(acc[s]["n"]), np.concatenate(acc[s]["mu"])
+                n, mu = n2.ravel(), mu2.ravel()
+                extra = {}
+                for P in coarse:      # block sums; the NB of a sum: sizes and means add (approximation)
+                    blk = lambda v: v[:, :(L // P) * P].reshape(len(v), L // P, P).sum(2).ravel()  # noqa: E731
+                    nb_, mb_, yb_ = blk(n2), blk(mu2), blk(y2)
+                    extra[f"nll_b{P}"] = nb_nll(nb_, mb_, yb_)
+                    extra[f"mse_log1p_b{P}"] = float(((np.log1p(mb_) - np.log1p(yb_)) ** 2).mean())
+                    extra[f"pearson_log1p_b{P}"] = corr(np.log1p(mb_), np.log1p(yb_))
                 rows.append({"run": run, "spec": s, "track": job["track"], "assay": row["assay"],
                              "cell": row["cell"], "bins": int(y.size), "nll": nb_nll(n, mu, y),
                              "pearson": corr(mu, y), "pearson_log1p": corr(np.log1p(mu), np.log1p(y)),
                              "spearman": float(spearmanr(mu, y).statistic),
                              "mse_log1p": float(((np.log1p(mu) - np.log1p(y)) ** 2).mean()),
-                             **coverage(n, mu, y),
+                             **coverage(n, mu, y), **extra,
                              **({"rounds": float(sum(r[0] for r in acc[s]["rounds"])
                                                  / max(sum(r[1] for r in acc[s]["rounds"]), 1))}
                                 if acc[s].get("rounds") else {})})

@@ -37,7 +37,23 @@ the last b rounds. `sc_dial`: a fourth recycled channel gives the rounds left af
 4, on every pass (also the first), so one model knows its effort level. Evaluation only:
 `sc_stop_tol` (iterative `stop=`) stops a window when its recycled prediction changes by less than
 the tolerance between two rounds; `sc_rounds` accumulates [rounds used, windows].
-Config keys: `sc_bptt` (int, 1), `sc_dial` (bool, false), `sc_draft_pool` (int or list, 1), `sc_draft_sup` (float, 0), `sc_latent` (bool, false), `sc_recycle_probs` (list, default [0.4, 0.3, 0.2, 0.1]), `sc_uncertainty` (bool,
+Leads (t434 iter-leads; LEADS.md). Three arms that change what enters the loop; default off.
+`sc_wide_tables` (path of the tables directory): the wide recycle in TRAINING. Every training pass
+also requests the cell's other missing assays at their class-typical C' (as `wide=1` does at
+evaluation), so the recycled channels carry imputed versions of assays the first pass did not
+have. The loss is unchanged (the loss mask comes from the loader's batch).
+`sc_order` (true; needs `sc_wide_tables`): ordered imputation, easy first. Three steps:
+accessibility and the control, then narrow histone marks, then broad histone marks. Step g requests
+the tracks of class g (targets and the cell's other missing assays) and reads the recycled
+predictions of every earlier class. Each track's output is the one of its own step, so the usual
+loss supervises every step where the track is observed. Every step runs with gradient (3 passes);
+the recycled features are detached. Evaluation runs the same steps up to the last class requested.
+`sc_code` c > 0: a low-dimensional draft. Pass 1 maps its decoder features to c channels per block
+of `sc_code_pool` bins (8 = 200 bp). The code is supervised (`sc_code_w` times the mean squared
+error on log1p of the block means) to reconstruct every observed track of the cell: the visible
+inputs and the targets. Pass 2 reads the code after the stem through a zero-initialised linear
+map, and writes the prediction. Both passes carry gradient; no prediction is recycled.
+Config keys: `sc_wide_tables` (path), `sc_order` (bool, false), `sc_code` (int, 0), `sc_code_pool` (int, 8), `sc_code_w` (float, 1), `sc_bptt` (int, 1), `sc_dial` (bool, false), `sc_draft_pool` (int or list, 1), `sc_draft_sup` (float, 0), `sc_latent` (bool, false), `sc_recycle_probs` (list, default [0.4, 0.3, 0.2, 0.1]), `sc_uncertainty` (bool,
 default true), `sc_eval_iters` (int, default 1).
 """
 from __future__ import annotations
@@ -54,7 +70,7 @@ if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
 
 from minicandi import mm_head as MM  # noqa: E402
-from minicandi.contract import CONTROL_INDEX  # noqa: E402
+from minicandi.contract import CONTROL_INDEX, TRACKS, assay_class  # noqa: E402
 from minicandi.contract import loss_mask as C_loss_mask, nb_nll as C_nb_nll  # noqa: E402
 from minicandi.rungs import unet as U  # noqa: E402
 
@@ -93,6 +109,29 @@ class Model(MM.Model):
         nn.init.zeros_(self.sc_in.weight)
         if self.sc_latent:
             self.sc_lat = nn.Linear(self.chans[0], self.chans[0], bias=False)
+            nn.init.zeros_(self.sc_lat.weight)
+        # leads (module docstring); none of them draws a parameter unless switched on
+        self.sc_order = bool(cfg.get("sc_order", False))
+        self.sc_code = int(cfg.get("sc_code", 0))
+        self.sc_code_pool = int(cfg.get("sc_code_pool", 8))
+        self.sc_code_w = float(cfg.get("sc_code_w", 1.0))
+        wide_tables = cfg.get("sc_wide_tables")
+        if self.sc_order and not wide_tables:
+            raise ValueError("sc_order needs sc_wide_tables")
+        if self.sc_code and (self.sc_latent or self.sc_order or wide_tables):
+            raise ValueError("sc_code is not combined with sc_latent, sc_order or sc_wide_tables")
+        self.sc_wide_train = None
+        if wide_tables:
+            from minicandi.iterative import typical_cout
+            self.sc_wide_train = typical_cout(wide_tables)
+        grp = [0 if assay_class(t) in ("accessibility_dnase", "accessibility_atac", "control")
+               else 2 if assay_class(t) == "broad_histone" else 1 for t in TRACKS]
+        self.register_buffer("sc_group", torch.tensor(grp, dtype=torch.long), persistent=False)
+        if self.sc_code:
+            self.sc_keep_zg = True
+            self.sc_code_out = nn.Linear(self.chans[0], self.sc_code)
+            self.sc_code_rec = nn.Linear(self.sc_code, len(TRACKS))
+            self.sc_lat = nn.Linear(self.sc_code, self.chans[0], bias=False)
             nn.init.zeros_(self.sc_lat.weight)
         self.register_buffer("sc_step", torch.zeros((), dtype=torch.long))
         self.register_buffer("sc_salt", torch.randint(0, 2 ** 31 - 1, ()))
@@ -146,9 +185,9 @@ class Model(MM.Model):
         d = torch.full((B, L, A, 1), min(left, 4) / 4.0, device=f.device, dtype=f.dtype)
         return torch.cat([f, d * y_avail[:, None, :, None].to(f.dtype)], dim=-1)
 
-    def _widen(self, batch: dict) -> dict:
+    def _widen(self, batch: dict, typ=None) -> dict:
         """The batch with every other missing assay requested at its class-typical C'."""
-        typ = self.sc_wide.to(batch["c_out"].device)
+        typ = (self.sc_wide if typ is None else typ).to(batch["c_out"].device)
         ok = torch.isfinite(typ).all(-1)
         ok[CONTROL_INDEX] = False
         y_avail = batch["y_avail"].bool()
@@ -160,7 +199,58 @@ class Model(MM.Model):
         b["y_kind"] = torch.where(fill, torch.ones_like(batch["y_kind"]), batch["y_kind"])
         return b
 
+    def _forward_order(self, batch: dict) -> dict:
+        """Ordered imputation (module docstring): one step per assay class, easy first."""
+        want = batch["y_avail"].bool()
+        wide = self._widen(batch, self.sc_wide_train)
+        req_all = wide["y_avail"].bool()
+        grp = self.sc_group.to(req_all.device)
+        last_g = 2 if self.training else int(grp[want.any(0)].max()) if bool(want.any()) else 0
+        prev = final = None
+        for g in range(last_g + 1):
+            req = req_all & (grp == g)[None]
+            if not bool(req.any()):
+                continue
+            b = {**wide, "y_avail": req}
+            if prev is not None:
+                b["sc_prev"] = prev
+            out = MM.Model.forward(self, b)
+            f = self._features(out, req)
+            prev = f if prev is None else prev + f       # classes are disjoint: a sum is a merge
+            if final is None:
+                final = dict(out)
+            else:
+                mine = (grp == g)
+                for k, v in out.items():
+                    if torch.is_tensor(v) and v.dim() >= 3 and v.shape[2] == mine.shape[0]:
+                        final[k] = torch.where(mine.view(1, 1, -1, *([1] * (v.dim() - 3))), v, final[k])
+                    elif k not in final or not torch.is_tensor(v):
+                        final[k] = v
+        return final if final is not None else MM.Model.forward(self, batch)
+
+    def _forward_code(self, batch: dict) -> dict:
+        """The low-dimensional draft (module docstring): pass 1 writes a code, pass 2 reads it."""
+        p = self.sc_code_pool
+        MM.Model.forward(self, batch)
+        code = self._pool(self.sc_code_out(self._sc_zg), p, mean=True, expand=False)   # [B, L/p, c]
+        out = MM.Model.forward(self, {**batch, "sc_latent": code.repeat_interleave(p, dim=1)})
+        if self.training and self.sc_code_w > 0:
+            x_ok = batch["x_avail"].bool()[:, None, :] & ~batch["x_bin_mask"].bool()
+            y_ok = C_loss_mask(batch)
+            obs = torch.where(y_ok, batch["y_counts"], batch["x_counts"]).float()
+            ok = self._pool((x_ok | y_ok).float(), p, mean=True, expand=False) == 1.0
+            tgt = torch.log1p(self._pool(obs, p, mean=True, expand=False))
+            err = (self.sc_code_rec(code).float() - tgt) ** 2
+            out = {**out, "aux_loss": self.sc_code_w * (err * ok).sum() / ok.sum().clamp_min(1)}
+        return out
+
     def forward(self, batch: dict) -> dict:
+        if self.sc_order:
+            return self._forward_order(batch)
+        if self.sc_code:
+            return self._forward_code(batch)
+        if self.sc_wide_train is not None and self.training:
+            batch = self._widen(batch, self.sc_wide_train)
         if self.sc_wide is not None and not self.training:
             batch = self._widen(batch)
         y_avail = batch["y_avail"].bool()
