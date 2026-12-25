@@ -15,5 +15,5 @@ cd $D/code_leads
 export PYTHONPATH=$D/code_leads/src:$D/code_leads/tools:$D/code_leads PYTHONUNBUFFERED=1 OMP_NUM_THREADS=6
 T0=$(date +%s)
 $PY -m tools.t434.iter_pilot --runs "$RUNS" --tables $D/${PT:-pt}/tables/eic --evalset $D/root/scratch/mforooz/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json \
-  --out "$OUT" --specs "$SPECS" --windows 96 --chroms chr21 --from-frac $FROM --coarse 40,200 --task $TASK
+  --out "$OUT" --specs "$SPECS" --windows ${WIN:-96} --chroms chr21 --from-frac $FROM --coarse 40,200 --task $TASK --region-bins ${REGION:-0}
 echo "=== done $(date) eval_seconds $(($(date +%s) - T0))"

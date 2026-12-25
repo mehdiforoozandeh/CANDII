@@ -100,6 +100,10 @@ def main(argv=None) -> int:
     ap.add_argument("--task", default="impute", choices=("impute", "denoise"),
                     help="denoise: the target enters as a binomially thinned half (p = 0.5) at half "
                          "its depth, and the complement half is scored at half depth")
+    ap.add_argument("--region-bins", type=int, default=0,
+                    help="draw --windows regions of this many bins on their own grid; a model with "
+                         "a shorter window predicts each region in consecutive windows (so models "
+                         "of different context are scored on the same bins); 0 = the model's window")
     a = ap.parse_args(argv)
     coarse = [int(x) for x in a.coarse.split(",") if x.strip()]
     from scipy.stats import spearmanr
@@ -121,7 +125,10 @@ def main(argv=None) -> int:
         rng = np.random.default_rng(20261222)
         wins = {}
         for c in a.chroms.split(","):
-            starts = [w for w, _, _ in tiles(p.ds.n_bins[c], L, L)
+            G = a.region_bins or L
+            if G % L:
+                raise ValueError(f"--region-bins {G} is not a multiple of the window of {L} bins")
+            starts = [w for w, _, _ in tiles(p.ds.n_bins[c], G, G)
                       if w >= a.from_frac * p.ds.n_bins[c]]
             wins[c] = sorted(rng.choice(starts, size=min(a.windows, len(starts)), replace=False))
         jobs = p.jobs[:: a.targets_step]
@@ -131,7 +138,7 @@ def main(argv=None) -> int:
             t = C.TRACK_INDEX[row["assay"]]
             acc = {s: {"n": [], "mu": []} for s in specs}
             ys = []
-            todo = [(c, int(w)) for c in wins for w in wins[c]]
+            todo = [(c, int(w) + i * L) for c in wins for w in wins[c] for i in range(G // L)]
             for b0 in range(0, len(todo), a.batch):
                 part = todo[b0:b0 + a.batch]
                 with p._hidden_target(job):
