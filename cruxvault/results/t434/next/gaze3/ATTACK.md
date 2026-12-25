@@ -63,6 +63,20 @@ linear baseline; the model's gain is larger in 30 of 35.
 Fails on confirmation (fit chr10, test chr19) if: the model's gain is larger than the baseline's in fewer than 70% of experiments,
 or the model's median gain is below 0.01.
 
+## Third wave (appended before its confirmation job was submitted)
+
+**Lead 7. The input-thinning test, reopened.** The decision above ("not taken to confirmation") used a partial discovery run of 17 experiments
+from the two labs. The complete discovery run (45 validation experiments; 23 Ren, 12 Bernstein) gave a clear result, so the decision is reversed here,
+in the open. No statistic of this test was computed on chr10 or chr19 before this text was committed.
+Discovery (chr8 + chr21), pilot model with no same-cell inputs, GC tilt = log(observed counts / predicted counts) in high-GC bins minus low-GC bins:
+with DNA, Ren minus Bernstein = -0.19 +/- 0.19; with DNA replaced by N, Ren +0.58 +/- 0.14, Bernstein -0.40 +/- 0.15, difference +0.98 +/- 0.21.
+With no same-cell inputs, removing DNA raises the error by a median of 4.4% (worse in 31 of 45).
+Reading: when the cell's own tracks are absent, the pilot model uses its DNA input to remove the lab-specific GC response of lead 1.
+Fails on confirmation (chr10 + chr19) if any of these is false:
+(1) without DNA, Ren minus Bernstein is above +0.4 and its 95% interval excludes 0;
+(2) with DNA, the 95% interval of Ren minus Bernstein includes 0, or the difference is below half of the value without DNA;
+(3) removing DNA raises the error in at least 60% of the 45 experiments.
+
 ## Correction for the number of looks
 
 `leads.tsv` lists every look. A lead counts as confirmed only if all of its stated conditions hold. For

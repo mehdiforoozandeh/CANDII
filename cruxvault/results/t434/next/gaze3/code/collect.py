@@ -231,6 +231,19 @@ def seqres(tag):
     return out
 
 
+def seqlvl(tag):
+    f = O / f"seqres_lvl_{tag}.json"
+    if not f.exists():
+        return None
+    d = json.load(open(f))["rows"]; out = {"n": len(d)}
+    for p in ("model", "ladder"):
+        for k in ("level", "seq", "gain", "mse"):
+            out[f"{p}|{k}"] = ms([r[p][k] for r in d])
+    out["model_gain_minus_ladder_gain"] = ms([r["model"]["gain"] - r["ladder"]["gain"] for r in d])
+    out["error_explained_abs"] = {p: round(float(np.mean([r[p]["gain"] * r[p]["mse"] for r in d])), 4) for p in ("model", "ladder")}
+    return out
+
+
 def seqmean(K):
     f = O / f"seqr2_{K}.json"
     if not f.exists():
@@ -246,10 +259,11 @@ N = {"meta": {"chroms": META["chroms"], "n_rows": META["n_rows"], "roles": {k: s
      "discovery": {"ladder": ladder("ladder.json"), "seq_r2_10kb": seq_r2("disc", 400), "seq_r2_1kb": seq_r2("disc", 40), "cross_cell_mean_from_sequence_10kb": seqmean(400),
                    "cross_cell_mean_from_sequence_1kb": seqmean(40), "lab_average": labavg("disc"), "level_matched": strat2("disc"), "dna_ablation": abl("dna_abl_disc.json"),
                    "dna_ablation_training_chromosome": abl("dna_abl_chr1.json"), "input_thinning": thin("disc"), "interaction": inter("inter.json"),
-                   "artifact_classes": artifact("disc"), "seq_on_residual_25bp": seqres("disc")},
+                   "artifact_classes": artifact("disc"), "seq_on_residual_25bp": seqres("disc"),
+                   "seq_on_error_level_controlled": seqlvl("disc")},
      "confirmation": {"ladder": ladder("ladder_conf.json"), "seq_r2_10kb": seq_r2("conf", 400), "seq_r2_1kb": seq_r2("conf", 40), "lab_average": labavg("conf"), "level_matched": strat2("conf"),
                       "dna_ablation": abl("dna_abl_conf.json"), "input_thinning": thin("conf"), "interaction": inter("inter_conf.json"), "artifact_classes": artifact("conf"),
-                      "seq_on_residual_25bp": seqres("conf")}}
+                      "seq_on_residual_25bp": seqres("conf"), "seq_on_error_level_controlled": seqlvl("conf")}}
 for r in IDX:
     if r["assay_class"] != "control":
         N["meta"]["labs_non_control"][r["lab"]] = N["meta"]["labs_non_control"].get(r["lab"], 0) + 1
