@@ -1,0 +1,15 @@
+file	url	date_utc	bytes	sha256	http
+rmsk.txt.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/rmsk.txt.gz	2026-12-25T21:44:16Z	155633856	db60e6aa7ac175f8f5465cd01b48b550e67e1fb0fd828608d8343481867bb276	200
+cpgIslandExt.txt.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/cpgIslandExt.txt.gz	2026-12-25T21:44:17Z	717984	2339f8bad0ec9993211287b319b8d59ddeff30a5010505f649817332ed8222f8	200
+genomicSuperDups.txt.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/genomicSuperDups.txt.gz	2026-12-25T21:44:17Z	4202400	3f4388ed3eb7462034e89c1f45314160bdb14558502092326063105c095061df	200
+gencode.v44.basic.annotation.gtf.gz	https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_44/gencode.v44.basic.annotation.gtf.gz	2026-12-25T21:44:18Z			curl_fail_7
+JASPAR2024_CORE_vertebrates_nr_pfms_jaspar.txt	https://jaspar.elixir.no/download/data/2024/CORE/JASPAR2024_CORE_vertebrates_non-redundant_pfms_jaspar.txt	2026-12-25T21:44:22Z	283814	2a6c7c24afb0614ed418c9f02b68845adebf38f80f6cebabbcd5de804eaacb59	200
+k36.umap.bed.gz	https://bismap.hoffmanlab.org/raw/hg38/k36.umap.bed.gz	2026-12-25T21:44:23Z	18933698	70493447bf50d445b35824805b91a8e71477bb70d99e07d53bd2e542008541f3	200
+GRCh38-cCREs.bed	https://downloads.wenglab.org/V3/GRCh38-cCREs.bed	2026-12-25T21:44:26Z	63732631	d53dd192912eee5ac8f37ab39daf0dde3e81d8b95d2d9b4d54edceb971872ebc	200
+chr21.phastCons100way.wigFix.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/phastCons100way/hg38.100way.phastCons/chr21.phastCons100way.wigFix.gz	2026-12-25T21:44:26Z	31907473	167710ca68bb1bd3bdd269765c2cbe92c00e834f362e5f5bfdbce9fa89cb69cb	200
+chr19.phastCons100way.wigFix.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/phastCons100way/hg38.100way.phastCons/chr19.phastCons100way.wigFix.gz	2026-12-25T21:44:28Z	50447710	cf3fd5ebd6f57fdffaf8ce566fa11e1ad044a95b8aa8b7abe0dc9144ac56c271	200
+chr8.phastCons100way.wigFix.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/phastCons100way/hg38.100way.phastCons/chr8.phastCons100way.wigFix.gz	2026-12-25T21:44:29Z	124467105	a43ef85a24b48d0faad074da99c603ea280dbc07b4ede88cfa11c7669a1add88	200
+chr10.phastCons100way.wigFix.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/phastCons100way/hg38.100way.phastCons/chr10.phastCons100way.wigFix.gz	2026-12-25T21:44:31Z	115380867	b93bd7cc290124e09d227ae685f3ea9f66195071f067144cb472044140e6f946	200
+chr1.phastCons100way.wigFix.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/phastCons100way/hg38.100way.phastCons/chr1.phastCons100way.wigFix.gz	2026-12-25T21:44:35Z	205777451	ba9b653dc1ab06340c80b5c0265aa42f7ff9a2e4b043c57b26ee759a419ea100	200
+wgEncodeGencodeBasicV44.txt.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/wgEncodeGencodeBasicV44.txt.gz	2026-12-25T21:45:15Z	5951604	1138b157a642cfaf2c1024f0c10e785449b5d4214d39ace836efbf78026c2636	200
+wgEncodeGencodeAttrsV44.txt.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/wgEncodeGencodeAttrsV44.txt.gz	2026-12-25T21:45:16Z	8128355	c8edf7c89d4ef169748f88da7e852b4bdccbddd03351121d9d694551bc2eb376	200

@@ -50,11 +50,18 @@ Discovery: blocks with low mappability or segmental duplication hold 5.9% of blo
 of each track's top-1% signal blocks.
 Fails if: the median share of top-1% blocks outside clean blocks is above the block share outside clean blocks.
 
-## Second wave (stated before it is opened)
+## Second wave (appended before its confirmation job was submitted)
 
-The input-thinning test (model predictions with no same-cell inputs, with and without DNA) was still
-running on the discovery chromosomes when this file was committed. Its confirmation prediction will be
-appended here, with a new commit, before its confirmation job is submitted.
+**Input-thinning test: not taken to confirmation.** On the discovery chromosomes the lab difference in the GC tilt of the pilot model with
+no same-cell inputs was -0.29 +/- 0.32 with DNA and +0.51 +/- 0.31 without DNA (11 and 6 experiments). This is inconclusive. No confirmation job runs.
+
+**Lead 6. Sequence predicts a part of the pilot model's error that its own calibration curve does not, and more than for the linear baseline.**
+Statistic: R2 gain on the squared-error-relevant residual when sequence features are added to a flexible function of the predictor's own
+prediction (fit on one chromosome, test on another; model windows).
+Discovery (fit chr8, test chr21; 35 validation experiments at the time of writing): median gain 0.027 for the pilot model and 0.009 for the
+linear baseline; the model's gain is larger in 30 of 35.
+Fails on confirmation (fit chr10, test chr19) if: the model's gain is larger than the baseline's in fewer than 70% of experiments,
+or the model's median gain is below 0.01.
 
 ## Correction for the number of looks
 

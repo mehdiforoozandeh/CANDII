@@ -81,6 +81,8 @@ def one(i):
 if __name__ == "__main__":
     setup()
     T = [i for i in ladder.targets() if not VAL_ONLY or IDX[i]["in_eic"] == "val"]
+    if len(sys.argv) > 4:                     # second job over the same targets in reverse order; merged by collect.py
+        T = T[::-1]
     res = []
     with Pool(g3.NCPU) as p:
         for o in p.imap_unordered(one, T):

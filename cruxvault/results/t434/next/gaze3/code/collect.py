@@ -25,7 +25,10 @@ def seq_r2(tag, K):
     f = O / f"seqr2b_{K}_{tag}_ridge.json"
     if not f.exists():
         return None
-    d = json.load(open(f)); kinds = np.array([c["kind"] for c in d["cols"]]); rows = np.array([c["row"] for c in d["cols"]])
+    d = json.load(open(f))
+    if "seq|ridge" not in d.get("r2", {}) or "single_feature_corr" not in d:
+        return None
+    kinds = np.array([c["kind"] for c in d["cols"]]); rows = np.array([c["row"] for c in d["cols"]])
     assay = np.array([IDX[r]["assay"] for r in rows]); lab = np.array([IDX[r]["lab"] for r in rows]); cell = np.array([IDX[r]["cell"] for r in rows])
     role = np.array([IDX[r]["in_eic"] for r in rows]); var = np.array(d["var_test"])
     out = {"n_features": d["n_features"], "r2_median": {}, "r2_by_assay_seq_ridge": {}}
@@ -47,9 +50,14 @@ def seq_r2(tag, K):
             if m.sum():
                 out["gc_corr"][f"{k}|{nm}"] = ms(gc[m])
     m = kinds == "minus_affine"; g = gc[m]; lb = lab[m]; ce = cell[m]
+    bycell = {}
     for L, nm in ((REN, "Ren"), (BER, "Bernstein")):
         cm = [g[(lb == L) & (ce == c)].mean() for c in sorted(set(ce[lb == L]))]
-        out["gc_corr"][f"minus_affine|{nm}|by_cell"] = ms(cm)
+        out["gc_corr"][f"minus_affine|{nm}|by_cell"] = ms(cm); bycell[nm] = cm
+    from scipy import stats
+    t = stats.ttest_ind(bycell["Ren"], bycell["Bernstein"], equal_var=False)
+    out["gc_corr"]["Ren_minus_Bernstein_by_cell_welch"] = {"diff": round(float(np.mean(bycell["Ren"]) - np.mean(bycell["Bernstein"])), 3), "t": round(float(t.statistic), 2), "p": float(f"{t.pvalue:.2e}"),
+                                                           "n_cells": [len(bycell["Ren"]), len(bycell["Bernstein"])]}
     both = [c for c in sorted(set(ce)) if ((lb == REN) & (ce == c)).any() and ((lb == BER) & (ce == c)).any()]
     out["gc_corr"]["cells_with_both_labs"] = {c: {"Ren": round(float(g[(lb == REN) & (ce == c)].mean()), 3), "Bernstein": round(float(g[(lb == BER) & (ce == c)].mean()), 3)} for c in both}
     two = (lb == REN) | (lb == BER); dep = np.log10(np.array([float(IDX[r]["depth_reads"]) for r in rows[m]]))
@@ -117,6 +125,13 @@ def strat2(tag):
                 out[f"{part}|{pred}|{nm}"] = {"matched_ratio_geo_mean": round(float(np.exp(v.mean())), 3),
                                               "ci95": [round(float(np.exp(v.mean() - 1.96 * v.std(ddof=1) / np.sqrt(len(v)))), 3), round(float(np.exp(v.mean() + 1.96 * v.std(ddof=1) / np.sqrt(len(v)))), 3)],
                                               "n": int(len(v)), "n_above_1": int((v > 0).sum()), "bin_share": round(float(np.mean(sh)), 4), "excess_error_share": round(float(np.mean(es)), 4)}
+    def tilt(a):                                  # level-matched log(truth counts / predicted counts), high GC minus low GC
+        n = a[..., 0]; lr = np.log(np.maximum(a[..., 4], 1e-6) / np.maximum(a[..., 5], 1e-6))
+        w = np.where((n[:, 0] >= 50) & (n[:, 2] >= 50), np.minimum(n[:, 0], n[:, 2]), 0.0)
+        return (w * (lr[:, 2] - lr[:, 0])).sum() / w.sum()
+    for pred in ("model", "ladder"):
+        for L, nm in ((REN, "Ren"), (BER, "Bernstein")):
+            out[f"gc_tilt_by_lab|{pred}|{nm}"] = ms([tilt(z[f"{i}|{pred}|gc3"]) for i in rows if IDX[i]["lab"] == L and f"{i}|{pred}|gc3" in z.files])
     for nm in ("island", "promoter_no_island", "shore"):
         dlt = keep[("region4", "model", nm)] - keep[("region4", "ladder", nm)]
         out[f"region4|model_over_ladder|{nm}"] = {"ratio_geo_mean": round(float(np.exp(dlt.mean())), 3), "se_log": round(float(dlt.std(ddof=1) / np.sqrt(len(dlt))), 3), "n_model_worse": int((dlt > 0).sum()), "n": int(len(dlt))}
@@ -133,6 +148,8 @@ def abl(name):
         rr = [r for r in d if sel(r)]
         for k in ("dnaN", "dnaSwap"):
             rel = np.array([mse(r, k) / mse(r, "intact") - 1 for r in rr])
+            if len(rel) == 0:
+                continue
             out[f"{grp}|{k}"] = {**ms(rel), "n_worse": int((rel > 0).sum()), "max": round(float(rel.max()), 3), "min": round(float(rel.min()), 3)}
     out["mean_abs_dlog_mu_dnaN"] = round(float(np.mean([np.array(r["dnaN"])[:, 2].sum() / np.array(r["dnaN"])[:, 0].sum() for r in d])), 3)
     return out
@@ -162,7 +179,11 @@ def inter(name):
     f = O / name
     if not f.exists():
         return None
-    j = json.load(open(f))["targets"]; out = {"n": len(j)}
+    j = json.load(open(f))["targets"]
+    g = O / name.replace(".json", "_b.json")          # the reverse-order job, if any
+    if g.exists():
+        seen = {t["track"] for t in j}; j = j + [t for t in json.load(open(g))["targets"] if t["track"] not in seen]
+    out = {"n": len(j)}
     for pn in j[0]["parts"]:
         g = [(t["parts"][pn]["mse_global_icpt"] - t["parts"][pn]["mse_by_class"]) / t["mse_global"] for t in j]
         w = [(t["parts"][pn]["class_mse_global"][0] - t["parts"][pn]["class_mse_by_class"][0]) / max(t["parts"][pn]["class_mse_global"][0], 1e-9) for t in j]
