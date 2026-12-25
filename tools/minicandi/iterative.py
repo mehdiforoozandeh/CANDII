@@ -26,7 +26,8 @@ Spec keys (comma separated; absent or k=1 = today's forward, the very same call)
   fdepth log2 of the depth (reads) at which the fills are requested and presented, in place of
          the class-typical 50 M reads (0 = off). A shallow fill is weak evidence for the model.
   wide   (self-conditioning models only) 1: every pass also requests the other missing assays
-         of the cell at their class-typical C', so the recycled channels carry them too
+         of the cell at their class-typical C', so the recycled channels carry them too;
+         2: the same on the draft passes only, the last pass requests the targets alone
   stop   (self-conditioning models only) tolerance > 0: a window stops as soon as its recycled
          prediction changes by less than this (mean absolute change of log1p) between two rounds
   seed   seed of the `sample` draws (default 0); the draw also depends on the batch position
@@ -236,6 +237,7 @@ def wrap_from_env(model: torch.nn.Module, config: dict) -> torch.nn.Module:
             if not tables:
                 raise ValueError(f"{ENV} wide=1: {ENV_TABLES} must name the tables directory")
             model.sc_wide = typical_cout(tables)
+            model.sc_wide_narrow = model.sc_wide_narrow or spec["wide"] == 2
         print(f"iterative: self-conditioning model, {spec['k']} passes", flush=True)
         return model
     if spec["k"] <= 1:

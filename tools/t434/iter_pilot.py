@@ -156,6 +156,8 @@ def main(argv=None) -> int:
                         if selfcond:
                             model.sc_eval_iters = int(spec["k"])
                             model.sc_wide = typical if spec["wide"] else None
+                            model.sc_wide_narrow = (spec["wide"] == 2
+                                                    or bool(cfg.get("sc_wide_narrow", False)))
                             model.sc_stop_tol = float(spec["stop"]); model.sc_rounds = [0.0, 0]
                             o = model(b)
                             acc[s].setdefault("rounds", []).append(model.sc_rounds)

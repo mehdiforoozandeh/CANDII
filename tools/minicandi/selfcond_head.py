@@ -42,6 +42,10 @@ Leads (t434 iter-leads; LEADS.md). Three arms that change what enters the loop; 
 also requests the cell's other missing assays at their class-typical C' (as `wide=1` does at
 evaluation), so the recycled channels carry imputed versions of assays the first pass did not
 have. The loss is unchanged (the loss mask comes from the loader's batch).
+`sc_wide_narrow` (true): only the draft passes are widened; the last pass requests the loader's
+targets alone and reads the recycled predictions of every track the drafts wrote. (A widened last
+pass changes the pooled output condition that steers the decoder; this form does not.) At
+evaluation `wide=2` in the iterative spec selects it for any self-conditioning model.
 `sc_order` (true; needs `sc_wide_tables`): ordered imputation, easy first. Three steps:
 accessibility and the control, then narrow histone marks, then broad histone marks. Step g requests
 the tracks of class g (targets and the cell's other missing assays) and reads the recycled
@@ -53,7 +57,7 @@ of `sc_code_pool` bins (8 = 200 bp). The code is supervised (`sc_code_w` times t
 error on log1p of the block means) to reconstruct every observed track of the cell: the visible
 inputs and the targets. Pass 2 reads the code after the stem through a zero-initialised linear
 map, and writes the prediction. Both passes carry gradient; no prediction is recycled.
-Config keys: `sc_wide_tables` (path), `sc_order` (bool, false), `sc_code` (int, 0), `sc_code_pool` (int, 8), `sc_code_w` (float, 1), `sc_bptt` (int, 1), `sc_dial` (bool, false), `sc_draft_pool` (int or list, 1), `sc_draft_sup` (float, 0), `sc_latent` (bool, false), `sc_recycle_probs` (list, default [0.4, 0.3, 0.2, 0.1]), `sc_uncertainty` (bool,
+Config keys: `sc_wide_tables` (path), `sc_wide_narrow` (bool, false), `sc_order` (bool, false), `sc_code` (int, 0), `sc_code_pool` (int, 8), `sc_code_w` (float, 1), `sc_bptt` (int, 1), `sc_dial` (bool, false), `sc_draft_pool` (int or list, 1), `sc_draft_sup` (float, 0), `sc_latent` (bool, false), `sc_recycle_probs` (list, default [0.4, 0.3, 0.2, 0.1]), `sc_uncertainty` (bool,
 default true), `sc_eval_iters` (int, default 1).
 """
 from __future__ import annotations
@@ -116,6 +120,7 @@ class Model(MM.Model):
         self.sc_code_pool = int(cfg.get("sc_code_pool", 8))
         self.sc_code_w = float(cfg.get("sc_code_w", 1.0))
         wide_tables = cfg.get("sc_wide_tables")
+        self.sc_wide_narrow = bool(cfg.get("sc_wide_narrow", False))
         if self.sc_order and not wide_tables:
             raise ValueError("sc_order needs sc_wide_tables")
         if self.sc_code and (self.sc_latent or self.sc_order or wide_tables):
@@ -249,11 +254,14 @@ class Model(MM.Model):
             return self._forward_order(batch)
         if self.sc_code:
             return self._forward_code(batch)
-        if self.sc_wide_train is not None and self.training:
-            batch = self._widen(batch, self.sc_wide_train)
-        if self.sc_wide is not None and not self.training:
-            batch = self._widen(batch)
+        draft_batch = None                    # sc_wide_narrow: the widened batch of the draft passes
+        typ = self.sc_wide_train if self.training else self.sc_wide
+        if typ is not None and self.sc_wide_narrow:
+            draft_batch = self._widen(batch, typ)
+        elif typ is not None:
+            batch = self._widen(batch, typ)
         y_avail = batch["y_avail"].bool()
+        y_draft = y_avail if draft_batch is None else draft_batch["y_avail"].bool()
         if self.training:
             extra = self._draw()
         else:
@@ -272,7 +280,7 @@ class Model(MM.Model):
         used = torch.full((shape[0],), float(total), device=y_avail.device)
 
         def call(r):
-            b = batch
+            b = batch if draft_batch is None or r == total - 1 else draft_batch
             p = self._with_dial(prev, y_avail, shape, total - 1 - r) if self.sc_dial else prev
             if p is not None:
                 b = {**b, "sc_prev": p}
@@ -303,10 +311,10 @@ class Model(MM.Model):
             if sup:
                 d = self._draft_loss(out, batch, pool)
                 aux = d if aux is None else aux + d
-            new = self._features(out, y_avail, pool, detach=not (through and not last))
+            new = self._features(out, y_draft, pool, detach=not (through and not last))
             if stop:
                 if prev is not None:
-                    w = y_avail[:, None, :].to(new.dtype)
+                    w = y_draft[:, None, :].to(new.dtype)
                     change = ((new[..., 0] - prev[..., 0]).abs() * w).sum((1, 2)) \
                         / (w.sum((1, 2)) * shape[1]).clamp_min(1.0)
                     now = (change < self.sc_stop_tol) & ~done
