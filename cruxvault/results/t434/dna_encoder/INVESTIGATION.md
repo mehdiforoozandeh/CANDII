@@ -372,3 +372,39 @@ Written and pushed before any result of this part was read.
 **Expectation.** The pilot gain (-0.09 to -0.10 ln mse without DNA; -0.02 to -0.05 with DNA) was read on six chromosomes and 64,000 windows, where the model is short of data. The full recipe sees the whole genome and 2.5 times the windows, so an augmentation has less to add. I expect -0.01 to -0.05 in ln mse with DNA and a 30% chance that it clears the bar; a little more without DNA. I expect no change in correlation.
 
 **CRPS arm of the sister line.** Added with 3 seeds only if its term merges into this branch in 30 minutes.
+
+## 20. Results of part 3
+
+**Alignment check: passed** (job 533957, `tools/t434/dna_rc_check.py`, 6 real full-recipe training windows, with DNA and without). The batch has 10 tensors. The 5 with a position axis are flipped together: input counts, target counts, the bin mask, the cross-cell average (all 1,024 bins by 36 tracks, the control track included) and the DNA (25,600 bases, reversed and complemented). The 5 without a position axis (covariates in and out, availability in and out, target kind) are unchanged. The recipe has no strand-specific input.
+
+**Kit and pilot scorer, augmented arm minus its reference, full recipe, 6 seeds** (brackets: twice the larger standard error; no difference in this table exceeds it). Files `read/F_rc_dna_6s.json`, `read/F_rc_nodna_6s.json`. Jobs 533958 (training), 533960 and 533983 (pilot scorer).
+
+| measure | with DNA, full inputs | with DNA, thinned | no DNA, full inputs | no DNA, thinned |
+|---|---|---|---|---|
+| correlation | -0.0008 (0.0040) | -0.0028 (0.0038) | -0.0013 (0.0063) | +0.0000 (0.0041) |
+| Spearman | -0.0014 (0.0058) | -0.0009 (0.0036) | -0.0001 (0.0040) | +0.0012 (0.0048) |
+| ln mse | **+0.011 (0.054)** | **+0.015 (0.043)** | **-0.006 (0.049)** | **-0.010 (0.042)** |
+| ln mse, top 1% observed | +0.010 (0.056) | +0.017 (0.050) | -0.006 (0.055) | -0.015 (0.048) |
+| ln mse, top 1% predicted | +0.027 (0.084) | +0.033 (0.082) | +0.000 (0.071) | +0.002 (0.065) |
+| NLL | +0.005 (0.011) | +0.006 (0.012) | +0.004 (0.016) | -0.000 (0.014) |
+| CRPS | +0.011 (0.019) | +0.013 (0.023) | +0.007 (0.021) | +0.003 (0.022) |
+| CRPS, oracle-scaled part | +0.011 (0.017) | +0.011 (0.017) | +0.006 (0.020) | +0.003 (0.020) |
+| scale error | +0.0005 (0.0044) | +0.0019 (0.0102) | +0.0014 (0.0041) | +0.0005 (0.0049) |
+| 90% coverage (reference 0.958, 0.961) | -0.002 (0.003) | | -0.002 (0.004) | |
+| 50% coverage (reference 0.787, 0.789) | -0.003 (0.004) | | -0.003 (0.006) | |
+| predicted mean over count, pooled | 0.989 against 1.015 (sd over seeds 0.03) | | 1.016 against 1.041 (sd 0.02 to 0.04) | |
+
+- **The lead does not hold at the full recipe.** The ln mse difference is +0.011 and +0.015 with DNA and -0.006 and -0.010 without DNA; twice the standard error is 0.04 to 0.05. No measure moves. By the plan I did not add 6 more seeds, because there is nothing to confirm.
+- By assay group (ln mse, with DNA): sharp -0.003 (se 0.025) and +0.000 (0.020); broad +0.001 (0.045) and +0.004 (0.038); accessibility (3 targets) +0.19 (0.21) and +0.20 (0.20). Without DNA: sharp +0.001 and -0.012; broad -0.028 and -0.020; accessibility +0.047 (0.019) and +0.052 (0.034).
+- Amplitude: the predicted mean over the count falls by about 2.5% in both augmented arms, inside the spread over seeds. There is no mse gain, so the shrinkage question does not arise.
+- The expectation (-0.01 to -0.05 with DNA, 30% chance to clear the bar) was too optimistic. The pilot gain (-0.09 to -0.10 on six chromosomes and 64,000 windows) was a gain of a model short of data; the full recipe does not have that shortage. This is the fifth lead of this investigation that did not survive a stronger test.
+
+**The sister line's CRPS term with the augmentation** (3 seeds; both arms from the sister line's code tree `explore/latent_loss/code_m`, used read-only; a merge of that branch into this one conflicts in `dataset.py`, so I did not merge; job 533959; `read/F_crps3_rc_minus_crps3_3s.json`). CRPS term plus augmentation minus CRPS term: correlation +0.005 (0.006) and +0.006 (0.009); ln mse -0.002 (0.066) and +0.018 (0.052); NLL +0.003 (0.024); CRPS +0.001 and +0.008. No gain from the combination.
+A reading for the sister line, with two limits (3 seeds; the two arms come from different code trees): the CRPS-term arm against my recipe arm reads +0.012 (0.009) in full-input correlation and +0.16 (0.12) and +0.13 (0.13) in ln mse (worse), NLL +0.012 and +0.014 (worse), CRPS +0.030 and +0.020 (worse). File `read/F_crps3_minus_recipe_kit_3s.json`.
+
+## 21. Node memory, cost and state after part 3
+
+- Node memory check (jobs 534000 to 534007, one per node that ran a job of mine: cs-venus-03, 15, 16, 18, 19, 20, 22, 23): no folder `/dev/shm/mfa76_dn*` on any node. One dangling link of mine remained in `/tmp` on cs-venus-15 (`/tmp/mfa76_dnF_F_dna__F_nodna`, left by the cancelled job 533700, whose script version did not remove the link). I removed it (job `dn_shm_15c`) and listed again: empty.
+- Part 3: 15 jobs with a GPU request or a check, 3.8 GPU-hours. Whole investigation: 24.6 GPU-hours (`JOBS.tsv`).
+- Nothing of mine runs or waits on Solar. The folder `explore/dna` holds 22 GB.
+- Not verified: the whole-chromosome reading; the cause of the accessibility loss under the augmentation (3 targets); whether the sister line's code tree gives the same plain model as mine (the CRPS comparison against my recipe arm crosses trees).

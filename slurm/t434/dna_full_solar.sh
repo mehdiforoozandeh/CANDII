@@ -58,14 +58,16 @@ NF=$(wc -l < $S/files.txt); NS_=$(find $S/root -type f | wc -l)
 echo "=== staged $(date) stage_seconds $(($(date +%s) - T00)) $(du -sh $S | cut -f1) files $NS_ of $NF"
 [ "$NS_" = "$NF" ] || { echo "staging incomplete"; exit 3; }
 R=$L/root/scratch/mforooz; TB=$L/pt/tables/eic
-cd $E/code
-export PYTHONPATH=$E/code/src:$E/code/tools:$E/code PYTHONUNBUFFERED=1
+CODE=${CODE:-$E/code}   # env CODE: another code tree (read only), e.g. the sister line's tree with its CRPS term
+echo "=== code $CODE"
+cd $CODE
+export PYTHONPATH=$CODE/src:$CODE/tools:$CODE PYTHONUNBUFFERED=1
 NS=$(echo $SEEDS | wc -w); WK=$(( (${SLURM_CPUS_PER_TASK:-24} - 2 * NS) / (2 * NS) )); [ $WK -gt 9 ] && WK=9; [ $WK -lt 2 ] && WK=2
 one() {
   local TAG=$1 SET=$2 k=$3 GPU=$4; local RUN=$E/runsF/$TAG/seed$k T0=$(date +%s)
   export CUDA_VISIBLE_DEVICES=$GPU
   if [ ! -f $RUN/DONE ]; then
-    OMP_NUM_THREADS=1 $PY -m tools.t434.iter_pilot_train --config $E/code/tools/minicandi/configs/t434/final_mm_nd_trainonly.json \
+    OMP_NUM_THREADS=1 $PY -m tools.t434.iter_pilot_train --config $CODE/tools/minicandi/configs/t434/final_mm_nd_trainonly.json \
       --tables $TB --seed $k --out $RUN --remap /scratch/mforooz=$R --set "$SET" --device cuda --workers $WK || return 1
   fi
   $PY -c "
@@ -78,7 +80,7 @@ if c != ck['config']:
   local T1=$(date +%s); echo "=== $TAG seed $k trained $(date) train_seconds_this_job $((T1 - T0))"
   local EK=$E/ekF/${TAG}_s$k.json
   if [ ! -f $EK.done ]; then
-    OMP_NUM_THREADS=2 SLURM_CPUS_PER_TASK=$((WK + 1)) bash $KIT/score.sh $RUN $EK --name ${TAG}_s$k --code $E/code \
+    OMP_NUM_THREADS=2 SLURM_CPUS_PER_TASK=$((WK + 1)) bash $KIT/score.sh $RUN $EK --name ${TAG}_s$k --code $CODE \
       --workers $((WK > 7 ? 7 : WK)) --crps-workers 2 || return 1
     touch $EK.done; echo "=== $TAG seed $k kit scored $(date) kit_seconds $(($(date +%s) - T1))"
   fi

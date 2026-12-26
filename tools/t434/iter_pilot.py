@@ -210,6 +210,7 @@ def main(argv=None) -> int:
                              "pearson": corr(mu, y), "pearson_log1p": corr(np.log1p(mu), np.log1p(y)),
                              "spearman": float(spearmanr(mu, y).statistic),
                              "mse_log1p": float(((np.log1p(mu) - np.log1p(y)) ** 2).mean()),
+                             "mu_sum": float(mu.sum()), "y_sum": float(y.sum()),   # amplitude: predicted mean over count
                              **coverage(n, mu, y), **extra,
                              **({"rounds": float(sum(r[0] for r in acc[s]["rounds"])
                                                  / max(sum(r[1] for r in acc[s]["rounds"]), 1))}
