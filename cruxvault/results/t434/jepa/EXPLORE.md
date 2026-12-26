@@ -174,3 +174,19 @@ Reading: the 2-seed coarse signal of section 7.1 shrank with 5 seeds to 1.6 stan
 | J11 | 2026-12-25 | A plain run with 32,000 windows was added as the control of the pretraining form. | compare with the 64,000-window plain model only | It separates "pretraining helped less than count windows" from "pretraining did nothing". |
 | J12 | 2026-12-26 | Stop after the three forms. No remedy arm for the collapse and no weight sweep. | one more cycle | The stop rule of the task; the auxiliary effect is under the resolution at 5 seeds. |
 | J13 | 2026-12-25 | Three of my own jobs (533070 to 533072) were cancelled during a redundant thinned-input pilot score and replaced by one kit job (533153). | let them finish | The kit already scores thinned inputs; it freed 2 slots. |
+
+# Round 2 (2026-12-26): repair the collapse, then read the forms again
+
+## R1. Bar, written before any round-2 run was read
+- Effective rank: the participation ratio of the covariance spectrum of a latent over the positions of one batch (8 windows x 64 positions of 400 bp, or 8 x 8 positions with the 3.2 kb pooling). It is printed every 250 steps for the raw target latent, the prediction, the context latent and the normalised target.
+- A remedy works if, in the JEPA-only phase (32,000 windows, seed 0), the effective rank of the raw target latent is above 20% of its channels at the end of training (above 20 of 100 channels; above 3.2 of 16; above 6.4 of 32). The reading uses the mean of the last 3 printed steps, because one batch is noisy. Round 1 gave 1.1 to 1.7 of 100.
+- With the 3.2 kb pooling a batch has 64 rows, so the rank cannot pass 63; the bar stays 20 of 100.
+- A lead, as in round 1 with the kit as ruler: better than the plain model beyond the resolution on genome-wide correlation, the mse family or the combined rank, under full or thinned inputs, with no loss beyond the resolution elsewhere. Yardstick: the plain model with twice the windows.
+- Expectation: the variance and covariance terms will raise the rank, because they act on it directly. A low-dimensional projection alone will not, because a linear map of a rank-1 latent is rank 1. A higher rank is not expected to turn pretraining into a gain over the plain model: the count loss already supervises every hidden assay.
+
+## R2. Remedy screen (JEPA-only phase, 32,000 chr1 windows, seed 0)
+| remedy | config keys beyond the base |
+|---|---|
+| a1, a2, a3: variance and covariance terms | `jepa_var_w`, `jepa_cov_w` = (1, 0.04), (5, 0.2), (25, 1); the terms act on the online count-tower bottom and on the prediction |
+| b16, b32: low-dimensional target | `jepa_dim` 16 or 32 (online linear projector with an EMA copy), `jepa_norm` batch |
+| c: full cell at 3.2 kb | `jepa_target` full, `jepa_pool` 8 |

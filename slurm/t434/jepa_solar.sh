@@ -3,7 +3,7 @@
 #   sbatch -J jepa_<arm>_s<k> -o $J/logs/%x-%j.out jepa_solar.sh <config under configs/t434> <seed> <tag> <windows> ['<--set JSON members>']
 #   score only: jepa_solar.sh score 0 <out name> <run dir> [--thin3]
 #   kit only: jepa_solar.sh kit 0 "<arm>:<seed> ..." 0
-# env: PREWIN = windows of a JEPA-only first phase (run pre_<tag>, jepa_only true, PRESET = its extra
+# env: PREONLY=1 stops after the JEPA-only first phase (the collapse screen). PREWIN = windows of a JEPA-only first phase (run pre_<tag>, jepa_only true, PRESET = its extra
 # members); the main run then starts from it (init_from). ALSO = '<tag2>|<members2>': a second main run
 # from the same first phase. Each main run is scored by iter_pilot.py and by the shared kit. Rerun-safe: train.py resumes or skips; a finished score file is kept.
 #SBATCH -A compbio-lab
@@ -57,6 +57,7 @@ elif [ "$CFG" = "kit" ]; then      # kit only: <tag> = "arm:seed arm:seed ..." (
   for x in $TAG; do SEED=${x#*:}; KITSCORE=1 kit ${x%%:*}; done
 elif [ -n "${PREWIN:-}" ]; then
   train pre_$TAG $PREWIN "\"jepa_only\": true${PRESET:+, $PRESET}"
+  if [ -n "${PREONLY:-}" ]; then echo "=== done (first phase only) $(date)"; exit 0; fi
   INIT="\"init_from\": \"$J/runs/pre_$TAG/seed$SEED/ckpt.pt\""
   train $TAG $WIN "$INIT${EXTRA:+, $EXTRA}"; kit $TAG; score $TAG
   if [ -n "${ALSO:-}" ]; then
