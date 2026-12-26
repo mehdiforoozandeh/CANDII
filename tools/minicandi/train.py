@@ -416,6 +416,8 @@ def step_loss(model, batch: dict, config: dict | None = None,
     if "aux_loss" in out:      # t434 iter: the supervised drafts of selfcond_head.py
         p = {**p, "draft": float(out["aux_loss"].detach())}
         loss = loss + out["aux_loss"]
+    if "aux_parts" in out:     # t434 latent_loss: diagnostics of ll_head.py (floats)
+        p = {**p, **out["aux_parts"]}
     if parts is not None:
         parts.update(p)
     return loss

@@ -74,6 +74,26 @@ def coverage(n, mu, y, cap=200000):
     return out
 
 
+def crps_split(n, mu, y, device, cap=50000):
+    """CRPS of the predicted negative binomial on at most `cap` bins (fixed draw), and its split
+    (EVAL.md): `crps_oracle_scaled` = the lowest CRPS over one multiplier c of the mean of this
+    target (grid 2**-2 .. 2**2 in steps of 0.25 in log2; in-sample, a diagnostic and never a
+    calibration that is applied), `scale_error` = crps - crps_oracle_scaled. `crps_rel` = crps
+    over the mean count of the drawn bins."""
+    from minicandi.losses import nb_crps
+    if y.size > cap:
+        i = np.random.default_rng(0).choice(y.size, cap, replace=False)
+        n, mu, y = n[i], mu[i], y[i]
+    tn, tm, ty = (torch.as_tensor(v, dtype=torch.float64, device=device) for v in (n, mu, y))
+    with torch.no_grad():
+        grid = [2.0 ** (k / 4.0) for k in range(-8, 9)]
+        vals = [float(nb_crps(tn, tm * c, ty).mean()) for c in grid]
+    crps = vals[8]
+    j = int(np.argmin(vals))
+    return {"crps": crps, "crps_oracle_scaled": vals[j], "scale_error": crps - vals[j],
+            "c_star_log2": float(np.log2(grid[j])), "crps_rel": crps / max(float(y.mean()), 1e-9)}
+
+
 def corr(a, b):
     a, b = a - a.mean(), b - b.mean()
     d = float(np.sqrt((a * a).sum() * (b * b).sum()))
@@ -189,7 +209,7 @@ def main(argv=None) -> int:
                              "pearson": corr(mu, y), "pearson_log1p": corr(np.log1p(mu), np.log1p(y)),
                              "spearman": float(spearmanr(mu, y).statistic),
                              "mse_log1p": float(((np.log1p(mu) - np.log1p(y)) ** 2).mean()),
-                             **coverage(n, mu, y), **extra,
+                             **coverage(n, mu, y), **crps_split(n, mu, y, device), **extra,
                              **({"rounds": float(sum(r[0] for r in acc[s]["rounds"])
                                                  / max(sum(r[1] for r in acc[s]["rounds"]), 1))}
                                 if acc[s].get("rounds") else {})})
@@ -203,7 +223,8 @@ def main(argv=None) -> int:
     return 0
 
 
-METRICS = ("nll", "pearson", "pearson_log1p", "spearman", "mse_log1p")
+METRICS = ("nll", "pearson", "pearson_log1p", "spearman", "mse_log1p", "crps", "crps_oracle_scaled",
+           "scale_error", "crps_rel", "cov90", "cov50", "pit_mean", "pit_var")
 
 
 def summarize(rows, specs) -> list:
@@ -220,7 +241,7 @@ def summarize(rows, specs) -> list:
                 b = np.array([base[r["track"]][m] for r in mine])
                 d[m] = float(np.nanmean(v))
                 d["d_" + m] = float(np.nanmean(v - b))
-                d["better_" + m] = int(np.nansum((v < b) if m in ("nll", "mse_log1p") else (v > b)))
+                d["better_" + m] = int(np.nansum((v < b) if m in ("nll", "mse_log1p", "crps") else (v > b)))
             out.append(d)
     return out
 

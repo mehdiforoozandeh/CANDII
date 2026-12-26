@@ -96,6 +96,19 @@ Peak weight (t434 proto_train, default absent = the loss above, bit for bit).
                                model, which then returns `lam`. With `loss_assay_weight` the
                                scaling is applied before the per-assay mean. Parts stay unweighted.
 
+Loss arms of t434 latent_loss (exploration; each default leaves the loss above, bit for bit).
+  loss_robust_tau (float)      the per-bin loss x of the main term becomes x for x <= tau and
+                               tau (1 + log(x / tau)) above: a bin far outside the predicted
+                               distribution (an artifact peak) has a bounded pull. Parts stay raw.
+  loss_crps_weight (float)     adds weight x the mean over at most `loss_crps_bins` (default
+                               20000) random loss-mask bins of nb_crps / S, S = the detached mean
+                               predicted standard deviation over the loss-mask bins of the bin's
+                               (window, track). part `crps`.
+  loss_corr_weight (float)     adds weight x the mean over (window, track) of 1 - Pearson
+                               correlation of log1p(mu) with log1p(y) over the loss-mask bins;
+                               pairs with fewer than 32 masked bins or a constant y are skipped.
+                               part `corr` (the mean correlation).
+
 Control loss weight (t370 chunk C15, decision D9).
   control_loss_weight (float)  default 1.0 = the loss above, bit for bit. Multiplies the per-bin
                                loss of every masked bin of track `contract.CONTROL_INDEX` (after
@@ -361,8 +374,9 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
     ww = batch.get("w_window")                               # interface I; None by default
     cw = float(config.get("control_loss_weight", 1.0))
     pk = config.get("loss_peak_weight") or None
+    tau = float(config.get("loss_robust_tau", 0) or 0)
     if (name == DEFAULT_LOSS and unit and not bin_equal and assay_w == "none" and ww is None
-            and cw == 1.0 and pk is None):
+            and cw == 1.0 and pk is None and tau == 0.0):
         main = C.nb_nll(out["n"], out["mu"], y, mask)      # the pre-A1 loss, bit for bit
         with torch.no_grad():
             per_m = nb_nll_per(out["n"][mask], out["mu"][mask], y[mask])
@@ -378,7 +392,11 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
             wk = torch.zeros(4, dtype=per_m.dtype, device=per_m.device)
             for kd, key in KIND_KEYS.items():
                 wk[kd] = w[key]
-            per_w = per_m * wk[kind[mask].long()]
+            per_r = per_m
+            if tau > 0:
+                per_r = torch.where(per_m > tau,
+                                    tau * (1.0 + torch.log(per_m.clamp_min(tau) / tau)), per_m)
+            per_w = per_r * wk[kind[mask].long()]
             if ww is not None:
                 per_w = per_w * ww.to(per_w.dtype)[:, None, None].expand_as(mask)[mask]
             if cw != 1.0:
@@ -431,6 +449,37 @@ def total_loss(out: dict, batch: dict, config: dict | None) -> tuple[torch.Tenso
               else multiscale_nll(n_ms, out["mu"], y, mask, int(kb), ww))
         parts[f"multiscale_{int(kb)}"] = float(ms.detach())
         loss = loss + (ms if mw == 1.0 else mw * ms)
+    cwt = float(config.get("loss_crps_weight", 0) or 0)
+    if cwt != 0.0 and int(mask.sum()) > 0:
+        m = mask.to(out["mu"].dtype)
+        with torch.no_grad():
+            mc = out["mu"].clamp(C.MU_MIN, C.MU_MAX)
+            sd = torch.sqrt(mc + mc * mc / out["n"].clamp(C.N_MIN, C.N_MAX))
+            scale = ((sd * m).sum(1, keepdim=True) / m.sum(1, keepdim=True).clamp_min(1.0))
+            scale = scale.clamp_min(1e-3).expand_as(mask)[mask]
+            kmax = int(config.get("loss_crps_bins", 20000))
+            idx = torch.randperm(scale.numel(), device=scale.device)[:kmax]
+        crps = (nb_crps(out["n"][mask][idx], out["mu"][mask][idx], y[mask][idx])
+                / scale[idx]).mean()
+        parts["crps"] = float(crps.detach())
+        loss = loss + cwt * crps
+    rw = float(config.get("loss_corr_weight", 0) or 0)
+    if rw != 0.0 and int(mask.sum()) > 0:
+        m = mask.to(out["mu"].dtype)
+        cnt = m.sum(1)                                                     # [B, A]
+        a = torch.log1p(out["mu"].clamp(C.MU_MIN, C.MU_MAX)) * m
+        b = torch.log1p(y.to(out["mu"].dtype).clamp_min(0)) * m
+        am = a.sum(1, keepdim=True) / cnt[:, None].clamp_min(1.0)
+        bm = b.sum(1, keepdim=True) / cnt[:, None].clamp_min(1.0)
+        da, db = (a - am) * m, (b - bm) * m
+        vb = (db * db).sum(1)
+        ok = (cnt >= 32) & (vb > 0)
+        if ok.any():
+            va = (da * da).sum(1) + 1e-4 * cnt          # variance floor: a flat mu gives r = 0
+            r = (da * db).sum(1) / torch.sqrt((va * vb).clamp_min(1e-12))
+            corr = r[ok].mean()
+            parts["corr"] = float(corr.detach())
+            loss = loss + rw * (1.0 - corr)
     if "mu_base" in out:
         if "y_base" not in batch or "c_base" not in batch:
             raise KeyError("a two-step output needs batch['y_base'] and batch['c_base']")
