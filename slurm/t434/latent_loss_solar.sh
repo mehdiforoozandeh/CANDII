@@ -19,6 +19,25 @@ ARM=${1:?arm}; SEEDS=${2:?seeds}; WIN=${WIN:-64000}
 PY=/project/compbio-lab/mfa76/envs/t412/bin/python
 EV=$D/root/scratch/mforooz/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json
 echo "=== $(hostname) $(date) job ${SLURM_JOB_ID:-local} arm $ARM seeds $SEEDS"; nvidia-smi -L || true
+# Staging: the loader workers wait on NFS reads (measured: 0.5 to 0.8 s per step, GPU at 0%). The
+# pilot data (3.8 GB of counts, 0.8 GB of genome) are copied once per node to /dev/shm and shared
+# by every job of this search on the node; the last job to leave removes the copy.
+S=/dev/shm/mfa76_ll; LOCK=/dev/shm/mfa76_ll.lock; JID=${SLURM_JOB_ID:-$$}
+prune() { [ -f $S/users ] || return 0; for j in $(cat $S/users); do
+  [ "$j" = "$JID" ] || [ -n "$(squeue -h -j $j -t RUNNING -o %i 2>/dev/null)" ] || sed -i "/^$j\$/d" $S/users; done; }
+stage() { ( flock 9; mkdir -p $S; prune
+  if [ ! -f $S/READY ]; then
+    rm -rf $S/root_tr $S/pt; mkdir -p $S/pt/tables/eic
+    cp -rL $D/root_tr $S/ && cp -rL $D/pt_tr/genome $S/pt/ || exit 1
+    for f in $D/pt_tr/tables/eic/*; do sed "s#$D/root_tr#$S/root_tr#g" "$f" > $S/pt/tables/eic/$(basename $f); done
+    touch $S/READY
+  fi
+  echo $JID >> $S/users ) 9> $LOCK; }
+unstage() { ( flock 9; [ -d $S ] || exit 0; sed -i "/^$JID\$/d" $S/users; prune; [ -s $S/users ] || rm -rf $S ) 9> $LOCK; }
+trap unstage EXIT; trap 'exit 143' TERM INT
+T00=$(date +%s); stage || { echo "staging failed"; exit 3; }
+echo "=== staged $(date) stage_seconds $(($(date +%s) - T00)) $(du -sh $S | cut -f1)"
+R=$S/root_tr/scratch/mforooz; TB=$S/pt/tables/eic
 cd $E/code
 export PYTHONPATH=$E/code/src:$E/code/tools:$E/code PYTHONUNBUFFERED=1
 SET=$($PY -c "import json; a=json.load(open('$E/code/slurm/t434/latent_loss_arms.json'))['$ARM']; a={k:v for k,v in a.items() if not k.startswith('_')}; a.update(chroms=['chr1'], windows_seen=$WIN, model_file='$E/code/tools/minicandi/ll_head.py'); print(json.dumps(a))") || exit 2
@@ -26,13 +45,21 @@ one() {
   local k=$1 RUN=$E/runs/$ARM/seed$1 OUT=$E/out/ll_${ARM}_s$1.json T0=$(date +%s)
   export OMP_NUM_THREADS=1
   $PY -m tools.t434.iter_pilot_train --config $E/code/tools/minicandi/configs/t434/holiday/base_trainonly.json \
-    --tables $D/pt_tr/tables/eic --seed $k --out $RUN --remap /scratch/mforooz=$R \
+    --tables $TB --seed $k --out $RUN --remap /scratch/mforooz=$R \
     --drop train_halves,heldout_loss --set "$SET" --device cuda --workers 9 || return 1
+  # the checkpoint's config names the staged paths; rewrite them to the project paths (idempotent)
+  $PY -c "
+import os, torch
+p = '$RUN/ckpt.pt'; ck = torch.load(p, map_location='cpu', weights_only=False)
+c = {k: (v.replace('$S/root_tr', '$D/root_tr') if isinstance(v, str) else v) for k, v in ck['config'].items()}
+if c != ck['config']:
+    ck['config'] = c; torch.save(ck, p + '.tmp'); os.replace(p + '.tmp', p)
+" || return 1
   local T1=$(date +%s); echo "=== seed $k trained $(date) train_seconds $((T1 - T0))"
   [ -f $OUT.done ] && { echo "=== seed $k score exists"; return 0; }
   export OMP_NUM_THREADS=6
-  $PY -m tools.t434.iter_pilot --runs $RUN --tables $D/pt_tr/tables/eic --evalset $EV --out $OUT \
-    --specs "k=1" --windows 200 --region-bins 2048 --chroms chr21 --coarse 40,200 || return 1
+  $PY -m tools.t434.iter_pilot --runs $RUN --tables $TB --evalset $EV --out $OUT \
+    --remap $D/root_tr=$S/root_tr --specs "k=1" --windows 200 --region-bins 2048 --chroms chr21 --coarse 40,200 || return 1
   touch $OUT.done; echo "=== seed $k done $(date) eval_seconds $(($(date +%s) - T1))"
 }
 pids=()
