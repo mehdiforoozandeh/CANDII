@@ -302,3 +302,48 @@ Each row is the arm minus the no-DNA model without the augmentation (equal param
 - With the DNA off, the augmentation is a reversal of the window for every signal track (`extra_data.revcomp_window`). It is a flip augmentation of the epigenomic signal; it does not need the DNA.
 - With the DNA on, the gain is smaller and not secure (-0.023 and -0.050). The DNA model with the augmentation is +0.064 (0.104) and +0.049 (0.110) worse in ln mse than the no-DNA model with it.
 - Limits: one data condition (six chromosomes, where both references are 5 to 9% worse in ln mse than the chr1 pilot at equal windows); pilot size; not tested on the full recipe.
+
+## 15. The full recipe: how it ran
+
+- Script: `slurm/t434/dna_full_solar.sh`. One job holds one pair: 2 L40S GPUs on one node, arm A on GPU 0, arm B on GPU 1, 6 seeds per GPU, 72 CPUs, 320 GB. The job copies the 7,154 training files (166 GB; no validation file and no blind file) to node memory in 236 to 420 s and removes them on exit.
+- Measured speed with staged data: 160,000 windows in 1,936 to 2,151 s per process with 6 processes on one L40S (74 to 83 windows per second per process). The kit score takes 343 s per seed. One pair of 6 seeds costs about 0.8 hours of wall time on 2 GPUs, which is 1.6 GPU-hours.
+- The sister line's plain full-recipe checkpoints were not reused. They read from the project file system at about 5 windows per second per process and were at 8% of the training when I launched. I trained arm (a) myself.
+- Two failed launches of mine (jobs 533700 to 533702, cancelled by me: a race in the parallel copy; jobs 533706 to 533708: the file of evaluation regions was not staged). Each cost 4 to 7 minutes of 6 GPUs.
+- The L40S GPUs of the partition were all allocated during this part. The pairs ran one after the other.
+- The log line "305 of 305 training tracks have files; 52 cells" confirms the complete training set (the pilot slice had 256 tracks and 27 cells).
+
+## 16. The full recipe: results
+
+Each row is the DNA arm minus the no-DNA arm of equal parameters and equal training, on L40S. Brackets are twice the larger standard error (over seeds or over the 45 targets). A star marks a difference beyond the kit's resolution at that number of seeds. Score files: `explore/dna/ekF/<arm>_s<seed>.json`. Jobs 533764, 533765, 533766, 533844.
+
+| pair | seeds | parameters, DNA / no DNA | correlation, full | correlation, thinned | ln mse, full | ln mse, thinned | ln mse top 1% observed, thinned | combined rank, thinned | Spearman, thinned | NLL, thinned |
+|---|---|---|---|---|---|---|---|---|---|---|
+| (a) against (b): the recipe | 6 | 993,615 / 996,248 | -0.0028 (0.0052) | -0.0011 (0.0073) | -0.039 (0.060) | -0.056 (0.054)* | -0.057 (0.059)* | +0.02 (0.14) | +0.001 (0.006) | -0.003 (0.016) |
+| the same pair | **12** | same | **-0.0022 (0.0038)** | **-0.0004 (0.0051)** | **-0.014 (0.044)** | **-0.028 (0.038)** | -0.030 (0.041) | -0.01 (0.12) | +0.002 (0.005) | -0.001 (0.011) |
+| (c) against (c0): 5.6 million parameters | 6 | 5,659,456 / 5,619,848 | +0.0015 (0.0055) | +0.0008 (0.0060) | -0.032 (0.053) | -0.019 (0.046) | -0.028 (0.045) | -0.03 (0.15) | +0.001 (0.005) | +0.003 (0.019) |
+| (d) against (d0): no cross-cell average input | 6 | 993,615 / 996,248 | **+0.0205 (0.0146)*** | **+0.0459 (0.0243)*** | -0.052 (0.043)* | -0.046 (0.031) | -0.039 (0.032) | **-0.48 (0.20)*** | **+0.053 (0.020)*** | **-0.042 (0.024)*** |
+
+Files: `read/F_dna_minus_nodna_6s.json`, `read/F_dna_minus_nodna_12s.json`, `read/F_L_dna_minus_nodna_6s.json`, `read/F_noavg_dna_minus_nodna_6s.json`, `read/F_noavg_vs_recipe_6s.json`, and the `*_by_inputs*.json` files.
+
+- **(a) against (b): no DNA gain at the full recipe.** At 6 seeds the thinned ln mse read -0.056, beyond the resolution (0.048) and beyond twice the standard error by 0.002, with all 6 seeds negative. I ran 6 more seeds before reading it as a result. At 12 seeds it is -0.028, inside the resolution (0.034). This is the fourth lead of this investigation that twice the seeds removed. The expectation (+0.000 to +0.004 in thinned correlation, no difference) held.
+- **(c) against (c0): no DNA gain at 5.6 million parameters.** My expectation (+0.002 to +0.006 in thinned correlation, 40% chance to clear the bar) did not hold: +0.0008. The sign on sharp marks that the pilot showed (+0.0051) is +0.0020 (se 0.0043) here.
+- The larger model is not better than the recipe at the full budget: 5.6 million against 1 million parameters, without DNA, is -0.0003 and +0.0002 in correlation and -0.015 and -0.013 in ln mse (`read` not saved; printed by job-side read of `ekF/F_L_nodna` against `ekF/F_nodna`).
+- **(d) against (d0): DNA gains clearly when the average input is absent.** Thinned inputs: correlation +0.046 (every seed between +0.012 and +0.059), Spearman +0.053 (every seed between +0.047 and +0.061), NLL -0.042, combined rank -0.48. Full inputs: correlation +0.021, Spearman +0.021, NLL -0.039. The expectation (+0.015 to +0.035) was exceeded. The gain is in all three assay groups (thinned correlation: accessibility +0.049, sharp +0.046, broad +0.045) and it is largest for cell types with 3 to 8 input assays (+0.046, se 0.018, full inputs) against +0.005 and +0.011 for the two richer groups.
+- Removing the average costs 0.18 (full) and 0.22 (thinned) in correlation without DNA, and 0.16 and 0.18 with DNA (mean correlation: recipe 0.582 and 0.566; no average with DNA 0.420 and 0.388; no average without DNA 0.400 and 0.342). The DNA returns about 20% of the thinned loss.
+- By group at 12 seeds, pair (a) against (b): sharp marks -0.025 (se 0.024) in thinned ln mse and -0.001 (0.003) in thinned correlation; broad marks -0.003 (0.008) and +0.001 (0.002); accessibility (3 targets) -0.18 (0.19) in ln mse and -0.016 (0.008) in full correlation. No group clears twice its standard error in a favorable direction.
+- By number of input assays at 12 seeds (full condition): cell types with 3 to 8 inputs read -0.078 (se 0.053) in ln mse; the large pair reads -0.073 (se 0.046) for the same group. The two richer groups read +0.017 and +0.019. This is the direction that "DNA as insurance" predicts, at 1.5 standard errors per pair; it is not established.
+- The whole-chromosome kit mode was not used; the readings are the 200 chr21 regions.
+
+## 17. Verdict after the full recipe
+
+**Unchanged: "DNA does not help at this scale, for a stated reason", and the scale is now the full recipe.** With the cross-cell average input present, the DNA arm does not beat the no-DNA arm of equal parameters at 1 million parameters (12 seeds) or at 5.6 million (6 seeds), under full or thinned inputs, on any measure of the rule. The stated reason is confirmed at the full recipe by pair (d): when the average is absent, the same DNA path is worth +0.046 in thinned correlation. The DNA is therefore insurance for a cell type that has no useful average; in the recipe as scored it is a second copy of the average.
+
+**Consequence.** Removing the DNA path from the recipe would cost nothing measurable on this ruler and would free 12% of the parameters (119,377 of 993,615). I did not test what the freed parameters buy beyond the width refit that arm (b) already has. Keeping it costs nothing measurable either.
+
+**Still untested after this.** (1) The board on Fir with whole chromosomes and the blind targets: all numbers here are 200 chr21 regions on validation targets. (2) A model and a corpus an order of magnitude larger (Epi4D, with many more cell types), where the model could learn sequence read together with the cell's state; the 5.6-million model at this budget was not better than the 1-million model, so this budget does not train a large model. (3) A target cell type with no close relative in training, scored as such: pair (d) removes the average for every cell type, which is a harder and less realistic condition than one unusual cell type. (4) A DNA path pretrained on external sequence-to-function data, which the fair-data rule of the challenge excludes. (5) Variant effects and other sequence-level uses, which this ruler does not score.
+
+## 18. Cost and state of part 2
+
+- 13 jobs, 7.5 GPU-hours on L40S (job table `JOBS.tsv`); total for the investigation 65 jobs and 20.7 GPU-hours. About 0.7 GPU-hours of part 2 went to the two failed launches.
+- Nothing of mine runs or waits on Solar. The folder `explore/dna` holds 22 GB.
+- Decisions of part 2 (2026-12-26): staged the training files in node memory, one pair per job on 2 GPUs (reading from the project file system gives 5 windows per second per process); chose the 5.6-million base-encoder pair for arm (c) (section 13); extended pair (a)/(b) to 12 seeds when the 6-seed reading passed by 0.002; did not move a pair to another GPU type when the L40S GPUs were full, to keep every pair and its comparison on one type.
