@@ -37,7 +37,9 @@ Window-level scale latent (`ll_level_beta` b, absent = off)
   latent is integrated out by moments: mu0 exp(sigma_t^2 / 2), and the squared coefficient of
   variation of the gamma rate becomes (1 + 1/n) exp(sigma_t^2) - 1. The scale sigma_t is learned
   in training; nothing is fitted on a scored experiment. `aux_parts`: `kl_level` (nats per
-  (window, track)), `level_sigma` (mean sigma_t).
+  (window, track)), `level_sigma` (mean sigma_t). `ll_level_ema` (bool): evaluation uses the running
+  mean and variance of the sampled l per track over training (the aggregated posterior) in place
+  of the prior N(0, sigma_t^2).
 """
 from __future__ import annotations
 
@@ -90,6 +92,12 @@ class Model(MM.Model):
             self.ll_level_q = nn.Sequential(nn.Linear(3, 16), nn.GELU(), nn.Linear(16, 2))
             nn.init.zeros_(self.ll_level_q[2].weight)      # q starts as the prior
             nn.init.zeros_(self.ll_level_q[2].bias)
+            # `ll_level_ema`: evaluation integrates over the aggregated posterior of training
+            # (running mean and second moment of l per track) in place of the prior
+            self.ll_level_ema = bool(cfg.get("ll_level_ema", False))
+            if self.ll_level_ema:
+                self.register_buffer("ll_level_m1", torch.zeros(A))
+                self.register_buffer("ll_level_m2", torch.full((A,), LEVEL_SIGMA0 ** 2))
 
     def _vib_hook(self, mod, inp, out):
         m, lv = self.vib_down(out).chunk(2, dim=-1)
@@ -154,12 +162,25 @@ class Model(MM.Model):
                 a2 = self.ll_level_beta * (kl * has).sum() / max(nbins, 1)
                 aux = a2 if aux is None else aux + a2
                 mu0 = mu0 * torch.exp(torch.where(has, ell, torch.zeros_like(ell)))[:, None, :]
+                if self.ll_level_ema:
+                    with torch.no_grad():
+                        w = has.float()
+                        cnt = w.sum(0)
+                        upd = cnt > 0
+                        m1 = (ell.float() * w).sum(0) / cnt.clamp_min(1)
+                        m2 = (ell.float() ** 2 * w).sum(0) / cnt.clamp_min(1)
+                        self.ll_level_m1[upd] = 0.99 * self.ll_level_m1[upd] + 0.01 * m1[upd]
+                        self.ll_level_m2[upd] = 0.99 * self.ll_level_m2[upd] + 0.01 * m2[upd]
                 with torch.no_grad():
                     parts["kl_level"] = float((kl * has).sum() / has.sum().clamp_min(1))
                     parts["level_sigma"] = float(logsig.exp().mean())
             else:
                 v = torch.exp(2 * logsig)                                       # [A]
-                mu0 = mu0 * torch.exp(0.5 * v)
+                shift = torch.zeros_like(v)
+                if self.ll_level_ema:
+                    shift = self.ll_level_m1.double()
+                    v = (self.ll_level_m2.double() - shift * shift).clamp_min(0.0)
+                mu0 = mu0 * torch.exp(shift + 0.5 * v)
                 cv2 = (1.0 + 1.0 / n.double().clamp(MM.N_MIN, MM.N_MAX)) * torch.exp(v) - 1.0
                 n = (1.0 / cv2).clamp(MM.N_MIN, MM.N_MAX).to(n.dtype)
         mu, n_r = MM.render_nb(mu0, n, active, nd, d, self.mm_dist, self.mm_size_rule)
