@@ -21,7 +21,8 @@ Evaluation reads `self.df_spec` (a string; "" or "k=1" = one plain pass):
   "K=4,S=2,end=0.5"  the sampler: K steps from nothing to noise level `end`, S runs averaged
                      (moments of the mixture). thin: end = the last keep rate. mask: `blk` = block
                      size (default 8); each bin's output is the one of the pass before its reveal.
-                     gauss: end = the last t.
+                     gauss: end = the last t. `pois=1` (thin): each increment is a Poisson draw
+                     at the predicted mean (exact as K grows), not a negative-binomial draw.
   "tf=0.5"           teacher forced (diagnostic; reads `batch["df_truth"]` [B, L, A]): one pass on
                      a corrupted copy of the truth at that level. Returns `df_y` (the counts to
                      score; -1 = do not score) and `df_scale` (the plain mean is scaled by it for
@@ -216,7 +217,8 @@ class Model(MM.Model):
         out = MM.Model.forward(self, self._gauss_state(batch, sel, full, z))
         return {**out, "df_y": y, "df_scale": 1.0}
 
-    def _sample(self, batch: dict, sel, K: int, S: int, end: float, blk: int) -> dict:
+    def _sample(self, batch: dict, sel, K: int, S: int, end: float, blk: int,
+                pois: bool = False) -> dict:
         first = MM.Model.forward(self, {**batch, "sc_prev": torch.zeros(
             *batch["x_counts"].shape, 3, device=sel.device)} if self.df_form == "gauss" else batch)
         if K < 1:
@@ -231,7 +233,8 @@ class Model(MM.Model):
                 kept = torch.zeros(B, L, A, dtype=torch.float64, device=dev)
                 for k in range(K):
                     p0, p1 = end * k / K, end * (k + 1) / K
-                    kept = kept + sample_nb(out["n"], out["mu"] * ((p1 - p0) / (1 - p0))) * s3
+                    inc = out["mu"].double().clamp(1e-8, 1e6) * ((p1 - p0) / (1 - p0))
+                    kept = kept + (torch.poisson(inc) if pois else sample_nb(out["n"], inc)) * s3
                     out = MM.Model.forward(self, self._thin_state(
                         batch, sel, torch.full((B, A), p1, device=dev), kept))
                 mu = torch.where(s3, out["mu"] / (1 - end), first["mu"])
@@ -272,7 +275,8 @@ class Model(MM.Model):
             return self._teacher(batch, sel, float(spec["tf"]), int(spec.get("blk", 8)))
         if "K" in spec and bool(sel.any()):
             return self._sample(batch, sel, int(spec["K"]), int(spec.get("S", 1)),
-                                float(spec.get("end", 0.5)), int(spec.get("blk", 8)))
+                                float(spec.get("end", 0.5)), int(spec.get("blk", 8)),
+                                bool(spec.get("pois", 0)))
         if self.df_form == "gauss":
             batch = {**batch, "sc_prev": torch.zeros(*batch["x_counts"].shape, 3,
                                                      device=batch["x_counts"].device)}

@@ -200,6 +200,10 @@ def main(argv=None) -> int:
                                  "assay": row["assay"], "cell": row["cell"], "bins": int(ok.sum()),
                                  "teacher": True, "nll": nb_nll(n[ok], mu[ok], ty[ok]),
                                  "nll_ref": nb_nll(n0[ok], mu0[ok] * acc[s]["df_scale"], ty[ok]),
+                                 "mu_sum": float(mu[ok].sum()), "y_sum": float(ty[ok].sum()),
+                                 "mu_ref_sum": float(mu0[ok].sum() * acc[s]["df_scale"]),
+                                 "n_med": float(np.median(n[ok])), "n_ref_med": float(np.median(n0[ok])),
+                                 "c_out": [float(v) for v in b["c_out"][0, t].cpu()],
                                  "dlog_mu": float(np.abs(np.log(mu[ok] / acc[s]["df_scale"])
                                                          - np.log(mu0[ok])).mean())})
                     continue
