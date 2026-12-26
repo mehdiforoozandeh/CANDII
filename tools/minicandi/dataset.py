@@ -101,6 +101,29 @@ byte-identical batches to the code before the arms (tested on the synthetic tabl
                            `bin_mask_span_bins` bins (default 32) covering about `bin_mask_frac`
                            of the window; validation and blind items keep the random mask, so
                            the copy-leak gain stays comparable across arms.
+  Masking-protocol arms (crux t434, exploration; train mode only; each absent = today's sampler,
+  bit for bit, with no extra random draw):
+  mask_class_odds          {group: odds multiplier} under mask_scheme uniform: a track of the group
+                           (accessibility | narrow_histone | broad_histone | control) is masked
+                           whole with probability p*o / (1 - p + p*o) in place of p
+  mask_comask_prob         with this probability per window, every track of the co-mask group
+                           (`COMASK_GROUPS`; a track in no group is alone) of the first
+                           non-control track of the window's order is masked whole too
+  position_mask_prob       with this probability per window, one span mask (`position_mask_frac`,
+                           default bin_mask_frac; `position_mask_span_bins`, default
+                           bin_mask_span_bins) hides the same bins of EVERY visible track (kinds
+                           2 and 3), in place of the per-track bin masks
+  split_prob, split_range  each same-view (kind 3) track is, with probability split_prob, split
+                           binomially: the input is Binomial(counts, q), q ~ U(split_range,
+                           default 0.1 to 0.9), described at depth * q; the target is the
+                           complement counts - input, described at depth * (1 - q); the kind
+                           becomes 2 (loss on every bin) and the track gets no bin mask of its own.
+                           Under `train_halves` a chosen pair that is halved keeps its stored
+                           halves (pr1 -> pr2) and only loses its bin mask and gains the loss on
+                           every bin
+  mask_prob_schedule       [[lo0, hi0], [lo1, hi1]]: under mask_scheme uniform the range of the
+                           mask probability moves linearly from the first pair to the second
+                           over the run (`OnionDataset.progress`, set per batch by train.py)
   train_on_validation      mode train also reads `in_eic = val` rows (the EIC model, PI ruling
                            21); refused with RoleError unless `config["final_model"]` is true.
                            Blind rows stay unreadable in train mode. The leave-one-cell-out
@@ -261,6 +284,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import os
 import sys
 from collections import OrderedDict
@@ -317,6 +341,14 @@ MASK_SCHEMES = ("uniform", "dirichlet", "panel", "profile")
 PROFILE_SAME_PRIORITY = ("H3K4me3", "H3K27ac", "DNase-seq", "ATAC-seq")
 PROFILE_OTHER_PRIORITY = ("DNase-seq", "ATAC-seq", "H3K4me3", "H3K27ac")
 BIN_MASK_SHAPES = ("random", "span")
+#: mask_comask_prob (crux t434): assays that are near-copies of each other are hidden together
+COMASK_GROUPS = (
+    ("DNase-seq", "ATAC-seq", "H3K4me3", "H3K27ac", "H3K9ac", "H3K4me2", "H3K4me1", "H2AFZ",
+     "H3K18ac", "H2BK120ac", "H2BK5ac", "H3K4ac", "H3K23ac", "H2AK5ac", "H2BK12ac", "H2BK15ac",
+     "H3K14ac", "H4K8ac", "H4K91ac", "H2AK9ac", "H3K56ac", "H4K5ac", "H4K12ac"),
+    ("H3K36me3", "H3K79me2", "H3K79me1", "H4K20me1"),
+    ("H3K27me3", "H3K9me3", "H3K9me2", "H3K9me1"),
+)
 INPUT_DEPTHS = ("native", "fixed")
 QC_TABLE_COLUMNS = ("measurement_id",) + C.QC_COLUMNS
 #: A4: the QC cells computed from the reads before duplicate removal (qc_fill.py pbc)
@@ -1093,6 +1125,14 @@ class OnionDataset(IterableDataset):
         assays = sorted(a for c, a in tracks if c == cell)
         order = [assays[i] for i in rng.permutation(len(assays))]
         masked = self._masked_set(cell, order, rng)
+        comask_p = float(self.config.get("mask_comask_prob") or 0.0)
+        if comask_p > 0.0 and rng.random() < comask_p:
+            anchor = next((a for a in order if a != C.CONTROL), None)
+            group = next((g for g in COMASK_GROUPS if anchor in g), ())
+            masked = set(masked) | {a for a in order if a == anchor or a in group}
+            if len(masked) == len(assays):      # keep an input outside the group when one exists
+                rest = [a for a in order if a != anchor and a not in group]
+                masked.discard(rest[0] if rest else order[-1])
         if len(assays) > 1 and len(masked) == len(assays):
             masked.discard(order[0])
         if len(assays) == 1:
@@ -1129,7 +1169,18 @@ class OnionDataset(IterableDataset):
             scheme = "uniform"
         if scheme == "uniform":
             lo, hi = self.config["mask_prob_range"]
+            sched = self.config.get("mask_prob_schedule")
+            if sched:
+                f = min(max(float(getattr(self, "progress", 0.0)), 0.0), 1.0)
+                lo = sched[0][0] + f * (sched[1][0] - sched[0][0])
+                hi = sched[0][1] + f * (sched[1][1] - sched[0][1])
             p_mask = float(rng.uniform(lo, hi))
+            odds = self.config.get("mask_class_odds")
+            if odds:
+                def p_of(a):
+                    o = float(odds.get(self._profile_class(a) or "control", 1.0))
+                    return p_mask * o / (1.0 - p_mask + p_mask * o)
+                return {a for a in order if rng.random() < p_of(a)}
             return {a for a in order if rng.random() < p_mask}
         if scheme == "dirichlet":
             alpha = float(self.config["mask_dirichlet_alpha"])
@@ -1386,9 +1437,25 @@ class OnionDataset(IterableDataset):
         inputs = [e[1] for e in plan["entries"] if e[1] is not None]
         targets = [e[2] for e in plan["entries"]]
         bm = np.zeros((self.L, C.A), bool)
-        for a, v_in, v_out, kind in plan["entries"]:
-            if kind == C.KIND_SAME:
-                bm[:, C.TRACK_INDEX[a]] = self._bin_mask(rng, self.config["bin_mask_shape"])
+        split = {}
+        split_p = float(self.config.get("split_prob") or 0.0)
+        if split_p > 0.0:
+            q_lo, q_hi = self.config.get("split_range") or (0.1, 0.9)
+            for a, v_in, v_out, kind in plan["entries"]:
+                if kind == C.KIND_SAME and rng.random() < split_p:
+                    split[a] = float(rng.uniform(q_lo, q_hi))
+        pos_p = float(self.config.get("position_mask_prob") or 0.0)
+        if pos_p > 0.0 and rng.random() < pos_p:
+            col = self._span_mask(
+                rng, self.config.get("position_mask_frac") or self.config["bin_mask_frac"],
+                self.config.get("position_mask_span_bins") or self.config["bin_mask_span_bins"])
+            for a, v_in, v_out, kind in plan["entries"]:
+                if v_in is not None:
+                    bm[:, C.TRACK_INDEX[a]] = col
+        else:
+            for a, v_in, v_out, kind in plan["entries"]:
+                if kind == C.KIND_SAME and a not in split:
+                    bm[:, C.TRACK_INDEX[a]] = self._bin_mask(rng, self.config["bin_mask_shape"])
         halves = None
         if self.train_halves == "pairs":            # read-disjoint pairs (C29); else no draw
             p = self.train_halves_prob
@@ -1398,6 +1465,21 @@ class OnionDataset(IterableDataset):
         win = self.window(plan["chrom"], plan["start_bin"], inputs, targets, x_bin_mask=bm,
                           extra_meta={"kinds": {e[0]: int(e[3]) for e in plan["entries"]}},
                           halves_tracks=halves)
+        for a, q in split.items():          # binomial split: input and target share no read
+            t = C.TRACK_INDEX[a]
+            if halves is not None and a in halves:     # the stored halves are the split already
+                win["y_kind"][t] = C.KIND_CORRECT      # (pr1 -> pr2): only the loss mask changes
+                continue
+            y = win["y_counts"][:, t].numpy().copy()
+            x = rng.binomial(y, q).astype(np.int32)
+            win["y_counts"][:, t] = torch.from_numpy(y - x)
+            x[bm[:, t]] = 0
+            win["x_counts"][:, t] = torch.from_numpy(x)
+            win["c_in"][t, C.LOG2_DEPTH_COL] += math.log2(q)
+            win["c_out"][t, C.LOG2_DEPTH_COL] += math.log2(1.0 - q)
+            win["y_kind"][t] = C.KIND_CORRECT
+        if split:
+            win["meta"] = dict(win["meta"], split={a: round(q, 4) for a, q in split.items()})
         if self.aug_revcomp and rng.random() < REVCOMP_PROB:   # training windows only
             win = revcomp_window(win)
             win["meta"] = dict(win["meta"], revcomp=True)
@@ -1416,12 +1498,12 @@ class OnionDataset(IterableDataset):
             col[int(rng.integers(self.L))] = True
         return col
 
-    def _span_mask(self, rng) -> np.ndarray:
+    def _span_mask(self, rng, frac=None, span_bins=None) -> np.ndarray:
         """Union of spans of `bin_mask_span_bins` bins at uniform starts; the span count is
         round(bin_mask_frac * L / span), at least 1, so about that fraction is hidden. At least
         one bin stays visible."""
-        span = max(1, min(int(self.config["bin_mask_span_bins"]), self.L - 1))
-        k = max(1, int(round(float(self.config["bin_mask_frac"]) * self.L / span)))
+        span = max(1, min(int(span_bins or self.config["bin_mask_span_bins"]), self.L - 1))
+        k = max(1, int(round(float(frac or self.config["bin_mask_frac"]) * self.L / span)))
         col = np.zeros(self.L, bool)
         for s in rng.integers(0, self.L - span + 1, size=k):
             col[int(s):int(s) + span] = True

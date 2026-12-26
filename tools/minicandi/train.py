@@ -215,10 +215,13 @@ def heldout_batches(tables, cfg: dict) -> list:
 class StepBatches(torch.utils.data.Dataset):
     """Batch k of a run with workers, from its own generator: picklable for DataLoader workers."""
 
-    def __init__(self, ds: OnionDataset, batch_size: int, seed: int):
+    def __init__(self, ds: OnionDataset, batch_size: int, seed: int, total_steps: int = 0):
         self.ds, self.bs, self.seed = ds, int(batch_size), int(seed)
+        self.total = int(total_steps)
 
     def __getitem__(self, k: int) -> dict:
+        if self.total:                 # dataset key mask_prob_schedule (crux t434)
+            self.ds.progress = int(k) / self.total
         return self.ds.batch(self.bs, np.random.default_rng([self.seed, WORKER_STREAM, int(k)]))
 
 
@@ -227,7 +230,7 @@ def worker_batches(ds: OnionDataset, batch_size: int, seed: int, first_step: int
     """Iterator over the batches of steps first_step .. total_steps - 1 drawn by `workers`
     DataLoader worker processes (in step order)."""
     loader = torch.utils.data.DataLoader(
-        StepBatches(ds, batch_size, seed), batch_size=None,
+        StepBatches(ds, batch_size, seed, total_steps), batch_size=None,
         sampler=range(first_step, total_steps), num_workers=workers,
         generator=torch.Generator().manual_seed(seed))
     return iter(loader)

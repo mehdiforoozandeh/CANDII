@@ -24,17 +24,18 @@ EV=$D/root/scratch/mforooz/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json
 JID=${SLURM_JOB_ID:-$$}; S=/dev/shm/mfa76_ll_$JID
 trap 'rm -rf $S' EXIT; trap 'exit 143' TERM INT
 echo "=== $(hostname) $(date) job $JID tag $TAG seeds $SEEDS set $SET"; nvidia-smi -L || true
-cd $E/code
-export PYTHONPATH=$E/code/src:$E/code/tools:$E/code PYTHONUNBUFFERED=1
+CODE=${CODE:-$E/code}   # code_m: the tree with the masking line merged
+cd $CODE
+export PYTHONPATH=$CODE/src:$CODE/tools:$CODE PYTHONUNBUFFERED=1
 one() {
   local k=$1 RUN=$E/runs3/$TAG/seed$1 OUT=$E/out3/ll_${TAG}_s$1 T0=$(date +%s)
   export OMP_NUM_THREADS=1
-  $PY -m tools.t434.iter_pilot_train --config $E/code/tools/minicandi/configs/t434/final_mm_nd_trainonly.json \
+  $PY -m tools.t434.iter_pilot_train --config $CODE/tools/minicandi/configs/t434/final_mm_nd_trainonly.json \
     --tables $TB --seed $k --out $RUN --remap /scratch/mforooz=$R --set "$SET" --device cuda --workers 9 || return 1
   local T1=$(date +%s); echo "=== seed $k trained $(date) train_seconds_this_job $((T1 - T0))"
   local EK=$E/ek3/${TAG}_s$k.json
   if [ ! -f $EK.done ]; then
-    OMP_NUM_THREADS=6 SLURM_CPUS_PER_TASK=6 bash $KIT/score.sh $RUN $EK --name ${TAG}_s$k --code $E/code || return 1
+    OMP_NUM_THREADS=6 SLURM_CPUS_PER_TASK=6 bash $KIT/score.sh $RUN $EK --name ${TAG}_s$k --code $CODE || return 1
     touch $EK.done; echo "=== seed $k kit scored $(date) kit_seconds $(($(date +%s) - T1))"
   fi
   export OMP_NUM_THREADS=6

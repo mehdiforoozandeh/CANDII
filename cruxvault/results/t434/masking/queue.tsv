@@ -1,0 +1,63 @@
+plain	2	
+plain	3	
+few	0	"mask_prob_range": [0.5, 0.95]
+split	0	"split_prob": 0.5
+pos	0	"position_mask_prob": 0.5, "position_mask_frac": 0.25, "position_mask_span_bins": 40
+comask	0	"mask_comask_prob": 0.5
+many	0	"mask_prob_range": [0.05, 0.5]
+extremes	0	"mask_scheme": "dirichlet", "mask_dirichlet_alpha": 0.5
+span40	0	"bin_mask_shape": "span", "bin_mask_span_bins": 40
+half	0	"bin_mask_shape": "span", "bin_mask_span_bins": 512, "bin_mask_frac": 0.5
+imponly	0	"loss_weights": {"same": 0.0, "correct": 0.0}
+curric	0	"mask_prob_schedule": [[0.05, 0.5], [0.5, 0.95]]
+accodds	0	"mask_class_odds": {"accessibility": 4.0}
+split1	0	"split_prob": 1.0, "split_range": [0.02, 0.98]
+few	1	"mask_prob_range": [0.5, 0.95]
+split	1	"split_prob": 0.5
+pos	1	"position_mask_prob": 0.5, "position_mask_frac": 0.25, "position_mask_span_bins": 40
+comask	1	"mask_comask_prob": 0.5
+many	1	"mask_prob_range": [0.05, 0.5]
+extremes	1	"mask_scheme": "dirichlet", "mask_dirichlet_alpha": 0.5
+span40	1	"bin_mask_shape": "span", "bin_mask_span_bins": 40
+half	1	"bin_mask_shape": "span", "bin_mask_span_bins": 512, "bin_mask_frac": 0.5
+imponly	1	"loss_weights": {"same": 0.0, "correct": 0.0}
+curric	1	"mask_prob_schedule": [[0.05, 0.5], [0.5, 0.95]]
+accodds	1	"mask_class_odds": {"accessibility": 4.0}
+split1	1	"split_prob": 1.0, "split_range": [0.02, 0.98]
+plain	4	
+plain	5	
+plain	6	
+plain	7	
+posall	0	"position_mask_prob": 1.0, "position_mask_frac": 0.25, "position_mask_span_bins": 40
+pos400	0	"position_mask_prob": 0.5, "position_mask_frac": 0.4, "position_mask_span_bins": 400
+possplit	0	"position_mask_prob": 0.5, "position_mask_frac": 0.25, "position_mask_span_bins": 40, "split_prob": 0.5
+posall	1	"position_mask_prob": 1.0, "position_mask_frac": 0.25, "position_mask_span_bins": 40
+pos400	1	"position_mask_prob": 0.5, "position_mask_frac": 0.4, "position_mask_span_bins": 400
+possplit	1	"position_mask_prob": 0.5, "position_mask_frac": 0.25, "position_mask_span_bins": 40, "split_prob": 0.5
+pos	2	"position_mask_prob": 0.5, "position_mask_frac": 0.25, "position_mask_span_bins": 40
+split	2	"split_prob": 0.5
+pos	3	"position_mask_prob": 0.5, "position_mask_frac": 0.25, "position_mask_span_bins": 40
+split	3	"split_prob": 0.5
+pos	4	"position_mask_prob": 0.5, "position_mask_frac": 0.25, "position_mask_span_bins": 40
+split	4	"split_prob": 0.5
+pos	5	"position_mask_prob": 0.5, "position_mask_frac": 0.25, "position_mask_span_bins": 40
+split	5	"split_prob": 0.5
+span40	2	"bin_mask_shape": "span", "bin_mask_span_bins": 40
+span40	3	"bin_mask_shape": "span", "bin_mask_span_bins": 40
+span8	0	"bin_mask_shape": "span", "bin_mask_span_bins": 8
+span160	0	"bin_mask_shape": "span", "bin_mask_span_bins": 160
+span40f50	0	"bin_mask_shape": "span", "bin_mask_span_bins": 40, "bin_mask_frac": 0.5
+span8	1	"bin_mask_shape": "span", "bin_mask_span_bins": 8
+span160	1	"bin_mask_shape": "span", "bin_mask_span_bins": 160
+span40f50	1	"bin_mask_shape": "span", "bin_mask_span_bins": 40, "bin_mask_frac": 0.5
+span40	4	"bin_mask_shape": "span", "bin_mask_span_bins": 40
+span40	5	"bin_mask_shape": "span", "bin_mask_span_bins": 40
+crps	0	"loss_crps_weight": 3.0
+crpsspan40	0	"loss_crps_weight": 3.0, "bin_mask_shape": "span", "bin_mask_span_bins": 40
+crpspos	0	"loss_crps_weight": 3.0, "position_mask_prob": 0.5, "position_mask_frac": 0.25, "position_mask_span_bins": 40
+crps	1	"loss_crps_weight": 3.0
+crpsspan40	1	"loss_crps_weight": 3.0, "bin_mask_shape": "span", "bin_mask_span_bins": 40
+crpspos	1	"loss_crps_weight": 3.0, "position_mask_prob": 0.5, "position_mask_frac": 0.25, "position_mask_span_bins": 40
+crps	2	"loss_crps_weight": 3.0
+crpsspan40	2	"loss_crps_weight": 3.0, "bin_mask_shape": "span", "bin_mask_span_bins": 40
+crpspos	2	"loss_crps_weight": 3.0, "position_mask_prob": 0.5, "position_mask_frac": 0.25, "position_mask_span_bins": 40
