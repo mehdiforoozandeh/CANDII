@@ -119,3 +119,50 @@ Resolution (twice the paired standard error): 0.024 for one checkpoint against o
 - To reach 0.01: the error falls with the square root of the seeds averaged on each side. (0.0125 / 0.005) squared is about 6, so 6 seeds per arm and 6 seeds of the bar. Cost: about 0.5 GPU-hour per plain 64,000-window seed and 0.8 per 128,000-window seed, so about 5 GPU-hours once for the bar and 3 to 5 per arm; 2 to 3 hours of wall time on 4 GPUs per arm.
 - Consequence for this round: the chr1 pilot is used as asked, with 2 seeds, and it can show only an effect above about 0.025 per seed. The gain of twice the windows itself (-0.017) is under that.
 Cycle time on the chr1 pilot: train 64,000 windows 13 to 17 min (128,000 windows 35 min; 2,048-bin context at 32,000 windows 12.5 min), score 400 windows 7 to 8 min, queue 0 to 30 min.
+
+## R2. Arms of round 2 (chr1 pilot, 2 seeds, scorer of R1, 45 targets, NLL)
+The bar is unchanged: better than the equal-compute plain model by more than twice the paired standard error, in both seeds.
+
+### R2a. Context probe (config only; jobs 532590, 532591; `out/pL_c1_ctx2048_s*.json`)
+Plain model at 2,048 bins of context and 32,000 windows (the same bins seen as 1,024 bins and 64,000 windows).
+| comparison | seed 0 (se) | seed 1 (se) |
+|---|---|---|
+| level, 2,048 bins | 1.3287 | 1.3275 |
+| minus plain at 1,024 bins, equal bins seen (1.3184, 1.3244) | +0.0103 (0.0094) | +0.0030 (0.0074) |
+| minus plain with twice the windows (1.3021, 1.3069) | +0.0266 (0.0112) | +0.0206 (0.0105) |
+| broad marks only, minus plain at 1,024 bins | +0.0134 (0.0202) | -0.0034 (0.0132) |
+Read on 39 targets while the stored file was still being scored, at 5 kb blocks: -1.0 (2.1) and -3.3 (1.7) on a level of 28. Verdict: no gain from twice the context at equal compute on this pilot.
+
+### R2b. Flanking-window draft
+Skipped, as the brief says: (a) is null.
+
+### R2c. Self-conditioning trained with the denoising task (jobs 532593 to 532598; `out/pL_c1h_*.json` and `*_denoise.json`)
+All 6 models keep `train_halves: pairs` and read the complete dataset copy (`root_full`), chr1 only. Plain 64,000 windows, self-conditioning 64,000 windows, plain 128,000 windows.
+| quantity | seed 0 | seed 1 |
+|---|---|---|
+| imputation: plain, self-conditioning at 2 passes, plain twice the windows | 1.3412, 1.3508, 1.3450 | 1.3028, 1.2965, 1.2995 |
+| imputation: self-conditioning at 2 passes minus plain twice the windows | +0.0057 (0.0166) | -0.0030 (0.0089) |
+| imputation: pass 2 minus pass 1, same checkpoint | -0.0015 (0.0009) | -0.0009 (0.0004) |
+| denoising: plain, self-conditioning at 2 passes, plain twice the windows | 0.9666, 0.9736, 0.9667 | 0.9528, 0.9468, 0.9522 (37 targets when read) |
+| denoising: self-conditioning at 2 passes minus plain twice the windows | +0.0069 (0.0086) | -0.0053 (0.0068) |
+| denoising: pass 2 minus pass 1, same checkpoint (45 targets) | -0.0002 (0.0003) | -0.0001 (0.0002) |
+Verdict: no lead. Once the model is trained on the denoising task, the pass-2 gain on denoising is zero. The gain seen in round 1 (-0.0091, -0.0066) was a second pass repairing a task the checkpoint had never been trained on. Training with the halves lowers the denoising NLL of every model from about 1.44 to about 0.96, in one pass.
+Side result: with the halves in training, twice the windows gave the plain model nothing on either task (-0.0038 and +0.0033 on imputation the other way round: plain minus twice the windows).
+
+### R2d. Arm of my own choice
+None was run. No result of this round opened one: both the context probe and the trained-denoising arm are null inside the resolution.
+
+## R3. Conclusions of round 2
+1. No lead on the chr1 pilot.
+2. The chr1 pilot resolves 0.024 per checkpoint pair (0.018 for 2-seed means). Every effect measured in this round is under it. The equal-compute step itself (twice the windows) is worth 0.017 without the halves and 0.00 with them.
+3. The within-model pass-2 effect is now small or zero in every trained setting: imputation -0.001 to -0.002, denoising 0.000.
+4. A search for effects of this size needs about 6 seeds per arm and per bar on this pilot (R1), or the boards on Fir.
+
+## R4. Decisions of round 2
+| id | date | choice | options | reason |
+|---|---|---|---|---|
+| L11 | 2026-12-25 | One scorer for the round: 200 regions of 2,048 bins, each model predicting a region in its own windows. | score each model on its own window grid | Models with 1,024 and 2,048 bins of context are then scored on the same bins. |
+| L12 | 2026-12-25 | The context probe uses 32,000 windows of 2,048 bins, batch 8. | 64,000 windows against the twice-the-windows bar | The brief asks for equal bins seen; both comparisons are in the table. |
+| L13 | 2026-12-25 | The trained-denoising arm reads the complete dataset copy, and has its own plain controls from the same copy. | add half files to the chr1 slices | The chr1 slices hold `counts.h5` only; the complete copy holds the halves. |
+| L14 | 2026-12-25 | The denoising score stays the binomial half of round 1 (decision L5). | score the stored `pr1`/`pr2` halves | It keeps round 1 and round 2 comparable. |
+| L15 | 2026-12-25 | No extra arm; no extra seeds. | 4 more seeds of the trained-denoising arm | The within-model pass-2 effect is zero to 4 decimals, which more seeds of the level cannot change. |
