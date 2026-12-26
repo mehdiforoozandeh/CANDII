@@ -28,7 +28,6 @@ def nb_samples(run, device, draws: int = 32):
     def predict(batch):
         o = model(batch)
         n, mu = o["n"].double().clamp(1e-3, 1e4), o["mu"].double().clamp(1e-4, 1e6)
-        g = torch.Generator(device=mu.device).manual_seed(0)
-        lam = torch._standard_gamma(n.expand(draws, *n.shape).contiguous(), generator=g) * (mu / n)
-        return {"samples": torch.poisson(lam, generator=g)}
+        lam = torch.distributions.Gamma(n, n / mu).sample((draws,))
+        return {"samples": torch.poisson(lam)}
     return predict, cfg

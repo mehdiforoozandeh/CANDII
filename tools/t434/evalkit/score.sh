@@ -7,7 +7,7 @@
 # Rerun-safe: a requeued job continues after the last finished target.
 #SBATCH -A compbio-lab
 #SBATCH --gres=gpu:1
-#SBATCH --cpus-per-task=6
+#SBATCH --cpus-per-task=12
 #SBATCH --mem=40G
 #SBATCH --time=0-02:00
 #SBATCH --requeue
@@ -21,7 +21,7 @@ done
 PY=${PY:-/project/compbio-lab/mfa76/envs/t412/bin/python}
 echo "=== $(hostname) $(date) job ${SLURM_JOB_ID:-local} run $RUN code $CODE"; nvidia-smi -L || true
 cd "$CODE"
-export PYTHONPATH=$CODE/src:$CODE/tools:$CODE PYTHONUNBUFFERED=1 OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-6} EVALKIT_HOME=$KIT
+export PYTHONPATH=$CODE/src:$CODE/tools:$CODE PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 EVALKIT_HOME=$KIT
 T0=$(date +%s)
 $PY "$KIT/score.py" --run "$RUN" --out "$OUT" "${ARGS[@]}"
 echo "=== done $(date) wall_seconds $(($(date +%s) - T0))"

@@ -120,18 +120,26 @@ def sample_crps(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return np.abs(xs - y[None]).mean(0) - (w * xs).sum(0) / (S * (S - 1))
 
 
-FIT_BINS = 5000     # bins of the oracle's grid search (a setting of the argmin, not of the score)
+FIT_COARSE, FIT_FINE = 5000, 20000     # bins read by the oracle's search (settings of the argmin)
 
 
 def oracle_split(crps_at, N: int) -> dict:
-    """crps, crps_oracle_scaled, scale_error, c_star. The definition and the two grids of
-    candi.bench.distributional.oracle_scale: c* = argmin_c CRPS(mean x 2^c); the search reads
-    FIT_BINS seeded bins (the repo reads 20,000), both reported values read every bin. The repo's
-    third value (size also rescaled) is not computed. `crps_at(c, sel)` -> mean CRPS."""
-    sel = np.arange(N) if N <= FIT_BINS else np.sort(np.random.default_rng(0).choice(N, FIT_BINS, replace=False))
-    c = float(min(np.arange(-6.0, 6.001, 0.25), key=lambda v: crps_at(v, sel)))
-    c = float(min(np.arange(c - 0.25, c + 0.2501, 0.01), key=lambda v: crps_at(v, sel)))
+    """crps, crps_oracle_scaled, scale_error, c_star. The definition of
+    candi.bench.distributional.oracle_scale: c* = argmin_c CRPS(mean x 2^c), one factor per target.
+    Search: the repo's coarse grid (-6 to 6, step 0.25) on FIT_COARSE seeded bins, then steps of
+    0.05 and 0.01 on FIT_FINE seeded bins (the repo: both grids on 20,000 bins). Both reported
+    values read every bin. c* = 0 is kept when the search does not beat it on every bin, so
+    scale_error is never negative. The repo's third value (size also rescaled) is not computed.
+    `crps_at(c, sel)` -> mean CRPS."""
+    rng = np.random.default_rng(0)
+    pick = lambda k: None if N <= k else np.sort(rng.choice(N, k, replace=False))  # noqa: E731
+    s1, s2 = pick(FIT_COARSE), pick(FIT_FINE)
+    c = float(min(np.arange(-6.0, 6.001, 0.25), key=lambda v: crps_at(v, s1)))
+    c = float(min(np.arange(c - 0.25, c + 0.2501, 0.05), key=lambda v: crps_at(v, s2)))
+    c = float(min(np.arange(c - 0.04, c + 0.0401, 0.01), key=lambda v: crps_at(v, s2)))
     full, orc = crps_at(0.0, None), crps_at(c, None)
+    if orc > full:
+        c, orc = 0.0, full
     return {"crps": full, "crps_oracle_scaled": orc, "scale_error": full - orc, "c_star": c}
 
 
@@ -190,8 +198,8 @@ def main(argv=None) -> int:
     ap.add_argument("--no-crps", action="store_true")
     ap.add_argument("--tables", default=K.TABLES)
     ap.add_argument("--evalset", default=K.EVALSET)
-    ap.add_argument("--workers", type=int, default=3, help="loader workers that build windows")
-    ap.add_argument("--crps-workers", type=int, default=2)
+    ap.add_argument("--workers", type=int, default=7, help="loader workers that build windows")
+    ap.add_argument("--crps-workers", type=int, default=3)
     a = ap.parse_args(argv)
     T0 = time.time()
     from concurrent.futures import ProcessPoolExecutor
