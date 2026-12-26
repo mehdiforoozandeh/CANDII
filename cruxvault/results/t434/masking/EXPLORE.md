@@ -241,3 +241,59 @@ change).
 - `tools/golden.py check` was not run (the change does not touch `src/candi`). 76 tests of the
   dataset, mask and iteration test files passed on the laptop.
 - The blind column of section 2 is quoted, not recomputed.
+
+# Round 2 (2026-12-26): the open arms, and hardening of the whole-position mask
+
+Written before any round-2 result was read. All numbers will be pilot numbers on the shared kit.
+"Lead setting" = arm 3 (whole positions, 1 kb spans, 25% of the window, half of the windows),
+unless the sweep of R2.1 gives a setting that is better by more than the 6-seed resolution.
+Resolution used: 0.0047 in `gwcorr` for 6 seeds against 6 (0.0115 / sqrt(6), kit `REFERENCE.md`);
+0.0066 for 3 against 3. "Inside the resolution" for NLL, CRPS, scale error and coverage = the
+difference is under 2 seed-level standard errors.
+
+## R2.0 What changed in the loop
+- Data: `explore/masking/root_h` = the chr1 pilot tree plus chr8 and the pseudo-replicate halves
+  (`tools/t434/masking_slice.py`, datasets copied from the full dataset copy; chr1 counts are the
+  same bytes, so the round-1 stream is unchanged). Staged to node-local disk as before.
+- Every item also writes the full-input pass of `iter_pilot.py`, which holds the coverage of the
+  central 90% and 50% predictive intervals and the mean probability integral transform.
+- Extra scores of existing runs: `slurm/t434/masking_eval_solar.sh` (coverage; the kit with the
+  DNA set to N or the cross-cell average set to zero, `tools/t434/masking_adapters.py`; the kit
+  on every region of chr21).
+- Under `train_halves`, `split_prob` now keeps the stored halves of a chosen same-view pair and
+  moves its loss to every bin (test `test_split_under_halves_keeps_the_stored_halves`).
+
+## R2.1 Open arms and the sweep: the bar
+- Four open arms (13, 18, 17, 10) get seeds 2 to 5. An arm becomes a lead if its 6-seed `gwcorr`
+  gain is above 0.0047 under both input conditions and above 2 seed-level standard errors, with no
+  NLL loss above 2 seed-level standard errors. Expected: at most one passes; the 2-seed figures
+  shrink by about half, as arm 7 did.
+- Sweep around the lead setting, one factor at a time, 2 seeds: span 250 bp (10 bins) and 4 kb
+  (160 bins); hidden fraction 10% and 50%; all windows (= arm 13). The best goes to 6 seeds if
+  its 2-seed gain is above the lead's 6-seed gain (+0.0115 full). Expected: a flat optimum; 250 bp
+  loses most of the gain (arm 16, 200 bp chunks, was a tie).
+
+## R2.2 Hardening: the bar (from the coordinator)
+The lead survives a condition if its `gwcorr` gain over the plain model of the same condition
+stays above 0.0047 (0.0066 with 3 seeds), with NLL, CRPS, scale error and coverage inside the
+resolution.
+- (a) Halves on (`train_halves: pairs`), both arms, 6 seeds. Expected: the gain holds, because
+  the position mask acts on the input side and the halves on the target side.
+- (b) Twice and four times the windows, 3 seeds per arm. Expected: the gain shrinks with more
+  training (a harder task is a regulariser for a short run); it may fall under the bar at 4 times.
+- (c) Training on chr8 in place of chr1, 6 seeds; and the round-1 checkpoints scored on every
+  region of chr21 (`--whole-chrom`). Expected: both hold.
+- (d) Per target and per assay group, with the number of the 45 targets improved.
+
+## R2.3 Mechanism: expectation
+Scored with the DNA set to N, the lead's checkpoints lose more `gwcorr` than the plain
+checkpoints (the position mask leaves only flanks, the cross-cell average and DNA at a hidden
+span). Expected: lead loses at least 0.005 more than plain from DNA, and also more from the
+average. Both ablations are out-of-distribution inputs, so the trained pair is the direct read:
+plain and lead, each with `dna: off`, 6 seeds. Expected: (lead minus lead-without-DNA) is larger
+than (plain minus plain-without-DNA).
+
+## R2.4 Binomial split with the halves on: expectation
+Pair: halves on, against halves on with `split_prob` 0.5; 3 seeds. With the halves on, the plain
+model already trains the denoising task on cross-view pairs. Expected: the split lowers the
+denoising NLL by under 0.05 (against 0.29 without the halves).

@@ -117,7 +117,10 @@ byte-identical batches to the code before the arms (tested on the synthetic tabl
                            binomially: the input is Binomial(counts, q), q ~ U(split_range,
                            default 0.1 to 0.9), described at depth * q; the target is the
                            complement counts - input, described at depth * (1 - q); the kind
-                           becomes 2 (loss on every bin) and the track gets no bin mask of its own
+                           becomes 2 (loss on every bin) and the track gets no bin mask of its own.
+                           Under `train_halves` a chosen pair that is halved keeps its stored
+                           halves (pr1 -> pr2) and only loses its bin mask and gains the loss on
+                           every bin
   mask_prob_schedule       [[lo0, hi0], [lo1, hi1]]: under mask_scheme uniform the range of the
                            mask probability moves linearly from the first pair to the second
                            over the run (`OnionDataset.progress`, set per batch by train.py)
@@ -1436,7 +1439,7 @@ class OnionDataset(IterableDataset):
         bm = np.zeros((self.L, C.A), bool)
         split = {}
         split_p = float(self.config.get("split_prob") or 0.0)
-        if split_p > 0.0 and self.train_halves is None:
+        if split_p > 0.0:
             q_lo, q_hi = self.config.get("split_range") or (0.1, 0.9)
             for a, v_in, v_out, kind in plan["entries"]:
                 if kind == C.KIND_SAME and rng.random() < split_p:
@@ -1464,6 +1467,9 @@ class OnionDataset(IterableDataset):
                           halves_tracks=halves)
         for a, q in split.items():          # binomial split: input and target share no read
             t = C.TRACK_INDEX[a]
+            if halves is not None and a in halves:     # the stored halves are the split already
+                win["y_kind"][t] = C.KIND_CORRECT      # (pr1 -> pr2): only the loss mask changes
+                continue
             y = win["y_counts"][:, t].numpy().copy()
             x = rng.binomial(y, q).astype(np.int32)
             win["y_counts"][:, t] = torch.from_numpy(y - x)

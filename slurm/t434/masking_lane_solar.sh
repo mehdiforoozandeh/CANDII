@@ -27,9 +27,9 @@ while [ $(( $(date +%s) - START )) -lt 25200 ]; do
     OWNER=$(cat $C/job 2>/dev/null || echo none)
     if [ "$OWNER" = "$ME" ]; then PICK=1; break; fi
     if [ "$OWNER" != none ] && [ -z "$(squeue -h -j $OWNER 2>/dev/null)" ]; then echo $ME > $C/job; PICK=1; break; fi
-  done < $E/queue.tsv
+  done < ${QUEUE:-$E/queue.tsv}
   [ -n "$PICK" ] || { echo "=== lane $ME: no item left $(date)"; break; }
   echo "=== lane $ME takes $ARM seed $SEED [$EXTRA] $(date)"
-  bash $E/code/slurm/t434/masking_solar.sh "$ARM" "$SEED" "$EXTRA" || echo "=== lane $ME: FAILED $ARM seed $SEED"
+  bash $E/code/slurm/t434/${BODY:-masking_solar.sh} "$ARM" "$SEED" "$EXTRA" || echo "=== lane $ME: FAILED $ARM seed $SEED"
   [ -f $E/out/${ARM}_s${SEED}.ok ] || touch $E/failed/${ARM}_s${SEED}
 done

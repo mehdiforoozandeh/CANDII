@@ -31,7 +31,8 @@ if [ -d /localscratch ] && [ -n "${SLURM_JOB_ID:-}" ] && [ -z "${NOSTAGE:-}" ] &
   L=/localscratch/$USER/t434m_${SLURM_JOB_ID}
   if [ ! -f $L/READY ]; then
     ts=$(date +%s); mkdir -p $L/tables/eic
-    rsync -a $D/root_tr/ $L/root_tr/
+    # round 2: the copy with chr1, chr8, chr21 and the halves ($E/root_h; chr1 counts are the same bytes)
+    rsync -a $E/root_h/ $L/root_tr/
     rsync -aL $D/pt_tr/genome/ $L/genome/
     for f in $TAB/*; do sed "s#$D/root_tr#$L/root_tr#g" $f > $L/tables/eic/$(basename $f); done
     touch $L/READY; echo "=== staged to $L seconds $(($(date +%s) - ts))"
@@ -72,6 +73,7 @@ fi
 cd $CODE
 export PYTHONPATH=$CODE/src:$CODE/tools:$CODE PYTHONUNBUFFERED=1 OMP_NUM_THREADS=6
 score denoise --task denoise
+score full       # round 2: the coverage of the predictive intervals (cov90, cov50, pit) is in this file
 if [ -n "${OLDSCORES:-}" ]; then score full; score thin --max-inputs 3; fi
 touch $E/out/${ARM}_s${SEED}.ok
 echo "=== done $(date) eval_seconds $(($(date +%s) - T1))"

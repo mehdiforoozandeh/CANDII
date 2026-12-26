@@ -129,3 +129,27 @@ def test_schedule_moves_the_mask_rate(tables):
     lo = share()
     ds.progress = 1.0
     assert share() > lo + 0.4
+
+
+def test_split_under_halves_keeps_the_stored_halves(tables):
+    cfg = {"context_bins": L, "split_prob": 1.0, "train_halves": "pairs"}
+    ds = D.OnionDataset(tables, "train", cfg, seed=0)
+    seen = 0
+    for k in range(20):
+        plan = ds.plan(np.random.default_rng([5, k]))
+        win = ds.materialize(plan, np.random.default_rng([6, k]))
+        for a, v_in, v_out, kind in plan["entries"]:
+            if kind != C.KIND_SAME:
+                continue
+            t = C.TRACK_INDEX[a]
+            assert a in win["meta"]["halves_tracks"]
+            assert int(win["y_kind"][t]) == C.KIND_CORRECT
+            assert not win["x_bin_mask"][:, t].any()
+            x, y = ds.read(v_in, plan["chrom"], plan["start_bin"], L, "pr1"), \
+                ds.read(v_in, plan["chrom"], plan["start_bin"], L, "pr2")
+            if win["meta"].get("revcomp"):
+                x, y = x[::-1], y[::-1]
+            assert np.array_equal(win["x_counts"][:, t].numpy(), x)
+            assert np.array_equal(win["y_counts"][:, t].numpy(), y)
+            seen += 1
+    assert seen > 10
