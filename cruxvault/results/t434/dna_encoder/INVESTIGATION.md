@@ -144,3 +144,36 @@ Step 1 verdict: the wiring is correct and the encoder is used. No earlier null i
 | the same ridge | chr1 to chr6 | - | - | 0.286 | 0.351 | - |
 | the pilot's DNA path as built | chr1 | 556 k (119 k) | 0.355 | 0.376 | 0.358 | 0.431 |
 | the pilot's DNA path as built | chr1 to chr6 | 556 k (119 k) | 0.365 | 0.381 | 0.371 | 0.388 |
+| staged encoder with max pooling (convolutions at 1 bp and 5 bp) | chr1 | 581 k (145 k) | 0.374 | 0.379 | 0.357 | 0.440 |
+| staged encoder, reverse-complement augmentation | chr1 | 581 k (145 k) | 0.376 | 0.372 | 0.362 | 0.430 |
+| staged encoder, 64 and 128 channels, 6 dilated blocks, reverse complement, pilot width | chr1 | 724 k | 0.389 | 0.381 | 0.368 | 0.447 |
+| staged encoder, reverse-complement augmentation | chr1 to chr6 | 581 k (145 k) | 0.372 | 0.379 | 0.338 | 0.387 |
+| large path: width 64, 64 and 128 channels, 6 dilated blocks, reverse complement, 24,000 steps | chr1 to chr6 | 3.88 M (1.04 M) | 0.444 | 0.438 | 0.399 | 0.492 |
+
+Reading.
+1. **The pilot's DNA path learns sequence-to-signal better than the ridge**: R2 0.376 against 0.282 at 1 kb (1.33 times), 0.358 against 0.344 at 10 kb, and 0.355 at 25 bp, where the ridge has no prediction. The bar of step 2 ("at least the ridge's R2 at 1 kb") is met. My expectation (0.3 to 0.45 at 1 kb; at or above the ridge) held.
+2. **At the pilot's size the path is limited by capacity, not by the amount of sequence and not by the pooling.** Six chromosomes give 0.381 against 0.376 for one. The staged encoder with max pooling gives 0.379. On six chromosomes the fit on the training chromosome equals the fit on chr21 (0.388 against 0.381).
+3. A path with 9 times the parameters reaches 0.438. So a larger path learns more, but the gain is 0.06 in R2 for 3.3 million more parameters, which a 1-million-parameter model cannot spend.
+4. These R2 values are for the cross-cell average, which is an INPUT of the model. Whatever the path learns about the average, the model already has the exact average. Step 2 therefore shows that the encoder works; it does not show that the encoder has something to add.
+5. Not verified: the comparison with published sequence-to-track models. Their test correlations are for other targets, resolutions and held-out sets, and I did not compute a matched number.
+
+## 8. Results of steps 3 to 5 (arms)
+
+Every arm: the plain pilot recipe with the stated change, 8,000 steps of 8 windows unless stated, 3 seeds in one job on one L40S GPU, scored with the kit. Score files: `explore/dna/ek/<arm>_s<seed>.json`; paired reads: `explore/dna/read/*.json` (reader `tools/t434/dna_read.py`).
+Each cell is the DNA arm minus its reference, mean over seeds, with twice the larger of the standard error over seeds and over targets in brackets. ln mse: -0.05 is 5% better. A star marks a difference beyond the kit's resolution at that number of seeds.
+
+### 8.1 DNA against no DNA at equal parameters (the reference is the no-DNA model with the width refitted to the budget)
+
+| training condition | seeds | parameters, DNA / no DNA | correlation, full | correlation, thinned | ln mse, full | ln mse, thinned | combined rank, full | thinned |
+|---|---|---|---|---|---|---|---|---|
+| plain pilot (chr1, 64,000 windows) | 6 | 993,615 / 996,248 | -0.0020 (0.0068) | +0.0024 (0.0055) | -0.013 (0.077) | +0.001 (0.110) | +0.05 (0.15) | -0.03 (0.17) |
+| six chromosomes (chr1 to chr6), 64,000 windows | 6 | same | -0.0011 (0.0102) | +0.0039 (0.0083) | +0.022 (0.083) | +0.002 (0.091) | +0.01 (0.21) | -0.06 (0.24) |
+| position-mask training (1 kb spans, 25%, half of the windows), chr1 | 6 | same | -0.0013 (0.0068) | +0.0025 (0.0060) | +0.010 (0.123) | -0.006 (0.105) | -0.01 (0.23) | -0.08 (0.19) |
+| no cross-cell average input, chr1 | 3 | - | +0.0058 (0.0195) | +0.0226 (0.0230)* | +0.008 (0.049) | -0.033 (0.038) | +0.05 (0.40) | -0.22 (0.24)* |
+
+Resolution at 6 seeds: correlation 0.0044 (full), 0.0055 (thinned); ln mse 0.052, 0.048; combined rank 0.15. At 3 seeds: 0.0062, 0.0078; 0.073, 0.068; 0.21.
+
+- **3a. The equal-parameter control changes nothing**: with DNA or without, the plain pilot scores the same on every measure. The earlier arm (747 k against 994 k) was not hiding a cost behind the smaller model.
+- **3b. Six chromosomes of sequence do not make the DNA useful.** At 3 seeds the thinned correlation read +0.0091 with a star; at 6 seeds it is +0.0039, under the resolution. The per-seed differences run from -0.014 to +0.018. This is the second case in this project of a 3-seed lead that 6 seeds remove.
+- **5d. Position-mask training does not make the DNA useful either** on the correlation, the mse family or the rank. One measure is beyond its resolution in both conditions: genome-wide Spearman +0.011 (full) and +0.013 (thinned), with twice the standard error at 0.017 and 0.016, so it is not secure. Spearman is not one of the three measures of the verdict rule.
+- **Without the cross-cell average input the DNA helps under thinned inputs**: correlation +0.023, Spearman +0.045, NLL -0.024, combined rank -0.22 (3 seeds). The model loses 0.17 to 0.23 of correlation when the average is removed, and the DNA returns about a tenth of that. This is the control that shows the DNA path can carry useful signal into the output: it does so when the average is not there to carry it.

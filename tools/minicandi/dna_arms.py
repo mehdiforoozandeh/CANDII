@@ -5,12 +5,15 @@ mm_head.Model, parameter for parameter. Exploration only (Solar pilot); nothing 
 
 Config keys (all default-off):
   dna_encoder      "staged": the base encoder (one convolution, average over 25 bp) is replaced by
-                   `StagedEncoder` (convolutions at 1 bp and 5 bp, max pooling 5 x 5).
+                   `StagedEncoder` (convolutions at 1 bp and 5 bp, max pooling 5 x 5). "big": the
+                   same with 64 and 128 channels and 6 dilated blocks at 25 bp.
   dna_init         path of a tools/t434/seq2avg.py checkpoint: the encoder (`dna.*`) and the DNA
                    tower (`dna_tower.*`) start from its weights (pretrained on sequence -> average).
   dna_aux          float w > 0: an auxiliary head reads the DNA path alone (the DNA tower's levels,
-                   upsampled to 25 bp and concatenated) and predicts log1p of the cross-cell average
-                   of every assay; w x its mean squared error is added to the training loss.
+                   upsampled to 25 bp and concatenated) and predicts, for every assay, log1p of the
+                   cross-cell average divided by its mean over the batch; w x its mean squared error
+                   is added to the training loss. (The first version predicted log1p of the raw
+                   average, whose values are near zero: its loss was about 0.002 and did nothing.)
   dna_gate_stem    int K >= 2: the cross-track mixing layer (`stem`, a 1x1 convolution over the
                    per-track features) becomes a mixture of K such layers; the mixture weights per
                    25 bp position are a softmax of a linear map of the DNA path's multi-scale
@@ -89,8 +92,8 @@ class Model(MM.Model):
         cfg = config or {}
         chans = self.chans
         enc = cfg.get("dna_encoder")
-        if enc not in (None, "staged"):
-            raise ValueError(f"dna_encoder {enc!r} not in (None, 'staged')")
+        if enc not in (None, "staged", "big"):
+            raise ValueError(f"dna_encoder {enc!r} not in (None, 'staged', 'big')")
         self.aux_w = float(cfg.get("dna_aux") or 0.0)
         self.gate_k = int(cfg.get("dna_gate_stem") or 0)
         self.film_out = bool(cfg.get("dna_film_out"))
@@ -100,6 +103,8 @@ class Model(MM.Model):
             raise ValueError("dna_arms: the DNA keys need dna = own and the base fusion")
         if enc == "staged":
             self.dna = StagedEncoder(chans[0])
+        elif enc == "big":                      # the large path of tools/t434/seq2avg.py --encoder big
+            self.dna = StagedEncoder(chans[0], c1=64, c2=128, dilated=6)
         d_ms = sum(chans)
         if self.aux_w:
             self.dna_aux_head = nn.Conv1d(d_ms, A, 1)
@@ -165,6 +170,8 @@ class Model(MM.Model):
                 self._film = None
         if self.aux_w and self.training and avg0 is not None:
             pred = self.dna_aux_head(ms)[..., :L].transpose(1, 2)           # [B, L, A]
-            aux = ((pred - torch.log1p(avg0.float().clamp_min(0))) ** 2).mean()
+            a0 = avg0.float().clamp_min(0)            # per track, relative to its mean in the batch
+            tgt = torch.log1p(a0 / (a0.mean(dim=(0, 1), keepdim=True) + 1e-6))
+            aux = ((pred - tgt) ** 2).mean()
             out = {**out, "aux_loss": self.aux_w * aux}
         return out
