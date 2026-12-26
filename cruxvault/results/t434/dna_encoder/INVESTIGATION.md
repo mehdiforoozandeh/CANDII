@@ -347,3 +347,28 @@ Files: `read/F_dna_minus_nodna_6s.json`, `read/F_dna_minus_nodna_12s.json`, `rea
 - 13 jobs, 7.5 GPU-hours on L40S (job table `JOBS.tsv`); total for the investigation 65 jobs and 20.7 GPU-hours. About 0.7 GPU-hours of part 2 went to the two failed launches.
 - Nothing of mine runs or waits on Solar. The folder `explore/dna` holds 22 GB.
 - Decisions of part 2 (2026-12-26): staged the training files in node memory, one pair per job on 2 GPUs (reading from the project file system gives 5 windows per second per process); chose the 5.6-million base-encoder pair for arm (c) (section 13); extended pair (a)/(b) to 12 seeds when the 6-seed reading passed by 0.002; did not move a pair to another GPU type when the L40S GPUs were full, to keep every pair and its comparison on one type.
+
+# Part 3 (2026-12-26): reverse-complement augmentation on the full recipe
+
+Written and pushed before any result of this part was read.
+
+## 19. Plan and bar
+
+**Arms**, full recipe (160,000 windows, halves on, staged data, L40S), 6 seeds each:
+- reference with DNA: the recipe as is (the 12 seeds of section 16, arm (a));
+- the recipe with `aug_revcomp`: each training window is read on the other strand with probability 0.5; the signal window is reversed and the DNA is reverse-complemented;
+- I add the same two arms without DNA (reference: the 12 seeds of arm (b)), because the pilot lead was read on the no-DNA model and the second GPU of the job is otherwise empty.
+
+**Alignment check before training** (`tools/t434/dna_rc_check.py`): on real full-recipe training windows, the same window is drawn with and without the flip. Every tensor with an axis of the window length (bins or bases) must be the reverse of the unflipped one (the DNA reversed and complemented); every other tensor must be equal. A key that has a position axis and is not flipped fails the check, and I do not train on a failed check.
+
+**Measures.** Kit, full and thinned inputs: correlation, Spearman, the ln mse family, NLL, CRPS with its split (oracle-scaled part and scale error), by assay group. Coverage (50% and 90%) and the ratio of the predicted mean to the observed count come from the pilot scorer (`tools/t434/iter_pilot.py`) on the same 200 chr21 regions.
+
+**Bar (the coordinator's).** The lead holds if the ln mse gain of the augmented arm over its reference is above twice the paired standard error (the larger of over seeds and over targets), with no loss beyond twice the standard error in correlation, Spearman, NLL, CRPS, scale error or coverage. I also report the kit's resolution beside it.
+
+**The shrinkage trap.** The mse measures reward a prediction of low amplitude. I report the ratio of the summed predicted mean to the summed observed count for each arm. If the augmented arm has a lower ratio than its reference by more than the spread over seeds, an mse gain is read as shrinkage and not as a lead.
+
+**If it holds at 6 seeds**, 6 more seeds before it is called a lead. Four leads of this line did not survive twice the seeds.
+
+**Expectation.** The pilot gain (-0.09 to -0.10 ln mse without DNA; -0.02 to -0.05 with DNA) was read on six chromosomes and 64,000 windows, where the model is short of data. The full recipe sees the whole genome and 2.5 times the windows, so an augmentation has less to add. I expect -0.01 to -0.05 in ln mse with DNA and a 30% chance that it clears the bar; a little more without DNA. I expect no change in correlation.
+
+**CRPS arm of the sister line.** Added with 3 seeds only if its term merges into this branch in 30 minutes.
