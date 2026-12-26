@@ -216,7 +216,7 @@ Files: `read/aux2_vs_nodna_6s.json`, `read/m6_aux2_vs_nodna_6s.json`, `read/m6_a
 ## 9. Step 6: where the DNA should show
 
 - Assay groups (12 seeds at 5.6 million; 6 seeds at pilot size): no group clears its own noise at pilot size. Accessibility (3 targets) is too noisy to read (ln mse differences of 0.13 to 0.37 with standard errors of 0.14 to 0.41).
-- Probe measures on 3 seeds of the plain pair (`read/probe_between_plain_minus_nodna_eq.json`; DNA minus no DNA; brackets are twice the standard error): correlation at 1 kb +0.0049 (0.0195) full, +0.0073 (0.0169) thinned, +0.0048 (0.0107) with no input assays; ln-free arcsinh mse on peak bins +0.036 (0.126), -0.020 (0.114), -0.047 (0.087); absolute GC tilt (log of predicted over observed signal, high-GC bins against low-GC bins) +0.002 (0.037), +0.000 (0.049), -0.029 (0.064). Nothing is resolved. **Even with no input assays the DNA model is not better**, because the cross-cell average is still an input.
+- Probe measures on 3 seeds of the plain pair (`read/probe_between_plain_minus_nodna_eq.json`; DNA minus no DNA; brackets are twice the standard error): correlation at 1 kb +0.0049 (0.0195) full, +0.0073 (0.0169) thinned, +0.0048 (0.0107) with no input assays; arcsinh mse on peak bins +0.036 (0.126), -0.020 (0.114), -0.047 (0.087); absolute GC tilt (log of predicted over observed signal, high-GC bins against low-GC bins) +0.002 (0.037), +0.000 (0.049), -0.029 (0.064). Nothing is resolved. **Even with no input assays the DNA model is not better**, because the cross-cell average is still an input.
 
 ## 10. Loop map, measured
 
