@@ -70,6 +70,48 @@ QC_Z_CLIP = 5.0
 QC_ABSENT = -9999.0
 #: rows in every categorical embedding table; ids at or above it map to 0 (unknown)
 CAT_TABLE = 1024
+#: t434 level line (exploration): the enrichment level of an experiment rides in the fractional part
+#: of the raw `lab_id` value: raw = id + LEVEL_F0 + LEVEL_FS * z (z clipped to +-LEVEL_ZCLIP), and a
+#: fraction of 0 means "level unknown". Every reader of the column rounds, so the id is intact and a
+#: model built without `level_covariate` reads nothing new. The tables carry z in a `level_z` column.
+LEVEL_COL = 7            # META_COLUMNS.index("lab_id")
+LEVEL_F0, LEVEL_FS, LEVEL_ZCLIP = 0.25, 0.05, 3.0
+
+
+def level_frac(value) -> float:
+    """Fraction added to the raw lab id for one `level_z` cell; 0.0 for an empty cell."""
+    if value is None or str(value).strip() == "":
+        return 0.0
+    return LEVEL_F0 + LEVEL_FS * max(-LEVEL_ZCLIP, min(LEVEL_ZCLIP, float(value)))
+
+
+def level_features(c: torch.Tensor) -> torch.Tensor:
+    """[..., 2]: (z, present) read back from the fractional part of the lab column."""
+    raw = c[..., LEVEL_COL]
+    f = raw - raw.round()
+    present = f > 0.01
+    z = torch.where(present, (f - LEVEL_F0) / LEVEL_FS, torch.zeros_like(f))
+    return torch.stack([z, present.to(c.dtype)], dim=-1)
+
+
+def strip_level(c: torch.Tensor, mask: torch.Tensor | None = None) -> torch.Tensor:
+    """A new tensor whose lab column holds the bare id (level unknown), everywhere or where `mask`."""
+    out = c.clone()
+    r = c[..., LEVEL_COL].round()
+    out[..., LEVEL_COL] = r if mask is None else torch.where(mask, r, c[..., LEVEL_COL])
+    return out
+
+
+def level_spec(cfg: dict) -> tuple | None:
+    """(side, dropout) of the config keys `level_covariate` ("output" | "both") and `level_dropout`
+    (probability that a target's level is hidden in a training step); None when the key is absent."""
+    side = (cfg or {}).get("level_covariate")
+    if not side:
+        return None
+    p = float((cfg or {}).get("level_dropout", 0.0) or 0.0)
+    if side not in ("output", "both") or not 0.0 <= p < 1.0:
+        raise ValueError(f"level_covariate {side!r} (want output or both), level_dropout {p}")
+    return side, p
 #: the `numeric_per_value` arm: discrete numeric column -> multiplier of its id (id = round(m x v))
 PER_VALUE = {"run_type_pe": 2.0, "read_length": 1.0, "dedup_on": 2.0, "mapq_threshold": 1.0}
 #: rows in every per-value table; ids outside 0..PV_TABLE-1 map to 0
@@ -171,6 +213,7 @@ class CovariateEncoder:
              _flag(row.get("dedup"), _TRUE, "dedup_on"),
              _num(row.get("mapq_threshold"), "mapq_threshold")]
         v += [float(self.cat_id(field, row.get(field))) for field in CATEGORICAL.values()]
+        v[LEVEL_COL] += level_frac(row.get("level_z"))      # 0.0 unless the tables carry a level
         out = np.asarray(v, dtype=np.float32)
         assert out.shape == (K_META,)
         return out
@@ -205,9 +248,11 @@ class CovariateEmbedding(nn.Module):
     """
 
     def __init__(self, k_in: int, d_out: int, d_cat: int = 8, hidden: int = 64, *,
-                 numeric_only: bool = False, null_vector: bool = False, per_value: bool = False):
+                 numeric_only: bool = False, null_vector: bool = False, per_value: bool = False,
+                 level: bool = False):
         super().__init__()
         self.numeric_only = bool(numeric_only)
+        self.level = bool(level)      # t434 level line: two more features (z, present)
         if k_in not in (K_META, K_META + K_QC):
             raise ValueError(f"k_in {k_in}; want {K_META} or {K_META + K_QC}")
         cols = list(META_COLUMNS) + (list(QC_COLUMNS) if k_in > K_META else [])
@@ -226,6 +271,7 @@ class CovariateEmbedding(nn.Module):
         self.qc_pos = [j for j, i in enumerate(self.num_idx) if cols[i] in QC_COLUMNS]
         n_feat = (len(self.num_idx) + len(self.qc_pos)
                   + d_cat * (len(self.pv_idx) + len(self.cat_idx)))
+        n_feat += 2 if self.level else 0
         self.mlp = nn.Sequential(nn.Linear(n_feat, hidden), nn.GELU(), nn.Linear(hidden, d_out))
         # created only for the covariate-dropout arm, so a default build keeps today's state_dict
         self.null = nn.Parameter(torch.zeros(d_out)) if null_vector else None
@@ -261,6 +307,8 @@ class CovariateEmbedding(nn.Module):
             if self.numeric_only:
                 ids = torch.zeros_like(ids)
             feats.append(self.tables[j](ids))
+        if self.level:
+            feats.append(level_features(c).to(num.dtype))
         e = self.mlp(torch.cat(feats, dim=-1))
         if dropped is not None:
             e = torch.where(dropped[..., None], self.null.to(e.dtype), e)
@@ -363,7 +411,8 @@ def drop_fields(c: torch.Tensor, avail: torch.Tensor, idx: tuple, k_cols: tuple)
 
 
 def model_covariates(batch: dict, mode: str, training: bool, dropout: float = 0.0,
-                     hide_depth_covariate: bool | str = False, drop: tuple | None = None) -> tuple:
+                     hide_depth_covariate: bool | str = False, drop: tuple | None = None,
+                     level: tuple | None = None) -> tuple:
     """(c_in, c_out) for the covariate encoders and (c_in_t, c_out_t) whose column 0 is the depth
     the count transform and the NB head use.
 
@@ -421,6 +470,12 @@ def model_covariates(batch: dict, mode: str, training: bool, dropout: float = 0.
         cols_in = tuple(META_COLUMNS) + tuple(QC_COLUMNS)
         e_in = drop_fields(e_in, batch["x_avail"], idx_in, cols_in)
         e_out = drop_fields(e_out, batch["y_avail"], idx_out, tuple(META_COLUMNS))
+    if level is not None:       # t434 level line (`level_spec`); None: today's tensors
+        side, p_level = level
+        if side == "output":
+            e_in = strip_level(e_in)
+        if training and p_level > 0:
+            e_out = strip_level(e_out, torch.rand(e_out.shape[:2], device=e_out.device) < p_level)
     if training and dropout > 0:
         e_in, e_out = drop_covariates(e_in, e_out, float(dropout))
     return e_in, e_out, t_in, t_out

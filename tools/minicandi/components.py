@@ -178,7 +178,8 @@ def component_kwargs(cfg: dict) -> dict:
                              f"does not apply")
     # res_bp (chunk RM): only off the default, so a default config gives the same kwargs
     res_kw = {} if res == RES else {"res_bp": res}
-    return {"injector": {"embedding": emb, "null_vector": p > 0.0},
+    level_kw = {"level": True} if cfg.get("level_covariate") else {}   # t434 level line; off: today's kwargs
+    return {"injector": {"embedding": emb, "null_vector": p > 0.0, **level_kw},
             "covariate_dropout": p,
             "dna": {**dna, **res_kw},
             "transform": {"offset_eps": eps, **res_kw},
@@ -209,7 +210,8 @@ class CovariateInjector(nn.Module):
     """
 
     def __init__(self, mode: str, d_model: int, k_in: int, d_cov: int = 32,
-                 n_tracks: int = A, *, embedding: str = "full", null_vector: bool = False):
+                 n_tracks: int = A, *, embedding: str = "full", null_vector: bool = False,
+                 level: bool = False):
         super().__init__()
         self.mode = _check(mode, INJECTION_MODES, "covariate_injection")
         self.d_model = d_model
@@ -217,7 +219,7 @@ class CovariateInjector(nn.Module):
             k_in, d_cov,
             numeric_only=_check(embedding, COVARIATE_EMBEDDINGS, "covariate_embedding")
             == "numeric_only",
-            null_vector=null_vector, per_value=embedding == "numeric_per_value")
+            null_vector=null_vector, per_value=embedding == "numeric_per_value", level=level)
         if mode == "concat":
             self.proj = nn.Linear(d_model + d_cov, d_model)
         elif mode == "film":

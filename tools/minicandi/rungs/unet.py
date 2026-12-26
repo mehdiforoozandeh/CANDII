@@ -135,7 +135,7 @@ from minicandi.components import (ConvBlock, CountTransform, CovariateInjector, 
                                   sinusoidal_positions, sub_output, sub_to_fine)
 from minicandi.contract import (A, CONTROL_INDEX, K_META, LOG2_DEPTH_COL, MiniCandi,  # noqa: E402
                                 k_input)
-from minicandi.covariates import drop_field_indices, model_covariates, scramble_mode  # noqa: E402
+from minicandi.covariates import drop_field_indices, level_spec, model_covariates, scramble_mode  # noqa: E402
 from minicandi.read_start import STRANDS, strand_output  # noqa: E402
 from minicandi import cross_cell as XC  # noqa: E402
 from minicandi.dna_fusion import DnaCrossAttn, DnaFiLM, fusion_of, without_fusion  # noqa: E402
@@ -296,6 +296,9 @@ class Model(MiniCandi):
         self.cov_dropout = kw["covariate_dropout"]
         _drop = drop_field_indices(cfg)   # A12: None unless covariate_drop_fields
         self.cov_drop = {} if _drop is None else {"drop": _drop}   # off: today's call
+        _level = level_spec(cfg)          # t434 level line: None unless level_covariate
+        if _level is not None:
+            self.cov_drop = {**self.cov_drop, "level": _level}
         self.fusion = fusion_of(cfg, NAME)    # item A11; None = late concatenation + DNA skips
         if self.fusion == "early" and self.skip_source == "dna":
             raise NotApplicable("rung 4: dna_fusion = early has no DNA tower, so no DNA skip")
