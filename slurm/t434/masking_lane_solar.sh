@@ -15,6 +15,7 @@ E=/project/compbio-lab/mfa76/explore/masking
 ME=${SLURM_JOB_ID:?}
 START=$(date +%s)
 mkdir -p $E/claims $E/failed
+trap 'rm -rf /localscratch/$USER/t434m_$ME' EXIT TERM
 while [ $(( $(date +%s) - START )) -lt 25200 ]; do
   PICK=""
   while IFS=$'\t' read -r ARM SEED EXTRA; do

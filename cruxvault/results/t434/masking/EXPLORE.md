@@ -106,3 +106,13 @@ Decision of one cycle: keep or drop one masking arm.
 Steps: edit and laptop tests; rsync to `code/`; append the arm to `queue.tsv`; a lane job takes
 it (train, then 3 scores); read with `tools/t434/iter_leads_read.py`.
 Measured step times: see section 8 (filled from the job logs).
+
+### 5b. Arms added after the first seed of arms 1 to 6 was read (expectations written before their results)
+First read (1 seed against 2 plain seeds, kit): the whole-position arm had the largest gain in
+`gwcorr` (+0.011 full) and the binomial split lowered the denoising NLL by 0.28. Three follow-up
+arms, and seeds 2 to 5 of both:
+| # | arm | keys | expected before the result |
+|---|---|---|---|
+| 13 | whole positions in every window | `position_mask_prob` 1.0, span 40, 25% | If the gain of arm 3 comes from the position mask, this arm is at least as good. A loss would say that the per-track bin mask is also needed. |
+| 14 | whole positions, 10 kb spans, 40% of the window | `position_mask_prob` 0.5, span 400, frac 0.4 | Harder task. Thinned at least as good as arm 3; full a tie with arm 3. |
+| 15 | whole positions and binomial split | arm 3 + arm 2 | The two changes touch different entries. Expected: the signal gain of arm 3 and the denoising gain of arm 2 together. |

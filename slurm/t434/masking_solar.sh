@@ -21,12 +21,26 @@ TAB=$D/pt_tr/tables/eic
 EV=$D/root/scratch/mforooz/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json
 SET="\"chroms\": [\"chr1\"], \"windows_seen\": $WIN"
 [ -z "$EXTRA" ] || SET="$SET, $EXTRA"
+# local copy of the chr1 training files (3.8 GB): the network file system was the slowest step
+# (0.41 s a step against 0.13 on the lab node). Same bytes, so the batch stream does not change.
+TRTAB=$TAB
+if [ -d /localscratch ] && [ -n "${SLURM_JOB_ID:-}" ] && [ -z "${NOSTAGE:-}" ] && [ ! -f $RUN/DONE ]; then
+  L=/localscratch/$USER/t434m_${SLURM_JOB_ID}
+  if [ ! -f $L/READY ]; then
+    ts=$(date +%s); mkdir -p $L/tables/eic
+    rsync -a $D/root_tr/ $L/root_tr/
+    rsync -aL $D/pt_tr/genome/ $L/genome/
+    for f in $TAB/*; do sed "s#$D/root_tr#$L/root_tr#g" $f > $L/tables/eic/$(basename $f); done
+    touch $L/READY; echo "=== staged to $L seconds $(($(date +%s) - ts))"
+  fi
+  TRTAB=$L/tables/eic; R=$L/root_tr/scratch/mforooz
+fi
 echo "=== $(hostname) $(date) job ${SLURM_JOB_ID:-local} arm $ARM seed $SEED -> $RUN"; nvidia-smi -L || true
 cd $E/code
 export PYTHONPATH=$E/code/src:$E/code/tools:$E/code PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1
 T0=$(date +%s)
 if [ ! -f $RUN/DONE ]; then
-  $PY -m tools.t434.iter_pilot_train --config $E/code/tools/minicandi/configs/t434/holiday/base_trainonly.json --tables $TAB \
+  $PY -m tools.t434.iter_pilot_train --config $E/code/tools/minicandi/configs/t434/holiday/base_trainonly.json --tables $TRTAB \
     --seed $SEED --out $RUN --remap /scratch/mforooz=$R --drop "train_halves,heldout_loss" \
     --set "{$SET}" --device cuda --workers 9
 fi
