@@ -151,6 +151,8 @@ def abl(name):
             if len(rel) == 0:
                 continue
             out[f"{grp}|{k}"] = {**ms(rel), "n_worse": int((rel > 0).sum()), "max": round(float(rel.max()), 3), "min": round(float(rel.min()), 3)}
+            for g, nm in enumerate(("island", "promoter_no_island", "shore", "other")):
+                out[f"{grp}|{k}"][f"mean_in_{nm}"] = round(float(np.mean([np.array(r[k])[g, 1] / np.array(r[k])[g, 0] / (np.array(r["intact"])[g, 1] / np.array(r["intact"])[g, 0]) - 1 for r in rr])), 4)
     out["mean_abs_dlog_mu_dnaN"] = round(float(np.mean([np.array(r["dnaN"])[:, 2].sum() / np.array(r["dnaN"])[:, 0].sum() for r in d])), 3)
     return out
 
@@ -244,6 +246,23 @@ def seqlvl(tag):
     return out
 
 
+def featgroups():
+    """median R2 per feature group, parsed from the seqr2b job logs (the json keeps only the full sequence set)"""
+    import ast
+    f = O / "feature_groups_log.txt"
+    if not f.exists():
+        return None
+    job = {"532524": "discovery_10kb", "532565": "confirmation_10kb", "532528": "discovery_1kb", "532569": "confirmation_1kb"}
+    names = {"gcmap": "gc_and_mappability", "seq": "all_sequence", "seq+ann": "sequence_and_annotation", "gcmap+repeats": "gc_mappability_repeats",
+             "gcmap+kmers": "gc_mappability_kmers", "gcmap+motifs": "gc_mappability_motifs"}
+    out = {}
+    for line in open(f):
+        head, rest = line.split(":", 1); j = head.rsplit("-", 1)[1].split(".")[0]
+        if j in job:
+            g = rest.split(" ridge ")[0]; out.setdefault(job[j], {})[names[g]] = ast.literal_eval(rest[rest.index("{"):rest.index("}") + 1])
+    return out
+
+
 def seqmean(K):
     f = O / f"seqr2_{K}.json"
     if not f.exists():
@@ -254,7 +273,7 @@ def seqmean(K):
     return out
 
 
-N = {"meta": {"chroms": META["chroms"], "n_rows": META["n_rows"], "roles": {k: sum(r["in_eic"] == k for r in IDX) for k in ("train", "val")},
+N = {"feature_groups_median_r2": featgroups(), "meta": {"chroms": META["chroms"], "n_rows": META["n_rows"], "roles": {k: sum(r["in_eic"] == k for r in IDX) for k in ("train", "val")},
               "controls": sum(r["assay_class"] == "control" for r in IDX), "labs_non_control": {}},
      "discovery": {"ladder": ladder("ladder.json"), "seq_r2_10kb": seq_r2("disc", 400), "seq_r2_1kb": seq_r2("disc", 40), "cross_cell_mean_from_sequence_10kb": seqmean(400),
                    "cross_cell_mean_from_sequence_1kb": seqmean(40), "lab_average": labavg("disc"), "level_matched": strat2("disc"), "dna_ablation": abl("dna_abl_disc.json"),

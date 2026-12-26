@@ -1,0 +1,41 @@
+job_id	name	purpose	state	elapsed	cpus	mem	cpu_seconds	start
+532452	gaze3_pred	pilot-model predictions on chr8, chr21, chr10, chr19 (GPU)	FAILED	00:00:07	6	40G	42	2026-12-25T14:45:07
+532453	gaze3_pred	pilot-model predictions on chr8, chr21, chr10, chr19 (GPU)	CANCELLED by me	01:36:24	6	40G	34704	2026-12-25T14:45:30
+532454	gaze3_cache	count arrays per chromosome	COMPLETED	00:11:40	10	24G	7000	2026-12-25T14:47:01
+532461	gaze3_annot	annotation arrays	CANCELLED by me	00:00:00	0	16G	0	None
+532473	gaze3_ladder	linear baseline: fit and discovery predictions	COMPLETED	00:16:34	8	24G	7952	2026-12-25T15:00:18
+532476	gaze3_annot	annotation arrays	COMPLETED	00:20:19	4	16G	4876	2026-12-25T15:04:48
+532488	gaze3_strat	residual by annotation class	COMPLETED	00:23:13	6	14G	8358	2026-12-25T15:26:18
+532489	gaze3_seqr2_40	sequence on the cross-cell average, 1 kb	CANCELLED by root (bad --export)	00:00:01	4	10G	4	2026-12-25T15:26:18
+532490	gaze3_seqr2_400	sequence on the cross-cell average, 10 kb	CANCELLED by root (bad --export)	00:00:01	2	6G	2	2026-12-25T15:26:18
+532491	gaze3_artifact	artifact classes, discovery	COMPLETED	00:00:45	2	8G	90	2026-12-25T15:26:18
+532493	gaze3_seqr2_40	sequence on the cross-cell average, 1 kb	FAILED	00:00:53	4	10G	212	2026-12-25T15:29:48
+532494	gaze3_seqr2_400	sequence on the cross-cell average, 10 kb	FAILED	00:00:53	2	6G	106	2026-12-25T15:29:48
+532495	gaze3_seqr2_40	sequence on the cross-cell average, 1 kb	CANCELLED by me	00:27:14	4	10G	6536	2026-12-25T15:32:48
+532496	gaze3_seqr2_400	sequence on the cross-cell average, 10 kb	COMPLETED	00:08:39	2	6G	1038	2026-12-25T15:32:48
+532498	gaze3_seqr2b_400	sequence R2 by target, 10 kb	COMPLETED	00:10:37	2	8G	1274	2026-12-25T15:36:18
+532509	gaze3_dnaabl	DNA ablation, discovery	CANCELLED by me	00:21:12	4	12G	5088	2026-12-25T15:47:48
+532512	gaze3_inter	class-specific weights, discovery	CANCELLED by me	00:12:37	4	18G	3028	2026-12-25T15:50:48
+532513	gaze3_seqr2b_400r	sequence R2 by target, 10 kb, ridge and transfer	COMPLETED	00:00:51	2	8G	102	2026-12-25T15:51:48
+532518	gaze3_seqr2b_400r	sequence R2 by target, 10 kb, ridge and transfer	CANCELLED by me	00:00:06	2	8G	12	2026-12-25T15:54:48
+532519	gaze3_seqr2b_400r	sequence R2 by target, 10 kb, ridge and transfer	COMPLETED	00:01:28	2	8G	176	2026-12-25T15:55:18
+532524	gaze3_seqr2b_400r	sequence R2 by target, 10 kb, ridge and transfer	COMPLETED	00:01:02	2	8G	124	2026-12-25T15:57:48
+532525	gaze3_labavg	lab-matched average, discovery	COMPLETED	00:02:00	2	8G	240	2026-12-25T15:59:48
+532526	gaze3_seqr2b_40r	sequence R2 by target, 1 kb	OUT_OF_MEMORY	00:02:25	2	12G	290	2026-12-25T15:59:48
+532527	gaze3_strat2	level-matched error, discovery	COMPLETED	00:00:35	6	14G	210	2026-12-25T16:00:18
+532528	gaze3_seqr2b_40r	sequence R2 by target, 1 kb	COMPLETED	00:04:36	2	26G	552	2026-12-25T16:03:48
+532533	gaze3_dnaabl1	DNA ablation on chr1	COMPLETED	00:15:30	4	12G	3720	2026-12-25T16:09:18
+532534	gaze3_thin	input thinning, discovery	COMPLETED	00:35:00	4	12G	8400	2026-12-25T16:09:18
+532535	gaze3_seqres	sequence on residuals at 25 bp	COMPLETED	00:19:42	4	14G	4728	2026-12-25T16:09:48
+532538	gaze3_ladconf	linear baseline predictions, confirmation	COMPLETED	00:10:18	4	16G	2472	2026-12-25T16:13:18
+532539	gaze3_artconf	artifact classes, confirmation	COMPLETED	00:00:39	2	8G	78	2026-12-25T16:13:18
+532563	gaze3_labavg_c	lab-matched average, confirmation	COMPLETED	00:01:49	2	8G	218	2026-12-25T16:23:18
+532564	gaze3_dnaabl_c	DNA ablation, confirmation	COMPLETED	00:24:43	4	12G	5932	2026-12-25T16:23:18
+532565	gaze3_seqr2b_400c	sequence R2 by target, 10 kb, confirmation	COMPLETED	00:01:47	2	12G	214	2026-12-25T16:25:18
+532566	gaze3_strat2_c	level-matched error, confirmation	COMPLETED	00:00:46	4	14G	184	2026-12-25T16:25:18
+532567	gaze3_inter_c	class-specific weights, confirmation	CANCELLED by me	00:34:30	4	16G	8280	2026-12-25T16:25:18
+532569	gaze3_seqr2b_40c	sequence R2 by target, 1 kb, confirmation	COMPLETED	00:05:19	2	26G	638	2026-12-25T16:27:48
+532575	gaze3_seqlvl	sequence on error with level control, discovery	COMPLETED	00:07:41	4	14G	1844	2026-12-25T16:34:18
+532579	gaze3_inter_cb	class-specific weights, confirmation, reverse order	CANCELLED by me	00:21:14	4	16G	5096	2026-12-25T16:38:34
+532586	gaze3_seqlvl_c	sequence on error with level control, confirmation	COMPLETED	00:07:30	4	14G	1800	2026-12-25T16:42:36
+532587	gaze3_thin_c	input thinning, confirmation	COMPLETED	00:24:17	8	12G	11656	2026-12-25T16:49:53

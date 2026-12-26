@@ -28,7 +28,7 @@ The threshold after correction for 6,299 looks is p < 7.9e-6. The cell-level lab
 
 ## Baseline and noise floor
 
-- Under no lab effect the transfer correlations are 0. Same lab with another read length still transfers (+0.18, discovery only).
+- Under no lab effect the transfer correlations are 0. Same lab with another read length still transfers with a positive sign (discovery only; printed by a summary script, not in `numbers.json`).
 - The all-lab cross-cell average has R2 0.41 at 1 kb (discovery). GC content adds 0.088. The average of other labs alone loses 0.091.
 - With the experiment's own control in the fit, the lab difference is halved: Ren +0.15, Bernstein -0.11.
 - With the other tracks of the same cell in the fit (the linear baseline), most of it is gone: same-lab transfer +0.043 +/- 0.012

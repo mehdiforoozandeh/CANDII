@@ -81,3 +81,18 @@ Fails on confirmation (chr10 + chr19) if any of these is false:
 
 `leads.tsv` lists every look. A lead counts as confirmed only if all of its stated conditions hold. For
 tests with a p-value, the threshold is 0.05 divided by the number of looks in `leads.tsv`.
+
+## Results on the confirmation chromosomes (added after the jobs finished)
+
+| lead | conditions | result |
+|---|---|---|
+| 1. lab-specific GC response | (1) Ren +0.31, 93 of 114 positive; (2) Bernstein -0.29, 8 of 81 positive; (3) controls +0.37 and -0.39; (4) transfer +0.20 and -0.20; (5) +0.078 R2, 166 of 174 gain | all held |
+| 2. sequence redundant with same-cell tracks | R2 0.035 on the baseline residual; 0.477 on the track; DNA removed, median error change +0.0% | all held |
+| 3. CpG-island excess error not model-specific | model 1.86 [1.55, 2.24]; baseline 1.89 [1.62, 2.20]; paired ratio 0.99 | all held |
+| 4. class-specific mixing weights | CpG island 45 of 45 gain, TSS 44 of 45; random classes lose; 7.2% inside islands | all held |
+| 5. no artifact class left | 2.0% of top blocks outside clean blocks, against 8.0% of blocks | held (a null) |
+| 6. sequence predicts model error beyond calibration | model gain larger in 39 of 45; median model gain 0.026 | held; small in absolute terms |
+| 7. DNA removes the lab GC response when inputs are absent | (1) +0.85, interval +0.50 to +1.20; (2) with DNA -0.23 +/- 0.17; (3) 27 of 45 = 60% | held; (3) exactly at its threshold |
+
+No lead failed its stated conditions. Two deviations from the plan are on record: the confirmation ran in three waves, not one, and the third wave reversed
+a decision of the second. For a short interval of under one minute, 22 CPUs were allocated at once (the limit was 20).

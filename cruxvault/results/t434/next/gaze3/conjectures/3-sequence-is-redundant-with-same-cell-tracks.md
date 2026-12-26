@@ -1,6 +1,6 @@
-# Conjecture 2. Sequence predicts the average landscape well and the cell-specific remainder poorly
+# Conjecture 3. Sequence predicts the average landscape well and the cell-specific remainder poorly
 
-Status: conjecture. PENDING_ABL_STATUS
+Status: conjecture. All three conditions of the attack plan held on the confirmation chromosomes.
 
 ## Claim
 
@@ -24,7 +24,7 @@ This is a sufficient reason for the observation that the DNA input does not impr
 - The exception is H3K9me3: 0.129 of the linear-baseline residual at 10 kb (9 experiments, discovery).
 - Pilot model, 45 validation experiments, discovery: with DNA replaced by N the error changes by a median of -0.2% (worse in 21 of 45).
   With the DNA of another window: median +4.2% (worse in 30 of 45). Three targets depend on DNA (up to +183%).
-  PENDING_ABL_CONF
+  Confirmation: N, median +0.0% (worse in 23 of 45); another window, median +4.3% (worse in 32 of 45); largest +179%.
 
 ## Baseline and noise floor
 
@@ -34,20 +34,21 @@ The cross-cell average alone has a median Pearson correlation of 0.53 to 0.59 wi
 ## Attack
 
 `ATTACK.md`, lead 2. Thresholds: R2 on the linear-baseline residual below 0.05 (observed 0.035); R2 on the track above 0.35 (observed 0.477);
-median error change with DNA removed inside -5% to +5% (PENDING_ABL_SHORT).
+median error change with DNA removed inside -5% to +5% (observed +0.0%).
 
 ## Limits
 
 - The feature set is hand-built: GC, CpG, dinucleotides, 4-mers at 1 kb, repeats, mappability, 16 motifs. A deep sequence model can find more.
   The claim is a lower bound on what sequence adds, with a strong linear and small-network probe.
 - The linear baseline exists only for experiments in cell types with other tracks. Sparse cell types are not covered.
-- One look disagrees and is not verified: at 25 bp, sequence explains 4.2% of the pilot model's residual, against 0.3% of the linear baseline's
-  on the same windows. The pilot model's mean has a level-dependent bias in the transform, which can produce this. It needs a count-space check.
+- The pilot model does not exhaust the sequence. With its own calibration curve removed first, sequence features still explain a mean 4.6% of its
+  squared error on discovery (4.7% on confirmation), against 2.1% (1.7%) for the linear baseline; the model's share is larger in 39 of 45 (39 of 45)
+  experiments. In absolute terms this is 0.012 of a mean squared error of 0.27, so it does not change the claim. The pilot model's error is 1.3 times the linear baseline's.
 
 ## Design choice this bears on
 
 Do not expect a larger sequence encoder to improve dense-input imputation. The value of the DNA input is in (1) the lab-specific response
-of conjecture 1, (2) sparse-input cell types, and (3) H3K9me3. Evaluate any DNA change on input-thinned validation, not on the dense boards.
+of conjectures 1 and 2, (2) sparse-input cell types, and (3) H3K9me3. Evaluate any DNA change on input-thinned validation, not on the dense boards.
 
 ## Fairness
 
@@ -55,5 +56,5 @@ Analysis result. All features are sequence-derived and usable.
 
 ## Code and numbers
 
-`code/seqr2b.py`, `code/seqres.py`, `code/dna_abl.py`. `numbers.json`: `*.seq_r2_10kb.r2_median`, `*.seq_r2_1kb.r2_median`,
-`*.seq_r2_10kb.var_share_of_track`, `discovery.seq_on_residual_25bp`, `*.dna_ablation`, `*.ladder`. Figure: `figs/sequence_r2_by_target.png`.
+`code/seqr2b.py`, `code/seqres.py`, `code/seqres_lvl.py`, `code/dna_abl.py`. `numbers.json`: `*.seq_r2_10kb.r2_median`, `*.seq_r2_1kb.r2_median`,
+`*.seq_r2_10kb.var_share_of_track`, `discovery.seq_on_residual_25bp`, `*.seq_on_error_level_controlled`, `*.dna_ablation`, `*.ladder`. Figure: `figs/sequence_r2_by_target.png`.

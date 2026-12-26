@@ -1,0 +1,39 @@
+logs/gaze3_seqr2b_400-532498.log:gcmap ridge {'track': 0.4027, 'minus_mean': 0.1238, 'minus_affine': 0.0726, 'minus_ladder': 0.0106} 33
+logs/gaze3_seqr2b_400-532498.log:seq ridge {'track': 0.4763, 'minus_mean': 0.1719, 'minus_affine': 0.1078, 'minus_ladder': 0.0209} 218
+logs/gaze3_seqr2b_400-532498.log:seq+ann ridge {'track': 0.5095, 'minus_mean': 0.1882, 'minus_affine': 0.1127, 'minus_ladder': 0.0265} 431
+logs/gaze3_seqr2b_400c-532565.log:gcmap ridge {'track': 0.3875, 'minus_mean': 0.1334, 'minus_affine': 0.0728, 'minus_affine_ownctl': 0.0532, 'minus_ladder': 0.0188} 58
+logs/gaze3_seqr2b_400c-532565.log:seq ridge {'track': 0.4767, 'minus_mean': 0.1758, 'minus_affine': 0.1166, 'minus_affine_ownctl': 0.0842, 'minus_ladder': 0.0354} 68
+logs/gaze3_seqr2b_400c-532565.log:seq+ann ridge {'track': 0.5089, 'minus_mean': 0.1998, 'minus_affine': 0.1314, 'minus_affine_ownctl': 0.0956, 'minus_ladder': 0.0417} 71
+logs/gaze3_seqr2b_400c-532565.log:gcmap+repeats ridge {'track': 0.4244, 'minus_mean': 0.1478, 'minus_affine': 0.0961, 'minus_affine_ownctl': 0.0681, 'minus_ladder': 0.0357} 79
+logs/gaze3_seqr2b_400c-532565.log:gcmap+kmers ridge {'track': 0.4557, 'minus_mean': 0.169, 'minus_affine': 0.1114, 'minus_affine_ownctl': 0.0793, 'minus_ladder': 0.0329} 81
+logs/gaze3_seqr2b_400c-532565.log:gcmap+motifs ridge {'track': 0.3973, 'minus_mean': 0.139, 'minus_affine': 0.0829, 'minus_affine_ownctl': 0.0575, 'minus_ladder': 0.0219} 88
+logs/gaze3_seqr2b_400r-532513.log:gcmap ridge {'track': 0.4027, 'minus_mean': 0.1238, 'minus_affine': 0.0726, 'minus_ladder': 0.0106} 38
+logs/gaze3_seqr2b_400r-532513.log:seq ridge {'track': 0.4763, 'minus_mean': 0.1719, 'minus_affine': 0.1078, 'minus_ladder': 0.0209} 43
+logs/gaze3_seqr2b_400r-532513.log:seq+ann ridge {'track': 0.5095, 'minus_mean': 0.1882, 'minus_affine': 0.1127, 'minus_ladder': 0.0265} 45
+logs/gaze3_seqr2b_400r-532513.log:gcmap+repeats ridge {'track': 0.4303, 'minus_mean': 0.1512, 'minus_affine': 0.091, 'minus_ladder': 0.0239} 46
+logs/gaze3_seqr2b_400r-532513.log:gcmap+kmers ridge {'track': 0.4645, 'minus_mean': 0.1637, 'minus_affine': 0.1043, 'minus_ladder': 0.0192} 48
+logs/gaze3_seqr2b_400r-532513.log:gcmap+motifs ridge {'track': 0.4142, 'minus_mean': 0.1329, 'minus_affine': 0.08, 'minus_ladder': 0.0152} 49
+logs/gaze3_seqr2b_400r-532519.log:gcmap ridge {'track': 0.4027, 'minus_mean': 0.1238, 'minus_affine': 0.0726, 'minus_affine_ownctl': 0.0474, 'minus_ladder': 0.0106} 42
+logs/gaze3_seqr2b_400r-532519.log:seq ridge {'track': 0.4763, 'minus_mean': 0.1719, 'minus_affine': 0.1078, 'minus_affine_ownctl': 0.0771, 'minus_ladder': 0.0209} 76
+logs/gaze3_seqr2b_400r-532519.log:seq+ann ridge {'track': 0.5095, 'minus_mean': 0.1882, 'minus_affine': 0.1127, 'minus_affine_ownctl': 0.0805, 'minus_ladder': 0.0265} 78
+logs/gaze3_seqr2b_400r-532519.log:gcmap+repeats ridge {'track': 0.4303, 'minus_mean': 0.1512, 'minus_affine': 0.091, 'minus_affine_ownctl': 0.0627, 'minus_ladder': 0.0239} 79
+logs/gaze3_seqr2b_400r-532519.log:gcmap+kmers ridge {'track': 0.4645, 'minus_mean': 0.1637, 'minus_affine': 0.1043, 'minus_affine_ownctl': 0.0693, 'minus_ladder': 0.0192} 82
+logs/gaze3_seqr2b_400r-532519.log:gcmap+motifs ridge {'track': 0.4142, 'minus_mean': 0.1329, 'minus_affine': 0.08, 'minus_affine_ownctl': 0.0515, 'minus_ladder': 0.0152} 83
+logs/gaze3_seqr2b_400r-532524.log:gcmap ridge {'track': 0.4027, 'minus_mean': 0.1238, 'minus_affine': 0.0726, 'minus_affine_ownctl': 0.0474, 'minus_ladder': 0.0106} 43
+logs/gaze3_seqr2b_400r-532524.log:seq ridge {'track': 0.4763, 'minus_mean': 0.1719, 'minus_affine': 0.1078, 'minus_affine_ownctl': 0.0771, 'minus_ladder': 0.0209} 53
+logs/gaze3_seqr2b_400r-532524.log:seq+ann ridge {'track': 0.5095, 'minus_mean': 0.1882, 'minus_affine': 0.1127, 'minus_affine_ownctl': 0.0805, 'minus_ladder': 0.0265} 55
+logs/gaze3_seqr2b_400r-532524.log:gcmap+repeats ridge {'track': 0.4303, 'minus_mean': 0.1512, 'minus_affine': 0.091, 'minus_affine_ownctl': 0.0627, 'minus_ladder': 0.0239} 56
+logs/gaze3_seqr2b_400r-532524.log:gcmap+kmers ridge {'track': 0.4645, 'minus_mean': 0.1637, 'minus_affine': 0.1043, 'minus_affine_ownctl': 0.0693, 'minus_ladder': 0.0192} 59
+logs/gaze3_seqr2b_400r-532524.log:gcmap+motifs ridge {'track': 0.4142, 'minus_mean': 0.1329, 'minus_affine': 0.08, 'minus_affine_ownctl': 0.0515, 'minus_ladder': 0.0152} 60
+logs/gaze3_seqr2b_40c-532569.log:gcmap ridge {'track': 0.3027, 'minus_mean': 0.101, 'minus_affine': 0.0672, 'minus_affine_ownctl': 0.0457, 'minus_ladder': 0.007} 128
+logs/gaze3_seqr2b_40c-532569.log:seq ridge {'track': 0.3659, 'minus_mean': 0.1439, 'minus_affine': 0.0976, 'minus_affine_ownctl': 0.0728, 'minus_ladder': 0.0192} 215
+logs/gaze3_seqr2b_40c-532569.log:seq+ann ridge {'track': 0.408, 'minus_mean': 0.1557, 'minus_affine': 0.1137, 'minus_affine_ownctl': 0.0867, 'minus_ladder': 0.0216} 243
+logs/gaze3_seqr2b_40c-532569.log:gcmap+repeats ridge {'track': 0.3393, 'minus_mean': 0.1156, 'minus_affine': 0.0786, 'minus_affine_ownctl': 0.0576, 'minus_ladder': 0.0136} 258
+logs/gaze3_seqr2b_40c-532569.log:gcmap+kmers ridge {'track': 0.3546, 'minus_mean': 0.1315, 'minus_affine': 0.0914, 'minus_affine_ownctl': 0.067, 'minus_ladder': 0.0162} 293
+logs/gaze3_seqr2b_40c-532569.log:gcmap+motifs ridge {'track': 0.3221, 'minus_mean': 0.112, 'minus_affine': 0.0722, 'minus_affine_ownctl': 0.0506, 'minus_ladder': 0.0101} 307
+logs/gaze3_seqr2b_40r-532528.log:gcmap ridge {'track': 0.2999, 'minus_mean': 0.0937, 'minus_affine': 0.0633, 'minus_affine_ownctl': 0.0439, 'minus_ladder': 0.0066} 103
+logs/gaze3_seqr2b_40r-532528.log:seq ridge {'track': 0.3524, 'minus_mean': 0.1249, 'minus_affine': 0.0998, 'minus_affine_ownctl': 0.0672, 'minus_ladder': 0.0189} 183
+logs/gaze3_seqr2b_40r-532528.log:seq+ann ridge {'track': 0.3879, 'minus_mean': 0.1397, 'minus_affine': 0.104, 'minus_affine_ownctl': 0.0738, 'minus_ladder': 0.0221} 207
+logs/gaze3_seqr2b_40r-532528.log:gcmap+repeats ridge {'track': 0.3218, 'minus_mean': 0.109, 'minus_affine': 0.0788, 'minus_affine_ownctl': 0.0539, 'minus_ladder': 0.0119} 218
+logs/gaze3_seqr2b_40r-532528.log:gcmap+kmers ridge {'track': 0.3366, 'minus_mean': 0.1157, 'minus_affine': 0.0896, 'minus_affine_ownctl': 0.0603, 'minus_ladder': 0.0161} 244
+logs/gaze3_seqr2b_40r-532528.log:gcmap+motifs ridge {'track': 0.3109, 'minus_mean': 0.0987, 'minus_affine': 0.0701, 'minus_affine_ownctl': 0.0473, 'minus_ladder': 0.008} 260

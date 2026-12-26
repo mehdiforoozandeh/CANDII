@@ -1,4 +1,4 @@
-# Conjecture 3. At equal signal level, CpG islands carry twice the excess error, for the pilot model and the linear baseline alike
+# Conjecture 4. At equal signal level, CpG islands carry twice the excess error, for the pilot model and the linear baseline alike
 
 Status: conjecture. Both conditions of the attack plan held on the confirmation chromosomes.
 
@@ -23,12 +23,12 @@ The CpG-island ratio has z = 6.7 on confirmation, past the corrected threshold (
 
 ## Baseline and noise floor
 
-Without matching for level the ratio is 3.5 (model) and 2.2 (baseline) on discovery. Most of that difference is signal level.
+Without matching for level the ratio is larger for the model than for the baseline (printed by the summary script; not in `numbers.json`). The matching removes that difference.
 The noise floor is the squared difference of two pseudo-replicates divided by 4.
 
 ## Attack
 
-`ATTACK.md`, lead 3. A random-partition control is in conjecture 4's data: classes of the same size at random positions show no effect.
+`ATTACK.md`, lead 3. A random-partition control is in conjecture 5's data: classes of the same size at random positions show no effect.
 
 ## Limits
 
