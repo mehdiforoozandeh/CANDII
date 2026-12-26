@@ -79,3 +79,23 @@ Reading: at 25 bp no arm differs from the plain model. The hidden-assay arm has 
 | A, full-cell target | 1.7 to 2.0 at the end | 3.4 to 5.1 at the end | 8.6 to 9.2 | 0.10 to 0.12 |
 | C, 3.2 kb target | 0.36 to 0.56 at the end | 1.3 at the end | 2.4 to 2.7 | 0.05 |
 No collapse to a constant: the target variance does not fall to zero. The latent is low-rank in every arm: 2 to 5 directions carry the variance of 100 channels. The target is therefore close to a regional level of the hidden assays, which agrees with a gain that shows only in block sums.
+
+## 8. Results on the shared kit (the ruler for verdicts)
+Kit: `/project/compbio-lab/mfa76/explore/evalkit` (`score.sh`, `rank.py`; its `REFERENCE.md` holds the plain-model table). Score files of this line: `explore/jepa/out/ek_<arm>_s<seed>.json`. Reader: `tools/t434/jepa_kit_read.py` (difference of seed means, paired over the 45 targets). Plain model: 5 seeds (`evalkit/out/plain_s{0..4}.json`). Twice the windows: 2 seeds (`plain2x_s{0,1}.json`).
+Kit resolution for 5 seeds against 5 seeds (its 1-against-1 figure over the square root of 5): genome-wide correlation 0.0051 with full inputs and 0.0065 with thinned inputs; ln mse 0.056; NLL 0.024.
+The rank is a position among these pilot entries and the training-average reference. It is not a position on the challenge board: no entrant validation prediction is on Solar.
+
+### 8.1 Form A, hidden-assay target, 5 seeds (jobs 532920, 532923, 533070 to 533072; kit jobs 533069, 533153)
+| measure | inputs | plain, 5 seeds | hidden-assay arm, 5 seeds | difference (paired se) | twice the windows, 2 seeds: difference (paired se) |
+|---|---|---|---|---|---|
+| genome-wide correlation | full | 0.5716 | 0.5743 | +0.0027 (0.0025) | +0.0190 (0.0037) |
+| genome-wide correlation | thinned | 0.5586 | 0.5617 | +0.0031 (0.0029) | +0.0145 (0.0053) |
+| ln mse | full | 0.2685 | 0.3127 | +0.0443 (0.0223) | -0.1598 (0.0411) |
+| ln mse | thinned | 0.2356 | 0.2741 | +0.0385 (0.0226) | -0.0903 (0.0417) |
+| Spearman correlation | full | 0.3429 | 0.3503 | +0.0074 (0.0045) | +0.0122 (0.0039) |
+| NLL | full | 1.3197 | 1.3125 | -0.0072 (0.0059) | -0.0152 (0.0126) |
+| NLL | thinned | 1.3416 | 1.3305 | -0.0110 (0.0120) | -0.0265 (0.0223) |
+| CRPS | full | 0.9722 | 0.9649 | -0.0073 (0.0082) | -0.0301 (0.0201) |
+Mean combined rank among 13 entries (5 plain, 2 twice the windows, 5 of this arm, the training average; `rank.py`): full inputs, this arm 7.27 (seeds 6.73, 6.91, 7.80, 7.64, 7.27), plain 7.45 (6.80, 7.47, 8.24, 7.11, 7.63), twice the windows 4.61; thinned inputs, this arm 7.08, plain 7.32, twice the windows 5.58.
+Verdict: no lead. Every difference is inside the resolution. The sign is in favour of the arm on correlation, NLL and rank and against it on mse; the size is about one seventh of the effect of twice the windows, at 1.052 times the compute. The expectation of a larger gain under thinned inputs did not hold: +0.0031 against +0.0027.
+CRPS split, as the quoting rule asks: oracle-scaled CRPS and scale error are in the score files; the CRPS difference is not resolved, so the split is not read.
