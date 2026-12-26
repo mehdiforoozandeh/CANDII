@@ -297,3 +297,103 @@ than (plain minus plain-without-DNA).
 Pair: halves on, against halves on with `split_prob` 0.5; 3 seeds. With the halves on, the plain
 model already trains the denoising task on cross-view pairs. Expected: the split lowers the
 denoising NLL by under 0.05 (against 0.29 without the halves).
+
+# Round 2 results (2026-12-26; all pilot numbers)
+
+Sources: `pairs_r2.tsv` (arm minus its own reference; written by `tools/t434/masking_pairs.py`),
+`kit_table_r2.tsv` (arm minus 11 plain seeds; `masking_kit_read.py`), `breakdown_*.tsv`,
+`sacct_r2.txt`. A cell reads "difference (seed-level standard error)". `gwcorr` is given for
+the full-input condition and then for the 3-input condition. All 79 training items and all 48
+extra-score items finished; no item is in `failed/`.
+
+## R2.5 Open arms and the sweep (against 11 plain seeds)
+| arm | seeds | gwcorr full | gwcorr 3 inputs | verdict against R2.1 |
+|---|---|---|---|---|
+| whole positions, every window | 6 | +0.0099 (0.0028) | +0.0052 (0.0026) | passes; not better than the lead setting |
+| 4 kb chunks in one assay | 6 | +0.0068 (0.0021) | +0.0064 (0.0019) | passes; smaller than the lead setting |
+| 1 kb chunks, 50% of the track | 6 | +0.0055 (0.0027) | +0.0041 (0.0027) | fails (3 inputs under 0.0047) |
+| many-to-few schedule | 6 | +0.0038 (0.0024) | +0.0063 (0.0018) | fails (full under 0.0047) |
+| whole positions, 50% of the window | 6 | +0.0125 (0.0029) | +0.0097 (0.0018) | equal to the lead setting (+0.0009 / +0.0023 against it); denoising NLL +0.0312 (0.0190) |
+| whole positions, 10% of the window | 2 | +0.0107 | +0.0058 | not above the lead setting |
+| whole positions, 250 bp spans | 2 | +0.0105 | +0.0026 | scale error +0.0107; dropped |
+| whole positions, 4 kb spans | 2 | +0.0028 | -0.0003 | gain lost |
+The expectations held: the 2-seed figures shrank, and the optimum is flat. The lead setting
+stays (1 kb spans, 25% of the window, half of the windows).
+
+## R2.6 Hardening of the lead setting (arm minus the plain model of the same condition)
+| condition | seeds | gwcorr full | gwcorr 3 inputs | NLL full | scale error full | 90% coverage | verdict |
+|---|---|---|---|---|---|---|---|
+| pilot recipe, 200 regions | 6 v 6 | +0.0132 (0.0039) | +0.0096 (0.0031) | -0.0069 (0.0105) | -0.0022 (0.0022) | -0.0005 (0.0025) | survives |
+| (a) halves on, both arms | 6 v 6 | +0.0052 (0.0028) | -0.0005 (0.0029) | -0.0026 (0.0080) | -0.0027 (0.0041) | +0.0002 (0.0032) | fails with 3 inputs; at the bar with full input |
+| (b) twice the windows | 3 v 3 | +0.0073 (0.0035) | +0.0025 (0.0045) | -0.0072 (0.0184) | +0.0008 (0.0042) | -0.0016 (0.0040) | survives with full input only |
+| (b) four times the windows | 3 v 3 | +0.0123 (0.0036) | +0.0123 (0.0053) | +0.0107 (0.0101) | -0.0026 (0.0050) | -0.0040 (0.0021) | survives; coverage at 2 standard errors |
+| (c) trained on chr8 | 6 v 6 | +0.0086 (0.0032) | +0.0028 (0.0016) | +0.0018 (0.0107) | +0.0034 (0.0017) | -0.0009 (0.0026) | survives with full input only |
+| (c) all 912 regions of chr21 | 6 v 6 | +0.0130 (0.0039) | +0.0092 (0.0032) | -0.0053 (0.0100) | -0.0028 (0.0020) | not scored | survives |
+- (d) Targets improved of 45 (`gwcorr`): pilot recipe 40 full and 36 with 3 inputs
+  (accessibility 3/3, narrow marks 22/23, broad marks 15/19 at full input); halves on 29 and 19;
+  chr8 34 and 29; twice the windows 27; four times the windows 29.
+- CRPS and the oracle-scaled CRPS were inside 2 seed-level standard errors in every row.
+- The halves alone raised `gwcorr` by +0.0090 full and +0.0099 with 3 inputs over the plain
+  pilot model (6 seeds against 11). With the halves on, the position mask added +0.0052 at full
+  input and nothing with 3 inputs. The expectation of R2.2 (a) was wrong.
+- The gain did not shrink with more training (the expectation of R2.2 (b) was wrong); the
+  4-times pair was trained with the halves off.
+- Verdict: the lead holds on the pilot recipe across regions, training chromosome and training
+  length. It fails the condition that matters most for the real recipe (halves on).
+
+## R2.7 Mechanism
+Loss of `gwcorr` when an input is removed at scoring time (same checkpoints, 6 seeds each):
+| input removed | lead, full | plain, full | lead, 3 inputs | plain, 3 inputs |
+|---|---|---|---|---|
+| DNA set to N | -0.0055 | -0.0083 | -0.0191 | -0.0163 |
+| cross-cell average set to zero | -0.3451 | -0.2970 | -0.5215 | -0.4608 |
+- The position mask did not make the model lean on DNA more (difference +0.0028 full and
+  -0.0028 with 3 inputs; seed-level standard errors 0.004 to 0.005).
+- The position mask made the model lean on the cross-cell average more (extra loss 0.048 full
+  and 0.061 with 3 inputs; seed-level standard errors 0.016 and 0.018).
+- Trained pair, 6 seeds each: with DNA minus without DNA was +0.0012 (0.0041) full and +0.0049
+  (0.0031) with 3 inputs under the position mask, and -0.0032 (0.0056) and -0.0005 (0.0039) under
+  plain training. No DNA effect on `gwcorr` was resolved in either. CRPS was lower with DNA by
+  0.018 to 0.020 in both (1 standard error). The position-mask gain without DNA was +0.0088
+  (0.0057) full and +0.0041 (0.0039) with 3 inputs.
+- The expectation of R2.3 was wrong for DNA and right for the average.
+
+## R2.8 Binomial split with the halves on
+Denoising NLL: -0.0038 (0.0046), 3 seeds against 6. `gwcorr` +0.0020 full and -0.0023 with 3
+inputs. The halves alone moved the denoising NLL of the plain model from 1.417 to 0.983. The
+split adds nothing once the halves are on. The expectation held.
+
+## R2.9 The loop, measured
+- Serial lanes on the slower A5000 nodes: 22 to 34 minutes per item. Fix: 3 items share one GPU
+  (`masking_plane_solar.sh`); 5 such lanes finished 50 items in 2 h 20 min.
+- Per 64,000-window training: 7 to 8 minutes alone on a GPU, about 10 minutes with 3 on one GPU
+  of cs-venus-06, 15 to 17 minutes on cs-venus-22 and cs-venus-23. Kit score 150 to 230 s.
+  Whole-chromosome kit score 632 s.
+- GPU job hours of round 2: 25.4 (`sacct_r2.txt`, jobs 533439 to 533763), of which about 9 h
+  were lost in the cancelled serial lanes.
+
+## R2.10 GPU-hours for a full-scale test of the lead on Solar
+Assumptions: the real recipe (`configs/t434/holiday/base_trainonly.json`: 160,000 windows =
+20,000 steps of batch 8, halves on, whole genome), one pair (plain, position mask), 6 seeds each.
+- Step rate measured: 0.055 s per step with the data on node-local disk; 0.41 to 0.51 s per step
+  from the network file system. The whole-genome tree is 234 GB (`t434_iter/root_full`).
+- Training: 12 runs x 20,000 steps = 3.7 GPU-hours if the tree is staged on local disk, or 27 to
+  34 GPU-hours from the network file system.
+- Scoring on chr21 (whole chromosome, 45 targets, 2 conditions): 632 s x 12 = 2.1 GPU-hours.
+- Total: about 6 GPU-hours staged, about 35 GPU-hours not staged. Whole-genome scoring was not
+  measured; a linear scale-up from chr21 gives about 12 GPU-hours per checkpoint.
+
+## R2.11 Decisions (2026-12-26)
+- Reference of each hardening pair = the plain model of the same condition, same GPU type;
+  options were the 11 plain pilot seeds; reason: the condition itself moves the score.
+- The 50% setting went to 6 seeds, because its 2-seed gain exceeded the lead's +0.0115.
+- Three items share one GPU; options were more serial lanes (limit of 6 jobs); reason: time.
+- Five staged copies of the cancelled serial lanes were found on the nodes after the run and
+  were removed (jobs 533443 to 533446 and 533503); the three nodes now hold none.
+
+## R2.12 Not verified
+- The halves-on pair at four times the windows, and the lead on the whole genome.
+- Another set of scoring chromosomes (the kit scores chr21 only).
+- `tools/golden.py check` was not run. Tests for the mask arms passed on the laptop (7 tests).
+- The 2-times and 4-times pairs have 3 seeds; their resolution is 0.0066.
+- The removal tests (DNA set to N, average set to zero) are out-of-distribution inputs.

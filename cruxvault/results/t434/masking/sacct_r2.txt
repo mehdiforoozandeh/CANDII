@@ -1,0 +1,43 @@
+532926|t434_m_stats_base|compbio-lab-debug|COMPLETED|00:00:31|cs-venus-03|billing=2,cpu=2,mem=12G,node=1
+532927|t434_m_plain_s0|cs-gpu-research|FAILED|00:00:19|cs-venus-02|billing=6,cpu=6,gres/gpu=1,mem=40G,node=1
+532928|t434_m_plain_s1|cs-gpu-research|FAILED|00:00:18|cs-venus-02|billing=6,cpu=6,gres/gpu=1,mem=40G,node=1
+532929|t434_m_plainref_s0|cs-gpu-research|COMPLETED|00:11:33|cs-venus-02|billing=6,cpu=6,gres/gpu=1,mem=40G,node=1
+532932|t434_m_plain_s0|cs-gpu-research|COMPLETED|01:05:03|cs-venus-02|billing=6,cpu=6,gres/gpu=1,mem=40G,node=1
+532933|t434_m_plain_s1|cs-gpu-research|COMPLETED|01:05:35|cs-venus-02|billing=6,cpu=6,gres/gpu=1,mem=40G,node=1
+532954|t434_m_lane1|cs-gpu-research|CANCELLED by 642619|00:14:59|cs-venus-02|billing=6,cpu=6,gres/gpu=1,mem=40G,node=1
+532955|t434_m_lane2|cs-gpu-research|CANCELLED by 642619|00:00:00|None assigned|
+532956|t434_m_lane3|cs-gpu-research|CANCELLED by 642619|00:00:00|None assigned|
+532957|t434_m_stats2|compbio-lab-debug|COMPLETED|00:00:42|cs-venus-03|billing=2,cpu=2,mem=12G,node=1
+533020|t434_m_lane1|cs-gpu-research|CANCELLED by 642619|00:07:59|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533021|t434_m_lane2|cs-gpu-research|CANCELLED by 642619|00:07:58|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533022|t434_m_lane3|cs-gpu-research|CANCELLED by 642619|00:07:58|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533023|t434_m_lane4|cs-gpu-research|CANCELLED by 642619|00:07:58|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533031|t434_m_lane1|cs-gpu-research|COMPLETED|00:02:06|cs-venus-23|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533032|t434_m_lane2|cs-gpu-research|COMPLETED|00:02:16|cs-venus-23|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533033|t434_m_lane3|cs-gpu-research|COMPLETED|00:02:09|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533034|t434_m_lane4|cs-gpu-research|COMPLETED|00:02:08|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533047|t434_m_lane1|cs-gpu-research|COMPLETED|02:27:55|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533048|t434_m_lane2|cs-gpu-research|COMPLETED|02:29:14|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533049|t434_m_lane3|cs-gpu-research|COMPLETED|02:27:49|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533050|t434_m_lane4|cs-gpu-research|COMPLETED|02:16:42|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533112|t434_m_lane5|cs-gpu-research|COMPLETED|01:27:36|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533113|t434_m_lane6|cs-gpu-research|COMPLETED|01:56:18|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533329|t434_m_lane1|cs-gpu-research|COMPLETED|00:12:45|cs-venus-23|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533330|t434_m_lane2|cs-gpu-research|COMPLETED|00:06:16|cs-venus-23|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533331|t434_m_lane3|cs-gpu-research|COMPLETED|00:06:50|cs-venus-22|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533382|t434_m_lane1|cs-gpu-research|COMPLETED|00:07:30|cs-venus-23|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533383|t434_m_lane2|cs-gpu-research|COMPLETED|00:07:39|cs-venus-23|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533384|t434_m_lane3|cs-gpu-research|COMPLETED|00:07:34|cs-venus-22|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533426|t434_m_slice|compbio-lab-debug|COMPLETED|00:11:03|cs-venus-03|billing=6,cpu=6,mem=16G,node=1
+533439|t434_m_evlane1|cs-gpu-research|COMPLETED|04:23:44|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533443|t434_m_lane1|cs-gpu-research|CANCELLED by 642619|02:02:55|cs-venus-23|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533444|t434_m_lane2|cs-gpu-research|CANCELLED by 642619|02:02:54|cs-venus-23|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533445|t434_m_lane3|cs-gpu-research|CANCELLED by 642619|02:02:54|cs-venus-22|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533446|t434_m_lane4|cs-gpu-research|CANCELLED by 642619|02:02:54|cs-venus-22|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533503|t434_m_hlane1|cs-gpu-research|CANCELLED by 642619|01:42:09|cs-venus-06|billing=12,cpu=12,gres/gpu=1,mem=40G,node=1
+533504|t434_m_lablane|compbio-lab-debug|CANCELLED by 642619|01:41:54|cs-venus-03|billing=6,cpu=6,gres/gpu=1,mem=40G,node=1
+533759|t434_m_plane1|cs-gpu-research|COMPLETED|01:44:24|cs-venus-06|billing=24,cpu=24,gres/gpu=1,mem=80G,node=1
+533760|t434_m_plane2|cs-gpu-research|COMPLETED|02:13:02|cs-venus-22|billing=24,cpu=24,gres/gpu=1,mem=80G,node=1
+533761|t434_m_plane3|cs-gpu-research|COMPLETED|02:20:27|cs-venus-23|billing=24,cpu=24,gres/gpu=1,mem=80G,node=1
+533762|t434_m_plane4|cs-gpu-research|COMPLETED|01:15:40|cs-venus-06|billing=24,cpu=24,gres/gpu=1,mem=80G,node=1
+533763|t434_m_plane5|cs-gpu-research|COMPLETED|01:51:56|cs-venus-06|billing=24,cpu=24,gres/gpu=1,mem=80G,node=1
