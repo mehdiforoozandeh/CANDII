@@ -49,6 +49,10 @@ def main(argv=None) -> int:
     print("| arm | seeds | " + " | ".join(names) + " |")
     print("|---|---|" + "---|" * len(ms))
     for arm in [a.ref, *a.arms]:
+        if "@" in arm:                      # "<arm>@<ref>": this arm against its own reference
+            arm, r = arm.split("@", 1)
+            ref = {k: load(d, r, k, a.cond) for k in seeds}
+            arm_label = f"{arm} vs {r}"
         mine = {k: load(d, arm, k, a.cond) for k in seeds}
         ks = [k for k in seeds if mine[k] is not None and ref[k] is not None]
         if not ks:
@@ -65,7 +69,7 @@ def main(argv=None) -> int:
             else:
                 dd = v - b
                 cells.append(f"{np.nanmean(v):.4f}; {np.nanmean(dd):+.4f} ({np.nanstd(dd, ddof=1) / np.sqrt(np.isfinite(dd).sum()):.4f})")
-        print(f"| {arm} | {','.join(map(str, ks))} ({len(tr)}) | " + " | ".join(cells) + " |")
+        print(f"| {locals().get('arm_label', arm)} | {','.join(map(str, ks))} ({len(tr)}) | " + " | ".join(cells) + " |")
     return 0
 
 

@@ -20,8 +20,11 @@ METRICS = ("nll", "crps", "crps_oracle_scaled", "scale_error", "pearson", "pears
            "spearman", "mse_log1p", "cov90", "cov50", "pit_mean", "nll_b40", "nll_b200")
 
 
+SUFFIX = ""
+
+
 def load(out: Path, arm: str, seed: int):
-    p = out / f"ll_{arm}_s{seed}.json"
+    p = out / f"ll_{arm}_s{seed}{SUFFIX}.json"
     if not p.is_file() or not Path(str(p) + ".done").is_file():
         return None
     return {r["track"]: r for r in json.loads(p.read_text())["rows"]}
@@ -33,13 +36,21 @@ def main(argv=None) -> int:
     ap.add_argument("--ref", default="plain")
     ap.add_argument("--seeds", default="0,1")
     ap.add_argument("--metrics", default=",".join(METRICS))
-    ap.add_argument("arms", nargs="+")
+    ap.add_argument("--suffix", default="", help="file suffix, e.g. _chr8 or _denoise")
+    ap.add_argument("arms", nargs="+", help="<arm>, or <arm>@<ref> for its own reference")
     a = ap.parse_args(argv)
+    global SUFFIX
+    SUFFIX = a.suffix
     out, seeds, mets = Path(a.out), [int(s) for s in a.seeds.split(",")], a.metrics.split(",")
     ref = {k: load(out, a.ref, k) for k in seeds}
     print("| arm | seeds | " + " | ".join(mets) + " |")
     print("|---|---|" + "---|" * len(mets))
     for arm in [a.ref, *a.arms]:
+        label = arm
+        if "@" in arm:
+            arm, r = arm.split("@", 1)
+            ref = {k: load(out, r, k) for k in seeds}
+            label = f"{arm} vs {r}"
         mine = {k: load(out, arm, k) for k in seeds}
         ks = [k for k in seeds if mine[k] is not None and ref[k] is not None]
         if not ks:
@@ -58,7 +69,7 @@ def main(argv=None) -> int:
             else:
                 se = np.nanstd(d, ddof=1) / np.sqrt(np.isfinite(d).sum())
                 cells.append(f"{np.nanmean(v):.4f}; {np.nanmean(d):+.4f} ({se:.4f})")
-        print(f"| {arm} | {','.join(map(str, ks))} ({len(tracks)} targets) | " + " | ".join(cells) + " |")
+        print(f"| {label} | {','.join(map(str, ks))} ({len(tracks)} targets) | " + " | ".join(cells) + " |")
     return 0
 
 
