@@ -113,7 +113,8 @@ def average(a) -> None:
 
 
 def refs(a) -> None:
-    from onion_eval import signal_from_counts as SIG
+    from score import load_ext, to_signal
+    ext = load_ext(K.TABLES)
     reg = K.load_regions()
     starts = reg["starts"]
     masks = K.load_masks(starts)
@@ -135,9 +136,8 @@ def refs(a) -> None:
             rows_avg += [{**base_row, "cond": c, **r} for c in K.CONDS]
         y = np.concatenate([p.ds.read(job["target"], K.CHROM, s, G) for s in starts]).astype(np.float64)
         try:
-            sig, src = SIG.signal_from_nb(np.ones_like(y), y, p.signal_row(job["target"])[0], ds=p.ds,
-                                          regions=[(K.CHROM, s) for s in starts], rb=G, mode="plug_in")
-            r = K.signal_metrics(tr, np.asarray(sig, np.float64), masks)
+            sig, src = to_signal(y, None, row, p.ds, ext, starts)
+            r = K.signal_metrics(tr, sig, masks)
             rows_obs += [{**base_row, "cond": c, "lambda_source": src, **r} for c in K.CONDS]
         except (ValueError, KeyError) as e:
             print(f"{job['track']}: no observed-count signal ({e})", flush=True)

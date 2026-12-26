@@ -1,0 +1,55 @@
+# Evalkit: one ruler for miniCANDI pilot models on the EIC validation set (Solar)
+
+Home on Solar: `/project/compbio-lab/mfa76/explore/evalkit` (call it `$KIT`). Source in the repo: `tools/t434/evalkit/`, branch `exp/t434-evalkit`.
+Every number of this kit is a pilot number. It is not a board number. Exploration only. No blind file is read.
+
+## 1. What the ranking is
+
+- **In the repo**, "EIC ranking on the validation set" is the validation board of `tools/eic_entry/score_entry.py` (`--board validation`): the predicted counts go through the count-to-signal route, the signal is scored genome-wide against the organizers' 45 validation bigWigs with the challenge's measures, and the entry is placed among the 10 round-1 entries of the paper's Additional file 6 (MOESM6) over 10 bootstrap chromosome groups. `msevar` is reported and not ranked there.
+- **On Solar** that board cannot be rebuilt. MOESM6 is not on Solar, and no entrant prediction for a validation track is on Solar (the entrant folders in `/project/compbio-lab/EIC` are blind predictions, and this kit never opens them). `benchmark.csv` there holds blind-track scores; the kit does not use it.
+- **This kit** ranks a pilot run against (1) the references that can be computed on Solar and (2) the other runs you give it. The rank is on 200 fixed regions of chr21, so it is not a position on the challenge board.
+
+## 2. What is scored
+
+- Targets: the 45 validation targets of the evaluation set of dataset version `eic_v1_7_acc34of34` (regime leave-one-assay-out). The target's own track reads as zeros while inputs are built.
+- Bins: 200 regions of 2,048 bins (25 bp) of chr21, drawn once with seed 20261222 (the regions of `iter_pilot.py --region-bins 2048 --windows 200`), stored in `$KIT/cache/regions.json`. Masked: 8 bins at both ends of each region, and blacklisted bins. `--whole-chrom` scores every region of chr21 (4.6 times the bins).
+- Conditions: `full` (the inputs of the evaluation set) and `thin3` (at most 3 of them: sorted input ids; if more than 3, a draw of 3 with `numpy.random.default_rng([20261225, crc32(target id)])`; the rule of `tools/t434/gaze3_arms_score.py`, copied exactly). The cross-cell average, DNA and covariates stay as the run's config says.
+- Signal measures (the challenge's names, formulas of `tools/onion_eval/eic_score.py::score_reference`; checked equal to it to 1e-9 on synthetic data): `mse`, `gwcorr`, `gwspear`, `mseprom`, `msegene`, `mseenh`, `mse1obs`, `mse1imp`. Also `nmse` = mse / variance of the truth (not ranked). `msevar` is not computed.
+- Signal transform: the predicted mean count per bin goes through the repo's own route, `tools/onion_eval/signal_from_counts.py::signal_from_nb` (MACS2 rule per assay, pileup `box_d`, mode `plug_in`, the target's observed control and its recorded depth, read length and fragment length), and gives -log10 p. The truth is the organizers' validation bigWig, binned to 25 bp by `eic_score.bin_bigwig`.
+- Limits of the transform: (a) the truth comes from the 2019 processing and the counts from our reprocessing, so even the observed counts do not reach zero error; the reference "CEILING observed counts through the transform" measures that gap. (b) Local background windows (1 kb, 10 kb) are cut at region ends. (c) `plug_in` ignores the spread of the distribution (`--mode expectation` uses n). (d) "gw" measures are over the scored regions of chr21, not the genome. (e) No depth cap and no other fitted rule is applied; nothing is fitted on the scored experiments.
+- Count measures: `nll` (negative-binomial negative log-likelihood per bin), `crps`, `crps_oracle_scaled`, `scale_error` = crps - crps_oracle_scaled (`candi.bench.distributional.oracle_scale`), against the target's observed counts on all region bins. Quote `crps` only with its split.
+
+## 3. Commands
+
+```bash
+KIT=/project/compbio-lab/mfa76/explore/evalkit
+# score one run (GPU job; rerun-safe; --requeue is set). On the shared preemptible partition:
+sbatch -p cs-gpu-research -J ek_<name> -o $KIT/logs/%x-%j.out $KIT/score.sh <run dir> <out json> --name <name>
+# on a lab GPU: add --gres=gpu:2080_ti:1 and drop -p.  Inside an allocation: bash $KIT/score.sh <run dir> <out json>
+# a variant with its own code tree and model class:
+sbatch -p cs-gpu-research -J ek_<name> -o $KIT/logs/%x-%j.out $KIT/score.sh <run dir> <out json> --code <code tree> --adapter <module>:<function>
+# rank runs against each other and the references (login node; numpy and scipy only):
+/project/compbio-lab/mfa76/envs/t412/bin/python $KIT/rank.py <a.json> <b.json> ... [--cond full|thin3|both] [--out table.md]
+# resolution table from seeds of one model:
+/project/compbio-lab/mfa76/envs/t412/bin/python $KIT/resolution.py --plain <s0.json> <s1.json> ...
+```
+Options of `score.sh`: `--code TREE` (default `$KIT/code`), `--name`, `--adapter`, `--conds full,thin3`, `--whole-chrom`, `--mode plug_in|expectation`, `--batch 32`, `--no-crps`.
+Scores of the plain model and the references: `$KIT/out/`, `$KIT/refs/`, table in `$KIT/REFERENCE.md`.
+
+## 4. The interface a variant must implement (10 lines)
+
+1. Default: `<run dir>/ckpt.pt` holds `config` (dict) and `state_dict`, and `minicandi.registry.build_model(config)` in the code tree builds the model. Nothing else is needed.
+2. Otherwise give `--adapter module:function`; the module is imported from the code tree (`--code`) or from `$KIT`.
+3. `function(run_dir, device)` returns `(predict, config)`.
+4. `config` is the dataset config (`context_bins`, `average_input`, `control_input`, `dna`, ...); `context_bins` must divide 2,048.
+5. `predict(batch)` receives one minicandi contract batch on the device (`x_counts`, `x_avail`, `c_in`, `c_out`, `y_avail`, ...; the target track is requested through `y_avail` and `c_out`).
+6. It returns a dict with `mu`: float tensor [B, L, A], the mean count per 25 bp bin of every assay at the requested output covariates (the kit reads the target's column).
+7. Optional `n` [B, L, A]: the negative-binomial size. With `n` the kit writes `nll`, `crps`, `crps_oracle_scaled`, `scale_error`.
+8. Optional `samples` [S, B, L, A]: count draws (diffusion). With `samples` and no `n` the kit writes the three crps keys from the draws and no `nll`; with no `mu` the mean of the draws is the mean.
+9. With `mu` only (for example a JEPA variant with a mean head) the kit writes the 8 signal measures and the rank; the count measures are empty.
+10. No calibration fitted on a scored experiment may be inside `predict`. Examples: `$KIT/adapters_example.py` (`mean_only`, `nb_samples`).
+
+## 5. Files
+
+`ek_lib.py` regions, masks, measures, thinning rule. `score.py`, `score.sh` the scorer. `prep.py`, `prep.sh` the cache and the references. `rank.py` the rank table. `resolution.py` the resolution table. `cache/` truth, averages, annotation, regions. `refs/` reference entries. `code/` a copy of `src/` and `tools/` of the branch.
+A score file records the sha256 of `ek_lib.py`, `score.py` and `signal_from_counts.py`; `rank.py` warns when two files differ in them or in their bins.
