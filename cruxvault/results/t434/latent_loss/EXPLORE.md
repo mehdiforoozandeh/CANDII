@@ -241,3 +241,19 @@ Measured on one L40S with 3 processes on the card and data staged in memory: pla
 | D11 | 2026-12-26 | 4 seeds for tests (b) and (c), 3 seeds for (d). | 6 seeds everywhere | The cap of 6 shared jobs and the 4-fold training time of (d). |
 | D12 | 2026-12-26 | Coverage and chr8-region bars use twice the paired standard error. | no bar | The kit has no resolution figure for them. |
 | D13 | 2026-12-26 | The lead is reported as surviving (a) to (d) with one caution (calibration of the chr8-trained pair). | call (c) a failure | The primary measure passed in both directions of (c); the shift is 1.2 standard errors. |
+
+# Round 3 (2026-12-26): the CRPS term on the full final recipe
+
+## R3.0 The recipe, read from the record and the code (before any run)
+- Config: `tools/minicandi/configs/t434/final_mm_nd_trainonly.json`. The run log of the final recipe (`cruxvault/INSTRUCTIONS/t434_final_recipe/run_state/longrun/LOG.md`, entry D271, 2026-12-21) says that the final training used this file for the three train-only seeds, and `final_mm_nd_trainval.json` for the three train-plus-validation seeds of the blind registration (`cruxvault/results/t434/final/BLIND_REGISTRATION.md`). `holiday/base_trainonly.json` is the same file (empty diff). The train-plus-validation file differs in the Average path and in `train_on_validation` and `final_model`. I use the train-only file, because the validation targets are scored.
+- Hold-out, read from `tools/minicandi/dataset.py`: the recipe holds out tracks, not chromosomes. Mode `train` reads only rows with `in_eic = train` (any other row raises `RoleError`). The config has no `chroms` key, so training windows come from every chromosome except chrY and chrM; chr21 is a training chromosome for the training tracks. The validation tracks are never read in training. `heldout_loss` only monitors; it does not remove windows from training.
+- Data on Solar: the complete dataset copy (`/project/compbio-lab/mfa76/eic/eic_v1_7_acc34of34/root`, 234 GB), its tables (`t434_iter/pt_full/tables/eic`), the train-only Average (8.4 GB) and the measurement-model track table are present. The training log line "N of N training tracks have files" is the check that nothing is missing; I report it in R3.2.
+- Model file: `tools/minicandi/mm_head.py`, as the config says (rounds 1 and 2 used `ll_head.py`, which is bit-identical without its keys). The CRPS term is in `losses.py`.
+
+## R3.1 The bar (written and pushed before any round-3 result was read)
+Arms, 3 seeds each, one L40S per arm: (1) plain: the config unchanged, 160,000 windows; (2) CRPS arm: plus `loss_crps_weight` 3; (3) plain at 193,600 windows (1.21 times; equal compute).
+Scoring: the evalkit on the 200 chr21 regions (full and thinned inputs); the pilot scorer for coverage; the kit with `--whole-chrom` (whole chr21) after a timing test on one checkpoint.
+The lead holds at the full recipe if, on the 3-seed mean, the gwcorr gain of the CRPS arm (full inputs) is above twice the paired standard error over the 45 targets, against plain and against plain at 1.21 times the windows; and NLL, scale error, 90% coverage and 50% coverage are not worse by more than twice their paired standard error. I watch the scale error and the 50% coverage in particular (the caution of test (c) in round 2).
+Expectation: the gain is smaller than in the pilot, because the full recipe sees the whole genome and the halves; I expect +0.005 to +0.012 against plain and a 50% chance to pass against the 1.21-times arm. I expect no Spearman gain and no NLL gain.
+Whole-position mask of the masking line: decided in R3.3 after a merge test of at most 30 minutes.
+All numbers of this round are Solar exploration numbers on validation targets. They are not board positions.
