@@ -190,3 +190,20 @@ Reading: the 2-seed coarse signal of section 7.1 shrank with 5 seeds to 1.6 stan
 | a1, a2, a3: variance and covariance terms | `jepa_var_w`, `jepa_cov_w` = (1, 0.04), (5, 0.2), (25, 1); the terms act on the online count-tower bottom and on the prediction |
 | b16, b32: low-dimensional target | `jepa_dim` 16 or 32 (online linear projector with an EMA copy), `jepa_norm` batch |
 | c: full cell at 3.2 kb | `jepa_target` full, `jepa_pool` 8 |
+
+## R3. Remedy screen, read (jobs 533225 to 533230; job logs `logs/jepa_r2_<remedy>-*.out`, lines `jepa:`)
+Effective rank of the raw target latent / of the prediction, at 3 points and at the end (the last 3 printed steps; one batch each). JEPA loss at the end.
+| remedy | channels | step 1,000 | step 2,000 | last 3 steps (3,500 to 4,000): target | last 3 steps: prediction | context latent, end | JEPA loss, end | bar (above 20%) |
+|---|---|---|---|---|---|---|---|---|
+| round 1, no remedy | 100 | - | - | 1.1 to 1.7 | not printed | 1.5 to 2.2 | 0.02 to 0.05 | fails |
+| a1: variance 1, covariance 0.04 | 100 | 69.9 / 42.6 | 71.8 / 47.4 | 69.5, 70.3, 73.1 | 51.9, 48.7, 47.9 | 9.9 to 11.3 | 0.56 to 0.60 | passes |
+| a2: variance 5, covariance 0.2 | 100 | 77.4 / 79.9 | 77.0 / 81.8 | 77.9, 77.5, 79.4 | 83.1, 82.7, 84.5 | 22.2 to 22.5 | 0.69 to 0.70 | passes |
+| a3: variance 25, covariance 1 | 100 | 77.9 / 80.4 | 78.9 / 81.1 | 79.4, 78.3, 78.4 | 84.3, 83.4, 83.5 | 28.2 to 28.5 | 0.71 | passes |
+| b16: 16 channels, batch norm | 16 | 1.7 / 1.7 | 1.5 / 1.7 | 2.1, 1.1, 2.7 | 3.0, 1.1, 2.5 | 2.1 to 5.2 | 0.11 to 0.15 | fails (bar 3.2) |
+| b32: 32 channels, batch norm | 32 | 1.5 / 1.6 | 1.2 / 1.5 | 1.1, 2.0, 2.0 | 1.4, 2.6, 2.4 | 2.5 to 3.5 | 0.09 to 0.14 | fails (bar 6.4) |
+| c: full cell, 3.2 kb | 100 | 1.3 / 1.4 | 2.9 / 3.1 | 2.1, 2.3, 1.9 | 2.6, 2.3, 2.2 | 2.2 to 2.6 | 0.006 to 0.011 | fails |
+Reading: only the variance and covariance terms pass the bar, at every weight (70 to 79 of 100). The low-dimensional target and the coarse full-cell target stay at rank 1 to 3, as expected for a linear map of a rank-1 latent.
+Caveat seen in the same lines: with the terms on, the JEPA loss is 0.56 to 0.71, against about 0.4 for a prediction that is constant on a unit-variance target. The prediction therefore explains little of the high-rank target. A high rank does not show that the target holds information about the hidden assays that the context can predict; the frozen-encoder readout tests that.
+Decision J14 (2026-12-26): the forms are read again with the lightest working remedy, a1 (variance 1, covariance 0.04). Options: a2, a3. Reason: it passes the bar with the lowest JEPA loss, so its target is the most predictable of the three.
+Decision J15: step (d) runs as complete pretraining-form jobs on seed 0 (loss weight 10 and 0.1, EMA rate 0.996, each on a1), with the fine-tuned and frozen-encoder readouts on the kit. Options: rank-only screens. Reason: the frozen readout measures the representation; the rank is only a proxy.
+Decision J16: the jobs stay on 2080 Ti cards with 10 CPUs and read the data in place. Options: stage the data in node memory and move to L40S cards (a sister line measured 0.08 s per step that way). Reason: the 2080 Ti jobs of this line started at once and run at 0.13 s per step; a move to L40S would need new plain references on that card type.

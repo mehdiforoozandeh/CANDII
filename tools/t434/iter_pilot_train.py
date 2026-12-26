@@ -25,7 +25,8 @@ from minicandi import dataset as DS  # noqa: E402
 from minicandi import train as T  # noqa: E402
 
 
-def restrict(holdout_from: float = 0.0) -> None:
+def restrict(holdout_from: float = 0.0, holdout_keys: str = "") -> None:
+    held = {tuple(k.split(":", 1)) for k in holdout_keys.split(",") if k.strip()}
     orig = DS.OnionDataset.__init__
 
     def init(self, *a, **k):
@@ -35,7 +36,7 @@ def restrict(holdout_from: float = 0.0) -> None:
         tracks = {}
         for key, mids in self.train_tracks.items():
             keep = [m for m in mids if Path(self.rows[m]["counts_path"][3:]).is_file()]
-            if keep:
+            if keep and key not in held:       # a held-out (cell, assay) is no input and no target
                 tracks[key] = keep
         print(f"pilot: {len(tracks)} of {len(self.train_tracks)} training tracks have files; "
               f"{len({c for c, _ in tracks})} cells", flush=True)
@@ -62,6 +63,9 @@ def main(argv=None) -> int:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--holdout-from", type=float, default=0.0,
                     help="keep training windows off the part of each chromosome from this fraction on")
+    ap.add_argument("--holdout-keys", default="",
+                    help="cell:assay,cell:assay,...: training tracks left out of this pilot training "
+                         "(every view), so they can be scored as held-out targets")
     a = ap.parse_args(argv)
     cfg = json.loads(Path(a.config).read_text())
     if a.remap:
@@ -73,7 +77,7 @@ def main(argv=None) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "pilot_config.json").write_text(json.dumps(cfg, indent=1))
-    restrict(a.holdout_from)
+    restrict(a.holdout_from, a.holdout_keys)
     return T.main(["--config", str(out / "pilot_config.json"), "--tables", a.tables, "--seed",
                    str(a.seed), "--out", str(out), "--device", a.device, "--workers",
                    str(a.workers), "--log-every", "100"])

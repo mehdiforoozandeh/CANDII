@@ -3,7 +3,8 @@
 #   sbatch -J jepa_<arm>_s<k> -o $J/logs/%x-%j.out jepa_solar.sh <config under configs/t434> <seed> <tag> <windows> ['<--set JSON members>']
 #   score only: jepa_solar.sh score 0 <out name> <run dir> [--thin3]
 #   kit only: jepa_solar.sh kit 0 "<arm>:<seed> ..." 0
-# env: PREONLY=1 stops after the JEPA-only first phase (the collapse screen). PREWIN = windows of a JEPA-only first phase (run pre_<tag>, jepa_only true, PRESET = its extra
+# env: HOLDKEYS = cell:assay,... left out of training (iter_pilot_train --holdout-keys); EVALSET = another
+# evaluation set for the pilot scorer. PREONLY=1 stops after the JEPA-only first phase (the collapse screen). PREWIN = windows of a JEPA-only first phase (run pre_<tag>, jepa_only true, PRESET = its extra
 # members); the main run then starts from it (init_from). ALSO = '<tag2>|<members2>': a second main run
 # from the same first phase. Each main run is scored by iter_pilot.py and by the shared kit. Rerun-safe: train.py resumes or skips; a finished score file is kept.
 #SBATCH -A compbio-lab
@@ -30,13 +31,13 @@ train() {   # <tag> <windows> <members>
   local t0=$(date +%s)
   OMP_NUM_THREADS=1 $PY -m tools.t434.iter_pilot_train --config $J/code/tools/minicandi/configs/t434/$CFG --tables $TAB \
     --seed $SEED --out $run --remap /scratch/mforooz=$R --drop train_halves,heldout_loss \
-    --set "{$set}" --device cuda --workers 9
+    --set "{$set}" --device cuda --workers 9 --holdout-keys "${HOLDKEYS:-}"
   echo "=== trained $1 $(date) train_seconds $(($(date +%s) - t0))"
 }
 score1() {  # <run dir> <out json> [--thin3]
   local t0=$(date +%s)
   if [ -f $2.done ]; then echo "=== score kept $2"; return; fi
-  OMP_NUM_THREADS=6 $PY -m tools.t434.iter_pilot --runs $1 --tables $TAB --evalset $EV --out $2 \
+  OMP_NUM_THREADS=6 $PY -m tools.t434.iter_pilot --runs $1 --tables $TAB --evalset ${EVALSET:-$EV} --out $2 \
     --specs "k=1" --windows 200 --chroms chr21 --coarse 40,200 --region-bins 2048 ${3:-}
   touch $2.done
   echo "=== scored $2 $(date) eval_seconds $(($(date +%s) - t0))"
