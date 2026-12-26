@@ -78,3 +78,14 @@ Not run, with reason:
 - Poisson at low mean with negative binomial above: a negative binomial with a large size is a Poisson, so `sharedlink` (size as a function of the mean) contains it.
 - Label smoothing through the pseudo-replicate halves: the halves are already in the final recipe (`train_halves: pairs`); the chr1 slices on Solar hold no half files.
 - Stochastic depth: lowest prior; left for the end if time remains.
+
+## 5. Interim results (2026-12-25 23:35 MST; the final tables are in section 7)
+Ruler: the shared scoring kit (`explore/evalkit/score.sh`), 45 targets, full inputs. Difference to the plain model (standard error over targets).
+- NLL plus CRPS term (`crps1`), 6 seeds: gwcorr +0.0105 (0.0029), ln mse -0.038 (0.031), NLL +0.0036 (0.0026), CRPS +0.0011 (0.0032).
+- Input thinning (`thin`), 6 seeds: gwcorr +0.0037 (0.0016), gwspear +0.0079 (0.0030), ln mse +0.004 (0.017), NLL -0.0028 (0.0030). The 2-seed reading of ln mse was -0.098 (0.041); it did not hold.
+- Window scale latent (`level_b1`, `level_b01`, `level_ema_b1`), 2 seeds: gwcorr +0.015, +0.025, +0.006; scale_error +0.33, +0.75, +0.14; NLL +0.14, +0.28, +0.08. Dead on calibration.
+- Variational bottleneck, KL weight 0.1, 2 seeds: the posterior collapsed (0 of 32 active channels, KL 0.0005 nats per position); gwcorr -0.0078 (0.0030), ln mse +0.089 (0.029), NLL +0.003 (0.005).
+- One dispersion per track (`shared`), 2 seeds: gwcorr +0.0128 (0.0051), ln mse -0.061 (0.041), NLL +0.020 (0.014). Sent to 6 seeds.
+- Dispersion from track and mean (`sharedlink`), 2 seeds: gwcorr +0.0121 (0.0043), NLL +0.052 (0.045), scale_error +0.075 (0.081; one seed at 0.17).
+- Correlation term (`corr05`), 2 seeds: gwcorr +0.0050 (0.0046), gwspear +0.026 (0.015), NLL +0.001 (0.009).
+- Window-sum likelihood (`winsum01`), 2 seeds: gwcorr -0.030 (0.010), NLL +0.095 (0.018). Dead.
