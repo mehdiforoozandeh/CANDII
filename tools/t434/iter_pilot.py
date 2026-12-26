@@ -118,7 +118,8 @@ def main(argv=None) -> int:
     rows, out = [], Path(a.out)
     for run in a.runs.split(","):
         model, cfg = load(run, a.remap, device)
-        selfcond = hasattr(model, "sc_in")
+        diffusion = hasattr(model, "df_spec")        # tools/minicandi/diffusion_head.py
+        selfcond = hasattr(model, "sc_in") and not diffusion
         p = Predictor(run, a.tables, evp, split="val", out=tmp / "o", model=model, config=cfg,
                       device=device, log=lambda *m: None)
         L = p.L
@@ -136,7 +137,7 @@ def main(argv=None) -> int:
         for ji, job in enumerate(jobs):
             row = p.ds.rows[job["target"]]
             t = C.TRACK_INDEX[row["assay"]]
-            acc = {s: {"n": [], "mu": []} for s in specs}
+            acc = {s: {"n": [], "mu": [], "df_y": []} for s in specs}
             ys = []
             todo = [(c, int(w) + i * L) for c in wins for w in wins[c] for i in range(G // L)]
             for b0 in range(0, len(todo), a.batch):
@@ -158,9 +159,21 @@ def main(argv=None) -> int:
                     yb = yb - half
                 ys.append(yb)
                 for s in specs:
-                    spec = IT.parse_spec(s)
+                    spec = None if diffusion else IT.parse_spec(s)
                     with torch.no_grad():
-                        if selfcond:
+                        if diffusion:
+                            model.df_spec = s
+                            torch.manual_seed(20261225 + 1000 * ji + b0)
+                            if "tf=" in s:
+                                truth = torch.zeros(b["x_counts"].shape, dtype=torch.int32)
+                                truth[:, :, t] = torch.as_tensor(yb, dtype=torch.int32)
+                                b["df_truth"] = truth.to(device)
+                            o = model(b)
+                            b.pop("df_truth", None)
+                            if "df_y" in o:
+                                acc[s]["df_y"].append(o["df_y"][:, :, t].double().cpu().numpy())
+                                acc[s]["df_scale"] = float(o["df_scale"])
+                        elif selfcond:
                             model.sc_eval_iters = int(spec["k"])
                             model.sc_wide = typical if spec["wide"] else None
                             model.sc_wide_narrow = (spec["wide"] == 2
@@ -178,6 +191,23 @@ def main(argv=None) -> int:
                 n2, mu2 = np.concatenate(acc[s]["n"]), np.concatenate(acc[s]["mu"])
                 n, mu = n2.ravel(), mu2.ravel()
                 extra = {}
+                if acc[s]["df_y"]:      # teacher forced (diffusion diagnostic): its own truth
+                    ty = np.concatenate(acc[s]["df_y"]).ravel()
+                    ok = ty >= 0
+                    r0 = acc[specs[0]]
+                    n0, mu0 = np.concatenate(r0["n"]).ravel(), np.concatenate(r0["mu"]).ravel()
+                    rows.append({"run": run, "spec": s, "track": job["track"],
+                                 "assay": row["assay"], "cell": row["cell"], "bins": int(ok.sum()),
+                                 "teacher": True, "nll": nb_nll(n[ok], mu[ok], ty[ok]),
+                                 "nll_ref": nb_nll(n0[ok], mu0[ok] * acc[s]["df_scale"], ty[ok]),
+                                 "dlog_mu": float(np.abs(np.log(mu[ok] / acc[s]["df_scale"])
+                                                         - np.log(mu0[ok])).mean())})
+                    continue
+                top = y >= np.quantile(y, 0.99)          # the top 1% of observed bins
+                topi = mu >= np.quantile(mu, 0.99)       # the top 1% of predicted bins
+                sq = (np.log1p(mu) - np.log1p(y)) ** 2
+                extra["mse_log1p_top1obs"] = float(sq[top].mean())
+                extra["mse_log1p_top1imp"] = float(sq[topi].mean())
                 for P in coarse:      # block sums; the NB of a sum: sizes and means add (approximation)
                     blk = lambda v: v[:, :(L // P) * P].reshape(len(v), L // P, P).sum(2).ravel()  # noqa: E731
                     nb_, mb_, yb_ = blk(n2), blk(mu2), blk(y2)
@@ -211,7 +241,8 @@ def summarize(rows, specs) -> list:
     for run in sorted({r["run"] for r in rows}):
         base = {r["track"]: r for r in rows if r["run"] == run and r["spec"] == specs[0]}
         for s in specs:
-            mine = [r for r in rows if r["run"] == run and r["spec"] == s and r["track"] in base]
+            mine = [r for r in rows if r["run"] == run and r["spec"] == s and r["track"] in base
+                    and not r.get("teacher")]
             if not mine:
                 continue
             d = {"run": run, "spec": s, "tracks": len(mine)}

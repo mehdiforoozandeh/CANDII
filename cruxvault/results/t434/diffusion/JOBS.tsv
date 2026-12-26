@@ -1,0 +1,8 @@
+job	name	partition	what	submitted
+532934	t434_df_thin_s0	cs-gpu-research	count-thinning diffusion, seed 0, train 64000 chr1 windows + score	2026-12-25
+532937	t434_df_thin_s1	cs-gpu-research	count-thinning diffusion, seed 1	2026-12-25
+532935	t434_df_mask_s0	cs-gpu-research	bin-unmasking diffusion, seed 0	2026-12-25
+532938	t434_df_mask_s1	cs-gpu-research	bin-unmasking diffusion, seed 1	2026-12-25
+532936	t434_df_gauss_s0	cs-gpu-research	Gaussian diffusion on log1p counts, seed 0	2026-12-25
+532939	t434_df_gauss_s1	cs-gpu-research	Gaussian diffusion on log1p counts, seed 1	2026-12-25
+532940	t434_df_E_plain	compbio-lab-debug	score the stored plain pilot checkpoints (t434_iter/runs/c1_base, seeds 0 and 1) with this round's scorer	2026-12-25
