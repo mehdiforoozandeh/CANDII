@@ -34,7 +34,7 @@ because a leave-one-out group mean is anti-correlated with the left-out value by
 
 - The level rides in the fractional part of the raw `lab_id` value (id + 0.25 + 0.05 z; fraction 0 = unknown). Every reader of that column rounds, so the lab id is intact, and a model built without the new key reads nothing new.
   With the key `level_covariate`, the covariate embedding gets two more features (z and a "known" flag). This adds 256 parameters (2 inputs x 64 hidden units x 2 embeddings). The layout of 11 columns is not changed.
-- Tables: three copies of the pilot's tables with a `level_z` column. Training rows hold the true z in all three. Validation rows hold the true z (`pt_oracle`), the predicted z (`pt_fair`), or nothing (`pt_unknown`).
+- Tables: three copies of the pilot's tables with a side file `level_z.tsv` (measurement id, z); `measurements.tsv` is unchanged, because its columns are pinned by the reader. Training rows hold the true z in all three. Validation rows hold the true z (`pt_oracle`), the predicted z (`pt_fair`), or nothing (`pt_unknown`).
 - Training: every level arm trains on `pt_oracle` (validation rows are not training targets). Each target's level is hidden with probability 0.3 per window and track (`level_dropout`), so the model also learns the "unknown" state.
 
 ### 1.5 Arms and scoring settings

@@ -12,7 +12,7 @@ A fitted rule with the assay's leave-one-out mean as a second term was tried and
 anti-correlated with the left-out value by construction, so the fitted weight was an artifact (-0.73) and the rule was worse
 on the validation experiments (r 0.41 against 0.57). Controls and blind experiments have no level (empty cell = unknown).
 
-Writes level.tsv, level_prep.json and pt_{oracle,fair,unknown}/tables/eic: measurements.tsv with a `level_z` column
+Writes level.tsv, level_prep.json and pt_{oracle,fair,unknown}/tables/eic: a side file level_z.tsv (measurement_id, level_z)
 (training rows: the true z in all three; validation rows: true z | predicted z | empty), every other file copied.
 """
 import argparse, csv, json, os, shutil, sys
@@ -80,7 +80,7 @@ cnt = {}
 for kind in ("oracle", "fair", "unknown"):
     D = O / f"pt_{kind}" / "tables" / "eic"; D.mkdir(parents=True, exist_ok=True)
     for p in T.iterdir():
-        if p.is_file() and p.name != "measurements.tsv":
+        if p.is_file():
             shutil.copy2(p, D / p.name)
     if not (O / f"pt_{kind}" / "genome").exists():
         os.symlink(os.path.realpath(T.parent.parent / "genome"), O / f"pt_{kind}" / "genome")
@@ -95,8 +95,10 @@ for kind in ("oracle", "fair", "unknown"):
         else:
             n["empty"] += 1
         r["level_z"] = v; out.append(r)
-    with open(D / "measurements.tsv", "w", newline="") as f:
-        wr = csv.DictWriter(f, cols, delimiter="\t", lineterminator="\n"); wr.writeheader(); wr.writerows(out)
+    with open(D / "level_z.tsv", "w", newline="") as f:       # a side file: the pinned columns of measurements.tsv stay as they are
+        f.write("measurement_id\tlevel_z\n")
+        for r in out:
+            f.write(f"{r['measurement_id']}\t{r['level_z']}\n")
     cnt[kind] = n
 info["rows"] = cnt; info["in_eic_values"] = sorted({r["in_eic"] for r in rows})
 (O / "level_prep.json").write_text(json.dumps(info, indent=1)); print(json.dumps(info, indent=1))

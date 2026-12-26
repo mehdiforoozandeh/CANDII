@@ -457,6 +457,11 @@ class OnionDataset(IterableDataset):
         self.K = C.k_input(self.config)
 
         rows = read_tsv(self.tables_dir / "measurements.tsv", MEASUREMENT_COLUMNS)
+        _lv = self.tables_dir / "level_z.tsv"      # t434 level line: optional side file, measurement_id -> level_z
+        if _lv.is_file():
+            _z = {r["measurement_id"]: r["level_z"] for r in read_tsv(_lv)}
+            for r in rows:
+                r["level_z"] = _z.get(r["measurement_id"], "")
         self.rows = {}
         for r in rows:
             if r["measurement_id"] in self.rows:
