@@ -4,7 +4,7 @@
     python prep.py average             avg_train_chr21.npz: per assay, the per-bin mean of the
                                        challenge's training bigWigs (the round-1 Average baseline)
     python prep.py refs --run RUN      refs/average_training_signal.json and
-                                       refs/observed_counts_through_transform.json
+                                       refs/observed_counts_through_transform.json (not ranked)
 
 No blind file is opened: the only folders read are <challenge>/validation_data and
 <challenge>/training_data, and the dataset's validation targets and their controls.
@@ -149,9 +149,10 @@ def refs(a) -> None:
                 "no model; the same row is written under both input conditions",
         "summary": K.summarize(rows_avg), "rows": rows_avg})
     K.write_json(d / "observed_counts_through_transform.json", {
-        **meta, "name": "CEILING observed counts through the transform", "ranked": False, "complete": True,
+        **meta, "name": "NOT RANKED observed counts through the transform", "ranked": False, "complete": True,
         "note": "the target's own observed counts through the count-to-signal route; it reads the "
-                "truth, so it is the ceiling of the transform and never a ranked entry",
+                "target, so it is never a ranked entry; it shows what the transform itself costs "
+                "against the 2019 truth",
         "summary": K.summarize(rows_obs), "rows": rows_obs})
 
 

@@ -8,6 +8,8 @@ Every number of this kit is a pilot number. It is not a board number. Exploratio
 - **In the repo**, "EIC ranking on the validation set" is the validation board of `tools/eic_entry/score_entry.py` (`--board validation`): the predicted counts go through the count-to-signal route, the signal is scored genome-wide against the organizers' 45 validation bigWigs with the challenge's measures, and the entry is placed among the 10 round-1 entries of the paper's Additional file 6 (MOESM6) over 10 bootstrap chromosome groups. `msevar` is reported and not ranked there.
 - **On Solar** that board cannot be rebuilt. MOESM6 is not on Solar, and no entrant prediction for a validation track is on Solar (the entrant folders in `/project/compbio-lab/EIC` are blind predictions, and this kit never opens them). `benchmark.csv` there holds blind-track scores; the kit does not use it.
 - **This kit** ranks a pilot run against (1) the references that can be computed on Solar and (2) the other runs you give it. The rank is on 200 fixed regions of chr21, so it is not a position on the challenge board.
+- The rank rule is the challenge's (`eic_score.combined_ranks`): per target, each of the 8 measures ranks the entries; the combined rank is the rank of the sum of log(rank / (entries + 1)). The position is the order of the mean combined rank over targets. The challenge's squashed score, min(0.5, combined rank / (entries + 1)), is also printed; with fewer than about 10 entries it saturates, so the position does not use it.
+- References on Solar: (a) "average of training (signal)", the round-1 Average baseline: per assay, the per-bin mean of the challenge's training bigWigs (`/project/compbio-lab/EIC/training_data`). (b) "observed counts through the transform", not ranked because it reads the target.
 
 ## 2. What is scored
 
@@ -51,5 +53,22 @@ Scores of the plain model and the references: `$KIT/out/`, `$KIT/refs/`, table i
 
 ## 5. Files
 
-`ek_lib.py` regions, masks, measures, thinning rule. `score.py`, `score.sh` the scorer. `prep.py`, `prep.sh` the cache and the references. `rank.py` the rank table. `resolution.py` the resolution table. `cache/` truth, averages, annotation, regions. `refs/` reference entries. `code/` a copy of `src/` and `tools/` of the branch.
+`ek_lib.py` regions, masks, measures, thinning rule. `score.py`, `score.sh` the scorer. `prep.py`, `prep.sh` the cache and the references. `rank.py` the rank table. `resolution.py` the resolution table. `make_reference.sh` rebuilds `REFERENCE.md`. `adapters_example.py` two example adapters. `cache/` truth, averages, annotation, regions. `refs/` reference entries. `code/` a copy of `src/` and `tools/` of the branch.
 A score file records the sha256 of `ek_lib.py`, `score.py` and `signal_from_counts.py`; `rank.py` warns when two files differ in them or in their bins.
+
+## 6. Reading a difference
+
+Compare an arm with the plain model by seed pairs, per target, and read the difference against the paired standard error over the 45 targets (`resolution.py`; `REFERENCE.md` section 2 holds the figures of the plain model). One checkpoint against one checkpoint resolves about 0.012 in `gwcorr`, 13% to 18% in the mse measures, 0.024 in `gwspear` and 0.054 in `nll`. The models must not have seen chr21 in training.
+
+## 7. Decisions (2026-12-25)
+
+| choice | options | reason |
+|---|---|---|
+| The ruler is 200 seeded regions of 2,048 bins of chr21; whole chr21 is an option. | whole chr21 by default | 3.7 minutes per run against about 17; the paired error comes from the targets, not from the bins (iteration line, R1). |
+| Signal conversion = the validation board's call for extension counts (`convert_ext`), mode `plug_in`. | `signal_from_nb` with the overlap rule; mode `expectation` | The dataset holds extension counts; 33 of 45 targets have no fragment length for the overlap rule. `plug_in` needs only a mean, so a variant with no size is scored the same way. |
+| `msevar` is not computed. | weights from the validation truth | The repo's board reports it and does not rank it. |
+| Blacklisted bins are masked in place. | delete them and shift the annotation, as the challenge's code | 26 bins of chr21; region scoring cannot shift a genome-wide index. |
+| Position by mean combined rank. | the challenge's squashed score | The squashed score saturates in a field of fewer than about 10 entries. |
+| The oracle's search reads 5,000 and 20,000 seeded bins and keeps no rescale when it does not win. | the repo's `oracle_scale` unchanged | It was the slowest step (21 s of 33 s per target and condition). |
+| Count measures run in 3 worker processes and windows are built in 7 loader workers; a job asks 12 CPUs. | 6 CPUs | Window building and CRPS were the two slowest steps. |
+| The mse measures are read as ln per target in the resolution table. | raw means | Raw mse spans three orders of magnitude over targets. |

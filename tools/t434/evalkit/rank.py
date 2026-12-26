@@ -7,10 +7,12 @@ Per condition and target, on the targets that every ranked entry scored:
   rank per measure   1 = best among the entries (ties share the average rank)
   combined rank      the challenge's rule (eic_score.combined_ranks): the sum over the 8 measures
                      of log(rank / (entries + 1)), ranked again
-Aggregate, per entry: the mean over targets of each measure's rank and of the combined rank; the
-challenge's squashed score = mean over targets of min(0.5, combined rank / (entries + 1)); the
-position = the order of that score (eic_score.global_ranks on one draw; the challenge uses the
-second-best of ten bootstrap draws, which this pilot does not have).
+Aggregate, per entry: the mean over targets of each measure's rank and of the combined rank.
+Position = the order of the mean combined rank. The challenge's own aggregate is also shown:
+squashed score = mean over targets of min(0.5, combined rank / (entries + 1))
+(eic_score.global_ranks; the challenge takes the second-best of ten bootstrap draws, which this
+pilot does not have). With fewer than about 10 entries the squashed score saturates at 0.5 for
+every rank in the lower half of the field, so the position does not use it.
 An entry marked "ranked": false (the observed-count ceiling) is shown and never ranked.
 Standard library and numpy/scipy only: it runs on a login node or a laptop.
 """
@@ -59,7 +61,7 @@ def table(entries: list, cond: str) -> tuple:
                     "combined": float(comb[:, j].mean()),
                     "squashed": float(np.minimum(0.5, comb[:, j] / (n + 1.0)).mean()),
                     "first": int((comb[:, j] == 1).sum())})
-    order = sorted(range(n), key=lambda j: (out[j]["squashed"], out[j]["combined"]))
+    order = sorted(range(n), key=lambda j: (out[j]["combined"], out[j]["squashed"]))
     for pos, j in enumerate(order):
         out[j]["position"] = pos + 1
     return [out[j] for j in order], tracks
@@ -104,11 +106,11 @@ def main(argv=None) -> int:
     for cond in (("full", "thin3") if a.cond == "both" else (a.cond,)):
         tab, tracks = table(entries, cond)
         lines += ["", f"## Inputs: {cond}. Ranks among {len(tab)} entries on {len(tracks)} targets (1 = best)", "",
-                  "| position | entry | squashed score | mean combined rank | targets ranked first | "
+                  "| position | entry | mean combined rank | squashed score | targets ranked first | "
                   + " | ".join(K.SIGNAL_METRICS) + " |",
                   "|---|---|---|---|---|" + "---|" * len(K.SIGNAL_METRICS)]
         for r in tab:
-            lines.append(f"| {r['position']} | {r['name']} | {r['squashed']:.4f} | {r['combined']:.2f} | "
+            lines.append(f"| {r['position']} | {r['name']} | {r['combined']:.2f} | {r['squashed']:.4f} | "
                          f"{r['first']} | " + " | ".join(f"{r[m]:.2f}" for m in K.SIGNAL_METRICS) + " |")
         cols = K.SIGNAL_METRICS + ["nmse"] + K.COUNT_METRICS
         lines += ["", f"Mean values over the same {len(tracks)} targets (signal: -log10 p; counts: per 25 bp bin)", "",

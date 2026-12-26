@@ -2,6 +2,9 @@
 
     python resolution.py --plain S0.json S1.json [...] [--effect NAME=A0.json,A1.json:B0.json,B1.json] [--out FILE.md]
 
+The six mse measures are read as ln(value) per target ("ln mse"): the raw values span three
+orders of magnitude over targets, so a mean of raw values is set by a few targets. A difference
+of 0.01 in ln is 1%.
 Per condition and measure:
   mean          mean over seeds of the mean over targets
   seed sd       standard deviation over seeds of the mean over targets
@@ -28,12 +31,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ek_lib as K  # noqa: E402
 
 METRICS = K.SIGNAL_METRICS + K.COUNT_METRICS
+LOG = {"mse", "mseprom", "msegene", "mseenh", "mse1obs", "mse1imp"}    # read as ln(value) per target
 
 
 def per_target(path, cond, m) -> dict:
     d = json.loads(Path(path).read_text())
-    return {r["track"]: r[m] for r in d["rows"] if r["cond"] == cond and r.get(m) is not None
-            and np.isfinite(r[m])}
+    log = m.startswith("ln ")
+    m = m[3:] if log else m
+    return {r["track"]: (math.log(r[m]) if log else r[m]) for r in d["rows"] if r["cond"] == cond
+            and r.get(m) is not None and np.isfinite(r[m]) and (not log or r[m] > 0)}
 
 
 def stats(files, cond, m):
@@ -66,15 +72,16 @@ def main(argv=None) -> int:
     ap.add_argument("--plain", nargs="+", required=True)
     ap.add_argument("--effect", action="append", default=[])
     ap.add_argument("--out", default="")
+    ap.add_argument("--field", nargs="*", default=[], help="reference score files: rank each seed alone among them")
     a = ap.parse_args(argv)
     lines = [f"Plain seeds: {len(a.plain)} ({', '.join(Path(f).stem for f in a.plain)})."]
     for cond in K.CONDS:
         lines += ["", f"### Inputs: {cond}", "",
                   "| measure | targets | mean | seed sd | paired se (range) | resolution, 1 vs 1 | "
-                  "seeds per side to resolve 1% of the mean |" +
+                  "seeds per side to resolve 1% |" +
                   "".join(f" {e.split('=')[0]}: effect; seeds per side to resolve it |" for e in a.effect),
                   "|---|---|---|---|---|---|---|" + "---|" * len(a.effect)]
-        for m in METRICS:
+        for m in [("ln " + m if m in LOG else m) for m in METRICS]:
             s = stats(a.plain, cond, m)
             if s is None:
                 continue
@@ -92,7 +99,21 @@ def main(argv=None) -> int:
                 cells.append(f"{eff:+.4f}; {seeds_for(s['se'], abs(eff))}")
             lines.append(f"| {m} | {s['targets']} | {s['mean']:.4f} | {s['seed_sd']:.4f} | "
                          f"{s['se']:.4f} ({s['se_lo']:.4f} to {s['se_hi']:.4f}) | {2 * s['se']:.4f} | "
-                         f"{seeds_for(s['se'], 0.01 * abs(s['mean']))} |" + "".join(f" {c} |" for c in cells))
+                         f"{seeds_for(s['se'], 0.01 if m.startswith('ln ') else 0.01 * abs(s['mean']))} |" + "".join(f" {c} |" for c in cells))
+    if a.field:
+        import rank as R
+        refs = [R.load(f) for f in a.field]
+        for cond in K.CONDS:
+            vals = []
+            for f in a.plain:
+                tab, tracks = R.table([R.load(f)] + refs, cond)
+                me = [r for r in tab if r["name"] == R.load(f)["name"]][0]
+                vals.append((me["combined"], me["first"], len(tracks)))
+            v = np.array([x[0] for x in vals])
+            lines += ["", f"Inputs {cond}: each plain seed alone in the field of {len(refs)} reference(s) "
+                      f"({', '.join(r['name'] for r in refs)}), {vals[0][2]} targets. Mean combined rank per seed: "
+                      + ", ".join(f"{x:.3f}" for x in v) + f". Mean {v.mean():.3f}, seed sd {v.std(ddof=1):.3f}. "
+                      "Targets ranked first per seed: " + ", ".join(str(x[1]) for x in vals) + "."]
     text = "\n".join(lines) + "\n"
     print(text)
     if a.out:
