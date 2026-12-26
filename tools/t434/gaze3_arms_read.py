@@ -24,6 +24,11 @@ def load(d: Path) -> dict:
         got = {c: {r["track"]: r for r in rows if r["cond"] == c} for c in CONDS}
         if all(len(got[c]) == 45 for c in CONDS):
             out[(arm, int(s))] = got
+    lab = {t: r["lab"] for (arm, k), g in out.items() if arm == "plain" for t, r in g["full"].items()}
+    for g in out.values():                 # the gcscalar tables hold a level in the lab column
+        for c in CONDS:
+            for t, r in g[c].items():
+                r["lab"] = lab.get(t, r["lab"])
     return out
 
 
@@ -62,7 +67,14 @@ def mechanism(S: dict, arm: str) -> dict:
         a = np.array([v for t, v in t_.items() if rows[t]["lab"] == REN]); b = np.array([v for t, v in t_.items() if rows[t]["lab"] == BER])
         per_seed = [float(np.mean([tilt(S[(arm, k)][c][t]) for t in rows if rows[t]["lab"] == REN])
                           - np.mean([tilt(S[(arm, k)][c][t]) for t in rows if rows[t]["lab"] == BER])) for k in seeds]
-        res[c] = {"ren": float(a.mean()), "bernstein": float(b.mean()), "diff": float(a.mean() - b.mean()),
+        if ("plain", seeds[0]) in S:           # paired with plain, seed by seed
+            ps = [float(np.mean([tilt(S[("plain", k)][c][t]) for t in rows if rows[t]["lab"] == REN])
+                        - np.mean([tilt(S[("plain", k)][c][t]) for t in rows if rows[t]["lab"] == BER])) for k in seeds if ("plain", k) in S]
+            dd = np.array(per_seed[:len(ps)]) - np.array(ps)
+            paired = {"diff_minus_plain": float(dd.mean()), "se_seeds_paired": float(dd.std(ddof=1) / np.sqrt(len(dd)))}
+        else:
+            paired = {}
+        res[c] = {**paired, "ren": float(a.mean()), "bernstein": float(b.mean()), "diff": float(a.mean() - b.mean()),
                   "se_targets": float(np.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))),
                   "se_seeds": float(np.std(per_seed, ddof=1) / np.sqrt(len(seeds))) if len(seeds) > 1 else float("nan"),
                   "n": [len(a), len(b)]}
@@ -94,7 +106,7 @@ def main(argv=None) -> int:
         for c in CONDS:
             if c in blk:
                 v = blk[c]
-                print(f"tilt {arm:14s} {c:6s} Ren {v['ren']:+.3f}  Bernstein {v['bernstein']:+.3f}  diff {v['diff']:+.3f}  se targets {v['se_targets']:.3f}  se seeds {v['se_seeds']:.3f}")
+                print(f"tilt {arm:14s} {c:6s} Ren {v['ren']:+.3f}  Bernstein {v['bernstein']:+.3f}  diff {v['diff']:+.3f}  se targets {v['se_targets']:.3f}  se seeds {v['se_seeds']:.3f}  minus plain {v.get('diff_minus_plain', float('nan')):+.3f} (se {v.get('se_seeds_paired', float('nan')):.3f})")
     print("levels", json.dumps(out["levels"]))
     if a.out:
         Path(a.out).write_text(json.dumps(out, indent=1))
