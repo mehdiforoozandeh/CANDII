@@ -64,7 +64,7 @@ Compare an arm with the plain model by seed pairs, per target, and read the diff
 
 | choice | options | reason |
 |---|---|---|
-| The ruler is 200 seeded regions of 2,048 bins of chr21; whole chr21 is an option. | whole chr21 by default | 3.7 minutes per run against about 17; the paired error comes from the targets, not from the bins (iteration line, R1). |
+| The ruler is 200 seeded regions of 2,048 bins of chr21; whole chr21 is an option. | whole chr21 by default | 3.5 to 6 minutes per run against an estimated 17 (4.6 times the bins; `--whole-chrom` was not run); the paired error comes from the targets, not from the bins (iteration line, R1). |
 | Signal conversion = the validation board's call for extension counts (`convert_ext`), mode `plug_in`. | `signal_from_nb` with the overlap rule; mode `expectation` | The dataset holds extension counts; 33 of 45 targets have no fragment length for the overlap rule. `plug_in` needs only a mean, so a variant with no size is scored the same way. |
 | `msevar` is not computed. | weights from the validation truth | The repo's board reports it and does not rank it. |
 | Blacklisted bins are masked in place. | delete them and shift the annotation, as the challenge's code | 26 bins of chr21; region scoring cannot shift a genome-wide index. |
