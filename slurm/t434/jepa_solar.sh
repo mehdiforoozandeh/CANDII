@@ -41,9 +41,9 @@ score1() {  # <run dir> <out json> [--thin3]
   touch $2.done
   echo "=== scored $2 $(date) eval_seconds $(($(date +%s) - t0))"
 }
-score() {   # <tag>: full inputs, then thinned inputs (at most 3)
+score() {   # <tag>: the pilot scorer (block sums), full inputs; THIN3=1 adds thinned inputs
   score1 $J/runs/$1/seed$SEED $J/out/$1_s$SEED.json
-  score1 $J/runs/$1/seed$SEED $J/out/thin3_$1_s$SEED.json --thin3
+  [ -z "${THIN3:-}" ] || score1 $J/runs/$1/seed$SEED $J/out/thin3_$1_s$SEED.json --thin3
 }
 kit() {     # <tag>: the shared scoring kit (challenge measures, full and thinned inputs); KITSCORE=1
   [ -n "${KITSCORE:-}" ] || return 0
@@ -58,11 +58,11 @@ elif [ "$CFG" = "kit" ]; then      # kit only: <tag> = "arm:seed arm:seed ..." (
 elif [ -n "${PREWIN:-}" ]; then
   train pre_$TAG $PREWIN "\"jepa_only\": true${PRESET:+, $PRESET}"
   INIT="\"init_from\": \"$J/runs/pre_$TAG/seed$SEED/ckpt.pt\""
-  train $TAG $WIN "$INIT${EXTRA:+, $EXTRA}"; score $TAG; kit $TAG
+  train $TAG $WIN "$INIT${EXTRA:+, $EXTRA}"; kit $TAG; score $TAG
   if [ -n "${ALSO:-}" ]; then
-    train ${ALSO%%|*} $WIN "$INIT, ${ALSO#*|}"; score ${ALSO%%|*}; kit ${ALSO%%|*}
+    train ${ALSO%%|*} $WIN "$INIT, ${ALSO#*|}"; kit ${ALSO%%|*}; score ${ALSO%%|*}
   fi
 else
-  train $TAG $WIN "$EXTRA"; score $TAG; kit $TAG
+  train $TAG $WIN "$EXTRA"; kit $TAG; score $TAG
 fi
 echo "=== done $(date)"
