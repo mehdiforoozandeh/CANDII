@@ -16,6 +16,9 @@ E=/project/compbio-lab/mfa76/explore/masking
 R=$D/root_tr/scratch/mforooz
 ARM=${1:?arm}; SEED=${2:?seed}; EXTRA=${3:-}; WIN=${4:-64000}
 PY=/project/compbio-lab/mfa76/envs/t412/bin/python
+# arms named crps* run from code_crps/: this tree plus tools/minicandi/losses.py of
+# origin/exp/t434-latent-loss (the key loss_crps_weight of the sister loss line)
+CODE=$E/code; case "$ARM" in crps*) CODE=$E/code_crps;; esac
 RUN=${RUNDIR:-$E/runs/$ARM/seed$SEED}
 TAB=$D/pt_tr/tables/eic
 EV=$D/root/scratch/mforooz/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json
@@ -36,11 +39,11 @@ if [ -d /localscratch ] && [ -n "${SLURM_JOB_ID:-}" ] && [ -z "${NOSTAGE:-}" ] &
   TRTAB=$L/tables/eic; R=$L/root_tr/scratch/mforooz
 fi
 echo "=== $(hostname) $(date) job ${SLURM_JOB_ID:-local} arm $ARM seed $SEED -> $RUN"; nvidia-smi -L || true
-cd $E/code
-export PYTHONPATH=$E/code/src:$E/code/tools:$E/code PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1
+cd $CODE
+export PYTHONPATH=$CODE/src:$CODE/tools:$CODE PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1
 T0=$(date +%s)
 if [ ! -f $RUN/DONE ]; then
-  $PY -m tools.t434.iter_pilot_train --config $E/code/tools/minicandi/configs/t434/holiday/base_trainonly.json --tables $TRTAB \
+  $PY -m tools.t434.iter_pilot_train --config $CODE/tools/minicandi/configs/t434/holiday/base_trainonly.json --tables $TRTAB \
     --seed $SEED --out $RUN --remap /scratch/mforooz=$R --drop "train_halves,heldout_loss" \
     --set "{$SET}" --device cuda --workers 9
 fi
@@ -51,7 +54,10 @@ score () {   # name, extra args
   if [ -f $out ] && $PY -c "import json,sys; sys.exit(0 if len(json.load(open('$out'))['rows']) >= 45 else 1)"; then
     echo "=== $1 already scored"; return 0; fi
   local t=$(date +%s)
-  $PY -m tools.t434.iter_pilot --runs $RUN --tables $TAB --evalset $EV --out $out --specs "k=1" \
+  # a checkpoint trained from the local copy holds its paths; that copy is removed with the job
+  local old=$(grep -o '/localscratch/[^"]*/root_tr' $RUN/pilot_config.json | head -1) rm=""
+  [ -z "$old" ] || [ -d "$old" ] || rm="--remap $old=$D/root_tr"
+  $PY -m tools.t434.iter_pilot $rm --runs $RUN --tables $TAB --evalset $EV --out $out --specs "k=1" \
     --windows ${EVALWIN:-96} --chroms chr21 ${@:2}
   echo "=== scored $1 seconds $(($(date +%s) - t))"
 }
@@ -60,11 +66,11 @@ KIT=/project/compbio-lab/mfa76/explore/evalkit
 mkdir -p $E/out/kit
 if [ ! -f $E/out/kit/${ARM}_s${SEED}.done ]; then
   t=$(date +%s)
-  bash $KIT/score.sh $RUN $E/out/kit/${ARM}_s${SEED}.json --name ${ARM}_s${SEED} --code $E/code
+  bash $KIT/score.sh $RUN $E/out/kit/${ARM}_s${SEED}.json --name ${ARM}_s${SEED} --code $CODE
   touch $E/out/kit/${ARM}_s${SEED}.done; echo "=== scored kit seconds $(($(date +%s) - t))"
 fi
-cd $E/code
-export PYTHONPATH=$E/code/src:$E/code/tools:$E/code PYTHONUNBUFFERED=1 OMP_NUM_THREADS=6
+cd $CODE
+export PYTHONPATH=$CODE/src:$CODE/tools:$CODE PYTHONUNBUFFERED=1 OMP_NUM_THREADS=6
 score denoise --task denoise
 if [ -n "${OLDSCORES:-}" ]; then score full; score thin --max-inputs 3; fi
 touch $E/out/${ARM}_s${SEED}.ok

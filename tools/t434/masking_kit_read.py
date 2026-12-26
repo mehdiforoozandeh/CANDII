@@ -6,7 +6,8 @@
 Files: KIT_OUT_DIR/<arm>_s<seed>.json (evalkit score.py; only files with "complete": true).
 Per arm, condition (full, thin3) and measure: each target's mean over the arm's seeds minus its
 mean over the reference's seeds, then the mean over the 45 targets (diff) and its paired standard
-error over targets (se). The mse family is read as ln(value) per target, as the kit's
+error over targets (se); the second figure in the brackets is the standard error of the
+difference between the two sets of seed levels (unpaired; nan with one seed). The mse family is read as ln(value) per target, as the kit's
 resolution.py does. `--extra-ref-glob` adds reference seeds from another folder (the kit's own
 plain files). Standard library and numpy only.
 """
@@ -80,7 +81,10 @@ def main():
                     continue
                 d = am.mean(0) - rm.mean(0)
                 d = d[np.isfinite(d)]
-                row.append("%+.4f (%.4f)" % (d.mean(), d.std(ddof=1) / np.sqrt(len(d))))
+                la, lr = np.nanmean(am, 1), np.nanmean(rm, 1)      # seed levels
+                se_s = (math.sqrt(la.var(ddof=1) / len(la) + lr.var(ddof=1) / len(lr))
+                        if len(la) > 1 and len(lr) > 1 else float("nan"))
+                row.append("%+.4f (%.4f; %.4f)" % (d.mean(), d.std(ddof=1) / np.sqrt(len(d)), se_s))
         lines.append(row)
     w = [max(len(str(r[i])) for r in [head] + lines) for i in range(len(head))]
     for r in [head] + lines:

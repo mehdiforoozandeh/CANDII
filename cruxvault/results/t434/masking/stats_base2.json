@@ -1,0 +1,147 @@
+{
+ "config_keys": {
+  "mask_scheme": null,
+  "mask_prob_range": null,
+  "same_view_prob": null,
+  "bin_mask_frac": null,
+  "bin_mask_shape": null,
+  "train_halves": null
+ },
+ "set": {},
+ "plans": 20000,
+ "training_tracks": 256,
+ "cells": 27,
+ "views_per_track_hist": {
+  "2": 1,
+  "3": 214,
+  "4": 15,
+  "5": 10,
+  "6": 15,
+  "12": 1
+ },
+ "tracks_per_cell_quartiles": [
+  1.0,
+  4.5,
+  7.0,
+  11.0,
+  26.0
+ ],
+ "kind_share": {
+  "impute": 0.4911822441742654,
+  "correct": 0.25045381627828434,
+  "same": 0.2583639395474502
+ },
+ "kind_by_class": {
+  "accessibility_atac|1": 1091,
+  "accessibility_atac|2": 605,
+  "accessibility_atac|3": 545,
+  "accessibility_dnase|1": 4698,
+  "accessibility_dnase|2": 2891,
+  "accessibility_dnase|3": 1954,
+  "broad_histone|1": 31701,
+  "broad_histone|2": 15641,
+  "broad_histone|3": 16529,
+  "control|1": 9477,
+  "control|2": 5481,
+  "control|3": 5042,
+  "narrow_histone|1": 46114,
+  "narrow_histone|2": 22844,
+  "narrow_histone|3": 24891
+ },
+ "window_tracks_quartiles": [
+  1.0,
+  4.0,
+  7.0,
+  12.0,
+  26.0
+ ],
+ "window_visible_quartiles": [
+  1.0,
+  2.0,
+  4.0,
+  6.0,
+  25.0
+ ],
+ "window_masked_share_mean": 0.4697876782642097,
+ "train_targets": 83604,
+ "train_target_visible_assays_quartiles": [
+  0.0,
+  2.0,
+  5.0,
+  8.0,
+  24.0
+ ],
+ "train_target_share_at_most_3": 0.3938447921152098,
+ "train_target_share_0": 0.027977130280847806,
+ "train_target_share_1": 0.14110568872302762,
+ "train_target_share_10_or_more": 0.19756231759245968,
+ "train_target_visible_hist": {
+  "0": 2339,
+  "1": 11797,
+  "2": 9882,
+  "3": 8909,
+  "4": 8138,
+  "5": 6673,
+  "6": 6042,
+  "7": 4923,
+  "8": 4526,
+  "9": 3858,
+  "10": 3605,
+  "11": 2958,
+  "12": 2493,
+  "13": 2271,
+  "14": 1682,
+  "15": 1246,
+  "16": 868,
+  "17": 589,
+  "18": 394,
+  "19": 176,
+  "20": 108,
+  "21": 87,
+  "22": 36,
+  "23": 2,
+  "24": 2
+ },
+ "val_regimes": {
+  "leave_one_assay_out": 45,
+  "accessibility_only": 29
+ },
+ "val_targets": 45,
+ "val_inputs_quartiles": [
+  2.0,
+  6.0,
+  11.0,
+  18.0,
+  25.0
+ ],
+ "val_share_at_most_3": 0.13333333333333333,
+ "val_share_10_or_more": 0.5111111111111111,
+ "val_inputs_hist": {
+  "2": 2,
+  "3": 4,
+  "4": 1,
+  "5": 3,
+  "6": 4,
+  "7": 2,
+  "8": 2,
+  "9": 4,
+  "11": 2,
+  "18": 13,
+  "22": 4,
+  "25": 4
+ },
+ "blind_targets": 7,
+ "blind_inputs_quartiles": [
+  1.0,
+  1.0,
+  1.0,
+  4.0,
+  9.0
+ ],
+ "blind_share_at_most_3": 0.5714285714285714,
+ "blind_inputs_hist": {
+  "1": 4,
+  "4": 2,
+  "9": 1
+ }
+}
