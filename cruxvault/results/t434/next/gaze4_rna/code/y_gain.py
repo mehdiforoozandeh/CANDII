@@ -53,6 +53,9 @@ for t in T:
         e0 = ((p[m] - y[m]) ** 2).mean()
         # rescale the cell-specific-plus-shared part around the cross-cell average's mean to the true gain: p' = a + b * p, least squares (oracle affine)
         b, a_ = np.polyfit(p[m], y[m], 1); e1 = ((a_ + b * p[m] - y[m]) ** 2).mean()
+        e_off = ((p[m] - y[m] - (p[m] - y[m]).mean()) ** 2).mean(); o[f"share_removed_offset_only_{nm}"] = float(1 - e_off / e0)
+        bs = float(np.sum((p[m] - p[m].mean()) * (y[m] - y[m].mean())) / np.sum((p[m] - p[m].mean()) ** 2))
+        o[f"share_removed_slope_given_offset_{nm}"] = float((e_off - e1) / e0)
         o[f"mse_prom_{nm}"] = float(e0); o[f"mse_prom_{nm}_oracle_affine"] = float(e1); o[f"share_removed_{nm}"] = float(1 - e1 / e0); o[f"oracle_slope_{nm}"] = float(b)
     res.append(o)
 S = {"n_targets": len(res), "n_cells": len({o["cell"] for o in res})}
@@ -60,7 +63,14 @@ ly = np.array([o["lg_y"] for o in res])
 for nm in ("lg_pilot", "lg_lad", "lg_mates", "lg_lab_assay"):
     v = np.array([o[nm] for o in res]); ok = np.isfinite(v) & np.isfinite(ly)
     S[nm] = {"pearson_with_truth": float(np.corrcoef(v[ok], ly[ok])[0, 1]), "mae_log": float(np.abs(v[ok] - ly[ok]).mean()), "bias_log": float((v[ok] - ly[ok]).mean()), "n": int(ok.sum())}
-S["sd_log_gain_truth"] = float(np.nanstd(ly))
+S["sd_log_gain_truth"] = float(np.nanstd(ly)); S["mae_log_if_gain_is_one"] = float(np.nanmean(np.abs(ly)))
+lp_ = np.array([o["lg_pilot"] for o in res]); lm_ = np.array([o["lg_mates"] for o in res]); okk = np.isfinite(lp_) & np.isfinite(lm_) & np.isfinite(ly)
+S["mean_of_pilot_and_mates"] = {"pearson_with_truth": float(np.corrcoef((lp_ + lm_)[okk] / 2, ly[okk])[0, 1]), "mae_log": float(np.abs((lp_ + lm_)[okk] / 2 - ly[okk]).mean()), "n": int(okk.sum())}
+for cls_ in ("narrow_histone", "broad_histone"):
+    mm = okk & np.array([o["class"] == cls_ for o in res])
+    if mm.sum() >= 6:
+        S["by_class_" + cls_] = {"n": int(mm.sum()), "pearson_pilot": float(np.corrcoef(lp_[mm], ly[mm])[0, 1]), "pearson_mates": float(np.corrcoef(lm_[mm], ly[mm])[0, 1]),
+                                 "mae_pilot": float(np.abs(lp_[mm] - ly[mm]).mean()), "mae_mates": float(np.abs(lm_[mm] - ly[mm]).mean()), "sd_truth": float(ly[mm].std())}
 # does the cell-mates' gain predict the part of the truth's gain that the pilot model misses?
 e = ly - np.array([o["lg_pilot"] for o in res]); m_ = np.array([o["lg_mates"] for o in res]) - np.array([o["lg_pilot"] for o in res]); ok = np.isfinite(e) & np.isfinite(m_)
 S["pilot_gain_error_vs_mates_minus_pilot"] = {"pearson": float(np.corrcoef(e[ok], m_[ok])[0, 1]), "n": int(ok.sum())}
@@ -68,9 +78,11 @@ el = ly - np.array([o["lg_lad"] for o in res]); ml = np.array([o["lg_mates"] for
 S["linear_gain_error_vs_mates_minus_linear"] = {"pearson": float(np.corrcoef(el[ok], ml[ok])[0, 1]), "n": int(ok.sum())}
 cl = [o["cell"] for o in res]
 for nm in ("pilot", "lad"):
+    S[f"share_removed_offset_only_{nm}"] = g4.by_cell([o[f"share_removed_offset_only_{nm}"] for o in res], cl)
+    S[f"share_removed_slope_given_offset_{nm}"] = g4.by_cell([o[f"share_removed_slope_given_offset_{nm}"] for o in res], cl)
     S[f"share_removed_{nm}"] = g4.by_cell([o[f"share_removed_{nm}"] for o in res], cl); S[f"oracle_slope_{nm}"] = g4.by_cell([o[f"oracle_slope_{nm}"] for o in res], cl)
     S[f"abs_log_gain_error_{nm}"] = g4.by_cell([abs(o[f"lg_{nm}"] - o["lg_y"]) for o in res], cl)
 S["abs_log_gain_error_mates"] = g4.by_cell([abs(o["lg_mates"] - o["lg_y"]) for o in res], cl)
 S["abs_err_pilot_minus_mates"] = g4.by_cell([abs(o["lg_pilot"] - o["lg_y"]) - abs(o["lg_mates"] - o["lg_y"]) for o in res], cl)
 g4.dump("y_gain%s.json" % ("_conf" if len(sys.argv) > 1 else ""), {"test": TEST, "summary": S, "targets": res})
-print(json.dumps(S, default=float)[:3000]); print("DONE")
+print({k: (round(S[k]["median"], 3), [round(x, 3) for x in S[k]["ci95"]]) for k in S if k.startswith("share_removed")}); print("DONE")

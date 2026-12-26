@@ -4,6 +4,7 @@
     python b_reverse.py chr12,chr17    attack step only: same fit on chr1, test on the confirmation chromosomes
 For each non-control track (cell c, assay a) of a cell with RNA-seq and each of 4 regions (promoter, body, TES, ring 5-20 kb):
   m0   ridge over genes: cross-cell average of a (4 regions) + every training-role track of c with another assay (4 regions) + their cross-cell averages
+       + the cross-cell averages of 9 panel assays (always available to a model)
   mE   m0 + measured expression of c (E, E^2) and the mean expression of the other cells (Em, Em^2)
   mP   m0 + expression proxy of c computed from its training-role tracks (P, P^2) + (Em, Em^2)      [needs no RNA of this cell]
   mM   m0 + the expression of a different cell in place of E (control: generic expression level)
@@ -20,6 +21,7 @@ from g4 import g3
 TEST = tuple(sys.argv[1].split(",")) if len(sys.argv) > 1 else ("chr8", "chr21")
 CH = ("chr1",) + TEST
 RS = [0, 1, 2, 7]; RN = [g4.REG[r] for r in RS]
+PANEL = ("DNase-seq", "H3K27ac", "H3K27me3", "H3K36me3", "H3K4me1", "H3K4me2", "H3K4me3", "H3K9ac", "H3K9me3")
 IDX = g4.IDX
 D = {}
 for c in CH:
@@ -45,6 +47,8 @@ def one(i):
 
     def F(c, grp):
         cols = [xm(c, a, i)] + [D[c]["X"][j] for j in inputs] + [xm(c, IDX[j]["assay"], j) for j in inputs]
+        got = {a} | {IDX[j]["assay"] for j in inputs}
+        cols += [xm(c, b) for b in PANEL if b not in got]      # the cross-cell averages of the panel assays are always available to a model
         E = D[c]["E"]; Em = (E.sum(1) - E[:, k]) / (E.shape[1] - 1)
         e = {"0": [], "E": [E[:, k], E[:, k] ** 2, Em, Em ** 2], "P": [D[c]["P"][k], D[c]["P"][k] ** 2, Em, Em ** 2],
              "M": [E[:, km], E[:, km] ** 2, Em, Em ** 2], "Em": [Em, Em ** 2]}[grp]
@@ -91,9 +95,4 @@ if __name__ == "__main__":
             d["dE_share_of_gap"] = g4.by_cell([(r[rn]["r2_E"] - r[rn]["r2_0"]) / max(r[rn]["rel"] - r[rn]["r2_0"], 1e-3) for r in rr], cells)
             summ[gn][rn] = d
     g4.dump("b_reverse%s.json" % ("_conf" if len(sys.argv) > 1 else ""), {"test": TEST, "tracks": res, "summary": summ})
-    for gn in ("all", *cls, "inputs<=3", "inputs>=10"):
-        for rn in RN:
-            d = summ[gn][rn]
-            print(gn, rn, "n", d["n_tracks"], d["dE"]["n_cells"], "rel %.2f r2_0 %.3f dE %.4f [%.4f %.4f] dP %.4f dM %.4f dEm %.4f" % (
-                d["rel"]["median"], d["r2_0"]["median"], d["dE"]["median"], *d["dE"]["ci95"], d["dP"]["median"], d["dM"]["median"], d["dEm"]["median"]))
     print("DONE")

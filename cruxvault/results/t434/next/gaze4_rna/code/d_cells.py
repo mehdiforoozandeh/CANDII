@@ -59,6 +59,13 @@ if __name__ == "__main__":
         if len(ii) < 4:
             continue
         SA[a] = corrmat(np.stack([T[i] for i in ii]).astype(np.float64)); cells_a[a] = [IDX[i]["cell"] for i in ii]
+    SG = {}
+    for a in SA:
+        ii = [i for i in rows if IDX[i]["assay"] == a]; Tm = np.stack([T[i] for i in ii]).astype(np.float64)
+        R_ = np.empty_like(Tm)
+        for k in range(len(ii)):
+            M = (Tm.sum(0) - Tm[k]) / (len(ii) - 1); b, c0 = np.polyfit(M, Tm[k], 1); R_[k] = Tm[k] - (c0 + b * M)
+        R_ = R_ - R_.mean(1, keepdims=True); R_ = R_ / np.sqrt((R_ ** 2).sum(1, keepdims=True)); SG[a] = R_ @ R_.T
     rng = np.random.default_rng(0); d1 = {}
     for a in SA:
         cs = [c for c in cells_a[a] if c in ci]
@@ -114,6 +121,17 @@ if __name__ == "__main__":
                       "plain_same": o2[0], "plain_diff": o2[1], "labmatched_same": o2[2], "labmatched_diff": o2[3],
                       "p_labmatched_diff": float((np.nansum(n2[:, 3] >= o2[3]) + 1) / 1001) if np.isfinite(o2[3]) else None,
                       "p_labmatched_same": float((np.nansum(n2[:, 2] >= o2[2]) + 1) / 1001) if np.isfinite(o2[2]) else None}
+        G0 = SG[a][np.ix_(ka, ka)]; same_ = (la[:, None] == la[None])[iu]
+
+        def stg(pm):
+            Bp = B[np.ix_(pm, pm)][iu]
+            return [spearmanr(G0[iu][m], Bp[m]).correlation if m.sum() >= 6 else np.nan for m in (same_, ~same_, np.ones(len(Bp), bool))]
+        og = stg(np.arange(len(cs))); ng = np.array([stg(rng.permutation(len(cs))) for _ in range(1000)])
+        lm.update({"gainfit_same": og[0], "gainfit_diff": og[1], "gainfit_all": og[2], "plain_all": float(spearmanr(A[iu], B[iu]).correlation),
+                   "p_gainfit_diff": float((np.nansum(ng[:, 1] >= og[1]) + 1) / 1001) if np.isfinite(og[1]) else None,
+                   "p_gainfit_all": float((np.nansum(ng[:, 2] >= og[2]) + 1) / 1001),
+                   "sd_expr_sim_same_lab_pairs": float(B[iu][same_].std()) if same_.sum() > 2 else None, "sd_expr_sim_diff_lab_pairs": float(B[iu][~same_].std()) if (~same_).sum() > 2 else None,
+                   "gainfit_r2_same_lab": float(np.corrcoef(G0[iu], same_)[0, 1] ** 2) if 0 < same_.sum() < len(same_) else None})
         d3[a] = {**lm, "n_cells": len(cs), "n_labs": int(len(set(la))), "n_same_lab_pairs": int(same.sum()), "n_pairs": int(len(y)),
                  "r2_same_lab": float(np.corrcoef(y, same)[0, 1] ** 2) if 0 < same.sum() < len(y) else None,
                  "r2_expr": float(np.corrcoef(y, B[iu])[0, 1] ** 2),
@@ -124,8 +142,9 @@ if __name__ == "__main__":
     # D2
     lab = {(IDX[i]["cell"], IDX[i]["assay"]): IDX[i]["lab"] for i in rows}
     role = {(IDX[i]["cell"], IDX[i]["assay"]): IDX[i]["in_eic"] for i in rows}
-    res = []
-    for a in SA:
+    res = []; SA_plain = SA
+    for a, simdef in [(a, sd_) for a in SA_plain for sd_ in ("plain", "gainfit")]:
+        SA = SA_plain if simdef == "plain" else SG
         cs = [c for c in cells_a[a] if c in ci]
         if len(cs) < 5:
             continue
@@ -151,7 +170,7 @@ if __name__ == "__main__":
                 for k in (1, 2, 4):
                     if len(inp) >= k:
                         preds[f"epi_{k}"] = epi(inp[:k]); preds[f"both_{k}"] = zs(pe) + zs(preds[f"epi_{k}"])
-            o = {"cell": c, "assay": a, "class": IDX[g4.rows_of(assay=a)[0]]["assay_class"], "n_cand": len(N), "n_inputs": len(inp), "role": role[(c, a)], "restrict_same_lab": restrict,
+            o = {"cell": c, "assay": a, "class": IDX[g4.rows_of(assay=a)[0]]["assay_class"], "n_cand": len(N), "n_inputs": len(inp), "role": role[(c, a)], "restrict_same_lab": restrict, "simdef": simdef,
                  "n_same_lab": int(pl.sum()), "truth_best": float(truth.max()), "truth_mean": float(truth.mean())}
             for nm, p_ in preds.items():
                 j = int(np.argmax(p_ + 1e-9 * rng.random(len(p_))))
@@ -159,7 +178,8 @@ if __name__ == "__main__":
                          "hit1": float(j == int(np.argmax(truth))), "regret": float(truth.max() - truth[j]), "chosen": float(truth[j])}
             res.append(o)
     summ = {}
-    res_all = res; rs_ = [r for r in res if r["restrict_same_lab"]]; res = [r for r in res if not r["restrict_same_lab"]]
+    SA = SA_plain
+    res_all = res; rs_ = [r for r in res if r["restrict_same_lab"] and r["simdef"] == "plain"]; res = [r for r in res if not r["restrict_same_lab"] and r["simdef"] == "plain"]
     groups = {"all": lambda r: True, "val": lambda r: r["role"] == "val", "has_inputs": lambda r: r["n_inputs"] >= 1,
               "narrow_histone": lambda r: r["class"] == "narrow_histone", "long_histone": lambda r: r["class"] == "long_histone",
               "accessibility": lambda r: r["class"] not in ("narrow_histone", "long_histone"),
@@ -183,5 +203,5 @@ if __name__ == "__main__":
                                                                            "cells": CELLS, "SE": SE.tolist()})
     print("D1", {a: (v["n_cells"], round(v["spearman"], 2), v["p_mantel"]) for a, v in d1.items()})
     for a_, v in d3.items():
-        print(a_, {k: (round(x, 3) if isinstance(x, float) else x) for k, x in v.items() if k in ("n_labs", "n_cells_labmatched", "n_diff_lab_pairs_labmatched", "plain_same", "plain_diff", "labmatched_same", "labmatched_diff", "p_labmatched_diff", "r2_same_lab")})
+        print(a_, {k: (round(x, 3) if isinstance(x, float) else x) for k, x in v.items() if k in ("n_labs", "plain_same", "plain_diff", "plain_all", "gainfit_same", "gainfit_diff", "gainfit_all", "p_gainfit_diff", "p_gainfit_all", "r2_same_lab", "gainfit_r2_same_lab", "sd_expr_sim_same_lab_pairs", "sd_expr_sim_diff_lab_pairs")})
     print("DONE")

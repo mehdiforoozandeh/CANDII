@@ -82,10 +82,17 @@ for tag in ("", "_conf"):
                             "spearman_diff_lab_pairs": med([v["spearman_diff_lab_pairs"] for v in multi]),
                             "same_minus_diff": med([v["spearman_same_lab_pairs"] - v["spearman_diff_lab_pairs"] for v in multi]),
                             "r2_same_lab": med([v["r2_same_lab"] for v in multi]), "r2_expr": med([v["r2_expr"] for v in multi]),
+                            **({"gainfit_same": med([v["gainfit_same"] for v in multi]), "gainfit_diff": med([v["gainfit_diff"] for v in multi]),
+                                "gainfit_diff_minus_plain_diff": med([v["gainfit_diff"] - v["spearman_diff_lab_pairs"] for v in multi]),
+                                "gainfit_all_minus_plain_all": med([v["gainfit_all"] - v["plain_all"] for v in d["d3"].values()]),
+                                "gainfit_all": med([v["gainfit_all"] for v in d["d3"].values()]), "plain_all": med([v["plain_all"] for v in d["d3"].values()]),
+                                "gainfit_r2_same_lab": med([v["gainfit_r2_same_lab"] for v in multi])} if "gainfit_diff" in multi[0] else {}),
                             "sim_same_minus_diff_lab": med([v["mean_sim_same_lab"] - v["mean_sim_diff_lab"] for v in multi])}
         T = d["targets"]
-        sets = {"all_candidates": [t for t in T if not t["restrict_same_lab"]], "same_lab_candidates": [t for t in T if t["restrict_same_lab"]],
-                "all_candidates_val": [t for t in T if not t["restrict_same_lab"] and t["role"] == "val"]}
+        P_ = [t for t in T if t.get("simdef", "plain") == "plain"]; Gf = [t for t in T if t.get("simdef") == "gainfit"]
+        sets = {"all_candidates": [t for t in P_ if not t["restrict_same_lab"]], "same_lab_candidates": [t for t in P_ if t["restrict_same_lab"]],
+                "all_candidates_val": [t for t in P_ if not t["restrict_same_lab"] and t["role"] == "val"],
+                "gainfit_all_candidates": [t for t in Gf if not t["restrict_same_lab"]], "gainfit_all_candidates_val": [t for t in Gf if not t["restrict_same_lab"] and t["role"] == "val"]}
         for sn, tt in sets.items():
             S = {"n_targets": len(tt)}
             for nm in ("expr", "epi", "both", "lab", "epi_1", "epi_2", "epi_4", "both_1", "both_2", "both_4"):
