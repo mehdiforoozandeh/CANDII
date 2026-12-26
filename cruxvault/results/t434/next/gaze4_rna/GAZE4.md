@@ -51,7 +51,7 @@ All five passed the predictions written in `ATTACK.md` before the confirmation c
 ## Looks
 
 13 looks with about 2,700 tests on discovery (`leads.tsv` has the estimate per look; the counts are estimates). Bonferroni threshold on discovery: 1.9e-5. 10 predictions on confirmation, threshold 0.005.
-No discovery p-value over cell types reached 1.9e-5 except the oracle-rescale share (3.0e-8). The other conjectures rest on the written predictions and their replication.
+No discovery p-value over cell types reached 1.9e-5 except the oracle-rescale share (positive in all 26 cell types; the smallest possible Wilcoxon p for 26 units is 3.0e-8). The other conjectures rest on the written predictions and their replication.
 
 ## Limits
 
