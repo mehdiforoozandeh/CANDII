@@ -1,0 +1,46 @@
+{
+ "n_tracks": 367,
+ "n_train_with_level": 256,
+ "n_val_with_level": 45,
+ "mean_lg_train": -0.11385088218786446,
+ "sd_lg_train": 0.36564277684194535,
+ "train_each_from_its_cell_mates": {
+  "n": 240,
+  "pearson": 0.4953986802192873,
+  "mae_lg": 0.2607423981326561,
+  "mae_lg_of_the_mean": 0.29854304935644616
+ },
+ "val_analysis_only": {
+  "pearson_mates_mean": 0.5687717144121603,
+  "mae_lg_mates_mean": 0.23340764858006363,
+  "mae_lg_of_the_mean": 0.281197646746155,
+  "mae_z_mates_mean": 0.6383488567612472,
+  "sd_z_true": 0.892024510874259,
+  "sd_z_mates_mean": 0.6534116371863545,
+  "mean_z_true": -0.19067417502076237,
+  "mean_z_mates_mean": -0.046242464994786216,
+  "n_val_without_mates": 0
+ },
+ "rows": {
+  "oracle": {
+   "train_known": 1949,
+   "val_known": 348,
+   "empty": 519
+  },
+  "fair": {
+   "train_known": 1949,
+   "val_known": 348,
+   "empty": 519
+  },
+  "unknown": {
+   "train_known": 1949,
+   "val_known": 0,
+   "empty": 867
+  }
+ },
+ "in_eic_values": [
+  "blind",
+  "train",
+  "val"
+ ]
+}

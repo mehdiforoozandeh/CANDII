@@ -74,6 +74,80 @@ The input-side levels are the true ones in all three settings (inputs are traini
 | 2026-12-26 | level dropout 0.3 | 0; 0.5 | the fair setting and the unknown setting both need a model that has seen missing levels; one value, not tuned |
 | 2026-12-26 | plain arm = stored checkpoints | retrain plain with this code tree | the default path of the code is unchanged (a model without the key ignores the fraction; checked on the embedding) |
 
-## 2. Part A and part B results
+## 2. Part A: the sister line's 36 checkpoints on the challenge measures (2026-12-26)
 
-To be filled after the reads.
+31 new kit scores plus the 5 plain scores of the kit; 6 arms x 6 seeds, paired by seed with plain. Numbers: `level/parta_numbers.json` (reader `tools/t434/level_read.py`). Score files: `solar:/project/compbio-lab/mfa76/explore/level/out/`.
+Each cell: arm minus plain, mean over 6 seeds (twice the larger of the standard error over seeds and over targets). The mse measures are ln, so +0.07 is 7% worse. A star marks a difference beyond the kit's resolution at 6 seeds
+(full: `gwcorr` 0.0045, ln `mse` 0.050, ln `mseprom` 0.062, combined rank 0.15; thinned: 0.0056, 0.048, 0.059, 0.15). Combined rank: field of plain, arm and the average-of-training reference; positive is worse.
+
+| arm | inputs | gwcorr | ln mse | ln mseprom | combined rank |
+|---|---|---|---|---|---|
+| no DNA | full | +0.0007 (0.0076) | -0.019 (0.105) | +0.002 (0.134) | -0.11 (0.22) |
+| no DNA | thinned | -0.0010 (0.0056) | -0.019 (0.094) | +0.003 (0.104) | -0.07 (0.21) |
+| 4 sequence tracks | full | -0.0019 (0.0095) | +0.035 (0.095) | +0.038 (0.118) | +0.02 (0.18) |
+| 4 sequence tracks | thinned | -0.0043 (0.0068) | +0.040 (0.070) | +0.057 (0.084) | +0.06 (0.15) |
+| lab removed | full | -0.0004 (0.0039) | +0.068 (0.059)* | +0.086 (0.065)* | +0.14 (0.23) |
+| lab removed | thinned | -0.0016 (0.0047) | +0.067 (0.057)* | +0.081 (0.056)* | +0.11 (0.20) |
+| lab, platform and donor removed | full | -0.0088 (0.0074)* | +0.197 (0.099)* | +0.273 (0.114)* | +0.48 (0.21)* |
+| lab, platform and donor removed | thinned | -0.0138 (0.0082)* | +0.164 (0.097)* | +0.206 (0.114)* | +0.51 (0.23)* |
+| GC-response level in place of the lab | full | +0.0000 (0.0052) | +0.078 (0.044)* | +0.081 (0.052)* | +0.16 (0.17)* |
+| GC-response level in place of the lab | thinned | -0.0007 (0.0056) | +0.072 (0.048)* | +0.075 (0.052)* | +0.13 (0.17) |
+
+Reading:
+1. **The DNA encoder is free on the challenge measures in this pilot.** Without it (747 k against 994 k parameters) `gwcorr`, the mse family and the combined rank are inside the resolution under both input conditions.
+   The seeds spread widely (ln `mse` per seed from -0.16 to +0.21 under full inputs), so the observed error bar is about 10% in mse and 0.008 in `gwcorr`; a cost below that is not excluded. One measure is outside the kit's resolution: `gwspear` -0.012 (0.015) under full inputs.
+2. Four sequence tracks do not beat "no DNA" (sequence tracks minus no DNA: ln `mse` +0.054 (0.108) full, +0.059 (0.084) thinned; `level/parta_seq_minus_nodna.json`).
+3. **The lab covariate is worth 7% to 9% in the mse family**, with `gwcorr` unchanged. NLL could not show this. Removing lab, platform and donor costs 16% to 27% in mse and 0.009 to 0.014 in `gwcorr`. The GC-response level does not replace the lab (+7% to +8%, the same as removing the lab).
+
+## 3. Part B: the enrichment-level covariate (one read at 2 seeds; 2026-12-26)
+
+4 trainings (2 arms x seeds 0 and 1, 8,000 steps each, about 17 minutes on a 2080 Ti) and 12 kit scores. Numbers: `level/partb_numbers.json`; jobs: `level/JOBS.txt`.
+Each cell: arm minus plain (stored plain seeds 0 and 1), mean over 2 seeds (twice the larger standard error). Resolution at 2 seeds, from the reader: full `gwcorr` 0.0079, ln `mse` 0.086, ln `mseprom` 0.107, combined rank 0.26; thinned 0.0097, 0.083, 0.102, 0.27. A star marks a difference beyond it.
+
+| arm | level of the target | inputs | gwcorr | ln mse | ln mseprom | combined rank |
+|---|---|---|---|---|---|---|
+| output side | fair (the bar) | full | -0.0014 (0.0069) | +0.035 (0.062) | +0.076 (0.073) | -0.07 (0.26) |
+| output side | fair (the bar) | thinned | -0.0005 (0.0072) | +0.011 (0.053) | +0.033 (0.066) | -0.05 (0.27) |
+| output side | oracle (analysis only) | full | +0.0001 (0.0069) | +0.012 (0.064) | +0.047 (0.065) | -0.11 (0.25) |
+| output side | oracle (analysis only) | thinned | +0.0020 (0.0072) | -0.009 (0.050) | +0.005 (0.061) | -0.09 (0.27) |
+| output side | unknown | full | -0.0021 (0.0069) | +0.056 (0.074) | +0.107 (0.076)* | +0.02 (0.25) |
+| output side | unknown | thinned | -0.0015 (0.0072) | +0.028 (0.052) | +0.053 (0.064) | +0.03 (0.26) |
+| both sides | fair (the bar) | full | -0.0087 (0.0071)* | +0.061 (0.093) | +0.110 (0.097)* | +0.10 (0.26) |
+| both sides | fair (the bar) | thinned | -0.0039 (0.0080) | +0.029 (0.129) | +0.039 (0.143) | +0.09 (0.37) |
+| both sides | oracle (analysis only) | full | -0.0075 (0.0071) | +0.037 (0.109) | +0.077 (0.117) | -0.04 (0.27) |
+| both sides | oracle (analysis only) | thinned | -0.0014 (0.0081) | +0.009 (0.139) | +0.011 (0.157) | -0.11 (0.23) |
+| both sides | unknown | full | -0.0092 (0.0073)* | +0.081 (0.097) | +0.139 (0.093)* | +0.14 (0.25) |
+| both sides | unknown | thinned | -0.0048 (0.0081) | +0.045 (0.135) | +0.057 (0.146) | +0.04 (0.26) |
+
+Inside one checkpoint (the same weights, another level for the target; `level/partb_*_minus_*.json`), output-side arm, mean over 2 seeds (twice the standard error):
+
+| comparison | inputs | gwcorr | ln mse | ln mseprom |
+|---|---|---|---|---|
+| oracle minus fair | full | +0.0015 (0.0010) | -0.023 (0.021) | -0.030 (0.025) |
+| oracle minus fair | thinned | +0.0025 (0.0021) | -0.020 (0.020) | -0.027 (0.023) |
+| fair minus unknown | full | +0.0008 (0.0010) | -0.021 (0.023) | -0.031 (0.027) |
+| fair minus unknown | thinned | +0.0010 (0.0011) | -0.017 (0.023) | -0.020 (0.026) |
+
+The both-sides arm gives the same within-checkpoint figures (oracle minus fair: ln `mseprom` -0.033 full, -0.028 thinned).
+
+### Verdict
+
+- **No lead.** Under the fair setting no arm beats plain beyond the resolution on any measure under either input condition. The output-side arm is inside the resolution everywhere, with a sign that is worse than plain in the mse family (+1% to +8%).
+  The both-sides arm loses beyond the resolution under full inputs (`gwcorr` -0.0087, ln `mseprom` +0.110). No arm goes to 6 seeds.
+- The model does read the level. Inside a checkpoint, the fair level is 2% to 3% better in the mse family than no level, and the oracle level is a further 2% to 3% better, with `gwcorr` slightly up. Both steps are at about twice their standard error.
+- The value of a perfect level prediction over the fair one is therefore about 3% of promoter mse in this pilot. It is far below the 47% to 52% that the oracle rescale of the gaze suggested. The reason is not shown by this test.
+  Two candidates: (a) the kit's promoter measure is on the -log10 p signal after the count-to-signal transform, and the gaze's measure was on arcsinh promoter means; (b) one scalar per experiment at the covariate embedding moves the output less than an explicit offset and slope would.
+- Conjecture 2 of the gaze is not supported as a model change in this form. The level as an input-side covariate is harmful in this pilot.
+
+### Cost and state
+
+Solar folder `/project/compbio-lab/mfa76/explore/level`: 75 MB. 4 training jobs, 31 scoring tasks, 2 preparation jobs. No job of this line is still running.
+
+### Not verified
+
+- 2 seeds per arm; the bar was "beyond the resolution", so a gain below 8% in mse or 0.008 in `gwcorr` is not excluded.
+- One dropout value (0.3), one encoding (a scalar and a flag into the covariate embedding), one level definition. A direct output offset and slope was not tried.
+- The plain arm was not retrained with this code tree; the default path was checked on the embedding only (`golden.py` was not run, and the new keys have no unit test in `tests/`).
+- Three of the four trainings ran through the shared partition but were placed on the nodes `cs-venus-03` and `cs-venus-02`; all four used a 2080 Ti, the GPU type of the plain arm.
+- The within-checkpoint differences were not a written prediction.
+- Part A reads the sister line's checkpoints; the no-DNA arm also has a quarter fewer parameters, and a no-DNA arm refit to 1 million parameters was not run.
