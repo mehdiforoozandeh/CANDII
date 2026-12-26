@@ -32,7 +32,7 @@ if [ -d /localscratch ] && [ -n "${SLURM_JOB_ID:-}" ] && [ -z "${NOSTAGE:-}" ] &
   if [ ! -f $L/READY ]; then
     ts=$(date +%s); mkdir -p $L/tables/eic
     # round 2: the copy with chr1, chr8, chr21 and the halves ($E/root_h; chr1 counts are the same bytes)
-    rsync -a $E/root_h/ $L/root_tr/
+    rsync -a ${STAGESRC:-$E/root_h}/ $L/root_tr/
     rsync -aL $D/pt_tr/genome/ $L/genome/
     for f in $TAB/*; do sed "s#$D/root_tr#$L/root_tr#g" $f > $L/tables/eic/$(basename $f); done
     touch $L/READY; echo "=== staged to $L seconds $(($(date +%s) - ts))"
