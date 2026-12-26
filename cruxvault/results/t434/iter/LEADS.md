@@ -99,3 +99,23 @@ No arm beat the bar by 2 standard errors in any seed, so no arm was repeated on 
 | L8 | 2026-12-25 | Arms are compared with baselines scored again on the same 96 windows (`pLE_c21_impute.json`), not with the stored `pB_c21_*.json`. | score the arms again on 400 windows | The stored files used 400 windows; the level differs by about 0.05. Scoring 6 old checkpoints once was cheaper than scoring every new arm again. |
 | L9 | 2026-12-25 | The low-dimensional draft was run once more at weight 0.1. | stop at weight 1 | One cheap repeat; the draft loss was 0.15 against a main loss of 1.2, so the weight was not expected to matter, and it did not. |
 | L10 | 2026-12-25 | Stop after four families; the wider-context draft was not built. | build it in the remaining time | The stop rule of the brief; the arm needs a loader change for flanking windows and a paired scorer. |
+
+# Round 2 (2026-12-25, evening): the chr1 pilot as the proxy
+
+## R1. Resolution of the chr1 pilot, written before any round-2 arm was read
+Scorer of this round: 200 regions of 2,048 bins of chr21 (400 windows of 1,024 bins), the same regions for every file (`iter_pilot.py --region-bins 2048 --windows 200`), 45 targets. Files: `out/pLE2_c1_r400.json` (stored plain checkpoints, job 532592), `out/pL_c1_base2x_s{0,1}.json` (plain, 128,000 windows, jobs 532588 and 532589).
+| pair | mean difference in NLL | paired standard error over 45 targets |
+|---|---|---|
+| plain seed 1 minus plain seed 0, 400 windows | +0.0061 | 0.0121 |
+| the same two checkpoints, 96 windows (`pB_c1_base_s*.json`) | +0.0016 | 0.0125 |
+| twice the windows minus plain, seed 0 | -0.0163 | 0.0133 |
+| twice the windows minus plain, seed 1 | -0.0175 | 0.0074 |
+| twice the windows, seed 1 minus seed 0 | +0.0048 | 0.0119 |
+| mean of 2 seeds, twice the windows minus plain | -0.0169 | 0.0089 |
+Levels: plain 1.3184, 1.3244; twice the windows 1.3021, 1.3069.
+Resolution (twice the paired standard error): 0.024 for one checkpoint against one checkpoint (range 0.015 to 0.027), and 0.018 for a 2-seed mean against a 2-seed mean. It is not near 0.01.
+- More windows do not help: 400 windows gave 0.0121 against 0.0125 at 96. The error comes from the targets (the largest single-target difference between two seeds is 0.35 NLL), not from the windows. Without the 3 accessibility targets the error is 0.006 to 0.012.
+- The small spread of the seed means (0.0016 at 96 windows) was luck of the mean; the per-target differences are large.
+- To reach 0.01: the error falls with the square root of the seeds averaged on each side. (0.0125 / 0.005) squared is about 6, so 6 seeds per arm and 6 seeds of the bar. Cost: about 0.5 GPU-hour per plain 64,000-window seed and 0.8 per 128,000-window seed, so about 5 GPU-hours once for the bar and 3 to 5 per arm; 2 to 3 hours of wall time on 4 GPUs per arm.
+- Consequence for this round: the chr1 pilot is used as asked, with 2 seeds, and it can show only an effect above about 0.025 per seed. The gain of twice the windows itself (-0.017) is under that.
+Cycle time on the chr1 pilot: train 64,000 windows 13 to 17 min (128,000 windows 35 min; 2,048-bin context at 32,000 windows 12.5 min), score 400 windows 7 to 8 min, queue 0 to 30 min.
