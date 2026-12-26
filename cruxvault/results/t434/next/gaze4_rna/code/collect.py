@@ -160,9 +160,16 @@ for tag in ("", "_conf"):
                 S[gn] = G
             Cn[src] = S
         N["resid" + tag] = Cn
+        N["attack_counts" + tag] = {"n_assays_same_lab_above_diff_lab": int(sum(1 for v in N["cells" + tag]["d3"].values() if v["spearman_diff_lab_pairs"] is not None and v["spearman_diff_lab_pairs"] == v["spearman_diff_lab_pairs"] and v["spearman_same_lab_pairs"] > v["spearman_diff_lab_pairs"])),
+                                   "n_multi_lab_assays": int(sum(1 for v in N["cells" + tag]["d3"].values() if v["spearman_diff_lab_pairs"] is not None and v["spearman_diff_lab_pairs"] == v["spearman_diff_lab_pairs"]))} if "cells" + tag in N else {}
     x = L(f"x_extra{tag}.json")
     if x:
         N["extra" + tag] = x
+        V = x["summary"]["variants_on_tracks_with_a_lab_matched_average"] if "summary" in x else x["variants_on_tracks_with_a_lab_matched_average"]
+        from scipy.stats import wilcoxon as _w
+        dd = [V["_fit"]["per_cell_frac_rank1"][c] - V["_plain"]["per_cell_frac_rank1"][c] for c in V["_plain"]["per_cell_frac_rank1"]]
+        N["identity_per_cell" + tag] = {"mean_rank1_fraction_fit_minus_plain": float(np.mean(dd)), "n_cells_up": int(sum(v > 0 for v in dd)), "n_cells_down": int(sum(v < 0 for v in dd)),
+                                        "n_cells": len(dd), "p_wilcoxon": float(_w(dd).pvalue)}
     y = L(f"y_gain{tag}.json")
     if y:
         N["gain" + tag] = y["summary"]; DET.setdefault("numbers_tracks" + tag, {})["gain_targets"] = y["targets"]
@@ -174,6 +181,7 @@ for nm in ("predsum_chr8_chr21.json", "predsum_chr12_chr17.json"):
                       "median_mse_pilot": float(np.median([r["e2p"] for r in ok])), "median_mse_linear": float(np.median([r["e2l"] for r in ok])),
                       "median_mse_xmean": float(np.median([r["e2x"] for r in ok])), "median_noise": float(np.median([r["nz"] for r in ok])),
                       "n_pilot_better_than_linear": int(sum(1 for r in ok if r["e2p"] < r["e2l"])), "bins_per_target_median": float(np.median([r["n_bins"] for r in ok]))}
+N["looks"] = {"n_looks": 13, "n_tests_estimated": 2700, "bonferroni_discovery": 0.05 / 2700, "n_confirmation_predictions": 10, "bonferroni_confirmation": 0.005}
 wins = json.loads((g4.CACHE4 / "wins.json").read_text()); N["windows"] = wins["stats"]
 N["cache_meta"] = json.loads((g4.CACHE4 / "meta4.json").read_text())
 # detail files: per-assay residual groups and per-track lists, so that every file stays under 1 MB

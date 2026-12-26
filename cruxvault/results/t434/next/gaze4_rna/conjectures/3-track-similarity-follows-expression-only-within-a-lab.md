@@ -70,7 +70,7 @@ Prediction P5 in `ATTACK.md`: median same-lab Spearman at least 0.2; median diff
 | Boring explanation | Test | Result |
 |---|---|---|
 | A per-track level makes centered tracks correlate | similarity after a per-track fit on the mean track | between-lab agreement -0.005 (discovery), 0.009 (confirmation) |
-| A lab mean offset | lab-matched centering | between-lab agreement 0.03; no repair |
+| A lab mean offset | lab-matched centering | between-lab agreement 0.028 (discovery), 0.020 (confirmation); no repair |
 | Restricted range between labs | SD of expression similarity by pair type | partial; see limitations |
 | Lab is confounded with cell-type family | none possible in EIC | open |
 

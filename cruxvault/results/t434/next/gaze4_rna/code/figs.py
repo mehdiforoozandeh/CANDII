@@ -73,7 +73,7 @@ done(fig, "pilot_error_removed_by_oracle_rescale")
 # 4. identity
 fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
 for j, (lab, tag, col) in enumerate(SETS):
-    x = N.get("extra" + tag)
+    x = N.get("extra" + tag, {}).get("summary")
     if not x:
         continue
     V = x["variants_on_tracks_with_a_lab_matched_average"]
@@ -81,7 +81,7 @@ for j, (lab, tag, col) in enumerate(SETS):
     t = x["identity_gain_by_nuisance_tertile"]
     axes[1].plot(range(3), [t[k]["rank1_plain"] for k in ("low", "mid", "high")], "o--", color=col, label=f"{lab}: cross-cell average removed")
     axes[1].plot(range(3), [t[k]["rank1_fit"] for k in ("low", "mid", "high")], "s-", color=col, label=f"{lab}: level and CpG-island term removed")
-axes[0].axhline(N["extra"]["chance_rank1"], color="k", lw=0.8, ls=":"); axes[0].set_xticks(range(3))
+axes[0].axhline(N["extra"]["summary"]["chance_rank1"], color="k", lw=0.8, ls=":"); axes[0].set_xticks(range(3))
 axes[0].set_xticklabels(["cross-cell average\nremoved", "lab-matched average\nremoved", "level and CpG-island\nterm removed"], fontsize=8)
 axes[0].set_ylabel("share of tracks whose own cell type's\nexpression is the best match of 40"); axes[0].legend(fontsize=8)
 axes[1].set_xticks(range(3)); axes[1].set_xticklabels(["low", "middle", "high"]); axes[1].set_xlabel("share of the track's deviation explained by level and CpG-island term (tertile)"); axes[1].legend(fontsize=7)
