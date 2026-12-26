@@ -171,6 +171,8 @@ def component_kwargs(cfg: dict) -> dict:
             raise ValueError("dna = precomputed needs a positive int `dna_embedding_dim`, "
                              f"got {d_emb!r}")
         dna = {"d_emb": d_emb}
+        if cfg.get("dna_embedding_norm", True) is False:    # t434 gaze3 arms: plain input channels
+            dna["emb_norm"] = False
         if res != RES:
             raise ValueError(f"dna = precomputed holds one vector per 25 bp bin; res_bp {res} "
                              f"does not apply")
@@ -271,7 +273,8 @@ class DnaTower(nn.Module):
     """
 
     def __init__(self, mode: str, d_out: int, channels: int = 32, kernel: int = 15,
-                 shuffle_seed: int = 0, d_emb: int | None = None, res_bp: int = RES):
+                 shuffle_seed: int = 0, d_emb: int | None = None, res_bp: int = RES,
+                 emb_norm: bool = True):
         super().__init__()
         self.mode = _check(mode, DNA_MODES, "dna")
         self.d_out = d_out
@@ -281,7 +284,9 @@ class DnaTower(nn.Module):
             if d_emb is None or int(d_emb) < 1:
                 raise ValueError(f"DnaTower('precomputed') needs d_emb >= 1, got {d_emb!r}")
             self.d_emb = int(d_emb)
-            self.norm = nn.LayerNorm(self.d_emb)
+            # emb_norm False (config `dna_embedding_norm`: false): the vectors are a few
+            # standardised scalar tracks, and a LayerNorm across them would mix them
+            self.norm = nn.LayerNorm(self.d_emb) if emb_norm else nn.Identity()
             self.proj = nn.Linear(self.d_emb, d_out)
         elif mode != "off":
             self.conv1 = nn.Conv1d(4, channels, kernel, padding=kernel // 2)
