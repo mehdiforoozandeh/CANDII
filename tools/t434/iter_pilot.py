@@ -51,6 +51,16 @@ def load(run, remap, device):
     return model.to(device).eval(), cfg
 
 
+def thin3(target: str, inputs: list) -> list:
+    """The thinned-inputs rule of the shared kit (explore/evalkit/ek_lib.py::thin3), copied exactly."""
+    import zlib
+    s = sorted(inputs)
+    if len(s) <= 3:
+        return s
+    rng = np.random.default_rng([20261225, zlib.crc32(target.encode())])
+    return [s[i] for i in sorted(rng.choice(len(s), 3, replace=False))]
+
+
 def nb_nll(n, mu, y):
     n, mu, y = (torch.as_tensor(a, dtype=torch.float64) for a in (n, mu, y))
     return float(C.nb_nll(n, mu, y))
@@ -104,6 +114,9 @@ def main(argv=None) -> int:
                     help="draw --windows regions of this many bins on their own grid; a model with "
                          "a shorter window predicts each region in consecutive windows (so models "
                          "of different context are scored on the same bins); 0 = the model's window")
+    ap.add_argument("--thin3", action="store_true",
+                    help="thinned inputs: at most 3 of the target's sorted inputs, a seeded draw that "
+                         "depends on the target only (the rule of the shared kit, ek_lib.thin3)")
     a = ap.parse_args(argv)
     coarse = [int(x) for x in a.coarse.split(",") if x.strip()]
     from scipy.stats import spearmanr
@@ -136,13 +149,14 @@ def main(argv=None) -> int:
         for ji, job in enumerate(jobs):
             row = p.ds.rows[job["target"]]
             t = C.TRACK_INDEX[row["assay"]]
+            inputs = thin3(job["target"], job["inputs"]) if a.thin3 else job["inputs"]
             acc = {s: {"n": [], "mu": []} for s in specs}
             ys = []
             todo = [(c, int(w) + i * L) for c in wins for w in wins[c] for i in range(G // L)]
             for b0 in range(0, len(todo), a.batch):
                 part = todo[b0:b0 + a.batch]
                 with p._hidden_target(job):
-                    batch = C.collate([p.ds.window(c, w, job["inputs"], [job["target"]])
+                    batch = C.collate([p.ds.window(c, w, inputs, [job["target"]])
                                        for c, w in part])
                 yb = np.stack([p.ds.read(job["target"], c, w, L) for c, w in part])
                 b = {k: (v.to(device) if torch.is_tensor(v) else v) for k, v in batch.items()}
