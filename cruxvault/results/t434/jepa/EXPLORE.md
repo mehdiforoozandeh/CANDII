@@ -46,3 +46,36 @@ Known from `../iter/LEADS.md`: train 13 to 17 min, score 7 to 8 min; the resolut
 | J5 | 2026-12-25 | The frozen form freezes the encoder and trains the decoder and head. | train the per-track head only | The JEPA-only phase does not train the decoder, so a frozen random decoder would test nothing. |
 | J6 | 2026-12-25 | All jobs go to the shared preemptible partition on 2080 Ti cards. | the lab node | The lab node was full with our other lines. The stored plain pilots also ran on 2080 Ti cards. |
 | J7 | 2026-12-25 | The bar reuses the stored plain checkpoints of seeds 0 and 1 (`t434_iter/out/pLE2_c1_r400.json`, `pL_c1_base2x_s*.json`), after one plain rerun through the new job script reproduces seed 0. | train all plain seeds again | Training is deterministic for one seed (`../iter/LEADS.md` section 4). |
+
+## 6. Measured loop (wave 1, jobs 532920 to 532925)
+| step | wall time | note |
+|---|---|---|
+| edit, laptop smoke on synthetic tables | 1 min | 5 configurations; evaluation forward equal to the plain forward |
+| rsync and submit | under 1 min | |
+| queue | 0 min | 2080 Ti cards of the shared partition were idle |
+| train 64,000 chr1 windows | 2,721 s on cs-gpu3; about 3,600 s on cs-venus-02 | the slowest step. The stored plain run took 1,008 s on the lab node. FLOPs per window are 1.052 times the plain model (112.8e12 against 107.2e12 for the run, `log.jsonl`), so the node is the cause: its loader shares CPUs with the jobs of our other lines |
+| pilot scorer, 45 targets | 9 to 15 min | |
+| shared kit, 45 targets, full and thinned inputs | 3.5 min per run | |
+Fix applied from wave 2 on: 10 CPUs per job in place of 6, the kit run inside the training job, and the 6 slots always full. The node choice is not ours, so the training time stays the limit.
+Training cost of the auxiliary arms for the equal-compute comparison: 1.052 times the plain model in FLOPs.
+
+## 7. Results, wave 1 (2 seeds; forms A and C)
+### 7.1 Pilot scorer (`out/c1_*_s{0,1}.json`; plain from `t434_iter/out/pLE2_c1_r400.json`, twice the windows from `pL_c1_base2x_s*.json`; reader `tools/t434/jepa_read.py --ref c1_base --groups`)
+Difference to the plain model of the same seed, mean of 2 seeds, paired standard error over the 45 targets in brackets. Lower is better for NLL.
+| arm | NLL at 25 bp (plain 1.3184, 1.3244) | NLL of 1 kb block sums (plain 9.28, 9.52) | NLL of 5 kb block sums (plain 27.94, 28.41) | Pearson of log1p at 5 kb |
+|---|---|---|---|---|
+| plain, twice the windows | -0.0169 (0.0089) | -0.56 (0.32) | -2.72 (1.42) | +0.0167 (0.0067) |
+| A, hidden-assay target | -0.0042 (0.0086) | -0.50 (0.23) | -2.70 (1.08) | +0.0060 (0.0038) |
+| A, full-cell target | +0.0041 (0.0085) | -0.12 (0.26) | -0.66 (1.26) | -0.0071 (0.0052) |
+| C, 3.2 kb target | +0.0034 (0.0135) | -0.26 (0.27) | -1.63 (1.08) | +0.0073 (0.0077) |
+Per seed, hidden-assay arm: NLL -0.0093 (0.0095), +0.0010 (0.0133); 5 kb -3.13 (1.84), -2.26 (1.11).
+By assay group, hidden-assay arm, 5 kb block NLL: accessibility (3 targets) -12.9 (3.5); narrow marks (23) -1.42 (0.83); broad marks (19) -2.64 (2.11).
+Reading: at 25 bp no arm differs from the plain model. The hidden-assay arm has a coarse-scale signal of the size of twice the windows (at 1.052 times the compute), 2.5 standard errors on the 2-seed mean, and most of it is in the 3 accessibility targets. Two seeds do not settle it. The full-cell target gives nothing, as decision J2 expected. The 3.2 kb target is not better than the 400 bp target.
+
+### 7.2 Collapse diagnostics (job logs, lines `jepa:`)
+| arm, seed 0 | target latent, per-channel sd (steps 750 to 7,750) | effective rank of the target latent, of 100 | effective rank of the context latent | JEPA loss at the end |
+|---|---|---|---|---|
+| A, hidden-assay target | 0.41 to 0.82 | 1.6 to 4.3 | 3.7 to 12.1 | 0.04 to 0.06 |
+| A, full-cell target | 1.7 to 2.0 at the end | 3.4 to 5.1 at the end | 8.6 to 9.2 | 0.10 to 0.12 |
+| C, 3.2 kb target | 0.36 to 0.56 at the end | 1.3 at the end | 2.4 to 2.7 | 0.05 |
+No collapse to a constant: the target variance does not fall to zero. The latent is low-rank in every arm: 2 to 5 directions carry the variance of 100 channels. The target is therefore close to a regional level of the hidden assays, which agrees with a gain that shows only in block sums.
