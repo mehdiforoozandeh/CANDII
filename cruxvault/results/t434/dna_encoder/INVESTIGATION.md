@@ -287,3 +287,18 @@ Choice for (c): the 5.6-million-parameter pair with the base encoder. Reason: it
 **Reverse-complement augmentation (pilot scale, six chromosomes, 64,000 windows, 6 seeds, `aug_revcomp`).** Four arms: no DNA and with DNA, each with and without the augmentation. The lead holds if the no-DNA model with the augmentation beats the no-DNA model without it beyond the 6-seed resolution in ln mse (0.052) and beyond twice the standard error, with no loss beyond the resolution in correlation, rank or NLL. Expectation: the 3-seed reading (-0.13 ln mse) shrinks; I expect -0.04 to -0.10 and a 50% chance that it holds. Three earlier 3-seed leads in this investigation did not survive.
 
 **Cost, measured before launch.** The sister line's full-recipe jobs read from the project file system and reached 12,800 of 160,000 windows in 44 minutes (about 5 windows per second per process). The figure of 97 windows per second was measured on a 4.6 GB pilot slice staged in memory. The training files of the full recipe are 168 GB (68 GB counts, 100 GB halves) plus 8.4 GB for the average. Section 14 records how I ran it.
+
+## 14. Reverse-complement augmentation: confirmation (6 seeds, six chromosomes, 64,000 windows)
+
+Each row is the arm minus the no-DNA model without the augmentation (equal parameters). Brackets are twice the larger standard error. Files: `read/rc_confirm_vs_nodna_6s.json`, `read/rc_dna_vs_nodna_rc_6s.json`. Jobs 533581, 533582, 533664, 533665.
+
+| arm | correlation, full | correlation, thinned | ln mse, full | ln mse, thinned | ln mse top 1% observed, thinned | combined rank, thinned | NLL, thinned |
+|---|---|---|---|---|---|---|---|
+| no DNA, with the augmentation | -0.0013 (0.0063) | +0.0013 (0.0077) | **-0.087 (0.079)** | **-0.099 (0.077)** | -0.103 (0.089) | -0.18 (0.20) | -0.002 (0.013) |
+| with DNA, with the augmentation | -0.0012 (0.0077) | +0.0026 (0.0064) | -0.023 (0.131) | -0.050 (0.115) | -0.061 (0.116) | -0.13 (0.17) | -0.004 (0.012) |
+| with DNA, no augmentation | -0.0011 (0.0102) | +0.0039 (0.0083) | +0.022 (0.083) | +0.002 (0.091) | -0.002 (0.085) | -0.06 (0.24) | +0.005 (0.016) |
+
+- **The lead holds by its bar.** The no-DNA model with the augmentation is 8.3% (full) and 9.4% (thinned) better in mse; both are beyond the 6-seed resolution (0.052, 0.048) and beyond twice the standard error; correlation, rank and NLL show no loss. Four of the 6 seeds read -0.09 to -0.18; two read near 0. The expectation (-0.04 to -0.10) held.
+- With the DNA off, the augmentation is a reversal of the window for every signal track (`extra_data.revcomp_window`). It is a flip augmentation of the epigenomic signal; it does not need the DNA.
+- With the DNA on, the gain is smaller and not secure (-0.023 and -0.050). The DNA model with the augmentation is +0.064 (0.104) and +0.049 (0.110) worse in ln mse than the no-DNA model with it.
+- Limits: one data condition (six chromosomes, where both references are 5 to 9% worse in ln mse than the chr1 pilot at equal windows); pilot size; not tested on the full recipe.
