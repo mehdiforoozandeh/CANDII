@@ -1,0 +1,495 @@
+key	shown	file	line	text read
+kit.windows	64,000	results/t434/evalkit/REFERENCE.md	3	64,000
+kit.regions	200	results/t434/evalkit/REFERENCE.md	3	200
+kit.targets	45	results/t434/evalkit/REFERENCE.md	3	45
+kit.plainseeds	5	results/t434/evalkit/REFERENCE.md	17	5
+kit.gwcorr.mean	0.5716	results/t434/evalkit/REFERENCE.md	25	0.5716
+kit.gwcorr.res	0.0115	results/t434/evalkit/REFERENCE.md	25	0.0115
+kit.gwcorr.eff	+0.0140	results/t434/evalkit/REFERENCE.md	25	+0.0140; 1
+kit.gwcorr.seeds	1	results/t434/evalkit/REFERENCE.md	25	+0.0140; 1
+kit.lnmse.mean	0.2685	results/t434/evalkit/REFERENCE.md	24	0.2685
+kit.lnmse.res	0.1259	results/t434/evalkit/REFERENCE.md	24	0.1259
+kit.lnmse.eff	-0.1357	results/t434/evalkit/REFERENCE.md	24	-0.1357; 1
+kit.lnmse.seeds	1	results/t434/evalkit/REFERENCE.md	24	-0.1357; 1
+kit.gwspear.mean	0.3429	results/t434/evalkit/REFERENCE.md	26	0.3429
+kit.gwspear.res	0.0237	results/t434/evalkit/REFERENCE.md	26	0.0237
+kit.gwspear.eff	+0.0066	results/t434/evalkit/REFERENCE.md	26	+0.0066; 13
+kit.gwspear.seeds	13	results/t434/evalkit/REFERENCE.md	26	+0.0066; 13
+kit.nll.mean	1.3197	results/t434/evalkit/REFERENCE.md	32	1.3197
+kit.nll.res	0.0535	results/t434/evalkit/REFERENCE.md	32	0.0535
+kit.nll.eff	-0.0169	results/t434/evalkit/REFERENCE.md	32	-0.0169; 11
+kit.nll.seeds	11	results/t434/evalkit/REFERENCE.md	32	-0.0169; 11
+kit.crps.mean	0.9722	results/t434/evalkit/REFERENCE.md	33	0.9722
+kit.crps.res	0.0736	results/t434/evalkit/REFERENCE.md	33	0.0736
+kit.crps.eff	-0.0262	results/t434/evalkit/REFERENCE.md	33	-0.0262; 8
+kit.crps.seeds	8	results/t434/evalkit/REFERENCE.md	33	-0.0262; 8
+kit.crpso.mean	0.9561	results/t434/evalkit/REFERENCE.md	34	0.9561
+kit.crpso.res	0.0747	results/t434/evalkit/REFERENCE.md	34	0.0747
+kit.crpso.eff	-0.0217	results/t434/evalkit/REFERENCE.md	34	-0.0217; 12
+kit.crpso.seeds	12	results/t434/evalkit/REFERENCE.md	34	-0.0217; 12
+kit.scale.mean	0.0161	results/t434/evalkit/REFERENCE.md	35	0.0161
+kit.scale.res	0.0118	results/t434/evalkit/REFERENCE.md	35	0.0118
+kit.scale.eff	-0.0045	results/t434/evalkit/REFERENCE.md	35	-0.0045; 7
+kit.scale.seeds	7	results/t434/evalkit/REFERENCE.md	35	-0.0045; 7
+iter.held.sc0	+0.0004	results/t434/iter/LEADS.md	33	+0.0004 (0.0006)
+iter.held.sc1	-0.0016	results/t434/iter/LEADS.md	34	-0.0016 (0.0017)
+iter.held.nu0	+0.0001	results/t434/iter/LEADS.md	35	+0.0001 (0.0004)
+iter.held.nu1	-0.0014	results/t434/iter/LEADS.md	36	-0.0014 (0.0013)
+iter.arm.sc.s0	+0.0006	results/t434/iter/LEADS.md	64	+0.0006 (0.0170)
+iter.arm.sc.s1	+0.0124	results/t434/iter/LEADS.md	64	+0.0124 (0.0152)
+iter.arm.wide.s0	-0.0166	results/t434/iter/LEADS.md	65	-0.0166 (0.0230)
+iter.arm.wide.s1	+0.0122	results/t434/iter/LEADS.md	65	+0.0122 (0.0154)
+iter.arm.widen.s0	+0.0072	results/t434/iter/LEADS.md	66	+0.0072 (0.0148)
+iter.arm.widen.s1	+0.0170	results/t434/iter/LEADS.md	66	+0.0170 (0.0159)
+iter.arm.order.s0	+0.0277	results/t434/iter/LEADS.md	68	+0.0277 (0.0218) against three times the windows
+iter.arm.order.s1	-0.0005	results/t434/iter/LEADS.md	68	-0.0005 (0.0172)
+iter.arm.code1.s0	+0.0019	results/t434/iter/LEADS.md	69	+0.0019 (0.0338)
+iter.arm.code1.s1	+0.0446	results/t434/iter/LEADS.md	69	+0.0446 (0.0154)
+iter.arm.code01.s0	-0.0131	results/t434/iter/LEADS.md	70	-0.0131 (0.0285)
+iter.arm.code01.s1	+0.0742	results/t434/iter/LEADS.md	70	+0.0742 (0.0309)
+iter.ctx.s0	+0.0103	results/t434/iter/LEADS.md	131	+0.0103 (0.0094)
+iter.ctx.s1	+0.0030	results/t434/iter/LEADS.md	131	+0.0030 (0.0074)
+iter.den.s0	+0.0057	results/t434/iter/LEADS.md	144	+0.0057 (0.0166)
+iter.den.s1	-0.0030	results/t434/iter/LEADS.md	144	-0.0030 (0.0089)
+iter.p2.untrained.s0	-0.0091	results/t434/iter/LEADS.md	51	-0.0091 (0.0014)
+iter.p2.untrained.s1	-0.0066	results/t434/iter/LEADS.md	51	-0.0066 (0.0009)
+iter.p2.trained.s0	-0.0002	results/t434/iter/LEADS.md	148	-0.0002 (0.0003)
+iter.p2.trained.s1	-0.0001	results/t434/iter/LEADS.md	148	-0.0001 (0.0002)
+iter.res1	0.024	results/t434/iter/LEADS.md	116	0.024
+iter.res2	0.018	results/t434/iter/LEADS.md	116	0.018
+g3.gc.Ren	+0.31	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.minus_affine|Ren.mean
+g3.gcn.Ren	114	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.minus_affine|Ren.n
+g3.gc.Bernstein	-0.29	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.minus_affine|Bernstein.mean
+g3.gcn.Bernstein	81	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.minus_affine|Bernstein.n
+g3.gc.Stamatoyannopoulos	+0.03	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.minus_affine|Stamatoyannopoulos.mean
+g3.gcn.Stamatoyannopoulos	55	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.minus_affine|Stamatoyannopoulos.n
+g3.gc.Costello	+0.04	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.minus_affine|Costello.mean
+g3.gcn.Costello	28	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.minus_affine|Costello.n
+g3.gc.Snyder	+0.06	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.minus_affine|Snyder.mean
+g3.gcn.Snyder	5	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.minus_affine|Snyder.n
+g3.gcctl.Ren	+0.37	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.control_minus_mean|Ren.mean
+g3.gcctl.Bernstein	-0.39	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.control_minus_mean|Bernstein.mean
+g3.gc.diff	0.66	results/t434/next/gaze3/numbers.json	json	json confirmation.seq_r2_10kb.gc_corr.Ren_minus_Bernstein_by_cell_welch.diff
+g3.r2.track	0.477	results/t434/next/gaze3/numbers.json	json	json feature_groups_median_r2.confirmation_10kb.all_sequence.track
+g3.r2.minus_mean	0.176	results/t434/next/gaze3/numbers.json	json	json feature_groups_median_r2.confirmation_10kb.all_sequence.minus_mean
+g3.r2.minus_affine	0.117	results/t434/next/gaze3/numbers.json	json	json feature_groups_median_r2.confirmation_10kb.all_sequence.minus_affine
+g3.r2.minus_affine_ownctl	0.084	results/t434/next/gaze3/numbers.json	json	json feature_groups_median_r2.confirmation_10kb.all_sequence.minus_affine_ownctl
+g3.r2.minus_ladder	0.035	results/t434/next/gaze3/numbers.json	json	json feature_groups_median_r2.confirmation_10kb.all_sequence.minus_ladder
+g3.r2.gcmap	0.39	results/t434/next/gaze3/numbers.json	json	json feature_groups_median_r2.confirmation_10kb.gc_and_mappability.track
+g3.lm.model.island	1.86	results/t434/next/gaze3/numbers.json	json	json confirmation.level_matched.region4|model|island
+g3.lm.model.promoter_no_island	1.34	results/t434/next/gaze3/numbers.json	json	json confirmation.level_matched.region4|model|promoter_no_island
+g3.lm.model.shore	1.17	results/t434/next/gaze3/numbers.json	json	json confirmation.level_matched.region4|model|shore
+g3.lm.ladder.island	1.89	results/t434/next/gaze3/numbers.json	json	json confirmation.level_matched.region4|ladder|island
+g3.lm.ladder.promoter_no_island	1.35	results/t434/next/gaze3/numbers.json	json	json confirmation.level_matched.region4|ladder|promoter_no_island
+g3.lm.ladder.shore	1.16	results/t434/next/gaze3/numbers.json	json	json confirmation.level_matched.region4|ladder|shore
+g3.tilt.full	-0.21	results/t434/next/gaze3/numbers.json	json	json confirmation.input_thinning.gc_tilt|full|Ren_minus_Bernstein.diff
+g3.tilt.none	-0.23	results/t434/next/gaze3/numbers.json	json	json confirmation.input_thinning.gc_tilt|noinputs|Ren_minus_Bernstein.diff
+g3.tilt.noneN	+0.85	results/t434/next/gaze3/numbers.json	json	json confirmation.input_thinning.gc_tilt|noinputs_dnaN|Ren_minus_Bernstein.diff
+g3.n.rows	367	results/t434/next/gaze3/numbers.json	json	json meta.n_rows
+g3.n.cells	52	results/t434/next/gaze3/numbers.json	json	json meta.cells
+g3.mix.island	7.2	results/t434/next/gaze3/GAZE3.md	27	7.2
+g3.mix.tss	11.7	results/t434/next/gaze3/GAZE3.md	27	11.7
+g3.mix.genome	1	results/t434/next/gaze3/GAZE3.md	27	1
+g3.looks	20	results/t434/next/gaze3/GAZE3.md	17	20
+g3.tests	6,300	results/t434/next/gaze3/GAZE3.md	17	6,300
+g3.jobs	40	results/t434/next/gaze3/GAZE3.md	86	40
+g3.cpuh	38.1	results/t434/next/gaze3/GAZE3.md	86	38.1
+g3.gpuh	1.6	results/t434/next/gaze3/GAZE3.md	86	1.6
+arms.nodna.full.mse	-0.019	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.nodna.full.mse.mean
+arms.nodna.full.mseprom	+0.002	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.nodna.full.mseprom.mean
+arms.nodna.full.gwcorr	+0.0007	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.nodna.full.gwcorr.mean
+arms.nodna.thin3.mse	-0.019	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.nodna.thin3.mse.mean
+arms.nodna.thin3.mseprom	+0.003	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.nodna.thin3.mseprom.mean
+arms.nodna.thin3.gwcorr	-0.0010	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.nodna.thin3.gwcorr.mean
+arms.seqtracks.full.mse	+0.035	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.seqtracks.full.mse.mean
+arms.seqtracks.full.mseprom	+0.038	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.seqtracks.full.mseprom.mean
+arms.seqtracks.full.gwcorr	-0.0019	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.seqtracks.full.gwcorr.mean
+arms.seqtracks.thin3.mse	+0.040	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.seqtracks.thin3.mse.mean
+arms.seqtracks.thin3.mseprom	+0.057	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.seqtracks.thin3.mseprom.mean
+arms.seqtracks.thin3.gwcorr	-0.0043	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.seqtracks.thin3.gwcorr.mean
+arms.droplab.full.mse	+0.068	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplab.full.mse.mean
+arms.droplab.full.mseprom	+0.086	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplab.full.mseprom.mean
+arms.droplab.full.gwcorr	-0.0004	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplab.full.gwcorr.mean
+arms.droplab.thin3.mse	+0.066	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplab.thin3.mse.mean
+arms.droplab.thin3.mseprom	+0.081	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplab.thin3.mseprom.mean
+arms.droplab.thin3.gwcorr	-0.0016	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplab.thin3.gwcorr.mean
+arms.droplabgroup.full.mse	+0.197	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplabgroup.full.mse.mean
+arms.droplabgroup.full.mseprom	+0.273	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplabgroup.full.mseprom.mean
+arms.droplabgroup.full.gwcorr	-0.0088	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplabgroup.full.gwcorr.mean
+arms.droplabgroup.thin3.mse	+0.164	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplabgroup.thin3.mse.mean
+arms.droplabgroup.thin3.mseprom	+0.206	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplabgroup.thin3.mseprom.mean
+arms.droplabgroup.thin3.gwcorr	-0.0138	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.droplabgroup.thin3.gwcorr.mean
+arms.gcscalar.full.mse	+0.078	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.gcscalar.full.mse.mean
+arms.gcscalar.full.mseprom	+0.081	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.gcscalar.full.mseprom.mean
+arms.gcscalar.full.gwcorr	+0.0000	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.gcscalar.full.gwcorr.mean
+arms.gcscalar.thin3.mse	+0.072	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.gcscalar.thin3.mse.mean
+arms.gcscalar.thin3.mseprom	+0.075	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.gcscalar.thin3.mseprom.mean
+arms.gcscalar.thin3.gwcorr	-0.0007	results/t434/next/gaze4_rna/level/parta_numbers.json	json	json arms.gcscalar.thin3.gwcorr.mean
+arms.tilt.nodna	+0.17	results/t434/next/gaze3/arms_numbers.json	json	json mechanism.nodna.thin3.diff_minus_plain
+arms.tilt.droplabgroup	+0.26	results/t434/next/gaze3/arms_numbers.json	json	json mechanism.droplabgroup.thin3.diff_minus_plain
+arms.params.plain	993,615	results/t434/next/gaze3/ARMS.md	17	993,615
+arms.params.nodna	746,763	results/t434/next/gaze3/ARMS.md	17	746,763
+arms.jobs	36	results/t434/next/gaze3/ARMS.md	124	36
+arms.gpus	4	results/t434/next/gaze3/ARMS.md	124	4
+lvl.res.gw	0.0045	results/t434/next/gaze4_rna/LEVEL_ARMS.md	81	0.0045
+lvl.res.mse	0.050	results/t434/next/gaze4_rna/LEVEL_ARMS.md	81	0.050
+dif.yard.gw	+0.0182	results/t434/diffusion/SUMMARY.tsv	4	+0.0182 (0.0034)
+dif.yard.mse	-0.1364	results/t434/diffusion/SUMMARY.tsv	4	-0.1364 (0.0351)
+dif.yard.nll	-0.0159	results/t434/diffusion/SUMMARY.tsv	4	-0.0159 (0.0134)
+dif.thin1.gw	-0.0049	results/t434/diffusion/SUMMARY.tsv	5	-0.0049 (0.0039)
+dif.thin1.mse	+0.0568	results/t434/diffusion/SUMMARY.tsv	5	+0.0568 (0.0288)
+dif.thin1.nll	+0.0230	results/t434/diffusion/SUMMARY.tsv	5	+0.0230 (0.0141)
+dif.thin1.passes	1	results/t434/diffusion/EXPLORE.md	52	1
+dif.mask1.gw	-0.0004	results/t434/diffusion/SUMMARY.tsv	6	-0.0004 (0.0023)
+dif.mask1.mse	+0.0691	results/t434/diffusion/SUMMARY.tsv	6	+0.0691 (0.0309)
+dif.mask1.nll	+0.0082	results/t434/diffusion/SUMMARY.tsv	6	+0.0082 (0.0044)
+dif.mask1.passes	1	results/t434/diffusion/EXPLORE.md	53	1
+dif.gauss1.gw	+0.0045	results/t434/diffusion/SUMMARY.tsv	7	+0.0045 (0.0045)
+dif.gauss1.mse	+0.1008	results/t434/diffusion/SUMMARY.tsv	7	+0.1008 (0.0404)
+dif.gauss1.nll	-0.0024	results/t434/diffusion/SUMMARY.tsv	7	-0.0024 (0.0087)
+dif.gauss1.passes	1	results/t434/diffusion/EXPLORE.md	54	1
+dif.maskS4.gw	-0.0011	results/t434/diffusion/SUMMARY.tsv	11	-0.0011 (0.0022)
+dif.maskS4.mse	+0.0766	results/t434/diffusion/SUMMARY.tsv	11	+0.0766 (0.0316)
+dif.maskS4.nll	+0.0127	results/t434/diffusion/SUMMARY.tsv	11	+0.0127 (0.0053)
+dif.maskS4.passes	16	results/t434/diffusion/EXPLORE.md	57	16
+dif.gaussS4.gw	-0.0123	results/t434/diffusion/SUMMARY.tsv	13	-0.0123 (0.0059)
+dif.gaussS4.mse	+0.3428	results/t434/diffusion/SUMMARY.tsv	13	+0.3428 (0.0754)
+dif.gaussS4.nll	+0.1088	results/t434/diffusion/SUMMARY.tsv	13	+0.1088 (0.0170)
+dif.gaussS4.passes	20	results/t434/diffusion/EXPLORE.md	59	20
+dif.thinS4.gw	-0.0330	results/t434/diffusion/SUMMARY.tsv	9	-0.0330 (0.0074)
+dif.thinS4.mse	+0.4434	results/t434/diffusion/SUMMARY.tsv	9	+0.4434 (0.0882)
+dif.thinS4.nll	+0.4786	results/t434/diffusion/SUMMARY.tsv	9	+0.4786 (0.1703)
+dif.thinS4.passes	36	results/t434/diffusion/EXPLORE.md	55	36
+dif.thinS1.gw	-0.0831	results/t434/diffusion/SUMMARY.tsv	8	-0.0831 (0.0102)
+dif.thinS1.mse	+0.6883	results/t434/diffusion/SUMMARY.tsv	8	+0.6883 (0.1031)
+dif.thinS1.nll	+1.4616	results/t434/diffusion/SUMMARY.tsv	8	+1.4616 (0.4330)
+dif.thinS1.passes	9	results/t434/diffusion/EXPLORE.md	56	9
+dif.res.gw	0.0073	results/t434/diffusion/EXPLORE.md	64	0.0073
+dif.res.mse	0.080	results/t434/diffusion/EXPLORE.md	64	0.080
+dif.hours	4.5	results/t434/diffusion/EXPLORE.md	101	4.5
+jepa.rank.none	1.1 to 1.7	results/t434/jepa/EXPLORE.md	198	1.1 to 1.7 of 100 channels
+jepa.rank.a1	69.5 to 73.1	results/t434/jepa/EXPLORE.md	199	69.5, 70.3, 73.1 of 100 channels
+jepa.rank.a2	77.5 to 79.4	results/t434/jepa/EXPLORE.md	200	77.9, 77.5, 79.4 of 100 channels
+jepa.rank.a3	78.3 to 79.4	results/t434/jepa/EXPLORE.md	201	79.4, 78.3, 78.4 of 100 channels
+jepa.rank.b16	1.1 to 2.7	results/t434/jepa/EXPLORE.md	202	2.1, 1.1, 2.7 of 16 channels
+jepa.rank.b32	1.1 to 2.0	results/t434/jepa/EXPLORE.md	203	1.1, 2.0, 2.0 of 32 channels
+jepa.rank.c	1.9 to 2.3	results/t434/jepa/EXPLORE.md	204	2.1, 2.3, 1.9 of 100 channels
+jepa.aux.hid.gwfull	+0.0050	results/t434/jepa/EXPLORE.md	234	+0.0050 (0.0025)
+jepa.aux.cell.gwfull	+0.0083	results/t434/jepa/EXPLORE.md	234	+0.0083 (0.0033)
+jepa.yard.gwfull	+0.0190	results/t434/jepa/EXPLORE.md	234	+0.0190 (0.0037)
+jepa.aux.hid.gwthin	+0.0005	results/t434/jepa/EXPLORE.md	235	+0.0005 (0.0023)
+jepa.aux.cell.gwthin	+0.0047	results/t434/jepa/EXPLORE.md	235	+0.0047 (0.0031)
+jepa.yard.gwthin	+0.0145	results/t434/jepa/EXPLORE.md	235	+0.0145 (0.0053)
+jepa.aux.hid.msefull	-0.036	results/t434/jepa/EXPLORE.md	236	-0.036 (0.015)
+jepa.aux.cell.msefull	-0.029	results/t434/jepa/EXPLORE.md	236	-0.029 (0.021)
+jepa.yard.msefull	-0.160	results/t434/jepa/EXPLORE.md	236	-0.160 (0.041)
+jepa.aux.hid.nllfull	-0.0002	results/t434/jepa/EXPLORE.md	239	-0.0002 (0.0057)
+jepa.aux.cell.nllfull	+0.0618	results/t434/jepa/EXPLORE.md	239	+0.0618 (0.0623)
+jepa.yard.nllfull	-0.0152	results/t434/jepa/EXPLORE.md	239	-0.0152 (0.0126)
+jepa.pre.ft.gwfull	-0.0322	results/t434/jepa/EXPLORE.md	226	-0.0322 (0.0047)
+jepa.pre.ft.gwthin	-0.0260	results/t434/jepa/EXPLORE.md	226	-0.0260 (0.0055)
+jepa.pre.fz.gwfull	-0.0710	results/t434/jepa/EXPLORE.md	227	-0.0710 (0.0171)
+jepa.pre.fz.gwthin	-0.0894	results/t434/jepa/EXPLORE.md	227	-0.0894 (0.0155)
+jepa.acc.nll	-0.530	results/t434/jepa/EXPLORE.md	256	-0.530 (0.154)
+jepa.acc.better	14	results/t434/jepa/EXPLORE.md	256	14 of 16
+jepa.acc.n	16	results/t434/jepa/EXPLORE.md	256	14 of 16
+jepa.res.full	0.0051	results/t434/jepa/EXPLORE.md	245	0.0051
+jepa.res.thin	0.0065	results/t434/jepa/EXPLORE.md	245	0.0065
+jepa.compute	1.052	results/t434/jepa/EXPLORE.md	230	1.052
+ll.crps3.gw	+0.0175	results/t434/latent_loss/EXPLORE.md	113	+0.0175 (0.0037)
+ll.crps3.gwthin	+0.0174	results/t434/latent_loss/EXPLORE.md	113	+0.0174 (0.0034)
+ll.crps3.mse	-0.082	results/t434/latent_loss/EXPLORE.md	113	-0.082 (0.044)
+ll.crps3.nll	+0.0068	results/t434/latent_loss/EXPLORE.md	113	+0.0068 (0.0042)
+ll.crps3.crps	-0.0108	results/t434/latent_loss/EXPLORE.md	113	-0.0108 (0.0090)
+ll.crps3.crpso	-0.0122	results/t434/latent_loss/EXPLORE.md	113	-0.0122 (0.0101)
+ll.crps3.scale	+0.0014	results/t434/latent_loss/EXPLORE.md	113	+0.0014 (0.0025)
+ll.crps3.cov90	+0.0002	results/t434/latent_loss/EXPLORE.md	113	+0.0002 (0.0011)
+ll.crps3.cov50	+0.0005	results/t434/latent_loss/EXPLORE.md	113	+0.0005 (0.0017)
+ll.crps1.gw	+0.0105	results/t434/latent_loss/EXPLORE.md	114	+0.0105 (0.0029)
+ll.crps1.gwthin	+0.0116	results/t434/latent_loss/EXPLORE.md	114	+0.0116 (0.0028)
+ll.crps1.mse	-0.038	results/t434/latent_loss/EXPLORE.md	114	-0.038 (0.031)
+ll.crps1.nll	+0.0036	results/t434/latent_loss/EXPLORE.md	114	+0.0036 (0.0026)
+ll.crps1.crps	+0.0011	results/t434/latent_loss/EXPLORE.md	114	+0.0011 (0.0032)
+ll.crps1.crpso	+0.0028	results/t434/latent_loss/EXPLORE.md	114	+0.0028 (0.0035)
+ll.crps1.scale	-0.0017	results/t434/latent_loss/EXPLORE.md	114	-0.0017 (0.0018)
+ll.crps1.cov90	-0.0015	results/t434/latent_loss/EXPLORE.md	114	-0.0015 (0.0009)
+ll.crps1.cov50	-0.0004	results/t434/latent_loss/EXPLORE.md	114	-0.0004 (0.0012)
+ll.shared.gw	+0.0132	results/t434/latent_loss/EXPLORE.md	115	+0.0132 (0.0045)
+ll.shared.gwthin	+0.0126	results/t434/latent_loss/EXPLORE.md	115	+0.0126 (0.0037)
+ll.shared.mse	-0.035	results/t434/latent_loss/EXPLORE.md	115	-0.035 (0.033)
+ll.shared.nll	+0.0443	results/t434/latent_loss/EXPLORE.md	115	+0.0443 (0.0328)
+ll.shared.crps	+0.0093	results/t434/latent_loss/EXPLORE.md	115	+0.0093 (0.0090)
+ll.shared.crpso	+0.0097	results/t434/latent_loss/EXPLORE.md	115	+0.0097 (0.0060)
+ll.shared.scale	-0.0004	results/t434/latent_loss/EXPLORE.md	115	-0.0004 (0.0058)
+ll.shared.cov90	+0.0005	results/t434/latent_loss/EXPLORE.md	115	+0.0005 (0.0028)
+ll.shared.cov50	+0.0088	results/t434/latent_loss/EXPLORE.md	115	+0.0088 (0.0039)
+ll.thin.gw	+0.0037	results/t434/latent_loss/EXPLORE.md	116	+0.0037 (0.0016)
+ll.thin.gwthin	+0.0052	results/t434/latent_loss/EXPLORE.md	116	+0.0052 (0.0015)
+ll.thin.mse	+0.004	results/t434/latent_loss/EXPLORE.md	116	+0.004 (0.017)
+ll.thin.nll	-0.0028	results/t434/latent_loss/EXPLORE.md	116	-0.0028 (0.0030)
+ll.thin.crps	-0.0048	results/t434/latent_loss/EXPLORE.md	116	-0.0048 (0.0065)
+ll.thin.crpso	-0.0059	results/t434/latent_loss/EXPLORE.md	116	-0.0059 (0.0075)
+ll.thin.scale	+0.0011	results/t434/latent_loss/EXPLORE.md	116	+0.0011 (0.0014)
+ll.thin.cov90	-0.0003	results/t434/latent_loss/EXPLORE.md	116	-0.0003 (0.0006)
+ll.thin.cov50	+0.0007	results/t434/latent_loss/EXPLORE.md	116	+0.0007 (0.0014)
+ll.corr.gw	+0.0050	results/t434/latent_loss/EXPLORE.md	127	+0.0050 (0.0046)
+ll.corr.mse	+0.011	results/t434/latent_loss/EXPLORE.md	127	+0.011 (0.020)
+ll.corr.nll	+0.0008	results/t434/latent_loss/EXPLORE.md	127	+0.0008 (0.0088)
+ll.corr.scale	-0.0021	results/t434/latent_loss/EXPLORE.md	127	-0.0021 (0.0035)
+ll.robust.gw	-0.0020	results/t434/latent_loss/EXPLORE.md	128	-0.0020 (0.0034)
+ll.robust.mse	-0.003	results/t434/latent_loss/EXPLORE.md	128	-0.003 (0.016)
+ll.robust.nll	-0.0081	results/t434/latent_loss/EXPLORE.md	128	-0.0081 (0.0082)
+ll.robust.scale	+0.0086	results/t434/latent_loss/EXPLORE.md	128	+0.0086 (0.0078)
+ll.drop.gw	-0.0005	results/t434/latent_loss/EXPLORE.md	129	-0.0005 (0.0036)
+ll.drop.mse	+0.053	results/t434/latent_loss/EXPLORE.md	129	+0.053 (0.023)
+ll.drop.nll	-0.0037	results/t434/latent_loss/EXPLORE.md	129	-0.0037 (0.0078)
+ll.drop.scale	+0.0005	results/t434/latent_loss/EXPLORE.md	129	+0.0005 (0.0025)
+ll.wd.gw	-0.0056	results/t434/latent_loss/EXPLORE.md	130	-0.0056 (0.0023)
+ll.wd.mse	+0.094	results/t434/latent_loss/EXPLORE.md	130	+0.094 (0.034)
+ll.wd.nll	-0.0169	results/t434/latent_loss/EXPLORE.md	130	-0.0169 (0.0086)
+ll.wd.scale	-0.0035	results/t434/latent_loss/EXPLORE.md	130	-0.0035 (0.0031)
+ll.vib.gw	-0.0078	results/t434/latent_loss/EXPLORE.md	131	-0.0078 (0.0030)
+ll.vib.mse	+0.089	results/t434/latent_loss/EXPLORE.md	131	+0.089 (0.029)
+ll.vib.nll	+0.0031	results/t434/latent_loss/EXPLORE.md	131	+0.0031 (0.0050)
+ll.vib.scale	+0.0023	results/t434/latent_loss/EXPLORE.md	131	+0.0023 (0.0026)
+ll.winsum.gw	-0.0299	results/t434/latent_loss/EXPLORE.md	132	-0.0299 (0.0099)
+ll.winsum.mse	+0.126	results/t434/latent_loss/EXPLORE.md	132	+0.126 (0.057)
+ll.winsum.nll	+0.095	results/t434/latent_loss/EXPLORE.md	132	+0.095 (0.018)
+ll.winsum.scale	+0.009	results/t434/latent_loss/EXPLORE.md	132	+0.009 (0.016)
+ll.level1.gw	+0.0150	results/t434/latent_loss/EXPLORE.md	133	+0.0150 (0.0068)
+ll.level1.mse	+0.266	results/t434/latent_loss/EXPLORE.md	133	+0.266 (0.077)
+ll.level1.nll	+0.139	results/t434/latent_loss/EXPLORE.md	133	+0.139 (0.025)
+ll.level1.scale	+0.330	results/t434/latent_loss/EXPLORE.md	133	+0.330 (0.080)
+ll.level01.gw	+0.0250	results/t434/latent_loss/EXPLORE.md	134	+0.0250 (0.0069)
+ll.level01.mse	+0.837	results/t434/latent_loss/EXPLORE.md	134	+0.837 (0.129)
+ll.level01.nll	+0.283	results/t434/latent_loss/EXPLORE.md	134	+0.283 (0.041)
+ll.level01.scale	+0.750	results/t434/latent_loss/EXPLORE.md	134	+0.750 (0.160)
+ll.hard.eqc.gw	+0.0104	results/t434/latent_loss/EXPLORE.md	193	+0.0104 (0.0032)
+ll.hard.eqc.seeds	6	results/t434/latent_loss/EXPLORE.md	193	6
+ll.hard.halves.gw	+0.0142	results/t434/latent_loss/EXPLORE.md	194	+0.0142 (0.0044)
+ll.hard.halves.seeds	4	results/t434/latent_loss/EXPLORE.md	194	4
+ll.hard.chr8.gw	+0.0164	results/t434/latent_loss/EXPLORE.md	196	+0.0164 (0.0036)
+ll.hard.chr8.seeds	4	results/t434/latent_loss/EXPLORE.md	196	4
+ll.hard.w128.gw	+0.0165	results/t434/latent_loss/EXPLORE.md	198	+0.0165 (0.0057)
+ll.hard.w128.seeds	3	results/t434/latent_loss/EXPLORE.md	198	3
+ll.hard.w256.gw	+0.0137	results/t434/latent_loss/EXPLORE.md	199	+0.0137 (0.0050)
+ll.hard.w256.seeds	3	results/t434/latent_loss/EXPLORE.md	199	3
+ll.r3.full.gw	+0.0118	results/t434/latent_loss/EXPLORE.md	266	+0.0118 (0.0046)
+ll.r3.full.gwthin	+0.0030	results/t434/latent_loss/EXPLORE.md	266	+0.0030 (0.0060)
+ll.r3.full.mse	+0.163	results/t434/latent_loss/EXPLORE.md	266	+0.163 (0.061)
+ll.r3.full.nll	+0.0115	results/t434/latent_loss/EXPLORE.md	266	+0.0115 (0.0044)
+ll.r3.full.crps	+0.0295	results/t434/latent_loss/EXPLORE.md	266	+0.0295 (0.0094)
+ll.r3.full.scale	-0.0017	results/t434/latent_loss/EXPLORE.md	266	-0.0017 (0.0044)
+ll.r3.full.cov90	-0.0011	results/t434/latent_loss/EXPLORE.md	266	-0.0011 (0.0008)
+ll.r3.full.cov50	-0.0055	results/t434/latent_loss/EXPLORE.md	266	-0.0055 (0.0021)
+ll.r3.fulleq.gw	+0.0081	results/t434/latent_loss/EXPLORE.md	267	+0.0081 (0.0038)
+ll.r3.fulleq.gwthin	+0.0022	results/t434/latent_loss/EXPLORE.md	267	+0.0022 (0.0047)
+ll.r3.fulleq.mse	+0.204	results/t434/latent_loss/EXPLORE.md	267	+0.204 (0.060)
+ll.r3.fulleq.nll	+0.0064	results/t434/latent_loss/EXPLORE.md	267	+0.0064 (0.0051)
+ll.r3.fulleq.crps	+0.0287	results/t434/latent_loss/EXPLORE.md	267	+0.0287 (0.0100)
+ll.r3.fulleq.scale	-0.0045	results/t434/latent_loss/EXPLORE.md	267	-0.0045 (0.0063)
+ll.r3.fulleq.cov90	+0.0010	results/t434/latent_loss/EXPLORE.md	267	+0.0010 (0.0011)
+ll.r3.fulleq.cov50	-0.0023	results/t434/latent_loss/EXPLORE.md	267	-0.0023 (0.0022)
+ll.r3.whole.gw	+0.0076	results/t434/latent_loss/EXPLORE.md	268	+0.0076 (0.0043)
+ll.r3.whole.gwthin	-0.0018	results/t434/latent_loss/EXPLORE.md	268	-0.0018 (0.0059)
+ll.r3.whole.mse	+0.170	results/t434/latent_loss/EXPLORE.md	268	+0.170 (0.057)
+ll.r3.whole.nll	+0.0110	results/t434/latent_loss/EXPLORE.md	268	+0.0110 (0.0043)
+ll.r3.whole.crps	+0.0303	results/t434/latent_loss/EXPLORE.md	268	+0.0303 (0.0104)
+ll.r3.whole.scale	0.0000	results/t434/latent_loss/EXPLORE.md	268	0.0000 (0.0038)
+ll.r3.wholeeq.gw	+0.0044	results/t434/latent_loss/EXPLORE.md	269	+0.0044 (0.0036)
+ll.r3.wholeeq.gwthin	-0.0022	results/t434/latent_loss/EXPLORE.md	269	-0.0022 (0.0047)
+ll.r3.wholeeq.mse	+0.206	results/t434/latent_loss/EXPLORE.md	269	+0.206 (0.056)
+ll.r3.wholeeq.nll	+0.0062	results/t434/latent_loss/EXPLORE.md	269	+0.0062 (0.0052)
+ll.r3.wholeeq.crps	+0.0304	results/t434/latent_loss/EXPLORE.md	269	+0.0304 (0.0112)
+ll.r3.wholeeq.scale	-0.0016	results/t434/latent_loss/EXPLORE.md	269	-0.0016 (0.0053)
+ll.r3.mask.gw	-0.0032	results/t434/latent_loss/EXPLORE.md	272	-0.0032 (0.0029)
+ll.r3.mask.gwthin	-0.0082	results/t434/latent_loss/EXPLORE.md	272	-0.0082 (0.0035)
+ll.r3.mask.mse	+0.022	results/t434/latent_loss/EXPLORE.md	272	+0.022 (0.030)
+ll.r3.mask.nll	+0.0105	results/t434/latent_loss/EXPLORE.md	272	+0.0105 (0.0069)
+ll.r3.mask.crps	+0.0120	results/t434/latent_loss/EXPLORE.md	272	+0.0120 (0.0072)
+ll.r3.mask.scale	-0.0036	results/t434/latent_loss/EXPLORE.md	272	-0.0036 (0.0026)
+ll.r3.mask.cov90	-0.0010	results/t434/latent_loss/EXPLORE.md	272	-0.0010 (0.0016)
+ll.r3.mask.cov50	-0.0022	results/t434/latent_loss/EXPLORE.md	272	-0.0022 (0.0024)
+ll.r3.plain.crps	0.951	results/t434/latent_loss/EXPLORE.md	276	0.951
+ll.r3.plain.crpso	0.932	results/t434/latent_loss/EXPLORE.md	276	0.932
+ll.r3.plain.scale	0.019	results/t434/latent_loss/EXPLORE.md	276	0.019
+ll.r3.seeds	3	results/t434/latent_loss/EXPLORE.md	261	3
+ll.cost.pct	21	results/t434/latent_loss/EXPLORE.md	148	21
+ll.cost.r3	18.9	results/t434/latent_loss/EXPLORE.md	301	18.9
+ll.arms	18	results/t434/latent_loss/EXPLORE.md	173	18
+ll.over.s2	-0.098	results/t434/latent_loss/EXPLORE.md	152	-0.098
+ll.over.s6	+0.004	results/t434/latent_loss/EXPLORE.md	152	+0.004
+ll.res6.gw	0.0047	results/t434/latent_loss/EXPLORE.md	108	0.0047
+ll.res6.mse	0.051	results/t434/latent_loss/EXPLORE.md	108	0.051
+ll.res6.nll	0.022	results/t434/latent_loss/EXPLORE.md	108	0.022
+ll.r3.better.gw	31	results/t434/latent_loss/EXPLORE.md	282	31
+ll.r3.better.n	45	results/t434/latent_loss/EXPLORE.md	282	45
+mask.mix.imp	49.1	results/t434/masking/EXPLORE.md	45	49.1
+mask.mix.cor	25.0	results/t434/masking/EXPLORE.md	45	25.0
+mask.mix.same	25.8	results/t434/masking/EXPLORE.md	45	25.8
+mask.le3.train	0.39	results/t434/masking/EXPLORE.md	53	0.39
+mask.le3.val	0.13	results/t434/masking/EXPLORE.md	53	0.13 (6 of 45)
+mask.le3.blind	0.84	results/t434/masking/EXPLORE.md	53	0.84 (43 of 51)
+mask.median.train	5	results/t434/masking/EXPLORE.md	52	0 / 2 / 5 / 8 / 24
+mask.median.val	11	results/t434/masking/EXPLORE.md	52	2 / 6 / 11 / 18 / 25
+mask.median.blind	1	results/t434/masking/EXPLORE.md	52	1 / 1 / 1 / 2 / 11
+mask.r1.pos.gw	+0.0115	results/t434/masking/EXPLORE.md	156	+0.0115 (0.0032; 0.0035)
+mask.r1.pos.gwthin	+0.0074	results/t434/masking/EXPLORE.md	156	+0.0074 (0.0021; 0.0027)
+mask.r1.chunk.gw6	+0.0056	results/t434/masking/EXPLORE.md	158	+0.0056 (0.0027; 0.0036)
+mask.r1.chunk.gw2	+0.0145	results/t434/masking/EXPLORE.md	158	+0.0145
+mask.r1.split.den	-0.2904	results/t434/masking/EXPLORE.md	157	-0.2904 (0.0333)
+mask.h.pilot.full	+0.0132	results/t434/masking/pairs_r2.tsv	2	pos:plain	gwcorr_full	6	6	0.5679	0.5811	+0.0132	0.0033	0.0039	40	45
+mask.h.pilot.n	6	results/t434/masking/pairs_r2.tsv	2	pos:plain	gwcorr_full	6	6	0.5679	0.5811	+0.0132	0.0033	0.0039	40	45
+mask.h.pilot.thin3	+0.0096	results/t434/masking/pairs_r2.tsv	8	pos:plain	gwcorr_thin3	6	6	0.5540	0.5635	+0.0096	0.0022	0.0031	36	45
+mask.h.halves.full	+0.0052	results/t434/masking/pairs_r2.tsv	18	posH:plainH	gwcorr_full	6	6	0.5786	0.5838	+0.0052	0.0022	0.0028	29	45
+mask.h.halves.n	6	results/t434/masking/pairs_r2.tsv	18	posH:plainH	gwcorr_full	6	6	0.5786	0.5838	+0.0052	0.0022	0.0028	29	45
+mask.h.halves.thin3	-0.0005	results/t434/masking/pairs_r2.tsv	24	posH:plainH	gwcorr_thin3	6	6	0.5660	0.5655	-0.0005	0.0016	0.0029	19	45
+mask.h.w2.full	+0.0073	results/t434/masking/pairs_r2.tsv	66	pos2x:plain2x	gwcorr_full	3	3	0.5905	0.5978	+0.0073	0.0035	0.0035	27	45
+mask.h.w2.n	3	results/t434/masking/pairs_r2.tsv	66	pos2x:plain2x	gwcorr_full	3	3	0.5905	0.5978	+0.0073	0.0035	0.0035	27	45
+mask.h.w2.thin3	+0.0025	results/t434/masking/pairs_r2.tsv	72	pos2x:plain2x	gwcorr_thin3	3	3	0.5733	0.5757	+0.0025	0.0033	0.0045	22	45
+mask.h.w4.full	+0.0123	results/t434/masking/pairs_r2.tsv	82	pos4x:plain4x	gwcorr_full	3	3	0.5949	0.6071	+0.0123	0.0040	0.0036	29	45
+mask.h.w4.n	3	results/t434/masking/pairs_r2.tsv	82	pos4x:plain4x	gwcorr_full	3	3	0.5949	0.6071	+0.0123	0.0040	0.0036	29	45
+mask.h.w4.thin3	+0.0123	results/t434/masking/pairs_r2.tsv	88	pos4x:plain4x	gwcorr_thin3	3	3	0.5703	0.5826	+0.0123	0.0051	0.0053	32	45
+mask.h.chr8.full	+0.0086	results/t434/masking/pairs_r2.tsv	50	posc8:plainc8	gwcorr_full	6	6	0.5662	0.5748	+0.0086	0.0026	0.0032	34	45
+mask.h.chr8.n	6	results/t434/masking/pairs_r2.tsv	50	posc8:plainc8	gwcorr_full	6	6	0.5662	0.5748	+0.0086	0.0026	0.0032	34	45
+mask.h.chr8.thin3	+0.0028	results/t434/masking/pairs_r2.tsv	56	posc8:plainc8	gwcorr_thin3	6	6	0.5530	0.5558	+0.0028	0.0029	0.0016	29	45
+mask.h.whole.full	+0.0130	results/t434/masking/pairs_r2.tsv	98	pos:plain:kit_whole:kit_whole	gwcorr_full	6	6	0.5671	0.5801	+0.0130	0.0032	0.0039	39	45
+mask.h.whole.n	6	results/t434/masking/pairs_r2.tsv	98	pos:plain:kit_whole:kit_whole	gwcorr_full	6	6	0.5671	0.5801	+0.0130	0.0032	0.0039	39	45
+mask.h.whole.thin3	+0.0092	results/t434/masking/pairs_r2.tsv	104	pos:plain:kit_whole:kit_whole	gwcorr_thin3	6	6	0.5486	0.5578	+0.0092	0.0021	0.0032	35	45
+mask.halves.gw	+0.0090	results/t434/masking/EXPLORE.md	336	+0.0090
+mask.halves.gwthin	+0.0099	results/t434/masking/EXPLORE.md	336	+0.0099
+mask.den.before	1.417	results/t434/masking/EXPLORE.md	363	1.417
+mask.den.after	0.983	results/t434/masking/EXPLORE.md	363	0.983
+mask.arms	21	results/t434/masking/EXPLORE.md	232	21
+mask.hours1	7	results/t434/masking/EXPLORE.md	232	7
+mask.gpuh2	25.4	results/t434/masking/EXPLORE.md	372	25.4
+mask.res6	0.0047	results/t434/masking/EXPLORE.md	250	0.0047
+g4.c1.d	+0.043	results/t434/next/gaze4_rna/GAZE4.md	26	+0.043
+g4.c1.dlo	0.011	results/t434/next/gaze4_rna/GAZE4.md	26	0.011
+g4.c1.dhi	0.076	results/t434/next/gaze4_rna/GAZE4.md	26	0.076
+g4.c1.d4	0.000	results/t434/next/gaze4_rna/GAZE4.md	26	0.000
+g4.c1.c	+0.035	results/t434/next/gaze4_rna/GAZE4.md	26	+0.035
+g4.c1.clo	0.013	results/t434/next/gaze4_rna/GAZE4.md	26	0.013
+g4.c1.chi	0.049	results/t434/next/gaze4_rna/GAZE4.md	26	0.049
+g4.c1.c4	0.000	results/t434/next/gaze4_rna/GAZE4.md	26	0.000
+g4.c2.d	47	results/t434/next/gaze4_rna/GAZE4.md	27	47
+g4.c2.dlo	41	results/t434/next/gaze4_rna/GAZE4.md	27	41
+g4.c2.dhi	59	results/t434/next/gaze4_rna/GAZE4.md	27	59
+g4.c2.c	52	results/t434/next/gaze4_rna/GAZE4.md	27	52
+g4.c2.clo	42	results/t434/next/gaze4_rna/GAZE4.md	27	42
+g4.c2.chi	61	results/t434/next/gaze4_rna/GAZE4.md	27	61
+g4.c3.din	0.343	results/t434/next/gaze4_rna/GAZE4.md	28	0.343
+g4.c3.dbt	0.020	results/t434/next/gaze4_rna/GAZE4.md	28	0.020
+g4.c3.cin	0.371	results/t434/next/gaze4_rna/GAZE4.md	28	0.371
+g4.c3.cbt	0.008	results/t434/next/gaze4_rna/GAZE4.md	28	0.008
+g4.c3.assays	7	results/t434/next/gaze4_rna/GAZE4.md	28	7
+g4.c3.nassays	8	results/t434/next/gaze4_rna/GAZE4.md	28	8
+g4.c4.rank	0.94	results/t434/next/gaze4_rna/GAZE4.md	29	0.94
+g4.c4.rankc	0.94	results/t434/next/gaze4_rna/GAZE4.md	29	0.94
+g4.c5.gap	+0.014	results/t434/next/gaze4_rna/GAZE4.md	30	+0.014
+g4.c5.lo	-0.017	results/t434/next/gaze4_rna/GAZE4.md	30	-0.017
+g4.c5.hi	0.036	results/t434/next/gaze4_rna/GAZE4.md	30	0.036
+g4.match	40	results/t434/next/gaze4_rna/GAZE4.md	16	40
+g4.cells	51	results/t434/next/gaze4_rna/GAZE4.md	16	51
+g4.looks	13	results/t434/next/gaze4_rna/GAZE4.md	52	13
+g4.tests	2,700	results/t434/next/gaze4_rna/GAZE4.md	52	2,700
+g4.jobs	58	results/t434/next/gaze4_rna/GAZE4.md	86	58
+g4.cpuh	19.9	results/t434/next/gaze4_rna/GAZE4.md	86	19.9
+lvl.out.fair.full.gw	-0.0014	results/t434/next/gaze4_rna/LEVEL_ARMS.md	109	-0.0014 (0.0069)
+lvl.out.fair.full.mse	+0.035	results/t434/next/gaze4_rna/LEVEL_ARMS.md	109	+0.035 (0.062)
+lvl.out.fair.full.prom	+0.076	results/t434/next/gaze4_rna/LEVEL_ARMS.md	109	+0.076 (0.073)
+lvl.out.fair.thin.gw	-0.0005	results/t434/next/gaze4_rna/LEVEL_ARMS.md	110	-0.0005 (0.0072)
+lvl.out.fair.thin.mse	+0.011	results/t434/next/gaze4_rna/LEVEL_ARMS.md	110	+0.011 (0.053)
+lvl.out.fair.thin.prom	+0.033	results/t434/next/gaze4_rna/LEVEL_ARMS.md	110	+0.033 (0.066)
+lvl.out.oracle.full.gw	+0.0001	results/t434/next/gaze4_rna/LEVEL_ARMS.md	111	+0.0001 (0.0069)
+lvl.out.oracle.full.mse	+0.012	results/t434/next/gaze4_rna/LEVEL_ARMS.md	111	+0.012 (0.064)
+lvl.out.oracle.full.prom	+0.047	results/t434/next/gaze4_rna/LEVEL_ARMS.md	111	+0.047 (0.065)
+lvl.out.unknown.full.gw	-0.0021	results/t434/next/gaze4_rna/LEVEL_ARMS.md	113	-0.0021 (0.0069)
+lvl.out.unknown.full.mse	+0.056	results/t434/next/gaze4_rna/LEVEL_ARMS.md	113	+0.056 (0.074)
+lvl.out.unknown.full.prom	+0.107	results/t434/next/gaze4_rna/LEVEL_ARMS.md	113	+0.107 (0.076)*
+lvl.both.fair.full.gw	-0.0087	results/t434/next/gaze4_rna/LEVEL_ARMS.md	115	-0.0087 (0.0071)*
+lvl.both.fair.full.mse	+0.061	results/t434/next/gaze4_rna/LEVEL_ARMS.md	115	+0.061 (0.093)
+lvl.both.fair.full.prom	+0.110	results/t434/next/gaze4_rna/LEVEL_ARMS.md	115	+0.110 (0.097)*
+lvl.both.fair.thin.gw	-0.0039	results/t434/next/gaze4_rna/LEVEL_ARMS.md	116	-0.0039 (0.0080)
+lvl.both.fair.thin.mse	+0.029	results/t434/next/gaze4_rna/LEVEL_ARMS.md	116	+0.029 (0.129)
+lvl.both.fair.thin.prom	+0.039	results/t434/next/gaze4_rna/LEVEL_ARMS.md	116	+0.039 (0.143)
+lvl.within.prom	-0.030	results/t434/next/gaze4_rna/LEVEL_ARMS.md	126	-0.030 (0.025)
+lvl.r	0.569	results/t434/next/gaze4_rna/LEVEL_ARMS.md	29	0.569
+lvl.resB.gw	0.0079	results/t434/next/gaze4_rna/LEVEL_ARMS.md	105	0.0079
+lvl.resB.mse	0.086	results/t434/next/gaze4_rna/LEVEL_ARMS.md	105	0.086
+lvl.resB.prom	0.107	results/t434/next/gaze4_rna/LEVEL_ARMS.md	105	0.107
+dna.probe.n.full	-0.0096	results/t434/dna_encoder/INVESTIGATION.md	115	-0.0096 (0.0057)
+dna.probe.n.thin	-0.0108	results/t434/dna_encoder/INVESTIGATION.md	115	-0.0108 (0.0072)
+dna.probe.n.none	-0.0283	results/t434/dna_encoder/INVESTIGATION.md	115	-0.0283 (0.0071)
+dna.probe.s12.full	-0.0001	results/t434/dna_encoder/INVESTIGATION.md	116	-0.0001
+dna.probe.s12.thin	-0.0002	results/t434/dna_encoder/INVESTIGATION.md	116	-0.0002
+dna.probe.s12.none	-0.0002	results/t434/dna_encoder/INVESTIGATION.md	116	-0.0002
+dna.probe.s1.full	-0.0004	results/t434/dna_encoder/INVESTIGATION.md	118	-0.0004 (0.0001)
+dna.probe.s1.thin	-0.0009	results/t434/dna_encoder/INVESTIGATION.md	118	-0.0009 (0.0002)
+dna.probe.s1.none	-0.0011	results/t434/dna_encoder/INVESTIGATION.md	118	-0.0011 (0.0002)
+dna.probe.s4.full	-0.0042	results/t434/dna_encoder/INVESTIGATION.md	119	-0.0042 (0.0010)
+dna.probe.s4.thin	-0.0095	results/t434/dna_encoder/INVESTIGATION.md	119	-0.0095 (0.0020)
+dna.probe.s4.none	-0.0128	results/t434/dna_encoder/INVESTIGATION.md	119	-0.0128 (0.0025)
+dna.probe.s40.full	-0.0134	results/t434/dna_encoder/INVESTIGATION.md	120	-0.0134 (0.0035)
+dna.probe.s40.thin	-0.0302	results/t434/dna_encoder/INVESTIGATION.md	120	-0.0302 (0.0059)
+dna.probe.s40.none	-0.0425	results/t434/dna_encoder/INVESTIGATION.md	120	-0.0425 (0.0075)
+dna.probe.shuf.full	-0.0099	results/t434/dna_encoder/INVESTIGATION.md	121	-0.0099 (0.0032)
+dna.probe.shuf.thin	-0.0225	results/t434/dna_encoder/INVESTIGATION.md	121	-0.0225 (0.0051)
+dna.probe.shuf.none	-0.0346	results/t434/dna_encoder/INVESTIGATION.md	121	-0.0346 (0.0066)
+dna.probe.other.full	-0.0182	results/t434/dna_encoder/INVESTIGATION.md	122	-0.0182 (0.0051)
+dna.probe.other.thin	-0.0409	results/t434/dna_encoder/INVESTIGATION.md	122	-0.0409 (0.0080)
+dna.probe.other.none	-0.0611	results/t434/dna_encoder/INVESTIGATION.md	122	-0.0611 (0.0104)
+dna.cap.gc	0.205	results/t434/dna_encoder/INVESTIGATION.md	142	0.205
+dna.cap.ridge	0.282	results/t434/dna_encoder/INVESTIGATION.md	143	0.282
+dna.cap.path	0.376	results/t434/dna_encoder/INVESTIGATION.md	145	0.376
+dna.cap.staged	0.379	results/t434/dna_encoder/INVESTIGATION.md	147	0.379
+dna.cap.large	0.438	results/t434/dna_encoder/INVESTIGATION.md	151	0.438
+dna.align.bases	409,600	results/t434/dna_encoder/INVESTIGATION.md	106	409,600
+dna.eq.pilot.full	-0.0020	results/t434/dna_encoder/INVESTIGATION.md	169	-0.0020 (0.0068)
+dna.eq.pilot.thin	+0.0024	results/t434/dna_encoder/INVESTIGATION.md	169	+0.0024 (0.0055)
+dna.eq.pilot.mse	-0.013	results/t434/dna_encoder/INVESTIGATION.md	169	-0.013 (0.077)
+dna.eq.pilot.seeds	6	results/t434/dna_encoder/INVESTIGATION.md	169	6
+dna.eq.six.full	-0.0011	results/t434/dna_encoder/INVESTIGATION.md	170	-0.0011 (0.0102)
+dna.eq.six.thin	+0.0039	results/t434/dna_encoder/INVESTIGATION.md	170	+0.0039 (0.0083)
+dna.eq.six.mse	+0.022	results/t434/dna_encoder/INVESTIGATION.md	170	+0.022 (0.083)
+dna.eq.six.seeds	6	results/t434/dna_encoder/INVESTIGATION.md	170	6
+dna.eq.noavgP.full	+0.0058	results/t434/dna_encoder/INVESTIGATION.md	172	+0.0058 (0.0195)
+dna.eq.noavgP.thin	+0.0226	results/t434/dna_encoder/INVESTIGATION.md	172	+0.0226 (0.0230)*
+dna.eq.noavgP.mse	+0.008	results/t434/dna_encoder/INVESTIGATION.md	172	+0.008 (0.049)
+dna.eq.noavgP.seeds	3	results/t434/dna_encoder/INVESTIGATION.md	172	3
+dna.eq.bigP.full	-0.0007	results/t434/dna_encoder/INVESTIGATION.md	188	**-0.0007 (0.0047)**
+dna.eq.bigP.thin	+0.0023	results/t434/dna_encoder/INVESTIGATION.md	188	**+0.0023 (0.0042)**
+dna.eq.bigP.mse	-0.017	results/t434/dna_encoder/INVESTIGATION.md	188	**-0.017 (0.052)**
+dna.eq.bigP.seeds	12	results/t434/dna_encoder/INVESTIGATION.md	188	12
+dna.eq.full.full	-0.0022	results/t434/dna_encoder/INVESTIGATION.md	322	**-0.0022 (0.0038)**
+dna.eq.full.thin	-0.0004	results/t434/dna_encoder/INVESTIGATION.md	322	**-0.0004 (0.0051)**
+dna.eq.full.mse	-0.014	results/t434/dna_encoder/INVESTIGATION.md	322	**-0.014 (0.044)**
+dna.eq.full.seeds	12	results/t434/dna_encoder/INVESTIGATION.md	322	12
+dna.eq.bigF.full	+0.0015	results/t434/dna_encoder/INVESTIGATION.md	323	+0.0015 (0.0055)
+dna.eq.bigF.thin	+0.0008	results/t434/dna_encoder/INVESTIGATION.md	323	+0.0008 (0.0060)
+dna.eq.bigF.mse	-0.032	results/t434/dna_encoder/INVESTIGATION.md	323	-0.032 (0.053)
+dna.eq.bigF.seeds	6	results/t434/dna_encoder/INVESTIGATION.md	323	6
+dna.eq.noavgF.full	+0.0205	results/t434/dna_encoder/INVESTIGATION.md	324	**+0.0205 (0.0146)***
+dna.eq.noavgF.thin	+0.0459	results/t434/dna_encoder/INVESTIGATION.md	324	**+0.0459 (0.0243)***
+dna.eq.noavgF.mse	-0.052	results/t434/dna_encoder/INVESTIGATION.md	324	-0.052 (0.043)*
+dna.eq.noavgF.seeds	6	results/t434/dna_encoder/INVESTIGATION.md	324	6
+rc.pilot.full	-0.087	results/t434/dna_encoder/INVESTIGATION.md	297	**-0.087 (0.079)**
+rc.pilot.thin	-0.099	results/t434/dna_encoder/INVESTIGATION.md	297	**-0.099 (0.077)**
+rc.full.dna.full	+0.011	results/t434/dna_encoder/INVESTIGATION.md	386	**+0.011 (0.054)**
+rc.full.dna.thin	+0.015	results/t434/dna_encoder/INVESTIGATION.md	386	**+0.015 (0.043)**
+rc.full.nodna.full	-0.006	results/t434/dna_encoder/INVESTIGATION.md	386	**-0.006 (0.049)**
+rc.full.nodna.thin	-0.010	results/t434/dna_encoder/INVESTIGATION.md	386	**-0.010 (0.042)**
+dna.pair.wall	0.8	results/t434/dna_encoder/INVESTIGATION.md	309	0.8
+dna.pair.gpuh	1.6	results/t434/dna_encoder/INVESTIGATION.md	309	1.6
+dna.gpuh	24.6	results/t434/dna_encoder/INVESTIGATION.md	408	24.6
+dna.return	20	results/t434/dna_encoder/INVESTIGATION.md	332	20
+dna.lvl.recipe	0.566	results/t434/dna_encoder/INVESTIGATION.md	332	0.566
+dna.lvl.noavgdna	0.388	results/t434/dna_encoder/INVESTIGATION.md	332	0.388
+dna.lvl.noavg	0.342	results/t434/dna_encoder/INVESTIGATION.md	332	0.342
+dna.res6.full	0.0044	results/t434/dna_encoder/INVESTIGATION.md	279	0.0044
+dna.res6.thin	0.0055	results/t434/dna_encoder/INVESTIGATION.md	279	0.0055
+dna.res6.mse	0.052	results/t434/dna_encoder/INVESTIGATION.md	279	0.052
+dna.recipe.windows	160,000	results/t434/dna_encoder/INVESTIGATION.md	264	160,000
+dna.params.path	119,377	results/t434/dna_encoder/INVESTIGATION.md	341	119,377
+dna.params.all	993,615	results/t434/dna_encoder/INVESTIGATION.md	341	993,615
+dna.comparisons	14	results/t434/dna_encoder/INVESTIGATION.md	250	14

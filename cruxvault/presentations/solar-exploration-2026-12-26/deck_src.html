@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="prezit-arc" content="paper">
+<title>A day of parallel exploration on miniCANDI</title>
+
+<!--
+  PAPER ARC: motivation -> method -> results -> discussion.
+  build    python build_deck.py  ->  index.html, DECK.md and numbers_trace.tsv beside this file
+  numbers  every measured number comes from DATA, which build_deck.py reads from the record
+           files under results/t434/. None is typed here. Two macros are expanded by the build:
+             a DATA key in double braces (with |vse: the value with its standard error)
+             a literal that holds a digit in double square brackets (a chromosome name, a percent)
+  notes    every slide carries speaker notes (press n).
+-->
+<script type="application/json" id="deck-sources">__SOURCES__</script>
+
+<style>
+  :root{
+    --paper:#faf9f7; --ink:#1a1a1a; --muted:#77736c; --faint:#a6a29a; --hair:#e6e3dd; --accent:#b5462e;
+    /* one colour per role, the same in every chart, legend and scoreboard */
+    --pilot:#3f7d7a;   /* a pilot result */
+    --full:#b5462e;    /* a full-recipe result, or the arm that failed */
+    --yard:#c08a2b;    /* the yardstick, or the second condition */
+    --know:#4a6fa5;    /* knowledge gained */
+    --mute:#8d8f98;    /* reference rows */
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow:hidden}
+  #progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;transition:width .5s ease;z-index:50}
+  #deck{position:fixed;inset:0}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+    padding:4.5vh 8vw 8.5vh;opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s ease}
+  .slide.active{opacity:1;visibility:visible;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+  .wrap{width:100%;max-width:1160px;margin:0 auto}
+
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px}
+  .kicker .sec{display:inline-block;background:var(--accent);color:#fff;padding:3px 9px;border-radius:4px;margin-right:12px;letter-spacing:.14em}
+  h1{font-family:var(--serif);font-weight:400;line-height:1.12;font-size:clamp(30px,4.2vw,54px);letter-spacing:-.01em}
+  h2{font-weight:600;line-height:1.16;font-size:clamp(21px,2.45vw,32px);letter-spacing:-.015em;margin-bottom:14px}
+  .lead{font-family:var(--serif);font-weight:400;line-height:1.32;font-size:clamp(20px,2.5vw,32px);letter-spacing:-.005em}
+  .sub{color:var(--muted);font-size:clamp(15px,1.5vw,19px);line-height:1.5;margin-top:22px;max-width:70ch}
+  .note{color:var(--muted);font-size:clamp(12.5px,1.1vw,14.5px);line-height:1.45;margin-top:12px}
+  ul.pts{list-style:none;margin-top:10px;max-width:none}
+  ul.pts li{position:relative;padding-left:24px;margin:7px 0;font-size:clamp(14px,1.38vw,18px);line-height:1.42;color:#333}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  ul.pts li b{color:var(--ink);font-weight:600}
+  [data-k],[data-src]{font-variant-numeric:tabular-nums;font-weight:600}
+  .lead [data-src],h1 [data-src],h2 [data-src],.kicker [data-src]{font-weight:inherit}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+  .cards.two{grid-template-columns:1fr 1fr}
+  .card{border:1px solid var(--hair);border-top:3px solid var(--c,var(--accent));background:#fff;border-radius:8px;padding:14px 18px}
+  .card .rl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--accent));font-weight:700;margin-bottom:8px}
+  .card p{font-size:clamp(13.5px,1.3vw,16.5px);line-height:1.45;color:#333}
+
+  .chartbox{margin:4px 0}
+  .fig{display:flex;justify-content:center}
+  .fig svg{width:100%;height:auto;max-height:50vh;display:block}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panels.ab{grid-template-columns:700fr 580fr}
+  .panels>div{padding:0 12px}
+  .panels .fig svg{max-height:46vh}
+  .panels>div+div{border-left:1px solid var(--hair)}
+  .legend{display:flex;gap:22px;flex-wrap:wrap;margin-top:6px;justify-content:center;font-size:14px;color:var(--muted)}
+  .legend .item{display:flex;align-items:center;gap:8px}
+  .legend .sw{width:14px;height:14px;border-radius:3px;flex:none}
+
+  /* SVG text is in viewBox units and is scaled down with the figure: sized for a projector */
+  .axlbl{font:500 17px var(--sans);fill:#3a3a3a}
+  .ptitle{font:600 19px var(--sans);fill:#1a1a1a}
+  .tick{font:400 14px var(--sans);fill:#8a8a8a}
+  .val{font:600 15px var(--sans);font-variant-numeric:tabular-nums}
+  .cap{font:400 14px var(--sans);fill:#8a8a8a}
+  .grid{stroke:#ececea;stroke-width:1}
+  .zero{stroke:#aaa;stroke-width:1.6;stroke-dasharray:5 4}
+  .ref{stroke:#1a1a1a;stroke-width:1.4;stroke-dasharray:3 4}
+  .band{fill:#ebe7df}
+
+  /* scoreboard and records: tables rendered from DATA */
+  .board{margin-top:2px}
+  .brow{display:grid;grid-template-columns:210px 290px 1fr;gap:14px;align-items:center;padding:4.5px 0;border-bottom:1px solid var(--hair);
+    font-size:clamp(12px,1.08vw,14px);line-height:1.3}
+  .bpill{color:#fff;border-radius:4px;padding:3px 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;text-align:center}
+  .bname{font-weight:600;color:var(--ink)}
+  .btxt{color:#444}
+  .btxt b{font-variant-numeric:tabular-nums;color:var(--ink)}
+  .rrow{display:grid;grid-template-columns:330px 250px 1fr;gap:14px;padding:5px 0;border-bottom:1px solid var(--hair);font-size:clamp(12px,1.05vw,14px);line-height:1.3}
+  .rrow code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:#333}
+  .rrow.head{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600}
+
+  .foot{position:fixed;bottom:20px;left:8vw;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .count{position:fixed;bottom:20px;right:8vw;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .nav{position:fixed;bottom:16px;right:calc(8vw + 64px);display:flex;gap:6px}
+  .nav button{border:1px solid var(--hair);background:#fff;color:var(--muted);width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1}
+  .nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .hint{margin-top:34px;font-size:12px;color:var(--faint)}
+  kbd{font-family:var(--sans);border:1px solid var(--hair);border-bottom-width:2px;border-radius:4px;padding:1px 6px;font-size:11px;color:var(--muted);background:#fff}
+
+  aside.notes{display:none}
+  body.shownotes .slide.active aside.notes{display:block;position:fixed;left:7vw;right:7vw;bottom:58px;max-height:52vh;overflow:auto;
+    background:#fff;border:1px solid var(--hair);border-left:4px solid var(--accent);border-radius:10px;padding:16px 22px;font-size:16.5px;
+    line-height:1.55;color:#333;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  aside.notes::before{content:"Speaker notes · n to close";display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;margin-bottom:8px}
+  aside.notes p{margin:0 0 6px}
+  @media print{
+    body{overflow:visible}
+    #progress,.nav,.count,.hint{display:none}
+    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;height:100vh;transition:none}
+    aside.notes{display:block;margin-top:18px;border-top:1px solid #bbb;padding-top:10px;font-size:12.5px;line-height:1.5;color:#333}
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+  <!-- 1 · TITLE
+       job      the session and its result in one headline
+       source   DATA.board (the count of lines of work)
+       numbers  the count of lines, from DATA
+       cut      the nav hint -->
+  <section class="slide active">
+    <div class="wrap">
+      <div class="kicker">miniCANDI · exploration on the Solar cluster · lab report</div>
+      <h1>A day of parallel exploration: <span id="nLines"></span> lines of work, and no change that beat the plain model at the full recipe</h1>
+      <p class="sub">This deck reports every line that the session tried, with its numbers, and says for each line whether it is a lead, a null result, or knowledge that changes a later decision.</p>
+      <p class="hint">Navigate with <kbd>&rarr;</kbd> <kbd>&larr;</kbd> or <kbd>space</kbd> &nbsp;·&nbsp; <kbd>n</kbd> shows the speaker notes</p>
+      <aside class="notes"><p>All numbers are exploration numbers on validation targets of one chromosome. They are not positions on a leaderboard. The build reads each number from the record file of its line of work.</p></aside>
+    </div>
+  </section>
+
+  <!-- 2 · MOTIVATION · why the session ran
+       job      why we explored, and what the session covered
+       source   the session decision log (context only; no number)
+       numbers  none
+       cut      the third card -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Motivation</span>why the session ran</div>
+      <h2>The two main clusters were not reachable, so the Solar cluster ran cheap tests of open ideas</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--pilot)"><div class="rl">Changes to the objective</div><p>Self-conditioning and iterative imputation. A diffusion variant. A JEPA variant. Regularization of the latent. Terms in the loss. The masking protocol.</p></div>
+        <div class="card" style="--c:var(--yard)"><div class="rl">Changes to the inputs</div><p>The DNA encoder. Reverse-complement augmentation. The lab covariate. A covariate for the enrichment level of an experiment.</p></div>
+        <div class="card" style="--c:var(--know)"><div class="rl">Looks at the data</div><p>Two gazes. A gaze is a fast statistical survey of a dataset that returns conjectures. One gaze used sequence and annotations. One gaze used RNA-seq.</p></div>
+      </div>
+      <p class="note">miniCANDI is the small proxy of CANDI. It predicts read counts per [[25 bp]] bin with a negative binomial distribution (a count distribution with its own variance parameter).</p>
+      <aside class="notes"><p>Each card is one family of ideas. Every idea ran first on a small pilot model, because one pilot training takes minutes. The question for each idea was the same: does it beat the plain model by more than the measurement can resolve?</p></aside>
+    </div>
+  </section>
+
+  <!-- 3 · MOTIVATION · the question
+       job      define what counts as a lead before any result is shown
+       source   results/t434/evalkit/REFERENCE.md (the yardstick row)
+       numbers  the yardstick effect and the kit resolution, from DATA
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Motivation</span>the question</div>
+      <p class="lead">Which of these ideas is a lead? A lead beats the plain model by more than twice its standard error, at equal compute, and it still does so at the full training recipe.</p>
+      <ul class="pts">
+        <li>The yardstick is the plain model with twice the training windows. It gains <span class="em">{{kit.gwcorr.eff}}</span> in genome-wide Pearson correlation.</li>
+        <li>The resolution of the scoring kit is <span class="em">{{kit.gwcorr.res}}</span> for one training against one. Resolution is twice the paired standard error between two trainings that differ only by seed.</li>
+      </ul>
+      <aside class="notes"><p>The bar was written before each run. A gain smaller than the resolution is not a result. A gain on the pilot is a reason to test at the full recipe, and it is not yet a reason to change the recipe.</p></aside>
+    </div>
+  </section>
+
+  <!-- 4 · METHOD · pilot and full recipe
+       job      the two test stages and the fairness rules
+       source   evalkit/REFERENCE.md, next/gaze3/ARMS.md, dna_encoder/INVESTIGATION.md
+       numbers  design constants, from DATA
+       cut      the note -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>two test stages</div>
+      <h2>Every idea ran on a fast pilot first; only a pilot lead went to the full recipe</h2>
+      <div class="cards two">
+        <div class="card" style="--c:var(--pilot)"><div class="rl">Stage one: the pilot</div><p>A model of {{arms.params.plain}} parameters. Training on {{kit.windows}} windows of one chromosome ([[chr1]]). Scoring on {{kit.regions}} fixed regions of [[chr21]], on {{kit.targets}} validation targets. A screen uses two seeds. A confirmation uses six seeds.</p></div>
+        <div class="card" style="--c:var(--full)"><div class="rl">Stage two: the full recipe</div><p>The same model with the recipe of the real training: {{dna.recipe.windows}} windows from every training chromosome. Scoring on the same regions and on the whole of [[chr21]]. One pair of six seeds costs {{dna.pair.gpuh}} GPU-hours when the data is staged in node memory.</p></div>
+      </div>
+      <p class="note">Fairness rules: training reads only the training data of the ENCODE Imputation Challenge and the reference sequence. RNA-seq is used for analysis only. No blind track is read.</p>
+      <aside class="notes"><p>The pilot is a proxy. The session measured how well the proxy agrees with the full recipe, and that result is on the lesson slide near the end.</p></aside>
+    </div>
+  </section>
+
+  <!-- 5 · METHOD · the scoring kit
+       job      what the kit can resolve, per measure
+       source   evalkit/REFERENCE.md, table for full inputs
+       numbers  yardstick effect and resolution per measure, from DATA
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Method</span>the shared scoring kit</div>
+      <h2>One training per side resolves the yardstick only on correlation and squared error</h2>
+      <div class="chartbox fig" id="figKit" data-w="1160" data-lg="330" data-rv="352" data-pitch="34"></div>
+      <ul class="pts">
+        <li>The other measures need {{kit.scale.seeds}} to {{kit.gwspear.seeds}} seeds per side to show the same effect, so every lead was confirmed with six seeds.</li>
+        <li>CRPS (continuous ranked probability score: error of the whole predicted distribution) is always shown with its two parts: the oracle-scaled part, and the scale error.</li>
+      </ul>
+      <aside class="notes"><p>Every line of work used this one kit, so the numbers of different lines are comparable. The oracle-scaled part of CRPS is the score after a perfect rescale of the prediction. The scale error is the rest. On the plain pilot the mean CRPS is the sum of the two parts.</p></aside>
+    </div>
+  </section>
+
+  <!-- 6 · RESULTS · overview
+       job      the whole session on one slide: each line and its reading
+       claim    no line produced a change that beat the plain model at the full recipe
+       source   DATA.board (texts name DATA keys; readings follow each record's verdict)
+       numbers  one or two per line, from DATA
+       cut      nothing; this is the map of the results section -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>overview</div>
+      <h2>No line beat the plain model at the full recipe; three pilot leads failed there</h2>
+      <div class="board" id="figBoard"></div>
+      <aside class="notes"><p>A bracket after a difference is one standard error. A value after the plus-minus sign is twice the larger standard error, as its record wrote it. The next slides take the lines one at a time, in this order.</p></aside>
+    </div>
+  </section>
+
+  <!-- 7 · RESULTS · (a) self-conditioning and iterative imputation
+       job      one claim, one figure, the negatives kept
+       claim    no variant that reads its own draft beat the plain model at equal compute
+       source   iter/LEADS.md sections 3.1, 4 and round 2
+       numbers  DATA iter.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(a) self-conditioning and iterative imputation</div>
+      <h2>A model that reads its own first draft did not beat the plain model at equal compute</h2>
+      <div class="chartbox fig" id="figIter" data-w="1160" data-lg="400" data-pitch="29"></div>
+      <ul class="pts">
+        <li>Self-conditioning (the model reads its own first prediction as an input) changed the likelihood at the second pass by {{iter.held.sc0|vse}} and {{iter.held.sc1|vse}} in the held jobs.</li>
+        <li>The resolution here is {{iter.res1}} for one checkpoint against one. Only two rows clear it, and both are worse than the plain model.</li>
+      </ul>
+      <aside class="notes"><p>The figure shows four families of variants and two later probes, each with two seeds. The measure is the negative log-likelihood, so a point to the left of zero is better. A second pass helped denoising only for a model that was never trained on denoising. That gain went to zero after training on denoising.</p></aside>
+    </div>
+  </section>
+
+  <!-- 8 · RESULTS · (b) gaze of sequence and annotations, part one
+       job      two conjectures, each with its confirmation number
+       claim    conjecture: the two largest labs differ in GC response, and sequence is redundant once same-cell tracks are known
+       source   next/gaze3/numbers.json (confirmation chromosomes)
+       numbers  DATA g3.gc.*, g3.r2.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(b) gaze of sequence and annotations</div>
+      <h2>Conjectures: the two largest labs respond to GC content in opposite directions, and sequence adds little once same-cell tracks are known</h2>
+      <div class="chartbox panels"><div class="fig" id="figGC" data-w="640" data-lg="215" data-rv="150"></div><div class="fig" id="figR2" data-w="640" data-lg="250" data-rv="90"></div></div>
+      <ul class="pts">
+        <li>GC content is the share of G and C bases in a bin. The lab difference is {{g3.gc.diff}} over cell types, and the control tracks of each lab show the same sign.</li>
+        <li>Sequence features explain {{g3.r2.track}} of a track, and {{g3.r2.minus_ladder}} of the part that a linear model of same-cell tracks leaves.</li>
+      </ul>
+      <aside class="notes"><p>These are conjectures from a gaze, confirmed on two chromosomes that the discovery step did not read. The ridge regression in panel b is a linear regression with a penalty on large weights. The cross-cell average is the mean of the same assay over the other cell types.</p></aside>
+    </div>
+  </section>
+
+  <!-- 9 · RESULTS · (c) gaze of sequence and annotations, part two
+       job      two more conjectures; one of them warns against a tempting reading
+       claim    conjecture: the excess error at CpG islands is not a weakness of the decoder, and the DNA input removes a lab-specific GC error
+       source   next/gaze3/numbers.json (level_matched, input_thinning), GAZE3.md conjecture table
+       numbers  DATA g3.lm.*, g3.tilt.*, g3.mix.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(c) gaze of sequence and annotations</div>
+      <h2>Conjectures: CpG islands are hard for every model, and the DNA input removes a GC error that differs by lab</h2>
+      <div class="chartbox panels"><div class="fig" id="figIsland" data-w="640" data-lg="285" data-rv="155"></div><div class="fig" id="figTilt" data-w="640" data-lg="290" data-rv="130"></div></div>
+      <ul class="pts">
+        <li>A CpG island is a CG-rich region, often at a promoter. The pilot model and a linear baseline carry the same excess error there, so an error map at promoters is not evidence against the decoder.</li>
+        <li>The best mix of other tracks differs by place: a mix fitted per place lowers the error by {{g3.mix.island}}% inside islands and by about {{g3.mix.genome}}% genome-wide.</li>
+      </ul>
+      <aside class="notes"><p>Panel a compares bins at equal signal level. A ratio of one would mean no excess error. Panel b shows the difference between the targets of the two largest labs in how the error of the model tilts with GC content. With the DNA input the tilt difference is near zero. Without it the difference appears.</p></aside>
+    </div>
+  </section>
+
+  <!-- 10 · RESULTS · (d) arms derived from the first gaze
+       job      the conjectures tested as trained arms; no lead; one useful number
+       claim    no arm beat the plain model; the lab covariate that the model already has is worth keeping
+       source   next/gaze4_rna/level/parta_numbers.json (six seeds per arm), LEVEL_ARMS.md
+       numbers  DATA arms.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(d) arms derived from that gaze</div>
+      <h2>No arm from the gaze beat the plain model, and removing the lab covariate made it worse</h2>
+      <div class="chartbox fig" id="figArms" data-w="1160" data-lg="470" data-pitch="31"></div>
+      <ul class="pts">
+        <li>The plain model already reads the lab as a covariate (a recorded property of the experiment). Without it, squared error at promoters rises by {{arms.droplab.full.mseprom|vse}} in log units.</li>
+        <li>Without lab, platform and donor, promoter squared error rises by {{arms.droplabgroup.full.mseprom|vse}}. A GC-response level in place of the lab does not recover the loss.</li>
+      </ul>
+      <aside class="notes"><p>Each arm removes or replaces one input of the plain model. A point to the right of zero means that the arm is worse. The model without the DNA encoder is level with the plain model on this measure, which the DNA slides examine further. The gray band is the resolution of the kit at six seeds.</p></aside>
+    </div>
+  </section>
+
+  <!-- 11 · RESULTS · (e) diffusion
+       job      one claim, two panels, the cost stated
+       claim    three diffusion forms: one pass ties the plain model on correlation and loses on squared error; samplers are worse and cost more passes
+       source   diffusion/SUMMARY.tsv (full inputs), diffusion/EXPLORE.md verdict table
+       numbers  DATA dif.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(e) diffusion variant</div>
+      <h2>Three diffusion forms: one pass ties the plain model on correlation, and multi-pass sampling is worse</h2>
+      <div class="chartbox panels ab"><div class="fig" id="figDifGw" data-w="700" data-lg="330" data-rv="150" data-pitch="31"></div><div class="fig" id="figDifMse" data-w="580" data-rv="150" data-pitch="31"></div></div>
+      <ul class="pts">
+        <li>Diffusion training teaches a model to undo noise that was added in steps. The noise was count thinning, bin masking, or Gaussian noise.</li>
+        <li>A sampler needs {{dif.maskS4.passes}} to {{dif.thinS4.passes}} model passes per prediction. The search stopped after about {{dif.hours}} hours.</li>
+      </ul>
+      <aside class="notes"><p>Each arm has two seeds against seven plain seeds. The gray band is the resolution of that comparison. The amber row is the yardstick: the plain model with twice the training windows. No diffusion row reaches it on either measure, and every row is worse on squared error.</p></aside>
+    </div>
+  </section>
+
+  <!-- 12 · RESULTS · (f) JEPA
+       job      the collapse and its repair, then the downstream value
+       claim    the latent collapsed; one remedy repaired it; the auxiliary gain is under half the yardstick, and pretraining lost
+       source   jepa/EXPLORE.md rounds 3, 5, 6
+       numbers  DATA jepa.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(f) JEPA variant</div>
+      <h2>The JEPA latent collapsed; one remedy repaired it, and the gain that remains is marginal</h2>
+      <div class="chartbox panels"><div class="fig" id="figRank" data-w="640" data-lg="270" data-rv="175" data-pitch="34"></div><div class="fig" id="figJepa" data-w="640" data-lg="300" data-rv="150" data-pitch="40"></div></div>
+      <ul class="pts">
+        <li>JEPA (joint-embedding predictive architecture) predicts a latent of the hidden data, not the counts. Effective rank is the number of latent directions that carry variance.</li>
+        <li>As an auxiliary loss it gained {{jepa.aux.hid.gwfull|vse}} to {{jepa.aux.cell.gwfull|vse}} at {{jepa.compute}} times the compute. As pretraining it lost {{jepa.pre.ft.gwfull|abs}}.</li>
+      </ul>
+      <aside class="notes"><p>In panel a, only the penalty on the variance and covariance of the latent kept the rank above the bar. Smaller targets and a coarser target did not. In panel b the gray band is the resolution of the kit. The auxiliary gain with the full-cell target clears it, and it is less than half of the yardstick.</p></aside>
+    </div>
+  </section>
+
+  <!-- 13 · RESULTS · (g) latent regularization and the loss screen
+       job      the screen that produced the CRPS lead, with its nulls
+       claim    regularizing the latent gave nothing; two changes to the loss raised correlation, and each paid for it on another measure
+       source   latent_loss/EXPLORE.md sections 7.1 and 7.2
+       numbers  DATA ll.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(g) latent regularization and the loss</div>
+      <h2>Regularizing the latent gave nothing; a CRPS term in the loss was the one clean pilot lead</h2>
+      <div class="chartbox panels ab"><div class="fig" id="figLLgw" data-w="700" data-lg="290" data-rv="150" data-pitch="31"></div><div class="fig" id="figLLnll" data-w="580" data-rv="150" data-pitch="31"></div></div>
+      <ul class="pts">
+        <li>The CRPS term at the larger weight gained {{ll.crps3.gw|vse}} in correlation with six seeds, for {{ll.cost.pct}}% more training time.</li>
+        <li>A window scale latent raised correlation and broke calibration: its scale error rose by {{ll.level1.scale|vse}}.</li>
+      </ul>
+      <aside class="notes"><p>The upper four rows have six seeds, and the lower rows have two. The gray band is the resolution at six seeds. A variational bottleneck is a noisy narrow latent with a penalty on information. It had no active channel at the end of training. The red row reads the target through its latent, which is why the likelihood and the calibration fail.</p></aside>
+    </div>
+  </section>
+
+  <!-- 14 · RESULTS · (h) the CRPS term, test by test
+       job      the lead followed through every harder test
+       claim    the correlation gain of the CRPS term survived four pilot tests and shrank below its bar at the full recipe
+       source   latent_loss/EXPLORE.md sections 7.1, R2.2 and R3.2
+       numbers  DATA ll.crps3.*, ll.hard.*, ll.r3.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(h) the CRPS term, test by test</div>
+      <h2>The CRPS lead passed every pilot test, then shrank below its bar at the full recipe</h2>
+      <div class="chartbox fig" id="figCrps" data-w="1160" data-lg="430" data-pitch="32"></div>
+      <ul class="pts">
+        <li>Pilot: {{ll.crps3.gw|vse}}. Full recipe on the whole of [[chr21]] at equal compute: {{ll.r3.wholeeq.gw|vse}}, with {{ll.r3.seeds}} seeds per arm.</li>
+        <li>Pseudo-replicate halves are the two tracks made by a random split of the reads of one experiment. The lead held with them in training, on a second chromosome, and with more data.</li>
+      </ul>
+      <aside class="notes"><p>Teal rows are pilot tests. Red rows are the full recipe. Each line is twice the standard error on each side. The last row is the fair one: the whole chromosome, and a plain model that got the same compute. Its line crosses zero.</p></aside>
+    </div>
+  </section>
+
+  <!-- 15 · RESULTS · (i) the CRPS term at the full recipe, other measures
+       job      pilot number and full-recipe number side by side
+       claim    at the full recipe the CRPS term made squared error, likelihood and CRPS itself worse
+       source   latent_loss/EXPLORE.md sections 7.1 and R3.2
+       numbers  DATA ll.crps3.*, ll.r3.full.*, ll.r3.plain.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(i) the CRPS term at the full recipe</div>
+      <h2>At the full recipe the CRPS term made squared error, likelihood and CRPS itself worse</h2>
+      <div class="chartbox fig" id="figCrpsCost" data-w="1160"></div>
+      <div class="legend"><span class="item"><span class="sw" style="background:var(--pilot)"></span>pilot, six seeds</span><span class="item"><span class="sw" style="background:var(--full)"></span>full recipe, three seeds</span></div>
+      <ul class="pts">
+        <li>The plain model at the full recipe has a CRPS of {{ll.r3.plain.crps}}: {{ll.r3.plain.crpso}} oracle-scaled, and {{ll.r3.plain.scale}} scale error.</li>
+        <li>The CRPS term changed CRPS by {{ll.r3.full.crps|vse}} and the scale error by {{ll.r3.full.scale|vse}}, so the loss is in the oracle-scaled part. The term was not adopted.</li>
+      </ul>
+      <aside class="notes"><p>In each panel the upper point is the pilot and the lower point is the full recipe. For the first three measures, lower is better. On the pilot the term was neutral or better on these measures. At the full recipe it is worse on all of them, by more than twice the standard error.</p></aside>
+    </div>
+  </section>
+
+  <!-- 16 · RESULTS · (j) the masking protocol, measured
+       job      facts about the current protocol that motivate the masking arms
+       claim    training hides whole tracks, and the validation targets see more same-cell assays than the blind targets will
+       source   masking/EXPLORE.md section 2
+       numbers  DATA mask.mix.*, mask.le3.*, mask.median.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(j) the masking protocol, measured</div>
+      <h2>The blind targets will see far fewer same-cell assays than the validation targets do</h2>
+      <div class="chartbox panels"><div class="fig" id="figMaskMix" data-w="640" data-lg="265" data-rv="90" data-pitch="52"></div><div class="fig" id="figMaskIn" data-w="640" data-lg="230" data-rv="90" data-pitch="52"></div></div>
+      <ul class="pts">
+        <li>The median number of visible assays per target is {{mask.median.train}} in training, {{mask.median.val}} in validation, and {{mask.median.blind}} for the blind targets.</li>
+        <li>This is the reason why every arm is also scored with thinned inputs: only three same-cell assays stay visible.</li>
+      </ul>
+      <aside class="notes"><p>Panel a shows what the current masking asks of the model in training. Panel b shows the gap between validation and the blind set. The blind figure comes from the metadata of the challenge. No blind track was read.</p></aside>
+    </div>
+  </section>
+
+  <!-- 17 · RESULTS · (k) whole-position mask, test by test
+       job      the second pilot lead followed to the full recipe; pilot and full side by side
+       claim    hiding whole positions gained on the pilot, lost most of the gain with pseudo-replicate halves, and lost at the full recipe
+       source   masking/pairs_r2.tsv, latent_loss/EXPLORE.md section R3.2 (the mask row)
+       numbers  DATA mask.h.*, ll.r3.mask.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(k) whole-position mask, test by test</div>
+      <h2>Hiding whole positions gained on the pilot and lost at the full recipe</h2>
+      <div class="chartbox fig" id="figMask" data-w="1160" data-lg="430" data-pitch="27"></div>
+      <ul class="pts">
+        <li>The mask hides every assay at spans of [[1 kb]], so the model must predict from the sequence and the cross-cell average. Pilot: {{mask.h.pilot.full|vse}}. Full recipe: {{ll.r3.mask.gw|vse}}.</li>
+        <li>The pseudo-replicate halves alone gained {{mask.halves.gw}}, and with them the mask added only {{mask.h.halves.full|vse}}.</li>
+      </ul>
+      <aside class="notes"><p>Teal rows are full inputs on the pilot. Amber rows are thinned inputs on the pilot. Red rows are the full recipe. The gain held on the whole chromosome, with four times the windows and on a second training chromosome. It did not hold once the halves were in training, and the full recipe has the halves.</p></aside>
+    </div>
+  </section>
+
+  <!-- 18 · RESULTS · (l) gaze with RNA-seq
+       job      conjectures from the second gaze, with confirmation numbers
+       claim    conjecture: expression adds information only for a cell type with no other track, and track similarity follows expression only inside a lab
+       source   next/gaze4_rna/GAZE4.md conjecture table
+       numbers  DATA g4.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(l) gaze of the data with RNA-seq</div>
+      <h2>Conjectures: expression helps only where a cell type has no other track, and labs hide the link to expression</h2>
+      <div class="chartbox panels"><div class="fig" id="figExpr" data-w="640" data-lg="270" data-rv="185" data-pitch="46"></div><div class="fig" id="figLab" data-w="640" data-lg="255" data-rv="90" data-pitch="46"></div></div>
+      <ul class="pts">
+        <li>{{g4.match}} of the {{g4.cells}} cell types have matched RNA-seq. RNA-seq stayed analysis-only, so no arm trained on it.</li>
+        <li>A third conjecture: an oracle rescale (a rescale that uses the true track) of each promoter prediction removes {{g4.c2.c}}% of its squared error.</li>
+      </ul>
+      <aside class="notes"><p>These are conjectures from a gaze, each confirmed on chromosomes that the discovery step did not read. Panel b uses the Spearman correlation, which is the correlation of ranks. The third conjecture led to the next slide: a covariate for the enrichment level of an experiment.</p></aside>
+    </div>
+  </section>
+
+  <!-- 19 · RESULTS · (m) enrichment-level covariate
+       job      the trained test of the third conjecture; a null with its numbers
+       claim    a per-experiment enrichment-level covariate gave no gain, and even the true level is worth far less than the gaze suggested
+       source   next/gaze4_rna/LEVEL_ARMS.md part B
+       numbers  DATA lvl.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(m) enrichment-level covariate</div>
+      <h2>A covariate for the enrichment level of an experiment gave no gain</h2>
+      <div class="chartbox fig" id="figLevel" data-w="1160" data-lg="520" data-pitch="44"></div>
+      <ul class="pts">
+        <li>The fair level is predicted from the other experiments of the cell type, and it correlates with the true level at {{lvl.r}}.</li>
+        <li>Inside one trained model, the true level in place of the fair level changes promoter squared error by {{lvl.within.prom|vse}}. The gaze had suggested about half.</li>
+      </ul>
+      <aside class="notes"><p>Each row has two seeds. The value after the plus-minus sign is twice the larger standard error. Every row is to the right of zero, which is worse than the plain model, and every row is inside the gray band of the resolution or at its edge. The oracle row uses the true level and is for analysis only.</p></aside>
+    </div>
+  </section>
+
+  <!-- 20 · RESULTS · (n) the DNA encoder: wiring and capacity
+       job      rule out the two cheap explanations of a DNA input that does not help
+       claim    the DNA path is wired correctly and it does read sequence
+       source   dna_encoder/INVESTIGATION.md sections 6 and 7
+       numbers  DATA dna.probe.*, dna.cap.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(n) the DNA encoder: wiring and capacity</div>
+      <h2>The DNA path is wired correctly, and it reads sequence at a scale of about [[100 bp]]</h2>
+      <div class="chartbox panels"><div class="fig" id="figProbe" data-w="640" data-lg="230" data-rv="150" data-pitch="38"></div><div class="fig" id="figCap" data-w="640" data-lg="290" data-rv="80" data-pitch="44"></div></div>
+      <ul class="pts">
+        <li>The sequence and the bins align exactly: zero mismatches in {{dna.align.bases}} bases. A shift of a few bases changes nothing, and a shift of [[1 kb]] costs {{dna.probe.s40.none|abs}} in correlation.</li>
+        <li>Trained alone, the DNA path beats a k-mer baseline (counts of short sequence words), and a larger path does better still.</li>
+      </ul>
+      <aside class="notes"><p>Panel a perturbs the DNA input of a trained pilot model when no same-cell input is visible. The loss grows with the size of the shift, which shows that the model uses the position of the sequence. Panel b trains the DNA path with no count input to predict the cross-cell average.</p></aside>
+    </div>
+  </section>
+
+  <!-- 21 · RESULTS · (o) the DNA encoder at equal parameters
+       job      the main DNA result: neutral with the cross-cell average, useful without it
+       claim    the DNA input adds nothing when the cross-cell average is an input, at any size or recipe; it helps when the average is absent
+       source   dna_encoder/INVESTIGATION.md sections 8.1, 8.2 and 16
+       numbers  DATA dna.eq.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(o) the DNA encoder at equal parameters</div>
+      <h2>The DNA input adds nothing while the cross-cell average is an input, and it helps when the average is absent</h2>
+      <div class="chartbox fig" id="figDna" data-w="1160" data-lg="440" data-rv="200" data-pitch="34"></div>
+      <ul class="pts">
+        <li>Full recipe, {{dna.eq.full.seeds}} seeds: {{dna.eq.full.thin|vse}} with thinned inputs and {{dna.eq.full.full|vse}} with full inputs. The value after ± is twice the larger standard error.</li>
+        <li>Without the average the DNA returns about {{dna.return}}% of the thinned loss. The DNA path stays in the recipe as insurance for a target with no average.</li>
+      </ul>
+      <aside class="notes"><p>Each row compares a model with the DNA path against a model without it that has the same number of parameters. Teal rows are the pilot. Red rows are the full recipe. Amber rows have no cross-cell average input. This agrees with the first gaze: sequence is redundant once other tracks are known.</p></aside>
+    </div>
+  </section>
+
+  <!-- 22 · RESULTS · (p) reverse-complement augmentation
+       job      the third pilot lead that failed; pilot and full side by side
+       claim    reverse-complement augmentation looked like a small gain on the pilot and is zero at the full recipe
+       source   dna_encoder/INVESTIGATION.md sections 14 and 20
+       numbers  DATA rc.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Results</span>(p) reverse-complement augmentation</div>
+      <h2>Reverse-complement augmentation looked like a gain on the pilot and is zero at the full recipe</h2>
+      <div class="chartbox fig" id="figRc" data-w="1160" data-lg="440" data-rv="200" data-pitch="36"></div>
+      <ul class="pts">
+        <li>The augmentation trains also on the opposite strand, with the order of the bins flipped. Pilot: {{rc.pilot.full|vse}} in log squared error. Full recipe: {{rc.full.nodna.full|vse}}.</li>
+        <li>At the full recipe CRPS did not move either. This was the fifth lead of the DNA line that did not survive a stronger test.</li>
+      </ul>
+      <aside class="notes"><p>The value after the plus-minus sign is twice the larger standard error. The pilot rows just clear their own bar. The full-recipe rows are centered on zero with a narrower line. The gray band is the resolution of the kit at six seeds.</p></aside>
+    </div>
+  </section>
+
+  <!-- 23 · METHOD LESSON · the pilot over-reads
+       job      the one methodological result of the session
+       claim    every pilot lead fell below its own bar at the full recipe, so a pilot gain is a reason to test, not to adopt
+       source   latent_loss/EXPLORE.md, masking/pairs_r2.tsv, dna_encoder/INVESTIGATION.md
+       numbers  ratios computed at render from DATA values and their standard errors
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>what the session taught about the method</div>
+      <h2>Every pilot lead fell below its own bar at the full recipe</h2>
+      <div class="chartbox fig" id="figLesson" data-w="1160"></div>
+      <div class="legend"><span class="item"><span class="sw" style="background:var(--pilot)"></span>pilot</span><span class="item"><span class="sw" style="background:var(--full)"></span>full recipe</span></div>
+      <ul class="pts">
+        <li>A screen with two seeds over-reads as well: input thinning read {{ll.over.s2}} in log squared error with two seeds and {{ll.over.s6}} with six.</li>
+        <li>A full-recipe pair of six seeds costs {{dna.pair.gpuh}} GPU-hours with staged data, so the full recipe is now the confirmation step for every pilot lead.</li>
+      </ul>
+      <aside class="notes"><p>Each bar is a gain divided by twice its standard error. A bar above one clears its bar. All three leads cleared it on the pilot. None cleared it at the full recipe on the fair comparison. The likely reasons are the pseudo-replicate halves and the larger training set of the full recipe, which already give what these changes gave the pilot.</p></aside>
+    </div>
+  </section>
+
+  <!-- 24 · DISCUSSION · what is established, what is open, limitations
+       job      readings restated; limitations kept honest
+       source   restated from the results slides
+       numbers  none new
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>what this rules in and out</div>
+      <h2>The plain recipe stands, and the session leaves knowledge and one marginal lead</h2>
+      <div class="cards">
+        <div class="card" style="--c:var(--know)"><div class="rl">Established</div><p>The lab covariate earns its place. The DNA path is correct and is redundant with the cross-cell average. Promoter error at CpG islands is not specific to the decoder. A pilot gain must be confirmed at the full recipe.</p></div>
+        <div class="card" style="--c:var(--yard)"><div class="rl">Open</div><p>The JEPA auxiliary loss has a small pilot gain that no full-recipe run has tested. A mix of tracks that sequence gates is an untested conjecture. The value of DNA for a target with no cross-cell average needs a board that has such targets.</p></div>
+        <div class="card" style="--c:var(--mute)"><div class="rl">Limitations</div><p>One validation chromosome. One small model size for most lines. Full-recipe runs had three to twelve seeds. Gaze outputs are conjectures. Nothing here was scored on the blind set.</p></div>
+      </div>
+      <aside class="notes"><p>The discussion adds no number. Each card restates results from the earlier slides. No recipe change follows from this session, and that is itself a result: the cheap ideas were tested and the plain model held.</p></aside>
+    </div>
+  </section>
+
+  <!-- 25 · DISCUSSION · cost
+       job      what the session spent, only where a record states it
+       source   masking/EXPLORE.md, dna_encoder/INVESTIGATION.md, latent_loss/EXPLORE.md, GAZE3.md, GAZE4.md, ARMS.md
+       numbers  DATA mask.gpuh2, dna.gpuh, ll.cost.r3, dna.pair.gpuh, g3.*, g4.*
+       cut      the second bullet -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Discussion</span>what the session cost</div>
+      <h2>The stated cost is tens of GPU-hours, and staged data cut the cost of a full-recipe test</h2>
+      <div class="chartbox fig" id="figCost" data-w="1160" data-lg="430" data-rv="120" data-pitch="46"></div>
+      <ul class="pts">
+        <li>The two gazes used CPUs: {{g3.cpuh}} CPU-hours in {{g3.jobs}} jobs, and {{g4.cpuh}} CPU-hours in {{g4.jobs}} jobs.</li>
+        <li>The arms from the first gaze ran as {{arms.jobs}} jobs on {{arms.gpus}} GPUs. The records of the other lines give no GPU-hours, so the deck gives no total.</li>
+      </ul>
+      <aside class="notes"><p>The last bar is the cost of one confirmation pair at the full recipe once the data is staged in node memory. The bar above it is the same kind of run before staging, for three arms of three seeds.</p></aside>
+    </div>
+  </section>
+
+  <!-- 26 · WHERE THE RECORDS ARE
+       job      the one slide that names branches and files, so each number can be checked
+       source   DATA.records
+       numbers  none
+       cut      nothing -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="kicker"><span class="sec">Records</span>where each line is written down</div>
+      <h2>Each line has one record file on its own pushed branch</h2>
+      <div id="figRecords"></div>
+      <aside class="notes"><p>This is the only slide that names branches. The file named numbers trace in the deck folder lists every number of this deck with its file and line.</p></aside>
+    </div>
+  </section>
+
+</div>
+
+<div class="foot">miniCANDI · Solar exploration · 2026-12-26</div>
+<div class="nav"><button id="prev" aria-label="previous">&larr;</button><button id="next" aria-label="next">&rarr;</button></div>
+<div class="count"><span id="cur"></span> / <span id="tot"></span></div>
+
+<script>
+/* Every measured number comes from DATA, which build_deck.py embeds from the record files.
+   Ratios and axis ranges are computed here from those values; none is typed. */
+const DATA = __DATA__;
+const N = DATA.n, CH = DATA.charts;
+const vse = d => d.es ? (d.two ? `${d.s} ± ${d.es}` : `${d.s} (${d.es})`) : d.s;
+function fmtK(k, f){
+  const d = N[k]; if(!d) return '??';
+  if(f==='se') return d.es; if(f==='vse') return vse(d); if(f==='ci') return d.ci;
+  if(f==='abs') return d.s.replace(/^[+-]/,''); return d.s;
+}
+document.querySelectorAll('[data-k]').forEach(e => { e.textContent = fmtK(e.dataset.k, e.dataset.f); });
+document.getElementById('nLines').textContent = DATA.board.length;
+
+function niceTicks(lo, hi, n=5){
+  const raw=(hi-lo||1)/n, mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  const st=[1,2,5,10].find(m=>m*mag>=raw-1e-12)*mag, dec=Math.max(0,-Math.floor(Math.log10(st)+1e-9));
+  const a=[]; for(let t=Math.ceil(lo/st-1e-9)*st; t<=hi+st*1e-6; t+=st) a.push(Math.abs(t)<st*1e-6?0:t);
+  return {a, dec};
+}
+const tk=(t,dec,signed)=>(t===0?'':(t>0?(signed?'+':''):'−'))+Math.abs(t).toFixed(dec);
+const geom=(e,n,d)=>{const W=+e.dataset.w||d.w, pitch=+e.dataset.pitch||d.pitch, top=58;
+  return {W, pitch, top, Lg:+e.dataset.lg||d.lg, Rv:+e.dataset.rv||d.rv, pB:top+n*pitch, H:top+n*pitch+60};};
+const head=(g,c)=>`<svg viewBox="0 0 ${g.W} ${g.H}" preserveAspectRatio="xMidYMid meet"><text x="6" y="26" class="ptitle">${c.title}</text>`;
+const tail=(g,c)=>`<text x="${g.W-6}" y="${g.H-8}" text-anchor="end" class="cap">${c.cap||''}</text></svg>`;
+
+/* forest: a point per row, a line of twice the standard error on each side, the record's numbers at the right */
+function forest(c, e){
+  const n=c.rows.length, g=geom(e,n,{w:1160,pitch:36,lg:430,rv:190});
+  if(c.nolab) g.Lg=24;
+  const ds=c.rows.map(r=>N[r.k]), res=c.res?N[c.res].v:0;
+  let lo=Math.min(0,-res,...ds.map(d=>d.v-(d.h||0))), hi=Math.max(0,res,...ds.map(d=>d.v+(d.h||0)));
+  const pad=(hi-lo)*0.06; lo-=pad; hi+=pad;
+  const x1=g.W-g.Rv, xx=v=>g.Lg+(v-lo)/(hi-lo)*(x1-g.Lg), y=i=>g.top+g.pitch*(i+0.5);
+  let s=head(g,c);
+  if(res) s+=`<rect x="${xx(-res)}" y="${g.top-6}" width="${xx(res)-xx(-res)}" height="${g.pB-g.top+6}" class="band"/>`;
+  const t=niceTicks(lo,hi,g.W<800?4:6);
+  t.a.forEach(v=>{ s+=`<line x1="${xx(v)}" y1="${g.top-6}" x2="${xx(v)}" y2="${g.pB}" class="grid"/>`;
+    s+=`<text x="${xx(v)}" y="${g.pB+20}" text-anchor="middle" class="tick">${v===0?'0':tk(v,t.dec,true)}</text>`; });
+  s+=`<line x1="${xx(0)}" y1="${g.top-10}" x2="${xx(0)}" y2="${g.pB}" class="zero"/>`;
+  c.rows.forEach((r,i)=>{ const d=ds[i], h=d.h||0;
+    if(!c.nolab) s+=`<text x="${g.Lg-14}" y="${y(i)+6}" text-anchor="end" class="axlbl">${r.lab}</text>`;
+    s+=`<line x1="${xx(d.v-h)}" y1="${y(i)}" x2="${xx(d.v+h)}" y2="${y(i)}" stroke="${r.col}" stroke-width="3.2" stroke-linecap="round"/>`;
+    s+=`<circle cx="${xx(d.v)}" cy="${y(i)}" r="5.5" fill="${r.col}"/>`;
+    s+=`<text x="${x1+12}" y="${y(i)+5}" class="val" fill="${r.col}">${vse(d)}</text>`; });
+  e.innerHTML=s+tail(g,c);
+}
+
+/* bars: a level per row, with the interval the record gives; kind ivl draws a point in place of a bar */
+function bars(c, e){
+  const n=c.rows.length, g=geom(e,n,{w:640,pitch:44,lg:270,rv:170});
+  const rs=c.rows.map(r=>{ const d=N[r.k]; let lo=null, hi=null, lab=vse(d);
+    if(r.lo){ lo=N[r.lo].v; hi=N[r.hi].v; lab=`${d.s} [${N[r.lo].s}, ${N[r.hi].s}]`; }
+    else if(d.lo!=null){ lo=d.lo; hi=d.hi; lab=d.ch?`${d.s} of ${d.ch}`:`${d.s} [${d.ci}]`; }
+    else if(d.h!=null){ lo=d.v-d.h; hi=d.v+d.h; }
+    return {r,d,lo,hi,lab}; });
+  let lo=Math.min(0,...rs.map(q=>q.lo??q.d.v)), hi=Math.max(0,c.ref||0,...rs.map(q=>q.hi??q.d.v));
+  const pad=(hi-lo)*0.06; hi+=pad; if(lo<0) lo-=pad;
+  const x1=g.W-g.Rv, xx=v=>g.Lg+(v-lo)/(hi-lo)*(x1-g.Lg), y=i=>g.top+g.pitch*(i+0.5), bh=Math.min(24,g.pitch*0.56);
+  let s=head(g,c);
+  const t=niceTicks(lo,hi,4);
+  t.a.forEach(v=>{ s+=`<line x1="${xx(v)}" y1="${g.top-6}" x2="${xx(v)}" y2="${g.pB}" class="grid"/>`;
+    s+=`<text x="${xx(v)}" y="${g.pB+20}" text-anchor="middle" class="tick">${v===0?'0':tk(v,t.dec,lo<0)}</text>`; });
+  if(lo<0) s+=`<line x1="${xx(0)}" y1="${g.top-10}" x2="${xx(0)}" y2="${g.pB}" class="zero"/>`;
+  if(c.ref!=null) s+=`<line x1="${xx(c.ref)}" y1="${g.top-10}" x2="${xx(c.ref)}" y2="${g.pB}" class="ref"/>`;
+  rs.forEach((q,i)=>{ const v=q.d.v;
+    s+=`<text x="${g.Lg-12}" y="${y(i)+6}" text-anchor="end" class="axlbl">${q.r.lab}</text>`;
+    if(c.kind==='ivl') s+=`<circle cx="${xx(v)}" cy="${y(i)}" r="6" fill="${q.r.col}"/>`;
+    else s+=`<rect x="${Math.min(xx(0),xx(v))}" y="${y(i)-bh/2}" width="${Math.max(1.5,Math.abs(xx(v)-xx(0)))}" height="${bh}" fill="${q.r.col}" rx="2"/>`;
+    if(q.lo!=null) s+=`<line x1="${xx(q.lo)}" y1="${y(i)}" x2="${xx(q.hi)}" y2="${y(i)}" stroke="${c.kind==='ivl'?q.r.col:'#1a1a1a'}" stroke-width="${c.kind==='ivl'?3.2:2}" stroke-linecap="round"/>`;
+    s+=`<text x="${x1+10}" y="${y(i)+5}" class="val" fill="${q.r.col}">${q.lab}</text>`; });
+  e.innerHTML=s+tail(g,c);
+}
+
+/* ratio: |effect| / resolution per measure, computed here from the two record values */
+function ratio(c, e){
+  const n=c.rows.length, g=geom(e,n,{w:1160,pitch:34,lg:330,rv:330});
+  const rs=c.rows.map(r=>({r, a:N[r.num], b:N[r.den], v:Math.abs(N[r.num].v)/N[r.den].v}));
+  const hi=Math.max(1,...rs.map(q=>q.v))*1.08, x1=g.W-g.Rv, xx=v=>g.Lg+v/hi*(x1-g.Lg), y=i=>g.top+g.pitch*(i+0.5);
+  let s=head(g,c);
+  s+=`<line x1="${xx(1)}" y1="${g.top-10}" x2="${xx(1)}" y2="${g.pB}" class="ref"/>`;
+  s+=`<text x="${xx(1)}" y="${g.pB+20}" text-anchor="middle" class="tick">effect equal to the resolution</text>`;
+  rs.forEach((q,i)=>{
+    s+=`<text x="${g.Lg-12}" y="${y(i)+6}" text-anchor="end" class="axlbl">${q.r.lab}</text>`;
+    s+=`<rect x="${xx(0)}" y="${y(i)-10}" width="${xx(q.v)-xx(0)}" height="20" fill="${q.r.col}" rx="2"/>`;
+    s+=`<text x="${x1+10}" y="${y(i)+5}" class="val" fill="${q.r.col}">${q.v.toFixed(2)} times: effect ${q.a.s}, resolution ${q.b.s}</text>`; });
+  e.innerHTML=s+tail(g,c);
+}
+
+/* pairs: small panels, each with the pilot value above the full-recipe value, own axis per panel */
+function pairs(c, e){
+  const W=+e.dataset.w||1160, H=236, n=c.panels.length, pw=W/n;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><text x="6" y="26" class="ptitle">${c.title}</text>`;
+  c.panels.forEach((p,j)=>{ const a=N[p.a], b=N[p.b], x0=j*pw+26, x1=(j+1)*pw-26;
+    let lo=Math.min(0,a.v-a.h,b.v-b.h), hi=Math.max(0,a.v+a.h,b.v+b.h); const pad=(hi-lo)*0.1; lo-=pad; hi+=pad;
+    const xx=v=>x0+(v-lo)/(hi-lo)*(x1-x0), cx=(x0+x1)/2;
+    s+=`<text x="${cx}" y="62" text-anchor="middle" class="axlbl" style="font-weight:600">${p.lab}</text>`;
+    s+=`<line x1="${xx(0)}" y1="76" x2="${xx(0)}" y2="196" class="zero"/><text x="${xx(0)}" y="212" text-anchor="middle" class="tick">0</text>`;
+    [[a,112,'var(--pilot)'],[b,172,'var(--full)']].forEach(([d,yy,col])=>{
+      s+=`<line x1="${xx(d.v-d.h)}" y1="${yy}" x2="${xx(d.v+d.h)}" y2="${yy}" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/>`;
+      s+=`<circle cx="${xx(d.v)}" cy="${yy}" r="5.5" fill="${col}"/>`;
+      s+=`<text x="${cx}" y="${yy-14}" text-anchor="middle" class="val" fill="${col}">${vse(d)}</text>`; });
+    if(j) s+=`<line x1="${j*pw}" y1="46" x2="${j*pw}" y2="212" class="grid"/>`; });
+  e.innerHTML=s+`<text x="${W-6}" y="${H-6}" text-anchor="end" class="cap">${c.cap}</text></svg>`;
+}
+
+/* slope: each lead as gain / (twice its standard error), pilot bar above full-recipe bar */
+function slope(c, e){
+  const n=c.rows.length, g=geom(e,n,{w:1160,pitch:70,lg:360,rv:330});
+  const rs=c.rows.map(r=>({r, a:N[r.a], b:N[r.b], va:r.sign*N[r.a].v/N[r.a].h, vb:r.sign*N[r.b].v/N[r.b].h}));
+  let lo=Math.min(0,...rs.map(q=>Math.min(q.va,q.vb))), hi=Math.max(1,...rs.map(q=>Math.max(q.va,q.vb)));
+  const pad=(hi-lo)*0.06; hi+=pad; lo-=pad;
+  const x1=g.W-g.Rv, xx=v=>g.Lg+(v-lo)/(hi-lo)*(x1-g.Lg), y=i=>g.top+g.pitch*(i+0.5);
+  let s=head(g,c);
+  const t=niceTicks(lo,hi,6);
+  t.a.forEach(v=>{ s+=`<line x1="${xx(v)}" y1="${g.top-6}" x2="${xx(v)}" y2="${g.pB}" class="grid"/>`;
+    s+=`<text x="${xx(v)}" y="${g.pB+20}" text-anchor="middle" class="tick">${v===0?'0':tk(v,t.dec,false)}</text>`; });
+  s+=`<line x1="${xx(0)}" y1="${g.top-10}" x2="${xx(0)}" y2="${g.pB}" class="zero"/><line x1="${xx(1)}" y1="${g.top-10}" x2="${xx(1)}" y2="${g.pB}" class="ref"/>`;
+  rs.forEach((q,i)=>{
+    s+=`<text x="${g.Lg-14}" y="${y(i)+6}" text-anchor="end" class="axlbl">${q.r.lab}</text>`;
+    [[q.va,q.a,-13,'var(--pilot)'],[q.vb,q.b,13,'var(--full)']].forEach(([v,d,dy,col])=>{
+      s+=`<rect x="${Math.min(xx(0),xx(v))}" y="${y(i)+dy-10}" width="${Math.max(1.5,Math.abs(xx(v)-xx(0)))}" height="20" fill="${col}" rx="2"/>`;
+      s+=`<text x="${x1+10}" y="${y(i)+dy+5}" class="val" fill="${col}">${v.toFixed(2)} times its bar: ${vse(d)}</text>`; }); });
+  e.innerHTML=s+tail(g,c);
+}
+
+const DRAW={forest, bars, ivl:bars, ratio, pairs, slope};
+Object.entries(CH).forEach(([id,c])=>{ const e=document.getElementById(id); if(e) DRAW[c.kind](c,e); });
+
+/* the scoreboard and the records table */
+const READING={null:['null','var(--mute)'], know:['knowledge gained','var(--know)'], marg:['marginal','var(--yard)'],
+  died:['failed at full recipe','var(--full)']};
+document.getElementById('figBoard').innerHTML = DATA.board.map(([name,v,txt])=>
+  `<div class="brow"><span class="bname">${name}</span><span><span class="bpill" style="background:${READING[v][1]}">${READING[v][0]}</span></span>`+
+  `<span class="btxt">${txt.replace(/\{([^{}]+)\}/g,(m,k)=>{const [key,f]=k.split('|'); return '<b>'+fmtK(key,f)+'</b>';})}</span></div>`).join('');
+document.getElementById('figRecords').innerHTML =
+  `<div class="rrow head"><span>line of work</span><span>branch</span><span>record, in the results folder of the session</span></div>`+
+  DATA.records.map(([a,b,f])=>`<div class="rrow"><span>${a}</span><span><code>${b}</code></span><span><code>${f}</code></span></div>`).join('');
+
+/* navigation and speaker notes */
+const slides=[...document.querySelectorAll('.slide')];
+const tot=slides.length; let cur=0;
+document.getElementById('tot').textContent=tot;
+function show(i){
+  cur=Math.max(0,Math.min(tot-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('cur').textContent=cur+1;
+  document.getElementById('progress').style.width=((cur+1)/tot*100)+'%';
+  history.replaceState(null,'','#'+(cur+1));
+}
+const next=()=>show(cur+1), prev=()=>show(cur-1);
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+window.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0);}
+  else if(e.key==='End'){show(tot-1);}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();document.body.classList.toggle('shownotes');}
+  else if(e.key==='Escape'){document.body.classList.remove('shownotes');}
+});
+show(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+</body>
+</html>

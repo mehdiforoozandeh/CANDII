@@ -31,6 +31,7 @@ Not published as a page (local files only):
 - Report for Max, 2026-11-15 (5 pages, PDF sent to Max by the PI on 2026-11-16): [report.pdf](onion-update-max-2026-11-15/report.pdf), source `report.tex`, numbers `NUMBERS.tsv`. It lacks the view result.
 - Recap of Max's sprints 10 and 15: [DECK.md](max-sprints-10-15-recap/DECK.md) (`index.html`, no artifact URL found).
 - The q1 deck (`q1/`).
+- Report of the Solar exploration session of 2026-12-25 and 2026-12-26 (26 slides, 13 lines of work on miniCANDI): [DECK.md](solar-exploration-2026-12-26/DECK.md) (`index.html`, built by `build_deck.py`; not published, publishing is the PI's decision).
 
 Left out as not about CANDII: Max's Research Playbook (https://claude.ai/artifact/WEMEPLxz8qFcxo5JVjbKwj, no vault copy found).
 
