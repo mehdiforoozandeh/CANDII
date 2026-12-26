@@ -24,6 +24,7 @@ EV=$D/root/scratch/mforooz/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json
 JID=${SLURM_JOB_ID:-$$}; S=/dev/shm/mfa76_ll_$JID
 trap 'rm -rf $S' EXIT; trap 'exit 143' TERM INT
 echo "=== $(hostname) $(date) job $JID tag $TAG seeds $SEEDS set $SET"; nvidia-smi -L || true
+echo "=== shm listing on $(hostname): $(ls -d /dev/shm/mfa76_ll* 2>/dev/null | tr '\n' ' ')(end)"
 CODE=${CODE:-$E/code}   # code_m: the tree with the masking line merged
 cd $CODE
 export PYTHONPATH=$CODE/src:$CODE/tools:$CODE PYTHONUNBUFFERED=1
