@@ -38,3 +38,25 @@ job_id	name	partition	submit	start	elapsed	state	node
 533151	ll_shared_25	cs-gpu-research	2026-12-25T23:30:26	2026-12-25T23:59:17	00:27:24	COMPLETED	cs-venus-18
 533188	ll_crps3_25	cs-gpu-research	2026-12-25T23:55:50	2026-12-25T23:58:33	00:30:34	COMPLETED	cs-venus-18
 533189	ll_crps10	cs-gpu-research	2026-12-25T23:55:50	2026-12-26T00:04:02	00:28:16	COMPLETED	cs-venus-16
+533246	ll_shmchk	cs-gpu-research	2026-12-26T00:38:29	2026-12-26T00:40:56	00:00:00	COMPLETED	cs-venus-15
+533247	ll_shmchk	cs-gpu-research	2026-12-26T00:38:29	2026-12-26T00:38:29	00:00:01	COMPLETED	cs-venus-16
+533248	ll_shmchk	cs-gpu-research	2026-12-26T00:38:29	2026-12-26T00:38:30	00:00:00	COMPLETED	cs-venus-18
+533249	ll_shmchk	cs-gpu-research	2026-12-26T00:38:29	2026-12-26T00:38:30	00:00:00	COMPLETED	cs-venus-20
+533258	ll_slice	cs-gpu-research	2026-12-26T00:42:16	2026-12-26T00:42:16	00:00:01	FAILED	cs-venus-23
+533259	ll_plain121a	cs-gpu-research	2026-12-26T00:42:19	None	00:00:00	CANCELLED by 642619	None assigned
+533260	ll_plain121b	cs-gpu-research	2026-12-26T00:42:19	None	00:00:00	CANCELLED by 642619	None assigned
+533261	ll_plain2x	cs-gpu-research	2026-12-26T00:42:19	None	00:00:00	CANCELLED by 642619	None assigned
+533262	ll_crps3_2x	cs-gpu-research	2026-12-26T00:42:19	None	00:00:00	CANCELLED by 642619	None assigned
+533263	ll_plain121a	cs-gpu-research	2026-12-26T00:42:55	2026-12-26T00:42:55	00:31:08	COMPLETED	cs-venus-15
+533264	ll_plain121b	cs-gpu-research	2026-12-26T00:42:55	2026-12-26T00:42:56	00:29:32	COMPLETED	cs-venus-15
+533265	ll_plain2x	cs-gpu-research	2026-12-26T00:42:55	2026-12-26T00:42:56	00:37:29	COMPLETED	cs-venus-15
+533266	ll_crps3_2x	cs-gpu-research	2026-12-26T00:42:55	2026-12-26T00:42:56	00:42:03	COMPLETED	cs-venus-15
+533269	ll_slice	cs-gpu-research	2026-12-26T00:43:59	2026-12-26T00:43:59	00:13:31	COMPLETED	cs-venus-23
+533317	ll_plain_h	cs-gpu-research	2026-12-26T01:09:28	2026-12-26T01:09:28	00:38:28	COMPLETED	cs-venus-16
+533318	ll_crps3_h	cs-gpu-research	2026-12-26T01:09:28	2026-12-26T01:09:28	00:41:00	COMPLETED	cs-venus-16
+533319	ll_plain4x	cs-gpu-research	2026-12-26T01:09:28	2026-12-26T01:12:28	00:59:07	COMPLETED	cs-venus-15
+533320	ll_crps3_4x	cs-gpu-research	2026-12-26T01:09:28	2026-12-26T01:20:25	01:08:18	COMPLETED	cs-venus-15
+533321	ll_plain_c8	cs-gpu-research	2026-12-26T01:09:28	2026-12-26T01:24:59	00:27:32	COMPLETED	cs-venus-15
+533322	ll_crps3_c8	cs-gpu-research	2026-12-26T01:09:28	2026-12-26T01:14:03	00:31:24	COMPLETED	cs-venus-15
+533323	ll_ev8_plain	cs-gpu-research	2026-12-26T01:09:28	2026-12-26T01:47:56	00:10:01	COMPLETED	cs-venus-15
+533324	ll_ev8_crps3	cs-gpu-research	2026-12-26T01:09:28	2026-12-26T01:50:28	00:11:01	COMPLETED	cs-venus-16

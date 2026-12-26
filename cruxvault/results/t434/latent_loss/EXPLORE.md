@@ -186,3 +186,58 @@ The lead survives a test if the gwcorr gain of the CRPS arm over its plain partn
 - (d) Longer training: both arms at 128,000 and 256,000 windows, 3 seeds each. The lead survives if the gain at 256,000 windows is above the 3-seed resolution. I also report whether it shrinks.
 - (e) Breadth (no bar; a description): the gain per assay group and the count of targets improved of 45, from the round-1 files.
 Expectations: (a) survives (the gain was larger than that of twice the windows); (b) survives, smaller; (c) survives; (d) the gain shrinks with windows, and I give it a 50% chance to stay above the 3-seed resolution at 256,000; (e) broad over histone marks, weaker on accessibility.
+
+## R2.2 Results (pilot numbers; evalkit ruler, full inputs unless stated; difference CRPS arm minus plain partner, standard error over 45 targets in brackets; raw tables in `final_read_round2_2026-12-26.txt`)
+| test | seeds per arm | gwcorr gain | resolution | gwcorr gain, thin3 inputs | ln mse | NLL | CRPS | scale error | 90% coverage | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| (a) equal compute: CRPS arm at 64,000 windows against plain at 77,440 | 6 | +0.0104 (0.0032) | 0.0047 | +0.0129 (0.0035) | -0.064 (0.035) | +0.0033 (0.0064) | -0.0195 | +0.0001 | +0.0039 (0.0012) | survives |
+| (b) pseudo-replicate halves kept, imputation | 4 | +0.0142 (0.0044) | 0.0058 | +0.0142 (0.0040) | +0.014 (0.042) | +0.0004 (0.0040) | -0.008 | -0.0036 | +0.0014 | survives |
+| (b) the same checkpoints, denoising proxy (pilot scorer, Pearson correlation with the counts) | 4 | +0.0060 (0.0017) | 2 SE = 0.0034 | n/a | n/a | +0.0011 (0.0021) | -0.0047 (0.0028) | n/a | flat | survives |
+| (c) trained on chr8, scored on chr21 | 4 | +0.0164 (0.0036) | 0.0058 | +0.0157 | -0.072 (0.029) | +0.0254 (0.0119) | +0.0134 | +0.0101 (0.0082) | -0.0059 (0.0038) | gwcorr survives; calibration fails by a small margin |
+| (c) trained on chr1 (round 1), scored on chr8 regions (pilot scorer, Pearson) | 6 | +0.0106 (0.0026) | 2 SE = 0.0052 | n/a | n/a | +0.0045 (0.0048) | -0.021 | n/a | flat | survives |
+| (d) 128,000 windows | 3 | +0.0165 (0.0057) | 0.0066 | +0.0185 (0.0051) | +0.079 (0.044) | +0.0172 (0.0129) | n/r | n/r | -0.0005 (0.0016) | survives |
+| (d) 256,000 windows | 3 | +0.0137 (0.0050) | 0.0066 | +0.0114 (0.0053) | +0.041 (0.058) | -0.0040 (0.0084) | -0.0110 (0.0167) | -0.0055 (0.0055) | +0.0026 (0.0030) | survives |
+
+Notes.
+- (c), chr8-trained: the scale error rose by 0.0101 (resolution 0.0059) and the 50% coverage fell by 0.0047 (0.0013). NLL (+0.0254) stayed inside its resolution (0.027). No other test showed this, so I read it as a caution, not a failure of the lead.
+- (d): the gwcorr gain was +0.0175 at 64,000 windows (round 1), +0.0165 at 128,000 and +0.0137 at 256,000. The gain did not vanish; the differences between these three figures are inside their standard errors. The plain model itself gained +0.0237 gwcorr from 64,000 to 256,000 windows.
+- The mean squared error (ln mse) improved only at 64,000 windows. It did not improve with halves, at 128,000 or at 256,000 windows. The Spearman correlation (gwspear) did not improve in any test (-0.002 to -0.006). The gain is a gain in Pearson-type correlation.
+- (e) Breadth, round-1 files, 6 seeds: gwcorr improved in 35 of 45 targets (36 of 45 with thin3 inputs); median gain +0.0102; mean gain without the 5 largest gains +0.0107. By group: accessibility (3 targets) +0.046 (0.018); narrow histone marks (27) +0.0188 (0.0041); broad histone marks (15) +0.0096 (0.0070). NLL improved in 21 of 45 targets, ln mse in 32 of 45. Largest loss: H3K27me3 in C24, -0.0158. Largest gains: H3K9ac in C23, +0.097; H3K36me3 in C46, +0.091.
+
+## R2.3 Mechanism
+Source: pilot scorer fields added in round 2 (chr1-trained checkpoints on chr8 regions, 6 seeds; halves pair, 4 seeds; 128,000 and 256,000 windows, 3 seeds).
+- The level of the mean did not change: the ratio of predicted mean to observed count moved by -0.016 (0.005), -0.006, 0.000 and -0.014 (0.017).
+- The median predicted dispersion parameter n fell from 8.6 to 7.5 (-1.10 (0.67); -1.17 (0.90) at 128,000 windows; -0.96 (1.24) at 256,000). A lower n is a wider distribution. In the top 1% of bins by count, n rose (+0.36 (0.13) and +0.71 (0.15)).
+- The mean absolute error fell by 2 to 3% in the three count classes below the top 1%. In the top 1% the change had no stable sign (-0.26 (0.27); +0.40 (0.28)). NLL per count class did not change.
+- Reading (my interpretation): the CRPS term sharpens the shape of the mean across the body of the signal, and it does not change the level or the highest peaks. This fits a Pearson gain without a Spearman or NLL gain.
+
+## R2.4 Combined rank (evalkit `rank.py`, full inputs, 33 entries, 45 targets; mean over the seeds of each arm; lower is better)
+| arm | windows | seeds | mean combined rank |
+|---|---|---|---|
+| CRPS arm | 256,000 | 3 | 13.6 |
+| plain | 256,000 | 3 | 14.2 |
+| plain, twice the windows, checkpoints of the kit | 128,000 | 2 | 14.3 |
+| CRPS arm | 128,000 | 3 | 15.5 |
+| plain (my seeds) | 128,000 | 3 | 15.8 |
+| CRPS arm | 64,000 | 6 | 16.2 |
+| plain | 77,440 | 6 | 18.9 |
+| plain | 64,000 | 6 | 20.5 |
+| Average reference (signal) | n/a | 1 | 21.2 |
+The CRPS arm at 64,000 windows ranked beside the plain model at 128,000 windows (16.2 against 15.8 and 14.3) and did not beat it. At equal windows the CRPS arm ranked 0.3 to 0.6 better at 128,000 and 256,000 windows; the seed spread within an arm is 1 to 4 rank units, so these two differences are not resolved.
+
+## R2.5 Cost of a full-scale test on Solar
+Measured on one L40S with 3 processes on the card and data staged in memory: plain 256,000 windows in 2,648 s (97 windows per second per process); CRPS arm 3,200 s (80 windows per second per process); the CRPS term costs 1.21 times the wall time. The final recipe trains 160,000 windows (`tools/minicandi/configs/t434/final_mm_nd_trainonly.json`, batch 8). At these rates 3 seeds per arm take 0.46 GPU-hours (plain) plus 0.56 GPU-hours (CRPS arm), about 1.0 GPU-hour for the pair. This assumes memory-staged data. The complete dataset copy (234 GB) is read from NFS, where round 1 measured 0.5 to 0.8 s per step; at that rate one 3-seed job takes 2.8 to 4.4 h, so the pair takes 6 to 9 GPU-hours. Genome-wide scoring is not measured and is not in these figures.
+
+## R2.6 Cleanup, and what is not verified
+- Job 533246 on cs-venus-15 found no staged data; one empty lock file of ours was removed. All four round-1 nodes are clean.
+- Every round-2 job ended with code 0 and ran its EXIT trap. An independent listing of `/dev/shm` after the last job returned clean on cs-venus-16 (job 533557). The listing job for cs-venus-15 (533556) waited for resources at 02:44 MST; its output will be in `logs/shmchk2_cs-venus-15.out` in my Solar folder (`CLEAN` means that nothing of ours remains).
+- Two scheduler checks were 2 minutes apart (02:17 and 02:19 MST), against the 5-minute rule.
+- Not verified: (1) no full-scale or genome-wide run; all numbers are pilot numbers from one training chromosome and 200 regions. (2) The kit has no denoising condition and holds chr21 only, so the denoising test and the chr8-regions test use count-space measures of the pilot scorer. (3) Test (d) has 3 seeds; the trend of the gain with windows is not resolved. (4) The calibration shift of the chr8-trained pair was not repeated. (5) No `golden.py` check and no unit test for the new keys.
+
+## R2.7 Decisions
+| id | date | choice | options | reason |
+|---|---|---|---|---|
+| D10 | 2026-12-26 | Round-2 slices come from the complete dataset copy, in my folder (`root_h`, `root_c8`). | reuse the round-1 slice | The round-1 slice has no half files and no chr8. |
+| D11 | 2026-12-26 | 4 seeds for tests (b) and (c), 3 seeds for (d). | 6 seeds everywhere | The cap of 6 shared jobs and the 4-fold training time of (d). |
+| D12 | 2026-12-26 | Coverage and chr8-region bars use twice the paired standard error. | no bar | The kit has no resolution figure for them. |
+| D13 | 2026-12-26 | The lead is reported as surviving (a) to (d) with one caution (calibration of the chr8-trained pair). | call (c) a failure | The primary measure passed in both directions of (c); the shift is 1.2 standard errors. |

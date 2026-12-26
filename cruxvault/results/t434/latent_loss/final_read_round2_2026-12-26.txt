@@ -1,0 +1,134 @@
+Sat Dec 26 02:19:34 AM MST 2026
+533508 jepa_r2A_full_s3 RUNNING 7:49 cs-gpu3 None
+533509 jepa_r2A_full_s4 RUNNING 7:49 cs-gpu3 None
+533507 jepa_r2A_full_s2 RUNNING 7:50 cs-gpu3 None
+533320 ll_crps3_4x RUNNING 59:09 cs-venus-15 None
+Inputs: full. Cell: arm mean; difference to plain (standard error over targets).
+
+| arm | seeds | gwcorr | gwspear | ln mse | nll | crps | crps_oracle_scaled | scale_error |
+|---|---|---|---|---|---|---|---|---|
+| plain | 0,1,2 (45) | 0.5733 (seed sd 0.0049) | 0.3421 (seed sd 0.0121) | 0.2622 (seed sd 0.0354) | 1.3248 (seed sd 0.0067) | 0.9897 (seed sd 0.0256) | 0.9725 (seed sd 0.0269) | 0.0172 (seed sd 0.0018) |
+| crps3_4x vs plain4x | 0,1,2 (45) | 0.6107; +0.0137 (0.0050) | 0.3583; -0.0021 (0.0038) | 0.2513; +0.0405 (0.0583) | 1.3241; -0.0040 (0.0084) | 0.9577; -0.0110 (0.0167) | 0.9397; -0.0055 (0.0135) | 0.0180; -0.0055 (0.0055) |
+| plain4x vs plain2x | 0,1,2 (45) | 0.5970; +0.0113 (0.0052) | 0.3604; +0.0069 (0.0035) | 0.2109; +0.0579 (0.0507) | 1.3281; -0.0041 (0.0079) | 0.9687; -0.0141 (0.0114) | 0.9452; -0.0201 (0.0127) | 0.0235; +0.0060 (0.0044) |
+| plain4x vs plain2x | 0,1,2 (45) | 0.5970; +0.0113 (0.0052) | 0.3604; +0.0069 (0.0035) | 0.2109; +0.0579 (0.0507) | 1.3281; -0.0041 (0.0079) | 0.9687; -0.0141 (0.0114) | 0.9452; -0.0201 (0.0127) | 0.0235; +0.0060 (0.0044) |
+Inputs: thin3. Cell: arm mean; difference to plain (standard error over targets).
+
+| arm | seeds | gwcorr | gwspear | ln mse | nll | crps | crps_oracle_scaled | scale_error |
+|---|---|---|---|---|---|---|---|---|
+| plain | 0,1,2 (45) | 0.5600 (seed sd 0.0039) | 0.3354 (seed sd 0.0090) | 0.2446 (seed sd 0.0263) | 1.3396 (seed sd 0.0099) | 1.0151 (seed sd 0.0187) | 0.9970 (seed sd 0.0169) | 0.0181 (seed sd 0.0022) |
+| crps3_4x vs plain4x | 0,1,2 (45) | 0.5879; +0.0114 (0.0053) | 0.3490; -0.0056 (0.0036) | 0.2271; +0.0154 (0.0600) | 1.3429; +0.0034 (0.0078) | 0.9845; -0.0041 (0.0136) | 0.9609; -0.0050 (0.0119) | 0.0236; +0.0009 (0.0053) |
+| plain4x vs plain2x | 0,1,2 (45) | 0.5764; +0.0090 (0.0054) | 0.3546; +0.0040 (0.0035) | 0.2117; +0.0373 (0.0435) | 1.3395; -0.0259 (0.0253) | 0.9886; -0.0158 (0.0126) | 0.9659; -0.0199 (0.0131) | 0.0227; +0.0041 (0.0026) |
+| plain4x vs plain2x | 0,1,2 (45) | 0.5764; +0.0090 (0.0054) | 0.3546; +0.0040 (0.0035) | 0.2117; +0.0373 (0.0435) | 1.3395; -0.0259 (0.0253) | 0.9886; -0.0158 (0.0126) | 0.9659; -0.0199 (0.0131) | 0.0227; +0.0041 (0.0026) |
+| arm | seeds | nll | pearson | cov90 | cov50 | pit_mean |
+|---|---|---|---|---|---|---|
+| plain | 0,1,2 (45 targets) | 1.3248 (seed sd 0.0067) | 0.7222 (seed sd 0.0062) | 0.9569 (seed sd 0.0023) | 0.7832 (seed sd 0.0030) | 0.4952 (seed sd 0.0090) |
+| crps3_4x | none | - | - | - | - | - |
+
+## Inputs: full. Ranks among 33 entries on 45 targets (1 = best)
+
+| position | entry | mean combined rank | squashed score | targets ranked first 
+|---|---|---|---|---
+| 1 | plain4x_s1 | 13.00 | 0.3124 | 1 
+| 2 | crps3_4x_s0 | 13.11 | 0.3163 | 6 
+| 3 | plain_twice_windows_s1 | 13.36 | 0.3510 | 0 
+| 4 | crps3_2x_s1 | 13.38 | 0.3281 | 2 
+| 5 | crps3_4x_s1 | 13.51 | 0.2954 | 3 
+| 6 | crps3_4x_s2 | 14.13 | 0.3052 | 6 
+| 7 | plain4x_s0 | 14.18 | 0.3288 | 2 
+| 8 | plain2x_s1 | 14.20 | 0.3444 | 1 
+| 9 | crps3_s1 | 14.40 | 0.3497 | 1 
+| 10 | plain_twice_windows_s0 | 15.29 | 0.3556 | 2 
+| 11 | plain4x_s2 | 15.44 | 0.3392 | 2 
+| 12 | crps3_2x_s0 | 15.58 | 0.3458 | 2 
+| 13 | crps3_s3 | 15.91 | 0.3673 | 2 
+| 14 | crps3_s0 | 15.91 | 0.3810 | 2 
+| 15 | plain2x_s0 | 16.09 | 0.3647 | 3 
+| 16 | crps3_s4 | 16.11 | 0.3673 | 1 
+| 17 | crps3_s5 | 16.67 | 0.3850 | 0 
+| 18 | plain121_s1 | 17.07 | 0.4052 | 2 
+| 19 | plain2x_s2 | 17.22 | 0.3948 | 2 
+| 20 | plain121_s3 | 17.56 | 0.3850 | 2 
+| 21 | plain121_s0 | 17.67 | 0.3902 | 0 
+| 22 | crps3_2x_s2 | 17.67 | 0.3948 | 0 
+| 23 | plain121_s4 | 18.18 | 0.3908 | 0 
+| 24 | crps3_s2 | 18.33 | 0.3869 | 1 
+| 25 | plain_s0 | 19.64 | 0.4392 | 0 
+| 26 | plain_s4 | 19.80 | 0.4131 | 0 
+| 27 | plain_s3 | 20.09 | 0.4235 | 0 
+| 28 | plain_s1 | 20.49 | 0.4471 | 0 
+| 29 | plain121_s5 | 21.02 | 0.4621 | 0 
+| 30 | REF average of training (signal) | 21.22 | 0.3889 | 2 
+| 31 | plain_s5 | 21.36 | 0.4425 | 0 
+| 32 | plain_s2 | 21.47 | 0.4431 | 0 
+| 33 | plain121_s2 | 21.96 | 0.4556 | 0 
+
+Mean values over the same 45 targets (signal: -log10 p; counts: per 25 bp bin)
+
+| entry | targets | mse | gwcorr | gwspear 
+|---|---|---|---|---
+| plain_s0 | 45 | 8.6304 | 0.5789 | 0.3462 
+logs/plain4x_s0.log:=== seed 0 trained Sat Dec 26 12:56:40 AM PST 2026 train_seconds 2648
+logs/plain4x_s1.log:=== seed 1 trained Sat Dec 26 12:57:00 AM PST 2026 train_seconds 2668
+logs/plain4x_s2.log:=== seed 2 trained Sat Dec 26 12:56:47 AM PST 2026 train_seconds 2655
+logs/crps3_4x_s0.log:=== seed 0 trained Sat Dec 26 01:13:49 AM PST 2026 train_seconds 3200
+logs/crps3_4x_s1.log:=== seed 1 trained Sat Dec 26 01:13:55 AM PST 2026 train_seconds 3206
+logs/crps3_4x_s2.log:=== seed 2 trained Sat Dec 26 01:13:49 AM PST 2026 train_seconds 3200
+logs/plain2x_s0.log:=== seed 0 trained Sat Dec 26 12:05:37 AM PST 2026 train_seconds 1352
+logs/plain2x_s1.log:=== seed 1 trained Sat Dec 26 12:05:54 AM PST 2026 train_seconds 1369
+logs/plain2x_s2.log:=== seed 2 trained Sat Dec 26 12:05:37 AM PST 2026 train_seconds 1352
+logs/crps3_2x_s0.log:=== seed 0 trained Sat Dec 26 12:10:24 AM PST 2026 train_seconds 1639
+logs/crps3_2x_s1.log:=== seed 1 trained Sat Dec 26 12:10:02 AM PST 2026 train_seconds 1617
+logs/crps3_2x_s2.log:=== seed 2 trained Sat Dec 26 12:10:02 AM PST 2026 train_seconds 1617
+logs/plain121_s0.log:=== seed 0 trained Fri Dec 25 11:57:39 PM PST 2026 train_seconds 874
+logs/plain_h_s0.log:=== seed 0 trained Sat Dec 26 12:22:47 AM PST 2026 train_seconds 775
+logs/crps3_h_s0.log:=== seed 0 trained Sat Dec 26 12:25:17 AM PST 2026 train_seconds 925
+533189                  ll_crps10 2026-12-26T00:04:02   00:28:16    COMPLETED  cs-venus-16 
+533246                  ll_shmchk 2026-12-26T00:40:56   00:00:00    COMPLETED  cs-venus-15 
+533247                  ll_shmchk 2026-12-26T00:38:29   00:00:01    COMPLETED  cs-venus-16 
+533248                  ll_shmchk 2026-12-26T00:38:30   00:00:00    COMPLETED  cs-venus-18 
+533249                  ll_shmchk 2026-12-26T00:38:30   00:00:00    COMPLETED  cs-venus-20 
+533258                   ll_slice 2026-12-26T00:42:16   00:00:01       FAILED  cs-venus-23 
+533259               ll_plain121a                None   00:00:00 CANCELLED b+ None assign+ 
+533260               ll_plain121b                None   00:00:00 CANCELLED b+ None assign+ 
+533261                 ll_plain2x                None   00:00:00 CANCELLED b+ None assign+ 
+533262                ll_crps3_2x                None   00:00:00 CANCELLED b+ None assign+ 
+533263               ll_plain121a 2026-12-26T00:42:55   00:31:08    COMPLETED  cs-venus-15 
+533264               ll_plain121b 2026-12-26T00:42:56   00:29:32    COMPLETED  cs-venus-15 
+533265                 ll_plain2x 2026-12-26T00:42:56   00:37:29    COMPLETED  cs-venus-15 
+533266                ll_crps3_2x 2026-12-26T00:42:56   00:42:03    COMPLETED  cs-venus-15 
+533269                   ll_slice 2026-12-26T00:43:59   00:13:31    COMPLETED  cs-venus-23 
+533317                 ll_plain_h 2026-12-26T01:09:28   00:38:28    COMPLETED  cs-venus-16 
+533318                 ll_crps3_h 2026-12-26T01:09:28   00:41:00    COMPLETED  cs-venus-16 
+533319                 ll_plain4x 2026-12-26T01:12:28   00:59:07    COMPLETED  cs-venus-15 
+533320                ll_crps3_4x 2026-12-26T01:20:25   00:59:12      RUNNING  cs-venus-15 
+533321                ll_plain_c8 2026-12-26T01:24:59   00:27:32    COMPLETED  cs-venus-15 
+533322                ll_crps3_c8 2026-12-26T01:14:03   00:31:24    COMPLETED  cs-venus-15 
+533323               ll_ev8_plain 2026-12-26T01:47:56   00:10:01    COMPLETED  cs-venus-15 
+533324               ll_ev8_crps3 2026-12-26T01:50:28   00:11:01    COMPLETED  cs-venus-16 
+12G	/project/compbio-lab/mfa76/explore/latent_loss
+corr05_s0.log
+corr05_s1.log
+crps03_s0.log
+crps03_s1.log
+crps10_s0.log
+Sat Dec 26 02:33:50 AM MST 2026
+533508 jepa_r2A_full_s3 RUNNING 22:05 cs-gpu3
+533509 jepa_r2A_full_s4 RUNNING 22:05 cs-gpu3
+533507 jepa_r2A_full_s2 RUNNING 22:06 cs-gpu3
+| arm | seeds | nll | pearson | cov90 | cov50 | pit_mean | n_median | mu_over_y |
+|---|---|---|---|---|---|---|---|---|
+| plain | 0,1,2 (45 targets) | 1.3248 (seed sd 0.0067) | 0.7222 (seed sd 0.0062) | 0.9569 (seed sd 0.0023) | 0.7832 (seed sd 0.0030) | 0.4952 (seed sd 0.0090) | nan (seed sd nan) | nan (seed sd nan) |
+| crps3_4x vs plain4x | 0,1,2 (45 targets) | 1.3241; -0.0040 (0.0084) | 0.7403; +0.0066 (0.0036) | 0.9526; +0.0026 (0.0030) | 0.7814; +0.0027 (0.0032) | 0.4981; +0.0015 (0.0035) | 8.0960; -0.9581 (1.2429) | 1.0048; -0.0142 (0.0168) |
+ll_crps3_4x_s0.json
+ll_crps3_4x_s0.json.done
+ll_crps3_4x_s1.json
+ll_crps3_4x_s1.json.done
+ll_crps3_4x_s2.json
+ll_crps3_4x_s2.json.done
+=== done Sat Dec 26 01:19:21 AM PST 2026 wall_seconds 332
+=== seed 2 kit scored Sat Dec 26 01:19:21 AM PST 2026 kit_seconds 332
+{"run": "/project/compbio-lab/mfa76/explore/latent_loss/runs/crps3_4x/seed2", "spec": "k=1", "tracks": 45, "nll": 1.327344522297448, "d_nll": 0.0, "better_nll": 0, "pearson": 0.7416222077595178, "d_pearson": 0.0, "better_pearson": 0, "pearson_log1p": 0.750602518983413, "d_pearson_log1p": 0.0, "better_pearson_log1p": 0, "spearman": 0.6856670283048593, "d_spearman": 0.0, "better_spearman": 0, "mse_log1p": 0.24922778181284805, "d_mse_log1p": 0.0, "better_mse_log1p": 0, "crps": 0.9458104299374158, "
+=== seed 2 done Sat Dec 26 01:28:35 AM PST 2026 eval_seconds 886
+=== job done Sat Dec 26 01:28:42 AM PST 2026 rc 0
+
+[exited with code 0]
