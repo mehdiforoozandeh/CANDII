@@ -30,6 +30,7 @@ ASSAYS = sorted({a for (_, a) in ROWS})
 NC = {a: sum(1 for c in CELLS if (c, a) in ROWS) for a in ASSAYS}
 PANEL = [a for a in ASSAYS if NC[a] >= 8]
 SUB = {"prom": [0], "prom+body": [0, 1], "+tes": [0, 1, 2], "+flanks": [0, 1, 2, 3, 4, 5, 6], "+rings": list(range(9))}
+SUBI = {"+rings": list(range(9)), "promonly": [0], "noprom": [1, 2, 3, 4, 5, 6, 7, 8]}   # for the input-only proxy
 
 
 def feat(cell, chrom, mode, regs=range(9)):
@@ -55,7 +56,7 @@ def one(k):
     res["base_r2"] = g4.r2(yt, bt); prox = {}
     wdir = g4.CACHE4 / "proxyw"; wdir.mkdir(exist_ok=True)
     for mode in ("all", "inp", "xm"):
-        for regname, regs in (SUB.items() if mode == "all" else [("+rings", SUB["+rings"])]):
+        for regname, regs in (SUB.items() if mode == "all" else SUBI.items() if mode == "inp" else [("+rings", SUB["+rings"])]):
             for plusE in (False, True):
                 if regname != "+rings" and plusE:
                     continue
@@ -78,10 +79,11 @@ def one(k):
                     p = pred(np.concatenate([build(cell, c, k) for c in TEST]))
                 res[key] = {"r2": g4.r2(yt, p), "skill_vs_other_cells_mean": float(1 - ((yt - p) ** 2).sum() / ((yt - bt) ** 2).sum()),
                             "r_specific": g4.pear(p - bt, yt - bt), "r": g4.pear(p, yt)}
-                if regname == "+rings" and not plusE and mode in ("all", "inp"):
-                    prox[mode] = p
+                if not plusE and ((regname == "+rings" and mode in ("all", "inp")) or (mode == "inp" and regname in ("promonly", "noprom"))):
+                    pk = mode if regname == "+rings" else mode + "_" + regname
+                    prox[pk] = p
                     if not CONFMODE:      # proxy on the fit chromosome too (the cell is held out of the fit)
-                        prox[mode + "_chr1"] = pred(build(cell, "chr1", k))
+                        prox[pk + "_chr1"] = pred(build(cell, "chr1", k))
     return res, prox
 
 
@@ -114,13 +116,14 @@ if __name__ == "__main__":
         summ["inp|+rings|E|" + grp] = g3.summ([r["inp|+rings|E"]["skill_vs_other_cells_mean"] for r in R if q[r["cell"]] == grp])
         summ["all|+rings|E|" + grp] = g3.summ([r["all|+rings|E"]["skill_vs_other_cells_mean"] for r in R if q[r["cell"]] == grp])
     tag = "_conf" if CONFMODE else ""
+    PK = ("all", "inp", "inp_promonly", "inp_noprom")
     g4.dump(f"a_forward{tag}.json", {"test": TEST, "panel": PANEL, "n_cells_by_assay": NC, "cells": R, "summary": summ, "a1": a1()})
     if not CONFMODE:
-        np.savez(g4.CACHE4 / "proxy_chr1.npz", gi=D["chr1"]["gi"], cells=np.array(CELLS), **{mode: np.stack([pr[mode + "_chr1"] for _, pr in res]) for mode in ("all", "inp")})
+        np.savez(g4.CACHE4 / "proxy_chr1.npz", gi=D["chr1"]["gi"], cells=np.array(CELLS), **{mode: np.stack([pr[mode + "_chr1"] for _, pr in res]) for mode in PK})
     n = 0
     for c in TEST:
         m = len(D[c]["gi"])
-        np.savez(g4.CACHE4 / f"proxy_{c}.npz", gi=D[c]["gi"], cells=np.array(CELLS), **{mode: np.stack([pr[mode][n:n + m] for _, pr in res]) for mode in ("all", "inp")})
+        np.savez(g4.CACHE4 / f"proxy_{c}.npz", gi=D[c]["gi"], cells=np.array(CELLS), **{mode: np.stack([pr[mode][n:n + m] for _, pr in res]) for mode in PK})
         n += m
     for k in ("base_r2",):
         print(k, summ[k]["median"])

@@ -25,7 +25,7 @@ NA = {}
 for i in TRAIN:
     NA[IDX[i]["assay"]] = NA.get(IDX[i]["assay"], 0) + 1
 W = json.loads((g4.CACHE4 / "wins.json").read_text())
-TG = json.loads((g4.PRED4 / "targets.json").read_text())
+TG = json.loads((g4.PRED4 / "targets.json").read_text()) if (g4.PRED4 / "targets.json").exists() else []
 ROW = {r["eic_track"]: i for i, r in enumerate(IDX) if r["in_eic"] == "val"}
 NAMES = ("y", "pilot", "lad", "xmean", "e2p", "e2l", "e2x", "nz", "cov")
 

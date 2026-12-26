@@ -1,0 +1,52 @@
+cell	biosample_term	match_quality	rna_experiment	assay_subtype	rna_lab	rna_donors	eic_donors	same_biosample	treated_or_modified	n_bioreps	n_files	n_candidates	note
+C01	adipose tissue	same donor	ENCSR741QEH	polyA plus RNA-seq	Joe Ecker, Salk	ENCDO058AAA	ENCDO058AAA	1	0	1	1	5	Homo sapiens adipose tissue tissue male adult (34 years)
+C02	adrenal gland	same donor	ENCSR598KJX	polyA plus RNA-seq	Joe Ecker, Salk	ENCDO058AAA	ENCDO058AAA;ENCDO451RUA;ENCDO845WKR	1	0	1	1	37	Homo sapiens adrenal gland tissue male adult (34 years)
+C03	adrenal gland	same donor	ENCSR335GET	polyA plus RNA-seq	John Stamatoyannopoulos, UW	ENCDO148CGW	ENCDO148CGW;ENCDO826VAK	1	0	1	1	37	Homo sapiens adrenal gland tissue male embryo (101 days)
+C04	amnion	same donor	ENCSR784PDN	polyA plus RNA-seq	Joseph Costello, UCSF	ENCDO150YZC	ENCDO150YZC	0	0	1	1	3	Homo sapiens amnion tissue male embryo (16 weeks)
+C05	BE2C	same donor	ENCSR000BYK	polyA plus RNA-seq	Richard Myers, HAIB	ENCDO000ACQ	ENCDO000ACQ	0	0	2	2	1	Homo sapiens BE2C
+C06	brain microvascular endothelial cell	none					ENCDO227AAA					0	no released total or polyA plus RNA-seq with GRCh38 gene quantifications for this term
+C07	Caco-2	same donor	ENCSR469WPG	total RNA-seq	Barbara Wold, Caltech	ENCDO000ACR	ENCDO000ACR	0	0	2	2	1	Homo sapiens Caco-2
+C08	cardiac fibroblast	none					ENCDO230AAA					0	no released total or polyA plus RNA-seq with GRCh38 gene quantifications for this term
+C09	CD4-positive, alpha-beta memory T cell	same term only	ENCSR266LHQ	polyA plus RNA-seq	David Hafler, Yale	ENCDO976NED	ENCDO688UWB;ENCDO922CEJ	0	0	1	1	8	Homo sapiens CD4-positive, alpha-beta memory T cell
+C10	chorion	same donor	ENCSR466XAR	polyA plus RNA-seq	Joseph Costello, UCSF	ENCDO651ROT	ENCDO651ROT	0	0	1	1	4	Homo sapiens chorion tissue female embryo (40 weeks)
+C11	dermis microvascular lymphatic vessel endothelial cell	same term only	ENCSR000AAK	total RNA-seq	Thomas Gingeras, CSHL	ENCDO037AAA;ENCDO038AAA	ENCDO242AAA	0	0	2	2	1	Homo sapiens dermis microvascular lymphatic vessel endothelial cell female adult (38 years) and female adult (64 years)
+C12	DND-41	none					ENCDO183AAA					0	no released total or polyA plus RNA-seq with GRCh38 gene quantifications for this term
+C13	endocrine pancreas	same donor	ENCSR518XRJ	polyA plus RNA-seq	Joseph Costello, UCSF	ENCDO543FPW	ENCDO267ZBN;ENCDO543FPW;ENCDO623LNR;ENCDO633LOT	1	0	1	1	2	Homo sapiens endocrine pancreas tissue male adult (45 years)
+C14	ES-I3	none					ENCDO840PTG					0	no released total or polyA plus RNA-seq with GRCh38 gene quantifications for this term
+C15	G401	same donor	ENCSR653DFZ	total RNA-seq	Thomas Gingeras, CSHL	ENCDO572LRN	ENCDO572LRN	1	0	2	2	1	Homo sapiens G401
+C16	GM06990	none					ENCDO000ABG					0	no released total or polyA plus RNA-seq with GRCh38 gene quantifications for this term
+C17	H1	same donor	ENCSR000EYP	polyA plus RNA-seq	Barbara Wold, Caltech	ENCDO000AAW	ENCDO000AAW	0	0	4	4	13	Homo sapiens H1
+C18	H9	same donor	ENCSR712BRU	total RNA-seq	Barbara Wold, Caltech	ENCDO222AAA	ENCDO222AAA	0	0	2	2	1	Homo sapiens H9
+C19	HAP-1	none					ENCDO763VKT					0	no released total or polyA plus RNA-seq with GRCh38 gene quantifications for this term
+C20	heart left ventricle	same donor	ENCSR391VGU	total RNA-seq	Thomas Gingeras, CSHL	ENCDO793LXB	ENCDO793LXB	0	0	1	1	11	Homo sapiens heart left ventricle tissue female adult (53 years)
+C21	hematopoietic multipotent progenitor cell	same term only	ENCSR000CUA	total RNA-seq	Thomas Gingeras, CSHL	ENCDO116AAA	ENCDO579CCQ	0	0	1	1	2	Homo sapiens hematopoietic multipotent progenitor cell
+C22	HL-60	none					ENCDO000AAM					0	no released total or polyA plus RNA-seq with GRCh38 gene quantifications for this term
+C23	IMR-90	same donor	ENCSR424FAZ	total RNA-seq	Joe Ecker, Salk	ENCDO000AAX	ENCDO000AAX	1	0	1	1	6	Homo sapiens IMR-90
+C24	K562	same donor	ENCSR545DKY	polyA plus RNA-seq	Eric Lécuyer, IRCM	ENCDO000AAD	ENCDO000AAD	0	0	2	2	80	Homo sapiens K562
+C25	KMS-11	none					ENCDO133EXU					0	no released total or polyA plus RNA-seq with GRCh38 gene quantifications for this term
+C26	lower leg skin	same donor	ENCSR321PGV	total RNA-seq	Thomas Gingeras, CSHL	ENCDO845WKR	ENCDO845WKR	0	0	1	1	4	Homo sapiens lower leg skin tissue male adult (37 years)
+C27	mesenchymal stem cell	same donor	ENCSR275ZLF	polyA plus RNA-seq	Joe Ecker, Salk	ENCDO000AAW	ENCDO000AAW	0	0	1	1	2	Homo sapiens mesenchymal stem cell originated from H1
+C28	MG63	same donor	ENCSR971KNW	total RNA-seq	Thomas Gingeras, CSHL	ENCDO987OSE	ENCDO987OSE	1	0	2	2	1	Homo sapiens MG63
+C29	myoepithelial cell of mammary gland	same term only	ENCSR224HFZ	polyA plus RNA-seq	Joseph Costello, UCSF	ENCDO804MOQ	ENCDO261FUX	0	0	1	1	1	Homo sapiens myoepithelial cell of mammary gland female adult (22 years)
+C30	NCI-H460	same donor	ENCSR164OCT	total RNA-seq	Thomas Gingeras, CSHL	ENCDO267PTG	ENCDO267PTG	1	0	2	2	3	Homo sapiens NCI-H460
+C31	NCI-H929	none					ENCDO220OYR					0	no released total or polyA plus RNA-seq with GRCh38 gene quantifications for this term
+C32	neuronal stem cell	same donor	ENCSR977XUX	polyA plus RNA-seq	Joe Ecker, Salk	ENCDO000AAW	ENCDO000AAW	0	0	1	1	2	Homo sapiens neuronal stem cell originated from H1
+C33	occipital lobe	same term only	ENCSR000AFD	total RNA-seq	Thomas Gingeras, CSHL	ENCDO064AAA;ENCDO065AAA	ENCDO240JUB	0	0	2	2	1	Homo sapiens occipital lobe tissue female embryo (20 weeks) and male embryo (22 weeks)
+C34	OCI-LY7	same donor	ENCSR073XFZ	total RNA-seq	Barbara Wold, Caltech	ENCDO351AAA	ENCDO351AAA	0	0	2	2	2	Homo sapiens OCI-LY7
+C35	omental fat pad	same donor	ENCSR158KFO	total RNA-seq	Thomas Gingeras, CSHL	ENCDO271OUW	ENCDO271OUW	0	0	1	1	4	Homo sapiens omental fat pad tissue female adult (51 years)
+C36	peripheral blood mononuclear cell	same term only	ENCSR409JSP	polyA plus RNA-seq	Joseph Costello, UCSF	ENCDO424KSR	ENCDO250QGI;ENCDO688UPE	0	0	1	1	3	Homo sapiens peripheral blood mononuclear cell male adult (39 years)
+C37	prostate gland	same donor	ENCSR701TST	total RNA-seq	Thomas Gingeras, CSHL	ENCDO451RUA	ENCDO451RUA	0	0	1	1	2	Homo sapiens prostate gland tissue male adult (54 years)
+C38	RWPE2	none					ENCDO000ADM					0	no released total or polyA plus RNA-seq with GRCh38 gene quantifications for this term
+C39	SJCRH30	same donor	ENCSR568YRP	total RNA-seq	Thomas Gingeras, CSHL	ENCDO339AAA	ENCDO339AAA	0	0	2	2	1	Homo sapiens SJCRH30
+C40	SJSA1	same donor	ENCSR880EGO	total RNA-seq	Thomas Gingeras, CSHL	ENCDO197NLG	ENCDO197NLG	1	0	2	2	1	Homo sapiens SJSA1
+C41	SK-MEL-5	same donor	ENCSR669KQU	total RNA-seq	Thomas Gingeras, CSHL	ENCDO338AAA	ENCDO338AAA	1	0	2	2	3	Homo sapiens SK-MEL-5
+C42	fibroblast of skin of back	same donor	ENCSR637GBV	polyA plus RNA-seq	John Stamatoyannopoulos, UW	ENCDO597UXW	ENCDO597UXW	1	0	1	1	2	Homo sapiens fibroblast of skin of back male embryo (97 days)
+C43	skin of body	same term only	ENCSR000AFG	total RNA-seq	Thomas Gingeras, CSHL	ENCDO065AAA;ENCDO067AAA	ENCDO449WOZ	0	0	2	2	1	Homo sapiens skin of body tissue female embryo (24 weeks) and male embryo (22 weeks)
+C44	T47D	same donor	ENCSR000BYD	polyA plus RNA-seq	Richard Myers, HAIB	ENCDO000ABA	ENCDO000ABA	0	1	2	2	4	Homo sapiens T47D treated with 100 nM bisphenol A for 4 hours
+C45	testis	same donor	ENCSR344MQK	total RNA-seq	Thomas Gingeras, CSHL	ENCDO451RUA	ENCDO451RUA;ENCDO845WKR	0	0	1	1	10	Homo sapiens testis tissue male adult (54 years)
+C46	trophoblast cell	same donor	ENCSR762CJN	polyA plus RNA-seq	Joe Ecker, Salk	ENCDO000AAW	ENCDO000AAW	0	0	2	2	1	Homo sapiens trophoblast cell originated from H1
+C47	upper lobe of left lung	same donor	ENCSR425RGZ	total RNA-seq	Thomas Gingeras, CSHL	ENCDO271OUW	ENCDO271OUW;ENCDO793LXB	0	0	1	1	6	Homo sapiens upper lobe of left lung tissue female adult (51 years)
+C48	urinary bladder	same term only	ENCSR000AEV	total RNA-seq	Thomas Gingeras, CSHL	ENCDO064AAA;ENCDO067AAA	ENCDO058AAA;ENCDO647EYG	0	0	2	2	4	Homo sapiens urinary bladder tissue female embryo (20 weeks) and female embryo (24 weeks)
+C49	uterus	same donor	ENCSR113HQM	total RNA-seq	Thomas Gingeras, CSHL	ENCDO793LXB	ENCDO793LXB	0	0	1	1	4	Homo sapiens uterus tissue female adult (53 years)
+C50	vagina	same donor	ENCSR146LBD	total RNA-seq	Thomas Gingeras, CSHL	ENCDO793LXB	ENCDO793LXB	0	0	1	1	1	Homo sapiens vagina tissue female adult (53 years)
+C51	WERI-Rb-1	none					ENCDO000ADT					0	no released total or polyA plus RNA-seq with GRCh38 gene quantifications for this term
