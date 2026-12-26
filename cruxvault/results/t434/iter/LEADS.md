@@ -143,8 +143,8 @@ All 6 models keep `train_halves: pairs` and read the complete dataset copy (`roo
 | imputation: plain, self-conditioning at 2 passes, plain twice the windows | 1.3412, 1.3508, 1.3450 | 1.3028, 1.2965, 1.2995 |
 | imputation: self-conditioning at 2 passes minus plain twice the windows | +0.0057 (0.0166) | -0.0030 (0.0089) |
 | imputation: pass 2 minus pass 1, same checkpoint | -0.0015 (0.0009) | -0.0009 (0.0004) |
-| denoising: plain, self-conditioning at 2 passes, plain twice the windows | 0.9666, 0.9736, 0.9667 | 0.9528, 0.9468, 0.9522 (37 targets when read) |
-| denoising: self-conditioning at 2 passes minus plain twice the windows | +0.0069 (0.0086) | -0.0053 (0.0068) |
+| denoising: plain, self-conditioning at 2 passes, plain twice the windows | 0.9666, 0.9736, 0.9667 | 0.9546, 0.9497, 0.9518 |
+| denoising: self-conditioning at 2 passes minus plain twice the windows | +0.0069 (0.0086) | -0.0021 (0.0059) |
 | denoising: pass 2 minus pass 1, same checkpoint (45 targets) | -0.0002 (0.0003) | -0.0001 (0.0002) |
 Verdict: no lead. Once the model is trained on the denoising task, the pass-2 gain on denoising is zero. The gain seen in round 1 (-0.0091, -0.0066) was a second pass repairing a task the checkpoint had never been trained on. Training with the halves lowers the denoising NLL of every model from about 1.44 to about 0.96, in one pass.
 Side result: with the halves in training, twice the windows gave the plain model nothing on either task (-0.0038 and +0.0033 on imputation the other way round: plain minus twice the windows).
