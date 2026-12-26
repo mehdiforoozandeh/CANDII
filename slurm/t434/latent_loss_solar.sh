@@ -17,6 +17,7 @@ D=/project/compbio-lab/mfa76/t434_iter            # read only: the pilot data tr
 R=$D/root_tr/scratch/mforooz
 ARM=${1:?arm}; SEEDS=${2:?seeds}; WIN=${WIN:-64000}
 PY=/project/compbio-lab/mfa76/envs/t412/bin/python
+KIT=/project/compbio-lab/mfa76/explore/evalkit
 EV=$D/root/scratch/mforooz/t434_rebuild_v2/eval/eic_v1_7_acc34of34/evalset.json
 echo "=== $(hostname) $(date) job ${SLURM_JOB_ID:-local} arm $ARM seeds $SEEDS"; nvidia-smi -L || true
 # Staging: the loader workers wait on NFS reads (measured: 0.5 to 0.8 s per step, GPU at 0%). The
@@ -56,6 +57,12 @@ if c != ck['config']:
     ck['config'] = c; torch.save(ck, p + '.tmp'); os.replace(p + '.tmp', p)
 " || return 1
   local T1=$(date +%s); echo "=== seed $k trained $(date) train_seconds $((T1 - T0))"
+  # the shared ruler (explore/evalkit): challenge measures, NLL and CRPS, full and thinned inputs
+  local EK=$E/ek/${ARM}_s$k.json
+  if [ ! -f $EK.done ]; then
+    OMP_NUM_THREADS=6 SLURM_CPUS_PER_TASK=6 bash $KIT/score.sh $RUN $EK --name ${ARM}_s$k --code $E/code || return 1
+    touch $EK.done; echo "=== seed $k kit scored $(date) kit_seconds $(($(date +%s) - T1))"
+  fi
   [ -f $OUT.done ] && { echo "=== seed $k score exists"; return 0; }
   export OMP_NUM_THREADS=6
   $PY -m tools.t434.iter_pilot --runs $RUN --tables $TB --evalset $EV --out $OUT \
