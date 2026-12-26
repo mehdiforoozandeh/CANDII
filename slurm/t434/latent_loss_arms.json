@@ -79,5 +79,8 @@
  "crps1_shared": {
   "loss_crps_weight": 1.0,
   "head": "nb_shared_size"
+ },
+ "crps10": {
+  "loss_crps_weight": 10.0
  }
 }
