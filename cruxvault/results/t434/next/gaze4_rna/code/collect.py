@@ -6,6 +6,7 @@ import g4
 
 O = g4.OUT4
 rng = np.random.default_rng(0)
+DET = {}
 
 
 def L(name):
@@ -162,6 +163,9 @@ for tag in ("", "_conf"):
     x = L(f"x_extra{tag}.json")
     if x:
         N["extra" + tag] = x
+    y = L(f"y_gain{tag}.json")
+    if y:
+        N["gain" + tag] = y["summary"]; DET.setdefault("numbers_tracks" + tag, {})["gain_targets"] = y["targets"]
 for nm in ("predsum_chr8_chr21.json", "predsum_chr12_chr17.json"):
     p = L(nm)
     if p:
@@ -172,8 +176,22 @@ for nm in ("predsum_chr8_chr21.json", "predsum_chr12_chr17.json"):
                       "n_pilot_better_than_linear": int(sum(1 for r in ok if r["e2p"] < r["e2l"])), "bins_per_target_median": float(np.median([r["n_bins"] for r in ok]))}
 wins = json.loads((g4.CACHE4 / "wins.json").read_text()); N["windows"] = wins["stats"]
 N["cache_meta"] = json.loads((g4.CACHE4 / "meta4.json").read_text())
-s = json.dumps(rd(N), indent=0)
-(O / "numbers.json").write_text(s); print("numbers.json bytes", len(s))
+# detail files: per-assay residual groups and per-track lists, so that every file stays under 1 MB
+for tag in ("", "_conf"):
+    if "resid" + tag in N:
+        for src in N["resid" + tag]:
+            S = N["resid" + tag][src]
+            for gn in [g for g in S if g.startswith("assay:")]:
+                DET.setdefault(f"numbers_resid_by_assay_{src}{tag}", {})[gn] = S.pop(gn)
+        if "ls" in N["resid" + tag]:
+            DET["numbers_resid_linear_baseline_all_tracks" + tag] = N["resid" + tag].pop("ls")
+    if "extra" + tag in N:
+        for k in ("tracks", "flagged_rank_gt5", "no_rna_tracks"):
+            if k in N["extra" + tag]:
+                DET.setdefault("numbers_tracks" + tag, {})[k] = N["extra" + tag].pop(k)
+for nm, d in [("numbers", N)] + sorted(DET.items()):
+    s = json.dumps(rd(d), separators=(",", ":")).replace("},", "},\n")
+    (O / f"{nm}.json").write_text(s); print(nm + ".json bytes", len(s))
 sa = subprocess.run("sacct -u $USER -S 2026-12-25T20:00 -X -n -P -o JobID,JobName,State,Elapsed,AllocCPUS,ReqMem,CPUTimeRAW,Start", shell=True, capture_output=True, text=True).stdout
 rows = [l.split("|") for l in sa.strip().split("\n") if "|g4_" in l]
 with open(O / "JOBS.tsv", "w") as fh:
