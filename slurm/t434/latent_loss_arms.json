@@ -64,5 +64,20 @@
  "vib_b0001": {
   "ll_vib": 32,
   "ll_vib_beta": 0.001
+ },
+ "crps1_thin": {
+  "loss_crps_weight": 1.0,
+  "ll_thin_prob": 0.5,
+  "ll_thin_min": 0.25
+ },
+ "crps03": {
+  "loss_crps_weight": 0.3
+ },
+ "crps3": {
+  "loss_crps_weight": 3.0
+ },
+ "crps1_shared": {
+  "loss_crps_weight": 1.0,
+  "head": "nb_shared_size"
  }
 }
