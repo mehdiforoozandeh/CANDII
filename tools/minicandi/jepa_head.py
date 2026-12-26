@@ -28,6 +28,8 @@ weight and only the JEPA loss trains the encoder. A second run then starts from 
 (`init_from`) with `jepa_w` 0 (fine-tuning) or with `jepa_freeze` (true): the encoder that the first phase
 trained (per-track input path, both towers, the fusion and the transformer) is frozen, and the
 decoder and the per-track head train.
+`jepa_detach` (true): the predictor reads a detached context latent, so the JEPA loss trains the
+predictor only and the trunk is trained as the plain model (a control that prints the diagnostics).
 `jepa_var_w` > 0 adds the variance hinge of VICReg on the context latent (a collapse remedy; off
 by default). Diagnostics every `jepa_log_every` steps on stdout: the JEPA loss, the per-channel
 standard deviation of the raw target latent and of the prediction, and the effective rank
@@ -35,7 +37,7 @@ standard deviation of the raw target latent and of the prediction, and the effec
 
 Config keys: `jepa_w` (float, 1), `jepa_target` ("hidden" | "full"), `jepa_pool` (int, 1),
 `jepa_ema` (float, 0.99), `jepa_only` (bool, false), `jepa_freeze` (bool, false),
-`jepa_var_w` (float, 0), `jepa_log_every` (int, 250).
+`jepa_var_w` (float, 0), `jepa_detach` (bool, false), `jepa_log_every` (int, 250).
 """
 from __future__ import annotations
 
@@ -79,6 +81,7 @@ class Model(MM.Model):
         self.jepa_only = bool(cfg.get("jepa_only", False))
         self.jepa_var_w = float(cfg.get("jepa_var_w", 0.0))
         self.jepa_log_every = int(cfg.get("jepa_log_every", 250))
+        self.jepa_detach = bool(cfg.get("jepa_detach", False))
         if self.jepa_target not in ("hidden", "full") or self.jepa_pool < 1 \
                 or not 0.0 <= self.jepa_ema < 1.0 or self.jepa_w < 0:
             raise ValueError("jepa_head: jepa_target hidden|full, jepa_pool >= 1, 0 <= jepa_ema < 1")
@@ -163,6 +166,8 @@ class Model(MM.Model):
         self._ema_update()
         out = MM.Model.forward(self, batch)
         ctx = self._pooled(self._jepa_ctx)                                    # [B, Lq, d]
+        if self.jepa_detach:
+            ctx = ctx.detach()
         raw, has, hid = self._target(batch)
         raw = self._pooled(raw.float())
         tgt = F.layer_norm(raw, raw.shape[-1:])

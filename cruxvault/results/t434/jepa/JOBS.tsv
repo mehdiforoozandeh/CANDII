@@ -1,0 +1,7 @@
+job	name	partition	gpu	submitted	note
+532920	jepa_hid_s0	cs-gpu-research	2080_ti	2026-12-25	form A hidden-assay target
+532921	jepa_full_s0	cs-gpu-research	2080_ti	2026-12-25	form A full-cell target
+532922	jepa_pool8_s0	cs-gpu-research	2080_ti	2026-12-25	form C 3.2 kb target
+532923	jepa_hid_s1	cs-gpu-research	2080_ti	2026-12-25	form A hidden-assay target
+532924	jepa_full_s1	cs-gpu-research	2080_ti	2026-12-25	form A full-cell target
+532925	jepa_pool8_s1	cs-gpu-research	2080_ti	2026-12-25	form C 3.2 kb target
