@@ -99,3 +99,78 @@ The rank is a position among these pilot entries and the training-average refere
 Mean combined rank among 13 entries (5 plain, 2 twice the windows, 5 of this arm, the training average; `rank.py`): full inputs, this arm 7.27 (seeds 6.73, 6.91, 7.80, 7.64, 7.27), plain 7.45 (6.80, 7.47, 8.24, 7.11, 7.63), twice the windows 4.61; thinned inputs, this arm 7.08, plain 7.32, twice the windows 5.58.
 Verdict: no lead. Every difference is inside the resolution. The sign is in favour of the arm on correlation, NLL and rank and against it on mse; the size is about one seventh of the effect of twice the windows, at 1.052 times the compute. The expectation of a larger gain under thinned inputs did not hold: +0.0031 against +0.0027.
 CRPS split, as the quoting rule asks: oracle-scaled CRPS and scale error are in the score files; the CRPS difference is not resolved, so the split is not read.
+
+### 8.2 Form A, full-cell target, 5 seeds (jobs 532921, 532924, 533154, 533155, 533180)
+| measure | inputs | plain, 5 seeds | full-cell arm, 5 seeds | difference (paired se) |
+|---|---|---|---|---|
+| genome-wide correlation | full | 0.5716 | 0.5764 | +0.0048 (0.0026) |
+| genome-wide correlation | thinned | 0.5586 | 0.5616 | +0.0030 (0.0019) |
+| ln mse | full | 0.2685 | 0.2920 | +0.0235 (0.0205) |
+| ln mse | thinned | 0.2356 | 0.2539 | +0.0183 (0.0190) |
+| Spearman correlation | full | 0.3429 | 0.3465 | +0.0036 (0.0032) |
+| NLL | full | 1.3197 | 1.3174 | -0.0023 (0.0040) |
+| NLL | thinned | 1.3416 | 1.3347 | -0.0068 (0.0081) |
+Verdict: no lead. The correlation gain with full inputs, +0.0048, is just under the 5-seed resolution of 0.0051 and is one quarter of the effect of twice the windows (+0.0190). The 2-seed read of section 8.4 (+0.0101) was the luck of seeds 0 and 1: plain seeds 0 and 1 alone are +0.0050 above the 5-seed plain mean.
+
+### 8.3 Rank table, 18 entries (`out/rank_5seeds.md`; 5 plain, 2 twice the windows, 5 hidden-assay, 5 full-cell, the training average)
+| entry | mean combined rank, full inputs (mean of seeds; seeds) | mean combined rank, thinned inputs |
+|---|---|---|
+| plain, twice the windows | 6.13 (5.64, 6.62) | 7.45 (6.91, 7.98) |
+| A, full-cell target | 9.60 (8.56, 8.22, 11.40, 10.11, 9.69) | 9.62 (8.98, 9.00, 10.76, 10.16, 9.22) |
+| A, hidden-assay target | 9.82 (9.11, 9.44, 10.73, 10.13, 9.71) | 9.60 (9.02, 9.36, 11.04, 9.49, 9.09) |
+| plain | 10.11 (9.20, 10.24, 10.91, 9.93, 10.27) | 9.92 (9.89, 10.09, 10.11, 9.53, 9.96) |
+| average of the training signal | 11.07 | 10.42 |
+No JEPA checkpoint is at position 1 or 2: the two twice-the-windows plain checkpoints hold them under both input conditions. The JEPA arms are 0.3 to 0.5 rank better than the plain model on average; the spread between plain seeds is 1.7.
+
+### 8.4 Form C, 3.2 kb target, 2 seeds (jobs 532922, 532925)
+Against the 5 plain seeds: correlation +0.0048 (0.0025) full and +0.0039 (0.0033) thinned; ln mse -0.040 (0.025); NLL +0.0051 (0.0079). Plain seeds 0 and 1 alone give +0.0050 on the same comparison, so the arm is at zero against its own seeds. Verdict: no lead; not given more seeds, because it is not better than the 400 bp target on any measure.
+
+### 8.5 Form B, pretraining, 2 seeds (jobs 533098, 533099; half-windows plain control 533199, 533200)
+Difference to plain seeds 0 and 1 at 64,000 windows (paired se).
+| arm | windows with count loss | correlation, full | correlation, thinned | ln mse, full | NLL, full |
+|---|---|---|---|---|---|
+| plain, half the windows (no pretraining) | 32,000 | -0.0231 (0.0045) | -0.0173 (0.0052) | +0.092 (0.022) | +0.0036 (0.0072) |
+| JEPA only 32,000, then fine-tuned | 32,000 | -0.0326 (0.0060) | -0.0324 (0.0067) | +0.054 (0.028) | +0.0136 (0.0084) |
+| JEPA only 32,000, then frozen encoder | 32,000 | -0.1112 (0.0223) | -0.0995 (0.0169) | +0.031 (0.053) | +0.3056 (0.0323) |
+Verdict: negative. The fine-tuned model is not better than a plain model that simply skips the first 32,000 windows (correlation 0.5440 against 0.5534), so the JEPA-only phase transferred nothing to the count task. With the encoder frozen the model is far below the plain model and below the training-average reference (correlation 0.465 against 0.538).
+Collapse diagnostics of the JEPA-only phase at step 4,000 (seeds 0, 1): target latent sd 0.88, 2.09; effective rank of the target latent 1.70, 1.07 of 100; of the context latent 2.22, 1.45; loss 0.017, 0.048. The latent did not go constant, and it fell to one direction. This is dimensional collapse, and it explains the frozen result. No remedy (covariance term) was run: the three forms were read, which is the stop rule.
+
+### 8.6 Coarse scale, hidden-assay arm, 5 seeds against 5 plain seeds (pilot scorer; `out/c1_hid_s*.json`, `out/plain_s2to5.json` from job 533137, `t434_iter/out/pLE2_c1_r400.json`)
+| measure | all 45 targets | broad marks (19) | accessibility (3) |
+|---|---|---|---|
+| NLL at 25 bp | -0.0072 (0.0059) | +0.0003 (0.0079) | -0.107 (0.037) |
+| NLL of 1 kb block sums (plain 9.12) | -0.35 (0.24) | -0.05 (0.31) | -4.56 (1.58) |
+| NLL of 5 kb block sums (plain 26.94) | -1.90 (1.18) | -0.49 (1.45) | -23.3 (9.0) |
+| Pearson of log1p at 5 kb | +0.0105 (0.0067) | +0.0012 (0.0014) | +0.145 (0.069) |
+Reading: the 2-seed coarse signal of section 7.1 shrank with 5 seeds to 1.6 standard errors over all targets. Broad marks do not move, so expectation 2(a) failed. The 3 accessibility targets (ATAC-seq and DNase-seq) keep a gain: the 5 kb block NLL per seed is 45, 61, 58, 34, 34 for the arm against 65, 67, 117, 53, 47 for the plain model (better in 5 of 5 seeds). It rests on 3 targets and on a block NLL that treats bins as independent, so it is a clue and not a result.
+
+## 9. Verdicts and conclusions
+| form | arm | seeds | verdict |
+|---|---|---|---|
+| A | hidden-assay target | 5 | no lead; all differences inside the resolution |
+| A | full-cell target | 5 | no lead; correlation +0.0048 at a resolution of 0.0051 |
+| C | 3.2 kb target | 2 | no lead |
+| B | pretrained, fine-tuned | 2 | negative; no transfer from the JEPA-only phase |
+| B | pretrained, frozen encoder | 2 | negative; dimensional collapse of the latent |
+1. No JEPA form is a lead on this pilot, and none reaches the first position: the plain model with twice the windows stays first under full and thinned inputs.
+2. The auxiliary forms are harmless and cheap (1.052 times the compute) and lean positive on correlation, rank and NLL by about one quarter or less of the effect of twice the windows. They lean negative on mse. A decision on such a size needs about 20 seeds per side or the full board.
+3. The latent that the count tower offers as a target is low-rank (1 to 5 directions of 100). With a count loss beside it the latent stays informative; alone, it falls to one direction. The JEPA target here is close to a regional level, and the one place with a repeatable gain is the regional level of accessibility tracks.
+4. Thinned inputs did not raise the JEPA effect.
+
+## 10. Not verified
+- Nothing was scored on a board, on a blind track, or genome-wide; the kit's rank is among pilot entries only.
+- The accessibility clue rests on 3 targets.
+- No covariance or variance remedy was run for the JEPA-only phase, and no weight other than 1 and no EMA rate other than 0.99 was tried.
+- Plain seeds 2 to 4 were trained by a sister line from its own code copy with an identical config (`gaze3/arms/runs/plain`, compared by `diff` of `pilot_config.json`); they were not retrained here. The plain rerun planned in decision J7 was not run; the half-windows plain control did run through the new job script.
+- The JEPA jobs ran on the shared partition (cs-gpu3, cs-venus-02) and the plain seeds on the lab node; both are 2080 Ti cards.
+- `jepa_head.py` has a laptop smoke on synthetic tables; no unit test and no `golden.py` check were added.
+
+## 11. Decisions after the first results
+| id | date | choice | options | reason |
+|---|---|---|---|---|
+| J8 | 2026-12-25 | Jobs ask 10 CPUs. | 6 CPUs | Training fell from 2,721 s to 1,022 s for 64,000 windows; the loader was the limit on the shared nodes. |
+| J9 | 2026-12-25 | Verdicts use the shared kit; screens read correlation, ln mse and rank; NLL is reported and not claimed. | the pilot scorer | Instruction of the coordinator; the kit resolves correlation with 1 to 2 seeds and NLL only with about 11. |
+| J10 | 2026-12-25 | Both auxiliary arms got 5 seeds, against the 5 plain seeds that exist. | 6 seeds | Plain seed 5 had no kit score when the wave was planned; 5 against 5 pairs every seed. |
+| J11 | 2026-12-25 | A plain run with 32,000 windows was added as the control of the pretraining form. | compare with the 64,000-window plain model only | It separates "pretraining helped less than count windows" from "pretraining did nothing". |
+| J12 | 2026-12-26 | Stop after the three forms. No remedy arm for the collapse and no weight sweep. | one more cycle | The stop rule of the task; the auxiliary effect is under the resolution at 5 seeds. |
+| J13 | 2026-12-25 | Three of my own jobs (533070 to 533072) were cancelled during a redundant thinned-input pilot score and replaced by one kit job (533153). | let them finish | The kit already scores thinned inputs; it freed 2 slots. |

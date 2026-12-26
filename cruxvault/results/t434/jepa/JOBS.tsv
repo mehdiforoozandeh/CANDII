@@ -5,3 +5,16 @@ job	name	partition	gpu	submitted	note
 532923	jepa_hid_s1	cs-gpu-research	2080_ti	2026-12-25	form A hidden-assay target
 532924	jepa_full_s1	cs-gpu-research	2080_ti	2026-12-25	form A full-cell target
 532925	jepa_pool8_s1	cs-gpu-research	2080_ti	2026-12-25	form C 3.2 kb target
+533069	jepa_kit_w1	cs-gpu-research	2080_ti	2026-12-25	kit scores of wave 1 (6 runs)
+533070	jepa_hid_s2	cs-gpu-research	2080_ti	2026-12-25	form A hidden-assay target; cancelled by me after training and pilot score (decision J13)
+533071	jepa_hid_s3	cs-gpu-research	2080_ti	2026-12-25	same
+533072	jepa_hid_s4	cs-gpu-research	2080_ti	2026-12-25	same
+533098	jepa_pre_s0	cs-gpu-research	2080_ti	2026-12-25	form B: JEPA-only 32,000 windows, then fine-tuned and frozen-encoder runs
+533099	jepa_pre_s1	cs-gpu-research	2080_ti	2026-12-25	same
+533137	jepa_score_plain	cs-gpu-research	2080_ti	2026-12-25	pilot scorer on plain seeds 2 to 5 (block sums)
+533153	jepa_kit_hid	cs-gpu-research	2080_ti	2026-12-25	kit scores of hidden-assay seeds 2 to 4 (ran on cs-venus-03)
+533154	jepa_full_s2	cs-gpu-research	2080_ti	2026-12-25	form A full-cell target
+533155	jepa_full_s3	cs-gpu-research	2080_ti	2026-12-25	form A full-cell target
+533180	jepa_full_s4	cs-gpu-research	2080_ti	2026-12-25	form A full-cell target
+533199	jepa_half_s0	cs-gpu-research	2080_ti	2026-12-26	plain model, 32,000 windows (control of form B)
+533200	jepa_half_s1	cs-gpu-research	2080_ti	2026-12-26	plain model, 32,000 windows (control of form B)
