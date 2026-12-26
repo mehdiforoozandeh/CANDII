@@ -18,3 +18,15 @@ job	name	partition	gpu	submitted	note
 533180	jepa_full_s4	cs-gpu-research	2080_ti	2026-12-25	form A full-cell target
 533199	jepa_half_s0	cs-gpu-research	2080_ti	2026-12-26	plain model, 32,000 windows (control of form B)
 533200	jepa_half_s1	cs-gpu-research	2080_ti	2026-12-26	plain model, 32,000 windows (control of form B)
+533225-533230	jepa_r2_{a1,a2,a3,b16,b32,c}	cs-gpu-research	2080_ti	2026-12-26	round 2 remedy screen, JEPA-only 32,000 windows
+533251	jepa_r2A_ft_s0	cs-gpu-research	2080_ti	2026-12-26	remedy a1 pretrain + fine-tune + frozen
+533252	jepa_r2A_ft_s1	cs-gpu-research	2080_ti	2026-12-26	cancelled by me (landed on lab node); replaced by 533257
+533253-533255	jepa_r2A_{w10,w01,ema}	cs-gpu-research	2080_ti	2026-12-26	step (d): loss weight 10, 0.1, EMA 0.996
+533256,533332,533340,533412,533413,533534	jepa_r2A_hid_s0-5	cs-gpu-research	2080_ti	2026-12-26	auxiliary loss + remedy, hidden-assay target
+533257	jepa_r2A_ft_s1	cs-gpu-research	2080_ti	2026-12-26	remedy a1 pretrain + fine-tune + frozen
+533341,533342,533507-533509	jepa_r2A_full_s0-4	cs-gpu-research	2080_ti	2026-12-26	auxiliary loss + remedy, full-cell target
+533484-533487,533510,533536	jepa_acc_{plain,hid}_s0-2	cs-gpu-research	2080_ti	2026-12-26	accessibility hold-out training
+533511,533521,533522	(various)	cs-gpu-research	2080_ti	2026-12-26	cancelled by me (cap or bad evaluation set)
+533512,533513	jepa_accsc	cs-gpu-research	2080_ti	2026-12-26	accessibility scoring, failed (evaluation set)
+533523,533524,533571	jepa_accsc	cs-gpu-research	2080_ti	2026-12-26	accessibility scoring, evalset_acc3.json
+533535	jepa_ek_plain5	cs-gpu-research	2080_ti	2026-12-26	kit score of plain seed 5 (gaze3 run, read-only)

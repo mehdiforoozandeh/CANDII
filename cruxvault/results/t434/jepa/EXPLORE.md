@@ -207,3 +207,76 @@ Caveat seen in the same lines: with the terms on, the JEPA loss is 0.56 to 0.71,
 Decision J14 (2026-12-26): the forms are read again with the lightest working remedy, a1 (variance 1, covariance 0.04). Options: a2, a3. Reason: it passes the bar with the lowest JEPA loss, so its target is the most predictable of the three.
 Decision J15: step (d) runs as complete pretraining-form jobs on seed 0 (loss weight 10 and 0.1, EMA rate 0.996, each on a1), with the fine-tuned and frozen-encoder readouts on the kit. Options: rank-only screens. Reason: the frozen readout measures the representation; the rank is only a proxy.
 Decision J16: the jobs stay on 2080 Ti cards with 10 CPUs and read the data in place. Options: stage the data in node memory and move to L40S cards (a sister line measured 0.08 s per step that way). Reason: the 2080 Ti jobs of this line started at once and run at 0.13 s per step; a move to L40S would need new plain references on that card type.
+
+## R4. Step (d) on remedy a1: EMA rate and loss weight (seed 0; jobs 533251, 533253, 533254, 533255)
+Each job ran 32,000 JEPA-only windows, then 32,000 fine-tuning windows and a frozen-encoder readout of 32,000 windows. Rank is the effective rank of 100 channels at step 4,000 of the JEPA-only phase (one batch). Kit genome-wide correlation, full inputs / 3 input assays.
+| setting | target rank | context rank | prediction rank | JEPA loss | fine-tuned gwcorr | frozen gwcorr | frozen nll |
+|---|---|---|---|---|---|---|---|
+| a1 (weight 1, EMA 0.99) | 73.1 | 9.9 | 47.9 | 0.555 | 0.5545 (seed 1: 0.5343) | 0.5139 / 0.4690 (seed 1: 0.4973 / 0.4724) | 1.4663 |
+| loss weight 10 | 43.9 (35.6, 37.0, 42.2 at steps 1,000 to 3,000) | 14.4 | 12.5 | 0.325 | 0.5468 | 0.5395 / 0.5203 | 1.3936 |
+| loss weight 0.1 | 80.7 | 22.3 | 85.3 | 0.697 | 0.5430 | 0.5164 / 0.4976 | 1.4314 |
+| EMA rate 0.996 | 74.8 | 15.0 | 50.5 | 0.509 | 0.5606 | 0.5241 / 0.5063 | 1.3706 |
+References on the same kit: plain model with 32,000 windows 0.5506, 0.5563 (seeds 0, 1); plain model with 64,000 windows 0.5798 / 0.5611 (seed 0), nll 1.3184; average training signal 0.5377; round-1 frozen readout 0.4806 / 0.4738.
+Reading: every setting passes the rank bar. The frozen readout rose from 0.48 to 0.51-0.54, so the repaired target carries more signal. It stays below the average-training-signal reference in 3 of 4 settings and 0.04 to 0.07 below the plain model. The best frozen readout (loss weight 10) has the lowest rank of the four: rank and readout quality do not move together.
+
+## R5. Pretraining then fine-tuning, with remedy a1 (2 seeds; jobs 533251, 533257; kit files `out/ek_r2v_ft_s{0,1}.json`, `ek_r2v_fz_s{0,1}.json`)
+Paired difference from the plain model with 64,000 windows (seeds 0, 1), mean over 45 targets (standard error).
+| arm | gwcorr full | gwcorr 3 inputs | nll full |
+|---|---|---|---|
+| pretrained 32,000 + fine-tuned 32,000 | -0.0322 (0.0047) | -0.0260 (0.0055) | +0.0139 (0.0109) |
+| frozen encoder + 32,000 readout windows | -0.0710 (0.0171) | -0.0894 (0.0155) | +0.1214 (0.0157) |
+The fine-tuned model (0.5545, 0.5343) is not above the plain model that skips the JEPA windows (0.5506, 0.5563). Verdict: negative, as in round 1. The repaired collapse did not turn pretraining into a gain at equal total compute.
+
+## R6. Auxiliary loss with remedy a1 (kit; 64,000 windows; compute 1.052 times plain)
+Paired difference from the plain seeds, mean over 45 targets (standard error over targets). Hidden-assay target: 6 seeds against 6 plain seeds (jobs 533256, 533332, 533340, 533412, 533413, 533534; plain seed 5 scored by job 533535 into `out/ek_plain_s5.json`). Full-cell target: 5 against 5 (jobs 533341, 533342, 533507 to 533509). Twice the windows: 2 seeds against the 5 plain seeds.
+| measure, inputs | hidden-assay target, 6 seeds | full-cell target, 5 seeds | plain, twice the windows |
+|---|---|---|---|
+| gwcorr, full | +0.0050 (0.0025) | +0.0083 (0.0033) | +0.0190 (0.0037) |
+| gwcorr, 3 inputs | +0.0005 (0.0023) | +0.0047 (0.0031) | +0.0145 (0.0053) |
+| ln mse, full | -0.036 (0.015) | -0.029 (0.021) | -0.160 (0.041) |
+| ln mse, 3 inputs | -0.023 (0.015) | -0.004 (0.021) | -0.090 (0.042) |
+| gwspear, full | +0.0047 (0.0026) | +0.0028 (0.0033) | +0.0122 (0.0039) |
+| nll, full | -0.0002 (0.0057) | +0.0618 (0.0623) | -0.0152 (0.0126) |
+| nll, 3 inputs | -0.0069 (0.0092) | +0.0280 (0.0291) | -0.0265 (0.0223) |
+| crps, full | -0.0038 (0.0053) | -0.0026 (0.0085) | -0.0301 (0.0201) |
+| mean combined rank, full (plain 12.36) | 11.08 | 10.46 | 7.82 |
+| mean combined rank, 3 inputs (plain 11.82) | 11.32 | 10.61 | 8.77 |
+Per-seed gwcorr, full inputs: plain 0.5798, 0.5733, 0.5657, 0.5694, 0.5696, 0.5790; hidden-assay 0.5878, 0.5726, 0.5729, 0.5786, 0.5797, 0.5753; full-cell 0.5893, 0.5754, 0.5750, 0.5830, 0.5766. Rank table of 22 entries: `out/rank_round2.md` (`rank.py`; a rank among pilot models, not a challenge position).
+Resolution for a mean of 5 seeds against 5: gwcorr 0.0051 (full), 0.0065 (3 inputs); ln mse 0.056; nll 0.024.
+- Hidden-assay target: at 5 seeds the gwcorr gain was +0.0067 (0.0027), above the resolution. The sixth seed lowered it to +0.0050, at the resolution (0.0047 for 6 seeds). No other measure is beyond the resolution. No measure is worse.
+- Full-cell target: gwcorr full +0.0083 is above the resolution and positive in 5 of 5 seeds. The nll is worse by 0.062 because of one seed (seed 2: 1.6516 against 1.29 to 1.34 for the other four). Without that seed the nll difference is +0.001.
+- Both gains are 26% and 44% of the gain from twice the windows, for 5.2% more compute. With 3 input assays neither is beyond the resolution.
+- Round 1 without the remedy gave +0.0027 (hidden-assay) and +0.0048 (full-cell) on the same measure. The remedy moved both up by about 0.003, which is inside the resolution.
+Aux-phase effective rank with the remedy (seed 0; target / context / prediction at steps 2,000, 4,000, 6,000, 8,000): hidden-assay 68.9/26.4/57.1, 65.7/34.4/62.5, 59.1/32.0/54.0, 65.1/26.7/51.4 (JEPA loss 0.47 to 0.54); full-cell 66.4/58.4/60.1, 70.6/57.2/71.0, 62.5/49.0/69.3, 62.3/47.8/67.0 (loss 0.23 to 0.27). The rank stays above the bar through the auxiliary phase.
+
+## R7. The accessibility clue on 16 held-out training tracks (pilot scorer; jobs 533484 to 533487, 533510, 533536; scores 533523, 533524, 533571)
+Design: 17 (cell, accessibility assay) training tracks were removed from training (`--holdout-keys`, list in `holdkeys.txt`); 16 have a file on Solar and are scored as hidden targets from the other training assays of their cell (`evalset_acc3.json`; 3 ATAC-seq, 13 DNase-seq; 200 chr21 windows of 2,048 bins). No validation or blind track is used. Arms: plain model and the round-1 hidden-assay auxiliary loss (no remedy), 3 seeds each. Difference = auxiliary minus plain, paired over the 16 targets on seed means.
+| measure | plain | auxiliary | difference (se) | targets better | per seed |
+|---|---|---|---|---|---|
+| NLL per 25 bp bin | 3.983 | 3.453 | -0.530 (0.154) | 14 of 16 | -0.452, -0.308, -0.831 |
+| NLL of 5 kb block sums | 372.6 | 279.0 | -93.6 (27.4) | 14 of 16 | -85.0, -42.3, -153.3 |
+| Pearson of log1p, 25 bp | 0.487 | 0.565 | +0.078 (0.017) | 13 of 16 | -0.077, +0.025, +0.286 |
+| Pearson of log1p, 5 kb | 0.496 | 0.641 | +0.144 (0.033) | 13 of 16 | -0.170, +0.038, +0.564 |
+Reading: the lower NLL holds on 16 targets and in 3 of 3 seeds, so the round-1 clue was not an artifact of 3 targets. The gain is in the likelihood only: the correlation difference changes sign across seeds, and the plain seed 2 is an outlier (its correlation is 0.29 below the auxiliary run). On seeds 0 and 1 alone the NLL difference is -0.380 (0.138), 13 of 16. The 2 targets without a gain are ATAC-seq. The absolute NLL (3.5 to 4.0) is far above the kit NLL (1.3) because these DNase-seq tracks are deep; the mean is led by 4 tracks with NLL above 5.
+Limits: the arm is the round-1 loss, not the remedy; the scorer is the pilot scorer, not the kit; the kit shows no NLL effect on validation targets at 6 seeds (-0.0002).
+
+## R8. Round 2 verdicts
+1. Collapse: repaired by the variance and covariance terms only (rank 70 to 80 of 100, bar 20). A low-dimensional normalized target and a coarse full-cell target stay at rank 1 to 3.
+2. Pretraining then fine-tuning: negative again. Frozen-encoder readout improved (gwcorr 0.48 to 0.51-0.54) and stays below the plain model (0.58) and near the average-training-signal reference (0.54).
+3. Auxiliary loss with the remedy: a small gain in genome-wide correlation with full inputs, at the resolution for the hidden-assay target (6 seeds) and above it for the full-cell target (5 seeds, with one bad-NLL seed). By the stated rule the full-cell arm is a marginal lead candidate on one measure under one input condition; it is a quarter to a half of the twice-the-windows effect. It does not put a pilot model first in the rank table.
+4. Accessibility: the auxiliary loss lowers NLL on 14 of 16 held-out accessibility tracks in 3 of 3 seeds. This is the one robust positive of the line, and it is a calibration effect on deep DNase-seq tracks.
+
+## R9. Decisions and events of round 2 (2026-12-26)
+- J17: the hidden-assay arm got a sixth seed because its 5-seed gwcorr gain was above the resolution. Options: stop at 5. Reason: the coordinator's rule gives a promising arm 5 to 6 seeds.
+- J18: the accessibility check used the round-1 loss. Options: the remedy arm. Reason: the clue came from the round-1 arm; the check had to repeat that arm on more targets.
+- J19: one input per assay in the hold-out evaluation set (`evalset_acc3.json`). Reason: the scorer rejects two inputs of one assay; the first two evaluation sets failed for that and for a missing file (C07).
+- The 6-job cap on the shared partition was exceeded twice by 2 jobs for a few minutes. I cancelled my own newest jobs (533521, 533522; earlier 533199, 533200) and resubmitted them. One job landed on the lab node while another held a lab GPU; I cancelled it (533252) and all later jobs exclude that node.
+- I deleted only my own partial outputs of the cancelled jobs.
+
+## R10. Not verified in round 2
+- Step (d) ran on one seed per setting. The differences between settings are inside the 1-seed resolution.
+- The frozen readout of remedies a2 and a3 was not run.
+- The full-cell arm has no sixth seed, and its seed-2 NLL outlier was not rerun.
+- The accessibility check was not run with the remedy, and not on the kit.
+- The rank resolution of the mean combined rank was not measured.
+- All numbers are pilot numbers (chr1 training windows, chr21 scoring regions).
