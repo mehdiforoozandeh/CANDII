@@ -257,3 +257,65 @@ The lead holds at the full recipe if, on the 3-seed mean, the gwcorr gain of the
 Expectation: the gain is smaller than in the pilot, because the full recipe sees the whole genome and the halves; I expect +0.005 to +0.012 against plain and a 50% chance to pass against the 1.21-times arm. I expect no Spearman gain and no NLL gain.
 Whole-position mask of the masking line: decided in R3.3 after a merge test of at most 30 minutes.
 All numbers of this round are Solar exploration numbers on validation targets. They are not board positions.
+
+## R3.2 Results (Solar exploration numbers on validation targets; they are not board positions)
+Each arm has 3 seeds. Cells: difference of the 3-seed means, with the standard error of the paired difference over the 45 targets in brackets. The bar is twice that standard error. Raw tables: `final_read_round3_2026-12-26.txt`.
+
+| comparison | scoring | gwcorr, full inputs | gwcorr, thinned inputs | gwspear | ln mse | NLL | CRPS | scale error | 90% coverage | 50% coverage |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CRPS arm minus plain | 200 regions | +0.0118 (0.0046) | +0.0030 (0.0060) | +0.0011 (0.0025) | +0.163 (0.061) | +0.0115 (0.0044) | +0.0295 (0.0094) | -0.0017 (0.0044) | -0.0011 (0.0008) | -0.0055 (0.0021) |
+| CRPS arm minus plain at 1.21 times the windows | 200 regions | +0.0081 (0.0038) | +0.0022 (0.0047) | +0.0015 (0.0030) | +0.204 (0.060) | +0.0064 (0.0051) | +0.0287 (0.0100) | -0.0045 (0.0063) | +0.0010 (0.0011) | -0.0023 (0.0022) |
+| CRPS arm minus plain | whole chr21 | +0.0076 (0.0043) | -0.0018 (0.0059) | +0.0010 (0.0026) | +0.170 (0.057) | +0.0110 (0.0043) | +0.0303 (0.0104) | 0.0000 (0.0038) | n/a | n/a |
+| CRPS arm minus plain at 1.21 times the windows | whole chr21 | +0.0044 (0.0036) | -0.0022 (0.0047) | +0.0014 (0.0031) | +0.206 (0.056) | +0.0062 (0.0052) | +0.0304 (0.0112) | -0.0016 (0.0053) | n/a | n/a |
+| CRPS arm minus 12 plain seeds (3 mine and 9 more of the sequence-encoder line; not paired by seed) | 200 regions | +0.0152 (0.0046) | +0.0056 (0.0054) | +0.0015 (0.0022) | +0.113 (0.062) | +0.0159 (0.0051) | +0.0236 (0.0074) | -0.0001 (0.0034) | n/a | n/a |
+| plain at 1.21 times the windows minus plain | 200 regions | +0.0037 (0.0020) | +0.0008 (0.0022) | -0.0004 (0.0014) | -0.042 (0.021) | +0.0051 (0.0030) | +0.0008 (0.0027) | +0.0028 (0.0030) | -0.0021 (0.0009) | -0.0031 (0.0013) |
+| whole-position mask minus plain | 200 regions | -0.0032 (0.0029) | -0.0082 (0.0035) | -0.0018 (0.0022) | +0.022 (0.030) | +0.0105 (0.0069) | +0.0120 (0.0072) | -0.0036 (0.0026) | -0.0010 (0.0016) | -0.0022 (0.0024) |
+| CRPS arm with whole-position mask minus plain | 200 regions | +0.0143 (0.0058) | +0.0079 (0.0058) | -0.0001 (0.0029) | +0.097 (0.053) | +0.0099 (0.0048) | +0.0004 (0.0077) | -0.0076 (0.0035) | +0.0005 (0.0013) | +0.0018 (0.0019) |
+| CRPS arm with whole-position mask minus plain | whole chr21 | +0.0115 (0.0055) | +0.0051 (0.0056) | -0.0001 (0.0029) | +0.104 (0.050) | +0.0107 (0.0048) | +0.0014 (0.0070) | -0.0063 (0.0030) | n/a | n/a |
+
+Plain level (3 seeds, 200 regions, full inputs): gwcorr 0.5848, gwspear 0.3645, ln mse 0.185, NLL 1.317, CRPS 0.951 (oracle-scaled 0.932, scale error 0.019), 90% coverage 0.956, 50% coverage 0.786.
+
+Verdict against the bar of R3.1: **the lead does not hold at the full recipe.**
+- gwcorr, full inputs, 200 regions: the gain passed against plain (+0.0118, bar 0.0092) and passed by a small margin against the equal-compute arm (+0.0081, bar 0.0076). On whole chr21 it failed against both (+0.0076, bar 0.0086; +0.0044, bar 0.0072). With thinned inputs there was no gain in any scoring.
+- NLL was worse than plain beyond the bar (+0.0115, bar 0.0088; whole chr21 +0.0110, bar 0.0086). The 50% coverage fell beyond the bar (-0.0055, bar 0.0042). Scale error and 90% coverage were inside the bar. The caution of round 2 appeared as a 50% coverage loss, not as a scale error.
+- ln mse was worse by 0.16 to 0.21, and CRPS itself was worse by 0.03. Spearman did not move.
+- Breadth: gwcorr improved in 31 of 45 targets (30 of 45 on whole chr21); NLL improved in 12 of 45; mse improved in 18 of 45.
+- Against expectation: the gwcorr gain was inside the expected range (+0.005 to +0.012). I did not expect the NLL, CRPS and mse losses; the pilot had shown none of them at 64,000 windows.
+- Whole-position mask: no gain at the full recipe (-0.0032 full, -0.0082 thinned). With the CRPS term it reads like the CRPS arm, with a lower scale error (-0.0076 (0.0035)) and no CRPS loss; its NLL was also worse than plain beyond the bar (+0.0099, bar 0.0096).
+
+## R3.3 Combined rank (evalkit `rank.py`; mean over the seeds of each arm; lower is better)
+| arm | 200 regions, full inputs (28 entries) | 200 regions, thinned inputs (28 entries) | whole chr21, full inputs (16 entries) |
+|---|---|---|---|
+| plain at 1.21 times the windows | 12.9 | 13.3 | 7.5 |
+| plain (my 3 seeds) | 14.1 | 13.8 | 8.2 |
+| CRPS arm with whole-position mask | 14.2 | 14.7 | 8.6 |
+| CRPS arm | 14.4 | 15.0 | 8.9 |
+| plain, 12 seeds of the sequence-encoder line | 14.7 | 14.3 | n/a |
+| whole-position mask | 15.0 | 15.6 | 9.0 |
+| Average reference (signal) | 17.4 | 17.8 | 9.6 |
+The CRPS arm ranked behind plain in all three tables.
+
+## R3.4 How it ran, cost, and checks
+- Data check: every training log says "305 of 305 training tracks have files; 52 cells". Training read only rows with `in_eic = train` (R3.0).
+- Speed: the jobs read from the project file system. The measured rate was 0.55 to 1.17 s per step (7 to 15 windows per second per process, 3 processes per GPU); the pair on one node (cs-venus-16) was the slowest. The coordinator's note on memory staging (74 to 83 windows per second in the sequence-encoder line) arrived when three arms were done and two were under one hour from the end, so I did not relaunch. A next full-recipe run of this line must use that staging step (`slurm/t434/dna_full_solar.sh` on `origin/exp/t434-dna-encoder`).
+- Wall time 5.1 h (02:47 to 07:50 MST). GPU-hours: training and region scoring 17.4 (4.11, 4.11, 3.55, 2.84, 2.78 h for plain, CRPS arm, plain at 1.21 times, mask, CRPS with mask); whole-chr21 scoring 1.5 (6 jobs); total 18.9 L40S-hours.
+- `--whole-chrom` works. It scores 912 regions of 2,048 bins (whole chr21). One checkpoint alone took 700 s; three in parallel on one GPU took 907 s.
+- Extra plain seeds: the 12 unmodified-recipe checkpoints of the sequence-encoder line (`explore/dna/runsF/F_dna`) have my config except for paths. Their seeds 0, 1 and 2 give score files with the same values as my plain seeds 0, 1 and 2, so staged and unstaged training gave the same result. I used their 12 seeds as one plain pool (my 3 seeds are in it, not counted twice).
+- Whole-position mask: `origin/exp/t434-masking` merged without conflict (commit `22d31774`); its 7 tests pass. One existing test fails after the merge (`tests/test_minicandi_fair_chance.py::test_default_off_is_bit_identical_to_the_tree_before`): `run.json` gains the key `covariate_vocab` from the masking line's `train.py`. I did not fix it; it belongs to the masking line. The three arms without mask keys ran from the tree before the merge.
+- Cleanup: the round-3 jobs wrote nothing to `/dev/shm`. Listings at job start on cs-venus-15 and cs-venus-20 showed no directory of this line. I cancelled my pending listing job 533556.
+- One scheduler check came 3 minutes after the submission (02:47 and 02:50 MST), against the 5-minute rule.
+
+## R3.5 Not verified
+- 3 seeds per arm; the whole-chr21 gwcorr gain against plain (+0.0076 (0.0043)) is not resolved from zero or from the bar.
+- Only chr21 is scored; the kit has no other chromosome. chr21 is a training chromosome for the training tracks in this recipe (hold-out is by track).
+- No test of a lower CRPS weight at the full recipe (weight 1 had no NLL cost in the pilot).
+- Coverage for whole chr21 and for the 12 pooled plain seeds was not computed.
+- No denoising score in this round.
+
+## R3.6 Decisions
+| id | date | choice | options | reason |
+|---|---|---|---|---|
+| D14 | 2026-12-26 | Train from the project file system, 3 seeds per GPU. | stage 166 GB in node memory | I did not know a safe staging step for a shared node at launch; the 8 h limit held. |
+| D15 | 2026-12-26 | Keep the running jobs after the staging note. | cancel and relaunch staged | They were under one hour from the end. |
+| D16 | 2026-12-26 | Merge the masking branch and run its lead with the keys of its arm 3 (probability 0.5, 25% of the window, 1 kb spans). | skip | The merge was clean in under 30 minutes. |
+| D17 | 2026-12-26 | Verdict: the CRPS term at weight 3 is not adopted for the final recipe. | call it a partial pass | NLL, 50% coverage, CRPS and mse were worse; the gwcorr gain failed on whole chr21. |

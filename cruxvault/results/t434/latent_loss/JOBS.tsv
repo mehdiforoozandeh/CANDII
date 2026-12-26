@@ -60,3 +60,15 @@ job_id	name	partition	submit	start	elapsed	state	node
 533322	ll_crps3_c8	cs-gpu-research	2026-12-26T01:09:28	2026-12-26T01:14:03	00:31:24	COMPLETED	cs-venus-15
 533323	ll_ev8_plain	cs-gpu-research	2026-12-26T01:09:28	2026-12-26T01:47:56	00:10:01	COMPLETED	cs-venus-15
 533324	ll_ev8_crps3	cs-gpu-research	2026-12-26T01:09:28	2026-12-26T01:50:28	00:11:01	COMPLETED	cs-venus-16
+533556	ll_shmchk	cs-gpu-research	2026-12-26T02:39:24	None	00:00:00	CANCELLED by 642619	None assigned
+533590	ll3_plain	cs-gpu-research	2026-12-26T02:47:37	2026-12-26T02:47:37	04:06:26	COMPLETED	cs-venus-16
+533591	ll3_crps3	cs-gpu-research	2026-12-26T02:47:37	2026-12-26T02:47:38	04:06:23	COMPLETED	cs-venus-16
+533592	ll3_plain121	cs-gpu-research	2026-12-26T02:47:37	2026-12-26T02:47:38	03:32:53	COMPLETED	cs-venus-18
+533596	ll3_wpos	cs-gpu-research	2026-12-26T02:51:12	2026-12-26T02:51:12	02:50:09	COMPLETED	cs-venus-20
+533597	ll3_crps3_wpos	cs-gpu-research	2026-12-26T02:51:12	2026-12-26T02:51:13	02:46:38	COMPLETED	cs-venus-15
+533598	ll3_wctest	cs-gpu-research	2026-12-26T02:51:12	2026-12-26T02:51:13	00:11:40	COMPLETED	cs-venus-15
+533944	ll3wc_wpos	cs-gpu-research	2026-12-26T06:19:58	2026-12-26T06:19:58	00:15:11	COMPLETED	cs-venus-15
+533945	ll3wc_crps3_wpos	cs-gpu-research	2026-12-26T06:19:58	2026-12-26T06:19:59	00:15:03	COMPLETED	cs-venus-15
+533992	ll3wc_plain	cs-gpu-research	2026-12-26T07:35:09	2026-12-26T07:35:10	00:15:08	COMPLETED	cs-venus-15
+533993	ll3wc_crps3	cs-gpu-research	2026-12-26T07:35:09	2026-12-26T07:35:11	00:15:19	COMPLETED	cs-venus-15
+533994	ll3wc_plain121	cs-gpu-research	2026-12-26T07:35:09	2026-12-26T07:35:11	00:15:10	COMPLETED	cs-venus-16
