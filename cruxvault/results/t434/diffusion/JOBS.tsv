@@ -1,8 +1,16 @@
-job	name	partition	what	submitted
-532934	t434_df_thin_s0	cs-gpu-research	count-thinning diffusion, seed 0, train 64000 chr1 windows + score	2026-12-25
-532937	t434_df_thin_s1	cs-gpu-research	count-thinning diffusion, seed 1	2026-12-25
-532935	t434_df_mask_s0	cs-gpu-research	bin-unmasking diffusion, seed 0	2026-12-25
-532938	t434_df_mask_s1	cs-gpu-research	bin-unmasking diffusion, seed 1	2026-12-25
-532936	t434_df_gauss_s0	cs-gpu-research	Gaussian diffusion on log1p counts, seed 0	2026-12-25
-532939	t434_df_gauss_s1	cs-gpu-research	Gaussian diffusion on log1p counts, seed 1	2026-12-25
-532940	t434_df_E_plain	compbio-lab-debug	score the stored plain pilot checkpoints (t434_iter/runs/c1_base, seeds 0 and 1) with this round's scorer	2026-12-25
+job	name	gpu	state	what
+532935	t434_df_mask_s0	2080 Ti (cs-venus-02)	completed 1:03:49	bin-unmasking diffusion, seed 0: train 64,000 chr1 windows (3,438 s) and pilot score
+532938	t434_df_mask_s1	2080 Ti (cs-venus-02)	completed 1:03:21	bin-unmasking diffusion, seed 1 (3,441 s)
+532936	t434_df_gauss_s0	2080 Ti (cs-venus-02)	completed 1:03:18	Gaussian diffusion, seed 0 (3,438 s)
+533103	t434_df_gauss_s1	A5000 (cs-venus-06)	completed	Gaussian diffusion, seed 1 (622 s, 10 CPUs)
+532977	t434_df_thin_s0	A5000 (cs-venus-22)	completed 0:42:40	count-thinning diffusion, seed 0 (1,748 s) and pilot score, imputation and denoising
+532978	t434_df_thin_s1	A5000 (cs-venus-22)	completed 0:42:55	count-thinning diffusion, seed 1 (1,708 s)
+532979	t434_df_plainA_s0	A5000 (cs-venus-06)	completed 0:27:55	plain model, seed 0 (1,405 s), same code tree
+533041	t434_df_plainA_s1	A5000 (cs-venus-23)	completed 0:22:42	plain model, seed 1 (936 s, 10 CPUs)
+533100	t434_df_E_plain	A5000	completed 0:08:31	pilot score of the stored plain checkpoints t434_iter/runs/c1_base seeds 0, 1 (trained on a 2080 Ti)
+533061	t434_df_E_tfdiag	A5000	completed 0:03:47	teacher-forced diagnostic of count thinning seed 0 (scale and size per target)
+533042,533139	t434_df_K_plainA_s0,s1	A5000	completed	shared kit, plain model
+533067,533068	t434_df_K_thin_s0,s1	A5000	completed 0:25	shared kit, count thinning: one pass; sampler K=8 S=1; K=8 S=4 (Poisson increments)
+533101,533102	t434_df_K_mask_s0,s1	A5000	completed	shared kit, bin unmasking: one pass; sampler K=4 S=1; K=4 S=4
+533138,533141	t434_df_K_gauss_s0,s1	A5000	completed	shared kit, Gaussian: one pass; sampler K=4 S=1; K=4 S=4
+532934,532937,532939,532940,532962,532963,532964,533065,533066	(several)	-	cancelled by me before or at start	2080 Ti queue full; a launch failure from "sbatch --export=ALL,VAR=..."; a resubmission with cheaper sampler settings
