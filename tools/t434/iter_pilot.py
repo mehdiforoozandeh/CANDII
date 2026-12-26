@@ -51,6 +51,19 @@ def load(run, remap, device):
     return model.to(device).eval(), cfg
 
 
+def thin_inputs(ds, job, k: int) -> list:
+    """The thinned input set of a target (--max-inputs): fixed by the track name alone."""
+    import zlib
+    rng = np.random.default_rng([20261225, zlib.crc32(job["track"].encode())])
+    by = {}
+    for m in job["inputs"]:
+        by.setdefault(ds.rows[m]["assay"], []).append(m)
+    assays = sorted(a for a in by if a != C.CONTROL)
+    n = int(rng.integers(1, k + 1))
+    keep = set(rng.permutation(assays)[:n].tolist()) | {C.CONTROL}
+    return [m for m in job["inputs"] if ds.rows[m]["assay"] in keep]
+
+
 def nb_nll(n, mu, y):
     n, mu, y = (torch.as_tensor(a, dtype=torch.float64) for a in (n, mu, y))
     return float(C.nb_nll(n, mu, y))
@@ -104,6 +117,10 @@ def main(argv=None) -> int:
                     help="draw --windows regions of this many bins on their own grid; a model with "
                          "a shorter window predicts each region in consecutive windows (so models "
                          "of different context are scored on the same bins); 0 = the model's window")
+    ap.add_argument("--max-inputs", type=int, default=0,
+                    help="thinned inputs: keep the control and n other input assays of the cell, "
+                         "n uniform in 1..max-inputs and the assays uniform, both from a generator "
+                         "seeded by the target's track name (the same set for every run); 0 = all")
     a = ap.parse_args(argv)
     coarse = [int(x) for x in a.coarse.split(",") if x.strip()]
     from scipy.stats import spearmanr
@@ -132,6 +149,8 @@ def main(argv=None) -> int:
                       if w >= a.from_frac * p.ds.n_bins[c]]
             wins[c] = sorted(rng.choice(starts, size=min(a.windows, len(starts)), replace=False))
         jobs = p.jobs[:: a.targets_step]
+        if a.max_inputs:
+            jobs = [dict(j, inputs=thin_inputs(p.ds, j, a.max_inputs)) for j in jobs]
         t0 = time.time()
         for ji, job in enumerate(jobs):
             row = p.ds.rows[job["target"]]
@@ -185,6 +204,8 @@ def main(argv=None) -> int:
                     extra[f"mse_log1p_b{P}"] = float(((np.log1p(mb_) - np.log1p(yb_)) ** 2).mean())
                     extra[f"pearson_log1p_b{P}"] = corr(np.log1p(mb_), np.log1p(yb_))
                 rows.append({"run": run, "spec": s, "track": job["track"], "assay": row["assay"],
+                             "n_inputs": len({p.ds.rows[m]["assay"] for m in job["inputs"]}
+                                             - {C.CONTROL}),
                              "cell": row["cell"], "bins": int(y.size), "nll": nb_nll(n, mu, y),
                              "pearson": corr(mu, y), "pearson_log1p": corr(np.log1p(mu), np.log1p(y)),
                              "spearman": float(spearmanr(mu, y).statistic),

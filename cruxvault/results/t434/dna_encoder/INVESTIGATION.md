@@ -90,3 +90,57 @@ Decision of the loop: keep or drop a DNA arm against the equal-parameter no-DNA 
 | 2026-12-26 | the equal-parameter no-DNA reference refits the width to the budget (`dna: off`, no `width` key) | give the freed parameters to one named part | the width rule is the model's own rule for spending a budget |
 | 2026-12-26 | the multi-chromosome slice is chr1 to chr6 plus chr21 | all autosomes; 3 chromosomes | 5 times the pilot's sequence in about 16 GB, which still stages in node memory |
 | 2026-12-26 | screens at 3 seeds, verdicts at 6 | 2 seeds; 6 everywhere | two-seed mse readings were shown unsafe by a sister line; 6 everywhere does not fit 10 hours |
+
+### Step 5d, added 2026-12-26 at the coordinator's request, before any of its results
+
+The masking line (`origin/exp/t434-masking`, `results/t434/masking/EXPLORE.md`) found that hiding whole positions in training (1 kb spans, 25% of the window, in every visible assay, in half of the windows) raised genome-wide correlation by +0.0115 (full) and +0.0074 (thinned) at 6 seeds.
+At such a span the model has no same-cell value, so it must use the flanks, the cross-cell average and the DNA. Arms: position-mask training with DNA against without DNA at equal parameters; the same pair with dropout of the cross-cell average input (probability 0.3).
+`EXPLORE.md` held no DNA arm when I launched (read 2026-12-26). The keys `position_mask_prob`, `position_mask_frac`, `position_mask_span_bins` come from that branch (`tools/minicandi/dataset.py`, `train.py`, `tools/t434/iter_pilot.py` and the test file were checked out from it; both branches share the base for these files).
+Expectation: under position masking the DNA arm is better than the no-DNA arm by more than without masking, because the inference probe (step 1b) shows that DNA matters most when same-cell inputs are absent. I expect a difference of +0.003 to +0.006 in correlation, near the resolution. Bar: the verdict rule of section 1.
+
+## 6. Results of step 1 (wiring and use)
+
+Files on Solar under `/project/compbio-lab/mfa76/explore/dna/probe/`: `align.json`, `oldplain_s0.json`, `oldplain_s1.json`, `grad_oldplain_s0.json`. The probed checkpoints are the stored plain pilots `t434_iter/runs/c1_base/seed{0,1}`.
+
+**1a. Alignment: pass.**
+- (i) The window that the dataset hands the model equals `dna.h5` at start_bin x 25: 0 mismatches in 409,600 bases (16 windows of chr21).
+- (ii) `dna.h5` against UCSC `cpgIslandExt`: on chr1, 1,651 of 2,535 islands match in both the CpG count and the G+C count; on chr21, 327 of 446. After a shift of one base in either direction, 0 islands match on either chromosome.
+  The bar I wrote (99.9% exact) was not met, and the bar was wrong: the islands that differ have MORE CpG and G+C in `dna.h5` than in the table (the most frequent differences are +6 CpG and +26 G+C, +10 and +52), which is the signature of a table computed on repeat-masked sequence. 65% exact at shift 0 against 0% at shift 1 is the evidence that the base coordinates are right. I did not verify the masked-sequence explanation against a soft-masked FASTA.
+- (iii) GC content per bin against the 36 cross-cell average tracks of chr21: the correlation peaks at lag 0 for 35 of 36 tracks (the other at -1); centroid -0.009 bins on average (range -0.31 to +0.20). CpG count: the peak is at lag 0 for 31 of 36; the 5 others are tracks with a flat profile (peak correlation near zero), so their centroid is not informative. Pass by the GC profile.
+
+**1b and 1c. The trained plain pilot reads its DNA, and reads it by position.** Mean over 45 targets and 2 seeds; in brackets the standard error over targets. "Move" is the mean absolute change of ln(mean) over all bins.
+
+| DNA at inference | full inputs: 25 bp correlation | NLL | thinned: correlation | NLL | no same-cell inputs: correlation | NLL | move (full) |
+|---|---|---|---|---|---|---|---|
+| all N | -0.0096 (0.0057) | +0.035 (0.023) | -0.0108 (0.0072) | +0.057 (0.024) | -0.0283 (0.0071) | +0.086 (0.026) | 0.28 |
+| shifted by 12 bases | -0.0001 | +0.0002 (0.0001) | -0.0002 | +0.0004 | -0.0002 | +0.0005 | 0.025 |
+| reverse complement inside each bin | -0.0001 | +0.0004 (0.0002) | -0.0003 | +0.0008 | -0.0006 | +0.0011 | 0.027 |
+| shifted by 1 bin (25 bp) | -0.0004 (0.0001) | +0.0011 (0.0003) | -0.0009 (0.0002) | +0.0021 (0.0004) | -0.0011 (0.0002) | +0.0024 (0.0005) | 0.041 |
+| shifted by 4 bins (100 bp) | -0.0042 (0.0010) | +0.012 (0.004) | -0.0095 (0.0020) | +0.023 (0.005) | -0.0128 (0.0025) | +0.027 (0.006) | 0.13 |
+| shifted by 40 bins (1 kb) | -0.0134 (0.0035) | +0.051 (0.026) | -0.0302 (0.0059) | +0.089 (0.028) | -0.0425 (0.0075) | +0.106 (0.029) | 0.25 |
+| bins shuffled | -0.0099 (0.0032) | +0.036 (0.021) | -0.0225 (0.0051) | +0.062 (0.022) | -0.0346 (0.0066) | +0.074 (0.023) | 0.23 |
+| DNA of another window | -0.0182 (0.0051) | +0.063 (0.032) | -0.0409 (0.0080) | +0.107 (0.034) | -0.0611 (0.0104) | +0.132 (0.035) | 0.33 |
+
+- My expectation was wrong. I expected shifts of 1 to 40 bins to cost under 1%. A shift of 100 bp already costs 4 standard errors, and a shift of 1 kb costs as much as shuffling. The model uses sequence features with a positional precision of about 100 bp. It does not use them at the precision of one bin, and it is nearly strand-blind and blind inside a bin, as an average over 25 bases must be.
+- The dependence grows as same-cell inputs are removed: the wrong DNA costs 0.018 in correlation with full inputs and 0.061 with none. The kit's yardstick (twice the training windows) is +0.014.
+- By assay group (seed 0, another window's DNA, full inputs): accessibility +0.57 NLL (3 targets), sharp marks +0.036 (27), broad marks +0.008 (15).
+- At observed peaks (top 1% bins) the squared error on the arcsinh scale rises by 0.14 (full) to 0.51 (no inputs) with all-N DNA.
+
+**1d. The DNA path is not dead.** Trained checkpoint, 8 training batches: gradient norm of the DNA tower 0.241 against 0.245 for the count tower; the weight norms of the DNA half and the count half of every join are within a factor of 1.3; DNA skip activations are 0.5 to 0.8 of the count skips' at the two finest levels.
+At initialization only the head has gradient (its last layer starts at zero; this is by design), and after 3 optimizer steps the DNA tower and the count tower have equal gradients (2.45e-3 and 2.59e-3).
+Code read: N is an all-zero one-hot; the encoder has no normalization and no dropout; the whole model uses one learning rate; training reads the forward strand only (`aug_revcomp` is off).
+One unrelated observation: the bottleneck join and the 2-layer transformer (182 k parameters) get a gradient norm of 7e-5, 3,000 times less than the towers, in the trained model and after 3 steps. The count bottleneck has an activation scale of 32. I did not examine it further.
+
+Step 1 verdict: the wiring is correct and the encoder is used. No earlier null is invalidated by a wiring defect.
+
+## 7. Results of step 2 (capacity)
+
+`tools/t434/seq2avg.py`; outputs in `explore/dna/cap/*.json`; job ids in `JOBS.tsv`. Target: standardized arcsinh of the 36 cross-cell average tracks (35 assays and the control). Test: chr21. Median over the 36 tracks.
+
+| predictor | training chromosomes | parameters (encoder and tower) | R2 at 25 bp | R2 at 1 kb | R2 at 10 kb | R2 at 1 kb on the training chromosome |
+|---|---|---|---|---|---|---|
+| GC content alone (3 features) | chr1 | - | - | 0.205 | 0.241 | - |
+| ridge on GC, CpG and 4-mer frequencies (263 features) | chr1 | - | - | 0.282 | 0.344 | - |
+| the same ridge | chr1 to chr6 | - | - | 0.286 | 0.351 | - |
+| the pilot's DNA path as built | chr1 | 556 k (119 k) | 0.355 | 0.376 | 0.358 | 0.431 |
+| the pilot's DNA path as built | chr1 to chr6 | 556 k (119 k) | 0.365 | 0.381 | 0.371 | 0.388 |
