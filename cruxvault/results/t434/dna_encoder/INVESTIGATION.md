@@ -254,3 +254,36 @@ Total: 52 jobs (51 completed, 1 cancelled by me on an unsupported GPU), 13.2 GPU
 **The remaining untested condition.** A DNA gain must come from the part of the signal that differs between cell types at a fixed sequence, that is, from sequence read together with the cell's state (for example a transcription-factor motif that is bound only where the factor is active). The pilot cannot test this well: 27 training cell types, 64,000 windows, and a path with 120 thousand parameters. The 5.6-million-parameter pair gives the only consistent sign (sharp marks, thinned inputs, +0.005 correlation, about 2 standard errors), which is the direction this condition predicts. A full-scale test is one pair, with DNA and without at equal parameters, at the full training budget and the whole genome, read on sharp marks and on cell types with few input assays. I did not verify the cost of that pair on any cluster.
 
 **Not verified.** (1) The explanation of the 35% of CpG islands whose counts differ from the UCSC table. (2) A matched comparison of the capacity test with published sequence-to-signal models. (3) The cause of the small gradient at the bottleneck join (section 6). (4) The reverse-complement augmentation gain (3 seeds, one pair). (5) Any number at full scale: all numbers here are pilot numbers.
+
+# Part 2 (2026-12-26): the full recipe, and the confirmation of the reverse-complement augmentation
+
+The coordinator asked for the full-recipe pair after the verdict of section 12. This part was written and pushed before any of its results were read.
+
+## 13. Plan and bar
+
+**The recipe.** `tools/minicandi/configs/t434/final_mm_nd_trainonly.json`, every key kept: 160,000 windows, every training chromosome, 2,384 training rows of the complete dataset copy, pseudo-replicate halves on. Scoring: the kit (200 chr21 regions, full and thinned inputs), read with `tools/t434/dna_read.py` and its groups.
+
+**Arms** (6 seeds each where I train them; every pair on one GPU type, L40S):
+
+| arm | change to the recipe | reference of its pair |
+|---|---|---|
+| (a) recipe | none (with DNA, 993,615 parameters) | (b) |
+| (b) no DNA | `dna: off`, width refitted to the 1e6 budget (996,248) | |
+| (c) large, with DNA | `param_budget` 5.6e6 (5,659,456 parameters; DNA path at width 68) | (c0) |
+| (c0) large, no DNA | `dna: off`, `param_budget` 5.6e6 (5,619,848) | |
+| (d) no average, with DNA | `average_input: false` | (d0) |
+| (d0) no average, no DNA | `average_input: false`, `dna: off` | |
+
+Choice for (c): the 5.6-million-parameter pair with the base encoder. Reason: its two models differ by 0.7% in parameters and it has the 12-seed pilot reading to compare with. The 3.9-million-parameter path existed only in the capacity test; inside the model, the large encoder at 5.6 million was tried at 3 and 6 seeds and was not better than the base encoder.
+
+**Verdict rule: the rule of section 1, unchanged.** "DNA helps" needs a DNA arm that beats the no-DNA arm of equal parameters and equal training beyond the 6-seed resolution (correlation 0.0044 full, 0.0055 thinned; ln mse 0.052, 0.048; combined rank 0.15) on genome-wide correlation, the mse family or the combined rank, with no loss beyond the resolution elsewhere. The resolution was measured on pilot-scale models; I will report the standard error over seeds of each full-recipe pair beside it, and a difference must also exceed twice that standard error.
+
+**Expectations.**
+- (a) against (b): no difference beyond the resolution. I expect +0.000 to +0.004 in thinned correlation. Reason: the cross-cell average input is present, as in the pilot; more data does not remove the redundancy.
+- (c) against (c0): +0.002 to +0.006 in thinned correlation, largest on sharp marks; 40% chance that it clears the bar. Reason: the full budget trains the large model better than the pilot did, and this is the condition the pilot named.
+- (d) against (d0): a clear gain, +0.015 to +0.035 in thinned correlation and a Spearman gain, beyond the resolution. Both arms will be far below (a), by 0.15 or more in correlation. If the gain holds, DNA is insurance for a cell type that has no useful average; it is not a gain for the recipe.
+- Breakdown by number of input assays: the kit gives two conditions, full and thinned to 3. I read both; a finer breakdown by the number of inputs per cell type is read from the full condition if the score files carry it.
+
+**Reverse-complement augmentation (pilot scale, six chromosomes, 64,000 windows, 6 seeds, `aug_revcomp`).** Four arms: no DNA and with DNA, each with and without the augmentation. The lead holds if the no-DNA model with the augmentation beats the no-DNA model without it beyond the 6-seed resolution in ln mse (0.052) and beyond twice the standard error, with no loss beyond the resolution in correlation, rank or NLL. Expectation: the 3-seed reading (-0.13 ln mse) shrinks; I expect -0.04 to -0.10 and a 50% chance that it holds. Three earlier 3-seed leads in this investigation did not survive.
+
+**Cost, measured before launch.** The sister line's full-recipe jobs read from the project file system and reached 12,800 of 160,000 windows in 44 minutes (about 5 windows per second per process). The figure of 97 windows per second was measured on a 4.6 GB pilot slice staged in memory. The training files of the full recipe are 168 GB (68 GB counts, 100 GB halves) plus 8.4 GB for the average. Section 14 records how I ran it.
