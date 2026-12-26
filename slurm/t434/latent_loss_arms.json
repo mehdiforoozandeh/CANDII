@@ -82,5 +82,12 @@
  },
  "crps10": {
   "loss_crps_weight": 10.0
+ },
+ "plain_h": {
+  "train_halves": "pairs"
+ },
+ "crps3_h": {
+  "loss_crps_weight": 3.0,
+  "train_halves": "pairs"
  }
 }

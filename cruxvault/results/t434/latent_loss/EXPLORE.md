@@ -171,3 +171,18 @@ Not run from the plan: KL weights 0.01, 0.001 and 1 of the bottleneck (weight 0.
 | D7 | 2026-12-25 | Verdicts use the evalkit, screened on gwcorr, ln mse and rank with 2 seeds; NLL claims only with 6 seeds. | the pilot scorer | Instruction of the coordinator at 22:30; the pilot scorer is kept for coverage. |
 | D8 | 2026-12-25 | 6 seeds for the CRPS term (weights 1 and 3), thinning, and one dispersion per track. | 6 seeds for every arm | Only these were at or better than plain on gwcorr or NLL with 2 seeds. |
 | D9 | 2026-12-26 | Stop after 18 arms and one lead. | add stochastic depth, more KL weights | The stop rule of the brief (about 12 arms). |
+
+# Round 2 (2026-12-26): hardening the one lead (NLL plus CRPS term, weight 3)
+
+## R2.0 Cleanup check of round 1
+Batch jobs 533247 to 533249 listed `/dev/shm` on cs-venus-16, 18 and 20: the staged data were gone; one empty lock file of ours per node remained and was removed. The job for cs-venus-15 (533246) waited for resources when this was written; its result is in R2.6. From round 2 on, each job stages to `/dev/shm/mfa76_ll_<job id>` and removes it in a trap on EXIT; a copy left by a killed job is removed by the next job of this search on that node.
+
+## R2.1 The bar (written and pushed before any round-2 result was read)
+Terms: "CRPS arm" = the plain model plus `loss_crps_weight` 3. Resolution = the evalkit's one-against-one figure divided by the square root of the seeds per side: gwcorr 0.0115, NLL 0.0535, CRPS 0.0736, scale error 0.0118 for 1 seed; so 0.0047, 0.022, 0.030, 0.0048 for 6 seeds; 0.0058, 0.027, 0.037, 0.0059 for 4; 0.0066, 0.031, 0.042, 0.0068 for 3. Coverage has no kit figure; I use twice the paired standard error of the comparison.
+The lead survives a test if the gwcorr gain of the CRPS arm over its plain partner (full inputs) is above the resolution for the seeds used, and NLL, CRPS, scale error and coverage do not get worse by more than the resolution. Tests:
+- (a) Equal compute: CRPS arm at 64,000 windows (6 existing seeds) against the plain model at 77,440 windows (1.21 times; 6 new seeds).
+- (b) Final recipe: both arms with `train_halves: pairs`, 4 seeds each, chr1, on a slice built from the complete dataset copy (same measurement set as the pilot slice, plus the half files). Scored on imputation (kit) and on the denoising proxy of `iter_pilot.py --task denoise` (count-space measures only: the kit has no denoising condition).
+- (c) Another chromosome: both arms trained on chr8, 4 seeds each, scored on the same chr21 regions. And the chr1-trained checkpoints of round 1 (6 seeds each) scored on 200 regions of chr8 with the pilot scorer. The kit cache holds chr21 only, so the chr8 regions have count-space measures only (Pearson and Spearman of the mean with the counts, NLL, CRPS, coverage); the bar there uses the Pearson correlation and twice its paired standard error.
+- (d) Longer training: both arms at 128,000 and 256,000 windows, 3 seeds each. The lead survives if the gain at 256,000 windows is above the 3-seed resolution. I also report whether it shrinks.
+- (e) Breadth (no bar; a description): the gain per assay group and the count of targets improved of 45, from the round-1 files.
+Expectations: (a) survives (the gain was larger than that of twice the windows); (b) survives, smaller; (c) survives; (d) the gain shrinks with windows, and I give it a 50% chance to stay above the 3-seed resolution at 256,000; (e) broad over histone marks, weaker on accessibility.

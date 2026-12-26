@@ -68,6 +68,17 @@ def coverage(n, mu, y, cap=200000):
     out = {}
     for name, lo, hi in (("cov90", 0.05, 0.95), ("cov50", 0.25, 0.75)):
         out[name] = float(((y >= nbinom.ppf(lo, n, p)) & (y <= nbinom.ppf(hi, n, p))).mean())
+    # t434 latent_loss round 2 (mechanism): the predicted size, and the error by class of the
+    # observed count (rank of y among the drawn bins: lowest 80%, 80-95%, 95-99%, top 1%)
+    out["n_median"] = float(np.median(n)); out["n_logmean"] = float(np.exp(np.log(n).mean()))
+    out["mu_over_y"] = float(mu.sum() / max(y.sum(), 1e-9))
+    lp = -nbinom.logpmf(y, n, p)
+    order = np.argsort(y, kind="stable"); k = y.size
+    for name, a, b in (("q00_80", 0.0, 0.8), ("q80_95", 0.8, 0.95), ("q95_99", 0.95, 0.99), ("q99_100", 0.99, 1.0)):
+        i = order[int(a * k):int(b * k)]
+        out[f"y_{name}"] = float(y[i].mean()); out[f"mu_{name}"] = float(mu[i].mean())
+        out[f"mae_{name}"] = float(np.abs(mu[i] - y[i]).mean()); out[f"nll_{name}"] = float(lp[i].mean())
+        out[f"n_{name}"] = float(np.exp(np.log(n[i]).mean()))
     u = np.random.default_rng(1).random(y.size)
     pit = nbinom.cdf(y - 1, n, p) + u * nbinom.pmf(y, n, p)
     out["pit_mean"] = float(pit.mean()); out["pit_var"] = float(pit.var())
