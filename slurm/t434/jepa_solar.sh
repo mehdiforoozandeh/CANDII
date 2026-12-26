@@ -2,6 +2,7 @@
 # t434 jepa: a chr1 pilot training on Solar from explore/jepa/code, then its proxy score. Exploration only.
 #   sbatch -J jepa_<arm>_s<k> -o $J/logs/%x-%j.out jepa_solar.sh <config under configs/t434> <seed> <tag> <windows> ['<--set JSON members>']
 #   score only: jepa_solar.sh score 0 <out name> <run dir> [--thin3]
+#   kit only: jepa_solar.sh kit 0 "<arm>:<seed> ..." 0
 # env: PREWIN = windows of a JEPA-only first phase (run pre_<tag>, jepa_only true, PRESET = its extra
 # members); the main run then starts from it (init_from). ALSO = '<tag2>|<members2>': a second main run
 # from the same first phase. Each main run is scored by iter_pilot.py and by the shared kit. Rerun-safe: train.py resumes or skips; a finished score file is kept.
@@ -52,6 +53,8 @@ kit() {     # <tag>: the shared scoring kit (challenge measures, full and thinne
 }
 if [ "$CFG" = "score" ]; then      # score only: <tag> = name, <windows> = run dir, 5th = --thin3 or empty
   score1 $WIN $J/out/$TAG.json $EXTRA
+elif [ "$CFG" = "kit" ]; then      # kit only: <tag> = "arm:seed arm:seed ..." (quoted)
+  for x in $TAG; do SEED=${x#*:}; KITSCORE=1 kit ${x%%:*}; done
 elif [ -n "${PREWIN:-}" ]; then
   train pre_$TAG $PREWIN "\"jepa_only\": true${PRESET:+, $PRESET}"
   INIT="\"init_from\": \"$J/runs/pre_$TAG/seed$SEED/ckpt.pt\""
