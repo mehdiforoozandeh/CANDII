@@ -41,8 +41,17 @@ score () {   # name, extra args
     --windows ${EVALWIN:-96} --chroms chr21 ${@:2}
   echo "=== scored $1 seconds $(($(date +%s) - t))"
 }
-score full
-score thin --max-inputs 3
+# the shared scoring kit: challenge measures, NLL and CRPS under full and thinned (thin3) inputs
+KIT=/project/compbio-lab/mfa76/explore/evalkit
+mkdir -p $E/out/kit
+if [ ! -f $E/out/kit/${ARM}_s${SEED}.done ]; then
+  t=$(date +%s)
+  bash $KIT/score.sh $RUN $E/out/kit/${ARM}_s${SEED}.json --name ${ARM}_s${SEED} --code $E/code
+  touch $E/out/kit/${ARM}_s${SEED}.done; echo "=== scored kit seconds $(($(date +%s) - t))"
+fi
+cd $E/code
+export PYTHONPATH=$E/code/src:$E/code/tools:$E/code PYTHONUNBUFFERED=1 OMP_NUM_THREADS=6
 score denoise --task denoise
+if [ -n "${OLDSCORES:-}" ]; then score full; score thin --max-inputs 3; fi
 touch $E/out/${ARM}_s${SEED}.ok
 echo "=== done $(date) eval_seconds $(($(date +%s) - T1))"
